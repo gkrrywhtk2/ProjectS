@@ -4,7 +4,7 @@ public class PlayerAimController : MonoBehaviour
 {
     const float AimAngleEpsilon = 0.01f;
 
-    [SerializeField] Transform aimPivot;
+    [SerializeField] Transform rotationTarget;
     [SerializeField] float minAngle = -75f;
     [SerializeField] float maxAngle = 75f;
     [SerializeField] float rotateSpeed = 360f;
@@ -16,6 +16,11 @@ public class PlayerAimController : MonoBehaviour
 
     void Awake()
     {
+        if (rotationTarget == null)
+        {
+            rotationTarget = transform;
+        }
+
         targetAimValue = Mathf.InverseLerp(minAngle, maxAngle, 0f);
         currentAngle = Mathf.Lerp(minAngle, maxAngle, targetAimValue);
         targetAngle = currentAngle;
@@ -41,7 +46,7 @@ public class PlayerAimController : MonoBehaviour
 
     void Update()
     {
-        if (aimPivot == null || Mathf.Abs(targetAngle - currentAngle) <= AimAngleEpsilon)
+        if (rotationTarget == null || Mathf.Abs(targetAngle - currentAngle) <= AimAngleEpsilon)
         {
             return;
         }
@@ -63,11 +68,11 @@ public class PlayerAimController : MonoBehaviour
 
     void ApplyRotation()
     {
-        if (aimPivot == null)
+        if (rotationTarget == null)
         {
             return;
         }
 
-        aimPivot.localRotation = Quaternion.Euler(0f, 0f, currentAngle);
+        rotationTarget.localRotation = Quaternion.Euler(0f, 0f, currentAngle);
     }
 }
