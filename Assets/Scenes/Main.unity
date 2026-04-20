@@ -470,7 +470,7 @@ MonoBehaviour:
   padRect: {fileID: 364199492}
   playerAim: {fileID: 54107884}
   dragSensitivity: 1
-  deadZone: 0.0025
+  deadZone: 0
 --- !u!114 &364199494
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2305,6 +2305,7 @@ MonoBehaviour:
   bulletsPolling: {fileID: 1808877504}
   muzzle: {fileID: 680825471}
   ownerRoot: {fileID: 0}
+  attackAnimator: {fileID: 54107881}
   attackSpeedMultiplier: 1
   bulletSlots:
   - bulletData: {fileID: 11400000, guid: ca405d8b2a53f4155aa7a43e8d822f5d, type: 2}

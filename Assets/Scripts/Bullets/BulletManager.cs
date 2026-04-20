@@ -5,6 +5,8 @@ using UnityEngine.UI;
 
 public class BulletManager : MonoBehaviour
 {
+    static readonly int AttackTriggerHash = Animator.StringToHash("Attack");
+
     [Serializable]
     public class BulletSlot
     {
@@ -47,8 +49,20 @@ public class BulletManager : MonoBehaviour
     [SerializeField] BulletsPolling bulletsPolling;
     [SerializeField] Transform muzzle;
     [SerializeField] Transform ownerRoot;
+    [SerializeField] Animator attackAnimator;
     [SerializeField] float attackSpeedMultiplier = 1f;
     [SerializeField] List<BulletSlot> bulletSlots = new();
+
+    void Awake()
+    {
+        if (attackAnimator != null)
+        {
+            return;
+        }
+
+        Transform animatorRoot = ownerRoot != null ? ownerRoot : transform.root;
+        attackAnimator = animatorRoot != null ? animatorRoot.GetComponentInChildren<Animator>() : null;
+    }
 
     void Start()
     {
@@ -65,6 +79,7 @@ public class BulletManager : MonoBehaviour
         Transform fireTransform = muzzle != null ? muzzle : transform;
         Transform bulletOwnerRoot = ownerRoot != null ? ownerRoot : transform.root;
         float currentTime = Time.time;
+        bool hasTriggeredAttack = false;
 
         foreach (BulletSlot bulletSlot in bulletSlots)
         {
@@ -82,7 +97,13 @@ public class BulletManager : MonoBehaviour
             if (spawnedBullet != null)
             {
                 bulletSlot.ScheduleNextFire(currentTime, attackSpeedMultiplier);
+                hasTriggeredAttack = true;
             }
+        }
+
+        if (hasTriggeredAttack)
+        {
+            attackAnimator?.SetTrigger(AttackTriggerHash);
         }
     }
 
