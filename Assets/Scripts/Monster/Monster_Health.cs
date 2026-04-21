@@ -52,6 +52,19 @@ public class Monster_Health : MonoBehaviour, IDamageable, IFireStatusReceiver
         nowHealth = GetConfiguredMaxHealth();
     }
 
+    public void SetMonsterData(MonsterData data, bool resetHealth = true)
+    {
+        monsterData = data;
+
+        if (resetHealth)
+        {
+            ResetHealth();
+            return;
+        }
+
+        nowHealth = Mathf.Clamp(nowHealth, 0f, GetConfiguredMaxHealth());
+    }
+
     public void TakeDamage(int damage)
     {
         ApplyDamage(damage);
