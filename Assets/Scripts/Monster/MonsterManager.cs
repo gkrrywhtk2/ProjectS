@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 public class MonsterManager : MonoBehaviour
@@ -5,6 +6,9 @@ public class MonsterManager : MonoBehaviour
     [SerializeField] private MonsterData[] monsterDatas;
     [SerializeField] private MonsterSpawner monsterSpawner;
     [SerializeField] private int defaultSpawnMonsterIndex;
+    [SerializeField] private float autoSpawnInterval = 5f;
+
+    private Coroutine autoSpawnCoroutine;
 
     public MonsterData[] MonsterDatas => monsterDatas;
 
@@ -44,7 +48,42 @@ public class MonsterManager : MonoBehaviour
 
     public void StartSpawnFromButton()
     {
-        SpawnConfiguredMonsters(defaultSpawnMonsterIndex);
+        if (autoSpawnCoroutine != null)
+        {
+            return;
+        }
+
+        autoSpawnCoroutine = StartCoroutine(AutoSpawnRoutine());
+    }
+
+    private IEnumerator AutoSpawnRoutine()
+    {
+        while (true)
+        {
+            SpawnConfiguredMonsters(defaultSpawnMonsterIndex);
+            yield return new WaitForSeconds(autoSpawnInterval);
+        }
+    }
+
+    private void OnDisable()
+    {
+        StopAutoSpawn();
+    }
+
+    private void OnDestroy()
+    {
+        StopAutoSpawn();
+    }
+
+    private void StopAutoSpawn()
+    {
+        if (autoSpawnCoroutine == null)
+        {
+            return;
+        }
+
+        StopCoroutine(autoSpawnCoroutine);
+        autoSpawnCoroutine = null;
     }
 
     public MonsterData GetMonsterData(int index)
