@@ -4,6 +4,7 @@ public class PlayerAimController : MonoBehaviour
 {
     const float AimAngleEpsilon = 0.01f;
 
+    [SerializeField] Camera aimCamera;
     [SerializeField] Transform rotationTarget;
     [SerializeField] float minAngle = -75f;
     [SerializeField] float maxAngle = 75f;
@@ -44,6 +45,34 @@ public class PlayerAimController : MonoBehaviour
         UpdateTargetAngle();
     }
 
+    public void SetAimFromScreenPosition(Vector2 screenPosition, Camera eventCamera = null)
+    {
+        Camera targetCamera = eventCamera != null ? eventCamera : (aimCamera != null ? aimCamera : Camera.main);
+        if (targetCamera == null)
+        {
+            return;
+        }
+
+        Vector3 aimOrigin = rotationTarget != null ? rotationTarget.position : transform.position;
+        Vector3 screenPoint = targetCamera.WorldToScreenPoint(aimOrigin);
+        Vector3 worldPoint = targetCamera.ScreenToWorldPoint(new Vector3(screenPosition.x, screenPosition.y, screenPoint.z));
+
+        SetAimFromWorldPosition(worldPoint);
+    }
+
+    public void SetAimFromWorldPosition(Vector3 worldPosition)
+    {
+        Vector2 aimOrigin = rotationTarget != null ? rotationTarget.position : transform.position;
+        Vector2 aimDirection = (Vector2)(worldPosition - (Vector3)aimOrigin);
+        if (aimDirection.sqrMagnitude <= AimAngleEpsilon * AimAngleEpsilon)
+        {
+            return;
+        }
+
+        float nextTargetAngle = Vector2.SignedAngle(Vector2.up, aimDirection);
+        SetTargetAngle(nextTargetAngle);
+    }
+
     void Update()
     {
         if (rotationTarget == null || Mathf.Abs(targetAngle - currentAngle) <= AimAngleEpsilon)
@@ -57,13 +86,19 @@ public class PlayerAimController : MonoBehaviour
 
     void UpdateTargetAngle()
     {
-        float nextTargetAngle = Mathf.Lerp(minAngle, maxAngle, targetAimValue);
-        if (Mathf.Abs(targetAngle - nextTargetAngle) <= AimAngleEpsilon)
+        SetTargetAngle(Mathf.Lerp(minAngle, maxAngle, targetAimValue));
+    }
+
+    void SetTargetAngle(float angle)
+    {
+        float clampedAngle = Mathf.Clamp(angle, minAngle, maxAngle);
+        targetAimValue = Mathf.InverseLerp(minAngle, maxAngle, clampedAngle);
+        if (Mathf.Abs(targetAngle - clampedAngle) <= AimAngleEpsilon)
         {
             return;
         }
 
-        targetAngle = nextTargetAngle;
+        targetAngle = clampedAngle;
     }
 
     void ApplyRotation()
