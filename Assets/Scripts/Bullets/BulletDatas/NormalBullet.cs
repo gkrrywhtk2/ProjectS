@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class NormalBullet : MonoBehaviour
+public class NormalBullet : MonoBehaviour, IPoolableBullet
 {
     const float MinDirectionSqrMagnitude = 0.0001f;
 
@@ -13,6 +13,8 @@ public class NormalBullet : MonoBehaviour
     bool isInitialized;
 
     public BulletData Data { get; private set; }
+    public GameObject BulletObject => gameObject;
+    public Transform BulletTransform => transform;
 
     protected virtual void Awake()
     {
@@ -39,7 +41,7 @@ public class NormalBullet : MonoBehaviour
         SetDirection(direction);
 
         remainingLifetime = Data != null ? Data.LifeTime : 0f;
-        remainingPenetration = Data != null ? Mathf.Max(0, Data.Penetration) : 0;
+        remainingPenetration = Data != null ? Mathf.Max(1, Data.Penetration) : 1;
         isInitialized = true;
 
         if (cachedRigidbody != null)
@@ -79,10 +81,16 @@ public class NormalBullet : MonoBehaviour
         TryImpact(collision.collider);
     }
 
-    protected virtual void ApplyImpact(Collider2D other)
+    protected virtual bool ApplyImpact(Collider2D other)
     {
-        IDamageable damageable = other.GetComponent<IDamageable>();
-        damageable?.TakeDamage(Data.Damage);
+        IDamageable damageable = other.GetComponentInParent<IDamageable>();
+        if (damageable == null)
+        {
+            return false;
+        }
+
+        damageable.TakeDamage(Data.Damage);
+        return true;
     }
 
     void TryImpact(Collider2D other)
@@ -92,11 +100,15 @@ public class NormalBullet : MonoBehaviour
             return;
         }
 
-        ApplyImpact(other);
+        if (!ApplyImpact(other))
+        {
+            return;
+        }
+
+        remainingPenetration--;
 
         if (remainingPenetration > 0)
         {
-            remainingPenetration--;
             return;
         }
 

@@ -88,7 +88,7 @@ public class BulletManager : MonoBehaviour
                 continue;
             }
 
-            NormalBullet spawnedBullet = bulletsPolling.Spawn(
+            IPoolableBullet spawnedBullet = bulletsPolling.Spawn(
                 bulletSlot.BulletData,
                 fireTransform.position,
                 fireTransform.up,

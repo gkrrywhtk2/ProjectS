@@ -3,63 +3,63 @@ using UnityEngine;
 
 public class BulletsPolling : MonoBehaviour
 {
-    readonly Dictionary<BulletData, Queue<NormalBullet>> availableBullets = new();
+    readonly Dictionary<BulletData, Queue<IPoolableBullet>> availableBullets = new();
     readonly Dictionary<BulletData, Transform> poolRoots = new();
 
-    public NormalBullet Spawn(BulletData bulletData, Vector3 position, Vector2 direction, Transform ownerRoot = null)
+    public IPoolableBullet Spawn(BulletData bulletData, Vector3 position, Vector2 direction, Transform ownerRoot = null)
     {
         if (!IsValid(bulletData))
         {
             return null;
         }
 
-        Queue<NormalBullet> pool = GetOrCreatePool(bulletData);
-        NormalBullet bullet = pool.Count > 0 ? pool.Dequeue() : CreateInstance(bulletData);
+        Queue<IPoolableBullet> pool = GetOrCreatePool(bulletData);
+        IPoolableBullet bullet = pool.Count > 0 ? pool.Dequeue() : CreateInstance(bulletData);
         if (bullet == null)
         {
             return null;
         }
 
-        bullet.gameObject.SetActive(true);
+        bullet.BulletObject.SetActive(true);
         bullet.Initialize(bulletData, position, direction, this, ownerRoot);
         return bullet;
     }
 
-    public void Release(NormalBullet bullet)
+    public void Release(IPoolableBullet bullet)
     {
         if (bullet == null || bullet.Data == null)
         {
             return;
         }
 
-        Queue<NormalBullet> pool = GetOrCreatePool(bullet.Data);
+        Queue<IPoolableBullet> pool = GetOrCreatePool(bullet.Data);
         Transform poolRoot = poolRoots[bullet.Data];
 
-        bullet.gameObject.SetActive(false);
-        bullet.transform.SetParent(poolRoot, false);
+        bullet.BulletObject.SetActive(false);
+        bullet.BulletTransform.SetParent(poolRoot, false);
         pool.Enqueue(bullet);
     }
 
-    Queue<NormalBullet> GetOrCreatePool(BulletData bulletData)
+    Queue<IPoolableBullet> GetOrCreatePool(BulletData bulletData)
     {
-        if (availableBullets.TryGetValue(bulletData, out Queue<NormalBullet> existingPool))
+        if (availableBullets.TryGetValue(bulletData, out Queue<IPoolableBullet> existingPool))
         {
             return existingPool;
         }
 
-        Queue<NormalBullet> newPool = new();
+        Queue<IPoolableBullet> newPool = new();
         availableBullets.Add(bulletData, newPool);
         poolRoots.Add(bulletData, CreatePoolRoot(bulletData));
 
         for (int index = 0; index < bulletData.InitialPoolSize; index++)
         {
-            NormalBullet bullet = CreateInstance(bulletData);
+            IPoolableBullet bullet = CreateInstance(bulletData);
             if (bullet == null)
             {
                 break;
             }
 
-            bullet.gameObject.SetActive(false);
+            bullet.BulletObject.SetActive(false);
             newPool.Enqueue(bullet);
         }
 
@@ -73,20 +73,34 @@ public class BulletsPolling : MonoBehaviour
         return rootObject.transform;
     }
 
-    NormalBullet CreateInstance(BulletData bulletData)
+    IPoolableBullet CreateInstance(BulletData bulletData)
     {
         GameObject bulletObject = Instantiate(bulletData.Prefab, poolRoots[bulletData]);
-        NormalBullet bullet = bulletObject.GetComponent<NormalBullet>();
+        IPoolableBullet bullet = FindPoolableBullet(bulletObject);
         if (bullet == null)
         {
-            Debug.LogError($"[BulletsPolling] Prefab {bulletData.Prefab.name} is missing a NormalBullet-derived component.");
+            Debug.LogError($"[BulletsPolling] Prefab {bulletData.Prefab.name} is missing an IPoolableBullet component.");
             Destroy(bulletObject);
             return null;
         }
 
         bullet.ConfigurePool(this, bulletData);
-        bullet.gameObject.SetActive(false);
+        bullet.BulletObject.SetActive(false);
         return bullet;
+    }
+
+    IPoolableBullet FindPoolableBullet(GameObject bulletObject)
+    {
+        MonoBehaviour[] bulletComponents = bulletObject.GetComponents<MonoBehaviour>();
+        foreach (MonoBehaviour component in bulletComponents)
+        {
+            if (component is IPoolableBullet poolableBullet)
+            {
+                return poolableBullet;
+            }
+        }
+
+        return null;
     }
 
     bool IsValid(BulletData bulletData)
