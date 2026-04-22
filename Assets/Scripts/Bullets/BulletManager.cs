@@ -6,6 +6,7 @@ using UnityEngine.UI;
 public class BulletManager : MonoBehaviour
 {
     static readonly int AttackTriggerHash = Animator.StringToHash("Attack");
+    const int BulletSpawnDelayFrames = 1;
 
     [Serializable]
     public class BulletSlot
@@ -46,12 +47,26 @@ public class BulletManager : MonoBehaviour
         }
     }
 
+    struct PendingBulletSpawn
+    {
+        public BulletData BulletData { get; }
+        public int TargetFrame { get; }
+
+        public PendingBulletSpawn(BulletData bulletData, int targetFrame)
+        {
+            BulletData = bulletData;
+            TargetFrame = targetFrame;
+        }
+    }
+
     [SerializeField] BulletsPolling bulletsPolling;
     [SerializeField] Transform muzzle;
     [SerializeField] Transform ownerRoot;
     [SerializeField] Animator attackAnimator;
     [SerializeField] float attackSpeedMultiplier = 1f;
     [SerializeField] List<BulletSlot> bulletSlots = new();
+
+    readonly Queue<PendingBulletSpawn> pendingBulletSpawns = new();
 
     void Awake()
     {
@@ -76,8 +91,8 @@ public class BulletManager : MonoBehaviour
             return;
         }
 
-        Transform fireTransform = muzzle != null ? muzzle : transform;
-        Transform bulletOwnerRoot = ownerRoot != null ? ownerRoot : transform.root;
+        ProcessPendingBulletSpawns();
+
         float currentTime = Time.time;
         bool hasTriggeredAttack = false;
 
@@ -88,22 +103,42 @@ public class BulletManager : MonoBehaviour
                 continue;
             }
 
-            IPoolableBullet spawnedBullet = bulletsPolling.Spawn(
+            bulletSlot.ScheduleNextFire(currentTime, attackSpeedMultiplier);
+            pendingBulletSpawns.Enqueue(new PendingBulletSpawn(
                 bulletSlot.BulletData,
-                fireTransform.position,
-                fireTransform.up,
-                bulletOwnerRoot);
-
-            if (spawnedBullet != null)
-            {
-                bulletSlot.ScheduleNextFire(currentTime, attackSpeedMultiplier);
-                hasTriggeredAttack = true;
-            }
+                Time.frameCount + BulletSpawnDelayFrames));
+            hasTriggeredAttack = true;
         }
 
         if (hasTriggeredAttack)
         {
             attackAnimator?.SetTrigger(AttackTriggerHash);
+        }
+    }
+
+    void ProcessPendingBulletSpawns()
+    {
+        if (pendingBulletSpawns.Count == 0)
+        {
+            return;
+        }
+
+        Transform fireTransform = muzzle != null ? muzzle : transform;
+        Transform bulletOwnerRoot = ownerRoot != null ? ownerRoot : transform.root;
+
+        while (pendingBulletSpawns.Count > 0 && pendingBulletSpawns.Peek().TargetFrame <= Time.frameCount)
+        {
+            PendingBulletSpawn pendingSpawn = pendingBulletSpawns.Dequeue();
+            if (pendingSpawn.BulletData == null)
+            {
+                continue;
+            }
+
+            bulletsPolling.Spawn(
+                pendingSpawn.BulletData,
+                fireTransform.position,
+                fireTransform.up,
+                bulletOwnerRoot);
         }
     }
 
