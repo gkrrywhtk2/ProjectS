@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eca8dcffb95b473d9d58dd5d0a1d9046, type: 3}
   m_Name: MonsterData_1
   m_EditorClassIdentifier: Assembly-CSharp::MonsterData
-  maxHealth: 10
+  maxHealth: 100
   animatorController: {fileID: 9100000, guid: bf2dd26dba6214efbb5c6cb401567144, type: 2}
   deadEffectPrefab: {fileID: 8430563371308959825, guid: 7c6209b419a314759ab904d203eba266, type: 3}
   deadEffectScale: {x: 0.2, y: 0.2, z: 0.2}

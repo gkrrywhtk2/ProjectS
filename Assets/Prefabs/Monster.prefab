@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 7252109927248795138}
   - component: {fileID: 1203045967295754174}
   - component: {fileID: 2889078745503538504}
+  - component: {fileID: 1825337833957272527}
   m_Layer: 0
   m_Name: Monster
   m_TagString: Untagged
@@ -31,7 +32,7 @@ Transform:
   m_GameObject: {fileID: 3381105491245955506}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 1.54, y: 5.6, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -231,3 +232,16 @@ MonoBehaviour:
   deadEffect: {fileID: 0}
   deadEffectScale: {x: 1, y: 1, z: 1}
   canReceiveBurn: 1
+--- !u!114 &1825337833957272527
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3381105491245955506}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1844715bb5a14a428621477ec71450d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MonsterVisual
+  targetAnimator: {fileID: 467723014328644595}

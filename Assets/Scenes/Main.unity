@@ -744,7 +744,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 31c457c5809cf46ee92100f461f1c42d, type: 2}
   - {fileID: 11400000, guid: d0548dc1d2da44b388f1e8255699a658, type: 2}
   monsterSpawner: {fileID: 1917481489}
-  defaultSpawnMonsterIndex: 0
+  defaultSpawnMonsterIndex: 1
   autoSpawnInterval: 5
 --- !u!1 &325991338
 GameObject:
@@ -8409,6 +8409,30 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 116439739400137087}
+        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
+        m_MethodName: SetActive
+        m_Mode: 6
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 116439738622140770}
+        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
+        m_MethodName: SetActive
+        m_Mode: 6
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 239978601197890136}
         m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
         m_MethodName: SetActive
         m_Mode: 6
