@@ -518,7 +518,7 @@ Animator:
   m_GameObject: {fileID: 54107880}
   m_Enabled: 1
   m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 9100000, guid: 1f08e9e82d6b241c5a67658ec35d571e, type: 2}
+  m_Controller: {fileID: 9100000, guid: 9e13046db3e49497299ad0d1c50c9a99, type: 2}
   m_CullingMode: 0
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
@@ -636,9 +636,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 605594b26d8ae4458a381f4c29faf9c1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BaseHeroStatus
-  baseAttackPower: 200
+  baseAttackPower: 100
   attackSpeed: 100
-  criticalChance: 50
+  criticalChance: 10
   criticalDamage: 150
 --- !u!114 &54107886
 MonoBehaviour:
@@ -747,6 +747,52 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!1 &112760988
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 112760989}
+  - component: {fileID: 112760990}
+  m_Layer: 0
+  m_Name: DamageFontPooling
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &112760989
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 112760988}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 339319854}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &112760990
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 112760988}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3edab96f0136a423ab647dd6c851ae81, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DamageTextPooling
+  prefabs:
+  - {fileID: 8458624996754654666, guid: d01826ec4f5d44d5994793cba500c115, type: 3}
 --- !u!1 &221156182
 GameObject:
   m_ObjectHideFlags: 0
@@ -1118,6 +1164,7 @@ Transform:
   m_Children:
   - {fileID: 1808877503}
   - {fileID: 2115533967}
+  - {fileID: 112760989}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &364199491
@@ -1843,7 +1890,7 @@ MonoBehaviour:
   heroDataSO:
   - {fileID: 11400000, guid: 9877958e8fd244f880f68fdf8e47de86, type: 2}
   - {fileID: 11400000, guid: 820e640bb61dd4fc8a2153574102f872, type: 2}
-  selectedHeroIndex: 1
+  selectedHeroIndex: 0
   baseHeroStatus: {fileID: 54107885}
   targetAnimator: {fileID: 54107881}
   applyOnAwake: 1
@@ -4602,6 +4649,7 @@ MonoBehaviour:
   muzzle: {fileID: 680825471}
   ownerRoot: {fileID: 0}
   attackAnimator: {fileID: 54107881}
+  heroFinalStatus: {fileID: 54107886}
   attackSpeedMultiplier: 1
   bulletSlots:
   - bulletData: {fileID: 11400000, guid: ca405d8b2a53f4155aa7a43e8d822f5d, type: 2}

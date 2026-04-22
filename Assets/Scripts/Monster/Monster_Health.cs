@@ -16,6 +16,10 @@ public class Monster_Health : MonoBehaviour, IDamageable, IFireStatusReceiver
     [Header("Burn")]
     [SerializeField] private bool canReceiveBurn = true;
 
+    [Header("Damage Text")]
+    [SerializeField] private Transform damageTextPivot;
+    [SerializeField] private int damageTextPoolIndex;
+
     private Coroutine burnCoroutine;
     private bool isDead;
 
@@ -26,10 +30,17 @@ public class Monster_Health : MonoBehaviour, IDamageable, IFireStatusReceiver
 
     private void Awake()
     {
+        CacheDamageTextPivot();
+
         if (!resetHealthOnEnable)
         {
             nowHealth = Mathf.Clamp(nowHealth, 0f, GetConfiguredMaxHealth());
         }
+    }
+
+    private void OnValidate()
+    {
+        CacheDamageTextPivot();
     }
 
     private void OnEnable()
@@ -65,9 +76,9 @@ public class Monster_Health : MonoBehaviour, IDamageable, IFireStatusReceiver
         nowHealth = Mathf.Clamp(nowHealth, 0f, GetConfiguredMaxHealth());
     }
 
-    public void TakeDamage(int damage)
+    public void TakeDamage(DamageContext damageContext)
     {
-        ApplyDamage(damage);
+        ApplyDamage(damageContext.FinalDamage, damageContext.IsCritical);
     }
 
     public void Heal(float amount)
@@ -91,7 +102,7 @@ public class Monster_Health : MonoBehaviour, IDamageable, IFireStatusReceiver
         burnCoroutine = StartCoroutine(BurnRoutine(damagePerTick, duration, tickInterval));
     }
 
-    private void ApplyDamage(float damage)
+    private void ApplyDamage(float damage, bool isCritical = false)
     {
         if (isDead || damage <= 0f)
         {
@@ -99,10 +110,36 @@ public class Monster_Health : MonoBehaviour, IDamageable, IFireStatusReceiver
         }
 
         nowHealth = Mathf.Max(0f, nowHealth - damage);
+        ShowDamageText(damage, isCritical);
         if (nowHealth <= 0f)
         {
             Die();
         }
+    }
+
+    private void ShowDamageText(float damage, bool isCritical)
+    {
+        if (DamageTextPooling.instance == null)
+        {
+            return;
+        }
+
+        GameObject damageTextObject = DamageTextPooling.instance.Get(damageTextPoolIndex);
+        if (damageTextObject == null)
+        {
+            return;
+        }
+
+        Transform pivot = damageTextPivot != null ? damageTextPivot : transform;
+        damageTextObject.transform.position = pivot.position;
+
+        DamageText damageText = damageTextObject.GetComponentInChildren<DamageText>(true);
+        if (damageText == null)
+        {
+            return;
+        }
+
+        damageText.InitText(damage, isCritical);
     }
 
     private System.Collections.IEnumerator BurnRoutine(int damagePerTick, float duration, float tickInterval)
@@ -192,5 +229,16 @@ public class Monster_Health : MonoBehaviour, IDamageable, IFireStatusReceiver
         }
 
         return deadEffectScale;
+    }
+
+    private void CacheDamageTextPivot()
+    {
+        if (damageTextPivot != null)
+        {
+            return;
+        }
+
+        Transform pivot = transform.Find("DamageTextPivot");
+        damageTextPivot = pivot != null ? pivot : transform;
     }
 }

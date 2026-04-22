@@ -15,7 +15,8 @@ MonoBehaviour:
   <Prefab>k__BackingField: {fileID: 3585195245759977166, guid: d9b9da22c22a1475fa102c0c307cf3cc, type: 3}
   <FireInterval>k__BackingField: 2.3
   <Speed>k__BackingField: 8
-  <Damage>k__BackingField: 20
+  <AttackCoefficient>k__BackingField: 150
+  <CanCritical>k__BackingField: 1
   <Penetration>k__BackingField: 100
   <LifeTime>k__BackingField: 3
   <InitialPoolSize>k__BackingField: 8

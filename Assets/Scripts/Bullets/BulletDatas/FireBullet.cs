@@ -13,6 +13,7 @@ public class FireBullet : MonoBehaviour, IPoolableBullet
     BulletsPolling ownerPool;
     Vector2 moveDirection = Vector2.up;
     Transform ownerRoot;
+    DamageContext damageContext;
     float remainingLifetime;
     int remainingPenetration;
     bool isInitialized;
@@ -34,6 +35,7 @@ public class FireBullet : MonoBehaviour, IPoolableBullet
 
     public void Initialize(
         BulletData bulletData,
+        DamageContext bulletDamageContext,
         Vector3 position,
         Vector2 direction,
         BulletsPolling pool,
@@ -41,6 +43,7 @@ public class FireBullet : MonoBehaviour, IPoolableBullet
     {
         ConfigurePool(pool, bulletData);
 
+        damageContext = bulletDamageContext;
         ownerRoot = spawnOwnerRoot;
         transform.position = position;
         SetDirection(direction);
@@ -94,7 +97,7 @@ public class FireBullet : MonoBehaviour, IPoolableBullet
             return false;
         }
 
-        damageable.TakeDamage(Data.Damage);
+        damageable.TakeDamage(damageContext);
 
         IFireStatusReceiver fireStatusReceiver = other.GetComponentInParent<IFireStatusReceiver>();
         fireStatusReceiver?.ApplyBurn(
@@ -152,6 +155,7 @@ public class FireBullet : MonoBehaviour, IPoolableBullet
         }
 
         isInitialized = false;
+        damageContext = default;
         ownerRoot = null;
         remainingPenetration = 0;
 

@@ -9,6 +9,7 @@ public interface IPoolableBullet
     void ConfigurePool(BulletsPolling pool, BulletData bulletData);
     void Initialize(
         BulletData bulletData,
+        DamageContext damageContext,
         Vector3 position,
         Vector2 direction,
         BulletsPolling pool,

@@ -6,7 +6,7 @@ using UnityEngine.UI;
 public class BulletManager : MonoBehaviour
 {
     static readonly int AttackTriggerHash = Animator.StringToHash("Attack");
-    const int BulletSpawnDelayFrames = 1;
+    const int BulletSpawnDelayFrames = 5;
 
     [Serializable]
     public class BulletSlot
@@ -50,11 +50,13 @@ public class BulletManager : MonoBehaviour
     struct PendingBulletSpawn
     {
         public BulletData BulletData { get; }
+        public DamageContext DamageContext { get; }
         public int TargetFrame { get; }
 
-        public PendingBulletSpawn(BulletData bulletData, int targetFrame)
+        public PendingBulletSpawn(BulletData bulletData, DamageContext damageContext, int targetFrame)
         {
             BulletData = bulletData;
+            DamageContext = damageContext;
             TargetFrame = targetFrame;
         }
     }
@@ -63,6 +65,7 @@ public class BulletManager : MonoBehaviour
     [SerializeField] Transform muzzle;
     [SerializeField] Transform ownerRoot;
     [SerializeField] Animator attackAnimator;
+    [SerializeField] HeroFinalStatus heroFinalStatus;
     [SerializeField] float attackSpeedMultiplier = 1f;
     [SerializeField] List<BulletSlot> bulletSlots = new();
 
@@ -70,6 +73,8 @@ public class BulletManager : MonoBehaviour
 
     void Awake()
     {
+        CacheHeroFinalStatus();
+
         if (attackAnimator != null)
         {
             return;
@@ -84,6 +89,16 @@ public class BulletManager : MonoBehaviour
         BindToggleEvents();
     }
 
+    void Reset()
+    {
+        CacheHeroFinalStatus();
+    }
+
+    void OnValidate()
+    {
+        CacheHeroFinalStatus();
+    }
+
     void Update()
     {
         if (bulletsPolling == null)
@@ -94,6 +109,7 @@ public class BulletManager : MonoBehaviour
         ProcessPendingBulletSpawns();
 
         float currentTime = Time.time;
+        Transform bulletOwnerRoot = ownerRoot != null ? ownerRoot : transform.root;
         bool hasTriggeredAttack = false;
 
         foreach (BulletSlot bulletSlot in bulletSlots)
@@ -104,8 +120,10 @@ public class BulletManager : MonoBehaviour
             }
 
             bulletSlot.ScheduleNextFire(currentTime, attackSpeedMultiplier);
+            DamageContext damageContext = DamageCalculator.Build(heroFinalStatus, bulletSlot.BulletData, bulletOwnerRoot);
             pendingBulletSpawns.Enqueue(new PendingBulletSpawn(
                 bulletSlot.BulletData,
+                damageContext,
                 Time.frameCount + BulletSpawnDelayFrames));
             hasTriggeredAttack = true;
         }
@@ -136,6 +154,7 @@ public class BulletManager : MonoBehaviour
 
             bulletsPolling.Spawn(
                 pendingSpawn.BulletData,
+                pendingSpawn.DamageContext,
                 fireTransform.position,
                 fireTransform.up,
                 bulletOwnerRoot);
@@ -220,5 +239,19 @@ public class BulletManager : MonoBehaviour
         }
 
         return null;
+    }
+
+    void CacheHeroFinalStatus()
+    {
+        if (heroFinalStatus != null)
+        {
+            return;
+        }
+
+        heroFinalStatus = GetComponentInParent<HeroFinalStatus>();
+        if (heroFinalStatus == null)
+        {
+            heroFinalStatus = FindFirstObjectByType<HeroFinalStatus>();
+        }
     }
 }

@@ -6,7 +6,12 @@ public class BulletsPolling : MonoBehaviour
     readonly Dictionary<BulletData, Queue<IPoolableBullet>> availableBullets = new();
     readonly Dictionary<BulletData, Transform> poolRoots = new();
 
-    public IPoolableBullet Spawn(BulletData bulletData, Vector3 position, Vector2 direction, Transform ownerRoot = null)
+    public IPoolableBullet Spawn(
+        BulletData bulletData,
+        DamageContext damageContext,
+        Vector3 position,
+        Vector2 direction,
+        Transform ownerRoot = null)
     {
         if (!IsValid(bulletData))
         {
@@ -21,7 +26,7 @@ public class BulletsPolling : MonoBehaviour
         }
 
         bullet.BulletObject.SetActive(true);
-        bullet.Initialize(bulletData, position, direction, this, ownerRoot);
+        bullet.Initialize(bulletData, damageContext, position, direction, this, ownerRoot);
         return bullet;
     }
 
