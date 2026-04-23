@@ -13,14 +13,28 @@ public class BulletManager : MonoBehaviour
     {
         [SerializeField] BulletData bulletData;
         [SerializeField] bool isEnabled;
+        [SerializeField] MonoBehaviour skillControllerComponent;
 
         float nextFireTime;
+        IBulletSkillController cachedSkillController;
 
         public BulletData BulletData => bulletData;
         public bool IsEnabled
         {
             get => isEnabled;
             set => isEnabled = value;
+        }
+        public IBulletSkillController SkillController
+        {
+            get
+            {
+                if (cachedSkillController == null && skillControllerComponent != null)
+                {
+                    cachedSkillController = skillControllerComponent as IBulletSkillController;
+                }
+
+                return cachedSkillController;
+            }
         }
 
         public BulletSlot(BulletData bulletData, bool isEnabled)
@@ -44,6 +58,12 @@ public class BulletManager : MonoBehaviour
         public void ResetFireTimer(float currentTime)
         {
             nextFireTime = currentTime;
+        }
+
+        public void SetSkillController(IBulletSkillController skillController)
+        {
+            cachedSkillController = skillController;
+            skillControllerComponent = skillController as MonoBehaviour;
         }
     }
 
@@ -74,6 +94,7 @@ public class BulletManager : MonoBehaviour
     void Awake()
     {
         CacheHeroFinalStatus();
+        ResolveSkillControllers();
 
         if (attackAnimator != null)
         {
@@ -87,16 +108,19 @@ public class BulletManager : MonoBehaviour
     void Start()
     {
         BindToggleEvents();
+        SyncSkillControllerStates();
     }
 
     void Reset()
     {
         CacheHeroFinalStatus();
+        ResolveSkillControllers();
     }
 
     void OnValidate()
     {
         CacheHeroFinalStatus();
+        ResolveSkillControllers();
     }
 
     void Update()
@@ -114,7 +138,17 @@ public class BulletManager : MonoBehaviour
 
         foreach (BulletSlot bulletSlot in bulletSlots)
         {
-            if (bulletSlot == null || !bulletSlot.IsEnabled || bulletSlot.BulletData == null || !bulletSlot.CanFire(currentTime))
+            if (bulletSlot == null || !bulletSlot.IsEnabled || bulletSlot.BulletData == null)
+            {
+                continue;
+            }
+
+            if (bulletSlot.SkillController != null)
+            {
+                continue;
+            }
+
+            if (!bulletSlot.CanFire(currentTime))
             {
                 continue;
             }
@@ -202,7 +236,11 @@ public class BulletManager : MonoBehaviour
         if (bulletSlot != null)
         {
             bulletSlot.IsEnabled = isEnabled;
-            if (isEnabled)
+            if (bulletSlot.SkillController != null)
+            {
+                bulletSlot.SkillController.SetSkillEnabled(isEnabled);
+            }
+            else if (isEnabled)
             {
                 bulletSlot.ResetFireTimer(Time.time);
             }
@@ -252,6 +290,57 @@ public class BulletManager : MonoBehaviour
         if (heroFinalStatus == null)
         {
             heroFinalStatus = FindFirstObjectByType<HeroFinalStatus>();
+        }
+    }
+
+    void SyncSkillControllerStates()
+    {
+        foreach (BulletSlot bulletSlot in bulletSlots)
+        {
+            if (bulletSlot?.SkillController == null)
+            {
+                continue;
+            }
+
+            bulletSlot.SkillController.SetSkillEnabled(bulletSlot.IsEnabled);
+        }
+    }
+
+    void ResolveSkillControllers()
+    {
+        MonoBehaviour[] behaviours = FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None);
+
+        foreach (BulletSlot bulletSlot in bulletSlots)
+        {
+            if (bulletSlot?.BulletData == null)
+            {
+                continue;
+            }
+
+            if (bulletSlot.SkillController != null &&
+                bulletSlot.SkillController.BulletData == bulletSlot.BulletData)
+            {
+                continue;
+            }
+
+            IBulletSkillController matchedController = null;
+            foreach (MonoBehaviour behaviour in behaviours)
+            {
+                if (behaviour is not IBulletSkillController skillController)
+                {
+                    continue;
+                }
+
+                if (skillController.BulletData != bulletSlot.BulletData)
+                {
+                    continue;
+                }
+
+                matchedController = skillController;
+                break;
+            }
+
+            bulletSlot.SetSkillController(matchedController);
         }
     }
 }

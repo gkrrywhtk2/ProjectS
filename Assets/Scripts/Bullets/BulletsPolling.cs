@@ -11,7 +11,8 @@ public class BulletsPolling : MonoBehaviour
         DamageContext damageContext,
         Vector3 position,
         Vector2 direction,
-        Transform ownerRoot = null)
+        Transform ownerRoot = null,
+        BulletRuntimeData runtimeData = default)
     {
         if (!IsValid(bulletData))
         {
@@ -26,7 +27,7 @@ public class BulletsPolling : MonoBehaviour
         }
 
         bullet.BulletObject.SetActive(true);
-        bullet.Initialize(bulletData, damageContext, position, direction, this, ownerRoot);
+        bullet.Initialize(bulletData, damageContext, runtimeData, position, direction, this, ownerRoot);
         return bullet;
     }
 

@@ -11,6 +11,7 @@ public class NormalBullet : MonoBehaviour, IPoolableBullet
     DamageContext damageContext;
     float remainingLifetime;
     int remainingPenetration;
+    float runtimeSpeed;
     bool isInitialized;
 
     public BulletData Data { get; private set; }
@@ -31,6 +32,7 @@ public class NormalBullet : MonoBehaviour, IPoolableBullet
     public void Initialize(
         BulletData bulletData,
         DamageContext bulletDamageContext,
+        BulletRuntimeData runtimeData,
         Vector3 position,
         Vector2 direction,
         BulletsPolling pool,
@@ -43,14 +45,15 @@ public class NormalBullet : MonoBehaviour, IPoolableBullet
         transform.position = position;
         SetDirection(direction);
 
-        remainingLifetime = Data != null ? Data.LifeTime : 0f;
-        remainingPenetration = Data != null ? Mathf.Max(1, Data.Penetration) : 1;
+        runtimeSpeed = runtimeData.ResolveSpeed(Data);
+        remainingLifetime = runtimeData.ResolveLifeTime(Data);
+        remainingPenetration = runtimeData.ResolvePenetration(Data);
         isInitialized = true;
 
         if (cachedRigidbody != null)
         {
             cachedRigidbody.simulated = true;
-            cachedRigidbody.linearVelocity = moveDirection * Data.Speed;
+            cachedRigidbody.linearVelocity = moveDirection * runtimeSpeed;
             cachedRigidbody.angularVelocity = 0f;
         }
     }
@@ -64,7 +67,7 @@ public class NormalBullet : MonoBehaviour, IPoolableBullet
 
         if (cachedRigidbody == null)
         {
-            transform.position += (Vector3)(moveDirection * Data.Speed * Time.deltaTime);
+            transform.position += (Vector3)(moveDirection * runtimeSpeed * Time.deltaTime);
         }
 
         remainingLifetime -= Time.deltaTime;
@@ -146,6 +149,7 @@ public class NormalBullet : MonoBehaviour, IPoolableBullet
         damageContext = default;
         ownerRoot = null;
         remainingPenetration = 0;
+        runtimeSpeed = 0f;
 
         if (cachedRigidbody != null)
         {

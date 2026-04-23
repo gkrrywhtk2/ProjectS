@@ -2243,6 +2243,52 @@ Transform:
   m_Children: []
   m_Father: {fileID: 54107883}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &682140854
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 682140855}
+  - component: {fileID: 682140856}
+  m_Layer: 0
+  m_Name: SkillController
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &682140855
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 682140854}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 695286112}
+  m_Father: {fileID: 1525722497}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &682140856
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 682140854}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 57e453a53f0440868b0b2f8e112069fc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SkillTraitManager
+  runtimeSkillTraits: []
 --- !u!1 &691055974
 GameObject:
   m_ObjectHideFlags: 0
@@ -2380,6 +2426,85 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 691055974}
   m_CullTransparentMesh: 1
+--- !u!1 &695286111
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 695286112}
+  - component: {fileID: 695286113}
+  - component: {fileID: 695286114}
+  m_Layer: 0
+  m_Name: NormalBullet
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &695286112
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 695286111}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 682140855}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &695286113
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 695286111}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4ca78e2ee86604e9db73cbe661eecede, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NormalBulletUpgradeManager
+  skillTraitManager: {fileID: 682140856}
+  targetBulletData: {fileID: 11400000, guid: ca405d8b2a53f4155aa7a43e8d822f5d, type: 2}
+  targetSkillController: {fileID: 695286114}
+  traitDefinitions:
+  - traitType: 0
+    startLevel: 0
+    bonusPercentPerLevel: 40
+  - traitType: 1
+    startLevel: 0
+    bonusPercentPerLevel: 30
+--- !u!114 &695286114
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 695286111}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a19a999ee094733ad65a93212ec28aa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NormalBulletSkillController
+  bulletData: {fileID: 11400000, guid: ca405d8b2a53f4155aa7a43e8d822f5d, type: 2}
+  bulletsPolling: {fileID: 1808877504}
+  muzzle: {fileID: 680825471}
+  ownerRoot: {fileID: 0}
+  attackAnimator: {fileID: 54107881}
+  heroFinalStatus: {fileID: 54107886}
+  normalBulletUpgradeManager: {fileID: 695286113}
+  projectileSpeed: 20
+  projectileLifeTime: 3
+  projectilePenetration: 1
+  attackPowerMultiplier: 1
+  attackSpeedMultiplier: 1
 --- !u!1 &812970794
 GameObject:
   m_ObjectHideFlags: 0
@@ -4654,8 +4779,10 @@ MonoBehaviour:
   bulletSlots:
   - bulletData: {fileID: 11400000, guid: ca405d8b2a53f4155aa7a43e8d822f5d, type: 2}
     isEnabled: 0
+    skillControllerComponent: {fileID: 695286114}
   - bulletData: {fileID: 11400000, guid: 405e713dadde045af8f6d957ece1432d, type: 2}
     isEnabled: 0
+    skillControllerComponent: {fileID: 0}
 --- !u!1 &1413242433
 GameObject:
   m_ObjectHideFlags: 0
@@ -4962,6 +5089,7 @@ Transform:
   - {fileID: 1673826499}
   - {fileID: 252612377}
   - {fileID: 605444418}
+  - {fileID: 682140855}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1531769124

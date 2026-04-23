@@ -2,14 +2,19 @@ using UnityEngine;
 
 public static class DamageCalculator
 {
-    public static DamageContext Build(HeroFinalStatus heroFinalStatus, BulletData bulletData, Transform attackerRoot)
+    public static DamageContext Build(
+        HeroFinalStatus heroFinalStatus,
+        BulletData bulletData,
+        Transform attackerRoot,
+        float attackPowerMultiplier = 1f)
     {
         if (heroFinalStatus == null || bulletData == null)
         {
             return default;
         }
 
-        float baseDamage = heroFinalStatus.AttackPower * (bulletData.AttackCoefficient / 100f);
+        float clampedAttackPowerMultiplier = Mathf.Max(0f, attackPowerMultiplier);
+        float baseDamage = heroFinalStatus.AttackPower * (bulletData.AttackCoefficient / 100f) * clampedAttackPowerMultiplier;
 
         bool canCritical = bulletData.CanCritical;
         float criticalChance = canCritical ? heroFinalStatus.CriticalChance : 0f;

@@ -10,6 +10,7 @@ public interface IPoolableBullet
     void Initialize(
         BulletData bulletData,
         DamageContext damageContext,
+        BulletRuntimeData runtimeData,
         Vector3 position,
         Vector2 direction,
         BulletsPolling pool,
