@@ -4,6 +4,7 @@ public readonly struct DamageContext
 {
     public BulletData SourceBulletData { get; }
     public Transform AttackerRoot { get; }
+    public float AttackerAttackPower { get; }
     public float BaseDamage { get; }
     public int FinalDamage { get; }
     public bool CanCritical { get; }
@@ -14,6 +15,7 @@ public readonly struct DamageContext
     public DamageContext(
         BulletData sourceBulletData,
         Transform attackerRoot,
+        float attackerAttackPower,
         float baseDamage,
         int finalDamage,
         bool canCritical,
@@ -23,6 +25,7 @@ public readonly struct DamageContext
     {
         SourceBulletData = sourceBulletData;
         AttackerRoot = attackerRoot;
+        AttackerAttackPower = Mathf.Max(0f, attackerAttackPower);
         BaseDamage = baseDamage;
         FinalDamage = finalDamage;
         CanCritical = canCritical;

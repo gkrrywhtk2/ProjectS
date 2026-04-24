@@ -26,6 +26,7 @@ public static class DamageCalculator
         return new DamageContext(
             bulletData,
             attackerRoot,
+            heroFinalStatus.AttackPower * clampedAttackPowerMultiplier,
             baseDamage,
             finalDamage,
             canCritical,

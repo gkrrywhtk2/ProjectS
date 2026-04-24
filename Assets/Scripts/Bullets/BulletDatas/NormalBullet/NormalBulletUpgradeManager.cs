@@ -13,6 +13,7 @@ public enum NormalBulletTraitType
 public struct NormalBulletTraitLevelEffect
 {
     [SerializeField, Range(0, 5)] int level;
+    [SerializeField] TraitPresentationData presentation;
     [SerializeField] float attackPowerBonusPercent;
     [SerializeField] float attackSpeedBonusPercent;
     [SerializeField] float projectileSpeedFlat;
@@ -24,6 +25,7 @@ public struct NormalBulletTraitLevelEffect
     [SerializeField] int shockwaveDamage;
 
     public int Level => level;
+    public TraitPresentationData Presentation => presentation;
     public float AttackPowerBonusPercent => attackPowerBonusPercent;
     public float AttackSpeedBonusPercent => attackSpeedBonusPercent;
     public float ProjectileSpeedFlat => projectileSpeedFlat;

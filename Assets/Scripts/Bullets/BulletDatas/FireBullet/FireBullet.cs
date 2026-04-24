@@ -4,11 +4,6 @@ public class FireBullet : MonoBehaviour, IPoolableBullet
 {
     const float MinDirectionSqrMagnitude = 0.0001f;
 
-    [Header("Burn Settings")]
-    [SerializeField] int burnDamage = 1;
-    [SerializeField] float burnDuration = 2f;
-    [SerializeField] float burnTickInterval = 0.5f;
-
     Rigidbody2D cachedRigidbody;
     BulletsPolling ownerPool;
     Vector2 moveDirection = Vector2.up;
@@ -17,6 +12,7 @@ public class FireBullet : MonoBehaviour, IPoolableBullet
     float remainingLifetime;
     int remainingPenetration;
     float runtimeSpeed;
+    FireBulletBurnRuntimeData runtimeBurnData;
     bool isInitialized;
 
     public BulletData Data { get; private set; }
@@ -102,13 +98,21 @@ public class FireBullet : MonoBehaviour, IPoolableBullet
 
         damageable.TakeDamage(damageContext);
 
-        IFireStatusReceiver fireStatusReceiver = other.GetComponentInParent<IFireStatusReceiver>();
-        fireStatusReceiver?.ApplyBurn(
-            burnDamage,
-            burnDuration,
-            burnTickInterval);
+        if (runtimeBurnData.EnableBurnEffect)
+        {
+            IFireStatusReceiver fireStatusReceiver = other.GetComponentInParent<IFireStatusReceiver>();
+            fireStatusReceiver?.ApplyBurn(
+                runtimeBurnData.ResolveBurnDamage(damageContext.AttackerAttackPower),
+                runtimeBurnData.BurnDuration,
+                runtimeBurnData.BurnTickInterval);
+        }
 
         return true;
+    }
+
+    public void SetRuntimeBurnData(FireBulletBurnRuntimeData burnRuntimeData)
+    {
+        runtimeBurnData = burnRuntimeData;
     }
 
     void TryImpact(Collider2D other)
@@ -162,6 +166,7 @@ public class FireBullet : MonoBehaviour, IPoolableBullet
         ownerRoot = null;
         remainingPenetration = 0;
         runtimeSpeed = 0f;
+        runtimeBurnData = new FireBulletBurnRuntimeData(false, 0f, 0f, 0.5f);
 
         if (cachedRigidbody != null)
         {
@@ -171,5 +176,10 @@ public class FireBullet : MonoBehaviour, IPoolableBullet
         }
 
         ownerPool?.Release(this);
+    }
+
+    void OnEnable()
+    {
+        runtimeBurnData = new FireBulletBurnRuntimeData(false, 0f, 0f, 0.5f);
     }
 }
