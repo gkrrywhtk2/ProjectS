@@ -944,6 +944,50 @@ MonoBehaviour:
   monsterSpawner: {fileID: 1917481489}
   defaultSpawnMonsterIndex: 1
   autoSpawnInterval: 5
+--- !u!1 &264669716
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 264669717}
+  - component: {fileID: 264669718}
+  m_Layer: 0
+  m_Name: SkillEffectPooling
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &264669717
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 264669716}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 339319854}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &264669718
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 264669716}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 204f9b2b1e36a45d28bdef6fe6b54d4c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BulletEffectPooling
 --- !u!1001 &306886336
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1165,6 +1209,7 @@ Transform:
   - {fileID: 1808877503}
   - {fileID: 2115533967}
   - {fileID: 112760989}
+  - {fileID: 264669717}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &364199491
@@ -1382,9 +1427,9 @@ RectTransform:
   - {fileID: 1723579012}
   m_Father: {fileID: 568853405}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 79.09, y: -70.130005}
   m_SizeDelta: {x: 158.18, y: 140.26001}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &440196604
@@ -2490,6 +2535,17 @@ MonoBehaviour:
     startLevel: 0
     levelEffects:
     - level: 0
+      presentation:
+        iconId: 
+        presentationType: 0
+        title:
+          key: 
+          arguments: []
+        description:
+          key: 
+          arguments: []
+        highlightValue: 
+        isUnlockLevel: 0
       attackPowerBonusPercent: 0
       attackSpeedBonusPercent: 0
       projectileSpeedFlat: 0
@@ -2500,6 +2556,17 @@ MonoBehaviour:
       shockwaveRadius: 0
       shockwaveDamage: 0
     - level: 1
+      presentation:
+        iconId: 
+        presentationType: 0
+        title:
+          key: 
+          arguments: []
+        description:
+          key: 
+          arguments: []
+        highlightValue: 
+        isUnlockLevel: 0
       attackPowerBonusPercent: 40
       attackSpeedBonusPercent: 0
       projectileSpeedFlat: 0
@@ -2510,6 +2577,17 @@ MonoBehaviour:
       shockwaveRadius: 0
       shockwaveDamage: 0
     - level: 2
+      presentation:
+        iconId: 
+        presentationType: 0
+        title:
+          key: 
+          arguments: []
+        description:
+          key: 
+          arguments: []
+        highlightValue: 
+        isUnlockLevel: 0
       attackPowerBonusPercent: 80
       attackSpeedBonusPercent: 0
       projectileSpeedFlat: 0
@@ -2520,6 +2598,17 @@ MonoBehaviour:
       shockwaveRadius: 0
       shockwaveDamage: 0
     - level: 3
+      presentation:
+        iconId: 
+        presentationType: 0
+        title:
+          key: 
+          arguments: []
+        description:
+          key: 
+          arguments: []
+        highlightValue: 
+        isUnlockLevel: 0
       attackPowerBonusPercent: 120
       attackSpeedBonusPercent: 0
       projectileSpeedFlat: 0
@@ -2530,6 +2619,17 @@ MonoBehaviour:
       shockwaveRadius: 0
       shockwaveDamage: 0
     - level: 4
+      presentation:
+        iconId: 
+        presentationType: 0
+        title:
+          key: 
+          arguments: []
+        description:
+          key: 
+          arguments: []
+        highlightValue: 
+        isUnlockLevel: 0
       attackPowerBonusPercent: 160
       attackSpeedBonusPercent: 0
       projectileSpeedFlat: 0
@@ -2540,6 +2640,17 @@ MonoBehaviour:
       shockwaveRadius: 0
       shockwaveDamage: 0
     - level: 5
+      presentation:
+        iconId: 
+        presentationType: 0
+        title:
+          key: 
+          arguments: []
+        description:
+          key: 
+          arguments: []
+        highlightValue: 
+        isUnlockLevel: 0
       attackPowerBonusPercent: 200
       attackSpeedBonusPercent: 0
       projectileSpeedFlat: 0
@@ -2553,6 +2664,17 @@ MonoBehaviour:
     startLevel: 0
     levelEffects:
     - level: 0
+      presentation:
+        iconId: 
+        presentationType: 0
+        title:
+          key: 
+          arguments: []
+        description:
+          key: 
+          arguments: []
+        highlightValue: 
+        isUnlockLevel: 0
       attackPowerBonusPercent: 0
       attackSpeedBonusPercent: 0
       projectileSpeedFlat: 0
@@ -2563,6 +2685,17 @@ MonoBehaviour:
       shockwaveRadius: 0
       shockwaveDamage: 0
     - level: 1
+      presentation:
+        iconId: 
+        presentationType: 0
+        title:
+          key: 
+          arguments: []
+        description:
+          key: 
+          arguments: []
+        highlightValue: 
+        isUnlockLevel: 0
       attackPowerBonusPercent: 0
       attackSpeedBonusPercent: 30
       projectileSpeedFlat: 0
@@ -2573,6 +2706,17 @@ MonoBehaviour:
       shockwaveRadius: 0
       shockwaveDamage: 0
     - level: 2
+      presentation:
+        iconId: 
+        presentationType: 0
+        title:
+          key: 
+          arguments: []
+        description:
+          key: 
+          arguments: []
+        highlightValue: 
+        isUnlockLevel: 0
       attackPowerBonusPercent: 0
       attackSpeedBonusPercent: 60
       projectileSpeedFlat: 0
@@ -2583,6 +2727,17 @@ MonoBehaviour:
       shockwaveRadius: 0
       shockwaveDamage: 0
     - level: 3
+      presentation:
+        iconId: 
+        presentationType: 0
+        title:
+          key: 
+          arguments: []
+        description:
+          key: 
+          arguments: []
+        highlightValue: 
+        isUnlockLevel: 0
       attackPowerBonusPercent: 0
       attackSpeedBonusPercent: 90
       projectileSpeedFlat: 0
@@ -2593,6 +2748,17 @@ MonoBehaviour:
       shockwaveRadius: 0
       shockwaveDamage: 0
     - level: 4
+      presentation:
+        iconId: 
+        presentationType: 0
+        title:
+          key: 
+          arguments: []
+        description:
+          key: 
+          arguments: []
+        highlightValue: 
+        isUnlockLevel: 0
       attackPowerBonusPercent: 0
       attackSpeedBonusPercent: 120
       projectileSpeedFlat: 0
@@ -2603,6 +2769,17 @@ MonoBehaviour:
       shockwaveRadius: 0
       shockwaveDamage: 0
     - level: 5
+      presentation:
+        iconId: 
+        presentationType: 0
+        title:
+          key: 
+          arguments: []
+        description:
+          key: 
+          arguments: []
+        highlightValue: 
+        isUnlockLevel: 0
       attackPowerBonusPercent: 0
       attackSpeedBonusPercent: 150
       projectileSpeedFlat: 0
@@ -2616,6 +2793,17 @@ MonoBehaviour:
     startLevel: 0
     levelEffects:
     - level: 0
+      presentation:
+        iconId: 
+        presentationType: 0
+        title:
+          key: 
+          arguments: []
+        description:
+          key: 
+          arguments: []
+        highlightValue: 
+        isUnlockLevel: 0
       attackPowerBonusPercent: 0
       attackSpeedBonusPercent: 0
       projectileSpeedFlat: 0
@@ -2626,6 +2814,17 @@ MonoBehaviour:
       shockwaveRadius: 0
       shockwaveDamage: 0
     - level: 1
+      presentation:
+        iconId: 
+        presentationType: 0
+        title:
+          key: 
+          arguments: []
+        description:
+          key: 
+          arguments: []
+        highlightValue: 
+        isUnlockLevel: 0
       attackPowerBonusPercent: 0
       attackSpeedBonusPercent: 0
       projectileSpeedFlat: 0
@@ -2636,6 +2835,17 @@ MonoBehaviour:
       shockwaveRadius: 0
       shockwaveDamage: 0
     - level: 2
+      presentation:
+        iconId: 
+        presentationType: 0
+        title:
+          key: 
+          arguments: []
+        description:
+          key: 
+          arguments: []
+        highlightValue: 
+        isUnlockLevel: 0
       attackPowerBonusPercent: 0
       attackSpeedBonusPercent: 0
       projectileSpeedFlat: 0
@@ -2646,6 +2856,17 @@ MonoBehaviour:
       shockwaveRadius: 0
       shockwaveDamage: 0
     - level: 3
+      presentation:
+        iconId: 
+        presentationType: 0
+        title:
+          key: 
+          arguments: []
+        description:
+          key: 
+          arguments: []
+        highlightValue: 
+        isUnlockLevel: 0
       attackPowerBonusPercent: 0
       attackSpeedBonusPercent: 0
       projectileSpeedFlat: 0
@@ -2656,6 +2877,17 @@ MonoBehaviour:
       shockwaveRadius: 0
       shockwaveDamage: 0
     - level: 4
+      presentation:
+        iconId: 
+        presentationType: 0
+        title:
+          key: 
+          arguments: []
+        description:
+          key: 
+          arguments: []
+        highlightValue: 
+        isUnlockLevel: 0
       attackPowerBonusPercent: 0
       attackSpeedBonusPercent: 0
       projectileSpeedFlat: 0
@@ -2666,6 +2898,17 @@ MonoBehaviour:
       shockwaveRadius: 0
       shockwaveDamage: 0
     - level: 5
+      presentation:
+        iconId: 
+        presentationType: 0
+        title:
+          key: 
+          arguments: []
+        description:
+          key: 
+          arguments: []
+        highlightValue: 
+        isUnlockLevel: 0
       attackPowerBonusPercent: 0
       attackSpeedBonusPercent: 0
       projectileSpeedFlat: 0
@@ -2694,6 +2937,7 @@ MonoBehaviour:
   attackAnimator: {fileID: 54107881}
   heroFinalStatus: {fileID: 54107886}
   normalBulletUpgradeManager: {fileID: 695286113}
+  impactEffectPrefab: {fileID: 1374017143869595556, guid: cc4ecb11ad4e14887b71b9a6cb6d16f2, type: 3}
   runtimeStats:
     attackPowerBonusPercent: 0
     attackSpeedBonusPercent: 0
@@ -5408,9 +5652,9 @@ RectTransform:
   - {fileID: 1218814734}
   m_Father: {fileID: 950058155}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 79.09, y: -240.39001}
   m_SizeDelta: {x: 158.18, y: 140.26001}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1576587733
@@ -6500,22 +6744,28 @@ MonoBehaviour:
   attackAnimator: {fileID: 54107881}
   heroFinalStatus: {fileID: 54107886}
   fireBulletUpgradeManager: {fileID: 1977478958}
+  fireBulletShockWavePrefab: {fileID: 5482060535505033062, guid: b4df9c8c2afb842b781aefe86e8038dc, type: 3}
   baseBurnDamageCoefficientPercent: 10
   baseBurnDuration: 2
   baseBurnTickInterval: 0.5
+  shockWaveEffectDuration: 0.5
+  shockWaveSpawnOffset: {x: 0, y: 0.2}
   runtimeStats:
     attackPowerBonusPercent: 0
     cooldownReductionPercent: 0
-    projectileSpeed: 8
+    projectileSpeed: 15
     projectileLifeTime: 3
-    projectilePenetration: 100
+    projectilePenetration: 1
     enableBurnEffect: 0
     burnDamageCoefficientPercent: 10
     burnDuration: 2
     burnTickInterval: 0.5
-  projectileSpeed: 8
+    enableShockWave: 0
+    shockWaveRadius: 0
+    shockWaveDamageCoefficientPercent: 0
+  projectileSpeed: 15
   projectileLifeTime: 3
-  projectilePenetration: 100
+  projectilePenetration: 1
   attackPowerMultiplier: 1
   cooldownMultiplier: 1
 --- !u!114 &1977478958
@@ -6536,18 +6786,32 @@ MonoBehaviour:
   currentRuntimeStats:
     attackPowerBonusPercent: 0
     cooldownReductionPercent: 0
-    projectileSpeed: 8
+    projectileSpeed: 15
     projectileLifeTime: 3
-    projectilePenetration: 100
+    projectilePenetration: 1
     enableBurnEffect: 0
     burnDamageCoefficientPercent: 10
     burnDuration: 2
     burnTickInterval: 0.5
+    enableShockWave: 0
+    shockWaveRadius: 0
+    shockWaveDamageCoefficientPercent: 0
   traitDefinitions:
   - traitType: 0
     startLevel: 0
     levelEffects:
     - level: 0
+      presentation:
+        iconId: 
+        presentationType: 0
+        title:
+          key: 
+          arguments: []
+        description:
+          key: 
+          arguments: []
+        highlightValue: 
+        isUnlockLevel: 0
       attackPowerBonusPercent: 0
       cooldownReductionPercent: 0
       projectileSpeedFlat: 0
@@ -6557,7 +6821,21 @@ MonoBehaviour:
       burnDamageBonusPercent: 0
       burnDurationFlat: 0
       burnTickIntervalFlat: 0
+      enableShockWave: 0
+      shockWaveRadius: 0
+      shockWaveDamageCoefficientPercent: 0
     - level: 1
+      presentation:
+        iconId: 
+        presentationType: 0
+        title:
+          key: 
+          arguments: []
+        description:
+          key: 
+          arguments: []
+        highlightValue: 
+        isUnlockLevel: 0
       attackPowerBonusPercent: 40
       cooldownReductionPercent: 0
       projectileSpeedFlat: 0
@@ -6567,7 +6845,21 @@ MonoBehaviour:
       burnDamageBonusPercent: 0
       burnDurationFlat: 0
       burnTickIntervalFlat: 0
+      enableShockWave: 0
+      shockWaveRadius: 0
+      shockWaveDamageCoefficientPercent: 0
     - level: 2
+      presentation:
+        iconId: 
+        presentationType: 0
+        title:
+          key: 
+          arguments: []
+        description:
+          key: 
+          arguments: []
+        highlightValue: 
+        isUnlockLevel: 0
       attackPowerBonusPercent: 80
       cooldownReductionPercent: 0
       projectileSpeedFlat: 0
@@ -6577,7 +6869,21 @@ MonoBehaviour:
       burnDamageBonusPercent: 0
       burnDurationFlat: 0
       burnTickIntervalFlat: 0
+      enableShockWave: 0
+      shockWaveRadius: 0
+      shockWaveDamageCoefficientPercent: 0
     - level: 3
+      presentation:
+        iconId: 
+        presentationType: 0
+        title:
+          key: 
+          arguments: []
+        description:
+          key: 
+          arguments: []
+        highlightValue: 
+        isUnlockLevel: 0
       attackPowerBonusPercent: 120
       cooldownReductionPercent: 0
       projectileSpeedFlat: 0
@@ -6587,7 +6893,21 @@ MonoBehaviour:
       burnDamageBonusPercent: 0
       burnDurationFlat: 0
       burnTickIntervalFlat: 0
+      enableShockWave: 0
+      shockWaveRadius: 0
+      shockWaveDamageCoefficientPercent: 0
     - level: 4
+      presentation:
+        iconId: 
+        presentationType: 0
+        title:
+          key: 
+          arguments: []
+        description:
+          key: 
+          arguments: []
+        highlightValue: 
+        isUnlockLevel: 0
       attackPowerBonusPercent: 160
       cooldownReductionPercent: 0
       projectileSpeedFlat: 0
@@ -6597,7 +6917,21 @@ MonoBehaviour:
       burnDamageBonusPercent: 0
       burnDurationFlat: 0
       burnTickIntervalFlat: 0
+      enableShockWave: 0
+      shockWaveRadius: 0
+      shockWaveDamageCoefficientPercent: 0
     - level: 5
+      presentation:
+        iconId: 
+        presentationType: 0
+        title:
+          key: 
+          arguments: []
+        description:
+          key: 
+          arguments: []
+        highlightValue: 
+        isUnlockLevel: 0
       attackPowerBonusPercent: 200
       cooldownReductionPercent: 0
       projectileSpeedFlat: 0
@@ -6607,10 +6941,24 @@ MonoBehaviour:
       burnDamageBonusPercent: 0
       burnDurationFlat: 0
       burnTickIntervalFlat: 0
+      enableShockWave: 0
+      shockWaveRadius: 0
+      shockWaveDamageCoefficientPercent: 0
   - traitType: 1
     startLevel: 0
     levelEffects:
     - level: 0
+      presentation:
+        iconId: 
+        presentationType: 0
+        title:
+          key: 
+          arguments: []
+        description:
+          key: 
+          arguments: []
+        highlightValue: 
+        isUnlockLevel: 0
       attackPowerBonusPercent: 0
       cooldownReductionPercent: 0
       projectileSpeedFlat: 0
@@ -6620,7 +6968,21 @@ MonoBehaviour:
       burnDamageBonusPercent: 0
       burnDurationFlat: 0
       burnTickIntervalFlat: 0
+      enableShockWave: 0
+      shockWaveRadius: 0
+      shockWaveDamageCoefficientPercent: 0
     - level: 1
+      presentation:
+        iconId: 
+        presentationType: 0
+        title:
+          key: 
+          arguments: []
+        description:
+          key: 
+          arguments: []
+        highlightValue: 
+        isUnlockLevel: 0
       attackPowerBonusPercent: 0
       cooldownReductionPercent: 15
       projectileSpeedFlat: 0
@@ -6630,7 +6992,21 @@ MonoBehaviour:
       burnDamageBonusPercent: 0
       burnDurationFlat: 0
       burnTickIntervalFlat: 0
+      enableShockWave: 0
+      shockWaveRadius: 0
+      shockWaveDamageCoefficientPercent: 0
     - level: 2
+      presentation:
+        iconId: 
+        presentationType: 0
+        title:
+          key: 
+          arguments: []
+        description:
+          key: 
+          arguments: []
+        highlightValue: 
+        isUnlockLevel: 0
       attackPowerBonusPercent: 0
       cooldownReductionPercent: 30
       projectileSpeedFlat: 0
@@ -6640,7 +7016,21 @@ MonoBehaviour:
       burnDamageBonusPercent: 0
       burnDurationFlat: 0
       burnTickIntervalFlat: 0
+      enableShockWave: 0
+      shockWaveRadius: 0
+      shockWaveDamageCoefficientPercent: 0
     - level: 3
+      presentation:
+        iconId: 
+        presentationType: 0
+        title:
+          key: 
+          arguments: []
+        description:
+          key: 
+          arguments: []
+        highlightValue: 
+        isUnlockLevel: 0
       attackPowerBonusPercent: 0
       cooldownReductionPercent: 45
       projectileSpeedFlat: 0
@@ -6650,7 +7040,21 @@ MonoBehaviour:
       burnDamageBonusPercent: 0
       burnDurationFlat: 0
       burnTickIntervalFlat: 0
+      enableShockWave: 0
+      shockWaveRadius: 0
+      shockWaveDamageCoefficientPercent: 0
     - level: 4
+      presentation:
+        iconId: 
+        presentationType: 0
+        title:
+          key: 
+          arguments: []
+        description:
+          key: 
+          arguments: []
+        highlightValue: 
+        isUnlockLevel: 0
       attackPowerBonusPercent: 0
       cooldownReductionPercent: 60
       projectileSpeedFlat: 0
@@ -6660,7 +7064,21 @@ MonoBehaviour:
       burnDamageBonusPercent: 0
       burnDurationFlat: 0
       burnTickIntervalFlat: 0
+      enableShockWave: 0
+      shockWaveRadius: 0
+      shockWaveDamageCoefficientPercent: 0
     - level: 5
+      presentation:
+        iconId: 
+        presentationType: 0
+        title:
+          key: 
+          arguments: []
+        description:
+          key: 
+          arguments: []
+        highlightValue: 
+        isUnlockLevel: 0
       attackPowerBonusPercent: 0
       cooldownReductionPercent: 75
       projectileSpeedFlat: 0
@@ -6670,10 +7088,24 @@ MonoBehaviour:
       burnDamageBonusPercent: 0
       burnDurationFlat: 0
       burnTickIntervalFlat: 0
+      enableShockWave: 0
+      shockWaveRadius: 0
+      shockWaveDamageCoefficientPercent: 0
   - traitType: 2
     startLevel: 0
     levelEffects:
     - level: 0
+      presentation:
+        iconId: 
+        presentationType: 0
+        title:
+          key: 
+          arguments: []
+        description:
+          key: 
+          arguments: []
+        highlightValue: 
+        isUnlockLevel: 0
       attackPowerBonusPercent: 0
       cooldownReductionPercent: 0
       projectileSpeedFlat: 0
@@ -6683,7 +7115,21 @@ MonoBehaviour:
       burnDamageBonusPercent: 0
       burnDurationFlat: 0
       burnTickIntervalFlat: 0
+      enableShockWave: 0
+      shockWaveRadius: 0
+      shockWaveDamageCoefficientPercent: 0
     - level: 1
+      presentation:
+        iconId: 
+        presentationType: 0
+        title:
+          key: 
+          arguments: []
+        description:
+          key: 
+          arguments: []
+        highlightValue: 
+        isUnlockLevel: 0
       attackPowerBonusPercent: 0
       cooldownReductionPercent: 0
       projectileSpeedFlat: 0
@@ -6693,7 +7139,21 @@ MonoBehaviour:
       burnDamageBonusPercent: 0
       burnDurationFlat: 40
       burnTickIntervalFlat: 0
+      enableShockWave: 0
+      shockWaveRadius: 0
+      shockWaveDamageCoefficientPercent: 0
     - level: 2
+      presentation:
+        iconId: 
+        presentationType: 0
+        title:
+          key: 
+          arguments: []
+        description:
+          key: 
+          arguments: []
+        highlightValue: 
+        isUnlockLevel: 0
       attackPowerBonusPercent: 0
       cooldownReductionPercent: 0
       projectileSpeedFlat: 0
@@ -6703,7 +7163,21 @@ MonoBehaviour:
       burnDamageBonusPercent: 40
       burnDurationFlat: 0
       burnTickIntervalFlat: 0
+      enableShockWave: 0
+      shockWaveRadius: 0
+      shockWaveDamageCoefficientPercent: 0
     - level: 3
+      presentation:
+        iconId: 
+        presentationType: 0
+        title:
+          key: 
+          arguments: []
+        description:
+          key: 
+          arguments: []
+        highlightValue: 
+        isUnlockLevel: 0
       attackPowerBonusPercent: 0
       cooldownReductionPercent: 0
       projectileSpeedFlat: 0
@@ -6713,7 +7187,21 @@ MonoBehaviour:
       burnDamageBonusPercent: 40
       burnDurationFlat: 0
       burnTickIntervalFlat: 0
+      enableShockWave: 0
+      shockWaveRadius: 0
+      shockWaveDamageCoefficientPercent: 0
     - level: 4
+      presentation:
+        iconId: 
+        presentationType: 0
+        title:
+          key: 
+          arguments: []
+        description:
+          key: 
+          arguments: []
+        highlightValue: 
+        isUnlockLevel: 0
       attackPowerBonusPercent: 0
       cooldownReductionPercent: 0
       projectileSpeedFlat: 0
@@ -6723,7 +7211,21 @@ MonoBehaviour:
       burnDamageBonusPercent: 40
       burnDurationFlat: 0
       burnTickIntervalFlat: 0
+      enableShockWave: 0
+      shockWaveRadius: 0
+      shockWaveDamageCoefficientPercent: 0
     - level: 5
+      presentation:
+        iconId: 
+        presentationType: 0
+        title:
+          key: 
+          arguments: []
+        description:
+          key: 
+          arguments: []
+        highlightValue: 
+        isUnlockLevel: 0
       attackPowerBonusPercent: 0
       cooldownReductionPercent: 0
       projectileSpeedFlat: 0
@@ -6733,6 +7235,156 @@ MonoBehaviour:
       burnDamageBonusPercent: 40
       burnDurationFlat: 0
       burnTickIntervalFlat: 0
+      enableShockWave: 0
+      shockWaveRadius: 0
+      shockWaveDamageCoefficientPercent: 0
+  - traitType: 3
+    startLevel: 0
+    levelEffects:
+    - level: 0
+      presentation:
+        iconId: 
+        presentationType: 0
+        title:
+          key: 
+          arguments: []
+        description:
+          key: 
+          arguments: []
+        highlightValue: 
+        isUnlockLevel: 0
+      attackPowerBonusPercent: 0
+      cooldownReductionPercent: 0
+      projectileSpeedFlat: 0
+      projectileLifeTimeFlat: 0
+      penetrationBonus: 0
+      enableBurnEffect: 0
+      burnDamageBonusPercent: 0
+      burnDurationFlat: 0
+      burnTickIntervalFlat: 0
+      enableShockWave: 0
+      shockWaveRadius: 0
+      shockWaveDamageCoefficientPercent: 0
+    - level: 1
+      presentation:
+        iconId: 
+        presentationType: 0
+        title:
+          key: 
+          arguments: []
+        description:
+          key: 
+          arguments: []
+        highlightValue: 
+        isUnlockLevel: 0
+      attackPowerBonusPercent: 0
+      cooldownReductionPercent: 0
+      projectileSpeedFlat: 0
+      projectileLifeTimeFlat: 0
+      penetrationBonus: 0
+      enableBurnEffect: 0
+      burnDamageBonusPercent: 0
+      burnDurationFlat: 0
+      burnTickIntervalFlat: 0
+      enableShockWave: 1
+      shockWaveRadius: 0.5
+      shockWaveDamageCoefficientPercent: 40
+    - level: 2
+      presentation:
+        iconId: 
+        presentationType: 0
+        title:
+          key: 
+          arguments: []
+        description:
+          key: 
+          arguments: []
+        highlightValue: 
+        isUnlockLevel: 0
+      attackPowerBonusPercent: 0
+      cooldownReductionPercent: 0
+      projectileSpeedFlat: 0
+      projectileLifeTimeFlat: 0
+      penetrationBonus: 0
+      enableBurnEffect: 0
+      burnDamageBonusPercent: 0
+      burnDurationFlat: 0
+      burnTickIntervalFlat: 0
+      enableShockWave: 1
+      shockWaveRadius: 0.3
+      shockWaveDamageCoefficientPercent: 55
+    - level: 3
+      presentation:
+        iconId: 
+        presentationType: 0
+        title:
+          key: 
+          arguments: []
+        description:
+          key: 
+          arguments: []
+        highlightValue: 
+        isUnlockLevel: 0
+      attackPowerBonusPercent: 0
+      cooldownReductionPercent: 0
+      projectileSpeedFlat: 0
+      projectileLifeTimeFlat: 0
+      penetrationBonus: 0
+      enableBurnEffect: 0
+      burnDamageBonusPercent: 0
+      burnDurationFlat: 0
+      burnTickIntervalFlat: 0
+      enableShockWave: 1
+      shockWaveRadius: 0.3
+      shockWaveDamageCoefficientPercent: 70
+    - level: 4
+      presentation:
+        iconId: 
+        presentationType: 0
+        title:
+          key: 
+          arguments: []
+        description:
+          key: 
+          arguments: []
+        highlightValue: 
+        isUnlockLevel: 0
+      attackPowerBonusPercent: 0
+      cooldownReductionPercent: 0
+      projectileSpeedFlat: 0
+      projectileLifeTimeFlat: 0
+      penetrationBonus: 0
+      enableBurnEffect: 0
+      burnDamageBonusPercent: 0
+      burnDurationFlat: 0
+      burnTickIntervalFlat: 0
+      enableShockWave: 1
+      shockWaveRadius: 0.3
+      shockWaveDamageCoefficientPercent: 85
+    - level: 5
+      presentation:
+        iconId: 
+        presentationType: 0
+        title:
+          key: 
+          arguments: []
+        description:
+          key: 
+          arguments: []
+        highlightValue: 
+        isUnlockLevel: 0
+      attackPowerBonusPercent: 0
+      cooldownReductionPercent: 0
+      projectileSpeedFlat: 0
+      projectileLifeTimeFlat: 0
+      penetrationBonus: 0
+      enableBurnEffect: 0
+      burnDamageBonusPercent: 0
+      burnDurationFlat: 0
+      burnTickIntervalFlat: 0
+      enableShockWave: 1
+      shockWaveRadius: 0.3
+      shockWaveDamageCoefficientPercent: 100
 --- !u!1 &1995077036
 GameObject:
   m_ObjectHideFlags: 0
@@ -10001,7 +10653,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 89.57999, y: 111.382935}
+  m_AnchoredPosition: {x: 89.579956, y: 111.382935}
   m_SizeDelta: {x: 100.16, y: 93.01001}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &116439738855192836
@@ -10222,9 +10874,9 @@ RectTransform:
   - {fileID: 116439737670061186}
   m_Father: {fileID: 950058155}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 79.09, y: -70.130005}
   m_SizeDelta: {x: 158.18, y: 140.26001}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &116439738902321420
@@ -10781,7 +11433,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!1 &116439739500035148
 GameObject:
   m_ObjectHideFlags: 0
@@ -12450,10 +13102,10 @@ RectTransform:
   - {fileID: 413459032209316600}
   m_Father: {fileID: 1692189927}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 151.5}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 733.7999, y: -75}
+  m_SizeDelta: {x: 612.39996, y: 151.5}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &413459032233408875
 GameObject:
@@ -13350,10 +14002,10 @@ RectTransform:
   - {fileID: 413459032999579505}
   m_Father: {fileID: 1692189927}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 151.5}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 233.79999, y: -75}
+  m_SizeDelta: {x: 287.59998, y: 151.5}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &413459033014528075
 CanvasRenderer:
@@ -13641,7 +14293,7 @@ RectTransform:
   m_Father: {fileID: 413459032599171374}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
+  m_AnchorMax: {x: 0.279, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -14016,7 +14668,7 @@ RectTransform:
   m_Father: {fileID: 413459033246073547}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
+  m_AnchorMax: {x: 0.622, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -26545,7 +27197,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 99.377014}
+  m_AnchoredPosition: {x: 0, y: 99.37695}
   m_SizeDelta: {x: 0, y: -930.17}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &3187233949403923529

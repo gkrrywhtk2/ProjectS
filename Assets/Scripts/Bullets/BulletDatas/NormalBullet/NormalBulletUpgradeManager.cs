@@ -67,7 +67,7 @@ public struct NormalBulletTraitLevelEffect
 
 public class NormalBulletUpgradeManager : MonoBehaviour
 {
-    const string SkillId = "NormalBullet";
+    const string SkillKey = "NormalBullet";
     const int MaxTraitLevel = 5;
 
     [Serializable]
@@ -127,12 +127,12 @@ public class NormalBulletUpgradeManager : MonoBehaviour
 
     public int GetLevel(NormalBulletTraitType traitType)
     {
-        return skillTraitManager != null ? skillTraitManager.GetLevel(SkillId, (int)traitType) : 0;
+        return skillTraitManager != null ? skillTraitManager.GetLevel(SkillKey, (int)traitType) : 0;
     }
 
     public bool CanUpgrade(NormalBulletTraitType traitType)
     {
-        return skillTraitManager != null && skillTraitManager.CanUpgrade(SkillId, (int)traitType);
+        return skillTraitManager != null && skillTraitManager.CanUpgrade(SkillKey, (int)traitType);
     }
 
     public bool TryUpgrade(NormalBulletTraitType traitType)
@@ -142,7 +142,7 @@ public class NormalBulletUpgradeManager : MonoBehaviour
             return false;
         }
 
-        bool hasUpgraded = skillTraitManager.TryUpgrade(SkillId, (int)traitType);
+        bool hasUpgraded = skillTraitManager.TryUpgrade(SkillKey, (int)traitType);
         if (hasUpgraded)
         {
             RebuildRuntimeStats();
@@ -159,7 +159,7 @@ public class NormalBulletUpgradeManager : MonoBehaviour
             return false;
         }
 
-        skillTraitManager.GetUpgradeableTraitIds(SkillId, upgradeableTraitIds);
+        skillTraitManager.GetUpgradeableTraitIds(SkillKey, upgradeableTraitIds);
         if (upgradeableTraitIds.Count == 0)
         {
             return false;
@@ -189,7 +189,7 @@ public class NormalBulletUpgradeManager : MonoBehaviour
 
     public void ResetTraitsForWave()
     {
-        skillTraitManager?.ResetSkill(SkillId);
+        skillTraitManager?.ResetSkill(SkillKey);
         RebuildRuntimeStats();
     }
 
@@ -234,7 +234,7 @@ public class NormalBulletUpgradeManager : MonoBehaviour
         foreach (TraitDefinition traitDefinition in traitDefinitions)
         {
             skillTraitManager.EnsureTrait(
-                SkillId,
+                SkillKey,
                 (int)traitDefinition.TraitType,
                 traitDefinition.StartLevel,
                 MaxTraitLevel);

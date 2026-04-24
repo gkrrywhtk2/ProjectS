@@ -12,6 +12,9 @@ public struct FireBulletRuntimeStats
     [SerializeField] float burnDamageCoefficientPercent;
     [SerializeField] float burnDuration;
     [SerializeField] float burnTickInterval;
+    [SerializeField] bool enableShockWave;
+    [SerializeField] float shockWaveRadius;
+    [SerializeField] float shockWaveDamageCoefficientPercent;
 
     public float AttackPowerBonusPercent => attackPowerBonusPercent;
     public float CooldownReductionPercent => cooldownReductionPercent;
@@ -24,6 +27,9 @@ public struct FireBulletRuntimeStats
     public float BurnDamageCoefficientPercent => burnDamageCoefficientPercent;
     public float BurnDuration => burnDuration;
     public float BurnTickInterval => burnTickInterval;
+    public bool EnableShockWave => enableShockWave;
+    public float ShockWaveRadius => shockWaveRadius;
+    public float ShockWaveDamageCoefficientPercent => shockWaveDamageCoefficientPercent;
 
     public static FireBulletRuntimeStats CreateFromBulletData(
         BulletData bulletData,
@@ -41,7 +47,10 @@ public struct FireBulletRuntimeStats
             enableBurnEffect = false,
             burnDamageCoefficientPercent = Mathf.Max(0f, baseBurnDamageCoefficientPercent),
             burnDuration = Mathf.Max(0f, baseBurnDuration),
-            burnTickInterval = Mathf.Max(0.01f, baseBurnTickInterval)
+            burnTickInterval = Mathf.Max(0.01f, baseBurnTickInterval),
+            enableShockWave = false,
+            shockWaveRadius = 0f,
+            shockWaveDamageCoefficientPercent = 0f
         };
     }
 
@@ -56,5 +65,8 @@ public struct FireBulletRuntimeStats
         burnDamageCoefficientPercent = Mathf.Max(0f, burnDamageCoefficientPercent + effect.BurnDamageBonusPercent);
         burnDuration += effect.BurnDurationFlat;
         burnTickInterval = Mathf.Max(0.01f, burnTickInterval + effect.BurnTickIntervalFlat);
+        enableShockWave |= effect.EnableShockWave;
+        shockWaveRadius = Mathf.Max(0f, shockWaveRadius + effect.ShockWaveRadius);
+        shockWaveDamageCoefficientPercent = Mathf.Max(0f, shockWaveDamageCoefficientPercent + effect.ShockWaveDamageCoefficientPercent);
     }
 }

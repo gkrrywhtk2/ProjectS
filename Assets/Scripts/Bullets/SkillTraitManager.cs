@@ -66,7 +66,6 @@ public class SkillTraitManager : MonoBehaviour
     [SerializeField] List<RuntimeSkillTraitSet> runtimeSkillTraits = new();
 
     public event Action<string, int, int> TraitLevelChanged;
-
     public int GetLevel(string skillId, int traitId)
     {
         RuntimeSkillTraitLevel traitLevel = FindTraitLevel(skillId, traitId);
@@ -95,6 +94,26 @@ public class SkillTraitManager : MonoBehaviour
 
         int newLevel = traitLevel.CurrentLevel + 1;
         traitLevel.SetLevel(newLevel);
+        TraitLevelChanged?.Invoke(skillId, traitId, traitLevel.CurrentLevel);
+        return true;
+    }
+
+    public bool SetLevel(string skillId, int traitId, int level)
+    {
+        RuntimeSkillTraitLevel traitLevel = FindTraitLevel(skillId, traitId);
+        if (traitLevel == null)
+        {
+            return false;
+        }
+
+        int previousLevel = traitLevel.CurrentLevel;
+        traitLevel.SetLevel(level);
+
+        if (previousLevel == traitLevel.CurrentLevel)
+        {
+            return false;
+        }
+
         TraitLevelChanged?.Invoke(skillId, traitId, traitLevel.CurrentLevel);
         return true;
     }

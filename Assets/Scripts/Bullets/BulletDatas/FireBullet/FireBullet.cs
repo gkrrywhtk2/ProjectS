@@ -13,6 +13,10 @@ public class FireBullet : MonoBehaviour, IPoolableBullet
     int remainingPenetration;
     float runtimeSpeed;
     FireBulletBurnRuntimeData runtimeBurnData;
+    FireBulletShockWaveRuntimeData runtimeShockWaveData;
+    GameObject shockWaveEffectPrefab;
+    float shockWaveEffectDuration;
+    Vector2 shockWaveSpawnOffset;
     bool isInitialized;
 
     public BulletData Data { get; private set; }
@@ -115,6 +119,18 @@ public class FireBullet : MonoBehaviour, IPoolableBullet
         runtimeBurnData = burnRuntimeData;
     }
 
+    public void SetRuntimeShockWaveData(FireBulletShockWaveRuntimeData shockWaveRuntimeData)
+    {
+        runtimeShockWaveData = shockWaveRuntimeData;
+    }
+
+    public void SetShockWaveEffect(GameObject effectPrefab, float effectDuration, Vector2 spawnOffset)
+    {
+        shockWaveEffectPrefab = effectPrefab;
+        shockWaveEffectDuration = Mathf.Max(0f, effectDuration);
+        shockWaveSpawnOffset = spawnOffset;
+    }
+
     void TryImpact(Collider2D other)
     {
         if (!isInitialized || Data == null || other == null || !CanImpact(other))
@@ -127,6 +143,7 @@ public class FireBullet : MonoBehaviour, IPoolableBullet
             return;
         }
 
+        Vector2 impactPoint = other.ClosestPoint(transform.position);
         remainingPenetration--;
 
         if (remainingPenetration > 0)
@@ -134,6 +151,7 @@ public class FireBullet : MonoBehaviour, IPoolableBullet
             return;
         }
 
+        TriggerShockWave(impactPoint);
         ReturnToPool();
     }
 
@@ -150,8 +168,8 @@ public class FireBullet : MonoBehaviour, IPoolableBullet
 
     void SetDirection(Vector2 direction)
     {
-        moveDirection = direction.sqrMagnitude > MinDirectionSqrMagnitude ? direction.normalized : Vector2.up;
-        transform.up = moveDirection;
+        moveDirection = direction.sqrMagnitude > MinDirectionSqrMagnitude ? direction.normalized : Vector2.left;
+        transform.right = -moveDirection;
     }
 
     void ReturnToPool()
@@ -167,6 +185,10 @@ public class FireBullet : MonoBehaviour, IPoolableBullet
         remainingPenetration = 0;
         runtimeSpeed = 0f;
         runtimeBurnData = new FireBulletBurnRuntimeData(false, 0f, 0f, 0.5f);
+        runtimeShockWaveData = new FireBulletShockWaveRuntimeData(false, 0f, 0f);
+        shockWaveEffectPrefab = null;
+        shockWaveEffectDuration = 0f;
+        shockWaveSpawnOffset = Vector2.zero;
 
         if (cachedRigidbody != null)
         {
@@ -181,5 +203,70 @@ public class FireBullet : MonoBehaviour, IPoolableBullet
     void OnEnable()
     {
         runtimeBurnData = new FireBulletBurnRuntimeData(false, 0f, 0f, 0.5f);
+        runtimeShockWaveData = new FireBulletShockWaveRuntimeData(false, 0f, 0f);
+        shockWaveEffectPrefab = null;
+        shockWaveEffectDuration = 0f;
+        shockWaveSpawnOffset = Vector2.zero;
+    }
+
+    void TriggerShockWave(Vector2 center)
+    {
+        if (!runtimeShockWaveData.EnableShockWave || runtimeShockWaveData.Radius <= 0f)
+        {
+            return;
+        }
+
+        SpawnShockWave(center, BuildShockWaveDamageContext());
+    }
+
+    DamageContext BuildShockWaveDamageContext()
+    {
+        float baseDamage = Mathf.Max(0f, damageContext.AttackerAttackPower) * (runtimeShockWaveData.DamageCoefficientPercent / 100f);
+        int finalDamage = runtimeShockWaveData.ResolveDamage(damageContext.AttackerAttackPower);
+
+        return new DamageContext(
+            damageContext.SourceBulletData,
+            damageContext.AttackerRoot,
+            damageContext.AttackerAttackPower,
+            baseDamage,
+            finalDamage,
+            false,
+            false,
+            0f,
+            1f);
+    }
+
+    void SpawnShockWave(Vector2 center, DamageContext shockWaveDamageContext)
+    {
+        if (shockWaveEffectPrefab == null)
+        {
+            return;
+        }
+
+        Vector2 spawnPosition = center + ResolveShockWaveWorldOffset();
+        GameObject shockWaveEffect = Instantiate(shockWaveEffectPrefab, spawnPosition, Quaternion.identity);
+        FireBulletShockWave shockWave = shockWaveEffect.GetComponent<FireBulletShockWave>();
+        if (shockWave != null)
+        {
+            shockWave.Initialize(
+                shockWaveDamageContext,
+                ownerRoot,
+                Data != null ? Data.TargetLayers : Physics2D.DefaultRaycastLayers,
+                runtimeShockWaveData.Radius,
+                shockWaveEffectDuration);
+            return;
+        }
+
+        if (shockWaveEffectDuration > 0f)
+        {
+            Destroy(shockWaveEffect, shockWaveEffectDuration);
+        }
+    }
+
+    Vector2 ResolveShockWaveWorldOffset()
+    {
+        Vector2 forward = moveDirection.sqrMagnitude > MinDirectionSqrMagnitude ? moveDirection.normalized : Vector2.right;
+        Vector2 right = new(forward.y, -forward.x);
+        return (right * shockWaveSpawnOffset.x) + (forward * shockWaveSpawnOffset.y);
     }
 }

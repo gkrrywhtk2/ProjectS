@@ -11,17 +11,20 @@ public class FireBulletSkillController : MonoBehaviour, IBulletSkillController
         public DamageContext DamageContext { get; }
         public BulletRuntimeData RuntimeData { get; }
         public FireBulletBurnRuntimeData BurnRuntimeData { get; }
+        public FireBulletShockWaveRuntimeData ShockWaveRuntimeData { get; }
         public int TargetFrame { get; }
 
         public PendingBulletSpawn(
             DamageContext damageContext,
             BulletRuntimeData runtimeData,
             FireBulletBurnRuntimeData burnRuntimeData,
+            FireBulletShockWaveRuntimeData shockWaveRuntimeData,
             int targetFrame)
         {
             DamageContext = damageContext;
             RuntimeData = runtimeData;
             BurnRuntimeData = burnRuntimeData;
+            ShockWaveRuntimeData = shockWaveRuntimeData;
             TargetFrame = targetFrame;
         }
     }
@@ -34,11 +37,16 @@ public class FireBulletSkillController : MonoBehaviour, IBulletSkillController
     [SerializeField] Animator attackAnimator;
     [SerializeField] HeroFinalStatus heroFinalStatus;
     [SerializeField] FireBulletUpgradeManager fireBulletUpgradeManager;
+    [SerializeField] GameObject fireBulletShockWavePrefab;
 
     [Header("Base Burn Settings")]
     [SerializeField] float baseBurnDamageCoefficientPercent = 10f;
     [SerializeField] float baseBurnDuration = 2f;
     [SerializeField] float baseBurnTickInterval = 0.5f;
+
+    [Header("ShockWave")]
+    [SerializeField] float shockWaveEffectDuration = 0.5f;
+    [SerializeField] Vector2 shockWaveSpawnOffset;
 
     [Header("Runtime Tuning")]
     [SerializeField] FireBulletRuntimeStats runtimeStats;
@@ -104,6 +112,7 @@ public class FireBulletSkillController : MonoBehaviour, IBulletSkillController
             damageContext,
             BulletRuntimeData.Create(projectileSpeed, projectileLifeTime, projectilePenetration),
             BuildBurnRuntimeData(),
+            BuildShockWaveRuntimeData(),
             Time.frameCount + BulletSpawnDelayFrames));
 
         ScheduleNextFire(currentTime);
@@ -162,6 +171,8 @@ public class FireBulletSkillController : MonoBehaviour, IBulletSkillController
             if (spawnedBullet is FireBullet fireBullet)
             {
                 fireBullet.SetRuntimeBurnData(pendingSpawn.BurnRuntimeData);
+                fireBullet.SetRuntimeShockWaveData(pendingSpawn.ShockWaveRuntimeData);
+                fireBullet.SetShockWaveEffect(fireBulletShockWavePrefab, shockWaveEffectDuration, shockWaveSpawnOffset);
             }
         }
     }
@@ -181,6 +192,14 @@ public class FireBulletSkillController : MonoBehaviour, IBulletSkillController
             runtimeStats.BurnDamageCoefficientPercent,
             runtimeStats.BurnDuration,
             runtimeStats.BurnTickInterval);
+    }
+
+    FireBulletShockWaveRuntimeData BuildShockWaveRuntimeData()
+    {
+        return new FireBulletShockWaveRuntimeData(
+            runtimeStats.EnableShockWave,
+            runtimeStats.ShockWaveRadius,
+            runtimeStats.ShockWaveDamageCoefficientPercent);
     }
 
     void CacheReferences()

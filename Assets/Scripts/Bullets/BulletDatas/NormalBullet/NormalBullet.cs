@@ -6,6 +6,8 @@ public class NormalBullet : MonoBehaviour, IPoolableBullet
 
     Rigidbody2D cachedRigidbody;
     BulletsPolling ownerPool;
+    BulletEffectPooling effectPool;
+    GameObject impactEffectPrefab;
     Vector2 moveDirection = Vector2.up;
     Transform ownerRoot;
     DamageContext damageContext;
@@ -27,6 +29,11 @@ public class NormalBullet : MonoBehaviour, IPoolableBullet
     {
         ownerPool = pool;
         Data = bulletData;
+    }
+
+    public void SetImpactEffectPrefab(GameObject effectPrefab)
+    {
+        impactEffectPrefab = effectPrefab;
     }
 
     public void Initialize(
@@ -96,6 +103,7 @@ public class NormalBullet : MonoBehaviour, IPoolableBullet
         }
 
         damageable.TakeDamage(damageContext);
+        SpawnImpactEffect(other);
         return true;
     }
 
@@ -138,6 +146,31 @@ public class NormalBullet : MonoBehaviour, IPoolableBullet
         transform.up = moveDirection;
     }
 
+    void SpawnImpactEffect(Collider2D other)
+    {
+        if (impactEffectPrefab == null)
+        {
+            return;
+        }
+
+        if (effectPool == null && ownerPool != null)
+        {
+            effectPool = ownerPool.GetComponent<BulletEffectPooling>();
+            if (effectPool == null)
+            {
+                effectPool = ownerPool.gameObject.AddComponent<BulletEffectPooling>();
+            }
+        }
+
+        if (effectPool == null)
+        {
+            return;
+        }
+
+        Vector3 effectPosition = other.ClosestPoint(transform.position);
+        effectPool.Spawn(impactEffectPrefab, effectPosition, transform.rotation);
+    }
+
     protected void ReturnToPool()
     {
         if (!isInitialized)
@@ -150,6 +183,7 @@ public class NormalBullet : MonoBehaviour, IPoolableBullet
         ownerRoot = null;
         remainingPenetration = 0;
         runtimeSpeed = 0f;
+        impactEffectPrefab = null;
 
         if (cachedRigidbody != null)
         {

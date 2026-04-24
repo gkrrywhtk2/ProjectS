@@ -36,7 +36,6 @@ public class BulletManager : MonoBehaviour
                 return cachedSkillController;
             }
         }
-
         public BulletSlot(BulletData bulletData, bool isEnabled)
         {
             this.bulletData = bulletData;
@@ -232,6 +231,8 @@ public class BulletManager : MonoBehaviour
             return;
         }
 
+        ResolveSkillControllers();
+
         BulletSlot bulletSlot = FindSlot(bulletData);
         if (bulletSlot != null)
         {
@@ -244,6 +245,8 @@ public class BulletManager : MonoBehaviour
             {
                 bulletSlot.ResetFireTimer(Time.time);
             }
+
+            SyncSkillControllerStates();
             return;
         }
 
@@ -254,6 +257,7 @@ public class BulletManager : MonoBehaviour
         }
 
         bulletSlots.Add(newBulletSlot);
+        SyncSkillControllerStates();
     }
 
     public void EnableBullet(BulletData bulletData)
@@ -264,6 +268,12 @@ public class BulletManager : MonoBehaviour
     public void DisableBullet(BulletData bulletData)
     {
         SetBulletEnabled(bulletData, false);
+    }
+
+    public bool IsBulletEnabled(BulletData bulletData)
+    {
+        BulletSlot bulletSlot = FindSlot(bulletData);
+        return bulletSlot != null && bulletSlot.IsEnabled;
     }
 
     BulletSlot FindSlot(BulletData bulletData)
@@ -343,4 +353,5 @@ public class BulletManager : MonoBehaviour
             bulletSlot.SetSkillController(matchedController);
         }
     }
+
 }

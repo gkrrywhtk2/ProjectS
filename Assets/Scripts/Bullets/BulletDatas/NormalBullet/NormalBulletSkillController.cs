@@ -11,13 +11,20 @@ public class NormalBulletSkillController : MonoBehaviour, IBulletSkillController
         public DamageContext DamageContext { get; }
         public BulletRuntimeData RuntimeData { get; }
         public Vector2 Direction { get; }
+        public GameObject ImpactEffectPrefab { get; }
         public int TargetFrame { get; }
 
-        public PendingBulletSpawn(DamageContext damageContext, BulletRuntimeData runtimeData, Vector2 direction, int targetFrame)
+        public PendingBulletSpawn(
+            DamageContext damageContext,
+            BulletRuntimeData runtimeData,
+            Vector2 direction,
+            GameObject impactEffectPrefab,
+            int targetFrame)
         {
             DamageContext = damageContext;
             RuntimeData = runtimeData;
             Direction = direction;
+            ImpactEffectPrefab = impactEffectPrefab;
             TargetFrame = targetFrame;
         }
     }
@@ -29,6 +36,7 @@ public class NormalBulletSkillController : MonoBehaviour, IBulletSkillController
     [SerializeField] Animator attackAnimator;
     [SerializeField] HeroFinalStatus heroFinalStatus;
     [SerializeField] NormalBulletUpgradeManager normalBulletUpgradeManager;
+    [SerializeField] GameObject impactEffectPrefab;
 
     [Header("Runtime Tuning")]
     [SerializeField] NormalBulletRuntimeStats runtimeStats;
@@ -101,6 +109,7 @@ public class NormalBulletSkillController : MonoBehaviour, IBulletSkillController
                 damageContext,
                 runtimeData,
                 spreadDirection,
+                impactEffectPrefab,
                 Time.frameCount + BulletSpawnDelayFrames));
         }
 
@@ -146,13 +155,18 @@ public class NormalBulletSkillController : MonoBehaviour, IBulletSkillController
         while (pendingBulletSpawns.Count > 0 && pendingBulletSpawns.Peek().TargetFrame <= Time.frameCount)
         {
             PendingBulletSpawn pendingSpawn = pendingBulletSpawns.Dequeue();
-            bulletsPolling.Spawn(
+            IPoolableBullet spawnedBullet = bulletsPolling.Spawn(
                 bulletData,
                 pendingSpawn.DamageContext,
                 fireTransform.position,
                 pendingSpawn.Direction,
                 bulletOwnerRoot,
                 pendingSpawn.RuntimeData);
+
+            if (spawnedBullet is NormalBullet normalBullet)
+            {
+                normalBullet.SetImpactEffectPrefab(pendingSpawn.ImpactEffectPrefab);
+            }
         }
     }
 

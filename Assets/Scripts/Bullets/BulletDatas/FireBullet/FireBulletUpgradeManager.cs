@@ -6,7 +6,8 @@ public enum FireBulletTraitType
 {
     Damage = 0,
     Cooldown = 1,
-    BurnEffect = 2
+    BurnEffect = 2,
+    ShockWave = 3
 }
 
 [Serializable]
@@ -23,6 +24,9 @@ public struct FireBulletTraitLevelEffect
     [SerializeField] float burnDamageBonusPercent;
     [SerializeField] float burnDurationFlat;
     [SerializeField] float burnTickIntervalFlat;
+    [SerializeField] bool enableShockWave;
+    [SerializeField] float shockWaveRadius;
+    [SerializeField] float shockWaveDamageCoefficientPercent;
 
     public int Level => level;
     public TraitPresentationData Presentation => presentation;
@@ -35,6 +39,9 @@ public struct FireBulletTraitLevelEffect
     public float BurnDamageBonusPercent => burnDamageBonusPercent;
     public float BurnDurationFlat => burnDurationFlat;
     public float BurnTickIntervalFlat => burnTickIntervalFlat;
+    public bool EnableShockWave => enableShockWave;
+    public float ShockWaveRadius => shockWaveRadius;
+    public float ShockWaveDamageCoefficientPercent => shockWaveDamageCoefficientPercent;
 
     public static FireBulletTraitLevelEffect CreateDamageBonus(int level, float bonusPercent)
     {
@@ -63,11 +70,26 @@ public struct FireBulletTraitLevelEffect
             burnDamageBonusPercent = Mathf.Max(0f, burnDamageBonusPercent)
         };
     }
+
+    public static FireBulletTraitLevelEffect CreateShockWaveUnlock(
+        int level,
+        bool enableShockWave,
+        float shockWaveRadius,
+        float shockWaveDamageCoefficientPercent)
+    {
+        return new FireBulletTraitLevelEffect
+        {
+            level = Mathf.Clamp(level, 0, 5),
+            enableShockWave = enableShockWave,
+            shockWaveRadius = Mathf.Max(0f, shockWaveRadius),
+            shockWaveDamageCoefficientPercent = Mathf.Max(0f, shockWaveDamageCoefficientPercent)
+        };
+    }
 }
 
 public class FireBulletUpgradeManager : MonoBehaviour
 {
-    const string SkillId = "FireBullet";
+    const string SkillKey = "FireBullet";
     const int MaxTraitLevel = 5;
 
     [Serializable]
@@ -105,6 +127,12 @@ public class FireBulletUpgradeManager : MonoBehaviour
             traitType = FireBulletTraitType.BurnEffect,
             startLevel = 0,
             levelEffects = BuildBurnEffectTable()
+        },
+        new TraitDefinition
+        {
+            traitType = FireBulletTraitType.ShockWave,
+            startLevel = 0,
+            levelEffects = BuildShockWaveTable()
         }
     };
 
@@ -127,12 +155,12 @@ public class FireBulletUpgradeManager : MonoBehaviour
 
     public int GetLevel(FireBulletTraitType traitType)
     {
-        return skillTraitManager != null ? skillTraitManager.GetLevel(SkillId, (int)traitType) : 0;
+        return skillTraitManager != null ? skillTraitManager.GetLevel(SkillKey, (int)traitType) : 0;
     }
 
     public bool CanUpgrade(FireBulletTraitType traitType)
     {
-        return skillTraitManager != null && skillTraitManager.CanUpgrade(SkillId, (int)traitType);
+        return skillTraitManager != null && skillTraitManager.CanUpgrade(SkillKey, (int)traitType);
     }
 
     public bool TryUpgrade(FireBulletTraitType traitType)
@@ -142,7 +170,7 @@ public class FireBulletUpgradeManager : MonoBehaviour
             return false;
         }
 
-        bool hasUpgraded = skillTraitManager.TryUpgrade(SkillId, (int)traitType);
+        bool hasUpgraded = skillTraitManager.TryUpgrade(SkillKey, (int)traitType);
         if (hasUpgraded)
         {
             RebuildRuntimeStats();
@@ -159,7 +187,7 @@ public class FireBulletUpgradeManager : MonoBehaviour
             return false;
         }
 
-        skillTraitManager.GetUpgradeableTraitIds(SkillId, upgradeableTraitIds);
+        skillTraitManager.GetUpgradeableTraitIds(SkillKey, upgradeableTraitIds);
         if (upgradeableTraitIds.Count == 0)
         {
             return false;
@@ -171,7 +199,7 @@ public class FireBulletUpgradeManager : MonoBehaviour
 
     public void ResetTraitsForWave()
     {
-        skillTraitManager?.ResetSkill(SkillId);
+        skillTraitManager?.ResetSkill(SkillKey);
         RebuildRuntimeStats();
     }
 
@@ -191,7 +219,7 @@ public class FireBulletUpgradeManager : MonoBehaviour
         foreach (TraitDefinition traitDefinition in traitDefinitions)
         {
             skillTraitManager.EnsureTrait(
-                SkillId,
+                SkillKey,
                 (int)traitDefinition.TraitType,
                 traitDefinition.StartLevel,
                 MaxTraitLevel);
@@ -206,7 +234,8 @@ public class FireBulletUpgradeManager : MonoBehaviour
             {
                 new() { traitType = FireBulletTraitType.Damage, startLevel = 0, levelEffects = BuildDamageTable() },
                 new() { traitType = FireBulletTraitType.Cooldown, startLevel = 0, levelEffects = BuildCooldownTable() },
-                new() { traitType = FireBulletTraitType.BurnEffect, startLevel = 0, levelEffects = BuildBurnEffectTable() }
+                new() { traitType = FireBulletTraitType.BurnEffect, startLevel = 0, levelEffects = BuildBurnEffectTable() },
+                new() { traitType = FireBulletTraitType.ShockWave, startLevel = 0, levelEffects = BuildShockWaveTable() }
             };
             return;
         }
@@ -224,6 +253,7 @@ public class FireBulletUpgradeManager : MonoBehaviour
         EnsureMissingTraitDefinition(FireBulletTraitType.Damage);
         EnsureMissingTraitDefinition(FireBulletTraitType.Cooldown);
         EnsureMissingTraitDefinition(FireBulletTraitType.BurnEffect);
+        EnsureMissingTraitDefinition(FireBulletTraitType.ShockWave);
     }
 
     void RebuildRuntimeStats()
@@ -315,6 +345,19 @@ public class FireBulletUpgradeManager : MonoBehaviour
         };
     }
 
+    static List<FireBulletTraitLevelEffect> BuildShockWaveTable()
+    {
+        return new List<FireBulletTraitLevelEffect>
+        {
+            FireBulletTraitLevelEffect.CreateShockWaveUnlock(0, false, 0f, 0f),
+            FireBulletTraitLevelEffect.CreateShockWaveUnlock(1, true, 1.2f, 40f),
+            FireBulletTraitLevelEffect.CreateShockWaveUnlock(2, true, 1.4f, 55f),
+            FireBulletTraitLevelEffect.CreateShockWaveUnlock(3, true, 1.6f, 70f),
+            FireBulletTraitLevelEffect.CreateShockWaveUnlock(4, true, 1.8f, 85f),
+            FireBulletTraitLevelEffect.CreateShockWaveUnlock(5, true, 2.0f, 100f)
+        };
+    }
+
     static List<FireBulletTraitLevelEffect> BuildDefaultLevelEffects(FireBulletTraitType traitType)
     {
         return traitType switch
@@ -322,6 +365,7 @@ public class FireBulletUpgradeManager : MonoBehaviour
             FireBulletTraitType.Damage => BuildDamageTable(),
             FireBulletTraitType.Cooldown => BuildCooldownTable(),
             FireBulletTraitType.BurnEffect => BuildBurnEffectTable(),
+            FireBulletTraitType.ShockWave => BuildShockWaveTable(),
             _ => new List<FireBulletTraitLevelEffect>()
         };
     }
