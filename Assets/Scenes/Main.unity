@@ -848,19 +848,31 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 6f10670415da84d3dbf80e7a2ef63805, type: 2}
     - {fileID: 11400000, guid: d45d4d7e9198b4f69bcdf629c889185f, type: 2}
     - {fileID: 11400000, guid: 7b888b49b07fe42f485e1b267c7c64ca, type: 2}
-  bulletData: {fileID: 11400000, guid: ca405d8b2a53f4155aa7a43e8d822f5d, type: 2}
+    - {fileID: 11400000, guid: 2e170090557ad4e0093b0997ae8988d2, type: 2}
+    - {fileID: 11400000, guid: 476560b9d1a504454abec04d788b8bd9, type: 2}
+    - {fileID: 11400000, guid: 90cf164e4a74e4196a6ecc00b49946eb, type: 2}
+  bulletPrefab: {fileID: 6461556164660830522, guid: 06225f59908d14bb9a8c7cc44e149533, type: 3}
   bulletsPolling: {fileID: 1808877504}
   muzzle: {fileID: 680825471}
   ownerRoot: {fileID: 0}
   heroFinalStatus: {fileID: 54107886}
   impactEffectPrefab: {fileID: 1374017143869595556, guid: cc4ecb11ad4e14887b71b9a6cb6d16f2, type: 3}
-  baseAttackPower: 10
+  initialPoolSize: 8
+  attackCoefficient: 100
+  canCritical: 1
   baseCooldown: 1
   baseFireCount: 1
   spreadAngleStep: 12
+  projectileSpeed: 12
+  projectileLifeTime: 3
+  penetration: 1
+  targetLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
   attackPowerBonusPercent: 0
   cooldownReductionPercent: 0
   fireCountBonus: 0
+  penetrationBonus: 0
 --- !u!1 &221156182
 GameObject:
   m_ObjectHideFlags: 0
@@ -6092,6 +6104,8 @@ MonoBehaviour:
     - traitId: 1
       level: 0
     - traitId: 2
+      level: 0
+    - traitId: 3
       level: 0
   skillRuntimeManagerComponents:
   - {fileID: 128310672}

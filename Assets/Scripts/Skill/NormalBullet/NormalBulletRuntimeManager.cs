@@ -7,7 +7,7 @@ public class NormalBulletRuntimeManager : MonoBehaviour, ISkillRuntimeManager
     [SerializeField] private NormalBulletTraitDatabase traitDatabase = new();
 
     [Header("Fire References")]
-    [SerializeField] private BulletData bulletData;
+    [SerializeField] private GameObject bulletPrefab;
     [SerializeField] private BulletsPolling bulletsPolling;
     [SerializeField] private Transform muzzle;
     [SerializeField] private Transform ownerRoot;
@@ -15,23 +15,30 @@ public class NormalBulletRuntimeManager : MonoBehaviour, ISkillRuntimeManager
     [SerializeField] private GameObject impactEffectPrefab;
 
     [Header("Base Stats")]
-    [SerializeField] private float baseAttackPower = 10f;
+    [SerializeField] private int initialPoolSize = 8;
+    [SerializeField] private float attackCoefficient = 100f;
+    [SerializeField] private bool canCritical = true;
     [SerializeField] private float baseCooldown = 1f;
     [SerializeField] private int baseFireCount = 1;
     [SerializeField] private float spreadAngleStep = 12f;
+
+    [Header("Projectile Stats")]
+    [SerializeField] private float projectileSpeed = 12f;
+    [SerializeField] private float projectileLifeTime = 3f;
+    [SerializeField] private int penetration = 1;
+    [SerializeField] private LayerMask targetLayers = ~0;
 
     [Header("Runtime Stats")]
     [SerializeField] private float attackPowerBonusPercent;
     [SerializeField] private float cooldownReductionPercent;
     [SerializeField] private int fireCountBonus;
+    [SerializeField] private int penetrationBonus;
+
 
     private float cooldownTimer;
 
     public int SkillId => skillId;
     public NormalBulletTraitDatabase TraitDatabase => traitDatabase;
-
-    public float FinalAttackPower =>
-        baseAttackPower * (1f + attackPowerBonusPercent / 100f);
 
     public float AttackPowerMultiplier =>
         1f + (attackPowerBonusPercent / 100f);
@@ -41,10 +48,15 @@ public class NormalBulletRuntimeManager : MonoBehaviour, ISkillRuntimeManager
 
     public int FinalFireCount =>
         Mathf.Max(1, baseFireCount + fireCountBonus);
+    
+    public int FinalPenetration =>
+    Mathf.Max(1, penetration + penetrationBonus);
+
+    
 
     private void Update()
     {
-        if (bulletData == null || bulletsPolling == null)
+        if (bulletPrefab == null || bulletsPolling == null)
         {
             return;
         }
@@ -81,6 +93,7 @@ public class NormalBulletRuntimeManager : MonoBehaviour, ISkillRuntimeManager
         attackPowerBonusPercent += effect.AttackPowerBonusPercent;
         cooldownReductionPercent += effect.CooldownReductionPercent;
         fireCountBonus += effect.FireCountBonus;
+        penetrationBonus += effect.PenetrationPlus;
     }
 
     public bool CanUpgradeTrait(SkillTraitState skillTraitState, int traitId, int nextLevel)
@@ -111,27 +124,30 @@ public class NormalBulletRuntimeManager : MonoBehaviour, ISkillRuntimeManager
 
         DamageContext damageContext = DamageCalculator.Build(
             heroFinalStatus,
-            bulletData,
             bulletOwnerRoot,
+            attackCoefficient,
+            canCritical,
             AttackPowerMultiplier);
 
-        BulletRuntimeData runtimeData = BulletRuntimeData.Create(
-            bulletData.Speed,
-            bulletData.LifeTime,
-            bulletData.Penetration);
+        NormalBulletRuntimeData runtimeData = new(
+            projectileSpeed,
+            projectileLifeTime,
+            FinalPenetration,
+            targetLayers);
 
         for (int projectileIndex = 0; projectileIndex < fireCount; projectileIndex++)
         {
             Vector2 spreadDirection = GetSpreadDirection(baseDirection, projectileIndex, fireCount);
-            IPoolableBullet spawnedBullet = bulletsPolling.Spawn(
-                bulletData,
+            NormalBullet normalBullet = bulletsPolling.SpawnNormalBullet(
+                bulletPrefab,
+                initialPoolSize,
                 damageContext,
+                runtimeData,
                 fireTransform.position,
                 spreadDirection,
-                bulletOwnerRoot,
-                runtimeData);
+                bulletOwnerRoot);
 
-            if (spawnedBullet is NormalBullet normalBullet)
+            if (normalBullet != null)
             {
                 normalBullet.SetImpactEffectPrefab(impactEffectPrefab);
             }
@@ -163,10 +179,14 @@ public class NormalBulletRuntimeManager : MonoBehaviour, ISkillRuntimeManager
 
     void OnValidate()
     {
-        baseAttackPower = Mathf.Max(0f, baseAttackPower);
+        initialPoolSize = Mathf.Max(0, initialPoolSize);
+        attackCoefficient = Mathf.Max(0f, attackCoefficient);
         baseCooldown = Mathf.Max(0.05f, baseCooldown);
         baseFireCount = Mathf.Max(1, baseFireCount);
         spreadAngleStep = Mathf.Max(0f, spreadAngleStep);
+        projectileSpeed = Mathf.Max(0f, projectileSpeed);
+        projectileLifeTime = Mathf.Max(0f, projectileLifeTime);
+        penetration = Mathf.Max(1, penetration);
     }
 
     void CacheReferences()

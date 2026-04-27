@@ -27,6 +27,7 @@ public class NormalBulletTraitLevelEffectSO : ScriptableObject
     [SerializeField] private float attackPowerBonusPercent;
     [SerializeField] private float cooldownReductionPercent;
     [SerializeField] private int fireCountBonus;
+    [SerializeField] private int penetrationPlus;
 
     public TraitPresentationData Presentation => presentation;
     public int TraitId => traitId;
@@ -35,6 +36,7 @@ public class NormalBulletTraitLevelEffectSO : ScriptableObject
     public float AttackPowerBonusPercent => attackPowerBonusPercent;
     public float CooldownReductionPercent => cooldownReductionPercent;
     public int FireCountBonus => fireCountBonus;
+    public int PenetrationPlus => penetrationPlus;
 
     // One asset represents one upgrade node, such as trait 0 level 2.
     public bool Matches(int targetTraitId, int targetLevel)

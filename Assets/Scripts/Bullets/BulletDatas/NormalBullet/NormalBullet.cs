@@ -7,10 +7,12 @@ public class NormalBullet : MonoBehaviour, IPoolableBullet
     Rigidbody2D cachedRigidbody;
     BulletsPolling ownerPool;
     BulletEffectPooling effectPool;
+    GameObject sourcePrefab;
     GameObject impactEffectPrefab;
     Vector2 moveDirection = Vector2.up;
     Transform ownerRoot;
     DamageContext damageContext;
+    LayerMask runtimeTargetLayers;
     float remainingLifetime;
     int remainingPenetration;
     float runtimeSpeed;
@@ -29,6 +31,14 @@ public class NormalBullet : MonoBehaviour, IPoolableBullet
     {
         ownerPool = pool;
         Data = bulletData;
+        sourcePrefab = null;
+    }
+
+    public void ConfigureRuntimePool(BulletsPolling pool, GameObject prefab)
+    {
+        ownerPool = pool;
+        sourcePrefab = prefab;
+        Data = null;
     }
 
     public void SetImpactEffectPrefab(GameObject effectPrefab)
@@ -65,9 +75,39 @@ public class NormalBullet : MonoBehaviour, IPoolableBullet
         }
     }
 
+    public void InitializeRuntime(
+        DamageContext bulletDamageContext,
+        NormalBulletRuntimeData runtimeData,
+        Vector3 position,
+        Vector2 direction,
+        BulletsPolling pool,
+        GameObject prefab,
+        Transform spawnOwnerRoot)
+    {
+        ConfigureRuntimePool(pool, prefab);
+
+        damageContext = bulletDamageContext;
+        ownerRoot = spawnOwnerRoot;
+        runtimeTargetLayers = runtimeData.TargetLayers;
+        transform.position = position;
+        SetDirection(direction);
+
+        runtimeSpeed = runtimeData.Speed;
+        remainingLifetime = runtimeData.LifeTime;
+        remainingPenetration = runtimeData.Penetration;
+        isInitialized = true;
+
+        if (cachedRigidbody != null)
+        {
+            cachedRigidbody.simulated = true;
+            cachedRigidbody.linearVelocity = moveDirection * runtimeSpeed;
+            cachedRigidbody.angularVelocity = 0f;
+        }
+    }
+
     protected virtual void Update()
     {
-        if (!isInitialized || Data == null)
+        if (!isInitialized)
         {
             return;
         }
@@ -109,7 +149,7 @@ public class NormalBullet : MonoBehaviour, IPoolableBullet
 
     void TryImpact(Collider2D other)
     {
-        if (!isInitialized || Data == null || other == null || !CanImpact(other))
+        if (!isInitialized || other == null || !CanImpact(other))
         {
             return;
         }
@@ -137,7 +177,8 @@ public class NormalBullet : MonoBehaviour, IPoolableBullet
         }
 
         int layerMask = 1 << other.gameObject.layer;
-        return (Data.TargetLayers.value & layerMask) != 0;
+        LayerMask targetLayers = Data != null ? Data.TargetLayers : runtimeTargetLayers;
+        return (targetLayers.value & layerMask) != 0;
     }
 
     void SetDirection(Vector2 direction)
@@ -181,6 +222,7 @@ public class NormalBullet : MonoBehaviour, IPoolableBullet
         isInitialized = false;
         damageContext = default;
         ownerRoot = null;
+        runtimeTargetLayers = 0;
         remainingPenetration = 0;
         runtimeSpeed = 0f;
         impactEffectPrefab = null;
@@ -192,6 +234,12 @@ public class NormalBullet : MonoBehaviour, IPoolableBullet
             cachedRigidbody.simulated = false;
         }
 
-        ownerPool?.Release(this);
+        if (Data != null)
+        {
+            ownerPool?.Release(this);
+            return;
+        }
+
+        ownerPool?.ReleaseNormalBullet(this, sourcePrefab);
     }
 }
