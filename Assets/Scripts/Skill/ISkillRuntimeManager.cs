@@ -1,0 +1,7 @@
+public interface ISkillRuntimeManager
+{
+    int SkillId { get; }
+
+    bool CanUpgradeTrait(SkillTraitState skillTraitState, int traitId, int nextLevel);
+    void ApplyTraitEffect(int traitId, int level);
+}

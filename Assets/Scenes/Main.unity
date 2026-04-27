@@ -793,6 +793,74 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DamageTextPooling
   prefabs:
   - {fileID: 8458624996754654666, guid: d01826ec4f5d44d5994793cba500c115, type: 3}
+--- !u!1 &128310670
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 128310671}
+  - component: {fileID: 128310672}
+  m_Layer: 0
+  m_Name: NormalBulletRuntimeManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &128310671
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 128310670}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1708837824}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &128310672
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 128310670}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2610dd1771b644c13bac79dde74b4b6d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NormalBulletRuntimeManager
+  skillId: 0
+  traitDatabase:
+    effects:
+    - {fileID: 11400000, guid: 5cbda54141a184c4f8b32e897102fd93, type: 2}
+    - {fileID: 11400000, guid: f02640cb72f444947a9979aab832fadb, type: 2}
+    - {fileID: 11400000, guid: 126e084da98814d41917450cdbcc7370, type: 2}
+    - {fileID: 11400000, guid: fcbf49ca468194ccaacdb000d9a571df, type: 2}
+    - {fileID: 11400000, guid: 38dc7e82f25ec4946acc708b2c082aa1, type: 2}
+    - {fileID: 11400000, guid: 6f10670415da84d3dbf80e7a2ef63805, type: 2}
+    - {fileID: 11400000, guid: d45d4d7e9198b4f69bcdf629c889185f, type: 2}
+    - {fileID: 11400000, guid: 7b888b49b07fe42f485e1b267c7c64ca, type: 2}
+  bulletData: {fileID: 11400000, guid: ca405d8b2a53f4155aa7a43e8d822f5d, type: 2}
+  bulletsPolling: {fileID: 1808877504}
+  muzzle: {fileID: 680825471}
+  ownerRoot: {fileID: 0}
+  heroFinalStatus: {fileID: 54107886}
+  impactEffectPrefab: {fileID: 1374017143869595556, guid: cc4ecb11ad4e14887b71b9a6cb6d16f2, type: 3}
+  baseAttackPower: 10
+  baseCooldown: 1
+  baseFireCount: 1
+  spreadAngleStep: 12
+  attackPowerBonusPercent: 0
+  cooldownReductionPercent: 0
+  fireCountBonus: 0
 --- !u!1 &221156182
 GameObject:
   m_ObjectHideFlags: 0
@@ -2304,7 +2372,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &682140855
 Transform:
   m_ObjectHideFlags: 0
@@ -5540,6 +5608,7 @@ Transform:
   - {fileID: 252612377}
   - {fileID: 605444418}
   - {fileID: 682140855}
+  - {fileID: 1708837824}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1531769124
@@ -5969,6 +6038,65 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!1 &1708837823
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1708837824}
+  - component: {fileID: 1708837825}
+  m_Layer: 0
+  m_Name: Skill
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1708837824
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1708837823}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 128310671}
+  m_Father: {fileID: 1525722497}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1708837825
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1708837823}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4acd72d1989ca45d8b3dd5e9e1214745, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SkillTraitUpgradeManager
+  selectionCount: 3
+  skillTraitStates:
+  - skillId: 0
+    traits:
+    - traitId: 0
+      level: 0
+    - traitId: 1
+      level: 0
+    - traitId: 2
+      level: 0
+  skillRuntimeManagerComponents:
+  - {fileID: 128310672}
+  availableCandidates: []
+  currentCandidates: []
 --- !u!1 &1723579011
 GameObject:
   m_ObjectHideFlags: 0
