@@ -49,14 +49,10 @@ public class BulletsPolling : MonoBehaviour
     }
 
     public NormalBullet SpawnNormalBullet(
-        GameObject prefab,
         int initialPoolSize,
-        DamageContext damageContext,
-        NormalBulletRuntimeData runtimeData,
-        Vector3 position,
-        Vector2 direction,
-        Transform ownerRoot = null)
+        NormalBulletSpawnContext context)
     {
+        GameObject prefab = context.SourcePrefab;
         if (!IsValidNormalBulletPrefab(prefab))
         {
             return null;
@@ -70,7 +66,7 @@ public class BulletsPolling : MonoBehaviour
         }
 
         bullet.BulletObject.SetActive(true);
-        bullet.InitializeRuntime(damageContext, runtimeData, position, direction, this, prefab, ownerRoot);
+        bullet.Initialize(this, context);
         return bullet;
     }
 

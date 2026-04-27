@@ -138,14 +138,17 @@ public class NormalBulletRuntimeManager : MonoBehaviour, ISkillRuntimeManager
         for (int projectileIndex = 0; projectileIndex < fireCount; projectileIndex++)
         {
             Vector2 spreadDirection = GetSpreadDirection(baseDirection, projectileIndex, fireCount);
-            NormalBullet normalBullet = bulletsPolling.SpawnNormalBullet(
+            NormalBulletSpawnContext spawnContext = new(
                 bulletPrefab,
-                initialPoolSize,
                 damageContext,
                 runtimeData,
                 fireTransform.position,
                 spreadDirection,
                 bulletOwnerRoot);
+
+            NormalBullet normalBullet = bulletsPolling.SpawnNormalBullet(
+                initialPoolSize,
+                spawnContext);
 
             if (normalBullet != null)
             {

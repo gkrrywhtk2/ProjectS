@@ -75,34 +75,41 @@ public class NormalBullet : MonoBehaviour, IPoolableBullet
         }
     }
 
-    public void InitializeRuntime(
-        DamageContext bulletDamageContext,
-        NormalBulletRuntimeData runtimeData,
-        Vector3 position,
-        Vector2 direction,
-        BulletsPolling pool,
-        GameObject prefab,
-        Transform spawnOwnerRoot)
+    // public void InitializeRuntime(
+    //     DamageContext bulletDamageContext,
+    //     NormalBulletRuntimeData runtimeData,
+    //     Vector3 position,
+    //     Vector2 direction,
+    //     BulletsPolling pool,
+    //     GameObject prefab,
+    //     Transform spawnOwnerRoot)
+    // {
+    //     ConfigureRuntimePool(pool, prefab);
+
+    //     damageContext = bulletDamageContext;
+    //     ownerRoot = spawnOwnerRoot;
+    //     runtimeTargetLayers = runtimeData.TargetLayers;
+    //     transform.position = position;
+    //     SetDirection(direction);
+
+    //     runtimeSpeed = runtimeData.Speed;
+    //     remainingLifetime = runtimeData.LifeTime;
+    //     remainingPenetration = runtimeData.Penetration;
+    //     isInitialized = true;
+
+    //     if (cachedRigidbody != null)
+    //     {
+    //         cachedRigidbody.simulated = true;
+    //         cachedRigidbody.linearVelocity = moveDirection * runtimeSpeed;
+    //         cachedRigidbody.angularVelocity = 0f;
+    //     }
+    // }
+
+    public void Initialize(BulletsPolling pool, NormalBulletSpawnContext context)
     {
-        ConfigureRuntimePool(pool, prefab);
-
-        damageContext = bulletDamageContext;
-        ownerRoot = spawnOwnerRoot;
-        runtimeTargetLayers = runtimeData.TargetLayers;
-        transform.position = position;
-        SetDirection(direction);
-
-        runtimeSpeed = runtimeData.Speed;
-        remainingLifetime = runtimeData.LifeTime;
-        remainingPenetration = runtimeData.Penetration;
-        isInitialized = true;
-
-        if (cachedRigidbody != null)
-        {
-            cachedRigidbody.simulated = true;
-            cachedRigidbody.linearVelocity = moveDirection * runtimeSpeed;
-            cachedRigidbody.angularVelocity = 0f;
-        }
+        ConfigureRuntimePool(pool, context.SourcePrefab);
+        ApplySpawnContext(context);
+        ActivatePhysics();
     }
 
     protected virtual void Update()
@@ -185,6 +192,32 @@ public class NormalBullet : MonoBehaviour, IPoolableBullet
     {
         moveDirection = direction.sqrMagnitude > MinDirectionSqrMagnitude ? direction.normalized : Vector2.up;
         transform.up = moveDirection;
+    }
+
+    void ApplySpawnContext(NormalBulletSpawnContext context)
+    {
+        damageContext = context.DamageContext;
+        ownerRoot = context.OwnerRoot;
+        runtimeTargetLayers = context.RuntimeData.TargetLayers;
+        transform.position = context.Position;
+        SetDirection(context.Direction);
+
+        runtimeSpeed = context.RuntimeData.Speed;
+        remainingLifetime = context.RuntimeData.LifeTime;
+        remainingPenetration = context.RuntimeData.Penetration;
+        isInitialized = true;
+    }
+
+    void ActivatePhysics()
+    {
+        if (cachedRigidbody == null)
+        {
+            return;
+        }
+
+        cachedRigidbody.simulated = true;
+        cachedRigidbody.linearVelocity = moveDirection * runtimeSpeed;
+        cachedRigidbody.angularVelocity = 0f;
     }
 
     void SpawnImpactEffect(Collider2D other)
