@@ -5,6 +5,8 @@ public class BulletsPolling : MonoBehaviour
 {
     readonly Dictionary<GameObject, Queue<NormalBullet>> availableNormalBullets = new();
     readonly Dictionary<GameObject, Transform> normalBulletPoolRoots = new();
+    readonly Dictionary<GameObject, Queue<DiscoBall>> availableDiscoBalls = new();
+    readonly Dictionary<GameObject, Transform> discoBallPoolRoots = new();
 
     public NormalBullet SpawnNormalBullet(
         int initialPoolSize,
@@ -41,6 +43,43 @@ public class BulletsPolling : MonoBehaviour
         bullet.BulletObject.SetActive(false);
         bullet.BulletTransform.SetParent(poolRoot, false);
         pool.Enqueue(bullet);
+    }
+
+    public DiscoBall SpawnDiscoBall(
+        int initialPoolSize,
+        DiscoBallSpawnContext context)
+    {
+        GameObject prefab = context.SourcePrefab;
+        if (!IsValidDiscoBallPrefab(prefab))
+        {
+            return null;
+        }
+
+        Queue<DiscoBall> pool = GetOrCreateDiscoBallPool(prefab, initialPoolSize);
+        DiscoBall discoBall = pool.Count > 0 ? pool.Dequeue() : CreateDiscoBallInstance(prefab);
+        if (discoBall == null)
+        {
+            return null;
+        }
+
+        discoBall.BulletObject.SetActive(true);
+        discoBall.Initialize(this, context);
+        return discoBall;
+    }
+
+    public void ReleaseDiscoBall(DiscoBall discoBall, GameObject prefab)
+    {
+        if (discoBall == null || prefab == null)
+        {
+            return;
+        }
+
+        Queue<DiscoBall> pool = GetOrCreateDiscoBallPool(prefab, 0);
+        Transform poolRoot = discoBallPoolRoots[prefab];
+
+        discoBall.BulletObject.SetActive(false);
+        discoBall.BulletTransform.SetParent(poolRoot, false);
+        pool.Enqueue(discoBall);
     }
 
     Queue<NormalBullet> GetOrCreateNormalBulletPool(GameObject prefab, int initialPoolSize)
@@ -98,6 +137,67 @@ public class BulletsPolling : MonoBehaviour
         if (prefab == null)
         {
             Debug.LogError("[BulletsPolling] NormalBullet prefab is missing.");
+            return false;
+        }
+
+        return true;
+    }
+
+    Queue<DiscoBall> GetOrCreateDiscoBallPool(GameObject prefab, int initialPoolSize)
+    {
+        if (availableDiscoBalls.TryGetValue(prefab, out Queue<DiscoBall> existingPool))
+        {
+            return existingPool;
+        }
+
+        Queue<DiscoBall> newPool = new();
+        availableDiscoBalls.Add(prefab, newPool);
+        discoBallPoolRoots.Add(prefab, CreateDiscoBallPoolRoot(prefab));
+
+        int clampedInitialPoolSize = Mathf.Max(0, initialPoolSize);
+        for (int index = 0; index < clampedInitialPoolSize; index++)
+        {
+            DiscoBall discoBall = CreateDiscoBallInstance(prefab);
+            if (discoBall == null)
+            {
+                break;
+            }
+
+            discoBall.BulletObject.SetActive(false);
+            newPool.Enqueue(discoBall);
+        }
+
+        return newPool;
+    }
+
+    Transform CreateDiscoBallPoolRoot(GameObject prefab)
+    {
+        GameObject rootObject = new($"{prefab.name}_RuntimePool");
+        rootObject.transform.SetParent(transform, false);
+        return rootObject.transform;
+    }
+
+    DiscoBall CreateDiscoBallInstance(GameObject prefab)
+    {
+        GameObject bulletObject = Instantiate(prefab, discoBallPoolRoots[prefab]);
+        DiscoBall discoBall = bulletObject.GetComponent<DiscoBall>();
+        if (discoBall == null)
+        {
+            Debug.LogError($"[BulletsPolling] Prefab {prefab.name} is missing a DiscoBall component.");
+            Destroy(bulletObject);
+            return null;
+        }
+
+        discoBall.ConfigureRuntimePool(this, prefab);
+        discoBall.BulletObject.SetActive(false);
+        return discoBall;
+    }
+
+    bool IsValidDiscoBallPrefab(GameObject prefab)
+    {
+        if (prefab == null)
+        {
+            Debug.LogError("[BulletsPolling] DiscoBall prefab is missing.");
             return false;
         }
 

@@ -55,6 +55,7 @@ public class MonsterSpawner : MonoBehaviour
 
         Transform parent = monsterRoot != null ? monsterRoot : transform;
         GameObject spawnedMonster = Instantiate(monsterPrefab, position, rotation, parent);
+        ApplyMonsterLayer(spawnedMonster);
         ApplyMonsterData(spawnedMonster, monsterData);
         return spawnedMonster;
     }
@@ -76,6 +77,21 @@ public class MonsterSpawner : MonoBehaviour
         if (monsterVisual != null)
         {
             monsterVisual.SetAnimatorController(monsterData.AnimatorController);
+        }
+    }
+
+    private static void ApplyMonsterLayer(GameObject monsterObject)
+    {
+        int monsterLayer = LayerMask.NameToLayer("Monster");
+        if (monsterLayer < 0 || monsterObject == null)
+        {
+            return;
+        }
+
+        Transform[] childTransforms = monsterObject.GetComponentsInChildren<Transform>(true);
+        foreach (Transform childTransform in childTransforms)
+        {
+            childTransform.gameObject.layer = monsterLayer;
         }
     }
 

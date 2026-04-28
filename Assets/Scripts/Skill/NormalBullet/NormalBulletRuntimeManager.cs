@@ -4,6 +4,7 @@ public class NormalBulletRuntimeManager : MonoBehaviour, ISkillRuntimeManager
 {
     [Header("Skill")]
     [SerializeField] private int skillId = 0;
+    [SerializeField] private bool isActive;
     [SerializeField] private NormalBulletTraitDatabase traitDatabase = new();
 
     [Header("Fire References")]
@@ -38,6 +39,7 @@ public class NormalBulletRuntimeManager : MonoBehaviour, ISkillRuntimeManager
     private float cooldownTimer;
 
     public int SkillId => skillId;
+    public bool IsActive => isActive;
     public NormalBulletTraitDatabase TraitDatabase => traitDatabase;
 
     public float AttackPowerMultiplier =>
@@ -56,6 +58,11 @@ public class NormalBulletRuntimeManager : MonoBehaviour, ISkillRuntimeManager
 
     private void Update()
     {
+        if (!isActive)
+        {
+            return;
+        }
+
         if (bulletPrefab == null || bulletsPolling == null)
         {
             return;
@@ -70,6 +77,15 @@ public class NormalBulletRuntimeManager : MonoBehaviour, ISkillRuntimeManager
 
         Fire();
         cooldownTimer = FinalCooldown;
+    }
+
+    public void SetActive(bool value)
+    {
+        isActive = value;
+        if (!isActive)
+        {
+            cooldownTimer = 0f;
+        }
     }
 
     public void ApplyTraitEffect(int traitId, int level)

@@ -1,0 +1,332 @@
+using UnityEngine;
+
+public class DiscoBall : MonoBehaviour
+{
+    const float MinDirectionSqrMagnitude = 0.0001f;
+
+    Rigidbody2D cachedRigidbody;
+    Collider2D[] cachedColliders;
+    DiscoBallVisualModule visualModule;
+    BulletsPolling ownerPool;
+    BulletEffectPooling effectPool;
+    GameObject sourcePrefab;
+    GameObject impactEffectPrefab;
+    Vector2 moveDirection = Vector2.up;
+    Transform ownerRoot;
+    DamageContext damageContext;
+    LayerMask runtimeTargetLayers;
+    float remainingLifetime;
+    float runtimeSpeed;
+    bool isInitialized;
+    bool isEndingLifetime;
+
+    public GameObject BulletObject => gameObject;
+    public Transform BulletTransform => transform;
+
+    protected virtual void Awake()
+    {
+        cachedRigidbody = GetComponent<Rigidbody2D>();
+        cachedColliders = GetComponents<Collider2D>();
+        visualModule = GetComponentInChildren<DiscoBallVisualModule>();
+        SetCollidersAsTriggers();
+    }
+
+    public void ConfigureRuntimePool(BulletsPolling pool, GameObject prefab)
+    {
+        ownerPool = pool;
+        sourcePrefab = prefab;
+    }
+
+    public void SetImpactEffectPrefab(GameObject effectPrefab)
+    {
+        impactEffectPrefab = effectPrefab;
+    }
+
+    public void Initialize(BulletsPolling pool, DiscoBallSpawnContext context)
+    {
+        ConfigureRuntimePool(pool, context.SourcePrefab);
+        visualModule?.ResetVisual();
+        ApplySpawnContext(context);
+        SetCollidersEnabled(true);
+        SetCollidersAsTriggers();
+        ActivatePhysics();
+    }
+
+    protected virtual void Update()
+    {
+        if (!isInitialized)
+        {
+            return;
+        }
+
+        if (cachedRigidbody == null)
+        {
+            transform.position += (Vector3)(moveDirection * runtimeSpeed * Time.deltaTime);
+        }
+
+        BounceFromScreenBounds();
+
+        if (!isEndingLifetime)
+        {
+            remainingLifetime -= Time.deltaTime;
+            if (remainingLifetime <= 0f)
+            {
+                StartLifetimeEnd();
+            }
+        }
+    }
+
+    protected virtual void OnTriggerEnter2D(Collider2D other)
+    {
+        TryImpactAndBounce(other, null);
+    }
+
+    protected virtual void OnCollisionEnter2D(Collision2D collision)
+    {
+        Vector2? normal = collision.contactCount > 0 ? collision.GetContact(0).normal : null;
+        TryImpactAndBounce(collision.collider, normal);
+    }
+
+    void TryImpactAndBounce(Collider2D other, Vector2? collisionNormal)
+    {
+        if (!isInitialized || isEndingLifetime || other == null || !CanImpact(other))
+        {
+            return;
+        }
+
+        IDamageable damageable = other.GetComponentInParent<IDamageable>();
+        if (damageable == null)
+        {
+            return;
+        }
+
+        damageable.TakeDamage(damageContext);
+        SpawnImpactEffect(other);
+        BounceFromCollider(other, collisionNormal);
+    }
+
+    bool CanImpact(Collider2D other)
+    {
+        if (ownerRoot != null && other.transform.root == ownerRoot)
+        {
+            return false;
+        }
+
+        int layerMask = 1 << other.gameObject.layer;
+        return (runtimeTargetLayers.value & layerMask) != 0;
+    }
+
+    void BounceFromCollider(Collider2D other, Vector2? collisionNormal)
+    {
+        Vector2 normal = collisionNormal ?? GetApproximateNormal(other);
+        if (normal.sqrMagnitude <= MinDirectionSqrMagnitude)
+        {
+            normal = -moveDirection;
+        }
+
+        SetDirection(Vector2.Reflect(moveDirection, normal.normalized));
+        ApplyVelocity();
+    }
+
+    Vector2 GetApproximateNormal(Collider2D other)
+    {
+        Vector2 closestPoint = other.ClosestPoint(transform.position);
+        Vector2 normal = (Vector2)transform.position - closestPoint;
+        return normal.sqrMagnitude > MinDirectionSqrMagnitude ? normal.normalized : -moveDirection;
+    }
+
+    void BounceFromScreenBounds()
+    {
+        Camera camera = Camera.main;
+        if (camera == null)
+        {
+            return;
+        }
+
+        float distance = Mathf.Abs(camera.transform.position.z - transform.position.z);
+        Vector3 min = camera.ViewportToWorldPoint(new Vector3(0f, 0f, distance));
+        Vector3 max = camera.ViewportToWorldPoint(new Vector3(1f, 1f, distance));
+        Vector3 position = transform.position;
+        bool bounced = false;
+
+        if (position.x < min.x)
+        {
+            position.x = min.x;
+            moveDirection.x = Mathf.Abs(moveDirection.x);
+            bounced = true;
+        }
+        else if (position.x > max.x)
+        {
+            position.x = max.x;
+            moveDirection.x = -Mathf.Abs(moveDirection.x);
+            bounced = true;
+        }
+
+        if (position.y < min.y)
+        {
+            position.y = min.y;
+            moveDirection.y = Mathf.Abs(moveDirection.y);
+            bounced = true;
+        }
+        else if (position.y > max.y)
+        {
+            position.y = max.y;
+            moveDirection.y = -Mathf.Abs(moveDirection.y);
+            bounced = true;
+        }
+
+        if (!bounced)
+        {
+            return;
+        }
+
+        transform.position = position;
+        SetDirection(moveDirection);
+        ApplyVelocity();
+    }
+
+    void SetDirection(Vector2 direction)
+    {
+        moveDirection = direction.sqrMagnitude > MinDirectionSqrMagnitude ? direction.normalized : Vector2.up;
+        transform.up = moveDirection;
+    }
+
+    void ApplySpawnContext(DiscoBallSpawnContext context)
+    {
+        damageContext = context.DamageContext;
+        ownerRoot = context.OwnerRoot;
+        runtimeTargetLayers = context.RuntimeData.TargetLayers;
+        transform.position = context.Position;
+        SetDirection(context.Direction);
+
+        runtimeSpeed = context.RuntimeData.Speed;
+        remainingLifetime = context.RuntimeData.LifeTime;
+        isInitialized = true;
+        isEndingLifetime = false;
+    }
+
+    void ActivatePhysics()
+    {
+        if (cachedRigidbody == null)
+        {
+            return;
+        }
+
+        cachedRigidbody.simulated = true;
+        cachedRigidbody.angularVelocity = 0f;
+        ApplyVelocity();
+    }
+
+    void SetCollidersAsTriggers()
+    {
+        if (cachedColliders == null)
+        {
+            return;
+        }
+
+        foreach (Collider2D cachedCollider in cachedColliders)
+        {
+            if (cachedCollider != null)
+            {
+                cachedCollider.isTrigger = true;
+            }
+        }
+    }
+
+    void ApplyVelocity()
+    {
+        if (cachedRigidbody != null)
+        {
+            cachedRigidbody.linearVelocity = moveDirection * runtimeSpeed;
+        }
+    }
+
+    void SpawnImpactEffect(Collider2D other)
+    {
+        if (impactEffectPrefab == null)
+        {
+            return;
+        }
+
+        if (effectPool == null && ownerPool != null)
+        {
+            effectPool = ownerPool.GetComponent<BulletEffectPooling>();
+            if (effectPool == null)
+            {
+                effectPool = ownerPool.gameObject.AddComponent<BulletEffectPooling>();
+            }
+        }
+
+        if (effectPool == null)
+        {
+            return;
+        }
+
+        Vector3 effectPosition = other.ClosestPoint(transform.position);
+        effectPool.Spawn(impactEffectPrefab, effectPosition, transform.rotation);
+    }
+
+    void ReturnToPool()
+    {
+        if (!isInitialized)
+        {
+            return;
+        }
+
+        isInitialized = false;
+        isEndingLifetime = false;
+        damageContext = default;
+        ownerRoot = null;
+        runtimeTargetLayers = 0;
+        runtimeSpeed = 0f;
+        impactEffectPrefab = null;
+
+        if (cachedRigidbody != null)
+        {
+            cachedRigidbody.linearVelocity = Vector2.zero;
+            cachedRigidbody.angularVelocity = 0f;
+            cachedRigidbody.simulated = false;
+        }
+
+        ownerPool?.ReleaseDiscoBall(this, sourcePrefab);
+    }
+
+    void StartLifetimeEnd()
+    {
+        if (isEndingLifetime)
+        {
+            return;
+        }
+
+        isEndingLifetime = true;
+        SetCollidersEnabled(false);
+
+        if (visualModule != null && visualModule.PlaySmallAnimation())
+        {
+            return;
+        }
+
+        ReturnToPool();
+    }
+
+    public void CompleteLifetimeVisual()
+    {
+        ReturnToPool();
+    }
+
+    void SetCollidersEnabled(bool isEnabled)
+    {
+        if (cachedColliders == null)
+        {
+            return;
+        }
+
+        foreach (Collider2D cachedCollider in cachedColliders)
+        {
+            if (cachedCollider != null)
+            {
+                cachedCollider.enabled = isEnabled;
+            }
+        }
+    }
+}

@@ -4,8 +4,8 @@ using UnityEngine;
 public class SkillTraitUpgradeManager : MonoBehaviour
 {
     [SerializeField, Min(1)] private int selectionCount = 3;
+    [SerializeField] private SkillManager skillManager;
     [SerializeField] private List<SkillTraitState> skillTraitStates = new();
-    [SerializeField] private List<MonoBehaviour> skillRuntimeManagerComponents = new();
     [SerializeField] private List<TraitUpgradeCandidate> availableCandidates = new();
     [SerializeField] private List<TraitUpgradeCandidate> currentCandidates = new();
 
@@ -15,6 +15,16 @@ public class SkillTraitUpgradeManager : MonoBehaviour
     public IReadOnlyList<SkillTraitState> SkillTraitStates => skillTraitStates;
     public IReadOnlyList<TraitUpgradeCandidate> AvailableCandidates => availableCandidates;
     public IReadOnlyList<TraitUpgradeCandidate> CurrentCandidates => currentCandidates;
+
+    void Reset()
+    {
+        CacheReferences();
+    }
+
+    void Awake()
+    {
+        CacheReferences();
+    }
 
     public IReadOnlyList<TraitUpgradeCandidate> BuildAvailableUpgradeCandidates()
     {
@@ -183,28 +193,23 @@ public class SkillTraitUpgradeManager : MonoBehaviour
 
     ISkillRuntimeManager FindRuntimeManager(int skillId)
     {
-        foreach (MonoBehaviour component in skillRuntimeManagerComponents)
+        CacheReferences();
+
+        if (skillManager == null)
         {
-            if (component == null)
-            {
-                continue;
-            }
-
-            if (component is not ISkillRuntimeManager runtimeManager)
-            {
-                Debug.LogWarning(
-                    $"[SkillTraitUpgradeManager] {component.name} does not implement ISkillRuntimeManager.",
-                    component);
-                continue;
-            }
-
-            if (runtimeManager.SkillId == skillId)
-            {
-                return runtimeManager;
-            }
+            Debug.LogWarning("[SkillTraitUpgradeManager] SkillManager reference is missing.", this);
+            return null;
         }
 
-        return null;
+        return skillManager.FindRuntimeManager(skillId);
+    }
+
+    void CacheReferences()
+    {
+        if (skillManager == null)
+        {
+            skillManager = FindFirstObjectByType<SkillManager>();
+        }
     }
 
     void LogCandidateList(string label, IReadOnlyList<TraitUpgradeCandidate> candidates)

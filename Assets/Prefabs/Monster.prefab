@@ -16,7 +16,7 @@ GameObject:
   - component: {fileID: 1203045967295754174}
   - component: {fileID: 2889078745503538504}
   - component: {fileID: 1825337833957272527}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Monster
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -257,7 +257,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2284999364921506558}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: DamageTextPivot
   m_TagString: Untagged
   m_Icon: {fileID: 0}
