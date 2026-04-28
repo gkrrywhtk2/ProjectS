@@ -16,7 +16,7 @@ public class HeroFinalStatus : MonoBehaviour
     public float CriticalChance => Mathf.Clamp(criticalChance, 0f, 100f);
     public float CriticalDamage => Mathf.Max(0f, criticalDamage);
 
-    // BulletManager expects 1.0 as normal speed, 1.1 as 10% faster.
+    // Runtime skills expect 1.0 as normal speed, 1.1 as 10% faster.
     public float AttackSpeedMultiplier => AttackSpeed / 100f;
 
     // 150 means 1.5x critical damage.

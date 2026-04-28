@@ -46,7 +46,6 @@ public class HeroStatController : MonoBehaviour
     [Header("References")]
     [SerializeField] private BaseHeroStatus baseHeroStatus;
     [SerializeField] private HeroFinalStatus heroFinalStatus;
-    [SerializeField] private BulletManager bulletManager;
 
     [Header("Runtime Modifiers")]
     [SerializeField] private List<HeroStatModifier> modifiers = new();
@@ -130,11 +129,6 @@ public class HeroStatController : MonoBehaviour
             Mathf.Clamp(finalCriticalChance, 0f, 100f),
             Mathf.Max(0f, finalCriticalDamage));
 
-        if (bulletManager != null)
-        {
-            bulletManager.SetAttackSpeedMultiplier(heroFinalStatus.AttackSpeedMultiplier);
-        }
-
         NotifyLoadingFlag();
     }
 
@@ -179,11 +173,6 @@ public class HeroStatController : MonoBehaviour
         if (heroFinalStatus == null)
         {
             heroFinalStatus = GetComponent<HeroFinalStatus>();
-        }
-
-        if (bulletManager == null)
-        {
-            bulletManager = GetComponentInChildren<BulletManager>(true);
         }
     }
 

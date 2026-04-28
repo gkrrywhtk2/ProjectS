@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class Monster_Health : MonoBehaviour, IDamageable, IFireStatusReceiver
+public class Monster_Health : MonoBehaviour, IDamageable
 {
     [Header("Monster Data")]
     [SerializeField] private MonsterData monsterData;
