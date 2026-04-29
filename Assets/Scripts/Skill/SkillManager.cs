@@ -7,12 +7,14 @@ public class SkillManager : MonoBehaviour
     [Serializable]
     public class RuntimeSkillSlot
     {
+        [SerializeField] private SkillDefinitionSO skillDefinition;
         [SerializeField] private int skillId;
         [SerializeField] private MonoBehaviour runtimeManager;
         [SerializeField] private bool isUnlocked;
         [SerializeField] private bool isActive;
 
-        public int SkillId => skillId;
+        public SkillDefinitionSO SkillDefinition => skillDefinition;
+        public int SkillId => skillDefinition != null ? skillDefinition.SkillId : skillId;
         public MonoBehaviour RuntimeManagerComponent => runtimeManager;
         public bool IsUnlocked => isUnlocked;
         public bool IsActive => isActive;
@@ -176,6 +178,12 @@ public class SkillManager : MonoBehaviour
         return slot.TryGetRuntimeManager(out ISkillRuntimeManager runtimeManager)
             ? runtimeManager
             : null;
+    }
+
+    public SkillDefinitionSO FindSkillDefinition(int skillId)
+    {
+        RuntimeSkillSlot slot = FindSlot(skillId);
+        return slot != null ? slot.SkillDefinition : null;
     }
 
     RuntimeSkillSlot FindSlot(int skillId)

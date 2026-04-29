@@ -10,6 +10,8 @@ public class SkillTraitUpgradeManager : MonoBehaviour
     [SerializeField] private List<TraitUpgradeCandidate> currentCandidates = new();
 
     readonly List<TraitUpgradeCandidate> candidatePool = new();
+    readonly List<TraitUpgradeCandidate> skillAcquirePool = new();
+    readonly List<TraitUpgradeCandidate> traitUpgradePool = new();
     readonly HashSet<string> candidateKeys = new();
 
     public IReadOnlyList<SkillTraitState> SkillTraitStates => skillTraitStates;
@@ -38,6 +40,17 @@ public class SkillTraitUpgradeManager : MonoBehaviour
                 continue;
             }
 
+            if (!IsSkillUnlocked(skillTraitState.SkillId))
+            {
+                continue;
+            }
+
+            if (!IsSkillActive(skillTraitState.SkillId))
+            {
+                AddSkillAcquireCandidate(skillTraitState.SkillId, availableCandidates);
+                continue;
+            }
+
             ISkillRuntimeManager runtimeManager = FindRuntimeManager(skillTraitState.SkillId);
             if (runtimeManager == null)
             {
@@ -59,9 +72,26 @@ public class SkillTraitUpgradeManager : MonoBehaviour
 
         currentCandidates.Clear();
         candidatePool.Clear();
-        candidatePool.AddRange(availableCandidates);
+        skillAcquirePool.Clear();
+        traitUpgradePool.Clear();
 
-        Shuffle(candidatePool);
+        foreach (TraitUpgradeCandidate candidate in availableCandidates)
+        {
+            if (candidate.IsSkillAcquire)
+            {
+                skillAcquirePool.Add(candidate);
+            }
+            else
+            {
+                traitUpgradePool.Add(candidate);
+            }
+        }
+
+        Shuffle(skillAcquirePool);
+        Shuffle(traitUpgradePool);
+
+        candidatePool.AddRange(skillAcquirePool);
+        candidatePool.AddRange(traitUpgradePool);
 
         int resultCount = Mathf.Min(selectionCount, candidatePool.Count);
         for (int index = 0; index < resultCount; index++)
@@ -95,6 +125,11 @@ public class SkillTraitUpgradeManager : MonoBehaviour
             return false;
         }
 
+        if (candidate.IsSkillAcquire)
+        {
+            return TryApplySkillAcquire(candidate.SkillId);
+        }
+
         SkillTraitState skillTraitState = FindSkillTraitState(candidate.SkillId);
         if (skillTraitState == null)
         {
@@ -110,6 +145,14 @@ public class SkillTraitUpgradeManager : MonoBehaviour
         {
             Debug.LogWarning(
                 $"[SkillTraitUpgradeManager] Stale upgrade candidate. Expected level {expectedNextLevel}, got {candidate.NextLevel}.",
+                this);
+            return false;
+        }
+
+        if (!IsSkillActive(candidate.SkillId))
+        {
+            Debug.LogWarning(
+                $"[SkillTraitUpgradeManager] SkillId {candidate.SkillId} must be acquired before upgrading traits.",
                 this);
             return false;
         }
@@ -152,6 +195,65 @@ public class SkillTraitUpgradeManager : MonoBehaviour
         return TryApplyUpgrade(currentCandidates[index]);
     }
 
+    public bool TryGetSkillAcquirePresentation(
+        TraitUpgradeCandidate candidate,
+        out TraitPresentationData presentation)
+    {
+        presentation = default;
+
+        if (!candidate.IsSkillAcquire)
+        {
+            return false;
+        }
+
+        SkillDefinitionSO skillDefinition = FindSkillDefinition(candidate.SkillId);
+        if (skillDefinition == null)
+        {
+            return false;
+        }
+
+        presentation = skillDefinition.AcquirePresentation;
+        return true;
+    }
+
+    public SkillDefinitionSO FindSkillDefinition(int skillId)
+    {
+        CacheReferences();
+
+        if (skillManager == null)
+        {
+            Debug.LogWarning("[SkillTraitUpgradeManager] SkillManager reference is missing.", this);
+            return null;
+        }
+
+        return skillManager.FindSkillDefinition(skillId);
+    }
+
+    bool TryApplySkillAcquire(int skillId)
+    {
+        CacheReferences();
+
+        if (skillManager == null)
+        {
+            Debug.LogWarning("[SkillTraitUpgradeManager] SkillManager reference is missing.", this);
+            return false;
+        }
+
+        if (!skillManager.IsSkillUnlocked(skillId))
+        {
+            Debug.LogWarning($"[SkillTraitUpgradeManager] Cannot acquire locked skillId {skillId}.", this);
+            return false;
+        }
+
+        if (skillManager.IsSkillActive(skillId))
+        {
+            Debug.LogWarning($"[SkillTraitUpgradeManager] SkillId {skillId} is already active.", this);
+            return false;
+        }
+
+        return skillManager.SetSkillActive(skillId, true);
+    }
+
     public SkillTraitState FindSkillTraitState(int skillId)
     {
         foreach (SkillTraitState skillTraitState in skillTraitStates)
@@ -163,6 +265,17 @@ public class SkillTraitUpgradeManager : MonoBehaviour
         }
 
         return null;
+    }
+
+    void AddSkillAcquireCandidate(int skillId, List<TraitUpgradeCandidate> results)
+    {
+        string candidateKey = $"acquire:{skillId}";
+        if (!candidateKeys.Add(candidateKey))
+        {
+            return;
+        }
+
+        results.Add(TraitUpgradeCandidate.SkillAcquire(skillId));
     }
 
     void AddCandidatesForSkill(
@@ -178,7 +291,7 @@ public class SkillTraitUpgradeManager : MonoBehaviour
                 continue;
             }
 
-            string candidateKey = $"{skillTraitState.SkillId}:{traitLevel.TraitId}";
+            string candidateKey = $"trait:{skillTraitState.SkillId}:{traitLevel.TraitId}";
             if (!candidateKeys.Add(candidateKey))
             {
                 continue;
@@ -202,6 +315,32 @@ public class SkillTraitUpgradeManager : MonoBehaviour
         }
 
         return skillManager.FindRuntimeManager(skillId);
+    }
+
+    bool IsSkillUnlocked(int skillId)
+    {
+        CacheReferences();
+
+        if (skillManager == null)
+        {
+            Debug.LogWarning("[SkillTraitUpgradeManager] SkillManager reference is missing.", this);
+            return false;
+        }
+
+        return skillManager.IsSkillUnlocked(skillId);
+    }
+
+    bool IsSkillActive(int skillId)
+    {
+        CacheReferences();
+
+        if (skillManager == null)
+        {
+            Debug.LogWarning("[SkillTraitUpgradeManager] SkillManager reference is missing.", this);
+            return false;
+        }
+
+        return skillManager.IsSkillActive(skillId);
     }
 
     void CacheReferences()
