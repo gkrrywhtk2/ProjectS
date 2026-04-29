@@ -6,6 +6,7 @@ public class ChoiceSkillManager : MonoBehaviour
     [SerializeField] private GameStateManager gameStateManager;
     [SerializeField] private SkillTraitUpgradeManager skillTraitUpgradeManager;
     [SerializeField] private RandomSkillFrame randomSkillFrame_Prefab;
+    [SerializeField] private LocalizedFontManager localizedFontManager;
     [SerializeField] private Transform frameRoot;
     [SerializeField] private bool clearExistingFrames = true;
     [SerializeField] private bool deactivateWhenClosed = true;
@@ -33,6 +34,16 @@ public class ChoiceSkillManager : MonoBehaviour
         if (skillTraitUpgradeManager == null)
         {
             skillTraitUpgradeManager = FindFirstObjectByType<SkillTraitUpgradeManager>();
+        }
+
+        if (localizedFontManager == null)
+        {
+            localizedFontManager = GetComponentInParent<LocalizedFontManager>();
+        }
+
+        if (localizedFontManager == null)
+        {
+            localizedFontManager = FindFirstObjectByType<LocalizedFontManager>();
         }
 
         if (frameRoot == null)
@@ -82,7 +93,16 @@ public class ChoiceSkillManager : MonoBehaviour
 
             RandomSkillFrame frame = Instantiate(randomSkillFrame_Prefab, frameRoot);
             frame.Init(candidate, presentation, this);
+            if (localizedFontManager != null)
+            {
+                localizedFontManager.ApplyFonts(frame.transform);
+            }
             spawnedFrames.Add(frame);
+        }
+
+        if (localizedFontManager != null)
+        {
+            localizedFontManager.RefreshTargets();
         }
 
         if (spawnedFrames.Count > 0)

@@ -1,5 +1,6 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.Localization;
 using UnityEngine.Localization.Settings;
 using UnityEngine.UI;
 
@@ -12,7 +13,9 @@ public class RandomSkillFrame : MonoBehaviour
     public Button button;
 
     TraitUpgradeCandidate candidate;
+    SkillChoicePresentationData presentation;
     ChoiceSkillManager owner;
+    bool initialized;
 
     void Awake()
     {
@@ -22,23 +25,27 @@ public class RandomSkillFrame : MonoBehaviour
         }
     }
 
+    void OnEnable()
+    {
+        LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
+    }
+
+    void OnDisable()
+    {
+        LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
+    }
+
     public void Init(
         TraitUpgradeCandidate candidate,
         SkillChoicePresentationData presentation,
         ChoiceSkillManager owner)
     {
         this.candidate = candidate;
+        this.presentation = presentation;
         this.owner = owner;
+        initialized = true;
 
-        if (title != null)
-        {
-            title.text = GetLocalizedString(presentation.Title);
-        }
-
-        if (desc != null)
-        {
-            desc.text = GetLocalizedString(presentation.Description);
-        }
+        UpdateLocalizedTexts();
 
         if (icon != null)
         {
@@ -55,6 +62,27 @@ public class RandomSkillFrame : MonoBehaviour
         {
             button.onClick.RemoveListener(Apply);
             button.onClick.AddListener(Apply);
+        }
+    }
+
+    void OnLocaleChanged(Locale locale)
+    {
+        if (!initialized)
+            return;
+
+        UpdateLocalizedTexts();
+    }
+
+    void UpdateLocalizedTexts()
+    {
+        if (title != null)
+        {
+            title.text = GetLocalizedString(presentation.Title);
+        }
+
+        if (desc != null)
+        {
+            desc.text = GetLocalizedString(presentation.Description);
         }
     }
 
