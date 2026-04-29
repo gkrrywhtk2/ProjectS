@@ -197,7 +197,7 @@ public class SkillTraitUpgradeManager : MonoBehaviour
 
     public bool TryGetSkillAcquirePresentation(
         TraitUpgradeCandidate candidate,
-        out TraitPresentationData presentation)
+        out SkillAcquirePresentationData presentation)
     {
         presentation = default;
 
@@ -227,6 +227,62 @@ public class SkillTraitUpgradeManager : MonoBehaviour
         }
 
         return skillManager.FindSkillDefinition(skillId);
+    }
+
+    public bool TryGetCandidatePresentation(
+        TraitUpgradeCandidate candidate,
+        out SkillChoicePresentationData presentation)
+    {
+        presentation = default;
+
+        if (!candidate.IsValid)
+        {
+            return false;
+        }
+
+        if (candidate.IsSkillAcquire)
+        {
+            SkillDefinitionSO skillDefinition = FindSkillDefinition(candidate.SkillId);
+            if (skillDefinition == null)
+            {
+                return false;
+            }
+
+            SkillAcquirePresentationData acquirePresentation = skillDefinition.AcquirePresentation;
+            presentation = new SkillChoicePresentationData(
+                skillDefinition.Icon,
+                skillDefinition.IconColor,
+                acquirePresentation.PresentationType,
+                acquirePresentation.Title,
+                acquirePresentation.Description,
+                acquirePresentation.HighlightValue);
+
+            return true;
+        }
+
+        ISkillRuntimeManager runtimeManager = FindRuntimeManager(candidate.SkillId);
+        if (runtimeManager == null)
+        {
+            return false;
+        }
+
+        if (!runtimeManager.TryGetTraitPresentation(
+            candidate.TraitId,
+            candidate.NextLevel,
+            out TraitPresentationData traitPresentation))
+        {
+            return false;
+        }
+
+        presentation = new SkillChoicePresentationData(
+            traitPresentation.Icon,
+            traitPresentation.IconColor,
+            traitPresentation.PresentationType,
+            traitPresentation.Title,
+            traitPresentation.Description,
+            traitPresentation.HighlightValue);
+
+        return true;
     }
 
     bool TryApplySkillAcquire(int skillId)

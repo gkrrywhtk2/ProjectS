@@ -5,6 +5,7 @@ public class DiscoBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager
     [Header("Skill")]
     [SerializeField] private int skillId = 1;
     [SerializeField] private bool isActive;
+    [SerializeField] private GameStateManager gameStateManager;
     [SerializeField] private DiscoBallTraitDatabase traitDatabase = new();
 
     [Header("Fire References")]
@@ -43,9 +44,17 @@ public class DiscoBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager
     public int FinalFireCount => Mathf.Max(1, baseFireCount + fireCountBonus);
     public float FinalLifeTime => Mathf.Max(0.1f, projectileLifeTime + lifeTimeBonus);
 
+    void Awake()
+    {
+        if (gameStateManager == null)
+        {
+            gameStateManager = FindFirstObjectByType<GameStateManager>();
+        }
+    }
+
     void Update()
     {
-        if (!isActive)
+        if (!CanRun())
         {
             return;
         }
@@ -63,6 +72,11 @@ public class DiscoBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager
 
         Fire();
         cooldownTimer = baseCooldown;
+    }
+
+    bool CanRun()
+    {
+        return isActive && (gameStateManager == null || gameStateManager.IsPlaying);
     }
 
     public void SetActive(bool value)
@@ -83,6 +97,26 @@ public class DiscoBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager
         }
 
         return traitDatabase.CanUpgradeTrait(skillTraitState, traitId, nextLevel);
+    }
+
+    public bool TryGetTraitPresentation(int traitId, int level, out TraitPresentationData presentation)
+    {
+        presentation = default;
+
+        if (traitDatabase == null)
+        {
+            Debug.LogWarning("[DiscoBallRuntimeManager] Trait database is missing.", this);
+            return false;
+        }
+
+        DiscoBallTraitLevelEffectSO effect = traitDatabase.FindEffect(traitId, level);
+        if (effect == null)
+        {
+            return false;
+        }
+
+        presentation = effect.Presentation;
+        return true;
     }
 
     public void ApplyTraitEffect(int traitId, int level)

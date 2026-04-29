@@ -13,13 +13,16 @@ MonoBehaviour:
   m_Name: 1_2
   m_EditorClassIdentifier: Assembly-CSharp::NormalBulletTraitLevelEffectSO
   presentation:
-    iconId: 
+    icon: {fileID: 1311120685705539732, guid: ab3557c73f3614f98ab1f5b940465f8e, type: 3}
+    iconColor: {r: 0.99607843, g: 0.46666667, b: 0.05490196, a: 1}
     presentationType: 0
     title:
-      key: 
+      tableKey: Skill_0
+      key: skill.normal_bullet.trait.1.level.2.title
       arguments: []
     description:
-      key: 
+      tableKey: Skill_0
+      key: skill.normal_bullet.trait.1.level.2.description
       arguments: []
     highlightValue: 
     isUnlockLevel: 0

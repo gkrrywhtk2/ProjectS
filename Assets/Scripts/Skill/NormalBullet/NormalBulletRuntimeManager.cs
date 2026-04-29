@@ -5,6 +5,7 @@ public class NormalBulletRuntimeManager : MonoBehaviour, ISkillRuntimeManager
     [Header("Skill")]
     [SerializeField] private int skillId = 0;
     [SerializeField] private bool isActive;
+    [SerializeField] private GameStateManager gameStateManager;
     [SerializeField] private NormalBulletTraitDatabase traitDatabase = new();
 
     [Header("Fire References")]
@@ -54,11 +55,17 @@ public class NormalBulletRuntimeManager : MonoBehaviour, ISkillRuntimeManager
     public int FinalPenetration =>
     Mathf.Max(1, penetration + penetrationBonus);
 
-    
+    void Awake()
+    {
+        if (gameStateManager == null)
+        {
+            gameStateManager = FindFirstObjectByType<GameStateManager>();
+        }
+    }
 
     private void Update()
     {
-        if (!isActive)
+        if (!CanRun())
         {
             return;
         }
@@ -77,6 +84,11 @@ public class NormalBulletRuntimeManager : MonoBehaviour, ISkillRuntimeManager
 
         Fire();
         cooldownTimer = FinalCooldown;
+    }
+
+    bool CanRun()
+    {
+        return isActive && (gameStateManager == null || gameStateManager.IsPlaying);
     }
 
     public void SetActive(bool value)
@@ -121,6 +133,26 @@ public class NormalBulletRuntimeManager : MonoBehaviour, ISkillRuntimeManager
         }
 
         return traitDatabase.CanUpgradeTrait(skillTraitState, traitId, nextLevel);
+    }
+
+    public bool TryGetTraitPresentation(int traitId, int level, out TraitPresentationData presentation)
+    {
+        presentation = default;
+
+        if (traitDatabase == null)
+        {
+            Debug.LogWarning("[NormalBulletRuntimeManager] Trait database is missing.", this);
+            return false;
+        }
+
+        NormalBulletTraitLevelEffectSO effect = traitDatabase.FindEffect(traitId, level);
+        if (effect == null)
+        {
+            return false;
+        }
+
+        presentation = effect.Presentation;
+        return true;
     }
 
     public void ResetRuntimeValues()

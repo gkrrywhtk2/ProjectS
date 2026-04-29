@@ -14,22 +14,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SkillDefinitionSO
   skillId: 0
   icon: {fileID: 1311120685705539732, guid: ab3557c73f3614f98ab1f5b940465f8e, type: 3}
-  icon_Color: {r: 1, g: 0.46666667, b: 0.05490196, a: 1}
+  iconColor: {r: 1, g: 0.46666667, b: 0.05490196, a: 1}
   displayName:
     tableKey: 
     key: 
     arguments: []
   acquirePresentation:
-    icon: {fileID: 1311120685705539732, guid: ab3557c73f3614f98ab1f5b940465f8e, type: 3}
-    iocn_Color: {r: 1, g: 0.46666667, b: 0.05490196, a: 1}
     presentationType: 0
     title:
-      tableKey: 
-      key: 
+      tableKey: Skill_0
+      key: skill.normal_bullet.acquire.title
       arguments: []
     description:
-      tableKey: 
-      key: 
+      tableKey: Skill_0
+      key: skill.normal_bullet.acquire.description
       arguments: []
     highlightValue: 
-    isUnlockLevel: 0

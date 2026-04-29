@@ -28,7 +28,8 @@ public struct TraitPresentationData
 {
     [FormerlySerializedAs("iconId")]
     [SerializeField] Sprite icon;
-    [SerializeField] Color iocn_Color;
+    [FormerlySerializedAs("iocn_Color")]
+    [SerializeField] Color iconColor;
     [SerializeField] TraitPresentationType presentationType;
     [SerializeField] TraitLocalizationEntry title;
     [SerializeField] TraitLocalizationEntry description;
@@ -36,6 +37,7 @@ public struct TraitPresentationData
     [SerializeField] bool isUnlockLevel;
 
     public Sprite Icon => icon;
+    public Color IconColor => iconColor;
     public TraitPresentationType PresentationType => presentationType;
     public TraitLocalizationEntry Title => title;
     public TraitLocalizationEntry Description => description;

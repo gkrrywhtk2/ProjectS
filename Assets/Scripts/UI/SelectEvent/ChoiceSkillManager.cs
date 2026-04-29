@@ -1,0 +1,181 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+public class ChoiceSkillManager : MonoBehaviour
+{
+    [SerializeField] private GameStateManager gameStateManager;
+    [SerializeField] private SkillTraitUpgradeManager skillTraitUpgradeManager;
+    [SerializeField] private RandomSkillFrame randomSkillFrame_Prefab;
+    [SerializeField] private Transform frameRoot;
+    [SerializeField] private bool clearExistingFrames = true;
+    [SerializeField] private bool deactivateWhenClosed = true;
+    public GameObject thisObjectUI;
+
+    readonly List<RandomSkillFrame> spawnedFrames = new();
+
+    void Awake()
+    {
+        CacheReferences();
+    }
+
+    void OnEnable()
+    {
+        CacheReferences();
+    }
+
+    void CacheReferences()
+    {
+        if (gameStateManager == null)
+        {
+            gameStateManager = FindFirstObjectByType<GameStateManager>();
+        }
+
+        if (skillTraitUpgradeManager == null)
+        {
+            skillTraitUpgradeManager = FindFirstObjectByType<SkillTraitUpgradeManager>();
+        }
+
+        if (frameRoot == null)
+        {
+            frameRoot = transform;
+        }
+    }
+
+    [ContextMenu("Generate Choice Frames")]
+    public void GenerateChoiceFrames()
+    {
+        SetChoiceObjectActive(true);
+        CacheReferences();
+
+        if (skillTraitUpgradeManager == null)
+        {
+            Debug.LogWarning("[ChoiceSkillManager] SkillTraitUpgradeManager reference is missing.", this);
+            CloseChoiceEvent();
+            return;
+        }
+
+        if (randomSkillFrame_Prefab == null)
+        {
+            Debug.LogWarning("[ChoiceSkillManager] RandomSkillFrame prefab reference is missing.", this);
+            CloseChoiceEvent();
+            return;
+        }
+
+        if (clearExistingFrames)
+        {
+            ClearFrames(false);
+        }
+
+        IReadOnlyList<TraitUpgradeCandidate> candidates = skillTraitUpgradeManager.GenerateUpgradeCandidates();
+        for (int index = 0; index < candidates.Count; index++)
+        {
+            TraitUpgradeCandidate candidate = candidates[index];
+            if (!skillTraitUpgradeManager.TryGetCandidatePresentation(
+                candidate,
+                out SkillChoicePresentationData presentation))
+            {
+                Debug.LogWarning(
+                    $"[ChoiceSkillManager] Missing presentation for candidate: {candidate}",
+                    this);
+                continue;
+            }
+
+            RandomSkillFrame frame = Instantiate(randomSkillFrame_Prefab, frameRoot);
+            frame.Init(candidate, presentation, this);
+            spawnedFrames.Add(frame);
+        }
+
+        if (spawnedFrames.Count > 0)
+        {
+            PauseGame();
+        }
+        else
+        {
+            CloseChoiceEvent();
+        }
+    }
+
+    public bool ApplyCandidate(TraitUpgradeCandidate candidate)
+    {
+        if (skillTraitUpgradeManager == null)
+        {
+            Debug.LogWarning("[ChoiceSkillManager] SkillTraitUpgradeManager reference is missing.", this);
+            return false;
+        }
+
+        bool applied = skillTraitUpgradeManager.TryApplyUpgrade(candidate);
+        if (applied)
+        {
+            ClearFrames();
+        }
+
+        return applied;
+    }
+
+    [ContextMenu("Clear Frames")]
+    public void ClearFrames()
+    {
+        ClearFrames(true);
+    }
+
+    void ClearFrames(bool resumeGame)
+    {
+        for (int index = spawnedFrames.Count - 1; index >= 0; index--)
+        {
+            RandomSkillFrame frame = spawnedFrames[index];
+            if (frame != null)
+            {
+                Destroy(frame.gameObject);
+            }
+        }
+
+        spawnedFrames.Clear();
+
+        if (resumeGame)
+        {
+            ResumeGame();
+            CloseChoiceEvent();
+        }
+    }
+
+    void CloseChoiceEvent()
+    {
+        if (deactivateWhenClosed)
+        {
+            SetChoiceObjectActive(false);
+        }
+    }
+
+    void SetChoiceObjectActive(bool isActive)
+    {
+        GameObject targetObject = thisObjectUI != null ? thisObjectUI : gameObject;
+        if (targetObject.activeSelf != isActive)
+        {
+            targetObject.SetActive(isActive);
+        }
+    }
+
+    void PauseGame()
+    {
+        if (gameStateManager != null)
+        {
+            gameStateManager.PauseGame();
+        }
+        else
+        {
+            Time.timeScale = 0f;
+        }
+    }
+
+    void ResumeGame()
+    {
+        if (gameStateManager != null)
+        {
+            gameStateManager.ResumeGame();
+        }
+        else
+        {
+            Time.timeScale = 1f;
+        }
+    }
+}
