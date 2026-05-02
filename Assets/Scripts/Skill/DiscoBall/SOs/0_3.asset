@@ -13,13 +13,14 @@ MonoBehaviour:
   m_Name: 0_3
   m_EditorClassIdentifier: Assembly-CSharp::DiscoBallTraitLevelEffectSO
   presentation:
-    iconId: 
     presentationType: 0
     title:
-      key: 
+      tableKey: Skill_1
+      key: skill.disco_ball.trait.0.level.3.title
       arguments: []
     description:
-      key: 
+      tableKey: Skill_1
+      key: skill.disco_ball.trait.0.level.3.description
       arguments: []
     highlightValue: 
     isUnlockLevel: 0

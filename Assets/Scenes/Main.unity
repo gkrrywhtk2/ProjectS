@@ -5765,10 +5765,10 @@ MonoBehaviour:
     runtimeManager: {fileID: 128310672}
     isUnlocked: 1
     isActive: 1
-  - skillDefinition: {fileID: 0}
+  - skillDefinition: {fileID: 11400000, guid: 01f56e4bd452748f3a033bc30d32f8d1, type: 2}
     skillId: 1
     runtimeManager: {fileID: 723925594}
-    isUnlocked: 0
+    isUnlocked: 1
     isActive: 0
 --- !u!1 &1723579011
 GameObject:
@@ -64071,6 +64071,7 @@ MonoBehaviour:
   gameStateManager: {fileID: 1673826501}
   skillTraitUpgradeManager: {fileID: 1708837825}
   randomSkillFrame_Prefab: {fileID: 7718003120659704690, guid: ccf0f8f0c6409472d9d8e0b35edf2d03, type: 3}
+  localizedFontManager: {fileID: 0}
   frameRoot: {fileID: 431998145}
   clearExistingFrames: 1
   deactivateWhenClosed: 1

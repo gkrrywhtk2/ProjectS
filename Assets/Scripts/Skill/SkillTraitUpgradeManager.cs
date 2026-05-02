@@ -10,8 +10,6 @@ public class SkillTraitUpgradeManager : MonoBehaviour
     [SerializeField] private List<TraitUpgradeCandidate> currentCandidates = new();
 
     readonly List<TraitUpgradeCandidate> candidatePool = new();
-    readonly List<TraitUpgradeCandidate> skillAcquirePool = new();
-    readonly List<TraitUpgradeCandidate> traitUpgradePool = new();
     readonly HashSet<string> candidateKeys = new();
 
     public IReadOnlyList<SkillTraitState> SkillTraitStates => skillTraitStates;
@@ -72,26 +70,9 @@ public class SkillTraitUpgradeManager : MonoBehaviour
 
         currentCandidates.Clear();
         candidatePool.Clear();
-        skillAcquirePool.Clear();
-        traitUpgradePool.Clear();
 
-        foreach (TraitUpgradeCandidate candidate in availableCandidates)
-        {
-            if (candidate.IsSkillAcquire)
-            {
-                skillAcquirePool.Add(candidate);
-            }
-            else
-            {
-                traitUpgradePool.Add(candidate);
-            }
-        }
-
-        Shuffle(skillAcquirePool);
-        Shuffle(traitUpgradePool);
-
-        candidatePool.AddRange(skillAcquirePool);
-        candidatePool.AddRange(traitUpgradePool);
+        candidatePool.AddRange(availableCandidates);
+        Shuffle(candidatePool);
 
         int resultCount = Mathf.Min(selectionCount, candidatePool.Count);
         for (int index = 0; index < resultCount; index++)
@@ -255,13 +236,26 @@ public class SkillTraitUpgradeManager : MonoBehaviour
                 acquirePresentation.PresentationType,
                 acquirePresentation.Title,
                 acquirePresentation.Description,
-                acquirePresentation.HighlightValue);
+                acquirePresentation.HighlightValue,
+                "New!");
 
             return true;
         }
 
         ISkillRuntimeManager runtimeManager = FindRuntimeManager(candidate.SkillId);
         if (runtimeManager == null)
+        {
+            return false;
+        }
+
+        SkillDefinitionSO traitSkillDefinition = FindSkillDefinition(candidate.SkillId);
+        if (traitSkillDefinition == null)
+        {
+            return false;
+        }
+
+        SkillTraitState skillTraitState = FindSkillTraitState(candidate.SkillId);
+        if (skillTraitState == null)
         {
             return false;
         }
@@ -274,13 +268,15 @@ public class SkillTraitUpgradeManager : MonoBehaviour
             return false;
         }
 
+        int currentCount = GetSkillTraitUpgradeCount(skillTraitState);
         presentation = new SkillChoicePresentationData(
-            traitPresentation.Icon,
-            traitPresentation.IconColor,
+            traitSkillDefinition.Icon,
+            traitSkillDefinition.IconColor,
             traitPresentation.PresentationType,
             traitPresentation.Title,
             traitPresentation.Description,
-            traitPresentation.HighlightValue);
+            traitPresentation.HighlightValue,
+            $"{currentCount} >> {currentCount + 1}");
 
         return true;
     }
@@ -321,6 +317,25 @@ public class SkillTraitUpgradeManager : MonoBehaviour
         }
 
         return null;
+    }
+
+    public int GetSkillTraitUpgradeCount(int skillId)
+    {
+        SkillTraitState skillTraitState = FindSkillTraitState(skillId);
+        return skillTraitState != null
+            ? GetSkillTraitUpgradeCount(skillTraitState)
+            : 0;
+    }
+
+    static int GetSkillTraitUpgradeCount(SkillTraitState skillTraitState)
+    {
+        int count = 0;
+        foreach (TraitLevel traitLevel in skillTraitState.Traits)
+        {
+            count += traitLevel.Level;
+        }
+
+        return count;
     }
 
     void AddSkillAcquireCandidate(int skillId, List<TraitUpgradeCandidate> results)

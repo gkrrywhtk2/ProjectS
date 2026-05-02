@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Serialization;
 
 public enum TraitPresentationType
 {
@@ -26,18 +25,12 @@ public struct TraitLocalizationEntry
 [Serializable]
 public struct TraitPresentationData
 {
-    [FormerlySerializedAs("iconId")]
-    [SerializeField] Sprite icon;
-    [FormerlySerializedAs("iocn_Color")]
-    [SerializeField] Color iconColor;
     [SerializeField] TraitPresentationType presentationType;
     [SerializeField] TraitLocalizationEntry title;
     [SerializeField] TraitLocalizationEntry description;
     [SerializeField] string highlightValue;
     [SerializeField] bool isUnlockLevel;
 
-    public Sprite Icon => icon;
-    public Color IconColor => iconColor;
     public TraitPresentationType PresentationType => presentationType;
     public TraitLocalizationEntry Title => title;
     public TraitLocalizationEntry Description => description;
