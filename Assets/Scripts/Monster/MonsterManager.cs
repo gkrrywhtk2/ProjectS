@@ -5,12 +5,29 @@ public class MonsterManager : MonoBehaviour
 {
     [SerializeField] private MonsterData[] monsterDatas;
     [SerializeField] private MonsterSpawner monsterSpawner;
+    [SerializeField] private GameStateManager gameStateManager;
     [SerializeField] private int defaultSpawnMonsterIndex;
     [SerializeField] private float autoSpawnInterval = 5f;
 
     private Coroutine autoSpawnCoroutine;
 
     public MonsterData[] MonsterDatas => monsterDatas;
+
+    private void Awake()
+    {
+        if (gameStateManager == null)
+        {
+            gameStateManager = FindFirstObjectByType<GameStateManager>();
+        }
+    }
+
+    private void OnEnable()
+    {
+        if (gameStateManager != null)
+        {
+            gameStateManager.StateChanged += HandleGameStateChanged;
+        }
+    }
 
     public void SpawnMonster(int index, Transform spawnPoint)
     {
@@ -48,7 +65,17 @@ public class MonsterManager : MonoBehaviour
 
     public void StartSpawnFromButton()
     {
-        if (autoSpawnCoroutine != null)
+        if (gameStateManager != null && !gameStateManager.IsPlaying)
+        {
+            gameStateManager.StartGame();
+        }
+
+        StartAutoSpawn();
+    }
+
+    private void StartAutoSpawn()
+    {
+        if (autoSpawnCoroutine != null || (gameStateManager != null && !gameStateManager.IsPlaying))
         {
             return;
         }
@@ -58,15 +85,22 @@ public class MonsterManager : MonoBehaviour
 
     private IEnumerator AutoSpawnRoutine()
     {
-        while (true)
+        while (gameStateManager == null || gameStateManager.IsPlaying)
         {
             SpawnConfiguredMonsters(defaultSpawnMonsterIndex);
             yield return new WaitForSeconds(autoSpawnInterval);
         }
+
+        autoSpawnCoroutine = null;
     }
 
     private void OnDisable()
     {
+        if (gameStateManager != null)
+        {
+            gameStateManager.StateChanged -= HandleGameStateChanged;
+        }
+
         StopAutoSpawn();
     }
 
@@ -84,6 +118,17 @@ public class MonsterManager : MonoBehaviour
 
         StopCoroutine(autoSpawnCoroutine);
         autoSpawnCoroutine = null;
+    }
+
+    private void HandleGameStateChanged(GameState state)
+    {
+        if (state == GameState.Playing)
+        {
+            StartAutoSpawn();
+            return;
+        }
+
+        StopAutoSpawn();
     }
 
     public MonsterData GetMonsterData(int index)

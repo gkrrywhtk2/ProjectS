@@ -60,6 +60,19 @@ public class MonsterSpawner : MonoBehaviour
         return spawnedMonster;
     }
 
+    public void DespawnAllSpawnedMonsters()
+    {
+        Transform parent = monsterRoot != null ? monsterRoot : transform;
+        for (int index = parent.childCount - 1; index >= 0; index--)
+        {
+            Transform child = parent.GetChild(index);
+            if (child != null)
+            {
+                Destroy(child.gameObject);
+            }
+        }
+    }
+
     private void ApplyMonsterData(GameObject monsterObject, MonsterData monsterData)
     {
         if (monsterObject == null || monsterData == null)
@@ -77,6 +90,18 @@ public class MonsterSpawner : MonoBehaviour
         if (monsterVisual != null)
         {
             monsterVisual.SetAnimatorController(monsterData.AnimatorController);
+        }
+
+        MonsterMovement monsterMovement = monsterObject.GetComponentInChildren<MonsterMovement>();
+        if (monsterMovement != null)
+        {
+            monsterMovement.SetMonsterData(monsterData);
+        }
+
+        MonsterAttack monsterAttack = monsterObject.GetComponentInChildren<MonsterAttack>();
+        if (monsterAttack != null)
+        {
+            monsterAttack.SetMonsterData(monsterData);
         }
     }
 

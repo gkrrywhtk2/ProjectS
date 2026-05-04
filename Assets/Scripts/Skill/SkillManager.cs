@@ -4,6 +4,18 @@ using UnityEngine;
 
 public class SkillManager : MonoBehaviour
 {
+    struct InitialRuntimeSkillSlotState
+    {
+        public int SkillId { get; }
+        public bool IsUnlocked { get; }
+
+        public InitialRuntimeSkillSlotState(int skillId, bool isUnlocked)
+        {
+            SkillId = skillId;
+            IsUnlocked = isUnlocked;
+        }
+    }
+
     [Serializable]
     public class RuntimeSkillSlot
     {
@@ -38,17 +50,25 @@ public class SkillManager : MonoBehaviour
         {
             isActive = value;
         }
+
+        public void SetState(bool unlocked, bool active)
+        {
+            isUnlocked = unlocked;
+            isActive = unlocked && active;
+        }
     }
 
     [Header("Runtime Skills")]
     [SerializeField] private List<RuntimeSkillSlot> runtimeSkillSlots = new();
 
     readonly List<ISkillRuntimeManager> unlockedRuntimeManagers = new();
+    readonly List<InitialRuntimeSkillSlotState> initialSlotStates = new();
 
     public IReadOnlyList<RuntimeSkillSlot> RuntimeSkillSlots => runtimeSkillSlots;
 
     void Awake()
     {
+        CaptureInitialSlotStates();
         ApplyAllSlotStates();
     }
 
@@ -186,6 +206,41 @@ public class SkillManager : MonoBehaviour
         return slot != null ? slot.SkillDefinition : null;
     }
 
+    public void ApplyStartingSkills(IReadOnlyList<HeroStartingSkillState> startingSkills)
+    {
+        ResetToBaseUnlockedInactiveState();
+
+        if (startingSkills != null)
+        {
+            foreach (HeroStartingSkillState startingSkill in startingSkills)
+            {
+                RuntimeSkillSlot slot = FindSlot(startingSkill.SkillId);
+                if (slot == null)
+                {
+                    Debug.LogWarning($"[SkillManager] Missing starting skill slot for skillId {startingSkill.SkillId}.", this);
+                    continue;
+                }
+
+                slot.SetState(true, true);
+            }
+        }
+
+        ApplyAllSlotStates();
+    }
+
+    public void ResetToBaseUnlockedInactiveState()
+    {
+        foreach (RuntimeSkillSlot slot in runtimeSkillSlots)
+        {
+            if (slot == null)
+            {
+                continue;
+            }
+
+            slot.SetState(GetInitialUnlockedState(slot.SkillId), false);
+        }
+    }
+
     RuntimeSkillSlot FindSlot(int skillId)
     {
         foreach (RuntimeSkillSlot slot in runtimeSkillSlots)
@@ -234,4 +289,33 @@ public class SkillManager : MonoBehaviour
         bool shouldBeActive = slot.IsUnlocked && slot.IsActive;
         runtimeManager.SetActive(shouldBeActive);
     }
+
+    void CaptureInitialSlotStates()
+    {
+        initialSlotStates.Clear();
+
+        foreach (RuntimeSkillSlot slot in runtimeSkillSlots)
+        {
+            if (slot == null)
+            {
+                continue;
+            }
+
+            initialSlotStates.Add(new InitialRuntimeSkillSlotState(slot.SkillId, slot.IsUnlocked));
+        }
+    }
+
+    bool GetInitialUnlockedState(int skillId)
+    {
+        foreach (InitialRuntimeSkillSlotState initialState in initialSlotStates)
+        {
+            if (initialState.SkillId == skillId)
+            {
+                return initialState.IsUnlocked;
+            }
+        }
+
+        return false;
+    }
+
 }

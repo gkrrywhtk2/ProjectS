@@ -171,6 +171,7 @@ public class NormalBulletRuntimeManager : MonoBehaviour, ISkillRuntimeManager
         int fireCount = FinalFireCount;
 
         DamageContext damageContext = DamageCalculator.Build(
+            skillId,
             heroFinalStatus,
             bulletOwnerRoot,
             attackCoefficient,

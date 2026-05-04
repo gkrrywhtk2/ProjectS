@@ -12,7 +12,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eca8dcffb95b473d9d58dd5d0a1d9046, type: 3}
   m_Name: MonsterData_0
   m_EditorClassIdentifier: Assembly-CSharp::MonsterData
-  maxHealth: 10
+  monsterName: a
+  profileImage: {fileID: 0}
+  maxHealth: 100
+  moveSpeedGrade: 0
+  attackPowerGrade: 1
+  attackSpeedGrade: 1
+  lowMoveSpeed: 0.5
+  middleMoveSpeed: 0.75
+  highMoveSpeed: 1
+  lowAttackPower: 10
+  middleAttackPower: 20
+  highAttackPower: 30
+  lowAttackSpeed: 0.5
+  middleAttackSpeed: 0.75
+  highAttackSpeed: 1
   animatorController: {fileID: 9100000, guid: 5a2f9215f201f4a92b6431c5b0480a9a, type: 2}
   deadEffectPrefab: {fileID: 8430563371308959825, guid: 7c6209b419a314759ab904d203eba266, type: 3}
   deadEffectScale: {x: 0.2, y: 0.2, z: 0.2}
+  traits:
+  - {fileID: 11400000, guid: 2e39fd7da5d7e44089769981b8c115bd, type: 2}

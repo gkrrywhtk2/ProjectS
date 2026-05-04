@@ -44,6 +44,14 @@ public class SkillTraitState
         traits.Add(new TraitLevel(traitId, 0));
     }
 
+    public void ResetLevels()
+    {
+        for (int index = 0; index < traits.Count; index++)
+        {
+            traits[index] = traits[index].WithLevel(0);
+        }
+    }
+
     int FindTraitIndex(int traitId)
     {
         for (int index = 0; index < traits.Count; index++)

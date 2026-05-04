@@ -78,7 +78,8 @@ public class Monster_Health : MonoBehaviour, IDamageable
 
     public void TakeDamage(DamageContext damageContext)
     {
-        ApplyDamage(damageContext.FinalDamage, damageContext.IsCritical);
+        int finalDamage = ApplyIncomingDamageTraits(damageContext);
+        ApplyDamage(finalDamage, damageContext.IsCritical);
     }
 
     public void Heal(float amount)
@@ -115,6 +116,27 @@ public class Monster_Health : MonoBehaviour, IDamageable
         {
             Die();
         }
+    }
+
+    private int ApplyIncomingDamageTraits(DamageContext damageContext)
+    {
+        int finalDamage = damageContext.FinalDamage;
+        if (monsterData == null)
+        {
+            return finalDamage;
+        }
+
+        foreach (MonsterTraitSO trait in monsterData.Traits)
+        {
+            if (trait == null)
+            {
+                continue;
+            }
+
+            finalDamage = trait.ModifyIncomingDamage(this, damageContext, finalDamage);
+        }
+
+        return finalDamage;
     }
 
     private void ShowDamageText(float damage, bool isCritical)

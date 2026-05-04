@@ -64,6 +64,19 @@ public class SkillTraitUpgradeManager : MonoBehaviour
         return availableCandidates;
     }
 
+    public void ResetRuntimeState()
+    {
+        foreach (SkillTraitState skillTraitState in skillTraitStates)
+        {
+            skillTraitState?.ResetLevels();
+        }
+
+        availableCandidates.Clear();
+        currentCandidates.Clear();
+        candidatePool.Clear();
+        candidateKeys.Clear();
+    }
+
     public IReadOnlyList<TraitUpgradeCandidate> GenerateUpgradeCandidates()
     {
         BuildAvailableUpgradeCandidates();

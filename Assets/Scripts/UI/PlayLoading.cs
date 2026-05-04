@@ -7,8 +7,8 @@ public class PlayLoading : MonoBehaviour
     public const string LobbyObjectName = "Lobby";
     public const string HeroStatsAppliedFlag = "HeroStatsApplied";
 
-    [Header("Targets")]
-    [SerializeField] private GameObject[] lobbyObjects;
+    [Header("Flow")]
+    [SerializeField] private GameRuntimeResetter runtimeResetter;
     [SerializeField] private bool deactivateLoadingOnComplete = true;
 
     [Header("Required Flags")]
@@ -21,12 +21,15 @@ public class PlayLoading : MonoBehaviour
 
     private void Awake()
     {
+        CacheReferences();
         SyncRequiredFlags();
     }
 
     private void OnEnable()
     {
         SyncRequiredFlags();
+        ResetAllFlags(false);
+        CacheReferences();
 
         if (Time.frameCount > 1)
         {
@@ -78,8 +81,21 @@ public class PlayLoading : MonoBehaviour
         return ReportFlag(flagId, false, registerIfMissing);
     }
 
+    public static void PrepareForNextLoading()
+    {
+        PlayLoading loading = FindExistingInstance();
+        if (loading == null)
+        {
+            return;
+        }
+
+        loading.ResetAllFlags(false);
+        loading.gameObject.SetActive(false);
+    }
+
     public void ResetAllFlags(bool defaultValue = false)
     {
+        SyncRequiredFlags();
         hasCompletedLoading = false;
         loadingRequested = false;
 
@@ -124,22 +140,19 @@ public class PlayLoading : MonoBehaviour
         }
 
         hasCompletedLoading = true;
-
-        for (int index = 0; index < lobbyObjects.Length; index++)
-        {
-            GameObject targetLobbyObject = lobbyObjects[index];
-            if (targetLobbyObject == null)
-            {
-                continue;
-            }
-
-            targetLobbyObject.SetActive(false);
-        }
-        
+        runtimeResetter?.EnterPlayMode();
 
         if (deactivateLoadingOnComplete)
         {
             gameObject.SetActive(false);
+        }
+    }
+
+    private void CacheReferences()
+    {
+        if (runtimeResetter == null)
+        {
+            runtimeResetter = FindFirstObjectByType<GameRuntimeResetter>();
         }
     }
 

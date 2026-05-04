@@ -6,6 +6,7 @@ public class HeroManager : MonoBehaviour
     [SerializeField] private int selectedHeroIndex;
     [SerializeField] private BaseHeroStatus baseHeroStatus;
     [SerializeField] private Animator targetAnimator;
+    [SerializeField] private SkillManager skillManager;
     [SerializeField] private bool applyOnAwake = true;
 
     public HeroData[] HeroDataSO => heroDataSO;
@@ -32,6 +33,11 @@ public class HeroManager : MonoBehaviour
         {
             targetAnimator = GetComponentInChildren<Animator>();
         }
+
+        if (skillManager == null)
+        {
+            skillManager = FindFirstObjectByType<SkillManager>();
+        }
     }
 
     private void OnValidate()
@@ -49,6 +55,11 @@ public class HeroManager : MonoBehaviour
         if (targetAnimator == null)
         {
             targetAnimator = GetComponentInChildren<Animator>();
+        }
+
+        if (skillManager == null)
+        {
+            skillManager = FindFirstObjectByType<SkillManager>();
         }
 
         if (!Application.isPlaying)
@@ -101,7 +112,23 @@ public class HeroManager : MonoBehaviour
         }
 
         baseHeroStatus.ApplyHeroData(selectedHeroData);
+        ApplyStartingSkills(selectedHeroData);
         ApplyHeroVisual(selectedHeroData);
+    }
+
+    private void ApplyStartingSkills(HeroData heroData)
+    {
+        if (heroData == null)
+        {
+            return;
+        }
+
+        if (skillManager == null)
+        {
+            skillManager = FindFirstObjectByType<SkillManager>();
+        }
+
+        skillManager?.ApplyStartingSkills(heroData.StartingSkills);
     }
 
     private void ApplyHeroVisual(HeroData heroData)

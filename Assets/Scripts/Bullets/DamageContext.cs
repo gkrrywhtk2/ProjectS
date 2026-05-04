@@ -2,6 +2,7 @@ using UnityEngine;
 
 public readonly struct DamageContext
 {
+    public int SkillId { get; }
     public Transform AttackerRoot { get; }
     public float AttackerAttackPower { get; }
     public float BaseDamage { get; }
@@ -12,6 +13,7 @@ public readonly struct DamageContext
     public float CriticalDamageMultiplier { get; }
 
     public DamageContext(
+        int skillId,
         Transform attackerRoot,
         float attackerAttackPower,
         float baseDamage,
@@ -21,6 +23,7 @@ public readonly struct DamageContext
         float criticalChance,
         float criticalDamageMultiplier)
     {
+        SkillId = Mathf.Max(0, skillId);
         AttackerRoot = attackerRoot;
         AttackerAttackPower = Mathf.Max(0f, attackerAttackPower);
         BaseDamage = baseDamage;

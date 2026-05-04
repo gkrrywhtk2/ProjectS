@@ -1,4 +1,14 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
+
+[Serializable]
+public struct HeroStartingSkillState
+{
+    [SerializeField, Min(0)] private int skillId;
+
+    public int SkillId => skillId;
+}
 
 [CreateAssetMenu(fileName = "HeroData", menuName = "ProjectS/Hero/Hero Data")]
 public class HeroData : ScriptableObject
@@ -12,6 +22,9 @@ public class HeroData : ScriptableObject
     [Header("Visual")]
     [SerializeField] private RuntimeAnimatorController RAC;
 
+    [Header("Starting Skills")]
+    [SerializeField] private HeroStartingSkillState[] startingSkills;
+
     public int BaseAttackPower => Mathf.Max(0, baseAttackPower);
 
     // 100 means normal speed, 110 means 10% faster cooldowns.
@@ -23,4 +36,5 @@ public class HeroData : ScriptableObject
     // 150 means 1.5x damage.
     public float CriticalDamage => Mathf.Max(0f, criticalDamage);
     public RuntimeAnimatorController AnimatorController => RAC;
+    public IReadOnlyList<HeroStartingSkillState> StartingSkills => startingSkills;
 }

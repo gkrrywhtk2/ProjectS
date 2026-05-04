@@ -5,7 +5,8 @@ public enum GameState
 {
     Ready = 0,
     Playing = 1,
-    Paused = 2
+    Paused = 2,
+    GameOver = 3
 }
 
 public class GameStateManager : MonoBehaviour
@@ -18,6 +19,7 @@ public class GameStateManager : MonoBehaviour
     public bool IsReady => currentState == GameState.Ready;
     public bool IsPlaying => currentState == GameState.Playing;
     public bool IsPaused => currentState == GameState.Paused;
+    public bool IsGameOver => currentState == GameState.GameOver;
 
     public event Action<GameState> StateChanged;
 
@@ -59,6 +61,11 @@ public class GameStateManager : MonoBehaviour
         SetState(GameState.Playing);
     }
 
+    public void GameOver()
+    {
+        SetState(GameState.GameOver);
+    }
+
     public void ResumeGame()
     {
         SetState(currentState == GameState.Paused ? stateBeforePause : GameState.Playing);
@@ -66,7 +73,7 @@ public class GameStateManager : MonoBehaviour
 
     void OnDestroy()
     {
-        if (currentState == GameState.Paused)
+        if (currentState == GameState.Paused || currentState == GameState.GameOver)
         {
             Time.timeScale = 1f;
         }
@@ -74,6 +81,6 @@ public class GameStateManager : MonoBehaviour
 
     static void ApplyTimeScale(GameState state)
     {
-        Time.timeScale = state == GameState.Paused ? 0f : 1f;
+        Time.timeScale = state == GameState.Paused || state == GameState.GameOver ? 0f : 1f;
     }
 }

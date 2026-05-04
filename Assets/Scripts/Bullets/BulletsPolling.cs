@@ -82,6 +82,29 @@ public class BulletsPolling : MonoBehaviour
         pool.Enqueue(discoBall);
     }
 
+    public void ClearAllProjectiles()
+    {
+        ClearPoolRoots(normalBulletPoolRoots);
+        ClearPoolRoots(discoBallPoolRoots);
+        availableNormalBullets.Clear();
+        normalBulletPoolRoots.Clear();
+        availableDiscoBalls.Clear();
+        discoBallPoolRoots.Clear();
+    }
+
+    static void ClearPoolRoots(Dictionary<GameObject, Transform> poolRoots)
+    {
+        foreach (Transform poolRoot in poolRoots.Values)
+        {
+            if (poolRoot == null)
+            {
+                continue;
+            }
+
+            Destroy(poolRoot.gameObject);
+        }
+    }
+
     Queue<NormalBullet> GetOrCreateNormalBulletPool(GameObject prefab, int initialPoolSize)
     {
         if (availableNormalBullets.TryGetValue(prefab, out Queue<NormalBullet> existingPool))

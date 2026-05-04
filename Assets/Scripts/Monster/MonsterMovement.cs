@@ -119,6 +119,16 @@ public class MonsterMovement : MonoBehaviour
         CurrentState = MonsterState.Moving;
     }
 
+    public void SetMonsterData(MonsterData data)
+    {
+        if (data == null)
+        {
+            return;
+        }
+
+        moveSpeed = data.MoveSpeedValue;
+    }
+
     public void ApplyFreeze(float duration)
     {
         AddStatusEffect(StatusEffectType.Freeze, 1f, duration);

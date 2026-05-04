@@ -17,3 +17,5 @@ MonoBehaviour:
   criticalChance: 10
   criticalDamage: 150
   RAC: {fileID: 9100000, guid: 9e13046db3e49497299ad0d1c50c9a99, type: 2}
+  startingSkills:
+  - skillId: 0

@@ -3,6 +3,7 @@ using UnityEngine;
 public static class DamageCalculator
 {
     public static DamageContext Build(
+        int skillId,
         HeroFinalStatus heroFinalStatus,
         Transform attackerRoot,
         float attackCoefficient,
@@ -25,6 +26,7 @@ public static class DamageCalculator
         int finalDamage = Mathf.Max(1, Mathf.RoundToInt(baseDamage * criticalDamageMultiplier));
 
         return new DamageContext(
+            skillId,
             attackerRoot,
             finalAttackerAttackPower,
             baseDamage,
