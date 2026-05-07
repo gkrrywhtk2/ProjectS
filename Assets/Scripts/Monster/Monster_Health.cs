@@ -203,12 +203,23 @@ public class Monster_Health : MonoBehaviour, IDamageable
 
         isDead = true;
         StopBurn();
+        GiveExpReward();
         SpawnDeathEffect();
 
         if (deactivateOnDeath)
         {
             gameObject.SetActive(false);
         }
+    }
+
+    private void GiveExpReward()
+    {
+        if (monsterData == null || monsterData.ExpReward <= 0f)
+        {
+            return;
+        }
+
+        HeroInGameLevel.AddExpToCurrentHero(monsterData.ExpReward);
     }
 
     private void SpawnDeathEffect()

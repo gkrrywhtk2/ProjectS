@@ -32,6 +32,7 @@ public class MonsterData : ScriptableObject
 
     [Header("Stats")]
     [SerializeField] private float maxHealth = 10f;
+    [SerializeField] private float expReward = 1f;
     [FormerlySerializedAs("movespeed")]
     [SerializeField] private MoveSpeedGrade moveSpeedGrade = MoveSpeedGrade.Middle;
     [SerializeField] private AttackPowerGrade attackPowerGrade = AttackPowerGrade.Middle;
@@ -50,6 +51,7 @@ public class MonsterData : ScriptableObject
     public string MonsterName => monsterName;
     public Sprite ProfileImage => profileImage;
     public float MaxHealth => maxHealth;
+    public float ExpReward => expReward;
     public MoveSpeedGrade MoveSpeed => moveSpeedGrade;
     public float MoveSpeedValue => MonsterStatValueTable.GetMoveSpeed(moveSpeedGrade);
     public AttackPowerGrade AttackPower => attackPowerGrade;
@@ -64,5 +66,6 @@ public class MonsterData : ScriptableObject
     private void OnValidate()
     {
         maxHealth = Mathf.Max(0f, maxHealth);
+        expReward = Mathf.Max(0f, expReward);
     }
 }

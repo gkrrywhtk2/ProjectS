@@ -15,6 +15,7 @@ MonoBehaviour:
   monsterName: b
   profileImage: {fileID: 0}
   maxHealth: 100
+  expReward: 1
   moveSpeedGrade: 2
   attackPowerGrade: 1
   attackSpeedGrade: 1

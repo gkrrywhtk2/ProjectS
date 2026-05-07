@@ -9,6 +9,8 @@ public class GameRuntimeResetter : MonoBehaviour
     [SerializeField] private SkillManager skillManager;
     [SerializeField] private SkillTraitUpgradeManager skillTraitUpgradeManager;
     [SerializeField] private HeroManager heroManager;
+    [SerializeField] private GameTimeManager gameTimeManager;
+    [SerializeField] private HeroInGameLevel heroInGameLevel;
 
     [Header("UI")]
     [SerializeField] private GameObject[] lobbyRoots;
@@ -24,12 +26,15 @@ public class GameRuntimeResetter : MonoBehaviour
     {
         CacheReferences();
         boxHealth?.ResetHealth();
+        gameTimeManager?.ResetElapsedTime();
+        heroInGameLevel?.ResetRuntimeState();
     }
 
     public void EnterPlayMode()
     {
         CacheReferences();
         EnsureDefaultLobbyRoot();
+        gameTimeManager?.ResetElapsedTime();
         SetObjectsActive(lobbyRoots, false);
         SetObjectsActive(playRoots, true);
         SetObjectsActive(closeOnLobbyRoots, false);
@@ -133,6 +138,16 @@ public class GameRuntimeResetter : MonoBehaviour
         if (heroManager == null)
         {
             heroManager = FindFirstObjectByType<HeroManager>();
+        }
+
+        if (gameTimeManager == null)
+        {
+            gameTimeManager = FindFirstObjectByType<GameTimeManager>();
+        }
+
+        if (heroInGameLevel == null)
+        {
+            heroInGameLevel = FindFirstObjectByType<HeroInGameLevel>();
         }
     }
 

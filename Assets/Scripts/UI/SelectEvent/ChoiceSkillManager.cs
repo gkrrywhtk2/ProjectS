@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -13,6 +14,8 @@ public class ChoiceSkillManager : MonoBehaviour
     public GameObject thisObjectUI;
 
     readonly List<RandomSkillFrame> spawnedFrames = new();
+
+    public event Action ChoiceEventClosed;
 
     void Awake()
     {
@@ -164,6 +167,8 @@ public class ChoiceSkillManager : MonoBehaviour
         {
             SetChoiceObjectActive(false);
         }
+
+        ChoiceEventClosed?.Invoke();
     }
 
     void SetChoiceObjectActive(bool isActive)
