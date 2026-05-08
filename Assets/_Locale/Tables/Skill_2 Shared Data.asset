@@ -1,0 +1,88 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: Skill_2 Shared Data
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
+  m_TableCollectionName: Skill_2
+  m_TableCollectionNameGuidString: 8239b8ad5744c41e3a614e2030b63084
+  m_Entries:
+  - m_Id: 1999897616384
+    m_Key: skill.electric_shock.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2075969708032
+    m_Key: skill.electric_shock.acquire.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2175823503360
+    m_Key: skill.electric_shock.acquire.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2290009235456
+    m_Key: skill.electric_shock.trait.0.level.1.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2369919115264
+    m_Key: skill.electric_shock.trait.0.level.1.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2442656735232
+    m_Key: skill.electric_shock.trait.0.level.2.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2484125818880
+    m_Key: skill.electric_shock.trait.0.level.2.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2515776036864
+    m_Key: skill.electric_shock.trait.0.level.3.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2538496581632
+    m_Key: skill.electric_shock.trait.0.level.3.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2706142912512
+    m_Key: skill.electric_shock.trait.1.level.1.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2760509480960
+    m_Key: skill.electric_shock.trait.1.level.1.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2829069574144
+    m_Key: skill.electric_shock.trait.1.level.2.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2871645954048
+    m_Key: skill.electric_shock.trait.1.level.2.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2888611913728
+    m_Key: skill.electric_shock.trait.1.level.3.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2924192194560
+    m_Key: skill.electric_shock.trait.1.level.3.description
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 3923409521017880674
+  references:
+    version: 2
+    RefIds:
+    - rid: 3923409521017880674
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1778232541811

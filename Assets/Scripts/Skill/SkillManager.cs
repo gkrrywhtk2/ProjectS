@@ -208,7 +208,7 @@ public class SkillManager : MonoBehaviour
 
     public void ApplyStartingSkills(IReadOnlyList<HeroStartingSkillState> startingSkills)
     {
-        ResetToBaseUnlockedInactiveState();
+        //ResetToBaseUnlockedInactiveState();
 
         if (startingSkills != null)
         {
@@ -221,7 +221,15 @@ public class SkillManager : MonoBehaviour
                     continue;
                 }
 
-                slot.SetState(true, true);
+                if (!slot.IsUnlocked)
+                {
+                    Debug.LogWarning(
+                        $"[SkillManager] Starting skillId {startingSkill.SkillId} is locked by the current skill slot state.",
+                        this);
+                    continue;
+                }
+
+                slot.SetActive(true);
             }
         }
 
@@ -237,7 +245,7 @@ public class SkillManager : MonoBehaviour
                 continue;
             }
 
-            slot.SetState(GetInitialUnlockedState(slot.SkillId), false);
+            slot.SetState(GetInitialUnlockedState(slot.SkillId), true);
         }
     }
 
