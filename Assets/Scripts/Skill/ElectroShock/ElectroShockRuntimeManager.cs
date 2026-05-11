@@ -32,6 +32,9 @@ public class ElectroShockRuntimeManager : MonoBehaviour, ISkillRuntimeManager
 
     public int SkillId => skillId;
     public bool IsActive => isActive;
+    public bool IsSkillRunning => electroShock != null && electroShock.IsRunning;
+    public float CooldownDuration => FinalCooldown;
+    public float CooldownRemaining => IsSkillRunning ? 0f : Mathf.Max(0f, cooldownTimer);
     public ElectroShockTraitDatabase TraitDatabase => traitDatabase;
 
     public float AttackPowerMultiplier => 1f + (attackPowerBonusPercent / 100f);
@@ -58,6 +61,11 @@ public class ElectroShockRuntimeManager : MonoBehaviour, ISkillRuntimeManager
         }
 
         if (electroShock == null)
+        {
+            return;
+        }
+
+        if (electroShock.IsRunning)
         {
             return;
         }

@@ -2,6 +2,9 @@ public interface ISkillRuntimeManager
 {
     int SkillId { get; }
     bool IsActive { get; }
+    bool IsSkillRunning { get; }
+    float CooldownDuration { get; }
+    float CooldownRemaining { get; }
 
     void SetActive(bool isActive);
 

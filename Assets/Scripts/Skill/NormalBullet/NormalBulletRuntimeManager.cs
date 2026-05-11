@@ -41,6 +41,9 @@ public class NormalBulletRuntimeManager : MonoBehaviour, ISkillRuntimeManager
 
     public int SkillId => skillId;
     public bool IsActive => isActive;
+    public bool IsSkillRunning => false;
+    public float CooldownDuration => FinalCooldown;
+    public float CooldownRemaining => Mathf.Max(0f, cooldownTimer);
     public NormalBulletTraitDatabase TraitDatabase => traitDatabase;
 
     public float AttackPowerMultiplier =>

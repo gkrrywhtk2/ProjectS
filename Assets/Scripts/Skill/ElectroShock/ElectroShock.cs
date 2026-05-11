@@ -97,7 +97,10 @@ public class ElectroShock : MonoBehaviour
             return;
         }
 
-        overlappingTargets.Add(new TargetTickState(other, damageInterval));
+        if (TryDamage(other))
+        {
+            overlappingTargets.Add(new TargetTickState(other, damageInterval));
+        }
     }
 
     void OnTriggerExit2D(Collider2D other)
@@ -129,16 +132,26 @@ public class ElectroShock : MonoBehaviour
                 continue;
             }
 
-            IDamageable damageable = targetCollider.GetComponentInParent<IDamageable>();
-            if (damageable == null)
+            if (!TryDamage(targetCollider))
             {
                 overlappingTargets.RemoveAt(index);
                 continue;
             }
 
-            damageable.TakeDamage(damageContext);
             targetState.Timer += damageInterval;
         }
+    }
+
+    bool TryDamage(Collider2D targetCollider)
+    {
+        IDamageable damageable = targetCollider.GetComponentInParent<IDamageable>();
+        if (damageable == null)
+        {
+            return false;
+        }
+
+        damageable.TakeDamage(damageContext);
+        return true;
     }
 
     bool ContainsTarget(Collider2D targetCollider)

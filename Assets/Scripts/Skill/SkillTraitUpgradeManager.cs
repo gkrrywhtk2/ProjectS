@@ -316,7 +316,14 @@ public class SkillTraitUpgradeManager : MonoBehaviour
             return false;
         }
 
-        return skillManager.SetSkillActive(skillId, true);
+        bool didActivate = skillManager.SetSkillActive(skillId, true);
+        if (didActivate)
+        {
+            SkillFrame_s_Manager skillFrameManager = FindFirstObjectByType<SkillFrame_s_Manager>();
+            skillFrameManager?.Refresh();
+        }
+
+        return didActivate;
     }
 
     public SkillTraitState FindSkillTraitState(int skillId)

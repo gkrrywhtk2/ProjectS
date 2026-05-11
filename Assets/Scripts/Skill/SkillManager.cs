@@ -97,6 +97,37 @@ public class SkillManager : MonoBehaviour
         return unlockedRuntimeManagers;
     }
 
+    [ContextMenu("Log Active Skill Slots")]
+    public void LogActiveSkillSlots()
+    {
+        int activeCount = 0;
+
+        foreach (RuntimeSkillSlot slot in runtimeSkillSlots)
+        {
+            if (slot == null || !slot.IsUnlocked || !slot.IsActive)
+            {
+                continue;
+            }
+
+            activeCount++;
+            string skillName = slot.SkillDefinition != null
+                ? slot.SkillDefinition.name
+                : "Missing SkillDefinition";
+
+            Debug.Log(
+                $"[SkillManager] Active Skill {activeCount}: skillId={slot.SkillId}, definition={skillName}",
+                this);
+        }
+
+        if (activeCount == 0)
+        {
+            Debug.Log("[SkillManager] Active Skill Slots: 0", this);
+            return;
+        }
+
+        Debug.Log($"[SkillManager] Active Skill Slots: {activeCount}", this);
+    }
+
     public bool RegisterSkill(RuntimeSkillSlot slot)
     {
         if (slot == null)

@@ -38,6 +38,9 @@ public class DiscoBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager
 
     public int SkillId => skillId;
     public bool IsActive => isActive;
+    public bool IsSkillRunning => false;
+    public float CooldownDuration => baseCooldown;
+    public float CooldownRemaining => Mathf.Max(0f, cooldownTimer);
     public DiscoBallTraitDatabase TraitDatabase => traitDatabase;
 
     public float AttackPowerMultiplier => 1f + (attackPowerBonusPercent / 100f);
