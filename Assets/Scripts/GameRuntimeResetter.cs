@@ -9,6 +9,7 @@ public class GameRuntimeResetter : MonoBehaviour
     [SerializeField] private SkillManager skillManager;
     [SerializeField] private SkillTraitUpgradeManager skillTraitUpgradeManager;
     [SerializeField] private HeroManager heroManager;
+    [SerializeField] private GameStateManager gameStateManager;
     [SerializeField] private GameTimeManager gameTimeManager;
     [SerializeField] private HeroInGameLevel heroInGameLevel;
 
@@ -43,6 +44,7 @@ public class GameRuntimeResetter : MonoBehaviour
     public void ResetToLobby()
     {
         CacheReferences();
+        gameStateManager?.ReadyGame();
         ClearRuntimeObjects();
         ResetForNewGame();
         ResetSkillState();
@@ -68,6 +70,7 @@ public class GameRuntimeResetter : MonoBehaviour
     private void ResetSkillState()
     {
         skillTraitUpgradeManager?.ResetRuntimeState();
+        skillManager?.ResetToBaseUnlockedInactiveState();
         heroManager?.ApplySelectedHeroData();
         ResetSkillRuntimeValues();
     }
@@ -138,6 +141,11 @@ public class GameRuntimeResetter : MonoBehaviour
         if (heroManager == null)
         {
             heroManager = FindFirstObjectByType<HeroManager>();
+        }
+
+        if (gameStateManager == null)
+        {
+            gameStateManager = FindFirstObjectByType<GameStateManager>();
         }
 
         if (gameTimeManager == null)

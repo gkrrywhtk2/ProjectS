@@ -276,8 +276,10 @@ public class SkillManager : MonoBehaviour
                 continue;
             }
 
-            slot.SetState(GetInitialUnlockedState(slot.SkillId), true);
+            slot.SetState(GetInitialUnlockedState(slot.SkillId), false);
         }
+
+        ApplyAllSlotStates();
     }
 
     RuntimeSkillSlot FindSlot(int skillId)
