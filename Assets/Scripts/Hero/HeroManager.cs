@@ -19,7 +19,7 @@ public class HeroManager : MonoBehaviour
             return;
         }
 
-        ApplySelectedHeroData();
+        //ApplySelectedHeroData();
     }
 
     private void Reset()
