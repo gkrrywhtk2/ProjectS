@@ -35,20 +35,20 @@
         {
             "heroId": "hero_hook",
             "isOwned": true,
-            "level": 1,
+            "level": 10,
             "exp": 0
         },
         {
             "heroId": "hero_opti",
             "isOwned": true,
             "level": 1,
-            "exp": 0
+            "exp": 50
         },
         {
             "heroId": "hero_cozic",
             "isOwned": true,
             "level": 1,
-            "exp": 0
+            "exp": 100
         }
     ]
 }
