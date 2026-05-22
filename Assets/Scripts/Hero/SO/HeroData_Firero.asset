@@ -12,10 +12,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c1a7af6dbd734ff78cbdf8cfd9f9dc4f, type: 3}
   m_Name: HeroData_Firero
   m_EditorClassIdentifier: Assembly-CSharp::HeroData
+  heroId: hero_firero
   baseAttackPower: 200
   attackSpeed: 100
   criticalChance: 50
   criticalDamage: 150
   RAC: {fileID: 9100000, guid: 0b4495b59499640ce899149d3bfb2b30, type: 2}
+  cardImage: {fileID: 21300000, guid: 0bca4bc3adaec47df9ebba4cc2f1e6bc, type: 3}
+  cardImageWidth: 233
+  cardImageHeight: 429
   startingSkills:
   - skillId: 1

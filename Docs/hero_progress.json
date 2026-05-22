@@ -1,0 +1,54 @@
+{
+    "schemaVersion": 1,
+    "selectedHeroId": "",
+    "heroes": [
+        {
+            "heroId": "hero_soni",
+            "isOwned": true,
+            "level": 1,
+            "exp": 0
+        },
+        {
+            "heroId": "hero_dunk",
+            "isOwned": true,
+            "level": 1,
+            "exp": 0
+        },
+        {
+            "heroId": "hero_shuri",
+            "isOwned": true,
+            "level": 1,
+            "exp": 0
+        },
+        {
+            "heroId": "hero_enerzen",
+            "isOwned": true,
+            "level": 1,
+            "exp": 0
+        },
+        {
+            "heroId": "hero_firero",
+            "isOwned": false,
+            "level": 1,
+            "exp": 0
+        },
+        {
+            "heroId": "hero_hook",
+            "isOwned": true,
+            "level": 1,
+            "exp": 0
+        },
+        {
+            "heroId": "hero_opti",
+            "isOwned": true,
+            "level": 1,
+            "exp": 0
+        },
+        {
+            "heroId": "hero_cozic",
+            "isOwned": true,
+            "level": 1,
+            "exp": 0
+        }
+    ]
+}

@@ -13,6 +13,9 @@ public struct HeroStartingSkillState
 [CreateAssetMenu(fileName = "HeroData", menuName = "ProjectS/Hero/Hero Data")]
 public class HeroData : ScriptableObject
 {
+    [Header("Identity")]
+    [SerializeField] private string heroId;
+
     [Header("Core Stats")]
     [SerializeField] private int baseAttackPower = 1;
     [SerializeField] private float attackSpeed = 100f;
@@ -21,10 +24,14 @@ public class HeroData : ScriptableObject
     
     [Header("Visual")]
     [SerializeField] private RuntimeAnimatorController RAC;
+    [SerializeField] private Sprite cardImage;
+    [SerializeField, Min(0f)] private float cardImageWidth;
+    [SerializeField, Min(0f)] private float cardImageHeight;
 
     [Header("Starting Skills")]
     [SerializeField] private HeroStartingSkillState[] startingSkills;
 
+    public string HeroId => heroId;
     public int BaseAttackPower => Mathf.Max(0, baseAttackPower);
 
     // 100 means normal speed, 110 means 10% faster cooldowns.
@@ -35,6 +42,9 @@ public class HeroData : ScriptableObject
 
     // 150 means 1.5x damage.
     public float CriticalDamage => Mathf.Max(0f, criticalDamage);
+    public Sprite CardImage => cardImage;
+    public float CardImageWidth => Mathf.Max(0f, cardImageWidth);
+    public float CardImageHeight => Mathf.Max(0f, cardImageHeight);
     public RuntimeAnimatorController AnimatorController => RAC;
     public IReadOnlyList<HeroStartingSkillState> StartingSkills => startingSkills;
 }
