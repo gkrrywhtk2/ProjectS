@@ -13,10 +13,11 @@ MonoBehaviour:
   m_Name: HeroData_Soni
   m_EditorClassIdentifier: Assembly-CSharp::HeroData
   heroId: hero_soni
-  baseAttackPower: 200
+  baseAttackPower: 125
   attackSpeed: 100
   criticalChance: 50
   criticalDamage: 150
+  rank: 0
   RAC: {fileID: 9100000, guid: f9d459cfccb7b42c3a99ee56e0662be2, type: 2}
   cardImage: {fileID: 21300000, guid: e5336e2e2f1e04c8fbf3d3d66e4fa676, type: 3}
   cardImageWidth: 270

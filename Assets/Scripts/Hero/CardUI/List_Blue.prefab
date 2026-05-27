@@ -1011,25 +1011,37 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7e3647eab0d0b4795af0df314276790c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HeroHome_HeroCard
-  heroCard_ID: 
-  heroLv_Text: {fileID: 32753845173639083}
-  sldier_Text: {fileID: 1735045764383823981}
-  heroName_Text: {fileID: 2588875437422858974}
+  heroCardId: 
+  heroLevelText: {fileID: 32753845173639083}
+  sliderText: {fileID: 1735045764383823981}
+  heroNameText: {fileID: 2588875437422858974}
   characterImage: {fileID: 7229311839789982724}
-  fill: {fileID: 2342874184548760334}
-  fillShadow: {fileID: 5361859521389723245}
-  maxColor_Yellow: {r: 1, g: 0.8666667, b: 0.18431373, a: 1}
-  maxColor_Yellow_Shadow: {r: 0.96862745, g: 0.67058825, b: 0.08235294, a: 1}
-  normalColor_Blue: {r: 0, g: 0.8235294, b: 1, a: 1}
-  normalColor_Blue_Shadow: {r: 0, g: 0.61960787, b: 0.9764706, a: 1}
-  maxColor_Green: {r: 0.3372549, g: 0.9019608, b: 0, a: 1}
-  maxColor_Green_Shadow: {r: 0.11764706, g: 0.78431374, b: 0.003921569, a: 1}
-  slider: {fileID: 182769805591728632}
-  Lock: {fileID: 282013661859163680}
-  badge: {fileID: 1823563305828973610}
+  lockImage: {fileID: 282013661859163680}
+  badgeImage: {fileID: 1823563305828973610}
   badgeIcons:
   - {fileID: 21300000, guid: 039615c9ca458484e8964f956b26135d, type: 3}
   - {fileID: 21300000, guid: 3f6f2ab09fc584ce88bbaceab7a3534a, type: 3}
+  rankLabel_BgMask: {fileID: 4104538477643332178}
+  rankLabel_Glow: {fileID: 7309399800194180593}
+  rankLabelColor_BgMask:
+  - {r: 0.16470589, g: 0.6666667, b: 0.99215686, a: 1}
+  - {r: 0, g: 0.80784315, b: 0.36078432, a: 1}
+  - {r: 0.6156863, g: 0.30588236, b: 1, a: 1}
+  - {r: 1, g: 0.5019608, b: 0.09803922, a: 1}
+  rankLabelColor_Glow:
+  - {r: 0, g: 1, b: 1, a: 1}
+  - {r: 0.42745098, g: 1, b: 0.68235296, a: 1}
+  - {r: 0.99215686, g: 0.49411765, b: 1, a: 1}
+  - {r: 1, g: 0.7882353, b: 0.14509805, a: 1}
+  slider: {fileID: 182769805591728632}
+  fillImage: {fileID: 2342874184548760334}
+  fillShadowImage: {fileID: 5361859521389723245}
+  normalFillColor: {r: 0, g: 0.8235294, b: 1, a: 1}
+  normalFillShadowColor: {r: 0, g: 0.61960787, b: 0.9764706, a: 1}
+  upgradeReadyFillColor: {r: 0.3372549, g: 0.9019608, b: 0, a: 1}
+  upgradeReadyFillShadowColor: {r: 0.11764706, g: 0.78431374, b: 0.003921569, a: 1}
+  maxLevelFillColor: {r: 1, g: 0.8666667, b: 0.18431373, a: 1}
+  maxLevelFillShadowColor: {r: 0.96862745, g: 0.67058825, b: 0.08235294, a: 1}
 --- !u!1 &5804491159379169867
 GameObject:
   m_ObjectHideFlags: 0

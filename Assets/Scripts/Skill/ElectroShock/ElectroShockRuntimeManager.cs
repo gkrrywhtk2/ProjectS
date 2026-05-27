@@ -38,10 +38,20 @@ public class ElectroShockRuntimeManager : MonoBehaviour, ISkillRuntimeManager
     public ElectroShockTraitDatabase TraitDatabase => traitDatabase;
 
     public float AttackPowerMultiplier => 1f + (attackPowerBonusPercent / 100f);
-    public float FinalCooldown => Mathf.Max(0.05f, baseCooldown * (1f - cooldownReductionPercent / 100f));
+    public float FinalCooldown => Mathf.Max(0.05f, GetTraitAdjustedCooldown() / GetAttackSpeedMultiplier());
     public float FinalActiveDuration => Mathf.Max(0.05f, baseActiveDuration + activeDurationBonus);
     public float FinalDamageInterval =>
         Mathf.Max(0.05f, baseDamageInterval * (1f - damageIntervalReductionPercent / 100f));
+
+    private float GetTraitAdjustedCooldown()
+    {
+        return Mathf.Max(0.05f, baseCooldown * (1f - cooldownReductionPercent / 100f));
+    }
+
+    private float GetAttackSpeedMultiplier()
+    {
+        return heroFinalStatus != null ? heroFinalStatus.AttackSpeedMultiplier : 1f;
+    }
 
     void Awake()
     {

@@ -27,6 +27,12 @@ public class HeroHome_HeroCard : MonoBehaviour
     [SerializeField, FormerlySerializedAs("Lock")] private Image lockImage;
     [SerializeField, FormerlySerializedAs("badge")] private Image badgeImage;
     [SerializeField] private Sprite[] badgeIcons;
+    public Image rankLabel_BgMask;
+    public Image rankLabel_Glow;
+    public Color[] rankLabelColor_BgMask;//0: Normal, 1 : Rare 2 : Epic 3 : legned
+    public Color[] rankLabelColor_Glow;
+
+
 
     [Header("Progress Bar")]
     [SerializeField] private Slider slider;
@@ -92,6 +98,7 @@ public class HeroHome_HeroCard : MonoBehaviour
         ApplyText(heroData, level, exp, safeMaxExp, progressState);
         ApplyCharacterImage(heroData);
         ApplyCharacterImageSize(heroData);
+        ApplyRankLabelColors(heroData.rank);
         ApplyProgressBar(exp, safeMaxExp, progressState);
         ApplyOwnedState(isOwned);
         BindClick(onClicked);
@@ -137,6 +144,21 @@ public class HeroHome_HeroCard : MonoBehaviour
         if (characterImage != null && heroData.CardImage != null)
         {
             characterImage.sprite = heroData.CardImage;
+        }
+    }
+
+    private void ApplyRankLabelColors(HeroData.Rank rank)
+    {
+        int rankIndex = (int)rank;
+
+        if (rankLabel_BgMask != null && TryGetColor(rankLabelColor_BgMask, rankIndex, out Color bgMaskColor))
+        {
+            rankLabel_BgMask.color = bgMaskColor;
+        }
+
+        if (rankLabel_Glow != null && TryGetColor(rankLabelColor_Glow, rankIndex, out Color glowColor))
+        {
+            rankLabel_Glow.color = glowColor;
         }
     }
 
@@ -214,6 +236,18 @@ public class HeroHome_HeroCard : MonoBehaviour
         return badgeIcons[index];
     }
 
+    private static bool TryGetColor(Color[] colors, int index, out Color color)
+    {
+        if (colors == null || index < 0 || index >= colors.Length)
+        {
+            color = default;
+            return false;
+        }
+
+        color = colors[index];
+        return true;
+    }
+
     private static ProgressState GetProgressState(int level, int exp, int maxExp, int maxLevel)
     {
         if (level >= maxLevel)
@@ -231,7 +265,7 @@ public class HeroHome_HeroCard : MonoBehaviour
             return "MAX";
         }
 
-        return progressState == ProgressState.UpgradeReady ? "Upgrade" : $"{exp}/{maxExp}";
+        return $"{exp}/{maxExp}";
     }
 
     private void BindClick(Action<string> onClicked)

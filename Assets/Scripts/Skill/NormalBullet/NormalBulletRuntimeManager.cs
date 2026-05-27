@@ -50,13 +50,23 @@ public class NormalBulletRuntimeManager : MonoBehaviour, ISkillRuntimeManager
         1f + (attackPowerBonusPercent / 100f);
 
     public float FinalCooldown =>
-        Mathf.Max(0.05f, baseCooldown * (1f - cooldownReductionPercent / 100f));
+        Mathf.Max(0.05f, GetTraitAdjustedCooldown() / GetAttackSpeedMultiplier());
 
     public int FinalFireCount =>
         Mathf.Max(1, baseFireCount + fireCountBonus);
     
     public int FinalPenetration =>
     Mathf.Max(1, penetration + penetrationBonus);
+
+    private float GetTraitAdjustedCooldown()
+    {
+        return Mathf.Max(0.05f, baseCooldown * (1f - cooldownReductionPercent / 100f));
+    }
+
+    private float GetAttackSpeedMultiplier()
+    {
+        return heroFinalStatus != null ? heroFinalStatus.AttackSpeedMultiplier : 1f;
+    }
 
     void Awake()
     {

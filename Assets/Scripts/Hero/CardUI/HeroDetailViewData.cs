@@ -10,18 +10,25 @@ public class HeroDetailViewData
     public bool isEquipped;
     public bool isUpgradeReady;
     public bool isMaxLevel;
+    public bool canPreviewUpgradeStats;
+    public bool hasEnoughUpgradeGold;
 
     public int level;
     public int exp;
     public int maxExp;
     public int maxLevel;
+    public int upgradeGoldCost;
     public float progress;
     public string progressText;
 
-    public int rankIndex;
+    public HeroData.Rank rank;
     public int badgeIconIndex;
+    public Sprite skillIcon;
+    public Color skillBorderColor;
+    public bool hasSkillPresentation;
 
     public int baseAttackPower;
+    public int nextAttackPower;
     public float attackSpeed;
     public float criticalChance;
     public float criticalDamage;

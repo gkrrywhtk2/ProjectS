@@ -8,11 +8,23 @@ public class HeroHomeController : MonoBehaviour
     [SerializeField] private HeroManager heroManager;
     [SerializeField] private HeroHome_HeroCard heroCardPrefab;
     [SerializeField] private Transform heroCardRoot;
+    [SerializeField] private SkillManager skillManager;
+    [SerializeField] private CurrencyManager currencyManager;
 
     [Header("Progression")]
     [SerializeField, Min(1)] private int maxHeroLevel = 10;
     [SerializeField, Min(1)] private int expPerLevel = 100;
     [SerializeField, Min(1)] private int debugExpAmount = 10;
+
+    [Header("Upgrade Gold Cost")]
+    [SerializeField, Min(0)] private int normalUpgradeGoldBase = 100;
+    [SerializeField, Min(0)] private int normalUpgradeGoldIncreasePerLevel = 20;
+    [SerializeField, Min(0)] private int rareUpgradeGoldBase = 150;
+    [SerializeField, Min(0)] private int rareUpgradeGoldIncreasePerLevel = 30;
+    [SerializeField, Min(0)] private int epicUpgradeGoldBase = 200;
+    [SerializeField, Min(0)] private int epicUpgradeGoldIncreasePerLevel = 40;
+    [SerializeField, Min(0)] private int legendUpgradeGoldBase = 300;
+    [SerializeField, Min(0)] private int legendUpgradeGoldIncreasePerLevel = 50;
 
     readonly List<HeroHome_HeroCard> spawnedCards = new();
     IHeroProgressDataStore dataStore;
@@ -55,6 +67,7 @@ public class HeroHomeController : MonoBehaviour
         }
 
         UserHeroCollectionData userHeroCollectionData = progressService.LoadAndInitialize(heroDataCollection);
+        ApplyEquippedHeroToManager(userHeroCollectionData?.selectedHeroId, heroDataCollection);
 
         Dictionary<string, HeroProgressData> progressByHeroId = BuildProgressLookup(userHeroCollectionData);
 
@@ -92,7 +105,7 @@ public class HeroHomeController : MonoBehaviour
             heroDetailRoot.SetActive(true);
         }
 
-        heroDetail.Open(viewData);
+        heroDetail.Open(viewData, SelectHeroFromDetail, UpgradeHeroFromDetail);
     }
 
     public void AddHeroExp(string heroId)
@@ -140,8 +153,32 @@ public class HeroHomeController : MonoBehaviour
         }
 
         HeroProgressData progressData = progressService.GetProgress(heroDataCollection, heroId);
+        HeroData heroData = FindHeroData(heroDataCollection, heroId);
+        if (progressData == null || heroData == null)
+        {
+            return false;
+        }
+
         int maxExp = GetMaxExp(progressData);
-        return progressService.TryUpgrade(heroDataCollection, heroId, maxExp, maxHeroLevel);
+        if (progressData.level >= maxHeroLevel || progressData.exp < maxExp)
+        {
+            return false;
+        }
+
+        int upgradeGoldCost = GetUpgradeGoldCost(heroData.rank, progressData.level);
+        if (!TrySpendUpgradeGold(upgradeGoldCost))
+        {
+            return false;
+        }
+
+        bool didUpgrade = progressService.TryUpgrade(heroDataCollection, heroId, maxExp, maxHeroLevel);
+        if (didUpgrade && IsSelectedHero(heroDataCollection, heroId))
+        {
+            progressData = progressService.GetProgress(heroDataCollection, heroId);
+            ApplyEquippedHeroToManager(heroId, heroDataCollection, progressData);
+        }
+
+        return didUpgrade;
     }
 
     public void SetHeroOwned(string heroId, bool isOwned)
@@ -190,10 +227,33 @@ public class HeroHomeController : MonoBehaviour
         bool isEquipped = progressService.TryEquip(heroDataCollection, heroId);
         if (isEquipped)
         {
-            ApplyEquippedHeroToManager(heroId, heroDataCollection);
+            HeroProgressData progressData = progressService.GetProgress(heroDataCollection, heroId);
+            ApplyEquippedHeroToManager(heroId, heroDataCollection, progressData);
         }
 
         return isEquipped;
+    }
+
+    private void SelectHeroFromDetail(string heroId)
+    {
+        if (!TryEquipHero(heroId))
+        {
+            return;
+        }
+
+        RefreshHeroCards();
+        OpenHeroDetail(heroId);
+    }
+
+    private void UpgradeHeroFromDetail(string heroId)
+    {
+        if (!TryUpgradeHero(heroId))
+        {
+            return;
+        }
+
+        RefreshHeroCards();
+        OpenHeroDetail(heroId);
     }
 
     public void UnequipHero(string heroId)
@@ -212,6 +272,38 @@ public class HeroHomeController : MonoBehaviour
         }
 
         return progressService.TryUnequip(heroDataCollection, heroId);
+    }
+
+    public void SaveHeroProgress()
+    {
+        Save();
+    }
+
+    public void LoadHeroProgress()
+    {
+        Load();
+    }
+
+    public void Save()
+    {
+        if (TryGetHeroDataCollection(out HeroData[] heroDataCollection))
+        {
+            progressService.LoadAndInitialize(heroDataCollection);
+        }
+
+        progressService.Save();
+    }
+
+    public void Load()
+    {
+        if (!TryGetHeroDataCollection(out HeroData[] heroDataCollection))
+        {
+            return;
+        }
+
+        UserHeroCollectionData userHeroCollectionData = progressService.Load(heroDataCollection);
+        ApplyEquippedHeroToManager(userHeroCollectionData?.selectedHeroId, heroDataCollection);
+        RefreshHeroCards();
     }
 
     private void ClearHeroCards()
@@ -264,23 +356,34 @@ public class HeroHomeController : MonoBehaviour
         return heroDataCollection != null;
     }
 
+    private bool IsSelectedHero(HeroData[] heroDataCollection, string heroId)
+    {
+        if (string.IsNullOrWhiteSpace(heroId))
+        {
+            return false;
+        }
+
+        UserHeroCollectionData userHeroCollectionData = progressService.LoadAndInitialize(heroDataCollection);
+        return userHeroCollectionData != null &&
+            string.Equals(userHeroCollectionData.selectedHeroId, heroId, System.StringComparison.Ordinal);
+    }
+
     private void ApplyEquippedHeroToManager(string heroId, HeroData[] heroDataCollection)
     {
-        if (heroManager == null || heroDataCollection == null)
+        HeroProgressData progressData = progressService.GetProgress(heroDataCollection, heroId);
+        ApplyEquippedHeroToManager(heroId, heroDataCollection, progressData);
+    }
+
+    private void ApplyEquippedHeroToManager(string heroId, HeroData[] heroDataCollection, HeroProgressData progressData)
+    {
+        if (heroManager == null || heroDataCollection == null || string.IsNullOrWhiteSpace(heroId))
         {
             return;
         }
 
-        for (int i = 0; i < heroDataCollection.Length; i++)
+        if (heroManager.TrySetSelectedHeroId(heroId, false))
         {
-            HeroData heroData = heroDataCollection[i];
-            if (heroData == null || !string.Equals(heroData.HeroId, heroId, System.StringComparison.Ordinal))
-            {
-                continue;
-            }
-
-            heroManager.SetSelectedHeroIndex(i);
-            return;
+            heroManager.ApplySelectedHeroData(progressData);
         }
     }
 
@@ -305,9 +408,15 @@ public class HeroHomeController : MonoBehaviour
 
         int level = progressData != null ? Mathf.Max(1, progressData.level) : 1;
         int exp = progressData != null ? Mathf.Max(0, progressData.exp) : 0;
-        int maxExp = Mathf.Max(1, level * expPerLevel);
+        int maxExp = GetMaxExp(progressData);
         bool isMaxLevel = level >= maxHeroLevel;
         bool isUpgradeReady = !isMaxLevel && exp >= maxExp;
+        SkillDefinitionSO startingSkillDefinition = FindStartingSkillDefinition(heroData);
+        int attackPower = HeroGrowthStatCalculator.GetAttackPower(heroData, progressData);
+        int nextAttackPower = HeroGrowthStatCalculator.GetAttackPower(heroData, level + 1);
+        int upgradeGoldCost = GetUpgradeGoldCost(heroData.rank, level);
+        bool hasEnoughUpgradeGold = HasEnoughUpgradeGold(upgradeGoldCost);
+        bool canUpgrade = isUpgradeReady && hasEnoughUpgradeGold && !isMaxLevel;
 
         viewData = new HeroDetailViewData
         {
@@ -318,15 +427,22 @@ public class HeroHomeController : MonoBehaviour
             isEquipped = userHeroCollectionData != null && string.Equals(userHeroCollectionData.selectedHeroId, heroId, System.StringComparison.Ordinal),
             isUpgradeReady = isUpgradeReady,
             isMaxLevel = isMaxLevel,
+            canPreviewUpgradeStats = canUpgrade,
+            hasEnoughUpgradeGold = hasEnoughUpgradeGold,
             level = level,
             exp = exp,
             maxExp = maxExp,
             maxLevel = maxHeroLevel,
+            upgradeGoldCost = upgradeGoldCost,
             progress = isMaxLevel ? 1f : Mathf.Clamp01((float)exp / maxExp),
-            progressText = GetProgressText(exp, maxExp, isMaxLevel, isUpgradeReady),
-            rankIndex = 0,
+            progressText = GetProgressText(exp, maxExp, isMaxLevel),
+            rank = heroData.rank,
             badgeIconIndex = isMaxLevel ? 1 : 0,
-            baseAttackPower = heroData.BaseAttackPower,
+            skillIcon = startingSkillDefinition != null ? startingSkillDefinition.Icon : null,
+            skillBorderColor = startingSkillDefinition != null ? NormalizeColor(startingSkillDefinition.IconColor) : Color.white,
+            hasSkillPresentation = startingSkillDefinition != null,
+            baseAttackPower = attackPower,
+            nextAttackPower = nextAttackPower,
             attackSpeed = heroData.AttackSpeed,
             criticalChance = heroData.CriticalChance,
             criticalDamage = heroData.CriticalDamage
@@ -358,14 +474,73 @@ public class HeroHomeController : MonoBehaviour
         return null;
     }
 
-    private static string GetProgressText(int exp, int maxExp, bool isMaxLevel, bool isUpgradeReady)
+    private int GetUpgradeGoldCost(HeroData.Rank rank, int level)
+    {
+        int safeLevel = Mathf.Max(1, level);
+        GetUpgradeGoldCostParameters(rank, out int baseCost, out int increasePerLevel);
+        return Mathf.Max(0, baseCost + increasePerLevel * (safeLevel - 1));
+    }
+
+    private void GetUpgradeGoldCostParameters(HeroData.Rank rank, out int baseCost, out int increasePerLevel)
+    {
+        switch (rank)
+        {
+            case HeroData.Rank.Rare:
+                baseCost = rareUpgradeGoldBase;
+                increasePerLevel = rareUpgradeGoldIncreasePerLevel;
+                return;
+            case HeroData.Rank.Epic:
+                baseCost = epicUpgradeGoldBase;
+                increasePerLevel = epicUpgradeGoldIncreasePerLevel;
+                return;
+            case HeroData.Rank.Legend:
+                baseCost = legendUpgradeGoldBase;
+                increasePerLevel = legendUpgradeGoldIncreasePerLevel;
+                return;
+            default:
+                baseCost = normalUpgradeGoldBase;
+                increasePerLevel = normalUpgradeGoldIncreasePerLevel;
+                return;
+        }
+    }
+
+    private SkillDefinitionSO FindStartingSkillDefinition(HeroData heroData)
+    {
+        if (heroData == null || heroData.StartingSkills == null || heroData.StartingSkills.Count == 0)
+        {
+            return null;
+        }
+
+        if (skillManager == null)
+        {
+            skillManager = FindFirstObjectByType<SkillManager>();
+        }
+
+        if (skillManager == null)
+        {
+            return null;
+        }
+
+        foreach (HeroStartingSkillState startingSkill in heroData.StartingSkills)
+        {
+            SkillDefinitionSO skillDefinition = skillManager.FindSkillDefinition(startingSkill.SkillId);
+            if (skillDefinition != null)
+            {
+                return skillDefinition;
+            }
+        }
+
+        return null;
+    }
+
+    private static string GetProgressText(int exp, int maxExp, bool isMaxLevel)
     {
         if (isMaxLevel)
         {
             return "MAX";
         }
 
-        return isUpgradeReady ? "Upgrade" : $"{exp}/{maxExp}";
+        return $"{exp}/{maxExp}";
     }
 
     private void CacheHeroDetail()
@@ -403,7 +578,68 @@ public class HeroHomeController : MonoBehaviour
             heroManager = FindFirstObjectByType<HeroManager>();
         }
 
+        if (skillManager == null)
+        {
+            skillManager = FindFirstObjectByType<SkillManager>();
+        }
+
+        if (currencyManager == null)
+        {
+            currencyManager = FindFirstObjectByType<CurrencyManager>();
+        }
+
         CacheHeroDetail();
+    }
+
+    private bool TrySpendUpgradeGold(int amount)
+    {
+        if (amount <= 0)
+        {
+            return true;
+        }
+
+        if (currencyManager == null)
+        {
+            currencyManager = FindFirstObjectByType<CurrencyManager>();
+        }
+
+        if (currencyManager == null)
+        {
+            Debug.LogWarning("[HeroHomeController] CurrencyManager reference is missing.", this);
+            return false;
+        }
+
+        return currencyManager.TrySpendGold(amount);
+    }
+
+    private bool HasEnoughUpgradeGold(int amount)
+    {
+        if (amount <= 0)
+        {
+            return true;
+        }
+
+        if (currencyManager == null)
+        {
+            currencyManager = FindFirstObjectByType<CurrencyManager>();
+        }
+
+        return currencyManager != null && currencyManager.Gold >= amount;
+    }
+
+    private static Color NormalizeColor(Color color)
+    {
+        if (color == default)
+        {
+            return Color.white;
+        }
+
+        if (color.a <= 0f)
+        {
+            color.a = 1f;
+        }
+
+        return color;
     }
 
     private void EnsureProgressService()

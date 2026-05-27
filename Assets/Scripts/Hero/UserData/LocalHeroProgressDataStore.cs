@@ -12,9 +12,7 @@ public class LocalHeroProgressDataStore : IHeroProgressDataStore
     {
         if (!File.Exists(FilePath))
         {
-            UserHeroCollectionData defaultData = CreateDefaultData();
-            Save(defaultData);
-            return defaultData;
+            return CreateDefaultData();
         }
 
         try
@@ -22,9 +20,7 @@ public class LocalHeroProgressDataStore : IHeroProgressDataStore
             string json = File.ReadAllText(FilePath);
             if (string.IsNullOrWhiteSpace(json))
             {
-                UserHeroCollectionData defaultData = CreateDefaultData();
-                Save(defaultData);
-                return defaultData;
+                return CreateDefaultData();
             }
 
             UserHeroCollectionData data = JsonUtility.FromJson<UserHeroCollectionData>(json);
@@ -66,6 +62,11 @@ public class LocalHeroProgressDataStore : IHeroProgressDataStore
         if (data.heroes == null)
         {
             data.heroes = new();
+        }
+
+        if (data.selectedHeroId == null)
+        {
+            data.selectedHeroId = string.Empty;
         }
 
         foreach (HeroProgressData hero in data.heroes)

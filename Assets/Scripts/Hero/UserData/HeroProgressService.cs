@@ -4,6 +4,10 @@ using UnityEngine;
 public class HeroProgressService
 {
     readonly IHeroProgressDataStore dataStore;
+    UserHeroCollectionData cachedData;
+    bool hasUnsavedChanges;
+
+    public bool HasUnsavedChanges => hasUnsavedChanges;
 
     public HeroProgressService(IHeroProgressDataStore dataStore)
     {
@@ -12,16 +16,40 @@ public class HeroProgressService
 
     public UserHeroCollectionData LoadAndInitialize(IEnumerable<HeroData> heroDataCollection)
     {
-        UserHeroCollectionData data = dataStore != null
-            ? dataStore.Load()
-            : new UserHeroCollectionData();
+        UserHeroCollectionData data = GetOrLoadData();
 
-        if (EnsureHeroProgressEntries(data, heroDataCollection) && dataStore != null)
+        bool hasChanged = EnsureHeroProgressEntries(data, heroDataCollection);
+        hasChanged |= EnsureSelectedHeroIsValid(data);
+
+        if (hasChanged)
         {
-            dataStore.Save(data);
+            MarkDirty();
         }
 
         return data;
+    }
+
+    public void Save()
+    {
+        if (cachedData == null)
+        {
+            return;
+        }
+
+        dataStore?.Save(cachedData);
+        hasUnsavedChanges = false;
+    }
+
+    public UserHeroCollectionData Load(IEnumerable<HeroData> heroDataCollection)
+    {
+        cachedData = dataStore != null
+            ? dataStore.Load()
+            : new UserHeroCollectionData();
+
+        bool hasChanged = EnsureHeroProgressEntries(cachedData, heroDataCollection);
+        hasChanged |= EnsureSelectedHeroIsValid(cachedData);
+        hasUnsavedChanges = hasChanged;
+        return cachedData;
     }
 
     public bool TryAddExp(IEnumerable<HeroData> heroDataCollection, string heroId, int amount)
@@ -39,7 +67,7 @@ public class HeroProgressService
         }
 
         progressData.exp = Mathf.Max(0, progressData.exp + amount);
-        Save(data);
+        MarkDirty();
         return true;
     }
 
@@ -66,7 +94,7 @@ public class HeroProgressService
 
         progressData.level = Mathf.Min(progressData.level + 1, safeMaxLevel);
         progressData.exp = Mathf.Max(0, progressData.exp - safeMaxExp);
-        Save(data);
+        MarkDirty();
         return true;
     }
 
@@ -91,7 +119,7 @@ public class HeroProgressService
             data.selectedHeroId = string.Empty;
         }
 
-        Save(data);
+        MarkDirty();
         return true;
     }
 
@@ -110,7 +138,7 @@ public class HeroProgressService
         }
 
         data.selectedHeroId = heroId;
-        Save(data);
+        MarkDirty();
         return true;
     }
 
@@ -128,7 +156,7 @@ public class HeroProgressService
         }
 
         data.selectedHeroId = string.Empty;
-        Save(data);
+        MarkDirty();
         return true;
     }
 
@@ -138,9 +166,21 @@ public class HeroProgressService
         return FindHeroProgress(data, heroId);
     }
 
-    void Save(UserHeroCollectionData data)
+    UserHeroCollectionData GetOrLoadData()
     {
-        dataStore?.Save(data);
+        if (cachedData == null)
+        {
+            cachedData = dataStore != null
+                ? dataStore.Load()
+                : new UserHeroCollectionData();
+        }
+
+        return cachedData;
+    }
+
+    void MarkDirty()
+    {
+        hasUnsavedChanges = true;
     }
 
     bool EnsureHeroProgressEntries(UserHeroCollectionData data, IEnumerable<HeroData> heroDataCollection)
@@ -191,6 +231,34 @@ public class HeroProgressService
         }
 
         return hasChanged;
+    }
+
+    bool EnsureSelectedHeroIsValid(UserHeroCollectionData data)
+    {
+        if (data == null)
+        {
+            return false;
+        }
+
+        if (string.IsNullOrWhiteSpace(data.selectedHeroId))
+        {
+            if (data.selectedHeroId == string.Empty)
+            {
+                return false;
+            }
+
+            data.selectedHeroId = string.Empty;
+            return true;
+        }
+
+        HeroProgressData selectedHeroProgress = FindHeroProgress(data, data.selectedHeroId);
+        if (selectedHeroProgress != null && selectedHeroProgress.isOwned)
+        {
+            return false;
+        }
+
+        data.selectedHeroId = string.Empty;
+        return true;
     }
 
     static HeroProgressData FindHeroProgress(UserHeroCollectionData data, string heroId)

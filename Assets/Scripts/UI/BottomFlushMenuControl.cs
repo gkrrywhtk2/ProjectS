@@ -3,6 +3,7 @@ using UnityEngine.UI;
 
 public class BottomFlushMenuControl : MonoBehaviour
 {
+    private const int HomeBasicTabIndex = 2;
     private const int ShopTabIndex = 4;
     private const float DefaultTopBarPosY = 0f;
     private const float ShopTopBarPosY = 100f;
@@ -12,6 +13,7 @@ public class BottomFlushMenuControl : MonoBehaviour
     [SerializeField] private GameObject[] contentRoots;
     [SerializeField] private RectTransform topBar;
     [SerializeField] private int defaultFocusIndex = 2;
+    public GameObject energeTopBar;
 
     private void Awake()
     {
@@ -90,6 +92,7 @@ public class BottomFlushMenuControl : MonoBehaviour
         }
 
         RefreshTopBarPosition(focusedIndex);
+        RefreshEnergeTopBar(focusedIndex);
     }
 
     private void RefreshTopBarPosition(int focusedIndex)
@@ -102,6 +105,14 @@ public class BottomFlushMenuControl : MonoBehaviour
         Vector2 anchoredPosition = topBar.anchoredPosition;
         anchoredPosition.y = focusedIndex == ShopTabIndex ? ShopTopBarPosY : DefaultTopBarPosY;
         topBar.anchoredPosition = anchoredPosition;
+    }
+
+    private void RefreshEnergeTopBar(int focusedIndex)
+    {
+        if (energeTopBar != null)
+        {
+            energeTopBar.SetActive(focusedIndex == HomeBasicTabIndex);
+        }
     }
 
     private int GetTabCount()

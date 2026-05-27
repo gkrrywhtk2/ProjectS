@@ -21,6 +21,14 @@ public class HeroData : ScriptableObject
     [SerializeField] private float attackSpeed = 100f;
     [SerializeField, Range(0f, 100f)] private float criticalChance = 0f;
     [SerializeField] private float criticalDamage = 150f;
+    public enum Rank
+    {
+        Normal,
+        Rare,
+        Epic,
+        Legend
+    }
+    public Rank rank;
     
     [Header("Visual")]
     [SerializeField] private RuntimeAnimatorController RAC;

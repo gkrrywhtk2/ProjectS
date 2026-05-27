@@ -1,0 +1,509 @@
+using System;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+public class CurrencyManager : MonoBehaviour
+{
+    const float CurrencyAutoSaveInterval = 5f;
+
+    public int gold;
+    public int gem;
+    public int nowEnerge;
+    private const int maxEnerge = 30; // maxEnerge는 고정이지만 nowEnerge가 maxEnerge할수있음!
+    public float energerecoveryTime_remained;//에너지 1회복까지 남은 시간
+    private const float ENERGERECOVERYTIME = 300;//5분에 1씩 회복
+    public Slider energeSlider;
+
+
+    public TMP_Text topbar_Gold;
+    public TMP_Text topbar_Gem;
+    public TMP_Text topbar_Energe;
+    public TMP_Text topbar_Energe_RecoveryTime;//00:00이라면 비활성화
+
+    int lastNotifiedGold = int.MinValue;
+    int lastNotifiedGem = int.MinValue;
+    int lastNotifiedEnerge = int.MinValue;
+    float lastNotifiedEnergeRecoveryTime = float.MinValue;
+    bool hasUnsavedCurrencyChanges;
+    float currencyAutoSaveTimer;
+    ICurrencyDataStore dataStore;
+
+    public event Action<int> GoldChanged;
+    public event Action<int> GemChanged;
+    public event Action<int, int> EnergeChanged;
+    public event Action<float> EnergeRecoveryTimeChanged;
+
+    public int Gold => Mathf.Max(0, gold);
+    public int Gem => Mathf.Max(0, gem);
+    public int NowEnerge => Mathf.Clamp(nowEnerge, 0, maxEnerge);
+    public int MaxEnerge => maxEnerge;
+    public float EnergeRecoveryTimeRemained => Mathf.Max(0f, energerecoveryTime_remained);
+
+    private void Awake()
+    {
+        dataStore = new LocalCurrencyDataStore();
+        Load();
+        NormalizeValues();
+        EnsureEnergeRecoveryTimerState();
+        SubscribeTopbarPresentation();
+        NotifyAllChanged();
+    }
+
+    private void OnEnable()
+    {
+        RefreshTopbar();
+    }
+
+    private void Update()
+    {
+        TickEnergeRecoveryTime();
+        NotifyChangedValues();
+        TickAutoSave();
+    }
+
+    private void OnDestroy()
+    {
+        Save();
+        UnsubscribeTopbarPresentation();
+    }
+
+    private void OnApplicationPause(bool pauseStatus)
+    {
+        if (pauseStatus)
+        {
+            Save();
+        }
+    }
+
+    private void OnApplicationQuit()
+    {
+        Save();
+    }
+
+    private void OnValidate()
+    {
+        NormalizeValues();
+        RefreshTopbar();
+    }
+
+    public void SetGold(int value)
+    {
+        int nextGold = Mathf.Max(0, value);
+        if (gold == nextGold)
+        {
+            return;
+        }
+
+        gold = nextGold;
+        lastNotifiedGold = gold;
+        MarkCurrencyDirty();
+        GoldChanged?.Invoke(Gold);
+    }
+
+    public void AddGold(int amount)
+    {
+        if (amount == 0)
+        {
+            return;
+        }
+
+        SetGold(gold + amount);
+    }
+
+    public bool TrySpendGold(int amount)
+    {
+        if (amount <= 0)
+        {
+            return true;
+        }
+
+        if (Gold < amount)
+        {
+            return false;
+        }
+
+        SetGold(Gold - amount);
+        return true;
+    }
+
+    public void SetGem(int value)
+    {
+        int nextGem = Mathf.Max(0, value);
+        if (gem == nextGem)
+        {
+            return;
+        }
+
+        gem = nextGem;
+        lastNotifiedGem = gem;
+        MarkCurrencyDirty();
+        GemChanged?.Invoke(Gem);
+    }
+
+    public void AddGem(int amount)
+    {
+        if (amount == 0)
+        {
+            return;
+        }
+
+        SetGem(gem + amount);
+    }
+
+    public bool TrySpendGem(int amount)
+    {
+        if (amount <= 0)
+        {
+            return true;
+        }
+
+        if (Gem < amount)
+        {
+            return false;
+        }
+
+        SetGem(Gem - amount);
+        return true;
+    }
+
+    public void SetEnerge(int value)
+    {
+        int nextEnerge = Mathf.Clamp(value, 0, maxEnerge);
+        if (nowEnerge == nextEnerge)
+        {
+            EnsureEnergeRecoveryTimerState();
+            return;
+        }
+
+        nowEnerge = nextEnerge;
+        EnsureEnergeRecoveryTimerState();
+        lastNotifiedEnerge = nowEnerge;
+        MarkCurrencyDirty();
+        EnergeChanged?.Invoke(NowEnerge, MaxEnerge);
+    }
+
+    public void AddEnerge(int amount)
+    {
+        if (amount == 0)
+        {
+            return;
+        }
+
+        SetEnerge(nowEnerge + amount);
+    }
+
+    public bool TrySpendEnerge(int amount)
+    {
+        if (amount <= 0)
+        {
+            return true;
+        }
+
+        if (NowEnerge < amount)
+        {
+            return false;
+        }
+
+        SetEnerge(NowEnerge - amount);
+        return true;
+    }
+
+    public void SetEnergeRecoveryTimeRemained(float seconds)
+    {
+        float nextSeconds = Mathf.Max(0f, seconds);
+        if (Mathf.Approximately(energerecoveryTime_remained, nextSeconds))
+        {
+            return;
+        }
+
+        energerecoveryTime_remained = nextSeconds;
+        lastNotifiedEnergeRecoveryTime = energerecoveryTime_remained;
+        MarkCurrencyDirty();
+        EnergeRecoveryTimeChanged?.Invoke(EnergeRecoveryTimeRemained);
+    }
+
+    public void Save()
+    {
+        dataStore ??= new LocalCurrencyDataStore();
+        dataStore.Save(BuildCurrencyData());
+        hasUnsavedCurrencyChanges = false;
+        currencyAutoSaveTimer = 0f;
+    }
+
+    public void Load()
+    {
+        dataStore ??= new LocalCurrencyDataStore();
+        CurrencyData data = dataStore.Load();
+        ApplyCurrencyData(data);
+        NotifyAllChanged();
+    }
+
+    public void SaveCurrencyData()
+    {
+        Save();
+    }
+
+    public void LoadCurrencyData()
+    {
+        Load();
+    }
+
+    public void RefreshTopbar()
+    {
+        UpdateGoldText(Gold);
+        UpdateGemText(Gem);
+        UpdateEnergePresentation(NowEnerge, MaxEnerge);
+        UpdateEnergeRecoveryTime(EnergeRecoveryTimeRemained);
+    }
+
+    private void SubscribeTopbarPresentation()
+    {
+        UnsubscribeTopbarPresentation();
+        GoldChanged += UpdateGoldText;
+        GemChanged += UpdateGemText;
+        EnergeChanged += UpdateEnergePresentation;
+        EnergeRecoveryTimeChanged += UpdateEnergeRecoveryTime;
+    }
+
+    private void UnsubscribeTopbarPresentation()
+    {
+        GoldChanged -= UpdateGoldText;
+        GemChanged -= UpdateGemText;
+        EnergeChanged -= UpdateEnergePresentation;
+        EnergeRecoveryTimeChanged -= UpdateEnergeRecoveryTime;
+    }
+
+    private void NotifyAllChanged()
+    {
+        lastNotifiedGold = Gold;
+        lastNotifiedGem = Gem;
+        lastNotifiedEnerge = NowEnerge;
+        lastNotifiedEnergeRecoveryTime = EnergeRecoveryTimeRemained;
+
+        GoldChanged?.Invoke(Gold);
+        GemChanged?.Invoke(Gem);
+        EnergeChanged?.Invoke(NowEnerge, MaxEnerge);
+        EnergeRecoveryTimeChanged?.Invoke(EnergeRecoveryTimeRemained);
+    }
+
+    private void NotifyChangedValues()
+    {
+        NormalizeValues();
+        EnsureEnergeRecoveryTimerState();
+
+        if (lastNotifiedGold != Gold)
+        {
+            lastNotifiedGold = Gold;
+            MarkCurrencyDirty();
+            GoldChanged?.Invoke(Gold);
+        }
+
+        if (lastNotifiedGem != Gem)
+        {
+            lastNotifiedGem = Gem;
+            MarkCurrencyDirty();
+            GemChanged?.Invoke(Gem);
+        }
+
+        if (lastNotifiedEnerge != NowEnerge)
+        {
+            lastNotifiedEnerge = NowEnerge;
+            MarkCurrencyDirty();
+            EnergeChanged?.Invoke(NowEnerge, MaxEnerge);
+        }
+
+        if (!Mathf.Approximately(lastNotifiedEnergeRecoveryTime, EnergeRecoveryTimeRemained))
+        {
+            lastNotifiedEnergeRecoveryTime = EnergeRecoveryTimeRemained;
+            MarkCurrencyDirty();
+            EnergeRecoveryTimeChanged?.Invoke(EnergeRecoveryTimeRemained);
+        }
+    }
+
+    private void ApplyCurrencyData(CurrencyData data)
+    {
+        if (data == null)
+        {
+            return;
+        }
+
+        gold = data.gold;
+        gem = data.gem;
+        nowEnerge = data.nowEnerge;
+        energerecoveryTime_remained = data.energeRecoveryTimeRemained;
+        ApplyOfflineEnergeRecovery(data.lastUpdatedUnixTime);
+        hasUnsavedCurrencyChanges = false;
+        currencyAutoSaveTimer = 0f;
+    }
+
+    private CurrencyData BuildCurrencyData()
+    {
+        NormalizeValues();
+        return new CurrencyData
+        {
+            schemaVersion = 1,
+            gold = Gold,
+            gem = Gem,
+            nowEnerge = NowEnerge,
+            energeRecoveryTimeRemained = EnergeRecoveryTimeRemained,
+            lastUpdatedUnixTime = GetUnixTime()
+        };
+    }
+
+    private void ApplyOfflineEnergeRecovery(long lastUpdatedUnixTime)
+    {
+        if (lastUpdatedUnixTime <= 0 || NowEnerge >= MaxEnerge)
+        {
+            return;
+        }
+
+        float elapsedSeconds = Mathf.Max(0f, GetUnixTime() - lastUpdatedUnixTime);
+        if (elapsedSeconds <= 0f)
+        {
+            return;
+        }
+
+        float remainedTime = energerecoveryTime_remained > 0f
+            ? energerecoveryTime_remained
+            : ENERGERECOVERYTIME;
+
+        while (elapsedSeconds >= remainedTime && NowEnerge < MaxEnerge)
+        {
+            elapsedSeconds -= remainedTime;
+            nowEnerge = Mathf.Clamp(nowEnerge + 1, 0, maxEnerge);
+            remainedTime = ENERGERECOVERYTIME;
+        }
+
+        energerecoveryTime_remained = NowEnerge >= MaxEnerge
+            ? 0f
+            : Mathf.Max(0f, remainedTime - elapsedSeconds);
+    }
+
+    private void TickAutoSave()
+    {
+        if (!hasUnsavedCurrencyChanges)
+        {
+            currencyAutoSaveTimer = 0f;
+            return;
+        }
+
+        currencyAutoSaveTimer += Time.unscaledDeltaTime;
+        if (currencyAutoSaveTimer >= CurrencyAutoSaveInterval)
+        {
+            Save();
+        }
+    }
+
+    private void MarkCurrencyDirty()
+    {
+        hasUnsavedCurrencyChanges = true;
+    }
+
+    private void NormalizeValues()
+    {
+        gold = Mathf.Max(0, gold);
+        gem = Mathf.Max(0, gem);
+        nowEnerge = Mathf.Clamp(nowEnerge, 0, maxEnerge);
+        energerecoveryTime_remained = Mathf.Max(0f, energerecoveryTime_remained);
+    }
+
+    private void TickEnergeRecoveryTime()
+    {
+        if (NowEnerge >= MaxEnerge)
+        {
+            energerecoveryTime_remained = 0f;
+            return;
+        }
+
+        if (energerecoveryTime_remained <= 0f)
+        {
+            energerecoveryTime_remained = ENERGERECOVERYTIME;
+            return;
+        }
+
+        energerecoveryTime_remained = Mathf.Max(0f, energerecoveryTime_remained - Time.deltaTime);
+        if (energerecoveryTime_remained > 0f)
+        {
+            return;
+        }
+
+        SetEnerge(NowEnerge + 1);
+        if (NowEnerge < MaxEnerge)
+        {
+            energerecoveryTime_remained = ENERGERECOVERYTIME;
+        }
+
+        MarkCurrencyDirty();
+    }
+
+    private void EnsureEnergeRecoveryTimerState()
+    {
+        if (NowEnerge >= MaxEnerge)
+        {
+            energerecoveryTime_remained = 0f;
+            return;
+        }
+
+        if (energerecoveryTime_remained <= 0f)
+        {
+            energerecoveryTime_remained = ENERGERECOVERYTIME;
+        }
+    }
+
+    private void UpdateGoldText(int value)
+    {
+        if (topbar_Gold != null)
+        {
+            topbar_Gold.text = value.ToString();
+        }
+    }
+
+    private void UpdateGemText(int value)
+    {
+        if (topbar_Gem != null)
+        {
+            topbar_Gem.text = value.ToString();
+        }
+    }
+
+    private void UpdateEnergePresentation(int nowValue, int maxValue)
+    {
+        if (topbar_Energe != null)
+        {
+            topbar_Energe.text = $"{nowValue}/{maxValue}";
+        }
+
+        if (energeSlider != null)
+        {
+            energeSlider.minValue = 0f;
+            energeSlider.maxValue = 1f;
+            energeSlider.value = maxValue > 0 ? Mathf.Clamp01((float)nowValue / maxValue) : 0f;
+        }
+    }
+
+    private void UpdateEnergeRecoveryTime(float seconds)
+    {
+        if (topbar_Energe_RecoveryTime == null)
+        {
+            return;
+        }
+
+        bool hasRecoveryTime = seconds > 0f;
+        topbar_Energe_RecoveryTime.gameObject.SetActive(hasRecoveryTime);
+        if (!hasRecoveryTime)
+        {
+            return;
+        }
+
+        int totalSeconds = Mathf.CeilToInt(seconds);
+        int minutes = totalSeconds / 60;
+        int remainedSeconds = totalSeconds % 60;
+        topbar_Energe_RecoveryTime.text = $"{minutes:00}:{remainedSeconds:00}";
+    }
+
+    private static long GetUnixTime()
+    {
+        return DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+    }
+}

@@ -39,13 +39,19 @@ public class DiscoBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager
     public int SkillId => skillId;
     public bool IsActive => isActive;
     public bool IsSkillRunning => false;
-    public float CooldownDuration => baseCooldown;
+    public float CooldownDuration => FinalCooldown;
     public float CooldownRemaining => Mathf.Max(0f, cooldownTimer);
     public DiscoBallTraitDatabase TraitDatabase => traitDatabase;
 
     public float AttackPowerMultiplier => 1f + (attackPowerBonusPercent / 100f);
+    public float FinalCooldown => Mathf.Max(0.05f, baseCooldown / GetAttackSpeedMultiplier());
     public int FinalFireCount => Mathf.Max(1, baseFireCount + fireCountBonus);
     public float FinalLifeTime => Mathf.Max(0.1f, projectileLifeTime + lifeTimeBonus);
+
+    private float GetAttackSpeedMultiplier()
+    {
+        return heroFinalStatus != null ? heroFinalStatus.AttackSpeedMultiplier : 1f;
+    }
 
     void Awake()
     {
@@ -74,7 +80,7 @@ public class DiscoBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager
         }
 
         Fire();
-        cooldownTimer = baseCooldown;
+        cooldownTimer = FinalCooldown;
     }
 
     bool CanRun()

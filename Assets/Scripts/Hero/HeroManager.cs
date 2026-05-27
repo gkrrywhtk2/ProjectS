@@ -19,7 +19,8 @@ public class HeroManager : MonoBehaviour
             return;
         }
 
-        //ApplySelectedHeroData();
+        ApplySavedSelectedHeroIndex();
+        ApplySelectedHeroData();
     }
 
     private void Reset()
@@ -85,6 +86,11 @@ public class HeroManager : MonoBehaviour
 
     public void SetSelectedHeroIndex(int heroIndex, bool applyNow = true)
     {
+        if (heroDataSO != null && heroDataSO.Length > 0)
+        {
+            heroIndex = Mathf.Clamp(heroIndex, 0, heroDataSO.Length - 1);
+        }
+
         selectedHeroIndex = heroIndex;
 
         if (applyNow)
@@ -93,7 +99,34 @@ public class HeroManager : MonoBehaviour
         }
     }
 
+    public bool TrySetSelectedHeroId(string heroId, bool applyNow = true)
+    {
+        if (heroDataSO == null || string.IsNullOrWhiteSpace(heroId))
+        {
+            return false;
+        }
+
+        for (int i = 0; i < heroDataSO.Length; i++)
+        {
+            HeroData heroData = heroDataSO[i];
+            if (heroData == null || !string.Equals(heroData.HeroId, heroId, System.StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            SetSelectedHeroIndex(i, applyNow);
+            return true;
+        }
+
+        return false;
+    }
+
     public void ApplySelectedHeroData()
+    {
+        ApplySelectedHeroData(null);
+    }
+
+    public void ApplySelectedHeroData(HeroProgressData selectedHeroProgress)
     {
         if (baseHeroStatus == null)
         {
@@ -111,7 +144,21 @@ public class HeroManager : MonoBehaviour
             return;
         }
 
-        baseHeroStatus.ApplyHeroData(selectedHeroData);
+        if (Application.isPlaying)
+        {
+            HeroProgressData progressData = selectedHeroProgress ?? GetSelectedHeroProgress(selectedHeroData);
+            int attackPower = HeroGrowthStatCalculator.GetAttackPower(selectedHeroData, progressData);
+            baseHeroStatus.SetBaseStats(
+                attackPower,
+                selectedHeroData.AttackSpeed,
+                selectedHeroData.CriticalChance,
+                selectedHeroData.CriticalDamage);
+        }
+        else
+        {
+            baseHeroStatus.ApplyHeroData(selectedHeroData);
+        }
+
         ApplyStartingSkills(selectedHeroData);
         ApplyHeroVisual(selectedHeroData);
     }
@@ -139,5 +186,28 @@ public class HeroManager : MonoBehaviour
         }
 
         targetAnimator.runtimeAnimatorController = heroData.AnimatorController;
+    }
+
+    private void ApplySavedSelectedHeroIndex()
+    {
+        if (heroDataSO == null || heroDataSO.Length == 0)
+        {
+            return;
+        }
+
+        HeroProgressService progressService = new(new LocalHeroProgressDataStore());
+        UserHeroCollectionData userHeroCollectionData = progressService.LoadAndInitialize(heroDataSO);
+        TrySetSelectedHeroId(userHeroCollectionData?.selectedHeroId, false);
+    }
+
+    private HeroProgressData GetSelectedHeroProgress(HeroData selectedHeroData)
+    {
+        if (selectedHeroData == null || heroDataSO == null)
+        {
+            return null;
+        }
+
+        HeroProgressService progressService = new(new LocalHeroProgressDataStore());
+        return progressService.GetProgress(heroDataSO, selectedHeroData.HeroId);
     }
 }

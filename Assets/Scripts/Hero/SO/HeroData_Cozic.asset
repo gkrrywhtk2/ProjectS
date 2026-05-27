@@ -13,10 +13,11 @@ MonoBehaviour:
   m_Name: HeroData_Cozic
   m_EditorClassIdentifier: Assembly-CSharp::HeroData
   heroId: hero_cozic
-  baseAttackPower: 200
+  baseAttackPower: 100
   attackSpeed: 100
   criticalChance: 50
   criticalDamage: 150
+  rank: 0
   RAC: {fileID: 9100000, guid: 026318a92cb55457d84f27f5feec2462, type: 2}
   cardImage: {fileID: 21300000, guid: 448e3fbea1def4aad9898b3c02ee5c87, type: 3}
   cardImageWidth: 251
