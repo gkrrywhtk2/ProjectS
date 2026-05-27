@@ -6,7 +6,7 @@ public class LocalHeroProgressDataStore : IHeroProgressDataStore
 {
     const string FileName = "hero_progress.json";
 
-    public string FilePath => Path.Combine(Application.dataPath, "..", "Docs", FileName);
+    public string FilePath => Path.Combine(GetSaveDirectoryPath(), FileName);
 
     public UserHeroCollectionData Load()
     {
@@ -86,5 +86,14 @@ public class LocalHeroProgressDataStore : IHeroProgressDataStore
     static UserHeroCollectionData CreateDefaultData()
     {
         return new UserHeroCollectionData();
+    }
+
+    static string GetSaveDirectoryPath()
+    {
+#if UNITY_EDITOR
+        return Path.Combine(Application.dataPath, "..", "Docs");
+#else
+        return Application.persistentDataPath;
+#endif
     }
 }

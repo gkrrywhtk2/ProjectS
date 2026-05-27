@@ -6,7 +6,7 @@ public class LocalCurrencyDataStore : ICurrencyDataStore
 {
     const string FileName = "currency.json";
 
-    public string FilePath => Path.Combine(Application.dataPath, "..", "Docs", FileName);
+    public string FilePath => Path.Combine(GetSaveDirectoryPath(), FileName);
 
     public CurrencyData Load()
     {
@@ -73,5 +73,14 @@ public class LocalCurrencyDataStore : ICurrencyDataStore
         {
             nowEnerge = 30
         };
+    }
+
+    static string GetSaveDirectoryPath()
+    {
+#if UNITY_EDITOR
+        return Path.Combine(Application.dataPath, "..", "Docs");
+#else
+        return Application.persistentDataPath;
+#endif
     }
 }
