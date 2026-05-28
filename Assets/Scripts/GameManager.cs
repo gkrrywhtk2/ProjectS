@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class GameManager : MonoBehaviour
 {
-    const int TargetFrameRate = 120;
+    const int TargetFrameRate = 60;
 
     void Start()
     {
