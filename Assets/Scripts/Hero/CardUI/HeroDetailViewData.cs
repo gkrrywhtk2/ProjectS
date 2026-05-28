@@ -12,12 +12,14 @@ public class HeroDetailViewData
     public bool isMaxLevel;
     public bool canPreviewUpgradeStats;
     public bool hasEnoughUpgradeGold;
+    public bool hasEnoughPurchaseGem;
 
     public int level;
     public int exp;
     public int maxExp;
     public int maxLevel;
     public int upgradeGoldCost;
+    public int purchasePrice;
     public float progress;
     public string progressText;
 

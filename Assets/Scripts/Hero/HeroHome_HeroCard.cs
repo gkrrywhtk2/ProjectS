@@ -25,6 +25,7 @@ public class HeroHome_HeroCard : MonoBehaviour
     [Header("Images")]
     [SerializeField] private Image characterImage;
     [SerializeField, FormerlySerializedAs("Lock")] private Image lockImage;
+    public TMP_Text price;
     [SerializeField, FormerlySerializedAs("badge")] private Image badgeImage;
     [SerializeField] private Sprite[] badgeIcons;
     public Image rankLabel_BgMask;
@@ -100,7 +101,7 @@ public class HeroHome_HeroCard : MonoBehaviour
         ApplyCharacterImageSize(heroData);
         ApplyRankLabelColors(heroData.rank);
         ApplyProgressBar(exp, safeMaxExp, progressState);
-        ApplyOwnedState(isOwned);
+        ApplyOwnedState(isOwned, heroData.price);
         BindClick(onClicked);
     }
 
@@ -176,11 +177,17 @@ public class HeroHome_HeroCard : MonoBehaviour
         ApplyBadge(progressState);
     }
 
-    private void ApplyOwnedState(bool isOwned)
+    private void ApplyOwnedState(bool isOwned, int heroPrice)
     {
         if (lockImage != null)
         {
             lockImage.gameObject.SetActive(!isOwned);
+        }
+
+        if (price != null)
+        {
+            price.gameObject.SetActive(!isOwned);
+            price.text = Mathf.Max(0, heroPrice).ToString();
         }
     }
 

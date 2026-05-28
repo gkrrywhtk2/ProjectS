@@ -21,6 +21,7 @@ public class HeroData : ScriptableObject
     [SerializeField] private float attackSpeed = 100f;
     [SerializeField, Range(0f, 100f)] private float criticalChance = 0f;
     [SerializeField] private float criticalDamage = 150f;
+    public int price;
     public enum Rank
     {
         Normal,

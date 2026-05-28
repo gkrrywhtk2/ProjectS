@@ -1,6 +1,6 @@
 {
     "schemaVersion": 1,
-    "selectedHeroId": "hero_opti",
+    "selectedHeroId": "",
     "heroes": [
         {
             "heroId": "hero_soni",
@@ -16,13 +16,13 @@
         },
         {
             "heroId": "hero_shuri",
-            "isOwned": true,
+            "isOwned": false,
             "level": 3,
             "exp": 20
         },
         {
             "heroId": "hero_enerzen",
-            "isOwned": true,
+            "isOwned": false,
             "level": 1,
             "exp": 0
         },
@@ -34,19 +34,19 @@
         },
         {
             "heroId": "hero_hook",
-            "isOwned": true,
+            "isOwned": false,
             "level": 10,
             "exp": 0
         },
         {
             "heroId": "hero_opti",
-            "isOwned": true,
+            "isOwned": false,
             "level": 3,
             "exp": 20
         },
         {
             "heroId": "hero_cozic",
-            "isOwned": true,
+            "isOwned": false,
             "level": 5,
             "exp": 0
         }

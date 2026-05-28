@@ -27,14 +27,21 @@ public class HeroDetail : MonoBehaviour
     public Image selectButton;
     public Image selectedButton;
     public Button upgradeButton;
+    public Button purchaseButton;
+    public Image purchaseButton_Lock;
+    public TMP_Text priceText_purchaseButton;
     public GameObject Button_Lock;
+    public GameObject finalCheckUI;
 
     HeroDetailViewData currentViewData;
     Button selectHeroButton;
     Action<string> selected;
     Action<string> upgraded;
+    Action<string> purchased;
     Color upgradeGoldTextDefaultColor;
+    Color purchasePriceTextDefaultColor;
     bool hasUpgradeGoldTextDefaultColor;
+    bool hasPurchasePriceTextDefaultColor;
 
     public TMP_Text heroStat_ATK;
     public TMP_Text heroStat_SPD;
@@ -54,6 +61,15 @@ public class HeroDetail : MonoBehaviour
 
     public void Open(HeroDetailViewData viewData, Action<string> onSelected, Action<string> onUpgraded)
     {
+        Open(viewData, onSelected, onUpgraded, null);
+    }
+
+    public void Open(
+        HeroDetailViewData viewData,
+        Action<string> onSelected,
+        Action<string> onUpgraded,
+        Action<string> onPurchased)
+    {
         if (!gameObject.activeSelf)
         {
             gameObject.SetActive(true);
@@ -61,6 +77,8 @@ public class HeroDetail : MonoBehaviour
 
         BindSelectButton(onSelected);
         BindUpgradeButton(onUpgraded);
+        BindPurchaseButton(onPurchased);
+        ClosePurchaseFinalCheck();
         Refresh(viewData);
     }
 
@@ -74,6 +92,11 @@ public class HeroDetail : MonoBehaviour
         if (upgradeButton != null)
         {
             upgradeButton.onClick.RemoveListener(UpgradeCurrentHero);
+        }
+
+        if (purchaseButton != null)
+        {
+            purchaseButton.onClick.RemoveListener(OpenPurchaseFinalCheck);
         }
     }
 
@@ -191,6 +214,15 @@ public class HeroDetail : MonoBehaviour
                 ? Color.red
                 : upgradeGoldTextDefaultColor;
         }
+
+        if (priceText_purchaseButton != null)
+        {
+            CachePurchasePriceTextDefaultColor();
+            priceText_purchaseButton.text = Mathf.Max(0, viewData.purchasePrice).ToString();
+            priceText_purchaseButton.color = !viewData.hasEnoughPurchaseGem
+                ? Color.red
+                : purchasePriceTextDefaultColor;
+        }
     }
 
     private void ApplyProgress(HeroDetailViewData viewData)
@@ -235,25 +267,43 @@ public class HeroDetail : MonoBehaviour
     private void ApplySelectionButtons(HeroDetailViewData viewData)
     {
         bool canUpgrade = viewData.isUpgradeReady && viewData.hasEnoughUpgradeGold && !viewData.isMaxLevel;
+        bool isOwned = viewData.isOwned;
 
         if (selectButton != null)
         {
-            selectButton.gameObject.SetActive(!viewData.isEquipped);
+            selectButton.gameObject.SetActive(isOwned && !viewData.isEquipped);
         }
 
         if (selectedButton != null)
         {
-            selectedButton.gameObject.SetActive(viewData.isEquipped);
+            selectedButton.gameObject.SetActive(isOwned && viewData.isEquipped);
         }
 
         if (upgradeButton != null)
         {
+            upgradeButton.gameObject.SetActive(isOwned);
             upgradeButton.interactable = canUpgrade;
+        }
+
+        if (purchaseButton != null)
+        {
+            purchaseButton.gameObject.SetActive(!isOwned);
+            purchaseButton.interactable = viewData.hasEnoughPurchaseGem;
+        }
+
+        if (purchaseButton_Lock != null)
+        {
+            purchaseButton_Lock.gameObject.SetActive(!isOwned && !viewData.hasEnoughPurchaseGem);
         }
 
         if (Button_Lock != null)
         {
-            Button_Lock.SetActive(!canUpgrade);
+            Button_Lock.SetActive(isOwned && !canUpgrade);
+        }
+
+        if (finalCheckUI != null && isOwned)
+        {
+            finalCheckUI.SetActive(false);
         }
     }
 
@@ -292,6 +342,19 @@ public class HeroDetail : MonoBehaviour
         upgradeButton.onClick.AddListener(UpgradeCurrentHero);
     }
 
+    private void BindPurchaseButton(Action<string> onPurchased)
+    {
+        purchased = onPurchased;
+
+        if (purchaseButton == null)
+        {
+            return;
+        }
+
+        purchaseButton.onClick.RemoveListener(OpenPurchaseFinalCheck);
+        purchaseButton.onClick.AddListener(OpenPurchaseFinalCheck);
+    }
+
     private void HandleSelect()
     {
         if (currentViewData == null || string.IsNullOrWhiteSpace(currentViewData.heroId))
@@ -310,6 +373,42 @@ public class HeroDetail : MonoBehaviour
         }
 
         upgraded?.Invoke(currentViewData.heroId);
+    }
+
+    public void OpenPurchaseFinalCheck()
+    {
+        if (currentViewData == null || currentViewData.isOwned || !currentViewData.hasEnoughPurchaseGem)
+        {
+            return;
+        }
+
+        if (finalCheckUI != null)
+        {
+            finalCheckUI.SetActive(true);
+        }
+    }
+
+    public void ConfirmPurchaseCurrentHero()
+    {
+        if (currentViewData == null || string.IsNullOrWhiteSpace(currentViewData.heroId))
+        {
+            return;
+        }
+
+        if (finalCheckUI != null)
+        {
+            finalCheckUI.SetActive(false);
+        }
+
+        purchased?.Invoke(currentViewData.heroId);
+    }
+
+    public void ClosePurchaseFinalCheck()
+    {
+        if (finalCheckUI != null)
+        {
+            finalCheckUI.SetActive(false);
+        }
     }
 
     private static Sprite GetSprite(Sprite[] sprites, int index)
@@ -341,5 +440,16 @@ public class HeroDetail : MonoBehaviour
 
         upgradeGoldTextDefaultColor = UpgradeGold_Text.color;
         hasUpgradeGoldTextDefaultColor = true;
+    }
+
+    private void CachePurchasePriceTextDefaultColor()
+    {
+        if (hasPurchasePriceTextDefaultColor || priceText_purchaseButton == null)
+        {
+            return;
+        }
+
+        purchasePriceTextDefaultColor = priceText_purchaseButton.color;
+        hasPurchasePriceTextDefaultColor = true;
     }
 }

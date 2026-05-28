@@ -105,7 +105,7 @@ public class HeroHomeController : MonoBehaviour
             heroDetailRoot.SetActive(true);
         }
 
-        heroDetail.Open(viewData, SelectHeroFromDetail, UpgradeHeroFromDetail);
+        heroDetail.Open(viewData, SelectHeroFromDetail, UpgradeHeroFromDetail, PurchaseHeroFromDetail);
     }
 
     public void AddHeroExp(string heroId)
@@ -209,6 +209,43 @@ public class HeroHomeController : MonoBehaviour
         return progressService.TrySetOwned(heroDataCollection, heroId, isOwned);
     }
 
+    public void PurchaseHero(string heroId)
+    {
+        if (TryPurchaseHero(heroId))
+        {
+            RefreshHeroCards();
+        }
+    }
+
+    public bool TryPurchaseHero(string heroId)
+    {
+        if (!TryGetHeroDataCollection(out HeroData[] heroDataCollection))
+        {
+            return false;
+        }
+
+        HeroData heroData = FindHeroData(heroDataCollection, heroId);
+        HeroProgressData progressData = progressService.GetProgress(heroDataCollection, heroId);
+        if (heroData == null || progressData == null || progressData.isOwned)
+        {
+            return false;
+        }
+
+        int purchasePrice = Mathf.Max(0, heroData.price);
+        if (!TrySpendPurchaseGem(purchasePrice))
+        {
+            return false;
+        }
+
+        bool didPurchase = progressService.TrySetOwned(heroDataCollection, heroId, true);
+        if (!didPurchase && currencyManager != null)
+        {
+            currencyManager.AddGem(purchasePrice);
+        }
+
+        return didPurchase;
+    }
+
     public void EquipHero(string heroId)
     {
         if (TryEquipHero(heroId))
@@ -248,6 +285,17 @@ public class HeroHomeController : MonoBehaviour
     private void UpgradeHeroFromDetail(string heroId)
     {
         if (!TryUpgradeHero(heroId))
+        {
+            return;
+        }
+
+        RefreshHeroCards();
+        OpenHeroDetail(heroId);
+    }
+
+    private void PurchaseHeroFromDetail(string heroId)
+    {
+        if (!TryPurchaseHero(heroId))
         {
             return;
         }
@@ -416,6 +464,8 @@ public class HeroHomeController : MonoBehaviour
         int nextAttackPower = HeroGrowthStatCalculator.GetAttackPower(heroData, level + 1);
         int upgradeGoldCost = GetUpgradeGoldCost(heroData.rank, level);
         bool hasEnoughUpgradeGold = HasEnoughUpgradeGold(upgradeGoldCost);
+        int purchasePrice = Mathf.Max(0, heroData.price);
+        bool hasEnoughPurchaseGem = HasEnoughPurchaseGem(purchasePrice);
         bool canUpgrade = isUpgradeReady && hasEnoughUpgradeGold && !isMaxLevel;
 
         viewData = new HeroDetailViewData
@@ -429,11 +479,13 @@ public class HeroHomeController : MonoBehaviour
             isMaxLevel = isMaxLevel,
             canPreviewUpgradeStats = canUpgrade,
             hasEnoughUpgradeGold = hasEnoughUpgradeGold,
+            hasEnoughPurchaseGem = hasEnoughPurchaseGem,
             level = level,
             exp = exp,
             maxExp = maxExp,
             maxLevel = maxHeroLevel,
             upgradeGoldCost = upgradeGoldCost,
+            purchasePrice = purchasePrice,
             progress = isMaxLevel ? 1f : Mathf.Clamp01((float)exp / maxExp),
             progressText = GetProgressText(exp, maxExp, isMaxLevel),
             rank = heroData.rank,
@@ -612,6 +664,27 @@ public class HeroHomeController : MonoBehaviour
         return currencyManager.TrySpendGold(amount);
     }
 
+    private bool TrySpendPurchaseGem(int amount)
+    {
+        if (amount <= 0)
+        {
+            return true;
+        }
+
+        if (currencyManager == null)
+        {
+            currencyManager = FindFirstObjectByType<CurrencyManager>();
+        }
+
+        if (currencyManager == null)
+        {
+            Debug.LogWarning("[HeroHomeController] CurrencyManager reference is missing.", this);
+            return false;
+        }
+
+        return currencyManager.TrySpendGem(amount);
+    }
+
     private bool HasEnoughUpgradeGold(int amount)
     {
         if (amount <= 0)
@@ -625,6 +698,21 @@ public class HeroHomeController : MonoBehaviour
         }
 
         return currencyManager != null && currencyManager.Gold >= amount;
+    }
+
+    private bool HasEnoughPurchaseGem(int amount)
+    {
+        if (amount <= 0)
+        {
+            return true;
+        }
+
+        if (currencyManager == null)
+        {
+            currencyManager = FindFirstObjectByType<CurrencyManager>();
+        }
+
+        return currencyManager != null && currencyManager.Gem >= amount;
     }
 
     private static Color NormalizeColor(Color color)
