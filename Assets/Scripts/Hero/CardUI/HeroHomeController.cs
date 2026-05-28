@@ -493,6 +493,8 @@ public class HeroHomeController : MonoBehaviour
             skillIcon = startingSkillDefinition != null ? startingSkillDefinition.Icon : null,
             skillBorderColor = startingSkillDefinition != null ? NormalizeColor(startingSkillDefinition.IconColor) : Color.white,
             hasSkillPresentation = startingSkillDefinition != null,
+            skillDisplayName = startingSkillDefinition != null ? GetSkillDisplayName(startingSkillDefinition) : default,
+            skillDescription = startingSkillDefinition != null ? startingSkillDefinition.AcquirePresentation.Description : default,
             baseAttackPower = attackPower,
             nextAttackPower = nextAttackPower,
             attackSpeed = heroData.AttackSpeed,
@@ -501,6 +503,17 @@ public class HeroHomeController : MonoBehaviour
         };
 
         return true;
+    }
+
+    private static TraitLocalizationEntry GetSkillDisplayName(SkillDefinitionSO skillDefinition)
+    {
+        TraitLocalizationEntry displayName = skillDefinition.DisplayName;
+        if (!string.IsNullOrEmpty(displayName.TableKey) && !string.IsNullOrEmpty(displayName.Key))
+        {
+            return displayName;
+        }
+
+        return skillDefinition.AcquirePresentation.Title;
     }
 
     private static HeroData FindHeroData(HeroData[] heroDataCollection, string heroId)

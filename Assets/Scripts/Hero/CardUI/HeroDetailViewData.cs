@@ -28,6 +28,8 @@ public class HeroDetailViewData
     public Sprite skillIcon;
     public Color skillBorderColor;
     public bool hasSkillPresentation;
+    public TraitLocalizationEntry skillDisplayName;
+    public TraitLocalizationEntry skillDescription;
 
     public int baseAttackPower;
     public int nextAttackPower;

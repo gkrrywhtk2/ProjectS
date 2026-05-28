@@ -1,5 +1,7 @@
 using System;
 using TMPro;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -7,6 +9,7 @@ public class HeroDetail : MonoBehaviour
 {
     public Image charecter;
     public Image rankLabel;
+    public TMP_Text rankLabel_Text;
     public Sprite[] rankLabels;//0 noraml 1 rare 2 epic 3legend 4 mythic
     public TMP_Text name_Text;
     public TMP_Text lv_text;//only int
@@ -48,6 +51,27 @@ public class HeroDetail : MonoBehaviour
     public TMP_Text heroStat_CRI;
     public TMP_Text heroStat_CRI_DMG;
     public TMP_Text UpgradeGold_Text;
+
+
+
+    //SkillInfo
+    public GameObject SkillInfoUI;
+    public TMP_Text skillInfo_NameText;
+    public TMP_Text skilInfo_DescText;
+    public Image skillInfo_skillIcon;
+    public Image skillInfo_skillBorder;
+    
+
+    private void OnEnable()
+    {
+        LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
+        UpdateLocalizedSkillInfoTexts();
+    }
+
+    private void OnDisable()
+    {
+        LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
+    }
 
     public void Open(HeroDetailViewData viewData)
     {
@@ -118,6 +142,7 @@ public class HeroDetail : MonoBehaviour
         ApplyProgress(viewData);
         ApplyProgressColors(viewData);
         ApplySelectionButtons(viewData);
+        HideSkillInfo();
     }
 
     private void ApplyImages(HeroDetailViewData viewData)
@@ -135,6 +160,11 @@ public class HeroDetail : MonoBehaviour
             {
                 rankLabel.sprite = rankSprite;
             }
+        }
+
+        if (rankLabel_Text != null)
+        {
+            rankLabel_Text.text = viewData.rank.ToString();
         }
 
         if (badge != null)
@@ -161,6 +191,7 @@ public class HeroDetail : MonoBehaviour
         {
             skillBorder.enabled = false;
         }
+
     }
 
     private void ApplyText(HeroDetailViewData viewData)
@@ -222,6 +253,70 @@ public class HeroDetail : MonoBehaviour
             priceText_purchaseButton.color = !viewData.hasEnoughPurchaseGem
                 ? Color.red
                 : purchasePriceTextDefaultColor;
+        }
+
+    }
+
+    public void InitSkillInfo()
+    {
+        InitSkillInfo(currentViewData);
+    }
+
+    private void InitSkillInfo(HeroDetailViewData viewData)
+    {
+        bool hasSkillInfo = viewData != null && viewData.hasSkillPresentation;
+
+        if (SkillInfoUI != null)
+        {
+            SkillInfoUI.SetActive(true);
+        }
+
+        if (!hasSkillInfo)
+        {
+            if (skillInfo_NameText != null)
+            {
+                skillInfo_NameText.text = string.Empty;
+            }
+
+            if (skilInfo_DescText != null)
+            {
+                skilInfo_DescText.text = string.Empty;
+            }
+
+            if (skillInfo_skillIcon != null)
+            {
+                skillInfo_skillIcon.sprite = null;
+                skillInfo_skillIcon.enabled = false;
+            }
+
+            if (skillInfo_skillBorder != null)
+            {
+                skillInfo_skillBorder.enabled = false;
+            }
+
+            return;
+        }
+
+        UpdateLocalizedSkillInfoTexts();
+
+        if (skillInfo_skillIcon != null)
+        {
+            skillInfo_skillIcon.sprite = viewData.skillIcon;
+            skillInfo_skillIcon.enabled = viewData.skillIcon != null;
+        }
+
+        if (skillInfo_skillBorder != null)
+        {
+            skillInfo_skillBorder.enabled = true;
+            skillInfo_skillBorder.color = viewData.skillBorderColor;
+        }
+    }
+
+    public void HideSkillInfo()
+    {
+        if (SkillInfoUI != null)
+        {
+            SkillInfoUI.SetActive(false);
         }
     }
 
@@ -424,6 +519,41 @@ public class HeroDetail : MonoBehaviour
     private static string FormatPercent(float value)
     {
         return $"{value:0.##}%";
+    }
+
+    private void OnLocaleChanged(Locale locale)
+    {
+        UpdateLocalizedSkillInfoTexts();
+    }
+
+    private void UpdateLocalizedSkillInfoTexts()
+    {
+        if (currentViewData == null || !currentViewData.hasSkillPresentation)
+        {
+            return;
+        }
+
+        if (skillInfo_NameText != null)
+        {
+            skillInfo_NameText.text = GetLocalizedString(currentViewData.skillDisplayName);
+        }
+
+        if (skilInfo_DescText != null)
+        {
+            skilInfo_DescText.text = GetLocalizedString(currentViewData.skillDescription);
+        }
+    }
+
+    private static string GetLocalizedString(TraitLocalizationEntry entry)
+    {
+        if (string.IsNullOrEmpty(entry.TableKey) || string.IsNullOrEmpty(entry.Key))
+        {
+            return entry.Key;
+        }
+
+        return LocalizationSettings.StringDatabase.GetLocalizedString(
+            entry.TableKey,
+            entry.Key);
     }
 
     private static string FormatStatPreview(string currentValue, string nextValue, bool showPreview)

@@ -16,8 +16,8 @@ MonoBehaviour:
   icon: {fileID: 1311120685705539732, guid: ab3557c73f3614f98ab1f5b940465f8e, type: 3}
   iconColor: {r: 1, g: 0.46666667, b: 0.05490196, a: 1}
   displayName:
-    tableKey: 
-    key: 
+    tableKey: Skill_0
+    key: skill.normal_bullet.name
     arguments: []
   acquirePresentation:
     presentationType: 0

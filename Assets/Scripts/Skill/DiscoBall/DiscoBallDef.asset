@@ -16,8 +16,8 @@ MonoBehaviour:
   icon: {fileID: 21300000, guid: 8af8700e64b714e4da249bd0f983f178, type: 3}
   iconColor: {r: 0.9764706, g: 0.3372549, b: 1, a: 1}
   displayName:
-    tableKey: 
-    key: 
+    tableKey: Skill_1
+    key: skill_1.name
     arguments: []
   acquirePresentation:
     presentationType: 0
