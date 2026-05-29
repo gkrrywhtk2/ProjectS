@@ -4,6 +4,9 @@ public class GameDataSaveManager : MonoBehaviour
 {
     [SerializeField] private CurrencyManager currencyManager;
     [SerializeField] private HeroHomeController heroHomeController;
+    [SerializeField] private HeroManager heroManager;
+    [SerializeField] private HeroProgressManager heroProgressManager;
+    [SerializeField] private RuneManager runeManager;
 
     public void Save()
     {
@@ -19,14 +22,17 @@ public class GameDataSaveManager : MonoBehaviour
     {
         CacheReferences();
         currencyManager?.Save();
-        heroHomeController?.Save();
+        heroProgressManager?.Save(heroManager != null ? heroManager.HeroDataSO : null);
+        runeManager?.Save();
     }
 
     public void LoadAll()
     {
         CacheReferences();
         currencyManager?.Load();
-        heroHomeController?.Load();
+        heroProgressManager?.Load(heroManager != null ? heroManager.HeroDataSO : null);
+        heroHomeController?.RefreshHeroCards();
+        runeManager?.Load();
     }
 
     private void Reset()
@@ -49,6 +55,27 @@ public class GameDataSaveManager : MonoBehaviour
         if (heroHomeController == null)
         {
             heroHomeController = FindFirstObjectByType<HeroHomeController>();
+        }
+
+        if (heroManager == null)
+        {
+            heroManager = FindFirstObjectByType<HeroManager>();
+        }
+
+        if (heroProgressManager == null)
+        {
+            heroProgressManager = FindFirstObjectByType<HeroProgressManager>();
+        }
+
+        if (heroProgressManager == null)
+        {
+            GameObject managerObject = new GameObject(nameof(HeroProgressManager));
+            heroProgressManager = managerObject.AddComponent<HeroProgressManager>();
+        }
+
+        if (runeManager == null)
+        {
+            runeManager = FindFirstObjectByType<RuneManager>();
         }
     }
 }

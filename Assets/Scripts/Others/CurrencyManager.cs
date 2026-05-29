@@ -5,8 +5,6 @@ using UnityEngine.UI;
 
 public class CurrencyManager : MonoBehaviour
 {
-    const float CurrencyAutoSaveInterval = 5f;
-
     public int gold;
     public int gem;
     public int nowEnerge;
@@ -26,7 +24,7 @@ public class CurrencyManager : MonoBehaviour
     int lastNotifiedEnerge = int.MinValue;
     float lastNotifiedEnergeRecoveryTime = float.MinValue;
     bool hasUnsavedCurrencyChanges;
-    float currencyAutoSaveTimer;
+    bool isLoaded;
     ICurrencyDataStore dataStore;
 
     public event Action<int> GoldChanged;
@@ -39,11 +37,12 @@ public class CurrencyManager : MonoBehaviour
     public int NowEnerge => Mathf.Clamp(nowEnerge, 0, maxEnerge);
     public int MaxEnerge => maxEnerge;
     public float EnergeRecoveryTimeRemained => Mathf.Max(0f, energerecoveryTime_remained);
+    public bool HasUnsavedChanges => hasUnsavedCurrencyChanges;
 
     private void Awake()
     {
         dataStore = new LocalCurrencyDataStore();
-        Load();
+        EnsureLoaded();
         NormalizeValues();
         EnsureEnergeRecoveryTimerState();
         SubscribeTopbarPresentation();
@@ -59,26 +58,11 @@ public class CurrencyManager : MonoBehaviour
     {
         TickEnergeRecoveryTime();
         NotifyChangedValues();
-        TickAutoSave();
     }
 
     private void OnDestroy()
     {
-        Save();
         UnsubscribeTopbarPresentation();
-    }
-
-    private void OnApplicationPause(bool pauseStatus)
-    {
-        if (pauseStatus)
-        {
-            Save();
-        }
-    }
-
-    private void OnApplicationQuit()
-    {
-        Save();
     }
 
     private void OnValidate()
@@ -225,10 +209,10 @@ public class CurrencyManager : MonoBehaviour
 
     public void Save()
     {
+        EnsureLoaded();
         dataStore ??= new LocalCurrencyDataStore();
         dataStore.Save(BuildCurrencyData());
         hasUnsavedCurrencyChanges = false;
-        currencyAutoSaveTimer = 0f;
     }
 
     public void Load()
@@ -236,6 +220,7 @@ public class CurrencyManager : MonoBehaviour
         dataStore ??= new LocalCurrencyDataStore();
         CurrencyData data = dataStore.Load();
         ApplyCurrencyData(data);
+        isLoaded = true;
         NotifyAllChanged();
     }
 
@@ -334,7 +319,6 @@ public class CurrencyManager : MonoBehaviour
         energerecoveryTime_remained = data.energeRecoveryTimeRemained;
         ApplyOfflineEnergeRecovery(data.lastUpdatedUnixTime);
         hasUnsavedCurrencyChanges = false;
-        currencyAutoSaveTimer = 0f;
     }
 
     private CurrencyData BuildCurrencyData()
@@ -380,24 +364,19 @@ public class CurrencyManager : MonoBehaviour
             : Mathf.Max(0f, remainedTime - elapsedSeconds);
     }
 
-    private void TickAutoSave()
-    {
-        if (!hasUnsavedCurrencyChanges)
-        {
-            currencyAutoSaveTimer = 0f;
-            return;
-        }
-
-        currencyAutoSaveTimer += Time.unscaledDeltaTime;
-        if (currencyAutoSaveTimer >= CurrencyAutoSaveInterval)
-        {
-            Save();
-        }
-    }
-
     private void MarkCurrencyDirty()
     {
         hasUnsavedCurrencyChanges = true;
+    }
+
+    private void EnsureLoaded()
+    {
+        if (isLoaded)
+        {
+            return;
+        }
+
+        Load();
     }
 
     private void NormalizeValues()

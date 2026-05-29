@@ -7,6 +7,7 @@ public class HeroManager : MonoBehaviour
     [SerializeField] private BaseHeroStatus baseHeroStatus;
     [SerializeField] private Animator targetAnimator;
     [SerializeField] private SkillManager skillManager;
+    [SerializeField] private HeroProgressManager heroProgressManager;
     [SerializeField] private bool applyOnAwake = true;
 
     public HeroData[] HeroDataSO => heroDataSO;
@@ -39,6 +40,11 @@ public class HeroManager : MonoBehaviour
         {
             skillManager = FindFirstObjectByType<SkillManager>();
         }
+
+        if (heroProgressManager == null)
+        {
+            heroProgressManager = FindFirstObjectByType<HeroProgressManager>();
+        }
     }
 
     private void OnValidate()
@@ -61,6 +67,11 @@ public class HeroManager : MonoBehaviour
         if (skillManager == null)
         {
             skillManager = FindFirstObjectByType<SkillManager>();
+        }
+
+        if (heroProgressManager == null)
+        {
+            heroProgressManager = FindFirstObjectByType<HeroProgressManager>();
         }
 
         if (!Application.isPlaying)
@@ -195,8 +206,8 @@ public class HeroManager : MonoBehaviour
             return;
         }
 
-        HeroProgressService progressService = new(new LocalHeroProgressDataStore());
-        UserHeroCollectionData userHeroCollectionData = progressService.LoadAndInitialize(heroDataSO);
+        EnsureHeroProgressManager();
+        UserHeroCollectionData userHeroCollectionData = heroProgressManager.EnsureLoaded(heroDataSO);
         TrySetSelectedHeroId(userHeroCollectionData?.selectedHeroId, false);
     }
 
@@ -207,7 +218,22 @@ public class HeroManager : MonoBehaviour
             return null;
         }
 
-        HeroProgressService progressService = new(new LocalHeroProgressDataStore());
-        return progressService.GetProgress(heroDataSO, selectedHeroData.HeroId);
+        EnsureHeroProgressManager();
+        return heroProgressManager.GetProgress(heroDataSO, selectedHeroData.HeroId);
+    }
+
+    private void EnsureHeroProgressManager()
+    {
+        if (heroProgressManager != null)
+        {
+            return;
+        }
+
+        heroProgressManager = FindFirstObjectByType<HeroProgressManager>();
+        if (heroProgressManager == null)
+        {
+            GameObject managerObject = new GameObject(nameof(HeroProgressManager));
+            heroProgressManager = managerObject.AddComponent<HeroProgressManager>();
+        }
     }
 }

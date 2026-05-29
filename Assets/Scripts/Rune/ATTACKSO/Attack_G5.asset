@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6956a12a69484aaf9fac952c1ce46f3f, type: 3}
+  m_Name: Attack_G5
+  m_EditorClassIdentifier: Assembly-CSharp::RuneData
+  runeId: 100105
+  runeName: ATK
+  description: Attack+25
+  grade: 5
+  icon_64: {fileID: 21300000, guid: 3809a28c569f94b7cabbe05c9bc64c4f, type: 3}
+  icon_128: {fileID: 21300000, guid: 281baac03f9134a3a81f9f4dec1fedfa, type: 3}
+  icon_256: {fileID: 21300000, guid: 049205c95a6214502a394958c029f023, type: 3}
+  icon_512: {fileID: 21300000, guid: f6e2a230245c5439bae9bedc6572e336, type: 3}
+  effects:
+  - effectType: 0
+    value: 25
+  sellPrice: 100

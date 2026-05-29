@@ -10,6 +10,7 @@ public class HeroHomeController : MonoBehaviour
     [SerializeField] private Transform heroCardRoot;
     [SerializeField] private SkillManager skillManager;
     [SerializeField] private CurrencyManager currencyManager;
+    [SerializeField] private HeroProgressManager heroProgressManager;
 
     [Header("Progression")]
     [SerializeField, Min(1)] private int maxHeroLevel = 10;
@@ -27,16 +28,12 @@ public class HeroHomeController : MonoBehaviour
     [SerializeField, Min(0)] private int legendUpgradeGoldIncreasePerLevel = 50;
 
     readonly List<HeroHome_HeroCard> spawnedCards = new();
-    IHeroProgressDataStore dataStore;
-    HeroProgressService progressService;
     [SerializeField, FormerlySerializedAs("HeroDetail_UI")] private GameObject heroDetailRoot;
     [SerializeField] private HeroDetail heroDetail;
 
     private void Awake()
     {
         CacheReferences();
-        dataStore = new LocalHeroProgressDataStore();
-        progressService = new HeroProgressService(dataStore);
     }
 
     public void Open()
@@ -51,7 +48,7 @@ public class HeroHomeController : MonoBehaviour
     public void RefreshHeroCards()
     {
         CacheReferences();
-        EnsureProgressService();
+        EnsureHeroProgressManager();
         ClearHeroCards();
 
         if (heroManager == null || heroCardPrefab == null || heroCardRoot == null)
@@ -66,7 +63,7 @@ public class HeroHomeController : MonoBehaviour
             return;
         }
 
-        UserHeroCollectionData userHeroCollectionData = progressService.LoadAndInitialize(heroDataCollection);
+        UserHeroCollectionData userHeroCollectionData = heroProgressManager.EnsureLoaded(heroDataCollection);
         ApplyEquippedHeroToManager(userHeroCollectionData?.selectedHeroId, heroDataCollection);
 
         Dictionary<string, HeroProgressData> progressByHeroId = BuildProgressLookup(userHeroCollectionData);
@@ -128,13 +125,13 @@ public class HeroHomeController : MonoBehaviour
             return false;
         }
 
-        HeroProgressData progressData = progressService.GetProgress(heroDataCollection, heroId);
+        HeroProgressData progressData = heroProgressManager.GetProgress(heroDataCollection, heroId);
         if (progressData == null || progressData.level >= maxHeroLevel)
         {
             return false;
         }
 
-        return progressService.TryAddExp(heroDataCollection, heroId, amount);
+        return heroProgressManager.TryAddExp(heroDataCollection, heroId, amount);
     }
 
     public void UpgradeHero(string heroId)
@@ -152,7 +149,7 @@ public class HeroHomeController : MonoBehaviour
             return false;
         }
 
-        HeroProgressData progressData = progressService.GetProgress(heroDataCollection, heroId);
+        HeroProgressData progressData = heroProgressManager.GetProgress(heroDataCollection, heroId);
         HeroData heroData = FindHeroData(heroDataCollection, heroId);
         if (progressData == null || heroData == null)
         {
@@ -171,10 +168,10 @@ public class HeroHomeController : MonoBehaviour
             return false;
         }
 
-        bool didUpgrade = progressService.TryUpgrade(heroDataCollection, heroId, maxExp, maxHeroLevel);
+        bool didUpgrade = heroProgressManager.TryUpgrade(heroDataCollection, heroId, maxExp, maxHeroLevel);
         if (didUpgrade && IsSelectedHero(heroDataCollection, heroId))
         {
-            progressData = progressService.GetProgress(heroDataCollection, heroId);
+            progressData = heroProgressManager.GetProgress(heroDataCollection, heroId);
             ApplyEquippedHeroToManager(heroId, heroDataCollection, progressData);
         }
 
@@ -206,7 +203,7 @@ public class HeroHomeController : MonoBehaviour
             return false;
         }
 
-        return progressService.TrySetOwned(heroDataCollection, heroId, isOwned);
+        return heroProgressManager.TrySetOwned(heroDataCollection, heroId, isOwned);
     }
 
     public void PurchaseHero(string heroId)
@@ -225,7 +222,7 @@ public class HeroHomeController : MonoBehaviour
         }
 
         HeroData heroData = FindHeroData(heroDataCollection, heroId);
-        HeroProgressData progressData = progressService.GetProgress(heroDataCollection, heroId);
+        HeroProgressData progressData = heroProgressManager.GetProgress(heroDataCollection, heroId);
         if (heroData == null || progressData == null || progressData.isOwned)
         {
             return false;
@@ -237,7 +234,7 @@ public class HeroHomeController : MonoBehaviour
             return false;
         }
 
-        bool didPurchase = progressService.TrySetOwned(heroDataCollection, heroId, true);
+        bool didPurchase = heroProgressManager.TrySetOwned(heroDataCollection, heroId, true);
         if (!didPurchase && currencyManager != null)
         {
             currencyManager.AddGem(purchasePrice);
@@ -261,10 +258,10 @@ public class HeroHomeController : MonoBehaviour
             return false;
         }
 
-        bool isEquipped = progressService.TryEquip(heroDataCollection, heroId);
+        bool isEquipped = heroProgressManager.TryEquip(heroDataCollection, heroId);
         if (isEquipped)
         {
-            HeroProgressData progressData = progressService.GetProgress(heroDataCollection, heroId);
+            HeroProgressData progressData = heroProgressManager.GetProgress(heroDataCollection, heroId);
             ApplyEquippedHeroToManager(heroId, heroDataCollection, progressData);
         }
 
@@ -319,7 +316,7 @@ public class HeroHomeController : MonoBehaviour
             return false;
         }
 
-        return progressService.TryUnequip(heroDataCollection, heroId);
+        return heroProgressManager.TryUnequip(heroDataCollection, heroId);
     }
 
     public void SaveHeroProgress()
@@ -336,10 +333,8 @@ public class HeroHomeController : MonoBehaviour
     {
         if (TryGetHeroDataCollection(out HeroData[] heroDataCollection))
         {
-            progressService.LoadAndInitialize(heroDataCollection);
+            heroProgressManager.Save(heroDataCollection);
         }
-
-        progressService.Save();
     }
 
     public void Load()
@@ -349,7 +344,7 @@ public class HeroHomeController : MonoBehaviour
             return;
         }
 
-        UserHeroCollectionData userHeroCollectionData = progressService.Load(heroDataCollection);
+        UserHeroCollectionData userHeroCollectionData = heroProgressManager.Load(heroDataCollection);
         ApplyEquippedHeroToManager(userHeroCollectionData?.selectedHeroId, heroDataCollection);
         RefreshHeroCards();
     }
@@ -398,7 +393,7 @@ public class HeroHomeController : MonoBehaviour
     private bool TryGetHeroDataCollection(out HeroData[] heroDataCollection)
     {
         CacheReferences();
-        EnsureProgressService();
+        EnsureHeroProgressManager();
 
         heroDataCollection = heroManager != null ? heroManager.HeroDataSO : null;
         return heroDataCollection != null;
@@ -411,14 +406,14 @@ public class HeroHomeController : MonoBehaviour
             return false;
         }
 
-        UserHeroCollectionData userHeroCollectionData = progressService.LoadAndInitialize(heroDataCollection);
+        UserHeroCollectionData userHeroCollectionData = heroProgressManager.EnsureLoaded(heroDataCollection);
         return userHeroCollectionData != null &&
             string.Equals(userHeroCollectionData.selectedHeroId, heroId, System.StringComparison.Ordinal);
     }
 
     private void ApplyEquippedHeroToManager(string heroId, HeroData[] heroDataCollection)
     {
-        HeroProgressData progressData = progressService.GetProgress(heroDataCollection, heroId);
+        HeroProgressData progressData = heroProgressManager.GetProgress(heroDataCollection, heroId);
         ApplyEquippedHeroToManager(heroId, heroDataCollection, progressData);
     }
 
@@ -450,7 +445,7 @@ public class HeroHomeController : MonoBehaviour
             return false;
         }
 
-        UserHeroCollectionData userHeroCollectionData = progressService.LoadAndInitialize(heroDataCollection);
+        UserHeroCollectionData userHeroCollectionData = heroProgressManager.EnsureLoaded(heroDataCollection);
         Dictionary<string, HeroProgressData> progressByHeroId = BuildProgressLookup(userHeroCollectionData);
         progressByHeroId.TryGetValue(heroId, out HeroProgressData progressData);
 
@@ -653,6 +648,11 @@ public class HeroHomeController : MonoBehaviour
             currencyManager = FindFirstObjectByType<CurrencyManager>();
         }
 
+        if (heroProgressManager == null)
+        {
+            heroProgressManager = FindFirstObjectByType<HeroProgressManager>();
+        }
+
         CacheHeroDetail();
     }
 
@@ -743,16 +743,18 @@ public class HeroHomeController : MonoBehaviour
         return color;
     }
 
-    private void EnsureProgressService()
+    private void EnsureHeroProgressManager()
     {
-        if (dataStore == null)
+        if (heroProgressManager != null)
         {
-            dataStore = new LocalHeroProgressDataStore();
+            return;
         }
 
-        if (progressService == null)
+        heroProgressManager = FindFirstObjectByType<HeroProgressManager>();
+        if (heroProgressManager == null)
         {
-            progressService = new HeroProgressService(dataStore);
+            GameObject managerObject = new GameObject(nameof(HeroProgressManager));
+            heroProgressManager = managerObject.AddComponent<HeroProgressManager>();
         }
     }
 }
