@@ -1,11 +1,11 @@
 {
     "schemaVersion": 1,
-    "selectedHeroId": "",
+    "selectedHeroId": "hero_shuri",
     "heroes": [
         {
             "heroId": "hero_soni",
             "isOwned": true,
-            "level": 1,
+            "level": 20,
             "exp": 0
         },
         {
@@ -17,8 +17,8 @@
         {
             "heroId": "hero_shuri",
             "isOwned": true,
-            "level": 3,
-            "exp": 20
+            "level": 20,
+            "exp": 0
         },
         {
             "heroId": "hero_enerzen",

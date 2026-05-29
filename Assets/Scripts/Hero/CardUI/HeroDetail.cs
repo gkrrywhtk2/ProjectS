@@ -45,6 +45,7 @@ public class HeroDetail : MonoBehaviour
     Color purchasePriceTextDefaultColor;
     bool hasUpgradeGoldTextDefaultColor;
     bool hasPurchasePriceTextDefaultColor;
+    RuneManager runeManager;
 
     public TMP_Text heroStat_ATK;
     public TMP_Text heroStat_SPD;
@@ -60,6 +61,11 @@ public class HeroDetail : MonoBehaviour
     public TMP_Text skilInfo_DescText;
     public Image skillInfo_skillIcon;
     public Image skillInfo_skillBorder;
+
+    //Rune
+    public RuneSlot_HeroDetail[] slots;
+    public RuneInfo_HeroDetail runeInfo_HeroDetail;
+
     
 
     private void OnEnable()
@@ -103,6 +109,7 @@ public class HeroDetail : MonoBehaviour
         BindUpgradeButton(onUpgraded);
         BindPurchaseButton(onPurchased);
         ClosePurchaseFinalCheck();
+        HideRuneInfo();
         Refresh(viewData);
     }
 
@@ -142,6 +149,7 @@ public class HeroDetail : MonoBehaviour
         ApplyProgress(viewData);
         ApplyProgressColors(viewData);
         ApplySelectionButtons(viewData);
+        RefreshRuneSlots(viewData);
         HideSkillInfo();
     }
 
@@ -213,28 +221,35 @@ public class HeroDetail : MonoBehaviour
 
         if (heroStat_ATK != null)
         {
-            heroStat_ATK.text = FormatStatPreview(
-                viewData.baseAttackPower.ToString(),
-                viewData.nextAttackPower.ToString(),
-                viewData.canPreviewUpgradeStats && viewData.nextAttackPower != viewData.baseAttackPower);
+            float runeBonus = GetRuneAdjustedStat(viewData.heroId, viewData.baseAttackPower, RuneEffectType.AttackFlat, RuneEffectType.AttackPercent)
+                - viewData.baseAttackPower;
+            heroStat_ATK.text = FormatRuneStat(viewData.baseAttackPower.ToString(), runeBonus, false);
         }
 
         if (heroStat_SPD != null)
         {
-            string attackSpeedText = FormatPercent(viewData.attackSpeed);
-            heroStat_SPD.text = FormatStatPreview(attackSpeedText, attackSpeedText, false);
+            float runeBonus = GetRuneAdjustedStat(viewData.heroId, viewData.attackSpeed, RuneEffectType.AttackSpeedFlat, RuneEffectType.AttackSpeedPercent)
+                - viewData.attackSpeed;
+            heroStat_SPD.text = FormatRuneStat(FormatPercent(viewData.attackSpeed), runeBonus, true);
         }
 
         if (heroStat_CRI != null)
         {
-            string criticalChanceText = FormatPercent(viewData.criticalChance);
-            heroStat_CRI.text = FormatStatPreview(criticalChanceText, criticalChanceText, false);
+            float runeBonus = Mathf.Clamp(
+                    GetRuneAdjustedStat(viewData.heroId, viewData.criticalChance, RuneEffectType.CriticalChanceFlat, RuneEffectType.CriticalChancePercent),
+                    0f,
+                    100f)
+                - viewData.criticalChance;
+            heroStat_CRI.text = FormatRuneStat(FormatPercent(viewData.criticalChance), runeBonus, true);
         }
 
         if (heroStat_CRI_DMG != null)
         {
-            string criticalDamageText = FormatPercent(viewData.criticalDamage);
-            heroStat_CRI_DMG.text = FormatStatPreview(criticalDamageText, criticalDamageText, false);
+            float runeBonus = Mathf.Max(
+                    0f,
+                    GetRuneAdjustedStat(viewData.heroId, viewData.criticalDamage, RuneEffectType.CriticalDamageFlat, RuneEffectType.CriticalDamagePercent))
+                - viewData.criticalDamage;
+            heroStat_CRI_DMG.text = FormatRuneStat(FormatPercent(viewData.criticalDamage), runeBonus, true);
         }
 
         if (UpgradeGold_Text != null)
@@ -561,6 +576,68 @@ public class HeroDetail : MonoBehaviour
         return showPreview ? $"{currentValue} <color=green>>> {nextValue}</color>" : currentValue;
     }
 
+    private string FormatRuneStat(string baseText, float runeBonus, bool isPercent)
+    {
+        if (runeBonus <= 0.0001f)
+        {
+            return baseText;
+        }
+
+        string bonusText = isPercent
+            ? FormatPercent(runeBonus)
+            : Mathf.RoundToInt(runeBonus).ToString();
+
+        return $"{baseText} <color=green>+ {bonusText}</color>";
+    }
+
+    private float GetRuneAdjustedStat(string heroId, float baseValue, RuneEffectType flatType, RuneEffectType percentType)
+    {
+        GetRuneStatModifiers(heroId, flatType, percentType, out float flatBonus, out float percentBonus);
+        return (baseValue + flatBonus) * (1f + percentBonus / 100f);
+    }
+
+    private void GetRuneStatModifiers(
+        string heroId,
+        RuneEffectType flatType,
+        RuneEffectType percentType,
+        out float flatBonus,
+        out float percentBonus)
+    {
+        flatBonus = 0f;
+        percentBonus = 0f;
+
+        if (string.IsNullOrWhiteSpace(heroId))
+        {
+            return;
+        }
+
+        EnsureRuneManager();
+        if (runeManager == null)
+        {
+            return;
+        }
+
+        foreach (RuneData runeData in runeManager.GetEquippedRunes(heroId))
+        {
+            if (runeData == null || runeData.Effects == null)
+            {
+                continue;
+            }
+
+            foreach (RuneEffect effect in runeData.Effects)
+            {
+                if (effect.EffectType == flatType)
+                {
+                    flatBonus += effect.Value;
+                }
+                else if (effect.EffectType == percentType)
+                {
+                    percentBonus += effect.Value;
+                }
+            }
+        }
+    }
+
     private void CacheUpgradeGoldTextDefaultColor()
     {
         if (hasUpgradeGoldTextDefaultColor || UpgradeGold_Text == null)
@@ -581,5 +658,64 @@ public class HeroDetail : MonoBehaviour
 
         purchasePriceTextDefaultColor = priceText_purchaseButton.color;
         hasPurchasePriceTextDefaultColor = true;
+    }
+
+    private void RefreshRuneSlots(HeroDetailViewData viewData)
+    {
+        if (slots == null || viewData == null)
+        {
+            return;
+        }
+
+        EnsureRuneManager();
+
+        int count = Mathf.Min(slots.Length, RuneManager.MaxRuneSlotCount);
+        for (int slotIndex = 0; slotIndex < count; slotIndex++)
+        {
+            RuneSlot_HeroDetail slot = slots[slotIndex];
+            if (slot == null)
+            {
+                continue;
+            }
+
+            slot.index = slotIndex;
+            bool isUnlocked = runeManager != null && runeManager.IsSlotUnlocked(viewData.level, slotIndex);
+            RuneData equippedRune = runeManager != null
+                ? runeManager.GetEquippedRune(viewData.heroId, slotIndex)
+                : null;
+
+            slot.Refresh(equippedRune, isUnlocked, OpenRuneInfo);
+        }
+    }
+
+    private void EnsureRuneManager()
+    {
+        if (runeManager == null)
+        {
+            runeManager = FindFirstObjectByType<RuneManager>();
+        }
+    }
+
+    public void OpenRuneInfo(RuneSlot_HeroDetail slot)
+    {
+        if (slot == null || !slot.HasRune || runeInfo_HeroDetail == null)
+        {
+            return;
+        }
+
+        if (!runeInfo_HeroDetail.gameObject.activeSelf)
+        {
+            runeInfo_HeroDetail.gameObject.SetActive(true);
+        }
+
+        runeInfo_HeroDetail.Refresh(slot.EquippedRune);
+    }
+
+    public void HideRuneInfo()
+    {
+        if (runeInfo_HeroDetail != null)
+        {
+            runeInfo_HeroDetail.gameObject.SetActive(false);
+        }
     }
 }

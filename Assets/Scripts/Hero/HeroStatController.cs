@@ -46,6 +46,8 @@ public class HeroStatController : MonoBehaviour
     [Header("References")]
     [SerializeField] private BaseHeroStatus baseHeroStatus;
     [SerializeField] private HeroFinalStatus heroFinalStatus;
+    [SerializeField] private RuneEffectProvider runeEffectProvider;
+    [SerializeField] private RuneManager runeManager;
 
     [Header("Runtime Modifiers")]
     [SerializeField] private List<HeroStatModifier> modifiers = new();
@@ -64,6 +66,11 @@ public class HeroStatController : MonoBehaviour
             baseHeroStatus.StatusChanged += RecalculateStats;
         }
 
+        if (runeManager != null)
+        {
+            runeManager.RuneEquipmentChanged += HandleRuneEquipmentChanged;
+        }
+
         RecalculateStats();
     }
 
@@ -72,6 +79,11 @@ public class HeroStatController : MonoBehaviour
         if (baseHeroStatus != null)
         {
             baseHeroStatus.StatusChanged -= RecalculateStats;
+        }
+
+        if (runeManager != null)
+        {
+            runeManager.RuneEquipmentChanged -= HandleRuneEquipmentChanged;
         }
     }
 
@@ -117,6 +129,16 @@ public class HeroStatController : MonoBehaviour
             criticalDamageFlat += modifier.CriticalDamageFlat;
             criticalDamagePercent += modifier.CriticalDamagePercent;
         }
+
+        AddRuneStatModifiers(
+            ref attackPowerFlat,
+            ref attackPowerPercent,
+            ref attackSpeedFlat,
+            ref attackSpeedPercent,
+            ref criticalChanceFlat,
+            ref criticalChancePercent,
+            ref criticalDamageFlat,
+            ref criticalDamagePercent);
 
         float finalAttackPower = ApplyModifier(baseHeroStatus.BaseAttackPower, attackPowerFlat, attackPowerPercent);
         float finalAttackSpeed = ApplyModifier(baseHeroStatus.AttackSpeed, attackSpeedFlat, attackSpeedPercent);
@@ -174,6 +196,21 @@ public class HeroStatController : MonoBehaviour
         {
             heroFinalStatus = GetComponent<HeroFinalStatus>();
         }
+
+        if (runeEffectProvider == null)
+        {
+            runeEffectProvider = FindFirstObjectByType<RuneEffectProvider>();
+        }
+
+        if (runeEffectProvider == null && Application.isPlaying)
+        {
+            runeEffectProvider = gameObject.AddComponent<RuneEffectProvider>();
+        }
+
+        if (runeManager == null)
+        {
+            runeManager = FindFirstObjectByType<RuneManager>();
+        }
     }
 
     private static float ApplyModifier(float baseValue, float flatValue, float percentValue)
@@ -190,5 +227,44 @@ public class HeroStatController : MonoBehaviour
         }
 
         PlayLoading.ReportFlag(PlayLoading.HeroStatsAppliedFlag);
+    }
+
+    private void AddRuneStatModifiers(
+        ref float attackPowerFlat,
+        ref float attackPowerPercent,
+        ref float attackSpeedFlat,
+        ref float attackSpeedPercent,
+        ref float criticalChanceFlat,
+        ref float criticalChancePercent,
+        ref float criticalDamageFlat,
+        ref float criticalDamagePercent)
+    {
+        if (runeEffectProvider == null)
+        {
+            return;
+        }
+
+        attackPowerFlat += runeEffectProvider.GetFlat(RuneEffectType.AttackFlat);
+        attackPowerPercent += runeEffectProvider.GetPercent(RuneEffectType.AttackPercent);
+        attackSpeedFlat += runeEffectProvider.GetFlat(RuneEffectType.AttackSpeedFlat);
+        attackSpeedPercent += runeEffectProvider.GetPercent(RuneEffectType.AttackSpeedPercent);
+        criticalChanceFlat += runeEffectProvider.GetFlat(RuneEffectType.CriticalChanceFlat);
+        criticalChancePercent += runeEffectProvider.GetPercent(RuneEffectType.CriticalChancePercent);
+        criticalDamageFlat += runeEffectProvider.GetFlat(RuneEffectType.CriticalDamageFlat);
+        criticalDamagePercent += runeEffectProvider.GetPercent(RuneEffectType.CriticalDamagePercent);
+    }
+
+    private void HandleRuneEquipmentChanged(string heroId)
+    {
+        if (runeEffectProvider == null || string.IsNullOrWhiteSpace(heroId))
+        {
+            RecalculateStats();
+            return;
+        }
+
+        if (string.Equals(runeEffectProvider.CurrentHeroId, heroId, StringComparison.Ordinal))
+        {
+            RecalculateStats();
+        }
     }
 }

@@ -22,6 +22,7 @@ public class RuneManager : MonoBehaviour
 
     public IReadOnlyList<HeroRuneEquipData> HeroRuneEquipData => heroRuneEquipData;
     public bool HasUnsavedChanges => hasUnsavedChanges;
+    public event Action<string> RuneEquipmentChanged;
 
     void Awake()
     {
@@ -119,6 +120,26 @@ public class RuneManager : MonoBehaviour
         return GetEquippedRune(heroId, slotIndex) != null;
     }
 
+    public IReadOnlyList<RuneData> GetEquippedRunes(string heroId)
+    {
+        List<RuneData> equippedRunes = new();
+        HeroRuneEquipData equipData = EnsureHeroRuneData(heroId);
+        if (equipData == null || equipData.equippedRunes == null)
+        {
+            return equippedRunes;
+        }
+
+        foreach (RuneData runeData in equipData.equippedRunes)
+        {
+            if (runeData != null)
+            {
+                equippedRunes.Add(runeData);
+            }
+        }
+
+        return equippedRunes;
+    }
+
     public bool TryEquipRune(string heroId, int slotIndex, RuneData runeData)
     {
         if (slotIndex < 0 || slotIndex >= MaxRuneSlotCount || runeData == null)
@@ -134,6 +155,7 @@ public class RuneManager : MonoBehaviour
 
         equipData.equippedRunes[slotIndex] = runeData;
         hasUnsavedChanges = true;
+        RuneEquipmentChanged?.Invoke(heroId);
         return true;
     }
 
@@ -152,6 +174,7 @@ public class RuneManager : MonoBehaviour
 
         equipData.equippedRunes[slotIndex] = null;
         hasUnsavedChanges = true;
+        RuneEquipmentChanged?.Invoke(heroId);
         return true;
     }
 

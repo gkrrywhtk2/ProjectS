@@ -17,7 +17,15 @@ public enum RuneEffectType
     AttackFlat,
     AttackSpeedFlat,
     CriticalChanceFlat,
-    CriticalDamageFlat
+    CriticalDamageFlat,
+    AttackPercent,
+    AttackSpeedPercent,
+    CriticalChancePercent,
+    CriticalDamagePercent,
+    AllSkillDamagePercent,
+    SkillDamagePercent,
+    EndGameGoldRewardMultiplier,
+    EndGameExpRewardMultiplier
 }
 
 [Serializable]
@@ -25,9 +33,11 @@ public struct RuneEffect
 {
     [SerializeField] private RuneEffectType effectType;
     [SerializeField, Min(0f)] private float value;
+    [SerializeField, Min(0)] private int skillId;
 
     public RuneEffectType EffectType => effectType;
     public float Value => value;
+    public int SkillId => skillId;
 }
 
 [CreateAssetMenu(fileName = "RuneData", menuName = "ProjectS/Rune/Rune Data")]
@@ -47,6 +57,7 @@ public class RuneData : ScriptableObject
     [SerializeField] private Sprite icon_128;
     [SerializeField] private Sprite icon_256;
     [SerializeField] private Sprite icon_512;
+    [SerializeField] private Sprite icon_Ori;
 
     [Header("Effects")]
     [SerializeField] private List<RuneEffect> effects = new();
@@ -61,7 +72,8 @@ public class RuneData : ScriptableObject
     public Sprite Icon_64 => icon_64;
     public Sprite Icon_128 => icon_128;
     public Sprite Icon_256 => icon_256;
-       public Sprite Icon_512 => icon_512;
+    public Sprite Icon_512 => icon_512;
+    public Sprite Icon_Ori => icon_Ori;
     public IReadOnlyList<RuneEffect> Effects => effects;
     public int SellPrice => sellPrice;
 
