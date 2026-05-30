@@ -6,32 +6,44 @@ using UnityEngine;
 public class HeroRuneEquipData
 {
     public string heroId;
-    public RuneData[] equippedRunes = new RuneData[RuneManager.MaxRuneSlotCount];
+    public OwnedRuneData[] equippedRunes = new OwnedRuneData[RuneManager.MaxRuneSlotCount];
 }
 
 public class RuneManager : MonoBehaviour
 {
     public const int MaxRuneSlotCount = 6;
+    public const int MaxRuneInventorySlotCount = 100;
+    public const int DefaultUnlockedInventorySlotCount = 10;
 
     public RuneData[] runeDatas;
     [SerializeField] private List<HeroRuneEquipData> heroRuneEquipData = new();
+    [SerializeField] private OwnedRuneData[] inventoryRunes = new OwnedRuneData[MaxRuneInventorySlotCount];
+    [SerializeField] private int unlockedInventorySlotCount = DefaultUnlockedInventorySlotCount;
 
     IRuneEquipDataStore dataStore;
+    IRuneInventoryDataStore inventoryDataStore;
     bool isLoaded;
+    bool isInventoryLoaded;
     bool hasUnsavedChanges;
+    bool hasUnsavedInventoryChanges;
 
     public IReadOnlyList<HeroRuneEquipData> HeroRuneEquipData => heroRuneEquipData;
+    public int UnlockedInventorySlotCount => Mathf.Clamp(unlockedInventorySlotCount, 0, MaxRuneInventorySlotCount);
     public bool HasUnsavedChanges => hasUnsavedChanges;
+    public bool HasUnsavedInventoryChanges => hasUnsavedInventoryChanges;
     public event Action<string> RuneEquipmentChanged;
+    public event Action RuneInventoryChanged;
 
     void Awake()
     {
         dataStore = new LocalRuneEquipDataStore();
+        inventoryDataStore = new LocalRuneInventoryDataStore();
     }
 
     public void Load()
     {
         Load(null);
+        LoadInventory();
     }
 
     public void Load(IEnumerable<HeroData> heroDataCollection)
@@ -47,9 +59,22 @@ public class RuneManager : MonoBehaviour
     public void Save()
     {
         EnsureLoaded(null);
+        EnsureInventoryLoaded();
         dataStore ??= new LocalRuneEquipDataStore();
         dataStore.Save(BuildSaveDataFromCache());
+        inventoryDataStore ??= new LocalRuneInventoryDataStore();
+        inventoryDataStore.Save(BuildInventorySaveDataFromCache());
         hasUnsavedChanges = false;
+        hasUnsavedInventoryChanges = false;
+    }
+
+    public void LoadInventory()
+    {
+        inventoryDataStore ??= new LocalRuneInventoryDataStore();
+        RuneInventoryCollectionData data = inventoryDataStore.Load();
+        ApplyInventorySaveDataToCache(data);
+        isInventoryLoaded = true;
+        hasUnsavedInventoryChanges = false;
     }
 
     public void EnsureHeroRuneData(IEnumerable<HeroData> heroDataCollection)
@@ -112,7 +137,20 @@ public class RuneManager : MonoBehaviour
         }
 
         HeroRuneEquipData equipData = EnsureHeroRuneData(heroId);
-        return equipData?.equippedRunes[slotIndex];
+        return equipData?.equippedRunes[slotIndex]?.runeData;
+    }
+
+    public string GetEquippedOwnedRuneId(string heroId, int slotIndex)
+    {
+        if (slotIndex < 0 || slotIndex >= MaxRuneSlotCount)
+        {
+            return string.Empty;
+        }
+
+        HeroRuneEquipData equipData = EnsureHeroRuneData(heroId);
+        return equipData != null && equipData.equippedRunes[slotIndex] != null
+            ? equipData.equippedRunes[slotIndex].ownedRuneId
+            : string.Empty;
     }
 
     public bool IsRuneEquipped(string heroId, int slotIndex)
@@ -129,8 +167,9 @@ public class RuneManager : MonoBehaviour
             return equippedRunes;
         }
 
-        foreach (RuneData runeData in equipData.equippedRunes)
+        foreach (OwnedRuneData ownedRuneData in equipData.equippedRunes)
         {
+            RuneData runeData = ownedRuneData != null ? ownedRuneData.runeData : null;
             if (runeData != null)
             {
                 equippedRunes.Add(runeData);
@@ -142,7 +181,20 @@ public class RuneManager : MonoBehaviour
 
     public bool TryEquipRune(string heroId, int slotIndex, RuneData runeData)
     {
-        if (slotIndex < 0 || slotIndex >= MaxRuneSlotCount || runeData == null)
+        string ownedRuneId = FindFirstInventoryOwnedRuneId(runeData);
+        return TryEquipRune(heroId, slotIndex, ownedRuneId);
+    }
+
+    public bool TryEquipRune(string heroId, int slotIndex, string ownedRuneId)
+    {
+        if (slotIndex < 0 || slotIndex >= MaxRuneSlotCount || string.IsNullOrWhiteSpace(ownedRuneId))
+        {
+            return false;
+        }
+
+        EnsureInventoryLoaded();
+        OwnedRuneData ownedRuneData = GetInventoryOwnedRune(ownedRuneId);
+        if (ownedRuneData == null)
         {
             return false;
         }
@@ -153,10 +205,40 @@ public class RuneManager : MonoBehaviour
             return false;
         }
 
-        equipData.equippedRunes[slotIndex] = runeData;
+        OwnedRuneData previousEquippedRune = equipData.equippedRunes[slotIndex];
+        RemoveInventoryRune(ownedRuneData.ownedRuneId);
+        equipData.equippedRunes[slotIndex] = ownedRuneData;
+        TryReturnEquippedRuneToInventory(previousEquippedRune);
         hasUnsavedChanges = true;
+        hasUnsavedInventoryChanges = true;
         RuneEquipmentChanged?.Invoke(heroId);
+        RuneInventoryChanged?.Invoke();
         return true;
+    }
+
+    public bool TryEquipRuneToFirstAvailableSlot(string heroId, string ownedRuneId, int heroLevel)
+    {
+        if (string.IsNullOrWhiteSpace(heroId) || string.IsNullOrWhiteSpace(ownedRuneId))
+        {
+            return false;
+        }
+
+        for (int slotIndex = 0; slotIndex < MaxRuneSlotCount; slotIndex++)
+        {
+            if (!IsSlotUnlocked(heroLevel, slotIndex))
+            {
+                continue;
+            }
+
+            if (GetEquippedRune(heroId, slotIndex) != null)
+            {
+                continue;
+            }
+
+            return TryEquipRune(heroId, slotIndex, ownedRuneId);
+        }
+
+        return false;
     }
 
     public bool TryUnequipRune(string heroId, int slotIndex)
@@ -172,9 +254,66 @@ public class RuneManager : MonoBehaviour
             return false;
         }
 
+        if (!TryReturnEquippedRuneToInventory(equipData.equippedRunes[slotIndex]))
+        {
+            return false;
+        }
+
         equipData.equippedRunes[slotIndex] = null;
         hasUnsavedChanges = true;
+        hasUnsavedInventoryChanges = true;
         RuneEquipmentChanged?.Invoke(heroId);
+        RuneInventoryChanged?.Invoke();
+        return true;
+    }
+
+    public OwnedRuneData GetInventoryRuneAt(int slotIndex)
+    {
+        EnsureInventoryLoaded();
+        if (slotIndex < 0 || slotIndex >= MaxRuneInventorySlotCount)
+        {
+            return null;
+        }
+
+        return inventoryRunes[slotIndex];
+    }
+
+    public bool IsInventorySlotUnlocked(int slotIndex)
+    {
+        return slotIndex >= 0 && slotIndex < UnlockedInventorySlotCount;
+    }
+
+    public bool TryAddRuneToInventory(RuneData runeData)
+    {
+        if (runeData == null)
+        {
+            return false;
+        }
+
+        return TryAddOwnedRuneToInventory(new OwnedRuneData
+        {
+            ownedRuneId = Guid.NewGuid().ToString("N"),
+            runeData = runeData
+        });
+    }
+
+    public bool TryIncreaseUnlockedInventorySlots(int amount)
+    {
+        if (amount <= 0)
+        {
+            return false;
+        }
+
+        EnsureInventoryLoaded();
+        int nextValue = Mathf.Clamp(unlockedInventorySlotCount + amount, 0, MaxRuneInventorySlotCount);
+        if (nextValue == unlockedInventorySlotCount)
+        {
+            return false;
+        }
+
+        unlockedInventorySlotCount = nextValue;
+        hasUnsavedInventoryChanges = true;
+        RuneInventoryChanged?.Invoke();
         return true;
     }
 
@@ -213,6 +352,16 @@ public class RuneManager : MonoBehaviour
         Load(heroDataCollection);
     }
 
+    void EnsureInventoryLoaded()
+    {
+        if (isInventoryLoaded)
+        {
+            return;
+        }
+
+        LoadInventory();
+    }
+
     void ApplySaveDataToCache(RuneEquipCollectionData data)
     {
         heroRuneEquipData = new List<HeroRuneEquipData>();
@@ -221,7 +370,6 @@ public class RuneManager : MonoBehaviour
             return;
         }
 
-        Dictionary<string, RuneData> runeLookup = BuildRuneLookup();
         foreach (HeroRuneEquipSaveData saveData in data.heroes)
         {
             if (saveData == null || string.IsNullOrWhiteSpace(saveData.heroId))
@@ -235,15 +383,35 @@ public class RuneManager : MonoBehaviour
             };
             NormalizeEquipData(equipData);
 
-            if (saveData.equippedRuneIds != null)
+            if (saveData.equippedRunes != null && HasAnyOwnedRune(saveData.equippedRunes))
             {
-                int copyCount = Mathf.Min(saveData.equippedRuneIds.Length, equipData.equippedRunes.Length);
+                int copyCount = Mathf.Min(saveData.equippedRunes.Length, equipData.equippedRunes.Length);
                 for (int index = 0; index < copyCount; index++)
                 {
-                    string runeId = saveData.equippedRuneIds[index];
-                    if (!string.IsNullOrWhiteSpace(runeId) && runeLookup.TryGetValue(runeId, out RuneData runeData))
+                    equipData.equippedRunes[index] = CreateOwnedRuneData(saveData.equippedRunes[index]);
+                }
+            }
+            else
+            {
+                string[] sourceIds = saveData.equippedOwnedRuneIds != null && HasAnyValue(saveData.equippedOwnedRuneIds)
+                    ? saveData.equippedOwnedRuneIds
+                    : saveData.equippedRuneIds;
+
+                if (sourceIds != null)
+                {
+                    int copyCount = Mathf.Min(sourceIds.Length, equipData.equippedRunes.Length);
+                    for (int index = 0; index < copyCount; index++)
                     {
-                        equipData.equippedRunes[index] = runeData;
+                        string legacyId = sourceIds[index];
+                        RuneData runeData = FindRuneDataByLegacyOwnedRuneId(legacyId);
+                        if (runeData != null)
+                        {
+                            equipData.equippedRunes[index] = new OwnedRuneData
+                            {
+                                ownedRuneId = legacyId,
+                                runeData = runeData
+                            };
+                        }
                     }
                 }
             }
@@ -276,8 +444,18 @@ public class RuneManager : MonoBehaviour
 
             for (int index = 0; index < MaxRuneSlotCount; index++)
             {
-                RuneData runeData = equipData.equippedRunes[index];
-                saveData.equippedRuneIds[index] = runeData != null ? runeData.RuneId : string.Empty;
+                OwnedRuneData ownedRuneData = equipData.equippedRunes[index];
+                if (ownedRuneData == null)
+                {
+                    continue;
+                }
+
+                saveData.equippedRunes[index] = new OwnedRuneSaveData
+                {
+                    ownedRuneId = ownedRuneData.ownedRuneId,
+                    runeId = ownedRuneData.runeData != null ? ownedRuneData.runeData.RuneId : string.Empty
+                };
+                saveData.equippedOwnedRuneIds[index] = ownedRuneData.ownedRuneId ?? string.Empty;
             }
 
             data.heroes.Add(saveData);
@@ -305,6 +483,229 @@ public class RuneManager : MonoBehaviour
         }
 
         return lookup;
+    }
+
+    RuneData GetRuneDataByOwnedRuneId(string ownedRuneId)
+    {
+        if (string.IsNullOrWhiteSpace(ownedRuneId))
+        {
+            return null;
+        }
+
+        OwnedRuneData inventoryRune = GetInventoryOwnedRune(ownedRuneId);
+        if (inventoryRune != null)
+        {
+            return inventoryRune.runeData;
+        }
+
+        return FindRuneDataByLegacyOwnedRuneId(ownedRuneId);
+    }
+
+    RuneData FindRuneDataByLegacyOwnedRuneId(string ownedRuneId)
+    {
+        Dictionary<string, RuneData> runeLookup = BuildRuneLookup();
+        return runeLookup.TryGetValue(ownedRuneId, out RuneData runeData) ? runeData : null;
+    }
+
+    void ApplyInventorySaveDataToCache(RuneInventoryCollectionData data)
+    {
+        inventoryRunes = new OwnedRuneData[MaxRuneInventorySlotCount];
+        unlockedInventorySlotCount = DefaultUnlockedInventorySlotCount;
+
+        if (data == null)
+        {
+            return;
+        }
+
+        unlockedInventorySlotCount = Mathf.Clamp(data.unlockedSlotCount, 0, MaxRuneInventorySlotCount);
+        if (data.ownedRunes == null)
+        {
+            return;
+        }
+
+        int copyCount = Mathf.Min(data.ownedRunes.Length, inventoryRunes.Length);
+        for (int index = 0; index < copyCount; index++)
+        {
+            inventoryRunes[index] = CreateOwnedRuneData(data.ownedRunes[index]);
+        }
+    }
+
+    RuneInventoryCollectionData BuildInventorySaveDataFromCache()
+    {
+        RuneInventoryCollectionData data = new RuneInventoryCollectionData
+        {
+            unlockedSlotCount = UnlockedInventorySlotCount
+        };
+
+        int copyCount = Mathf.Min(inventoryRunes != null ? inventoryRunes.Length : 0, data.ownedRunes.Length);
+        for (int index = 0; index < copyCount; index++)
+        {
+            OwnedRuneData ownedRuneData = inventoryRunes[index];
+            if (ownedRuneData == null)
+            {
+                continue;
+            }
+
+            data.ownedRunes[index] = new OwnedRuneSaveData
+            {
+                ownedRuneId = ownedRuneData.ownedRuneId,
+                runeId = ownedRuneData.runeData != null ? ownedRuneData.runeData.RuneId : string.Empty
+            };
+        }
+
+        return data;
+    }
+
+    OwnedRuneData CreateOwnedRuneData(OwnedRuneSaveData saveData)
+    {
+        if (saveData == null || string.IsNullOrWhiteSpace(saveData.ownedRuneId) || string.IsNullOrWhiteSpace(saveData.runeId))
+        {
+            return null;
+        }
+
+        Dictionary<string, RuneData> runeLookup = BuildRuneLookup();
+        if (!runeLookup.TryGetValue(saveData.runeId, out RuneData runeData))
+        {
+            return null;
+        }
+
+        return new OwnedRuneData
+        {
+            ownedRuneId = saveData.ownedRuneId,
+            runeData = runeData
+        };
+    }
+
+    OwnedRuneData GetInventoryOwnedRune(string ownedRuneId)
+    {
+        if (inventoryRunes == null || string.IsNullOrWhiteSpace(ownedRuneId))
+        {
+            return null;
+        }
+
+        foreach (OwnedRuneData ownedRuneData in inventoryRunes)
+        {
+            if (ownedRuneData == null)
+            {
+                continue;
+            }
+
+            if (string.Equals(ownedRuneData.ownedRuneId, ownedRuneId, StringComparison.Ordinal))
+            {
+                return ownedRuneData;
+            }
+        }
+
+        return null;
+    }
+
+    string FindFirstInventoryOwnedRuneId(RuneData runeData)
+    {
+        EnsureInventoryLoaded();
+        if (runeData == null || inventoryRunes == null)
+        {
+            return string.Empty;
+        }
+
+        foreach (OwnedRuneData ownedRuneData in inventoryRunes)
+        {
+            if (ownedRuneData != null && ownedRuneData.runeData == runeData)
+            {
+                return ownedRuneData.ownedRuneId;
+            }
+        }
+
+        return string.Empty;
+    }
+
+    bool TryAddOwnedRuneToInventory(OwnedRuneData ownedRuneData)
+    {
+        EnsureInventoryLoaded();
+        if (ownedRuneData == null || ownedRuneData.runeData == null || string.IsNullOrWhiteSpace(ownedRuneData.ownedRuneId))
+        {
+            return false;
+        }
+
+        for (int index = 0; index < UnlockedInventorySlotCount; index++)
+        {
+            if (inventoryRunes[index] != null)
+            {
+                continue;
+            }
+
+            inventoryRunes[index] = ownedRuneData;
+            hasUnsavedInventoryChanges = true;
+            RuneInventoryChanged?.Invoke();
+            return true;
+        }
+
+        return false;
+    }
+
+    void RemoveInventoryRune(string ownedRuneId)
+    {
+        if (inventoryRunes == null || string.IsNullOrWhiteSpace(ownedRuneId))
+        {
+            return;
+        }
+
+        for (int index = 0; index < inventoryRunes.Length; index++)
+        {
+            OwnedRuneData ownedRuneData = inventoryRunes[index];
+            if (ownedRuneData == null || !string.Equals(ownedRuneData.ownedRuneId, ownedRuneId, StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            inventoryRunes[index] = null;
+            return;
+        }
+    }
+
+    bool TryReturnEquippedRuneToInventory(OwnedRuneData ownedRuneData)
+    {
+        if (ownedRuneData == null)
+        {
+            return true;
+        }
+
+        return TryAddOwnedRuneToInventory(ownedRuneData);
+    }
+
+    bool HasAnyValue(string[] values)
+    {
+        if (values == null)
+        {
+            return false;
+        }
+
+        foreach (string value in values)
+        {
+            if (!string.IsNullOrWhiteSpace(value))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    bool HasAnyOwnedRune(OwnedRuneSaveData[] values)
+    {
+        if (values == null)
+        {
+            return false;
+        }
+
+        foreach (OwnedRuneSaveData value in values)
+        {
+            if (value != null && !string.IsNullOrWhiteSpace(value.ownedRuneId))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     HeroRuneEquipData FindHeroRuneData(string heroId)
@@ -340,7 +741,7 @@ public class RuneManager : MonoBehaviour
 
         if (equipData.equippedRunes == null || equipData.equippedRunes.Length != MaxRuneSlotCount)
         {
-            RuneData[] normalizedRunes = new RuneData[MaxRuneSlotCount];
+            OwnedRuneData[] normalizedRunes = new OwnedRuneData[MaxRuneSlotCount];
             if (equipData.equippedRunes != null)
             {
                 int copyCount = Mathf.Min(equipData.equippedRunes.Length, normalizedRunes.Length);
@@ -359,12 +760,31 @@ public class RuneManager : MonoBehaviour
         if (heroRuneEquipData == null)
         {
             heroRuneEquipData = new List<HeroRuneEquipData>();
-            return;
         }
 
         foreach (HeroRuneEquipData equipData in heroRuneEquipData)
         {
             NormalizeEquipData(equipData);
+        }
+
+        unlockedInventorySlotCount = Mathf.Clamp(
+            unlockedInventorySlotCount <= 0 ? DefaultUnlockedInventorySlotCount : unlockedInventorySlotCount,
+            0,
+            MaxRuneInventorySlotCount);
+
+        if (inventoryRunes == null || inventoryRunes.Length != MaxRuneInventorySlotCount)
+        {
+            OwnedRuneData[] normalizedInventory = new OwnedRuneData[MaxRuneInventorySlotCount];
+            if (inventoryRunes != null)
+            {
+                int copyCount = Mathf.Min(inventoryRunes.Length, normalizedInventory.Length);
+                for (int index = 0; index < copyCount; index++)
+                {
+                    normalizedInventory[index] = inventoryRunes[index];
+                }
+            }
+
+            inventoryRunes = normalizedInventory;
         }
     }
 }

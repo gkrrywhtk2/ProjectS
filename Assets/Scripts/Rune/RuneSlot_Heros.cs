@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -6,9 +7,25 @@ public class RuneSlot_Heros : MonoBehaviour
     public int slotIndex;
     public Image runeImage;
     public GameObject lockImage;
+    public Button button;
+
+    Action<RuneSlot_Heros> clicked;
+
+    public RuneData EquippedRune { get; private set; }
+    public bool IsUnlocked { get; private set; }
+    public bool HasRune => IsUnlocked && EquippedRune != null;
 
     public void Refresh(RuneData equippedRune, bool isUnlocked)
     {
+        Refresh(equippedRune, isUnlocked, clicked);
+    }
+
+    public void Refresh(RuneData equippedRune, bool isUnlocked, Action<RuneSlot_Heros> onClicked)
+    {
+        EquippedRune = equippedRune;
+        IsUnlocked = isUnlocked;
+        clicked = onClicked;
+
         if (lockImage != null)
         {
             lockImage.SetActive(!isUnlocked);
@@ -25,6 +42,48 @@ public class RuneSlot_Heros : MonoBehaviour
         if (hasRune)
         {
             runeImage.sprite = GetRuneIcon(equippedRune);
+        }
+
+        BindButton(hasRune);
+    }
+
+    void BindButton(bool hasRune)
+    {
+        if (button == null)
+        {
+            button = GetComponent<Button>();
+        }
+
+        if (button == null)
+        {
+            button = GetComponentInChildren<Button>(true);
+        }
+
+        if (button == null)
+        {
+            return;
+        }
+
+        button.interactable = hasRune;
+        button.onClick.RemoveListener(HandleClicked);
+        button.onClick.AddListener(HandleClicked);
+    }
+
+    void HandleClicked()
+    {
+        if (!HasRune)
+        {
+            return;
+        }
+
+        clicked?.Invoke(this);
+    }
+
+    void OnDestroy()
+    {
+        if (button != null)
+        {
+            button.onClick.RemoveListener(HandleClicked);
         }
     }
 

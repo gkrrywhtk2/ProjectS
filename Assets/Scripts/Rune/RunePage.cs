@@ -10,11 +10,17 @@ public class RunePage : MonoBehaviour
     [SerializeField] private HeroManager heroManager;
     [SerializeField] private RuneManager runeManager;
     [SerializeField] private HeroProgressManager heroProgressManager;
+    [SerializeField] private RuneInfo_Inven runeInfo_Inven;
+    [SerializeField] private RuneInfo_Inven runeInfo_InvenPrefab;
     [SerializeField, Min(1)] private int maxHeroLevel = 10;
 
     string focusedHeroId;
 
     public string FocusedHeroId => focusedHeroId;
+
+    //inventory
+    public RunePageInvenSlot[] runePageInvenSlots;
+    public int unLocked_invenLength;
 
     void Awake()
     {
@@ -73,6 +79,7 @@ public class RunePage : MonoBehaviour
         }
 
         RefreshFocusedHeroRuneSlots(progressByHeroId);
+        RefreshInventorySlots();
     }
 
     public void FocusHero(string heroId)
@@ -127,6 +134,39 @@ public class RunePage : MonoBehaviour
         if (runeManager == null)
         {
             runeManager = FindFirstObjectByType<RuneManager>();
+        }
+
+        if (runeInfo_Inven == null)
+        {
+            runeInfo_Inven = FindFirstObjectByType<RuneInfo_Inven>(FindObjectsInactive.Include);
+        }
+    }
+
+    void RefreshInventorySlots()
+    {
+        if (runePageInvenSlots == null || runeManager == null)
+        {
+            return;
+        }
+
+        unLocked_invenLength = Mathf.Clamp(
+            runeManager.UnlockedInventorySlotCount,
+            0,
+            RuneManager.MaxRuneInventorySlotCount);
+
+        int count = Mathf.Min(runePageInvenSlots.Length, RuneManager.MaxRuneInventorySlotCount);
+        for (int index = 0; index < count; index++)
+        {
+            RunePageInvenSlot slot = runePageInvenSlots[index];
+            if (slot == null)
+            {
+                continue;
+            }
+
+            slot.slotIndex = index;
+            bool isUnlocked = runeManager.IsInventorySlotUnlocked(index);
+            OwnedRuneData ownedRuneData = isUnlocked ? runeManager.GetInventoryRuneAt(index) : null;
+            slot.Refresh(ownedRuneData, isUnlocked, false, OpenRuneInfoForInventorySlot);
         }
     }
 
@@ -187,7 +227,7 @@ public class RunePage : MonoBehaviour
             slot.slotIndex = slotIndex;
             bool isUnlocked = runeManager.IsSlotUnlocked(heroLevel, slotIndex);
             RuneData equippedRune = runeManager.GetEquippedRune(focusedHeroId, slotIndex);
-            slot.Refresh(equippedRune, isUnlocked);
+            slot.Refresh(equippedRune, isUnlocked, OpenRuneInfoForHeroSlot);
         }
     }
 
@@ -265,5 +305,83 @@ public class RunePage : MonoBehaviour
         }
 
         return lookup;
+    }
+
+    public void OpenRuneInfoForInventorySlot(RunePageInvenSlot slot)
+    {
+        if (slot == null || !slot.HasRune || string.IsNullOrWhiteSpace(focusedHeroId))
+        {
+            return;
+        }
+
+        RuneInfo_Inven info = EnsureRuneInfoInven();
+        if (info == null)
+        {
+            return;
+        }
+
+        info.OpenForEquip(
+            runeManager,
+            this,
+            slot.OwnedRuneData,
+            focusedHeroId,
+            GetFocusedHeroLevel());
+    }
+
+    public void OpenRuneInfoForHeroSlot(RuneSlot_Heros slot)
+    {
+        if (slot == null || !slot.HasRune || string.IsNullOrWhiteSpace(focusedHeroId))
+        {
+            return;
+        }
+
+        RuneInfo_Inven info = EnsureRuneInfoInven();
+        if (info == null)
+        {
+            return;
+        }
+
+        info.OpenForUnequip(
+            runeManager,
+            this,
+            slot.EquippedRune,
+            focusedHeroId,
+            slot.slotIndex);
+    }
+
+    public void CloseRuneInfoInven()
+    {
+        if (runeInfo_Inven != null)
+        {
+            runeInfo_Inven.Close();
+        }
+    }
+
+    RuneInfo_Inven EnsureRuneInfoInven()
+    {
+        if (runeInfo_Inven != null)
+        {
+            return runeInfo_Inven;
+        }
+
+        if (runeInfo_InvenPrefab != null)
+        {
+            runeInfo_Inven = Instantiate(runeInfo_InvenPrefab, transform);
+            return runeInfo_Inven;
+        }
+
+        runeInfo_Inven = FindFirstObjectByType<RuneInfo_Inven>(FindObjectsInactive.Include);
+        return runeInfo_Inven;
+    }
+
+    int GetFocusedHeroLevel()
+    {
+        if (heroManager == null || heroManager.HeroDataSO == null)
+        {
+            return 1;
+        }
+
+        UserHeroCollectionData userHeroCollectionData = heroProgressManager.EnsureLoaded(heroManager.HeroDataSO);
+        return GetFocusedHeroLevel(BuildProgressLookup(userHeroCollectionData));
     }
 }

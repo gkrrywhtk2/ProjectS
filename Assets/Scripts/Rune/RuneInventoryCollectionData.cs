@@ -1,0 +1,23 @@
+using System;
+
+[Serializable]
+public class RuneInventoryCollectionData
+{
+    public int schemaVersion = 1;
+    public int unlockedSlotCount = RuneManager.DefaultUnlockedInventorySlotCount;
+    public OwnedRuneSaveData[] ownedRunes = new OwnedRuneSaveData[RuneManager.MaxRuneInventorySlotCount];
+}
+
+[Serializable]
+public class OwnedRuneSaveData
+{
+    public string ownedRuneId;
+    public string runeId;
+}
+
+[Serializable]
+public class OwnedRuneData
+{
+    public string ownedRuneId;
+    public RuneData runeData;
+}

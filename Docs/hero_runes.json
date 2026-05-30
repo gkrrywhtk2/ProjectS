@@ -3,20 +3,88 @@
     "heroes": [
         {
             "heroId": "hero_shuri",
+            "equippedRunes": [
+                {
+                    "ownedRuneId": "100105",
+                    "runeId": "100105"
+                },
+                {
+                    "ownedRuneId": "",
+                    "runeId": ""
+                },
+                {
+                    "ownedRuneId": "",
+                    "runeId": ""
+                },
+                {
+                    "ownedRuneId": "100105",
+                    "runeId": "100105"
+                },
+                {
+                    "ownedRuneId": "100105",
+                    "runeId": "100105"
+                },
+                {
+                    "ownedRuneId": "",
+                    "runeId": ""
+                }
+            ],
+            "equippedOwnedRuneIds": [
+                "100105",
+                "",
+                "",
+                "100105",
+                "100105",
+                ""
+            ],
             "equippedRuneIds": [
-                "100105",
-                "100105",
-                "100105",
-                "100105",
-                "100105",
-                "100105"
+                "",
+                "",
+                "",
+                "",
+                "",
+                ""
             ]
         },
         {
             "heroId": "hero_soni",
-            "equippedRuneIds": [
+            "equippedRunes": [
+                {
+                    "ownedRuneId": "100101",
+                    "runeId": "100101"
+                },
+                {
+                    "ownedRuneId": "100102",
+                    "runeId": "100102"
+                },
+                {
+                    "ownedRuneId": "",
+                    "runeId": ""
+                },
+                {
+                    "ownedRuneId": "",
+                    "runeId": ""
+                },
+                {
+                    "ownedRuneId": "",
+                    "runeId": ""
+                },
+                {
+                    "ownedRuneId": "",
+                    "runeId": ""
+                }
+            ],
+            "equippedOwnedRuneIds": [
                 "100101",
                 "100102",
+                "",
+                "",
+                "",
+                ""
+            ],
+            "equippedRuneIds": [
+                "",
+                "",
                 "",
                 "",
                 "",
@@ -25,6 +93,40 @@
         },
         {
             "heroId": "hero_dunk",
+            "equippedRunes": [
+                {
+                    "ownedRuneId": "100105",
+                    "runeId": "100105"
+                },
+                {
+                    "ownedRuneId": "100105",
+                    "runeId": "100105"
+                },
+                {
+                    "ownedRuneId": "100105",
+                    "runeId": "100105"
+                },
+                {
+                    "ownedRuneId": "",
+                    "runeId": ""
+                },
+                {
+                    "ownedRuneId": "",
+                    "runeId": ""
+                },
+                {
+                    "ownedRuneId": "",
+                    "runeId": ""
+                }
+            ],
+            "equippedOwnedRuneIds": [
+                "100105",
+                "100105",
+                "100105",
+                "",
+                "",
+                ""
+            ],
             "equippedRuneIds": [
                 "",
                 "",
@@ -36,6 +138,40 @@
         },
         {
             "heroId": "hero_cozic",
+            "equippedRunes": [
+                {
+                    "ownedRuneId": "",
+                    "runeId": ""
+                },
+                {
+                    "ownedRuneId": "",
+                    "runeId": ""
+                },
+                {
+                    "ownedRuneId": "",
+                    "runeId": ""
+                },
+                {
+                    "ownedRuneId": "",
+                    "runeId": ""
+                },
+                {
+                    "ownedRuneId": "",
+                    "runeId": ""
+                },
+                {
+                    "ownedRuneId": "",
+                    "runeId": ""
+                }
+            ],
+            "equippedOwnedRuneIds": [
+                "",
+                "",
+                "",
+                "",
+                "",
+                ""
+            ],
             "equippedRuneIds": [
                 "",
                 "",
@@ -47,6 +183,40 @@
         },
         {
             "heroId": "hero_hook",
+            "equippedRunes": [
+                {
+                    "ownedRuneId": "",
+                    "runeId": ""
+                },
+                {
+                    "ownedRuneId": "",
+                    "runeId": ""
+                },
+                {
+                    "ownedRuneId": "",
+                    "runeId": ""
+                },
+                {
+                    "ownedRuneId": "",
+                    "runeId": ""
+                },
+                {
+                    "ownedRuneId": "",
+                    "runeId": ""
+                },
+                {
+                    "ownedRuneId": "",
+                    "runeId": ""
+                }
+            ],
+            "equippedOwnedRuneIds": [
+                "",
+                "",
+                "",
+                "",
+                "",
+                ""
+            ],
             "equippedRuneIds": [
                 "",
                 "",
@@ -58,6 +228,40 @@
         },
         {
             "heroId": "hero_opti",
+            "equippedRunes": [
+                {
+                    "ownedRuneId": "",
+                    "runeId": ""
+                },
+                {
+                    "ownedRuneId": "",
+                    "runeId": ""
+                },
+                {
+                    "ownedRuneId": "",
+                    "runeId": ""
+                },
+                {
+                    "ownedRuneId": "",
+                    "runeId": ""
+                },
+                {
+                    "ownedRuneId": "",
+                    "runeId": ""
+                },
+                {
+                    "ownedRuneId": "",
+                    "runeId": ""
+                }
+            ],
+            "equippedOwnedRuneIds": [
+                "",
+                "",
+                "",
+                "",
+                "",
+                ""
+            ],
             "equippedRuneIds": [
                 "",
                 "",
@@ -69,6 +273,40 @@
         },
         {
             "heroId": "hero_enerzen",
+            "equippedRunes": [
+                {
+                    "ownedRuneId": "",
+                    "runeId": ""
+                },
+                {
+                    "ownedRuneId": "",
+                    "runeId": ""
+                },
+                {
+                    "ownedRuneId": "",
+                    "runeId": ""
+                },
+                {
+                    "ownedRuneId": "",
+                    "runeId": ""
+                },
+                {
+                    "ownedRuneId": "",
+                    "runeId": ""
+                },
+                {
+                    "ownedRuneId": "",
+                    "runeId": ""
+                }
+            ],
+            "equippedOwnedRuneIds": [
+                "",
+                "",
+                "",
+                "",
+                "",
+                ""
+            ],
             "equippedRuneIds": [
                 "",
                 "",
@@ -80,6 +318,40 @@
         },
         {
             "heroId": "hero_firero",
+            "equippedRunes": [
+                {
+                    "ownedRuneId": "",
+                    "runeId": ""
+                },
+                {
+                    "ownedRuneId": "",
+                    "runeId": ""
+                },
+                {
+                    "ownedRuneId": "",
+                    "runeId": ""
+                },
+                {
+                    "ownedRuneId": "",
+                    "runeId": ""
+                },
+                {
+                    "ownedRuneId": "",
+                    "runeId": ""
+                },
+                {
+                    "ownedRuneId": "",
+                    "runeId": ""
+                }
+            ],
+            "equippedOwnedRuneIds": [
+                "",
+                "",
+                "",
+                "",
+                "",
+                ""
+            ],
             "equippedRuneIds": [
                 "",
                 "",

@@ -12,5 +12,7 @@ public class RuneEquipCollectionData
 public class HeroRuneEquipSaveData
 {
     public string heroId;
+    public OwnedRuneSaveData[] equippedRunes = new OwnedRuneSaveData[RuneManager.MaxRuneSlotCount];
+    public string[] equippedOwnedRuneIds = new string[RuneManager.MaxRuneSlotCount];
     public string[] equippedRuneIds = new string[RuneManager.MaxRuneSlotCount];
 }

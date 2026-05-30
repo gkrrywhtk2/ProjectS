@@ -91,9 +91,40 @@ public class LocalRuneEquipDataStore : IRuneEquipDataStore
                 hero.equippedRuneIds = normalizedRuneIds;
             }
 
+            if (hero.equippedOwnedRuneIds == null || hero.equippedOwnedRuneIds.Length != RuneManager.MaxRuneSlotCount)
+            {
+                string[] normalizedOwnedRuneIds = new string[RuneManager.MaxRuneSlotCount];
+                if (hero.equippedOwnedRuneIds != null)
+                {
+                    int copyCount = Mathf.Min(hero.equippedOwnedRuneIds.Length, normalizedOwnedRuneIds.Length);
+                    for (int index = 0; index < copyCount; index++)
+                    {
+                        normalizedOwnedRuneIds[index] = hero.equippedOwnedRuneIds[index];
+                    }
+                }
+
+                hero.equippedOwnedRuneIds = normalizedOwnedRuneIds;
+            }
+
+            if (hero.equippedRunes == null || hero.equippedRunes.Length != RuneManager.MaxRuneSlotCount)
+            {
+                OwnedRuneSaveData[] normalizedRunes = new OwnedRuneSaveData[RuneManager.MaxRuneSlotCount];
+                if (hero.equippedRunes != null)
+                {
+                    int copyCount = Mathf.Min(hero.equippedRunes.Length, normalizedRunes.Length);
+                    for (int index = 0; index < copyCount; index++)
+                    {
+                        normalizedRunes[index] = hero.equippedRunes[index];
+                    }
+                }
+
+                hero.equippedRunes = normalizedRunes;
+            }
+
             for (int index = 0; index < hero.equippedRuneIds.Length; index++)
             {
                 hero.equippedRuneIds[index] ??= string.Empty;
+                hero.equippedOwnedRuneIds[index] ??= string.Empty;
             }
         }
 
