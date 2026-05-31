@@ -202,11 +202,6 @@ public class HeroStatController : MonoBehaviour
             runeEffectProvider = FindFirstObjectByType<RuneEffectProvider>();
         }
 
-        if (runeEffectProvider == null && Application.isPlaying)
-        {
-            runeEffectProvider = gameObject.AddComponent<RuneEffectProvider>();
-        }
-
         if (runeManager == null)
         {
             runeManager = FindFirstObjectByType<RuneManager>();

@@ -20,6 +20,7 @@ public class RunePage : MonoBehaviour
     [SerializeField] private HeroProgressManager heroProgressManager;
     [SerializeField] private RuneInfo_Inven runeInfo_Inven;
     [SerializeField] private RuneInfo_Inven runeInfo_InvenPrefab;
+    [SerializeField] private RuneFusionPage runeFusionPage;
     [SerializeField, Min(1)] private int maxHeroLevel = 10;
 
     string focusedHeroId;
@@ -32,6 +33,7 @@ public class RunePage : MonoBehaviour
     public TMP_Text sortButton_Text;
 
     RuneInventorySortMode currentInventorySortMode = RuneInventorySortMode.EffectType;
+    bool isRefreshingInventorySlots;
 
 
     void Awake()
@@ -42,8 +44,15 @@ public class RunePage : MonoBehaviour
 
     void OnEnable()
     {
+        EnsureReferences();
+        SubscribeRuneInventoryChanged();
         currentInventorySortMode = RuneInventorySortMode.EffectType;
         RunePageRefresh();
+    }
+
+    void OnDisable()
+    {
+        UnsubscribeRuneInventoryChanged();
     }
 
     public void RunePageRefresh()
@@ -154,6 +163,40 @@ public class RunePage : MonoBehaviour
         {
             runeInfo_Inven = FindFirstObjectByType<RuneInfo_Inven>(FindObjectsInactive.Include);
         }
+
+        if (runeFusionPage == null)
+        {
+            runeFusionPage = FindFirstObjectByType<RuneFusionPage>(FindObjectsInactive.Include);
+        }
+    }
+
+    void SubscribeRuneInventoryChanged()
+    {
+        if (runeManager == null)
+        {
+            return;
+        }
+
+        runeManager.RuneInventoryChanged -= HandleRuneInventoryChanged;
+        runeManager.RuneInventoryChanged += HandleRuneInventoryChanged;
+    }
+
+    void UnsubscribeRuneInventoryChanged()
+    {
+        if (runeManager != null)
+        {
+            runeManager.RuneInventoryChanged -= HandleRuneInventoryChanged;
+        }
+    }
+
+    void HandleRuneInventoryChanged()
+    {
+        if (!isActiveAndEnabled || isRefreshingInventorySlots)
+        {
+            return;
+        }
+
+        RefreshInventorySlots();
     }
 
     void RefreshInventorySlots()
@@ -163,21 +206,34 @@ public class RunePage : MonoBehaviour
             return;
         }
 
-        ApplyCurrentInventorySort();
-        RefreshSortButtonText();
-
-        int count = Mathf.Min(runePageInvenSlots.Length, RuneManager.MaxRuneInventorySlotCount);
-        for (int index = 0; index < count; index++)
+        if (isRefreshingInventorySlots)
         {
-            RunePageInvenSlot slot = runePageInvenSlots[index];
-            if (slot == null)
-            {
-                continue;
-            }
+            return;
+        }
 
-            slot.slotIndex = index;
-            OwnedRuneData ownedRuneData = runeManager.GetInventoryRuneAt(index);
-            slot.Refresh(ownedRuneData, true, false, OpenRuneInfoForInventorySlot);
+        isRefreshingInventorySlots = true;
+        try
+        {
+            ApplyCurrentInventorySort();
+            RefreshSortButtonText();
+
+            int count = Mathf.Min(runePageInvenSlots.Length, RuneManager.MaxRuneInventorySlotCount);
+            for (int index = 0; index < count; index++)
+            {
+                RunePageInvenSlot slot = runePageInvenSlots[index];
+                if (slot == null)
+                {
+                    continue;
+                }
+
+                slot.slotIndex = index;
+                OwnedRuneData ownedRuneData = runeManager.GetInventoryRuneAt(index);
+                slot.Refresh(ownedRuneData, true, false, OpenRuneInfoForInventorySlot);
+            }
+        }
+        finally
+        {
+            isRefreshingInventorySlots = false;
         }
     }
 
@@ -212,6 +268,26 @@ public class RunePage : MonoBehaviour
         }
 
         SortInventoryByEffectType();
+    }
+
+    public void OpenRuneFusionPage()
+    {
+        if (runeManager == null || runeFusionPage == null)
+        {
+            EnsureReferences();
+        }
+
+        if (runeFusionPage == null)
+        {
+            return;
+        }
+
+        if (!runeFusionPage.gameObject.activeSelf)
+        {
+            runeFusionPage.gameObject.SetActive(true);
+        }
+
+        runeFusionPage.Open(runeManager, this);
     }
 
     void ApplyCurrentInventorySort()

@@ -4,16 +4,20 @@ using UnityEngine.UI;
 
 public class RuneInfo_HeroDetail : MonoBehaviour
 {
-    public Color[] rankColors;
     public Image rankLabelImage;
-    public Sprite[] rankLabels;
     public TMP_Text runeName_Text;
     public TMP_Text runeRankLabel_Text;
     public Image runeIcon;//128
     public TMP_Text runeEffect_Text;
     public TMP_Text runeEffectValue_Text;
+    [SerializeField] private RuneManager runeManager;
 
     RuneData currentRuneData;
+
+    void Awake()
+    {
+        EnsureRuneManager();
+    }
 
     public void Refresh()
     {
@@ -22,6 +26,7 @@ public class RuneInfo_HeroDetail : MonoBehaviour
 
     public void Refresh(RuneData runeData)
     {
+        EnsureRuneManager();
         currentRuneData = runeData;
 
         if (runeData == null)
@@ -183,44 +188,24 @@ public class RuneInfo_HeroDetail : MonoBehaviour
 
     Color GetGradeColor(RuneGrade grade)
     {
-        int gradeIndex = Mathf.Max(0, (int)grade - 1);
-        if (rankColors != null && gradeIndex >= 0 && gradeIndex < rankColors.Length)
-        {
-            return rankColors[gradeIndex];
-        }
-
-        return Color.white;
+        return runeManager != null ? runeManager.GetRuneGradeColor(grade) : Color.white;
     }
 
     Sprite GetGradeLabelSprite(RuneGrade grade)
     {
-        int gradeIndex = Mathf.Max(0, (int)grade - 1);
-        if (rankLabels != null && gradeIndex >= 0 && gradeIndex < rankLabels.Length)
-        {
-            return rankLabels[gradeIndex];
-        }
-
-        return null;
+        return runeManager != null ? runeManager.GetRuneGradeLabelSprite(grade) : null;
     }
 
     string GetRomanLevel(RuneGrade grade)
     {
-        switch (grade)
+        return runeManager != null ? runeManager.GetRuneGradeRomanLevel(grade) : "I";
+    }
+
+    void EnsureRuneManager()
+    {
+        if (runeManager == null)
         {
-            case RuneGrade.Grade1:
-                return "I";
-            case RuneGrade.Grade2:
-                return "II";
-            case RuneGrade.Grade3:
-                return "III";
-            case RuneGrade.Grade4:
-                return "IV";
-            case RuneGrade.Grade5:
-                return "V";
-            case RuneGrade.Grade6:
-                return "VI";
-            default:
-                return "I";
+            runeManager = FindFirstObjectByType<RuneManager>();
         }
     }
 }

@@ -1,0 +1,372 @@
+using System;
+using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+public class RuneFusionPage : MonoBehaviour
+{
+    enum FusionMode
+    {
+        WaitingTarget,
+        SelectingIngredients
+    }
+
+    public Image targetRuneIcon;//강화할 룬의 이미지
+    public Button targetRuneIcon_Button;//강화할 룬의 이미지 버튼
+    public Image nextRuneIcon;//업그레이드 된 룬의 이미지
+    public Image ingredient_1_RuneIcon;
+    public Image ingredient_2_RuneIcon;
+    public Button fusionButton;
+    public TMP_Text fusionCost;
+
+
+    public RunePageInvenSlot[] runePageInvenSlots;
+
+    [SerializeField] private RuneManager runeManager;
+
+    RunePage ownerRunePage;
+    FusionMode mode = FusionMode.WaitingTarget;
+    OwnedRuneData targetRune;
+    OwnedRuneData ingredientRune1;
+    OwnedRuneData ingredientRune2;
+
+    //
+    public RuneFusion_Popup runeFusion_Popup;
+
+    void Awake()
+    {
+        EnsureReferences();
+        BindButtons();
+    }
+
+    void OnEnable()
+    {
+        Open(runeManager, ownerRunePage);
+    }
+
+    void OnDestroy()
+    {
+        if (targetRuneIcon_Button != null)
+        {
+            targetRuneIcon_Button.onClick.RemoveListener(CancelTargetRune);
+        }
+
+        if (fusionButton != null)
+        {
+            fusionButton.onClick.RemoveListener(FuseRunes);
+        }
+    }
+
+    public void Open(RuneManager targetRuneManager, RunePage targetOwnerRunePage = null)
+    {
+        if (targetRuneManager != null)
+        {
+            runeManager = targetRuneManager;
+        }
+
+        if (targetOwnerRunePage != null)
+        {
+            ownerRunePage = targetOwnerRunePage;
+        }
+
+        EnsureReferences();
+        BindButtons();
+        ResetSelection();
+    }
+
+    public void CancelTargetRune()
+    {
+        ResetSelection();
+    }
+
+    public void FuseRunes()
+    {
+        if (runeManager == null || !IsReadyToFuse())
+        {
+            return;
+        }
+
+        bool didFuse = runeManager.TryFuseRunes(
+            targetRune.ownedRuneId,
+            ingredientRune1.ownedRuneId,
+            ingredientRune2.ownedRuneId,
+            out _);
+
+        if (!didFuse)
+        {
+            Refresh();
+            return;
+        }
+
+        ownerRunePage?.RunePageRefresh();
+        ResetSelection();
+    }
+
+    void ResetSelection()
+    {
+        mode = FusionMode.WaitingTarget;
+        targetRune = null;
+        ingredientRune1 = null;
+        ingredientRune2 = null;
+        Refresh();
+    }
+
+    void SelectTargetRune(OwnedRuneData ownedRuneData)
+    {
+        if (runeManager == null || ownedRuneData == null || !runeManager.CanUseAsFusionTarget(ownedRuneData))
+        {
+            return;
+        }
+
+        targetRune = ownedRuneData;
+        ingredientRune1 = null;
+        ingredientRune2 = null;
+        mode = FusionMode.SelectingIngredients;
+        Refresh();
+    }
+
+    void SelectIngredientRune(OwnedRuneData ownedRuneData)
+    {
+        if (runeManager == null || targetRune == null || ownedRuneData == null)
+        {
+            return;
+        }
+
+        if (IsSelectedRune(ownedRuneData.ownedRuneId) || !runeManager.CanUseAsFusionIngredient(targetRune.runeData, ownedRuneData))
+        {
+            return;
+        }
+
+        if (ingredientRune1 == null)
+        {
+            ingredientRune1 = ownedRuneData;
+        }
+        else if (ingredientRune2 == null)
+        {
+            ingredientRune2 = ownedRuneData;
+        }
+
+        Refresh();
+    }
+
+    void Refresh()
+    {
+        RefreshSelectedRuneIcons();
+        RefreshFusionButton();
+        RefreshPopup();
+        RefreshInventorySlots();
+    }
+
+    void RefreshSelectedRuneIcons()
+    {
+        SetRuneIcon(targetRuneIcon, targetRune != null ? targetRune.runeData : null);
+        SetRuneIcon(ingredient_1_RuneIcon, ingredientRune1 != null ? ingredientRune1.runeData : null);
+        SetRuneIcon(ingredient_2_RuneIcon, ingredientRune2 != null ? ingredientRune2.runeData : null);
+
+        RuneData nextRuneData = runeManager != null && targetRune != null ? runeManager.GetFusionResultRune(targetRune.runeData) : null;
+        SetRuneIcon(nextRuneIcon, nextRuneData);
+
+        if (targetRuneIcon_Button != null)
+        {
+            targetRuneIcon_Button.interactable = targetRune != null;
+        }
+    }
+
+    void RefreshFusionButton()
+    {
+        bool isReady = IsReadyToFuse();
+        if (fusionButton != null)
+        {
+            fusionButton.interactable = isReady;
+        }
+
+        if (fusionCost != null)
+        {
+            fusionCost.text = isReady ? "0" : string.Empty;
+        }
+    }
+
+    void RefreshPopup()
+    {
+        if (runeFusion_Popup == null)
+        {
+            return;
+        }
+
+        if (mode == FusionMode.WaitingTarget)
+        {
+            runeFusion_Popup.RefreshWaiting();
+            return;
+        }
+
+        RuneData targetRuneData = targetRune != null ? targetRune.runeData : null;
+        RuneData nextRuneData = runeManager != null && targetRuneData != null ? runeManager.GetFusionResultRune(targetRuneData) : null;
+        runeFusion_Popup.RefreshIngredients(targetRuneData, nextRuneData, runeManager);
+    }
+
+    void RefreshInventorySlots()
+    {
+        if (runeManager == null || runePageInvenSlots == null)
+        {
+            return;
+        }
+
+        runeManager.SortInventoryByEffectType();
+        List<OwnedRuneData> visibleRunes = BuildVisibleInventoryRunes();
+
+        for (int index = 0; index < runePageInvenSlots.Length; index++)
+        {
+            RunePageInvenSlot slot = runePageInvenSlots[index];
+            if (slot == null)
+            {
+                continue;
+            }
+
+            slot.slotIndex = index;
+            OwnedRuneData ownedRuneData = index < visibleRunes.Count ? visibleRunes[index] : null;
+            slot.Refresh(ownedRuneData, true, false, HandleInventorySlotClicked);
+        }
+    }
+
+    List<OwnedRuneData> BuildVisibleInventoryRunes()
+    {
+        List<OwnedRuneData> visibleRunes = new();
+        if (runeManager == null)
+        {
+            return visibleRunes;
+        }
+
+        for (int index = 0; index < RuneManager.MaxRuneInventorySlotCount; index++)
+        {
+            OwnedRuneData ownedRuneData = runeManager.GetInventoryRuneAt(index);
+            if (ownedRuneData == null || ownedRuneData.runeData == null)
+            {
+                continue;
+            }
+
+            if (mode == FusionMode.WaitingTarget)
+            {
+                if (runeManager.CanUseAsFusionTarget(ownedRuneData))
+                {
+                    visibleRunes.Add(ownedRuneData);
+                }
+
+                continue;
+            }
+
+            if (targetRune != null
+                && !IsSelectedRune(ownedRuneData.ownedRuneId)
+                && runeManager.CanUseAsFusionIngredient(targetRune.runeData, ownedRuneData))
+            {
+                visibleRunes.Add(ownedRuneData);
+            }
+        }
+
+        return visibleRunes;
+    }
+
+    void HandleInventorySlotClicked(RunePageInvenSlot slot)
+    {
+        if (slot == null || !slot.HasRune)
+        {
+            return;
+        }
+
+        if (mode == FusionMode.WaitingTarget)
+        {
+            SelectTargetRune(slot.OwnedRuneData);
+            return;
+        }
+
+        SelectIngredientRune(slot.OwnedRuneData);
+    }
+
+    bool IsReadyToFuse()
+    {
+        return targetRune != null && ingredientRune1 != null && ingredientRune2 != null;
+    }
+
+    bool IsSelectedRune(string ownedRuneId)
+    {
+        if (string.IsNullOrWhiteSpace(ownedRuneId))
+        {
+            return false;
+        }
+
+        return targetRune != null && string.Equals(targetRune.ownedRuneId, ownedRuneId, StringComparison.Ordinal)
+            || ingredientRune1 != null && string.Equals(ingredientRune1.ownedRuneId, ownedRuneId, StringComparison.Ordinal)
+            || ingredientRune2 != null && string.Equals(ingredientRune2.ownedRuneId, ownedRuneId, StringComparison.Ordinal);
+    }
+
+    void BindButtons()
+    {
+        if (targetRuneIcon_Button != null)
+        {
+            targetRuneIcon_Button.onClick.RemoveListener(CancelTargetRune);
+            targetRuneIcon_Button.onClick.AddListener(CancelTargetRune);
+        }
+
+        if (fusionButton != null)
+        {
+            fusionButton.onClick.RemoveListener(FuseRunes);
+            fusionButton.onClick.AddListener(FuseRunes);
+        }
+    }
+
+    void EnsureReferences()
+    {
+        if (runeManager == null)
+        {
+            runeManager = FindFirstObjectByType<RuneManager>();
+        }
+
+        if (runeFusion_Popup == null)
+        {
+            runeFusion_Popup = GetComponentInChildren<RuneFusion_Popup>(true);
+        }
+    }
+
+    void SetRuneIcon(Image image, RuneData runeData)
+    {
+        if (image == null)
+        {
+            return;
+        }
+
+        bool hasRune = runeData != null;
+        image.gameObject.SetActive(hasRune);
+        image.enabled = hasRune;
+        image.sprite = hasRune ? GetRuneIcon(runeData) : null;
+    }
+
+    Sprite GetRuneIcon(RuneData runeData)
+    {
+        if (runeData == null)
+        {
+            return null;
+        }
+
+        if (runeData.Icon_128 != null)
+        {
+            return runeData.Icon_128;
+        }
+
+        if (runeData.Icon_Ori != null)
+        {
+            return runeData.Icon_Ori;
+        }
+
+        if (runeData.Icon_64 != null)
+        {
+            return runeData.Icon_64;
+        }
+
+        if (runeData.Icon_256 != null)
+        {
+            return runeData.Icon_256;
+        }
+
+        return runeData.Icon_512;
+    }
+}
