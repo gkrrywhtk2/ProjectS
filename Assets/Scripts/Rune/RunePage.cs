@@ -1,9 +1,17 @@
 using System;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class RunePage : MonoBehaviour
 {
+    enum RuneInventorySortMode
+    {
+        EffectType,
+        GradeDescending
+    }
+
     public RuneHeroIcon[] runeHeroIcon;
     public RuneSlot_Heros[] runeSlot_Heros;
 
@@ -20,15 +28,21 @@ public class RunePage : MonoBehaviour
 
     //inventory
     public RunePageInvenSlot[] runePageInvenSlots;
-    public int unLocked_invenLength;
+    public Button sortButton;
+    public TMP_Text sortButton_Text;
+
+    RuneInventorySortMode currentInventorySortMode = RuneInventorySortMode.EffectType;
+
 
     void Awake()
     {
         EnsureReferences();
+        BindSortButton();
     }
 
     void OnEnable()
     {
+        currentInventorySortMode = RuneInventorySortMode.EffectType;
         RunePageRefresh();
     }
 
@@ -149,10 +163,8 @@ public class RunePage : MonoBehaviour
             return;
         }
 
-        unLocked_invenLength = Mathf.Clamp(
-            runeManager.UnlockedInventorySlotCount,
-            0,
-            RuneManager.MaxRuneInventorySlotCount);
+        ApplyCurrentInventorySort();
+        RefreshSortButtonText();
 
         int count = Mathf.Min(runePageInvenSlots.Length, RuneManager.MaxRuneInventorySlotCount);
         for (int index = 0; index < count; index++)
@@ -164,10 +176,82 @@ public class RunePage : MonoBehaviour
             }
 
             slot.slotIndex = index;
-            bool isUnlocked = runeManager.IsInventorySlotUnlocked(index);
-            OwnedRuneData ownedRuneData = isUnlocked ? runeManager.GetInventoryRuneAt(index) : null;
-            slot.Refresh(ownedRuneData, isUnlocked, false, OpenRuneInfoForInventorySlot);
+            OwnedRuneData ownedRuneData = runeManager.GetInventoryRuneAt(index);
+            slot.Refresh(ownedRuneData, true, false, OpenRuneInfoForInventorySlot);
         }
+    }
+
+    public void SortInventoryByGradeDescending()
+    {
+        if (runeManager == null)
+        {
+            EnsureReferences();
+        }
+
+        currentInventorySortMode = RuneInventorySortMode.GradeDescending;
+        RefreshInventorySlots();
+    }
+
+    public void SortInventoryByEffectType()
+    {
+        if (runeManager == null)
+        {
+            EnsureReferences();
+        }
+
+        currentInventorySortMode = RuneInventorySortMode.EffectType;
+        RefreshInventorySlots();
+    }
+
+    public void ToggleInventorySort()
+    {
+        if (currentInventorySortMode == RuneInventorySortMode.EffectType)
+        {
+            SortInventoryByGradeDescending();
+            return;
+        }
+
+        SortInventoryByEffectType();
+    }
+
+    void ApplyCurrentInventorySort()
+    {
+        if (runeManager == null)
+        {
+            return;
+        }
+
+        if (currentInventorySortMode == RuneInventorySortMode.GradeDescending)
+        {
+            runeManager.SortInventoryByGradeDescending();
+            return;
+        }
+
+        runeManager.SortInventoryByEffectType();
+    }
+
+    void BindSortButton()
+    {
+        if (sortButton == null)
+        {
+            return;
+        }
+
+        sortButton.onClick.RemoveListener(ToggleInventorySort);
+        sortButton.onClick.AddListener(ToggleInventorySort);
+        RefreshSortButtonText();
+    }
+
+    void RefreshSortButtonText()
+    {
+        if (sortButton_Text == null)
+        {
+            return;
+        }
+
+        sortButton_Text.text = currentInventorySortMode == RuneInventorySortMode.GradeDescending
+            ? "Sort: Grade"
+            : "Sort: Effect Type";
     }
 
     void EnsureFocusedHeroId(HeroData[] heroDataCollection, Dictionary<string, HeroProgressData> progressByHeroId)

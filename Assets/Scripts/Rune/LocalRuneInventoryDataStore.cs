@@ -56,11 +56,6 @@ public class LocalRuneInventoryDataStore : IRuneInventoryDataStore
             data.schemaVersion = 1;
         }
 
-        data.unlockedSlotCount = Mathf.Clamp(
-            data.unlockedSlotCount <= 0 ? RuneManager.DefaultUnlockedInventorySlotCount : data.unlockedSlotCount,
-            0,
-            RuneManager.MaxRuneInventorySlotCount);
-
         if (data.ownedRunes == null || data.ownedRunes.Length != RuneManager.MaxRuneInventorySlotCount)
         {
             OwnedRuneSaveData[] normalizedRunes = new OwnedRuneSaveData[RuneManager.MaxRuneInventorySlotCount];

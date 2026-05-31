@@ -30,12 +30,14 @@ public class RunePageInvenSlot : MonoBehaviour
         IsUnlocked = isUnlocked;
         clicked = onClicked;
 
+        bool hasRune = isUnlocked && ownedRuneData != null && ownedRuneData.runeData != null;
+
         if (backGroundImage != null)
         {
-            backGroundImage.color = isUnlocked ? unLockColor : lockColor;
+            Color backgroundColor = isUnlocked ? unLockColor : lockColor;
+            backgroundColor.a = isUnlocked && !hasRune ? 0f : backgroundColor.a;
+            backGroundImage.color = backgroundColor;
         }
-
-        bool hasRune = isUnlocked && ownedRuneData != null && ownedRuneData.runeData != null;
 
         if (runeIcon != null)
         {

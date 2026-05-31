@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6956a12a69484aaf9fac952c1ce46f3f, type: 3}
+  m_Name: CriChance_Lv1
+  m_EditorClassIdentifier: Assembly-CSharp::RuneData
+  runeId: 101101
+  runeName: CriChance
+  description: CriChance + 5%
+  grade: 1
+  icon_64: {fileID: 21300000, guid: 0d8acf7634f0943d1960a1dac35ac42b, type: 3}
+  icon_128: {fileID: 21300000, guid: 449419108ff8f4676943e837eb13abb5, type: 3}
+  icon_256: {fileID: 21300000, guid: 70e63d6df8af94231a569c566d7d3a7c, type: 3}
+  icon_512: {fileID: 21300000, guid: ee3a72c1207564cdd90cc6cea2ad2776, type: 3}
+  icon_Ori: {fileID: 21300000, guid: 9ae86ed394c9c42859006d2a7f51cad3, type: 3}
+  effects:
+  - effectType: 2
+    value: 5
+    skillId: 0
+  sellPrice: 100

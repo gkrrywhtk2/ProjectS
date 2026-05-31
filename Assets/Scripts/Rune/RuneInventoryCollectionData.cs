@@ -4,7 +4,6 @@ using System;
 public class RuneInventoryCollectionData
 {
     public int schemaVersion = 1;
-    public int unlockedSlotCount = RuneManager.DefaultUnlockedInventorySlotCount;
     public OwnedRuneSaveData[] ownedRunes = new OwnedRuneSaveData[RuneManager.MaxRuneInventorySlotCount];
 }
 
