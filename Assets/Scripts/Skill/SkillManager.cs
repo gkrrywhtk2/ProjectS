@@ -239,7 +239,7 @@ public class SkillManager : MonoBehaviour
 
     public void ApplyStartingSkills(IReadOnlyList<HeroStartingSkillState> startingSkills)
     {
-        //ResetToBaseUnlockedInactiveState();
+        ResetToBaseUnlockedInactiveState();
 
         if (startingSkills != null)
         {
@@ -269,6 +269,11 @@ public class SkillManager : MonoBehaviour
 
     public void ResetToBaseUnlockedInactiveState()
     {
+        if (initialSlotStates.Count == 0)
+        {
+            CaptureInitialSlotStates();
+        }
+
         foreach (RuntimeSkillSlot slot in runtimeSkillSlots)
         {
             if (slot == null)

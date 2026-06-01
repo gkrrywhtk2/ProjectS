@@ -1868,6 +1868,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Title_LineDeco_02_s
       objectReference: {fileID: 0}
+    - target: {fileID: 3556978514405382777, guid: 7c5211f3f3fc54b7288a3d5473784bb3, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 3556978514405382782, guid: 7c5211f3f3fc54b7288a3d5473784bb3, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
