@@ -62,6 +62,7 @@ public class SkillManager : MonoBehaviour
     [SerializeField] private List<RuntimeSkillSlot> runtimeSkillSlots = new();
 
     readonly List<ISkillRuntimeManager> unlockedRuntimeManagers = new();
+    readonly List<SkillDefinitionSO> skillDefinitions = new();
     readonly List<InitialRuntimeSkillSlotState> initialSlotStates = new();
 
     public IReadOnlyList<RuntimeSkillSlot> RuntimeSkillSlots => runtimeSkillSlots;
@@ -95,6 +96,23 @@ public class SkillManager : MonoBehaviour
         }
 
         return unlockedRuntimeManagers;
+    }
+
+    public IReadOnlyList<SkillDefinitionSO> GetSkillDefinitions()
+    {
+        skillDefinitions.Clear();
+
+        foreach (RuntimeSkillSlot slot in runtimeSkillSlots)
+        {
+            if (slot == null || slot.SkillDefinition == null)
+            {
+                continue;
+            }
+
+            skillDefinitions.Add(slot.SkillDefinition);
+        }
+
+        return skillDefinitions;
     }
 
     [ContextMenu("Log Active Skill Slots")]

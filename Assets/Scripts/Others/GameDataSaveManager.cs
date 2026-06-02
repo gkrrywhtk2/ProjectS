@@ -7,6 +7,9 @@ public class GameDataSaveManager : MonoBehaviour
     [SerializeField] private HeroManager heroManager;
     [SerializeField] private HeroProgressManager heroProgressManager;
     [SerializeField] private RuneManager runeManager;
+    [SerializeField] private SkillManager skillManager;
+    [SerializeField] private SkillProgressManager skillProgressManager;
+    [SerializeField] private SkillPage skillPage;
 
     public void Save()
     {
@@ -24,6 +27,7 @@ public class GameDataSaveManager : MonoBehaviour
         currencyManager?.Save();
         heroProgressManager?.Save(heroManager != null ? heroManager.HeroDataSO : null);
         runeManager?.Save();
+        skillProgressManager?.Save(skillManager != null ? skillManager.GetSkillDefinitions() : null);
     }
 
     public void LoadAll()
@@ -33,6 +37,8 @@ public class GameDataSaveManager : MonoBehaviour
         heroProgressManager?.Load(heroManager != null ? heroManager.HeroDataSO : null);
         heroHomeController?.RefreshHeroCards();
         runeManager?.Load();
+        skillProgressManager?.Load(skillManager != null ? skillManager.GetSkillDefinitions() : null);
+        skillPage?.Refresh();
     }
 
     private void Reset()
@@ -76,6 +82,27 @@ public class GameDataSaveManager : MonoBehaviour
         if (runeManager == null)
         {
             runeManager = FindFirstObjectByType<RuneManager>();
+        }
+
+        if (skillManager == null)
+        {
+            skillManager = FindFirstObjectByType<SkillManager>();
+        }
+
+        if (skillProgressManager == null)
+        {
+            skillProgressManager = FindFirstObjectByType<SkillProgressManager>();
+        }
+
+        if (skillProgressManager == null)
+        {
+            GameObject managerObject = new GameObject(nameof(SkillProgressManager));
+            skillProgressManager = managerObject.AddComponent<SkillProgressManager>();
+        }
+
+        if (skillPage == null)
+        {
+            skillPage = FindFirstObjectByType<SkillPage>();
         }
     }
 }
