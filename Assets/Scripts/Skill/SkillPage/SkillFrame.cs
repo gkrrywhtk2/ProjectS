@@ -1,9 +1,11 @@
+using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 public class SkillFrame : MonoBehaviour
 {
+    [SerializeField] private Button button;
     public TMP_Text lv_Text;
     public Image border;
     public Image icon;
@@ -14,8 +16,23 @@ public class SkillFrame : MonoBehaviour
     public TMP_Text slider_Text;
     public Image upArrow;
 
+    SkillFrameViewData currentViewData;
+    Action<SkillFrameViewData> clicked;
+
+    void Awake()
+    {
+        BindButton();
+    }
+
+    public void Initialize(Action<SkillFrameViewData> clickedCallback)
+    {
+        clicked = clickedCallback;
+        BindButton();
+    }
+
     public void Refresh(SkillFrameViewData viewData)
     {
+        currentViewData = viewData;
         SkillDefinitionSO skillDefinition = viewData.SkillDefinition;
         SkillProgressData progressData = viewData.ProgressData;
 
@@ -65,5 +82,26 @@ public class SkillFrame : MonoBehaviour
         {
             border.color = skillDefinition.IconColor;
         }
+    }
+
+    void BindButton()
+    {
+        if (button == null)
+        {
+            button = GetComponent<Button>();
+        }
+
+        if (button == null)
+        {
+            return;
+        }
+
+        button.onClick.RemoveListener(HandleClick);
+        button.onClick.AddListener(HandleClick);
+    }
+
+    void HandleClick()
+    {
+        clicked?.Invoke(currentViewData);
     }
 }

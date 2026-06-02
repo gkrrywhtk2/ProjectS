@@ -5,19 +5,19 @@
             "skillId": 0,
             "isOwned": true,
             "level": 1,
-            "exp": 0
+            "exp":100
         },
         {
             "skillId": 1,
             "isOwned": true,
             "level": 1,
-            "exp": 0
+            "exp": 120
         },
         {
             "skillId": 2,
             "isOwned": false,
-            "level": 1,
-            "exp": 0
+            "level": 10,
+            "exp": 1000
         }
     ]
 }

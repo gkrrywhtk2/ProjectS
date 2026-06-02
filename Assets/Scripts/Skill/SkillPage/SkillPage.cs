@@ -10,6 +10,7 @@ public class SkillPage : MonoBehaviour
     [SerializeField, Min(1)] private int fallbackMaxLevel = 10;
     [SerializeField] private SkillFrame skillFramePrefab;
     [SerializeField] private Transform content;
+    [SerializeField] private GameObject skillInfoUI;
 
     readonly List<SkillDefinitionSO> skillDefinitions = new();
     readonly List<SkillFrame> skillFrames = new();
@@ -80,8 +81,27 @@ public class SkillPage : MonoBehaviour
         while (skillFrames.Count < requiredCount)
         {
             SkillFrame frame = Instantiate(skillFramePrefab, content);
+            frame.Initialize(OpenSkillInfoUI);
             skillFrames.Add(frame);
         }
+    }
+
+    void OpenSkillInfoUI(SkillFrameViewData viewData)
+    {
+        if (viewData.SkillDefinition == null)
+        {
+            return;
+        }
+
+        CacheReferences();
+
+        if (skillInfoUI == null)
+        {
+            Debug.LogWarning("[SkillPage] SkillInfoUI reference is missing.", this);
+            return;
+        }
+
+        skillInfoUI.SetActive(true);
     }
 
     void BuildSkillDefinitionList()
@@ -151,5 +171,30 @@ public class SkillPage : MonoBehaviour
         {
             content = transform;
         }
+
+        if (skillInfoUI == null)
+        {
+            SkillFrame_Info skillFrameInfo = FindFirstObjectByType<SkillFrame_Info>(FindObjectsInactive.Include);
+            if (skillFrameInfo != null)
+            {
+                skillInfoUI = FindSkillInfoRoot(skillFrameInfo.transform);
+            }
+        }
+    }
+
+    static GameObject FindSkillInfoRoot(Transform startTransform)
+    {
+        Transform current = startTransform;
+        while (current != null)
+        {
+            if (current.name == "SkillInfoUI")
+            {
+                return current.gameObject;
+            }
+
+            current = current.parent;
+        }
+
+        return startTransform != null ? startTransform.gameObject : null;
     }
 }

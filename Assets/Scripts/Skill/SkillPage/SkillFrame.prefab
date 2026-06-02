@@ -100,6 +100,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6477057920886193696}
   - component: {fileID: 5263653100616877994}
+  - component: {fileID: 8006861733737662041}
   m_Layer: 0
   m_Name: SkillFrame
   m_TagString: Untagged
@@ -142,8 +143,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5cc0a1de0b0324e13860765d81adcb03, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SkillFrame
+  button: {fileID: 8006861733737662041}
   lv_Text: {fileID: 9194628279432542705}
-  Bg: {fileID: 5469011907394557321}
   border: {fileID: 905489510074915356}
   icon: {fileID: 4368680144226719199}
   slider: {fileID: 7266720994367211077}
@@ -152,6 +153,50 @@ MonoBehaviour:
   fillColor_Green: {fileID: 21300000, guid: 7b4fea00b89974bce82e39150b24d3e6, type: 3}
   slider_Text: {fileID: 6424716733793727834}
   upArrow: {fileID: 5634487998384895344}
+--- !u!114 &8006861733737662041
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1611554391871956943}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+  m_Navigation:
+    m_Mode: 3
+    m_WrapAround: 0
+    m_SelectOnUp: {fileID: 0}
+    m_SelectOnDown: {fileID: 0}
+    m_SelectOnLeft: {fileID: 0}
+    m_SelectOnRight: {fileID: 0}
+  m_Transition: 1
+  m_Colors:
+    m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
+    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
+    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_ColorMultiplier: 1
+    m_FadeDuration: 0.1
+  m_SpriteState:
+    m_HighlightedSprite: {fileID: 0}
+    m_PressedSprite: {fileID: 0}
+    m_SelectedSprite: {fileID: 0}
+    m_DisabledSprite: {fileID: 0}
+  m_AnimationTriggers:
+    m_NormalTrigger: Normal
+    m_HighlightedTrigger: Highlighted
+    m_PressedTrigger: Pressed
+    m_SelectedTrigger: Selected
+    m_DisabledTrigger: Disabled
+  m_Interactable: 1
+  m_TargetGraphic: {fileID: 5469011907394557321}
+  m_OnClick:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1 &2560903129577808316
 GameObject:
   m_ObjectHideFlags: 0
