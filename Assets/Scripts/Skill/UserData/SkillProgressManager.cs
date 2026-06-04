@@ -66,6 +66,91 @@ public class SkillProgressManager : MonoBehaviour
         return progressService.TryUpgrade(skillDefinitions, skillId, requiredExp, maxLevel);
     }
 
+    public void ApplyUnlockedMilestoneEffects(
+        IEnumerable<SkillDefinitionSO> skillDefinitions,
+        SkillManager skillManager)
+    {
+        if (skillManager == null)
+        {
+            return;
+        }
+
+        UserSkillCollectionData data = EnsureLoaded(skillDefinitions);
+        if (data == null || skillDefinitions == null)
+        {
+            return;
+        }
+
+        ResetPermanentEffects(skillDefinitions, skillManager);
+
+        foreach (SkillDefinitionSO skillDefinition in skillDefinitions)
+        {
+            if (skillDefinition == null)
+            {
+                continue;
+            }
+
+            SkillProgressData progressData = FindProgressData(data, skillDefinition.SkillId);
+            if (progressData == null || !progressData.isOwned)
+            {
+                continue;
+            }
+
+            ISkillRuntimeManager runtimeManager = skillManager.FindRuntimeManager(skillDefinition.SkillId);
+            if (runtimeManager == null)
+            {
+                continue;
+            }
+
+            foreach (SkillMilestoneDefinition milestone in skillDefinition.Milestones)
+            {
+                if (milestone == null || milestone.Effect == null)
+                {
+                    continue;
+                }
+
+                if (progressData.level >= milestone.UnlockLevel)
+                {
+                    milestone.Effect.Apply(runtimeManager);
+                }
+            }
+        }
+    }
+
+    static void ResetPermanentEffects(IEnumerable<SkillDefinitionSO> skillDefinitions, SkillManager skillManager)
+    {
+        foreach (SkillDefinitionSO skillDefinition in skillDefinitions)
+        {
+            if (skillDefinition == null)
+            {
+                continue;
+            }
+
+            if (skillManager.FindRuntimeManager(skillDefinition.SkillId) is ISkillPermanentEffectReceiver receiver)
+            {
+                receiver.ResetPermanentEffects();
+            }
+        }
+    }
+
+    static SkillProgressData FindProgressData(UserSkillCollectionData data, int skillId)
+    {
+        if (data?.skills == null)
+        {
+            return null;
+        }
+
+        foreach (SkillProgressData progressData in data.skills)
+        {
+            if (progressData != null && progressData.skillId == skillId)
+            {
+                return progressData;
+            }
+        }
+
+        return null;
+    }
+
     void EnsureService()
     {
         dataStore ??= new LocalSkillProgressDataStore();

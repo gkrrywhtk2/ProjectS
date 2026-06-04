@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class DiscoBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager
+public class DiscoBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkillPermanentEffectReceiver
 {
     [Header("Skill")]
     [SerializeField] private int skillId = 1;
@@ -33,6 +33,7 @@ public class DiscoBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager
     [SerializeField] private float attackPowerBonusPercent;
     [SerializeField] private int fireCountBonus;
     [SerializeField] private float lifeTimeBonus;
+    [SerializeField] private float permanentFinalDamageBonusPercent;
 
     float cooldownTimer;
 
@@ -43,7 +44,7 @@ public class DiscoBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager
     public float CooldownRemaining => Mathf.Max(0f, cooldownTimer);
     public DiscoBallTraitDatabase TraitDatabase => traitDatabase;
 
-    public float AttackPowerMultiplier => 1f + (attackPowerBonusPercent / 100f);
+    public float AttackPowerMultiplier => 1f + ((attackPowerBonusPercent + permanentFinalDamageBonusPercent) / 100f);
     public float FinalCooldown => Mathf.Max(0.05f, baseCooldown / GetAttackSpeedMultiplier());
     public int FinalFireCount => Mathf.Max(1, baseFireCount + fireCountBonus);
     public float FinalLifeTime => Mathf.Max(0.1f, projectileLifeTime + lifeTimeBonus);
@@ -156,6 +157,16 @@ public class DiscoBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager
         fireCountBonus = 0;
         lifeTimeBonus = 0f;
         cooldownTimer = 0f;
+    }
+
+    public void ResetPermanentEffects()
+    {
+        permanentFinalDamageBonusPercent = 0f;
+    }
+
+    public void AddPermanentFinalDamageBonusPercent(float percent)
+    {
+        permanentFinalDamageBonusPercent += percent;
     }
 
     void Fire()

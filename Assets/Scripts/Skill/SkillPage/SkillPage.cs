@@ -11,6 +11,7 @@ public class SkillPage : MonoBehaviour
     [SerializeField] private SkillFrame skillFramePrefab;
     [SerializeField] private Transform content;
     [SerializeField] private GameObject skillInfoUI;
+    [SerializeField] private SkillInfo skillInfo;
 
     readonly List<SkillDefinitionSO> skillDefinitions = new();
     readonly List<SkillFrame> skillFrames = new();
@@ -102,6 +103,8 @@ public class SkillPage : MonoBehaviour
         }
 
         skillInfoUI.SetActive(true);
+        CacheSkillInfo();
+        skillInfo?.Refresh(viewData);
     }
 
     void BuildSkillDefinitionList()
@@ -174,11 +177,22 @@ public class SkillPage : MonoBehaviour
 
         if (skillInfoUI == null)
         {
-            SkillFrame_Info skillFrameInfo = FindFirstObjectByType<SkillFrame_Info>(FindObjectsInactive.Include);
-            if (skillFrameInfo != null)
+            SkillInfo foundSkillInfo = FindFirstObjectByType<SkillInfo>(FindObjectsInactive.Include);
+            if (foundSkillInfo != null)
             {
-                skillInfoUI = FindSkillInfoRoot(skillFrameInfo.transform);
+                skillInfo = foundSkillInfo;
+                skillInfoUI = FindSkillInfoRoot(foundSkillInfo.transform);
             }
+        }
+
+        CacheSkillInfo();
+    }
+
+    void CacheSkillInfo()
+    {
+        if (skillInfo == null && skillInfoUI != null)
+        {
+            skillInfo = skillInfoUI.GetComponentInChildren<SkillInfo>(true);
         }
     }
 

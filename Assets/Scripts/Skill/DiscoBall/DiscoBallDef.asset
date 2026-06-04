@@ -30,3 +30,93 @@ MonoBehaviour:
       key: skill_1.desc
       arguments: []
     highlightValue: 
+  levelRequirements: []
+  statDisplays:
+  - statType: 1
+    statName:
+      tableKey: SkillStat
+      key: skill_stat.attack_power
+      arguments: []
+    value:
+      format: 0
+      value: 80
+      decimalPlaces: 0
+  - statType: 3
+    statName:
+      tableKey: SkillStat
+      key: skill_stat.duration
+      arguments: []
+    value:
+      format: 4
+      value: 6
+      decimalPlaces: 0
+  - statType: 5
+    statName:
+      tableKey: SkillStat
+      key: skill_stat.fire_count
+      arguments: []
+    value:
+      format: 5
+      value: 1
+      decimalPlaces: 0
+  milestones:
+  - unlockLevel: 1
+    description:
+      tableKey: Skill_1
+      key: skill_1.milestone.1
+      arguments: []
+    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+  - unlockLevel: 2
+    description:
+      tableKey: Skill_1
+      key: skill_1.milestone.2
+      arguments: []
+    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+  - unlockLevel: 3
+    description:
+      tableKey: Skill_1
+      key: skill_1.milestone.3
+      arguments: []
+    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+  - unlockLevel: 4
+    description:
+      tableKey: Skill_1
+      key: skill_1.milestone.4
+      arguments: []
+    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+  - unlockLevel: 5
+    description:
+      tableKey: Skill_1
+      key: skill_1.milestone.5
+      arguments: []
+    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+  - unlockLevel: 6
+    description:
+      tableKey: Skill_1
+      key: skill_1.milestone.6
+      arguments: []
+    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+  - unlockLevel: 7
+    description:
+      tableKey: Skill_1
+      key: skill_1.milestone.7
+      arguments: []
+    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+  - unlockLevel: 8
+    description:
+      tableKey: Skill_1
+      key: skill_1.milestone.8
+      arguments: []
+    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+  - unlockLevel: 9
+    description:
+      tableKey: Skill_1
+      key: skill_1.milestone.9
+      arguments: []
+    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+  - unlockLevel: 10
+    description:
+      tableKey: Skill_1
+      key: skill_1.milestone.10
+      arguments: []
+    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}

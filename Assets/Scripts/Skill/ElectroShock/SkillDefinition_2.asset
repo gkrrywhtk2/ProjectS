@@ -30,3 +30,93 @@ MonoBehaviour:
       key: skill.electric_shock.acquire.description
       arguments: []
     highlightValue: 
+  levelRequirements: []
+  statDisplays:
+  - statType: 1
+    statName:
+      tableKey: SkillStat
+      key: skill_stat.attack_power
+      arguments: []
+    value:
+      format: 0
+      value: 120
+      decimalPlaces: 0
+  - statType: 3
+    statName:
+      tableKey: SkillStat
+      key: skill_stat.duration
+      arguments: []
+    value:
+      format: 4
+      value: 3
+      decimalPlaces: 0
+  - statType: 7
+    statName:
+      tableKey: SkillStat
+      key: skill_stat.damage_interval
+      arguments: []
+    value:
+      format: 4
+      value: 1
+      decimalPlaces: 0
+  milestones:
+  - unlockLevel: 1
+    description:
+      tableKey: Skill_2
+      key: skill.electric_shock.milestone.1
+      arguments: []
+    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+  - unlockLevel: 2
+    description:
+      tableKey: Skill_2
+      key: skill.electric_shock.milestone.2
+      arguments: []
+    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+  - unlockLevel: 3
+    description:
+      tableKey: Skill_2
+      key: skill.electric_shock.milestone.3
+      arguments: []
+    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+  - unlockLevel: 4
+    description:
+      tableKey: Skill_2
+      key: skill.electric_shock.milestone.4
+      arguments: []
+    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+  - unlockLevel: 5
+    description:
+      tableKey: Skill_2
+      key: skill.electric_shock.milestone.5
+      arguments: []
+    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+  - unlockLevel: 6
+    description:
+      tableKey: Skill_2
+      key: skill.electric_shock.milestone.6
+      arguments: []
+    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+  - unlockLevel: 7
+    description:
+      tableKey: Skill_2
+      key: skill.electric_shock.milestone.7
+      arguments: []
+    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+  - unlockLevel: 8
+    description:
+      tableKey: Skill_2
+      key: skill.electric_shock.milestone.8
+      arguments: []
+    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+  - unlockLevel: 9
+    description:
+      tableKey: Skill_2
+      key: skill.electric_shock.milestone.9
+      arguments: []
+    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+  - unlockLevel: 10
+    description:
+      tableKey: Skill_2
+      key: skill.electric_shock.milestone.10
+      arguments: []
+    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}

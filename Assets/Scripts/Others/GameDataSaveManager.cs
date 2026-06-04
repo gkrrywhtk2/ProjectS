@@ -38,6 +38,9 @@ public class GameDataSaveManager : MonoBehaviour
         heroHomeController?.RefreshHeroCards();
         runeManager?.Load();
         skillProgressManager?.Load(skillManager != null ? skillManager.GetSkillDefinitions() : null);
+        skillProgressManager?.ApplyUnlockedMilestoneEffects(
+            skillManager != null ? skillManager.GetSkillDefinitions() : null,
+            skillManager);
         skillPage?.Refresh();
     }
 

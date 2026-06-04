@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class ElectroShockRuntimeManager : MonoBehaviour, ISkillRuntimeManager
+public class ElectroShockRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkillPermanentEffectReceiver
 {
     [Header("Skill")]
     [SerializeField] private int skillId = 2;
@@ -27,6 +27,7 @@ public class ElectroShockRuntimeManager : MonoBehaviour, ISkillRuntimeManager
     [SerializeField] private float cooldownReductionPercent;
     [SerializeField] private float activeDurationBonus;
     [SerializeField] private float damageIntervalReductionPercent;
+    [SerializeField] private float permanentFinalDamageBonusPercent;
 
     float cooldownTimer;
 
@@ -37,7 +38,7 @@ public class ElectroShockRuntimeManager : MonoBehaviour, ISkillRuntimeManager
     public float CooldownRemaining => IsSkillRunning ? 0f : Mathf.Max(0f, cooldownTimer);
     public ElectroShockTraitDatabase TraitDatabase => traitDatabase;
 
-    public float AttackPowerMultiplier => 1f + (attackPowerBonusPercent / 100f);
+    public float AttackPowerMultiplier => 1f + ((attackPowerBonusPercent + permanentFinalDamageBonusPercent) / 100f);
     public float FinalCooldown => Mathf.Max(0.05f, GetTraitAdjustedCooldown() / GetAttackSpeedMultiplier());
     public float FinalActiveDuration => Mathf.Max(0.05f, baseActiveDuration + activeDurationBonus);
     public float FinalDamageInterval =>
@@ -169,6 +170,16 @@ public class ElectroShockRuntimeManager : MonoBehaviour, ISkillRuntimeManager
         activeDurationBonus = 0f;
         damageIntervalReductionPercent = 0f;
         cooldownTimer = 0f;
+    }
+
+    public void ResetPermanentEffects()
+    {
+        permanentFinalDamageBonusPercent = 0f;
+    }
+
+    public void AddPermanentFinalDamageBonusPercent(float percent)
+    {
+        permanentFinalDamageBonusPercent += percent;
     }
 
     void Fire()

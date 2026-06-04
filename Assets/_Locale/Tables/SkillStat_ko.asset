@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: SkillStat_ko
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: ko
+  m_SharedData: {fileID: 11400000, guid: 5f897cd0b7c84125a2bc2fbc90f6a715, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 71000000000001
+    m_Localized: "공격력"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000000002
+    m_Localized: "관통력"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000000003
+    m_Localized: "쿨타임"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000000004
+    m_Localized: "지속 시간"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000000005
+    m_Localized: "발사 수"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000000006
+    m_Localized: "피해 간격"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000000007
+    m_Localized: "{0}%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000000008
+    m_Localized: "{0}초"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000000009
+    m_Localized: "{0}회"
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class NormalBulletRuntimeManager : MonoBehaviour, ISkillRuntimeManager
+public class NormalBulletRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkillPermanentEffectReceiver
 {
     [Header("Skill")]
     [SerializeField] private int skillId = 0;
@@ -35,6 +35,7 @@ public class NormalBulletRuntimeManager : MonoBehaviour, ISkillRuntimeManager
     [SerializeField] private float cooldownReductionPercent;
     [SerializeField] private int fireCountBonus;
     [SerializeField] private int penetrationBonus;
+    [SerializeField] private float permanentFinalDamageBonusPercent;
 
 
     private float cooldownTimer;
@@ -47,7 +48,7 @@ public class NormalBulletRuntimeManager : MonoBehaviour, ISkillRuntimeManager
     public NormalBulletTraitDatabase TraitDatabase => traitDatabase;
 
     public float AttackPowerMultiplier =>
-        1f + (attackPowerBonusPercent / 100f);
+        1f + ((attackPowerBonusPercent + permanentFinalDamageBonusPercent) / 100f);
 
     public float FinalCooldown =>
         Mathf.Max(0.05f, GetTraitAdjustedCooldown() / GetAttackSpeedMultiplier());
@@ -173,7 +174,18 @@ public class NormalBulletRuntimeManager : MonoBehaviour, ISkillRuntimeManager
         attackPowerBonusPercent = 0f;
         cooldownReductionPercent = 0f;
         fireCountBonus = 0;
+        penetrationBonus = 0;
         cooldownTimer = 0f;
+    }
+
+    public void ResetPermanentEffects()
+    {
+        permanentFinalDamageBonusPercent = 0f;
+    }
+
+    public void AddPermanentFinalDamageBonusPercent(float percent)
+    {
+        permanentFinalDamageBonusPercent += percent;
     }
 
     private void Fire()

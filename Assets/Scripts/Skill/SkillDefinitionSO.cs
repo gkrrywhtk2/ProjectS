@@ -29,6 +29,65 @@ public struct SkillLevelRequirement
     public int UpgradeGoldCost => upgradeGoldCost;
 }
 
+[Serializable]
+public struct SkillStatDisplayData
+{
+    [SerializeField] private SkillStatType statType;
+    [SerializeField] private TraitLocalizationEntry statName;
+    [SerializeField] private SkillStatValueData value;
+
+    public SkillStatType StatType => statType;
+    public TraitLocalizationEntry StatName => statName;
+    public SkillStatValueData Value => value;
+}
+
+public enum SkillStatType
+{
+    Custom,
+    AttackPower,
+    Penetration,
+    Duration,
+    Cooldown,
+    FireCount,
+    ProjectileSpeed,
+    DamageInterval,
+    Range
+}
+
+public enum SkillStatValueFormat
+{
+    Number,
+    SignedNumber,
+    Percent,
+    SignedPercent,
+    Seconds,
+    Count
+}
+
+[Serializable]
+public struct SkillStatValueData
+{
+    [SerializeField] private SkillStatValueFormat format;
+    [SerializeField] private float value;
+    [SerializeField, Min(0)] private int decimalPlaces;
+
+    public SkillStatValueFormat Format => format;
+    public float Value => value;
+    public int DecimalPlaces => decimalPlaces;
+}
+
+[Serializable]
+public class SkillMilestoneDefinition
+{
+    [SerializeField, Min(1)] private int unlockLevel = 1;
+    [SerializeField] private TraitLocalizationEntry description;
+    [SerializeField] private SkillPermanentEffectSO effect;
+
+    public int UnlockLevel => unlockLevel;
+    public TraitLocalizationEntry Description => description;
+    public SkillPermanentEffectSO Effect => effect;
+}
+
 [CreateAssetMenu(
     fileName = "SkillDefinition",
     menuName = "Skill/Skill Definition")]
@@ -47,6 +106,8 @@ public class SkillDefinitionSO : ScriptableObject
 
     [Header("Permanent Progression")]
     [SerializeField] private List<SkillLevelRequirement> levelRequirements = new();
+    [SerializeField] private List<SkillStatDisplayData> statDisplays = new();
+    [SerializeField] private List<SkillMilestoneDefinition> milestones = new();
 
     public int SkillId => skillId;
     public Sprite Icon => icon;
@@ -54,6 +115,8 @@ public class SkillDefinitionSO : ScriptableObject
     public TraitLocalizationEntry DisplayName => displayName;
     public SkillAcquirePresentationData AcquirePresentation => acquirePresentation;
     public IReadOnlyList<SkillLevelRequirement> LevelRequirements => levelRequirements;
+    public IReadOnlyList<SkillStatDisplayData> StatDisplays => statDisplays;
+    public IReadOnlyList<SkillMilestoneDefinition> Milestones => milestones;
 
     public int MaxPermanentLevel
     {

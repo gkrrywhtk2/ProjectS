@@ -30,3 +30,93 @@ MonoBehaviour:
       key: skill.normal_bullet.acquire.description
       arguments: []
     highlightValue: 
+  levelRequirements: []
+  statDisplays:
+  - statType: 1
+    statName:
+      tableKey: SkillStat
+      key: skill_stat.attack_power
+      arguments: []
+    value:
+      format: 0
+      value: 100
+      decimalPlaces: 0
+  - statType: 2
+    statName:
+      tableKey: SkillStat
+      key: skill_stat.penetration
+      arguments: []
+    value:
+      format: 0
+      value: 1
+      decimalPlaces: 0
+  - statType: 4
+    statName:
+      tableKey: SkillStat
+      key: skill_stat.cooldown
+      arguments: []
+    value:
+      format: 4
+      value: 1
+      decimalPlaces: 0
+  milestones:
+  - unlockLevel: 1
+    description:
+      tableKey: Skill_0
+      key: skill.normal_bullet.milestone.1
+      arguments: []
+    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+  - unlockLevel: 2
+    description:
+      tableKey: Skill_0
+      key: skill.normal_bullet.milestone.2
+      arguments: []
+    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+  - unlockLevel: 3
+    description:
+      tableKey: Skill_0
+      key: skill.normal_bullet.milestone.3
+      arguments: []
+    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+  - unlockLevel: 4
+    description:
+      tableKey: Skill_0
+      key: skill.normal_bullet.milestone.4
+      arguments: []
+    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+  - unlockLevel: 5
+    description:
+      tableKey: Skill_0
+      key: skill.normal_bullet.milestone.5
+      arguments: []
+    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+  - unlockLevel: 6
+    description:
+      tableKey: Skill_0
+      key: skill.normal_bullet.milestone.6
+      arguments: []
+    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+  - unlockLevel: 7
+    description:
+      tableKey: Skill_0
+      key: skill.normal_bullet.milestone.7
+      arguments: []
+    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+  - unlockLevel: 8
+    description:
+      tableKey: Skill_0
+      key: skill.normal_bullet.milestone.8
+      arguments: []
+    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+  - unlockLevel: 9
+    description:
+      tableKey: Skill_0
+      key: skill.normal_bullet.milestone.9
+      arguments: []
+    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+  - unlockLevel: 10
+    description:
+      tableKey: Skill_0
+      key: skill.normal_bullet.milestone.10
+      arguments: []
+    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
