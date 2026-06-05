@@ -22290,7 +22290,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6062177602982330322, guid: be2c5b5bf05d84abb90bf58c224824bf, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 230.66667
+      value: 230.66669
       objectReference: {fileID: 0}
     - target: {fileID: 6062177602982330322, guid: be2c5b5bf05d84abb90bf58c224824bf, type: 3}
       propertyPath: m_AnchoredPosition.y
@@ -27135,7 +27135,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: -362.63995}
+  m_AnchoredPosition: {x: 0, y: -362.64}
   m_SizeDelta: {x: 0, y: 725.29}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1247064524
@@ -36304,6 +36304,7 @@ Transform:
   - {fileID: 128310671}
   - {fileID: 723925593}
   - {fileID: 1687476295}
+  - {fileID: 1903000001}
   m_Father: {fileID: 1525722497}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1708837825
@@ -36345,6 +36346,14 @@ MonoBehaviour:
       level: 0
     - traitId: 1
       level: 0
+  - skillId: 3
+    traits:
+    - traitId: 0
+      level: 0
+    - traitId: 1
+      level: 0
+    - traitId: 2
+      level: 0
   availableCandidates:
   - candidateType: 0
     skillId: 0
@@ -36372,6 +36381,18 @@ MonoBehaviour:
     nextLevel: 1
   - candidateType: 0
     skillId: 1
+    traitId: 2
+    nextLevel: 1
+  - candidateType: 0
+    skillId: 3
+    traitId: 0
+    nextLevel: 1
+  - candidateType: 0
+    skillId: 3
+    traitId: 1
+    nextLevel: 1
+  - candidateType: 0
+    skillId: 3
     traitId: 2
     nextLevel: 1
   currentCandidates:
@@ -36415,6 +36436,11 @@ MonoBehaviour:
     runtimeManager: {fileID: 1687476296}
     isUnlocked: 1
     isActive: 1
+  - skillDefinition: {fileID: 11400000, guid: e3f7aab7c62d4c2a8c09552d995fbf31, type: 2}
+    skillId: 3
+    runtimeManager: {fileID: 1903000002}
+    isUnlocked: 1
+    isActive: 0
 --- !u!114 &1708837827
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -41771,6 +41797,90 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c5eb0d246b1944d0abb9bbda591e96a5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RunePageInvenSlot
+--- !u!1 &1903000000
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1903000001}
+  - component: {fileID: 1903000002}
+  m_Layer: 0
+  m_Name: FireBallRuntimeManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1903000001
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1903000000}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1708837824}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1903000002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1903000000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8eb104839a94f4db7b181375cf1cdf67, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FireBallRuntimeManager
+  skillId: 3
+  isActive: 0
+  gameStateManager: {fileID: 1673826501}
+  traitDatabase:
+    effects:
+    - {fileID: 11400000, guid: a3010a6fcd7b4f3287d7304b1f36fb01, type: 2}
+    - {fileID: 11400000, guid: b8f118d18afe4b31a3e848e7f8db5202, type: 2}
+    - {fileID: 11400000, guid: c07b25d4e4874f53b96049c537bc3003, type: 2}
+    - {fileID: 11400000, guid: d1e236630ff647d09b85a496f167f7d4, type: 2}
+    - {fileID: 11400000, guid: ef4b78c10f3b4ad58da6987c69af9b56, type: 2}
+    - {fileID: 11400000, guid: f0b954ab94254f1f829e77c10a6af65d, type: 2}
+    - {fileID: 11400000, guid: a4d1ff840cf0422c92ff6356745f24b7, type: 2}
+    - {fileID: 11400000, guid: c9b91b3adfdb4ac3a138f50d9a8f7764, type: 2}
+    - {fileID: 11400000, guid: e669f72529494fc0a2dff09df9e20585, type: 2}
+  fireBallPrefab: {fileID: 3436752527717037444, guid: b98859f3c0c434b1388dbd8779b85cc1, type: 3}
+  explosionPrefab: {fileID: 688362175060864436, guid: 5f77266c1f52b4c40bc01b072d4e6f09, type: 3}
+  bulletsPolling: {fileID: 1808877504}
+  muzzle: {fileID: 680825471}
+  ownerRoot: {fileID: 0}
+  heroFinalStatus: {fileID: 54107886}
+  initialPoolSize: 6
+  explosionInitialPoolSize: 6
+  attackCoefficient: 110
+  explosionAttackCoefficient: 80
+  canCritical: 1
+  baseCooldown: 3
+  baseFireCount: 1
+  fireInterval: 0.08
+  projectileSpeed: 10
+  projectileLifeTime: 3
+  penetration: 1
+  explosionRadius: 1.5
+  explosionLifeTime: 0.6
+  targetLayers:
+    serializedVersion: 2
+    m_Bits: 64
+  attackPowerBonusPercent: 0
+  fireCountBonus: 0
+  explosionRadiusBonus: 0
+  permanentFinalDamageBonusPercent: 0
 --- !u!1001 &1903662148
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -54125,7 +54235,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 542, y: -492.6}
+  m_AnchoredPosition: {x: 542, y: -492.59998}
   m_SizeDelta: {x: 1084, y: 985.2}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &200498694108404381

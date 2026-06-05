@@ -7,6 +7,10 @@ public class BulletsPolling : MonoBehaviour
     readonly Dictionary<GameObject, Transform> normalBulletPoolRoots = new();
     readonly Dictionary<GameObject, Queue<DiscoBall>> availableDiscoBalls = new();
     readonly Dictionary<GameObject, Transform> discoBallPoolRoots = new();
+    readonly Dictionary<GameObject, Queue<FireBall>> availableFireBalls = new();
+    readonly Dictionary<GameObject, Transform> fireBallPoolRoots = new();
+    readonly Dictionary<GameObject, Queue<FireBall_Explosion>> availableFireBallExplosions = new();
+    readonly Dictionary<GameObject, Transform> fireBallExplosionPoolRoots = new();
 
     public NormalBullet SpawnNormalBullet(
         int initialPoolSize,
@@ -82,14 +86,94 @@ public class BulletsPolling : MonoBehaviour
         pool.Enqueue(discoBall);
     }
 
+    public FireBall SpawnFireBall(
+        int initialPoolSize,
+        FireBallSpawnContext context)
+    {
+        GameObject prefab = context.SourcePrefab;
+        if (!IsValidFireBallPrefab(prefab))
+        {
+            return null;
+        }
+
+        Queue<FireBall> pool = GetOrCreateFireBallPool(prefab, initialPoolSize);
+        FireBall fireBall = pool.Count > 0 ? pool.Dequeue() : CreateFireBallInstance(prefab);
+        if (fireBall == null)
+        {
+            return null;
+        }
+
+        fireBall.BulletObject.SetActive(true);
+        fireBall.Initialize(this, context);
+        return fireBall;
+    }
+
+    public void ReleaseFireBall(FireBall fireBall, GameObject prefab)
+    {
+        if (fireBall == null || prefab == null)
+        {
+            return;
+        }
+
+        Queue<FireBall> pool = GetOrCreateFireBallPool(prefab, 0);
+        Transform poolRoot = fireBallPoolRoots[prefab];
+
+        fireBall.BulletObject.SetActive(false);
+        fireBall.BulletTransform.SetParent(poolRoot, false);
+        pool.Enqueue(fireBall);
+    }
+
+    public FireBall_Explosion SpawnFireBallExplosion(
+        int initialPoolSize,
+        FireBallExplosionSpawnContext context)
+    {
+        GameObject prefab = context.SourcePrefab;
+        if (!IsValidFireBallExplosionPrefab(prefab))
+        {
+            return null;
+        }
+
+        Queue<FireBall_Explosion> pool = GetOrCreateFireBallExplosionPool(prefab, initialPoolSize);
+        FireBall_Explosion explosion = pool.Count > 0 ? pool.Dequeue() : CreateFireBallExplosionInstance(prefab);
+        if (explosion == null)
+        {
+            return null;
+        }
+
+        explosion.ExplosionObject.SetActive(true);
+        explosion.Initialize(this, context);
+        return explosion;
+    }
+
+    public void ReleaseFireBallExplosion(FireBall_Explosion explosion, GameObject prefab)
+    {
+        if (explosion == null || prefab == null)
+        {
+            return;
+        }
+
+        Queue<FireBall_Explosion> pool = GetOrCreateFireBallExplosionPool(prefab, 0);
+        Transform poolRoot = fireBallExplosionPoolRoots[prefab];
+
+        explosion.ExplosionObject.SetActive(false);
+        explosion.ExplosionTransform.SetParent(poolRoot, false);
+        pool.Enqueue(explosion);
+    }
+
     public void ClearAllProjectiles()
     {
         ClearPoolRoots(normalBulletPoolRoots);
         ClearPoolRoots(discoBallPoolRoots);
+        ClearPoolRoots(fireBallPoolRoots);
+        ClearPoolRoots(fireBallExplosionPoolRoots);
         availableNormalBullets.Clear();
         normalBulletPoolRoots.Clear();
         availableDiscoBalls.Clear();
         discoBallPoolRoots.Clear();
+        availableFireBalls.Clear();
+        fireBallPoolRoots.Clear();
+        availableFireBallExplosions.Clear();
+        fireBallExplosionPoolRoots.Clear();
     }
 
     static void ClearPoolRoots(Dictionary<GameObject, Transform> poolRoots)
@@ -225,5 +309,120 @@ public class BulletsPolling : MonoBehaviour
         }
 
         return true;
+    }
+
+    Queue<FireBall> GetOrCreateFireBallPool(GameObject prefab, int initialPoolSize)
+    {
+        if (availableFireBalls.TryGetValue(prefab, out Queue<FireBall> existingPool))
+        {
+            return existingPool;
+        }
+
+        Queue<FireBall> newPool = new();
+        availableFireBalls.Add(prefab, newPool);
+        fireBallPoolRoots.Add(prefab, CreatePoolRoot(prefab, "RuntimePool"));
+
+        int clampedInitialPoolSize = Mathf.Max(0, initialPoolSize);
+        for (int index = 0; index < clampedInitialPoolSize; index++)
+        {
+            FireBall fireBall = CreateFireBallInstance(prefab);
+            if (fireBall == null)
+            {
+                break;
+            }
+
+            fireBall.BulletObject.SetActive(false);
+            newPool.Enqueue(fireBall);
+        }
+
+        return newPool;
+    }
+
+    FireBall CreateFireBallInstance(GameObject prefab)
+    {
+        GameObject fireBallObject = Instantiate(prefab, fireBallPoolRoots[prefab]);
+        FireBall fireBall = fireBallObject.GetComponent<FireBall>();
+        if (fireBall == null)
+        {
+            Debug.LogError($"[BulletsPolling] Prefab {prefab.name} is missing a FireBall component.");
+            Destroy(fireBallObject);
+            return null;
+        }
+
+        fireBall.ConfigureRuntimePool(this, prefab);
+        fireBall.BulletObject.SetActive(false);
+        return fireBall;
+    }
+
+    bool IsValidFireBallPrefab(GameObject prefab)
+    {
+        if (prefab == null)
+        {
+            Debug.LogError("[BulletsPolling] FireBall prefab is missing.");
+            return false;
+        }
+
+        return true;
+    }
+
+    Queue<FireBall_Explosion> GetOrCreateFireBallExplosionPool(GameObject prefab, int initialPoolSize)
+    {
+        if (availableFireBallExplosions.TryGetValue(prefab, out Queue<FireBall_Explosion> existingPool))
+        {
+            return existingPool;
+        }
+
+        Queue<FireBall_Explosion> newPool = new();
+        availableFireBallExplosions.Add(prefab, newPool);
+        fireBallExplosionPoolRoots.Add(prefab, CreatePoolRoot(prefab, "ExplosionPool"));
+
+        int clampedInitialPoolSize = Mathf.Max(0, initialPoolSize);
+        for (int index = 0; index < clampedInitialPoolSize; index++)
+        {
+            FireBall_Explosion explosion = CreateFireBallExplosionInstance(prefab);
+            if (explosion == null)
+            {
+                break;
+            }
+
+            explosion.ExplosionObject.SetActive(false);
+            newPool.Enqueue(explosion);
+        }
+
+        return newPool;
+    }
+
+    FireBall_Explosion CreateFireBallExplosionInstance(GameObject prefab)
+    {
+        GameObject explosionObject = Instantiate(prefab, fireBallExplosionPoolRoots[prefab]);
+        FireBall_Explosion explosion = explosionObject.GetComponent<FireBall_Explosion>();
+        if (explosion == null)
+        {
+            Debug.LogError($"[BulletsPolling] Prefab {prefab.name} is missing a FireBall_Explosion component.");
+            Destroy(explosionObject);
+            return null;
+        }
+
+        explosion.ConfigureRuntimePool(this, prefab);
+        explosion.ExplosionObject.SetActive(false);
+        return explosion;
+    }
+
+    bool IsValidFireBallExplosionPrefab(GameObject prefab)
+    {
+        if (prefab == null)
+        {
+            Debug.LogError("[BulletsPolling] FireBall explosion prefab is missing.");
+            return false;
+        }
+
+        return true;
+    }
+
+    Transform CreatePoolRoot(GameObject prefab, string suffix)
+    {
+        GameObject rootObject = new($"{prefab.name}_{suffix}");
+        rootObject.transform.SetParent(transform, false);
+        return rootObject.transform;
     }
 }
