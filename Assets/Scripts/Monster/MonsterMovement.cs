@@ -70,6 +70,9 @@ public class MonsterMovement : MonoBehaviour
     private Vector3 knockbackVelocity;
     private float knockbackRemainingTime;
     private int wallContactCount;
+    private Animator cachedAnimator;
+    private float animatorSpeedBeforeFreeze = 1f;
+    private bool isAnimatorFrozen;
 
     private readonly List<StatusEffectInstance> activeStatusEffects = new();
 
@@ -81,6 +84,7 @@ public class MonsterMovement : MonoBehaviour
     private void OnEnable()
     {
         CacheCamera();
+        CacheAnimator();
         ResetMovement();
     }
 
@@ -90,6 +94,7 @@ public class MonsterMovement : MonoBehaviour
         bool processedKnockback = false;
 
         UpdateStatusEffects(deltaTime);
+        UpdateAnimatorFreezeState();
 
         if (IsKnockbackActive())
         {
@@ -117,6 +122,7 @@ public class MonsterMovement : MonoBehaviour
         wallContactCount = 0;
         activeStatusEffects.Clear();
         CurrentState = MonsterState.Moving;
+        RestoreAnimatorSpeed();
     }
 
     public void SetMonsterData(MonsterData data)
@@ -132,6 +138,7 @@ public class MonsterMovement : MonoBehaviour
     public void ApplyFreeze(float duration)
     {
         AddStatusEffect(StatusEffectType.Freeze, 1f, duration);
+        UpdateAnimatorFreezeState();
     }
 
     public void ApplySlow(float speedMultiplier, float duration)
@@ -143,6 +150,7 @@ public class MonsterMovement : MonoBehaviour
     public void ClearStatusEffects()
     {
         activeStatusEffects.Clear();
+        RestoreAnimatorSpeed();
     }
 
     public bool HasStatusEffect(StatusEffectType effectType)
@@ -314,6 +322,43 @@ public class MonsterMovement : MonoBehaviour
         }
     }
 
+    private void UpdateAnimatorFreezeState()
+    {
+        if (HasMovementBlockingEffect())
+        {
+            FreezeAnimator();
+        }
+        else
+        {
+            RestoreAnimatorSpeed();
+        }
+    }
+
+    private void FreezeAnimator()
+    {
+        Animator animator = CacheAnimator();
+        if (animator == null || isAnimatorFrozen)
+        {
+            return;
+        }
+
+        animatorSpeedBeforeFreeze = animator.speed;
+        animator.speed = 0f;
+        isAnimatorFrozen = true;
+    }
+
+    private void RestoreAnimatorSpeed()
+    {
+        Animator animator = CacheAnimator();
+        if (animator == null || !isAnimatorFrozen)
+        {
+            return;
+        }
+
+        animator.speed = animatorSpeedBeforeFreeze;
+        isAnimatorFrozen = false;
+    }
+
     private void AddStatusEffect(StatusEffectType effectType, float value, float duration)
     {
         if (duration <= 0f)
@@ -403,5 +448,15 @@ public class MonsterMovement : MonoBehaviour
         }
 
         return movementCamera;
+    }
+
+    private Animator CacheAnimator()
+    {
+        if (cachedAnimator == null)
+        {
+            cachedAnimator = GetComponentInChildren<Animator>();
+        }
+
+        return cachedAnimator;
     }
 }

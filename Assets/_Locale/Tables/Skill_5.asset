@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5be51871efa6c3e4eae1703925c8f5ac, type: 3}
+  m_Name: Skill_5
+  m_EditorClassIdentifier: Unity.Localization.Editor::UnityEditor.Localization.StringTableCollection
+  m_SharedTableData: {fileID: 11400000, guid: 23a1397d11ce4b969022428208f42eb9, type: 2}
+  m_Tables:
+  - {fileID: 11400000, guid: f5548ec6285944dc8fa55bdf1bc386c8, type: 2}
+  - {fileID: 11400000, guid: c54defaaf6c34c95bf662113a4818e25, type: 2}
+  - {fileID: 11400000, guid: e2aab75ba1ad49f0959f5d285153ba77, type: 2}
+  m_Extensions: []
+  m_Group: String Table
+  references:
+    version: 2
+    RefIds: []

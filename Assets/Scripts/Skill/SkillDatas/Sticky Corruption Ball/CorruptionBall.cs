@@ -5,9 +5,18 @@ public class CorruptionBall : MonoBehaviour
 {
     const float MinDirectionSqrMagnitude = 0.0001f;
 
+    class ContactState
+    {
+        public int ContactCount { get; set; }
+        public float DamageTickTimer { get; set; }
+    }
+
     public Collider2D hitBox;
 
-    readonly HashSet<IDamageable> damagedTargets = new();
+    readonly Dictionary<Collider2D, IDamageable> activeColliderTargets = new();
+    readonly Dictionary<IDamageable, ContactState> activeTargetContacts = new();
+    readonly HashSet<IDamageable> initialEffectTargets = new();
+    readonly List<IDamageable> damageTickTargets = new();
 
     Rigidbody2D cachedRigidbody;
     BulletsPolling ownerPool;
@@ -51,17 +60,40 @@ public class CorruptionBall : MonoBehaviour
         if (remainingLifetime <= 0f)
         {
             ReturnToPool();
+            return;
         }
+
+        ProcessDamageTicks(Time.deltaTime);
     }
 
     void OnTriggerEnter2D(Collider2D other)
     {
-        TryImpact(other);
+        TryRegisterContact(other);
+    }
+
+    void OnTriggerStay2D(Collider2D other)
+    {
+        TryRegisterContact(other);
+    }
+
+    void OnTriggerExit2D(Collider2D other)
+    {
+        UnregisterContact(other);
     }
 
     void OnCollisionEnter2D(Collision2D collision)
     {
-        TryImpact(collision.collider);
+        TryRegisterContact(collision.collider);
+    }
+
+    void OnCollisionStay2D(Collision2D collision)
+    {
+        TryRegisterContact(collision.collider);
+    }
+
+    void OnCollisionExit2D(Collision2D collision)
+    {
+        UnregisterContact(collision.collider);
     }
 
     public void ConfigureRuntimePool(BulletsPolling pool, GameObject prefab)
@@ -84,7 +116,7 @@ public class CorruptionBall : MonoBehaviour
         runtimeSpeed = runtimeData.Speed;
         remainingLifetime = runtimeData.LifeTime;
         isInitialized = true;
-        damagedTargets.Clear();
+        ClearContactState();
 
         if (hitBox != null)
         {
@@ -94,7 +126,7 @@ public class CorruptionBall : MonoBehaviour
         ActivatePhysics();
     }
 
-    void TryImpact(Collider2D other)
+    void TryRegisterContact(Collider2D other)
     {
         if (!isInitialized || other == null || !CanImpact(other))
         {
@@ -102,12 +134,83 @@ public class CorruptionBall : MonoBehaviour
         }
 
         IDamageable damageable = other.GetComponentInParent<IDamageable>();
-        if (damageable == null || !damagedTargets.Add(damageable))
+        if (damageable == null || activeColliderTargets.ContainsKey(other))
         {
             return;
         }
 
+        activeColliderTargets.Add(other, damageable);
+        if (!activeTargetContacts.TryGetValue(damageable, out ContactState contactState))
+        {
+            contactState = new ContactState();
+            activeTargetContacts.Add(damageable, contactState);
+            DealTickDamage(damageable);
+            contactState.DamageTickTimer = runtimeData.DamageTickInterval;
+        }
+
+        contactState.ContactCount++;
+        TryApplyInitialEffects(other, damageable);
+    }
+
+    void UnregisterContact(Collider2D other)
+    {
+        if (other == null || !activeColliderTargets.Remove(other, out IDamageable damageable))
+        {
+            return;
+        }
+
+        if (!activeTargetContacts.TryGetValue(damageable, out ContactState contactState))
+        {
+            return;
+        }
+
+        contactState.ContactCount--;
+        if (contactState.ContactCount <= 0)
+        {
+            activeTargetContacts.Remove(damageable);
+        }
+    }
+
+    void ProcessDamageTicks(float deltaTime)
+    {
+        if (activeTargetContacts.Count <= 0)
+        {
+            return;
+        }
+
+        damageTickTargets.Clear();
+        foreach (IDamageable damageable in activeTargetContacts.Keys)
+        {
+            damageTickTargets.Add(damageable);
+        }
+
+        foreach (IDamageable damageable in damageTickTargets)
+        {
+            if (!activeTargetContacts.TryGetValue(damageable, out ContactState contactState))
+            {
+                continue;
+            }
+
+            contactState.DamageTickTimer -= deltaTime;
+            while (contactState.DamageTickTimer <= 0f)
+            {
+                DealTickDamage(damageable);
+                contactState.DamageTickTimer += runtimeData.DamageTickInterval;
+            }
+        }
+    }
+
+    void DealTickDamage(IDamageable damageable)
+    {
         damageable.TakeDamage(damageContext);
+    }
+
+    void TryApplyInitialEffects(Collider2D other, IDamageable damageable)
+    {
+        if (!initialEffectTargets.Add(damageable))
+        {
+            return;
+        }
 
         MonsterMovement movement = other.GetComponentInParent<MonsterMovement>();
         movement?.ApplySlow(runtimeData.SlowSpeedMultiplier, runtimeData.SlowDuration);
@@ -171,7 +274,7 @@ public class CorruptionBall : MonoBehaviour
         runtimeData = default;
         remainingLifetime = 0f;
         runtimeSpeed = 0f;
-        damagedTargets.Clear();
+        ClearContactState();
         transform.localScale = baseLocalScale;
 
         if (hitBox != null)
@@ -187,5 +290,12 @@ public class CorruptionBall : MonoBehaviour
         }
 
         ownerPool?.ReleaseCorruptionBall(this, sourcePrefab);
+    }
+
+    void ClearContactState()
+    {
+        activeColliderTargets.Clear();
+        activeTargetContacts.Clear();
+        initialEffectTargets.Clear();
     }
 }

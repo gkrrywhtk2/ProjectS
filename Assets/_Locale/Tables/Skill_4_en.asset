@@ -27,7 +27,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 64000000000003
-    m_Localized: Fires a slow rolling corrupted orb that damages and slows touched enemies.
+    m_Localized: Fires a slow rolling corrupted orb that repeatedly damages enemies it touches and slows them on first contact.
     m_Metadata:
       m_Items: []
   - m_Id: 64100000000101

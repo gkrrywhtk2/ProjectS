@@ -13,6 +13,8 @@ public class BulletsPolling : MonoBehaviour
     readonly Dictionary<GameObject, Transform> fireBallExplosionPoolRoots = new();
     readonly Dictionary<GameObject, Queue<CorruptionBall>> availableCorruptionBalls = new();
     readonly Dictionary<GameObject, Transform> corruptionBallPoolRoots = new();
+    readonly Dictionary<GameObject, Queue<BallLightning>> availableBallLightnings = new();
+    readonly Dictionary<GameObject, Transform> ballLightningPoolRoots = new();
 
     public NormalBullet SpawnNormalBullet(
         int initialPoolSize,
@@ -199,6 +201,43 @@ public class BulletsPolling : MonoBehaviour
         pool.Enqueue(corruptionBall);
     }
 
+    public BallLightning SpawnBallLightning(
+        int initialPoolSize,
+        BallLightningSpawnContext context)
+    {
+        GameObject prefab = context.SourcePrefab;
+        if (!IsValidBallLightningPrefab(prefab))
+        {
+            return null;
+        }
+
+        Queue<BallLightning> pool = GetOrCreateBallLightningPool(prefab, initialPoolSize);
+        BallLightning ballLightning = pool.Count > 0 ? pool.Dequeue() : CreateBallLightningInstance(prefab);
+        if (ballLightning == null)
+        {
+            return null;
+        }
+
+        ballLightning.BallObject.SetActive(true);
+        ballLightning.Initialize(this, context);
+        return ballLightning;
+    }
+
+    public void ReleaseBallLightning(BallLightning ballLightning, GameObject prefab)
+    {
+        if (ballLightning == null || prefab == null)
+        {
+            return;
+        }
+
+        Queue<BallLightning> pool = GetOrCreateBallLightningPool(prefab, 0);
+        Transform poolRoot = ballLightningPoolRoots[prefab];
+
+        ballLightning.BallObject.SetActive(false);
+        ballLightning.BallTransform.SetParent(poolRoot, false);
+        pool.Enqueue(ballLightning);
+    }
+
     public void ClearAllProjectiles()
     {
         ClearPoolRoots(normalBulletPoolRoots);
@@ -206,6 +245,7 @@ public class BulletsPolling : MonoBehaviour
         ClearPoolRoots(fireBallPoolRoots);
         ClearPoolRoots(fireBallExplosionPoolRoots);
         ClearPoolRoots(corruptionBallPoolRoots);
+        ClearPoolRoots(ballLightningPoolRoots);
         availableNormalBullets.Clear();
         normalBulletPoolRoots.Clear();
         availableDiscoBalls.Clear();
@@ -216,6 +256,8 @@ public class BulletsPolling : MonoBehaviour
         fireBallExplosionPoolRoots.Clear();
         availableCorruptionBalls.Clear();
         corruptionBallPoolRoots.Clear();
+        availableBallLightnings.Clear();
+        ballLightningPoolRoots.Clear();
     }
 
     static void ClearPoolRoots(Dictionary<GameObject, Transform> poolRoots)
@@ -509,6 +551,60 @@ public class BulletsPolling : MonoBehaviour
         if (prefab == null)
         {
             Debug.LogError("[BulletsPolling] CorruptionBall prefab is missing.");
+            return false;
+        }
+
+        return true;
+    }
+
+    Queue<BallLightning> GetOrCreateBallLightningPool(GameObject prefab, int initialPoolSize)
+    {
+        if (availableBallLightnings.TryGetValue(prefab, out Queue<BallLightning> existingPool))
+        {
+            return existingPool;
+        }
+
+        Queue<BallLightning> newPool = new();
+        availableBallLightnings.Add(prefab, newPool);
+        ballLightningPoolRoots.Add(prefab, CreatePoolRoot(prefab, "RuntimePool"));
+
+        int clampedInitialPoolSize = Mathf.Max(0, initialPoolSize);
+        for (int index = 0; index < clampedInitialPoolSize; index++)
+        {
+            BallLightning ballLightning = CreateBallLightningInstance(prefab);
+            if (ballLightning == null)
+            {
+                break;
+            }
+
+            ballLightning.BallObject.SetActive(false);
+            newPool.Enqueue(ballLightning);
+        }
+
+        return newPool;
+    }
+
+    BallLightning CreateBallLightningInstance(GameObject prefab)
+    {
+        GameObject ballLightningObject = Instantiate(prefab, ballLightningPoolRoots[prefab]);
+        BallLightning ballLightning = ballLightningObject.GetComponent<BallLightning>();
+        if (ballLightning == null)
+        {
+            Debug.LogError($"[BulletsPolling] Prefab {prefab.name} is missing a BallLightning component.");
+            Destroy(ballLightningObject);
+            return null;
+        }
+
+        ballLightning.ConfigureRuntimePool(this, prefab);
+        ballLightning.BallObject.SetActive(false);
+        return ballLightning;
+    }
+
+    bool IsValidBallLightningPrefab(GameObject prefab)
+    {
+        if (prefab == null)
+        {
+            Debug.LogError("[BulletsPolling] BallLightning prefab is missing.");
             return false;
         }
 

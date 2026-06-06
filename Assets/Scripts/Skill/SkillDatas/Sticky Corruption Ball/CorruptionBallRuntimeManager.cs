@@ -14,10 +14,14 @@ public class CorruptionBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager,
     [SerializeField] private Transform muzzle;
     [SerializeField] private Transform ownerRoot;
     [SerializeField] private HeroFinalStatus heroFinalStatus;
+    [SerializeField] private float spawnForwardOffset = 2f;
+    [SerializeField] private bool compensateSpawnOffsetByDirection = true;
+    [SerializeField] private Transform spawnForwardReference;
+    [SerializeField, Range(0.1f, 1f)] private float minSpawnForwardDot = 0.35f;
 
     [Header("Base Stats")]
     [SerializeField] private int initialPoolSize = 4;
-    [SerializeField] private float attackCoefficient = 70f;
+    [SerializeField] private float attackCoefficient = 20f;
     [SerializeField] private float poisonAttackCoefficient = 25f;
     [SerializeField] private bool canCritical = true;
     [SerializeField] private float baseCooldown = 6f;
@@ -26,6 +30,7 @@ public class CorruptionBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager,
     [SerializeField] private float projectileSpeed = 3f;
     [SerializeField] private float projectileLifeTime = 6f;
     [SerializeField] private float baseScaleMultiplier = 1f;
+    [SerializeField] private float damageTickInterval = 0.2f;
     [SerializeField, Range(0f, 1f)] private float slowSpeedMultiplier = 0.5f;
     [SerializeField] private float slowDuration = 2f;
     [SerializeField] private float poisonDuration = 4f;
@@ -183,6 +188,8 @@ public class CorruptionBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager,
     {
         Transform fireTransform = muzzle != null ? muzzle : transform;
         Transform bulletOwnerRoot = ownerRoot != null ? ownerRoot : transform.root;
+        Vector2 fireDirection = GetFireDirection(fireTransform);
+        Vector3 spawnPosition = GetSpawnPosition(fireTransform.position, fireDirection);
 
         DamageContext damageContext = DamageCalculator.Build(
             skillId,
@@ -204,6 +211,7 @@ public class CorruptionBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager,
             projectileSpeed,
             projectileLifeTime,
             FinalScaleMultiplier,
+            damageTickInterval,
             slowSpeedMultiplier,
             slowDuration,
             poisonEnabled,
@@ -216,11 +224,36 @@ public class CorruptionBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager,
             damageContext,
             poisonDamageContext,
             runtimeData,
-            fireTransform.position,
-            fireTransform.up,
+            spawnPosition,
+            fireDirection,
             bulletOwnerRoot);
 
         bulletsPolling.SpawnCorruptionBall(initialPoolSize, spawnContext);
+    }
+
+    Vector2 GetFireDirection(Transform fireTransform)
+    {
+        Vector2 direction = fireTransform != null ? fireTransform.up : transform.up;
+        return direction.sqrMagnitude > Mathf.Epsilon ? direction.normalized : Vector2.up;
+    }
+
+    Vector3 GetSpawnPosition(Vector3 origin, Vector2 fireDirection)
+    {
+        float offsetDistance = spawnForwardOffset;
+        if (compensateSpawnOffsetByDirection && spawnForwardOffset > 0f)
+        {
+            Vector2 referenceForward = GetSpawnReferenceForward();
+            float forwardDot = Mathf.Abs(Vector2.Dot(fireDirection, referenceForward));
+            offsetDistance = spawnForwardOffset / Mathf.Max(minSpawnForwardDot, forwardDot);
+        }
+
+        return origin + (Vector3)(fireDirection * offsetDistance);
+    }
+
+    Vector2 GetSpawnReferenceForward()
+    {
+        Vector2 referenceForward = spawnForwardReference != null ? spawnForwardReference.up : Vector2.up;
+        return referenceForward.sqrMagnitude > Mathf.Epsilon ? referenceForward.normalized : Vector2.up;
     }
 
     bool CanRun()
@@ -249,6 +282,9 @@ public class CorruptionBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager,
         projectileSpeed = Mathf.Max(0f, projectileSpeed);
         projectileLifeTime = Mathf.Max(0.01f, projectileLifeTime);
         baseScaleMultiplier = Mathf.Max(0.01f, baseScaleMultiplier);
+        damageTickInterval = Mathf.Max(0.01f, damageTickInterval);
+        spawnForwardOffset = Mathf.Max(0f, spawnForwardOffset);
+        minSpawnForwardDot = Mathf.Clamp(minSpawnForwardDot, 0.1f, 1f);
         slowDuration = Mathf.Max(0.01f, slowDuration);
         poisonDuration = Mathf.Max(0.01f, poisonDuration);
         poisonTickInterval = Mathf.Max(0.01f, poisonTickInterval);

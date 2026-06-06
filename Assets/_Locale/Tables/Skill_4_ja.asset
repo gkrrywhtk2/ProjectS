@@ -27,7 +27,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 64000000000003
-    m_Localized: "ゆっくり転がる汚染球を放ち、触れた敵にダメージと移動速度低下を与えます。"
+    m_Localized: "ゆっくり転がる汚染球を放ち、触れている敵に継続ダメージを与え、初回接触時に移動速度を低下させます。"
     m_Metadata:
       m_Items: []
   - m_Id: 64100000000101

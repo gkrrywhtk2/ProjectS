@@ -27,7 +27,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 64000000000003
-    m_Localized: "느리게 굴러가며 닿은 적에게 피해를 주고 이동속도를 감소시킵니다."
+    m_Localized: "느리게 굴러가며 닿아있는 적에게 지속 피해를 주고 최초 접촉 시 이동속도를 감소시킵니다."
     m_Metadata:
       m_Items: []
   - m_Id: 64100000000101
