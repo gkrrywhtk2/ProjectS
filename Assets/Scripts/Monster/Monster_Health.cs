@@ -16,11 +16,15 @@ public class Monster_Health : MonoBehaviour, IDamageable
     [Header("Burn")]
     [SerializeField] private bool canReceiveBurn = true;
 
+    [Header("Poison")]
+    [SerializeField] private bool canReceivePoison = true;
+
     [Header("Damage Text")]
     [SerializeField] private Transform damageTextPivot;
     [SerializeField] private int damageTextPoolIndex;
 
     private Coroutine burnCoroutine;
+    private Coroutine poisonCoroutine;
     private bool isDead;
 
     public float MaxHealth => GetConfiguredMaxHealth();
@@ -54,12 +58,14 @@ public class Monster_Health : MonoBehaviour, IDamageable
     private void OnDisable()
     {
         StopBurn();
+        StopPoison();
     }
 
     public void ResetHealth()
     {
         isDead = false;
         StopBurn();
+        StopPoison();
         nowHealth = GetConfiguredMaxHealth();
     }
 
@@ -101,6 +107,17 @@ public class Monster_Health : MonoBehaviour, IDamageable
 
         StopBurn();
         burnCoroutine = StartCoroutine(BurnRoutine(damagePerTick, duration, tickInterval));
+    }
+
+    public void ApplyPoison(DamageContext damageContext, float duration, float tickInterval)
+    {
+        if (!canReceivePoison || isDead || damageContext.FinalDamage <= 0 || duration <= 0f)
+        {
+            return;
+        }
+
+        StopPoison();
+        poisonCoroutine = StartCoroutine(PoisonRoutine(damageContext, duration, tickInterval));
     }
 
     private void ApplyDamage(float damage, bool isCritical = false)
@@ -183,6 +200,25 @@ public class Monster_Health : MonoBehaviour, IDamageable
         burnCoroutine = null;
     }
 
+    private System.Collections.IEnumerator PoisonRoutine(DamageContext damageContext, float duration, float tickInterval)
+    {
+        float safeTickInterval = Mathf.Max(0.01f, tickInterval);
+        float elapsedTime = 0f;
+
+        while (!isDead && elapsedTime < duration)
+        {
+            yield return new WaitForSeconds(safeTickInterval);
+            elapsedTime += safeTickInterval;
+
+            if (!isDead && isActiveAndEnabled)
+            {
+                TakeDamage(damageContext);
+            }
+        }
+
+        poisonCoroutine = null;
+    }
+
     private void StopBurn()
     {
         if (burnCoroutine == null)
@@ -194,6 +230,17 @@ public class Monster_Health : MonoBehaviour, IDamageable
         burnCoroutine = null;
     }
 
+    private void StopPoison()
+    {
+        if (poisonCoroutine == null)
+        {
+            return;
+        }
+
+        StopCoroutine(poisonCoroutine);
+        poisonCoroutine = null;
+    }
+
     private void Die()
     {
         if (isDead)
@@ -203,6 +250,7 @@ public class Monster_Health : MonoBehaviour, IDamageable
 
         isDead = true;
         StopBurn();
+        StopPoison();
         GiveExpReward();
         SpawnDeathEffect();
 

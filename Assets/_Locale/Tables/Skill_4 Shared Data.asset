@@ -1,0 +1,152 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: Skill_4 Shared Data
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
+  m_TableCollectionName: Skill_4
+  m_TableCollectionNameGuidString: 5d479c7afdee4c0dbd7cb1f39f67119c
+  m_Entries:
+  - m_Id: 64000000000001
+    m_Key: skill.sticky_corruption_ball.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64000000000002
+    m_Key: skill.sticky_corruption_ball.acquire.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64000000000003
+    m_Key: skill.sticky_corruption_ball.acquire.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64100000000101
+    m_Key: skill.sticky_corruption_ball.trait.0.level.1.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64100000000102
+    m_Key: skill.sticky_corruption_ball.trait.0.level.1.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64100000000201
+    m_Key: skill.sticky_corruption_ball.trait.0.level.2.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64100000000202
+    m_Key: skill.sticky_corruption_ball.trait.0.level.2.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64100000000301
+    m_Key: skill.sticky_corruption_ball.trait.0.level.3.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64100000000302
+    m_Key: skill.sticky_corruption_ball.trait.0.level.3.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64100000010101
+    m_Key: skill.sticky_corruption_ball.trait.1.level.1.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64100000010102
+    m_Key: skill.sticky_corruption_ball.trait.1.level.1.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64100000010201
+    m_Key: skill.sticky_corruption_ball.trait.1.level.2.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64100000010202
+    m_Key: skill.sticky_corruption_ball.trait.1.level.2.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64100000010301
+    m_Key: skill.sticky_corruption_ball.trait.1.level.3.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64100000010302
+    m_Key: skill.sticky_corruption_ball.trait.1.level.3.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64100000020101
+    m_Key: skill.sticky_corruption_ball.trait.2.level.1.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64100000020102
+    m_Key: skill.sticky_corruption_ball.trait.2.level.1.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64100000020201
+    m_Key: skill.sticky_corruption_ball.trait.2.level.2.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64100000020202
+    m_Key: skill.sticky_corruption_ball.trait.2.level.2.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64100000020301
+    m_Key: skill.sticky_corruption_ball.trait.2.level.3.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64100000020302
+    m_Key: skill.sticky_corruption_ball.trait.2.level.3.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64200000000001
+    m_Key: skill.sticky_corruption_ball.milestone.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64200000000002
+    m_Key: skill.sticky_corruption_ball.milestone.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64200000000003
+    m_Key: skill.sticky_corruption_ball.milestone.3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64200000000004
+    m_Key: skill.sticky_corruption_ball.milestone.4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64200000000005
+    m_Key: skill.sticky_corruption_ball.milestone.5
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64200000000006
+    m_Key: skill.sticky_corruption_ball.milestone.6
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64200000000007
+    m_Key: skill.sticky_corruption_ball.milestone.7
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64200000000008
+    m_Key: skill.sticky_corruption_ball.milestone.8
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64200000000009
+    m_Key: skill.sticky_corruption_ball.milestone.9
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64200000000010
+    m_Key: skill.sticky_corruption_ball.milestone.10
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 4165819322734739779
+  references:
+    version: 2
+    RefIds:
+    - rid: 4165819322734739779
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1777449357750

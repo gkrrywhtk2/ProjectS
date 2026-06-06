@@ -30,7 +30,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -1.146, y: -0.371, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.12, y: 0.12, z: 0.12}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -84,7 +84,7 @@ SpriteRenderer:
   m_SortingLayer: 2
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -855298285791758126, guid: a14e6724f8ed249e984ad0418946e7b1, type: 3}
+  m_Sprite: {fileID: 21300000, guid: bd0bbeeeec2c74d84bb28003a22340db, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -106,6 +106,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9f6b076342049479b8dab9638c3741b4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NormalBullet
+  visualRoot: {fileID: 0}
+  rotationSpeed: 10
 --- !u!50 &5519574457265675498
 Rigidbody2D:
   serializedVersion: 5
@@ -167,5 +169,5 @@ CircleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0.05}
-  m_Radius: 0.15
+  m_Offset: {x: 0, y: -0.046980012}
+  m_Radius: 1.8471528

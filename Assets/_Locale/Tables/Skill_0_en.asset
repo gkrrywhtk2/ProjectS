@@ -19,19 +19,19 @@ MonoBehaviour:
     m_Items: []
   m_TableData:
   - m_Id: 481156915200
-    m_Localized: Basic Shot
+    m_Localized: Shuriken Throw
     m_Metadata:
       m_Items: []
   - m_Id: 1912475738112
-    m_Localized: "Acquire Basic Shot\t"
+    m_Localized: Acquire Shuriken Throw
     m_Metadata:
       m_Items: []
   - m_Id: 2017207508992
-    m_Localized: Fire 1 projectile
+    m_Localized: Throw 1 shuriken
     m_Metadata:
       m_Items: []
   - m_Id: 2627336134656
-    m_Localized: Heavy Round
+    m_Localized: Weight Increase
     m_Metadata:
       m_Items: []
   - m_Id: 3805482573824
@@ -39,11 +39,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4234727645184
-    m_Localized: Heavy Round
+    m_Localized: Weight Increase
     m_Metadata:
       m_Items: []
   - m_Id: 4281913565184
-    m_Localized: Heavy Round
+    m_Localized: Weight Increase
     m_Metadata:
       m_Items: []
   - m_Id: 4265559973888
@@ -55,7 +55,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 17235346186240
-    m_Localized: Quick Attack
+    m_Localized: Quick Throw
     m_Metadata:
       m_Items: []
   - m_Id: 17994422935552
@@ -63,7 +63,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 18094352228352
-    m_Localized: Quick Attack
+    m_Localized: Quick Throw
     m_Metadata:
       m_Items: []
   - m_Id: 18159850479616
@@ -71,39 +71,39 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 20546984075264
-    m_Localized: Piercing Round
+    m_Localized: Piercing Shuriken
     m_Metadata:
       m_Items: []
   - m_Id: 18612839505920
-    m_Localized: Extra Shot
+    m_Localized: Consecutive Throw
     m_Metadata:
       m_Items: []
   - m_Id: 18637904666624
-    m_Localized: Extra Shot
+    m_Localized: Consecutive Throw
     m_Metadata:
       m_Items: []
   - m_Id: 18678887211008
-    m_Localized: Extra Shot
+    m_Localized: Consecutive Throw
     m_Metadata:
       m_Items: []
   - m_Id: 18660394524672
-    m_Localized: Projectile +1
+    m_Localized: Shuriken +1
     m_Metadata:
       m_Items: []
   - m_Id: 18716426231808
-    m_Localized: Projectile +1
+    m_Localized: Shuriken +1
     m_Metadata:
       m_Items: []
   - m_Id: 18620200509440
-    m_Localized: Projectile +1
+    m_Localized: Shuriken +1
     m_Metadata:
       m_Items: []
   - m_Id: 20578600738816
-    m_Localized: Piercing Round
+    m_Localized: Piercing Shuriken
     m_Metadata:
       m_Items: []
   - m_Id: 20618413072384
-    m_Localized: Piercing Round
+    m_Localized: Piercing Shuriken
     m_Metadata:
       m_Items: []
   - m_Id: 20569192914944

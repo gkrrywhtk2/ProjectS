@@ -5,7 +5,7 @@
             "skillId": 0,
             "isOwned": true,
             "level": 1,
-            "exp":100
+            "exp": 100
         },
         {
             "skillId": 1,
@@ -15,9 +15,21 @@
         },
         {
             "skillId": 2,
-            "isOwned": false,
+            "isOwned": true,
             "level": 10,
             "exp": 1000
+        },
+        {
+            "skillId": 3,
+            "isOwned": true,
+            "level": 1,
+            "exp": 0
+        },
+        {
+            "skillId": 4,
+            "isOwned": true,
+            "level": 1,
+            "exp": 0
         }
     ]
 }

@@ -1,0 +1,144 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Skill_4_ja
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: ja
+  m_SharedData: {fileID: 11400000, guid: 5d479c7afdee4c0dbd7cb1f39f67119c, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 64000000000001
+    m_Localized: "粘着汚染球"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64000000000002
+    m_Localized: "粘着汚染球を獲得"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64000000000003
+    m_Localized: "ゆっくり転がる汚染球を放ち、触れた敵にダメージと移動速度低下を与えます。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64100000000101
+    m_Localized: "汚染加速"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64100000000102
+    m_Localized: "クールタイム -10%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64100000000201
+    m_Localized: "汚染加速"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64100000000202
+    m_Localized: "クールタイム -10%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64100000000301
+    m_Localized: "汚染加速"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64100000000302
+    m_Localized: "クールタイム -10%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64100000010101
+    m_Localized: "巨大汚染"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64100000010102
+    m_Localized: "サイズ +20%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64100000010201
+    m_Localized: "巨大汚染"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64100000010202
+    m_Localized: "サイズ +20%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64100000010301
+    m_Localized: "巨大汚染"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64100000010302
+    m_Localized: "サイズ +20%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64100000020101
+    m_Localized: "猛毒追加"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64100000020102
+    m_Localized: "触れた敵に猛毒を付与します。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64100000020201
+    m_Localized: "猛毒強化"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64100000020202
+    m_Localized: "毒ダメージ +25%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64100000020301
+    m_Localized: "猛毒持続"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64100000020302
+    m_Localized: "毒持続時間 +2秒"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64200000000001
+    m_Localized: "スキル最終ダメージ +10%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64200000000002
+    m_Localized: "スキル最終ダメージ +10%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64200000000003
+    m_Localized: "スキル最終ダメージ +10%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64200000000004
+    m_Localized: "スキル最終ダメージ +10%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64200000000005
+    m_Localized: "スキル最終ダメージ +10%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64200000000006
+    m_Localized: "スキル最終ダメージ +10%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64200000000007
+    m_Localized: "スキル最終ダメージ +10%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64200000000008
+    m_Localized: "スキル最終ダメージ +10%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64200000000009
+    m_Localized: "スキル最終ダメージ +10%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64200000000010
+    m_Localized: "スキル最終ダメージ +10%"
+    m_Metadata:
+      m_Items: []

@@ -51,6 +51,10 @@ MonoBehaviour:
     m_Key: skill_stat.format.count
     m_Metadata:
       m_Items: []
+  - m_Id: 71000000000010
+    m_Key: skill_stat.projectile_speed
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

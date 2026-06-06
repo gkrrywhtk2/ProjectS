@@ -11,6 +11,8 @@ public class BulletsPolling : MonoBehaviour
     readonly Dictionary<GameObject, Transform> fireBallPoolRoots = new();
     readonly Dictionary<GameObject, Queue<FireBall_Explosion>> availableFireBallExplosions = new();
     readonly Dictionary<GameObject, Transform> fireBallExplosionPoolRoots = new();
+    readonly Dictionary<GameObject, Queue<CorruptionBall>> availableCorruptionBalls = new();
+    readonly Dictionary<GameObject, Transform> corruptionBallPoolRoots = new();
 
     public NormalBullet SpawnNormalBullet(
         int initialPoolSize,
@@ -160,12 +162,50 @@ public class BulletsPolling : MonoBehaviour
         pool.Enqueue(explosion);
     }
 
+    public CorruptionBall SpawnCorruptionBall(
+        int initialPoolSize,
+        CorruptionBallSpawnContext context)
+    {
+        GameObject prefab = context.SourcePrefab;
+        if (!IsValidCorruptionBallPrefab(prefab))
+        {
+            return null;
+        }
+
+        Queue<CorruptionBall> pool = GetOrCreateCorruptionBallPool(prefab, initialPoolSize);
+        CorruptionBall corruptionBall = pool.Count > 0 ? pool.Dequeue() : CreateCorruptionBallInstance(prefab);
+        if (corruptionBall == null)
+        {
+            return null;
+        }
+
+        corruptionBall.BallObject.SetActive(true);
+        corruptionBall.Initialize(this, context);
+        return corruptionBall;
+    }
+
+    public void ReleaseCorruptionBall(CorruptionBall corruptionBall, GameObject prefab)
+    {
+        if (corruptionBall == null || prefab == null)
+        {
+            return;
+        }
+
+        Queue<CorruptionBall> pool = GetOrCreateCorruptionBallPool(prefab, 0);
+        Transform poolRoot = corruptionBallPoolRoots[prefab];
+
+        corruptionBall.BallObject.SetActive(false);
+        corruptionBall.BallTransform.SetParent(poolRoot, false);
+        pool.Enqueue(corruptionBall);
+    }
+
     public void ClearAllProjectiles()
     {
         ClearPoolRoots(normalBulletPoolRoots);
         ClearPoolRoots(discoBallPoolRoots);
         ClearPoolRoots(fireBallPoolRoots);
         ClearPoolRoots(fireBallExplosionPoolRoots);
+        ClearPoolRoots(corruptionBallPoolRoots);
         availableNormalBullets.Clear();
         normalBulletPoolRoots.Clear();
         availableDiscoBalls.Clear();
@@ -174,6 +214,8 @@ public class BulletsPolling : MonoBehaviour
         fireBallPoolRoots.Clear();
         availableFireBallExplosions.Clear();
         fireBallExplosionPoolRoots.Clear();
+        availableCorruptionBalls.Clear();
+        corruptionBallPoolRoots.Clear();
     }
 
     static void ClearPoolRoots(Dictionary<GameObject, Transform> poolRoots)
@@ -413,6 +455,60 @@ public class BulletsPolling : MonoBehaviour
         if (prefab == null)
         {
             Debug.LogError("[BulletsPolling] FireBall explosion prefab is missing.");
+            return false;
+        }
+
+        return true;
+    }
+
+    Queue<CorruptionBall> GetOrCreateCorruptionBallPool(GameObject prefab, int initialPoolSize)
+    {
+        if (availableCorruptionBalls.TryGetValue(prefab, out Queue<CorruptionBall> existingPool))
+        {
+            return existingPool;
+        }
+
+        Queue<CorruptionBall> newPool = new();
+        availableCorruptionBalls.Add(prefab, newPool);
+        corruptionBallPoolRoots.Add(prefab, CreatePoolRoot(prefab, "RuntimePool"));
+
+        int clampedInitialPoolSize = Mathf.Max(0, initialPoolSize);
+        for (int index = 0; index < clampedInitialPoolSize; index++)
+        {
+            CorruptionBall corruptionBall = CreateCorruptionBallInstance(prefab);
+            if (corruptionBall == null)
+            {
+                break;
+            }
+
+            corruptionBall.BallObject.SetActive(false);
+            newPool.Enqueue(corruptionBall);
+        }
+
+        return newPool;
+    }
+
+    CorruptionBall CreateCorruptionBallInstance(GameObject prefab)
+    {
+        GameObject corruptionBallObject = Instantiate(prefab, corruptionBallPoolRoots[prefab]);
+        CorruptionBall corruptionBall = corruptionBallObject.GetComponent<CorruptionBall>();
+        if (corruptionBall == null)
+        {
+            Debug.LogError($"[BulletsPolling] Prefab {prefab.name} is missing a CorruptionBall component.");
+            Destroy(corruptionBallObject);
+            return null;
+        }
+
+        corruptionBall.ConfigureRuntimePool(this, prefab);
+        corruptionBall.BallObject.SetActive(false);
+        return corruptionBall;
+    }
+
+    bool IsValidCorruptionBallPrefab(GameObject prefab)
+    {
+        if (prefab == null)
+        {
+            Debug.LogError("[BulletsPolling] CorruptionBall prefab is missing.");
             return false;
         }
 

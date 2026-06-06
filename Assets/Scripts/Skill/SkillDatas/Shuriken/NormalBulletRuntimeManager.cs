@@ -28,6 +28,7 @@ public class NormalBulletRuntimeManager : MonoBehaviour, ISkillRuntimeManager, I
     [SerializeField] private float projectileSpeed = 12f;
     [SerializeField] private float projectileLifeTime = 3f;
     [SerializeField] private int penetration = 1;
+    [SerializeField] private float projectileRotationSpeed = 720f;
     [SerializeField] private LayerMask targetLayers = ~0;
 
     [Header("Runtime Stats")]
@@ -227,6 +228,7 @@ public class NormalBulletRuntimeManager : MonoBehaviour, ISkillRuntimeManager, I
             if (normalBullet != null)
             {
                 normalBullet.SetImpactEffectPrefab(impactEffectPrefab);
+                normalBullet.SetRotationSpeed(projectileRotationSpeed);
             }
         }
     }

@@ -4,6 +4,10 @@ public class NormalBullet : MonoBehaviour
 {
     const float MinDirectionSqrMagnitude = 0.0001f;
 
+    [Header("Visual")]
+    [SerializeField] private Transform visualRoot;
+    [SerializeField] private float rotationSpeed;
+
     Rigidbody2D cachedRigidbody;
     BulletsPolling ownerPool;
     BulletEffectPooling effectPool;
@@ -37,6 +41,11 @@ public class NormalBullet : MonoBehaviour
         impactEffectPrefab = effectPrefab;
     }
 
+    public void SetRotationSpeed(float degreesPerSecond)
+    {
+        rotationSpeed = degreesPerSecond;
+    }
+
     public void Initialize(BulletsPolling pool, NormalBulletSpawnContext context)
     {
         ConfigureRuntimePool(pool, context.SourcePrefab);
@@ -55,6 +64,8 @@ public class NormalBullet : MonoBehaviour
         {
             transform.position += (Vector3)(moveDirection * runtimeSpeed * Time.deltaTime);
         }
+
+        RotateVisual();
 
         remainingLifetime -= Time.deltaTime;
         if (remainingLifetime <= 0f)
@@ -151,6 +162,17 @@ public class NormalBullet : MonoBehaviour
         cachedRigidbody.angularVelocity = 0f;
     }
 
+    void RotateVisual()
+    {
+        if (Mathf.Approximately(rotationSpeed, 0f))
+        {
+            return;
+        }
+
+        Transform rotateTarget = visualRoot != null ? visualRoot : transform;
+        rotateTarget.Rotate(0f, 0f, rotationSpeed * Time.deltaTime, Space.Self);
+    }
+
     void SpawnImpactEffect(Collider2D other)
     {
         if (impactEffectPrefab == null)
@@ -190,6 +212,7 @@ public class NormalBullet : MonoBehaviour
         remainingPenetration = 0;
         runtimeSpeed = 0f;
         impactEffectPrefab = null;
+        rotationSpeed = 0f;
 
         if (cachedRigidbody != null)
         {
