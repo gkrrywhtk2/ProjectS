@@ -15,6 +15,8 @@ public class BulletsPolling : MonoBehaviour
     readonly Dictionary<GameObject, Transform> corruptionBallPoolRoots = new();
     readonly Dictionary<GameObject, Queue<BallLightning>> availableBallLightnings = new();
     readonly Dictionary<GameObject, Transform> ballLightningPoolRoots = new();
+    readonly Dictionary<GameObject, Queue<WaterCannon>> availableWaterCannons = new();
+    readonly Dictionary<GameObject, Transform> waterCannonPoolRoots = new();
 
     public NormalBullet SpawnNormalBullet(
         int initialPoolSize,
@@ -238,6 +240,43 @@ public class BulletsPolling : MonoBehaviour
         pool.Enqueue(ballLightning);
     }
 
+    public WaterCannon SpawnWaterCannon(
+        int initialPoolSize,
+        WaterCannonSpawnContext context)
+    {
+        GameObject prefab = context.SourcePrefab;
+        if (!IsValidWaterCannonPrefab(prefab))
+        {
+            return null;
+        }
+
+        Queue<WaterCannon> pool = GetOrCreateWaterCannonPool(prefab, initialPoolSize);
+        WaterCannon waterCannon = pool.Count > 0 ? pool.Dequeue() : CreateWaterCannonInstance(prefab);
+        if (waterCannon == null)
+        {
+            return null;
+        }
+
+        waterCannon.CannonObject.SetActive(true);
+        waterCannon.Initialize(this, context);
+        return waterCannon;
+    }
+
+    public void ReleaseWaterCannon(WaterCannon waterCannon, GameObject prefab)
+    {
+        if (waterCannon == null || prefab == null)
+        {
+            return;
+        }
+
+        Queue<WaterCannon> pool = GetOrCreateWaterCannonPool(prefab, 0);
+        Transform poolRoot = waterCannonPoolRoots[prefab];
+
+        waterCannon.CannonObject.SetActive(false);
+        waterCannon.CannonTransform.SetParent(poolRoot, false);
+        pool.Enqueue(waterCannon);
+    }
+
     public void ClearAllProjectiles()
     {
         ClearPoolRoots(normalBulletPoolRoots);
@@ -246,6 +285,7 @@ public class BulletsPolling : MonoBehaviour
         ClearPoolRoots(fireBallExplosionPoolRoots);
         ClearPoolRoots(corruptionBallPoolRoots);
         ClearPoolRoots(ballLightningPoolRoots);
+        ClearPoolRoots(waterCannonPoolRoots);
         availableNormalBullets.Clear();
         normalBulletPoolRoots.Clear();
         availableDiscoBalls.Clear();
@@ -258,6 +298,8 @@ public class BulletsPolling : MonoBehaviour
         corruptionBallPoolRoots.Clear();
         availableBallLightnings.Clear();
         ballLightningPoolRoots.Clear();
+        availableWaterCannons.Clear();
+        waterCannonPoolRoots.Clear();
     }
 
     static void ClearPoolRoots(Dictionary<GameObject, Transform> poolRoots)
@@ -605,6 +647,60 @@ public class BulletsPolling : MonoBehaviour
         if (prefab == null)
         {
             Debug.LogError("[BulletsPolling] BallLightning prefab is missing.");
+            return false;
+        }
+
+        return true;
+    }
+
+    Queue<WaterCannon> GetOrCreateWaterCannonPool(GameObject prefab, int initialPoolSize)
+    {
+        if (availableWaterCannons.TryGetValue(prefab, out Queue<WaterCannon> existingPool))
+        {
+            return existingPool;
+        }
+
+        Queue<WaterCannon> newPool = new();
+        availableWaterCannons.Add(prefab, newPool);
+        waterCannonPoolRoots.Add(prefab, CreatePoolRoot(prefab, "RuntimePool"));
+
+        int clampedInitialPoolSize = Mathf.Max(0, initialPoolSize);
+        for (int index = 0; index < clampedInitialPoolSize; index++)
+        {
+            WaterCannon waterCannon = CreateWaterCannonInstance(prefab);
+            if (waterCannon == null)
+            {
+                break;
+            }
+
+            waterCannon.CannonObject.SetActive(false);
+            newPool.Enqueue(waterCannon);
+        }
+
+        return newPool;
+    }
+
+    WaterCannon CreateWaterCannonInstance(GameObject prefab)
+    {
+        GameObject waterCannonObject = Instantiate(prefab, waterCannonPoolRoots[prefab]);
+        WaterCannon waterCannon = waterCannonObject.GetComponent<WaterCannon>();
+        if (waterCannon == null)
+        {
+            Debug.LogError($"[BulletsPolling] Prefab {prefab.name} is missing a WaterCannon component.");
+            Destroy(waterCannonObject);
+            return null;
+        }
+
+        waterCannon.ConfigureRuntimePool(this, prefab);
+        waterCannon.CannonObject.SetActive(false);
+        return waterCannon;
+    }
+
+    bool IsValidWaterCannonPrefab(GameObject prefab)
+    {
+        if (prefab == null)
+        {
+            Debug.LogError("[BulletsPolling] WaterCannon prefab is missing.");
             return false;
         }
 

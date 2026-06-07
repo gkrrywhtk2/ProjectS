@@ -1,0 +1,302 @@
+using System.Collections;
+using UnityEngine;
+
+public class WaterCannonRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkillPermanentEffectReceiver
+{
+    [Header("Skill")]
+    [SerializeField] private int skillId = 6;
+    [SerializeField] private bool isActive;
+    [SerializeField] private GameStateManager gameStateManager;
+    [SerializeField] private WaterCannonTraitDatabase traitDatabase = new();
+
+    [Header("Fire References")]
+    [SerializeField] private GameObject waterCannonPrefab;
+    [SerializeField] private BulletsPolling bulletsPolling;
+    [SerializeField] private Transform muzzle;
+    [SerializeField] private Transform ownerRoot;
+    [SerializeField] private HeroFinalStatus heroFinalStatus;
+    [SerializeField] private float spawnForwardOffset = 0.4f;
+
+    [Header("Base Stats")]
+    [SerializeField] private int initialPoolSize = 6;
+    [SerializeField] private float attackCoefficient = 180f;
+    [SerializeField] private bool canCritical = true;
+    [SerializeField] private float baseCooldown = 5f;
+
+    [Header("Projectile Stats")]
+    [SerializeField] private float projectileSpeed = 12f;
+    [SerializeField] private float projectileLifeTime = 3f;
+    [SerializeField, Min(1)] private int baseFireCount = 1;
+    [SerializeField] private float burstInterval = 0.08f;
+    [SerializeField] private LayerMask targetLayers;
+
+    [Header("Runtime Stats")]
+    [SerializeField] private float attackPowerBonusPercent;
+    [SerializeField] private float cooldownReductionPercent;
+    [SerializeField] private int fireCountBonus;
+    [SerializeField] private float permanentFinalDamageBonusPercent;
+
+    Coroutine burstRoutine;
+    float cooldownTimer;
+
+    public int SkillId => skillId;
+    public bool IsActive => isActive;
+    public bool IsSkillRunning => burstRoutine != null;
+    public float CooldownDuration => FinalCooldown;
+    public float CooldownRemaining => Mathf.Max(0f, cooldownTimer);
+    public WaterCannonTraitDatabase TraitDatabase => traitDatabase;
+
+    public float AttackPowerMultiplier =>
+        1f + ((attackPowerBonusPercent + permanentFinalDamageBonusPercent) / 100f);
+
+    public float FinalCooldown =>
+        Mathf.Max(0.05f, baseCooldown * (1f - cooldownReductionPercent / 100f) / GetAttackSpeedMultiplier());
+
+    public int FinalFireCount =>
+        Mathf.Max(1, baseFireCount + fireCountBonus);
+
+    void Awake()
+    {
+        CacheReferences();
+        if (gameStateManager == null)
+        {
+            gameStateManager = FindFirstObjectByType<GameStateManager>();
+        }
+    }
+
+    void Update()
+    {
+        if (!CanRun())
+        {
+            return;
+        }
+
+        if (waterCannonPrefab == null || bulletsPolling == null)
+        {
+            return;
+        }
+
+        cooldownTimer -= Time.deltaTime;
+        if (cooldownTimer > 0f || burstRoutine != null)
+        {
+            return;
+        }
+
+        burstRoutine = StartCoroutine(FireBurstRoutine());
+        cooldownTimer = FinalCooldown;
+    }
+
+    public void SetActive(bool value)
+    {
+        isActive = value;
+        if (!isActive)
+        {
+            cooldownTimer = 0f;
+            StopBurstRoutine();
+        }
+    }
+
+    public bool CanUpgradeTrait(SkillTraitState skillTraitState, int traitId, int nextLevel)
+    {
+        if (traitDatabase == null)
+        {
+            Debug.LogWarning("[WaterCannonRuntimeManager] Trait database is missing.", this);
+            return false;
+        }
+
+        return traitDatabase.CanUpgradeTrait(skillTraitState, traitId, nextLevel);
+    }
+
+    public bool TryGetTraitPresentation(int traitId, int level, out TraitPresentationData presentation)
+    {
+        presentation = default;
+
+        if (traitDatabase == null)
+        {
+            Debug.LogWarning("[WaterCannonRuntimeManager] Trait database is missing.", this);
+            return false;
+        }
+
+        WaterCannonTraitLevelEffectSO effect = traitDatabase.FindEffect(traitId, level);
+        if (effect == null)
+        {
+            return false;
+        }
+
+        presentation = effect.Presentation;
+        return true;
+    }
+
+    public void ApplyTraitEffect(int traitId, int level)
+    {
+        if (traitDatabase == null)
+        {
+            Debug.LogWarning("[WaterCannonRuntimeManager] Trait database is missing.", this);
+            return;
+        }
+
+        WaterCannonTraitLevelEffectSO effect = traitDatabase.FindEffect(traitId, level);
+        if (effect == null)
+        {
+            Debug.LogWarning(
+                $"[WaterCannonRuntimeManager] Missing trait effect. traitId: {traitId}, level: {level}",
+                this);
+            return;
+        }
+
+        attackPowerBonusPercent += effect.AttackPowerBonusPercent;
+        cooldownReductionPercent += effect.CooldownReductionPercent;
+        fireCountBonus += effect.FireCountBonus;
+    }
+
+    public void ResetRuntimeValues()
+    {
+        attackPowerBonusPercent = 0f;
+        cooldownReductionPercent = 0f;
+        fireCountBonus = 0;
+        cooldownTimer = 0f;
+        StopBurstRoutine();
+    }
+
+    public void ResetPermanentEffects()
+    {
+        permanentFinalDamageBonusPercent = 0f;
+    }
+
+    public void AddPermanentFinalDamageBonusPercent(float percent)
+    {
+        permanentFinalDamageBonusPercent += percent;
+    }
+
+    IEnumerator FireBurstRoutine()
+    {
+        int fireCount = FinalFireCount;
+        for (int index = 0; index < fireCount; index++)
+        {
+            FireOnce();
+            if (index < fireCount - 1)
+            {
+                yield return new WaitForSeconds(burstInterval);
+            }
+        }
+
+        burstRoutine = null;
+    }
+
+    void FireOnce()
+    {
+        Transform fireTransform = muzzle != null ? muzzle : transform;
+        Transform bulletOwnerRoot = ownerRoot != null ? ownerRoot : transform.root;
+        Vector2 fireDirection = GetFireDirection(fireTransform);
+        Vector3 spawnPosition = fireTransform.position + (Vector3)(fireDirection * spawnForwardOffset);
+
+        DamageContext damageContext = DamageCalculator.Build(
+            skillId,
+            heroFinalStatus,
+            bulletOwnerRoot,
+            attackCoefficient,
+            canCritical,
+            AttackPowerMultiplier);
+
+        WaterCannonRuntimeData runtimeData = new(
+            projectileSpeed,
+            projectileLifeTime,
+            targetLayers);
+
+        WaterCannonSpawnContext spawnContext = new(
+            waterCannonPrefab,
+            damageContext,
+            runtimeData,
+            spawnPosition,
+            fireDirection,
+            bulletOwnerRoot);
+
+        bulletsPolling.SpawnWaterCannon(initialPoolSize, spawnContext);
+    }
+
+    Vector2 GetFireDirection(Transform fireTransform)
+    {
+        Vector2 direction = fireTransform != null ? fireTransform.up : transform.up;
+        return direction.sqrMagnitude > Mathf.Epsilon ? direction.normalized : Vector2.up;
+    }
+
+    bool CanRun()
+    {
+        return isActive && (gameStateManager == null || gameStateManager.IsPlaying);
+    }
+
+    float GetAttackSpeedMultiplier()
+    {
+        return heroFinalStatus != null ? heroFinalStatus.AttackSpeedMultiplier : 1f;
+    }
+
+    void StopBurstRoutine()
+    {
+        if (burstRoutine == null)
+        {
+            return;
+        }
+
+        StopCoroutine(burstRoutine);
+        burstRoutine = null;
+    }
+
+    void Reset()
+    {
+        CacheReferences();
+        SetDefaultTargetLayers();
+    }
+
+    void OnValidate()
+    {
+        skillId = Mathf.Max(0, skillId);
+        initialPoolSize = Mathf.Max(0, initialPoolSize);
+        attackCoefficient = Mathf.Max(0f, attackCoefficient);
+        baseCooldown = Mathf.Max(0.05f, baseCooldown);
+        projectileSpeed = Mathf.Max(0f, projectileSpeed);
+        projectileLifeTime = Mathf.Max(0.01f, projectileLifeTime);
+        baseFireCount = Mathf.Max(1, baseFireCount);
+        burstInterval = Mathf.Max(0.01f, burstInterval);
+        spawnForwardOffset = Mathf.Max(0f, spawnForwardOffset);
+        SetDefaultTargetLayers();
+    }
+
+    void CacheReferences()
+    {
+        if (bulletsPolling == null)
+        {
+            bulletsPolling = FindFirstObjectByType<BulletsPolling>();
+        }
+
+        if (heroFinalStatus == null)
+        {
+            heroFinalStatus = GetComponentInParent<HeroFinalStatus>();
+        }
+
+        if (heroFinalStatus == null)
+        {
+            heroFinalStatus = FindFirstObjectByType<HeroFinalStatus>();
+        }
+
+        if (muzzle == null)
+        {
+            muzzle = transform;
+        }
+    }
+
+    void SetDefaultTargetLayers()
+    {
+        if (targetLayers.value != 0 && targetLayers.value != -1)
+        {
+            return;
+        }
+
+        int monsterLayer = LayerMask.NameToLayer("Monster");
+        if (monsterLayer < 0)
+        {
+            return;
+        }
+
+        targetLayers = 1 << monsterLayer;
+    }
+}

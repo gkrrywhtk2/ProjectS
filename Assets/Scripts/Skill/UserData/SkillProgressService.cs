@@ -84,6 +84,34 @@ public class SkillProgressService
         return true;
     }
 
+    public int UnlockAllSkills(IEnumerable<SkillDefinitionSO> skillDefinitions)
+    {
+        UserSkillCollectionData data = LoadAndInitialize(skillDefinitions);
+        if (data?.skills == null)
+        {
+            return 0;
+        }
+
+        int changedCount = 0;
+        foreach (SkillProgressData progressData in data.skills)
+        {
+            if (progressData == null || progressData.isOwned)
+            {
+                continue;
+            }
+
+            progressData.isOwned = true;
+            changedCount++;
+        }
+
+        if (changedCount > 0)
+        {
+            MarkDirty();
+        }
+
+        return changedCount;
+    }
+
     public bool TryUpgrade(IEnumerable<SkillDefinitionSO> skillDefinitions, int skillId, int requiredExp, int maxLevel)
     {
         SkillProgressData progressData = GetProgress(skillDefinitions, skillId);

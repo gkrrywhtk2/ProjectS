@@ -60,6 +60,32 @@ public class SkillProgressManager : MonoBehaviour
         return progressService.TrySetOwned(skillDefinitions, skillId, isOwned);
     }
 
+    public int UnlockAllSkills(IEnumerable<SkillDefinitionSO> skillDefinitions)
+    {
+        EnsureLoaded(skillDefinitions);
+        return progressService.UnlockAllSkills(skillDefinitions);
+    }
+
+    public void UnlockAllSkillsForTest()
+    {
+        SkillManager skillManager = FindFirstObjectByType<SkillManager>();
+        if (skillManager == null)
+        {
+            Debug.LogWarning("[SkillProgressManager] SkillManager reference is missing.", this);
+            return;
+        }
+
+        IReadOnlyList<SkillDefinitionSO> skillDefinitions = skillManager.GetSkillDefinitions();
+        int changedCount = UnlockAllSkills(skillDefinitions);
+        progressService.Save();
+        ApplyUnlockedMilestoneEffects(skillDefinitions, skillManager);
+
+        SkillPage skillPage = FindFirstObjectByType<SkillPage>(FindObjectsInactive.Include);
+        skillPage?.Refresh();
+
+        Debug.Log($"[SkillProgressManager] Unlocked all skills for test. Changed: {changedCount}", this);
+    }
+
     public bool TryUpgrade(IEnumerable<SkillDefinitionSO> skillDefinitions, int skillId, int requiredExp, int maxLevel)
     {
         EnsureLoaded(skillDefinitions);

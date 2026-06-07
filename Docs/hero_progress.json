@@ -1,6 +1,6 @@
 {
     "schemaVersion": 1,
-    "selectedHeroId": "hero_shuri",
+    "selectedHeroId": "hero_hook",
     "heroes": [
         {
             "heroId": "hero_soni",
@@ -34,7 +34,7 @@
         },
         {
             "heroId": "hero_hook",
-            "isOwned": false,
+            "isOwned": true,
             "level": 10,
             "exp": 0
         },

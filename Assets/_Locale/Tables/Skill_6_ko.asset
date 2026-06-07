@@ -1,0 +1,147 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Skill_6_ko
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: ko
+  m_SharedData: {fileID: 11400000, guid: 8aa115c08ebb4e11964ed95cae1247d4, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 66000000000001
+    m_Localized: "물대포"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000002
+    m_Localized: "물대포 획득"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000003
+    m_Localized: "빠르고 강력한 물대포를 발사하여 처음 맞은 적에게 큰 피해를 줍니다."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66100000000101
+    m_Localized: "수압 강화"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66100000000102
+    m_Localized: "공격력 +20%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66100000000201
+    m_Localized: "수압 강화"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66100000000202
+    m_Localized: "공격력 +20%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66100000000301
+    m_Localized: "수압 강화"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66100000000302
+    m_Localized: "공격력 +20%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66100000010101
+    m_Localized: "급속 장전"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66100000010102
+    m_Localized: "쿨타임 -10%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66100000010201
+    m_Localized: "급속 장전"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66100000010202
+    m_Localized: "쿨타임 -10%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66100000010301
+    m_Localized: "급속 장전"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66100000010302
+    m_Localized: "쿨타임 -10%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66100000020101
+    m_Localized: "연속 분사"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66100000020102
+    m_Localized: "발사 횟수 +1"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66100000020201
+    m_Localized: "연속 분사"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66100000020202
+    m_Localized: "발사 횟수 +1"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66100000020301
+    m_Localized: "연속 분사"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66100000020302
+    m_Localized: "발사 횟수 +1"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66200000000001
+    m_Localized: "스킬 최종 데미지 +10%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66200000000002
+    m_Localized: "스킬 최종 데미지 +10%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66200000000003
+    m_Localized: "스킬 최종 데미지 +10%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66200000000004
+    m_Localized: "스킬 최종 데미지 +10%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66200000000005
+    m_Localized: "스킬 최종 데미지 +10%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66200000000006
+    m_Localized: "스킬 최종 데미지 +10%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66200000000007
+    m_Localized: "스킬 최종 데미지 +10%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66200000000008
+    m_Localized: "스킬 최종 데미지 +10%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66200000000009
+    m_Localized: "스킬 최종 데미지 +10%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66200000000010
+    m_Localized: "스킬 최종 데미지 +10%"
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

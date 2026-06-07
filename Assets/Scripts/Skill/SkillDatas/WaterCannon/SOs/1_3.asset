@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38b95cd64e3f40999289a426e4ad5379, type: 3}
+  m_Name: 1_3
+  m_EditorClassIdentifier: Assembly-CSharp::WaterCannonTraitLevelEffectSO
+  presentation:
+    presentationType: 0
+    title:
+      tableKey: Skill_6
+      key: skill.water_cannon.trait.1.level.3.title
+      arguments: []
+    description:
+      tableKey: Skill_6
+      key: skill.water_cannon.trait.1.level.3.description
+      arguments: []
+    highlightValue: -10%
+    isUnlockLevel: 0
+  traitId: 1
+  level: 3
+  requirements:
+  - traitId: 1
+    level: 2
+  attackPowerBonusPercent: 0
+  cooldownReductionPercent: 10
+  fireCountBonus: 0

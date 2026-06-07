@@ -36308,6 +36308,7 @@ Transform:
   - {fileID: 1903000001}
   - {fileID: 1904000001}
   - {fileID: 1905000001}
+  - {fileID: 1906000001}
   m_Father: {fileID: 1525722497}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1708837825
@@ -36366,6 +36367,14 @@ MonoBehaviour:
     - traitId: 2
       level: 0
   - skillId: 5
+    traits:
+    - traitId: 0
+      level: 0
+    - traitId: 1
+      level: 0
+    - traitId: 2
+      level: 0
+  - skillId: 6
     traits:
     - traitId: 0
       level: 0
@@ -36438,6 +36447,18 @@ MonoBehaviour:
     skillId: 5
     traitId: 2
     nextLevel: 1
+  - candidateType: 0
+    skillId: 6
+    traitId: 0
+    nextLevel: 1
+  - candidateType: 0
+    skillId: 6
+    traitId: 1
+    nextLevel: 1
+  - candidateType: 0
+    skillId: 6
+    traitId: 2
+    nextLevel: 1
   currentCandidates:
   - candidateType: 0
     skillId: 0
@@ -36492,6 +36513,11 @@ MonoBehaviour:
   - skillDefinition: {fileID: 11400000, guid: abc0e54f3a054f79be835e2348c7cf4f, type: 2}
     skillId: 5
     runtimeManager: {fileID: 1905000002}
+    isUnlocked: 1
+    isActive: 0
+  - skillDefinition: {fileID: 11400000, guid: ae64124a5a4d4129ab1338baef5ebd14, type: 2}
+    skillId: 6
+    runtimeManager: {fileID: 1906000002}
     isUnlocked: 1
     isActive: 0
 --- !u!114 &1708837827
@@ -42214,6 +42240,85 @@ MonoBehaviour:
   attackPowerBonusPercent: 0
   penetrationBonus: 0
   paralysisChanceBonusPercent: 0
+  permanentFinalDamageBonusPercent: 0
+--- !u!1 &1906000000
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1906000001}
+  - component: {fileID: 1906000002}
+  m_Layer: 0
+  m_Name: WaterCannonRuntimeManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1906000001
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1906000000}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1708837824}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1906000002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1906000000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a0cc707346594e1b8627cfc8278534cd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WaterCannonRuntimeManager
+  skillId: 6
+  isActive: 0
+  gameStateManager: {fileID: 1673826501}
+  traitDatabase:
+    effects:
+    - {fileID: 11400000, guid: b4f6715f3874487982c9aaffcc191200, type: 2}
+    - {fileID: 11400000, guid: aacb437210a641d29e556b2526710076, type: 2}
+    - {fileID: 11400000, guid: e2f0caea54da4fb582a0da98443d8fa1, type: 2}
+    - {fileID: 11400000, guid: 5d24116ccc6b434fba8ab1ef7dc63fd7, type: 2}
+    - {fileID: 11400000, guid: d99f16f6e3ba49118a6201ef6a005588, type: 2}
+    - {fileID: 11400000, guid: f1eb3f72f1d64140a0ec4cab31baa19f, type: 2}
+    - {fileID: 11400000, guid: 5a3a9a87568746259ea40a1577c1e096, type: 2}
+    - {fileID: 11400000, guid: 04536fa7b804411c931a1ccb53ddc6ca, type: 2}
+    - {fileID: 11400000, guid: 6f878741f5af43f19e9e677ed1978105, type: 2}
+  waterCannonPrefab: {fileID: 6134730664083613213, guid: c91c9953960d04856a1f3932ec899cf2, type: 3}
+  bulletsPolling: {fileID: 1808877504}
+  muzzle: {fileID: 680825471}
+  ownerRoot: {fileID: 0}
+  heroFinalStatus: {fileID: 54107886}
+  spawnForwardOffset: 0.4
+  initialPoolSize: 6
+  attackCoefficient: 180
+  canCritical: 1
+  baseCooldown: 1
+  projectileSpeed: 12
+  projectileLifeTime: 3
+  baseFireCount: 1
+  burstInterval: 0.08
+  targetLayers:
+    serializedVersion: 2
+    m_Bits: 64
+  attackPowerBonusPercent: 0
+  cooldownReductionPercent: 0
+  fireCountBonus: 0
   permanentFinalDamageBonusPercent: 0
 --- !u!1001 &1907052052
 PrefabInstance:
@@ -103361,6 +103466,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4362540540858943074}
+  - component: {fileID: 4362540540858943075}
   m_Layer: 0
   m_Name: CardFrame03_Sky
   m_TagString: Untagged
@@ -103394,6 +103500,62 @@ RectTransform:
   m_AnchoredPosition: {x: 509.34998, y: -210}
   m_SizeDelta: {x: 322, y: 420}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &4362540540858943075
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4362540540858943073}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+  m_Navigation:
+    m_Mode: 3
+    m_WrapAround: 0
+    m_SelectOnUp: {fileID: 0}
+    m_SelectOnDown: {fileID: 0}
+    m_SelectOnLeft: {fileID: 0}
+    m_SelectOnRight: {fileID: 0}
+  m_Transition: 1
+  m_Colors:
+    m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
+    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
+    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_ColorMultiplier: 1
+    m_FadeDuration: 0.1
+  m_SpriteState:
+    m_HighlightedSprite: {fileID: 0}
+    m_PressedSprite: {fileID: 0}
+    m_SelectedSprite: {fileID: 0}
+    m_DisabledSprite: {fileID: 0}
+  m_AnimationTriggers:
+    m_NormalTrigger: Normal
+    m_HighlightedTrigger: Highlighted
+    m_PressedTrigger: Pressed
+    m_SelectedTrigger: Selected
+    m_DisabledTrigger: Disabled
+  m_Interactable: 1
+  m_TargetGraphic: {fileID: 4362540540539376543}
+  m_OnClick:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 1827672050}
+        m_TargetAssemblyTypeName: CurrencyManager, Assembly-CSharp
+        m_MethodName: AddGem
+        m_Mode: 3
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 999
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!1 &4362540540859807913
 GameObject:
   m_ObjectHideFlags: 0
@@ -105434,6 +105596,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4362540541032973194}
+  - component: {fileID: 4362540541032973195}
   m_Layer: 0
   m_Name: BannerFrame01_Yellow
   m_TagString: Untagged
@@ -105470,6 +105633,62 @@ RectTransform:
   m_AnchoredPosition: {x: 509.35, y: -209.595}
   m_SizeDelta: {x: 1018.7, y: 273.19}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &4362540541032973195
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4362540541032973193}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+  m_Navigation:
+    m_Mode: 3
+    m_WrapAround: 0
+    m_SelectOnUp: {fileID: 0}
+    m_SelectOnDown: {fileID: 0}
+    m_SelectOnLeft: {fileID: 0}
+    m_SelectOnRight: {fileID: 0}
+  m_Transition: 1
+  m_Colors:
+    m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
+    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
+    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_ColorMultiplier: 1
+    m_FadeDuration: 0.1
+  m_SpriteState:
+    m_HighlightedSprite: {fileID: 0}
+    m_PressedSprite: {fileID: 0}
+    m_SelectedSprite: {fileID: 0}
+    m_DisabledSprite: {fileID: 0}
+  m_AnimationTriggers:
+    m_NormalTrigger: Normal
+    m_HighlightedTrigger: Highlighted
+    m_PressedTrigger: Pressed
+    m_SelectedTrigger: Selected
+    m_DisabledTrigger: Disabled
+  m_Interactable: 1
+  m_TargetGraphic: {fileID: 4362540542442602639}
+  m_OnClick:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 1708837827}
+        m_TargetAssemblyTypeName: SkillProgressManager, Assembly-CSharp
+        m_MethodName: UnlockAllSkillsForTest
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!1 &4362540541035710618
 GameObject:
   m_ObjectHideFlags: 0
@@ -114339,6 +114558,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4362540541768271847}
+  - component: {fileID: 4362540541768271848}
   m_Layer: 0
   m_Name: CardFrame03_Sky (3)
   m_TagString: Untagged
@@ -114372,6 +114592,62 @@ RectTransform:
   m_AnchoredPosition: {x: 508.9, y: -210}
   m_SizeDelta: {x: 322, y: 420}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &4362540541768271848
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4362540541768271846}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+  m_Navigation:
+    m_Mode: 3
+    m_WrapAround: 0
+    m_SelectOnUp: {fileID: 0}
+    m_SelectOnDown: {fileID: 0}
+    m_SelectOnLeft: {fileID: 0}
+    m_SelectOnRight: {fileID: 0}
+  m_Transition: 1
+  m_Colors:
+    m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
+    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
+    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_ColorMultiplier: 1
+    m_FadeDuration: 0.1
+  m_SpriteState:
+    m_HighlightedSprite: {fileID: 0}
+    m_PressedSprite: {fileID: 0}
+    m_SelectedSprite: {fileID: 0}
+    m_DisabledSprite: {fileID: 0}
+  m_AnimationTriggers:
+    m_NormalTrigger: Normal
+    m_HighlightedTrigger: Highlighted
+    m_PressedTrigger: Pressed
+    m_SelectedTrigger: Selected
+    m_DisabledTrigger: Disabled
+  m_Interactable: 1
+  m_TargetGraphic: {fileID: 4362540542466145484}
+  m_OnClick:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 1827672050}
+        m_TargetAssemblyTypeName: CurrencyManager, Assembly-CSharp
+        m_MethodName: AddGold
+        m_Mode: 3
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 1000
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!1 &4362540541773303434
 GameObject:
   m_ObjectHideFlags: 0
