@@ -1,0 +1,140 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2f389d9ad39f4e9ca8562e68a1768123, type: 3}
+  m_Name: BarrelRollDefinition
+  m_EditorClassIdentifier: Assembly-CSharp::SkillDefinitionSO
+  skillId: 8
+  icon: {fileID: 1472783123246643629, guid: 6b80628f76afe436abb2358acbca4a88, type: 3}
+  iconColor: {r: 0.68235296, g: 0.3764706, b: 0.1764706, a: 1}
+  displayName:
+    tableKey: Skill_8
+    key: skill.barrel_roll.name
+    arguments: []
+  acquirePresentation:
+    presentationType: 0
+    title:
+      tableKey: Skill_8
+      key: skill.barrel_roll.acquire.title
+      arguments: []
+    description:
+      tableKey: Skill_8
+      key: skill.barrel_roll.acquire.description
+      arguments: []
+    highlightValue: 
+  levelRequirements: []
+  statDisplays:
+  - statType: 1
+    statName:
+      tableKey: SkillStat
+      key: skill_stat.attack_power
+      arguments: []
+    value:
+      format: 0
+      value: 25
+      decimalPlaces: 0
+  - statType: 4
+    statName:
+      tableKey: SkillStat
+      key: skill_stat.cooldown
+      arguments: []
+    value:
+      format: 4
+      value: 7
+      decimalPlaces: 1
+  - statType: 6
+    statName:
+      tableKey: SkillStat
+      key: skill_stat.projectile_speed
+      arguments: []
+    value:
+      format: 0
+      value: 2.5
+      decimalPlaces: 1
+  - statType: 7
+    statName:
+      tableKey: SkillStat
+      key: skill_stat.damage_interval
+      arguments: []
+    value:
+      format: 4
+      value: 0.25
+      decimalPlaces: 2
+  - statType: 8
+    statName:
+      tableKey: SkillStat
+      key: skill_stat.range
+      arguments: []
+    value:
+      format: 0
+      value: 1.8
+      decimalPlaces: 1
+  milestones:
+  - unlockLevel: 1
+    description:
+      tableKey: Skill_8
+      key: skill.barrel_roll.milestone.1
+      arguments: []
+    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+  - unlockLevel: 2
+    description:
+      tableKey: Skill_8
+      key: skill.barrel_roll.milestone.2
+      arguments: []
+    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+  - unlockLevel: 3
+    description:
+      tableKey: Skill_8
+      key: skill.barrel_roll.milestone.3
+      arguments: []
+    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+  - unlockLevel: 4
+    description:
+      tableKey: Skill_8
+      key: skill.barrel_roll.milestone.4
+      arguments: []
+    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+  - unlockLevel: 5
+    description:
+      tableKey: Skill_8
+      key: skill.barrel_roll.milestone.5
+      arguments: []
+    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+  - unlockLevel: 6
+    description:
+      tableKey: Skill_8
+      key: skill.barrel_roll.milestone.6
+      arguments: []
+    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+  - unlockLevel: 7
+    description:
+      tableKey: Skill_8
+      key: skill.barrel_roll.milestone.7
+      arguments: []
+    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+  - unlockLevel: 8
+    description:
+      tableKey: Skill_8
+      key: skill.barrel_roll.milestone.8
+      arguments: []
+    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+  - unlockLevel: 9
+    description:
+      tableKey: Skill_8
+      key: skill.barrel_roll.milestone.9
+      arguments: []
+    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+  - unlockLevel: 10
+    description:
+      tableKey: Skill_8
+      key: skill.barrel_roll.milestone.10
+      arguments: []
+    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}

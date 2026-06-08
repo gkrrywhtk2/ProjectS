@@ -1,0 +1,54 @@
+using UnityEngine;
+
+public readonly struct BarrelRollRuntimeData
+{
+    public float Speed { get; }
+    public float LifeTime { get; }
+    public float ScaleMultiplier { get; }
+    public float DamageTickInterval { get; }
+    public float MinExplosionDelay { get; }
+    public float MaxExplosionDelay { get; }
+    public float ExplosionRadius { get; }
+    public float ExplosionLifeTime { get; }
+    public int ExplosionInitialPoolSize { get; }
+    public float KnockbackForce { get; }
+    public float KnockbackDuration { get; }
+    public bool SlowEnabled { get; }
+    public float SlowSpeedMultiplier { get; }
+    public float SlowDuration { get; }
+    public LayerMask TargetLayers { get; }
+
+    public BarrelRollRuntimeData(
+        float speed,
+        float lifeTime,
+        float scaleMultiplier,
+        float damageTickInterval,
+        float minExplosionDelay,
+        float maxExplosionDelay,
+        float explosionRadius,
+        float explosionLifeTime,
+        int explosionInitialPoolSize,
+        float knockbackForce,
+        float knockbackDuration,
+        bool slowEnabled,
+        float slowSpeedMultiplier,
+        float slowDuration,
+        LayerMask targetLayers)
+    {
+        Speed = Mathf.Max(0f, speed);
+        LifeTime = Mathf.Max(0.01f, lifeTime);
+        ScaleMultiplier = Mathf.Max(0.01f, scaleMultiplier);
+        DamageTickInterval = Mathf.Max(0.01f, damageTickInterval);
+        MinExplosionDelay = Mathf.Max(0.01f, minExplosionDelay);
+        MaxExplosionDelay = Mathf.Max(MinExplosionDelay, maxExplosionDelay);
+        ExplosionRadius = Mathf.Max(0.01f, explosionRadius);
+        ExplosionLifeTime = Mathf.Max(0.01f, explosionLifeTime);
+        ExplosionInitialPoolSize = Mathf.Max(0, explosionInitialPoolSize);
+        KnockbackForce = Mathf.Max(0f, knockbackForce);
+        KnockbackDuration = Mathf.Max(0f, knockbackDuration);
+        SlowEnabled = slowEnabled;
+        SlowSpeedMultiplier = Mathf.Clamp(slowSpeedMultiplier, 0.01f, 1f);
+        SlowDuration = Mathf.Max(0.01f, slowDuration);
+        TargetLayers = targetLayers;
+    }
+}

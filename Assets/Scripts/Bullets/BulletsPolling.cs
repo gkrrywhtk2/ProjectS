@@ -19,6 +19,10 @@ public class BulletsPolling : MonoBehaviour
     readonly Dictionary<GameObject, Transform> waterCannonPoolRoots = new();
     readonly Dictionary<GameObject, Queue<FlameBurst>> availableFlameBursts = new();
     readonly Dictionary<GameObject, Transform> flameBurstPoolRoots = new();
+    readonly Dictionary<GameObject, Queue<Barrel_Roll>> availableBarrelRolls = new();
+    readonly Dictionary<GameObject, Transform> barrelRollPoolRoots = new();
+    readonly Dictionary<GameObject, Queue<Barrel_Roll_Explosion>> availableBarrelRollExplosions = new();
+    readonly Dictionary<GameObject, Transform> barrelRollExplosionPoolRoots = new();
 
     public NormalBullet SpawnNormalBullet(
         int initialPoolSize,
@@ -321,6 +325,80 @@ public class BulletsPolling : MonoBehaviour
         pool.Enqueue(flameBurst);
     }
 
+    public Barrel_Roll SpawnBarrelRoll(
+        int initialPoolSize,
+        BarrelRollSpawnContext context)
+    {
+        GameObject prefab = context.SourcePrefab;
+        if (!IsValidBarrelRollPrefab(prefab))
+        {
+            return null;
+        }
+
+        Queue<Barrel_Roll> pool = GetOrCreateBarrelRollPool(prefab, initialPoolSize);
+        Barrel_Roll barrelRoll = pool.Count > 0 ? pool.Dequeue() : CreateBarrelRollInstance(prefab);
+        if (barrelRoll == null)
+        {
+            return null;
+        }
+
+        barrelRoll.BarrelObject.SetActive(true);
+        barrelRoll.Initialize(this, context);
+        return barrelRoll;
+    }
+
+    public void ReleaseBarrelRoll(Barrel_Roll barrelRoll, GameObject prefab)
+    {
+        if (barrelRoll == null || prefab == null)
+        {
+            return;
+        }
+
+        Queue<Barrel_Roll> pool = GetOrCreateBarrelRollPool(prefab, 0);
+        Transform poolRoot = barrelRollPoolRoots[prefab];
+
+        barrelRoll.BarrelObject.SetActive(false);
+        barrelRoll.BarrelTransform.SetParent(poolRoot, false);
+        pool.Enqueue(barrelRoll);
+    }
+
+    public Barrel_Roll_Explosion SpawnBarrelRollExplosion(
+        int initialPoolSize,
+        BarrelRollExplosionSpawnContext context)
+    {
+        GameObject prefab = context.SourcePrefab;
+        if (!IsValidBarrelRollExplosionPrefab(prefab))
+        {
+            return null;
+        }
+
+        Queue<Barrel_Roll_Explosion> pool = GetOrCreateBarrelRollExplosionPool(prefab, initialPoolSize);
+        Barrel_Roll_Explosion explosion = pool.Count > 0 ? pool.Dequeue() : CreateBarrelRollExplosionInstance(prefab);
+        if (explosion == null)
+        {
+            return null;
+        }
+
+        explosion.ExplosionObject.SetActive(true);
+        explosion.Initialize(this, context);
+        return explosion;
+    }
+
+    public void ReleaseBarrelRollExplosion(Barrel_Roll_Explosion explosion, GameObject prefab)
+    {
+        if (explosion == null || prefab == null)
+        {
+            return;
+        }
+
+        Queue<Barrel_Roll_Explosion> pool = GetOrCreateBarrelRollExplosionPool(prefab, 0);
+        Transform poolRoot = barrelRollExplosionPoolRoots[prefab];
+
+        explosion.ExplosionObject.SetActive(false);
+        explosion.ExplosionTransform.SetParent(poolRoot, false);
+        pool.Enqueue(explosion);
+    }
+
     public void ClearAllProjectiles()
     {
         ClearPoolRoots(normalBulletPoolRoots);
@@ -331,6 +409,8 @@ public class BulletsPolling : MonoBehaviour
         ClearPoolRoots(ballLightningPoolRoots);
         ClearPoolRoots(waterCannonPoolRoots);
         ClearPoolRoots(flameBurstPoolRoots);
+        ClearPoolRoots(barrelRollPoolRoots);
+        ClearPoolRoots(barrelRollExplosionPoolRoots);
         availableNormalBullets.Clear();
         normalBulletPoolRoots.Clear();
         availableDiscoBalls.Clear();
@@ -347,6 +427,10 @@ public class BulletsPolling : MonoBehaviour
         waterCannonPoolRoots.Clear();
         availableFlameBursts.Clear();
         flameBurstPoolRoots.Clear();
+        availableBarrelRolls.Clear();
+        barrelRollPoolRoots.Clear();
+        availableBarrelRollExplosions.Clear();
+        barrelRollExplosionPoolRoots.Clear();
     }
 
     static void ClearPoolRoots(Dictionary<GameObject, Transform> poolRoots)
@@ -802,6 +886,114 @@ public class BulletsPolling : MonoBehaviour
         if (prefab == null)
         {
             Debug.LogError("[BulletsPolling] FlameBurst prefab is missing.");
+            return false;
+        }
+
+        return true;
+    }
+
+    Queue<Barrel_Roll> GetOrCreateBarrelRollPool(GameObject prefab, int initialPoolSize)
+    {
+        if (availableBarrelRolls.TryGetValue(prefab, out Queue<Barrel_Roll> existingPool))
+        {
+            return existingPool;
+        }
+
+        Queue<Barrel_Roll> newPool = new();
+        availableBarrelRolls.Add(prefab, newPool);
+        barrelRollPoolRoots.Add(prefab, CreatePoolRoot(prefab, "RuntimePool"));
+
+        int clampedInitialPoolSize = Mathf.Max(0, initialPoolSize);
+        for (int index = 0; index < clampedInitialPoolSize; index++)
+        {
+            Barrel_Roll barrelRoll = CreateBarrelRollInstance(prefab);
+            if (barrelRoll == null)
+            {
+                break;
+            }
+
+            barrelRoll.BarrelObject.SetActive(false);
+            newPool.Enqueue(barrelRoll);
+        }
+
+        return newPool;
+    }
+
+    Barrel_Roll CreateBarrelRollInstance(GameObject prefab)
+    {
+        GameObject barrelRollObject = Instantiate(prefab, barrelRollPoolRoots[prefab]);
+        Barrel_Roll barrelRoll = barrelRollObject.GetComponent<Barrel_Roll>();
+        if (barrelRoll == null)
+        {
+            Debug.LogError($"[BulletsPolling] Prefab {prefab.name} is missing a Barrel_Roll component.");
+            Destroy(barrelRollObject);
+            return null;
+        }
+
+        barrelRoll.ConfigureRuntimePool(this, prefab);
+        barrelRoll.BarrelObject.SetActive(false);
+        return barrelRoll;
+    }
+
+    bool IsValidBarrelRollPrefab(GameObject prefab)
+    {
+        if (prefab == null)
+        {
+            Debug.LogError("[BulletsPolling] Barrel Roll prefab is missing.");
+            return false;
+        }
+
+        return true;
+    }
+
+    Queue<Barrel_Roll_Explosion> GetOrCreateBarrelRollExplosionPool(GameObject prefab, int initialPoolSize)
+    {
+        if (availableBarrelRollExplosions.TryGetValue(prefab, out Queue<Barrel_Roll_Explosion> existingPool))
+        {
+            return existingPool;
+        }
+
+        Queue<Barrel_Roll_Explosion> newPool = new();
+        availableBarrelRollExplosions.Add(prefab, newPool);
+        barrelRollExplosionPoolRoots.Add(prefab, CreatePoolRoot(prefab, "ExplosionPool"));
+
+        int clampedInitialPoolSize = Mathf.Max(0, initialPoolSize);
+        for (int index = 0; index < clampedInitialPoolSize; index++)
+        {
+            Barrel_Roll_Explosion explosion = CreateBarrelRollExplosionInstance(prefab);
+            if (explosion == null)
+            {
+                break;
+            }
+
+            explosion.ExplosionObject.SetActive(false);
+            newPool.Enqueue(explosion);
+        }
+
+        return newPool;
+    }
+
+    Barrel_Roll_Explosion CreateBarrelRollExplosionInstance(GameObject prefab)
+    {
+        GameObject explosionObject = Instantiate(prefab, barrelRollExplosionPoolRoots[prefab]);
+        Barrel_Roll_Explosion explosion = explosionObject.GetComponent<Barrel_Roll_Explosion>();
+        if (explosion == null)
+        {
+            Debug.LogError($"[BulletsPolling] Prefab {prefab.name} is missing a Barrel_Roll_Explosion component.");
+            Destroy(explosionObject);
+            return null;
+        }
+
+        explosion.ConfigureRuntimePool(this, prefab);
+        explosion.ExplosionObject.SetActive(false);
+        return explosion;
+    }
+
+    bool IsValidBarrelRollExplosionPrefab(GameObject prefab)
+    {
+        if (prefab == null)
+        {
+            Debug.LogError("[BulletsPolling] Barrel Roll explosion prefab is missing.");
             return false;
         }
 
