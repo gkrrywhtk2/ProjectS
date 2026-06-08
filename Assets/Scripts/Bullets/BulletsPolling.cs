@@ -17,6 +17,8 @@ public class BulletsPolling : MonoBehaviour
     readonly Dictionary<GameObject, Transform> ballLightningPoolRoots = new();
     readonly Dictionary<GameObject, Queue<WaterCannon>> availableWaterCannons = new();
     readonly Dictionary<GameObject, Transform> waterCannonPoolRoots = new();
+    readonly Dictionary<GameObject, Queue<FlameBurst>> availableFlameBursts = new();
+    readonly Dictionary<GameObject, Transform> flameBurstPoolRoots = new();
 
     public NormalBullet SpawnNormalBullet(
         int initialPoolSize,
@@ -277,6 +279,48 @@ public class BulletsPolling : MonoBehaviour
         pool.Enqueue(waterCannon);
     }
 
+    public FlameBurst SpawnFlameBurst(
+        int initialPoolSize,
+        FlameBurstSpawnContext context)
+    {
+        GameObject prefab = context.SourcePrefab;
+        if (!IsValidFlameBurstPrefab(prefab))
+        {
+            return null;
+        }
+
+        Queue<FlameBurst> pool = GetOrCreateFlameBurstPool(prefab, initialPoolSize);
+        FlameBurst flameBurst = pool.Count > 0 ? pool.Dequeue() : CreateFlameBurstInstance(prefab);
+        if (flameBurst == null)
+        {
+            return null;
+        }
+
+        Transform poolRoot = flameBurstPoolRoots[prefab];
+        flameBurst.BurstTransform.SetParent(poolRoot, false);
+        flameBurst.BurstTransform.position = context.WorldPosition;
+        flameBurst.BurstTransform.rotation = context.WorldRotation;
+        flameBurst.BurstTransform.localScale = context.LocalScale;
+        flameBurst.BurstObject.SetActive(true);
+        flameBurst.Initialize(this, context);
+        return flameBurst;
+    }
+
+    public void ReleaseFlameBurst(FlameBurst flameBurst, GameObject prefab)
+    {
+        if (flameBurst == null || prefab == null)
+        {
+            return;
+        }
+
+        Queue<FlameBurst> pool = GetOrCreateFlameBurstPool(prefab, 0);
+        Transform poolRoot = flameBurstPoolRoots[prefab];
+
+        flameBurst.BurstObject.SetActive(false);
+        flameBurst.BurstTransform.SetParent(poolRoot, false);
+        pool.Enqueue(flameBurst);
+    }
+
     public void ClearAllProjectiles()
     {
         ClearPoolRoots(normalBulletPoolRoots);
@@ -286,6 +330,7 @@ public class BulletsPolling : MonoBehaviour
         ClearPoolRoots(corruptionBallPoolRoots);
         ClearPoolRoots(ballLightningPoolRoots);
         ClearPoolRoots(waterCannonPoolRoots);
+        ClearPoolRoots(flameBurstPoolRoots);
         availableNormalBullets.Clear();
         normalBulletPoolRoots.Clear();
         availableDiscoBalls.Clear();
@@ -300,6 +345,8 @@ public class BulletsPolling : MonoBehaviour
         ballLightningPoolRoots.Clear();
         availableWaterCannons.Clear();
         waterCannonPoolRoots.Clear();
+        availableFlameBursts.Clear();
+        flameBurstPoolRoots.Clear();
     }
 
     static void ClearPoolRoots(Dictionary<GameObject, Transform> poolRoots)
@@ -701,6 +748,60 @@ public class BulletsPolling : MonoBehaviour
         if (prefab == null)
         {
             Debug.LogError("[BulletsPolling] WaterCannon prefab is missing.");
+            return false;
+        }
+
+        return true;
+    }
+
+    Queue<FlameBurst> GetOrCreateFlameBurstPool(GameObject prefab, int initialPoolSize)
+    {
+        if (availableFlameBursts.TryGetValue(prefab, out Queue<FlameBurst> existingPool))
+        {
+            return existingPool;
+        }
+
+        Queue<FlameBurst> newPool = new();
+        availableFlameBursts.Add(prefab, newPool);
+        flameBurstPoolRoots.Add(prefab, CreatePoolRoot(prefab, "RuntimePool"));
+
+        int clampedInitialPoolSize = Mathf.Max(0, initialPoolSize);
+        for (int index = 0; index < clampedInitialPoolSize; index++)
+        {
+            FlameBurst flameBurst = CreateFlameBurstInstance(prefab);
+            if (flameBurst == null)
+            {
+                break;
+            }
+
+            flameBurst.BurstObject.SetActive(false);
+            newPool.Enqueue(flameBurst);
+        }
+
+        return newPool;
+    }
+
+    FlameBurst CreateFlameBurstInstance(GameObject prefab)
+    {
+        GameObject flameBurstObject = Instantiate(prefab, flameBurstPoolRoots[prefab]);
+        FlameBurst flameBurst = flameBurstObject.GetComponent<FlameBurst>();
+        if (flameBurst == null)
+        {
+            Debug.LogError($"[BulletsPolling] Prefab {prefab.name} is missing a FlameBurst component.");
+            Destroy(flameBurstObject);
+            return null;
+        }
+
+        flameBurst.ConfigureRuntimePool(this, prefab);
+        flameBurst.BurstObject.SetActive(false);
+        return flameBurst;
+    }
+
+    bool IsValidFlameBurstPrefab(GameObject prefab)
+    {
+        if (prefab == null)
+        {
+            Debug.LogError("[BulletsPolling] FlameBurst prefab is missing.");
             return false;
         }
 

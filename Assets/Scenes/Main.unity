@@ -14971,6 +14971,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1038046218}
+  - {fileID: 1629162298}
   m_Father: {fileID: 54107883}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &688498807
@@ -34256,6 +34257,84 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1614328332}
   m_CullTransparentMesh: 1
+--- !u!1001 &1629162297
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 680825471}
+    m_Modifications:
+    - target: {fileID: 5203033643286723854, guid: 2fc71292b14534fee9261c030164ac76, type: 3}
+      propertyPath: m_Name
+      value: FlameBurst
+      objectReference: {fileID: 0}
+    - target: {fileID: 5203033643286723854, guid: 2fc71292b14534fee9261c030164ac76, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6144721159604282058, guid: 2fc71292b14534fee9261c030164ac76, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.7
+      objectReference: {fileID: 0}
+    - target: {fileID: 6144721159604282058, guid: 2fc71292b14534fee9261c030164ac76, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.7
+      objectReference: {fileID: 0}
+    - target: {fileID: 6144721159604282058, guid: 2fc71292b14534fee9261c030164ac76, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.7
+      objectReference: {fileID: 0}
+    - target: {fileID: 6144721159604282058, guid: 2fc71292b14534fee9261c030164ac76, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.07
+      objectReference: {fileID: 0}
+    - target: {fileID: 6144721159604282058, guid: 2fc71292b14534fee9261c030164ac76, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 3.46
+      objectReference: {fileID: 0}
+    - target: {fileID: 6144721159604282058, guid: 2fc71292b14534fee9261c030164ac76, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6144721159604282058, guid: 2fc71292b14534fee9261c030164ac76, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6144721159604282058, guid: 2fc71292b14534fee9261c030164ac76, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6144721159604282058, guid: 2fc71292b14534fee9261c030164ac76, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6144721159604282058, guid: 2fc71292b14534fee9261c030164ac76, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6144721159604282058, guid: 2fc71292b14534fee9261c030164ac76, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6144721159604282058, guid: 2fc71292b14534fee9261c030164ac76, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6144721159604282058, guid: 2fc71292b14534fee9261c030164ac76, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 2fc71292b14534fee9261c030164ac76, type: 3}
+--- !u!4 &1629162298 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6144721159604282058, guid: 2fc71292b14534fee9261c030164ac76, type: 3}
+  m_PrefabInstance: {fileID: 1629162297}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1633236194
 GameObject:
   m_ObjectHideFlags: 0
@@ -36309,6 +36388,7 @@ Transform:
   - {fileID: 1904000001}
   - {fileID: 1905000001}
   - {fileID: 1906000001}
+  - {fileID: 1907000001}
   m_Father: {fileID: 1525722497}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1708837825
@@ -36375,6 +36455,14 @@ MonoBehaviour:
     - traitId: 2
       level: 0
   - skillId: 6
+    traits:
+    - traitId: 0
+      level: 0
+    - traitId: 1
+      level: 0
+    - traitId: 2
+      level: 0
+  - skillId: 7
     traits:
     - traitId: 0
       level: 0
@@ -36459,6 +36547,18 @@ MonoBehaviour:
     skillId: 6
     traitId: 2
     nextLevel: 1
+  - candidateType: 0
+    skillId: 7
+    traitId: 0
+    nextLevel: 1
+  - candidateType: 0
+    skillId: 7
+    traitId: 1
+    nextLevel: 1
+  - candidateType: 0
+    skillId: 7
+    traitId: 2
+    nextLevel: 1
   currentCandidates:
   - candidateType: 0
     skillId: 0
@@ -36518,6 +36618,11 @@ MonoBehaviour:
   - skillDefinition: {fileID: 11400000, guid: ae64124a5a4d4129ab1338baef5ebd14, type: 2}
     skillId: 6
     runtimeManager: {fileID: 1906000002}
+    isUnlocked: 1
+    isActive: 0
+  - skillDefinition: {fileID: 11400000, guid: 28872f7fef4740dbba89ac994b066dff, type: 2}
+    skillId: 7
+    runtimeManager: {fileID: 1907000002}
     isUnlocked: 1
     isActive: 0
 --- !u!114 &1708837827
@@ -42319,6 +42424,86 @@ MonoBehaviour:
   attackPowerBonusPercent: 0
   cooldownReductionPercent: 0
   fireCountBonus: 0
+  permanentFinalDamageBonusPercent: 0
+--- !u!1 &1907000000
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1907000001}
+  - component: {fileID: 1907000002}
+  m_Layer: 0
+  m_Name: FlameBurstRuntimeManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1907000001
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1907000000}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1708837824}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1907000002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1907000000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 58d424e6a73a42ab9470842b6c8f7d81, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FlameBurstRuntimeManager
+  skillId: 7
+  isActive: 0
+  gameStateManager: {fileID: 1673826501}
+  traitDatabase:
+    effects:
+    - {fileID: 11400000, guid: 2d13e24e199e41b7b93a9dd7751215da, type: 2}
+    - {fileID: 11400000, guid: ff944e96d87b438782a841437a7b7a16, type: 2}
+    - {fileID: 11400000, guid: 2e2ff123537846d1a20b23025d9fd5d3, type: 2}
+    - {fileID: 11400000, guid: 423c1b432b524e2f906f98f09b216b1a, type: 2}
+    - {fileID: 11400000, guid: 2b88e8d3abe34f74a21fe3f3e021920a, type: 2}
+    - {fileID: 11400000, guid: a00edff727d3426fb12a92c7a955f3a8, type: 2}
+    - {fileID: 11400000, guid: 28fcdb01af124e81b246971012dc3541, type: 2}
+    - {fileID: 11400000, guid: 73b8836331784e059e87f65926aa9198, type: 2}
+    - {fileID: 11400000, guid: 65d55ff06a0f4b76a26802c63b06c307, type: 2}
+  flameBurstPrefab: {fileID: 5203033643286723854, guid: 2fc71292b14534fee9261c030164ac76, type: 3}
+  bulletsPolling: {fileID: 1808877504}
+  muzzle: {fileID: 680825471}
+  ownerRoot: {fileID: 0}
+  heroFinalStatus: {fileID: 54107886}
+  initialPoolSize: 6
+  attackCoefficient: 80
+  canCritical: 1
+  baseCooldown: 4
+  baseAttackCount: 4
+  burstInterval: 0.3
+  activeDuration: 0.45
+  targetLayers:
+    serializedVersion: 2
+    m_Bits: 64
+  localSpawnPosition: {x: 0.07, y: 3.46, z: 0}
+  localSpawnEulerAngles: {x: 0, y: 0, z: 0}
+  localSpawnScale: {x: 0.5, y: 0.5, z: 0.5}
+  attackCountBonus: 0
+  attackPowerBonusPercent: 0
+  rangeBonusPercent: 0
   permanentFinalDamageBonusPercent: 0
 --- !u!1001 &1907052052
 PrefabInstance:
@@ -154534,7 +154719,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8783248936569396682, guid: bee7b1d9d7532440aa94463bdbf5e683, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -73.71169
+      value: -73.7117
       objectReference: {fileID: 0}
     - target: {fileID: 8783248936569396682, guid: bee7b1d9d7532440aa94463bdbf5e683, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x

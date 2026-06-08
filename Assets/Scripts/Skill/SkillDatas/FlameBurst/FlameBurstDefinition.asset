@@ -1,0 +1,131 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2f389d9ad39f4e9ca8562e68a1768123, type: 3}
+  m_Name: FlameBurstDefinition
+  m_EditorClassIdentifier: Assembly-CSharp::SkillDefinitionSO
+  skillId: 7
+  icon: {fileID: 53614598965328666, guid: c5ce589e1d2a645969a90ddc0d8c2211, type: 3}
+  iconColor: {r: 1, g: 0.3529412, b: 0.078431375, a: 1}
+  displayName:
+    tableKey: Skill_7
+    key: skill.flame_burst.name
+    arguments: []
+  acquirePresentation:
+    presentationType: 0
+    title:
+      tableKey: Skill_7
+      key: skill.flame_burst.acquire.title
+      arguments: []
+    description:
+      tableKey: Skill_7
+      key: skill.flame_burst.acquire.description
+      arguments: []
+    highlightValue: 
+  levelRequirements: []
+  statDisplays:
+  - statType: 1
+    statName:
+      tableKey: SkillStat
+      key: skill_stat.attack_power
+      arguments: []
+    value:
+      format: 0
+      value: 80
+      decimalPlaces: 0
+  - statType: 4
+    statName:
+      tableKey: SkillStat
+      key: skill_stat.cooldown
+      arguments: []
+    value:
+      format: 4
+      value: 4
+      decimalPlaces: 1
+  - statType: 5
+    statName:
+      tableKey: SkillStat
+      key: skill_stat.fire_count
+      arguments: []
+    value:
+      format: 5
+      value: 4
+      decimalPlaces: 0
+  - statType: 8
+    statName:
+      tableKey: SkillStat
+      key: skill_stat.range
+      arguments: []
+    value:
+      format: 2
+      value: 100
+      decimalPlaces: 0
+  milestones:
+  - unlockLevel: 1
+    description:
+      tableKey: Skill_7
+      key: skill.flame_burst.milestone.1
+      arguments: []
+    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+  - unlockLevel: 2
+    description:
+      tableKey: Skill_7
+      key: skill.flame_burst.milestone.2
+      arguments: []
+    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+  - unlockLevel: 3
+    description:
+      tableKey: Skill_7
+      key: skill.flame_burst.milestone.3
+      arguments: []
+    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+  - unlockLevel: 4
+    description:
+      tableKey: Skill_7
+      key: skill.flame_burst.milestone.4
+      arguments: []
+    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+  - unlockLevel: 5
+    description:
+      tableKey: Skill_7
+      key: skill.flame_burst.milestone.5
+      arguments: []
+    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+  - unlockLevel: 6
+    description:
+      tableKey: Skill_7
+      key: skill.flame_burst.milestone.6
+      arguments: []
+    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+  - unlockLevel: 7
+    description:
+      tableKey: Skill_7
+      key: skill.flame_burst.milestone.7
+      arguments: []
+    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+  - unlockLevel: 8
+    description:
+      tableKey: Skill_7
+      key: skill.flame_burst.milestone.8
+      arguments: []
+    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+  - unlockLevel: 9
+    description:
+      tableKey: Skill_7
+      key: skill.flame_burst.milestone.9
+      arguments: []
+    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+  - unlockLevel: 10
+    description:
+      tableKey: Skill_7
+      key: skill.flame_burst.milestone.10
+      arguments: []
+    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}

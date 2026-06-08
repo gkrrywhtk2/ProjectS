@@ -1,0 +1,318 @@
+using System.Collections;
+using UnityEngine;
+
+public class FlameBurstRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkillPermanentEffectReceiver
+{
+    [Header("Skill")]
+    [SerializeField] private int skillId = 7;
+    [SerializeField] private bool isActive;
+    [SerializeField] private GameStateManager gameStateManager;
+    [SerializeField] private FlameBurstTraitDatabase traitDatabase = new();
+
+    [Header("Fire References")]
+    [SerializeField] private GameObject flameBurstPrefab;
+    [SerializeField] private BulletsPolling bulletsPolling;
+    [SerializeField] private Transform muzzle;
+    [SerializeField] private Transform ownerRoot;
+    [SerializeField] private HeroFinalStatus heroFinalStatus;
+
+    [Header("Base Stats")]
+    [SerializeField] private int initialPoolSize = 6;
+    [SerializeField] private float attackCoefficient = 80f;
+    [SerializeField] private bool canCritical = true;
+    [SerializeField] private float baseCooldown = 4f;
+    [SerializeField, Min(1)] private int baseAttackCount = 4;
+    [SerializeField] private float burstInterval = 0.15f;
+    [SerializeField] private float activeDuration = 0.45f;
+    [SerializeField] private LayerMask targetLayers;
+
+    [Header("Effect Placement")]
+    [SerializeField] private Vector3 localSpawnPosition = new(0.07f, 3.46f, 0f);
+    [SerializeField] private Vector3 localSpawnEulerAngles;
+    [SerializeField] private Vector3 localSpawnScale = new(0.7f, 0.7f, 0.7f);
+
+    [Header("Runtime Stats")]
+    [SerializeField] private int attackCountBonus;
+    [SerializeField] private float attackPowerBonusPercent;
+    [SerializeField] private float rangeBonusPercent;
+    [SerializeField] private float permanentFinalDamageBonusPercent;
+
+    Coroutine burstRoutine;
+    float cooldownTimer;
+
+    public int SkillId => skillId;
+    public bool IsActive => isActive;
+    public bool IsSkillRunning => burstRoutine != null;
+    public float CooldownDuration => FinalCooldown;
+    public float CooldownRemaining => Mathf.Max(0f, cooldownTimer);
+    public FlameBurstTraitDatabase TraitDatabase => traitDatabase;
+
+    public float AttackPowerMultiplier =>
+        1f + ((attackPowerBonusPercent + permanentFinalDamageBonusPercent) / 100f);
+
+    public float RangeMultiplier => 1f + (rangeBonusPercent / 100f);
+    public float FinalCooldown => Mathf.Max(0.05f, baseCooldown / GetAttackSpeedMultiplier());
+    public int FinalAttackCount => Mathf.Max(1, baseAttackCount + attackCountBonus);
+
+    void Awake()
+    {
+        CacheReferences();
+        DeactivatePreplacedFlameBurstInstances();
+
+        if (gameStateManager == null)
+        {
+            gameStateManager = FindFirstObjectByType<GameStateManager>();
+        }
+    }
+
+    void Update()
+    {
+        if (!CanRun())
+        {
+            return;
+        }
+
+        if (flameBurstPrefab == null || bulletsPolling == null)
+        {
+            return;
+        }
+
+        cooldownTimer -= Time.deltaTime;
+        if (cooldownTimer > 0f || burstRoutine != null)
+        {
+            return;
+        }
+
+        burstRoutine = StartCoroutine(FireBurstRoutine());
+    }
+
+    public void SetActive(bool value)
+    {
+        isActive = value;
+        if (!isActive)
+        {
+            cooldownTimer = 0f;
+            StopBurstRoutine();
+        }
+    }
+
+    public bool CanUpgradeTrait(SkillTraitState skillTraitState, int traitId, int nextLevel)
+    {
+        if (traitDatabase == null)
+        {
+            Debug.LogWarning("[FlameBurstRuntimeManager] Trait database is missing.", this);
+            return false;
+        }
+
+        return traitDatabase.CanUpgradeTrait(skillTraitState, traitId, nextLevel);
+    }
+
+    public bool TryGetTraitPresentation(int traitId, int level, out TraitPresentationData presentation)
+    {
+        presentation = default;
+
+        if (traitDatabase == null)
+        {
+            Debug.LogWarning("[FlameBurstRuntimeManager] Trait database is missing.", this);
+            return false;
+        }
+
+        FlameBurstTraitLevelEffectSO effect = traitDatabase.FindEffect(traitId, level);
+        if (effect == null)
+        {
+            return false;
+        }
+
+        presentation = effect.Presentation;
+        return true;
+    }
+
+    public void ApplyTraitEffect(int traitId, int level)
+    {
+        if (traitDatabase == null)
+        {
+            Debug.LogWarning("[FlameBurstRuntimeManager] Trait database is missing.", this);
+            return;
+        }
+
+        FlameBurstTraitLevelEffectSO effect = traitDatabase.FindEffect(traitId, level);
+        if (effect == null)
+        {
+            Debug.LogWarning(
+                $"[FlameBurstRuntimeManager] Missing trait effect. traitId: {traitId}, level: {level}",
+                this);
+            return;
+        }
+
+        attackCountBonus += effect.AttackCountBonus;
+        attackPowerBonusPercent += effect.AttackPowerBonusPercent;
+        rangeBonusPercent += effect.RangeBonusPercent;
+    }
+
+    public void ResetRuntimeValues()
+    {
+        attackCountBonus = 0;
+        attackPowerBonusPercent = 0f;
+        rangeBonusPercent = 0f;
+        cooldownTimer = 0f;
+        StopBurstRoutine();
+    }
+
+    public void ResetPermanentEffects()
+    {
+        permanentFinalDamageBonusPercent = 0f;
+    }
+
+    public void AddPermanentFinalDamageBonusPercent(float percent)
+    {
+        permanentFinalDamageBonusPercent += percent;
+    }
+
+    IEnumerator FireBurstRoutine()
+    {
+        int attackCount = FinalAttackCount;
+        for (int index = 0; index < attackCount; index++)
+        {
+            FireOnce();
+            if (index < attackCount - 1)
+            {
+                yield return new WaitForSeconds(burstInterval);
+            }
+        }
+
+        cooldownTimer = FinalCooldown;
+        burstRoutine = null;
+    }
+
+    void FireOnce()
+    {
+        Transform effectOwnerRoot = ownerRoot != null ? ownerRoot : transform.root;
+
+        DamageContext damageContext = DamageCalculator.Build(
+            skillId,
+            heroFinalStatus,
+            effectOwnerRoot,
+            attackCoefficient,
+            canCritical,
+            AttackPowerMultiplier);
+
+        FlameBurstRuntimeData runtimeData = new(
+            activeDuration,
+            RangeMultiplier,
+            targetLayers);
+
+        FlameBurstSpawnContext spawnContext = new(
+            flameBurstPrefab,
+            damageContext,
+            runtimeData,
+            GetSpawnWorldPosition(),
+            GetSpawnWorldRotation(),
+            localSpawnScale,
+            effectOwnerRoot);
+
+        bulletsPolling.SpawnFlameBurst(initialPoolSize, spawnContext);
+    }
+
+    Vector3 GetSpawnWorldPosition()
+    {
+        Transform spawnReference = muzzle != null ? muzzle : transform;
+        return spawnReference.TransformPoint(localSpawnPosition);
+    }
+
+    Quaternion GetSpawnWorldRotation()
+    {
+        Transform spawnReference = muzzle != null ? muzzle : transform;
+        return spawnReference.rotation * Quaternion.Euler(localSpawnEulerAngles);
+    }
+
+    bool CanRun()
+    {
+        return isActive && (gameStateManager == null || gameStateManager.IsPlaying);
+    }
+
+    float GetAttackSpeedMultiplier()
+    {
+        return heroFinalStatus != null ? heroFinalStatus.AttackSpeedMultiplier : 1f;
+    }
+
+    void StopBurstRoutine()
+    {
+        if (burstRoutine == null)
+        {
+            return;
+        }
+
+        StopCoroutine(burstRoutine);
+        burstRoutine = null;
+    }
+
+    void Reset()
+    {
+        CacheReferences();
+        SetDefaultTargetLayers();
+    }
+
+    void OnValidate()
+    {
+        skillId = Mathf.Max(0, skillId);
+        initialPoolSize = Mathf.Max(0, initialPoolSize);
+        attackCoefficient = Mathf.Max(0f, attackCoefficient);
+        baseCooldown = Mathf.Max(0.05f, baseCooldown);
+        baseAttackCount = Mathf.Max(1, baseAttackCount);
+        burstInterval = Mathf.Max(0.01f, burstInterval);
+        activeDuration = Mathf.Max(0.01f, activeDuration);
+        localSpawnScale.x = Mathf.Max(0.01f, localSpawnScale.x);
+        localSpawnScale.y = Mathf.Max(0.01f, localSpawnScale.y);
+        localSpawnScale.z = Mathf.Max(0.01f, localSpawnScale.z);
+        SetDefaultTargetLayers();
+    }
+
+    void CacheReferences()
+    {
+        if (bulletsPolling == null)
+        {
+            bulletsPolling = FindFirstObjectByType<BulletsPolling>();
+        }
+
+        if (heroFinalStatus == null)
+        {
+            heroFinalStatus = GetComponentInParent<HeroFinalStatus>();
+        }
+
+        if (heroFinalStatus == null)
+        {
+            heroFinalStatus = FindFirstObjectByType<HeroFinalStatus>();
+        }
+
+        if (muzzle == null)
+        {
+            muzzle = transform;
+        }
+    }
+
+    void SetDefaultTargetLayers()
+    {
+        if (targetLayers.value != 0 && targetLayers.value != -1)
+        {
+            return;
+        }
+
+        int monsterLayer = LayerMask.NameToLayer("Monster");
+        if (monsterLayer < 0)
+        {
+            return;
+        }
+
+        targetLayers = 1 << monsterLayer;
+    }
+
+    void DeactivatePreplacedFlameBurstInstances()
+    {
+        Transform effectParent = muzzle != null ? muzzle : transform;
+        FlameBurst[] preplacedFlameBursts = effectParent.GetComponentsInChildren<FlameBurst>(true);
+        foreach (FlameBurst preplacedFlameBurst in preplacedFlameBursts)
+        {
+            preplacedFlameBurst.gameObject.SetActive(false);
+        }
+    }
+}
