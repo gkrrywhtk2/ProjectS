@@ -111,7 +111,7 @@ public class NormalBullet : MonoBehaviour
 
         remainingPenetration--;
 
-        if (remainingPenetration > 0)
+        if (remainingPenetration >= 0)
         {
             return;
         }

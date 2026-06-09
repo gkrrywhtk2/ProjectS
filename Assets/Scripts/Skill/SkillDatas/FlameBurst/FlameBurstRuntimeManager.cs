@@ -1,7 +1,7 @@
 using System.Collections;
 using UnityEngine;
 
-public class FlameBurstRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkillPermanentEffectReceiver
+public class FlameBurstRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkillPermanentEffectReceiver, ISkillStatDisplayProvider
 {
     [Header("Skill")]
     [SerializeField] private int skillId = 7;
@@ -156,6 +156,31 @@ public class FlameBurstRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISk
         rangeBonusPercent = 0f;
         cooldownTimer = 0f;
         StopBurstRoutine();
+    }
+
+    public bool TryGetSkillStatValue(SkillStatType statType, out SkillStatValueData valueData)
+    {
+        switch (statType)
+        {
+            case SkillStatType.AttackPower:
+                valueData = new SkillStatValueData(SkillStatValueFormat.Number, attackCoefficient * AttackPowerMultiplier);
+                return true;
+            case SkillStatType.Cooldown:
+                valueData = new SkillStatValueData(SkillStatValueFormat.Seconds, baseCooldown, 1);
+                return true;
+            case SkillStatType.FireCount:
+                valueData = new SkillStatValueData(SkillStatValueFormat.Count, FinalAttackCount);
+                return true;
+            case SkillStatType.Duration:
+                valueData = new SkillStatValueData(SkillStatValueFormat.Seconds, activeDuration, 1);
+                return true;
+            case SkillStatType.Range:
+                valueData = new SkillStatValueData(SkillStatValueFormat.Percent, RangeMultiplier * 100f);
+                return true;
+            default:
+                valueData = default;
+                return false;
+        }
     }
 
     public void ResetPermanentEffects()

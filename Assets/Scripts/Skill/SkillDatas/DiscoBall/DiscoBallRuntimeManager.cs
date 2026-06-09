@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class DiscoBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkillPermanentEffectReceiver
+public class DiscoBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkillPermanentEffectReceiver, ISkillStatDisplayProvider
 {
     [Header("Skill")]
     [SerializeField] private int skillId = 1;
@@ -157,6 +157,31 @@ public class DiscoBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISki
         fireCountBonus = 0;
         lifeTimeBonus = 0f;
         cooldownTimer = 0f;
+    }
+
+    public bool TryGetSkillStatValue(SkillStatType statType, out SkillStatValueData valueData)
+    {
+        switch (statType)
+        {
+            case SkillStatType.AttackPower:
+                valueData = new SkillStatValueData(SkillStatValueFormat.Number, attackCoefficient * AttackPowerMultiplier);
+                return true;
+            case SkillStatType.Cooldown:
+                valueData = new SkillStatValueData(SkillStatValueFormat.Seconds, baseCooldown, 1);
+                return true;
+            case SkillStatType.Duration:
+                valueData = new SkillStatValueData(SkillStatValueFormat.Seconds, FinalLifeTime, 1);
+                return true;
+            case SkillStatType.FireCount:
+                valueData = new SkillStatValueData(SkillStatValueFormat.Count, FinalFireCount);
+                return true;
+            case SkillStatType.ProjectileSpeed:
+                valueData = new SkillStatValueData(SkillStatValueFormat.Number, projectileSpeed, 1);
+                return true;
+            default:
+                valueData = default;
+                return false;
+        }
     }
 
     public void ResetPermanentEffects()

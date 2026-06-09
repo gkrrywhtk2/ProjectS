@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class BarrelRollRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkillPermanentEffectReceiver
+public class BarrelRollRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkillPermanentEffectReceiver, ISkillStatDisplayProvider
 {
     [Header("Skill")]
     [SerializeField] private int skillId = 8;
@@ -171,6 +171,34 @@ public class BarrelRollRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISk
         explosionDamageBonusPercent = 0f;
         slowSpeedReductionPercent = 0f;
         cooldownTimer = 0f;
+    }
+
+    public bool TryGetSkillStatValue(SkillStatType statType, out SkillStatValueData valueData)
+    {
+        switch (statType)
+        {
+            case SkillStatType.AttackPower:
+                valueData = new SkillStatValueData(SkillStatValueFormat.Number, contactAttackCoefficient * ContactAttackPowerMultiplier);
+                return true;
+            case SkillStatType.Cooldown:
+                valueData = new SkillStatValueData(SkillStatValueFormat.Seconds, baseCooldown, 1);
+                return true;
+            case SkillStatType.ProjectileSpeed:
+                valueData = new SkillStatValueData(SkillStatValueFormat.Number, projectileSpeed, 1);
+                return true;
+            case SkillStatType.Duration:
+                valueData = new SkillStatValueData(SkillStatValueFormat.Seconds, projectileLifeTime, 1);
+                return true;
+            case SkillStatType.DamageInterval:
+                valueData = new SkillStatValueData(SkillStatValueFormat.Seconds, damageTickInterval, 2);
+                return true;
+            case SkillStatType.Range:
+                valueData = new SkillStatValueData(SkillStatValueFormat.Number, explosionRadius, 1);
+                return true;
+            default:
+                valueData = default;
+                return false;
+        }
     }
 
     public void ResetPermanentEffects()

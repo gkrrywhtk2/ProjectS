@@ -71,6 +71,13 @@ public struct SkillStatValueData
     [SerializeField] private float value;
     [SerializeField, Min(0)] private int decimalPlaces;
 
+    public SkillStatValueData(SkillStatValueFormat format, float value, int decimalPlaces = 0)
+    {
+        this.format = format;
+        this.value = value;
+        this.decimalPlaces = Mathf.Max(0, decimalPlaces);
+    }
+
     public SkillStatValueFormat Format => format;
     public float Value => value;
     public int DecimalPlaces => decimalPlaces;
@@ -134,18 +141,17 @@ public class SkillDefinitionSO : ScriptableObject
 
     public int GetRequiredExpForLevel(int level, int fallbackRequiredExp)
     {
-        SkillLevelRequirement requirement = FindLevelRequirement(level);
-        return requirement.Level > 0
-            ? requirement.RequiredExp
-            : Mathf.Max(1, fallbackRequiredExp);
+        return GetUpgradeExpCostForLevel(level);
+    }
+
+    public int GetUpgradeExpCostForLevel(int level)
+    {
+        return Mathf.Max(0, level + 1) * 50;
     }
 
     public int GetUpgradeGoldCostForLevel(int level, int fallbackGoldCost)
     {
-        SkillLevelRequirement requirement = FindLevelRequirement(level);
-        return requirement.Level > 0
-            ? requirement.UpgradeGoldCost
-            : Mathf.Max(0, fallbackGoldCost);
+        return Mathf.Max(0, level + 1) * 500;
     }
 
     void OnValidate()

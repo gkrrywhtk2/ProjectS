@@ -5,7 +5,6 @@ public class SkillPage : MonoBehaviour
 {
     [SerializeField] private SkillManager skillManager;
     [SerializeField] private SkillProgressManager skillProgressManager;
-    [SerializeField, Min(1)] private int fallbackRequiredExp = 100;
     [SerializeField, Min(0)] private int fallbackUpgradeGoldCost = 100;
     [SerializeField, Min(1)] private int fallbackMaxLevel = 10;
     [SerializeField] private SkillFrame skillFramePrefab;
@@ -42,6 +41,8 @@ public class SkillPage : MonoBehaviour
         UserSkillCollectionData userSkillCollectionData =
             skillProgressManager.EnsureLoaded(skillDefinitions);
 
+        skillProgressManager.ApplyUnlockedMilestoneEffects(skillDefinitions, skillManager);
+
         Dictionary<int, SkillProgressData> progressBySkillId = BuildProgressLookup(userSkillCollectionData);
 
         EnsureFrameCount(skillDefinitions.Count);
@@ -63,14 +64,15 @@ public class SkillPage : MonoBehaviour
             SkillDefinitionSO skillDefinition = skillDefinitions[index];
             progressBySkillId.TryGetValue(skillDefinition.SkillId, out SkillProgressData progressData);
 
-            int currentLevel = progressData != null ? progressData.level : 1;
-            int requiredExp = skillDefinition.GetRequiredExpForLevel(currentLevel, fallbackRequiredExp);
+            int currentLevel = progressData != null ? Mathf.Max(0, progressData.level) : 0;
+            int requiredExp = skillDefinition.GetUpgradeExpCostForLevel(currentLevel);
             int upgradeGoldCost = skillDefinition.GetUpgradeGoldCostForLevel(currentLevel, fallbackUpgradeGoldCost);
             int maxLevel = Mathf.Max(fallbackMaxLevel, skillDefinition.MaxPermanentLevel);
 
             frame.Refresh(new SkillFrameViewData(
                 skillDefinition,
                 progressData,
+                FindStatDisplayProvider(skillDefinition.SkillId),
                 requiredExp,
                 upgradeGoldCost,
                 maxLevel));
@@ -139,6 +141,26 @@ public class SkillPage : MonoBehaviour
         }
 
         return progressBySkillId;
+    }
+
+    ISkillStatDisplayProvider FindStatDisplayProvider(int skillId)
+    {
+        if (skillManager == null)
+        {
+            return null;
+        }
+
+        foreach (SkillManager.RuntimeSkillSlot slot in skillManager.RuntimeSkillSlots)
+        {
+            if (slot == null || slot.SkillId != skillId)
+            {
+                continue;
+            }
+
+            return slot.RuntimeManagerComponent as ISkillStatDisplayProvider;
+        }
+
+        return null;
     }
 
     void EnsureSkillProgressManager()

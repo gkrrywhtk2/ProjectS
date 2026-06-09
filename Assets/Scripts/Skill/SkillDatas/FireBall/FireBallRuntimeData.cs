@@ -21,7 +21,7 @@ public readonly struct FireBallRuntimeData
     {
         Speed = Mathf.Max(0f, speed);
         LifeTime = Mathf.Max(0f, lifeTime);
-        Penetration = Mathf.Max(1, penetration);
+        Penetration = Mathf.Max(0, penetration);
         ExplosionRadius = Mathf.Max(0.01f, explosionRadius);
         ExplosionLifeTime = Mathf.Max(0.01f, explosionLifeTime);
         ExplosionInitialPoolSize = Mathf.Max(0, explosionInitialPoolSize);

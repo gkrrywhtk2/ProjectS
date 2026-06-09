@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class ElectroShockRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkillPermanentEffectReceiver
+public class ElectroShockRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkillPermanentEffectReceiver, ISkillStatDisplayProvider
 {
     [Header("Skill")]
     [SerializeField] private int skillId = 2;
@@ -170,6 +170,28 @@ public class ElectroShockRuntimeManager : MonoBehaviour, ISkillRuntimeManager, I
         activeDurationBonus = 0f;
         damageIntervalReductionPercent = 0f;
         cooldownTimer = 0f;
+    }
+
+    public bool TryGetSkillStatValue(SkillStatType statType, out SkillStatValueData valueData)
+    {
+        switch (statType)
+        {
+            case SkillStatType.AttackPower:
+                valueData = new SkillStatValueData(SkillStatValueFormat.Number, attackCoefficient * AttackPowerMultiplier);
+                return true;
+            case SkillStatType.Cooldown:
+                valueData = new SkillStatValueData(SkillStatValueFormat.Seconds, GetTraitAdjustedCooldown(), 1);
+                return true;
+            case SkillStatType.Duration:
+                valueData = new SkillStatValueData(SkillStatValueFormat.Seconds, FinalActiveDuration, 1);
+                return true;
+            case SkillStatType.DamageInterval:
+                valueData = new SkillStatValueData(SkillStatValueFormat.Seconds, FinalDamageInterval, 2);
+                return true;
+            default:
+                valueData = default;
+                return false;
+        }
     }
 
     public void ResetPermanentEffects()

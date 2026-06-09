@@ -1,7 +1,7 @@
 using System.Collections;
 using UnityEngine;
 
-public class FireBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkillPermanentEffectReceiver
+public class FireBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkillPermanentEffectReceiver, ISkillStatDisplayProvider
 {
     [Header("Skill")]
     [SerializeField] private int skillId = 3;
@@ -30,7 +30,7 @@ public class FireBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkil
     [Header("Projectile Stats")]
     [SerializeField] private float projectileSpeed = 10f;
     [SerializeField] private float projectileLifeTime = 3f;
-    [SerializeField] private int penetration = 1;
+    [SerializeField] private int penetration = 0;
     [SerializeField] private float explosionRadius = 1.5f;
     [SerializeField] private float explosionLifeTime = 0.6f;
     [SerializeField] private LayerMask targetLayers;
@@ -175,6 +175,34 @@ public class FireBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkil
         }
     }
 
+    public bool TryGetSkillStatValue(SkillStatType statType, out SkillStatValueData valueData)
+    {
+        switch (statType)
+        {
+            case SkillStatType.AttackPower:
+                valueData = new SkillStatValueData(SkillStatValueFormat.Number, attackCoefficient * AttackPowerMultiplier);
+                return true;
+            case SkillStatType.Penetration:
+                valueData = new SkillStatValueData(SkillStatValueFormat.Count, penetration);
+                return true;
+            case SkillStatType.Cooldown:
+                valueData = new SkillStatValueData(SkillStatValueFormat.Seconds, baseCooldown, 1);
+                return true;
+            case SkillStatType.FireCount:
+                valueData = new SkillStatValueData(SkillStatValueFormat.Count, FinalFireCount);
+                return true;
+            case SkillStatType.ProjectileSpeed:
+                valueData = new SkillStatValueData(SkillStatValueFormat.Number, projectileSpeed, 1);
+                return true;
+            case SkillStatType.Range:
+                valueData = new SkillStatValueData(SkillStatValueFormat.Number, FinalExplosionRadius, 1);
+                return true;
+            default:
+                valueData = default;
+                return false;
+        }
+    }
+
     public void ResetPermanentEffects()
     {
         permanentFinalDamageBonusPercent = 0f;
@@ -278,7 +306,7 @@ public class FireBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkil
         fireInterval = Mathf.Max(0.01f, fireInterval);
         projectileSpeed = Mathf.Max(0f, projectileSpeed);
         projectileLifeTime = Mathf.Max(0.01f, projectileLifeTime);
-        penetration = Mathf.Max(1, penetration);
+        penetration = Mathf.Max(0, penetration);
         explosionRadius = Mathf.Max(0.01f, explosionRadius);
         explosionLifeTime = Mathf.Max(0.01f, explosionLifeTime);
         SetDefaultTargetLayers();

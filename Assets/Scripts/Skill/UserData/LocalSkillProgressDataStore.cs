@@ -5,6 +5,7 @@ using UnityEngine;
 public class LocalSkillProgressDataStore : ISkillProgressDataStore
 {
     const string FileName = "skill_progress.json";
+    const int CurrentSchemaVersion = 2;
 
     public string FilePath => Path.Combine(GetSaveDirectoryPath(), FileName);
 
@@ -54,10 +55,13 @@ public class LocalSkillProgressDataStore : ISkillProgressDataStore
             data = CreateDefaultData();
         }
 
-        if (data.schemaVersion <= 0)
+        int loadedSchemaVersion = data.schemaVersion;
+        if (loadedSchemaVersion <= 0)
         {
-            data.schemaVersion = 1;
+            loadedSchemaVersion = 1;
         }
+
+        data.schemaVersion = CurrentSchemaVersion;
 
         if (data.skills == null)
         {
@@ -72,7 +76,12 @@ public class LocalSkillProgressDataStore : ISkillProgressDataStore
             }
 
             skill.skillId = Mathf.Max(0, skill.skillId);
-            skill.level = Mathf.Max(1, skill.level);
+            if (loadedSchemaVersion < CurrentSchemaVersion)
+            {
+                skill.level--;
+            }
+
+            skill.level = Mathf.Max(0, skill.level);
             skill.exp = Mathf.Max(0, skill.exp);
         }
 

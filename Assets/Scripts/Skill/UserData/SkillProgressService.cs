@@ -215,7 +215,7 @@ public class SkillProgressService
         {
             skillId = Mathf.Max(0, skillId),
             isOwned = false,
-            level = 1,
+            level = 0,
             exp = 0
         };
     }

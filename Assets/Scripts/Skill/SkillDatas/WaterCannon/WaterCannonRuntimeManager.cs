@@ -1,7 +1,7 @@
 using System.Collections;
 using UnityEngine;
 
-public class WaterCannonRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkillPermanentEffectReceiver
+public class WaterCannonRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkillPermanentEffectReceiver, ISkillStatDisplayProvider
 {
     [Header("Skill")]
     [SerializeField] private int skillId = 6;
@@ -51,6 +51,9 @@ public class WaterCannonRuntimeManager : MonoBehaviour, ISkillRuntimeManager, IS
 
     public float FinalCooldown =>
         Mathf.Max(0.05f, baseCooldown * (1f - cooldownReductionPercent / 100f) / GetAttackSpeedMultiplier());
+
+    float SkillCooldown =>
+        Mathf.Max(0.05f, baseCooldown * (1f - cooldownReductionPercent / 100f));
 
     public int FinalFireCount =>
         Mathf.Max(1, baseFireCount + fireCountBonus);
@@ -156,6 +159,31 @@ public class WaterCannonRuntimeManager : MonoBehaviour, ISkillRuntimeManager, IS
         fireCountBonus = 0;
         cooldownTimer = 0f;
         StopBurstRoutine();
+    }
+
+    public bool TryGetSkillStatValue(SkillStatType statType, out SkillStatValueData valueData)
+    {
+        switch (statType)
+        {
+            case SkillStatType.AttackPower:
+                valueData = new SkillStatValueData(SkillStatValueFormat.Number, attackCoefficient * AttackPowerMultiplier);
+                return true;
+            case SkillStatType.Cooldown:
+                valueData = new SkillStatValueData(SkillStatValueFormat.Seconds, SkillCooldown, 1);
+                return true;
+            case SkillStatType.FireCount:
+                valueData = new SkillStatValueData(SkillStatValueFormat.Count, FinalFireCount);
+                return true;
+            case SkillStatType.ProjectileSpeed:
+                valueData = new SkillStatValueData(SkillStatValueFormat.Number, projectileSpeed, 1);
+                return true;
+            case SkillStatType.Duration:
+                valueData = new SkillStatValueData(SkillStatValueFormat.Seconds, projectileLifeTime, 1);
+                return true;
+            default:
+                valueData = default;
+                return false;
+        }
     }
 
     public void ResetPermanentEffects()

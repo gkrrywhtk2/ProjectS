@@ -11,7 +11,7 @@ public readonly struct NormalBulletRuntimeData
     {
         Speed = Mathf.Max(0f, speed);
         LifeTime = Mathf.Max(0f, lifeTime);
-        Penetration = Mathf.Max(1, penetration);
+        Penetration = Mathf.Max(0, penetration);
         TargetLayers = targetLayers;
     }
 }

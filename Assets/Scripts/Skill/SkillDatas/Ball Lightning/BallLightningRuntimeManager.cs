@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class BallLightningRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkillPermanentEffectReceiver
+public class BallLightningRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkillPermanentEffectReceiver, ISkillStatDisplayProvider
 {
     [Header("Skill")]
     [SerializeField] private int skillId = 5;
@@ -24,7 +24,7 @@ public class BallLightningRuntimeManager : MonoBehaviour, ISkillRuntimeManager, 
     [Header("Projectile Stats")]
     [SerializeField] private float projectileSpeed = 6f;
     [SerializeField] private float projectileLifeTime = 4f;
-    [SerializeField] private int basePenetration = 1;
+    [SerializeField] private int basePenetration = 0;
     [SerializeField, Range(0f, 100f)] private float baseParalysisChancePercent = 20f;
     [SerializeField] private float paralysisDuration = 1.5f;
     [SerializeField] private LayerMask targetLayers;
@@ -155,6 +155,34 @@ public class BallLightningRuntimeManager : MonoBehaviour, ISkillRuntimeManager, 
         penetrationBonus = 0;
         paralysisChanceBonusPercent = 0f;
         cooldownTimer = 0f;
+    }
+
+    public bool TryGetSkillStatValue(SkillStatType statType, out SkillStatValueData valueData)
+    {
+        switch (statType)
+        {
+            case SkillStatType.Custom:
+                valueData = new SkillStatValueData(SkillStatValueFormat.Percent, FinalParalysisChance * 100f);
+                return true;
+            case SkillStatType.AttackPower:
+                valueData = new SkillStatValueData(SkillStatValueFormat.Number, attackCoefficient * AttackPowerMultiplier);
+                return true;
+            case SkillStatType.Penetration:
+                valueData = new SkillStatValueData(SkillStatValueFormat.Count, FinalPenetration);
+                return true;
+            case SkillStatType.Cooldown:
+                valueData = new SkillStatValueData(SkillStatValueFormat.Seconds, baseCooldown, 1);
+                return true;
+            case SkillStatType.Duration:
+                valueData = new SkillStatValueData(SkillStatValueFormat.Seconds, projectileLifeTime, 1);
+                return true;
+            case SkillStatType.ProjectileSpeed:
+                valueData = new SkillStatValueData(SkillStatValueFormat.Number, projectileSpeed, 1);
+                return true;
+            default:
+                valueData = default;
+                return false;
+        }
     }
 
     public void ResetPermanentEffects()

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class CorruptionBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkillPermanentEffectReceiver
+public class CorruptionBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkillPermanentEffectReceiver, ISkillStatDisplayProvider
 {
     [Header("Skill")]
     [SerializeField] private int skillId = 4;
@@ -62,6 +62,9 @@ public class CorruptionBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager,
 
     public float FinalCooldown =>
         Mathf.Max(0.05f, baseCooldown * (1f - cooldownReductionPercent / 100f) / GetAttackSpeedMultiplier());
+
+    float SkillCooldown =>
+        Mathf.Max(0.05f, baseCooldown * (1f - cooldownReductionPercent / 100f));
 
     public float FinalScaleMultiplier =>
         Mathf.Max(0.01f, baseScaleMultiplier * (1f + sizeBonusPercent / 100f));
@@ -172,6 +175,34 @@ public class CorruptionBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager,
         poisonDamageBonusPercent = 0f;
         poisonDurationBonus = 0f;
         cooldownTimer = 0f;
+    }
+
+    public bool TryGetSkillStatValue(SkillStatType statType, out SkillStatValueData valueData)
+    {
+        switch (statType)
+        {
+            case SkillStatType.AttackPower:
+                valueData = new SkillStatValueData(SkillStatValueFormat.Number, attackCoefficient * AttackPowerMultiplier);
+                return true;
+            case SkillStatType.Cooldown:
+                valueData = new SkillStatValueData(SkillStatValueFormat.Seconds, SkillCooldown, 1);
+                return true;
+            case SkillStatType.ProjectileSpeed:
+                valueData = new SkillStatValueData(SkillStatValueFormat.Number, projectileSpeed, 1);
+                return true;
+            case SkillStatType.Duration:
+                valueData = new SkillStatValueData(SkillStatValueFormat.Seconds, projectileLifeTime, 1);
+                return true;
+            case SkillStatType.DamageInterval:
+                valueData = new SkillStatValueData(SkillStatValueFormat.Seconds, damageTickInterval, 2);
+                return true;
+            case SkillStatType.Range:
+                valueData = new SkillStatValueData(SkillStatValueFormat.Number, FinalScaleMultiplier, 1);
+                return true;
+            default:
+                valueData = default;
+                return false;
+        }
     }
 
     public void ResetPermanentEffects()

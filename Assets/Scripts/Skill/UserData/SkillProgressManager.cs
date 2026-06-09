@@ -122,7 +122,7 @@ public class SkillProgressManager : MonoBehaviour
                 continue;
             }
 
-            ISkillRuntimeManager runtimeManager = skillManager.FindRuntimeManager(skillDefinition.SkillId);
+            ISkillRuntimeManager runtimeManager = FindRuntimeManager(skillManager, skillDefinition.SkillId);
             if (runtimeManager == null)
             {
                 continue;
@@ -152,11 +152,33 @@ public class SkillProgressManager : MonoBehaviour
                 continue;
             }
 
-            if (skillManager.FindRuntimeManager(skillDefinition.SkillId) is ISkillPermanentEffectReceiver receiver)
+            if (FindRuntimeManager(skillManager, skillDefinition.SkillId) is ISkillPermanentEffectReceiver receiver)
             {
                 receiver.ResetPermanentEffects();
             }
         }
+    }
+
+    static ISkillRuntimeManager FindRuntimeManager(SkillManager skillManager, int skillId)
+    {
+        if (skillManager == null)
+        {
+            return null;
+        }
+
+        foreach (SkillManager.RuntimeSkillSlot slot in skillManager.RuntimeSkillSlots)
+        {
+            if (slot == null || slot.SkillId != skillId)
+            {
+                continue;
+            }
+
+            return slot.TryGetRuntimeManager(out ISkillRuntimeManager runtimeManager)
+                ? runtimeManager
+                : null;
+        }
+
+        return null;
     }
 
     static SkillProgressData FindProgressData(UserSkillCollectionData data, int skillId)

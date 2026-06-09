@@ -44,7 +44,7 @@ public class SkillFrame : MonoBehaviour
 
         gameObject.SetActive(true);
 
-        int level = Mathf.Max(1, progressData.level);
+        int level = Mathf.Max(0, progressData.level);
         int requiredExp = Mathf.Max(1, viewData.RequiredExp);
         int exp = Mathf.Max(0, progressData.exp);
         bool isMaxLevel = level >= Mathf.Max(1, viewData.MaxLevel);

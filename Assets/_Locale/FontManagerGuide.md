@@ -9,7 +9,34 @@ Text translation and font switching are handled separately:
 - Text content is handled by Unity Localization string tables or code that calls `LocalizationSettings.StringDatabase`.
 - Font switching is handled by `LocalizedFontManager` and `UIFontRoleComponent`.
 
-## Current Font Roles
+## Font Switching Modes
+
+`LocalizedFontManager` supports two ways to change fonts.
+
+### Original Font Mappings
+
+Use this when every text that uses a specific TMP font should switch to another
+font for Korean or Japanese.
+
+In `LocalizedFontManager`, add an item to `Original Font Mappings`:
+
+- Source Font: the prefab/default TMP font to detect.
+- English Font: the font to use for English. This is usually the same as Source Font.
+- Korean Font: the font to use when the locale code starts with `ko`.
+- Japanese Font: the font to use when the locale code starts with `ja`.
+
+Example:
+
+- Source Font: `Sen_Line_s_Black SDF`
+- English Font: `Sen_Line_s_Black SDF`
+- Korean Font: `Cafe24Ssurround-v2`
+- Japanese Font: `NotoSansJP-ExtraBold SDF`
+
+The manager remembers each `TMP_Text` object's original font the first time it
+sees it. This lets the text switch from English to Korean to Japanese without
+losing which prefab/default font it came from.
+
+### Role Components
 
 `UIFontRoleComponent` supports two roles:
 
@@ -18,6 +45,8 @@ Text translation and font switching are handled separately:
 
 Only `TMP_Text` objects with `UIFontRoleComponent` are changed by the font manager.
 If a `TMP_Text` does not have `UIFontRoleComponent`, its font is left untouched.
+This role-based font is applied after original-font mappings, so it can override
+the mapping for specific texts.
 
 ## Scene Setup
 
@@ -32,13 +61,14 @@ In the inspector, assign six TMP font assets:
 - Japanese Title
 - Japanese Desc
 
-For each text that should change font:
+For role-based text that should change font:
 
 1. Keep or add its `TMP_Text` / `TextMeshProUGUI` component.
 2. Add `UIFontRoleComponent`.
 3. Set the role to `Title` or `Desc`.
 
-Texts without `UIFontRoleComponent` are ignored on purpose.
+Texts without `UIFontRoleComponent` can still be changed by `Original Font Mappings`
+when their original TMP font matches a mapping source font.
 
 ## Runtime Behavior
 
@@ -95,6 +125,14 @@ With the current simple structure, adding a new language requires code changes:
 3. Assign the new fonts in the inspector.
 
 If many more languages or font roles are added later, consider replacing the hardcoded fields with a `UIFontSet` ScriptableObject or a Localization Asset Table.
+
+## Adding A New Font Mapping
+
+To add another source font such as `Sen_Line_s_Orange SDF`:
+
+1. Add a new item to `Original Font Mappings`.
+2. Assign the source, English, Korean, and Japanese TMP font assets.
+3. No code change is needed.
 
 ## Adding A New Font Role
 

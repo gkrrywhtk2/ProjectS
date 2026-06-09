@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class NormalBulletRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkillPermanentEffectReceiver
+public class NormalBulletRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkillPermanentEffectReceiver, ISkillStatDisplayProvider
 {
     [Header("Skill")]
     [SerializeField] private int skillId = 0;
@@ -27,7 +27,7 @@ public class NormalBulletRuntimeManager : MonoBehaviour, ISkillRuntimeManager, I
     [Header("Projectile Stats")]
     [SerializeField] private float projectileSpeed = 12f;
     [SerializeField] private float projectileLifeTime = 3f;
-    [SerializeField] private int penetration = 1;
+    [SerializeField] private int penetration = 0;
     [SerializeField] private float projectileRotationSpeed = 720f;
     [SerializeField] private LayerMask targetLayers = ~0;
 
@@ -58,7 +58,7 @@ public class NormalBulletRuntimeManager : MonoBehaviour, ISkillRuntimeManager, I
         Mathf.Max(1, baseFireCount + fireCountBonus);
     
     public int FinalPenetration =>
-    Mathf.Max(1, penetration + penetrationBonus);
+    Mathf.Max(0, penetration + penetrationBonus);
 
     private float GetTraitAdjustedCooldown()
     {
@@ -179,6 +179,31 @@ public class NormalBulletRuntimeManager : MonoBehaviour, ISkillRuntimeManager, I
         cooldownTimer = 0f;
     }
 
+    public bool TryGetSkillStatValue(SkillStatType statType, out SkillStatValueData valueData)
+    {
+        switch (statType)
+        {
+            case SkillStatType.AttackPower:
+                valueData = new SkillStatValueData(SkillStatValueFormat.Number, attackCoefficient * AttackPowerMultiplier);
+                return true;
+            case SkillStatType.Penetration:
+                valueData = new SkillStatValueData(SkillStatValueFormat.Count, FinalPenetration);
+                return true;
+            case SkillStatType.Cooldown:
+                valueData = new SkillStatValueData(SkillStatValueFormat.Seconds, GetTraitAdjustedCooldown(), 1);
+                return true;
+            case SkillStatType.FireCount:
+                valueData = new SkillStatValueData(SkillStatValueFormat.Count, FinalFireCount);
+                return true;
+            case SkillStatType.ProjectileSpeed:
+                valueData = new SkillStatValueData(SkillStatValueFormat.Number, projectileSpeed, 1);
+                return true;
+            default:
+                valueData = default;
+                return false;
+        }
+    }
+
     public void ResetPermanentEffects()
     {
         permanentFinalDamageBonusPercent = 0f;
@@ -265,7 +290,7 @@ public class NormalBulletRuntimeManager : MonoBehaviour, ISkillRuntimeManager, I
         spreadAngleStep = Mathf.Max(0f, spreadAngleStep);
         projectileSpeed = Mathf.Max(0f, projectileSpeed);
         projectileLifeTime = Mathf.Max(0f, projectileLifeTime);
-        penetration = Mathf.Max(1, penetration);
+        penetration = Mathf.Max(0, penetration);
     }
 
     void CacheReferences()

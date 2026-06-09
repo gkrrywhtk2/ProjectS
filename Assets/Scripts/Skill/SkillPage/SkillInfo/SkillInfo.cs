@@ -15,10 +15,36 @@ public class SkillInfo : MonoBehaviour
     public Image skillIcon_small;
     public Image skillBorder_small;
     public TMP_Text gold_Value;
+    public TMP_Text exp_Value;
     public Button upgradeButton;
+    [SerializeField] private CurrencyManager currencyManager;
+
+    SkillFrameViewData currentViewData;
+    bool hasCurrentViewData;
+
+    void Awake()
+    {
+        CacheCurrencyManager();
+    }
+
+    void OnEnable()
+    {
+        CacheCurrencyManager();
+        SubscribeCurrencyEvents();
+        RefreshGoldValue();
+        RefreshExpValue();
+    }
+
+    void OnDisable()
+    {
+        UnsubscribeCurrencyEvents();
+    }
 
     public void Refresh(SkillFrameViewData viewData)
     {
+        currentViewData = viewData;
+        hasCurrentViewData = true;
+
         SkillDefinitionSO skillDefinition = viewData.SkillDefinition;
         SkillProgressData progressData = viewData.ProgressData;
         if (skillDefinition == null || progressData == null)
@@ -26,7 +52,7 @@ public class SkillInfo : MonoBehaviour
             return;
         }
 
-        int currentLevel = Mathf.Max(1, progressData.level);
+        int currentLevel = Mathf.Max(0, progressData.level);
 
         if (skill_Name != null)
         {
@@ -65,14 +91,55 @@ public class SkillInfo : MonoBehaviour
 
         if (gold_Value != null)
         {
-            gold_Value.text = viewData.UpgradeGoldCost.ToString();
+            RefreshGoldValue();
         }
 
-        RefreshStats(skillDefinition);
+        if (exp_Value != null)
+        {
+            RefreshExpValue();
+        }
+
+        RefreshStats(skillDefinition, viewData.StatDisplayProvider);
         RefreshMilestones(skillDefinition, currentLevel);
     }
 
-    void RefreshStats(SkillDefinitionSO skillDefinition)
+    void RefreshGoldValue()
+    {
+        if (gold_Value == null || !hasCurrentViewData)
+        {
+            return;
+        }
+
+        CacheCurrencyManager();
+        SubscribeCurrencyEvents();
+
+        int currentGold = currencyManager != null ? currencyManager.Gold : 0;
+        int requiredGold = Mathf.Max(0, currentViewData.UpgradeGoldCost);
+        string color = currentGold >= requiredGold ? "green" : "red";
+        gold_Value.text = $"<color={color}>{currentGold}</color> / {requiredGold}";
+    }
+
+    void RefreshExpValue()
+    {
+        if (exp_Value == null || !hasCurrentViewData)
+        {
+            return;
+        }
+
+        int currentExp = currentViewData.ProgressData != null
+            ? Mathf.Max(0, currentViewData.ProgressData.exp)
+            : 0;
+        int requiredExp = Mathf.Max(1, currentViewData.RequiredExp);
+        string color = currentExp >= requiredExp ? "green" : "red";
+        exp_Value.text = $"<color={color}>{currentExp}</color> / {requiredExp}";
+    }
+
+    void HandleGoldChanged(int _)
+    {
+        RefreshGoldValue();
+    }
+
+    void RefreshStats(SkillDefinitionSO skillDefinition, ISkillStatDisplayProvider statDisplayProvider)
     {
         int dataCount = skillDefinition.StatDisplays != null ? skillDefinition.StatDisplays.Count : 0;
         int frameCount = skillStats != null ? skillStats.Length : 0;
@@ -93,9 +160,16 @@ public class SkillInfo : MonoBehaviour
             }
 
             SkillStatDisplayData statData = skillDefinition.StatDisplays[index];
+            SkillStatValueData valueData = statData.Value;
+            if (statDisplayProvider != null &&
+                statDisplayProvider.TryGetSkillStatValue(statData.StatType, out SkillStatValueData runtimeValue))
+            {
+                valueData = runtimeValue;
+            }
+
             skillStat.Refresh(
                 GetLocalizedString(statData.StatName),
-                FormatStatValue(statData.Value));
+                FormatStatValue(valueData));
         }
     }
 
@@ -186,5 +260,32 @@ public class SkillInfo : MonoBehaviour
     static string AddSign(float value, string valueText)
     {
         return value > 0f ? $"+{valueText}" : valueText;
+    }
+
+    void CacheCurrencyManager()
+    {
+        if (currencyManager == null)
+        {
+            currencyManager = FindFirstObjectByType<CurrencyManager>();
+        }
+    }
+
+    void SubscribeCurrencyEvents()
+    {
+        if (currencyManager == null)
+        {
+            return;
+        }
+
+        currencyManager.GoldChanged -= HandleGoldChanged;
+        currencyManager.GoldChanged += HandleGoldChanged;
+    }
+
+    void UnsubscribeCurrencyEvents()
+    {
+        if (currencyManager != null)
+        {
+            currencyManager.GoldChanged -= HandleGoldChanged;
+        }
     }
 }

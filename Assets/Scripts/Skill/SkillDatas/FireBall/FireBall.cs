@@ -107,7 +107,7 @@ public class FireBall : MonoBehaviour
         damageable.TakeDamage(directDamageContext);
         remainingPenetration--;
 
-        if (remainingPenetration <= 0)
+        if (remainingPenetration < 0)
         {
             ExplodeAndReturn();
         }
