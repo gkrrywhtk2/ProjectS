@@ -36,6 +36,7 @@ public class NormalBulletRuntimeManager : MonoBehaviour, ISkillRuntimeManager, I
     [SerializeField] private float cooldownReductionPercent;
     [SerializeField] private int fireCountBonus;
     [SerializeField] private int penetrationBonus;
+    [SerializeField] private float damageBonusPerPenetrationPercent;
     [SerializeField] private float permanentFinalDamageBonusPercent;
     [SerializeField] private int permanentPenetrationBonus;
     [SerializeField] private float permanentCooldownReductionPercent;
@@ -141,6 +142,7 @@ public class NormalBulletRuntimeManager : MonoBehaviour, ISkillRuntimeManager, I
         cooldownReductionPercent += effect.CooldownReductionPercent;
         fireCountBonus += effect.FireCountBonus;
         penetrationBonus += effect.PenetrationPlus;
+        damageBonusPerPenetrationPercent += effect.DamageBonusPerPenetrationPercent;
     }
 
     public bool CanUpgradeTrait(SkillTraitState skillTraitState, int traitId, int nextLevel)
@@ -180,6 +182,7 @@ public class NormalBulletRuntimeManager : MonoBehaviour, ISkillRuntimeManager, I
         cooldownReductionPercent = 0f;
         fireCountBonus = 0;
         penetrationBonus = 0;
+        damageBonusPerPenetrationPercent = 0f;
         cooldownTimer = 0f;
     }
 
@@ -259,6 +262,7 @@ public class NormalBulletRuntimeManager : MonoBehaviour, ISkillRuntimeManager, I
             projectileSpeed,
             projectileLifeTime,
             FinalPenetration,
+            damageBonusPerPenetrationPercent,
             targetLayers);
 
         for (int projectileIndex = 0; projectileIndex < fireCount; projectileIndex++)

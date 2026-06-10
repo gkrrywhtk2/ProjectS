@@ -76,7 +76,7 @@ public class DiscoBallTraitDatabase
 
         foreach (TraitNodeRequirement requirement in requirements)
         {
-            if (!skillTraitState.HasTraitLevelAtLeast(requirement.TraitId, requirement.Level))
+            if (!requirement.IsMet(skillTraitState))
             {
                 return false;
             }

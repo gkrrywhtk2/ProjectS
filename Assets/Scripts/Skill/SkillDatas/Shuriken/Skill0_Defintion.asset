@@ -77,7 +77,7 @@ MonoBehaviour:
       tableKey: Skill_0
       key: skill.normal_bullet.milestone.3
       arguments: []
-    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+    effect: {fileID: 11400000, guid: 11178349cf6f4fc0abcaf2a0e5b909a9, type: 2}
   - unlockLevel: 4
     description:
       tableKey: Skill_0
@@ -89,7 +89,7 @@ MonoBehaviour:
       tableKey: Skill_0
       key: skill.normal_bullet.milestone.5
       arguments: []
-    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+    effect: {fileID: 11400000, guid: 7fc580472fd74b3aa53815c7e48b6413, type: 2}
   - unlockLevel: 6
     description:
       tableKey: Skill_0
@@ -101,13 +101,13 @@ MonoBehaviour:
       tableKey: Skill_0
       key: skill.normal_bullet.milestone.7
       arguments: []
-    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+    effect: {fileID: 11400000, guid: 11178349cf6f4fc0abcaf2a0e5b909a9, type: 2}
   - unlockLevel: 8
     description:
       tableKey: Skill_0
       key: skill.normal_bullet.milestone.8
       arguments: []
-    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+    effect: {fileID: 11400000, guid: 60f5b9783a5948228e7a68776e93432d, type: 2}
   - unlockLevel: 9
     description:
       tableKey: Skill_0
@@ -119,4 +119,4 @@ MonoBehaviour:
       tableKey: Skill_0
       key: skill.normal_bullet.milestone.10
       arguments: []
-    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+    effect: {fileID: 11400000, guid: 86e8392bcb644a2899488ddc670e8913, type: 2}

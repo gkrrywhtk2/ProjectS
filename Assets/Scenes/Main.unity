@@ -3884,6 +3884,9 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 2e170090557ad4e0093b0997ae8988d2, type: 2}
     - {fileID: 11400000, guid: 476560b9d1a504454abec04d788b8bd9, type: 2}
     - {fileID: 11400000, guid: 90cf164e4a74e4196a6ecc00b49946eb, type: 2}
+    - {fileID: 11400000, guid: 867feea819994b4db4d12335805df3ab, type: 2}
+    - {fileID: 11400000, guid: 62ab2801cb854a59ac26982ba1b54527, type: 2}
+    - {fileID: 11400000, guid: c5fcbe5481d14271b9969403aaa3bb83, type: 2}
   bulletPrefab: {fileID: 6461556164660830522, guid: 06225f59908d14bb9a8c7cc44e149533, type: 3}
   bulletsPolling: {fileID: 1808877504}
   muzzle: {fileID: 680825471}
@@ -3907,7 +3910,11 @@ MonoBehaviour:
   cooldownReductionPercent: 0
   fireCountBonus: 0
   penetrationBonus: 0
+  damageBonusPerPenetrationPercent: 0
   permanentFinalDamageBonusPercent: 0
+  permanentPenetrationBonus: 0
+  permanentCooldownReductionPercent: 0
+  permanentCriticalDamageBonusPercent: 0
 --- !u!1001 &133154535
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -14148,30 +14155,6 @@ MonoBehaviour:
   runeEffectProvider: {fileID: 1071100673}
   runeManager: {fileID: 1071100672}
   modifiers: []
---- !u!114 &605444422
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 605444417}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f5da850d6f0540168e5e7969ce54b58f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::GlobalStat
-  baseAttackPower: 0
-  baseAttackSpeed: 0
-  baseCriticalChance: 0
-  baseCriticalDamage: 0
-  permanentAttackPowerBonus: 0
-  permanentAttackSpeedBonus: 0
-  permanentCriticalChanceBonus: 0
-  permanentCriticalDamageBonus: 0
-  runtimeAttackPower: 0
-  runtimeAttackSpeed: 0
-  runtimeCriticalChance: 0
-  runtimeCriticalDamage: 0
 --- !u!114 &605444421
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14203,6 +14186,30 @@ MonoBehaviour:
   legendUpgradeGoldIncreasePerLevel: 50
   heroDetailRoot: {fileID: 9158048464849486653}
   heroDetail: {fileID: 9158048464849486654}
+--- !u!114 &605444422
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 605444417}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5da850d6f0540168e5e7969ce54b58f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GlobalStat
+  baseAttackPower: 0
+  baseAttackSpeed: 0
+  baseCriticalChance: 0
+  baseCriticalDamage: 0
+  permanentAttackPowerBonus: 0
+  permanentAttackSpeedBonus: 0
+  permanentCriticalChanceBonus: 0
+  permanentCriticalDamageBonus: 0
+  runtimeAttackPower: 0
+  runtimeAttackSpeed: 0
+  runtimeCriticalChance: 0
+  runtimeCriticalDamage: 0
 --- !u!1 &606141758
 GameObject:
   m_ObjectHideFlags: 0
@@ -17206,6 +17213,8 @@ MonoBehaviour:
   fireCountBonus: 0
   lifeTimeBonus: 0
   permanentFinalDamageBonusPercent: 0
+  permanentCooldownReductionPercent: 0
+  permanentCriticalDamageBonusPercent: 0
 --- !u!1 &727145757
 GameObject:
   m_ObjectHideFlags: 0
@@ -36726,7 +36735,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 91e9b0fd41e646d0bdebb57e8d9d491b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameStateManager
-  currentState: 0
+  currentState: 1
+  skillManager: {fileID: 0}
+  skillProgressManager: {fileID: 0}
 --- !u!114 &1673826502
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -37300,6 +37311,8 @@ MonoBehaviour:
   activeDurationBonus: 0
   damageIntervalReductionPercent: 0
   permanentFinalDamageBonusPercent: 0
+  permanentCooldownReductionPercent: 0
+  permanentCriticalDamageBonusPercent: 0
 --- !u!1001 &1690636109
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -37885,6 +37898,8 @@ MonoBehaviour:
     - traitId: 2
       level: 0
     - traitId: 3
+      level: 0
+    - traitId: 4
       level: 0
   - skillId: 1
     traits:
@@ -43739,6 +43754,9 @@ MonoBehaviour:
   fireCountBonus: 0
   explosionRadiusBonus: 0
   permanentFinalDamageBonusPercent: 0
+  permanentPenetrationBonus: 0
+  permanentCooldownReductionPercent: 0
+  permanentCriticalDamageBonusPercent: 0
 --- !u!1001 &1903662148
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -43941,6 +43959,8 @@ MonoBehaviour:
   poisonDamageBonusPercent: 0
   poisonDurationBonus: 0
   permanentFinalDamageBonusPercent: 0
+  permanentCooldownReductionPercent: 0
+  permanentCriticalDamageBonusPercent: 0
 --- !u!1 &1905000000
 GameObject:
   m_ObjectHideFlags: 0
@@ -44020,6 +44040,9 @@ MonoBehaviour:
   penetrationBonus: 0
   paralysisChanceBonusPercent: 0
   permanentFinalDamageBonusPercent: 0
+  permanentPenetrationBonus: 0
+  permanentCooldownReductionPercent: 0
+  permanentCriticalDamageBonusPercent: 0
 --- !u!1 &1906000000
 GameObject:
   m_ObjectHideFlags: 0
@@ -44099,6 +44122,8 @@ MonoBehaviour:
   cooldownReductionPercent: 0
   fireCountBonus: 0
   permanentFinalDamageBonusPercent: 0
+  permanentCooldownReductionPercent: 0
+  permanentCriticalDamageBonusPercent: 0
 --- !u!1 &1907000000
 GameObject:
   m_ObjectHideFlags: 0
@@ -44179,6 +44204,8 @@ MonoBehaviour:
   attackPowerBonusPercent: 0
   rangeBonusPercent: 0
   permanentFinalDamageBonusPercent: 0
+  permanentCooldownReductionPercent: 0
+  permanentCriticalDamageBonusPercent: 0
 --- !u!1001 &1907052052
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -44385,6 +44412,8 @@ MonoBehaviour:
   explosionDamageBonusPercent: 0
   slowSpeedReductionPercent: 0
   permanentFinalDamageBonusPercent: 0
+  permanentCooldownReductionPercent: 0
+  permanentCriticalDamageBonusPercent: 0
 --- !u!1 &1912227428
 GameObject:
   m_ObjectHideFlags: 0

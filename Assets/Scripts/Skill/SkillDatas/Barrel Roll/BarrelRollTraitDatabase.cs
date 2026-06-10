@@ -36,7 +36,7 @@ public class BarrelRollTraitDatabase
     {
         foreach (TraitNodeRequirement requirement in effect.Requirements)
         {
-            if (!skillTraitState.HasTraitLevelAtLeast(requirement.TraitId, requirement.Level))
+            if (!requirement.IsMet(skillTraitState))
             {
                 return false;
             }

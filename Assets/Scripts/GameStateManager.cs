@@ -12,6 +12,8 @@ public enum GameState
 public class GameStateManager : MonoBehaviour
 {
     [SerializeField] private GameState currentState = GameState.Ready;
+    [SerializeField] private SkillManager skillManager;
+    [SerializeField] private SkillProgressManager skillProgressManager;
 
     GameState stateBeforePause = GameState.Ready;
 
@@ -25,6 +27,7 @@ public class GameStateManager : MonoBehaviour
 
     void Awake()
     {
+        CacheReferences();
         ApplyTimeScale(currentState);
     }
 
@@ -58,6 +61,7 @@ public class GameStateManager : MonoBehaviour
 
     public void StartGame()
     {
+        ApplySkillMilestonesForStageStart();
         SetState(GameState.Playing);
     }
 
@@ -82,5 +86,32 @@ public class GameStateManager : MonoBehaviour
     static void ApplyTimeScale(GameState state)
     {
         Time.timeScale = state == GameState.Paused || state == GameState.GameOver ? 0f : 1f;
+    }
+
+    void ApplySkillMilestonesForStageStart()
+    {
+        CacheReferences();
+
+        if (skillManager == null || skillProgressManager == null)
+        {
+            return;
+        }
+
+        skillProgressManager.ApplyUnlockedMilestoneEffects(
+            skillManager.GetSkillDefinitions(),
+            skillManager);
+    }
+
+    void CacheReferences()
+    {
+        if (skillManager == null)
+        {
+            skillManager = FindFirstObjectByType<SkillManager>();
+        }
+
+        if (skillProgressManager == null)
+        {
+            skillProgressManager = FindFirstObjectByType<SkillProgressManager>();
+        }
     }
 }

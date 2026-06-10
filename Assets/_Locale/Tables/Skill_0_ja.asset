@@ -118,6 +118,30 @@ MonoBehaviour:
     m_Localized: "\u8CAB\u901A +1"
     m_Metadata:
       m_Items: []
+  - m_Id: 62000000000001
+    m_Localized: "\u8CAB\u304F\u624B\u88CF\u5263"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62000000000002
+    m_Localized: "\u6575\u3092\u8CAB\u901A\u3059\u308B\u305F\u3073\u306B\u30C0\u30E1\u30FC\u30B8\u304C10%\u5897\u52A0\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62000000000003
+    m_Localized: "\u8CAB\u304F\u624B\u88CF\u5263\u5F37\u5316\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62000000000004
+    m_Localized: "\u8CAB\u901A\u8FFD\u52A0\u30C0\u30E1\u30FC\u30B8 +10%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62000000000005
+    m_Localized: "\u8CAB\u304F\u624B\u88CF\u5263"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62000000000006
+    m_Localized: "\u8CAB\u901A\u8FFD\u52A0\u30C0\u30E1\u30FC\u30B8 +10%"
+    m_Metadata:
+      m_Items: []
   - m_Id: 61000000000001
     m_Localized: "\u653B\u6483\u529B +10%"
     m_Metadata:
@@ -127,7 +151,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 61000000000003
-    m_Localized: "\u653B\u6483\u529B +10%"
+    m_Localized: "\u30AF\u30FC\u30EB\u30BF\u30A4\u30E0\u77ED\u7E2E +5%"
     m_Metadata:
       m_Items: []
   - m_Id: 61000000000004
@@ -135,7 +159,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 61000000000005
-    m_Localized: "\u653B\u6483\u529B +10%"
+    m_Localized: "[\u8CAB\u304F\u624B\u88CF\u5263]\u306E\u9078\u629E\u80A2\u3092\u30A2\u30F3\u30ED\u30C3\u30AF"
     m_Metadata:
       m_Items: []
   - m_Id: 61000000000006
@@ -143,11 +167,12 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 61000000000007
-    m_Localized: "\u653B\u6483\u529B +10%"
+    m_Localized: "\u30AF\u30FC\u30EB\u30BF\u30A4\u30E0\u77ED\u7E2E +5%"
     m_Metadata:
       m_Items: []
   - m_Id: 61000000000008
-    m_Localized: "\u653B\u6483\u529B +10%"
+    m_Localized: "\u624B\u88CF\u5263\u306E\u30AF\u30EA\u30C6\u30A3\u30AB\u30EB\u30C0\u30E1\u30FC\u30B8
+      +10%"
     m_Metadata:
       m_Items: []
   - m_Id: 61000000000009
@@ -155,7 +180,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 61000000000010
-    m_Localized: "\u653B\u6483\u529B +10%"
+    m_Localized: "\u30B0\u30ED\u30FC\u30D0\u30EBATK +10"
     m_Metadata:
       m_Items: []
   references:

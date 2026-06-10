@@ -141,6 +141,8 @@ public class SkillProgressManager : MonoBehaviour
 
     static void ResetPermanentEffects(IEnumerable<SkillDefinitionSO> skillDefinitions, SkillManager skillManager)
     {
+        PermanentFlagRegistry.Clear();
+
         GlobalStat globalStat = FindFirstObjectByType<GlobalStat>();
         globalStat?.ResetPermanentBonusStats();
 

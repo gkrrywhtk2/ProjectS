@@ -19,7 +19,9 @@ public class NormalBullet : MonoBehaviour
     LayerMask runtimeTargetLayers;
     float remainingLifetime;
     int remainingPenetration;
+    int piercedTargetCount;
     float runtimeSpeed;
+    float damageBonusPerPenetrationPercent;
     bool isInitialized;
 
     public GameObject BulletObject => gameObject;
@@ -92,7 +94,7 @@ public class NormalBullet : MonoBehaviour
             return false;
         }
 
-        damageable.TakeDamage(damageContext);
+        damageable.TakeDamage(GetCurrentDamageContext());
         SpawnImpactEffect(other);
         return true;
     }
@@ -110,6 +112,7 @@ public class NormalBullet : MonoBehaviour
         }
 
         remainingPenetration--;
+        piercedTargetCount++;
 
         if (remainingPenetration >= 0)
         {
@@ -147,6 +150,8 @@ public class NormalBullet : MonoBehaviour
         runtimeSpeed = context.RuntimeData.Speed;
         remainingLifetime = context.RuntimeData.LifeTime;
         remainingPenetration = context.RuntimeData.Penetration;
+        piercedTargetCount = 0;
+        damageBonusPerPenetrationPercent = context.RuntimeData.DamageBonusPerPenetrationPercent;
         isInitialized = true;
     }
 
@@ -198,6 +203,28 @@ public class NormalBullet : MonoBehaviour
         effectPool.Spawn(impactEffectPrefab, effectPosition, transform.rotation);
     }
 
+    DamageContext GetCurrentDamageContext()
+    {
+        if (piercedTargetCount <= 0 || damageBonusPerPenetrationPercent <= 0f)
+        {
+            return damageContext;
+        }
+
+        float damageMultiplier = 1f + (damageBonusPerPenetrationPercent * piercedTargetCount / 100f);
+        int finalDamage = Mathf.Max(1, Mathf.RoundToInt(damageContext.FinalDamage * damageMultiplier));
+
+        return new DamageContext(
+            damageContext.SkillId,
+            damageContext.AttackerRoot,
+            damageContext.AttackerAttackPower,
+            damageContext.BaseDamage,
+            finalDamage,
+            damageContext.CanCritical,
+            damageContext.IsCritical,
+            damageContext.CriticalChance,
+            damageContext.CriticalDamageMultiplier);
+    }
+
     protected void ReturnToPool()
     {
         if (!isInitialized)
@@ -210,7 +237,9 @@ public class NormalBullet : MonoBehaviour
         ownerRoot = null;
         runtimeTargetLayers = 0;
         remainingPenetration = 0;
+        piercedTargetCount = 0;
         runtimeSpeed = 0f;
+        damageBonusPerPenetrationPercent = 0f;
         impactEffectPrefab = null;
         rotationSpeed = 0f;
 
