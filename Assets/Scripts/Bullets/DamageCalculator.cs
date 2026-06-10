@@ -8,7 +8,8 @@ public static class DamageCalculator
         Transform attackerRoot,
         float attackCoefficient,
         bool canCritical,
-        float attackPowerMultiplier = 1f)
+        float attackPowerMultiplier = 1f,
+        float skillCriticalDamageBonusPercent = 0f)
     {
         if (heroFinalStatus == null)
         {
@@ -21,7 +22,9 @@ public static class DamageCalculator
 
         float criticalChance = canCritical ? heroFinalStatus.CriticalChance : 0f;
         bool isCritical = canCritical && Random.value < (criticalChance / 100f);
-        float criticalDamageMultiplier = isCritical ? heroFinalStatus.CriticalDamageMultiplier : 1f;
+        float criticalDamageMultiplier = isCritical
+            ? Mathf.Max(0f, heroFinalStatus.CriticalDamageMultiplier + skillCriticalDamageBonusPercent / 100f)
+            : 1f;
 
         int finalDamage = Mathf.Max(1, Mathf.RoundToInt(baseDamage * criticalDamageMultiplier));
 

@@ -34,6 +34,8 @@ public class DiscoBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISki
     [SerializeField] private int fireCountBonus;
     [SerializeField] private float lifeTimeBonus;
     [SerializeField] private float permanentFinalDamageBonusPercent;
+    [SerializeField] private float permanentCooldownReductionPercent;
+    [SerializeField] private float permanentCriticalDamageBonusPercent;
 
     float cooldownTimer;
 
@@ -45,7 +47,9 @@ public class DiscoBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISki
     public DiscoBallTraitDatabase TraitDatabase => traitDatabase;
 
     public float AttackPowerMultiplier => 1f + ((attackPowerBonusPercent + permanentFinalDamageBonusPercent) / 100f);
-    public float FinalCooldown => Mathf.Max(0.05f, baseCooldown / GetAttackSpeedMultiplier());
+    public float SkillCooldown =>
+        Mathf.Max(0.05f, baseCooldown * (1f - permanentCooldownReductionPercent / 100f));
+    public float FinalCooldown => Mathf.Max(0.05f, SkillCooldown / GetAttackSpeedMultiplier());
     public int FinalFireCount => Mathf.Max(1, baseFireCount + fireCountBonus);
     public float FinalLifeTime => Mathf.Max(0.1f, projectileLifeTime + lifeTimeBonus);
 
@@ -167,7 +171,7 @@ public class DiscoBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISki
                 valueData = new SkillStatValueData(SkillStatValueFormat.Number, attackCoefficient * AttackPowerMultiplier);
                 return true;
             case SkillStatType.Cooldown:
-                valueData = new SkillStatValueData(SkillStatValueFormat.Seconds, baseCooldown, 1);
+                valueData = new SkillStatValueData(SkillStatValueFormat.Seconds, SkillCooldown, 1);
                 return true;
             case SkillStatType.Duration:
                 valueData = new SkillStatValueData(SkillStatValueFormat.Seconds, FinalLifeTime, 1);
@@ -178,6 +182,9 @@ public class DiscoBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISki
             case SkillStatType.ProjectileSpeed:
                 valueData = new SkillStatValueData(SkillStatValueFormat.Number, projectileSpeed, 1);
                 return true;
+            case SkillStatType.CriticalDamage:
+                valueData = new SkillStatValueData(SkillStatValueFormat.Percent, permanentCriticalDamageBonusPercent);
+                return true;
             default:
                 valueData = default;
                 return false;
@@ -187,6 +194,8 @@ public class DiscoBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISki
     public void ResetPermanentEffects()
     {
         permanentFinalDamageBonusPercent = 0f;
+        permanentCooldownReductionPercent = 0f;
+        permanentCriticalDamageBonusPercent = 0f;
     }
 
     public void AddPermanentFinalDamageBonusPercent(float percent)
@@ -196,6 +205,16 @@ public class DiscoBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISki
 
     public void AddPermanentPenetrationBonus(int amount)
     {
+    }
+
+    public void AddPermanentCooldownReductionPercent(float percent)
+    {
+        permanentCooldownReductionPercent += percent;
+    }
+
+    public void AddPermanentCriticalDamageBonusPercent(float percent)
+    {
+        permanentCriticalDamageBonusPercent += percent;
     }
 
     void Fire()
@@ -211,7 +230,8 @@ public class DiscoBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISki
             bulletOwnerRoot,
             attackCoefficient,
             canCritical,
-            AttackPowerMultiplier);
+            AttackPowerMultiplier,
+            permanentCriticalDamageBonusPercent);
 
         DiscoBallRuntimeData runtimeData = new(projectileSpeed, FinalLifeTime, targetLayers);
 

@@ -38,6 +38,8 @@ public class NormalBulletRuntimeManager : MonoBehaviour, ISkillRuntimeManager, I
     [SerializeField] private int penetrationBonus;
     [SerializeField] private float permanentFinalDamageBonusPercent;
     [SerializeField] private int permanentPenetrationBonus;
+    [SerializeField] private float permanentCooldownReductionPercent;
+    [SerializeField] private float permanentCriticalDamageBonusPercent;
 
 
     private float cooldownTimer;
@@ -63,7 +65,8 @@ public class NormalBulletRuntimeManager : MonoBehaviour, ISkillRuntimeManager, I
 
     private float GetTraitAdjustedCooldown()
     {
-        return Mathf.Max(0.05f, baseCooldown * (1f - cooldownReductionPercent / 100f));
+        float totalCooldownReductionPercent = cooldownReductionPercent + permanentCooldownReductionPercent;
+        return Mathf.Max(0.05f, baseCooldown * (1f - totalCooldownReductionPercent / 100f));
     }
 
     private float GetAttackSpeedMultiplier()
@@ -199,6 +202,9 @@ public class NormalBulletRuntimeManager : MonoBehaviour, ISkillRuntimeManager, I
             case SkillStatType.ProjectileSpeed:
                 valueData = new SkillStatValueData(SkillStatValueFormat.Number, projectileSpeed, 1);
                 return true;
+            case SkillStatType.CriticalDamage:
+                valueData = new SkillStatValueData(SkillStatValueFormat.Percent, permanentCriticalDamageBonusPercent);
+                return true;
             default:
                 valueData = default;
                 return false;
@@ -209,6 +215,8 @@ public class NormalBulletRuntimeManager : MonoBehaviour, ISkillRuntimeManager, I
     {
         permanentFinalDamageBonusPercent = 0f;
         permanentPenetrationBonus = 0;
+        permanentCooldownReductionPercent = 0f;
+        permanentCriticalDamageBonusPercent = 0f;
     }
 
     public void AddPermanentFinalDamageBonusPercent(float percent)
@@ -219,6 +227,16 @@ public class NormalBulletRuntimeManager : MonoBehaviour, ISkillRuntimeManager, I
     public void AddPermanentPenetrationBonus(int amount)
     {
         permanentPenetrationBonus += amount;
+    }
+
+    public void AddPermanentCooldownReductionPercent(float percent)
+    {
+        permanentCooldownReductionPercent += percent;
+    }
+
+    public void AddPermanentCriticalDamageBonusPercent(float percent)
+    {
+        permanentCriticalDamageBonusPercent += percent;
     }
 
     private void Fire()
@@ -234,7 +252,8 @@ public class NormalBulletRuntimeManager : MonoBehaviour, ISkillRuntimeManager, I
             bulletOwnerRoot,
             attackCoefficient,
             canCritical,
-            AttackPowerMultiplier);
+            AttackPowerMultiplier,
+            permanentCriticalDamageBonusPercent);
 
         NormalBulletRuntimeData runtimeData = new(
             projectileSpeed,

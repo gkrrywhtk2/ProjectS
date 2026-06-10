@@ -14080,6 +14080,7 @@ GameObject:
   - component: {fileID: 605444419}
   - component: {fileID: 605444420}
   - component: {fileID: 605444421}
+  - component: {fileID: 605444422}
   m_Layer: 0
   m_Name: HeroManager
   m_TagString: Untagged
@@ -14142,10 +14143,31 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HeroStatController
   baseHeroStatus: {fileID: 54107885}
+  globalStat: {fileID: 605444422}
   heroFinalStatus: {fileID: 54107886}
   runeEffectProvider: {fileID: 1071100673}
   runeManager: {fileID: 1071100672}
   modifiers: []
+--- !u!114 &605444422
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 605444417}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5da850d6f0540168e5e7969ce54b58f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GlobalStat
+  baseAttackPower: 0
+  baseAttackSpeed: 0
+  baseCriticalChance: 0
+  baseCriticalDamage: 0
+  runtimeAttackPower: 0
+  runtimeAttackSpeed: 0
+  runtimeCriticalChance: 0
+  runtimeCriticalDamage: 0
 --- !u!114 &605444421
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -36722,6 +36744,7 @@ MonoBehaviour:
   gameStateManager: {fileID: 1673826501}
   gameTimeManager: {fileID: 2468024680246802468}
   heroInGameLevel: {fileID: 54107887}
+  globalStat: {fileID: 605444422}
   lobbyRoots:
   - {fileID: 5089706962229017943}
   - {fileID: 239978601197890136}

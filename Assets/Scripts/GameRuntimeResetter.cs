@@ -12,6 +12,7 @@ public class GameRuntimeResetter : MonoBehaviour
     [SerializeField] private GameStateManager gameStateManager;
     [SerializeField] private GameTimeManager gameTimeManager;
     [SerializeField] private HeroInGameLevel heroInGameLevel;
+    [SerializeField] private GlobalStat globalStat;
 
     [Header("UI")]
     [SerializeField] private GameObject[] lobbyRoots;
@@ -29,6 +30,7 @@ public class GameRuntimeResetter : MonoBehaviour
         boxHealth?.ResetHealth();
         gameTimeManager?.ResetElapsedTime();
         heroInGameLevel?.ResetRuntimeState();
+        globalStat?.ResetRuntimeStatsToBase();
     }
 
     public void EnterPlayMode()
@@ -156,6 +158,11 @@ public class GameRuntimeResetter : MonoBehaviour
         if (heroInGameLevel == null)
         {
             heroInGameLevel = FindFirstObjectByType<HeroInGameLevel>();
+        }
+
+        if (globalStat == null)
+        {
+            globalStat = FindFirstObjectByType<GlobalStat>();
         }
     }
 

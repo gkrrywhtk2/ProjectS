@@ -41,6 +41,8 @@ public class FireBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkil
     [SerializeField] private float explosionRadiusBonus;
     [SerializeField] private float permanentFinalDamageBonusPercent;
     [SerializeField] private int permanentPenetrationBonus;
+    [SerializeField] private float permanentCooldownReductionPercent;
+    [SerializeField] private float permanentCriticalDamageBonusPercent;
 
     float cooldownTimer;
     Coroutine fireRoutine;
@@ -55,7 +57,10 @@ public class FireBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkil
     public float AttackPowerMultiplier =>
         1f + ((attackPowerBonusPercent + permanentFinalDamageBonusPercent) / 100f);
 
-    public float FinalCooldown => Mathf.Max(0.05f, baseCooldown / GetAttackSpeedMultiplier());
+    public float SkillCooldown =>
+        Mathf.Max(0.05f, baseCooldown * (1f - permanentCooldownReductionPercent / 100f));
+
+    public float FinalCooldown => Mathf.Max(0.05f, SkillCooldown / GetAttackSpeedMultiplier());
     public int FinalFireCount => Mathf.Max(1, baseFireCount + fireCountBonus);
     public int FinalPenetration => Mathf.Max(0, penetration + permanentPenetrationBonus);
     public float FinalExplosionRadius => Mathf.Max(0.01f, explosionRadius + explosionRadiusBonus);
@@ -188,7 +193,7 @@ public class FireBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkil
                 valueData = new SkillStatValueData(SkillStatValueFormat.Count, FinalPenetration);
                 return true;
             case SkillStatType.Cooldown:
-                valueData = new SkillStatValueData(SkillStatValueFormat.Seconds, baseCooldown, 1);
+                valueData = new SkillStatValueData(SkillStatValueFormat.Seconds, SkillCooldown, 1);
                 return true;
             case SkillStatType.FireCount:
                 valueData = new SkillStatValueData(SkillStatValueFormat.Count, FinalFireCount);
@@ -198,6 +203,9 @@ public class FireBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkil
                 return true;
             case SkillStatType.Range:
                 valueData = new SkillStatValueData(SkillStatValueFormat.Number, FinalExplosionRadius, 1);
+                return true;
+            case SkillStatType.CriticalDamage:
+                valueData = new SkillStatValueData(SkillStatValueFormat.Percent, permanentCriticalDamageBonusPercent);
                 return true;
             default:
                 valueData = default;
@@ -209,6 +217,8 @@ public class FireBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkil
     {
         permanentFinalDamageBonusPercent = 0f;
         permanentPenetrationBonus = 0;
+        permanentCooldownReductionPercent = 0f;
+        permanentCriticalDamageBonusPercent = 0f;
     }
 
     public void AddPermanentFinalDamageBonusPercent(float percent)
@@ -219,6 +229,16 @@ public class FireBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkil
     public void AddPermanentPenetrationBonus(int amount)
     {
         permanentPenetrationBonus += amount;
+    }
+
+    public void AddPermanentCooldownReductionPercent(float percent)
+    {
+        permanentCooldownReductionPercent += percent;
+    }
+
+    public void AddPermanentCriticalDamageBonusPercent(float percent)
+    {
+        permanentCriticalDamageBonusPercent += percent;
     }
 
     IEnumerator FireBurst()
@@ -254,7 +274,8 @@ public class FireBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkil
             fireOwnerRoot,
             attackCoefficient,
             canCritical,
-            AttackPowerMultiplier);
+            AttackPowerMultiplier,
+            permanentCriticalDamageBonusPercent);
 
         DamageContext explosionDamageContext = DamageCalculator.Build(
             skillId,
@@ -262,7 +283,8 @@ public class FireBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkil
             fireOwnerRoot,
             explosionAttackCoefficient,
             canCritical,
-            AttackPowerMultiplier);
+            AttackPowerMultiplier,
+            permanentCriticalDamageBonusPercent);
 
         FireBallRuntimeData runtimeData = new(
             projectileSpeed,

@@ -35,6 +35,8 @@ public class BallLightningRuntimeManager : MonoBehaviour, ISkillRuntimeManager, 
     [SerializeField] private float paralysisChanceBonusPercent;
     [SerializeField] private float permanentFinalDamageBonusPercent;
     [SerializeField] private int permanentPenetrationBonus;
+    [SerializeField] private float permanentCooldownReductionPercent;
+    [SerializeField] private float permanentCriticalDamageBonusPercent;
 
     float cooldownTimer;
 
@@ -49,7 +51,10 @@ public class BallLightningRuntimeManager : MonoBehaviour, ISkillRuntimeManager, 
         1f + ((attackPowerBonusPercent + permanentFinalDamageBonusPercent) / 100f);
 
     public float FinalCooldown =>
-        Mathf.Max(0.05f, baseCooldown / GetAttackSpeedMultiplier());
+        Mathf.Max(0.05f, SkillCooldown / GetAttackSpeedMultiplier());
+
+    public float SkillCooldown =>
+        Mathf.Max(0.05f, baseCooldown * (1f - permanentCooldownReductionPercent / 100f));
 
     public int FinalPenetration =>
         Mathf.Max(0, basePenetration + penetrationBonus + permanentPenetrationBonus);
@@ -172,13 +177,16 @@ public class BallLightningRuntimeManager : MonoBehaviour, ISkillRuntimeManager, 
                 valueData = new SkillStatValueData(SkillStatValueFormat.Count, FinalPenetration);
                 return true;
             case SkillStatType.Cooldown:
-                valueData = new SkillStatValueData(SkillStatValueFormat.Seconds, baseCooldown, 1);
+                valueData = new SkillStatValueData(SkillStatValueFormat.Seconds, SkillCooldown, 1);
                 return true;
             case SkillStatType.Duration:
                 valueData = new SkillStatValueData(SkillStatValueFormat.Seconds, projectileLifeTime, 1);
                 return true;
             case SkillStatType.ProjectileSpeed:
                 valueData = new SkillStatValueData(SkillStatValueFormat.Number, projectileSpeed, 1);
+                return true;
+            case SkillStatType.CriticalDamage:
+                valueData = new SkillStatValueData(SkillStatValueFormat.Percent, permanentCriticalDamageBonusPercent);
                 return true;
             default:
                 valueData = default;
@@ -190,6 +198,8 @@ public class BallLightningRuntimeManager : MonoBehaviour, ISkillRuntimeManager, 
     {
         permanentFinalDamageBonusPercent = 0f;
         permanentPenetrationBonus = 0;
+        permanentCooldownReductionPercent = 0f;
+        permanentCriticalDamageBonusPercent = 0f;
     }
 
     public void AddPermanentFinalDamageBonusPercent(float percent)
@@ -200,6 +210,16 @@ public class BallLightningRuntimeManager : MonoBehaviour, ISkillRuntimeManager, 
     public void AddPermanentPenetrationBonus(int amount)
     {
         permanentPenetrationBonus += amount;
+    }
+
+    public void AddPermanentCooldownReductionPercent(float percent)
+    {
+        permanentCooldownReductionPercent += percent;
+    }
+
+    public void AddPermanentCriticalDamageBonusPercent(float percent)
+    {
+        permanentCriticalDamageBonusPercent += percent;
     }
 
     void Fire()
@@ -213,7 +233,8 @@ public class BallLightningRuntimeManager : MonoBehaviour, ISkillRuntimeManager, 
             bulletOwnerRoot,
             attackCoefficient,
             canCritical,
-            AttackPowerMultiplier);
+            AttackPowerMultiplier,
+            permanentCriticalDamageBonusPercent);
 
         BallLightningRuntimeData runtimeData = new(
             projectileSpeed,

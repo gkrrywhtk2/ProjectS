@@ -35,6 +35,8 @@ public class WaterCannonRuntimeManager : MonoBehaviour, ISkillRuntimeManager, IS
     [SerializeField] private float cooldownReductionPercent;
     [SerializeField] private int fireCountBonus;
     [SerializeField] private float permanentFinalDamageBonusPercent;
+    [SerializeField] private float permanentCooldownReductionPercent;
+    [SerializeField] private float permanentCriticalDamageBonusPercent;
 
     Coroutine burstRoutine;
     float cooldownTimer;
@@ -50,10 +52,10 @@ public class WaterCannonRuntimeManager : MonoBehaviour, ISkillRuntimeManager, IS
         1f + ((attackPowerBonusPercent + permanentFinalDamageBonusPercent) / 100f);
 
     public float FinalCooldown =>
-        Mathf.Max(0.05f, baseCooldown * (1f - cooldownReductionPercent / 100f) / GetAttackSpeedMultiplier());
+        Mathf.Max(0.05f, SkillCooldown / GetAttackSpeedMultiplier());
 
     float SkillCooldown =>
-        Mathf.Max(0.05f, baseCooldown * (1f - cooldownReductionPercent / 100f));
+        Mathf.Max(0.05f, baseCooldown * (1f - (cooldownReductionPercent + permanentCooldownReductionPercent) / 100f));
 
     public int FinalFireCount =>
         Mathf.Max(1, baseFireCount + fireCountBonus);
@@ -180,6 +182,9 @@ public class WaterCannonRuntimeManager : MonoBehaviour, ISkillRuntimeManager, IS
             case SkillStatType.Duration:
                 valueData = new SkillStatValueData(SkillStatValueFormat.Seconds, projectileLifeTime, 1);
                 return true;
+            case SkillStatType.CriticalDamage:
+                valueData = new SkillStatValueData(SkillStatValueFormat.Percent, permanentCriticalDamageBonusPercent);
+                return true;
             default:
                 valueData = default;
                 return false;
@@ -189,6 +194,8 @@ public class WaterCannonRuntimeManager : MonoBehaviour, ISkillRuntimeManager, IS
     public void ResetPermanentEffects()
     {
         permanentFinalDamageBonusPercent = 0f;
+        permanentCooldownReductionPercent = 0f;
+        permanentCriticalDamageBonusPercent = 0f;
     }
 
     public void AddPermanentFinalDamageBonusPercent(float percent)
@@ -198,6 +205,16 @@ public class WaterCannonRuntimeManager : MonoBehaviour, ISkillRuntimeManager, IS
 
     public void AddPermanentPenetrationBonus(int amount)
     {
+    }
+
+    public void AddPermanentCooldownReductionPercent(float percent)
+    {
+        permanentCooldownReductionPercent += percent;
+    }
+
+    public void AddPermanentCriticalDamageBonusPercent(float percent)
+    {
+        permanentCriticalDamageBonusPercent += percent;
     }
 
     IEnumerator FireBurstRoutine()
@@ -228,7 +245,8 @@ public class WaterCannonRuntimeManager : MonoBehaviour, ISkillRuntimeManager, IS
             bulletOwnerRoot,
             attackCoefficient,
             canCritical,
-            AttackPowerMultiplier);
+            AttackPowerMultiplier,
+            permanentCriticalDamageBonusPercent);
 
         WaterCannonRuntimeData runtimeData = new(
             projectileSpeed,

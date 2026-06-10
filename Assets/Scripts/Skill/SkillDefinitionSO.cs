@@ -51,7 +51,8 @@ public enum SkillStatType
     FireCount,
     ProjectileSpeed,
     DamageInterval,
-    Range
+    Range,
+    CriticalDamage
 }
 
 public enum SkillStatValueFormat

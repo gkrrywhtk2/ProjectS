@@ -48,6 +48,8 @@ public class BarrelRollRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISk
     [SerializeField] private float explosionDamageBonusPercent;
     [SerializeField] private float slowSpeedReductionPercent;
     [SerializeField] private float permanentFinalDamageBonusPercent;
+    [SerializeField] private float permanentCooldownReductionPercent;
+    [SerializeField] private float permanentCriticalDamageBonusPercent;
 
     float cooldownTimer;
 
@@ -65,7 +67,10 @@ public class BarrelRollRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISk
         1f + ((explosionDamageBonusPercent + permanentFinalDamageBonusPercent) / 100f);
 
     public float FinalCooldown =>
-        Mathf.Max(0.05f, baseCooldown / GetAttackSpeedMultiplier());
+        Mathf.Max(0.05f, SkillCooldown / GetAttackSpeedMultiplier());
+
+    public float SkillCooldown =>
+        Mathf.Max(0.05f, baseCooldown * (1f - permanentCooldownReductionPercent / 100f));
 
     public bool SlowEnabled => slowSpeedReductionPercent > 0f;
 
@@ -181,7 +186,7 @@ public class BarrelRollRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISk
                 valueData = new SkillStatValueData(SkillStatValueFormat.Number, contactAttackCoefficient * ContactAttackPowerMultiplier);
                 return true;
             case SkillStatType.Cooldown:
-                valueData = new SkillStatValueData(SkillStatValueFormat.Seconds, baseCooldown, 1);
+                valueData = new SkillStatValueData(SkillStatValueFormat.Seconds, SkillCooldown, 1);
                 return true;
             case SkillStatType.ProjectileSpeed:
                 valueData = new SkillStatValueData(SkillStatValueFormat.Number, projectileSpeed, 1);
@@ -195,6 +200,9 @@ public class BarrelRollRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISk
             case SkillStatType.Range:
                 valueData = new SkillStatValueData(SkillStatValueFormat.Number, explosionRadius, 1);
                 return true;
+            case SkillStatType.CriticalDamage:
+                valueData = new SkillStatValueData(SkillStatValueFormat.Percent, permanentCriticalDamageBonusPercent);
+                return true;
             default:
                 valueData = default;
                 return false;
@@ -204,6 +212,8 @@ public class BarrelRollRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISk
     public void ResetPermanentEffects()
     {
         permanentFinalDamageBonusPercent = 0f;
+        permanentCooldownReductionPercent = 0f;
+        permanentCriticalDamageBonusPercent = 0f;
     }
 
     public void AddPermanentFinalDamageBonusPercent(float percent)
@@ -213,6 +223,16 @@ public class BarrelRollRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISk
 
     public void AddPermanentPenetrationBonus(int amount)
     {
+    }
+
+    public void AddPermanentCooldownReductionPercent(float percent)
+    {
+        permanentCooldownReductionPercent += percent;
+    }
+
+    public void AddPermanentCriticalDamageBonusPercent(float percent)
+    {
+        permanentCriticalDamageBonusPercent += percent;
     }
 
     void Fire()
@@ -228,7 +248,8 @@ public class BarrelRollRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISk
             bulletOwnerRoot,
             contactAttackCoefficient,
             canCritical,
-            ContactAttackPowerMultiplier);
+            ContactAttackPowerMultiplier,
+            permanentCriticalDamageBonusPercent);
 
         DamageContext explosionDamageContext = DamageCalculator.Build(
             skillId,
@@ -236,7 +257,8 @@ public class BarrelRollRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISk
             bulletOwnerRoot,
             explosionAttackCoefficient,
             explosionCanCritical,
-            ExplosionAttackPowerMultiplier);
+            ExplosionAttackPowerMultiplier,
+            permanentCriticalDamageBonusPercent);
 
         BarrelRollRuntimeData runtimeData = new(
             projectileSpeed,

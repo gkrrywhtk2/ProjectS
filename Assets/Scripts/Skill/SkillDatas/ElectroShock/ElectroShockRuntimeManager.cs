@@ -28,6 +28,8 @@ public class ElectroShockRuntimeManager : MonoBehaviour, ISkillRuntimeManager, I
     [SerializeField] private float activeDurationBonus;
     [SerializeField] private float damageIntervalReductionPercent;
     [SerializeField] private float permanentFinalDamageBonusPercent;
+    [SerializeField] private float permanentCooldownReductionPercent;
+    [SerializeField] private float permanentCriticalDamageBonusPercent;
 
     float cooldownTimer;
 
@@ -46,7 +48,8 @@ public class ElectroShockRuntimeManager : MonoBehaviour, ISkillRuntimeManager, I
 
     private float GetTraitAdjustedCooldown()
     {
-        return Mathf.Max(0.05f, baseCooldown * (1f - cooldownReductionPercent / 100f));
+        float totalCooldownReductionPercent = cooldownReductionPercent + permanentCooldownReductionPercent;
+        return Mathf.Max(0.05f, baseCooldown * (1f - totalCooldownReductionPercent / 100f));
     }
 
     private float GetAttackSpeedMultiplier()
@@ -188,6 +191,9 @@ public class ElectroShockRuntimeManager : MonoBehaviour, ISkillRuntimeManager, I
             case SkillStatType.DamageInterval:
                 valueData = new SkillStatValueData(SkillStatValueFormat.Seconds, FinalDamageInterval, 2);
                 return true;
+            case SkillStatType.CriticalDamage:
+                valueData = new SkillStatValueData(SkillStatValueFormat.Percent, permanentCriticalDamageBonusPercent);
+                return true;
             default:
                 valueData = default;
                 return false;
@@ -197,6 +203,8 @@ public class ElectroShockRuntimeManager : MonoBehaviour, ISkillRuntimeManager, I
     public void ResetPermanentEffects()
     {
         permanentFinalDamageBonusPercent = 0f;
+        permanentCooldownReductionPercent = 0f;
+        permanentCriticalDamageBonusPercent = 0f;
     }
 
     public void AddPermanentFinalDamageBonusPercent(float percent)
@@ -206,6 +214,16 @@ public class ElectroShockRuntimeManager : MonoBehaviour, ISkillRuntimeManager, I
 
     public void AddPermanentPenetrationBonus(int amount)
     {
+    }
+
+    public void AddPermanentCooldownReductionPercent(float percent)
+    {
+        permanentCooldownReductionPercent += percent;
+    }
+
+    public void AddPermanentCriticalDamageBonusPercent(float percent)
+    {
+        permanentCriticalDamageBonusPercent += percent;
     }
 
     void Fire()
@@ -226,7 +244,8 @@ public class ElectroShockRuntimeManager : MonoBehaviour, ISkillRuntimeManager, I
             effectOwnerRoot,
             attackCoefficient,
             canCritical,
-            AttackPowerMultiplier);
+            AttackPowerMultiplier,
+            permanentCriticalDamageBonusPercent);
 
         ElectroShockRuntimeData runtimeData = new(
             FinalActiveDuration,

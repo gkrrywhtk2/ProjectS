@@ -36,6 +36,8 @@ public class FlameBurstRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISk
     [SerializeField] private float attackPowerBonusPercent;
     [SerializeField] private float rangeBonusPercent;
     [SerializeField] private float permanentFinalDamageBonusPercent;
+    [SerializeField] private float permanentCooldownReductionPercent;
+    [SerializeField] private float permanentCriticalDamageBonusPercent;
 
     Coroutine burstRoutine;
     float cooldownTimer;
@@ -51,7 +53,9 @@ public class FlameBurstRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISk
         1f + ((attackPowerBonusPercent + permanentFinalDamageBonusPercent) / 100f);
 
     public float RangeMultiplier => 1f + (rangeBonusPercent / 100f);
-    public float FinalCooldown => Mathf.Max(0.05f, baseCooldown / GetAttackSpeedMultiplier());
+    public float SkillCooldown =>
+        Mathf.Max(0.05f, baseCooldown * (1f - permanentCooldownReductionPercent / 100f));
+    public float FinalCooldown => Mathf.Max(0.05f, SkillCooldown / GetAttackSpeedMultiplier());
     public int FinalAttackCount => Mathf.Max(1, baseAttackCount + attackCountBonus);
 
     void Awake()
@@ -166,7 +170,7 @@ public class FlameBurstRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISk
                 valueData = new SkillStatValueData(SkillStatValueFormat.Number, attackCoefficient * AttackPowerMultiplier);
                 return true;
             case SkillStatType.Cooldown:
-                valueData = new SkillStatValueData(SkillStatValueFormat.Seconds, baseCooldown, 1);
+                valueData = new SkillStatValueData(SkillStatValueFormat.Seconds, SkillCooldown, 1);
                 return true;
             case SkillStatType.FireCount:
                 valueData = new SkillStatValueData(SkillStatValueFormat.Count, FinalAttackCount);
@@ -177,6 +181,9 @@ public class FlameBurstRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISk
             case SkillStatType.Range:
                 valueData = new SkillStatValueData(SkillStatValueFormat.Percent, RangeMultiplier * 100f);
                 return true;
+            case SkillStatType.CriticalDamage:
+                valueData = new SkillStatValueData(SkillStatValueFormat.Percent, permanentCriticalDamageBonusPercent);
+                return true;
             default:
                 valueData = default;
                 return false;
@@ -186,6 +193,8 @@ public class FlameBurstRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISk
     public void ResetPermanentEffects()
     {
         permanentFinalDamageBonusPercent = 0f;
+        permanentCooldownReductionPercent = 0f;
+        permanentCriticalDamageBonusPercent = 0f;
     }
 
     public void AddPermanentFinalDamageBonusPercent(float percent)
@@ -195,6 +204,16 @@ public class FlameBurstRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISk
 
     public void AddPermanentPenetrationBonus(int amount)
     {
+    }
+
+    public void AddPermanentCooldownReductionPercent(float percent)
+    {
+        permanentCooldownReductionPercent += percent;
+    }
+
+    public void AddPermanentCriticalDamageBonusPercent(float percent)
+    {
+        permanentCriticalDamageBonusPercent += percent;
     }
 
     IEnumerator FireBurstRoutine()
@@ -223,7 +242,8 @@ public class FlameBurstRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISk
             effectOwnerRoot,
             attackCoefficient,
             canCritical,
-            AttackPowerMultiplier);
+            AttackPowerMultiplier,
+            permanentCriticalDamageBonusPercent);
 
         FlameBurstRuntimeData runtimeData = new(
             activeDuration,

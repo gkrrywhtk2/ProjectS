@@ -44,6 +44,8 @@ public class CorruptionBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager,
     [SerializeField] private float poisonDamageBonusPercent;
     [SerializeField] private float poisonDurationBonus;
     [SerializeField] private float permanentFinalDamageBonusPercent;
+    [SerializeField] private float permanentCooldownReductionPercent;
+    [SerializeField] private float permanentCriticalDamageBonusPercent;
 
     float cooldownTimer;
 
@@ -61,10 +63,10 @@ public class CorruptionBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager,
         1f + ((poisonDamageBonusPercent + permanentFinalDamageBonusPercent) / 100f);
 
     public float FinalCooldown =>
-        Mathf.Max(0.05f, baseCooldown * (1f - cooldownReductionPercent / 100f) / GetAttackSpeedMultiplier());
+        Mathf.Max(0.05f, SkillCooldown / GetAttackSpeedMultiplier());
 
     float SkillCooldown =>
-        Mathf.Max(0.05f, baseCooldown * (1f - cooldownReductionPercent / 100f));
+        Mathf.Max(0.05f, baseCooldown * (1f - (cooldownReductionPercent + permanentCooldownReductionPercent) / 100f));
 
     public float FinalScaleMultiplier =>
         Mathf.Max(0.01f, baseScaleMultiplier * (1f + sizeBonusPercent / 100f));
@@ -199,6 +201,9 @@ public class CorruptionBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager,
             case SkillStatType.Range:
                 valueData = new SkillStatValueData(SkillStatValueFormat.Number, FinalScaleMultiplier, 1);
                 return true;
+            case SkillStatType.CriticalDamage:
+                valueData = new SkillStatValueData(SkillStatValueFormat.Percent, permanentCriticalDamageBonusPercent);
+                return true;
             default:
                 valueData = default;
                 return false;
@@ -208,6 +213,8 @@ public class CorruptionBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager,
     public void ResetPermanentEffects()
     {
         permanentFinalDamageBonusPercent = 0f;
+        permanentCooldownReductionPercent = 0f;
+        permanentCriticalDamageBonusPercent = 0f;
     }
 
     public void AddPermanentFinalDamageBonusPercent(float percent)
@@ -217,6 +224,16 @@ public class CorruptionBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager,
 
     public void AddPermanentPenetrationBonus(int amount)
     {
+    }
+
+    public void AddPermanentCooldownReductionPercent(float percent)
+    {
+        permanentCooldownReductionPercent += percent;
+    }
+
+    public void AddPermanentCriticalDamageBonusPercent(float percent)
+    {
+        permanentCriticalDamageBonusPercent += percent;
     }
 
     void Fire()
@@ -232,7 +249,8 @@ public class CorruptionBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager,
             bulletOwnerRoot,
             attackCoefficient,
             canCritical,
-            AttackPowerMultiplier);
+            AttackPowerMultiplier,
+            permanentCriticalDamageBonusPercent);
 
         DamageContext poisonDamageContext = DamageCalculator.Build(
             skillId,

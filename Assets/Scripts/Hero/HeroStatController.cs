@@ -45,6 +45,7 @@ public class HeroStatController : MonoBehaviour
 
     [Header("References")]
     [SerializeField] private BaseHeroStatus baseHeroStatus;
+    [SerializeField] private GlobalStat globalStat;
     [SerializeField] private HeroFinalStatus heroFinalStatus;
     [SerializeField] private RuneEffectProvider runeEffectProvider;
     [SerializeField] private RuneManager runeManager;
@@ -66,6 +67,11 @@ public class HeroStatController : MonoBehaviour
             baseHeroStatus.StatusChanged += RecalculateStats;
         }
 
+        if (globalStat != null)
+        {
+            globalStat.StatusChanged += RecalculateStats;
+        }
+
         if (runeManager != null)
         {
             runeManager.RuneEquipmentChanged += HandleRuneEquipmentChanged;
@@ -79,6 +85,11 @@ public class HeroStatController : MonoBehaviour
         if (baseHeroStatus != null)
         {
             baseHeroStatus.StatusChanged -= RecalculateStats;
+        }
+
+        if (globalStat != null)
+        {
+            globalStat.StatusChanged -= RecalculateStats;
         }
 
         if (runeManager != null)
@@ -140,10 +151,15 @@ public class HeroStatController : MonoBehaviour
             ref criticalDamageFlat,
             ref criticalDamagePercent);
 
-        float finalAttackPower = ApplyModifier(baseHeroStatus.BaseAttackPower, attackPowerFlat, attackPowerPercent);
-        float finalAttackSpeed = ApplyModifier(baseHeroStatus.AttackSpeed, attackSpeedFlat, attackSpeedPercent);
-        float finalCriticalChance = ApplyModifier(baseHeroStatus.CriticalChance, criticalChanceFlat, criticalChancePercent);
-        float finalCriticalDamage = ApplyModifier(baseHeroStatus.CriticalDamage, criticalDamageFlat, criticalDamagePercent);
+        float baseAttackPower = baseHeroStatus.BaseAttackPower + (globalStat != null ? globalStat.AttackPower : 0f);
+        float baseAttackSpeed = baseHeroStatus.AttackSpeed + (globalStat != null ? globalStat.AttackSpeed : 0f);
+        float baseCriticalChance = baseHeroStatus.CriticalChance + (globalStat != null ? globalStat.CriticalChance : 0f);
+        float baseCriticalDamage = baseHeroStatus.CriticalDamage + (globalStat != null ? globalStat.CriticalDamage : 0f);
+
+        float finalAttackPower = ApplyModifier(baseAttackPower, attackPowerFlat, attackPowerPercent);
+        float finalAttackSpeed = ApplyModifier(baseAttackSpeed, attackSpeedFlat, attackSpeedPercent);
+        float finalCriticalChance = ApplyModifier(baseCriticalChance, criticalChanceFlat, criticalChancePercent);
+        float finalCriticalDamage = ApplyModifier(baseCriticalDamage, criticalDamageFlat, criticalDamagePercent);
 
         heroFinalStatus.ApplyStats(
             finalAttackPower,
@@ -195,6 +211,16 @@ public class HeroStatController : MonoBehaviour
         if (heroFinalStatus == null)
         {
             heroFinalStatus = GetComponent<HeroFinalStatus>();
+        }
+
+        if (globalStat == null)
+        {
+            globalStat = GetComponent<GlobalStat>();
+        }
+
+        if (globalStat == null)
+        {
+            globalStat = FindFirstObjectByType<GlobalStat>();
         }
 
         if (runeEffectProvider == null)
