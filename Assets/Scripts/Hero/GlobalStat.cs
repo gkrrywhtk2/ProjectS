@@ -9,6 +9,12 @@ public class GlobalStat : MonoBehaviour
     [SerializeField, Range(0f, 100f)] private float baseCriticalChance;
     [SerializeField] private float baseCriticalDamage;
 
+    [Header("Permanent Global Stat Bonuses")]
+    [SerializeField] private float permanentAttackPowerBonus;
+    [SerializeField] private float permanentAttackSpeedBonus;
+    [SerializeField, Range(0f, 100f)] private float permanentCriticalChanceBonus;
+    [SerializeField] private float permanentCriticalDamageBonus;
+
     [Header("Runtime Global Stats")]
     [SerializeField] private float runtimeAttackPower;
     [SerializeField] private float runtimeAttackSpeed;
@@ -26,6 +32,11 @@ public class GlobalStat : MonoBehaviour
     public float BaseAttackSpeed => Mathf.Max(0f, baseAttackSpeed);
     public float BaseCriticalChance => Mathf.Clamp(baseCriticalChance, 0f, 100f);
     public float BaseCriticalDamage => Mathf.Max(0f, baseCriticalDamage);
+
+    public float PermanentAttackPowerBonus => Mathf.Max(0f, permanentAttackPowerBonus);
+    public float PermanentAttackSpeedBonus => Mathf.Max(0f, permanentAttackSpeedBonus);
+    public float PermanentCriticalChanceBonus => Mathf.Clamp(permanentCriticalChanceBonus, 0f, 100f);
+    public float PermanentCriticalDamageBonus => Mathf.Max(0f, permanentCriticalDamageBonus);
 
     public float RuntimeAttackPower => Mathf.Max(0f, runtimeAttackPower);
     public float RuntimeAttackSpeed => Mathf.Max(0f, runtimeAttackSpeed);
@@ -80,7 +91,29 @@ public class GlobalStat : MonoBehaviour
 
     public void ResetRuntimeStatsToBase()
     {
-        SetRuntimeStats(BaseAttackPower, BaseAttackSpeed, BaseCriticalChance, BaseCriticalDamage);
+        SetRuntimeStats(
+            BaseAttackPower + PermanentAttackPowerBonus,
+            BaseAttackSpeed + PermanentAttackSpeedBonus,
+            BaseCriticalChance + PermanentCriticalChanceBonus,
+            BaseCriticalDamage + PermanentCriticalDamageBonus);
+    }
+
+    public void ResetPermanentBonusStats()
+    {
+        permanentAttackPowerBonus = 0f;
+        permanentAttackSpeedBonus = 0f;
+        permanentCriticalChanceBonus = 0f;
+        permanentCriticalDamageBonus = 0f;
+        ResetRuntimeStatsToBase();
+    }
+
+    public void AddPermanentBonusStats(float attackPowerAmount, float attackSpeedAmount, float criticalChanceAmount, float criticalDamageAmount)
+    {
+        permanentAttackPowerBonus = Mathf.Max(0f, permanentAttackPowerBonus + attackPowerAmount);
+        permanentAttackSpeedBonus = Mathf.Max(0f, permanentAttackSpeedBonus + attackSpeedAmount);
+        permanentCriticalChanceBonus = Mathf.Clamp(permanentCriticalChanceBonus + criticalChanceAmount, 0f, 100f);
+        permanentCriticalDamageBonus = Mathf.Max(0f, permanentCriticalDamageBonus + criticalDamageAmount);
+        ResetRuntimeStatsToBase();
     }
 
     public void SetRuntimeStats(float newAttackPower, float newAttackSpeed, float newCriticalChance, float newCriticalDamage)
@@ -112,6 +145,10 @@ public class GlobalStat : MonoBehaviour
         baseAttackSpeed = Mathf.Max(0f, baseAttackSpeed);
         baseCriticalChance = Mathf.Clamp(baseCriticalChance, 0f, 100f);
         baseCriticalDamage = Mathf.Max(0f, baseCriticalDamage);
+        permanentAttackPowerBonus = Mathf.Max(0f, permanentAttackPowerBonus);
+        permanentAttackSpeedBonus = Mathf.Max(0f, permanentAttackSpeedBonus);
+        permanentCriticalChanceBonus = Mathf.Clamp(permanentCriticalChanceBonus, 0f, 100f);
+        permanentCriticalDamageBonus = Mathf.Max(0f, permanentCriticalDamageBonus);
         runtimeAttackPower = Mathf.Max(0f, runtimeAttackPower);
         runtimeAttackSpeed = Mathf.Max(0f, runtimeAttackSpeed);
         runtimeCriticalChance = Mathf.Clamp(runtimeCriticalChance, 0f, 100f);
@@ -119,10 +156,10 @@ public class GlobalStat : MonoBehaviour
 
         if (!Application.isPlaying)
         {
-            runtimeAttackPower = baseAttackPower;
-            runtimeAttackSpeed = baseAttackSpeed;
-            runtimeCriticalChance = baseCriticalChance;
-            runtimeCriticalDamage = baseCriticalDamage;
+            runtimeAttackPower = baseAttackPower + permanentAttackPowerBonus;
+            runtimeAttackSpeed = baseAttackSpeed + permanentAttackSpeedBonus;
+            runtimeCriticalChance = Mathf.Clamp(baseCriticalChance + permanentCriticalChanceBonus, 0f, 100f);
+            runtimeCriticalDamage = baseCriticalDamage + permanentCriticalDamageBonus;
         }
 
         NotifyStatusChanged();

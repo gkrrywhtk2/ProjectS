@@ -123,10 +123,6 @@ public class SkillProgressManager : MonoBehaviour
             }
 
             ISkillRuntimeManager runtimeManager = FindRuntimeManager(skillManager, skillDefinition.SkillId);
-            if (runtimeManager == null)
-            {
-                continue;
-            }
 
             foreach (SkillMilestoneDefinition milestone in skillDefinition.Milestones)
             {
@@ -145,6 +141,9 @@ public class SkillProgressManager : MonoBehaviour
 
     static void ResetPermanentEffects(IEnumerable<SkillDefinitionSO> skillDefinitions, SkillManager skillManager)
     {
+        GlobalStat globalStat = FindFirstObjectByType<GlobalStat>();
+        globalStat?.ResetPermanentBonusStats();
+
         foreach (SkillDefinitionSO skillDefinition in skillDefinitions)
         {
             if (skillDefinition == null)

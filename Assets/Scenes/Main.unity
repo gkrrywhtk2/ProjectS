@@ -14164,6 +14164,10 @@ MonoBehaviour:
   baseAttackSpeed: 0
   baseCriticalChance: 0
   baseCriticalDamage: 0
+  permanentAttackPowerBonus: 0
+  permanentAttackSpeedBonus: 0
+  permanentCriticalChanceBonus: 0
+  permanentCriticalDamageBonus: 0
   runtimeAttackPower: 0
   runtimeAttackSpeed: 0
   runtimeCriticalChance: 0
