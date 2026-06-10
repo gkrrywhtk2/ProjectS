@@ -1,23 +1,23 @@
 {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "skills": [
         {
             "skillId": 0,
             "isOwned": true,
-            "level": 0,
-            "exp": 100
+            "level": 2,
+            "exp": 400
         },
         {
             "skillId": 1,
             "isOwned": true,
-            "level": 0,
-            "exp": 120
+            "level": 1,
+            "exp": 70
         },
         {
             "skillId": 2,
             "isOwned": true,
-            "level": 0,
-            "exp": 1000
+            "level": 5,
+            "exp": 250
         },
         {
             "skillId": 3,

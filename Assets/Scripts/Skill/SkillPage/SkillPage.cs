@@ -1,10 +1,13 @@
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class SkillPage : MonoBehaviour
 {
     [SerializeField] private SkillManager skillManager;
     [SerializeField] private SkillProgressManager skillProgressManager;
+    [SerializeField] private CurrencyManager currencyManager;
     [SerializeField, Min(0)] private int fallbackUpgradeGoldCost = 100;
     [SerializeField, Min(1)] private int fallbackMaxLevel = 10;
     [SerializeField] private SkillFrame skillFramePrefab;
@@ -14,6 +17,7 @@ public class SkillPage : MonoBehaviour
 
     readonly List<SkillDefinitionSO> skillDefinitions = new();
     readonly List<SkillFrame> skillFrames = new();
+    public LevelUpCheckUI LevelUpCheckUI;
 
     void Awake()
     {
@@ -106,7 +110,164 @@ public class SkillPage : MonoBehaviour
 
         skillInfoUI.SetActive(true);
         CacheSkillInfo();
-        skillInfo?.Refresh(viewData);
+        if (skillInfo != null)
+        {
+            skillInfo.SetUpgradeRequestedHandler(OpenLevelUpCheckUI);
+            skillInfo.Refresh(viewData);
+        }
+    }
+
+    void OpenLevelUpCheckUI(SkillFrameViewData viewData)
+    {
+        CacheReferences();
+
+        if (!HasValidUpgradeData(viewData, true))
+        {
+            return;
+        }
+
+        if (LevelUpCheckUI == null)
+        {
+            Debug.LogWarning("[SkillPage] LevelUpCheckUI reference is missing.", this);
+            return;
+        }
+
+        SkillProgressData progressData = viewData.ProgressData;
+        int currentExp = progressData != null ? Mathf.Max(0, progressData.exp) : 0;
+        int requiredExp = Mathf.Max(1, viewData.RequiredExp);
+        int currentGold = currencyManager != null ? currencyManager.Gold : 0;
+        int requiredGold = Mathf.Max(0, viewData.UpgradeGoldCost);
+
+        LevelUpCheckUI.Refresh(
+            viewData.SkillDefinition.Icon,
+            viewData.SkillDefinition.IconColor,
+            currentExp,
+            requiredExp,
+            currentGold,
+            requiredGold,
+            () => ConfirmSkillUpgrade(viewData));
+    }
+
+    void ConfirmSkillUpgrade(SkillFrameViewData viewData)
+    {
+        CacheReferences();
+
+        if (!CanUpgradeSkill(viewData, true))
+        {
+            return;
+        }
+
+        int requiredGold = Mathf.Max(0, viewData.UpgradeGoldCost);
+        if (currencyManager != null && !currencyManager.TrySpendGold(requiredGold))
+        {
+            Debug.LogWarning(
+                $"[SkillPage] Not enough gold to upgrade skillId {viewData.SkillDefinition.SkillId}. Required: {requiredGold}, Current: {currencyManager.Gold}",
+                this);
+            return;
+        }
+
+        bool didUpgrade = skillProgressManager.TryUpgrade(
+            skillDefinitions,
+            viewData.SkillDefinition.SkillId,
+            viewData.RequiredExp,
+            viewData.MaxLevel);
+        if (!didUpgrade)
+        {
+            Debug.LogWarning($"[SkillPage] Failed to upgrade skillId {viewData.SkillDefinition.SkillId}.", this);
+            return;
+        }
+
+        skillProgressManager.ApplyUnlockedMilestoneEffects(skillDefinitions, skillManager);
+        skillProgressManager.Save(skillDefinitions);
+        currencyManager?.Save();
+        LevelUpCheckUI?.Hide();
+        Refresh();
+
+        SkillProgressData upgradedProgressData = skillProgressManager.GetProgress(
+            skillDefinitions,
+            viewData.SkillDefinition.SkillId);
+        int currentLevel = upgradedProgressData != null ? Mathf.Max(0, upgradedProgressData.level) : 0;
+        SkillFrameViewData refreshedViewData = new(
+            viewData.SkillDefinition,
+            upgradedProgressData,
+            FindStatDisplayProvider(viewData.SkillDefinition.SkillId),
+            viewData.SkillDefinition.GetUpgradeExpCostForLevel(currentLevel),
+            viewData.SkillDefinition.GetUpgradeGoldCostForLevel(currentLevel, fallbackUpgradeGoldCost),
+            viewData.MaxLevel);
+        skillInfo?.Refresh(refreshedViewData);
+    }
+
+    bool CanUpgradeSkill(SkillFrameViewData viewData, bool logFailure)
+    {
+        if (!HasValidUpgradeData(viewData, logFailure))
+        {
+            return false;
+        }
+
+        SkillProgressData progressData = viewData.ProgressData;
+        int skillId = viewData.SkillDefinition.SkillId;
+        int currentLevel = Mathf.Max(0, progressData.level);
+        int maxLevel = Mathf.Max(1, viewData.MaxLevel);
+        if (!progressData.isOwned)
+        {
+            if (logFailure)
+            {
+                Debug.LogWarning($"[SkillPage] SkillId {skillId} is not owned.", this);
+            }
+
+            return false;
+        }
+
+        if (currentLevel >= maxLevel)
+        {
+            if (logFailure)
+            {
+                Debug.LogWarning($"[SkillPage] SkillId {skillId} is already max level. Level: {currentLevel}, Max: {maxLevel}", this);
+            }
+
+            return false;
+        }
+
+        int currentExp = Mathf.Max(0, progressData.exp);
+        int requiredExp = Mathf.Max(1, viewData.RequiredExp);
+        if (currentExp < requiredExp)
+        {
+            if (logFailure)
+            {
+                Debug.LogWarning($"[SkillPage] Not enough skill EXP to upgrade skillId {skillId}. Required: {requiredExp}, Current: {currentExp}", this);
+            }
+
+            return false;
+        }
+
+        int currentGold = currencyManager != null ? currencyManager.Gold : 0;
+        int requiredGold = Mathf.Max(0, viewData.UpgradeGoldCost);
+        if (currentGold < requiredGold)
+        {
+            if (logFailure)
+            {
+                Debug.LogWarning($"[SkillPage] Not enough gold to upgrade skillId {skillId}. Required: {requiredGold}, Current: {currentGold}", this);
+            }
+
+            return false;
+        }
+
+        return true;
+    }
+
+    bool HasValidUpgradeData(SkillFrameViewData viewData, bool logFailure)
+    {
+        if (viewData.SkillDefinition != null && viewData.ProgressData != null)
+        {
+            return true;
+        }
+
+        if (logFailure)
+        {
+            Debug.LogWarning("[SkillPage] Cannot upgrade because skill data is missing.", this);
+        }
+
+        return false;
     }
 
     void BuildSkillDefinitionList()
@@ -190,6 +351,11 @@ public class SkillPage : MonoBehaviour
         if (skillProgressManager == null)
         {
             skillProgressManager = FindFirstObjectByType<SkillProgressManager>();
+        }
+
+        if (currencyManager == null)
+        {
+            currencyManager = FindFirstObjectByType<CurrencyManager>();
         }
 
         if (content == null)

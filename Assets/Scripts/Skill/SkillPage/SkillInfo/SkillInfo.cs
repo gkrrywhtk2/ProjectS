@@ -1,3 +1,4 @@
+using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Localization.Settings;
@@ -21,6 +22,7 @@ public class SkillInfo : MonoBehaviour
 
     SkillFrameViewData currentViewData;
     bool hasCurrentViewData;
+    Action<SkillFrameViewData> upgradeRequested;
 
     void Awake()
     {
@@ -38,6 +40,7 @@ public class SkillInfo : MonoBehaviour
     void OnDisable()
     {
         UnsubscribeCurrencyEvents();
+        UnbindUpgradeButton();
     }
 
     public void Refresh(SkillFrameViewData viewData)
@@ -103,6 +106,42 @@ public class SkillInfo : MonoBehaviour
         RefreshMilestones(skillDefinition, currentLevel);
     }
 
+    public void SetUpgradeRequestedHandler(Action<SkillFrameViewData> handler)
+    {
+        upgradeRequested = handler;
+        BindUpgradeButton();
+    }
+
+    void BindUpgradeButton()
+    {
+        if (upgradeButton == null)
+        {
+            return;
+        }
+
+        upgradeButton.onClick.RemoveListener(HandleUpgradeButtonClicked);
+        upgradeButton.onClick.AddListener(HandleUpgradeButtonClicked);
+    }
+
+    void UnbindUpgradeButton()
+    {
+        if (upgradeButton != null)
+        {
+            upgradeButton.onClick.RemoveListener(HandleUpgradeButtonClicked);
+        }
+    }
+
+    void HandleUpgradeButtonClicked()
+    {
+        if (!hasCurrentViewData)
+        {
+            Debug.LogWarning("[SkillInfo] Cannot request upgrade before skill info is initialized.", this);
+            return;
+        }
+
+        upgradeRequested?.Invoke(currentViewData);
+    }
+
     void RefreshGoldValue()
     {
         if (gold_Value == null || !hasCurrentViewData)
@@ -137,12 +176,15 @@ public class SkillInfo : MonoBehaviour
     void HandleGoldChanged(int _)
     {
         RefreshGoldValue();
+        RefreshCurrentStats();
     }
 
     void RefreshStats(SkillDefinitionSO skillDefinition, ISkillStatDisplayProvider statDisplayProvider)
     {
         int dataCount = skillDefinition.StatDisplays != null ? skillDefinition.StatDisplays.Count : 0;
         int frameCount = skillStats != null ? skillStats.Length : 0;
+        bool canUpgrade = CanUpgradeCurrentSkill();
+        int nextLevel = GetCurrentLevel() + 1;
 
         for (int index = 0; index < frameCount; index++)
         {
@@ -167,10 +209,33 @@ public class SkillInfo : MonoBehaviour
                 valueData = runtimeValue;
             }
 
+            string nextValueText = null;
+            if (canUpgrade &&
+                TryGetMilestoneStatDelta(
+                    skillDefinition,
+                    nextLevel,
+                    statData.StatType,
+                    valueData,
+                    out SkillStatValueData deltaValue))
+            {
+                nextValueText = FormatStatDelta(deltaValue);
+            }
+
             skillStat.Refresh(
                 GetLocalizedString(statData.StatName),
-                FormatStatValue(valueData));
+                FormatStatValue(valueData),
+                nextValueText);
         }
+    }
+
+    void RefreshCurrentStats()
+    {
+        if (!hasCurrentViewData || currentViewData.SkillDefinition == null)
+        {
+            return;
+        }
+
+        RefreshStats(currentViewData.SkillDefinition, currentViewData.StatDisplayProvider);
     }
 
     void RefreshMilestones(SkillDefinitionSO skillDefinition, int currentLevel)
@@ -231,6 +296,91 @@ public class SkillInfo : MonoBehaviour
             default:
                 return valueText;
         }
+    }
+
+    static string FormatStatDelta(SkillStatValueData valueData)
+    {
+        string valueText = FormatNumber(valueData.Value, valueData.DecimalPlaces);
+
+        switch (valueData.Format)
+        {
+            case SkillStatValueFormat.Percent:
+            case SkillStatValueFormat.SignedPercent:
+                return FormatLocalizedStatValue("skill_stat.format.percent", AddSign(valueData.Value, valueText));
+            case SkillStatValueFormat.Seconds:
+                return FormatLocalizedStatValue("skill_stat.format.seconds", AddSign(valueData.Value, valueText));
+            default:
+                return AddSign(valueData.Value, valueText);
+        }
+    }
+
+    bool CanUpgradeCurrentSkill()
+    {
+        if (!hasCurrentViewData || currentViewData.ProgressData == null)
+        {
+            return false;
+        }
+
+        SkillProgressData progressData = currentViewData.ProgressData;
+        int currentLevel = Mathf.Max(0, progressData.level);
+        int maxLevel = Mathf.Max(1, currentViewData.MaxLevel);
+        int currentExp = Mathf.Max(0, progressData.exp);
+        int requiredExp = Mathf.Max(1, currentViewData.RequiredExp);
+        CacheCurrencyManager();
+        int currentGold = currencyManager != null ? currencyManager.Gold : 0;
+        int requiredGold = Mathf.Max(0, currentViewData.UpgradeGoldCost);
+
+        return progressData.isOwned &&
+            currentLevel < maxLevel &&
+            currentExp >= requiredExp &&
+            currentGold >= requiredGold;
+    }
+
+    int GetCurrentLevel()
+    {
+        return currentViewData.ProgressData != null
+            ? Mathf.Max(0, currentViewData.ProgressData.level)
+            : 0;
+    }
+
+    static bool TryGetMilestoneStatDelta(
+        SkillDefinitionSO skillDefinition,
+        int unlockLevel,
+        SkillStatType statType,
+        SkillStatValueData currentValue,
+        out SkillStatValueData totalDelta)
+    {
+        totalDelta = default;
+        if (skillDefinition?.Milestones == null)
+        {
+            return false;
+        }
+
+        bool hasDelta = false;
+        float totalValue = 0f;
+        SkillStatValueData lastDelta = default;
+        foreach (SkillMilestoneDefinition milestone in skillDefinition.Milestones)
+        {
+            if (milestone == null ||
+                milestone.UnlockLevel != unlockLevel ||
+                milestone.Effect == null ||
+                !milestone.Effect.TryGetStatPreviewDelta(statType, currentValue, out SkillStatValueData deltaValue))
+            {
+                continue;
+            }
+
+            hasDelta = true;
+            totalValue += deltaValue.Value;
+            lastDelta = deltaValue;
+        }
+
+        if (!hasDelta)
+        {
+            return false;
+        }
+
+        totalDelta = new SkillStatValueData(lastDelta.Format, totalValue, lastDelta.DecimalPlaces);
+        return true;
     }
 
     static string FormatLocalizedStatValue(string key, string valueText)

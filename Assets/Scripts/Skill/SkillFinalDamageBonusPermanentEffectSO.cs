@@ -20,4 +20,22 @@ public class SkillFinalDamageBonusPermanentEffectSO : SkillPermanentEffectSO
         Debug.LogWarning(
             $"[SkillFinalDamageBonusPermanentEffectSO] Runtime manager cannot receive permanent effects: {runtimeManager?.GetType().Name}");
     }
+
+    public override bool TryGetStatPreviewDelta(
+        SkillStatType statType,
+        SkillStatValueData currentValue,
+        out SkillStatValueData deltaValue)
+    {
+        deltaValue = default;
+        if (statType != SkillStatType.AttackPower)
+        {
+            return false;
+        }
+
+        deltaValue = new SkillStatValueData(
+            currentValue.Format,
+            currentValue.Value * finalDamageBonusPercent / 100f,
+            currentValue.DecimalPlaces);
+        return true;
+    }
 }

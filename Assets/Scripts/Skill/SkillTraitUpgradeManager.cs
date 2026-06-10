@@ -96,6 +96,58 @@ public class SkillTraitUpgradeManager : MonoBehaviour
         return currentCandidates;
     }
 
+    public IReadOnlyList<TraitUpgradeCandidate> GenerateUpgradeCandidatesForSkillForTest(int skillId)
+    {
+        availableCandidates.Clear();
+        currentCandidates.Clear();
+        candidatePool.Clear();
+        candidateKeys.Clear();
+
+        if (!IsSkillUnlocked(skillId))
+        {
+            Debug.LogWarning($"[SkillTraitUpgradeManager] SkillId {skillId} is locked.", this);
+            return currentCandidates;
+        }
+
+        if (!IsSkillActive(skillId))
+        {
+            AddSkillAcquireCandidate(skillId, candidatePool);
+        }
+        else
+        {
+            SkillTraitState skillTraitState = FindSkillTraitState(skillId);
+            if (skillTraitState == null)
+            {
+                Debug.LogWarning(
+                    $"[SkillTraitUpgradeManager] Missing trait state for test skillId {skillId}.",
+                    this);
+                return currentCandidates;
+            }
+
+            ISkillRuntimeManager runtimeManager = FindRuntimeManager(skillId);
+            if (runtimeManager == null)
+            {
+                Debug.LogWarning(
+                    $"[SkillTraitUpgradeManager] Missing runtime manager for test skillId {skillId}.",
+                    this);
+                return currentCandidates;
+            }
+
+            AddCandidatesForSkill(skillTraitState, runtimeManager, candidatePool);
+        }
+
+        availableCandidates.AddRange(candidatePool);
+        Shuffle(candidatePool);
+
+        int resultCount = Mathf.Min(selectionCount, candidatePool.Count);
+        for (int index = 0; index < resultCount; index++)
+        {
+            currentCandidates.Add(candidatePool[index]);
+        }
+
+        return currentCandidates;
+    }
+
     [ContextMenu("Log All Available Upgrade Candidates")]
     public void LogAllAvailableUpgradeCandidates()
     {

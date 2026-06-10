@@ -194,6 +194,10 @@ public class DiscoBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISki
         permanentFinalDamageBonusPercent += percent;
     }
 
+    public void AddPermanentPenetrationBonus(int amount)
+    {
+    }
+
     void Fire()
     {
         Transform fireTransform = muzzle != null ? muzzle : transform;

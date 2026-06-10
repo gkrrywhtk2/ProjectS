@@ -196,6 +196,10 @@ public class WaterCannonRuntimeManager : MonoBehaviour, ISkillRuntimeManager, IS
         permanentFinalDamageBonusPercent += percent;
     }
 
+    public void AddPermanentPenetrationBonus(int amount)
+    {
+    }
+
     IEnumerator FireBurstRoutine()
     {
         int fireCount = FinalFireCount;

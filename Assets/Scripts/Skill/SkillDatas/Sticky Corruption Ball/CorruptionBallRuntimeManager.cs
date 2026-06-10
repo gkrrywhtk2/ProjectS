@@ -215,6 +215,10 @@ public class CorruptionBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager,
         permanentFinalDamageBonusPercent += percent;
     }
 
+    public void AddPermanentPenetrationBonus(int amount)
+    {
+    }
+
     void Fire()
     {
         Transform fireTransform = muzzle != null ? muzzle : transform;

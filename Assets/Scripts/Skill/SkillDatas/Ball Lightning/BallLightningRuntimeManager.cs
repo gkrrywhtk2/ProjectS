@@ -34,6 +34,7 @@ public class BallLightningRuntimeManager : MonoBehaviour, ISkillRuntimeManager, 
     [SerializeField] private int penetrationBonus;
     [SerializeField] private float paralysisChanceBonusPercent;
     [SerializeField] private float permanentFinalDamageBonusPercent;
+    [SerializeField] private int permanentPenetrationBonus;
 
     float cooldownTimer;
 
@@ -51,7 +52,7 @@ public class BallLightningRuntimeManager : MonoBehaviour, ISkillRuntimeManager, 
         Mathf.Max(0.05f, baseCooldown / GetAttackSpeedMultiplier());
 
     public int FinalPenetration =>
-        Mathf.Max(0, basePenetration + penetrationBonus);
+        Mathf.Max(0, basePenetration + penetrationBonus + permanentPenetrationBonus);
 
     public float FinalParalysisChance =>
         Mathf.Clamp01((baseParalysisChancePercent + paralysisChanceBonusPercent) / 100f);
@@ -188,11 +189,17 @@ public class BallLightningRuntimeManager : MonoBehaviour, ISkillRuntimeManager, 
     public void ResetPermanentEffects()
     {
         permanentFinalDamageBonusPercent = 0f;
+        permanentPenetrationBonus = 0;
     }
 
     public void AddPermanentFinalDamageBonusPercent(float percent)
     {
         permanentFinalDamageBonusPercent += percent;
+    }
+
+    public void AddPermanentPenetrationBonus(int amount)
+    {
+        permanentPenetrationBonus += amount;
     }
 
     void Fire()

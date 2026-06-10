@@ -193,6 +193,10 @@ public class FlameBurstRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISk
         permanentFinalDamageBonusPercent += percent;
     }
 
+    public void AddPermanentPenetrationBonus(int amount)
+    {
+    }
+
     IEnumerator FireBurstRoutine()
     {
         int attackCount = FinalAttackCount;

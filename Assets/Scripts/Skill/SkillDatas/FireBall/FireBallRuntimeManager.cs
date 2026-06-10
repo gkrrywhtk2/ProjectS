@@ -40,6 +40,7 @@ public class FireBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkil
     [SerializeField] private int fireCountBonus;
     [SerializeField] private float explosionRadiusBonus;
     [SerializeField] private float permanentFinalDamageBonusPercent;
+    [SerializeField] private int permanentPenetrationBonus;
 
     float cooldownTimer;
     Coroutine fireRoutine;
@@ -56,6 +57,7 @@ public class FireBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkil
 
     public float FinalCooldown => Mathf.Max(0.05f, baseCooldown / GetAttackSpeedMultiplier());
     public int FinalFireCount => Mathf.Max(1, baseFireCount + fireCountBonus);
+    public int FinalPenetration => Mathf.Max(0, penetration + permanentPenetrationBonus);
     public float FinalExplosionRadius => Mathf.Max(0.01f, explosionRadius + explosionRadiusBonus);
 
     void Awake()
@@ -183,7 +185,7 @@ public class FireBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkil
                 valueData = new SkillStatValueData(SkillStatValueFormat.Number, attackCoefficient * AttackPowerMultiplier);
                 return true;
             case SkillStatType.Penetration:
-                valueData = new SkillStatValueData(SkillStatValueFormat.Count, penetration);
+                valueData = new SkillStatValueData(SkillStatValueFormat.Count, FinalPenetration);
                 return true;
             case SkillStatType.Cooldown:
                 valueData = new SkillStatValueData(SkillStatValueFormat.Seconds, baseCooldown, 1);
@@ -206,11 +208,17 @@ public class FireBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkil
     public void ResetPermanentEffects()
     {
         permanentFinalDamageBonusPercent = 0f;
+        permanentPenetrationBonus = 0;
     }
 
     public void AddPermanentFinalDamageBonusPercent(float percent)
     {
         permanentFinalDamageBonusPercent += percent;
+    }
+
+    public void AddPermanentPenetrationBonus(int amount)
+    {
+        permanentPenetrationBonus += amount;
     }
 
     IEnumerator FireBurst()
@@ -259,7 +267,7 @@ public class FireBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkil
         FireBallRuntimeData runtimeData = new(
             projectileSpeed,
             projectileLifeTime,
-            penetration,
+            FinalPenetration,
             FinalExplosionRadius,
             explosionLifeTime,
             explosionInitialPoolSize,

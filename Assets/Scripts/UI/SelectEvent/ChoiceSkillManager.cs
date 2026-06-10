@@ -1,11 +1,14 @@
 using System;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 
 public class ChoiceSkillManager : MonoBehaviour
 {
     [SerializeField] private GameStateManager gameStateManager;
     [SerializeField] private SkillTraitUpgradeManager skillTraitUpgradeManager;
+    [SerializeField] private SkillManager skillManager;
+    [SerializeField] private TMP_InputField testSkillIdInputField;
     [SerializeField] private RandomSkillFrame randomSkillFrame_Prefab;
     [SerializeField] private LocalizedFontManager localizedFontManager;
     [SerializeField] private Transform frameRoot;
@@ -39,6 +42,11 @@ public class ChoiceSkillManager : MonoBehaviour
             skillTraitUpgradeManager = FindFirstObjectByType<SkillTraitUpgradeManager>();
         }
 
+        if (skillManager == null)
+        {
+            skillManager = FindFirstObjectByType<SkillManager>();
+        }
+
         if (localizedFontManager == null)
         {
             localizedFontManager = GetComponentInParent<LocalizedFontManager>();
@@ -52,6 +60,96 @@ public class ChoiceSkillManager : MonoBehaviour
         if (frameRoot == null)
         {
             frameRoot = transform;
+        }
+    }
+
+    public void GenerateOnlySkillChoiceForTestFromInput()
+    {
+        if (testSkillIdInputField == null)
+        {
+            Debug.LogWarning("[ChoiceSkillManager] Test skill id input field reference is missing.", this);
+            return;
+        }
+
+        GenerateOnlySkillChoiceForTest(testSkillIdInputField.text);
+    }
+
+    public void GenerateOnlySkillChoiceForTest(string skillIdText)
+    {
+        if (!int.TryParse(skillIdText, out int skillId))
+        {
+            Debug.LogWarning($"[ChoiceSkillManager] Invalid test skill id: {skillIdText}", this);
+            return;
+        }
+
+        GenerateOnlySkillChoiceForTest(skillId);
+    }
+
+    public void GenerateOnlySkillChoiceForTest(int skillId)
+    {
+        SetChoiceObjectActive(true);
+        CacheReferences();
+
+        if (skillManager == null)
+        {
+            Debug.LogWarning("[ChoiceSkillManager] SkillManager reference is missing.", this);
+            CloseChoiceEvent();
+            return;
+        }
+
+        if (skillTraitUpgradeManager == null)
+        {
+            Debug.LogWarning("[ChoiceSkillManager] SkillTraitUpgradeManager reference is missing.", this);
+            CloseChoiceEvent();
+            return;
+        }
+
+        if (randomSkillFrame_Prefab == null)
+        {
+            Debug.LogWarning("[ChoiceSkillManager] RandomSkillFrame prefab reference is missing.", this);
+            CloseChoiceEvent();
+            return;
+        }
+
+        if (!skillManager.IsSkillActive(skillId) &&
+            !skillManager.PrepareOnlySkillAcquireCandidateForTest(skillId))
+        {
+            CloseChoiceEvent();
+            return;
+        }
+
+        if (clearExistingFrames)
+        {
+            ClearFrames(false);
+        }
+
+        IReadOnlyList<TraitUpgradeCandidate> candidates =
+            skillTraitUpgradeManager.GenerateUpgradeCandidatesForSkillForTest(skillId);
+
+        for (int index = 0; index < candidates.Count; index++)
+        {
+            TraitUpgradeCandidate candidate = candidates[index];
+            if (!skillTraitUpgradeManager.TryGetCandidatePresentation(
+                candidate,
+                out SkillChoicePresentationData presentation))
+            {
+                Debug.LogWarning(
+                    $"[ChoiceSkillManager] Missing presentation for test candidate: {candidate}.",
+                    this);
+                continue;
+            }
+
+            SpawnFrame(candidate, presentation);
+        }
+
+        RefreshLocalizedFonts();
+        if (spawnedFrames.Count > 0)
+        {
+            PauseGame();
+        }
+        else
+        {
+            CloseChoiceEvent();
         }
     }
 
@@ -94,19 +192,10 @@ public class ChoiceSkillManager : MonoBehaviour
                 continue;
             }
 
-            RandomSkillFrame frame = Instantiate(randomSkillFrame_Prefab, frameRoot);
-            frame.Init(candidate, presentation, this);
-            if (localizedFontManager != null)
-            {
-                localizedFontManager.ApplyFonts(frame.transform);
-            }
-            spawnedFrames.Add(frame);
+            SpawnFrame(candidate, presentation);
         }
 
-        if (localizedFontManager != null)
-        {
-            localizedFontManager.RefreshTargets();
-        }
+        RefreshLocalizedFonts();
 
         if (spawnedFrames.Count > 0)
         {
@@ -133,6 +222,26 @@ public class ChoiceSkillManager : MonoBehaviour
         }
 
         return applied;
+    }
+
+    void SpawnFrame(TraitUpgradeCandidate candidate, SkillChoicePresentationData presentation)
+    {
+        RandomSkillFrame frame = Instantiate(randomSkillFrame_Prefab, frameRoot);
+        frame.Init(candidate, presentation, this);
+        if (localizedFontManager != null)
+        {
+            localizedFontManager.ApplyFonts(frame.transform);
+        }
+
+        spawnedFrames.Add(frame);
+    }
+
+    void RefreshLocalizedFonts()
+    {
+        if (localizedFontManager != null)
+        {
+            localizedFontManager.RefreshTargets();
+        }
     }
 
     [ContextMenu("Clear Frames")]

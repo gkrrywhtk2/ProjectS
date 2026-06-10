@@ -19,15 +19,15 @@ MonoBehaviour:
     m_Items: []
   m_TableData:
   - m_Id: 481156915200
-    m_Localized: Shuriken Throw
+    m_Localized: Shuriken
     m_Metadata:
       m_Items: []
   - m_Id: 1912475738112
-    m_Localized: Acquire Shuriken Throw
+    m_Localized: Shuriken
     m_Metadata:
       m_Items: []
   - m_Id: 2017207508992
-    m_Localized: Throw 1 shuriken
+    m_Localized: Throws a shuriken to attack the target.
     m_Metadata:
       m_Items: []
   - m_Id: 2627336134656
@@ -35,7 +35,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3805482573824
-    m_Localized: Attack +40%
+    m_Localized: Attack +20%
     m_Metadata:
       m_Items: []
   - m_Id: 4234727645184
@@ -47,11 +47,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4265559973888
-    m_Localized: Attack +40%
+    m_Localized: Attack +20%
     m_Metadata:
       m_Items: []
   - m_Id: 4288246964224
-    m_Localized: Attack +40%
+    m_Localized: Attack +20%
     m_Metadata:
       m_Items: []
   - m_Id: 17235346186240
@@ -119,43 +119,43 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 61000000000001
-    m_Localized: "Attack power +10%"
+    m_Localized: Attack power +10%
     m_Metadata:
       m_Items: []
   - m_Id: 61000000000002
-    m_Localized: "Attack power +10%"
+    m_Localized: Pierce +1
     m_Metadata:
       m_Items: []
   - m_Id: 61000000000003
-    m_Localized: "Attack power +10%"
+    m_Localized: Attack power +10%
     m_Metadata:
       m_Items: []
   - m_Id: 61000000000004
-    m_Localized: "Attack power +10%"
+    m_Localized: Attack power +10%
     m_Metadata:
       m_Items: []
   - m_Id: 61000000000005
-    m_Localized: "Attack power +10%"
+    m_Localized: Attack power +10%
     m_Metadata:
       m_Items: []
   - m_Id: 61000000000006
-    m_Localized: "Attack power +10%"
+    m_Localized: Attack power +10%
     m_Metadata:
       m_Items: []
   - m_Id: 61000000000007
-    m_Localized: "Attack power +10%"
+    m_Localized: Attack power +10%
     m_Metadata:
       m_Items: []
   - m_Id: 61000000000008
-    m_Localized: "Attack power +10%"
+    m_Localized: Attack power +10%
     m_Metadata:
       m_Items: []
   - m_Id: 61000000000009
-    m_Localized: "Attack power +10%"
+    m_Localized: Attack power +10%
     m_Metadata:
       m_Items: []
   - m_Id: 61000000000010
-    m_Localized: "Attack power +10%"
+    m_Localized: Attack power +10%
     m_Metadata:
       m_Items: []
   references:

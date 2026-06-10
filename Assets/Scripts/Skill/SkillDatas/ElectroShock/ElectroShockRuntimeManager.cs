@@ -204,6 +204,10 @@ public class ElectroShockRuntimeManager : MonoBehaviour, ISkillRuntimeManager, I
         permanentFinalDamageBonusPercent += percent;
     }
 
+    public void AddPermanentPenetrationBonus(int amount)
+    {
+    }
+
     void Fire()
     {
         Transform effectParent = muzzle != null ? muzzle : transform;

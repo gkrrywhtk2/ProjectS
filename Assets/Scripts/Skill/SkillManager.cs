@@ -219,6 +219,30 @@ public class SkillManager : MonoBehaviour
         return true;
     }
 
+    public bool PrepareOnlySkillAcquireCandidateForTest(int skillId)
+    {
+        RuntimeSkillSlot targetSlot = FindSlot(skillId);
+        if (targetSlot == null)
+        {
+            Debug.LogWarning($"[SkillManager] Missing skill slot for test skillId {skillId}.", this);
+            return false;
+        }
+
+        foreach (RuntimeSkillSlot slot in runtimeSkillSlots)
+        {
+            if (slot == null)
+            {
+                continue;
+            }
+
+            slot.SetState(true, false);
+        }
+
+        ApplyAllSlotStates();
+        Debug.Log($"[SkillManager] Prepared skill choice test for skillId {skillId}.", this);
+        return true;
+    }
+
     public bool IsSkillUnlocked(int skillId)
     {
         RuntimeSkillSlot slot = FindSlot(skillId);

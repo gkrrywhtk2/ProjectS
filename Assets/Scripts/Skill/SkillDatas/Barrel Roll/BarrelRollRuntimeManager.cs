@@ -211,6 +211,10 @@ public class BarrelRollRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISk
         permanentFinalDamageBonusPercent += percent;
     }
 
+    public void AddPermanentPenetrationBonus(int amount)
+    {
+    }
+
     void Fire()
     {
         Transform fireTransform = muzzle != null ? muzzle : transform;

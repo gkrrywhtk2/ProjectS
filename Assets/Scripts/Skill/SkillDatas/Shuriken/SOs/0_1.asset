@@ -13,8 +13,6 @@ MonoBehaviour:
   m_Name: 0_1
   m_EditorClassIdentifier: Assembly-CSharp::NormalBulletTraitLevelEffectSO
   presentation:
-    icon: {fileID: 1311120685705539732, guid: ab3557c73f3614f98ab1f5b940465f8e, type: 3}
-    iconColor: {r: 0.99607843, g: 0.46666667, b: 0.05490196, a: 1}
     presentationType: 0
     title:
       tableKey: Skill_0
@@ -31,7 +29,7 @@ MonoBehaviour:
   requirements:
   - traitId: 0
     level: 0
-  attackPowerBonusPercent: 40
+  attackPowerBonusPercent: 20
   cooldownReductionPercent: 0
   fireCountBonus: 0
   penetrationPlus: 0

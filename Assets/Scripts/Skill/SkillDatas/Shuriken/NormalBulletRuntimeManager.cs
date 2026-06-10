@@ -37,6 +37,7 @@ public class NormalBulletRuntimeManager : MonoBehaviour, ISkillRuntimeManager, I
     [SerializeField] private int fireCountBonus;
     [SerializeField] private int penetrationBonus;
     [SerializeField] private float permanentFinalDamageBonusPercent;
+    [SerializeField] private int permanentPenetrationBonus;
 
 
     private float cooldownTimer;
@@ -58,7 +59,7 @@ public class NormalBulletRuntimeManager : MonoBehaviour, ISkillRuntimeManager, I
         Mathf.Max(1, baseFireCount + fireCountBonus);
     
     public int FinalPenetration =>
-    Mathf.Max(0, penetration + penetrationBonus);
+    Mathf.Max(0, penetration + penetrationBonus + permanentPenetrationBonus);
 
     private float GetTraitAdjustedCooldown()
     {
@@ -207,11 +208,17 @@ public class NormalBulletRuntimeManager : MonoBehaviour, ISkillRuntimeManager, I
     public void ResetPermanentEffects()
     {
         permanentFinalDamageBonusPercent = 0f;
+        permanentPenetrationBonus = 0;
     }
 
     public void AddPermanentFinalDamageBonusPercent(float percent)
     {
         permanentFinalDamageBonusPercent += percent;
+    }
+
+    public void AddPermanentPenetrationBonus(int amount)
+    {
+        permanentPenetrationBonus += amount;
     }
 
     private void Fire()
