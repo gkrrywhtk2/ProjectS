@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class NormalBullet : MonoBehaviour
+public class Shuriken : MonoBehaviour
 {
     const float MinDirectionSqrMagnitude = 0.0001f;
 
@@ -48,7 +48,7 @@ public class NormalBullet : MonoBehaviour
         rotationSpeed = degreesPerSecond;
     }
 
-    public void Initialize(BulletsPolling pool, NormalBulletSpawnContext context)
+    public void Initialize(BulletsPolling pool, ShurikenSpawnContext context)
     {
         ConfigureRuntimePool(pool, context.SourcePrefab);
         ApplySpawnContext(context);
@@ -139,7 +139,7 @@ public class NormalBullet : MonoBehaviour
         transform.up = moveDirection;
     }
 
-    void ApplySpawnContext(NormalBulletSpawnContext context)
+    void ApplySpawnContext(ShurikenSpawnContext context)
     {
         damageContext = context.DamageContext;
         ownerRoot = context.OwnerRoot;
@@ -250,6 +250,6 @@ public class NormalBullet : MonoBehaviour
             cachedRigidbody.simulated = false;
         }
 
-        ownerPool?.ReleaseNormalBullet(this, sourcePrefab);
+        ownerPool?.ReleaseShuriken(this, sourcePrefab);
     }
 }

@@ -2,20 +2,20 @@ using System.Collections.Generic;
 using UnityEngine;
 
 [System.Serializable]
-public class NormalBulletTraitDatabase
+public class ShurikenTraitDatabase
 {
-    [SerializeField] private List<NormalBulletTraitLevelEffectSO> effects = new();
+    [SerializeField] private List<ShurikenTraitLevelEffectSO> effects = new();
 
-    public IReadOnlyList<NormalBulletTraitLevelEffectSO> Effects => effects;
+    public IReadOnlyList<ShurikenTraitLevelEffectSO> Effects => effects;
 
-    public NormalBulletTraitLevelEffectSO FindEffect(int traitId, int level)
+    public ShurikenTraitLevelEffectSO FindEffect(int traitId, int level)
     {
         if (effects == null)
         {
             return null;
         }
 
-        foreach (NormalBulletTraitLevelEffectSO effect in effects)
+        foreach (ShurikenTraitLevelEffectSO effect in effects)
         {
             if (effect == null)
             {
@@ -40,7 +40,7 @@ public class NormalBulletTraitDatabase
 
         int maxLevel = 0;
 
-        foreach (NormalBulletTraitLevelEffectSO effect in effects)
+        foreach (ShurikenTraitLevelEffectSO effect in effects)
         {
             if (effect == null || effect.TraitId != traitId)
             {
@@ -68,11 +68,11 @@ public class NormalBulletTraitDatabase
             return false;
         }
 
-        NormalBulletTraitLevelEffectSO effect = FindEffect(traitId, nextLevel);
+        ShurikenTraitLevelEffectSO effect = FindEffect(traitId, nextLevel);
         return effect != null && AreRequirementsMet(effect, skillTraitState);
     }
 
-    public bool AreRequirementsMet(NormalBulletTraitLevelEffectSO effect, SkillTraitState skillTraitState)
+    public bool AreRequirementsMet(ShurikenTraitLevelEffectSO effect, SkillTraitState skillTraitState)
     {
         if (effect == null || skillTraitState == null)
         {

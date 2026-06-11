@@ -1,12 +1,12 @@
 using UnityEngine;
 
-public class NormalBulletRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkillPermanentEffectReceiver, ISkillStatDisplayProvider
+public class ShurikenRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkillPermanentEffectReceiver, ISkillStatDisplayProvider
 {
     [Header("Skill")]
     [SerializeField] private int skillId = 0;
     [SerializeField] private bool isActive;
     [SerializeField] private GameStateManager gameStateManager;
-    [SerializeField] private NormalBulletTraitDatabase traitDatabase = new();
+    [SerializeField] private ShurikenTraitDatabase traitDatabase = new();
 
     [Header("Fire References")]
     [SerializeField] private GameObject bulletPrefab;
@@ -50,7 +50,7 @@ public class NormalBulletRuntimeManager : MonoBehaviour, ISkillRuntimeManager, I
     public bool IsSkillRunning => false;
     public float CooldownDuration => FinalCooldown;
     public float CooldownRemaining => Mathf.Max(0f, cooldownTimer);
-    public NormalBulletTraitDatabase TraitDatabase => traitDatabase;
+    public ShurikenTraitDatabase TraitDatabase => traitDatabase;
 
     public float AttackPowerMultiplier =>
         1f + ((attackPowerBonusPercent + permanentFinalDamageBonusPercent) / 100f);
@@ -124,16 +124,16 @@ public class NormalBulletRuntimeManager : MonoBehaviour, ISkillRuntimeManager, I
     {
         if (traitDatabase == null)
         {
-            Debug.LogWarning("[NormalBulletRuntimeManager] Trait database is missing.", this);
+            Debug.LogWarning("[ShurikenRuntimeManager] Trait database is missing.", this);
             return;
         }
 
-        NormalBulletTraitLevelEffectSO effect = traitDatabase.FindEffect(traitId, level);
+        ShurikenTraitLevelEffectSO effect = traitDatabase.FindEffect(traitId, level);
 
         if (effect == null)
         {
             Debug.LogWarning(
-                $"[NormalBulletRuntimeManager] Missing trait effect. traitId: {traitId}, level: {level}",
+                $"[ShurikenRuntimeManager] Missing trait effect. traitId: {traitId}, level: {level}",
                 this);
             return;
         }
@@ -149,7 +149,7 @@ public class NormalBulletRuntimeManager : MonoBehaviour, ISkillRuntimeManager, I
     {
         if (traitDatabase == null)
         {
-            Debug.LogWarning("[NormalBulletRuntimeManager] Trait database is missing.", this);
+            Debug.LogWarning("[ShurikenRuntimeManager] Trait database is missing.", this);
             return false;
         }
 
@@ -162,11 +162,11 @@ public class NormalBulletRuntimeManager : MonoBehaviour, ISkillRuntimeManager, I
 
         if (traitDatabase == null)
         {
-            Debug.LogWarning("[NormalBulletRuntimeManager] Trait database is missing.", this);
+            Debug.LogWarning("[ShurikenRuntimeManager] Trait database is missing.", this);
             return false;
         }
 
-        NormalBulletTraitLevelEffectSO effect = traitDatabase.FindEffect(traitId, level);
+        ShurikenTraitLevelEffectSO effect = traitDatabase.FindEffect(traitId, level);
         if (effect == null)
         {
             return false;
@@ -258,7 +258,7 @@ public class NormalBulletRuntimeManager : MonoBehaviour, ISkillRuntimeManager, I
             AttackPowerMultiplier,
             permanentCriticalDamageBonusPercent);
 
-        NormalBulletRuntimeData runtimeData = new(
+        ShurikenRuntimeData runtimeData = new(
             projectileSpeed,
             projectileLifeTime,
             FinalPenetration,
@@ -268,7 +268,7 @@ public class NormalBulletRuntimeManager : MonoBehaviour, ISkillRuntimeManager, I
         for (int projectileIndex = 0; projectileIndex < fireCount; projectileIndex++)
         {
             Vector2 spreadDirection = GetSpreadDirection(baseDirection, projectileIndex, fireCount);
-            NormalBulletSpawnContext spawnContext = new(
+            ShurikenSpawnContext spawnContext = new(
                 bulletPrefab,
                 damageContext,
                 runtimeData,
@@ -276,14 +276,14 @@ public class NormalBulletRuntimeManager : MonoBehaviour, ISkillRuntimeManager, I
                 spreadDirection,
                 bulletOwnerRoot);
 
-            NormalBullet normalBullet = bulletsPolling.SpawnNormalBullet(
+            Shuriken shuriken = bulletsPolling.SpawnShuriken(
                 initialPoolSize,
                 spawnContext);
 
-            if (normalBullet != null)
+            if (shuriken != null)
             {
-                normalBullet.SetImpactEffectPrefab(impactEffectPrefab);
-                normalBullet.SetRotationSpeed(projectileRotationSpeed);
+                shuriken.SetImpactEffectPrefab(impactEffectPrefab);
+                shuriken.SetRotationSpeed(projectileRotationSpeed);
             }
         }
     }

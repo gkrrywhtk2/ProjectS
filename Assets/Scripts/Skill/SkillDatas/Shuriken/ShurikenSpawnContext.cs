@@ -1,18 +1,18 @@
 using UnityEngine;
 
-public readonly struct NormalBulletSpawnContext
+public readonly struct ShurikenSpawnContext
 {
     public GameObject SourcePrefab { get; }
     public DamageContext DamageContext { get; }
-    public NormalBulletRuntimeData RuntimeData { get; }
+    public ShurikenRuntimeData RuntimeData { get; }
     public Vector3 Position { get; }
     public Vector2 Direction { get; }
     public Transform OwnerRoot { get; }
 
-    public NormalBulletSpawnContext(
+    public ShurikenSpawnContext(
         GameObject sourcePrefab,
         DamageContext damageContext,
-        NormalBulletRuntimeData runtimeData,
+        ShurikenRuntimeData runtimeData,
         Vector3 position,
         Vector2 direction,
         Transform ownerRoot)

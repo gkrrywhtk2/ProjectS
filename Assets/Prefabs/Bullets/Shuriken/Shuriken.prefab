@@ -14,7 +14,7 @@ GameObject:
   - component: {fileID: 5519574457265675498}
   - component: {fileID: 3893046428794401184}
   m_Layer: 0
-  m_Name: NormalBullet
+  m_Name: Shuriken
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -105,7 +105,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9f6b076342049479b8dab9638c3741b4, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::NormalBullet
+  m_EditorClassIdentifier: Assembly-CSharp::Shuriken
   visualRoot: {fileID: 0}
   rotationSpeed: 10
 --- !u!50 &5519574457265675498

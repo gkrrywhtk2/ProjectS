@@ -10,8 +10,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 391a4cf489d14af5af544fe9dd58e2e8, type: 3}
-  m_Name: SkillDamageMultiplierMonsterTrait_normalbullet
+  m_Name: SkillDamageMultiplierMonsterTrait_shuriken
   m_EditorClassIdentifier: Assembly-CSharp::SkillDamageMultiplierMonsterTraitSO
-  description: normalbullet
+  description: shuriken
   targetSkillId: 0
   damageMultiplier: 1.1

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public readonly struct NormalBulletRuntimeData
+public readonly struct ShurikenRuntimeData
 {
     public float Speed { get; }
     public float LifeTime { get; }
@@ -8,7 +8,7 @@ public readonly struct NormalBulletRuntimeData
     public float DamageBonusPerPenetrationPercent { get; }
     public LayerMask TargetLayers { get; }
 
-    public NormalBulletRuntimeData(
+    public ShurikenRuntimeData(
         float speed,
         float lifeTime,
         int penetration,

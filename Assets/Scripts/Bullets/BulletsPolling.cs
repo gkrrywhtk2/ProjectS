@@ -3,8 +3,8 @@ using UnityEngine;
 
 public class BulletsPolling : MonoBehaviour
 {
-    readonly Dictionary<GameObject, Queue<NormalBullet>> availableNormalBullets = new();
-    readonly Dictionary<GameObject, Transform> normalBulletPoolRoots = new();
+    readonly Dictionary<GameObject, Queue<Shuriken>> availableShurikens = new();
+    readonly Dictionary<GameObject, Transform> shurikenPoolRoots = new();
     readonly Dictionary<GameObject, Queue<DiscoBall>> availableDiscoBalls = new();
     readonly Dictionary<GameObject, Transform> discoBallPoolRoots = new();
     readonly Dictionary<GameObject, Queue<FireBall>> availableFireBalls = new();
@@ -24,18 +24,18 @@ public class BulletsPolling : MonoBehaviour
     readonly Dictionary<GameObject, Queue<Barrel_Roll_Explosion>> availableBarrelRollExplosions = new();
     readonly Dictionary<GameObject, Transform> barrelRollExplosionPoolRoots = new();
 
-    public NormalBullet SpawnNormalBullet(
+    public Shuriken SpawnShuriken(
         int initialPoolSize,
-        NormalBulletSpawnContext context)
+        ShurikenSpawnContext context)
     {
         GameObject prefab = context.SourcePrefab;
-        if (!IsValidNormalBulletPrefab(prefab))
+        if (!IsValidShurikenPrefab(prefab))
         {
             return null;
         }
 
-        Queue<NormalBullet> pool = GetOrCreateNormalBulletPool(prefab, initialPoolSize);
-        NormalBullet bullet = pool.Count > 0 ? pool.Dequeue() : CreateNormalBulletInstance(prefab);
+        Queue<Shuriken> pool = GetOrCreateShurikenPool(prefab, initialPoolSize);
+        Shuriken bullet = pool.Count > 0 ? pool.Dequeue() : CreateShurikenInstance(prefab);
         if (bullet == null)
         {
             return null;
@@ -46,15 +46,15 @@ public class BulletsPolling : MonoBehaviour
         return bullet;
     }
 
-    public void ReleaseNormalBullet(NormalBullet bullet, GameObject prefab)
+    public void ReleaseShuriken(Shuriken bullet, GameObject prefab)
     {
         if (bullet == null || prefab == null)
         {
             return;
         }
 
-        Queue<NormalBullet> pool = GetOrCreateNormalBulletPool(prefab, 0);
-        Transform poolRoot = normalBulletPoolRoots[prefab];
+        Queue<Shuriken> pool = GetOrCreateShurikenPool(prefab, 0);
+        Transform poolRoot = shurikenPoolRoots[prefab];
 
         bullet.BulletObject.SetActive(false);
         bullet.BulletTransform.SetParent(poolRoot, false);
@@ -401,7 +401,7 @@ public class BulletsPolling : MonoBehaviour
 
     public void ClearAllProjectiles()
     {
-        ClearPoolRoots(normalBulletPoolRoots);
+        ClearPoolRoots(shurikenPoolRoots);
         ClearPoolRoots(discoBallPoolRoots);
         ClearPoolRoots(fireBallPoolRoots);
         ClearPoolRoots(fireBallExplosionPoolRoots);
@@ -411,8 +411,8 @@ public class BulletsPolling : MonoBehaviour
         ClearPoolRoots(flameBurstPoolRoots);
         ClearPoolRoots(barrelRollPoolRoots);
         ClearPoolRoots(barrelRollExplosionPoolRoots);
-        availableNormalBullets.Clear();
-        normalBulletPoolRoots.Clear();
+        availableShurikens.Clear();
+        shurikenPoolRoots.Clear();
         availableDiscoBalls.Clear();
         discoBallPoolRoots.Clear();
         availableFireBalls.Clear();
@@ -446,21 +446,21 @@ public class BulletsPolling : MonoBehaviour
         }
     }
 
-    Queue<NormalBullet> GetOrCreateNormalBulletPool(GameObject prefab, int initialPoolSize)
+    Queue<Shuriken> GetOrCreateShurikenPool(GameObject prefab, int initialPoolSize)
     {
-        if (availableNormalBullets.TryGetValue(prefab, out Queue<NormalBullet> existingPool))
+        if (availableShurikens.TryGetValue(prefab, out Queue<Shuriken> existingPool))
         {
             return existingPool;
         }
 
-        Queue<NormalBullet> newPool = new();
-        availableNormalBullets.Add(prefab, newPool);
-        normalBulletPoolRoots.Add(prefab, CreateNormalBulletPoolRoot(prefab));
+        Queue<Shuriken> newPool = new();
+        availableShurikens.Add(prefab, newPool);
+        shurikenPoolRoots.Add(prefab, CreateShurikenPoolRoot(prefab));
 
         int clampedInitialPoolSize = Mathf.Max(0, initialPoolSize);
         for (int index = 0; index < clampedInitialPoolSize; index++)
         {
-            NormalBullet bullet = CreateNormalBulletInstance(prefab);
+            Shuriken bullet = CreateShurikenInstance(prefab);
             if (bullet == null)
             {
                 break;
@@ -473,20 +473,20 @@ public class BulletsPolling : MonoBehaviour
         return newPool;
     }
 
-    Transform CreateNormalBulletPoolRoot(GameObject prefab)
+    Transform CreateShurikenPoolRoot(GameObject prefab)
     {
         GameObject rootObject = new($"{prefab.name}_RuntimePool");
         rootObject.transform.SetParent(transform, false);
         return rootObject.transform;
     }
 
-    NormalBullet CreateNormalBulletInstance(GameObject prefab)
+    Shuriken CreateShurikenInstance(GameObject prefab)
     {
-        GameObject bulletObject = Instantiate(prefab, normalBulletPoolRoots[prefab]);
-        NormalBullet bullet = bulletObject.GetComponent<NormalBullet>();
+        GameObject bulletObject = Instantiate(prefab, shurikenPoolRoots[prefab]);
+        Shuriken bullet = bulletObject.GetComponent<Shuriken>();
         if (bullet == null)
         {
-            Debug.LogError($"[BulletsPolling] Prefab {prefab.name} is missing a NormalBullet component.");
+            Debug.LogError($"[BulletsPolling] Prefab {prefab.name} is missing a Shuriken component.");
             Destroy(bulletObject);
             return null;
         }
@@ -496,11 +496,11 @@ public class BulletsPolling : MonoBehaviour
         return bullet;
     }
 
-    bool IsValidNormalBulletPrefab(GameObject prefab)
+    bool IsValidShurikenPrefab(GameObject prefab)
     {
         if (prefab == null)
         {
-            Debug.LogError("[BulletsPolling] NormalBullet prefab is missing.");
+            Debug.LogError("[BulletsPolling] Shuriken prefab is missing.");
             return false;
         }
 
