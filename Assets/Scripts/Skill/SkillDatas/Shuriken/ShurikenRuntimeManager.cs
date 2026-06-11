@@ -14,7 +14,7 @@ public class ShurikenRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkil
     [SerializeField] private Transform muzzle;
     [SerializeField] private Transform ownerRoot;
     [SerializeField] private HeroFinalStatus heroFinalStatus;
-    [SerializeField] private GameObject impactEffectPrefab;
+    [SerializeField] private GameObject[] impactEffectPrefabs;
 
     [Header("Base Stats")]
     [SerializeField] private int initialPoolSize = 8;
@@ -282,7 +282,7 @@ public class ShurikenRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkil
 
             if (shuriken != null)
             {
-                shuriken.SetImpactEffectPrefab(impactEffectPrefab);
+                shuriken.SetImpactEffectPrefabs(impactEffectPrefabs);
                 shuriken.SetRotationSpeed(projectileRotationSpeed);
             }
         }

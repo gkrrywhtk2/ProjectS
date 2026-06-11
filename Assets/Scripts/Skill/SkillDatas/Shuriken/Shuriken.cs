@@ -12,7 +12,7 @@ public class Shuriken : MonoBehaviour
     BulletsPolling ownerPool;
     BulletEffectPooling effectPool;
     GameObject sourcePrefab;
-    GameObject impactEffectPrefab;
+    GameObject[] impactEffectPrefabs;
     Vector2 moveDirection = Vector2.up;
     Transform ownerRoot;
     DamageContext damageContext;
@@ -38,9 +38,9 @@ public class Shuriken : MonoBehaviour
         sourcePrefab = prefab;
     }
 
-    public void SetImpactEffectPrefab(GameObject effectPrefab)
+    public void SetImpactEffectPrefabs(GameObject[] effectPrefabs)
     {
-        impactEffectPrefab = effectPrefab;
+        impactEffectPrefabs = effectPrefabs;
     }
 
     public void SetRotationSpeed(float degreesPerSecond)
@@ -95,7 +95,7 @@ public class Shuriken : MonoBehaviour
         }
 
         damageable.TakeDamage(GetCurrentDamageContext());
-        SpawnImpactEffect(other);
+        SpawnImpactEffect(other, damageable);
         return true;
     }
 
@@ -178,8 +178,9 @@ public class Shuriken : MonoBehaviour
         rotateTarget.Rotate(0f, 0f, rotationSpeed * Time.deltaTime, Space.Self);
     }
 
-    void SpawnImpactEffect(Collider2D other)
+    void SpawnImpactEffect(Collider2D other, IDamageable damageable)
     {
+        GameObject impactEffectPrefab = ImpactEffectUtility.SelectRandomPrefab(impactEffectPrefabs);
         if (impactEffectPrefab == null)
         {
             return;
@@ -199,7 +200,7 @@ public class Shuriken : MonoBehaviour
             return;
         }
 
-        Vector3 effectPosition = other.ClosestPoint(transform.position);
+        Vector3 effectPosition = ImpactEffectUtility.GetTargetPosition(damageable, other, transform.position);
         effectPool.Spawn(impactEffectPrefab, effectPosition, transform.rotation);
     }
 
@@ -240,7 +241,7 @@ public class Shuriken : MonoBehaviour
         piercedTargetCount = 0;
         runtimeSpeed = 0f;
         damageBonusPerPenetrationPercent = 0f;
-        impactEffectPrefab = null;
+        impactEffectPrefabs = null;
         rotationSpeed = 0f;
 
         if (cachedRigidbody != null)

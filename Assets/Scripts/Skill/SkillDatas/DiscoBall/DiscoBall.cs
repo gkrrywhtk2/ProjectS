@@ -10,7 +10,7 @@ public class DiscoBall : MonoBehaviour
     BulletsPolling ownerPool;
     BulletEffectPooling effectPool;
     GameObject sourcePrefab;
-    GameObject impactEffectPrefab;
+    GameObject[] impactEffectPrefabs;
     Vector2 moveDirection = Vector2.up;
     Transform ownerRoot;
     DamageContext damageContext;
@@ -37,9 +37,9 @@ public class DiscoBall : MonoBehaviour
         sourcePrefab = prefab;
     }
 
-    public void SetImpactEffectPrefab(GameObject effectPrefab)
+    public void SetImpactEffectPrefabs(GameObject[] effectPrefabs)
     {
-        impactEffectPrefab = effectPrefab;
+        impactEffectPrefabs = effectPrefabs;
     }
 
     public void Initialize(BulletsPolling pool, DiscoBallSpawnContext context)
@@ -101,7 +101,7 @@ public class DiscoBall : MonoBehaviour
         }
 
         damageable.TakeDamage(damageContext);
-        SpawnImpactEffect(other);
+        SpawnImpactEffect(other, damageable);
         BounceFromCollider(other, collisionNormal);
     }
 
@@ -241,8 +241,9 @@ public class DiscoBall : MonoBehaviour
         }
     }
 
-    void SpawnImpactEffect(Collider2D other)
+    void SpawnImpactEffect(Collider2D other, IDamageable damageable)
     {
+        GameObject impactEffectPrefab = ImpactEffectUtility.SelectRandomPrefab(impactEffectPrefabs);
         if (impactEffectPrefab == null)
         {
             return;
@@ -262,7 +263,7 @@ public class DiscoBall : MonoBehaviour
             return;
         }
 
-        Vector3 effectPosition = other.ClosestPoint(transform.position);
+        Vector3 effectPosition = ImpactEffectUtility.GetTargetPosition(damageable, other, transform.position);
         effectPool.Spawn(impactEffectPrefab, effectPosition, transform.rotation);
     }
 
@@ -279,7 +280,7 @@ public class DiscoBall : MonoBehaviour
         ownerRoot = null;
         runtimeTargetLayers = 0;
         runtimeSpeed = 0f;
-        impactEffectPrefab = null;
+        impactEffectPrefabs = null;
 
         if (cachedRigidbody != null)
         {

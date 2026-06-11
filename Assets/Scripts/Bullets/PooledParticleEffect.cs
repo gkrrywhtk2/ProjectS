@@ -58,9 +58,9 @@ public class PooledParticleEffect : MonoBehaviour
         ResetParticles();
     }
 
-    public void Play(Vector3 position, Quaternion rotation)
+    public void Play(Vector3 position, Quaternion rotation, Transform parent)
     {
-        transform.SetParent(null, true);
+        transform.SetParent(parent, true);
         transform.SetPositionAndRotation(position, rotation);
 
         CacheParticleSystems();

@@ -3,8 +3,12 @@ using UnityEngine;
 
 public class BulletEffectPooling : MonoBehaviour
 {
+    [SerializeField] private Transform rootObject;
+
     readonly Dictionary<GameObject, Queue<PooledParticleEffect>> availableEffects = new();
     readonly Dictionary<GameObject, Transform> poolRoots = new();
+
+    public Transform RootObject => rootObject != null ? rootObject : transform;
 
     public PooledParticleEffect Spawn(GameObject effectPrefab, Vector3 position, Quaternion rotation)
     {
@@ -21,7 +25,7 @@ public class BulletEffectPooling : MonoBehaviour
         }
 
         effectInstance.gameObject.SetActive(true);
-        effectInstance.Play(position, rotation);
+        effectInstance.Play(position, rotation, RootObject);
         return effectInstance;
     }
 

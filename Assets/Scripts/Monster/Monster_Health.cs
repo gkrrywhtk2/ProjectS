@@ -12,6 +12,9 @@ public class Monster_Health : MonoBehaviour, IDamageable
     [SerializeField] private bool deactivateOnDeath = true;
     [SerializeField] private GameObject deadEffect;
     [SerializeField] private Vector3 deadEffectScale = Vector3.one;
+    [SerializeField] private Transform rootObject;
+
+    private static Transform cachedEffectRootObject;
 
     [Header("Burn")]
     [SerializeField] private bool canReceiveBurn = true;
@@ -278,8 +281,34 @@ public class Monster_Health : MonoBehaviour, IDamageable
             return;
         }
 
-        GameObject spawnedEffect = Instantiate(effectPrefab, transform.position, effectPrefab.transform.rotation);
+        GameObject spawnedEffect = Instantiate(
+            effectPrefab,
+            transform.position,
+            effectPrefab.transform.rotation,
+            GetEffectRootObject());
         spawnedEffect.transform.localScale = GetDeathEffectScale();
+    }
+
+    private Transform GetEffectRootObject()
+    {
+        if (rootObject != null)
+        {
+            return rootObject;
+        }
+
+        if (cachedEffectRootObject != null)
+        {
+            return cachedEffectRootObject;
+        }
+
+        BulletEffectPooling effectPooling = FindFirstObjectByType<BulletEffectPooling>();
+        if (effectPooling == null)
+        {
+            return null;
+        }
+
+        cachedEffectRootObject = effectPooling.RootObject;
+        return cachedEffectRootObject;
     }
 
     private float GetConfiguredMaxHealth()

@@ -14,7 +14,7 @@ public class DiscoBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISki
     [SerializeField] private Transform muzzle;
     [SerializeField] private Transform ownerRoot;
     [SerializeField] private HeroFinalStatus heroFinalStatus;
-    [SerializeField] private GameObject impactEffectPrefab;
+    [SerializeField] private GameObject[] impactEffectPrefabs;
 
     [Header("Base Stats")]
     [SerializeField] private int initialPoolSize = 4;
@@ -249,7 +249,7 @@ public class DiscoBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISki
             DiscoBall discoBall = bulletsPolling.SpawnDiscoBall(initialPoolSize, spawnContext);
             if (discoBall != null)
             {
-                discoBall.SetImpactEffectPrefab(impactEffectPrefab);
+                discoBall.SetImpactEffectPrefabs(impactEffectPrefabs);
             }
         }
     }
