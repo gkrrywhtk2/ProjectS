@@ -106,48 +106,64 @@ MonoBehaviour:
     m_Localized: Damage +10% each time Disco Ball bounces
     m_Metadata:
       m_Items: []
+  - m_Id: 62000000000023
+    m_Localized: Crescendo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62000000000024
+    m_Localized: Damage +10% each time Disco Ball bounces
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62000000000025
+    m_Localized: Crescendo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62000000000026
+    m_Localized: Damage +10% each time Disco Ball bounces
+    m_Metadata:
+      m_Items: []
   - m_Id: 9378567736516608
     m_Localized: Disco Ball
     m_Metadata:
       m_Items: []
   - m_Id: 62000000000001
-    m_Localized: "Attack power +10%"
+    m_Localized: Attack power +10%
     m_Metadata:
       m_Items: []
   - m_Id: 62000000000002
-    m_Localized: "Attack power +10%"
+    m_Localized: Cooldown -5%
     m_Metadata:
       m_Items: []
   - m_Id: 62000000000003
-    m_Localized: "Attack power +10%"
+    m_Localized: Duration +1 sec
     m_Metadata:
       m_Items: []
   - m_Id: 62000000000004
-    m_Localized: "Attack power +10%"
+    m_Localized: Attack power +10%
     m_Metadata:
       m_Items: []
   - m_Id: 62000000000005
-    m_Localized: "Unlock Crescendo trait"
+    m_Localized: Add [Crescendo] choice
     m_Metadata:
       m_Items: []
   - m_Id: 62000000000006
-    m_Localized: "Attack power +10%"
+    m_Localized: Attack power +10%
     m_Metadata:
       m_Items: []
   - m_Id: 62000000000007
-    m_Localized: "Attack power +10%"
+    m_Localized: Fire Count +1
     m_Metadata:
       m_Items: []
   - m_Id: 62000000000008
-    m_Localized: "Attack power +10%"
+    m_Localized: Attack power +10%
     m_Metadata:
       m_Items: []
   - m_Id: 62000000000009
-    m_Localized: "Attack power +10%"
+    m_Localized: Duration +1 sec
     m_Metadata:
       m_Items: []
   - m_Id: 62000000000010
-    m_Localized: "Attack power +10%"
+    m_Localized: Global Critical Chance +5%
     m_Metadata:
       m_Items: []
   references:

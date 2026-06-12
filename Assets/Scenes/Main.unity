@@ -17292,6 +17292,8 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 6fe5faaedc55949ad941883719d78233, type: 2}
     - {fileID: 11400000, guid: 4b3882882f95a40639e32890c467710c, type: 2}
     - {fileID: 11400000, guid: 49d999952c9e4752b0393d2405c8a7cf, type: 2}
+    - {fileID: 11400000, guid: 2bcdd8494b9a4d24a9f04c6b167feec0, type: 2}
+    - {fileID: 11400000, guid: 67942b310a1149879f3d9619c571cf0b, type: 2}
   discoBallPrefab: {fileID: 7278786980330000953, guid: 87abead73c6a144498b178d501f62749, type: 3}
   bulletsPolling: {fileID: 1808877504}
   muzzle: {fileID: 680825471}
@@ -17303,7 +17305,7 @@ MonoBehaviour:
   - {fileID: 8919484260529707532, guid: 2c27f6103c8348844a3cc636de15052a, type: 3}
   - {fileID: 6073891735194678028, guid: 064c608c3a271334299e1fa22913842f, type: 3}
   initialPoolSize: 4
-  attackCoefficient: 80
+  attackCoefficient: 150
   canCritical: 1
   baseCooldown: 5
   baseFireCount: 1
@@ -17316,7 +17318,10 @@ MonoBehaviour:
   attackPowerBonusPercent: 0
   fireCountBonus: 0
   lifeTimeBonus: 0
+  damageBonusPerBouncePercent: 0
   permanentFinalDamageBonusPercent: 0
+  permanentFireCountBonus: 0
+  permanentLifeTimeBonus: 0
   permanentCooldownReductionPercent: 0
   permanentCriticalDamageBonusPercent: 0
 --- !u!1 &727145757
