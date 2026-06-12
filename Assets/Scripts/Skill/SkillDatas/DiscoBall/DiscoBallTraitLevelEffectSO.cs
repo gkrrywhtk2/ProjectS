@@ -16,6 +16,7 @@ public class DiscoBallTraitLevelEffectSO : ScriptableObject
     [SerializeField] private float attackPowerBonusPercent;
     [SerializeField] private int fireCountBonus;
     [SerializeField] private float lifeTimeBonus;
+    [SerializeField] private float damageBonusPerBouncePercent;
 
     public TraitPresentationData Presentation => presentation;
     public int TraitId => traitId;
@@ -24,6 +25,7 @@ public class DiscoBallTraitLevelEffectSO : ScriptableObject
     public float AttackPowerBonusPercent => attackPowerBonusPercent;
     public int FireCountBonus => fireCountBonus;
     public float LifeTimeBonus => lifeTimeBonus;
+    public float DamageBonusPerBouncePercent => damageBonusPerBouncePercent;
 
     public bool Matches(int targetTraitId, int targetLevel)
     {
@@ -36,6 +38,7 @@ public class DiscoBallTraitLevelEffectSO : ScriptableObject
         level = Mathf.Max(1, level);
         fireCountBonus = Mathf.Max(0, fireCountBonus);
         lifeTimeBonus = Mathf.Max(0f, lifeTimeBonus);
+        damageBonusPerBouncePercent = Mathf.Max(0f, damageBonusPerBouncePercent);
 
         if (requirements == null)
         {

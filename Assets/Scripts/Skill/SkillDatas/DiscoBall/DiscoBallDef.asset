@@ -50,6 +50,15 @@ MonoBehaviour:
       format: 4
       value: 6
       decimalPlaces: 0
+  - statType: 4
+    statName:
+      tableKey: SkillStat
+      key: skill_stat.cooldown
+      arguments: []
+    value:
+      format: 4
+      value: 5
+      decimalPlaces: 0
   - statType: 5
     statName:
       tableKey: SkillStat
@@ -89,7 +98,7 @@ MonoBehaviour:
       tableKey: Skill_1
       key: skill_1.milestone.5
       arguments: []
-    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+    effect: {fileID: 11400000, guid: 220f071621ce4e1bad79aa188c4c2712, type: 2}
   - unlockLevel: 6
     description:
       tableKey: Skill_1

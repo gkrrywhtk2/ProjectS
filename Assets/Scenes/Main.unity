@@ -17291,6 +17291,7 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 20628cc8c3bcb42c4a7982eb2b857fa2, type: 2}
     - {fileID: 11400000, guid: 6fe5faaedc55949ad941883719d78233, type: 2}
     - {fileID: 11400000, guid: 4b3882882f95a40639e32890c467710c, type: 2}
+    - {fileID: 11400000, guid: 49d999952c9e4752b0393d2405c8a7cf, type: 2}
   discoBallPrefab: {fileID: 7278786980330000953, guid: 87abead73c6a144498b178d501f62749, type: 3}
   bulletsPolling: {fileID: 1808877504}
   muzzle: {fileID: 680825471}
@@ -38114,6 +38115,8 @@ MonoBehaviour:
     - traitId: 1
       level: 0
     - traitId: 2
+      level: 0
+    - traitId: 3
       level: 0
   - skillId: 2
     traits:

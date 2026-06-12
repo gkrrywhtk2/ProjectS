@@ -33,7 +33,10 @@ public class DiscoBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISki
     [SerializeField] private float attackPowerBonusPercent;
     [SerializeField] private int fireCountBonus;
     [SerializeField] private float lifeTimeBonus;
+    [SerializeField] private float damageBonusPerBouncePercent;
     [SerializeField] private float permanentFinalDamageBonusPercent;
+    [SerializeField] private int permanentFireCountBonus;
+    [SerializeField] private float permanentLifeTimeBonus;
     [SerializeField] private float permanentCooldownReductionPercent;
     [SerializeField] private float permanentCriticalDamageBonusPercent;
 
@@ -50,8 +53,8 @@ public class DiscoBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISki
     public float SkillCooldown =>
         Mathf.Max(0.05f, baseCooldown * (1f - permanentCooldownReductionPercent / 100f));
     public float FinalCooldown => Mathf.Max(0.05f, SkillCooldown / GetAttackSpeedMultiplier());
-    public int FinalFireCount => Mathf.Max(1, baseFireCount + fireCountBonus);
-    public float FinalLifeTime => Mathf.Max(0.1f, projectileLifeTime + lifeTimeBonus);
+    public int FinalFireCount => Mathf.Max(1, baseFireCount + fireCountBonus + permanentFireCountBonus);
+    public float FinalLifeTime => Mathf.Max(0.1f, projectileLifeTime + lifeTimeBonus + permanentLifeTimeBonus);
 
     private float GetAttackSpeedMultiplier()
     {
@@ -153,6 +156,7 @@ public class DiscoBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISki
         attackPowerBonusPercent += effect.AttackPowerBonusPercent;
         fireCountBonus += effect.FireCountBonus;
         lifeTimeBonus += effect.LifeTimeBonus;
+        damageBonusPerBouncePercent += effect.DamageBonusPerBouncePercent;
     }
 
     public void ResetRuntimeValues()
@@ -160,6 +164,7 @@ public class DiscoBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISki
         attackPowerBonusPercent = 0f;
         fireCountBonus = 0;
         lifeTimeBonus = 0f;
+        damageBonusPerBouncePercent = 0f;
         cooldownTimer = 0f;
     }
 
@@ -194,6 +199,8 @@ public class DiscoBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISki
     public void ResetPermanentEffects()
     {
         permanentFinalDamageBonusPercent = 0f;
+        permanentFireCountBonus = 0;
+        permanentLifeTimeBonus = 0f;
         permanentCooldownReductionPercent = 0f;
         permanentCriticalDamageBonusPercent = 0f;
     }
@@ -205,6 +212,16 @@ public class DiscoBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISki
 
     public void AddPermanentPenetrationBonus(int amount)
     {
+    }
+
+    public void AddPermanentFireCountBonus(int amount)
+    {
+        permanentFireCountBonus += amount;
+    }
+
+    public void AddPermanentLifeTimeBonus(float seconds)
+    {
+        permanentLifeTimeBonus += seconds;
     }
 
     public void AddPermanentCooldownReductionPercent(float percent)
@@ -233,7 +250,11 @@ public class DiscoBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISki
             AttackPowerMultiplier,
             permanentCriticalDamageBonusPercent);
 
-        DiscoBallRuntimeData runtimeData = new(projectileSpeed, FinalLifeTime, targetLayers);
+        DiscoBallRuntimeData runtimeData = new(
+            projectileSpeed,
+            FinalLifeTime,
+            targetLayers,
+            damageBonusPerBouncePercent);
 
         for (int projectileIndex = 0; projectileIndex < fireCount; projectileIndex++)
         {

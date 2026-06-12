@@ -17,6 +17,8 @@ public class DiscoBall : MonoBehaviour
     LayerMask runtimeTargetLayers;
     float remainingLifetime;
     float runtimeSpeed;
+    int bounceCount;
+    float damageBonusPerBouncePercent;
     bool isInitialized;
     bool isEndingLifetime;
 
@@ -100,7 +102,7 @@ public class DiscoBall : MonoBehaviour
             return;
         }
 
-        damageable.TakeDamage(damageContext);
+        damageable.TakeDamage(GetCurrentDamageContext());
         SpawnImpactEffect(other, damageable);
         BounceFromCollider(other, collisionNormal);
     }
@@ -126,6 +128,7 @@ public class DiscoBall : MonoBehaviour
 
         SetDirection(Vector2.Reflect(moveDirection, normal.normalized));
         ApplyVelocity();
+        RegisterBounce();
     }
 
     Vector2 GetApproximateNormal(Collider2D other)
@@ -183,6 +186,7 @@ public class DiscoBall : MonoBehaviour
         transform.position = position;
         SetDirection(moveDirection);
         ApplyVelocity();
+        RegisterBounce();
     }
 
     void SetDirection(Vector2 direction)
@@ -201,6 +205,8 @@ public class DiscoBall : MonoBehaviour
 
         runtimeSpeed = context.RuntimeData.Speed;
         remainingLifetime = context.RuntimeData.LifeTime;
+        bounceCount = 0;
+        damageBonusPerBouncePercent = context.RuntimeData.DamageBonusPerBouncePercent;
         isInitialized = true;
         isEndingLifetime = false;
     }
@@ -267,6 +273,38 @@ public class DiscoBall : MonoBehaviour
         effectPool.Spawn(impactEffectPrefab, effectPosition, transform.rotation);
     }
 
+    DamageContext GetCurrentDamageContext()
+    {
+        if (bounceCount <= 0 || damageBonusPerBouncePercent <= 0f)
+        {
+            return damageContext;
+        }
+
+        float damageMultiplier = 1f + (damageBonusPerBouncePercent * bounceCount / 100f);
+        int finalDamage = Mathf.Max(1, Mathf.RoundToInt(damageContext.FinalDamage * damageMultiplier));
+
+        return new DamageContext(
+            damageContext.SkillId,
+            damageContext.AttackerRoot,
+            damageContext.AttackerAttackPower,
+            damageContext.BaseDamage,
+            finalDamage,
+            damageContext.CanCritical,
+            damageContext.IsCritical,
+            damageContext.CriticalChance,
+            damageContext.CriticalDamageMultiplier);
+    }
+
+    void RegisterBounce()
+    {
+        if (damageBonusPerBouncePercent <= 0f)
+        {
+            return;
+        }
+
+        bounceCount++;
+    }
+
     void ReturnToPool()
     {
         if (!isInitialized)
@@ -280,6 +318,8 @@ public class DiscoBall : MonoBehaviour
         ownerRoot = null;
         runtimeTargetLayers = 0;
         runtimeSpeed = 0f;
+        bounceCount = 0;
+        damageBonusPerBouncePercent = 0f;
         impactEffectPrefabs = null;
 
         if (cachedRigidbody != null)
