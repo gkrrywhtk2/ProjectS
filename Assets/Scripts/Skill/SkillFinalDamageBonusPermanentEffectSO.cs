@@ -27,7 +27,7 @@ public class SkillFinalDamageBonusPermanentEffectSO : SkillPermanentEffectSO
         out SkillStatValueData deltaValue)
     {
         deltaValue = default;
-        if (statType != SkillStatType.AttackPower)
+        if (statType != SkillStatType.AttackPower && statType != SkillStatType.ExplosionDamage)
         {
             return false;
         }

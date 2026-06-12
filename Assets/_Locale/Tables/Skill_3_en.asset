@@ -27,7 +27,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 63000000000003
-    m_Localized: Fires a flame orb that explodes when penetration is exhausted
+    m_Localized: Explodes on first hit, damaging enemies within range.
     m_Metadata:
       m_Items: []
   - m_Id: 63100000000101
@@ -43,7 +43,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 63100000000202
-    m_Localized: Damage +60%
+    m_Localized: Damage +30%
     m_Metadata:
       m_Items: []
   - m_Id: 63100000000301
@@ -51,7 +51,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 63100000000302
-    m_Localized: Damage +100%
+    m_Localized: Damage +30%
     m_Metadata:
       m_Items: []
   - m_Id: 63100000010101
@@ -67,7 +67,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 63100000010202
-    m_Localized: Additional Fire Ball +2
+    m_Localized: Additional Fire Ball +1
     m_Metadata:
       m_Items: []
   - m_Id: 63100000010301
@@ -75,7 +75,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 63100000010302
-    m_Localized: Additional Fire Ball +3
+    m_Localized: Additional Fire Ball +1
     m_Metadata:
       m_Items: []
   - m_Id: 63100000020101
@@ -91,7 +91,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 63100000020202
-    m_Localized: Explosion range +1.0
+    m_Localized: Explosion range +0.5
     m_Metadata:
       m_Items: []
   - m_Id: 63100000020301
@@ -99,7 +99,31 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 63100000020302
-    m_Localized: Explosion range +1.5
+    m_Localized: Explosion range +0.5
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63100000030101
+    m_Localized: Burn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63100000030102
+    m_Localized: Enemies hit by explosion damage have a 50% chance to burn. Burning enemies take 100% ATK damage per second.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63100000030201
+    m_Localized: Burn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63100000030202
+    m_Localized: Burn damage +30%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63100000030301
+    m_Localized: Burn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63100000030302
+    m_Localized: Burn damage +30%
     m_Metadata:
       m_Items: []
   - m_Id: 63200000000001
@@ -119,7 +143,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 63200000000005
-    m_Localized: Attack power +10%
+    m_Localized: Add [Burn] trait option
     m_Metadata:
       m_Items: []
   - m_Id: 63200000000006
@@ -142,3 +166,6 @@ MonoBehaviour:
     m_Localized: Attack power +10%
     m_Metadata:
       m_Items: []
+  references:
+    version: 2
+    RefIds: []

@@ -41,14 +41,14 @@ MonoBehaviour:
       format: 0
       value: 110
       decimalPlaces: 0
-  - statType: 2
+  - statType: 12
     statName:
       tableKey: SkillStat
-      key: skill_stat.penetration
+      key: skill_stat.explosion_damage
       arguments: []
     value:
       format: 0
-      value: 0
+      value: 80
       decimalPlaces: 0
   - statType: 4
     statName:
@@ -59,6 +59,15 @@ MonoBehaviour:
       format: 4
       value: 3
       decimalPlaces: 0
+  - statType: 8
+    statName:
+      tableKey: SkillStat
+      key: skill_stat.range
+      arguments: []
+    value:
+      format: 0
+      value: 1.5
+      decimalPlaces: 1
   milestones:
   - unlockLevel: 1
     description:
@@ -89,7 +98,7 @@ MonoBehaviour:
       tableKey: Skill_3
       key: skill.fire_ball.milestone.5
       arguments: []
-    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+    effect: {fileID: 11400000, guid: bff40407b4a54d9093c1df0fd329e9c9, type: 2}
   - unlockLevel: 6
     description:
       tableKey: Skill_3

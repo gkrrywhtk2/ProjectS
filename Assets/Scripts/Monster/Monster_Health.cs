@@ -28,7 +28,9 @@ public class Monster_Health : MonoBehaviour, IDamageable
 
     private Coroutine burnCoroutine;
     private Coroutine poisonCoroutine;
+    private MonsterVisual monsterVisual;
     private bool isDead;
+    private bool isBurning;
 
     public float MaxHealth => GetConfiguredMaxHealth();
     public float CurrentHealth => nowHealth;
@@ -38,6 +40,7 @@ public class Monster_Health : MonoBehaviour, IDamageable
     private void Awake()
     {
         CacheDamageTextPivot();
+        CacheMonsterVisual();
 
         if (!resetHealthOnEnable)
         {
@@ -48,6 +51,7 @@ public class Monster_Health : MonoBehaviour, IDamageable
     private void OnValidate()
     {
         CacheDamageTextPivot();
+        CacheMonsterVisual();
     }
 
     private void OnEnable()
@@ -109,7 +113,21 @@ public class Monster_Health : MonoBehaviour, IDamageable
         }
 
         StopBurn();
+        isBurning = true;
+        SetBurnVisualActive(true);
         burnCoroutine = StartCoroutine(BurnRoutine(damagePerTick, duration, tickInterval));
+    }
+
+    public void ApplyPersistentBurn(DamageContext damageContext, float tickInterval)
+    {
+        if (!canReceiveBurn || isDead || damageContext.FinalDamage <= 0 || isBurning)
+        {
+            return;
+        }
+
+        isBurning = true;
+        SetBurnVisualActive(true);
+        burnCoroutine = StartCoroutine(PersistentBurnRoutine(damageContext, tickInterval));
     }
 
     public void ApplyPoison(DamageContext damageContext, float duration, float tickInterval)
@@ -201,6 +219,25 @@ public class Monster_Health : MonoBehaviour, IDamageable
         }
 
         burnCoroutine = null;
+        isBurning = false;
+        SetBurnVisualActive(false);
+    }
+
+    private System.Collections.IEnumerator PersistentBurnRoutine(DamageContext damageContext, float tickInterval)
+    {
+        WaitForSeconds wait = new(Mathf.Max(0.01f, tickInterval));
+
+        while (!isDead && isActiveAndEnabled)
+        {
+            yield return wait;
+
+            if (!isDead && isActiveAndEnabled)
+            {
+                TakeDamage(damageContext);
+            }
+        }
+
+        burnCoroutine = null;
     }
 
     private System.Collections.IEnumerator PoisonRoutine(DamageContext damageContext, float duration, float tickInterval)
@@ -224,13 +261,14 @@ public class Monster_Health : MonoBehaviour, IDamageable
 
     private void StopBurn()
     {
-        if (burnCoroutine == null)
+        if (burnCoroutine != null)
         {
-            return;
+            StopCoroutine(burnCoroutine);
+            burnCoroutine = null;
         }
 
-        StopCoroutine(burnCoroutine);
-        burnCoroutine = null;
+        isBurning = false;
+        SetBurnVisualActive(false);
     }
 
     private void StopPoison()
@@ -350,5 +388,26 @@ public class Monster_Health : MonoBehaviour, IDamageable
 
         Transform pivot = transform.Find("DamageTextPivot");
         damageTextPivot = pivot != null ? pivot : transform;
+    }
+
+    private void CacheMonsterVisual()
+    {
+        if (monsterVisual != null)
+        {
+            return;
+        }
+
+        monsterVisual = GetComponentInChildren<MonsterVisual>(true);
+    }
+
+    private void SetBurnVisualActive(bool active)
+    {
+        CacheMonsterVisual();
+        if (monsterVisual == null || monsterVisual.flame == null)
+        {
+            return;
+        }
+
+        monsterVisual.flame.SetActive(active);
     }
 }

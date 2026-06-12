@@ -59,6 +59,10 @@ MonoBehaviour:
     m_Key: skill_stat.range
     m_Metadata:
       m_Items: []
+  - m_Id: 71000000000012
+    m_Key: skill_stat.explosion_damage
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -3,6 +3,7 @@ using UnityEngine;
 public class MonsterVisual : MonoBehaviour
 {
     [SerializeField] private Animator targetAnimator;
+    public GameObject flame;
 
     private void Awake()
     {

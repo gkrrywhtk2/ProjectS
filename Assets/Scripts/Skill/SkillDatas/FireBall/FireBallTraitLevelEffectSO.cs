@@ -16,6 +16,8 @@ public class FireBallTraitLevelEffectSO : ScriptableObject
     [SerializeField] private float attackPowerBonusPercent;
     [SerializeField, Min(0)] private int fireCountBonus;
     [SerializeField, Min(0f)] private float explosionRadiusBonus;
+    [SerializeField] private bool canApplyBurn;
+    [SerializeField, Min(0f)] private float burnDamageBonusPercent;
 
     public TraitPresentationData Presentation => presentation;
     public int TraitId => traitId;
@@ -24,6 +26,8 @@ public class FireBallTraitLevelEffectSO : ScriptableObject
     public float AttackPowerBonusPercent => attackPowerBonusPercent;
     public int FireCountBonus => fireCountBonus;
     public float ExplosionRadiusBonus => explosionRadiusBonus;
+    public bool CanApplyBurn => canApplyBurn;
+    public float BurnDamageBonusPercent => burnDamageBonusPercent;
 
     public bool Matches(int targetTraitId, int targetLevel)
     {
@@ -36,6 +40,7 @@ public class FireBallTraitLevelEffectSO : ScriptableObject
         level = Mathf.Max(1, level);
         fireCountBonus = Mathf.Max(0, fireCountBonus);
         explosionRadiusBonus = Mathf.Max(0f, explosionRadiusBonus);
+        burnDamageBonusPercent = Mathf.Max(0f, burnDamageBonusPercent);
         requirements ??= new();
     }
 }

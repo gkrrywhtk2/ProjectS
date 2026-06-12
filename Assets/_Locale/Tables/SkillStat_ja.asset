@@ -19,47 +19,51 @@ MonoBehaviour:
     m_Items: []
   m_TableData:
   - m_Id: 71000000000001
-    m_Localized: "攻撃力"
+    m_Localized: "\u30C0\u30E1\u30FC\u30B8"
     m_Metadata:
       m_Items: []
   - m_Id: 71000000000002
-    m_Localized: "貫通力"
+    m_Localized: "\u8CAB\u901A\u529B"
     m_Metadata:
       m_Items: []
   - m_Id: 71000000000003
-    m_Localized: "クールタイム"
+    m_Localized: "\u30AF\u30FC\u30EB\u30BF\u30A4\u30E0"
     m_Metadata:
       m_Items: []
   - m_Id: 71000000000004
-    m_Localized: "持続時間"
+    m_Localized: "\u6301\u7D9A\u6642\u9593"
     m_Metadata:
       m_Items: []
   - m_Id: 71000000000005
-    m_Localized: "発射数"
+    m_Localized: "\u767A\u5C04\u6570"
     m_Metadata:
       m_Items: []
   - m_Id: 71000000000006
-    m_Localized: "ダメージ間隔"
+    m_Localized: "\u30C0\u30E1\u30FC\u30B8\u9593\u9694"
     m_Metadata:
       m_Items: []
   - m_Id: 71000000000007
-    m_Localized: "{0}%"
+    m_Localized: '{0}%'
     m_Metadata:
       m_Items: []
   - m_Id: 71000000000008
-    m_Localized: "{0}秒"
+    m_Localized: "{0}\u79D2"
     m_Metadata:
       m_Items: []
   - m_Id: 71000000000009
-    m_Localized: "{0}回"
+    m_Localized: "{0}\u56DE"
     m_Metadata:
       m_Items: []
   - m_Id: 71000000000010
-    m_Localized: "投射体速度"
+    m_Localized: "\u6295\u5C04\u4F53\u901F\u5EA6"
     m_Metadata:
       m_Items: []
   - m_Id: 71000000000011
-    m_Localized: "範囲"
+    m_Localized: "\u7BC4\u56F2"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000000012
+    m_Localized: "\u7206\u767A\u30C0\u30E1\u30FC\u30B8"
     m_Metadata:
       m_Items: []
   references:

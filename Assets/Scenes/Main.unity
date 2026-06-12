@@ -38123,12 +38123,6 @@ MonoBehaviour:
       level: 0
     - traitId: 3
       level: 0
-  - skillId: 2
-    traits:
-    - traitId: 0
-      level: 0
-    - traitId: 1
-      level: 0
   - skillId: 3
     traits:
     - traitId: 0
@@ -38136,6 +38130,8 @@ MonoBehaviour:
     - traitId: 1
       level: 0
     - traitId: 2
+      level: 0
+    - traitId: 3
       level: 0
   - skillId: 4
     traits:
@@ -38217,6 +38213,10 @@ MonoBehaviour:
   - candidateType: 0
     skillId: 3
     traitId: 2
+    nextLevel: 1
+  - candidateType: 0
+    skillId: 3
+    traitId: 3
     nextLevel: 1
   - candidateType: 0
     skillId: 4
@@ -38314,11 +38314,6 @@ MonoBehaviour:
     runtimeManager: {fileID: 723925594}
     isUnlocked: 1
     isActive: 1
-  - skillDefinition: {fileID: 11400000, guid: 964cacc405e1f4537ba2704365b214fa, type: 2}
-    skillId: 2
-    runtimeManager: {fileID: 1687476296}
-    isUnlocked: 1
-    isActive: 0
   - skillDefinition: {fileID: 11400000, guid: e3f7aab7c62d4c2a8c09552d995fbf31, type: 2}
     skillId: 3
     runtimeManager: {fileID: 1903000002}
@@ -43942,6 +43937,9 @@ MonoBehaviour:
     - {fileID: 11400000, guid: a4d1ff840cf0422c92ff6356745f24b7, type: 2}
     - {fileID: 11400000, guid: c9b91b3adfdb4ac3a138f50d9a8f7764, type: 2}
     - {fileID: 11400000, guid: e669f72529494fc0a2dff09df9e20585, type: 2}
+    - {fileID: 11400000, guid: 4e4bc593272e433ca2127a3b0d8aa480, type: 2}
+    - {fileID: 11400000, guid: 244178c1c99f4a34867bc0a81b149afe, type: 2}
+    - {fileID: 11400000, guid: d98474efe18642aea996b4a23553e545, type: 2}
   fireBallPrefab: {fileID: 3436752527717037444, guid: b98859f3c0c434b1388dbd8779b85cc1, type: 3}
   explosionPrefab: {fileID: 688362175060864436, guid: 5f77266c1f52b4c40bc01b072d4e6f09, type: 3}
   bulletsPolling: {fileID: 1808877504}
@@ -43953,9 +43951,12 @@ MonoBehaviour:
   attackCoefficient: 110
   explosionAttackCoefficient: 80
   canCritical: 1
-  baseCooldown: 3
+  baseCooldown: 6
   baseFireCount: 1
-  fireInterval: 0.08
+  fireInterval: 0.2
+  burnApplyChance: 0.5
+  burnAttackCoefficient: 100
+  burnTickInterval: 1
   projectileSpeed: 10
   projectileLifeTime: 3
   penetration: 0
@@ -43967,6 +43968,8 @@ MonoBehaviour:
   attackPowerBonusPercent: 0
   fireCountBonus: 0
   explosionRadiusBonus: 0
+  canApplyBurn: 0
+  burnDamageBonusPercent: 0
   permanentFinalDamageBonusPercent: 0
   permanentPenetrationBonus: 0
   permanentCooldownReductionPercent: 0
@@ -156746,7 +156749,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8783248936569396682, guid: bee7b1d9d7532440aa94463bdbf5e683, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -73.7117
+      value: -73.71169
       objectReference: {fileID: 0}
     - target: {fileID: 8783248936569396682, guid: bee7b1d9d7532440aa94463bdbf5e683, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x

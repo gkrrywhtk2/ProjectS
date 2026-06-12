@@ -14,8 +14,11 @@ public class FireBall_Explosion : MonoBehaviour
     GameObject sourcePrefab;
     Transform ownerRoot;
     DamageContext damageContext;
+    DamageContext burnDamageContext;
     LayerMask targetLayers;
     Vector3 baseLocalScale;
+    float burnChance;
+    float burnTickInterval;
     float remainingLifetime;
     bool isInitialized;
 
@@ -42,6 +45,9 @@ public class FireBall_Explosion : MonoBehaviour
         ConfigureRuntimePool(pool, context.SourcePrefab);
         transform.position = context.Position;
         damageContext = context.DamageContext;
+        burnDamageContext = context.BurnDamageContext;
+        burnChance = context.BurnChance;
+        burnTickInterval = context.BurnTickInterval;
         targetLayers = context.TargetLayers;
         ownerRoot = context.OwnerRoot;
         remainingLifetime = context.LifeTime;
@@ -109,6 +115,7 @@ public class FireBall_Explosion : MonoBehaviour
             if (damageable != null && DamagedTargets.Add(damageable))
             {
                 damageable.TakeDamage(damageContext);
+                TryApplyBurn(hit);
             }
 
             HitBuffer[index] = null;
@@ -117,10 +124,29 @@ public class FireBall_Explosion : MonoBehaviour
         DamagedTargets.Clear();
     }
 
+    void TryApplyBurn(Collider2D hit)
+    {
+        if (burnChance <= 0f || burnDamageContext.FinalDamage <= 0 || Random.value > burnChance)
+        {
+            return;
+        }
+
+        Monster_Health monsterHealth = hit.GetComponentInParent<Monster_Health>();
+        if (monsterHealth == null)
+        {
+            return;
+        }
+
+        monsterHealth.ApplyPersistentBurn(burnDamageContext, burnTickInterval);
+    }
+
     void ReturnToPool()
     {
         isInitialized = false;
         damageContext = default;
+        burnDamageContext = default;
+        burnChance = 0f;
+        burnTickInterval = 0f;
         targetLayers = 0;
         ownerRoot = null;
         remainingLifetime = 0f;

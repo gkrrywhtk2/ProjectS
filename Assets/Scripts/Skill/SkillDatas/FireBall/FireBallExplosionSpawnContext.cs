@@ -9,6 +9,10 @@ public readonly struct FireBallExplosionSpawnContext
     public float LifeTime { get; }
     public LayerMask TargetLayers { get; }
     public Transform OwnerRoot { get; }
+    public DamageContext BurnDamageContext { get; }
+    public float BurnChance { get; }
+    public float BurnTickInterval { get; }
+    public bool CanApplyBurn => BurnChance > 0f && BurnDamageContext.FinalDamage > 0;
 
     public FireBallExplosionSpawnContext(
         GameObject sourcePrefab,
@@ -17,7 +21,10 @@ public readonly struct FireBallExplosionSpawnContext
         float radius,
         float lifeTime,
         LayerMask targetLayers,
-        Transform ownerRoot)
+        Transform ownerRoot,
+        DamageContext burnDamageContext,
+        float burnChance,
+        float burnTickInterval)
     {
         SourcePrefab = sourcePrefab;
         DamageContext = damageContext;
@@ -26,5 +33,8 @@ public readonly struct FireBallExplosionSpawnContext
         LifeTime = Mathf.Max(0.01f, lifeTime);
         TargetLayers = targetLayers;
         OwnerRoot = ownerRoot;
+        BurnDamageContext = burnDamageContext;
+        BurnChance = Mathf.Clamp01(burnChance);
+        BurnTickInterval = Mathf.Max(0.01f, burnTickInterval);
     }
 }

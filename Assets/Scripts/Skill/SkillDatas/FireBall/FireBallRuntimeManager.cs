@@ -27,6 +27,11 @@ public class FireBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkil
     [SerializeField] private int baseFireCount = 1;
     [SerializeField] private float fireInterval = 0.08f;
 
+    [Header("Burn Stats")]
+    [SerializeField, Range(0f, 1f)] private float burnApplyChance = 0.5f;
+    [SerializeField] private float burnAttackCoefficient = 100f;
+    [SerializeField] private float burnTickInterval = 1f;
+
     [Header("Projectile Stats")]
     [SerializeField] private float projectileSpeed = 10f;
     [SerializeField] private float projectileLifeTime = 3f;
@@ -39,6 +44,8 @@ public class FireBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkil
     [SerializeField] private float attackPowerBonusPercent;
     [SerializeField] private int fireCountBonus;
     [SerializeField] private float explosionRadiusBonus;
+    [SerializeField] private bool canApplyBurn;
+    [SerializeField] private float burnDamageBonusPercent;
     [SerializeField] private float permanentFinalDamageBonusPercent;
     [SerializeField] private int permanentPenetrationBonus;
     [SerializeField] private float permanentCooldownReductionPercent;
@@ -56,6 +63,9 @@ public class FireBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkil
 
     public float AttackPowerMultiplier =>
         1f + ((attackPowerBonusPercent + permanentFinalDamageBonusPercent) / 100f);
+
+    public float BurnAttackPowerMultiplier =>
+        AttackPowerMultiplier * (1f + burnDamageBonusPercent / 100f);
 
     public float SkillCooldown =>
         Mathf.Max(0.05f, baseCooldown * (1f - permanentCooldownReductionPercent / 100f));
@@ -166,6 +176,8 @@ public class FireBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkil
         attackPowerBonusPercent += effect.AttackPowerBonusPercent;
         fireCountBonus += effect.FireCountBonus;
         explosionRadiusBonus += effect.ExplosionRadiusBonus;
+        canApplyBurn |= effect.CanApplyBurn;
+        burnDamageBonusPercent += effect.BurnDamageBonusPercent;
     }
 
     public void ResetRuntimeValues()
@@ -173,6 +185,8 @@ public class FireBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkil
         attackPowerBonusPercent = 0f;
         fireCountBonus = 0;
         explosionRadiusBonus = 0f;
+        canApplyBurn = false;
+        burnDamageBonusPercent = 0f;
         cooldownTimer = 0f;
 
         if (fireRoutine != null)
@@ -188,6 +202,9 @@ public class FireBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkil
         {
             case SkillStatType.AttackPower:
                 valueData = new SkillStatValueData(SkillStatValueFormat.Number, attackCoefficient * AttackPowerMultiplier);
+                return true;
+            case SkillStatType.ExplosionDamage:
+                valueData = new SkillStatValueData(SkillStatValueFormat.Number, explosionAttackCoefficient * AttackPowerMultiplier);
                 return true;
             case SkillStatType.Penetration:
                 valueData = new SkillStatValueData(SkillStatValueFormat.Count, FinalPenetration);
@@ -286,6 +303,17 @@ public class FireBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkil
             AttackPowerMultiplier,
             permanentCriticalDamageBonusPercent);
 
+        DamageContext burnDamageContext = canApplyBurn
+            ? DamageCalculator.Build(
+                skillId,
+                heroFinalStatus,
+                fireOwnerRoot,
+                burnAttackCoefficient,
+                false,
+                BurnAttackPowerMultiplier,
+                0f)
+            : default;
+
         FireBallRuntimeData runtimeData = new(
             projectileSpeed,
             projectileLifeTime,
@@ -293,7 +321,10 @@ public class FireBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkil
             FinalExplosionRadius,
             explosionLifeTime,
             explosionInitialPoolSize,
-            targetLayers);
+            targetLayers,
+            burnDamageContext,
+            canApplyBurn ? burnApplyChance : 0f,
+            burnTickInterval);
 
         FireBallSpawnContext spawnContext = new(
             fireBallPrefab,
@@ -331,6 +362,8 @@ public class FireBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkil
         explosionInitialPoolSize = Mathf.Max(0, explosionInitialPoolSize);
         attackCoefficient = Mathf.Max(0f, attackCoefficient);
         explosionAttackCoefficient = Mathf.Max(0f, explosionAttackCoefficient);
+        burnAttackCoefficient = Mathf.Max(0f, burnAttackCoefficient);
+        burnTickInterval = Mathf.Max(0.01f, burnTickInterval);
         baseCooldown = Mathf.Max(0.05f, baseCooldown);
         baseFireCount = Mathf.Max(1, baseFireCount);
         fireInterval = Mathf.Max(0.01f, fireInterval);

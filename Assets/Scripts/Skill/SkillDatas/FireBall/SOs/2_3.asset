@@ -27,8 +27,10 @@ MonoBehaviour:
   traitId: 2
   level: 3
   requirements:
-  - traitId: 2
+  - requirementType: 0
+    traitId: 2
     level: 2
+    permanentFlagKey:
   attackPowerBonusPercent: 0
   fireCountBonus: 0
-  explosionRadiusBonus: 1.5
+  explosionRadiusBonus: 0.3
