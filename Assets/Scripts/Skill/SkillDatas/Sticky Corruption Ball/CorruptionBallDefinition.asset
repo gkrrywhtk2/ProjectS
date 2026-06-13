@@ -50,15 +50,15 @@ MonoBehaviour:
       format: 4
       value: 6
       decimalPlaces: 0
-  - statType: 6
+  - statType: 8
     statName:
       tableKey: SkillStat
-      key: skill_stat.projectile_speed
+      key: skill_stat.range
       arguments: []
     value:
       format: 0
-      value: 3
-      decimalPlaces: 0
+      value: 1
+      decimalPlaces: 1
   milestones:
   - unlockLevel: 1
     description:

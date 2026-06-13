@@ -38,6 +38,7 @@ public class Monster_Health : MonoBehaviour, IDamageable
     public float CurrentHealth => nowHealth;
     public float HealthNormalized => MaxHealth > 0f ? nowHealth / MaxHealth : 0f;
     public bool IsDead => isDead;
+    public bool IsPoisoned => poisonCoroutine != null;
 
     private void Awake()
     {

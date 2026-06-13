@@ -13,6 +13,7 @@ public readonly struct CorruptionBallRuntimeData
     public bool PoisonEnabled { get; }
     public float PoisonDuration { get; }
     public float PoisonTickInterval { get; }
+    public float NerveToxinDamageBonusPercent { get; }
     public LayerMask TargetLayers { get; }
 
     public CorruptionBallRuntimeData(
@@ -27,6 +28,7 @@ public readonly struct CorruptionBallRuntimeData
         bool poisonEnabled,
         float poisonDuration,
         float poisonTickInterval,
+        float nerveToxinDamageBonusPercent,
         LayerMask targetLayers)
     {
         Speed = speed;
@@ -40,6 +42,7 @@ public readonly struct CorruptionBallRuntimeData
         PoisonEnabled = poisonEnabled;
         PoisonDuration = poisonDuration;
         PoisonTickInterval = poisonTickInterval;
+        NerveToxinDamageBonusPercent = Mathf.Max(0f, nerveToxinDamageBonusPercent);
         TargetLayers = targetLayers;
     }
 }

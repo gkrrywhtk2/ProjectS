@@ -27,7 +27,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 64000000000003
-    m_Localized: Fires a slow rolling corrupted orb that repeatedly damages enemies it touches and slows them on first contact.
+    m_Localized: Roll a corruption orb to knock enemies back and deal damage.
     m_Metadata:
       m_Items: []
   - m_Id: 64100000000101
@@ -83,7 +83,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 64100000020102
-    m_Localized: Touched enemies are poisoned.
+    m_Localized: 'Inflicts Venom on enemies it touches. (Venom: damage per second
+      and reduced movement speed)'
     m_Metadata:
       m_Items: []
   - m_Id: 64100000020201
@@ -100,6 +101,14 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 64100000020302
     m_Localized: Poison duration +2s
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64100000030101
+    m_Localized: Neurotoxin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64100000030102
+    m_Localized: Damage dealt to enemies with Venom +10%
     m_Metadata:
       m_Items: []
   - m_Id: 64200000000001
@@ -142,3 +151,6 @@ MonoBehaviour:
     m_Localized: Attack power +10%
     m_Metadata:
       m_Items: []
+  references:
+    version: 2
+    RefIds: []

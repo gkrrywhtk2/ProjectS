@@ -38141,6 +38141,8 @@ MonoBehaviour:
       level: 0
     - traitId: 2
       level: 0
+    - traitId: 3
+      level: 0
   - skillId: 5
     traits:
     - traitId: 0
@@ -44148,6 +44150,7 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 7dd9a78281f14d37ac13e92744fd8504, type: 2}
     - {fileID: 11400000, guid: c23ebf9418c74b60b6401d25c5b670f3, type: 2}
     - {fileID: 11400000, guid: 5a341ee77d9f4b8aaa6590b4efbd9024, type: 2}
+    - {fileID: 11400000, guid: e98de82e9f4e4652b0f4ea0b0dd35060, type: 2}
   corruptionBallPrefab: {fileID: 5450533619307606746, guid: 4675fc88ee9994297bf05c1b04ae17e9, type: 3}
   bulletsPolling: {fileID: 1808877504}
   muzzle: {fileID: 680825471}
@@ -44180,7 +44183,11 @@ MonoBehaviour:
   poisonEnabled: 0
   poisonDamageBonusPercent: 0
   poisonDurationBonus: 0
+  nerveToxinDamageBonusPercent: 0
   permanentFinalDamageBonusPercent: 0
+  permanentDamageBonusPercent: 0
+  permanentRangeBonusPercent: 0
+  permanentSpeedReductionPercent: 0
   permanentCooldownReductionPercent: 0
   permanentCriticalDamageBonusPercent: 0
 --- !u!1 &1905000000

@@ -45,7 +45,11 @@ public class CorruptionBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager,
     [SerializeField] private bool poisonEnabled;
     [SerializeField] private float poisonDamageBonusPercent;
     [SerializeField] private float poisonDurationBonus;
+    [SerializeField] private float nerveToxinDamageBonusPercent;
     [SerializeField] private float permanentFinalDamageBonusPercent;
+    [SerializeField] private float permanentDamageBonusPercent;
+    [SerializeField] private float permanentRangeBonusPercent;
+    [SerializeField] private float permanentSpeedReductionPercent;
     [SerializeField] private float permanentCooldownReductionPercent;
     [SerializeField] private float permanentCriticalDamageBonusPercent;
 
@@ -59,10 +63,13 @@ public class CorruptionBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager,
     public CorruptionBallTraitDatabase TraitDatabase => traitDatabase;
 
     public float AttackPowerMultiplier =>
-        1f + ((permanentFinalDamageBonusPercent) / 100f);
+        1f + ((permanentFinalDamageBonusPercent + permanentDamageBonusPercent) / 100f);
 
     public float PoisonAttackPowerMultiplier =>
         1f + ((poisonDamageBonusPercent + permanentFinalDamageBonusPercent) / 100f);
+
+    public float FinalProjectileSpeed =>
+        Mathf.Max(0f, projectileSpeed * (1f - permanentSpeedReductionPercent / 100f));
 
     public float FinalCooldown =>
         Mathf.Max(0.05f, SkillCooldown / GetAttackSpeedMultiplier());
@@ -71,7 +78,7 @@ public class CorruptionBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager,
         Mathf.Max(0.05f, baseCooldown * (1f - (cooldownReductionPercent + permanentCooldownReductionPercent) / 100f));
 
     public float FinalScaleMultiplier =>
-        Mathf.Max(0.01f, baseScaleMultiplier * (1f + sizeBonusPercent / 100f));
+        Mathf.Max(0.01f, baseScaleMultiplier * (1f + sizeBonusPercent / 100f) * (1f + permanentRangeBonusPercent / 100f));
 
     public float FinalPoisonDuration =>
         Mathf.Max(0.01f, poisonDuration + poisonDurationBonus);
@@ -169,6 +176,7 @@ public class CorruptionBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager,
         poisonEnabled |= effect.EnablePoison;
         poisonDamageBonusPercent += effect.PoisonDamageBonusPercent;
         poisonDurationBonus += effect.PoisonDurationBonus;
+        nerveToxinDamageBonusPercent += effect.NerveToxinDamageBonusPercent;
     }
 
     public void ResetRuntimeValues()
@@ -178,6 +186,7 @@ public class CorruptionBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager,
         poisonEnabled = false;
         poisonDamageBonusPercent = 0f;
         poisonDurationBonus = 0f;
+        nerveToxinDamageBonusPercent = 0f;
         cooldownTimer = 0f;
     }
 
@@ -192,7 +201,7 @@ public class CorruptionBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager,
                 valueData = new SkillStatValueData(SkillStatValueFormat.Seconds, SkillCooldown, 1);
                 return true;
             case SkillStatType.ProjectileSpeed:
-                valueData = new SkillStatValueData(SkillStatValueFormat.Number, projectileSpeed, 1);
+                valueData = new SkillStatValueData(SkillStatValueFormat.Number, FinalProjectileSpeed, 1);
                 return true;
             case SkillStatType.Duration:
                 valueData = new SkillStatValueData(SkillStatValueFormat.Seconds, projectileLifeTime, 1);
@@ -215,6 +224,9 @@ public class CorruptionBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager,
     public void ResetPermanentEffects()
     {
         permanentFinalDamageBonusPercent = 0f;
+        permanentDamageBonusPercent = 0f;
+        permanentRangeBonusPercent = 0f;
+        permanentSpeedReductionPercent = 0f;
         permanentCooldownReductionPercent = 0f;
         permanentCriticalDamageBonusPercent = 0f;
     }
@@ -222,6 +234,21 @@ public class CorruptionBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager,
     public void AddPermanentFinalDamageBonusPercent(float percent)
     {
         permanentFinalDamageBonusPercent += percent;
+    }
+
+    public void AddPermanentDamageBonusPercent(float percent)
+    {
+        permanentDamageBonusPercent += percent;
+    }
+
+    public void AddPermanentRangeBonusPercent(float percent)
+    {
+        permanentRangeBonusPercent += percent;
+    }
+
+    public void AddPermanentSpeedReductionPercent(float percent)
+    {
+        permanentSpeedReductionPercent += percent;
     }
 
     public void AddPermanentPenetrationBonus(int amount)
@@ -263,7 +290,7 @@ public class CorruptionBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager,
             PoisonAttackPowerMultiplier);
 
         CorruptionBallRuntimeData runtimeData = new(
-            projectileSpeed,
+            FinalProjectileSpeed,
             projectileLifeTime,
             FinalScaleMultiplier,
             damageTickInterval,
@@ -274,6 +301,7 @@ public class CorruptionBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager,
             poisonEnabled,
             FinalPoisonDuration,
             poisonTickInterval,
+            nerveToxinDamageBonusPercent,
             targetLayers);
 
         CorruptionBallSpawnContext spawnContext = new(

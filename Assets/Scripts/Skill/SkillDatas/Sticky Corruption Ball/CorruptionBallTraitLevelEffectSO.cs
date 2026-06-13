@@ -18,6 +18,7 @@ public class CorruptionBallTraitLevelEffectSO : ScriptableObject
     [SerializeField] private bool enablePoison;
     [SerializeField] private float poisonDamageBonusPercent;
     [SerializeField] private float poisonDurationBonus;
+    [SerializeField] private float nerveToxinDamageBonusPercent;
 
     public TraitPresentationData Presentation => presentation;
     public int TraitId => traitId;
@@ -28,6 +29,7 @@ public class CorruptionBallTraitLevelEffectSO : ScriptableObject
     public bool EnablePoison => enablePoison;
     public float PoisonDamageBonusPercent => poisonDamageBonusPercent;
     public float PoisonDurationBonus => poisonDurationBonus;
+    public float NerveToxinDamageBonusPercent => nerveToxinDamageBonusPercent;
 
     public bool Matches(int targetTraitId, int targetLevel)
     {
@@ -42,6 +44,7 @@ public class CorruptionBallTraitLevelEffectSO : ScriptableObject
         sizeBonusPercent = Mathf.Max(0f, sizeBonusPercent);
         poisonDamageBonusPercent = Mathf.Max(0f, poisonDamageBonusPercent);
         poisonDurationBonus = Mathf.Max(0f, poisonDurationBonus);
+        nerveToxinDamageBonusPercent = Mathf.Max(0f, nerveToxinDamageBonusPercent);
         requirements ??= new();
     }
 }

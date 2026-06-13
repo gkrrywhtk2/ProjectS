@@ -202,7 +202,27 @@ public class CorruptionBall : MonoBehaviour
 
     void DealTickDamage(IDamageable damageable)
     {
-        damageable.TakeDamage(damageContext);
+        damageable.TakeDamage(GetTickDamageContext(damageable));
+    }
+
+    DamageContext GetTickDamageContext(IDamageable damageable)
+    {
+        if (runtimeData.NerveToxinDamageBonusPercent <= 0f || damageable is not Monster_Health monsterHealth || !monsterHealth.IsPoisoned)
+        {
+            return damageContext;
+        }
+
+        float damageMultiplier = 1f + runtimeData.NerveToxinDamageBonusPercent / 100f;
+        return new DamageContext(
+            damageContext.SkillId,
+            damageContext.AttackerRoot,
+            damageContext.AttackerAttackPower,
+            damageContext.BaseDamage * damageMultiplier,
+            Mathf.Max(1, Mathf.RoundToInt(damageContext.FinalDamage * damageMultiplier)),
+            damageContext.CanCritical,
+            damageContext.IsCritical,
+            damageContext.CriticalChance,
+            damageContext.CriticalDamageMultiplier);
     }
 
     void TryApplyInitialEffects(Collider2D other, IDamageable damageable)
