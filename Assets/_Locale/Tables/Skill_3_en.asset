@@ -107,7 +107,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 63100000030102
-    m_Localized: Enemies hit by explosion damage have a 50% chance to burn. Burning enemies take 100% ATK damage per second.
+    m_Localized: Enemies hit by explosion damage have a 50% chance to burn. Burning
+      enemies take 100% ATK damage per second.
     m_Metadata:
       m_Items: []
   - m_Id: 63100000030201
@@ -127,19 +128,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 63200000000001
-    m_Localized: Attack power +10%
+    m_Localized: Damage +10%
     m_Metadata:
       m_Items: []
   - m_Id: 63200000000002
-    m_Localized: Attack power +10%
+    m_Localized: Explosion range +10%
     m_Metadata:
       m_Items: []
   - m_Id: 63200000000003
-    m_Localized: Attack power +10%
+    m_Localized: Explosion damage +10%
     m_Metadata:
       m_Items: []
   - m_Id: 63200000000004
-    m_Localized: Attack power +10%
+    m_Localized: Cooldown +5%
     m_Metadata:
       m_Items: []
   - m_Id: 63200000000005
@@ -147,23 +148,23 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 63200000000006
-    m_Localized: Attack power +10%
+    m_Localized: Cooldown +5%
     m_Metadata:
       m_Items: []
   - m_Id: 63200000000007
-    m_Localized: Attack power +10%
+    m_Localized: Explosion damage +10%
     m_Metadata:
       m_Items: []
   - m_Id: 63200000000008
-    m_Localized: Attack power +10%
+    m_Localized: Explosion damage +10%
     m_Metadata:
       m_Items: []
   - m_Id: 63200000000009
-    m_Localized: Attack power +10%
+    m_Localized: Explosion damage +10%
     m_Metadata:
       m_Items: []
   - m_Id: 63200000000010
-    m_Localized: Attack power +10%
+    m_Localized: Global critical damage +5%
     m_Metadata:
       m_Items: []
   references:

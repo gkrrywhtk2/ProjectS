@@ -43971,6 +43971,9 @@ MonoBehaviour:
   canApplyBurn: 0
   burnDamageBonusPercent: 0
   permanentFinalDamageBonusPercent: 0
+  permanentProjectileDamageBonusPercent: 0
+  permanentExplosionDamageBonusPercent: 0
+  permanentExplosionRadiusBonusPercent: 0
   permanentPenetrationBonus: 0
   permanentCooldownReductionPercent: 0
   permanentCriticalDamageBonusPercent: 0

@@ -47,6 +47,9 @@ public class FireBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkil
     [SerializeField] private bool canApplyBurn;
     [SerializeField] private float burnDamageBonusPercent;
     [SerializeField] private float permanentFinalDamageBonusPercent;
+    [SerializeField] private float permanentProjectileDamageBonusPercent;
+    [SerializeField] private float permanentExplosionDamageBonusPercent;
+    [SerializeField] private float permanentExplosionRadiusBonusPercent;
     [SerializeField] private int permanentPenetrationBonus;
     [SerializeField] private float permanentCooldownReductionPercent;
     [SerializeField] private float permanentCriticalDamageBonusPercent;
@@ -64,6 +67,12 @@ public class FireBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkil
     public float AttackPowerMultiplier =>
         1f + ((attackPowerBonusPercent + permanentFinalDamageBonusPercent) / 100f);
 
+    public float ProjectileAttackPowerMultiplier =>
+        AttackPowerMultiplier * (1f + permanentProjectileDamageBonusPercent / 100f);
+
+    public float ExplosionAttackPowerMultiplier =>
+        AttackPowerMultiplier * (1f + permanentExplosionDamageBonusPercent / 100f);
+
     public float BurnAttackPowerMultiplier =>
         AttackPowerMultiplier * (1f + burnDamageBonusPercent / 100f);
 
@@ -73,7 +82,8 @@ public class FireBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkil
     public float FinalCooldown => Mathf.Max(0.05f, SkillCooldown / GetAttackSpeedMultiplier());
     public int FinalFireCount => Mathf.Max(1, baseFireCount + fireCountBonus);
     public int FinalPenetration => Mathf.Max(0, penetration + permanentPenetrationBonus);
-    public float FinalExplosionRadius => Mathf.Max(0.01f, explosionRadius + explosionRadiusBonus);
+    public float FinalExplosionRadius =>
+        Mathf.Max(0.01f, (explosionRadius + explosionRadiusBonus) * (1f + permanentExplosionRadiusBonusPercent / 100f));
 
     void Awake()
     {
@@ -201,10 +211,10 @@ public class FireBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkil
         switch (statType)
         {
             case SkillStatType.AttackPower:
-                valueData = new SkillStatValueData(SkillStatValueFormat.Number, attackCoefficient * AttackPowerMultiplier);
+                valueData = new SkillStatValueData(SkillStatValueFormat.Number, attackCoefficient * ProjectileAttackPowerMultiplier);
                 return true;
             case SkillStatType.ExplosionDamage:
-                valueData = new SkillStatValueData(SkillStatValueFormat.Number, explosionAttackCoefficient * AttackPowerMultiplier);
+                valueData = new SkillStatValueData(SkillStatValueFormat.Number, explosionAttackCoefficient * ExplosionAttackPowerMultiplier);
                 return true;
             case SkillStatType.Penetration:
                 valueData = new SkillStatValueData(SkillStatValueFormat.Count, FinalPenetration);
@@ -233,6 +243,9 @@ public class FireBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkil
     public void ResetPermanentEffects()
     {
         permanentFinalDamageBonusPercent = 0f;
+        permanentProjectileDamageBonusPercent = 0f;
+        permanentExplosionDamageBonusPercent = 0f;
+        permanentExplosionRadiusBonusPercent = 0f;
         permanentPenetrationBonus = 0;
         permanentCooldownReductionPercent = 0f;
         permanentCriticalDamageBonusPercent = 0f;
@@ -241,6 +254,21 @@ public class FireBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkil
     public void AddPermanentFinalDamageBonusPercent(float percent)
     {
         permanentFinalDamageBonusPercent += percent;
+    }
+
+    public void AddPermanentProjectileDamageBonusPercent(float percent)
+    {
+        permanentProjectileDamageBonusPercent += percent;
+    }
+
+    public void AddPermanentExplosionDamageBonusPercent(float percent)
+    {
+        permanentExplosionDamageBonusPercent += percent;
+    }
+
+    public void AddPermanentExplosionRadiusBonusPercent(float percent)
+    {
+        permanentExplosionRadiusBonusPercent += percent;
     }
 
     public void AddPermanentPenetrationBonus(int amount)
@@ -291,7 +319,7 @@ public class FireBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkil
             fireOwnerRoot,
             attackCoefficient,
             canCritical,
-            AttackPowerMultiplier,
+            ProjectileAttackPowerMultiplier,
             permanentCriticalDamageBonusPercent);
 
         DamageContext explosionDamageContext = DamageCalculator.Build(
@@ -300,7 +328,7 @@ public class FireBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkil
             fireOwnerRoot,
             explosionAttackCoefficient,
             canCritical,
-            AttackPowerMultiplier,
+            ExplosionAttackPowerMultiplier,
             permanentCriticalDamageBonusPercent);
 
         DamageContext burnDamageContext = canApplyBurn
