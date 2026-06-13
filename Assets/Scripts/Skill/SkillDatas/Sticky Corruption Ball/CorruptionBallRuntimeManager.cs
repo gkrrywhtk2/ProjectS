@@ -31,6 +31,8 @@ public class CorruptionBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager,
     [SerializeField] private float projectileLifeTime = 6f;
     [SerializeField] private float baseScaleMultiplier = 1f;
     [SerializeField] private float damageTickInterval = 0.2f;
+    [SerializeField] private float initialKnockbackForce = 1.2f;
+    [SerializeField] private float initialKnockbackDuration = 0.1f;
     [SerializeField, Range(0f, 1f)] private float slowSpeedMultiplier = 0.5f;
     [SerializeField] private float slowDuration = 2f;
     [SerializeField] private float poisonDuration = 4f;
@@ -265,6 +267,8 @@ public class CorruptionBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager,
             projectileLifeTime,
             FinalScaleMultiplier,
             damageTickInterval,
+            initialKnockbackForce,
+            initialKnockbackDuration,
             slowSpeedMultiplier,
             slowDuration,
             poisonEnabled,
@@ -336,6 +340,8 @@ public class CorruptionBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager,
         projectileLifeTime = Mathf.Max(0.01f, projectileLifeTime);
         baseScaleMultiplier = Mathf.Max(0.01f, baseScaleMultiplier);
         damageTickInterval = Mathf.Max(0.01f, damageTickInterval);
+        initialKnockbackForce = Mathf.Max(0f, initialKnockbackForce);
+        initialKnockbackDuration = Mathf.Max(0f, initialKnockbackDuration);
         spawnForwardOffset = Mathf.Max(0f, spawnForwardOffset);
         minSpawnForwardDot = Mathf.Clamp(minSpawnForwardDot, 0.1f, 1f);
         slowDuration = Mathf.Max(0.01f, slowDuration);

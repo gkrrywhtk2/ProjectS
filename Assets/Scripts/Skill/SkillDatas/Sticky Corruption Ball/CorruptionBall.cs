@@ -213,7 +213,11 @@ public class CorruptionBall : MonoBehaviour
         }
 
         MonsterMovement movement = other.GetComponentInParent<MonsterMovement>();
-        movement?.ApplySlow(runtimeData.SlowSpeedMultiplier, runtimeData.SlowDuration);
+        if (movement != null)
+        {
+            ApplyInitialKnockback(other.transform, movement);
+            movement.ApplySlow(runtimeData.SlowSpeedMultiplier, runtimeData.SlowDuration);
+        }
 
         if (runtimeData.PoisonEnabled)
         {
@@ -223,6 +227,28 @@ public class CorruptionBall : MonoBehaviour
                 runtimeData.PoisonDuration,
                 runtimeData.PoisonTickInterval);
         }
+    }
+
+    void ApplyInitialKnockback(Transform targetTransform, MonsterMovement movement)
+    {
+        if (runtimeData.InitialKnockbackForce <= 0f || runtimeData.InitialKnockbackDuration <= 0f)
+        {
+            return;
+        }
+
+        Vector2 knockbackDirection = moveDirection;
+        if (targetTransform != null)
+        {
+            Vector2 awayFromBall = targetTransform.position - transform.position;
+            if (awayFromBall.sqrMagnitude > MinDirectionSqrMagnitude)
+            {
+                knockbackDirection = awayFromBall.normalized;
+            }
+        }
+
+        movement.ApplyKnockback(
+            knockbackDirection.normalized * runtimeData.InitialKnockbackForce,
+            runtimeData.InitialKnockbackDuration);
     }
 
     bool CanImpact(Collider2D other)

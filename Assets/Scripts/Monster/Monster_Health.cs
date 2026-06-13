@@ -21,6 +21,7 @@ public class Monster_Health : MonoBehaviour, IDamageable
 
     [Header("Poison")]
     [SerializeField] private bool canReceivePoison = true;
+    [SerializeField, Range(0f, 100f)] private float poisonMoveSpeedReductionPercent = 10f;
 
     [Header("Damage Text")]
     [SerializeField] private Transform damageTextPivot;
@@ -29,6 +30,7 @@ public class Monster_Health : MonoBehaviour, IDamageable
     private Coroutine burnCoroutine;
     private Coroutine poisonCoroutine;
     private MonsterVisual monsterVisual;
+    private MonsterMovement monsterMovement;
     private bool isDead;
     private bool isBurning;
 
@@ -41,6 +43,7 @@ public class Monster_Health : MonoBehaviour, IDamageable
     {
         CacheDamageTextPivot();
         CacheMonsterVisual();
+        CacheMonsterMovement();
 
         if (!resetHealthOnEnable)
         {
@@ -52,6 +55,7 @@ public class Monster_Health : MonoBehaviour, IDamageable
     {
         CacheDamageTextPivot();
         CacheMonsterVisual();
+        CacheMonsterMovement();
     }
 
     private void OnEnable()
@@ -138,6 +142,8 @@ public class Monster_Health : MonoBehaviour, IDamageable
         }
 
         StopPoison();
+        SetPoisonVisualActive(true);
+        ApplyPoisonSlow(duration);
         poisonCoroutine = StartCoroutine(PoisonRoutine(damageContext, duration, tickInterval));
     }
 
@@ -149,6 +155,7 @@ public class Monster_Health : MonoBehaviour, IDamageable
         }
 
         nowHealth = Mathf.Max(0f, nowHealth - damage);
+        PlayHitFlash();
         ShowDamageText(damage, isCritical);
         if (nowHealth <= 0f)
         {
@@ -257,6 +264,8 @@ public class Monster_Health : MonoBehaviour, IDamageable
         }
 
         poisonCoroutine = null;
+        SetPoisonVisualActive(false);
+        RemovePoisonSlow();
     }
 
     private void StopBurn()
@@ -273,13 +282,14 @@ public class Monster_Health : MonoBehaviour, IDamageable
 
     private void StopPoison()
     {
-        if (poisonCoroutine == null)
+        if (poisonCoroutine != null)
         {
-            return;
+            StopCoroutine(poisonCoroutine);
+            poisonCoroutine = null;
         }
 
-        StopCoroutine(poisonCoroutine);
-        poisonCoroutine = null;
+        SetPoisonVisualActive(false);
+        RemovePoisonSlow();
     }
 
     private void Die()
@@ -400,6 +410,20 @@ public class Monster_Health : MonoBehaviour, IDamageable
         monsterVisual = GetComponentInChildren<MonsterVisual>(true);
     }
 
+    private void CacheMonsterMovement()
+    {
+        if (monsterMovement != null)
+        {
+            return;
+        }
+
+        monsterMovement = GetComponent<MonsterMovement>();
+        if (monsterMovement == null)
+        {
+            monsterMovement = GetComponentInParent<MonsterMovement>();
+        }
+    }
+
     private void SetBurnVisualActive(bool active)
     {
         CacheMonsterVisual();
@@ -409,5 +433,40 @@ public class Monster_Health : MonoBehaviour, IDamageable
         }
 
         monsterVisual.flame.SetActive(active);
+    }
+
+    private void PlayHitFlash()
+    {
+        CacheMonsterVisual();
+        monsterVisual?.PlayHitFlash();
+    }
+
+    private void SetPoisonVisualActive(bool active)
+    {
+        CacheMonsterVisual();
+        if (monsterVisual == null || monsterVisual.poision == null)
+        {
+            return;
+        }
+
+        monsterVisual.poision.SetActive(active);
+    }
+
+    private void ApplyPoisonSlow(float duration)
+    {
+        CacheMonsterMovement();
+        if (monsterMovement == null || poisonMoveSpeedReductionPercent <= 0f)
+        {
+            return;
+        }
+
+        float speedMultiplier = 1f - (poisonMoveSpeedReductionPercent / 100f);
+        monsterMovement.ApplyPoisonSlow(speedMultiplier, duration);
+    }
+
+    private void RemovePoisonSlow()
+    {
+        CacheMonsterMovement();
+        monsterMovement?.RemovePoisonSlow();
     }
 }

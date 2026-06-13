@@ -44158,14 +44158,16 @@ MonoBehaviour:
   spawnForwardReference: {fileID: 0}
   minSpawnForwardDot: 0.35
   initialPoolSize: 4
-  attackCoefficient: 20
-  poisonAttackCoefficient: 25
+  attackCoefficient: 10
+  poisonAttackCoefficient: 10
   canCritical: 1
   baseCooldown: 6
   projectileSpeed: 1
   projectileLifeTime: 10
   baseScaleMultiplier: 1
   damageTickInterval: 0.2
+  initialKnockbackForce: 1.2
+  initialKnockbackDuration: 0.1
   slowSpeedMultiplier: 0.5
   slowDuration: 2
   poisonDuration: 4
@@ -156752,7 +156754,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8783248936569396682, guid: bee7b1d9d7532440aa94463bdbf5e683, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -73.71169
+      value: -73.7117
       objectReference: {fileID: 0}
     - target: {fileID: 8783248936569396682, guid: bee7b1d9d7532440aa94463bdbf5e683, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x

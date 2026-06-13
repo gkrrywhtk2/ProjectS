@@ -20,7 +20,8 @@ public class MonsterMovement : MonoBehaviour
     public enum StatusEffectType
     {
         Freeze,
-        Slow
+        Slow,
+        PoisonSlow
     }
 
     class StatusEffectInstance
@@ -145,6 +146,17 @@ public class MonsterMovement : MonoBehaviour
     {
         float clampedMultiplier = Mathf.Clamp01(speedMultiplier);
         AddStatusEffect(StatusEffectType.Slow, clampedMultiplier, duration);
+    }
+
+    public void ApplyPoisonSlow(float speedMultiplier, float duration)
+    {
+        float clampedMultiplier = Mathf.Clamp01(speedMultiplier);
+        AddOrReplaceStatusEffect(StatusEffectType.PoisonSlow, clampedMultiplier, duration);
+    }
+
+    public void RemovePoisonSlow()
+    {
+        RemoveStatusEffect(StatusEffectType.PoisonSlow);
     }
 
     public void ClearStatusEffects()
@@ -369,6 +381,39 @@ public class MonsterMovement : MonoBehaviour
         activeStatusEffects.Add(new StatusEffectInstance(effectType, value, duration));
     }
 
+    private void AddOrReplaceStatusEffect(StatusEffectType effectType, float value, float duration)
+    {
+        if (duration <= 0f)
+        {
+            return;
+        }
+
+        for (int i = 0; i < activeStatusEffects.Count; i++)
+        {
+            StatusEffectInstance effect = activeStatusEffects[i];
+            if (effect.Type != effectType)
+            {
+                continue;
+            }
+
+            activeStatusEffects[i] = new StatusEffectInstance(effectType, value, duration);
+            return;
+        }
+
+        activeStatusEffects.Add(new StatusEffectInstance(effectType, value, duration));
+    }
+
+    private void RemoveStatusEffect(StatusEffectType effectType)
+    {
+        for (int i = activeStatusEffects.Count - 1; i >= 0; i--)
+        {
+            if (activeStatusEffects[i].Type == effectType)
+            {
+                activeStatusEffects.RemoveAt(i);
+            }
+        }
+    }
+
     private bool HasMovementBlockingEffect()
     {
         return HasStatusEffect(StatusEffectType.Freeze);
@@ -381,7 +426,7 @@ public class MonsterMovement : MonoBehaviour
         for (int i = 0; i < activeStatusEffects.Count; i++)
         {
             StatusEffectInstance effect = activeStatusEffects[i];
-            if (effect.Type != StatusEffectType.Slow)
+            if (effect.Type != StatusEffectType.Slow && effect.Type != StatusEffectType.PoisonSlow)
             {
                 continue;
             }
