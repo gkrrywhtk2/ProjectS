@@ -10,6 +10,7 @@ public class BallLightningRuntimeManager : MonoBehaviour, ISkillRuntimeManager, 
 
     [Header("Fire References")]
     [SerializeField] private GameObject ballLightningPrefab;
+    [SerializeField] private GameObject plazmaBallPrefab;
     [SerializeField] private BulletsPolling bulletsPolling;
     [SerializeField] private Transform muzzle;
     [SerializeField] private Transform ownerRoot;
@@ -29,6 +30,13 @@ public class BallLightningRuntimeManager : MonoBehaviour, ISkillRuntimeManager, 
     [SerializeField] private float paralysisDuration = 1.5f;
     [SerializeField] private LayerMask targetLayers;
 
+    [Header("PlazmaBall")]
+    [SerializeField] private float plazmaBallAttackCoefficient = 30f;
+    [SerializeField] private float plazmaBallLifeTime = 3f;
+    [SerializeField] private float plazmaBallTickInterval = 0.5f;
+    [SerializeField, Range(0f, 100f)] private float plazmaBallSlowPercent = 30f;
+    [SerializeField] private float plazmaBallSlowRefreshDuration = 0.2f;
+
     [Header("Runtime Stats")]
     [SerializeField] private float attackPowerBonusPercent;
     [SerializeField] private int penetrationBonus;
@@ -37,6 +45,11 @@ public class BallLightningRuntimeManager : MonoBehaviour, ISkillRuntimeManager, 
     [SerializeField] private int permanentPenetrationBonus;
     [SerializeField] private float permanentCooldownReductionPercent;
     [SerializeField] private float permanentCriticalDamageBonusPercent;
+    [SerializeField] private float permanentParalysisChanceBonusPercent;
+    [SerializeField] private float permanentPlazmaBallLifeTimeBonus;
+    [SerializeField] private float permanentPlazmaBallDamageBonusPercent;
+    [SerializeField] private bool plazmaBallEnabled;
+    [SerializeField] private float plazmaBallLifeTimeBonus;
 
     float cooldownTimer;
 
@@ -60,7 +73,7 @@ public class BallLightningRuntimeManager : MonoBehaviour, ISkillRuntimeManager, 
         Mathf.Max(0, basePenetration + penetrationBonus + permanentPenetrationBonus);
 
     public float FinalParalysisChance =>
-        Mathf.Clamp01((baseParalysisChancePercent + paralysisChanceBonusPercent) / 100f);
+        Mathf.Clamp01((baseParalysisChancePercent + paralysisChanceBonusPercent + permanentParalysisChanceBonusPercent) / 100f);
 
     void Awake()
     {
@@ -153,6 +166,8 @@ public class BallLightningRuntimeManager : MonoBehaviour, ISkillRuntimeManager, 
         attackPowerBonusPercent += effect.AttackPowerBonusPercent;
         penetrationBonus += effect.PenetrationBonus;
         paralysisChanceBonusPercent += effect.ParalysisChanceBonusPercent;
+        plazmaBallEnabled |= effect.EnablePlazmaBall;
+        plazmaBallLifeTimeBonus += effect.PlazmaBallLifeTimeBonus;
     }
 
     public void ResetRuntimeValues()
@@ -160,6 +175,8 @@ public class BallLightningRuntimeManager : MonoBehaviour, ISkillRuntimeManager, 
         attackPowerBonusPercent = 0f;
         penetrationBonus = 0;
         paralysisChanceBonusPercent = 0f;
+        plazmaBallEnabled = false;
+        plazmaBallLifeTimeBonus = 0f;
         cooldownTimer = 0f;
     }
 
@@ -200,6 +217,9 @@ public class BallLightningRuntimeManager : MonoBehaviour, ISkillRuntimeManager, 
         permanentPenetrationBonus = 0;
         permanentCooldownReductionPercent = 0f;
         permanentCriticalDamageBonusPercent = 0f;
+        permanentParalysisChanceBonusPercent = 0f;
+        permanentPlazmaBallLifeTimeBonus = 0f;
+        permanentPlazmaBallDamageBonusPercent = 0f;
     }
 
     public void AddPermanentFinalDamageBonusPercent(float percent)
@@ -222,6 +242,21 @@ public class BallLightningRuntimeManager : MonoBehaviour, ISkillRuntimeManager, 
         permanentCriticalDamageBonusPercent += percent;
     }
 
+    public void AddPermanentParalysisChanceBonusPercent(float percent)
+    {
+        permanentParalysisChanceBonusPercent += percent;
+    }
+
+    public void AddPermanentPlazmaBallLifeTimeBonus(float seconds)
+    {
+        permanentPlazmaBallLifeTimeBonus += seconds;
+    }
+
+    public void AddPermanentPlazmaBallDamageBonusPercent(float percent)
+    {
+        permanentPlazmaBallDamageBonusPercent += percent;
+    }
+
     void Fire()
     {
         Transform fireTransform = muzzle != null ? muzzle : transform;
@@ -236,13 +271,29 @@ public class BallLightningRuntimeManager : MonoBehaviour, ISkillRuntimeManager, 
             AttackPowerMultiplier,
             permanentCriticalDamageBonusPercent);
 
+        DamageContext plazmaBallDamageContext = DamageCalculator.Build(
+            skillId,
+            heroFinalStatus,
+            bulletOwnerRoot,
+            plazmaBallAttackCoefficient,
+            canCritical,
+            AttackPowerMultiplier * (1f + permanentPlazmaBallDamageBonusPercent / 100f),
+            permanentCriticalDamageBonusPercent);
+
         BallLightningRuntimeData runtimeData = new(
             projectileSpeed,
             projectileLifeTime,
             FinalPenetration,
             FinalParalysisChance,
             paralysisDuration,
-            targetLayers);
+            targetLayers,
+            plazmaBallEnabled,
+            plazmaBallPrefab,
+            plazmaBallDamageContext,
+            plazmaBallLifeTime + plazmaBallLifeTimeBonus + permanentPlazmaBallLifeTimeBonus,
+            plazmaBallTickInterval,
+            plazmaBallSlowPercent,
+            plazmaBallSlowRefreshDuration);
 
         BallLightningSpawnContext spawnContext = new(
             ballLightningPrefab,
@@ -278,6 +329,15 @@ public class BallLightningRuntimeManager : MonoBehaviour, ISkillRuntimeManager, 
         attackCoefficient = Mathf.Max(0f, attackCoefficient);
         baseCooldown = Mathf.Max(0.05f, baseCooldown);
         projectileSpeed = Mathf.Max(0f, projectileSpeed);
+        plazmaBallAttackCoefficient = Mathf.Max(0f, plazmaBallAttackCoefficient);
+        plazmaBallLifeTime = Mathf.Max(0f, plazmaBallLifeTime);
+        plazmaBallTickInterval = Mathf.Max(0.01f, plazmaBallTickInterval);
+        plazmaBallSlowPercent = Mathf.Clamp(plazmaBallSlowPercent, 0f, 100f);
+        plazmaBallSlowRefreshDuration = Mathf.Max(0.01f, plazmaBallSlowRefreshDuration);
+        plazmaBallLifeTimeBonus = Mathf.Max(0f, plazmaBallLifeTimeBonus);
+        permanentParalysisChanceBonusPercent = Mathf.Max(0f, permanentParalysisChanceBonusPercent);
+        permanentPlazmaBallLifeTimeBonus = Mathf.Max(0f, permanentPlazmaBallLifeTimeBonus);
+        permanentPlazmaBallDamageBonusPercent = Mathf.Max(0f, permanentPlazmaBallDamageBonusPercent);
         projectileLifeTime = Mathf.Max(0.01f, projectileLifeTime);
         basePenetration = Mathf.Max(0, basePenetration);
         baseParalysisChancePercent = Mathf.Clamp(baseParalysisChancePercent, 0f, 100f);

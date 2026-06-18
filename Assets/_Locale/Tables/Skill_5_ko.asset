@@ -106,44 +106,68 @@ MonoBehaviour:
     m_Localized: "마비 확률 +10%"
     m_Metadata:
       m_Items: []
+  - m_Id: 65100000030101
+    m_Localized: "PlazmaBall"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65100000030102
+    m_Localized: "볼 라이트닝으로 적을 처치하면 처치 위치에 PlazmaBall 영역을 생성합니다."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65100000030201
+    m_Localized: "PlazmaBall 강화"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65100000030202
+    m_Localized: "PlazmaBall 지속 시간 +1초"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65100000030301
+    m_Localized: "PlazmaBall 증폭"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65100000030302
+    m_Localized: "PlazmaBall 지속 시간 +1초"
+    m_Metadata:
+      m_Items: []
   - m_Id: 65200000000001
-    m_Localized: "공격력 10% 증가"
+    m_Localized: "데미지 +10%"
     m_Metadata:
       m_Items: []
   - m_Id: 65200000000002
-    m_Localized: "공격력 10% 증가"
+    m_Localized: "쿨타임 -5%"
     m_Metadata:
       m_Items: []
   - m_Id: 65200000000003
-    m_Localized: "공격력 10% 증가"
+    m_Localized: "관통력 +1"
     m_Metadata:
       m_Items: []
   - m_Id: 65200000000004
-    m_Localized: "공격력 10% 증가"
+    m_Localized: "마비 확률 +10%"
     m_Metadata:
       m_Items: []
   - m_Id: 65200000000005
-    m_Localized: "공격력 10% 증가"
+    m_Localized: "[플라즈마 볼] 선택지 잠금 해제"
     m_Metadata:
       m_Items: []
   - m_Id: 65200000000006
-    m_Localized: "공격력 10% 증가"
+    m_Localized: "플라즈마 볼 지속 시간 +1초"
     m_Metadata:
       m_Items: []
   - m_Id: 65200000000007
-    m_Localized: "공격력 10% 증가"
+    m_Localized: "데미지 +10%"
     m_Metadata:
       m_Items: []
   - m_Id: 65200000000008
-    m_Localized: "공격력 10% 증가"
+    m_Localized: "플라즈마 볼 데미지 +10%"
     m_Metadata:
       m_Items: []
   - m_Id: 65200000000009
-    m_Localized: "공격력 10% 증가"
+    m_Localized: "쿨타임 -5%"
     m_Metadata:
       m_Items: []
   - m_Id: 65200000000010
-    m_Localized: "공격력 10% 증가"
+    m_Localized: "글로벌 치명타 확률 +5%"
     m_Metadata:
       m_Items: []
   references:

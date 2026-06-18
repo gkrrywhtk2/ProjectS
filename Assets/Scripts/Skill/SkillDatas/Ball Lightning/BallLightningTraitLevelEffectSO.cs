@@ -16,6 +16,8 @@ public class BallLightningTraitLevelEffectSO : ScriptableObject
     [SerializeField] private float attackPowerBonusPercent;
     [SerializeField] private int penetrationBonus;
     [SerializeField, Range(0f, 100f)] private float paralysisChanceBonusPercent;
+    [SerializeField] private bool enablePlazmaBall;
+    [SerializeField] private float plazmaBallLifeTimeBonus;
 
     public TraitPresentationData Presentation => presentation;
     public int TraitId => traitId;
@@ -24,6 +26,8 @@ public class BallLightningTraitLevelEffectSO : ScriptableObject
     public float AttackPowerBonusPercent => attackPowerBonusPercent;
     public int PenetrationBonus => penetrationBonus;
     public float ParalysisChanceBonusPercent => paralysisChanceBonusPercent;
+    public bool EnablePlazmaBall => enablePlazmaBall;
+    public float PlazmaBallLifeTimeBonus => plazmaBallLifeTimeBonus;
 
     public bool Matches(int targetTraitId, int targetLevel)
     {
@@ -37,6 +41,7 @@ public class BallLightningTraitLevelEffectSO : ScriptableObject
         attackPowerBonusPercent = Mathf.Max(0f, attackPowerBonusPercent);
         penetrationBonus = Mathf.Max(0, penetrationBonus);
         paralysisChanceBonusPercent = Mathf.Clamp(paralysisChanceBonusPercent, 0f, 100f);
+        plazmaBallLifeTimeBonus = Mathf.Max(0f, plazmaBallLifeTimeBonus);
         requirements ??= new();
     }
 }

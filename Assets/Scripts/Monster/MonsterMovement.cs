@@ -21,7 +21,8 @@ public class MonsterMovement : MonoBehaviour
     {
         Freeze,
         Slow,
-        PoisonSlow
+        PoisonSlow,
+        PlazmaSlow
     }
 
     class StatusEffectInstance
@@ -157,6 +158,17 @@ public class MonsterMovement : MonoBehaviour
     public void RemovePoisonSlow()
     {
         RemoveStatusEffect(StatusEffectType.PoisonSlow);
+    }
+
+    public void ApplyPlazmaSlow(float speedMultiplier, float duration)
+    {
+        float clampedMultiplier = Mathf.Clamp01(speedMultiplier);
+        AddOrReplaceStatusEffect(StatusEffectType.PlazmaSlow, clampedMultiplier, duration);
+    }
+
+    public void RemovePlazmaSlow()
+    {
+        RemoveStatusEffect(StatusEffectType.PlazmaSlow);
     }
 
     public void ClearStatusEffects()
@@ -426,7 +438,9 @@ public class MonsterMovement : MonoBehaviour
         for (int i = 0; i < activeStatusEffects.Count; i++)
         {
             StatusEffectInstance effect = activeStatusEffects[i];
-            if (effect.Type != StatusEffectType.Slow && effect.Type != StatusEffectType.PoisonSlow)
+            if (effect.Type != StatusEffectType.Slow &&
+                effect.Type != StatusEffectType.PoisonSlow &&
+                effect.Type != StatusEffectType.PlazmaSlow)
             {
                 continue;
             }

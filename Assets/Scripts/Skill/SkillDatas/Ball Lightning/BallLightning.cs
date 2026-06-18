@@ -104,7 +104,12 @@ public class BallLightning : MonoBehaviour
             return;
         }
 
+        Monster_Health monsterHealth = other.GetComponentInParent<Monster_Health>();
+        bool wasDead = monsterHealth != null && monsterHealth.IsDead;
+        Vector3 impactPosition = monsterHealth != null ? monsterHealth.transform.position : other.transform.position;
+
         damageable.TakeDamage(damageContext);
+        TrySpawnPlazmaBall(monsterHealth, wasDead, impactPosition);
         TryApplyParalysis(other);
 
         remainingPenetration--;
@@ -123,6 +128,30 @@ public class BallLightning : MonoBehaviour
 
         MonsterMovement movement = other.GetComponentInParent<MonsterMovement>();
         movement?.ApplyFreeze(runtimeData.ParalysisDuration);
+    }
+
+    void TrySpawnPlazmaBall(Monster_Health monsterHealth, bool wasDead, Vector3 position)
+    {
+        if (!runtimeData.PlazmaBallEnabled ||
+            runtimeData.PlazmaBallPrefab == null ||
+            monsterHealth == null ||
+            wasDead ||
+            !monsterHealth.IsDead)
+        {
+            return;
+        }
+
+        GameObject plazmaBallObject = Instantiate(
+            runtimeData.PlazmaBallPrefab,
+            position,
+            runtimeData.PlazmaBallPrefab.transform.rotation,
+            GetEffectRootObject());
+
+        PlazmaBall plazmaBall = plazmaBallObject.GetComponentInChildren<PlazmaBall>(true);
+        if (plazmaBall != null)
+        {
+            plazmaBall.Initialize(runtimeData);
+        }
     }
 
     bool CanImpact(Collider2D other)
@@ -183,5 +212,11 @@ public class BallLightning : MonoBehaviour
         }
 
         ownerPool?.ReleaseBallLightning(this, sourcePrefab);
+    }
+
+    Transform GetEffectRootObject()
+    {
+        BulletEffectPooling effectPooling = FindFirstObjectByType<BulletEffectPooling>();
+        return effectPooling != null ? effectPooling.RootObject : null;
     }
 }

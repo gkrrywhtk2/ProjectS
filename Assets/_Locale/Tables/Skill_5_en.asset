@@ -106,44 +106,68 @@ MonoBehaviour:
     m_Localized: "Paralysis Chance +10%"
     m_Metadata:
       m_Items: []
+  - m_Id: 65100000030101
+    m_Localized: "PlazmaBall"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65100000030102
+    m_Localized: "Defeating an enemy with Ball Lightning creates a PlazmaBall field at the defeated enemy's position."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65100000030201
+    m_Localized: "Potent PlazmaBall"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65100000030202
+    m_Localized: "PlazmaBall duration +1 sec"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65100000030301
+    m_Localized: "Amplified PlazmaBall"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65100000030302
+    m_Localized: "PlazmaBall duration +1 sec"
+    m_Metadata:
+      m_Items: []
   - m_Id: 65200000000001
-    m_Localized: "Attack power +10%"
+    m_Localized: "Damage +10%"
     m_Metadata:
       m_Items: []
   - m_Id: 65200000000002
-    m_Localized: "Attack power +10%"
+    m_Localized: "Cooldown -5%"
     m_Metadata:
       m_Items: []
   - m_Id: 65200000000003
-    m_Localized: "Attack power +10%"
+    m_Localized: "Penetration +1"
     m_Metadata:
       m_Items: []
   - m_Id: 65200000000004
-    m_Localized: "Attack power +10%"
+    m_Localized: "Paralysis Chance +10%"
     m_Metadata:
       m_Items: []
   - m_Id: 65200000000005
-    m_Localized: "Attack power +10%"
+    m_Localized: "Unlock [PlazmaBall] trait option"
     m_Metadata:
       m_Items: []
   - m_Id: 65200000000006
-    m_Localized: "Attack power +10%"
+    m_Localized: "PlazmaBall duration +1 sec"
     m_Metadata:
       m_Items: []
   - m_Id: 65200000000007
-    m_Localized: "Attack power +10%"
+    m_Localized: "Damage +10%"
     m_Metadata:
       m_Items: []
   - m_Id: 65200000000008
-    m_Localized: "Attack power +10%"
+    m_Localized: "PlazmaBall damage +10%"
     m_Metadata:
       m_Items: []
   - m_Id: 65200000000009
-    m_Localized: "Attack power +10%"
+    m_Localized: "Cooldown -5%"
     m_Metadata:
       m_Items: []
   - m_Id: 65200000000010
-    m_Localized: "Attack power +10%"
+    m_Localized: "Global Critical Chance +5%"
     m_Metadata:
       m_Items: []
   references:

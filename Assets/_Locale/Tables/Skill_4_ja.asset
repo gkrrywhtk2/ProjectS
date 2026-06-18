@@ -110,44 +110,60 @@ MonoBehaviour:
     m_Localized: "猛毒状態の敵に与えるダメージ +10%"
     m_Metadata:
       m_Items: []
+  - m_Id: 64100000030201
+    m_Localized: "神経毒強化"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64100000030202
+    m_Localized: "猛毒状態の敵に与えるダメージ +10%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64100000030301
+    m_Localized: "神経毒増幅"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64100000030302
+    m_Localized: "猛毒状態の敵に与えるダメージ +10%"
+    m_Metadata:
+      m_Items: []
   - m_Id: 64200000000001
-    m_Localized: "\u653B\u6483\u529B +10%"
+    m_Localized: "ダメージ +10%"
     m_Metadata:
       m_Items: []
   - m_Id: 64200000000002
-    m_Localized: "\u653B\u6483\u529B +10%"
+    m_Localized: "範囲 +10%"
     m_Metadata:
       m_Items: []
   - m_Id: 64200000000003
-    m_Localized: "\u653B\u6483\u529B +10%"
+    m_Localized: "クールタイム -5%"
     m_Metadata:
       m_Items: []
   - m_Id: 64200000000004
-    m_Localized: "\u653B\u6483\u529B +10%"
+    m_Localized: "ダメージ +10%"
     m_Metadata:
       m_Items: []
   - m_Id: 64200000000005
-    m_Localized: "\u653B\u6483\u529B +10%"
+    m_Localized: "[神経毒]の選択肢を解放"
     m_Metadata:
       m_Items: []
   - m_Id: 64200000000006
-    m_Localized: "\u653B\u6483\u529B +10%"
+    m_Localized: "汚染球の速度 -5%"
     m_Metadata:
       m_Items: []
   - m_Id: 64200000000007
-    m_Localized: "\u653B\u6483\u529B +10%"
+    m_Localized: "クールタイム -5%"
     m_Metadata:
       m_Items: []
   - m_Id: 64200000000008
-    m_Localized: "\u653B\u6483\u529B +10%"
+    m_Localized: "範囲 +10%"
     m_Metadata:
       m_Items: []
   - m_Id: 64200000000009
-    m_Localized: "\u653B\u6483\u529B +10%"
+    m_Localized: "ダメージ +15%"
     m_Metadata:
       m_Items: []
   - m_Id: 64200000000010
-    m_Localized: "\u653B\u6483\u529B +10%"
+    m_Localized: "グローバル攻撃力 +5%"
     m_Metadata:
       m_Items: []
   references:

@@ -13402,95 +13402,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c5eb0d246b1944d0abb9bbda591e96a5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RunePageInvenSlot
---- !u!1001 &540880338
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 2373389804215186317, guid: 7c19ad7a926fc084ea69d9ba4fedeeab, type: 3}
-      propertyPath: m_Materials.Array.size
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 3384366998410211375, guid: 7c19ad7a926fc084ea69d9ba4fedeeab, type: 3}
-      propertyPath: m_Materials.Array.size
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 3384366998999681439, guid: 7c19ad7a926fc084ea69d9ba4fedeeab, type: 3}
-      propertyPath: m_Materials.Array.size
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 3384366999043453945, guid: 7c19ad7a926fc084ea69d9ba4fedeeab, type: 3}
-      propertyPath: m_LocalScale.x
-      value: 0.1
-      objectReference: {fileID: 0}
-    - target: {fileID: 3384366999043453945, guid: 7c19ad7a926fc084ea69d9ba4fedeeab, type: 3}
-      propertyPath: m_LocalScale.y
-      value: 0.1
-      objectReference: {fileID: 0}
-    - target: {fileID: 3384366999043453945, guid: 7c19ad7a926fc084ea69d9ba4fedeeab, type: 3}
-      propertyPath: m_LocalScale.z
-      value: 0.1
-      objectReference: {fileID: 0}
-    - target: {fileID: 3384366999043453945, guid: 7c19ad7a926fc084ea69d9ba4fedeeab, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: -3.47
-      objectReference: {fileID: 0}
-    - target: {fileID: 3384366999043453945, guid: 7c19ad7a926fc084ea69d9ba4fedeeab, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0.61
-      objectReference: {fileID: 0}
-    - target: {fileID: 3384366999043453945, guid: 7c19ad7a926fc084ea69d9ba4fedeeab, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3384366999043453945, guid: 7c19ad7a926fc084ea69d9ba4fedeeab, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 3384366999043453945, guid: 7c19ad7a926fc084ea69d9ba4fedeeab, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3384366999043453945, guid: 7c19ad7a926fc084ea69d9ba4fedeeab, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3384366999043453945, guid: 7c19ad7a926fc084ea69d9ba4fedeeab, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3384366999043453945, guid: 7c19ad7a926fc084ea69d9ba4fedeeab, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3384366999043453945, guid: 7c19ad7a926fc084ea69d9ba4fedeeab, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3384366999043453945, guid: 7c19ad7a926fc084ea69d9ba4fedeeab, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3384366999043453947, guid: 7c19ad7a926fc084ea69d9ba4fedeeab, type: 3}
-      propertyPath: m_Materials.Array.size
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 3384366999043453948, guid: 7c19ad7a926fc084ea69d9ba4fedeeab, type: 3}
-      propertyPath: m_Name
-      value: Flash_blue_purple
-      objectReference: {fileID: 0}
-    - target: {fileID: 3384366999421433558, guid: 7c19ad7a926fc084ea69d9ba4fedeeab, type: 3}
-      propertyPath: m_Materials.Array.size
-      value: 1
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 7c19ad7a926fc084ea69d9ba4fedeeab, type: 3}
 --- !u!1 &543475367
 GameObject:
   m_ObjectHideFlags: 0
@@ -38151,6 +38062,8 @@ MonoBehaviour:
       level: 0
     - traitId: 2
       level: 0
+    - traitId: 3
+      level: 0
   - skillId: 6
     traits:
     - traitId: 0
@@ -44151,6 +44064,8 @@ MonoBehaviour:
     - {fileID: 11400000, guid: c23ebf9418c74b60b6401d25c5b670f3, type: 2}
     - {fileID: 11400000, guid: 5a341ee77d9f4b8aaa6590b4efbd9024, type: 2}
     - {fileID: 11400000, guid: e98de82e9f4e4652b0f4ea0b0dd35060, type: 2}
+    - {fileID: 11400000, guid: 5b01a00c517e4e2b9a0f3bcfb67cb8a1, type: 2}
+    - {fileID: 11400000, guid: 5a6b93e390b3489e84265968f0872a30, type: 2}
   corruptionBallPrefab: {fileID: 5450533619307606746, guid: 4675fc88ee9994297bf05c1b04ae17e9, type: 3}
   bulletsPolling: {fileID: 1808877504}
   muzzle: {fileID: 680825471}
@@ -44248,7 +44163,11 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 4cdf0c92e32b4ddc88aa9dfee6228925, type: 2}
     - {fileID: 11400000, guid: fb3117d977884699b65c4695a7d4ec16, type: 2}
     - {fileID: 11400000, guid: bf0d0a417546414d9e41ab7304904e22, type: 2}
+    - {fileID: 11400000, guid: 7046c5ac85304f0ab50f7a10385f3017, type: 2}
+    - {fileID: 11400000, guid: c0a2f54a21024b2288548a90f54a0a57, type: 2}
+    - {fileID: 11400000, guid: 0bc8f47bb5c445cc96ffc9dc1d21f386, type: 2}
   ballLightningPrefab: {fileID: 6911906152391702061, guid: 4c156394b09ab4b60b861c6cb6962b9a, type: 3}
+  plazmaBallPrefab: {fileID: 8244317486368455003, guid: 3c5277f47d2734e98a03e337d1df47fb, type: 3}
   bulletsPolling: {fileID: 1808877504}
   muzzle: {fileID: 680825471}
   ownerRoot: {fileID: 0}
@@ -44265,6 +44184,11 @@ MonoBehaviour:
   targetLayers:
     serializedVersion: 2
     m_Bits: 64
+  plazmaBallAttackCoefficient: 30
+  plazmaBallLifeTime: 3
+  plazmaBallTickInterval: 0.5
+  plazmaBallSlowPercent: 30
+  plazmaBallSlowRefreshDuration: 0.2
   attackPowerBonusPercent: 0
   penetrationBonus: 0
   paralysisChanceBonusPercent: 0
@@ -44272,6 +44196,11 @@ MonoBehaviour:
   permanentPenetrationBonus: 0
   permanentCooldownReductionPercent: 0
   permanentCriticalDamageBonusPercent: 0
+  permanentParalysisChanceBonusPercent: 0
+  permanentPlazmaBallLifeTimeBonus: 0
+  permanentPlazmaBallDamageBonusPercent: 0
+  plazmaBallEnabled: 0
+  plazmaBallLifeTimeBonus: 0
 --- !u!1 &1906000000
 GameObject:
   m_ObjectHideFlags: 0
@@ -188559,4 +188488,3 @@ SceneRoots:
   - {fileID: 1525722497}
   - {fileID: 339319854}
   - {fileID: 1917481490}
-  - {fileID: 540880338}
