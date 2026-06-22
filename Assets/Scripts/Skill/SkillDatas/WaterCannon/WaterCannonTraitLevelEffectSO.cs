@@ -16,6 +16,7 @@ public class WaterCannonTraitLevelEffectSO : ScriptableObject
     [SerializeField] private float attackPowerBonusPercent;
     [SerializeField] private float cooldownReductionPercent;
     [SerializeField] private int fireCountBonus;
+    [SerializeField] private bool enableWaterArrow;
 
     public TraitPresentationData Presentation => presentation;
     public int TraitId => traitId;
@@ -24,6 +25,7 @@ public class WaterCannonTraitLevelEffectSO : ScriptableObject
     public float AttackPowerBonusPercent => attackPowerBonusPercent;
     public float CooldownReductionPercent => cooldownReductionPercent;
     public int FireCountBonus => fireCountBonus;
+    public bool EnableWaterArrow => enableWaterArrow;
 
     public bool Matches(int targetTraitId, int targetLevel)
     {

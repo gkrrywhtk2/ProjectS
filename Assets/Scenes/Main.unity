@@ -38072,6 +38072,8 @@ MonoBehaviour:
       level: 0
     - traitId: 2
       level: 0
+    - traitId: 3
+      level: 0
   - skillId: 7
     traits:
     - traitId: 0
@@ -38168,6 +38170,10 @@ MonoBehaviour:
   - candidateType: 0
     skillId: 6
     traitId: 2
+    nextLevel: 1
+  - candidateType: 0
+    skillId: 6
+    traitId: 3
     nextLevel: 1
   - candidateType: 0
     skillId: 7
@@ -44259,16 +44265,21 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 5a3a9a87568746259ea40a1577c1e096, type: 2}
     - {fileID: 11400000, guid: 04536fa7b804411c931a1ccb53ddc6ca, type: 2}
     - {fileID: 11400000, guid: 6f878741f5af43f19e9e677ed1978105, type: 2}
+    - {fileID: 11400000, guid: 9a604afe42ab477485a33d25f46630e4, type: 2}
   waterCannonPrefab: {fileID: 6134730664083613213, guid: c91c9953960d04856a1f3932ec899cf2, type: 3}
+  waterArrowPrefab: {fileID: 3321498360722909451, guid: 9f8fbc508e30f48fd87eecdb0025a9bd, type: 3}
   bulletsPolling: {fileID: 1808877504}
   muzzle: {fileID: 680825471}
   ownerRoot: {fileID: 0}
   heroFinalStatus: {fileID: 54107886}
+  impactEffectPrefabs:
+  - {fileID: 3086082556662069121, guid: 883c31d0b4405654ea360b061ddbb4fe, type: 3}
+  - {fileID: 3803506460705675392, guid: efca1fc7876650244b258ed3ee1231a4, type: 3}
   spawnForwardOffset: 0.4
   initialPoolSize: 6
-  attackCoefficient: 180
+  attackCoefficient: 30
   canCritical: 1
-  baseCooldown: 1
+  baseCooldown: 0.3
   projectileSpeed: 12
   projectileLifeTime: 3
   baseFireCount: 1
@@ -44276,12 +44287,18 @@ MonoBehaviour:
   targetLayers:
     serializedVersion: 2
     m_Bits: 64
+  waterArrowAttackFrequency: 10
+  waterArrowDamageMultiplier: 10
+  waterArrowPenetration: 99
   attackPowerBonusPercent: 0
   cooldownReductionPercent: 0
   fireCountBonus: 0
   permanentFinalDamageBonusPercent: 0
   permanentCooldownReductionPercent: 0
   permanentCriticalDamageBonusPercent: 0
+  permanentFireCountBonus: 0
+  permanentWaterArrowDamageBonusPercent: 0
+  waterArrowEnabled: 0
 --- !u!1 &1907000000
 GameObject:
   m_ObjectHideFlags: 0

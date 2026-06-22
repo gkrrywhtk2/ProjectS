@@ -59,15 +59,6 @@ MonoBehaviour:
       format: 5
       value: 1
       decimalPlaces: 0
-  - statType: 6
-    statName:
-      tableKey: SkillStat
-      key: skill_stat.projectile_speed
-      arguments: []
-    value:
-      format: 0
-      value: 12
-      decimalPlaces: 0
   milestones:
   - unlockLevel: 1
     description:
@@ -80,7 +71,7 @@ MonoBehaviour:
       tableKey: Skill_6
       key: skill.water_cannon.milestone.2
       arguments: []
-    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+    effect: {fileID: 11400000, guid: 11178349cf6f4fc0abcaf2a0e5b909a9, type: 2}
   - unlockLevel: 3
     description:
       tableKey: Skill_6
@@ -98,34 +89,34 @@ MonoBehaviour:
       tableKey: Skill_6
       key: skill.water_cannon.milestone.5
       arguments: []
-    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+    effect: {fileID: 11400000, guid: 57f220ff9a5341319d2601cdffa1756e, type: 2}
   - unlockLevel: 6
     description:
       tableKey: Skill_6
       key: skill.water_cannon.milestone.6
       arguments: []
-    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+    effect: {fileID: 11400000, guid: 88edf87c00744dd6816590543ad641f7, type: 2}
   - unlockLevel: 7
     description:
       tableKey: Skill_6
       key: skill.water_cannon.milestone.7
       arguments: []
-    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+    effect: {fileID: 11400000, guid: 11178349cf6f4fc0abcaf2a0e5b909a9, type: 2}
   - unlockLevel: 8
     description:
       tableKey: Skill_6
       key: skill.water_cannon.milestone.8
       arguments: []
-    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+    effect: {fileID: 11400000, guid: ed880876d9e04926a84cd4296ac53132, type: 2}
   - unlockLevel: 9
     description:
       tableKey: Skill_6
       key: skill.water_cannon.milestone.9
       arguments: []
-    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+    effect: {fileID: 11400000, guid: 9624fd135e5d47a29335bc07b2fae1da, type: 2}
   - unlockLevel: 10
     description:
       tableKey: Skill_6
       key: skill.water_cannon.milestone.10
       arguments: []
-    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+    effect: {fileID: 11400000, guid: 8c050be703224f68b690a3d3513a8ed6, type: 2}

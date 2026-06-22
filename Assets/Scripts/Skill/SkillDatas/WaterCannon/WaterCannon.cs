@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class WaterCannon : MonoBehaviour
@@ -8,20 +9,23 @@ public class WaterCannon : MonoBehaviour
 
     Rigidbody2D cachedRigidbody;
     BulletsPolling ownerPool;
+    BulletEffectPooling effectPool;
     GameObject sourcePrefab;
+    GameObject[] impactEffectPrefabs;
     Vector2 moveDirection = Vector2.up;
     Transform ownerRoot;
     DamageContext damageContext;
     WaterCannonRuntimeData runtimeData;
+    readonly HashSet<IDamageable> damagedTargets = new();
     float remainingLifetime;
     float runtimeSpeed;
+    int hitCount;
     bool isInitialized;
-    bool hasHit;
 
     public GameObject CannonObject => gameObject;
     public Transform CannonTransform => transform;
 
-    void Awake()
+    protected virtual void Awake()
     {
         cachedRigidbody = GetComponent<Rigidbody2D>();
         if (hitBox == null)
@@ -30,7 +34,7 @@ public class WaterCannon : MonoBehaviour
         }
     }
 
-    void Update()
+    protected virtual void Update()
     {
         if (!isInitialized)
         {
@@ -49,12 +53,12 @@ public class WaterCannon : MonoBehaviour
         }
     }
 
-    void OnTriggerEnter2D(Collider2D other)
+    protected virtual void OnTriggerEnter2D(Collider2D other)
     {
         TryImpact(other);
     }
 
-    void OnCollisionEnter2D(Collision2D collision)
+    protected virtual void OnCollisionEnter2D(Collision2D collision)
     {
         TryImpact(collision.collider);
     }
@@ -63,6 +67,11 @@ public class WaterCannon : MonoBehaviour
     {
         ownerPool = pool;
         sourcePrefab = prefab;
+    }
+
+    public void SetImpactEffectPrefabs(GameObject[] effectPrefabs)
+    {
+        impactEffectPrefabs = effectPrefabs;
     }
 
     public void Initialize(BulletsPolling pool, WaterCannonSpawnContext context)
@@ -76,7 +85,8 @@ public class WaterCannon : MonoBehaviour
 
         runtimeSpeed = runtimeData.Speed;
         remainingLifetime = runtimeData.LifeTime;
-        hasHit = false;
+        hitCount = 0;
+        damagedTargets.Clear();
         isInitialized = true;
 
         if (hitBox != null)
@@ -89,21 +99,29 @@ public class WaterCannon : MonoBehaviour
 
     void TryImpact(Collider2D other)
     {
-        if (!isInitialized || hasHit || other == null || !CanImpact(other))
+        if (!isInitialized || other == null || !CanImpact(other))
         {
             return;
         }
 
         IDamageable damageable = other.GetComponentInParent<IDamageable>();
-        if (damageable == null)
+        if (damageable == null || damagedTargets.Contains(damageable))
         {
             return;
         }
 
-        hasHit = true;
+        damagedTargets.Add(damageable);
+        hitCount++;
         damageable.TakeDamage(damageContext);
-        ReturnToPool();
+        SpawnImpactEffect(other, damageable);
+
+        if (hitCount >= MaxHitCount)
+        {
+            ReturnToPool();
+        }
     }
+
+    int MaxHitCount => Mathf.Max(1, runtimeData.Penetration + 1);
 
     bool CanImpact(Collider2D other)
     {
@@ -134,6 +152,32 @@ public class WaterCannon : MonoBehaviour
         cachedRigidbody.angularVelocity = 0f;
     }
 
+    void SpawnImpactEffect(Collider2D other, IDamageable damageable)
+    {
+        GameObject impactEffectPrefab = ImpactEffectUtility.SelectRandomPrefab(impactEffectPrefabs);
+        if (impactEffectPrefab == null)
+        {
+            return;
+        }
+
+        if (effectPool == null && ownerPool != null)
+        {
+            effectPool = ownerPool.GetComponent<BulletEffectPooling>();
+            if (effectPool == null)
+            {
+                effectPool = ownerPool.gameObject.AddComponent<BulletEffectPooling>();
+            }
+        }
+
+        if (effectPool == null)
+        {
+            return;
+        }
+
+        Vector3 effectPosition = ImpactEffectUtility.GetTargetPosition(damageable, other, transform.position);
+        effectPool.Spawn(impactEffectPrefab, effectPosition, transform.rotation);
+    }
+
     void ReturnToPool()
     {
         if (!isInitialized)
@@ -145,9 +189,11 @@ public class WaterCannon : MonoBehaviour
         damageContext = default;
         ownerRoot = null;
         runtimeData = default;
+        damagedTargets.Clear();
         remainingLifetime = 0f;
         runtimeSpeed = 0f;
-        hasHit = false;
+        hitCount = 0;
+        impactEffectPrefabs = null;
 
         if (hitBox != null)
         {

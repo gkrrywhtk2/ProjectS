@@ -102,44 +102,52 @@ MonoBehaviour:
     m_Localized: Fire Count +1
     m_Metadata:
       m_Items: []
+  - m_Id: 66100000030101
+    m_Localized: Water Arrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66100000030102
+    m_Localized: Every 10th attack becomes Water Arrow.
+    m_Metadata:
+      m_Items: []
   - m_Id: 66200000000001
-    m_Localized: Attack power +10%
+    m_Localized: Damage +10%
     m_Metadata:
       m_Items: []
   - m_Id: 66200000000002
-    m_Localized: Attack power +10%
+    m_Localized: Cooldown -5%
     m_Metadata:
       m_Items: []
   - m_Id: 66200000000003
-    m_Localized: Attack power +10%
+    m_Localized: Damage +10%
     m_Metadata:
       m_Items: []
   - m_Id: 66200000000004
-    m_Localized: Attack power +10%
+    m_Localized: Damage +10%
     m_Metadata:
       m_Items: []
   - m_Id: 66200000000005
-    m_Localized: Attack power +10%
+    m_Localized: Unlock [Water Arrow] trait option
     m_Metadata:
       m_Items: []
   - m_Id: 66200000000006
-    m_Localized: Attack power +10%
+    m_Localized: Water Arrow damage +10%
     m_Metadata:
       m_Items: []
   - m_Id: 66200000000007
-    m_Localized: Attack power +10%
+    m_Localized: Cooldown -5%
     m_Metadata:
       m_Items: []
   - m_Id: 66200000000008
-    m_Localized: Attack power +10%
+    m_Localized: Fire Count +1
     m_Metadata:
       m_Items: []
   - m_Id: 66200000000009
-    m_Localized: Attack power +10%
+    m_Localized: Water Arrow damage +15%
     m_Metadata:
       m_Items: []
   - m_Id: 66200000000010
-    m_Localized: Attack power +10%
+    m_Localized: Global critical damage +5%
     m_Metadata:
       m_Items: []
   references:

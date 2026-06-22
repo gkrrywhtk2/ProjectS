@@ -11,10 +11,12 @@ public class WaterCannonRuntimeManager : MonoBehaviour, ISkillRuntimeManager, IS
 
     [Header("Fire References")]
     [SerializeField] private GameObject waterCannonPrefab;
+    [SerializeField] private GameObject waterArrowPrefab;
     [SerializeField] private BulletsPolling bulletsPolling;
     [SerializeField] private Transform muzzle;
     [SerializeField] private Transform ownerRoot;
     [SerializeField] private HeroFinalStatus heroFinalStatus;
+    [SerializeField] private GameObject[] impactEffectPrefabs;
     [SerializeField] private float spawnForwardOffset = 0.4f;
 
     [Header("Base Stats")]
@@ -30,6 +32,11 @@ public class WaterCannonRuntimeManager : MonoBehaviour, ISkillRuntimeManager, IS
     [SerializeField] private float burstInterval = 0.08f;
     [SerializeField] private LayerMask targetLayers;
 
+    [Header("Water Arrow")]
+    [SerializeField, Min(1)] private int waterArrowAttackFrequency = 10;
+    [SerializeField] private float waterArrowDamageMultiplier = 10f;
+    [SerializeField] private int waterArrowPenetration = 99;
+
     [Header("Runtime Stats")]
     [SerializeField] private float attackPowerBonusPercent;
     [SerializeField] private float cooldownReductionPercent;
@@ -37,8 +44,12 @@ public class WaterCannonRuntimeManager : MonoBehaviour, ISkillRuntimeManager, IS
     [SerializeField] private float permanentFinalDamageBonusPercent;
     [SerializeField] private float permanentCooldownReductionPercent;
     [SerializeField] private float permanentCriticalDamageBonusPercent;
+    [SerializeField] private int permanentFireCountBonus;
+    [SerializeField] private float permanentWaterArrowDamageBonusPercent;
+    [SerializeField] private bool waterArrowEnabled;
 
     Coroutine burstRoutine;
+    int waterArrowAttackCounter;
     float cooldownTimer;
 
     public int SkillId => skillId;
@@ -58,7 +69,7 @@ public class WaterCannonRuntimeManager : MonoBehaviour, ISkillRuntimeManager, IS
         Mathf.Max(0.05f, baseCooldown * (1f - (cooldownReductionPercent + permanentCooldownReductionPercent) / 100f));
 
     public int FinalFireCount =>
-        Mathf.Max(1, baseFireCount + fireCountBonus);
+        Mathf.Max(1, baseFireCount + fireCountBonus + permanentFireCountBonus);
 
     void Awake()
     {
@@ -152,6 +163,7 @@ public class WaterCannonRuntimeManager : MonoBehaviour, ISkillRuntimeManager, IS
         attackPowerBonusPercent += effect.AttackPowerBonusPercent;
         cooldownReductionPercent += effect.CooldownReductionPercent;
         fireCountBonus += effect.FireCountBonus;
+        waterArrowEnabled |= effect.EnableWaterArrow;
     }
 
     public void ResetRuntimeValues()
@@ -159,6 +171,8 @@ public class WaterCannonRuntimeManager : MonoBehaviour, ISkillRuntimeManager, IS
         attackPowerBonusPercent = 0f;
         cooldownReductionPercent = 0f;
         fireCountBonus = 0;
+        waterArrowEnabled = false;
+        waterArrowAttackCounter = 0;
         cooldownTimer = 0f;
         StopBurstRoutine();
     }
@@ -196,6 +210,8 @@ public class WaterCannonRuntimeManager : MonoBehaviour, ISkillRuntimeManager, IS
         permanentFinalDamageBonusPercent = 0f;
         permanentCooldownReductionPercent = 0f;
         permanentCriticalDamageBonusPercent = 0f;
+        permanentFireCountBonus = 0;
+        permanentWaterArrowDamageBonusPercent = 0f;
     }
 
     public void AddPermanentFinalDamageBonusPercent(float percent)
@@ -215,6 +231,16 @@ public class WaterCannonRuntimeManager : MonoBehaviour, ISkillRuntimeManager, IS
     public void AddPermanentCriticalDamageBonusPercent(float percent)
     {
         permanentCriticalDamageBonusPercent += percent;
+    }
+
+    public void AddPermanentFireCountBonus(int amount)
+    {
+        permanentFireCountBonus += amount;
+    }
+
+    public void AddPermanentWaterArrowDamageBonusPercent(float percent)
+    {
+        permanentWaterArrowDamageBonusPercent += percent;
     }
 
     IEnumerator FireBurstRoutine()
@@ -238,12 +264,18 @@ public class WaterCannonRuntimeManager : MonoBehaviour, ISkillRuntimeManager, IS
         Transform bulletOwnerRoot = ownerRoot != null ? ownerRoot : transform.root;
         Vector2 fireDirection = GetFireDirection(fireTransform);
         Vector3 spawnPosition = fireTransform.position + (Vector3)(fireDirection * spawnForwardOffset);
+        bool shouldFireWaterArrow = ShouldFireWaterArrow();
+        GameObject selectedPrefab = shouldFireWaterArrow ? waterArrowPrefab : waterCannonPrefab;
+        float selectedAttackCoefficient = shouldFireWaterArrow
+            ? attackCoefficient * waterArrowDamageMultiplier * (1f + permanentWaterArrowDamageBonusPercent / 100f)
+            : attackCoefficient;
+        int selectedPenetration = shouldFireWaterArrow ? waterArrowPenetration : 0;
 
         DamageContext damageContext = DamageCalculator.Build(
             skillId,
             heroFinalStatus,
             bulletOwnerRoot,
-            attackCoefficient,
+            selectedAttackCoefficient,
             canCritical,
             AttackPowerMultiplier,
             permanentCriticalDamageBonusPercent);
@@ -251,17 +283,39 @@ public class WaterCannonRuntimeManager : MonoBehaviour, ISkillRuntimeManager, IS
         WaterCannonRuntimeData runtimeData = new(
             projectileSpeed,
             projectileLifeTime,
-            targetLayers);
+            targetLayers,
+            selectedPenetration);
 
         WaterCannonSpawnContext spawnContext = new(
-            waterCannonPrefab,
+            selectedPrefab,
             damageContext,
             runtimeData,
             spawnPosition,
             fireDirection,
             bulletOwnerRoot);
 
-        bulletsPolling.SpawnWaterCannon(initialPoolSize, spawnContext);
+        WaterCannon waterCannon = bulletsPolling.SpawnWaterCannon(initialPoolSize, spawnContext);
+        if (waterCannon != null)
+        {
+            waterCannon.SetImpactEffectPrefabs(impactEffectPrefabs);
+        }
+    }
+
+    bool ShouldFireWaterArrow()
+    {
+        if (!waterArrowEnabled)
+        {
+            return false;
+        }
+
+        waterArrowAttackCounter++;
+        if (waterArrowAttackCounter < waterArrowAttackFrequency)
+        {
+            return false;
+        }
+
+        waterArrowAttackCounter = 0;
+        return waterArrowPrefab != null;
     }
 
     Vector2 GetFireDirection(Transform fireTransform)
@@ -308,6 +362,11 @@ public class WaterCannonRuntimeManager : MonoBehaviour, ISkillRuntimeManager, IS
         baseFireCount = Mathf.Max(1, baseFireCount);
         burstInterval = Mathf.Max(0.01f, burstInterval);
         spawnForwardOffset = Mathf.Max(0f, spawnForwardOffset);
+        waterArrowAttackFrequency = Mathf.Max(1, waterArrowAttackFrequency);
+        waterArrowDamageMultiplier = Mathf.Max(0f, waterArrowDamageMultiplier);
+        waterArrowPenetration = Mathf.Max(0, waterArrowPenetration);
+        permanentFireCountBonus = Mathf.Max(0, permanentFireCountBonus);
+        permanentWaterArrowDamageBonusPercent = Mathf.Max(0f, permanentWaterArrowDamageBonusPercent);
         SetDefaultTargetLayers();
     }
 
