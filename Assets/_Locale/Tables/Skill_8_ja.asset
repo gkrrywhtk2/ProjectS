@@ -102,44 +102,52 @@ MonoBehaviour:
     m_Localized: "接触した敵の移動速度 -15%"
     m_Metadata:
       m_Items: []
+  - m_Id: 68100000030101
+    m_Localized: "起爆装置"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68100000030102
+    m_Localized: "押すとドカンと爆発します！"
+    m_Metadata:
+      m_Items: []
   - m_Id: 68200000000001
-    m_Localized: "攻撃力 +10%"
+    m_Localized: "ダメージ +10%"
     m_Metadata:
       m_Items: []
   - m_Id: 68200000000002
-    m_Localized: "攻撃力 +10%"
+    m_Localized: "爆発ダメージ +10%"
     m_Metadata:
       m_Items: []
   - m_Id: 68200000000003
-    m_Localized: "攻撃力 +10%"
+    m_Localized: "範囲 +10%"
     m_Metadata:
       m_Items: []
   - m_Id: 68200000000004
-    m_Localized: "攻撃力 +10%"
+    m_Localized: "クールタイム -5%"
     m_Metadata:
       m_Items: []
   - m_Id: 68200000000005
-    m_Localized: "攻撃力 +10%"
+    m_Localized: "[起爆装置]選択肢を解放"
     m_Metadata:
       m_Items: []
   - m_Id: 68200000000006
-    m_Localized: "攻撃力 +10%"
+    m_Localized: "ダメージ +10%"
     m_Metadata:
       m_Items: []
   - m_Id: 68200000000007
-    m_Localized: "攻撃力 +10%"
+    m_Localized: "爆発ダメージ +10%"
     m_Metadata:
       m_Items: []
   - m_Id: 68200000000008
-    m_Localized: "攻撃力 +10%"
+    m_Localized: "範囲 +10%"
     m_Metadata:
       m_Items: []
   - m_Id: 68200000000009
-    m_Localized: "攻撃力 +10%"
+    m_Localized: "クールタイム -5%"
     m_Metadata:
       m_Items: []
   - m_Id: 68200000000010
-    m_Localized: "攻撃力 +10%"
+    m_Localized: "グローバル攻撃力 +5%"
     m_Metadata:
       m_Items: []
   references:

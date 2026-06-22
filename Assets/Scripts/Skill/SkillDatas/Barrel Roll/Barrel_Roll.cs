@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 using System.Collections.Generic;
 
 public class Barrel_Roll : MonoBehaviour
@@ -56,6 +57,11 @@ public class Barrel_Roll : MonoBehaviour
         if (cachedRigidbody == null)
         {
             transform.position += (Vector3)(moveDirection * runtimeSpeed * Time.deltaTime);
+        }
+
+        if (TryHandleManualDetonation())
+        {
+            return;
         }
 
         remainingLifetime -= Time.deltaTime;
@@ -230,6 +236,53 @@ public class Barrel_Roll : MonoBehaviour
         {
             movement.ApplySlow(runtimeData.SlowSpeedMultiplier, runtimeData.SlowDuration);
         }
+    }
+
+    bool TryHandleManualDetonation()
+    {
+        if (!runtimeData.ManualDetonationEnabled || hitBox == null)
+        {
+            return false;
+        }
+
+        if (Mouse.current != null &&
+            Mouse.current.leftButton.wasPressedThisFrame &&
+            IsScreenPointInsideHitBox(Mouse.current.position.ReadValue()))
+        {
+            ExplodeAndReturn();
+            return true;
+        }
+
+        if (Touchscreen.current == null)
+        {
+            return false;
+        }
+
+        foreach (var touch in Touchscreen.current.touches)
+        {
+            if (touch.press.wasPressedThisFrame &&
+                IsScreenPointInsideHitBox(touch.position.ReadValue()))
+            {
+                ExplodeAndReturn();
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    bool IsScreenPointInsideHitBox(Vector2 screenPosition)
+    {
+        Camera mainCamera = Camera.main;
+        if (mainCamera == null)
+        {
+            return false;
+        }
+
+        Vector3 screenPoint = screenPosition;
+        screenPoint.z = Mathf.Abs(transform.position.z - mainCamera.transform.position.z);
+        Vector3 worldPosition = mainCamera.ScreenToWorldPoint(screenPoint);
+        return hitBox.OverlapPoint(worldPosition);
     }
 
     void ApplySideKnockback(Transform targetTransform, MonsterMovement movement)

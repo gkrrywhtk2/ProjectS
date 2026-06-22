@@ -16,6 +16,7 @@ public class BarrelRollTraitLevelEffectSO : ScriptableObject
     [SerializeField] private float contactDamageBonusPercent;
     [SerializeField] private float explosionDamageBonusPercent;
     [SerializeField] private float slowSpeedReductionPercent;
+    [SerializeField] private bool enableManualDetonation;
 
     public TraitPresentationData Presentation => presentation;
     public int TraitId => traitId;
@@ -24,6 +25,7 @@ public class BarrelRollTraitLevelEffectSO : ScriptableObject
     public float ContactDamageBonusPercent => contactDamageBonusPercent;
     public float ExplosionDamageBonusPercent => explosionDamageBonusPercent;
     public float SlowSpeedReductionPercent => slowSpeedReductionPercent;
+    public bool EnableManualDetonation => enableManualDetonation;
 
     public bool Matches(int targetTraitId, int targetLevel)
     {

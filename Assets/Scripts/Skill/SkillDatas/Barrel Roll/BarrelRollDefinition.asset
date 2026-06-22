@@ -50,24 +50,6 @@ MonoBehaviour:
       format: 4
       value: 7
       decimalPlaces: 1
-  - statType: 6
-    statName:
-      tableKey: SkillStat
-      key: skill_stat.projectile_speed
-      arguments: []
-    value:
-      format: 0
-      value: 2.5
-      decimalPlaces: 1
-  - statType: 7
-    statName:
-      tableKey: SkillStat
-      key: skill_stat.damage_interval
-      arguments: []
-    value:
-      format: 4
-      value: 0.25
-      decimalPlaces: 2
   - statType: 8
     statName:
       tableKey: SkillStat
@@ -77,64 +59,73 @@ MonoBehaviour:
       format: 0
       value: 1.8
       decimalPlaces: 1
+  - statType: 12
+    statName:
+      tableKey: SkillStat
+      key: skill_stat.explosion_damage
+      arguments: []
+    value:
+      format: 0
+      value: 120
+      decimalPlaces: 0
   milestones:
   - unlockLevel: 1
     description:
       tableKey: Skill_8
       key: skill.barrel_roll.milestone.1
       arguments: []
-    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+    effect: {fileID: 11400000, guid: 5148814da2f749febcf513aed59c7fa2, type: 2}
   - unlockLevel: 2
     description:
       tableKey: Skill_8
       key: skill.barrel_roll.milestone.2
       arguments: []
-    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+    effect: {fileID: 11400000, guid: 392e37fc83f54ecabac773ee215fa4e2, type: 2}
   - unlockLevel: 3
     description:
       tableKey: Skill_8
       key: skill.barrel_roll.milestone.3
       arguments: []
-    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+    effect: {fileID: 11400000, guid: 5ea059bc716b429e995f2efb6341adcf, type: 2}
   - unlockLevel: 4
     description:
       tableKey: Skill_8
       key: skill.barrel_roll.milestone.4
       arguments: []
-    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+    effect: {fileID: 11400000, guid: 11178349cf6f4fc0abcaf2a0e5b909a9, type: 2}
   - unlockLevel: 5
     description:
       tableKey: Skill_8
       key: skill.barrel_roll.milestone.5
       arguments: []
-    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+    effect: {fileID: 11400000, guid: d730eb1ec2254e5786e48bf22ac61bf0, type: 2}
   - unlockLevel: 6
     description:
       tableKey: Skill_8
       key: skill.barrel_roll.milestone.6
       arguments: []
-    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+    effect: {fileID: 11400000, guid: 5148814da2f749febcf513aed59c7fa2, type: 2}
   - unlockLevel: 7
     description:
       tableKey: Skill_8
       key: skill.barrel_roll.milestone.7
       arguments: []
-    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+    effect: {fileID: 11400000, guid: 392e37fc83f54ecabac773ee215fa4e2, type: 2}
   - unlockLevel: 8
     description:
       tableKey: Skill_8
       key: skill.barrel_roll.milestone.8
       arguments: []
-    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+    effect: {fileID: 11400000, guid: 5ea059bc716b429e995f2efb6341adcf, type: 2}
   - unlockLevel: 9
     description:
       tableKey: Skill_8
       key: skill.barrel_roll.milestone.9
       arguments: []
-    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+    effect: {fileID: 11400000, guid: 11178349cf6f4fc0abcaf2a0e5b909a9, type: 2}
   - unlockLevel: 10
     description:
       tableKey: Skill_8
       key: skill.barrel_roll.milestone.10
       arguments: []
-    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+    effect: {fileID: 11400000, guid: c592c30fb7564d97946f87a5366427d1, type: 2}

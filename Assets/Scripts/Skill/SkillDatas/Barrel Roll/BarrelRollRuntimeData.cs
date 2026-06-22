@@ -16,6 +16,7 @@ public readonly struct BarrelRollRuntimeData
     public bool SlowEnabled { get; }
     public float SlowSpeedMultiplier { get; }
     public float SlowDuration { get; }
+    public bool ManualDetonationEnabled { get; }
     public LayerMask TargetLayers { get; }
 
     public BarrelRollRuntimeData(
@@ -33,6 +34,7 @@ public readonly struct BarrelRollRuntimeData
         bool slowEnabled,
         float slowSpeedMultiplier,
         float slowDuration,
+        bool manualDetonationEnabled,
         LayerMask targetLayers)
     {
         Speed = Mathf.Max(0f, speed);
@@ -49,6 +51,7 @@ public readonly struct BarrelRollRuntimeData
         SlowEnabled = slowEnabled;
         SlowSpeedMultiplier = Mathf.Clamp(slowSpeedMultiplier, 0.01f, 1f);
         SlowDuration = Mathf.Max(0.01f, slowDuration);
+        ManualDetonationEnabled = manualDetonationEnabled;
         TargetLayers = targetLayers;
     }
 }

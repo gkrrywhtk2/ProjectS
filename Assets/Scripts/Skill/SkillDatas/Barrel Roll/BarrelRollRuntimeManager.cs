@@ -47,7 +47,11 @@ public class BarrelRollRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISk
     [SerializeField] private float contactDamageBonusPercent;
     [SerializeField] private float explosionDamageBonusPercent;
     [SerializeField] private float slowSpeedReductionPercent;
+    [SerializeField] private bool manualDetonationEnabled;
     [SerializeField] private float permanentFinalDamageBonusPercent;
+    [SerializeField] private float permanentContactDamageBonusPercent;
+    [SerializeField] private float permanentExplosionDamageBonusPercent;
+    [SerializeField] private float permanentExplosionRadiusBonusPercent;
     [SerializeField] private float permanentCooldownReductionPercent;
     [SerializeField] private float permanentCriticalDamageBonusPercent;
 
@@ -61,10 +65,13 @@ public class BarrelRollRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISk
     public BarrelRollTraitDatabase TraitDatabase => traitDatabase;
 
     public float ContactAttackPowerMultiplier =>
-        1f + ((contactDamageBonusPercent + permanentFinalDamageBonusPercent) / 100f);
+        1f + ((contactDamageBonusPercent + permanentContactDamageBonusPercent + permanentFinalDamageBonusPercent) / 100f);
 
     public float ExplosionAttackPowerMultiplier =>
-        1f + ((explosionDamageBonusPercent + permanentFinalDamageBonusPercent) / 100f);
+        1f + ((explosionDamageBonusPercent + permanentExplosionDamageBonusPercent + permanentFinalDamageBonusPercent) / 100f);
+
+    public float FinalExplosionRadius =>
+        explosionRadius * (1f + permanentExplosionRadiusBonusPercent / 100f);
 
     public float FinalCooldown =>
         Mathf.Max(0.05f, SkillCooldown / GetAttackSpeedMultiplier());
@@ -168,6 +175,7 @@ public class BarrelRollRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISk
         contactDamageBonusPercent += effect.ContactDamageBonusPercent;
         explosionDamageBonusPercent += effect.ExplosionDamageBonusPercent;
         slowSpeedReductionPercent += effect.SlowSpeedReductionPercent;
+        manualDetonationEnabled |= effect.EnableManualDetonation;
     }
 
     public void ResetRuntimeValues()
@@ -175,6 +183,7 @@ public class BarrelRollRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISk
         contactDamageBonusPercent = 0f;
         explosionDamageBonusPercent = 0f;
         slowSpeedReductionPercent = 0f;
+        manualDetonationEnabled = false;
         cooldownTimer = 0f;
     }
 
@@ -188,17 +197,11 @@ public class BarrelRollRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISk
             case SkillStatType.Cooldown:
                 valueData = new SkillStatValueData(SkillStatValueFormat.Seconds, SkillCooldown, 1);
                 return true;
-            case SkillStatType.ProjectileSpeed:
-                valueData = new SkillStatValueData(SkillStatValueFormat.Number, projectileSpeed, 1);
-                return true;
-            case SkillStatType.Duration:
-                valueData = new SkillStatValueData(SkillStatValueFormat.Seconds, projectileLifeTime, 1);
-                return true;
-            case SkillStatType.DamageInterval:
-                valueData = new SkillStatValueData(SkillStatValueFormat.Seconds, damageTickInterval, 2);
-                return true;
             case SkillStatType.Range:
-                valueData = new SkillStatValueData(SkillStatValueFormat.Number, explosionRadius, 1);
+                valueData = new SkillStatValueData(SkillStatValueFormat.Number, FinalExplosionRadius, 1);
+                return true;
+            case SkillStatType.ExplosionDamage:
+                valueData = new SkillStatValueData(SkillStatValueFormat.Number, explosionAttackCoefficient * ExplosionAttackPowerMultiplier);
                 return true;
             case SkillStatType.CriticalDamage:
                 valueData = new SkillStatValueData(SkillStatValueFormat.Percent, permanentCriticalDamageBonusPercent);
@@ -212,6 +215,9 @@ public class BarrelRollRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISk
     public void ResetPermanentEffects()
     {
         permanentFinalDamageBonusPercent = 0f;
+        permanentContactDamageBonusPercent = 0f;
+        permanentExplosionDamageBonusPercent = 0f;
+        permanentExplosionRadiusBonusPercent = 0f;
         permanentCooldownReductionPercent = 0f;
         permanentCriticalDamageBonusPercent = 0f;
     }
@@ -223,6 +229,21 @@ public class BarrelRollRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISk
 
     public void AddPermanentPenetrationBonus(int amount)
     {
+    }
+
+    public void AddPermanentContactDamageBonusPercent(float percent)
+    {
+        permanentContactDamageBonusPercent += percent;
+    }
+
+    public void AddPermanentExplosionDamageBonusPercent(float percent)
+    {
+        permanentExplosionDamageBonusPercent += percent;
+    }
+
+    public void AddPermanentExplosionRadiusBonusPercent(float percent)
+    {
+        permanentExplosionRadiusBonusPercent += percent;
     }
 
     public void AddPermanentCooldownReductionPercent(float percent)
@@ -267,7 +288,7 @@ public class BarrelRollRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISk
             damageTickInterval,
             minExplosionDelay,
             maxExplosionDelay,
-            explosionRadius,
+            FinalExplosionRadius,
             explosionLifeTime,
             explosionInitialPoolSize,
             contactKnockbackForce,
@@ -275,6 +296,7 @@ public class BarrelRollRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISk
             SlowEnabled,
             FinalSlowSpeedMultiplier,
             slowDuration,
+            manualDetonationEnabled,
             targetLayers);
 
         BarrelRollSpawnContext spawnContext = new(

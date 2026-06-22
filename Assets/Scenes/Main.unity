@@ -38092,6 +38092,8 @@ MonoBehaviour:
       level: 0
     - traitId: 2
       level: 0
+    - traitId: 3
+      level: 0
   availableCandidates:
   - candidateType: 0
     skillId: 0
@@ -38204,6 +38206,10 @@ MonoBehaviour:
   - candidateType: 0
     skillId: 8
     traitId: 2
+    nextLevel: 1
+  - candidateType: 0
+    skillId: 8
+    traitId: 3
     nextLevel: 1
   currentCandidates:
   - candidateType: 0
@@ -44567,6 +44573,7 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 1273c9ed973b458686b5c92949a65c08, type: 2}
     - {fileID: 11400000, guid: e5675cff7aed4277ae2611a17f0efad2, type: 2}
     - {fileID: 11400000, guid: a676bed9c1d8496ba01452130e95389f, type: 2}
+    - {fileID: 11400000, guid: c1102692e9904b90be7eab788015921a, type: 2}
   barrelRollPrefab: {fileID: 9102750253858361687, guid: b0b9be6cac12c45c78f921abee7e5b68, type: 3}
   barrelExplosionPrefab: {fileID: 2728138374420804219, guid: ef6471e69116842c29de077a66c22365, type: 3}
   bulletsPolling: {fileID: 1808877504}
@@ -44601,7 +44608,11 @@ MonoBehaviour:
   contactDamageBonusPercent: 0
   explosionDamageBonusPercent: 0
   slowSpeedReductionPercent: 0
+  manualDetonationEnabled: 0
   permanentFinalDamageBonusPercent: 0
+  permanentContactDamageBonusPercent: 0
+  permanentExplosionDamageBonusPercent: 0
+  permanentExplosionRadiusBonusPercent: 0
   permanentCooldownReductionPercent: 0
   permanentCriticalDamageBonusPercent: 0
 --- !u!1 &1912227428
