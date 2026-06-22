@@ -65,9 +65,9 @@ MonoBehaviour:
       key: skill_stat.range
       arguments: []
     value:
-      format: 2
-      value: 100
-      decimalPlaces: 0
+      format: 0
+      value: 1
+      decimalPlaces: 1
   milestones:
   - unlockLevel: 1
     description:
@@ -80,13 +80,13 @@ MonoBehaviour:
       tableKey: Skill_7
       key: skill.flame_burst.milestone.2
       arguments: []
-    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+    effect: {fileID: 11400000, guid: 45422620b64642b18d244f533e2571a6, type: 2}
   - unlockLevel: 3
     description:
       tableKey: Skill_7
       key: skill.flame_burst.milestone.3
       arguments: []
-    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+    effect: {fileID: 11400000, guid: 11178349cf6f4fc0abcaf2a0e5b909a9, type: 2}
   - unlockLevel: 4
     description:
       tableKey: Skill_7
@@ -98,13 +98,13 @@ MonoBehaviour:
       tableKey: Skill_7
       key: skill.flame_burst.milestone.5
       arguments: []
-    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+    effect: {fileID: 11400000, guid: 5f1ec08ae3d048e1b0567694acb126ce, type: 2}
   - unlockLevel: 6
     description:
       tableKey: Skill_7
       key: skill.flame_burst.milestone.6
       arguments: []
-    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+    effect: {fileID: 11400000, guid: 8457df240cfc4221a526fd3af72c89d7, type: 2}
   - unlockLevel: 7
     description:
       tableKey: Skill_7
@@ -116,16 +116,16 @@ MonoBehaviour:
       tableKey: Skill_7
       key: skill.flame_burst.milestone.8
       arguments: []
-    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+    effect: {fileID: 11400000, guid: 45422620b64642b18d244f533e2571a6, type: 2}
   - unlockLevel: 9
     description:
       tableKey: Skill_7
       key: skill.flame_burst.milestone.9
       arguments: []
-    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+    effect: {fileID: 11400000, guid: 11178349cf6f4fc0abcaf2a0e5b909a9, type: 2}
   - unlockLevel: 10
     description:
       tableKey: Skill_7
       key: skill.flame_burst.milestone.10
       arguments: []
-    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+    effect: {fileID: 11400000, guid: 8c050be703224f68b690a3d3513a8ed6, type: 2}

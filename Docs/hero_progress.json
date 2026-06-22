@@ -1,6 +1,6 @@
 {
     "schemaVersion": 1,
-    "selectedHeroId": "hero_soni",
+    "selectedHeroId": "hero_firero",
     "heroes": [
         {
             "heroId": "hero_soni",
@@ -28,7 +28,7 @@
         },
         {
             "heroId": "hero_firero",
-            "isOwned": false,
+            "isOwned": true,
             "level": 1,
             "exp": 0
         },

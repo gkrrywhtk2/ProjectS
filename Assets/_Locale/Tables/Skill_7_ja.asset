@@ -102,16 +102,40 @@ MonoBehaviour:
     m_Localized: "範囲 +15%"
     m_Metadata:
       m_Items: []
+  - m_Id: 67100000030101
+    m_Localized: "焼却"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67100000030102
+    m_Localized: "[火傷]状態の通常モンスターにダメージを与えた時、50%の確率で処刑します。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67100000030201
+    m_Localized: "焼却"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67100000030202
+    m_Localized: "処刑確率 +10%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67100000030301
+    m_Localized: "焼却"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67100000030302
+    m_Localized: "処刑確率 +10%"
+    m_Metadata:
+      m_Items: []
   - m_Id: 67200000000001
     m_Localized: "攻撃力 +10%"
     m_Metadata:
       m_Items: []
   - m_Id: 67200000000002
-    m_Localized: "攻撃力 +10%"
+    m_Localized: "範囲 +10%"
     m_Metadata:
       m_Items: []
   - m_Id: 67200000000003
-    m_Localized: "攻撃力 +10%"
+    m_Localized: "クールタイム -5%"
     m_Metadata:
       m_Items: []
   - m_Id: 67200000000004
@@ -119,11 +143,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 67200000000005
-    m_Localized: "攻撃力 +10%"
+    m_Localized: "[焼却]選択肢を解放"
     m_Metadata:
       m_Items: []
   - m_Id: 67200000000006
-    m_Localized: "攻撃力 +10%"
+    m_Localized: "攻撃回数 +1"
     m_Metadata:
       m_Items: []
   - m_Id: 67200000000007
@@ -131,15 +155,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 67200000000008
-    m_Localized: "攻撃力 +10%"
+    m_Localized: "範囲 +10%"
     m_Metadata:
       m_Items: []
   - m_Id: 67200000000009
-    m_Localized: "攻撃力 +10%"
+    m_Localized: "クールタイム -5%"
     m_Metadata:
       m_Items: []
   - m_Id: 67200000000010
-    m_Localized: "攻撃力 +10%"
+    m_Localized: "グローバル会心ダメージ +5%"
     m_Metadata:
       m_Items: []
   references:

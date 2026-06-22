@@ -16,6 +16,8 @@ public class FlameBurstTraitLevelEffectSO : ScriptableObject
     [SerializeField] private int attackCountBonus;
     [SerializeField] private float attackPowerBonusPercent;
     [SerializeField] private float rangeBonusPercent;
+    [SerializeField] private bool enableIncineration;
+    [SerializeField, Range(0f, 100f)] private float incinerationChanceBonusPercent;
 
     public TraitPresentationData Presentation => presentation;
     public int TraitId => traitId;
@@ -24,6 +26,8 @@ public class FlameBurstTraitLevelEffectSO : ScriptableObject
     public int AttackCountBonus => attackCountBonus;
     public float AttackPowerBonusPercent => attackPowerBonusPercent;
     public float RangeBonusPercent => rangeBonusPercent;
+    public bool EnableIncineration => enableIncineration;
+    public float IncinerationChanceBonusPercent => incinerationChanceBonusPercent;
 
     public bool Matches(int targetTraitId, int targetLevel)
     {
@@ -37,6 +41,7 @@ public class FlameBurstTraitLevelEffectSO : ScriptableObject
         attackCountBonus = Mathf.Max(0, attackCountBonus);
         attackPowerBonusPercent = Mathf.Max(0f, attackPowerBonusPercent);
         rangeBonusPercent = Mathf.Max(0f, rangeBonusPercent);
+        incinerationChanceBonusPercent = Mathf.Clamp(incinerationChanceBonusPercent, 0f, 100f);
         requirements ??= new();
     }
 }

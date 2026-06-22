@@ -18,6 +18,7 @@ public class Monster_Health : MonoBehaviour, IDamageable
 
     [Header("Burn")]
     [SerializeField] private bool canReceiveBurn = true;
+    [SerializeField] private bool canBeExecuted = true;
 
     [Header("Poison")]
     [SerializeField] private bool canReceivePoison = true;
@@ -38,7 +39,9 @@ public class Monster_Health : MonoBehaviour, IDamageable
     public float CurrentHealth => nowHealth;
     public float HealthNormalized => MaxHealth > 0f ? nowHealth / MaxHealth : 0f;
     public bool IsDead => isDead;
+    public bool IsBurning => isBurning;
     public bool IsPoisoned => poisonCoroutine != null;
+    public bool CanBeExecuted => canBeExecuted && !isDead;
 
     private void Awake()
     {

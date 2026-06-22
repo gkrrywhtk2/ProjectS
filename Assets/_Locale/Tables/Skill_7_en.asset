@@ -102,16 +102,40 @@ MonoBehaviour:
     m_Localized: Range +15%
     m_Metadata:
       m_Items: []
+  - m_Id: 67100000030101
+    m_Localized: Incineration
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67100000030102
+    m_Localized: Has a 50% chance to execute normal monsters with [Burn] when damaging them.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67100000030201
+    m_Localized: Incineration
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67100000030202
+    m_Localized: Execution chance +10%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67100000030301
+    m_Localized: Incineration
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67100000030302
+    m_Localized: Execution chance +10%
+    m_Metadata:
+      m_Items: []
   - m_Id: 67200000000001
     m_Localized: Attack power +10%
     m_Metadata:
       m_Items: []
   - m_Id: 67200000000002
-    m_Localized: Attack power +10%
+    m_Localized: Range +10%
     m_Metadata:
       m_Items: []
   - m_Id: 67200000000003
-    m_Localized: Attack power +10%
+    m_Localized: Cooldown -5%
     m_Metadata:
       m_Items: []
   - m_Id: 67200000000004
@@ -119,11 +143,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 67200000000005
-    m_Localized: Attack power +10%
+    m_Localized: Unlock [Incineration] choice
     m_Metadata:
       m_Items: []
   - m_Id: 67200000000006
-    m_Localized: Attack power +10%
+    m_Localized: Attack Count +1
     m_Metadata:
       m_Items: []
   - m_Id: 67200000000007
@@ -131,15 +155,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 67200000000008
-    m_Localized: Attack power +10%
+    m_Localized: Range +10%
     m_Metadata:
       m_Items: []
   - m_Id: 67200000000009
-    m_Localized: Attack power +10%
+    m_Localized: Cooldown -5%
     m_Metadata:
       m_Items: []
   - m_Id: 67200000000010
-    m_Localized: Attack power +10%
+    m_Localized: Global critical damage +5%
     m_Metadata:
       m_Items: []
   references:

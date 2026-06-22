@@ -11,6 +11,7 @@ public class FlameBurstRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISk
 
     [Header("Fire References")]
     [SerializeField] private GameObject flameBurstPrefab;
+    [SerializeField] private GameObject[] impactEffectPrefabs;
     [SerializeField] private BulletsPolling bulletsPolling;
     [SerializeField] private Transform muzzle;
     [SerializeField] private Transform ownerRoot;
@@ -35,7 +36,11 @@ public class FlameBurstRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISk
     [SerializeField] private int attackCountBonus;
     [SerializeField] private float attackPowerBonusPercent;
     [SerializeField] private float rangeBonusPercent;
+    [SerializeField] private bool incinerationEnabled;
+    [SerializeField] private float incinerationChancePercent;
     [SerializeField] private float permanentFinalDamageBonusPercent;
+    [SerializeField] private int permanentAttackCountBonus;
+    [SerializeField] private float permanentRangeBonusPercent;
     [SerializeField] private float permanentCooldownReductionPercent;
     [SerializeField] private float permanentCriticalDamageBonusPercent;
 
@@ -52,11 +57,11 @@ public class FlameBurstRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISk
     public float AttackPowerMultiplier =>
         1f + ((attackPowerBonusPercent + permanentFinalDamageBonusPercent) / 100f);
 
-    public float RangeMultiplier => 1f + (rangeBonusPercent / 100f);
+    public float RangeMultiplier => 1f + ((rangeBonusPercent + permanentRangeBonusPercent) / 100f);
     public float SkillCooldown =>
         Mathf.Max(0.05f, baseCooldown * (1f - permanentCooldownReductionPercent / 100f));
     public float FinalCooldown => Mathf.Max(0.05f, SkillCooldown / GetAttackSpeedMultiplier());
-    public int FinalAttackCount => Mathf.Max(1, baseAttackCount + attackCountBonus);
+    public int FinalAttackCount => Mathf.Max(1, baseAttackCount + attackCountBonus + permanentAttackCountBonus);
 
     void Awake()
     {
@@ -151,6 +156,8 @@ public class FlameBurstRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISk
         attackCountBonus += effect.AttackCountBonus;
         attackPowerBonusPercent += effect.AttackPowerBonusPercent;
         rangeBonusPercent += effect.RangeBonusPercent;
+        incinerationEnabled |= effect.EnableIncineration;
+        incinerationChancePercent += effect.IncinerationChanceBonusPercent;
     }
 
     public void ResetRuntimeValues()
@@ -158,6 +165,8 @@ public class FlameBurstRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISk
         attackCountBonus = 0;
         attackPowerBonusPercent = 0f;
         rangeBonusPercent = 0f;
+        incinerationEnabled = false;
+        incinerationChancePercent = 0f;
         cooldownTimer = 0f;
         StopBurstRoutine();
     }
@@ -179,7 +188,7 @@ public class FlameBurstRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISk
                 valueData = new SkillStatValueData(SkillStatValueFormat.Seconds, activeDuration, 1);
                 return true;
             case SkillStatType.Range:
-                valueData = new SkillStatValueData(SkillStatValueFormat.Percent, RangeMultiplier * 100f);
+                valueData = new SkillStatValueData(SkillStatValueFormat.Number, RangeMultiplier, 1);
                 return true;
             case SkillStatType.CriticalDamage:
                 valueData = new SkillStatValueData(SkillStatValueFormat.Percent, permanentCriticalDamageBonusPercent);
@@ -193,6 +202,8 @@ public class FlameBurstRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISk
     public void ResetPermanentEffects()
     {
         permanentFinalDamageBonusPercent = 0f;
+        permanentAttackCountBonus = 0;
+        permanentRangeBonusPercent = 0f;
         permanentCooldownReductionPercent = 0f;
         permanentCriticalDamageBonusPercent = 0f;
     }
@@ -204,6 +215,16 @@ public class FlameBurstRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISk
 
     public void AddPermanentPenetrationBonus(int amount)
     {
+    }
+
+    public void AddPermanentAttackCountBonus(int amount)
+    {
+        permanentAttackCountBonus += amount;
+    }
+
+    public void AddPermanentRangeBonusPercent(float percent)
+    {
+        permanentRangeBonusPercent += percent;
     }
 
     public void AddPermanentCooldownReductionPercent(float percent)
@@ -248,7 +269,10 @@ public class FlameBurstRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISk
         FlameBurstRuntimeData runtimeData = new(
             activeDuration,
             RangeMultiplier,
-            targetLayers);
+            targetLayers,
+            incinerationEnabled,
+            incinerationChancePercent,
+            impactEffectPrefabs);
 
         FlameBurstSpawnContext spawnContext = new(
             flameBurstPrefab,

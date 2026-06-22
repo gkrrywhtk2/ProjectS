@@ -12,6 +12,7 @@ public class FlameBurst : MonoBehaviour
 
     Transform ownerRoot;
     BulletsPolling ownerPool;
+    BulletEffectPooling effectPool;
     GameObject sourcePrefab;
     DamageContext damageContext;
     FlameBurstRuntimeData runtimeData;
@@ -133,8 +134,82 @@ public class FlameBurst : MonoBehaviour
             return false;
         }
 
+        Monster_Health monsterHealth = GetMonsterHealth(other, damageable);
+        bool shouldIncinerate = ShouldIncinerate(monsterHealth);
         damageable.TakeDamage(damageContext);
+        TryIncinerate(monsterHealth, other, damageable, shouldIncinerate);
         return true;
+    }
+
+    Monster_Health GetMonsterHealth(Collider2D other, IDamageable damageable)
+    {
+        if (damageable is Monster_Health monsterHealth)
+        {
+            return monsterHealth;
+        }
+
+        return other != null ? other.GetComponentInParent<Monster_Health>() : null;
+    }
+
+    bool ShouldIncinerate(Monster_Health monsterHealth)
+    {
+        return runtimeData.CanIncinerate &&
+            monsterHealth != null &&
+            monsterHealth.IsBurning &&
+            monsterHealth.CanBeExecuted &&
+            Random.value < runtimeData.IncinerationChancePercent / 100f;
+    }
+
+    void TryIncinerate(
+        Monster_Health monsterHealth,
+        Collider2D other,
+        IDamageable damageable,
+        bool shouldIncinerate)
+    {
+        if (!shouldIncinerate || monsterHealth == null || monsterHealth.IsDead)
+        {
+            return;
+        }
+
+        DamageContext incinerationDamageContext = CreateIncinerationDamageContext(monsterHealth);
+        monsterHealth.TakeDamage(incinerationDamageContext);
+        SpawnIncinerationEffect(other, damageable);
+    }
+
+    DamageContext CreateIncinerationDamageContext(Monster_Health monsterHealth)
+    {
+        int remainingHealthDamage = Mathf.Max(1, Mathf.CeilToInt(monsterHealth.CurrentHealth));
+        return new DamageContext(
+            damageContext.SkillId,
+            damageContext.AttackerRoot,
+            damageContext.AttackerAttackPower,
+            remainingHealthDamage,
+            remainingHealthDamage,
+            true,
+            true,
+            100f,
+            1f);
+    }
+
+    void SpawnIncinerationEffect(Collider2D other, IDamageable damageable)
+    {
+        GameObject impactEffectPrefab = ImpactEffectUtility.SelectRandomPrefab(runtimeData.ImpactEffectPrefabs);
+        if (impactEffectPrefab == null || ownerPool == null)
+        {
+            return;
+        }
+
+        if (effectPool == null)
+        {
+            effectPool = ownerPool.GetComponent<BulletEffectPooling>();
+            if (effectPool == null)
+            {
+                effectPool = ownerPool.gameObject.AddComponent<BulletEffectPooling>();
+            }
+        }
+
+        Vector3 effectPosition = ImpactEffectUtility.GetTargetPosition(damageable, other, transform.position);
+        effectPool.Spawn(impactEffectPrefab, effectPosition, impactEffectPrefab.transform.rotation);
     }
 
     bool CanDamage(Collider2D other)
@@ -170,6 +245,7 @@ public class FlameBurst : MonoBehaviour
         ownerRoot = null;
         damageContext = default;
         runtimeData = default;
+        effectPool = null;
         isInitialized = false;
         transform.localPosition = baseLocalPosition;
         transform.localRotation = baseLocalRotation;

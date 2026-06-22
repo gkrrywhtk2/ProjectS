@@ -102,16 +102,40 @@ MonoBehaviour:
     m_Localized: "범위 +15%"
     m_Metadata:
       m_Items: []
+  - m_Id: 67100000030101
+    m_Localized: "소각"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67100000030102
+    m_Localized: "[화상] 상태인 일반 몬스터에게 피해를 줄 때 50% 확률로 처형합니다."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67100000030201
+    m_Localized: "소각"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67100000030202
+    m_Localized: "처형 확률 +10%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67100000030301
+    m_Localized: "소각"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67100000030302
+    m_Localized: "처형 확률 +10%"
+    m_Metadata:
+      m_Items: []
   - m_Id: 67200000000001
     m_Localized: "공격력 10% 증가"
     m_Metadata:
       m_Items: []
   - m_Id: 67200000000002
-    m_Localized: "공격력 10% 증가"
+    m_Localized: "범위 +10%"
     m_Metadata:
       m_Items: []
   - m_Id: 67200000000003
-    m_Localized: "공격력 10% 증가"
+    m_Localized: "쿨타임 -5%"
     m_Metadata:
       m_Items: []
   - m_Id: 67200000000004
@@ -119,11 +143,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 67200000000005
-    m_Localized: "공격력 10% 증가"
+    m_Localized: "[소각] 선택지 잠금 해제"
     m_Metadata:
       m_Items: []
   - m_Id: 67200000000006
-    m_Localized: "공격력 10% 증가"
+    m_Localized: "공격 횟수 +1"
     m_Metadata:
       m_Items: []
   - m_Id: 67200000000007
@@ -131,15 +155,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 67200000000008
-    m_Localized: "공격력 10% 증가"
+    m_Localized: "범위 +10%"
     m_Metadata:
       m_Items: []
   - m_Id: 67200000000009
-    m_Localized: "공격력 10% 증가"
+    m_Localized: "쿨타임 -5%"
     m_Metadata:
       m_Items: []
   - m_Id: 67200000000010
-    m_Localized: "공격력 10% 증가"
+    m_Localized: "글로벌 치명타 데미지 +5%"
     m_Metadata:
       m_Items: []
   references:

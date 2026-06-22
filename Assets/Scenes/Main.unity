@@ -38082,6 +38082,8 @@ MonoBehaviour:
       level: 0
     - traitId: 2
       level: 0
+    - traitId: 3
+      level: 0
   - skillId: 8
     traits:
     - traitId: 0
@@ -38186,6 +38188,10 @@ MonoBehaviour:
   - candidateType: 0
     skillId: 7
     traitId: 2
+    nextLevel: 1
+  - candidateType: 0
+    skillId: 7
+    traitId: 3
     nextLevel: 1
   - candidateType: 0
     skillId: 8
@@ -44357,7 +44363,12 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 28fcdb01af124e81b246971012dc3541, type: 2}
     - {fileID: 11400000, guid: 73b8836331784e059e87f65926aa9198, type: 2}
     - {fileID: 11400000, guid: 65d55ff06a0f4b76a26802c63b06c307, type: 2}
+    - {fileID: 11400000, guid: 3c318dda5d2346a7a5737fe59b410bb0, type: 2}
+    - {fileID: 11400000, guid: b5680fd11bc34d0e8f7c4a292aa6996c, type: 2}
+    - {fileID: 11400000, guid: c798e8b962fd4e36bd7a43ad18ab5d9b, type: 2}
   flameBurstPrefab: {fileID: 5203033643286723854, guid: 2fc71292b14534fee9261c030164ac76, type: 3}
+  impactEffectPrefabs:
+  - {fileID: 4307565016550148402, guid: 86c30088fb3db924da851b1269b4699e, type: 3}
   bulletsPolling: {fileID: 1808877504}
   muzzle: {fileID: 680825471}
   ownerRoot: {fileID: 0}
@@ -44378,7 +44389,11 @@ MonoBehaviour:
   attackCountBonus: 0
   attackPowerBonusPercent: 0
   rangeBonusPercent: 0
+  incinerationEnabled: 0
+  incinerationChancePercent: 0
   permanentFinalDamageBonusPercent: 0
+  permanentAttackCountBonus: 0
+  permanentRangeBonusPercent: 0
   permanentCooldownReductionPercent: 0
   permanentCriticalDamageBonusPercent: 0
 --- !u!1001 &1907052052
