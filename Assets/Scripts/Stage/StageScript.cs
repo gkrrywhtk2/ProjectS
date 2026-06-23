@@ -1,0 +1,171 @@
+using UnityEngine;
+using UnityEngine.UI;
+
+public class StageScript : MonoBehaviour
+{
+    [SerializeField] private int stageId;
+    [SerializeField] private string stageName = "Stage";
+    [SerializeField] private Button leftButton;
+    [SerializeField] private Button rightButton;
+    [SerializeField] private Button startButton;
+    [SerializeField] private Button backButton;
+
+    private StageManager stageManager;
+    private int stageListIndex = -1;
+    private bool buttonsBound;
+
+    public int StageId => stageId > 0 ? stageId : stageListIndex + 1;
+    public int StageListIndex => stageListIndex;
+    public string StageName => stageName;
+
+    protected virtual void Awake()
+    {
+        BindButtons();
+    }
+
+    public void Initialize(StageManager manager, int index)
+    {
+        stageManager = manager;
+        stageListIndex = index;
+        BindButtons();
+    }
+
+    public void Show(bool canMoveLeft, bool canMoveRight)
+    {
+        gameObject.SetActive(true);
+        SetNavigationButtons(canMoveLeft, canMoveRight);
+    }
+
+    public void Hide()
+    {
+        gameObject.SetActive(false);
+    }
+
+    public void OnClickPreviousStage()
+    {
+        if (!TryGetStageManager())
+        {
+            return;
+        }
+
+        stageManager.ShowPreviousStage();
+    }
+
+    public void OnClickNextStage()
+    {
+        if (!TryGetStageManager())
+        {
+            return;
+        }
+
+        stageManager.ShowNextStage();
+    }
+
+    public void OnClickStartStage()
+    {
+        if (!TryGetStageManager())
+        {
+            OnStartStage();
+            return;
+        }
+
+        stageManager.StartStage(stageListIndex);
+    }
+
+    public void OnClickBackToLobby()
+    {
+        if (!TryGetStageManager())
+        {
+            Hide();
+            return;
+        }
+
+        stageManager.BackToLobby();
+    }
+
+    public virtual void OnStartStage()
+    {
+        Debug.Log($"[StageScript] Start Stage {StageId}: {stageName}", this);
+    }
+
+    private void BindButtons()
+    {
+        if (buttonsBound)
+        {
+            return;
+        }
+
+        CacheOptionalButtons();
+
+        if (leftButton != null)
+        {
+            leftButton.onClick.AddListener(OnClickPreviousStage);
+        }
+
+        if (rightButton != null)
+        {
+            rightButton.onClick.AddListener(OnClickNextStage);
+        }
+
+        if (startButton != null)
+        {
+            startButton.onClick.AddListener(OnClickStartStage);
+        }
+
+        if (backButton != null)
+        {
+            backButton.onClick.AddListener(OnClickBackToLobby);
+        }
+
+        buttonsBound = true;
+    }
+
+    private void CacheOptionalButtons()
+    {
+        if (backButton != null)
+        {
+            return;
+        }
+
+        Button[] buttons = GetComponentsInChildren<Button>(true);
+        foreach (Button button in buttons)
+        {
+            if (button != null && button.name == "Button_Back")
+            {
+                backButton = button;
+                return;
+            }
+        }
+    }
+
+    private void SetNavigationButtons(bool canMoveLeft, bool canMoveRight)
+    {
+        if (leftButton != null)
+        {
+            leftButton.gameObject.SetActive(canMoveLeft);
+            leftButton.interactable = canMoveLeft;
+        }
+
+        if (rightButton != null)
+        {
+            rightButton.gameObject.SetActive(canMoveRight);
+            rightButton.interactable = canMoveRight;
+        }
+    }
+
+    private bool TryGetStageManager()
+    {
+        if (stageManager == null)
+        {
+            stageManager = FindFirstObjectByType<StageManager>();
+        }
+
+        if (stageManager != null)
+        {
+            return true;
+        }
+
+        Debug.LogWarning($"[{nameof(StageScript)}] StageManager reference is missing.", this);
+        return false;
+    }
+}

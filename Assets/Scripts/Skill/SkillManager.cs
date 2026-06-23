@@ -309,6 +309,28 @@ public class SkillManager : MonoBehaviour
         ApplyAllSlotStates();
     }
 
+    public void ApplyUserProgressOwnership(UserSkillCollectionData userSkillCollectionData)
+    {
+        if (userSkillCollectionData == null || userSkillCollectionData.skills == null)
+        {
+            return;
+        }
+
+        foreach (RuntimeSkillSlot slot in runtimeSkillSlots)
+        {
+            if (slot == null)
+            {
+                continue;
+            }
+
+            SkillProgressData progressData = FindProgressData(userSkillCollectionData, slot.SkillId);
+            slot.SetState(progressData != null && progressData.isOwned, false);
+        }
+
+        CaptureInitialSlotStates();
+        ApplyAllSlotStates();
+    }
+
     public void ResetToBaseUnlockedInactiveState()
     {
         if (initialSlotStates.Count == 0)
@@ -404,6 +426,24 @@ public class SkillManager : MonoBehaviour
         }
 
         return false;
+    }
+
+    static SkillProgressData FindProgressData(UserSkillCollectionData data, int skillId)
+    {
+        if (data?.skills == null)
+        {
+            return null;
+        }
+
+        foreach (SkillProgressData progressData in data.skills)
+        {
+            if (progressData != null && progressData.skillId == skillId)
+            {
+                return progressData;
+            }
+        }
+
+        return null;
     }
 
 }
