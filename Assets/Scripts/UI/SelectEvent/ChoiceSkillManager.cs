@@ -218,6 +218,11 @@ public class ChoiceSkillManager : MonoBehaviour
         bool applied = skillTraitUpgradeManager.TryApplyUpgrade(candidate);
         if (applied)
         {
+            if (candidate.IsTraitUpgrade)
+            {
+                SkillDamageRuntimeCache.RecordSkillChoice(candidate.SkillId);
+            }
+
             ClearFrames();
         }
 

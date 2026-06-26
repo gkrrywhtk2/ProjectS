@@ -1,0 +1,125 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+[CreateAssetMenu(
+    fileName = "StageSpawnProfile",
+    menuName = "ProjectS/Stage/Stage Spawn Profile")]
+public class StageSpawnProfile : ScriptableObject
+{
+    [SerializeField, Min(0.1f)] private float spawnWindowSeconds = 2f;
+    [SerializeField, Min(0)] private int minSpawnCount = 1;
+    [SerializeField, Min(0)] private int maxSpawnCount = 1;
+    [SerializeField] private AnimationCurve spawnCountBonusCurve = AnimationCurve.Constant(0f, 600f, 0f);
+    [SerializeField, Min(0)] private int maxSpawnCountBonus;
+    [SerializeField] private AnimationCurve healthMultiplierCurve = AnimationCurve.Constant(0f, 600f, 1f);
+    [SerializeField] private StageMonsterEntry[] monsters;
+
+    public float SpawnWindowSeconds => spawnWindowSeconds;
+    public int MinSpawnCount => minSpawnCount;
+    public int MaxSpawnCount => maxSpawnCount;
+    public AnimationCurve SpawnCountBonusCurve => spawnCountBonusCurve;
+    public int MaxSpawnCountBonus => maxSpawnCountBonus;
+    public AnimationCurve HealthMultiplierCurve => healthMultiplierCurve;
+    public IReadOnlyList<StageMonsterEntry> Monsters => monsters;
+
+    public int GetRandomSpawnCount(float elapsedSeconds)
+    {
+        int spawnCountBonus = GetSpawnCountBonus(elapsedSeconds);
+        int minCount = Mathf.Min(minSpawnCount, maxSpawnCount) + spawnCountBonus;
+        int maxCount = Mathf.Max(minSpawnCount, maxSpawnCount) + spawnCountBonus;
+        return Random.Range(minCount, maxCount + 1);
+    }
+
+    public MonsterData GetRandomMonsterData(float elapsedSeconds)
+    {
+        if (monsters == null || monsters.Length == 0)
+        {
+            return null;
+        }
+
+        int totalWeight = 0;
+        for (int index = 0; index < monsters.Length; index++)
+        {
+            StageMonsterEntry entry = monsters[index];
+            if (entry != null && entry.CanSpawn(elapsedSeconds))
+            {
+                totalWeight += entry.Weight;
+            }
+        }
+
+        if (totalWeight <= 0)
+        {
+            return null;
+        }
+
+        int roll = Random.Range(0, totalWeight);
+        for (int index = 0; index < monsters.Length; index++)
+        {
+            StageMonsterEntry entry = monsters[index];
+            if (entry == null || !entry.CanSpawn(elapsedSeconds))
+            {
+                continue;
+            }
+
+            roll -= entry.Weight;
+            if (roll < 0)
+            {
+                return entry.MonsterData;
+            }
+        }
+
+        return null;
+    }
+
+    public float GetHealthMultiplier(float elapsedSeconds)
+    {
+        if (healthMultiplierCurve == null)
+        {
+            return 1f;
+        }
+
+        return Mathf.Max(0f, healthMultiplierCurve.Evaluate(elapsedSeconds));
+    }
+
+    private int GetSpawnCountBonus(float elapsedSeconds)
+    {
+        if (spawnCountBonusCurve == null)
+        {
+            return 0;
+        }
+
+        int curveValue = Mathf.Max(0, Mathf.FloorToInt(spawnCountBonusCurve.Evaluate(elapsedSeconds)));
+        return Mathf.Min(curveValue, maxSpawnCountBonus);
+    }
+
+    private void OnValidate()
+    {
+        spawnWindowSeconds = Mathf.Max(0.1f, spawnWindowSeconds);
+        minSpawnCount = Mathf.Max(0, minSpawnCount);
+        maxSpawnCount = Mathf.Max(0, maxSpawnCount);
+        maxSpawnCountBonus = Mathf.Max(0, maxSpawnCountBonus);
+    }
+}
+
+[System.Serializable]
+public class StageMonsterEntry
+{
+    [SerializeField] private MonsterData monsterData;
+    [SerializeField, Min(0f)] private float unlockTimeSeconds;
+    [SerializeField, Min(0)] private int weight = 1;
+    [SerializeField, Min(0f)] private float healthMultiplier = 1f;
+    [SerializeField, Min(0f)] private float spawnCost = 1f;
+
+    public MonsterData MonsterData => monsterData;
+    public float UnlockTimeSeconds => unlockTimeSeconds;
+    public int Weight => Mathf.Max(0, weight);
+    public float HealthMultiplier => healthMultiplier;
+    public float SpawnCost => spawnCost;
+
+    public bool CanSpawn(float elapsedSeconds)
+    {
+        return monsterData != null
+            && Weight > 0
+            && elapsedSeconds >= unlockTimeSeconds;
+    }
+}

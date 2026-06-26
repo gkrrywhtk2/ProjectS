@@ -34,6 +34,7 @@ public class Monster_Health : MonoBehaviour, IDamageable
     private MonsterMovement monsterMovement;
     private bool isDead;
     private bool isBurning;
+    private bool canTakeDamage = true;
 
     public float MaxHealth => GetConfiguredMaxHealth();
     public float CurrentHealth => nowHealth;
@@ -42,6 +43,7 @@ public class Monster_Health : MonoBehaviour, IDamageable
     public bool IsBurning => isBurning;
     public bool IsPoisoned => poisonCoroutine != null;
     public bool CanBeExecuted => canBeExecuted && !isDead;
+    public bool CanTakeDamage => canTakeDamage && !isDead;
 
     private void Awake()
     {
@@ -97,10 +99,21 @@ public class Monster_Health : MonoBehaviour, IDamageable
         nowHealth = Mathf.Clamp(nowHealth, 0f, GetConfiguredMaxHealth());
     }
 
+    public void SetDamageable(bool value)
+    {
+        canTakeDamage = value;
+    }
+
     public void TakeDamage(DamageContext damageContext)
     {
+        if (!CanTakeDamage)
+        {
+            return;
+        }
+
         int finalDamage = ApplyIncomingDamageTraits(damageContext);
-        ApplyDamage(finalDamage, damageContext.IsCritical);
+        float appliedDamage = ApplyDamage(finalDamage, damageContext.IsCritical);
+        SkillDamageRuntimeCache.RecordDamage(damageContext, appliedDamage);
     }
 
     public void Heal(float amount)
@@ -151,20 +164,25 @@ public class Monster_Health : MonoBehaviour, IDamageable
         poisonCoroutine = StartCoroutine(PoisonRoutine(damageContext, duration, tickInterval));
     }
 
-    private void ApplyDamage(float damage, bool isCritical = false)
+    private float ApplyDamage(float damage, bool isCritical = false)
     {
-        if (isDead || damage <= 0f)
+        if (!CanTakeDamage || damage <= 0f)
         {
-            return;
+            return 0f;
         }
 
+        float previousHealth = nowHealth;
         nowHealth = Mathf.Max(0f, nowHealth - damage);
+        float appliedDamage = Mathf.Max(0f, previousHealth - nowHealth);
+
         PlayHitFlash();
         ShowDamageText(damage, isCritical);
         if (nowHealth <= 0f)
         {
             Die();
         }
+
+        return appliedDamage;
     }
 
     private int ApplyIncomingDamageTraits(DamageContext damageContext)

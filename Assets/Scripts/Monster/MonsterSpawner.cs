@@ -8,9 +8,8 @@ public class MonsterSpawner : MonoBehaviour
 
     [Header("Spawn Settings")]
     [SerializeField] private Camera spawnCamera;
-    [SerializeField, Range(0, 100)] private int spawnCount = 1;
-    [SerializeField] private float spawnY = 5f;
     [SerializeField] private float spawnZ = 0f;
+    [SerializeField, Min(0f)] private float spawnTopOffset = 0.5f;
     [SerializeField, Range(0f, 0.5f)] private float horizontalViewportPadding = 0.05f;
 
     public GameObject Spawn(MonsterData monsterData, Vector3 position)
@@ -18,25 +17,9 @@ public class MonsterSpawner : MonoBehaviour
         return Spawn(monsterData, position, Quaternion.identity);
     }
 
-    public int SpawnConfiguredMonsters(MonsterData monsterData)
+    public GameObject SpawnAtRandomScreenWidthPosition(MonsterData monsterData)
     {
-        if (monsterData == null)
-        {
-            Debug.LogError("[MonsterSpawner] MonsterData is missing.");
-            return 0;
-        }
-
-        int spawnedCount = 0;
-        for (int index = 0; index < spawnCount; index++)
-        {
-            Vector3 spawnPosition = GetRandomScreenWidthSpawnPosition();
-            if (Spawn(monsterData, spawnPosition) != null)
-            {
-                spawnedCount++;
-            }
-        }
-
-        return spawnedCount;
+        return Spawn(monsterData, GetRandomScreenWidthSpawnPosition());
     }
 
     public GameObject Spawn(MonsterData monsterData, Vector3 position, Quaternion rotation)
@@ -57,6 +40,7 @@ public class MonsterSpawner : MonoBehaviour
         GameObject spawnedMonster = Instantiate(monsterPrefab, position, rotation, parent);
         ApplyMonsterLayer(spawnedMonster);
         ApplyMonsterData(spawnedMonster, monsterData);
+        ArmDamageVisibilityGate(spawnedMonster);
         return spawnedMonster;
     }
 
@@ -120,34 +104,36 @@ public class MonsterSpawner : MonoBehaviour
         }
     }
 
+    private static void ArmDamageVisibilityGate(GameObject monsterObject)
+    {
+        if (monsterObject == null)
+        {
+            return;
+        }
+
+        MonsterDamageVisibilityGate visibilityGate = monsterObject.GetComponentInChildren<MonsterDamageVisibilityGate>();
+        if (visibilityGate != null)
+        {
+            visibilityGate.Arm();
+        }
+    }
+
     private Vector3 GetRandomScreenWidthSpawnPosition()
     {
         Camera targetCamera = CacheCamera();
         if (targetCamera == null)
         {
-            return new Vector3(0f, spawnY, spawnZ);
+            return new Vector3(0f, transform.position.y + spawnTopOffset, spawnZ);
         }
 
         float viewportX = Random.Range(horizontalViewportPadding, 1f - horizontalViewportPadding);
-        float viewportY = GetViewportY(targetCamera);
         float cameraDistance = GetCameraDistance(targetCamera, spawnZ);
 
-        Vector3 viewportPosition = new Vector3(viewportX, viewportY, cameraDistance);
+        Vector3 viewportPosition = new Vector3(viewportX, 1f, cameraDistance);
         Vector3 worldPosition = targetCamera.ViewportToWorldPoint(viewportPosition);
-        worldPosition.y = spawnY;
+        worldPosition.y += spawnTopOffset;
         worldPosition.z = spawnZ;
         return worldPosition;
-    }
-
-    private float GetViewportY(Camera targetCamera)
-    {
-        if (targetCamera.orthographic)
-        {
-            return 0.5f;
-        }
-
-        Vector3 viewportReference = targetCamera.WorldToViewportPoint(new Vector3(0f, spawnY, spawnZ));
-        return viewportReference.y;
     }
 
     private float GetCameraDistance(Camera targetCamera, float targetZ)
@@ -168,5 +154,10 @@ public class MonsterSpawner : MonoBehaviour
         }
 
         return spawnCamera;
+    }
+
+    private void OnValidate()
+    {
+        spawnTopOffset = Mathf.Max(0f, spawnTopOffset);
     }
 }

@@ -31,6 +31,7 @@ public class GameRuntimeResetter : MonoBehaviour
         gameTimeManager?.ResetElapsedTime();
         heroInGameLevel?.ResetRuntimeState();
         globalStat?.ResetRuntimeStatsToBase();
+        SkillDamageRuntimeCache.ResetRuntimeData();
     }
 
     public void EnterPlayMode()

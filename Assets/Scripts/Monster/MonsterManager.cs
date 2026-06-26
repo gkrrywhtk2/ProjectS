@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class MonsterManager : MonoBehaviour
@@ -10,6 +11,8 @@ public class MonsterManager : MonoBehaviour
     [SerializeField] private float autoSpawnInterval = 5f;
 
     private Coroutine autoSpawnCoroutine;
+    private StageSpawnProfile currentSpawnProfile;
+    private float currentProfileElapsedSeconds;
 
     public MonsterData[] MonsterDatas => monsterDatas;
 
@@ -52,19 +55,16 @@ public class MonsterManager : MonoBehaviour
         return monsterSpawner.Spawn(monsterData, spawnPosition);
     }
 
-    public int SpawnConfiguredMonsters(int index)
+    public void ApplyStageSpawnProfile(StageSpawnProfile profile)
     {
-        MonsterData monsterData = GetMonsterData(index);
-        if (monsterData == null || monsterSpawner == null)
-        {
-            return 0;
-        }
-
-        return monsterSpawner.SpawnConfiguredMonsters(monsterData);
+        currentSpawnProfile = profile;
+        currentProfileElapsedSeconds = 0f;
     }
 
     public void StartSpawnFromButton()
     {
+        ApplyStageSpawnProfile(null);
+
         if (gameStateManager != null && !gameStateManager.IsPlaying)
         {
             gameStateManager.StartGame();
@@ -87,11 +87,90 @@ public class MonsterManager : MonoBehaviour
     {
         while (gameStateManager == null || gameStateManager.IsPlaying)
         {
-            SpawnConfiguredMonsters(defaultSpawnMonsterIndex);
-            yield return new WaitForSeconds(autoSpawnInterval);
+            if (HasUsableSpawnProfile())
+            {
+                StageSpawnProfile spawnProfile = currentSpawnProfile;
+                float windowSeconds = spawnProfile.SpawnWindowSeconds;
+                yield return SpawnProfileWindow(spawnProfile, windowSeconds, currentProfileElapsedSeconds);
+                currentProfileElapsedSeconds += windowSeconds;
+            }
+            else
+            {
+                SpawnDefaultMonster();
+                yield return new WaitForSeconds(autoSpawnInterval);
+            }
         }
 
         autoSpawnCoroutine = null;
+    }
+
+    private IEnumerator SpawnProfileWindow(
+        StageSpawnProfile spawnProfile,
+        float windowSeconds,
+        float windowStartElapsedSeconds)
+    {
+        int spawnCount = spawnProfile.GetRandomSpawnCount(windowStartElapsedSeconds);
+        if (spawnCount <= 0)
+        {
+            yield return new WaitForSeconds(windowSeconds);
+            yield break;
+        }
+
+        List<float> spawnDelays = CreateSortedSpawnDelays(spawnCount, windowSeconds);
+        float previousDelay = 0f;
+        for (int index = 0; index < spawnDelays.Count; index++)
+        {
+            float delay = spawnDelays[index];
+            float waitSeconds = Mathf.Max(0f, delay - previousDelay);
+            if (waitSeconds > 0f)
+            {
+                yield return new WaitForSeconds(waitSeconds);
+            }
+
+            MonsterData monsterData = spawnProfile.GetRandomMonsterData(windowStartElapsedSeconds + delay);
+            if (monsterData != null && monsterSpawner != null)
+            {
+                monsterSpawner.SpawnAtRandomScreenWidthPosition(monsterData);
+            }
+
+            previousDelay = delay;
+        }
+
+        float remainingWindowSeconds = Mathf.Max(0f, windowSeconds - previousDelay);
+        if (remainingWindowSeconds > 0f)
+        {
+            yield return new WaitForSeconds(remainingWindowSeconds);
+        }
+    }
+
+    private static List<float> CreateSortedSpawnDelays(int spawnCount, float windowSeconds)
+    {
+        List<float> spawnDelays = new(spawnCount);
+        for (int index = 0; index < spawnCount; index++)
+        {
+            spawnDelays.Add(Random.Range(0f, windowSeconds));
+        }
+
+        spawnDelays.Sort();
+        return spawnDelays;
+    }
+
+    private bool HasUsableSpawnProfile()
+    {
+        return currentSpawnProfile != null
+            && currentSpawnProfile.Monsters != null
+            && currentSpawnProfile.Monsters.Count > 0;
+    }
+
+    private void SpawnDefaultMonster()
+    {
+        MonsterData monsterData = GetMonsterData(defaultSpawnMonsterIndex);
+        if (monsterData == null || monsterSpawner == null)
+        {
+            return;
+        }
+
+        monsterSpawner.SpawnAtRandomScreenWidthPosition(monsterData);
     }
 
     private void OnDisable()

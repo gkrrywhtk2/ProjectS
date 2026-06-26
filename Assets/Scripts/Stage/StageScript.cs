@@ -5,6 +5,7 @@ public class StageScript : MonoBehaviour
 {
     [SerializeField] private int stageId;
     [SerializeField] private string stageName = "Stage";
+    [SerializeField] private StageSpawnProfile spawnProfile;
     [SerializeField] private Button leftButton;
     [SerializeField] private Button rightButton;
     [SerializeField] private Button startButton;
@@ -17,6 +18,7 @@ public class StageScript : MonoBehaviour
     public int StageId => stageId > 0 ? stageId : stageListIndex + 1;
     public int StageListIndex => stageListIndex;
     public string StageName => stageName;
+    public StageSpawnProfile SpawnProfile => spawnProfile;
 
     protected virtual void Awake()
     {

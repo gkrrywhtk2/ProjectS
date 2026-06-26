@@ -5,13 +5,13 @@ public static class MonsterStatValueTable
         switch (grade)
         {
             case MonsterData.MoveSpeedGrade.Low:
-                return 0.5f;
+                return 0.15f;
 
             case MonsterData.MoveSpeedGrade.High:
-                return 1f;
+                return 0.4f;
 
             default:
-                return 0.75f;
+                return 0.25f;
         }
     }
 

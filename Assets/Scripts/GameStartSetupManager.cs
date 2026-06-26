@@ -8,6 +8,7 @@ public class GameStartSetupManager : MonoBehaviour
     [SerializeField] private SkillProgressManager skillProgressManager;
     [SerializeField] private GameStateManager gameStateManager;
     [SerializeField] private GameRuntimeResetter gameRuntimeResetter;
+    [SerializeField] private MonsterManager monsterManager;
     [SerializeField] private bool resetRuntimeBeforeStart = true;
     [SerializeField] private bool enterPlayModeOnStart = true;
 
@@ -36,6 +37,7 @@ public class GameStartSetupManager : MonoBehaviour
         skillManager.ApplyUserProgressOwnership(userSkillData);
         heroManager.ApplySelectedHeroData();
         skillProgressManager.ApplyUnlockedMilestoneEffects(skillDefinitions, skillManager);
+        monsterManager?.ApplyStageSpawnProfile(stage != null ? stage.SpawnProfile : null);
 
         if (enterPlayModeOnStart)
         {
@@ -84,6 +86,11 @@ public class GameStartSetupManager : MonoBehaviour
         if (gameRuntimeResetter == null)
         {
             gameRuntimeResetter = FindFirstObjectByType<GameRuntimeResetter>();
+        }
+
+        if (monsterManager == null)
+        {
+            monsterManager = FindFirstObjectByType<MonsterManager>();
         }
     }
 }
