@@ -9,6 +9,7 @@ public class MonsterManager : MonoBehaviour
     [SerializeField] private GameStateManager gameStateManager;
     [SerializeField] private int defaultSpawnMonsterIndex;
     [SerializeField] private float autoSpawnInterval = 5f;
+    [SerializeField, Min(0f)] private float minimumProfileSpawnInterval = 0.05f;
 
     private Coroutine autoSpawnCoroutine;
     private StageSpawnProfile currentSpawnProfile;
@@ -146,15 +147,44 @@ public class MonsterManager : MonoBehaviour
         }
     }
 
-    private static List<float> CreateSortedSpawnDelays(int spawnCount, float windowSeconds)
+    private List<float> CreateSortedSpawnDelays(int spawnCount, float windowSeconds)
     {
         List<float> spawnDelays = new(spawnCount);
-        for (int index = 0; index < spawnCount; index++)
+        if (spawnCount <= 0)
         {
-            spawnDelays.Add(Random.Range(0f, windowSeconds));
+            return spawnDelays;
         }
 
-        spawnDelays.Sort();
+        float clampedWindowSeconds = Mathf.Max(0f, windowSeconds);
+        float minInterval = Mathf.Max(0f, minimumProfileSpawnInterval);
+        if (spawnCount == 1)
+        {
+            spawnDelays.Add(Random.Range(0f, clampedWindowSeconds));
+            return spawnDelays;
+        }
+
+        if (minInterval > 0f && minInterval * (spawnCount - 1) <= clampedWindowSeconds)
+        {
+            float randomWindowSeconds = clampedWindowSeconds - minInterval * (spawnCount - 1);
+            for (int index = 0; index < spawnCount; index++)
+            {
+                spawnDelays.Add(Random.Range(0f, randomWindowSeconds));
+            }
+
+            spawnDelays.Sort();
+            for (int index = 0; index < spawnDelays.Count; index++)
+            {
+                spawnDelays[index] += minInterval * index;
+            }
+
+            return spawnDelays;
+        }
+
+        for (int index = 0; index < spawnCount; index++)
+        {
+            spawnDelays.Add(clampedWindowSeconds * index / spawnCount);
+        }
+
         return spawnDelays;
     }
 
@@ -184,6 +214,12 @@ public class MonsterManager : MonoBehaviour
         }
 
         StopAutoSpawn();
+    }
+
+    private void OnValidate()
+    {
+        autoSpawnInterval = Mathf.Max(0f, autoSpawnInterval);
+        minimumProfileSpawnInterval = Mathf.Max(0f, minimumProfileSpawnInterval);
     }
 
     private void OnDestroy()

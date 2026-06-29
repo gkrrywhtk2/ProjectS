@@ -7788,6 +7788,7 @@ MonoBehaviour:
   gameStateManager: {fileID: 1673826501}
   defaultSpawnMonsterIndex: 0
   autoSpawnInterval: 10
+  minimumProfileSpawnInterval: 0.05
 --- !u!114 &257811085 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 7302991858833034510, guid: 786c6cd78a7644f8fa1a98fd4351455b, type: 3}
