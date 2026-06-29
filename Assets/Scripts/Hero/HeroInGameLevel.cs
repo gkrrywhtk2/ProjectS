@@ -7,7 +7,7 @@ public class HeroInGameLevel : MonoBehaviour
 {
     const int MinLevel = 0;
     const int MaxLevel = 20;
-    const float DefaultMaxExp = 10f;
+    const float DefaultMaxExp = 100f;
 
     static HeroInGameLevel instance;
 
@@ -18,10 +18,15 @@ public class HeroInGameLevel : MonoBehaviour
 
     [SerializeField] private ChoiceSkillManager choiceSkillManager;
     [SerializeField] private bool triggerChoiceEventOnLevelUp = true;
-    [SerializeField] private float maxExpGrowthPerLevel = 5f;
+    [SerializeField] private float[] requiredExpByLevel =
+    {
+        100f, 130f, 160f, 190f, 220f,
+        260f, 300f, 340f, 390f, 440f,
+        500f, 560f, 630f, 700f, 780f,
+        860f, 950f, 1050f, 1160f, 1280f
+    };
     public TMP_Text nowLevelText;
 
-    private float initialMaxExp;
     private bool isWaitingForLevelUpChoice;
 
     public event Action<int> LevelUp;
@@ -29,7 +34,6 @@ public class HeroInGameLevel : MonoBehaviour
     private void Awake()
     {
         instance = this;
-        initialMaxExp = Mathf.Max(1f, maxExp);
         CacheReferences();
         ResetRuntimeState();
     }
@@ -55,8 +59,8 @@ public class HeroInGameLevel : MonoBehaviour
     {
         nowLevel = Mathf.Clamp(nowLevel, MinLevel, MaxLevel);
         nowExp = Mathf.Max(0f, nowExp);
-        maxExp = Mathf.Max(1f, maxExp);
-        maxExpGrowthPerLevel = Mathf.Max(0f, maxExpGrowthPerLevel);
+        ValidateRequiredExpTable();
+        maxExp = GetRequiredExpForNextLevel();
         RefreshPresentation();
     }
 
@@ -96,7 +100,7 @@ public class HeroInGameLevel : MonoBehaviour
     {
         nowLevel = MinLevel;
         nowExp = 0f;
-        maxExp = initialMaxExp > 0f ? initialMaxExp : Mathf.Max(1f, maxExp);
+        maxExp = GetRequiredExpForNextLevel();
         isWaitingForLevelUpChoice = false;
         UnsubscribeChoiceEvent();
         RefreshPresentation();
@@ -138,7 +142,7 @@ public class HeroInGameLevel : MonoBehaviour
         }
         else
         {
-            maxExp += maxExpGrowthPerLevel;
+            maxExp = GetRequiredExpForNextLevel();
             nowExp = 0f;
         }
 
@@ -186,6 +190,33 @@ public class HeroInGameLevel : MonoBehaviour
         ingameLevelSlider.minValue = 0f;
         ingameLevelSlider.maxValue = 1f;
         ingameLevelSlider.value = IsMaxLevel() ? ingameLevelSlider.maxValue : maxExp > 0f ? Mathf.Clamp01(nowExp / maxExp) : 0f;
+    }
+
+    private float GetRequiredExpForNextLevel()
+    {
+        ValidateRequiredExpTable();
+
+        if (requiredExpByLevel == null || requiredExpByLevel.Length == 0)
+        {
+            return DefaultMaxExp;
+        }
+
+        int tableIndex = Mathf.Clamp(nowLevel, 0, requiredExpByLevel.Length - 1);
+        return Mathf.Max(1f, requiredExpByLevel[tableIndex]);
+    }
+
+    private void ValidateRequiredExpTable()
+    {
+        if (requiredExpByLevel == null || requiredExpByLevel.Length == 0)
+        {
+            requiredExpByLevel = new[] { DefaultMaxExp };
+            return;
+        }
+
+        for (int index = 0; index < requiredExpByLevel.Length; index++)
+        {
+            requiredExpByLevel[index] = Mathf.Max(1f, requiredExpByLevel[index]);
+        }
     }
 
     private void RefreshLevelText()

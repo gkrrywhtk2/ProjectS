@@ -255,6 +255,20 @@ public class SkillManager : MonoBehaviour
         return slot != null && slot.IsUnlocked && slot.IsActive;
     }
 
+    public int GetActiveSkillCount()
+    {
+        int activeCount = 0;
+        foreach (RuntimeSkillSlot slot in runtimeSkillSlots)
+        {
+            if (slot != null && slot.IsUnlocked && slot.IsActive)
+            {
+                activeCount++;
+            }
+        }
+
+        return activeCount;
+    }
+
     public ISkillRuntimeManager FindRuntimeManager(int skillId)
     {
         RuntimeSkillSlot slot = FindSlot(skillId);

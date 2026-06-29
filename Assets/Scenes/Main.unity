@@ -320,6 +320,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4844801180700810193, guid: 2d6479c7acae0489782d0a622b110596, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 7877248427249698129, guid: 2d6479c7acae0489782d0a622b110596, type: 3}
       propertyPath: m_AnchorMax.x
       value: 0.75
@@ -2403,12 +2407,32 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HeroInGameLevel
   ingameLevelSlider: {fileID: 1757565577969777618}
-  nowLevel: 1
+  nowLevel: 0
   nowExp: 0
-  maxExp: 10
+  maxExp: 100
   choiceSkillManager: {fileID: 6230869146479018212}
   triggerChoiceEventOnLevelUp: 1
-  maxExpGrowthPerLevel: 5
+  requiredExpByLevel:
+  - 100
+  - 130
+  - 160
+  - 190
+  - 220
+  - 260
+  - 300
+  - 340
+  - 390
+  - 440
+  - 500
+  - 560
+  - 630
+  - 700
+  - 780
+  - 860
+  - 950
+  - 1050
+  - 1160
+  - 1280
   nowLevelText: {fileID: 4890571457943770490}
 --- !u!95 &54107888
 Animator:
@@ -11079,7 +11103,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 23.799988, y: -117.1}
+  m_AnchoredPosition: {x: 23.800049, y: -117.1}
   m_SizeDelta: {x: 352.9, y: 234.1}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &387454140
@@ -13194,6 +13218,10 @@ PrefabInstance:
     - target: {fileID: 8779889330669089549, guid: 2fe52c4f691f0459da99195fe8b5666e, type: 3}
       propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
       value: 1801810542
+      objectReference: {fileID: 0}
+    - target: {fileID: 8779889330750926701, guid: 2fe52c4f691f0459da99195fe8b5666e, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8779889330885377653, guid: 2fe52c4f691f0459da99195fe8b5666e, type: 3}
       propertyPath: m_AnchoredPosition.x
@@ -20803,6 +20831,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 883895763128379553, guid: 2d6479c7acae0489782d0a622b110596, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4844801180700810193, guid: 2d6479c7acae0489782d0a622b110596, type: 3}
+      propertyPath: m_AnchoredPosition.x
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7877248427249698129, guid: 2d6479c7acae0489782d0a622b110596, type: 3}
@@ -31228,6 +31260,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4844801180700810193, guid: 2d6479c7acae0489782d0a622b110596, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 7877248427249698129, guid: 2d6479c7acae0489782d0a622b110596, type: 3}
       propertyPath: m_AnchorMax.x
       value: 0.75
@@ -35890,6 +35926,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 883895763128379553, guid: 2d6479c7acae0489782d0a622b110596, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4844801180700810193, guid: 2d6479c7acae0489782d0a622b110596, type: 3}
+      propertyPath: m_AnchoredPosition.x
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7877248427249698129, guid: 2d6479c7acae0489782d0a622b110596, type: 3}
@@ -40902,8 +40942,8 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: 1213826553
+  m_SortingLayer: 2
   m_SortingOrder: 1
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: f248436edc81e2c49aa9efa591a75d38, type: 3}
@@ -77945,7 +77985,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0.008239746, y: 0}
+  m_AnchoredPosition: {x: 0.008300781, y: 0}
   m_SizeDelta: {x: -8.1364, y: -8.4}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &1757565577359061668
@@ -78148,7 +78188,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0.14996338, y: 0}
+  m_AnchoredPosition: {x: 0.15002441, y: 0}
   m_SizeDelta: {x: 8.15, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &1757565578776312104
@@ -133046,7 +133086,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 1 / 20
+  m_text: 0 / 20
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 7137805b022d44869b12d93cb388c588, type: 2}
   m_sharedMaterial: {fileID: 8527393934874279224, guid: 7137805b022d44869b12d93cb388c588, type: 2}
@@ -187835,6 +187875,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 883895763128379553, guid: 2d6479c7acae0489782d0a622b110596, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4844801180700810193, guid: 2d6479c7acae0489782d0a622b110596, type: 3}
+      propertyPath: m_AnchoredPosition.x
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7877248427249698129, guid: 2d6479c7acae0489782d0a622b110596, type: 3}

@@ -127,10 +127,13 @@ public class MonsterManager : MonoBehaviour
                 yield return new WaitForSeconds(waitSeconds);
             }
 
-            MonsterData monsterData = spawnProfile.GetRandomMonsterData(windowStartElapsedSeconds + delay);
+            float spawnElapsedSeconds = windowStartElapsedSeconds + delay;
+            MonsterData monsterData = spawnProfile.GetRandomMonsterData(spawnElapsedSeconds);
             if (monsterData != null && monsterSpawner != null)
             {
-                monsterSpawner.SpawnAtRandomScreenWidthPosition(monsterData);
+                monsterSpawner.SpawnAtRandomScreenWidthPosition(
+                    monsterData,
+                    spawnProfile.GetMonsterHealthPlus(monsterData, spawnElapsedSeconds));
             }
 
             previousDelay = delay;

@@ -11,7 +11,9 @@ public class StageSpawnProfile : ScriptableObject
     [SerializeField, Min(0)] private int maxSpawnCount = 1;
     [SerializeField] private AnimationCurve spawnCountBonusCurve = AnimationCurve.Constant(0f, 600f, 0f);
     [SerializeField, Min(0)] private int maxSpawnCountBonus;
-    [SerializeField] private AnimationCurve healthMultiplierCurve = AnimationCurve.Constant(0f, 600f, 1f);
+    [SerializeField, Min(0f)] private float baseMonsterHealthPlus;
+    [SerializeField, Min(0.1f)] private float healthIncreaseIntervalSeconds = 30f;
+    [SerializeField, Min(0f)] private float baseHealthIncreasePercentPerInterval = 5f;
     [SerializeField] private StageMonsterEntry[] monsters;
 
     public float SpawnWindowSeconds => spawnWindowSeconds;
@@ -19,7 +21,9 @@ public class StageSpawnProfile : ScriptableObject
     public int MaxSpawnCount => maxSpawnCount;
     public AnimationCurve SpawnCountBonusCurve => spawnCountBonusCurve;
     public int MaxSpawnCountBonus => maxSpawnCountBonus;
-    public AnimationCurve HealthMultiplierCurve => healthMultiplierCurve;
+    public float BaseMonsterHealthPlus => baseMonsterHealthPlus;
+    public float HealthIncreaseIntervalSeconds => healthIncreaseIntervalSeconds;
+    public float BaseHealthIncreasePercentPerInterval => baseHealthIncreasePercentPerInterval;
     public IReadOnlyList<StageMonsterEntry> Monsters => monsters;
 
     public int GetRandomSpawnCount(float elapsedSeconds)
@@ -71,14 +75,20 @@ public class StageSpawnProfile : ScriptableObject
         return null;
     }
 
-    public float GetHealthMultiplier(float elapsedSeconds)
+    public float GetMonsterHealthPlus(MonsterData monsterData, float elapsedSeconds)
     {
-        if (healthMultiplierCurve == null)
+        if (monsterData == null)
         {
-            return 1f;
+            return baseMonsterHealthPlus;
         }
 
-        return Mathf.Max(0f, healthMultiplierCurve.Evaluate(elapsedSeconds));
+        float intervalSeconds = Mathf.Max(0.1f, healthIncreaseIntervalSeconds);
+        int elapsedIntervals = Mathf.Max(0, Mathf.FloorToInt(elapsedSeconds / intervalSeconds));
+        float timedHealthPlus = monsterData.MaxHealth
+            * (baseHealthIncreasePercentPerInterval / 100f)
+            * elapsedIntervals;
+
+        return baseMonsterHealthPlus + timedHealthPlus;
     }
 
     private int GetSpawnCountBonus(float elapsedSeconds)
@@ -98,6 +108,9 @@ public class StageSpawnProfile : ScriptableObject
         minSpawnCount = Mathf.Max(0, minSpawnCount);
         maxSpawnCount = Mathf.Max(0, maxSpawnCount);
         maxSpawnCountBonus = Mathf.Max(0, maxSpawnCountBonus);
+        baseMonsterHealthPlus = Mathf.Max(0f, baseMonsterHealthPlus);
+        healthIncreaseIntervalSeconds = Mathf.Max(0.1f, healthIncreaseIntervalSeconds);
+        baseHealthIncreasePercentPerInterval = Mathf.Max(0f, baseHealthIncreasePercentPerInterval);
     }
 }
 
@@ -107,14 +120,10 @@ public class StageMonsterEntry
     [SerializeField] private MonsterData monsterData;
     [SerializeField, Min(0f)] private float unlockTimeSeconds;
     [SerializeField, Min(0)] private int weight = 1;
-    [SerializeField, Min(0f)] private float healthMultiplier = 1f;
-    [SerializeField, Min(0f)] private float spawnCost = 1f;
 
     public MonsterData MonsterData => monsterData;
     public float UnlockTimeSeconds => unlockTimeSeconds;
     public int Weight => Mathf.Max(0, weight);
-    public float HealthMultiplier => healthMultiplier;
-    public float SpawnCost => spawnCost;
 
     public bool CanSpawn(float elapsedSeconds)
     {

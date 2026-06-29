@@ -35,6 +35,7 @@ public class Monster_Health : MonoBehaviour, IDamageable
     private bool isDead;
     private bool isBurning;
     private bool canTakeDamage = true;
+    private float runtimeBaseHealthPlus;
 
     public float MaxHealth => GetConfiguredMaxHealth();
     public float CurrentHealth => nowHealth;
@@ -86,9 +87,10 @@ public class Monster_Health : MonoBehaviour, IDamageable
         nowHealth = GetConfiguredMaxHealth();
     }
 
-    public void SetMonsterData(MonsterData data, bool resetHealth = true)
+    public void SetMonsterData(MonsterData data, bool resetHealth = true, float baseHealthPlus = 0f)
     {
         monsterData = data;
+        runtimeBaseHealthPlus = Mathf.Max(0f, baseHealthPlus);
 
         if (resetHealth)
         {
@@ -385,10 +387,10 @@ public class Monster_Health : MonoBehaviour, IDamageable
     {
         if (monsterData != null)
         {
-            return Mathf.Max(0f, monsterData.MaxHealth);
+            return Mathf.Max(0f, monsterData.MaxHealth + runtimeBaseHealthPlus);
         }
 
-        return Mathf.Max(0f, maxHealth);
+        return Mathf.Max(0f, maxHealth + runtimeBaseHealthPlus);
     }
 
     private GameObject GetDeathEffectPrefab()

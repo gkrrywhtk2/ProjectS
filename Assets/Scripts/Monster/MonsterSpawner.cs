@@ -14,15 +14,25 @@ public class MonsterSpawner : MonoBehaviour
 
     public GameObject Spawn(MonsterData monsterData, Vector3 position)
     {
-        return Spawn(monsterData, position, Quaternion.identity);
+        return Spawn(monsterData, position, Quaternion.identity, 0f);
     }
 
     public GameObject SpawnAtRandomScreenWidthPosition(MonsterData monsterData)
     {
-        return Spawn(monsterData, GetRandomScreenWidthSpawnPosition());
+        return SpawnAtRandomScreenWidthPosition(monsterData, 0f);
+    }
+
+    public GameObject SpawnAtRandomScreenWidthPosition(MonsterData monsterData, float baseHealthPlus)
+    {
+        return Spawn(monsterData, GetRandomScreenWidthSpawnPosition(), Quaternion.identity, baseHealthPlus);
     }
 
     public GameObject Spawn(MonsterData monsterData, Vector3 position, Quaternion rotation)
+    {
+        return Spawn(monsterData, position, rotation, 0f);
+    }
+
+    public GameObject Spawn(MonsterData monsterData, Vector3 position, Quaternion rotation, float baseHealthPlus)
     {
         if (monsterData == null)
         {
@@ -37,9 +47,13 @@ public class MonsterSpawner : MonoBehaviour
         }
 
         Transform parent = monsterRoot != null ? monsterRoot : transform;
-        GameObject spawnedMonster = Instantiate(monsterPrefab, position, rotation, parent);
+        GameObject spawnedMonster = GetOrCreateMonsterInstance(parent);
+        Transform spawnedTransform = spawnedMonster.transform;
+        spawnedTransform.SetParent(parent, false);
+        spawnedTransform.SetPositionAndRotation(position, rotation);
+        spawnedMonster.SetActive(true);
         ApplyMonsterLayer(spawnedMonster);
-        ApplyMonsterData(spawnedMonster, monsterData);
+        ApplyMonsterData(spawnedMonster, monsterData, baseHealthPlus);
         ArmDamageVisibilityGate(spawnedMonster);
         return spawnedMonster;
     }
@@ -52,12 +66,28 @@ public class MonsterSpawner : MonoBehaviour
             Transform child = parent.GetChild(index);
             if (child != null)
             {
-                Destroy(child.gameObject);
+                child.gameObject.SetActive(false);
             }
         }
     }
 
-    private void ApplyMonsterData(GameObject monsterObject, MonsterData monsterData)
+    private GameObject GetOrCreateMonsterInstance(Transform parent)
+    {
+        for (int index = 0; index < parent.childCount; index++)
+        {
+            Transform child = parent.GetChild(index);
+            if (child != null
+                && !child.gameObject.activeSelf
+                && child.GetComponentInChildren<Monster_Health>(true) != null)
+            {
+                return child.gameObject;
+            }
+        }
+
+        return Instantiate(monsterPrefab, parent);
+    }
+
+    private void ApplyMonsterData(GameObject monsterObject, MonsterData monsterData, float baseHealthPlus)
     {
         if (monsterObject == null || monsterData == null)
         {
@@ -67,7 +97,7 @@ public class MonsterSpawner : MonoBehaviour
         Monster_Health monsterHealth = monsterObject.GetComponentInChildren<Monster_Health>();
         if (monsterHealth != null)
         {
-            monsterHealth.SetMonsterData(monsterData);
+            monsterHealth.SetMonsterData(monsterData, true, baseHealthPlus);
         }
 
         MonsterVisual monsterVisual = monsterObject.GetComponentInChildren<MonsterVisual>();

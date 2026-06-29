@@ -4,6 +4,7 @@ using UnityEngine;
 public class SkillTraitUpgradeManager : MonoBehaviour
 {
     [SerializeField, Min(1)] private int selectionCount = 3;
+    [SerializeField, Min(1)] private int maxActiveSkillCount = 5;
     [SerializeField] private SkillManager skillManager;
     [SerializeField] private List<SkillTraitState> skillTraitStates = new();
     [SerializeField] private List<TraitUpgradeCandidate> availableCandidates = new();
@@ -30,6 +31,7 @@ public class SkillTraitUpgradeManager : MonoBehaviour
     {
         availableCandidates.Clear();
         candidateKeys.Clear();
+        bool canAcquireMoreSkills = CanAcquireMoreSkills();
 
         foreach (SkillTraitState skillTraitState in skillTraitStates)
         {
@@ -45,7 +47,11 @@ public class SkillTraitUpgradeManager : MonoBehaviour
 
             if (!IsSkillActive(skillTraitState.SkillId))
             {
-                AddSkillAcquireCandidate(skillTraitState.SkillId, availableCandidates);
+                if (canAcquireMoreSkills)
+                {
+                    AddSkillAcquireCandidate(skillTraitState.SkillId, availableCandidates);
+                }
+
                 continue;
             }
 
@@ -87,11 +93,18 @@ public class SkillTraitUpgradeManager : MonoBehaviour
         candidatePool.AddRange(availableCandidates);
         Shuffle(candidatePool);
 
+        if (selectionCount > 0 && TryTakeSkillAcquireCandidate(candidatePool, out TraitUpgradeCandidate acquireCandidate))
+        {
+            currentCandidates.Add(acquireCandidate);
+        }
+
         int resultCount = Mathf.Min(selectionCount, candidatePool.Count);
-        for (int index = 0; index < resultCount; index++)
+        for (int index = 0; currentCandidates.Count < selectionCount && index < resultCount; index++)
         {
             currentCandidates.Add(candidatePool[index]);
         }
+
+        Shuffle(currentCandidates);
 
         return currentCandidates;
     }
@@ -111,7 +124,10 @@ public class SkillTraitUpgradeManager : MonoBehaviour
 
         if (!IsSkillActive(skillId))
         {
-            AddSkillAcquireCandidate(skillId, candidatePool);
+            if (CanAcquireMoreSkills())
+            {
+                AddSkillAcquireCandidate(skillId, candidatePool);
+            }
         }
         else
         {
@@ -368,6 +384,12 @@ public class SkillTraitUpgradeManager : MonoBehaviour
             return false;
         }
 
+        if (!CanAcquireMoreSkills())
+        {
+            Debug.LogWarning($"[SkillTraitUpgradeManager] Cannot acquire skillId {skillId}; active skill limit is {maxActiveSkillCount}.", this);
+            return false;
+        }
+
         bool didActivate = skillManager.SetSkillActive(skillId, true);
         if (didActivate)
         {
@@ -447,6 +469,26 @@ public class SkillTraitUpgradeManager : MonoBehaviour
         }
     }
 
+    static bool TryTakeSkillAcquireCandidate(
+        List<TraitUpgradeCandidate> candidates,
+        out TraitUpgradeCandidate acquireCandidate)
+    {
+        for (int index = 0; index < candidates.Count; index++)
+        {
+            if (!candidates[index].IsSkillAcquire)
+            {
+                continue;
+            }
+
+            acquireCandidate = candidates[index];
+            candidates.RemoveAt(index);
+            return true;
+        }
+
+        acquireCandidate = default;
+        return false;
+    }
+
     ISkillRuntimeManager FindRuntimeManager(int skillId)
     {
         CacheReferences();
@@ -458,6 +500,19 @@ public class SkillTraitUpgradeManager : MonoBehaviour
         }
 
         return skillManager.FindRuntimeManager(skillId);
+    }
+
+    bool CanAcquireMoreSkills()
+    {
+        CacheReferences();
+
+        if (skillManager == null)
+        {
+            Debug.LogWarning("[SkillTraitUpgradeManager] SkillManager reference is missing.", this);
+            return false;
+        }
+
+        return skillManager.GetActiveSkillCount() < maxActiveSkillCount;
     }
 
     bool IsSkillUnlocked(int skillId)
