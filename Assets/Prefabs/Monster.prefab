@@ -290,7 +290,11 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::MonsterSortingOrder
   baseSortingOrder: 0
-  ySortScale: 100
+  sortPivot: {fileID: 0}
+  sortingCamera: {fileID: 0}
+  ySortScale: 1000
+  yBucketOrderStep: 10
+  tieBreakerSlots: 10
   spawnTieBreaker: 0
 --- !u!114 &5594719512587894317
 MonoBehaviour:

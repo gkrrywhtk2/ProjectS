@@ -209,7 +209,8 @@ public class FlameBurst : MonoBehaviour
         }
 
         Vector3 effectPosition = ImpactEffectUtility.GetTargetPosition(damageable, other, transform.position);
-        effectPool.Spawn(impactEffectPrefab, effectPosition, impactEffectPrefab.transform.rotation);
+        PooledParticleEffect effect = effectPool.Spawn(impactEffectPrefab, effectPosition, impactEffectPrefab.transform.rotation);
+        ImpactEffectUtility.ApplySortingAboveTarget(effect, damageable, other);
     }
 
     bool CanDamage(Collider2D other)

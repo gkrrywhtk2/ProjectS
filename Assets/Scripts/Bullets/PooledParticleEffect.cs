@@ -8,6 +8,8 @@ public class PooledParticleEffect : MonoBehaviour
     bool[] originalLoopStates;
     BulletEffectPooling ownerPool;
     bool isPlaying;
+    Transform sortingTarget;
+    int sortingOrderOffset = 1;
 
     public GameObject SourcePrefab { get; private set; }
 
@@ -43,9 +45,20 @@ public class PooledParticleEffect : MonoBehaviour
         ReturnToPool();
     }
 
+    void LateUpdate()
+    {
+        if (!isPlaying || sortingTarget == null)
+        {
+            return;
+        }
+
+        ImpactEffectUtility.ApplySortingAboveTarget(this, sortingTarget, sortingOrderOffset);
+    }
+
     void OnDisable()
     {
         isPlaying = false;
+        ClearSortingTarget();
         ResetParticles();
     }
 
@@ -63,6 +76,7 @@ public class PooledParticleEffect : MonoBehaviour
         transform.SetParent(parent, true);
         transform.SetPositionAndRotation(position, rotation);
 
+        ClearSortingTarget();
         CacheParticleSystems();
         CacheOriginalLoopStates();
         ResetParticles();
@@ -85,6 +99,23 @@ public class PooledParticleEffect : MonoBehaviour
         isPlaying = true;
     }
 
+    public void FollowSortingTarget(Transform target, int orderOffset = 1)
+    {
+        sortingTarget = target;
+        sortingOrderOffset = orderOffset;
+
+        if (isPlaying && sortingTarget != null)
+        {
+            ImpactEffectUtility.ApplySortingAboveTarget(this, sortingTarget, sortingOrderOffset);
+        }
+    }
+
+    public void ClearSortingTarget()
+    {
+        sortingTarget = null;
+        sortingOrderOffset = 1;
+    }
+
     void ReturnToPool()
     {
         if (!isPlaying)
@@ -93,6 +124,7 @@ public class PooledParticleEffect : MonoBehaviour
         }
 
         isPlaying = false;
+        ClearSortingTarget();
         ownerPool?.Release(this);
     }
 

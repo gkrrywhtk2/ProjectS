@@ -175,7 +175,8 @@ public class WaterCannon : MonoBehaviour
         }
 
         Vector3 effectPosition = ImpactEffectUtility.GetTargetPosition(damageable, other, transform.position);
-        effectPool.Spawn(impactEffectPrefab, effectPosition, transform.rotation);
+        PooledParticleEffect effect = effectPool.Spawn(impactEffectPrefab, effectPosition, transform.rotation);
+        ImpactEffectUtility.ApplySortingAboveTarget(effect, damageable, other);
     }
 
     void ReturnToPool()
