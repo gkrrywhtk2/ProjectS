@@ -15,6 +15,7 @@ public class StageSpawnProfile : ScriptableObject
     [SerializeField, Min(0.1f)] private float healthIncreaseIntervalSeconds = 30f;
     [SerializeField, Min(0f)] private float baseHealthIncreasePercentPerInterval = 5f;
     [SerializeField] private StageMonsterEntry[] monsters;
+    [SerializeField] private StageSpawnEvent[] events;
 
     public float SpawnWindowSeconds => spawnWindowSeconds;
     public int MinSpawnCount => minSpawnCount;
@@ -25,6 +26,7 @@ public class StageSpawnProfile : ScriptableObject
     public float HealthIncreaseIntervalSeconds => healthIncreaseIntervalSeconds;
     public float BaseHealthIncreasePercentPerInterval => baseHealthIncreasePercentPerInterval;
     public IReadOnlyList<StageMonsterEntry> Monsters => monsters;
+    public IReadOnlyList<StageSpawnEvent> Events => events;
 
     public int GetRandomSpawnCount(float elapsedSeconds)
     {
@@ -111,6 +113,63 @@ public class StageSpawnProfile : ScriptableObject
         baseMonsterHealthPlus = Mathf.Max(0f, baseMonsterHealthPlus);
         healthIncreaseIntervalSeconds = Mathf.Max(0.1f, healthIncreaseIntervalSeconds);
         baseHealthIncreasePercentPerInterval = Mathf.Max(0f, baseHealthIncreasePercentPerInterval);
+    }
+}
+
+public enum StageSpawnEventType
+{
+    Burst,
+    SpecialMonster
+}
+
+[System.Serializable]
+public class StageSpawnEvent
+{
+    private const int InfiniteTriggerCount = -1;
+
+    [SerializeField] private StageSpawnEventType eventType;
+    [SerializeField] private MonsterData monsterData;
+    [SerializeField, Min(0f)] private float startTimeSeconds;
+    [SerializeField, Min(0f)] private float repeatIntervalSeconds;
+    [SerializeField] private int maxTriggerCount = 1;
+    [SerializeField, Min(1)] private int spawnCount = 1;
+    [SerializeField, Min(0f)] private float spawnDurationSeconds;
+    [SerializeField, Min(0f)] private float healthPlus;
+
+    public StageSpawnEventType EventType => eventType;
+    public MonsterData MonsterData => monsterData;
+    public float StartTimeSeconds => startTimeSeconds;
+    public float RepeatIntervalSeconds => repeatIntervalSeconds;
+    public int MaxTriggerCount => maxTriggerCount == InfiniteTriggerCount ? InfiniteTriggerCount : Mathf.Max(1, maxTriggerCount);
+    public int SpawnCount => Mathf.Max(1, spawnCount);
+    public float SpawnDurationSeconds => Mathf.Max(0f, spawnDurationSeconds);
+    public float HealthPlus => Mathf.Max(0f, healthPlus);
+
+    public bool IsValid => monsterData != null;
+    public bool HasTriggerLimit => MaxTriggerCount != InfiniteTriggerCount;
+
+    public bool TryGetTriggerTime(int triggeredCount, float windowStartSeconds, float windowEndSeconds, out float triggerTimeSeconds)
+    {
+        triggerTimeSeconds = 0f;
+        if (!IsValid || (HasTriggerLimit && triggeredCount >= MaxTriggerCount))
+        {
+            return false;
+        }
+
+        if (triggeredCount <= 0)
+        {
+            triggerTimeSeconds = startTimeSeconds;
+        }
+        else if (repeatIntervalSeconds > 0f)
+        {
+            triggerTimeSeconds = startTimeSeconds + repeatIntervalSeconds * triggeredCount;
+        }
+        else
+        {
+            return false;
+        }
+
+        return triggerTimeSeconds >= windowStartSeconds && triggerTimeSeconds < windowEndSeconds;
     }
 }
 

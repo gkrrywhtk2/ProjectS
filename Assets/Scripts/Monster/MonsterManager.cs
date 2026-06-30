@@ -14,6 +14,7 @@ public class MonsterManager : MonoBehaviour
     private Coroutine autoSpawnCoroutine;
     private StageSpawnProfile currentSpawnProfile;
     private float currentProfileElapsedSeconds;
+    private int[] stageEventTriggerCounts;
 
     public MonsterData[] MonsterDatas => monsterDatas;
 
@@ -60,6 +61,7 @@ public class MonsterManager : MonoBehaviour
     {
         currentSpawnProfile = profile;
         currentProfileElapsedSeconds = 0f;
+        InitializeStageEventState(profile);
     }
 
     public void StartSpawnFromButton()
@@ -110,40 +112,89 @@ public class MonsterManager : MonoBehaviour
         float windowSeconds,
         float windowStartElapsedSeconds)
     {
-        int spawnCount = spawnProfile.GetRandomSpawnCount(windowStartElapsedSeconds);
-        if (spawnCount <= 0)
+        List<SpawnScheduleItem> schedule = BuildSpawnSchedule(spawnProfile, windowSeconds, windowStartElapsedSeconds);
+        if (schedule.Count <= 0)
         {
             yield return new WaitForSeconds(windowSeconds);
             yield break;
         }
 
-        List<float> spawnDelays = CreateSortedSpawnDelays(spawnCount, windowSeconds);
         float previousDelay = 0f;
-        for (int index = 0; index < spawnDelays.Count; index++)
+        for (int index = 0; index < schedule.Count; index++)
         {
-            float delay = spawnDelays[index];
-            float waitSeconds = Mathf.Max(0f, delay - previousDelay);
+            SpawnScheduleItem scheduleItem = schedule[index];
+            float waitSeconds = Mathf.Max(0f, scheduleItem.DelaySeconds - previousDelay);
             if (waitSeconds > 0f)
             {
                 yield return new WaitForSeconds(waitSeconds);
             }
 
-            float spawnElapsedSeconds = windowStartElapsedSeconds + delay;
-            MonsterData monsterData = spawnProfile.GetRandomMonsterData(spawnElapsedSeconds);
-            if (monsterData != null && monsterSpawner != null)
+            float spawnElapsedSeconds = windowStartElapsedSeconds + scheduleItem.DelaySeconds;
+            if (scheduleItem.EventIndex >= 0)
             {
-                monsterSpawner.SpawnAtRandomScreenWidthPosition(
-                    monsterData,
-                    spawnProfile.GetMonsterHealthPlus(monsterData, spawnElapsedSeconds));
+                TriggerStageEvent(spawnProfile, scheduleItem.EventIndex, spawnElapsedSeconds);
+            }
+            else
+            {
+                SpawnProfileMonster(spawnProfile, spawnElapsedSeconds);
             }
 
-            previousDelay = delay;
+            previousDelay = scheduleItem.DelaySeconds;
         }
 
         float remainingWindowSeconds = Mathf.Max(0f, windowSeconds - previousDelay);
         if (remainingWindowSeconds > 0f)
         {
             yield return new WaitForSeconds(remainingWindowSeconds);
+        }
+    }
+
+    private List<SpawnScheduleItem> BuildSpawnSchedule(
+        StageSpawnProfile spawnProfile,
+        float windowSeconds,
+        float windowStartElapsedSeconds)
+    {
+        List<SpawnScheduleItem> schedule = new();
+        int spawnCount = HasRegularSpawns(spawnProfile)
+            ? spawnProfile.GetRandomSpawnCount(windowStartElapsedSeconds)
+            : 0;
+        List<float> spawnDelays = CreateSortedSpawnDelays(spawnCount, windowSeconds);
+        for (int index = 0; index < spawnDelays.Count; index++)
+        {
+            schedule.Add(new SpawnScheduleItem(spawnDelays[index], -1));
+        }
+
+        AddDueStageEventsToSchedule(schedule, spawnProfile, windowSeconds, windowStartElapsedSeconds);
+        schedule.Sort((left, right) => left.DelaySeconds.CompareTo(right.DelaySeconds));
+        return schedule;
+    }
+
+    private void AddDueStageEventsToSchedule(
+        List<SpawnScheduleItem> schedule,
+        StageSpawnProfile spawnProfile,
+        float windowSeconds,
+        float windowStartElapsedSeconds)
+    {
+        if (spawnProfile?.Events == null || stageEventTriggerCounts == null)
+        {
+            return;
+        }
+
+        float windowEndElapsedSeconds = windowStartElapsedSeconds + windowSeconds;
+        int eventCount = Mathf.Min(spawnProfile.Events.Count, stageEventTriggerCounts.Length);
+        for (int index = 0; index < eventCount; index++)
+        {
+            StageSpawnEvent spawnEvent = spawnProfile.Events[index];
+            if (spawnEvent == null || !spawnEvent.TryGetTriggerTime(
+                    stageEventTriggerCounts[index],
+                    windowStartElapsedSeconds,
+                    windowEndElapsedSeconds,
+                    out float triggerTimeSeconds))
+            {
+                continue;
+            }
+
+            schedule.Add(new SpawnScheduleItem(triggerTimeSeconds - windowStartElapsedSeconds, index));
         }
     }
 
@@ -188,11 +239,105 @@ public class MonsterManager : MonoBehaviour
         return spawnDelays;
     }
 
+    private void SpawnProfileMonster(StageSpawnProfile spawnProfile, float elapsedSeconds)
+    {
+        if (!HasRegularSpawns(spawnProfile))
+        {
+            return;
+        }
+
+        MonsterData monsterData = spawnProfile.GetRandomMonsterData(elapsedSeconds);
+        if (monsterData == null || monsterSpawner == null)
+        {
+            return;
+        }
+
+        monsterSpawner.SpawnAtRandomScreenWidthPosition(
+            monsterData,
+            spawnProfile.GetMonsterHealthPlus(monsterData, elapsedSeconds));
+    }
+
+    private void TriggerStageEvent(StageSpawnProfile spawnProfile, int eventIndex, float elapsedSeconds)
+    {
+        if (spawnProfile?.Events == null ||
+            stageEventTriggerCounts == null ||
+            eventIndex < 0 ||
+            eventIndex >= spawnProfile.Events.Count ||
+            eventIndex >= stageEventTriggerCounts.Length)
+        {
+            return;
+        }
+
+        StageSpawnEvent spawnEvent = spawnProfile.Events[eventIndex];
+        if (spawnEvent == null || !spawnEvent.IsValid)
+        {
+            return;
+        }
+
+        stageEventTriggerCounts[eventIndex]++;
+        Debug.Log($"[MonsterManager] Stage spawn event triggered: {spawnEvent.EventType} at {elapsedSeconds:0.##}s");
+        StartCoroutine(SpawnStageEventRoutine(spawnProfile, spawnEvent, elapsedSeconds));
+    }
+
+    private IEnumerator SpawnStageEventRoutine(
+        StageSpawnProfile spawnProfile,
+        StageSpawnEvent spawnEvent,
+        float eventElapsedSeconds)
+    {
+        List<float> spawnDelays = CreateSortedSpawnDelays(spawnEvent.SpawnCount, spawnEvent.SpawnDurationSeconds);
+        float previousDelay = 0f;
+        for (int index = 0; index < spawnDelays.Count; index++)
+        {
+            float delay = spawnDelays[index];
+            float waitSeconds = Mathf.Max(0f, delay - previousDelay);
+            if (waitSeconds > 0f)
+            {
+                yield return new WaitForSeconds(waitSeconds);
+            }
+
+            SpawnStageEventMonster(spawnProfile, spawnEvent, eventElapsedSeconds + delay);
+            previousDelay = delay;
+        }
+    }
+
+    private void SpawnStageEventMonster(
+        StageSpawnProfile spawnProfile,
+        StageSpawnEvent spawnEvent,
+        float elapsedSeconds)
+    {
+        if (monsterSpawner == null || spawnEvent.MonsterData == null)
+        {
+            return;
+        }
+
+        float healthPlus = spawnProfile.GetMonsterHealthPlus(spawnEvent.MonsterData, elapsedSeconds) + spawnEvent.HealthPlus;
+        monsterSpawner.SpawnAtRandomScreenWidthPosition(spawnEvent.MonsterData, healthPlus);
+    }
+
     private bool HasUsableSpawnProfile()
     {
-        return currentSpawnProfile != null
-            && currentSpawnProfile.Monsters != null
-            && currentSpawnProfile.Monsters.Count > 0;
+        return currentSpawnProfile != null && (HasUsableRegularSpawns() || HasUsableStageEvents());
+    }
+
+    private bool HasUsableRegularSpawns()
+    {
+        return HasRegularSpawns(currentSpawnProfile);
+    }
+
+    private bool HasUsableStageEvents()
+    {
+        return currentSpawnProfile.Events != null && currentSpawnProfile.Events.Count > 0;
+    }
+
+    private static bool HasRegularSpawns(StageSpawnProfile profile)
+    {
+        return profile?.Monsters != null && profile.Monsters.Count > 0;
+    }
+
+    private void InitializeStageEventState(StageSpawnProfile profile)
+    {
+        int eventCount = profile?.Events != null ? profile.Events.Count : 0;
+        stageEventTriggerCounts = eventCount > 0 ? new int[eventCount] : null;
     }
 
     private void SpawnDefaultMonster()
@@ -270,5 +415,17 @@ public class MonsterManager : MonoBehaviour
 
         int randomIndex = Random.Range(0, monsterDatas.Length);
         return monsterDatas[randomIndex];
+    }
+
+    private readonly struct SpawnScheduleItem
+    {
+        public readonly float DelaySeconds;
+        public readonly int EventIndex;
+
+        public SpawnScheduleItem(float delaySeconds, int eventIndex)
+        {
+            DelaySeconds = Mathf.Max(0f, delaySeconds);
+            EventIndex = eventIndex;
+        }
     }
 }

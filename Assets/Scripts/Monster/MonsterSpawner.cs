@@ -94,6 +94,8 @@ public class MonsterSpawner : MonoBehaviour
             return;
         }
 
+        monsterObject.transform.localScale = monsterData.MonsterScale;
+
         Monster_Health monsterHealth = monsterObject.GetComponentInChildren<Monster_Health>();
         if (monsterHealth != null)
         {
