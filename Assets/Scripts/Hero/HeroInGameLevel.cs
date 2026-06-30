@@ -1,4 +1,6 @@
 using System;
+using System.Collections;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -28,6 +30,7 @@ public class HeroInGameLevel : MonoBehaviour
     public TMP_Text nowLevelText;
 
     private bool isWaitingForLevelUpChoice;
+    private readonly List<Coroutine> delayedExpCoroutines = new();
 
     public event Action<int> LevelUp;
 
@@ -47,6 +50,7 @@ public class HeroInGameLevel : MonoBehaviour
 
     private void OnDestroy()
     {
+        StopDelayedExpRewards();
         UnsubscribeChoiceEvent();
 
         if (instance == this)
@@ -68,6 +72,12 @@ public class HeroInGameLevel : MonoBehaviour
     {
         HeroInGameLevel target = GetOrCreateInstance();
         target.AddExp(exp);
+    }
+
+    public static void AddExpToCurrentHero(float exp, float delaySeconds)
+    {
+        HeroInGameLevel target = GetOrCreateInstance();
+        target.AddExp(exp, delaySeconds);
     }
 
     public void AddExp(float exp)
@@ -96,8 +106,25 @@ public class HeroInGameLevel : MonoBehaviour
         RefreshPresentation();
     }
 
+    public void AddExp(float exp, float delaySeconds)
+    {
+        if (delaySeconds <= 0f)
+        {
+            AddExp(exp);
+            return;
+        }
+
+        Coroutine delayedExpCoroutine = null;
+        delayedExpCoroutine = StartCoroutine(AddExpAfterDelay(exp, delaySeconds, () =>
+        {
+            delayedExpCoroutines.Remove(delayedExpCoroutine);
+        }));
+        delayedExpCoroutines.Add(delayedExpCoroutine);
+    }
+
     public void ResetRuntimeState()
     {
+        StopDelayedExpRewards();
         nowLevel = MinLevel;
         nowExp = 0f;
         maxExp = GetRequiredExpForNextLevel();
@@ -172,6 +199,26 @@ public class HeroInGameLevel : MonoBehaviour
         {
             choiceSkillManager.ChoiceEventClosed -= CompletePendingLevelUp;
         }
+    }
+
+    private IEnumerator AddExpAfterDelay(float exp, float delaySeconds, Action completed)
+    {
+        yield return new WaitForSeconds(Mathf.Max(0f, delaySeconds));
+        AddExp(exp);
+        completed?.Invoke();
+    }
+
+    private void StopDelayedExpRewards()
+    {
+        foreach (Coroutine delayedExpCoroutine in delayedExpCoroutines)
+        {
+            if (delayedExpCoroutine != null)
+            {
+                StopCoroutine(delayedExpCoroutine);
+            }
+        }
+
+        delayedExpCoroutines.Clear();
     }
 
     private void RefreshPresentation()

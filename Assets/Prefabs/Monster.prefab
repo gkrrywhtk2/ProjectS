@@ -238,6 +238,7 @@ MonoBehaviour:
   deadEffect: {fileID: 0}
   deadEffectScale: {x: 1, y: 1, z: 1}
   rootObject: {fileID: 0}
+  expRewardDelay: 0.5
   canReceiveBurn: 1
   canBeExecuted: 1
   canReceivePoison: 1
@@ -287,7 +288,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0510fbbad083459ab6153dfa9e10a2c6, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MonsterSortingOrder
   baseSortingOrder: 0
   sortPivot: {fileID: 0}
@@ -306,7 +307,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9104686205454201927195b02c2cbbd0, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MonsterDamageVisibilityGate
   monsterHealth: {fileID: 2889078745503538504}
   visibilityCollider: {fileID: 4103812183246165122}

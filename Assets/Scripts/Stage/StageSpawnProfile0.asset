@@ -308,3 +308,6 @@ MonoBehaviour:
   - monsterData: {fileID: 11400000, guid: 31c457c5809cf46ee92100f461f1c42d, type: 2}
     unlockTimeSeconds: 0
     weight: 1
+  - monsterData: {fileID: 11400000, guid: d0548dc1d2da44b388f1e8255699a658, type: 2}
+    unlockTimeSeconds: 60
+    weight: 1

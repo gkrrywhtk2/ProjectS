@@ -14,6 +14,9 @@ public class Monster_Health : MonoBehaviour, IDamageable
     [SerializeField] private Vector3 deadEffectScale = Vector3.one;
     [SerializeField] private Transform rootObject;
 
+    [Header("Exp Reward")]
+    [SerializeField, Min(0f)] private float expRewardDelay = 1f;
+
     private static Transform cachedEffectRootObject;
 
     [Header("Burn")]
@@ -60,6 +63,7 @@ public class Monster_Health : MonoBehaviour, IDamageable
 
     private void OnValidate()
     {
+        expRewardDelay = Mathf.Max(0f, expRewardDelay);
         CacheDamageTextPivot();
         CacheMonsterVisual();
         CacheMonsterMovement();
@@ -342,7 +346,7 @@ public class Monster_Health : MonoBehaviour, IDamageable
             return;
         }
 
-        HeroInGameLevel.AddExpToCurrentHero(monsterData.ExpReward);
+        HeroInGameLevel.AddExpToCurrentHero(monsterData.ExpReward, expRewardDelay);
     }
 
     private void SpawnDeathEffect()
