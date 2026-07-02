@@ -258,6 +258,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MonsterVisual
   targetAnimator: {fileID: 467723014328644595}
+  targetSpriteRenderer: {fileID: 2160571113021243934}
   hitColorDuration: 0.08
   flame: {fileID: 3285518193683545209}
   poision: {fileID: 178913967545844940}
@@ -276,8 +277,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MonsterAttack
   monsterData: {fileID: 11400000, guid: 31c457c5809cf46ee92100f461f1c42d, type: 2}
   attackPower: 1
-  attacksPerSecond: 0.75
-  attackImmediatelyOnContact: 1
+  attackIntervalSeconds: 1
+  attackRangeDistance: 1
+  attackRayOriginOffset: {x: 0, y: 0}
+  attackTargetLayerMask:
+    serializedVersion: 2
+    m_Bits: 8
 --- !u!114 &8347748258166354701
 MonoBehaviour:
   m_ObjectHideFlags: 0

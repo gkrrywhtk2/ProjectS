@@ -51,10 +51,10 @@ public class MonsterSpawner : MonoBehaviour
         Transform spawnedTransform = spawnedMonster.transform;
         spawnedTransform.SetParent(parent, false);
         spawnedTransform.SetPositionAndRotation(position, rotation);
-        spawnedMonster.SetActive(true);
         ApplyMonsterLayer(spawnedMonster);
         ApplyMonsterData(spawnedMonster, monsterData, baseHealthPlus);
         ArmDamageVisibilityGate(spawnedMonster);
+        spawnedMonster.SetActive(true);
         return spawnedMonster;
     }
 

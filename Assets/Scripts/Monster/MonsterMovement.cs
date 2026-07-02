@@ -72,6 +72,7 @@ public class MonsterMovement : MonoBehaviour
     private Vector3 knockbackVelocity;
     private float knockbackRemainingTime;
     private int wallContactCount;
+    private bool hasAttackTargetInRange;
     private Animator cachedAnimator;
     private float animatorSpeedBeforeFreeze = 1f;
     private bool isAnimatorFrozen;
@@ -81,6 +82,7 @@ public class MonsterMovement : MonoBehaviour
     public MonsterState CurrentState { get; private set; } = MonsterState.Moving;
     public float CurrentMoveSpeedMultiplier => GetMoveSpeedMultiplier();
     public bool IsTouchingWall => wallContactCount > 0;
+    public bool HasAttackTargetInRange => hasAttackTargetInRange;
     public bool CanMove => CurrentState == MonsterState.Moving && !HasMovementBlockingEffect();
 
     private void OnEnable()
@@ -122,6 +124,7 @@ public class MonsterMovement : MonoBehaviour
         knockbackVelocity = Vector3.zero;
         knockbackRemainingTime = 0f;
         wallContactCount = 0;
+        hasAttackTargetInRange = false;
         activeStatusEffects.Clear();
         CurrentState = MonsterState.Moving;
         RestoreAnimatorSpeed();
@@ -197,6 +200,12 @@ public class MonsterMovement : MonoBehaviour
         UpdateState();
     }
 
+    public void SetAttackTargetInRange(bool isInRange)
+    {
+        hasAttackTargetInRange = isInRange;
+        UpdateState();
+    }
+
     private void Move(float deltaTime)
     {
         if (!CanMove)
@@ -247,7 +256,7 @@ public class MonsterMovement : MonoBehaviour
         {
             CurrentState = MonsterState.Knockback;
         }
-        else if (IsTouchingWall)
+        else if (HasAttackTargetInRange)
         {
             CurrentState = MonsterState.Attacking;
         }

@@ -19,6 +19,7 @@ MonoBehaviour:
   moveSpeedGrade: 0
   attackPowerGrade: 1
   attackSpeedGrade: 1
+  attackRangeDistance: 0.5
   monsterScale: {x: 0.5, y: 0.5, z: 0.5}
   animatorController: {fileID: 9100000, guid: 5a2f9215f201f4a92b6431c5b0480a9a, type: 2}
   deadEffectPrefab: {fileID: 8430563371308959825, guid: 7c6209b419a314759ab904d203eba266, type: 3}

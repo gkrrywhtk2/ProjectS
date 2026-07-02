@@ -3,6 +3,7 @@ using UnityEngine;
 public class MonsterVisual : MonoBehaviour
 {
     [SerializeField] private Animator targetAnimator;
+    [SerializeField] private SpriteRenderer targetSpriteRenderer;
     [SerializeField, Min(0f)] private float hitColorDuration = 0.08f;
     public GameObject flame;
     public GameObject poision;
@@ -69,6 +70,21 @@ public class MonsterVisual : MonoBehaviour
         animator.runtimeAnimatorController = controller;
     }
 
+    public bool TryGetTargetSortingInfo(out int sortingLayerId, out int sortingOrder)
+    {
+        SpriteRenderer renderer = CacheTargetSpriteRenderer();
+        if (renderer == null)
+        {
+            sortingLayerId = 0;
+            sortingOrder = 0;
+            return false;
+        }
+
+        sortingLayerId = renderer.sortingLayerID;
+        sortingOrder = renderer.sortingOrder;
+        return true;
+    }
+
     private Animator CacheAnimator()
     {
         if (targetAnimator == null)
@@ -79,11 +95,24 @@ public class MonsterVisual : MonoBehaviour
         return targetAnimator;
     }
 
+    private SpriteRenderer CacheTargetSpriteRenderer()
+    {
+        if (targetSpriteRenderer == null)
+        {
+            targetSpriteRenderer = GetComponent<SpriteRenderer>();
+        }
+
+        return targetSpriteRenderer;
+    }
+
     private SpriteRenderer[] CacheSpriteRenderers()
     {
         if (spriteRenderers == null || spriteRenderers.Length == 0)
         {
-            spriteRenderers = GetComponentsInChildren<SpriteRenderer>(true);
+            SpriteRenderer targetRenderer = CacheTargetSpriteRenderer();
+            spriteRenderers = targetRenderer != null
+                ? new[] { targetRenderer }
+                : System.Array.Empty<SpriteRenderer>();
             StoreOriginalSpriteColors();
         }
 

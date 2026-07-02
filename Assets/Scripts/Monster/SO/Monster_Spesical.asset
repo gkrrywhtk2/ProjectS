@@ -17,8 +17,9 @@ MonoBehaviour:
   maxHealth: 1000
   expReward: 100
   moveSpeedGrade: 0
-  attackPowerGrade: 0
+  attackPowerGrade: 2
   attackSpeedGrade: 0
+  attackRangeDistance: 1
   monsterScale: {x: 1, y: 1, z: 1}
   animatorController: {fileID: 9100000, guid: 5a2f9215f201f4a92b6431c5b0480a9a, type: 2}
   deadEffectPrefab: {fileID: 8430563371308959825, guid: 7c6209b419a314759ab904d203eba266, type: 3}

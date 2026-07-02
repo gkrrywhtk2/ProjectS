@@ -129,6 +129,12 @@ public static class ImpactEffectUtility
             monsterSortingOrder.RefreshSortingOrder();
         }
 
+        MonsterVisual monsterVisual = targetRoot.GetComponentInParent<MonsterVisual>();
+        if (monsterVisual != null && monsterVisual.TryGetTargetSortingInfo(out sortingLayerId, out sortingOrder))
+        {
+            return true;
+        }
+
         Renderer[] targetRenderers = targetRoot.GetComponentsInChildren<Renderer>(true);
         if (targetRenderers == null || targetRenderers.Length == 0)
         {

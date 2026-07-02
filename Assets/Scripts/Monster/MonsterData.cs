@@ -37,6 +37,7 @@ public class MonsterData : ScriptableObject
     [SerializeField] private MoveSpeedGrade moveSpeedGrade = MoveSpeedGrade.Middle;
     [SerializeField] private AttackPowerGrade attackPowerGrade = AttackPowerGrade.Middle;
     [SerializeField] private AttackSpeedGrade attackSpeedGrade = AttackSpeedGrade.Middle;
+    [SerializeField, Min(0f)] private float attackRangeDistance = 1f;
 
     [Header("Visual")]
     [SerializeField] private Vector3 monsterScale = Vector3.one;
@@ -58,7 +59,9 @@ public class MonsterData : ScriptableObject
     public AttackPowerGrade AttackPower => attackPowerGrade;
     public float AttackPowerValue => MonsterStatValueTable.GetAttackPower(attackPowerGrade);
     public AttackSpeedGrade AttackSpeed => attackSpeedGrade;
-    public float AttackSpeedValue => MonsterStatValueTable.GetAttackSpeed(attackSpeedGrade);
+    public float AttackIntervalSeconds => MonsterStatValueTable.GetAttackSpeed(attackSpeedGrade);
+    public float AttackSpeedValue => AttackIntervalSeconds;
+    public float AttackRangeDistance => attackRangeDistance;
     public Vector3 MonsterScale => monsterScale;
     public RuntimeAnimatorController AnimatorController => animatorController;
     public GameObject DeadEffectPrefab => deadEffectPrefab;
@@ -69,6 +72,7 @@ public class MonsterData : ScriptableObject
     {
         maxHealth = Mathf.Max(0f, maxHealth);
         expReward = Mathf.Max(0f, expReward);
+        attackRangeDistance = Mathf.Max(0f, attackRangeDistance);
         monsterScale.x = Mathf.Max(0.01f, monsterScale.x);
         monsterScale.y = Mathf.Max(0.01f, monsterScale.y);
         monsterScale.z = Mathf.Max(0.01f, monsterScale.z);
