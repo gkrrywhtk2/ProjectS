@@ -53,8 +53,8 @@ public class MonsterSpawner : MonoBehaviour
         spawnedTransform.SetPositionAndRotation(position, rotation);
         ApplyMonsterLayer(spawnedMonster);
         ApplyMonsterData(spawnedMonster, monsterData, baseHealthPlus);
-        ArmDamageVisibilityGate(spawnedMonster);
         spawnedMonster.SetActive(true);
+        ArmDamageVisibilityGate(spawnedMonster);
         return spawnedMonster;
     }
 
@@ -96,25 +96,25 @@ public class MonsterSpawner : MonoBehaviour
 
         monsterObject.transform.localScale = monsterData.MonsterScale;
 
-        Monster_Health monsterHealth = monsterObject.GetComponentInChildren<Monster_Health>();
+        Monster_Health monsterHealth = monsterObject.GetComponentInChildren<Monster_Health>(true);
         if (monsterHealth != null)
         {
             monsterHealth.SetMonsterData(monsterData, true, baseHealthPlus);
         }
 
-        MonsterVisual monsterVisual = monsterObject.GetComponentInChildren<MonsterVisual>();
+        MonsterVisual monsterVisual = monsterObject.GetComponentInChildren<MonsterVisual>(true);
         if (monsterVisual != null)
         {
             monsterVisual.SetAnimatorController(monsterData.AnimatorController);
         }
 
-        MonsterMovement monsterMovement = monsterObject.GetComponentInChildren<MonsterMovement>();
+        MonsterMovement monsterMovement = monsterObject.GetComponentInChildren<MonsterMovement>(true);
         if (monsterMovement != null)
         {
             monsterMovement.SetMonsterData(monsterData);
         }
 
-        MonsterAttack monsterAttack = monsterObject.GetComponentInChildren<MonsterAttack>();
+        MonsterAttack monsterAttack = monsterObject.GetComponentInChildren<MonsterAttack>(true);
         if (monsterAttack != null)
         {
             monsterAttack.SetMonsterData(monsterData);
@@ -143,7 +143,7 @@ public class MonsterSpawner : MonoBehaviour
             return;
         }
 
-        MonsterDamageVisibilityGate visibilityGate = monsterObject.GetComponentInChildren<MonsterDamageVisibilityGate>();
+        MonsterDamageVisibilityGate visibilityGate = monsterObject.GetComponentInChildren<MonsterDamageVisibilityGate>(true);
         if (visibilityGate != null)
         {
             visibilityGate.Arm();

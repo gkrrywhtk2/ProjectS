@@ -6,6 +6,10 @@ using UnityEngine;
     menuName = "ProjectS/Stage/Stage Spawn Profile")]
 public class StageSpawnProfile : ScriptableObject
 {
+    [Header("Localization")]
+    [SerializeField] private TraitLocalizationEntry stageName;
+
+    [Header("Spawn Settings")]
     [SerializeField, Min(0.1f)] private float spawnWindowSeconds = 2f;
     [SerializeField, Min(0)] private int minSpawnCount = 1;
     [SerializeField, Min(0)] private int maxSpawnCount = 1;
@@ -17,6 +21,7 @@ public class StageSpawnProfile : ScriptableObject
     [SerializeField] private StageMonsterEntry[] monsters;
     [SerializeField] private StageSpawnEvent[] events;
 
+    public TraitLocalizationEntry StageName => stageName;
     public float SpawnWindowSeconds => spawnWindowSeconds;
     public int MinSpawnCount => minSpawnCount;
     public int MaxSpawnCount => maxSpawnCount;

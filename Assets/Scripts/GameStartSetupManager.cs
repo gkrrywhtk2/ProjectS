@@ -9,6 +9,7 @@ public class GameStartSetupManager : MonoBehaviour
     [SerializeField] private GameStateManager gameStateManager;
     [SerializeField] private GameRuntimeResetter gameRuntimeResetter;
     [SerializeField] private MonsterManager monsterManager;
+    [SerializeField] private InGameTopSlider inGameTopSlider;
     [SerializeField] private bool resetRuntimeBeforeStart = true;
     [SerializeField] private bool enterPlayModeOnStart = true;
 
@@ -44,6 +45,7 @@ public class GameStartSetupManager : MonoBehaviour
             gameRuntimeResetter?.EnterPlayMode();
         }
 
+        RefreshInGameTopSlider(stage);
         stage?.Hide();
         gameStateManager.StartGame();
 
@@ -92,5 +94,26 @@ public class GameStartSetupManager : MonoBehaviour
         {
             monsterManager = FindFirstObjectByType<MonsterManager>();
         }
+
+        if (inGameTopSlider == null)
+        {
+            inGameTopSlider = FindFirstObjectByType<InGameTopSlider>();
+        }
+    }
+
+    void RefreshInGameTopSlider(StageScript stage)
+    {
+        if (inGameTopSlider == null)
+        {
+            inGameTopSlider = FindFirstObjectByType<InGameTopSlider>();
+        }
+
+        if (inGameTopSlider == null)
+        {
+            return;
+        }
+
+        inGameTopSlider.ApplyStage(stage);
+        inGameTopSlider.Refresh();
     }
 }

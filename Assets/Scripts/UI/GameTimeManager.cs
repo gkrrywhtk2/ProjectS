@@ -10,6 +10,10 @@ public class GameTimeManager : MonoBehaviour
     private int lastDisplayedSecond = -1;
     private bool isRunning;
 
+    public float ElapsedSeconds => elapsedSeconds;
+    public int ElapsedTotalSeconds => Mathf.FloorToInt(elapsedSeconds);
+    public string FormattedElapsedTime => FormatTime(ElapsedTotalSeconds);
+
     private void Awake()
     {
         CacheReferences();
@@ -73,9 +77,15 @@ public class GameTimeManager : MonoBehaviour
 
         lastDisplayedSecond = totalSeconds;
 
+        timeText.text = FormatTime(totalSeconds);
+    }
+
+    public static string FormatTime(int totalSeconds)
+    {
+        totalSeconds = Mathf.Max(0, totalSeconds);
         int minutes = totalSeconds / 60;
         int seconds = totalSeconds % 60;
-        timeText.text = $"{minutes:00}:{seconds:00}";
+        return $"{minutes:00}:{seconds:00}";
     }
 
     private void CacheReferences()

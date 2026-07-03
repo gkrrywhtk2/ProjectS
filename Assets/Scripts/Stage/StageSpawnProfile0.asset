@@ -12,6 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d547bfe046bc48ea8d2d4ceaf7d8be73, type: 3}
   m_Name: StageSpawnProfile0
   m_EditorClassIdentifier: Assembly-CSharp::StageSpawnProfile
+  stageName:
+    tableKey: Stage
+    key: stage.1.name
+    arguments: []
   spawnWindowSeconds: 5
   minSpawnCount: 1
   maxSpawnCount: 1

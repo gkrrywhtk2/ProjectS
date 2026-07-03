@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 public class HeroInGameLevel : MonoBehaviour
 {
-    const int MinLevel = 0;
+    const int MinLevel = 1;
     const int MaxLevel = 20;
     const float DefaultMaxExp = 100f;
 
@@ -33,6 +33,13 @@ public class HeroInGameLevel : MonoBehaviour
     private readonly List<Coroutine> delayedExpCoroutines = new();
 
     public event Action<int> LevelUp;
+    public event Action PresentationChanged;
+
+    public int CurrentLevel => nowLevel;
+    public float CurrentExp => nowExp;
+    public float RequiredExpForCurrentLevel => maxExp;
+    public float ExpProgress01 => IsMaxLevel() ? 1f : maxExp > 0f ? Mathf.Clamp01(nowExp / maxExp) : 0f;
+    public bool IsWaitingForLevelUpChoice => isWaitingForLevelUpChoice;
 
     private void Awake()
     {
@@ -225,6 +232,7 @@ public class HeroInGameLevel : MonoBehaviour
     {
         RefreshSlider();
         RefreshLevelText();
+        PresentationChanged?.Invoke();
     }
 
     private void RefreshSlider()
@@ -236,7 +244,7 @@ public class HeroInGameLevel : MonoBehaviour
 
         ingameLevelSlider.minValue = 0f;
         ingameLevelSlider.maxValue = 1f;
-        ingameLevelSlider.value = IsMaxLevel() ? ingameLevelSlider.maxValue : maxExp > 0f ? Mathf.Clamp01(nowExp / maxExp) : 0f;
+        ingameLevelSlider.value = ExpProgress01;
     }
 
     private float GetRequiredExpForNextLevel()
@@ -248,7 +256,7 @@ public class HeroInGameLevel : MonoBehaviour
             return DefaultMaxExp;
         }
 
-        int tableIndex = Mathf.Clamp(nowLevel, 0, requiredExpByLevel.Length - 1);
+        int tableIndex = Mathf.Clamp(nowLevel - MinLevel, 0, requiredExpByLevel.Length - 1);
         return Mathf.Max(1f, requiredExpByLevel[tableIndex]);
     }
 
@@ -273,7 +281,7 @@ public class HeroInGameLevel : MonoBehaviour
             return;
         }
 
-        nowLevelText.text = $"{nowLevel} / {MaxLevel}";
+        nowLevelText.text = $"Lv{nowLevel} / Lv{MaxLevel}";
     }
     private bool IsMaxLevel()
     {
