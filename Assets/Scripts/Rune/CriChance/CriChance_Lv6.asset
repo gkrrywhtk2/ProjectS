@@ -15,6 +15,14 @@ MonoBehaviour:
   runeId: 101106
   runeName: CriChance
   description: CriChance + 30%
+  localizedName:
+    tableKey: Rune
+    key: rune.1011.name
+    arguments: []
+  localizedDescription:
+    tableKey: Rune
+    key: rune.1011.description
+    arguments: []
   grade: 6
   icon_64: {fileID: 21300000, guid: 96cef5cc954764b0eb2f2a95502a78c7, type: 3}
   icon_128: {fileID: 21300000, guid: 47b2a02a27c134879a2f15c839b8c771, type: 3}

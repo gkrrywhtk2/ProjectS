@@ -15,6 +15,30 @@ MonoBehaviour:
   m_GroupName: Localization-String-Tables-English (en)
   m_GUID: 000c92b6be7b64d06bace5313e9c6e81
   m_SerializeEntries:
+  - m_GUID: 12667015334d45d5971d85ce3bd03b09
+    m_Address: SkillStat_en
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-en
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 31c9699b5cda4bb49964d97c3e7b98b2
+    m_Address: Rune_en
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-en
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4506ba146f2984299a3ecd50d333f970
+    m_Address: Stat_en
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-en
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 7073ad8e48f64e10a5ac1246f92d6801
+    m_Address: Skill_3_en
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-en
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 70880e30459d24b558244638035dddef
     m_Address: Skill_2_en
     m_ReadOnly: 1
@@ -27,44 +51,14 @@ MonoBehaviour:
     m_SerializedLabels:
     - Locale-en
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: efe57e54ea3e949a481a6804a2220f79
-    m_Address: Skill_0_en
-    m_ReadOnly: 1
-    m_SerializedLabels:
-    - Locale-en
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 12667015334d45d5971d85ce3bd03b09
-    m_Address: SkillStat_en
-    m_ReadOnly: 1
-    m_SerializedLabels:
-    - Locale-en
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 7073ad8e48f64e10a5ac1246f92d6801
-    m_Address: Skill_3_en
-    m_ReadOnly: 1
-    m_SerializedLabels:
-    - Locale-en
-    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 77d7a7e6426c4dbab2ad9e4e78b8f6d1
     m_Address: Skill_4_en
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-en
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: f5548ec6285944dc8fa55bdf1bc386c8
-    m_Address: Skill_5_en
-    m_ReadOnly: 1
-    m_SerializedLabels:
-    - Locale-en
-    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 962504360ac4493899cc7576edc87ba6
     m_Address: Skill_6_en
-    m_ReadOnly: 1
-    m_SerializedLabels:
-    - Locale-en
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: c7376f074c8a4ef791fa82a8df740f8f
-    m_Address: Skill_7_en
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-en
@@ -77,6 +71,24 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: af5c2f9ad6774a49ae8534b833b3a944
     m_Address: Stage_en
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-en
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c7376f074c8a4ef791fa82a8df740f8f
+    m_Address: Skill_7_en
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-en
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: efe57e54ea3e949a481a6804a2220f79
+    m_Address: Skill_0_en
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-en
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f5548ec6285944dc8fa55bdf1bc386c8
+    m_Address: Skill_5_en
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-en

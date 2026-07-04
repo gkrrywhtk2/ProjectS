@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5be51871efa6c3e4eae1703925c8f5ac, type: 3}
+  m_Name: Rune
+  m_EditorClassIdentifier: Unity.Localization.Editor::UnityEditor.Localization.StringTableCollection
+  m_SharedTableData: {fileID: 11400000, guid: c44f0d0aaf7d435c9833a1d15e79ea19, type: 2}
+  m_Tables:
+  - {fileID: 11400000, guid: 9dcd7b03fb65479b954e940221be4c26, type: 2}
+  - {fileID: 11400000, guid: 31c9699b5cda4bb49964d97c3e7b98b2, type: 2}
+  - {fileID: 11400000, guid: 4a0a33a0b821408b96836b5bd6ee1265, type: 2}
+  m_Extensions: []
+  m_Group: String Table
+  references:
+    version: 2
+    RefIds: []

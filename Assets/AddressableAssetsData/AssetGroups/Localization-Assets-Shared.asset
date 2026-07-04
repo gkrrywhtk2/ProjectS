@@ -15,23 +15,23 @@ MonoBehaviour:
   m_GroupName: Localization-Assets-Shared
   m_GUID: 1064b1bd821114b0db0be26313825dbf
   m_SerializeEntries:
-  - m_GUID: 8239b8ad5744c41e3a614e2030b63084
-    m_Address: Assets/_Locale/Tables/Skill_2 Shared Data.asset
+  - m_GUID: c44f0d0aaf7d435c9833a1d15e79ea19
+    m_Address: Assets/_Locale/Tables/Rune Shared Data.asset
     m_ReadOnly: 1
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 935431a2128c24bb4b25088b6abb90a6
-    m_Address: Assets/_Locale/Skill Shared Data.asset
+  - m_GUID: 23a1397d11ce4b969022428208f42eb9
+    m_Address: Assets/_Locale/Tables/Skill_5 Shared Data.asset
     m_ReadOnly: 1
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: c967301d7d13e46a49ee0cfddcefcdf3
-    m_Address: Assets/_Locale/Tables/Skill_1 Shared Data.asset
+  - m_GUID: 2c8fd52b0eb84d7f8a9c23e4b51607ad
+    m_Address: Assets/_Locale/Tables/Stage Shared Data.asset
     m_ReadOnly: 1
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 5f897cd0b7c84125a2bc2fbc90f6a715
-    m_Address: Assets/_Locale/Tables/SkillStat Shared Data.asset
+  - m_GUID: 3290cddf295074ec7b0a6013c5170b63
+    m_Address: Assets/_Locale/Tables/Stat Shared Data.asset
     m_ReadOnly: 1
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -45,8 +45,13 @@ MonoBehaviour:
     m_ReadOnly: 1
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 23a1397d11ce4b969022428208f42eb9
-    m_Address: Assets/_Locale/Tables/Skill_5 Shared Data.asset
+  - m_GUID: 5f897cd0b7c84125a2bc2fbc90f6a715
+    m_Address: Assets/_Locale/Tables/SkillStat Shared Data.asset
+    m_ReadOnly: 1
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8239b8ad5744c41e3a614e2030b63084
+    m_Address: Assets/_Locale/Tables/Skill_2 Shared Data.asset
     m_ReadOnly: 1
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -55,8 +60,8 @@ MonoBehaviour:
     m_ReadOnly: 1
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: ac1c202f2f9e4f2c8471ba8a253ef6d1
-    m_Address: Assets/_Locale/Tables/Skill_7 Shared Data.asset
+  - m_GUID: 935431a2128c24bb4b25088b6abb90a6
+    m_Address: Assets/_Locale/Skill Shared Data.asset
     m_ReadOnly: 1
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -65,8 +70,13 @@ MonoBehaviour:
     m_ReadOnly: 1
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 2c8fd52b0eb84d7f8a9c23e4b51607ad
-    m_Address: Assets/_Locale/Tables/Stage Shared Data.asset
+  - m_GUID: ac1c202f2f9e4f2c8471ba8a253ef6d1
+    m_Address: Assets/_Locale/Tables/Skill_7 Shared Data.asset
+    m_ReadOnly: 1
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c967301d7d13e46a49ee0cfddcefcdf3
+    m_Address: Assets/_Locale/Tables/Skill_1 Shared Data.asset
     m_ReadOnly: 1
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0

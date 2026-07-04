@@ -96,9 +96,9 @@ public class RuneSlot_HeroDetail : MonoBehaviour
             return null;
         }
 
-        if (runeData.Icon_Ori != null)
+        if (runeData.Icon_512 != null)
         {
-            return runeData.Icon_Ori;
+            return runeData.Icon_512;
         }
 
         if (runeData.Icon_128 != null)
@@ -116,6 +116,6 @@ public class RuneSlot_HeroDetail : MonoBehaviour
             return runeData.Icon_256;
         }
 
-        return runeData.Icon_512;
+        return runeData.Icon_Ori;
     }
 }

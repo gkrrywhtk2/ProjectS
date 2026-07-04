@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using UnityEngine.Localization.Settings;
 using UnityEngine;
 
 public enum RuneGrade
@@ -48,6 +49,8 @@ public class RuneData : ScriptableObject
     [SerializeField] private string runeName;
     [TextArea]
     [SerializeField] private string description;
+    [SerializeField] private TraitLocalizationEntry localizedName;
+    [SerializeField] private TraitLocalizationEntry localizedDescription;
 
     [Header("Grade")]
     [SerializeField] private RuneGrade grade;
@@ -66,8 +69,10 @@ public class RuneData : ScriptableObject
     [SerializeField, Min(0)] private int sellPrice;
 
     public string RuneId => runeId;
-    public string RuneName => runeName;
-    public string Description => description;
+    public string RuneName => GetLocalizedString(localizedName, runeName);
+    public string Description => GetLocalizedString(localizedDescription, description);
+    public TraitLocalizationEntry LocalizedName => localizedName;
+    public TraitLocalizationEntry LocalizedDescription => localizedDescription;
     public RuneGrade Grade => grade;
     public Sprite Icon_64 => icon_64;
     public Sprite Icon_128 => icon_128;
@@ -84,6 +89,24 @@ public class RuneData : ScriptableObject
         if (effects == null)
         {
             effects = new List<RuneEffect>();
+        }
+    }
+
+    static string GetLocalizedString(TraitLocalizationEntry entry, string fallback)
+    {
+        if (string.IsNullOrWhiteSpace(entry.TableKey) || string.IsNullOrWhiteSpace(entry.Key))
+        {
+            return fallback;
+        }
+
+        try
+        {
+            string localized = LocalizationSettings.StringDatabase.GetLocalizedString(entry.TableKey, entry.Key);
+            return string.IsNullOrEmpty(localized) ? fallback : localized;
+        }
+        catch (Exception)
+        {
+            return fallback;
         }
     }
 }

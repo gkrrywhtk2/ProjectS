@@ -15,6 +15,14 @@ MonoBehaviour:
   runeId: 100101
   runeName: ATK
   description: Attack+5
+  localizedName:
+    tableKey: Rune
+    key: rune.1001.name
+    arguments: []
+  localizedDescription:
+    tableKey: Rune
+    key: rune.1001.description
+    arguments: []
   grade: 1
   icon_64: {fileID: 21300000, guid: 08cdf27115b9a47f49bc38797551b19a, type: 3}
   icon_128: {fileID: 21300000, guid: a31272850cf1b4c2ab0104acac003487, type: 3}

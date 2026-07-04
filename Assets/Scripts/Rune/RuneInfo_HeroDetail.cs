@@ -1,4 +1,5 @@
 using TMPro;
+using UnityEngine.Localization.Settings;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -17,6 +18,17 @@ public class RuneInfo_HeroDetail : MonoBehaviour
     void Awake()
     {
         EnsureRuneManager();
+    }
+
+    void OnEnable()
+    {
+        LocalizationSettings.SelectedLocaleChanged += HandleLocaleChanged;
+        Refresh();
+    }
+
+    void OnDisable()
+    {
+        LocalizationSettings.SelectedLocaleChanged -= HandleLocaleChanged;
     }
 
     public void Refresh()
@@ -104,37 +116,28 @@ public class RuneInfo_HeroDetail : MonoBehaviour
             return;
         }
 
-        string names = string.Empty;
+        string description = runeData.Description;
         string values = string.Empty;
 
         foreach (RuneEffect effect in runeData.Effects)
         {
-            if (!string.IsNullOrEmpty(names))
+            if (!string.IsNullOrEmpty(values))
             {
-                names += "\n";
                 values += "\n";
             }
 
-            names += GetEffectName(effect);
             values += GetEffectValueText(effect);
         }
 
         if (runeEffect_Text != null)
         {
-            runeEffect_Text.text = names;
+            runeEffect_Text.text = description;
         }
 
         if (runeEffectValue_Text != null)
         {
             runeEffectValue_Text.text = values;
         }
-    }
-
-    string GetEffectName(RuneEffect effect)
-    {
-        return effect.EffectType == RuneEffectType.SkillDamagePercent && effect.SkillId > 0
-            ? $"{effect.EffectType} ({effect.SkillId})"
-            : effect.EffectType.ToString();
     }
 
     string GetEffectValueText(RuneEffect effect)
@@ -146,7 +149,9 @@ public class RuneInfo_HeroDetail : MonoBehaviour
                 return $"x{effect.Value:0.##}";
             case RuneEffectType.AttackPercent:
             case RuneEffectType.AttackSpeedPercent:
+            case RuneEffectType.CriticalChanceFlat:
             case RuneEffectType.CriticalChancePercent:
+            case RuneEffectType.CriticalDamageFlat:
             case RuneEffectType.CriticalDamagePercent:
             case RuneEffectType.AllSkillDamagePercent:
             case RuneEffectType.SkillDamagePercent:
@@ -207,5 +212,10 @@ public class RuneInfo_HeroDetail : MonoBehaviour
         {
             runeManager = FindFirstObjectByType<RuneManager>();
         }
+    }
+
+    void HandleLocaleChanged(UnityEngine.Localization.Locale locale)
+    {
+        Refresh();
     }
 }

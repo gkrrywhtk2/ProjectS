@@ -1,4 +1,5 @@
 using TMPro;
+using UnityEngine.Localization.Settings;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -18,14 +19,34 @@ public class RuneFusion_Popup : MonoBehaviour
     public TMP_Text waiting_Text;
     public GameObject Ingredients_Objects;
 
+    RuneData currentTargetRuneData;
+    RuneData currentNextRuneData;
+    RuneManager currentRuneManager;
+
+    void OnEnable()
+    {
+        LocalizationSettings.SelectedLocaleChanged += HandleLocaleChanged;
+    }
+
+    void OnDisable()
+    {
+        LocalizationSettings.SelectedLocaleChanged -= HandleLocaleChanged;
+    }
+
     public void RefreshWaiting()
     {
+        currentTargetRuneData = null;
+        currentNextRuneData = null;
+        currentRuneManager = null;
         SetModeObjects(true);
         ClearIngredientInfo();
     }
 
     public void RefreshIngredients(RuneData targetRuneData, RuneData nextRuneData, RuneManager runeManager)
     {
+        currentTargetRuneData = targetRuneData;
+        currentNextRuneData = nextRuneData;
+        currentRuneManager = runeManager;
         SetModeObjects(false);
 
         if (targetRuneData == null)
@@ -94,7 +115,7 @@ public class RuneFusion_Popup : MonoBehaviour
 
     void SetEffectTexts(RuneData targetRuneData, RuneData nextRuneData)
     {
-        string effectNames = string.Empty;
+        string description = targetRuneData != null ? targetRuneData.Description : string.Empty;
         string beforeValues = string.Empty;
         string nextValues = string.Empty;
 
@@ -104,21 +125,19 @@ public class RuneFusion_Popup : MonoBehaviour
             RuneEffect targetEffect = targetRuneData.Effects[index];
             RuneEffect? nextEffect = GetMatchingNextEffect(nextRuneData, targetEffect, index);
 
-            if (!string.IsNullOrEmpty(effectNames))
+            if (!string.IsNullOrEmpty(beforeValues))
             {
-                effectNames += "\n";
                 beforeValues += "\n";
                 nextValues += "\n";
             }
 
-            effectNames += GetEffectName(targetEffect);
             beforeValues += GetEffectValueText(targetEffect);
             nextValues += nextEffect.HasValue ? GetEffectValueText(nextEffect.Value) : "-";
         }
 
         if (runeEffectName_Text != null)
         {
-            runeEffectName_Text.text = effectNames;
+            runeEffectName_Text.text = description;
         }
 
         if (runeEffectValueBefore_Text != null)
@@ -155,13 +174,6 @@ public class RuneFusion_Popup : MonoBehaviour
         return null;
     }
 
-    string GetEffectName(RuneEffect effect)
-    {
-        return effect.EffectType == RuneEffectType.SkillDamagePercent && effect.SkillId > 0
-            ? $"{effect.EffectType} ({effect.SkillId})"
-            : effect.EffectType.ToString();
-    }
-
     string GetEffectValueText(RuneEffect effect)
     {
         switch (effect.EffectType)
@@ -171,7 +183,9 @@ public class RuneFusion_Popup : MonoBehaviour
                 return $"x{effect.Value:0.##}";
             case RuneEffectType.AttackPercent:
             case RuneEffectType.AttackSpeedPercent:
+            case RuneEffectType.CriticalChanceFlat:
             case RuneEffectType.CriticalChancePercent:
+            case RuneEffectType.CriticalDamageFlat:
             case RuneEffectType.CriticalDamagePercent:
             case RuneEffectType.AllSkillDamagePercent:
             case RuneEffectType.SkillDamagePercent:
@@ -197,5 +211,15 @@ public class RuneFusion_Popup : MonoBehaviour
             targetImage.enabled = false;
             targetImage.gameObject.SetActive(false);
         }
+    }
+
+    void HandleLocaleChanged(UnityEngine.Localization.Locale locale)
+    {
+        if (currentTargetRuneData == null)
+        {
+            return;
+        }
+
+        RefreshIngredients(currentTargetRuneData, currentNextRuneData, currentRuneManager);
     }
 }
