@@ -95,6 +95,18 @@ public class Box_Health : MonoBehaviour
         SetHealth(nowHealth + amount);
     }
 
+    [ContextMenu("Kill For Test")]
+    public void KillForTest()
+    {
+        if (isDead)
+        {
+            return;
+        }
+
+        SetHealth(0f);
+        Die();
+    }
+
     private void SetHealth(float value)
     {
         float previousHealth = nowHealth;
