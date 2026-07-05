@@ -35,6 +35,9 @@ public class ResultRewardGrantService : MonoBehaviour
             case RewardItemType.Gold:
                 GrantGold(stack.Count);
                 break;
+            case RewardItemType.Energe:
+                GrantEnerge(stack.Count);
+                break;
             default:
                 Debug.LogWarning($"[ResultRewardGrantService] Unsupported reward type: {stack.Item.ItemType}", this);
                 break;
@@ -50,6 +53,17 @@ public class ResultRewardGrantService : MonoBehaviour
         }
 
         currencyManager.AddGold(count);
+    }
+
+    private void GrantEnerge(int count)
+    {
+        if (currencyManager == null)
+        {
+            Debug.LogWarning("[ResultRewardGrantService] CurrencyManager reference is missing.", this);
+            return;
+        }
+
+        currencyManager.AddEnerge(count);
     }
 
     private void CacheReferences()

@@ -2,7 +2,8 @@ using UnityEngine;
 
 public enum RewardItemType
 {
-    Gold
+    Gold,
+    Energe
 }
 
 public enum RewardFrameColorPreset

@@ -6581,7 +6581,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4196955124826115358, guid: eb00172f1c7764f06804c6fa97b558fb, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -300
+      value: -157
       objectReference: {fileID: 0}
     - target: {fileID: 4196955124826115358, guid: eb00172f1c7764f06804c6fa97b558fb, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -17177,7 +17177,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0.5}
   m_AnchorMax: {x: 0, y: 0.5}
-  m_AnchoredPosition: {x: -117.400024, y: -14.200001}
+  m_AnchoredPosition: {x: -148, y: -14.200001}
   m_SizeDelta: {x: 1164, y: 129.88}
   m_Pivot: {x: 0, y: 0.5}
 --- !u!114 &647243004
@@ -17200,7 +17200,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: LV.3
+  m_text: 20/20
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 7137805b022d44869b12d93cb388c588, type: 2}
   m_sharedMaterial: {fileID: 8527393934874279224, guid: 7137805b022d44869b12d93cb388c588, type: 2}
@@ -41268,7 +41268,7 @@ MonoBehaviour:
   skillTraitUpgradeManager: {fileID: 1708837825}
   heroManager: {fileID: 605444419}
   gameStateManager: {fileID: 1673826501}
-  gameTimeManager: {fileID: 2468024680246802468}
+  gameTimeManager: {fileID: 5167202478649911529}
   heroInGameLevel: {fileID: 54107887}
   globalStat: {fileID: 605444422}
   lobbyRoots:
@@ -51891,6 +51891,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 0}
     - target: {fileID: 5061638427442196155, guid: 23daa449451104dfe9602a85590d6045, type: 3}
+      propertyPath: m_Interactable
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5061638427442196155, guid: 23daa449451104dfe9602a85590d6045, type: 3}
       propertyPath: m_TargetGraphic
       value: 
       objectReference: {fileID: 0}
@@ -51920,7 +51924,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5061638427442196156, guid: 23daa449451104dfe9602a85590d6045, type: 3}
       propertyPath: m_SizeDelta.x
-      value: -270
+      value: -300
       objectReference: {fileID: 0}
     - target: {fileID: 5061638427442196156, guid: 23daa449451104dfe9602a85590d6045, type: 3}
       propertyPath: m_SizeDelta.y
@@ -51956,7 +51960,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5061638427442196156, guid: 23daa449451104dfe9602a85590d6045, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 115
+      value: 130
       objectReference: {fileID: 0}
     - target: {fileID: 5061638427442196156, guid: 23daa449451104dfe9602a85590d6045, type: 3}
       propertyPath: m_AnchoredPosition.y
@@ -75810,10 +75814,12 @@ MonoBehaviour:
   itemFrameRoot: {fileID: 3116007131124024776}
   itemFramePrefab: {fileID: 435305623535741144, guid: 77bc18fda887442bcb69dcee34af773f, type: 3}
   grantRewardsOnShow: 0
+  rewardTextOjbect: {fileID: 1415824019927568000}
   resultIconPlayTrigger: Play
   itemFrameShowTrigger: Play
-  itemFrameRevealIntervalSeconds: 0.08
+  itemFrameRevealIntervalSeconds: 0.5
   useUnscaledAnimatorTime: 1
+  firstItemFrameRevealDelaySeconds: 0.5
 --- !u!114 &1415824018413187939
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -136778,7 +136784,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: -100}
+  m_AnchoredPosition: {x: 0, y: -253}
   m_SizeDelta: {x: -100, y: 120}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!1 &5167202478649911527
@@ -136818,7 +136824,7 @@ MonoBehaviour:
   game_Timer: {fileID: 5167202478626921933}
   exp_Slider: {fileID: 1990575509}
   heroInGameLevel: {fileID: 54107887}
-  gameTimeManager: {fileID: 2468024680246802468}
+  gameTimeManager: {fileID: 5167202478649911529}
 --- !u!114 &5167202478649911529
 MonoBehaviour:
   m_ObjectHideFlags: 0

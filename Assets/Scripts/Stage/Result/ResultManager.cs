@@ -16,11 +16,12 @@ public class ResultManager : MonoBehaviour
     [SerializeField] private Transform itemFrameRoot;
     [SerializeField] private ItemFrameData itemFramePrefab;
     [SerializeField] private bool grantRewardsOnShow;
+    public GameObject rewardTextOjbect;
 
     [Header("Animation")]
     [SerializeField] private string resultIconPlayTrigger = "Play";
     [SerializeField] private string itemFrameShowTrigger = "Play";
-    [SerializeField, Min(0f)] private float itemFrameRevealIntervalSeconds = 0.08f;
+    [SerializeField, Min(0f)] private float itemFrameRevealIntervalSeconds = 0.5f;
     [SerializeField] private bool useUnscaledAnimatorTime = true;
 
     readonly List<ItemFrameData> rewardFrames = new();
@@ -164,10 +165,21 @@ public class ResultManager : MonoBehaviour
             frame.Bind(pendingRewards[i]);
             rewardFrames.Add(frame);
         }
+          rewardTextOjbect.gameObject.SetActive(false);
     }
+    public void ShowRewardText()
+    {
+         rewardTextOjbect.gameObject.SetActive(true);
+    }
+    [SerializeField, Min(0f)] private float firstItemFrameRevealDelaySeconds = 0.5f;
 
     private IEnumerator ShowRewardFramesRoutine()
     {
+       
+        if (firstItemFrameRevealDelaySeconds > 0f)
+        {
+            yield return new WaitForSecondsRealtime(firstItemFrameRevealDelaySeconds);
+        }
         for (int i = 0; i < rewardFrames.Count; i++)
         {
             ItemFrameData frame = rewardFrames[i];

@@ -21,6 +21,10 @@ public class ResultRewardAnimationEventRelay : MonoBehaviour
 
         resultManager.ShowRewardFramesFromAnimationEvent();
     }
+    public void ShowRewardTextObject()
+    {
+        resultManager.ShowRewardText();
+    }
 
     private void CacheReferences()
     {

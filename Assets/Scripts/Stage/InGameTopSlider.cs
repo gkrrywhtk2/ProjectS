@@ -108,7 +108,7 @@ public class InGameTopSlider : MonoBehaviour
 
         if (lv != null)
         {
-            lv.text = $"Lv{heroInGameLevel.CurrentLevel}";
+            lv.text = $"{heroInGameLevel.CurrentLevel - 1}/20";
         }
 
         if (exp_Slider != null)

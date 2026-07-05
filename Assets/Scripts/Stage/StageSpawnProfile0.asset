@@ -307,7 +307,7 @@ MonoBehaviour:
   maxSpawnCountBonus: 30
   baseMonsterHealthPlus: 200
   healthIncreaseIntervalSeconds: 30
-  baseHealthIncreasePercentPerInterval: 10
+  baseHealthIncreasePercentPerInterval: 20
   monsters:
   - monsterData: {fileID: 11400000, guid: 31c457c5809cf46ee92100f461f1c42d, type: 2}
     unlockTimeSeconds: 0

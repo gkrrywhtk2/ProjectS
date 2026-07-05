@@ -17,6 +17,9 @@ MonoBehaviour:
   - item: {fileID: 11400000, guid: d268708b0e9b454da98be67a4607a83e, type: 2}
     baseCount: 10
     countPerMinute: 5
+  - item: {fileID: 11400000, guid: ab2b030d571b43ee8167e6269ef0486a, type: 2}
+    baseCount: 1
+    countPerMinute: 0
   survivalTimeTiers: []
   clearRewards: []
   giveUpRewards: []
