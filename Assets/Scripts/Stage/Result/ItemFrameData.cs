@@ -11,6 +11,15 @@ public class ItemFrameData : MonoBehaviour
     public Image itemIcon;
     public TMP_Text count;
 
+    [SerializeField] private ItemReward_Popup itemRewardPopup;
+
+    RewardItemData currentRewardItem;
+
+    public void SetItemRewardPopup(ItemReward_Popup popup)
+    {
+        itemRewardPopup = popup;
+    }
+
     public void Bind(RewardItemStack reward)
     {
         Bind(reward.Item, reward.Count);
@@ -24,14 +33,30 @@ public class ItemFrameData : MonoBehaviour
             return;
         }
 
-        ApplyColor(bg, rewardItem.Bg);
-        ApplyColor(_light, rewardItem.Light);
-        ApplyColor(border, rewardItem.Border);
-        ApplySprite(itemIcon, rewardItem.Icon);
+        currentRewardItem = rewardItem;
+        ApplyVisual(rewardItem);
 
         if (count != null)
         {
             count.text = Mathf.Max(0, rewardCount).ToString();
+            count.gameObject.SetActive(true);
+        }
+    }
+
+    public void BindIconOnly(RewardItemData rewardItem)
+    {
+        if (rewardItem == null)
+        {
+            return;
+        }
+
+        currentRewardItem = rewardItem;
+        ApplyVisual(rewardItem);
+
+        if (count != null)
+        {
+            count.text = string.Empty;
+            count.gameObject.SetActive(false);
         }
     }
 
@@ -60,6 +85,46 @@ public class ItemFrameData : MonoBehaviour
         }
 
         showAnim.Play(0, 0, 0f);
+    }
+
+    void ApplyVisual(RewardItemData rewardItem)
+    {
+        ApplyColor(bg, rewardItem.Bg);
+        ApplyColor(_light, rewardItem.Light);
+        ApplyColor(border, rewardItem.Border);
+        ApplySprite(itemIcon, rewardItem.Icon);
+    }
+
+    public void OpenRewardPopup()
+    {
+        CacheItemRewardPopup();
+
+        if (currentRewardItem == null || itemRewardPopup == null)
+        {
+            return;
+        }
+
+        itemRewardPopup.Open(currentRewardItem);
+    }
+
+    void CacheItemRewardPopup()
+    {
+        if (itemRewardPopup != null)
+        {
+            return;
+        }
+
+        ItemReward_Popup[] popups = Resources.FindObjectsOfTypeAll<ItemReward_Popup>();
+        foreach (ItemReward_Popup popup in popups)
+        {
+            if (popup == null || !popup.gameObject.scene.IsValid())
+            {
+                continue;
+            }
+
+            itemRewardPopup = popup;
+            return;
+        }
     }
 
     static void ApplyColor(Image target, Color color)

@@ -14,6 +14,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   itemId: energe
   itemType: 1
+  itemName: Energy
+  description: Resource used to enter stages.
+  localizedName:
+    tableKey: Reward
+    key: reward.energe.name
+    arguments: []
+  localizedDescription:
+    tableKey: Reward
+    key: reward.energe.description
+    arguments: []
   frameColorPreset: 4
   bg: {r: 0, g: 0.7529412, b: 1, a: 1}
   light: {r: 0.20784314, g: 0.9843137, b: 1, a: 1}

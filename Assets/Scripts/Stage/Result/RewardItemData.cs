@@ -1,4 +1,6 @@
+using System;
 using UnityEngine;
+using UnityEngine.Localization.Settings;
 
 public enum RewardItemType
 {
@@ -28,6 +30,13 @@ public class RewardItemData : ScriptableObject
     [SerializeField] private string itemId;
     [SerializeField] private RewardItemType itemType = RewardItemType.Gold;
 
+    [Header("Display")]
+    [SerializeField] private string itemName;
+    [TextArea]
+    [SerializeField] private string description;
+    [SerializeField] private TraitLocalizationEntry localizedName;
+    [SerializeField] private TraitLocalizationEntry localizedDescription;
+
     [Header("Frame Color")]
     [SerializeField] private RewardFrameColorPreset frameColorPreset = RewardFrameColorPreset.OffWhite;
     [SerializeField] private Color bg = new Color(0.94509804f, 0.96862745f, 0.99607843f, 1f);
@@ -39,6 +48,10 @@ public class RewardItemData : ScriptableObject
 
     public string ItemId => itemId;
     public RewardItemType ItemType => itemType;
+    public string ItemName => GetLocalizedString(localizedName, itemName);
+    public string Description => GetLocalizedString(localizedDescription, description);
+    public TraitLocalizationEntry LocalizedName => localizedName;
+    public TraitLocalizationEntry LocalizedDescription => localizedDescription;
     public RewardFrameColorPreset FrameColorPreset => frameColorPreset;
     public Color Bg => bg;
     public Color Light => light;
@@ -109,6 +122,24 @@ public class RewardItemData : ScriptableObject
                 light = Color.white;
                 border = new Color(0.101960786f, 0.105882354f, 0.17254902f, 1f);
                 break;
+        }
+    }
+
+    static string GetLocalizedString(TraitLocalizationEntry entry, string fallback)
+    {
+        if (string.IsNullOrWhiteSpace(entry.TableKey) || string.IsNullOrWhiteSpace(entry.Key))
+        {
+            return fallback;
+        }
+
+        try
+        {
+            string localized = LocalizationSettings.StringDatabase.GetLocalizedString(entry.TableKey, entry.Key);
+            return string.IsNullOrEmpty(localized) ? fallback : localized;
+        }
+        catch (Exception)
+        {
+            return fallback;
         }
     }
 }

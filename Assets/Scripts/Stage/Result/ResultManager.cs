@@ -15,6 +15,7 @@ public class ResultManager : MonoBehaviour
     [SerializeField] private GameTimeManager gameTimeManager;
     [SerializeField] private Transform itemFrameRoot;
     [SerializeField] private ItemFrameData itemFramePrefab;
+    [SerializeField] private ItemReward_Popup itemRewardPopup;
     [SerializeField] private bool grantRewardsOnShow;
     public GameObject rewardTextOjbect;
 
@@ -162,6 +163,7 @@ public class ResultManager : MonoBehaviour
         {
             ItemFrameData frame = Instantiate(itemFramePrefab, parent);
             frame.gameObject.SetActive(false);
+            frame.SetItemRewardPopup(itemRewardPopup);
             frame.Bind(pendingRewards[i]);
             rewardFrames.Add(frame);
         }
