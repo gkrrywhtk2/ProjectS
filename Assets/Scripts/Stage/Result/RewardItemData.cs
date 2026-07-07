@@ -5,7 +5,8 @@ using UnityEngine.Localization.Settings;
 public enum RewardItemType
 {
     Gold,
-    Energe
+    Energe,
+    SkillPiece
 }
 
 public enum RewardFrameColorPreset
@@ -46,6 +47,9 @@ public class RewardItemData : ScriptableObject
     [Header("Icon")]
     [SerializeField] private Sprite icon;
 
+    [Header("Skill Reward")]
+    [SerializeField] private SkillDefinitionSO skillDefinition;
+
     public string ItemId => itemId;
     public RewardItemType ItemType => itemType;
     public string ItemName => GetLocalizedString(localizedName, itemName);
@@ -57,6 +61,7 @@ public class RewardItemData : ScriptableObject
     public Color Light => light;
     public Color Border => border;
     public Sprite Icon => icon;
+    public SkillDefinitionSO SkillDefinition => skillDefinition;
 
     private void OnValidate()
     {

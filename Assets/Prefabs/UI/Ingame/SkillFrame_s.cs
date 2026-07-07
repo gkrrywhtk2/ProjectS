@@ -46,6 +46,33 @@ public class SkillFrame_s : MonoBehaviour
         RefreshRuntimeState();
     }
 
+    public void Refresh(SkillDefinitionSO skillDefinition)
+    {
+        runtimeManager = null;
+
+        if (skillDefinition == null)
+        {
+            SetEmpty();
+            return;
+        }
+
+        SetActiveState(empty, false);
+        SetActiveState(occupied, true);
+
+        if (icon != null)
+        {
+            icon.sprite = skillDefinition.Icon;
+            icon.color = Color.white;
+        }
+
+        if (coolTimeSprite != null)
+        {
+            coolTimeSprite.fillAmount = 0f;
+        }
+
+        SetBorderColor(skillDefinition.IconColor);
+    }
+
     public void RefreshRuntimeState()
     {
         if (runtimeManager == null)

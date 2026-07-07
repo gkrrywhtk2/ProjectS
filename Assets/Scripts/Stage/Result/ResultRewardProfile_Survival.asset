@@ -10,17 +10,25 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2c145120d309442da602461a5fc67422, type: 3}
-  m_Name: ResultRewardProfile_SurvivalGold
+  m_Name: ResultRewardProfile_Survival
   m_EditorClassIdentifier: 
   contentType: 0
   baseRewards:
   - item: {fileID: 11400000, guid: d268708b0e9b454da98be67a4607a83e, type: 2}
     baseCount: 10
     countPerMinute: 5
+    requiredSurvivalTier: 5
+    dropChancePercent: 100
   - item: {fileID: 11400000, guid: ab2b030d571b43ee8167e6269ef0486a, type: 2}
     baseCount: 1
     countPerMinute: 0
-  survivalTimeTiers: []
+    requiredSurvivalTier: 5
+    dropChancePercent: 100
+  - item: {fileID: 11400000, guid: f0c46821f5b842d59365d130fb857e63, type: 2}
+    baseCount: 1
+    countPerMinute: 0
+    requiredSurvivalTier: 5
+    dropChancePercent: 100
   clearRewards: []
   giveUpRewards: []
   defeatRewards: []

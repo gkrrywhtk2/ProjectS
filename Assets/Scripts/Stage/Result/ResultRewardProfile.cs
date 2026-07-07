@@ -8,7 +8,6 @@ public class ResultRewardProfile : ScriptableObject
 {
     [SerializeField] private ResultContentType contentType = ResultContentType.Survival;
     [SerializeField] private RewardEntry[] baseRewards;
-    [SerializeField] private TimeRewardTier[] survivalTimeTiers;
     [SerializeField] private RewardEntry[] clearRewards;
     [SerializeField] private RewardEntry[] giveUpRewards;
     [SerializeField] private RewardEntry[] defeatRewards;
@@ -20,7 +19,6 @@ public class ResultRewardProfile : ScriptableObject
         List<RewardItemStack> rewards = new();
 
         AddRewards(baseRewards, context, rewards);
-        AddTimeTierRewards(context, rewards);
         AddRewards(GetFinishRewards(context), context, rewards);
 
         return rewards;
@@ -34,25 +32,6 @@ public class ResultRewardProfile : ScriptableObject
             ResultFinishReason.GiveUp => giveUpRewards,
             _ => defeatRewards
         };
-    }
-
-    private void AddTimeTierRewards(ResultRewardContext context, List<RewardItemStack> rewards)
-    {
-        if (survivalTimeTiers == null)
-        {
-            return;
-        }
-
-        for (int i = 0; i < survivalTimeTiers.Length; i++)
-        {
-            TimeRewardTier tier = survivalTimeTiers[i];
-            if (tier == null || !tier.Contains(context.SurvivedSeconds))
-            {
-                continue;
-            }
-
-            AddRewards(tier.Rewards, context, rewards);
-        }
     }
 
     private static void AddRewards(

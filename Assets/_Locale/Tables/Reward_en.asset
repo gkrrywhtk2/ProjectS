@@ -34,6 +34,14 @@ MonoBehaviour:
     m_Localized: Resource used to enter stages.
     m_Metadata:
       m_Items: []
+  - m_Id: 65000000000005
+    m_Localized: Shuriken Piece
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000006
+    m_Localized: Used to upgrade Shuriken.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -10,6 +10,7 @@ public class ItemFrameData : MonoBehaviour
     public Image border;
     public Image itemIcon;
     public TMP_Text count;
+    public SkillFrame_s skillframe_s;
 
     [SerializeField] private ItemReward_Popup itemRewardPopup;
 
@@ -92,7 +93,35 @@ public class ItemFrameData : MonoBehaviour
         ApplyColor(bg, rewardItem.Bg);
         ApplyColor(_light, rewardItem.Light);
         ApplyColor(border, rewardItem.Border);
-        ApplySprite(itemIcon, rewardItem.Icon);
+
+        if (rewardItem.ItemType == RewardItemType.SkillPiece && rewardItem.SkillDefinition != null)
+        {
+            ShowSkillIcon(rewardItem.SkillDefinition);
+            return;
+        }
+
+        ShowItemIcon(rewardItem.Icon);
+    }
+
+    void ShowSkillIcon(SkillDefinitionSO skillDefinition)
+    {
+        CacheSkillFrame();
+        SetActiveState(itemIcon, false);
+
+        if (skillframe_s == null)
+        {
+            return;
+        }
+
+        skillframe_s.gameObject.SetActive(true);
+        skillframe_s.Refresh(skillDefinition);
+    }
+
+    void ShowItemIcon(Sprite sprite)
+    {
+        SetActiveState(skillframe_s, false);
+        SetActiveState(itemIcon, true);
+        ApplySprite(itemIcon, sprite);
     }
 
     public void OpenRewardPopup()
@@ -127,6 +156,14 @@ public class ItemFrameData : MonoBehaviour
         }
     }
 
+    void CacheSkillFrame()
+    {
+        if (skillframe_s == null)
+        {
+            skillframe_s = GetComponentInChildren<SkillFrame_s>(true);
+        }
+    }
+
     static void ApplyColor(Image target, Color color)
     {
         if (target == null)
@@ -145,5 +182,13 @@ public class ItemFrameData : MonoBehaviour
         }
 
         target.sprite = sprite;
+    }
+
+    static void SetActiveState(Component target, bool isActive)
+    {
+        if (target != null && target.gameObject.activeSelf != isActive)
+        {
+            target.gameObject.SetActive(isActive);
+        }
     }
 }

@@ -50,10 +50,13 @@ public class ItemReward_Popup : MonoBehaviour
             itemDesc.text = currentItem.Description;
         }
 
-        if (itemframedata != null)
+        if (itemframedata == null)
         {
-            itemframedata.BindIconOnly(currentItem);
+            return;
         }
+
+        itemframedata.gameObject.SetActive(true);
+        itemframedata.BindIconOnly(currentItem);
     }
 
     void HandleLocaleChanged(UnityEngine.Localization.Locale locale)
