@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d94882a8fbd743aa9ea4c8cef649be60, type: 3}
+  m_Name: EpicShopBox
+  m_EditorClassIdentifier: 
+  boxId: epic_shop_box
+  grade: 1
+  displayName: Epic Box
+  description: Epic shop box.
+  icon: {fileID: 0}
+  gemPrice: 300
+  dropPool: {fileID: 11400000, guid: 552b351b277c439686ad686636426ad9, type: 2}

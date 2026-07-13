@@ -7,6 +7,8 @@ public class CurrencyManager : MonoBehaviour
 {
     public int gold;
     public int gem;
+    public int normalKey;
+    public int epicKey;
     public int nowEnerge;
     private const int maxEnerge = 30; // maxEnerge는 고정이지만 nowEnerge가 maxEnerge할수있음!
     public float energerecoveryTime_remained;//에너지 1회복까지 남은 시간
@@ -21,6 +23,8 @@ public class CurrencyManager : MonoBehaviour
 
     int lastNotifiedGold = int.MinValue;
     int lastNotifiedGem = int.MinValue;
+    int lastNotifiedNormalKey = int.MinValue;
+    int lastNotifiedEpicKey = int.MinValue;
     int lastNotifiedEnerge = int.MinValue;
     float lastNotifiedEnergeRecoveryTime = float.MinValue;
     bool hasUnsavedCurrencyChanges;
@@ -29,11 +33,15 @@ public class CurrencyManager : MonoBehaviour
 
     public event Action<int> GoldChanged;
     public event Action<int> GemChanged;
+    public event Action<int> NormalKeyChanged;
+    public event Action<int> EpicKeyChanged;
     public event Action<int, int> EnergeChanged;
     public event Action<float> EnergeRecoveryTimeChanged;
 
     public int Gold => Mathf.Max(0, gold);
     public int Gem => Mathf.Max(0, gem);
+    public int NormalKey => Mathf.Max(0, normalKey);
+    public int EpicKey => Mathf.Max(0, epicKey);
     public int NowEnerge => Mathf.Clamp(nowEnerge, 0, maxEnerge);
     public int MaxEnerge => maxEnerge;
     public float EnergeRecoveryTimeRemained => Mathf.Max(0f, energerecoveryTime_remained);
@@ -151,6 +159,86 @@ public class CurrencyManager : MonoBehaviour
         return true;
     }
 
+    public void SetNormalKey(int value)
+    {
+        int nextNormalKey = Mathf.Max(0, value);
+        if (normalKey == nextNormalKey)
+        {
+            return;
+        }
+
+        normalKey = nextNormalKey;
+        lastNotifiedNormalKey = normalKey;
+        MarkCurrencyDirty();
+        NormalKeyChanged?.Invoke(NormalKey);
+    }
+
+    public void AddNormalKey(int amount)
+    {
+        if (amount == 0)
+        {
+            return;
+        }
+
+        SetNormalKey(normalKey + amount);
+    }
+
+    public bool TrySpendNormalKey(int amount)
+    {
+        if (amount <= 0)
+        {
+            return true;
+        }
+
+        if (NormalKey < amount)
+        {
+            return false;
+        }
+
+        SetNormalKey(NormalKey - amount);
+        return true;
+    }
+
+    public void SetEpicKey(int value)
+    {
+        int nextEpicKey = Mathf.Max(0, value);
+        if (epicKey == nextEpicKey)
+        {
+            return;
+        }
+
+        epicKey = nextEpicKey;
+        lastNotifiedEpicKey = epicKey;
+        MarkCurrencyDirty();
+        EpicKeyChanged?.Invoke(EpicKey);
+    }
+
+    public void AddEpicKey(int amount)
+    {
+        if (amount == 0)
+        {
+            return;
+        }
+
+        SetEpicKey(epicKey + amount);
+    }
+
+    public bool TrySpendEpicKey(int amount)
+    {
+        if (amount <= 0)
+        {
+            return true;
+        }
+
+        if (EpicKey < amount)
+        {
+            return false;
+        }
+
+        SetEpicKey(EpicKey - amount);
+        return true;
+    }
+
     public void SetEnerge(int value)
     {
         int nextEnerge = Mathf.Clamp(value, 0, maxEnerge);
@@ -263,11 +351,15 @@ public class CurrencyManager : MonoBehaviour
     {
         lastNotifiedGold = Gold;
         lastNotifiedGem = Gem;
+        lastNotifiedNormalKey = NormalKey;
+        lastNotifiedEpicKey = EpicKey;
         lastNotifiedEnerge = NowEnerge;
         lastNotifiedEnergeRecoveryTime = EnergeRecoveryTimeRemained;
 
         GoldChanged?.Invoke(Gold);
         GemChanged?.Invoke(Gem);
+        NormalKeyChanged?.Invoke(NormalKey);
+        EpicKeyChanged?.Invoke(EpicKey);
         EnergeChanged?.Invoke(NowEnerge, MaxEnerge);
         EnergeRecoveryTimeChanged?.Invoke(EnergeRecoveryTimeRemained);
     }
@@ -289,6 +381,20 @@ public class CurrencyManager : MonoBehaviour
             lastNotifiedGem = Gem;
             MarkCurrencyDirty();
             GemChanged?.Invoke(Gem);
+        }
+
+        if (lastNotifiedNormalKey != NormalKey)
+        {
+            lastNotifiedNormalKey = NormalKey;
+            MarkCurrencyDirty();
+            NormalKeyChanged?.Invoke(NormalKey);
+        }
+
+        if (lastNotifiedEpicKey != EpicKey)
+        {
+            lastNotifiedEpicKey = EpicKey;
+            MarkCurrencyDirty();
+            EpicKeyChanged?.Invoke(EpicKey);
         }
 
         if (lastNotifiedEnerge != NowEnerge)
@@ -315,6 +421,8 @@ public class CurrencyManager : MonoBehaviour
 
         gold = data.gold;
         gem = data.gem;
+        normalKey = data.normalKey;
+        epicKey = data.epicKey;
         nowEnerge = data.nowEnerge;
         energerecoveryTime_remained = data.energeRecoveryTimeRemained;
         ApplyOfflineEnergeRecovery(data.lastUpdatedUnixTime);
@@ -329,6 +437,8 @@ public class CurrencyManager : MonoBehaviour
             schemaVersion = 1,
             gold = Gold,
             gem = Gem,
+            normalKey = NormalKey,
+            epicKey = EpicKey,
             nowEnerge = NowEnerge,
             energeRecoveryTimeRemained = EnergeRecoveryTimeRemained,
             lastUpdatedUnixTime = GetUnixTime()
@@ -383,6 +493,8 @@ public class CurrencyManager : MonoBehaviour
     {
         gold = Mathf.Max(0, gold);
         gem = Mathf.Max(0, gem);
+        normalKey = Mathf.Max(0, normalKey);
+        epicKey = Mathf.Max(0, epicKey);
         nowEnerge = Mathf.Clamp(nowEnerge, 0, maxEnerge);
         energerecoveryTime_remained = Mathf.Max(0f, energerecoveryTime_remained);
     }
