@@ -27,3 +27,11 @@ MonoBehaviour:
     minCount: 10
     maxCount: 10
     weight: 200
+  - item: {fileID: 11400000, guid: f0c46821f5b842d59365d130fb857e63, type: 2}
+    minCount: 10
+    maxCount: 10
+    weight: 200
+  - item: {fileID: 11400000, guid: 975165dd85c04179b99c7d5e7d73154c, type: 2}
+    minCount: 1
+    maxCount: 1
+    weight: 2000

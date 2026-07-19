@@ -6,7 +6,8 @@ public enum RewardItemType
 {
     Gold,
     Energe,
-    SkillPiece
+    SkillPiece,
+    Rune
 }
 
 public enum RewardFrameColorPreset
@@ -50,10 +51,13 @@ public class RewardItemData : ScriptableObject
     [Header("Skill Reward")]
     [SerializeField] private SkillDefinitionSO skillDefinition;
 
+    [Header("Rune Reward")]
+    [SerializeField] private RuneData runeData;
+
     public string ItemId => itemId;
     public RewardItemType ItemType => itemType;
-    public string ItemName => GetLocalizedString(localizedName, itemName);
-    public string Description => GetLocalizedString(localizedDescription, description);
+    public string ItemName => GetDisplayName();
+    public string Description => GetDescription();
     public TraitLocalizationEntry LocalizedName => localizedName;
     public TraitLocalizationEntry LocalizedDescription => localizedDescription;
     public RewardFrameColorPreset FrameColorPreset => frameColorPreset;
@@ -62,6 +66,7 @@ public class RewardItemData : ScriptableObject
     public Color Border => border;
     public Sprite Icon => icon;
     public SkillDefinitionSO SkillDefinition => skillDefinition;
+    public RuneData RuneData => runeData;
 
     private void OnValidate()
     {
@@ -145,6 +150,119 @@ public class RewardItemData : ScriptableObject
         catch (Exception)
         {
             return fallback;
+        }
+    }
+
+    string GetDisplayName()
+    {
+        if (itemType == RewardItemType.Rune && runeData != null)
+        {
+            return GetRuneDisplayName(runeData);
+        }
+
+        return GetLocalizedString(localizedName, itemName);
+    }
+
+    string GetDescription()
+    {
+        if (itemType == RewardItemType.Rune && runeData != null)
+        {
+            return GetRuneDescription(runeData);
+        }
+
+        return GetLocalizedString(localizedDescription, description);
+    }
+
+    static string GetRuneDisplayName(RuneData data)
+    {
+        return data == null
+            ? string.Empty
+            : $"{data.RuneName}  {GetRuneGradeRomanLevel(data.Grade)}";
+    }
+
+    static string GetRuneDescription(RuneData data)
+    {
+        if (data == null)
+        {
+            return string.Empty;
+        }
+
+        string description = data.Description;
+        string values = GetRuneEffectValues(data);
+
+        if (string.IsNullOrEmpty(values))
+        {
+            return description;
+        }
+
+        if (string.IsNullOrEmpty(description))
+        {
+            return values;
+        }
+
+        return $"{description}\n{values}";
+    }
+
+    static string GetRuneEffectValues(RuneData data)
+    {
+        if (data == null || data.Effects == null)
+        {
+            return string.Empty;
+        }
+
+        string values = string.Empty;
+        foreach (RuneEffect effect in data.Effects)
+        {
+            if (!string.IsNullOrEmpty(values))
+            {
+                values += "\n";
+            }
+
+            values += GetRuneEffectValueText(effect);
+        }
+
+        return values;
+    }
+
+    static string GetRuneEffectValueText(RuneEffect effect)
+    {
+        switch (effect.EffectType)
+        {
+            case RuneEffectType.EndGameGoldRewardMultiplier:
+            case RuneEffectType.EndGameExpRewardMultiplier:
+                return $"x{effect.Value:0.##}";
+            case RuneEffectType.AttackPercent:
+            case RuneEffectType.AttackSpeedPercent:
+            case RuneEffectType.CriticalChanceFlat:
+            case RuneEffectType.CriticalChancePercent:
+            case RuneEffectType.CriticalDamageFlat:
+            case RuneEffectType.CriticalDamagePercent:
+            case RuneEffectType.AllSkillDamagePercent:
+            case RuneEffectType.SkillDamagePercent:
+                return $"+{effect.Value:0.##}%";
+            default:
+                return $"+{effect.Value:0.##}";
+        }
+    }
+
+    static string GetRuneGradeRomanLevel(RuneGrade grade)
+    {
+        switch (grade)
+        {
+            case RuneGrade.Grade1:
+                return "I";
+            case RuneGrade.Grade2:
+                return "II";
+            case RuneGrade.Grade3:
+                return "III";
+            case RuneGrade.Grade4:
+                return "IV";
+            case RuneGrade.Grade5:
+                return "V";
+            case RuneGrade.Grade6:
+                return "VI";
+            default:
+                return "I";
         }
     }
 }

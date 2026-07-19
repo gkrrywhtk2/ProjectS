@@ -40095,8 +40095,8 @@ MonoBehaviour:
   heroRuneEquipData:
   - heroId: hero_shuri
     equippedRunes:
-    - ownedRuneId: 
-      runeData: {fileID: 0}
+    - ownedRuneId: 32f005f0ea6c42979dbf018e55573fef
+      runeData: {fileID: 11400000, guid: 27d36ce6844ed4f618f52603dbbad871, type: 2}
     - ownedRuneId: 
       runeData: {fileID: 0}
     - ownedRuneId: 
@@ -77769,7 +77769,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2267194928503187439, guid: 29daf693945794b4e8a3182c79f93b10, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6214139969314797382, guid: 29daf693945794b4e8a3182c79f93b10, type: 3}
       propertyPath: m_LocalScale.x
@@ -98615,6 +98615,7 @@ MonoBehaviour:
   gameDataSaveManager: {fileID: 0}
   skillManager: {fileID: 0}
   skillProgressManager: {fileID: 0}
+  runeManager: {fileID: 0}
 --- !u!222 &1415824018751476968
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -181044,7 +181045,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8783248936569396682, guid: bee7b1d9d7532440aa94463bdbf5e683, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -73.679886
+      value: -73.67987
       objectReference: {fileID: 0}
     - target: {fileID: 8783248936569396682, guid: bee7b1d9d7532440aa94463bdbf5e683, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x

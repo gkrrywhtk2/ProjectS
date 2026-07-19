@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a17665f1671d4954b198ea03e2cd5cda, type: 3}
+  m_Name: RewardItem_Rune_ATK_Lv2
+  m_EditorClassIdentifier: 
+  itemId: rune_100102
+  itemType: 3
+  itemName: ATK Rune Lv2
+  description: Attack rune reward.
+  localizedName:
+    tableKey: 
+    key: 
+    arguments: []
+  localizedDescription:
+    tableKey: 
+    key: 
+    arguments: []
+  frameColorPreset: 8
+  bg: {r: 0.7372549, g: 0.5764706, b: 1, a: 1}
+  light: {r: 0.8627451, g: 0.9647059, b: 0.99215686, a: 1}
+  border: {r: 0.7372549, g: 0.5764706, b: 1, a: 1}
+  icon: {fileID: 0}
+  skillDefinition: {fileID: 0}
+  runeData: {fileID: 11400000, guid: 240399f006d824e8b9da34e1f267d8e3, type: 2}

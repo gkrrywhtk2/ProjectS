@@ -7,6 +7,7 @@ public class ResultRewardGrantService : MonoBehaviour
     [SerializeField] private GameDataSaveManager gameDataSaveManager;
     [SerializeField] private SkillManager skillManager;
     [SerializeField] private SkillProgressManager skillProgressManager;
+    [SerializeField] private RuneManager runeManager;
 
     public void Grant(IReadOnlyList<RewardItemStack> rewards)
     {
@@ -42,6 +43,9 @@ public class ResultRewardGrantService : MonoBehaviour
                 break;
             case RewardItemType.SkillPiece:
                 GrantSkillPiece(stack.Item, stack.Count);
+                break;
+            case RewardItemType.Rune:
+                GrantRune(stack.Item, stack.Count);
                 break;
             default:
                 Debug.LogWarning($"[ResultRewardGrantService] Unsupported reward type: {stack.Item.ItemType}", this);
@@ -91,6 +95,36 @@ public class ResultRewardGrantService : MonoBehaviour
             count);
     }
 
+    private void GrantRune(RewardItemData item, int count)
+    {
+        if (item == null || item.RuneData == null)
+        {
+            Debug.LogWarning("[ResultRewardGrantService] Rune reward is missing RuneData.", this);
+            return;
+        }
+
+        if (runeManager == null)
+        {
+            Debug.LogWarning("[ResultRewardGrantService] RuneManager reference is missing.", this);
+            return;
+        }
+
+        int grantedCount = 0;
+        for (int i = 0; i < count; i++)
+        {
+            if (runeManager.TryAddRuneToInventory(item.RuneData))
+            {
+                grantedCount++;
+            }
+        }
+
+        int overflowCount = count - grantedCount;
+        if (overflowCount > 0)
+        {
+            Debug.LogWarning($"[ResultRewardGrantService] Rune inventory is full. RuneId: {item.RuneData.RuneId}, OverflowCount: {overflowCount}. Mailbox fallback is not implemented yet.", this);
+        }
+    }
+
     private IEnumerable<SkillDefinitionSO> GetSkillDefinitionsForReward(RewardItemData item)
     {
         if (skillManager != null)
@@ -127,6 +161,11 @@ public class ResultRewardGrantService : MonoBehaviour
         {
             GameObject managerObject = new GameObject(nameof(SkillProgressManager));
             skillProgressManager = managerObject.AddComponent<SkillProgressManager>();
+        }
+
+        if (runeManager == null)
+        {
+            runeManager = FindFirstObjectByType<RuneManager>();
         }
     }
 }

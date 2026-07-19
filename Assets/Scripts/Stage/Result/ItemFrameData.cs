@@ -100,6 +100,12 @@ public class ItemFrameData : MonoBehaviour
             return;
         }
 
+        if (rewardItem.ItemType == RewardItemType.Rune && rewardItem.RuneData != null)
+        {
+            ShowItemIcon(GetRuneIcon(rewardItem.RuneData));
+            return;
+        }
+
         ShowItemIcon(rewardItem.Icon);
     }
 
@@ -182,6 +188,36 @@ public class ItemFrameData : MonoBehaviour
         }
 
         target.sprite = sprite;
+    }
+
+    static Sprite GetRuneIcon(RuneData runeData)
+    {
+        if (runeData == null)
+        {
+            return null;
+        }
+
+        if (runeData.Icon_128 != null)
+        {
+            return runeData.Icon_128;
+        }
+
+        if (runeData.Icon_Ori != null)
+        {
+            return runeData.Icon_Ori;
+        }
+
+        if (runeData.Icon_64 != null)
+        {
+            return runeData.Icon_64;
+        }
+
+        if (runeData.Icon_256 != null)
+        {
+            return runeData.Icon_256;
+        }
+
+        return runeData.Icon_512;
     }
 
     static void SetActiveState(Component target, bool isActive)
