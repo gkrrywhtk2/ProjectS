@@ -30,6 +30,7 @@ public class HeroHomeController : MonoBehaviour
     readonly List<HeroHome_HeroCard> spawnedCards = new();
     [SerializeField, FormerlySerializedAs("HeroDetail_UI")] private GameObject heroDetailRoot;
     [SerializeField] private HeroDetail heroDetail;
+    GameObject detailReturnRoot;
 
     private void Awake()
     {
@@ -78,16 +79,55 @@ public class HeroHomeController : MonoBehaviour
             progressByHeroId.TryGetValue(heroData.HeroId, out HeroProgressData progressData);
 
             HeroHome_HeroCard card = Instantiate(heroCardPrefab, heroCardRoot);
-            card.Init(heroData, progressData, GetMaxExp(progressData), maxHeroLevel, OpenHeroDetail);
+            card.Init(heroData, progressData, GetMaxExp(progressData), maxHeroLevel, OpenHeroDetailFromHeroHome);
             spawnedCards.Add(card);
         }
     }
 
     public void OpenHeroDetail(string heroId)
     {
+        OpenHeroDetail(heroId, null, true);
+    }
+
+    public void OpenHeroDetailFromHomeBasic(string heroId, GameObject returnRoot)
+    {
+        OpenHeroDetail(heroId, returnRoot, true);
+    }
+
+    public void CloseHeroDetail()
+    {
+        if (heroDetailRoot != null)
+        {
+            heroDetailRoot.SetActive(false);
+        }
+
+        if (detailReturnRoot != null)
+        {
+            detailReturnRoot.SetActive(true);
+            detailReturnRoot = null;
+        }
+    }
+
+    private void OpenHeroDetailFromHeroHome(string heroId)
+    {
+        OpenHeroDetail(heroId, null, true);
+    }
+
+    private void RefreshOpenHeroDetail(string heroId)
+    {
+        OpenHeroDetail(heroId, null, false);
+    }
+
+    private void OpenHeroDetail(string heroId, GameObject returnRoot, bool updateReturnRoot)
+    {
         if (!TryCreateHeroDetailViewData(heroId, out HeroDetailViewData viewData))
         {
             return;
+        }
+
+        if (updateReturnRoot)
+        {
+            detailReturnRoot = returnRoot;
         }
 
         CacheHeroDetail();
@@ -276,7 +316,7 @@ public class HeroHomeController : MonoBehaviour
         }
 
         RefreshHeroCards();
-        OpenHeroDetail(heroId);
+        RefreshOpenHeroDetail(heroId);
     }
 
     private void UpgradeHeroFromDetail(string heroId)
@@ -287,7 +327,7 @@ public class HeroHomeController : MonoBehaviour
         }
 
         RefreshHeroCards();
-        OpenHeroDetail(heroId);
+        RefreshOpenHeroDetail(heroId);
     }
 
     private void PurchaseHeroFromDetail(string heroId)
@@ -298,7 +338,7 @@ public class HeroHomeController : MonoBehaviour
         }
 
         RefreshHeroCards();
-        OpenHeroDetail(heroId);
+        RefreshOpenHeroDetail(heroId);
     }
 
     public void UnequipHero(string heroId)
@@ -439,12 +479,13 @@ public class HeroHomeController : MonoBehaviour
             return false;
         }
 
-        HeroData heroData = FindHeroData(heroDataCollection, heroId);
-        if (heroData == null)
+        int heroIndex = FindHeroIndex(heroDataCollection, heroId);
+        if (heroIndex < 0)
         {
             return false;
         }
 
+        HeroData heroData = heroDataCollection[heroIndex];
         UserHeroCollectionData userHeroCollectionData = heroProgressManager.EnsureLoaded(heroDataCollection);
         Dictionary<string, HeroProgressData> progressByHeroId = BuildProgressLookup(userHeroCollectionData);
         progressByHeroId.TryGetValue(heroId, out HeroProgressData progressData);
@@ -466,6 +507,7 @@ public class HeroHomeController : MonoBehaviour
         viewData = new HeroDetailViewData
         {
             heroId = heroData.HeroId,
+            heroIndex = heroIndex,
             displayName = string.IsNullOrWhiteSpace(heroData.HeroId) ? heroData.name : heroData.HeroId,
             characterImage = heroData.CardImage,
             isOwned = progressData != null && progressData.isOwned,
@@ -532,6 +574,30 @@ public class HeroHomeController : MonoBehaviour
         }
 
         return null;
+    }
+
+    private static int FindHeroIndex(HeroData[] heroDataCollection, string heroId)
+    {
+        if (heroDataCollection == null || string.IsNullOrWhiteSpace(heroId))
+        {
+            return -1;
+        }
+
+        for (int i = 0; i < heroDataCollection.Length; i++)
+        {
+            HeroData heroData = heroDataCollection[i];
+            if (heroData == null)
+            {
+                continue;
+            }
+
+            if (string.Equals(heroData.HeroId, heroId, System.StringComparison.Ordinal))
+            {
+                return i;
+            }
+        }
+
+        return -1;
     }
 
     private int GetUpgradeGoldCost(HeroData.Rank rank, int level)

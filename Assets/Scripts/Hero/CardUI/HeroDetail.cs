@@ -4,10 +4,12 @@ using UnityEngine.Localization;
 using UnityEngine.Localization.Settings;
 using UnityEngine;
 using UnityEngine.UI;
+using Spine.Unity;
 
 public class HeroDetail : MonoBehaviour
 {
-    public Image charecter;
+    public SkeletonAnimation[] skeletonAnimations;
+    //public Image charecter;
     public Image rankLabel;
     public TMP_Text rankLabel_Text;
     public Sprite[] rankLabels;//0 noraml 1 rare 2 epic 3legend 4 mythic
@@ -149,17 +151,39 @@ public class HeroDetail : MonoBehaviour
         ApplyProgress(viewData);
         ApplyProgressColors(viewData);
         ApplySelectionButtons(viewData);
+        RefreshSelectedHeroAnimation(viewData.heroIndex);
         RefreshRuneSlots(viewData);
         HideSkillInfo();
     }
 
+    private void RefreshSelectedHeroAnimation(int heroIndex)
+    {
+        if (skeletonAnimations == null)
+        {
+            return;
+        }
+
+        for (int i = 0; i < skeletonAnimations.Length; i++)
+        {
+            SkeletonAnimation skeletonAnimation = skeletonAnimations[i];
+            if (skeletonAnimation == null)
+            {
+                continue;
+            }
+
+            skeletonAnimation.gameObject.SetActive(i == heroIndex);
+        }
+    }
+
     private void ApplyImages(HeroDetailViewData viewData)
     {
-        if (charecter != null && viewData.characterImage != null)
-        {
-            charecter.sprite = viewData.characterImage;
-            charecter.SetNativeSize();
-        }
+        // if (charecter != null && viewData.characterImage != null)
+        // {
+        //     charecter.sprite = viewData.characterImage;
+        //     charecter.SetNativeSize();
+        // }
+
+        
 
         if (rankLabel != null)
         {

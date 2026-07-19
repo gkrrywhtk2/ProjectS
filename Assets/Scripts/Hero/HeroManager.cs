@@ -8,6 +8,7 @@ public class HeroManager : MonoBehaviour
     [SerializeField] private Animator targetAnimator;
     [SerializeField] private SkillManager skillManager;
     [SerializeField] private HeroProgressManager heroProgressManager;
+    [SerializeField] private Home_HeroIdleAnim homeHeroIdleAnim;
     [SerializeField] private bool applyOnAwake = true;
 
     public HeroData[] HeroDataSO => heroDataSO;
@@ -45,6 +46,11 @@ public class HeroManager : MonoBehaviour
         {
             heroProgressManager = FindFirstObjectByType<HeroProgressManager>();
         }
+
+        if (homeHeroIdleAnim == null)
+        {
+            homeHeroIdleAnim = FindFirstObjectByType<Home_HeroIdleAnim>(FindObjectsInactive.Include);
+        }
     }
 
     private void OnValidate()
@@ -72,6 +78,11 @@ public class HeroManager : MonoBehaviour
         if (heroProgressManager == null)
         {
             heroProgressManager = FindFirstObjectByType<HeroProgressManager>();
+        }
+
+        if (homeHeroIdleAnim == null)
+        {
+            homeHeroIdleAnim = FindFirstObjectByType<Home_HeroIdleAnim>(FindObjectsInactive.Include);
         }
 
         if (!Application.isPlaying)
@@ -172,6 +183,7 @@ public class HeroManager : MonoBehaviour
 
         ApplyStartingSkills(selectedHeroData);
         ApplyHeroVisual(selectedHeroData);
+        ApplyHomeHeroIdleAnimation();
     }
 
     private void ApplyStartingSkills(HeroData heroData)
@@ -197,6 +209,16 @@ public class HeroManager : MonoBehaviour
         }
 
         targetAnimator.runtimeAnimatorController = heroData.AnimatorController;
+    }
+
+    private void ApplyHomeHeroIdleAnimation()
+    {
+        if (homeHeroIdleAnim == null)
+        {
+            homeHeroIdleAnim = FindFirstObjectByType<Home_HeroIdleAnim>(FindObjectsInactive.Include);
+        }
+
+        homeHeroIdleAnim?.RefreshSelectedHero(selectedHeroIndex);
     }
 
     private void ApplySavedSelectedHeroIndex()
