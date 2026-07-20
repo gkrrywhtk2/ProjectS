@@ -8,12 +8,15 @@ public class SkillPage : MonoBehaviour
     [SerializeField] private SkillManager skillManager;
     [SerializeField] private SkillProgressManager skillProgressManager;
     [SerializeField] private CurrencyManager currencyManager;
+    [SerializeField] private GlobalStat globalStat;
     [SerializeField, Min(0)] private int fallbackUpgradeGoldCost = 100;
     [SerializeField, Min(1)] private int fallbackMaxLevel = 10;
     [SerializeField] private SkillFrame skillFramePrefab;
     [SerializeField] private Transform content;
     [SerializeField] private GameObject skillInfoUI;
     [SerializeField] private SkillInfo skillInfo;
+    public GlobalStatPopup globalStatPopup;
+    public TMP_Text globalATK_value;
 
     readonly List<SkillDefinitionSO> skillDefinitions = new();
     readonly List<SkillFrame> skillFrames = new();
@@ -81,6 +84,9 @@ public class SkillPage : MonoBehaviour
                 upgradeGoldCost,
                 maxLevel));
         }
+
+        RefreshGlobalAttackValue();
+        globalStatPopup?.Refresh();
     }
 
     void EnsureFrameCount(int requiredCount)
@@ -115,6 +121,20 @@ public class SkillPage : MonoBehaviour
             skillInfo.SetUpgradeRequestedHandler(OpenLevelUpCheckUI);
             skillInfo.Refresh(viewData);
         }
+    }
+
+    public void OpenGlobalStatPopup()
+    {
+        CacheReferences();
+
+        if (globalStatPopup == null)
+        {
+            Debug.LogWarning("[SkillPage] GlobalStatPopup reference is missing.", this);
+            return;
+        }
+
+        globalStatPopup.gameObject.SetActive(true);
+        globalStatPopup.Refresh();
     }
 
     void OpenLevelUpCheckUI(SkillFrameViewData viewData)
@@ -341,6 +361,18 @@ public class SkillPage : MonoBehaviour
         skillProgressManager = managerObject.AddComponent<SkillProgressManager>();
     }
 
+    void RefreshGlobalAttackValue()
+    {
+        if (globalATK_value == null)
+        {
+            return;
+        }
+
+        CacheGlobalStat();
+        float attackPower = globalStat != null ? globalStat.AttackPower : 0f;
+        globalATK_value.text = "+" + FormatStatNumber(attackPower);
+    }
+
     void CacheReferences()
     {
         if (skillManager == null)
@@ -358,6 +390,8 @@ public class SkillPage : MonoBehaviour
             currencyManager = FindFirstObjectByType<CurrencyManager>();
         }
 
+        CacheGlobalStat();
+
         if (content == null)
         {
             content = transform;
@@ -373,7 +407,20 @@ public class SkillPage : MonoBehaviour
             }
         }
 
+        if (globalStatPopup == null)
+        {
+            globalStatPopup = FindFirstObjectByType<GlobalStatPopup>(FindObjectsInactive.Include);
+        }
+
         CacheSkillInfo();
+    }
+
+    void CacheGlobalStat()
+    {
+        if (globalStat == null)
+        {
+            globalStat = FindFirstObjectByType<GlobalStat>();
+        }
     }
 
     void CacheSkillInfo()
@@ -398,5 +445,12 @@ public class SkillPage : MonoBehaviour
         }
 
         return startTransform != null ? startTransform.gameObject : null;
+    }
+
+    static string FormatStatNumber(float value)
+    {
+        return Mathf.Approximately(value, Mathf.Round(value))
+            ? Mathf.RoundToInt(value).ToString()
+            : value.ToString("F1");
     }
 }
