@@ -49,6 +49,7 @@ public class SkillFrame : MonoBehaviour
         int exp = Mathf.Max(0, progressData.exp);
         bool isMaxLevel = level >= Mathf.Max(1, viewData.MaxLevel);
         bool canUpgrade = progressData.isOwned && !isMaxLevel && exp >= requiredExp;
+        float sliderValue = isMaxLevel ? 1f : Mathf.Clamp01((float)exp / requiredExp);
 
         if (lv_Text != null)
         {
@@ -65,7 +66,14 @@ public class SkillFrame : MonoBehaviour
         {
             slider.minValue = 0f;
             slider.maxValue = 1f;
-            slider.value = isMaxLevel ? 1f : Mathf.Clamp01((float)exp / requiredExp);
+            slider.value = sliderValue;
+        }
+
+        if (fill_Slider != null)
+        {
+            fill_Slider.sprite = Mathf.Approximately(sliderValue, 1f)
+                ? fillColor_Green
+                : fillColor_Bule;
         }
 
         if (slider_Text != null)
