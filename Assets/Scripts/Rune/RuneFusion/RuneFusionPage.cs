@@ -33,6 +33,7 @@ public class RuneFusionPage : MonoBehaviour
 
     //
     public RuneFusion_Popup runeFusion_Popup;
+    [SerializeField] private RuneFusion_ResultPage runeFusion_ResultPage;
 
     void Awake()
     {
@@ -72,6 +73,7 @@ public class RuneFusionPage : MonoBehaviour
 
         EnsureReferences();
         BindButtons();
+        runeFusion_ResultPage?.Close();
         ResetSelection();
     }
 
@@ -91,7 +93,7 @@ public class RuneFusionPage : MonoBehaviour
             targetRune.ownedRuneId,
             ingredientRune1.ownedRuneId,
             ingredientRune2.ownedRuneId,
-            out _);
+            out OwnedRuneData resultRune);
 
         if (!didFuse)
         {
@@ -101,6 +103,7 @@ public class RuneFusionPage : MonoBehaviour
 
         ownerRunePage?.RunePageRefresh();
         ResetSelection();
+        runeFusion_ResultPage?.Open(resultRune != null ? resultRune.runeData : null, runeManager);
     }
 
     void ResetSelection()
@@ -324,6 +327,16 @@ public class RuneFusionPage : MonoBehaviour
         if (runeFusion_Popup == null)
         {
             runeFusion_Popup = GetComponentInChildren<RuneFusion_Popup>(true);
+        }
+
+        if (runeFusion_ResultPage == null)
+        {
+            runeFusion_ResultPage = GetComponentInChildren<RuneFusion_ResultPage>(true);
+        }
+
+        if (runeFusion_ResultPage == null)
+        {
+            runeFusion_ResultPage = FindFirstObjectByType<RuneFusion_ResultPage>(FindObjectsInactive.Include);
         }
     }
 
