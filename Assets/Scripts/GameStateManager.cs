@@ -6,7 +6,8 @@ public enum GameState
     Ready = 0,
     Playing = 1,
     Paused = 2,
-    GameOver = 3
+    GameOver = 3,
+    Clear = 4
 }
 
 public class GameStateManager : MonoBehaviour
@@ -22,6 +23,7 @@ public class GameStateManager : MonoBehaviour
     public bool IsPlaying => currentState == GameState.Playing;
     public bool IsPaused => currentState == GameState.Paused;
     public bool IsGameOver => currentState == GameState.GameOver;
+    public bool IsClear => currentState == GameState.Clear;
 
     public event Action<GameState> StateChanged;
 
@@ -70,6 +72,11 @@ public class GameStateManager : MonoBehaviour
         SetState(GameState.GameOver);
     }
 
+    public void ClearGame()
+    {
+        SetState(GameState.Clear);
+    }
+
     public void ResumeGame()
     {
         SetState(currentState == GameState.Paused ? stateBeforePause : GameState.Playing);
@@ -77,7 +84,7 @@ public class GameStateManager : MonoBehaviour
 
     void OnDestroy()
     {
-        if (currentState == GameState.Paused || currentState == GameState.GameOver)
+        if (currentState == GameState.Paused || currentState == GameState.GameOver || currentState == GameState.Clear)
         {
             Time.timeScale = 1f;
         }
@@ -85,7 +92,7 @@ public class GameStateManager : MonoBehaviour
 
     static void ApplyTimeScale(GameState state)
     {
-        Time.timeScale = state == GameState.Paused || state == GameState.GameOver ? 0f : 1f;
+        Time.timeScale = state == GameState.Paused || state == GameState.GameOver || state == GameState.Clear ? 0f : 1f;
     }
 
     void ApplySkillMilestonesForStageStart()

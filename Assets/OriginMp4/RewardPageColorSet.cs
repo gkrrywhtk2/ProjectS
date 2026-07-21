@@ -13,6 +13,15 @@ public class RewardPageColorSet : MonoBehaviour
 
     private Image[] targets;
 
+    private static readonly Color[] StageRewardBlue =
+    {
+        new Color(0.035f, 0.259f, 0.682f, 1f),
+        new Color(0.165f, 0.753f, 1f, 1f),
+        new Color(0.063f, 0.451f, 0.894f, 1f),
+        new Color(0.047f, 0.624f, 1f, 1f),
+        new Color(0.016f, 0.204f, 0.514f, 1f)
+    };
+
     public void Apply(ShopBoxGrade grade)
     {
         ApplyColors(grade == ShopBoxGrade.Epic ? epics : normals);
@@ -26,6 +35,11 @@ public class RewardPageColorSet : MonoBehaviour
     public void ApplyEpic()
     {
         ApplyColors(epics);
+    }
+
+    public void ApplyStageReward()
+    {
+        ApplyColors(StageRewardBlue);
     }
 
     private void ApplyColors(Color[] colors)

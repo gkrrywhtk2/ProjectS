@@ -14,6 +14,7 @@ public class InGameTopSlider : MonoBehaviour
     [SerializeField] private GameTimeManager gameTimeManager;
 
     private StageScript currentStage;
+    private StageSpawnProfile currentStageProfile;
     private int lastDisplayedSecond = -1;
 
     private void Awake()
@@ -43,7 +44,13 @@ public class InGameTopSlider : MonoBehaviour
 
     public void ApplyStage(StageScript stage)
     {
+        ApplyStage(stage, stage != null ? stage.SpawnProfile : null);
+    }
+
+    public void ApplyStage(StageScript stage, StageSpawnProfile stageProfile)
+    {
         currentStage = stage;
+        currentStageProfile = stageProfile;
         RefreshStageName();
     }
 
@@ -72,7 +79,9 @@ public class InGameTopSlider : MonoBehaviour
 
     private string GetStageNameText()
     {
-        StageSpawnProfile spawnProfile = currentStage != null ? currentStage.SpawnProfile : null;
+        StageSpawnProfile spawnProfile = currentStageProfile != null
+            ? currentStageProfile
+            : currentStage != null ? currentStage.SpawnProfile : null;
         if (spawnProfile != null)
         {
             TraitLocalizationEntry stageName = spawnProfile.StageName;

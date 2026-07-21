@@ -7,14 +7,19 @@ public class MonsterManager : MonoBehaviour
     [SerializeField] private MonsterData[] monsterDatas;
     [SerializeField] private MonsterSpawner monsterSpawner;
     [SerializeField] private GameStateManager gameStateManager;
+    [SerializeField] private ResultManager resultManager;
+    [SerializeField] private StageProgressManager stageProgressManager;
+    [SerializeField] private Box_Health heroHealth;
     [SerializeField] private int defaultSpawnMonsterIndex;
     [SerializeField] private float autoSpawnInterval = 5f;
     [SerializeField, Min(0f)] private float minimumProfileSpawnInterval = 0.05f;
+    [SerializeField, Min(0f)] private float clearDelayAfterLastMonsterDeath = 1f;
 
     private Coroutine autoSpawnCoroutine;
     private StageSpawnProfile currentSpawnProfile;
     private float currentProfileElapsedSeconds;
     private int[] stageEventTriggerCounts;
+    private bool currentProfileClearHandled;
 
     public MonsterData[] MonsterDatas => monsterDatas;
 
@@ -24,6 +29,14 @@ public class MonsterManager : MonoBehaviour
         {
             gameStateManager = FindFirstObjectByType<GameStateManager>();
         }
+
+        if (resultManager == null)
+        {
+            resultManager = FindFirstObjectByType<ResultManager>(FindObjectsInactive.Include);
+        }
+
+        EnsureStageProgressManager();
+        EnsureHeroHealth();
     }
 
     private void OnEnable()
@@ -61,6 +74,7 @@ public class MonsterManager : MonoBehaviour
     {
         currentSpawnProfile = profile;
         currentProfileElapsedSeconds = 0f;
+        currentProfileClearHandled = false;
         InitializeStageEventState(profile);
     }
 
@@ -93,9 +107,21 @@ public class MonsterManager : MonoBehaviour
             if (HasUsableSpawnProfile())
             {
                 StageSpawnProfile spawnProfile = currentSpawnProfile;
-                float windowSeconds = spawnProfile.SpawnWindowSeconds;
+                float windowSeconds = GetClampedProfileWindowSeconds(spawnProfile);
+                if (windowSeconds <= 0f)
+                {
+                    yield return WaitForProfileClearRoutine(spawnProfile);
+                    yield break;
+                }
+
                 yield return SpawnProfileWindow(spawnProfile, windowSeconds, currentProfileElapsedSeconds);
                 currentProfileElapsedSeconds += windowSeconds;
+
+                if (ShouldClearCurrentProfile(spawnProfile))
+                {
+                    yield return WaitForProfileClearRoutine(spawnProfile);
+                    yield break;
+                }
             }
             else
             {
@@ -319,6 +345,105 @@ public class MonsterManager : MonoBehaviour
         return currentSpawnProfile != null && (HasUsableRegularSpawns() || HasUsableStageEvents());
     }
 
+    private float GetClampedProfileWindowSeconds(StageSpawnProfile spawnProfile)
+    {
+        float windowSeconds = spawnProfile.SpawnWindowSeconds;
+        if (!spawnProfile.HasClearCondition)
+        {
+            return windowSeconds;
+        }
+
+        float remainingSeconds = spawnProfile.TargetDurationSeconds - currentProfileElapsedSeconds;
+        return Mathf.Min(windowSeconds, Mathf.Max(0f, remainingSeconds));
+    }
+
+    private bool ShouldClearCurrentProfile(StageSpawnProfile spawnProfile)
+    {
+        return spawnProfile != null
+            && spawnProfile.HasClearCondition
+            && currentProfileElapsedSeconds >= spawnProfile.TargetDurationSeconds;
+    }
+
+    private void CompleteCurrentProfileClear(StageSpawnProfile spawnProfile)
+    {
+        if (currentProfileClearHandled || spawnProfile == null || !spawnProfile.HasClearCondition)
+        {
+            return;
+        }
+
+        currentProfileClearHandled = true;
+        autoSpawnCoroutine = null;
+        RecordStageClearProgress(spawnProfile);
+        gameStateManager?.ClearGame();
+        ShowClearResult();
+    }
+
+    private void RecordStageClearProgress(StageSpawnProfile spawnProfile)
+    {
+        EnsureStageProgressManager();
+        EnsureHeroHealth();
+
+        if (stageProgressManager == null || heroHealth == null)
+        {
+            Debug.LogWarning("[MonsterManager] Stage clear progress could not be recorded because StageProgressManager or hero health is missing.", this);
+            return;
+        }
+
+        stageProgressManager.RecordStageClear(spawnProfile, heroHealth.CurrentHealth, heroHealth.MaxHealth);
+    }
+
+    private IEnumerator WaitForProfileClearRoutine(StageSpawnProfile spawnProfile)
+    {
+        if (currentProfileClearHandled || spawnProfile == null || !spawnProfile.HasClearCondition)
+        {
+            yield break;
+        }
+
+        while (gameStateManager == null || gameStateManager.IsPlaying)
+        {
+            if (GetAliveSpawnedMonsterCount() > 0)
+            {
+                yield return null;
+                continue;
+            }
+
+            if (clearDelayAfterLastMonsterDeath > 0f)
+            {
+                yield return new WaitForSeconds(clearDelayAfterLastMonsterDeath);
+            }
+
+            if ((gameStateManager == null || gameStateManager.IsPlaying)
+                && GetAliveSpawnedMonsterCount() <= 0)
+            {
+                CompleteCurrentProfileClear(spawnProfile);
+                yield break;
+            }
+
+            yield return null;
+        }
+    }
+
+    private int GetAliveSpawnedMonsterCount()
+    {
+        return monsterSpawner != null ? monsterSpawner.CountAliveSpawnedMonsters() : 0;
+    }
+
+    private void ShowClearResult()
+    {
+        if (resultManager == null)
+        {
+            resultManager = FindFirstObjectByType<ResultManager>(FindObjectsInactive.Include);
+        }
+
+        if (resultManager == null)
+        {
+            return;
+        }
+
+        resultManager.gameObject.SetActive(true);
+        resultManager.ShowResult(true);
+    }
+
     private bool HasUsableRegularSpawns()
     {
         return HasRegularSpawns(currentSpawnProfile);
@@ -338,6 +463,31 @@ public class MonsterManager : MonoBehaviour
     {
         int eventCount = profile?.Events != null ? profile.Events.Count : 0;
         stageEventTriggerCounts = eventCount > 0 ? new int[eventCount] : null;
+    }
+
+    private void EnsureStageProgressManager()
+    {
+        if (stageProgressManager != null)
+        {
+            return;
+        }
+
+        stageProgressManager = FindFirstObjectByType<StageProgressManager>();
+        if (stageProgressManager == null)
+        {
+            GameObject managerObject = new(nameof(StageProgressManager));
+            stageProgressManager = managerObject.AddComponent<StageProgressManager>();
+        }
+    }
+
+    private void EnsureHeroHealth()
+    {
+        if (heroHealth != null)
+        {
+            return;
+        }
+
+        heroHealth = FindFirstObjectByType<Box_Health>();
     }
 
     private void SpawnDefaultMonster()
@@ -365,6 +515,7 @@ public class MonsterManager : MonoBehaviour
     {
         autoSpawnInterval = Mathf.Max(0f, autoSpawnInterval);
         minimumProfileSpawnInterval = Mathf.Max(0f, minimumProfileSpawnInterval);
+        clearDelayAfterLastMonsterDeath = Mathf.Max(0f, clearDelayAfterLastMonsterDeath);
     }
 
     private void OnDestroy()

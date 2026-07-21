@@ -71,6 +71,28 @@ public class MonsterSpawner : MonoBehaviour
         }
     }
 
+    public int CountAliveSpawnedMonsters()
+    {
+        Transform parent = monsterRoot != null ? monsterRoot : transform;
+        int aliveCount = 0;
+        for (int index = 0; index < parent.childCount; index++)
+        {
+            Transform child = parent.GetChild(index);
+            if (child == null || !child.gameObject.activeInHierarchy)
+            {
+                continue;
+            }
+
+            Monster_Health monsterHealth = child.GetComponentInChildren<Monster_Health>();
+            if (monsterHealth != null && !monsterHealth.IsDead)
+            {
+                aliveCount++;
+            }
+        }
+
+        return aliveCount;
+    }
+
     private GameObject GetOrCreateMonsterInstance(Transform parent)
     {
         for (int index = 0; index < parent.childCount; index++)

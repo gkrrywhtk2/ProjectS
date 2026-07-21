@@ -1,0 +1,188 @@
+using UnityEngine;
+
+public class StageProgressManager : MonoBehaviour
+{
+    public const int RewardBoxCount = 3;
+
+    LocalStageProgressDataStore dataStore;
+    UserStageProgressData cachedData;
+
+    public UserStageProgressData EnsureLoaded()
+    {
+        dataStore ??= new LocalStageProgressDataStore();
+        bool shouldCreateFile = !dataStore.Exists;
+        cachedData ??= dataStore.Load();
+        if (shouldCreateFile)
+        {
+            dataStore.Save(cachedData);
+        }
+
+        return cachedData;
+    }
+
+    public StageLevelProgressData GetProgress(int stageNumber, int stageLevel)
+    {
+        UserStageProgressData data = EnsureLoaded();
+        return FindStage(data, stageNumber, stageLevel);
+    }
+
+    public StageLevelProgressData GetOrCreateProgress(int stageNumber, int stageLevel)
+    {
+        StageLevelProgressData stageProgress = GetOrCreateStage(stageNumber, stageLevel);
+        Save();
+        return stageProgress;
+    }
+
+    public void RecordStageClear(StageSpawnProfile profile, float currentHealth, float maxHealth)
+    {
+        if (profile == null)
+        {
+            Debug.LogWarning("[StageProgressManager] Cannot record clear because stage profile is missing.", this);
+            return;
+        }
+
+        RecordStageClear(profile.StageNumber, profile.StageLevel, currentHealth, maxHealth);
+    }
+
+    public void RecordStageClear(int stageNumber, int stageLevel, float currentHealth, float maxHealth)
+    {
+        StageLevelProgressData stageProgress = GetOrCreateStage(stageNumber, stageLevel);
+        stageProgress.cleared = true;
+
+        float healthRate = maxHealth > 0f ? currentHealth / maxHealth : 0f;
+        UnlockRewardBox(stageProgress, 1, true);
+        UnlockRewardBox(stageProgress, 2, maxHealth > 0f && healthRate >= 0.5f);
+        UnlockRewardBox(stageProgress, 3, maxHealth > 0f && currentHealth == maxHealth);
+
+        Save();
+        Debug.Log($"[StageProgressManager] Recorded clear {stageNumber}-{stageLevel}. HP {currentHealth:0.##}/{maxHealth:0.##}. Box1:{IsRewardBoxUnlocked(stageProgress, 1)}, Box2:{IsRewardBoxUnlocked(stageProgress, 2)}, Box3:{IsRewardBoxUnlocked(stageProgress, 3)}", this);
+    }
+
+    public bool TryClaimRewardBox(int stageNumber, int stageLevel, int boxIndex, out StageRewardBoxProgressData boxProgress)
+    {
+        StageLevelProgressData stageProgress = GetProgress(stageNumber, stageLevel);
+        boxProgress = FindRewardBox(stageProgress, boxIndex);
+        if (boxProgress == null)
+        {
+            Debug.LogWarning($"[StageProgressManager] Reward box progress is missing. Stage {stageNumber}-{stageLevel} Box {boxIndex}", this);
+            return false;
+        }
+
+        if (!boxProgress.unlocked)
+        {
+            Debug.Log($"[StageProgressManager] Reward box is locked. Stage {stageNumber}-{stageLevel} Box {boxIndex}", this);
+            return false;
+        }
+
+        if (boxProgress.claimed)
+        {
+            Debug.Log($"[StageProgressManager] Reward box is already claimed. Stage {stageNumber}-{stageLevel} Box {boxIndex}", this);
+            return false;
+        }
+
+        boxProgress.claimed = true;
+        Save();
+        Debug.Log($"[StageProgressManager] Reward box claimed. Stage {stageNumber}-{stageLevel} Box {boxIndex}", this);
+        return true;
+    }
+
+    public void Save()
+    {
+        dataStore ??= new LocalStageProgressDataStore();
+        dataStore.Save(EnsureLoaded());
+    }
+
+    StageLevelProgressData GetOrCreateStage(int stageNumber, int stageLevel)
+    {
+        UserStageProgressData data = EnsureLoaded();
+        StageLevelProgressData stageProgress = FindStage(data, stageNumber, stageLevel);
+        if (stageProgress != null)
+        {
+            EnsureRewardBoxes(stageProgress);
+            return stageProgress;
+        }
+
+        stageProgress = new StageLevelProgressData
+        {
+            stageNumber = Mathf.Max(1, stageNumber),
+            stageLevel = Mathf.Max(1, stageLevel)
+        };
+        EnsureRewardBoxes(stageProgress);
+        data.stages.Add(stageProgress);
+        return stageProgress;
+    }
+
+    static StageLevelProgressData FindStage(UserStageProgressData data, int stageNumber, int stageLevel)
+    {
+        if (data?.stages == null)
+        {
+            return null;
+        }
+
+        for (int index = 0; index < data.stages.Count; index++)
+        {
+            StageLevelProgressData stage = data.stages[index];
+            if (stage != null && stage.stageNumber == stageNumber && stage.stageLevel == stageLevel)
+            {
+                EnsureRewardBoxes(stage);
+                return stage;
+            }
+        }
+
+        return null;
+    }
+
+    static void EnsureRewardBoxes(StageLevelProgressData stage)
+    {
+        stage.rewardBoxes ??= new();
+        for (int boxIndex = 1; boxIndex <= RewardBoxCount; boxIndex++)
+        {
+            if (FindRewardBox(stage, boxIndex) == null)
+            {
+                stage.rewardBoxes.Add(new StageRewardBoxProgressData
+                {
+                    boxIndex = boxIndex
+                });
+            }
+        }
+    }
+
+    static void UnlockRewardBox(StageLevelProgressData stage, int boxIndex, bool shouldUnlock)
+    {
+        if (!shouldUnlock)
+        {
+            return;
+        }
+
+        StageRewardBoxProgressData box = FindRewardBox(stage, boxIndex);
+        if (box != null)
+        {
+            box.unlocked = true;
+        }
+    }
+
+    public static StageRewardBoxProgressData FindRewardBox(StageLevelProgressData stage, int boxIndex)
+    {
+        if (stage?.rewardBoxes == null)
+        {
+            return null;
+        }
+
+        for (int index = 0; index < stage.rewardBoxes.Count; index++)
+        {
+            StageRewardBoxProgressData box = stage.rewardBoxes[index];
+            if (box != null && box.boxIndex == boxIndex)
+            {
+                return box;
+            }
+        }
+
+        return null;
+    }
+
+    public static bool IsRewardBoxUnlocked(StageLevelProgressData stage, int boxIndex)
+    {
+        StageRewardBoxProgressData box = FindRewardBox(stage, boxIndex);
+        return box != null && box.unlocked;
+    }
+}

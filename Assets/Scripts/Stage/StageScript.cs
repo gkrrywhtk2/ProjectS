@@ -71,7 +71,7 @@ public class StageScript : MonoBehaviour
             return;
         }
 
-        stageManager.StartStage(stageListIndex);
+        stageManager.OpenLevelSelect(stageListIndex);
     }
 
     public void OnClickBackToLobby()

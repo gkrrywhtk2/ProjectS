@@ -12,8 +12,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eca8dcffb95b473d9d58dd5d0a1d9046, type: 3}
   m_Name: MonsterData_1
   m_EditorClassIdentifier: Assembly-CSharp::MonsterData
-  monsterName: b
-  profileImage: {fileID: 0}
+  monsterId: '1'
+  monsterName: "\uC794\uB514 \uC54C"
+  description: "\uBE60\uB978 \uC774\uB3D9 \uC18D\uB3C4, \uD654\uC5FC \uACF5\uACA9\uC5D0 \uC57D\uD558\uB2E4."
+  localizedName:
+    tableKey: Monster
+    key: monster.1.name
+    arguments: []
+  localizedDescription:
+    tableKey: Monster
+    key: monster.1.description
+    arguments: []
+  profileImage: {fileID: 3571680773333596369, guid: 4caf963cdc66740e1991dc1520976f15, type: 3}
   maxHealth: 100
   expReward: 18
   moveSpeedGrade: 1

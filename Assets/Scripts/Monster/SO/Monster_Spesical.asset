@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Monster_Spesical
   m_EditorClassIdentifier: Assembly-CSharp::MonsterData
   monsterName: spical
-  profileImage: {fileID: 0}
+  profileImage: {fileID: 21300000, guid: 8196568e557b8489eb7ace1547874606, type: 3}
   maxHealth: 1000
   expReward: 100
   moveSpeedGrade: 0

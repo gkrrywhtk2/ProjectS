@@ -1,5 +1,7 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Localization.Settings;
 using UnityEngine.Serialization;
 
 [CreateAssetMenu(fileName = "MonsterData", menuName = "ProjectS/Monster/Monster Data")]
@@ -27,7 +29,12 @@ public class MonsterData : ScriptableObject
     }
 
     [Header("Profile")]
+    [SerializeField] private string monsterId;
     [SerializeField] private string monsterName;
+    [TextArea]
+    [SerializeField] private string description;
+    [SerializeField] private TraitLocalizationEntry localizedName;
+    [SerializeField] private TraitLocalizationEntry localizedDescription;
     [SerializeField] private Sprite profileImage;
 
     [Header("Stats")]
@@ -50,7 +57,11 @@ public class MonsterData : ScriptableObject
     [Header("Traits")]
     [SerializeField] private List<MonsterTraitSO> traits = new();
 
-    public string MonsterName => monsterName;
+    public string MonsterId => monsterId;
+    public string MonsterName => GetLocalizedString(localizedName, monsterName);
+    public string Description => GetLocalizedString(localizedDescription, description);
+    public TraitLocalizationEntry LocalizedName => localizedName;
+    public TraitLocalizationEntry LocalizedDescription => localizedDescription;
     public Sprite ProfileImage => profileImage;
     public float MaxHealth => maxHealth;
     public float ExpReward => expReward;
@@ -76,5 +87,23 @@ public class MonsterData : ScriptableObject
         monsterScale.x = Mathf.Max(0.01f, monsterScale.x);
         monsterScale.y = Mathf.Max(0.01f, monsterScale.y);
         monsterScale.z = Mathf.Max(0.01f, monsterScale.z);
+    }
+
+    static string GetLocalizedString(TraitLocalizationEntry entry, string fallback)
+    {
+        if (string.IsNullOrWhiteSpace(entry.TableKey) || string.IsNullOrWhiteSpace(entry.Key))
+        {
+            return fallback;
+        }
+
+        try
+        {
+            string localized = LocalizationSettings.StringDatabase.GetLocalizedString(entry.TableKey, entry.Key);
+            return string.IsNullOrEmpty(localized) ? fallback : localized;
+        }
+        catch (Exception)
+        {
+            return fallback;
+        }
     }
 }

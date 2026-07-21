@@ -1,6 +1,12 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+public enum StagePlayMode
+{
+    Infinite,
+    WaveSurvival
+}
+
 [CreateAssetMenu(
     fileName = "StageSpawnProfile",
     menuName = "ProjectS/Stage/Stage Spawn Profile")]
@@ -8,6 +14,15 @@ public class StageSpawnProfile : ScriptableObject
 {
     [Header("Localization")]
     [SerializeField] private TraitLocalizationEntry stageName;
+
+    [Header("Stage Identity")]
+    [SerializeField, Min(1)] private int stageNumber = 1;
+    [SerializeField, Range(1, 10)] private int stageLevel = 1;
+
+    [Header("Mode")]
+    [SerializeField] private StagePlayMode playMode = StagePlayMode.Infinite;
+    [SerializeField, Min(1)] private int targetWaveCount = 20;
+    [SerializeField, Min(1f)] private float waveDurationSeconds = 30f;
 
     [Header("Spawn Settings")]
     [SerializeField, Min(0.1f)] private float spawnWindowSeconds = 2f;
@@ -22,6 +37,13 @@ public class StageSpawnProfile : ScriptableObject
     [SerializeField] private StageSpawnEvent[] events;
 
     public TraitLocalizationEntry StageName => stageName;
+    public int StageNumber => stageNumber;
+    public int StageLevel => stageLevel;
+    public StagePlayMode PlayMode => playMode;
+    public int TargetWaveCount => targetWaveCount;
+    public float WaveDurationSeconds => waveDurationSeconds;
+    public bool HasClearCondition => playMode == StagePlayMode.WaveSurvival;
+    public float TargetDurationSeconds => HasClearCondition ? targetWaveCount * waveDurationSeconds : 0f;
     public float SpawnWindowSeconds => spawnWindowSeconds;
     public int MinSpawnCount => minSpawnCount;
     public int MaxSpawnCount => maxSpawnCount;
@@ -111,6 +133,10 @@ public class StageSpawnProfile : ScriptableObject
 
     private void OnValidate()
     {
+        stageNumber = Mathf.Max(1, stageNumber);
+        stageLevel = Mathf.Clamp(stageLevel, 1, 10);
+        targetWaveCount = Mathf.Max(1, targetWaveCount);
+        waveDurationSeconds = Mathf.Max(1f, waveDurationSeconds);
         spawnWindowSeconds = Mathf.Max(0.1f, spawnWindowSeconds);
         minSpawnCount = Mathf.Max(0, minSpawnCount);
         maxSpawnCount = Mathf.Max(0, maxSpawnCount);

@@ -1,0 +1,164 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
+public class BoxFrame : MonoBehaviour
+{
+   public Image boxImage;
+   public Image check;
+   public Image redDot;
+   public Sprite closedBox;
+   public Sprite openedBox;
+   [SerializeField] private Button button;
+
+   int stageNumber;
+   int stageLevel;
+   int boxIndex;
+   StageRewardBoxProgressData boxProgress;
+   RewardItemStack[] rewards = System.Array.Empty<RewardItemStack>();
+   StageProgressManager stageProgressManager;
+   ShopBoxManager rewardPagePresenter;
+
+   private void Awake()
+    {
+        BindButton();
+    }
+
+    private void OnEnable()
+    {
+        BindButton();
+    }
+
+   public void Refresh(
+        int stageNumber,
+        int stageLevel,
+        int boxIndex,
+        StageRewardBoxProgressData boxProgress,
+        RewardItemStack[] rewards,
+        StageProgressManager stageProgressManager)
+    {
+        this.stageNumber = Mathf.Max(1, stageNumber);
+        this.stageLevel = Mathf.Max(1, stageLevel);
+        this.boxIndex = Mathf.Max(1, boxIndex);
+        this.boxProgress = boxProgress;
+        this.rewards = rewards ?? System.Array.Empty<RewardItemStack>();
+        this.stageProgressManager = stageProgressManager;
+
+        bool unlocked = IsUnlocked;
+        bool claimed = IsClaimed;
+
+        if (boxImage != null)
+        {
+            boxImage.sprite = claimed ? openedBox : closedBox;
+        }
+
+        SetActive(check, claimed);
+        SetActive(redDot, unlocked && !claimed);
+        Debug.Log($"[BoxFrame] Stage {this.stageNumber}-{this.stageLevel} Box {this.boxIndex}: {(unlocked ? "Unlocked" : "Locked")}, Claimed: {claimed}, RewardCount: {this.rewards.Length}", this);
+    }
+
+    public void Refresh(int boxIndex, StageRewardBoxProgressData boxProgress)
+    {
+        Refresh(1, 1, boxIndex, boxProgress, System.Array.Empty<RewardItemStack>(), null);
+    }
+
+    public void Refresh()
+    {
+        Refresh(1, null);
+    }
+
+    public void OnClickBox()
+    {
+        if (!IsUnlocked)
+        {
+            Debug.Log($"[BoxFrame] Locked. Stage {stageNumber}-{stageLevel} Box {boxIndex}", this);
+            return;
+        }
+
+        if (IsClaimed)
+        {
+            Debug.Log($"[BoxFrame] Already claimed. Stage {stageNumber}-{stageLevel} Box {boxIndex}", this);
+            return;
+        }
+
+        Debug.Log($"[BoxFrame] Claim reward. Stage {stageNumber}-{stageLevel} Box {boxIndex}. Rewards: {BuildRewardLogText()}", this);
+        if (stageProgressManager == null)
+        {
+            Debug.LogWarning($"[BoxFrame] StageProgressManager reference is missing. Stage {stageNumber}-{stageLevel} Box {boxIndex}", this);
+            return;
+        }
+
+        if (stageProgressManager.TryClaimRewardBox(stageNumber, stageLevel, boxIndex, out StageRewardBoxProgressData claimedProgress))
+        {
+            ShowRewardPage();
+            Refresh(stageNumber, stageLevel, boxIndex, claimedProgress, rewards, stageProgressManager);
+        }
+    }
+
+    bool IsUnlocked => boxProgress != null && boxProgress.unlocked;
+    bool IsClaimed => boxProgress != null && boxProgress.claimed;
+
+    static void SetActive(Image image, bool isActive)
+    {
+        if (image != null)
+        {
+            image.gameObject.SetActive(isActive);
+        }
+    }
+
+    void BindButton()
+    {
+        if (button == null)
+        {
+            button = GetComponent<Button>();
+        }
+
+        if (button == null)
+        {
+            return;
+        }
+
+        button.onClick.RemoveListener(OnClickBox);
+        button.onClick.AddListener(OnClickBox);
+    }
+
+    string BuildRewardLogText()
+    {
+        if (rewards == null || rewards.Length == 0)
+        {
+            return "None";
+        }
+
+        List<string> rewardTexts = new();
+        for (int index = 0; index < rewards.Length; index++)
+        {
+            RewardItemStack reward = rewards[index];
+            if (!reward.IsValid)
+            {
+                continue;
+            }
+
+            string itemName = reward.Item != null ? reward.Item.ItemName : "Missing Item";
+            string itemId = reward.Item != null ? reward.Item.ItemId : string.Empty;
+            rewardTexts.Add($"{itemName}({itemId}) x{reward.Count}");
+        }
+
+        return rewardTexts.Count > 0 ? string.Join(", ", rewardTexts) : "None";
+    }
+
+    void ShowRewardPage()
+    {
+        if (rewardPagePresenter == null)
+        {
+            rewardPagePresenter = FindFirstObjectByType<ShopBoxManager>(FindObjectsInactive.Include);
+        }
+
+        if (rewardPagePresenter == null)
+        {
+            Debug.LogWarning($"[BoxFrame] Reward page presenter is missing. Stage {stageNumber}-{stageLevel} Box {boxIndex}", this);
+            return;
+        }
+
+        rewardPagePresenter.ShowStageRewardBoxRewards(rewards);
+    }
+}

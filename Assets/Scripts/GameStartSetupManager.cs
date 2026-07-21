@@ -20,6 +20,11 @@ public class GameStartSetupManager : MonoBehaviour
 
     public void PrepareAndStartStage(StageScript stage)
     {
+        PrepareAndStartStage(stage, stage != null ? stage.SpawnProfile : null);
+    }
+
+    public void PrepareAndStartStage(StageScript stage, StageSpawnProfile spawnProfile)
+    {
         CacheReferences();
 
         if (!CanPrepare())
@@ -38,20 +43,21 @@ public class GameStartSetupManager : MonoBehaviour
         skillManager.ApplyUserProgressOwnership(userSkillData);
         heroManager.ApplySelectedHeroData();
         skillProgressManager.ApplyUnlockedMilestoneEffects(skillDefinitions, skillManager);
-        monsterManager?.ApplyStageSpawnProfile(stage != null ? stage.SpawnProfile : null);
+        monsterManager?.ApplyStageSpawnProfile(spawnProfile);
 
         if (enterPlayModeOnStart)
         {
             gameRuntimeResetter?.EnterPlayMode();
         }
 
-        RefreshInGameTopSlider(stage);
+        RefreshInGameTopSlider(stage, spawnProfile);
         stage?.Hide();
         gameStateManager.StartGame();
 
         if (stage != null)
         {
-            Debug.Log($"[GameStartSetupManager] Prepared and started Stage {stage.StageId}: {stage.StageName}", this);
+            string levelText = spawnProfile != null ? $"-{spawnProfile.StageLevel}" : string.Empty;
+            Debug.Log($"[GameStartSetupManager] Prepared and started Stage {stage.StageId}{levelText}: {stage.StageName}", this);
         }
     }
 
@@ -101,7 +107,7 @@ public class GameStartSetupManager : MonoBehaviour
         }
     }
 
-    void RefreshInGameTopSlider(StageScript stage)
+    void RefreshInGameTopSlider(StageScript stage, StageSpawnProfile spawnProfile)
     {
         if (inGameTopSlider == null)
         {
@@ -113,7 +119,7 @@ public class GameStartSetupManager : MonoBehaviour
             return;
         }
 
-        inGameTopSlider.ApplyStage(stage);
+        inGameTopSlider.ApplyStage(stage, spawnProfile);
         inGameTopSlider.Refresh();
     }
 }

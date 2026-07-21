@@ -117,6 +117,41 @@ public class ShopBoxManager : MonoBehaviour
         FinishBoxAnimation(currentBoxVideoPlayer);
     }
 
+    public void ShowStageRewardBoxRewards(IReadOnlyList<RewardItemStack> rewards)
+    {
+        pendingRewards.Clear();
+        if (rewards != null)
+        {
+            for (int index = 0; index < rewards.Count; index++)
+            {
+                RewardItemStack reward = rewards[index];
+                if (reward.IsValid)
+                {
+                    pendingRewards.Add(reward);
+                }
+            }
+        }
+
+        if (pendingRewards.Count <= 0)
+        {
+            Debug.LogWarning("[ShopBoxManager] Stage reward box has no valid rewards.", this);
+            return;
+        }
+
+        ClearSpawnedRewardFrames();
+        HideBoxAnim(boxAnim);
+        HideBoxAnim(epicBoxAnim);
+        StopHideTapItNowDelay();
+
+        if (rewardPage != null)
+        {
+            rewardPage.ApplyStageReward();
+            rewardPage.gameObject.SetActive(true);
+        }
+
+        ShowPendingRewards();
+    }
+
     private void OpenBox(
         ShopBoxData boxData,
         RawImage targetBoxAnim,

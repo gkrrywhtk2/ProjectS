@@ -16,6 +16,8 @@ MonoBehaviour:
     tableKey: Stage
     key: stage.1.name
     arguments: []
+  stageNumber: 1
+  stageLevel: 1
   spawnWindowSeconds: 5
   minSpawnCount: 1
   maxSpawnCount: 1

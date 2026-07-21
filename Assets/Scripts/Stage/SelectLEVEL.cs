@@ -1,0 +1,446 @@
+using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
+using UnityEngine.Serialization;
+using UnityEngine.UI;
+
+public enum StageDifficultyLevel
+{
+    Normal,
+    Hard,
+    VeryHard
+}
+
+[System.Serializable]
+public class StageDifficultyColorPreset
+{
+    public Color bg = new Color(0.066f, 0.298f, 0.753f, 1f);
+    public Color middle = new Color(0.078f, 0.506f, 0.949f, 1f);
+    public Color top = new Color(0.192f, 0.702f, 1f, 1f);
+    public Color topLight = new Color(0.541f, 0.894f, 1f, 1f);
+    public Color topLine = new Color(0.047f, 0.204f, 0.588f, 1f);
+    public Color label = new Color(0.031f, 0.204f, 0.659f, 1f);
+    public Color labelInner = new Color(0.243f, 0.784f, 1f, 1f);
+}
+
+public class SelectLEVEL : MonoBehaviour
+{
+    [SerializeField] private StageSpawnProfile profile;
+    [FormerlySerializedAs("selectButton")]
+    [SerializeField] private Button startButton;
+    [SerializeField] private Button leftButton;
+    [SerializeField] private Button rightButton;
+
+    public TMP_Text levelName;//LEVEL x
+    public GameObject mobiconparent;
+    public MonsterFrame monsterframe;
+    public Image bg;
+    public Image middle;
+    public Image top;
+    public Image top_light;
+    public Image top_line;
+    public Image label_;
+    public Image label_inner;
+    public TMP_Text defficultyLevel;
+
+    [Header("Difficulty Color Presets")]
+    [SerializeField] private StageDifficultyColorPreset normalColorPreset = new StageDifficultyColorPreset();
+    [SerializeField] private StageDifficultyColorPreset hardColorPreset = new StageDifficultyColorPreset()
+    {
+        bg = new Color(0.294f, 0.075f, 0.659f, 1f),
+        middle = new Color(0.514f, 0.169f, 0.855f, 1f),
+        top = new Color(0.714f, 0.341f, 1f, 1f),
+        topLight = new Color(0.898f, 0.651f, 1f, 1f),
+        topLine = new Color(0.176f, 0.027f, 0.431f, 1f),
+        label = new Color(0.329f, 0.067f, 0.616f, 1f),
+        labelInner = new Color(0.816f, 0.478f, 1f, 1f)
+    };
+    [SerializeField] private StageDifficultyColorPreset veryHardColorPreset = new StageDifficultyColorPreset()
+    {
+        bg = new Color(0.655f, 0.055f, 0.137f, 1f),
+        middle = new Color(0.914f, 0.137f, 0.208f, 1f),
+        top = new Color(1f, 0.298f, 0.341f, 1f),
+        topLight = new Color(1f, 0.604f, 0.604f, 1f),
+        topLine = new Color(0.431f, 0.016f, 0.082f, 1f),
+        label = new Color(0.663f, 0.047f, 0.118f, 1f),
+        labelInner = new Color(1f, 0.361f, 0.404f, 1f)
+    };
+
+    readonly List<MonsterFrame> spawnedMonsterFrames = new();
+    StageManager stageManager;
+    StageProgressManager stageProgressManager;
+    bool selectButtonBound;
+    public BoxFrame[] boxFrames;
+    [SerializeField] private StageRewardBoxTable rewardBoxTable;
+
+    private void Awake()
+    {
+        BindSelectButton();
+    }
+
+    private void OnEnable()
+    {
+        BindSelectButton();
+        Refresh();
+    }
+
+    public void Initialize(StageManager manager, StageSpawnProfile stageProfile)
+    {
+        stageManager = manager;
+        Refresh(stageProfile);
+    }
+
+    public void Refresh()
+    {
+        Refresh(profile);
+    }
+
+    public void Refresh(StageSpawnProfile stageProfile)
+    {
+        profile = stageProfile;
+        RefreshLevelName(stageProfile);
+        RefreshDifficulty(stageProfile);
+        RefreshMonsterFrames(stageProfile);
+        RefreshArrowButtons(stageProfile);
+        RefreshRewardBoxes(stageProfile);
+    }
+
+    public void SetProfile(StageSpawnProfile stageProfile)
+    {
+        Refresh(stageProfile);
+    }
+
+    public void OnClickSelectLevel()
+    {
+        OnClickStartLevel();
+    }
+
+    public void OnClickStartLevel()
+    {
+        if (profile == null)
+        {
+            Debug.LogWarning("[SelectLEVEL] Stage profile is missing.", this);
+            return;
+        }
+
+        if (stageManager == null)
+        {
+            stageManager = FindFirstObjectByType<StageManager>();
+        }
+
+        if (stageManager == null)
+        {
+            Debug.LogWarning("[SelectLEVEL] StageManager reference is missing.", this);
+            return;
+        }
+
+        stageManager.SelectLevel(profile);
+        stageManager.StartSelectedLevel();
+    }
+
+    public void OnClickPreviousLevel()
+    {
+        if (stageManager == null)
+        {
+            stageManager = FindFirstObjectByType<StageManager>();
+        }
+
+        stageManager?.ShowPreviousLevel();
+    }
+
+    public void OnClickNextLevel()
+    {
+        if (stageManager == null)
+        {
+            stageManager = FindFirstObjectByType<StageManager>();
+        }
+
+        stageManager?.ShowNextLevel();
+    }
+
+    void RefreshLevelName(StageSpawnProfile stageProfile)
+    {
+        if (levelName == null)
+        {
+            return;
+        }
+
+        int stageLevel = stageProfile != null ? stageProfile.StageLevel : 1;
+        levelName.text = $"LEVEL {stageLevel}";
+    }
+
+    void RefreshArrowButtons(StageSpawnProfile stageProfile)
+    {
+        int stageLevel = stageProfile != null ? stageProfile.StageLevel : 1;
+        SetButtonActive(leftButton, stageLevel > 1);
+        SetButtonActive(rightButton, stageLevel < 9);
+    }
+
+    void RefreshDifficulty(StageSpawnProfile stageProfile)
+    {
+        StageDifficultyLevel difficulty = GetDifficultyLevel(stageProfile);
+        if (defficultyLevel != null)
+        {
+            defficultyLevel.text = GetDifficultyLabel(difficulty);
+        }
+
+        ApplyDifficultyColorPreset(GetDifficultyColorPreset(difficulty));
+    }
+
+    void RefreshMonsterFrames(StageSpawnProfile stageProfile)
+    {
+        ClearMonsterFrames();
+        if (stageProfile == null || monsterframe == null || mobiconparent == null)
+        {
+            return;
+        }
+
+        List<MonsterData> monsterDatas = BuildMonsterDisplayList(stageProfile);
+        for (int index = 0; index < monsterDatas.Count; index++)
+        {
+            MonsterFrame frame = Instantiate(monsterframe, mobiconparent.transform);
+            frame.gameObject.SetActive(true);
+            frame.Refresh(monsterDatas[index]);
+            spawnedMonsterFrames.Add(frame);
+        }
+    }
+
+    List<MonsterData> BuildMonsterDisplayList(StageSpawnProfile stageProfile)
+    {
+        List<MonsterData> monsterDatas = new();
+        if (stageProfile.Monsters != null)
+        {
+            for (int index = 0; index < stageProfile.Monsters.Count; index++)
+            {
+                StageMonsterEntry monsterEntry = stageProfile.Monsters[index];
+                AddMonsterData(monsterDatas, monsterEntry?.MonsterData);
+            }
+        }
+
+        return monsterDatas;
+    }
+
+    static void AddMonsterData(List<MonsterData> monsterDatas, MonsterData monsterData)
+    {
+        if (monsterData == null || monsterDatas.Contains(monsterData))
+        {
+            return;
+        }
+
+        monsterDatas.Add(monsterData);
+    }
+
+    void ClearMonsterFrames()
+    {
+        for (int index = spawnedMonsterFrames.Count - 1; index >= 0; index--)
+        {
+            MonsterFrame frame = spawnedMonsterFrames[index];
+            if (frame != null)
+            {
+                Destroy(frame.gameObject);
+            }
+        }
+
+        spawnedMonsterFrames.Clear();
+    }
+
+    static StageDifficultyLevel GetDifficultyLevel(StageSpawnProfile stageProfile)
+    {
+        int stageLevel = stageProfile != null ? stageProfile.StageLevel : 1;
+        if (stageLevel <= 3)
+        {
+            return StageDifficultyLevel.Normal;
+        }
+
+        if (stageLevel <= 6)
+        {
+            return StageDifficultyLevel.Hard;
+        }
+
+        return StageDifficultyLevel.VeryHard;
+    }
+
+    static string GetDifficultyLabel(StageDifficultyLevel difficulty)
+    {
+        return difficulty switch
+        {
+            StageDifficultyLevel.Hard => "HARD",
+            StageDifficultyLevel.VeryHard => "VERY HARD",
+            _ => "NORMAL"
+        };
+    }
+
+    StageDifficultyColorPreset GetDifficultyColorPreset(StageDifficultyLevel difficulty)
+    {
+        return difficulty switch
+        {
+            StageDifficultyLevel.Hard => hardColorPreset,
+            StageDifficultyLevel.VeryHard => veryHardColorPreset,
+            _ => normalColorPreset
+        };
+    }
+
+    void ApplyDifficultyColorPreset(StageDifficultyColorPreset preset)
+    {
+        if (preset == null)
+        {
+            return;
+        }
+
+        SetImageColor(bg, preset.bg);
+        SetImageColor(middle, preset.middle);
+        SetImageColor(top, preset.top);
+        SetImageColor(top_light, preset.topLight);
+        SetImageColor(top_line, preset.topLine);
+        SetImageColor(label_, preset.label);
+        SetImageColor(label_inner, preset.labelInner);
+    }
+
+    static void SetImageColor(Image target, Color color)
+    {
+        if (target != null)
+        {
+            target.color = color;
+        }
+    }
+
+    static void SetButtonActive(Button target, bool isActive)
+    {
+        if (target == null)
+        {
+            return;
+        }
+
+        target.interactable = isActive;
+        target.gameObject.SetActive(isActive);
+    }
+
+    void RefreshRewardBoxes(StageSpawnProfile stageProfile)
+    {
+        if (stageProfile == null)
+        {
+            RefreshRewardBoxLogs(null, null);
+            return;
+        }
+
+        EnsureStageProgressManager();
+        StageLevelProgressData stageProgress = stageProgressManager != null
+            ? stageProgressManager.GetOrCreateProgress(stageProfile.StageNumber, stageProfile.StageLevel)
+            : null;
+
+        RefreshRewardBoxLogs(stageProfile, stageProgress);
+    }
+
+    void RefreshRewardBoxLogs(StageSpawnProfile stageProfile, StageLevelProgressData stageProgress)
+    {
+        for (int boxIndex = 1; boxIndex <= StageProgressManager.RewardBoxCount; boxIndex++)
+        {
+            StageRewardBoxProgressData boxProgress = StageProgressManager.FindRewardBox(stageProgress, boxIndex);
+            RewardItemStack[] rewards = GetRewardBoxRewards(stageProfile, boxIndex);
+            BoxFrame boxFrame = GetBoxFrame(boxIndex);
+            if (boxFrame != null)
+            {
+                int stageNumber = stageProfile != null ? stageProfile.StageNumber : 1;
+                int stageLevel = stageProfile != null ? stageProfile.StageLevel : 1;
+                boxFrame.Refresh(stageNumber, stageLevel, boxIndex, boxProgress, rewards, stageProgressManager);
+            }
+            else
+            {
+                bool unlocked = boxProgress != null && boxProgress.unlocked;
+                bool claimed = boxProgress != null && boxProgress.claimed;
+                Debug.Log($"[SelectLEVEL] Box {boxIndex}: {(unlocked ? "Unlocked" : "Locked")}, Claimed: {claimed}, RewardCount: {rewards.Length}", this);
+            }
+        }
+    }
+
+    RewardItemStack[] GetRewardBoxRewards(StageSpawnProfile stageProfile, int boxIndex)
+    {
+        if (rewardBoxTable == null || stageProfile == null)
+        {
+            return System.Array.Empty<RewardItemStack>();
+        }
+
+        return rewardBoxTable.GetRewards(stageProfile.StageNumber, stageProfile.StageLevel, boxIndex);
+    }
+
+    BoxFrame GetBoxFrame(int boxIndex)
+    {
+        int arrayIndex = boxIndex - 1;
+        if (boxFrames == null || arrayIndex < 0 || arrayIndex >= boxFrames.Length)
+        {
+            return null;
+        }
+
+        return boxFrames[arrayIndex];
+    }
+
+    void EnsureStageProgressManager()
+    {
+        if (stageProgressManager != null)
+        {
+            return;
+        }
+
+        stageProgressManager = FindFirstObjectByType<StageProgressManager>();
+        if (stageProgressManager == null)
+        {
+            GameObject managerObject = new(nameof(StageProgressManager));
+            stageProgressManager = managerObject.AddComponent<StageProgressManager>();
+        }
+    }
+
+    void BindSelectButton()
+    {
+        if (selectButtonBound)
+        {
+            return;
+        }
+
+        if (startButton == null)
+        {
+            startButton = FindChildButton("start");
+        }
+
+        if (leftButton == null)
+        {
+            leftButton = FindChildButton("left");
+        }
+
+        if (rightButton == null)
+        {
+            rightButton = FindChildButton("right");
+        }
+
+        if (startButton != null)
+        {
+            startButton.onClick.AddListener(OnClickStartLevel);
+        }
+
+        if (leftButton != null)
+        {
+            leftButton.onClick.AddListener(OnClickPreviousLevel);
+        }
+
+        if (rightButton != null)
+        {
+            rightButton.onClick.AddListener(OnClickNextLevel);
+        }
+
+        selectButtonBound = true;
+    }
+
+    Button FindChildButton(string namePart)
+    {
+        Button[] buttons = GetComponentsInChildren<Button>(true);
+        for (int index = 0; index < buttons.Length; index++)
+        {
+            Button button = buttons[index];
+            if (button != null && button.name.ToLowerInvariant().Contains(namePart))
+            {
+                return button;
+            }
+        }
+
+        return null;
+    }
+}
