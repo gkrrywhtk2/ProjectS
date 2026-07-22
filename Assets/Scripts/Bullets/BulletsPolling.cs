@@ -419,7 +419,7 @@ public class BulletsPolling : MonoBehaviour
         }
 
         guideBullet.BulletObject.SetActive(true);
-        guideBullet.Initialize(this, context);
+        guideBullet.Initialize(context);
         return guideBullet;
     }
 
@@ -1080,7 +1080,6 @@ public class BulletsPolling : MonoBehaviour
             return null;
         }
 
-        guideBullet.ConfigureRuntimePool(this, prefab);
         guideBullet.BulletObject.SetActive(false);
         return guideBullet;
     }

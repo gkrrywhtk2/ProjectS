@@ -25,6 +25,7 @@ public class GuideBulletRuntimeManager : MonoBehaviour
 
     readonly List<GuideBullet> activeGuideBullets = new();
     float guideScrollOffset;
+    GameObject activeGuideBulletPrefab;
 
     void Awake()
     {
@@ -44,8 +45,8 @@ public class GuideBulletRuntimeManager : MonoBehaviour
             return;
         }
 
-        RefreshGuide();
         AdvanceGuideScroll();
+        RefreshGuide();
     }
 
     public void SetGuideEnabled(bool value)
@@ -75,7 +76,10 @@ public class GuideBulletRuntimeManager : MonoBehaviour
 
     void RefreshGuide()
     {
-        ClearActiveGuideBullets();
+        if (activeGuideBulletPrefab != null && activeGuideBulletPrefab != guideBulletPrefab)
+        {
+            ClearActiveGuideBullets();
+        }
 
         Transform fireTransform = muzzle != null ? muzzle : transform;
         Vector2 origin = fireTransform.position;
@@ -84,25 +88,58 @@ public class GuideBulletRuntimeManager : MonoBehaviour
 
         if (guideDistance <= startOffset)
         {
+            ReleaseActiveGuideBulletsFrom(0);
             return;
         }
 
+        int guideIndex = 0;
         float firstDistance = startOffset + guideScrollOffset;
         for (float distance = firstDistance; distance <= guideDistance; distance += guideSpacing)
         {
             Vector3 guidePosition = origin + direction * distance;
-            GuideBulletSpawnContext spawnContext = new(
-                guideBulletPrefab,
-                guidePosition,
-                direction,
-                projectileScale);
-
-            GuideBullet guideBullet = bulletsPolling.SpawnGuideBullet(initialPoolSize, spawnContext);
+            GuideBullet guideBullet = GetOrSpawnGuideBullet(guideIndex, guidePosition, direction);
             if (guideBullet != null)
+            {
+                guideBullet.SetPose(guidePosition, direction, projectileScale);
+                guideIndex++;
+            }
+        }
+
+        ReleaseActiveGuideBulletsFrom(guideIndex);
+    }
+
+    GuideBullet GetOrSpawnGuideBullet(int guideIndex, Vector3 position, Vector2 direction)
+    {
+        if (guideIndex < activeGuideBullets.Count)
+        {
+            GuideBullet existingGuideBullet = activeGuideBullets[guideIndex];
+            if (existingGuideBullet != null)
+            {
+                return existingGuideBullet;
+            }
+        }
+
+        GuideBulletSpawnContext spawnContext = new(
+            guideBulletPrefab,
+            position,
+            direction,
+            projectileScale);
+
+        GuideBullet guideBullet = bulletsPolling.SpawnGuideBullet(initialPoolSize, spawnContext);
+        if (guideBullet != null)
+        {
+            activeGuideBulletPrefab = guideBulletPrefab;
+            if (guideIndex < activeGuideBullets.Count)
+            {
+                activeGuideBullets[guideIndex] = guideBullet;
+            }
+            else
             {
                 activeGuideBullets.Add(guideBullet);
             }
         }
+
+        return guideBullet;
     }
 
     void AdvanceGuideScroll()
@@ -126,8 +163,18 @@ public class GuideBulletRuntimeManager : MonoBehaviour
 
     void ClearActiveGuideBullets()
     {
+        ReleaseActiveGuideBulletsFrom(0);
+    }
+
+    void ReleaseActiveGuideBulletsFrom(int startIndex)
+    {
         for (int index = 0; index < activeGuideBullets.Count; index++)
         {
+            if (index < startIndex)
+            {
+                continue;
+            }
+
             GuideBullet guideBullet = activeGuideBullets[index];
             if (guideBullet == null)
             {
@@ -135,10 +182,27 @@ public class GuideBulletRuntimeManager : MonoBehaviour
             }
 
             guideBullet.ResetVisual();
-            bulletsPolling.ReleaseGuideBullet(guideBullet, guideBulletPrefab);
+            if (bulletsPolling != null && activeGuideBulletPrefab != null)
+            {
+                bulletsPolling.ReleaseGuideBullet(guideBullet, activeGuideBulletPrefab);
+            }
+            else
+            {
+                guideBullet.BulletObject.SetActive(false);
+            }
         }
 
-        activeGuideBullets.Clear();
+        if (startIndex <= 0)
+        {
+            activeGuideBullets.Clear();
+            activeGuideBulletPrefab = null;
+            return;
+        }
+
+        if (startIndex < activeGuideBullets.Count)
+        {
+            activeGuideBullets.RemoveRange(startIndex, activeGuideBullets.Count - startIndex);
+        }
     }
 
     void Reset()

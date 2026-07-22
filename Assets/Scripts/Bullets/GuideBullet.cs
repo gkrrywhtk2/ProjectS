@@ -7,27 +7,15 @@ public class GuideBullet : MonoBehaviour
     [Header("Visual")]
     [SerializeField] private Transform visualRoot;
 
-    Rigidbody2D cachedRigidbody;
     Vector3 initialScale;
     bool hasInitialScale;
 
     public GameObject BulletObject => gameObject;
     public Transform BulletTransform => transform;
 
-    void Awake()
+    public void Initialize(GuideBulletSpawnContext context)
     {
-        cachedRigidbody = GetComponent<Rigidbody2D>();
-    }
-
-    public void ConfigureRuntimePool(BulletsPolling pool, GameObject prefab)
-    {
-    }
-
-    public void Initialize(BulletsPolling pool, GuideBulletSpawnContext context)
-    {
-        ConfigureRuntimePool(pool, context.SourcePrefab);
         SetPose(context.Position, context.Direction, context.LocalScale);
-        DeactivatePhysics();
     }
 
     public void SetPose(Vector3 position, Vector2 direction, Vector3 localScale)
@@ -53,16 +41,6 @@ public class GuideBullet : MonoBehaviour
 
         Transform shrinkTarget = visualRoot != null ? visualRoot : transform;
         shrinkTarget.localScale = initialScale;
-    }
-
-    void DeactivatePhysics()
-    {
-        if (cachedRigidbody != null)
-        {
-            cachedRigidbody.linearVelocity = Vector2.zero;
-            cachedRigidbody.angularVelocity = 0f;
-            cachedRigidbody.simulated = false;
-        }
     }
 }
 
