@@ -26,6 +26,10 @@ MonoBehaviour:
     m_Localized: Not enough currency!
     m_Metadata:
       m_Items: []
+  - m_Id: 66000000000003
+    m_Localized: Clear Stage {0}-{1} first.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

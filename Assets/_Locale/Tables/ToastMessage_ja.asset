@@ -26,6 +26,10 @@ MonoBehaviour:
     m_Localized: 通貨が不足しています！
     m_Metadata:
       m_Items: []
+  - m_Id: 66000000000003
+    m_Localized: "ステージ{0}-{1}をクリアする必要があります。"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

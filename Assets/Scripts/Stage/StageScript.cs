@@ -14,8 +14,9 @@ public class StageScript : MonoBehaviour
     private StageManager stageManager;
     private int stageListIndex = -1;
     private bool buttonsBound;
+    public PlayButtonVisual playButtonVisual;
 
-    public int StageId => stageId > 0 ? stageId : stageListIndex + 1;
+    public int StageId => GetStageId();
     public int StageListIndex => stageListIndex;
     public string StageName => stageName;
     public StageSpawnProfile SpawnProfile => spawnProfile;
@@ -34,8 +35,14 @@ public class StageScript : MonoBehaviour
 
     public void Show(bool canMoveLeft, bool canMoveRight)
     {
+        Show(canMoveLeft, canMoveRight, true);
+    }
+
+    public void Show(bool canMoveLeft, bool canMoveRight, bool canStart)
+    {
         gameObject.SetActive(true);
         SetNavigationButtons(canMoveLeft, canMoveRight);
+        RefreshStartButton(canStart);
     }
 
     public void Hide()
@@ -124,6 +131,11 @@ public class StageScript : MonoBehaviour
 
     private void CacheOptionalButtons()
     {
+        if (playButtonVisual == null)
+        {
+            playButtonVisual = GetComponentInChildren<PlayButtonVisual>(true);
+        }
+
         if (backButton != null)
         {
             return;
@@ -155,6 +167,14 @@ public class StageScript : MonoBehaviour
         }
     }
 
+    private void RefreshStartButton(bool canStart)
+    {
+        if (playButtonVisual != null)
+        {
+            playButtonVisual.Refresh(canStart);
+        }
+    }
+
     private bool TryGetStageManager()
     {
         if (stageManager == null)
@@ -169,5 +189,22 @@ public class StageScript : MonoBehaviour
 
         Debug.LogWarning($"[{nameof(StageScript)}] StageManager reference is missing.", this);
         return false;
+    }
+
+    private int GetStageId()
+    {
+        int fallbackStageId = stageListIndex >= 0 ? stageListIndex + 1 : 1;
+        if (stageId <= 0)
+        {
+            return fallbackStageId;
+        }
+
+        // Older scene data stored stageId like a zero-based list index.
+        if (stageListIndex >= 0 && stageId == stageListIndex)
+        {
+            return fallbackStageId;
+        }
+
+        return stageId;
     }
 }

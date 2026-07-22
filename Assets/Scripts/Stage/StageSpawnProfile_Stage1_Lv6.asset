@@ -18,6 +18,9 @@ MonoBehaviour:
     arguments: []
   stageNumber: 1
   stageLevel: 6
+  unlockRequirements:
+  - requiredStageNumber: 1
+    requiredStageLevel: 5
   playMode: 1
   targetWaveCount: 20
   waveDurationSeconds: 20

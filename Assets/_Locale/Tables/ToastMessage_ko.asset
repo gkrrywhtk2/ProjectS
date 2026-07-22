@@ -26,6 +26,10 @@ MonoBehaviour:
     m_Localized: 재화가 부족합니다!
     m_Metadata:
       m_Items: []
+  - m_Id: 66000000000003
+    m_Localized: "{0}-{1} 스테이지를 클리어 해야합니다."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

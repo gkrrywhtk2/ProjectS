@@ -9,6 +9,7 @@ public class TostMessages : MonoBehaviour
     const string ToastTable = "ToastMessage";
     const string ComingSoonKey = "toast.coming_soon";
     const string NotEnoughCurrencyKey = "toast.not_enough_currency";
+    const string StageLockedKey = "toast.stage_locked";
 
     public ToastMessage parent;
     public Sprite[] colors;
@@ -17,6 +18,9 @@ public class TostMessages : MonoBehaviour
     Image backgroundImage;
     LocalizedFontManager localizedFontManager;
     ToastMessageMenu currentMenu = ToastMessageMenu.ComingSoon;
+    ToastMessageColorType currentColorType = ToastMessageColorType.Blue;
+    Color defaultMessageColor = Color.white;
+    bool hasDefaultMessageColor;
 
     void Awake()
     {
@@ -41,9 +45,15 @@ public class TostMessages : MonoBehaviour
 
     public void Refresh(ToastMessageMenu menu)
     {
+        Refresh(menu, currentColorType);
+    }
+
+    public void Refresh(ToastMessageMenu menu, ToastMessageColorType colorType)
+    {
         currentMenu = menu;
+        currentColorType = colorType;
         CacheReferences();
-        RefreshColor(menu);
+        RefreshColor(colorType);
         RefreshMessage(menu);
     }
 
@@ -63,14 +73,14 @@ public class TostMessages : MonoBehaviour
         ColseParent();
     }
 
-    void RefreshColor(ToastMessageMenu menu)
+    void RefreshColor(ToastMessageColorType colorType)
     {
         if (backgroundImage == null || colors == null || colors.Length == 0)
         {
             return;
         }
 
-        int colorIndex = Mathf.Clamp((int)menu, 0, colors.Length - 1);
+        int colorIndex = Mathf.Clamp((int)colorType, 0, colors.Length - 1);
         Sprite color = colors[colorIndex];
         if (color != null)
         {
@@ -85,10 +95,20 @@ public class TostMessages : MonoBehaviour
             return;
         }
 
-        message.text = LocalizationSettings.StringDatabase.GetLocalizedString(
-            ToastTable,
-            GetMessageKey(menu));
+        string localizedMessage = LocalizationSettings.StringDatabase.GetLocalizedString(ToastTable, GetMessageKey(menu));
+        if (menu == ToastMessageMenu.StageLocked)
+        {
+            ToastMessage toastParent = parent != null ? parent : ToastMessage.Instance;
+            int requiredStageNumber = toastParent != null ? toastParent.StageLockedRequiredStageNumber : 1;
+            int requiredStageLevel = toastParent != null ? toastParent.StageLockedRequiredStageLevel : 1;
+            message.text = string.Format(localizedMessage, requiredStageNumber, requiredStageLevel);
+        }
+        else
+        {
+            message.text = localizedMessage;
+        }
 
+        message.color = defaultMessageColor;
         localizedFontManager?.ApplyFonts(transform);
     }
 
@@ -97,6 +117,7 @@ public class TostMessages : MonoBehaviour
         return menu switch
         {
             ToastMessageMenu.NotEnoughCurrency => NotEnoughCurrencyKey,
+            ToastMessageMenu.StageLocked => StageLockedKey,
             _ => ComingSoonKey
         };
     }
@@ -113,9 +134,20 @@ public class TostMessages : MonoBehaviour
             backgroundImage = GetComponent<Image>();
         }
 
+        if (parent == null)
+        {
+            parent = GetComponentInParent<ToastMessage>(true);
+        }
+
         if (message == null)
         {
             message = GetComponentInChildren<TMP_Text>(true);
+        }
+
+        if (message != null && !hasDefaultMessageColor)
+        {
+            defaultMessageColor = message.color;
+            hasDefaultMessageColor = true;
         }
 
         if (localizedFontManager == null)

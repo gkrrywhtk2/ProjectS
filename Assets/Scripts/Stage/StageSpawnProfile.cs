@@ -7,6 +7,16 @@ public enum StagePlayMode
     WaveSurvival
 }
 
+[System.Serializable]
+public class StageUnlockRequirement
+{
+    [SerializeField, Min(1)] private int requiredStageNumber = 1;
+    [SerializeField, Range(1, 10)] private int requiredStageLevel = 1;
+
+    public int RequiredStageNumber => requiredStageNumber;
+    public int RequiredStageLevel => requiredStageLevel;
+}
+
 [CreateAssetMenu(
     fileName = "StageSpawnProfile",
     menuName = "ProjectS/Stage/Stage Spawn Profile")]
@@ -18,6 +28,7 @@ public class StageSpawnProfile : ScriptableObject
     [Header("Stage Identity")]
     [SerializeField, Min(1)] private int stageNumber = 1;
     [SerializeField, Range(1, 10)] private int stageLevel = 1;
+    [SerializeField] private StageUnlockRequirement[] unlockRequirements;
 
     [Header("Mode")]
     [SerializeField] private StagePlayMode playMode = StagePlayMode.Infinite;
@@ -39,6 +50,7 @@ public class StageSpawnProfile : ScriptableObject
     public TraitLocalizationEntry StageName => stageName;
     public int StageNumber => stageNumber;
     public int StageLevel => stageLevel;
+    public IReadOnlyList<StageUnlockRequirement> UnlockRequirements => unlockRequirements;
     public StagePlayMode PlayMode => playMode;
     public int TargetWaveCount => targetWaveCount;
     public float WaveDurationSeconds => waveDurationSeconds;

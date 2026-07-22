@@ -50,6 +50,7 @@ public class StageManager : MonoBehaviour
     [SerializeField] private BottomFlushMenuControl bottomFlushMenuControl;
     [SerializeField] private int lobbyTabIndex = 2;
     [SerializeField] private GameStartSetupManager gameStartSetupManager;
+    [SerializeField] private StageProgressManager stageProgressManager;
 
     private int currentStageIndex = -1;
     private int currentStageNumber = 1;
@@ -126,6 +127,21 @@ public class StageManager : MonoBehaviour
         currentStageLevel = 1;
         currentStageNumber = stages[currentStageIndex].StageId;
         currentStageProfile = ResolveProfileByLevel(currentStageLevel);
+        if (currentStageProfile == null)
+        {
+            Debug.LogWarning($"[StageManager] Stage {currentStageNumber}-{currentStageLevel} profile is missing. Level select will not open.", this);
+            SetLevelSelectActive(false);
+            return;
+        }
+
+        if (!IsStageUnlocked(currentStageProfile))
+        {
+            Debug.Log($"[StageManager] Stage {currentStageProfile.StageNumber}-{currentStageProfile.StageLevel} is locked.", this);
+            ShowStageLockedToast(currentStageProfile);
+            SetLevelSelectActive(false);
+            return;
+        }
+
         RefreshLevelSelectUI();
         SetLevelSelectActive(true);
     }
@@ -175,6 +191,14 @@ public class StageManager : MonoBehaviour
         if (currentStageProfile == null)
         {
             Debug.LogWarning($"[StageManager] Stage {stages[currentStageIndex].StageId} level profile is missing.", this);
+            return;
+        }
+
+        if (!IsStageUnlocked(currentStageProfile))
+        {
+            Debug.Log($"[StageManager] Stage {currentStageProfile.StageNumber}-{currentStageProfile.StageLevel} is locked.", this);
+            ShowStageLockedToast(currentStageProfile);
+            RefreshLevelSelectUI();
             return;
         }
 
@@ -230,7 +254,7 @@ public class StageManager : MonoBehaviour
 
             if (i == currentStageIndex)
             {
-                stages[i].Show(CanMoveLeft(), CanMoveRight());
+                stages[i].Show(CanMoveLeft(), CanMoveRight(), IsStageUnlocked(currentStageProfile));
             }
             else
             {
@@ -385,7 +409,7 @@ public class StageManager : MonoBehaviour
         StageProfileGroup profileGroup = GetCurrentProfileGroup();
         if (profileGroup == null)
         {
-            return IsValidStageIndex(currentStageIndex) ? stages[currentStageIndex].SpawnProfile : null;
+            return null;
         }
 
         return profileGroup.GetProfileByLevel(stageLevel);
@@ -416,6 +440,44 @@ public class StageManager : MonoBehaviour
         }
 
         return null;
+    }
+
+    public bool IsStageUnlocked(StageSpawnProfile profile)
+    {
+        EnsureStageProgressManager();
+        return stageProgressManager != null && stageProgressManager.IsStageUnlocked(profile);
+    }
+
+    public void ShowStageLockedToast(StageSpawnProfile profile)
+    {
+        EnsureStageProgressManager();
+        if (stageProgressManager == null
+            || !stageProgressManager.TryGetFirstMissingUnlockRequirement(profile, out StageUnlockRequirement requirement)
+            || requirement == null)
+        {
+            return;
+        }
+
+        ToastMessage toastMessage = ToastMessage.Instance;
+        if (toastMessage != null)
+        {
+            toastMessage.ShowStageLocked(requirement.RequiredStageNumber, requirement.RequiredStageLevel);
+        }
+    }
+
+    void EnsureStageProgressManager()
+    {
+        if (stageProgressManager != null)
+        {
+            return;
+        }
+
+        stageProgressManager = FindFirstObjectByType<StageProgressManager>();
+        if (stageProgressManager == null)
+        {
+            GameObject managerObject = new(nameof(StageProgressManager));
+            stageProgressManager = managerObject.AddComponent<StageProgressManager>();
+        }
     }
 
     void FocusLobbyTab()

@@ -42,6 +42,7 @@ public class SelectLEVEL : MonoBehaviour
     public Image label_;
     public Image label_inner;
     public TMP_Text defficultyLevel;
+    public PlayButtonVisual playbuttonvisual;
 
     [Header("Difficulty Color Presets")]
     [SerializeField] private StageDifficultyColorPreset normalColorPreset = new StageDifficultyColorPreset();
@@ -103,6 +104,7 @@ public class SelectLEVEL : MonoBehaviour
         RefreshMonsterFrames(stageProfile);
         RefreshArrowButtons(stageProfile);
         RefreshRewardBoxes(stageProfile);
+        RefreshPlayButtonVisual(stageProfile);
     }
 
     public void SetProfile(StageSpawnProfile stageProfile)
@@ -131,6 +133,14 @@ public class SelectLEVEL : MonoBehaviour
         if (stageManager == null)
         {
             Debug.LogWarning("[SelectLEVEL] StageManager reference is missing.", this);
+            return;
+        }
+
+        if (!CanStartStage(profile))
+        {
+            Debug.Log($"[SelectLEVEL] Stage {profile.StageNumber}-{profile.StageLevel} is locked.", this);
+            stageManager.ShowStageLockedToast(profile);
+            RefreshPlayButtonVisual(profile);
             return;
         }
 
@@ -329,6 +339,36 @@ public class SelectLEVEL : MonoBehaviour
             : null;
 
         RefreshRewardBoxLogs(stageProfile, stageProgress);
+    }
+
+    void RefreshPlayButtonVisual(StageSpawnProfile stageProfile)
+    {
+        bool canStart = CanStartStage(stageProfile);
+        if (playbuttonvisual != null)
+        {
+            playbuttonvisual.Refresh(canStart);
+        }
+    }
+
+    bool CanStartStage(StageSpawnProfile stageProfile)
+    {
+        if (stageProfile == null)
+        {
+            return false;
+        }
+
+        if (stageManager == null)
+        {
+            stageManager = FindFirstObjectByType<StageManager>();
+        }
+
+        if (stageManager != null)
+        {
+            return stageManager.IsStageUnlocked(stageProfile);
+        }
+
+        EnsureStageProgressManager();
+        return stageProgressManager != null && stageProgressManager.IsStageUnlocked(stageProfile);
     }
 
     void RefreshRewardBoxLogs(StageSpawnProfile stageProfile, StageLevelProgressData stageProgress)

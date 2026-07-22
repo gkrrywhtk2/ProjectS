@@ -57,7 +57,7 @@ public class GameStartSetupManager : MonoBehaviour
         if (stage != null)
         {
             string levelText = spawnProfile != null ? $"-{spawnProfile.StageLevel}" : string.Empty;
-            Debug.Log($"[GameStartSetupManager] Prepared and started Stage {stage.StageId}{levelText}: {stage.StageName}", this);
+            Debug.Log($"[GameStartSetupManager] Prepared and started Stage {stage.StageId}{levelText}", this);
         }
     }
 

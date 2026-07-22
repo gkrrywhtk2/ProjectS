@@ -3,7 +3,16 @@ using UnityEngine;
 public enum ToastMessageMenu
 {
     ComingSoon = 0,
-    NotEnoughCurrency = 1
+    NotEnoughCurrency = 1,
+    StageLocked = 2
+}
+
+public enum ToastMessageColorType
+{
+    Blue = 0,
+    Red = 1,
+    Green = 2,
+    Yellow = 3
 }
 
 public class ToastMessage : MonoBehaviour
@@ -27,6 +36,11 @@ public class ToastMessage : MonoBehaviour
     public TostMessages toastMessage;
 
     ToastMessageMenu lastMenu = ToastMessageMenu.ComingSoon;
+    int stageLockedRequiredStageNumber = 1;
+    int stageLockedRequiredStageLevel = 1;
+
+    public int StageLockedRequiredStageNumber => stageLockedRequiredStageNumber;
+    public int StageLockedRequiredStageLevel => stageLockedRequiredStageLevel;
 
     void Awake()
     {
@@ -50,12 +64,12 @@ public class ToastMessage : MonoBehaviour
 
     public void ShowComingSoon()
     {
-        Show(ToastMessageMenu.ComingSoon);
+        Show(ToastMessageMenu.ComingSoon, ToastMessageColorType.Blue);
     }
 
     public void ShowNotEnoughCurrency()
     {
-        Show(ToastMessageMenu.NotEnoughCurrency);
+        Show(ToastMessageMenu.NotEnoughCurrency, ToastMessageColorType.Red);
     }
 
     public void ShowNotEnoughGem()
@@ -63,7 +77,35 @@ public class ToastMessage : MonoBehaviour
         ShowNotEnoughCurrency();
     }
 
+    public void ShowStageLocked(int requiredStageNumber, int requiredStageLevel)
+    {
+        ShowStageLocked(requiredStageNumber, requiredStageLevel, ToastMessageColorType.Blue);
+    }
+
+    public void ShowStageLocked(int requiredStageNumber, int requiredStageLevel, ToastMessageColorType colorType)
+    {
+        lastMenu = ToastMessageMenu.StageLocked;
+        stageLockedRequiredStageNumber = Mathf.Max(1, requiredStageNumber);
+        stageLockedRequiredStageLevel = Mathf.Max(1, requiredStageLevel);
+        CacheReferences();
+
+        gameObject.SetActive(true);
+
+        if (toastMessage == null)
+        {
+            return;
+        }
+
+         toastMessage.Refresh(ToastMessageMenu.StageLocked, colorType);
+        ShowToastObject();
+    }
+
     public void Show(ToastMessageMenu menu)
+    {
+        Show(menu, ToastMessageColorType.Blue);
+    }
+
+    public void Show(ToastMessageMenu menu, ToastMessageColorType colorType)
     {
         lastMenu = menu;
         CacheReferences();
@@ -75,7 +117,16 @@ public class ToastMessage : MonoBehaviour
             return;
         }
 
-        toastMessage.Refresh(menu);
+        toastMessage.Refresh(menu, colorType);
+        ShowToastObject();
+    }
+
+    void ShowToastObject()
+    {
+        if (toastMessage == null)
+        {
+            return;
+        }
 
         if (!toastMessage.gameObject.activeSelf)
         {

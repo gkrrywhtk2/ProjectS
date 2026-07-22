@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class StageProgressManager : MonoBehaviour
@@ -31,6 +32,74 @@ public class StageProgressManager : MonoBehaviour
         StageLevelProgressData stageProgress = GetOrCreateStage(stageNumber, stageLevel);
         Save();
         return stageProgress;
+    }
+
+    public bool IsStageCleared(int stageNumber, int stageLevel)
+    {
+        StageLevelProgressData stageProgress = GetProgress(stageNumber, stageLevel);
+        return stageProgress != null && stageProgress.cleared;
+    }
+
+    public bool IsStageUnlocked(StageSpawnProfile profile)
+    {
+        if (profile == null)
+        {
+            return false;
+        }
+
+        IReadOnlyList<StageUnlockRequirement> requirements = profile.UnlockRequirements;
+        if (requirements == null || requirements.Count == 0)
+        {
+            return true;
+        }
+
+        for (int index = 0; index < requirements.Count; index++)
+        {
+            StageUnlockRequirement requirement = requirements[index];
+            if (requirement == null)
+            {
+                continue;
+            }
+
+            if (!IsStageCleared(requirement.RequiredStageNumber, requirement.RequiredStageLevel))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    public bool TryGetFirstMissingUnlockRequirement(StageSpawnProfile profile, out StageUnlockRequirement missingRequirement)
+    {
+        missingRequirement = null;
+        if (profile == null)
+        {
+            return false;
+        }
+
+        IReadOnlyList<StageUnlockRequirement> requirements = profile.UnlockRequirements;
+        if (requirements == null || requirements.Count == 0)
+        {
+            return false;
+        }
+
+        for (int index = 0; index < requirements.Count; index++)
+        {
+            StageUnlockRequirement requirement = requirements[index];
+            if (requirement == null)
+            {
+                continue;
+            }
+
+            if (!IsStageCleared(requirement.RequiredStageNumber, requirement.RequiredStageLevel))
+            {
+                missingRequirement = requirement;
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public void RecordStageClear(StageSpawnProfile profile, float currentHealth, float maxHealth)
