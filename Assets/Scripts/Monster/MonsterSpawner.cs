@@ -10,7 +10,7 @@ public class MonsterSpawner : MonoBehaviour
     [SerializeField] private Camera spawnCamera;
     [SerializeField] private float spawnZ = 0f;
     [SerializeField, Min(0f)] private float spawnTopOffset = 0.5f;
-    [SerializeField, Range(0f, 0.5f)] private float horizontalViewportPadding = 0.05f;
+    [SerializeField, Range(0f, 0.5f)] private float horizontalViewportPadding = 0.1f;
 
     public GameObject Spawn(MonsterData monsterData, Vector3 position)
     {

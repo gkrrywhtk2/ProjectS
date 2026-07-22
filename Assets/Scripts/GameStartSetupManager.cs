@@ -10,6 +10,7 @@ public class GameStartSetupManager : MonoBehaviour
     [SerializeField] private GameRuntimeResetter gameRuntimeResetter;
     [SerializeField] private MonsterManager monsterManager;
     [SerializeField] private InGameTopSlider inGameTopSlider;
+    [SerializeField] private WaveSliderUI waveSliderUI;
     [SerializeField] private bool resetRuntimeBeforeStart = true;
     [SerializeField] private bool enterPlayModeOnStart = true;
 
@@ -44,6 +45,7 @@ public class GameStartSetupManager : MonoBehaviour
         heroManager.ApplySelectedHeroData();
         skillProgressManager.ApplyUnlockedMilestoneEffects(skillDefinitions, skillManager);
         monsterManager?.ApplyStageSpawnProfile(spawnProfile);
+        RefreshWaveSliderUI(spawnProfile);
 
         if (enterPlayModeOnStart)
         {
@@ -105,6 +107,11 @@ public class GameStartSetupManager : MonoBehaviour
         {
             inGameTopSlider = FindFirstObjectByType<InGameTopSlider>();
         }
+
+        if (waveSliderUI == null)
+        {
+            waveSliderUI = FindFirstObjectByType<WaveSliderUI>(FindObjectsInactive.Include);
+        }
     }
 
     void RefreshInGameTopSlider(StageScript stage, StageSpawnProfile spawnProfile)
@@ -121,5 +128,20 @@ public class GameStartSetupManager : MonoBehaviour
 
         inGameTopSlider.ApplyStage(stage, spawnProfile);
         inGameTopSlider.Refresh();
+    }
+
+    void RefreshWaveSliderUI(StageSpawnProfile spawnProfile)
+    {
+        if (waveSliderUI == null)
+        {
+            waveSliderUI = FindFirstObjectByType<WaveSliderUI>(FindObjectsInactive.Include);
+        }
+
+        if (waveSliderUI == null)
+        {
+            return;
+        }
+
+        waveSliderUI.ApplyStage(spawnProfile);
     }
 }

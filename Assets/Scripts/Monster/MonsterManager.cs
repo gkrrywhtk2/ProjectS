@@ -18,10 +18,18 @@ public class MonsterManager : MonoBehaviour
     private Coroutine autoSpawnCoroutine;
     private StageSpawnProfile currentSpawnProfile;
     private float currentProfileElapsedSeconds;
+    private int currentStartedWave;
     private int[] stageEventTriggerCounts;
     private bool currentProfileClearHandled;
 
     public MonsterData[] MonsterDatas => monsterDatas;
+    public StageSpawnProfile CurrentSpawnProfile => currentSpawnProfile;
+    public int CurrentStartedWave => currentStartedWave;
+    public int TargetWaveCount => currentSpawnProfile != null && currentSpawnProfile.HasClearCondition
+        ? currentSpawnProfile.TargetWaveCount
+        : 0;
+    public float WaveProgress01 => TargetWaveCount > 0 ? Mathf.Clamp01((float)currentStartedWave / TargetWaveCount) : 0f;
+    public event System.Action<int, int, float> WaveProgressChanged;
 
     private void Awake()
     {
@@ -74,8 +82,10 @@ public class MonsterManager : MonoBehaviour
     {
         currentSpawnProfile = profile;
         currentProfileElapsedSeconds = 0f;
+        currentStartedWave = 0;
         currentProfileClearHandled = false;
         InitializeStageEventState(profile);
+        NotifyWaveProgressChanged();
     }
 
     public void StartSpawnFromButton()
@@ -114,6 +124,7 @@ public class MonsterManager : MonoBehaviour
                     yield break;
                 }
 
+                NotifyWaveStartedIfNeeded(spawnProfile, currentProfileElapsedSeconds);
                 yield return SpawnProfileWindow(spawnProfile, windowSeconds, currentProfileElapsedSeconds);
                 currentProfileElapsedSeconds += windowSeconds;
 
@@ -362,6 +373,32 @@ public class MonsterManager : MonoBehaviour
         return spawnProfile != null
             && spawnProfile.HasClearCondition
             && currentProfileElapsedSeconds >= spawnProfile.TargetDurationSeconds;
+    }
+
+    private void NotifyWaveStartedIfNeeded(StageSpawnProfile spawnProfile, float elapsedSeconds)
+    {
+        if (spawnProfile == null || !spawnProfile.HasClearCondition)
+        {
+            return;
+        }
+
+        float waveDurationSeconds = Mathf.Max(0.1f, spawnProfile.WaveDurationSeconds);
+        int waveNumber = Mathf.Clamp(
+            Mathf.FloorToInt(elapsedSeconds / waveDurationSeconds) + 1,
+            1,
+            spawnProfile.TargetWaveCount);
+        if (waveNumber <= currentStartedWave)
+        {
+            return;
+        }
+
+        currentStartedWave = waveNumber;
+        NotifyWaveProgressChanged();
+    }
+
+    private void NotifyWaveProgressChanged()
+    {
+        WaveProgressChanged?.Invoke(currentStartedWave, TargetWaveCount, WaveProgress01);
     }
 
     private void CompleteCurrentProfileClear(StageSpawnProfile spawnProfile)

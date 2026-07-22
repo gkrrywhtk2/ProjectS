@@ -23,6 +23,8 @@ public class BulletsPolling : MonoBehaviour
     readonly Dictionary<GameObject, Transform> barrelRollPoolRoots = new();
     readonly Dictionary<GameObject, Queue<Barrel_Roll_Explosion>> availableBarrelRollExplosions = new();
     readonly Dictionary<GameObject, Transform> barrelRollExplosionPoolRoots = new();
+    readonly Dictionary<GameObject, Queue<GuideBullet>> availableGuideBullets = new();
+    readonly Dictionary<GameObject, Transform> guideBulletPoolRoots = new();
 
     public Shuriken SpawnShuriken(
         int initialPoolSize,
@@ -399,6 +401,43 @@ public class BulletsPolling : MonoBehaviour
         pool.Enqueue(explosion);
     }
 
+    public GuideBullet SpawnGuideBullet(
+        int initialPoolSize,
+        GuideBulletSpawnContext context)
+    {
+        GameObject prefab = context.SourcePrefab;
+        if (!IsValidGuideBulletPrefab(prefab))
+        {
+            return null;
+        }
+
+        Queue<GuideBullet> pool = GetOrCreateGuideBulletPool(prefab, initialPoolSize);
+        GuideBullet guideBullet = pool.Count > 0 ? pool.Dequeue() : CreateGuideBulletInstance(prefab);
+        if (guideBullet == null)
+        {
+            return null;
+        }
+
+        guideBullet.BulletObject.SetActive(true);
+        guideBullet.Initialize(this, context);
+        return guideBullet;
+    }
+
+    public void ReleaseGuideBullet(GuideBullet guideBullet, GameObject prefab)
+    {
+        if (guideBullet == null || prefab == null)
+        {
+            return;
+        }
+
+        Queue<GuideBullet> pool = GetOrCreateGuideBulletPool(prefab, 0);
+        Transform poolRoot = guideBulletPoolRoots[prefab];
+
+        guideBullet.BulletObject.SetActive(false);
+        guideBullet.BulletTransform.SetParent(poolRoot, false);
+        pool.Enqueue(guideBullet);
+    }
+
     public void ClearAllProjectiles()
     {
         ClearPoolRoots(shurikenPoolRoots);
@@ -411,6 +450,7 @@ public class BulletsPolling : MonoBehaviour
         ClearPoolRoots(flameBurstPoolRoots);
         ClearPoolRoots(barrelRollPoolRoots);
         ClearPoolRoots(barrelRollExplosionPoolRoots);
+        ClearPoolRoots(guideBulletPoolRoots);
         availableShurikens.Clear();
         shurikenPoolRoots.Clear();
         availableDiscoBalls.Clear();
@@ -431,6 +471,8 @@ public class BulletsPolling : MonoBehaviour
         barrelRollPoolRoots.Clear();
         availableBarrelRollExplosions.Clear();
         barrelRollExplosionPoolRoots.Clear();
+        availableGuideBullets.Clear();
+        guideBulletPoolRoots.Clear();
     }
 
     static void ClearPoolRoots(Dictionary<GameObject, Transform> poolRoots)
@@ -994,6 +1036,60 @@ public class BulletsPolling : MonoBehaviour
         if (prefab == null)
         {
             Debug.LogError("[BulletsPolling] Barrel Roll explosion prefab is missing.");
+            return false;
+        }
+
+        return true;
+    }
+
+    Queue<GuideBullet> GetOrCreateGuideBulletPool(GameObject prefab, int initialPoolSize)
+    {
+        if (availableGuideBullets.TryGetValue(prefab, out Queue<GuideBullet> existingPool))
+        {
+            return existingPool;
+        }
+
+        Queue<GuideBullet> newPool = new();
+        availableGuideBullets.Add(prefab, newPool);
+        guideBulletPoolRoots.Add(prefab, CreatePoolRoot(prefab, "RuntimePool"));
+
+        int clampedInitialPoolSize = Mathf.Max(0, initialPoolSize);
+        for (int index = 0; index < clampedInitialPoolSize; index++)
+        {
+            GuideBullet guideBullet = CreateGuideBulletInstance(prefab);
+            if (guideBullet == null)
+            {
+                break;
+            }
+
+            guideBullet.BulletObject.SetActive(false);
+            newPool.Enqueue(guideBullet);
+        }
+
+        return newPool;
+    }
+
+    GuideBullet CreateGuideBulletInstance(GameObject prefab)
+    {
+        GameObject guideBulletObject = Instantiate(prefab, guideBulletPoolRoots[prefab]);
+        GuideBullet guideBullet = guideBulletObject.GetComponent<GuideBullet>();
+        if (guideBullet == null)
+        {
+            Debug.LogError($"[BulletsPolling] Prefab {prefab.name} is missing a GuideBullet component.");
+            Destroy(guideBulletObject);
+            return null;
+        }
+
+        guideBullet.ConfigureRuntimePool(this, prefab);
+        guideBullet.BulletObject.SetActive(false);
+        return guideBullet;
+    }
+
+    bool IsValidGuideBulletPrefab(GameObject prefab)
+    {
+        if (prefab == null)
+        {
+            Debug.LogError("[BulletsPolling] GuideBullet prefab is missing.");
             return false;
         }
 
