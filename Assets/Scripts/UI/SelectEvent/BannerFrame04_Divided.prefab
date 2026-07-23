@@ -1391,6 +1391,9 @@ MonoBehaviour:
   count_text: {fileID: 2325292402975379450}
   newCountTextColor: {r: 1, g: 0.89767873, b: 0, a: 1}
   nextCountTextColor: {r: 0, g: 1, b: 0.04040408, a: 1}
+  Oblique: {fileID: 3796429440712335864}
+  ObliqueColor_Normal: {r: 0.9254902, g: 0.1882353, b: 0.25882354, a: 1}
+  ObliqueColor_Special: {r: 0.9254902, g: 0.7294118, b: 0.1882353, a: 1}
 --- !u!114 &884218386955040170
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2091,7 +2094,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.9245283, g: 0.18752226, b: 0.25728253, a: 1}
+  m_Color: {r: 0.9254902, g: 0.7276912, b: 0.18823528, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1

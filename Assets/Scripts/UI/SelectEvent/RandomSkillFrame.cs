@@ -14,6 +14,9 @@ public class RandomSkillFrame : MonoBehaviour
     public TMP_Text count_text;
     public Color newCountTextColor = new(1f, 0.835f, 0.29f);
     public Color nextCountTextColor = new(0.298f, 0.686f, 0.314f);
+    public Image Oblique;
+    public Color ObliqueColor_Normal;
+    public Color ObliqueColor_Special;
 
     Animator countAnimator;
     TraitUpgradeCandidate candidate;
@@ -60,6 +63,11 @@ public class RandomSkillFrame : MonoBehaviour
         if (border != null)
         {
             border.color = NormalizeColor(presentation.IconColor);
+        }
+
+        if (Oblique != null)
+        {
+            Oblique.color = GetObliqueColor(presentation.Rank);
         }
 
         if (count_text != null)
@@ -145,6 +153,13 @@ public class RandomSkillFrame : MonoBehaviour
     static string ColorizeText(string text, Color color)
     {
         return $"<color=#{ColorUtility.ToHtmlStringRGB(color)}>{text}</color>";
+    }
+
+    Color GetObliqueColor(TraitRank rank)
+    {
+        return NormalizeColor(rank == TraitRank.Special
+            ? ObliqueColor_Special
+            : ObliqueColor_Normal);
     }
 
     void ConfigureCountAnimator()

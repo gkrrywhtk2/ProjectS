@@ -318,7 +318,8 @@ public class SkillTraitUpgradeManager : MonoBehaviour
                 acquirePresentation.Title,
                 acquirePresentation.Description,
                 acquirePresentation.HighlightValue,
-                "New!");
+                "New!",
+                acquirePresentation.Rank);
 
             return true;
         }
@@ -357,7 +358,8 @@ public class SkillTraitUpgradeManager : MonoBehaviour
             traitPresentation.Title,
             traitPresentation.Description,
             traitPresentation.HighlightValue,
-            $"{currentCount} >> {currentCount + 1}");
+            $"{currentCount} >> {currentCount + 1}",
+            traitPresentation.Rank);
 
         return true;
     }

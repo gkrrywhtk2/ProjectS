@@ -10,11 +10,13 @@ public struct SkillAcquirePresentationData
     [SerializeField] private TraitLocalizationEntry title;
     [SerializeField] private TraitLocalizationEntry description;
     [SerializeField] private string highlightValue;
+    [SerializeField] private TraitRank rank;
 
     public TraitPresentationType PresentationType => presentationType;
     public TraitLocalizationEntry Title => title;
     public TraitLocalizationEntry Description => description;
     public string HighlightValue => highlightValue;
+    public TraitRank Rank => rank;
 }
 
 [Serializable]

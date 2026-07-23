@@ -11,6 +11,7 @@ public struct SkillChoicePresentationData
     [SerializeField] private TraitLocalizationEntry description;
     [SerializeField] private string highlightValue;
     [SerializeField] private string countText;
+    [SerializeField] private TraitRank rank;
 
     public Sprite Icon => icon;
     public Color IconColor => iconColor;
@@ -19,6 +20,7 @@ public struct SkillChoicePresentationData
     public TraitLocalizationEntry Description => description;
     public string HighlightValue => highlightValue;
     public string CountText => countText;
+    public TraitRank Rank => rank;
 
     public SkillChoicePresentationData(
         Sprite icon,
@@ -27,7 +29,8 @@ public struct SkillChoicePresentationData
         TraitLocalizationEntry title,
         TraitLocalizationEntry description,
         string highlightValue,
-        string countText)
+        string countText,
+        TraitRank rank)
     {
         this.icon = icon;
         this.iconColor = iconColor;
@@ -36,5 +39,6 @@ public struct SkillChoicePresentationData
         this.description = description;
         this.highlightValue = highlightValue;
         this.countText = countText;
+        this.rank = rank;
     }
 }
