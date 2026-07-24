@@ -30,6 +30,10 @@ MonoBehaviour:
     m_Localized: Clear Stage {0}-{1} first.
     m_Metadata:
       m_Items: []
+  - m_Id: 66000000000004
+    m_Localized: "Refreshes left: {0}/{1}"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -2,12 +2,19 @@ using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
+using UnityEngine.UI;
 
 public class ChoiceSkillManager : MonoBehaviour
 {
+    const string RerollTextTable = "ToastMessage";
+    const string RerollTextKey = "skill_choice.reroll.remaining";
+
     [SerializeField] private GameStateManager gameStateManager;
     [SerializeField] private SkillTraitUpgradeManager skillTraitUpgradeManager;
     [SerializeField] private SkillManager skillManager;
+    [SerializeField] private MonsterManager monsterManager;
     [SerializeField] private TMP_InputField testSkillIdInputField;
     [SerializeField] private RandomSkillFrame randomSkillFrame_Prefab;
     [SerializeField] private LocalizedFontManager localizedFontManager;
@@ -15,8 +22,17 @@ public class ChoiceSkillManager : MonoBehaviour
     [SerializeField] private bool clearExistingFrames = true;
     [SerializeField] private bool deactivateWhenClosed = true;
     public GameObject thisObjectUI;
+    public SkillFrame_SkillStatus_SkillSelect[] skillFrame_SkillStatus_SkillSelects;
+    public TMP_Text reset_Text;
+    public Button resetButton_advertise;
 
     readonly List<RandomSkillFrame> spawnedFrames = new();
+    readonly List<SkillManager.RuntimeSkillSlot> activeSkillStatusSlots = new();
+
+    StageSpawnProfile rerollProfile;
+    int maxSkillChoiceRerollCount;
+    int remainingSkillChoiceRerollCount;
+    bool hasRerollState;
 
     public event Action ChoiceEventClosed;
 
@@ -28,6 +44,15 @@ public class ChoiceSkillManager : MonoBehaviour
     void OnEnable()
     {
         CacheReferences();
+        LocalizationSettings.SelectedLocaleChanged += OnSelectedLocaleChanged;
+        RegisterResetButtonListener();
+        RefreshRerollUI();
+    }
+
+    void OnDisable()
+    {
+        LocalizationSettings.SelectedLocaleChanged -= OnSelectedLocaleChanged;
+        UnregisterResetButtonListener();
     }
 
     void CacheReferences()
@@ -47,6 +72,11 @@ public class ChoiceSkillManager : MonoBehaviour
             skillManager = FindFirstObjectByType<SkillManager>();
         }
 
+        if (monsterManager == null)
+        {
+            monsterManager = FindFirstObjectByType<MonsterManager>();
+        }
+
         if (localizedFontManager == null)
         {
             localizedFontManager = GetComponentInParent<LocalizedFontManager>();
@@ -61,6 +91,14 @@ public class ChoiceSkillManager : MonoBehaviour
         {
             frameRoot = transform;
         }
+    }
+
+    public void Refresh()
+    {
+        CacheReferences();
+        RefreshSkillStatusFrames();
+        RefreshRerollUI();
+        RefreshLocalizedFonts();
     }
 
     public void GenerateOnlySkillChoiceForTestFromInput()
@@ -123,6 +161,9 @@ public class ChoiceSkillManager : MonoBehaviour
             ClearFrames(false);
         }
 
+        RefreshSkillStatusFrames();
+        RefreshRerollUI();
+
         IReadOnlyList<TraitUpgradeCandidate> candidates =
             skillTraitUpgradeManager.GenerateUpgradeCandidatesForSkillForTest(skillId);
 
@@ -178,22 +219,10 @@ public class ChoiceSkillManager : MonoBehaviour
             ClearFrames(false);
         }
 
-        IReadOnlyList<TraitUpgradeCandidate> candidates = skillTraitUpgradeManager.GenerateUpgradeCandidates();
-        for (int index = 0; index < candidates.Count; index++)
-        {
-            TraitUpgradeCandidate candidate = candidates[index];
-            if (!skillTraitUpgradeManager.TryGetCandidatePresentation(
-                candidate,
-                out SkillChoicePresentationData presentation))
-            {
-                Debug.LogWarning(
-                    $"[ChoiceSkillManager] Missing presentation for candidate: {candidate}",
-                    this);
-                continue;
-            }
+        RefreshSkillStatusFrames();
+        RefreshRerollUI();
 
-            SpawnFrame(candidate, presentation);
-        }
+        GenerateAndSpawnChoiceFrames();
 
         RefreshLocalizedFonts();
 
@@ -229,6 +258,66 @@ public class ChoiceSkillManager : MonoBehaviour
         return applied;
     }
 
+    public void ResetSkillChoiceCandidates()
+    {
+        CacheReferences();
+        EnsureRerollState();
+
+        if (remainingSkillChoiceRerollCount <= 0)
+        {
+            RefreshRerollUI();
+            return;
+        }
+
+        Debug.Log("광고 호출!", this);
+        remainingSkillChoiceRerollCount--;
+
+        ClearFrames(false);
+        RefreshSkillStatusFrames();
+        GenerateAndSpawnChoiceFrames();
+        RefreshRerollUI();
+        RefreshLocalizedFonts();
+
+        if (spawnedFrames.Count <= 0)
+        {
+            CloseChoiceEvent();
+        }
+    }
+
+    public void ResetRerollRuntimeState()
+    {
+        rerollProfile = null;
+        maxSkillChoiceRerollCount = 0;
+        remainingSkillChoiceRerollCount = 0;
+        hasRerollState = false;
+        RefreshRerollUI();
+    }
+
+    void GenerateAndSpawnChoiceFrames()
+    {
+        if (skillTraitUpgradeManager == null)
+        {
+            return;
+        }
+
+        IReadOnlyList<TraitUpgradeCandidate> candidates = skillTraitUpgradeManager.GenerateUpgradeCandidates();
+        for (int index = 0; index < candidates.Count; index++)
+        {
+            TraitUpgradeCandidate candidate = candidates[index];
+            if (!skillTraitUpgradeManager.TryGetCandidatePresentation(
+                candidate,
+                out SkillChoicePresentationData presentation))
+            {
+                Debug.LogWarning(
+                    $"[ChoiceSkillManager] Missing presentation for candidate: {candidate}",
+                    this);
+                continue;
+            }
+
+            SpawnFrame(candidate, presentation);
+        }
+    }
+
     void SpawnFrame(TraitUpgradeCandidate candidate, SkillChoicePresentationData presentation)
     {
         RandomSkillFrame frame = Instantiate(randomSkillFrame_Prefab, frameRoot);
@@ -247,6 +336,129 @@ public class ChoiceSkillManager : MonoBehaviour
         {
             localizedFontManager.RefreshTargets();
         }
+    }
+
+    void RefreshSkillStatusFrames()
+    {
+        if (skillFrame_SkillStatus_SkillSelects == null ||
+            skillFrame_SkillStatus_SkillSelects.Length == 0)
+        {
+            return;
+        }
+
+        BuildActiveSkillStatusSlots();
+
+        for (int index = 0; index < skillFrame_SkillStatus_SkillSelects.Length; index++)
+        {
+            SkillFrame_SkillStatus_SkillSelect frame = skillFrame_SkillStatus_SkillSelects[index];
+            if (frame == null)
+            {
+                continue;
+            }
+
+            if (index >= activeSkillStatusSlots.Count)
+            {
+                frame.SetEmpty();
+                continue;
+            }
+
+            SkillManager.RuntimeSkillSlot slot = activeSkillStatusSlots[index];
+            int choiceCount = SkillDamageRuntimeCache.Instance.GetChoiceCount(slot.SkillId);
+            frame.Refresh(slot.SkillDefinition, choiceCount);
+        }
+    }
+
+    void BuildActiveSkillStatusSlots()
+    {
+        activeSkillStatusSlots.Clear();
+
+        if (skillManager == null)
+        {
+            return;
+        }
+
+        foreach (SkillManager.RuntimeSkillSlot slot in skillManager.RuntimeSkillSlots)
+        {
+            if (slot == null || !slot.IsUnlocked || !slot.IsActive)
+            {
+                continue;
+            }
+
+            activeSkillStatusSlots.Add(slot);
+        }
+    }
+
+    void RefreshRerollUI()
+    {
+        EnsureRerollState();
+
+        if (reset_Text != null)
+        {
+            reset_Text.text = GetLocalizedRerollText(
+                remainingSkillChoiceRerollCount,
+                maxSkillChoiceRerollCount);
+        }
+
+        if (resetButton_advertise != null)
+        {
+            resetButton_advertise.gameObject.SetActive(remainingSkillChoiceRerollCount > 0);
+            resetButton_advertise.interactable = remainingSkillChoiceRerollCount > 0;
+        }
+    }
+
+    void EnsureRerollState()
+    {
+        StageSpawnProfile currentProfile = monsterManager != null ? monsterManager.CurrentSpawnProfile : null;
+        if (hasRerollState && rerollProfile == currentProfile)
+        {
+            return;
+        }
+
+        rerollProfile = currentProfile;
+        maxSkillChoiceRerollCount = currentProfile != null
+            ? Mathf.Max(0, currentProfile.SkillChoiceRerollCount)
+            : 0;
+        remainingSkillChoiceRerollCount = maxSkillChoiceRerollCount;
+        hasRerollState = true;
+    }
+
+    static string GetLocalizedRerollText(int remainingCount, int maxCount)
+    {
+        string localizedText = LocalizationSettings.StringDatabase.GetLocalizedString(
+            RerollTextTable,
+            RerollTextKey);
+
+        if (string.IsNullOrEmpty(localizedText) || localizedText == RerollTextKey)
+        {
+            localizedText = "남은 새로 고침 : {0}/{1}";
+        }
+
+        return string.Format(localizedText, remainingCount, maxCount);
+    }
+
+    void RegisterResetButtonListener()
+    {
+        if (resetButton_advertise == null)
+        {
+            return;
+        }
+
+        resetButton_advertise.onClick.RemoveListener(ResetSkillChoiceCandidates);
+        resetButton_advertise.onClick.AddListener(ResetSkillChoiceCandidates);
+    }
+
+    void UnregisterResetButtonListener()
+    {
+        if (resetButton_advertise != null)
+        {
+            resetButton_advertise.onClick.RemoveListener(ResetSkillChoiceCandidates);
+        }
+    }
+
+    void OnSelectedLocaleChanged(Locale locale)
+    {
+        RefreshRerollUI();
+        RefreshLocalizedFonts();
     }
 
     [ContextMenu("Clear Frames")]

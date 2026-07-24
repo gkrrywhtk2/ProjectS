@@ -30,6 +30,10 @@ MonoBehaviour:
     m_Localized: "ステージ{0}-{1}をクリアする必要があります。"
     m_Metadata:
       m_Items: []
+  - m_Id: 66000000000004
+    m_Localized: "残り更新 : {0}/{1}"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

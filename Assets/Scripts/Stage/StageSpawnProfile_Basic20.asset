@@ -21,6 +21,7 @@ MonoBehaviour:
   playMode: 1
   targetWaveCount: 20
   waveDurationSeconds: 20
+  skillChoiceRerollCount: 1
   spawnWindowSeconds: 5
   minSpawnCount: 1
   maxSpawnCount: 1

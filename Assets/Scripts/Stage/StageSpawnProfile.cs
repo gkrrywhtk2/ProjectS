@@ -34,6 +34,7 @@ public class StageSpawnProfile : ScriptableObject
     [SerializeField] private StagePlayMode playMode = StagePlayMode.Infinite;
     [SerializeField, Min(1)] private int targetWaveCount = 20;
     [SerializeField, Min(1f)] private float waveDurationSeconds = 30f;
+    [SerializeField, Min(0)] private int skillChoiceRerollCount = 1;
 
     [Header("Spawn Settings")]
     [SerializeField, Min(0.1f)] private float spawnWindowSeconds = 2f;
@@ -54,6 +55,7 @@ public class StageSpawnProfile : ScriptableObject
     public StagePlayMode PlayMode => playMode;
     public int TargetWaveCount => targetWaveCount;
     public float WaveDurationSeconds => waveDurationSeconds;
+    public int SkillChoiceRerollCount => skillChoiceRerollCount;
     public bool HasClearCondition => playMode == StagePlayMode.WaveSurvival;
     public float TargetDurationSeconds => HasClearCondition ? targetWaveCount * waveDurationSeconds : 0f;
     public float SpawnWindowSeconds => spawnWindowSeconds;
@@ -149,6 +151,7 @@ public class StageSpawnProfile : ScriptableObject
         stageLevel = Mathf.Clamp(stageLevel, 1, 10);
         targetWaveCount = Mathf.Max(1, targetWaveCount);
         waveDurationSeconds = Mathf.Max(1f, waveDurationSeconds);
+        skillChoiceRerollCount = Mathf.Max(0, skillChoiceRerollCount);
         spawnWindowSeconds = Mathf.Max(0.1f, spawnWindowSeconds);
         minSpawnCount = Mathf.Max(0, minSpawnCount);
         maxSpawnCount = Mathf.Max(0, maxSpawnCount);

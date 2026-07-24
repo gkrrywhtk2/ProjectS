@@ -13,6 +13,7 @@ public class GameRuntimeResetter : MonoBehaviour
     [SerializeField] private GameTimeManager gameTimeManager;
     [SerializeField] private HeroInGameLevel heroInGameLevel;
     [SerializeField] private GlobalStat globalStat;
+    [SerializeField] private ChoiceSkillManager choiceSkillManager;
 
     [Header("UI")]
     [SerializeField] private GameObject[] lobbyRoots;
@@ -31,6 +32,7 @@ public class GameRuntimeResetter : MonoBehaviour
         gameTimeManager?.ResetElapsedTime();
         heroInGameLevel?.ResetRuntimeState();
         globalStat?.ResetRuntimeStatsToBase();
+        choiceSkillManager?.ResetRerollRuntimeState();
         SkillDamageRuntimeCache.ResetRuntimeData();
     }
 
@@ -164,6 +166,11 @@ public class GameRuntimeResetter : MonoBehaviour
         if (globalStat == null)
         {
             globalStat = FindFirstObjectByType<GlobalStat>();
+        }
+
+        if (choiceSkillManager == null)
+        {
+            choiceSkillManager = FindFirstObjectByType<ChoiceSkillManager>(FindObjectsInactive.Include);
         }
     }
 

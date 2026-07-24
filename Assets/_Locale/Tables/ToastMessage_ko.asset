@@ -30,6 +30,10 @@ MonoBehaviour:
     m_Localized: "{0}-{1} 스테이지를 클리어 해야합니다."
     m_Metadata:
       m_Items: []
+  - m_Id: 66000000000004
+    m_Localized: "남은 새로 고침 : {0}/{1}"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
