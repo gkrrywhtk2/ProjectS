@@ -39,7 +39,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 65100000000102
-    m_Localized: Attack Power +15%
+    m_Localized: "Attack Power {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 65100000000201
@@ -47,7 +47,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 65100000000202
-    m_Localized: Attack Power +15%
+    m_Localized: "Attack Power {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 65100000000301
@@ -55,7 +55,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 65100000000302
-    m_Localized: Attack Power +15%
+    m_Localized: "Attack Power {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 65100000010101
@@ -63,7 +63,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 65100000010102
-    m_Localized: Penetration +1
+    m_Localized: "Penetration {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 65100000010201
@@ -71,7 +71,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 65100000010202
-    m_Localized: Penetration +1
+    m_Localized: "Penetration {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 65100000010301
@@ -79,7 +79,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 65100000010302
-    m_Localized: Penetration +1
+    m_Localized: "Penetration {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 65100000020101
@@ -87,7 +87,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 65100000020102
-    m_Localized: Paralysis Chance +10%
+    m_Localized: "Paralysis Chance {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 65100000020201
@@ -95,7 +95,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 65100000020202
-    m_Localized: Paralysis Chance +10%
+    m_Localized: "Paralysis Chance {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 65100000020301
@@ -103,7 +103,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 65100000020302
-    m_Localized: Paralysis Chance +10%
+    m_Localized: "Paralysis Chance {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 65100000030101
@@ -120,7 +120,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 65100000030202
-    m_Localized: Plasma Ball duration +1 sec
+    m_Localized: "Plasma Ball duration {0} sec"
     m_Metadata:
       m_Items: []
   - m_Id: 65100000030301
@@ -128,7 +128,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 65100000030302
-    m_Localized: Plasma Ball duration +1 sec
+    m_Localized: "Plasma Ball duration {0} sec"
     m_Metadata:
       m_Items: []
   - m_Id: 65200000000001

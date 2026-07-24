@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 [Serializable]
@@ -10,6 +11,7 @@ public struct SkillChoicePresentationData
     [SerializeField] private TraitLocalizationEntry title;
     [SerializeField] private TraitLocalizationEntry description;
     [SerializeField] private string highlightValue;
+    [SerializeField] private TraitHighlightValue[] highlightValues;
     [SerializeField] private string countText;
     [SerializeField] private TraitRank rank;
 
@@ -19,6 +21,7 @@ public struct SkillChoicePresentationData
     public TraitLocalizationEntry Title => title;
     public TraitLocalizationEntry Description => description;
     public string HighlightValue => highlightValue;
+    public IReadOnlyList<TraitHighlightValue> HighlightValues => highlightValues;
     public string CountText => countText;
     public TraitRank Rank => rank;
 
@@ -29,6 +32,7 @@ public struct SkillChoicePresentationData
         TraitLocalizationEntry title,
         TraitLocalizationEntry description,
         string highlightValue,
+        IReadOnlyList<TraitHighlightValue> highlightValues,
         string countText,
         TraitRank rank)
     {
@@ -38,7 +42,24 @@ public struct SkillChoicePresentationData
         this.title = title;
         this.description = description;
         this.highlightValue = highlightValue;
+        this.highlightValues = CopyHighlightValues(highlightValues);
         this.countText = countText;
         this.rank = rank;
+    }
+
+    static TraitHighlightValue[] CopyHighlightValues(IReadOnlyList<TraitHighlightValue> source)
+    {
+        if (source == null || source.Count == 0)
+        {
+            return null;
+        }
+
+        TraitHighlightValue[] copy = new TraitHighlightValue[source.Count];
+        for (int index = 0; index < source.Count; index++)
+        {
+            copy[index] = source[index];
+        }
+
+        return copy;
     }
 }

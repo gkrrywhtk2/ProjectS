@@ -23,6 +23,9 @@ MonoBehaviour:
       key: skill.sticky_corruption_ball.trait.0.level.1.description
       arguments: []
     highlightValue: -10%
+    highlightValues:
+    - value: -10%
+      tone: 0
     isUnlockLevel: 0
     rank: 0
   traitId: 0

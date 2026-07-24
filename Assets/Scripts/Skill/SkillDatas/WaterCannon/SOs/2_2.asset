@@ -23,6 +23,9 @@ MonoBehaviour:
       key: skill.water_cannon.trait.2.level.2.description
       arguments: []
     highlightValue: +1
+    highlightValues:
+    - value: +1
+      tone: 0
     isUnlockLevel: 0
     rank: 0
   traitId: 2

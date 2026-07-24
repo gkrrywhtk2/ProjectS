@@ -16,6 +16,29 @@ public enum TraitRank
     Special = 1
 }
 
+public enum TraitHighlightTone
+{
+    Positive = 0,
+    Negative = 1,
+    Neutral = 2
+}
+
+[Serializable]
+public struct TraitHighlightValue
+{
+    [SerializeField] string value;
+    [SerializeField] TraitHighlightTone tone;
+
+    public string Value => value;
+    public TraitHighlightTone Tone => tone;
+
+    public TraitHighlightValue(string value, TraitHighlightTone tone)
+    {
+        this.value = value;
+        this.tone = tone;
+    }
+}
+
 [Serializable]
 public struct TraitLocalizationEntry
 {
@@ -35,6 +58,7 @@ public struct TraitPresentationData
     [SerializeField] TraitLocalizationEntry title;
     [SerializeField] TraitLocalizationEntry description;
     [SerializeField] string highlightValue;
+    [SerializeField] TraitHighlightValue[] highlightValues;
     [SerializeField] bool isUnlockLevel;
     [SerializeField] TraitRank rank;
 
@@ -42,6 +66,7 @@ public struct TraitPresentationData
     public TraitLocalizationEntry Title => title;
     public TraitLocalizationEntry Description => description;
     public string HighlightValue => highlightValue;
+    public IReadOnlyList<TraitHighlightValue> HighlightValues => highlightValues;
     public bool IsUnlockLevel => isUnlockLevel;
     public TraitRank Rank => rank;
 }

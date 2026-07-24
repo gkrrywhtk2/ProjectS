@@ -23,6 +23,9 @@ MonoBehaviour:
       key: skill.ball_lightning.trait.3.level.3.description
       arguments: []
     highlightValue: +1s
+    highlightValues:
+    - value: +1
+      tone: 0
     isUnlockLevel: 0
     rank: 0
   traitId: 3

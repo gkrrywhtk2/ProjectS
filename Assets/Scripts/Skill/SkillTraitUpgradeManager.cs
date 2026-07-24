@@ -318,6 +318,7 @@ public class SkillTraitUpgradeManager : MonoBehaviour
                 acquirePresentation.Title,
                 acquirePresentation.Description,
                 acquirePresentation.HighlightValue,
+                acquirePresentation.HighlightValues,
                 "New!",
                 acquirePresentation.Rank);
 
@@ -358,6 +359,7 @@ public class SkillTraitUpgradeManager : MonoBehaviour
             traitPresentation.Title,
             traitPresentation.Description,
             traitPresentation.HighlightValue,
+            traitPresentation.HighlightValues,
             $"{currentCount} >> {currentCount + 1}",
             traitPresentation.Rank);
 

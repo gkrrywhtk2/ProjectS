@@ -23,6 +23,9 @@ MonoBehaviour:
       key: skill.fire_ball.trait.2.level.1.description
       arguments: []
     highlightValue: +0.5
+    highlightValues:
+    - value: +0.5
+      tone: 0
     isUnlockLevel: 0
     rank: 0
   traitId: 2

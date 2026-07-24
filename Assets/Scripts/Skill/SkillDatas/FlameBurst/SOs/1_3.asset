@@ -23,6 +23,9 @@ MonoBehaviour:
       key: skill.flame_burst.trait.1.level.3.description
       arguments: []
     highlightValue: +20%
+    highlightValues:
+    - value: +20%
+      tone: 0
     isUnlockLevel: 0
     rank: 0
   traitId: 1

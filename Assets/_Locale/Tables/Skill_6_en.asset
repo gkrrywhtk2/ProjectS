@@ -35,7 +35,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 66100000000102
-    m_Localized: Attack Power +20%
+    m_Localized: "Attack Power {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 66100000000201
@@ -43,7 +43,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 66100000000202
-    m_Localized: Attack Power +20%
+    m_Localized: "Attack Power {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 66100000000301
@@ -51,7 +51,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 66100000000302
-    m_Localized: Attack Power +20%
+    m_Localized: "Attack Power {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 66100000010101
@@ -59,7 +59,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 66100000010102
-    m_Localized: Cooldown -10%
+    m_Localized: "Cooldown {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 66100000010201
@@ -67,7 +67,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 66100000010202
-    m_Localized: Cooldown -10%
+    m_Localized: "Cooldown {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 66100000010301
@@ -75,7 +75,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 66100000010302
-    m_Localized: Cooldown -10%
+    m_Localized: "Cooldown {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 66100000020101
@@ -83,7 +83,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 66100000020102
-    m_Localized: Fire Count +1
+    m_Localized: "Fire Count {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 66100000020201
@@ -91,7 +91,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 66100000020202
-    m_Localized: Fire Count +1
+    m_Localized: "Fire Count {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 66100000020301
@@ -99,7 +99,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 66100000020302
-    m_Localized: Fire Count +1
+    m_Localized: "Fire Count {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 66100000030101
@@ -107,7 +107,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 66100000030102
-    m_Localized: Every 10th attack becomes Water Arrow.
+    m_Localized: "Every {0}th attack becomes Water Arrow."
     m_Metadata:
       m_Items: []
   - m_Id: 66200000000001

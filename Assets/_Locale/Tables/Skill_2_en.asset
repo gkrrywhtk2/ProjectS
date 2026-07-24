@@ -35,7 +35,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2369919115264
-    m_Localized: Attack +40%
+    m_Localized: "Attack {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 2442656735232
@@ -47,11 +47,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2484125818880
-    m_Localized: Attack +40%
+    m_Localized: "Attack {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 2538496581632
-    m_Localized: Attack +40%
+    m_Localized: "Attack {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 2706142912512
@@ -59,7 +59,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2760509480960
-    m_Localized: Cooldown -10%
+    m_Localized: "Cooldown {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 2829069574144
@@ -71,11 +71,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2871645954048
-    m_Localized: Cooldown -10%
+    m_Localized: "Cooldown {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 2924192194560
-    m_Localized: Cooldown -10%
+    m_Localized: "Cooldown {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 63000000000001

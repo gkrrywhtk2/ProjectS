@@ -23,6 +23,9 @@ MonoBehaviour:
       key: skill.disco_ball.trait.2.level.3.description
       arguments: []
     highlightValue: 
+    highlightValues:
+    - value: +3
+      tone: 0
     isUnlockLevel: 0
     rank: 0
   traitId: 2

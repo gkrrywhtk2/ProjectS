@@ -20,9 +20,12 @@ MonoBehaviour:
       arguments: []
     description:
       tableKey: Skill_1
-      key: skill.disco_ball.trait.2.level.1.title
+      key: skill.disco_ball.trait.2.level.1.description
       arguments: []
     highlightValue: 
+    highlightValues:
+    - value: +3
+      tone: 0
     isUnlockLevel: 0
     rank: 0
   traitId: 2
