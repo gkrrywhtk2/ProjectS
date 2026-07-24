@@ -19,151 +19,152 @@ MonoBehaviour:
     m_Items: []
   m_TableData:
   - m_Id: 67000000000001
-    m_Localized: "플레임 버스트"
+    m_Localized: "\uD50C\uB808\uC784 \uBC84\uC2A4\uD2B8"
     m_Metadata:
       m_Items: []
   - m_Id: 67000000000002
-    m_Localized: "플레임 버스트 획득"
+    m_Localized: "\uD50C\uB808\uC784 \uBC84\uC2A4\uD2B8"
     m_Metadata:
       m_Items: []
   - m_Id: 67000000000003
-    m_Localized: "전방에 화염을 짧게 폭발시켜 범위 안의 적들에게 피해를 줍니다."
+    m_Localized: "\uD50C\uB808\uC784 \uBC84\uC2A4\uD2B8 \uD68D\uB4DD"
     m_Metadata:
       m_Items: []
   - m_Id: 67100000000101
-    m_Localized: "연쇄 폭발"
+    m_Localized: "\uCD94\uAC00 \uBC84\uC2A4\uD2B8."
     m_Metadata:
       m_Items: []
   - m_Id: 67100000000102
-    m_Localized: "공격 횟수 +1"
+    m_Localized: "\uACF5\uACA9 \uD69F\uC218 +1"
     m_Metadata:
       m_Items: []
   - m_Id: 67100000000201
-    m_Localized: "연쇄 폭발"
+    m_Localized: "\uCD94\uAC00 \uBC84\uC2A4\uD2B8"
     m_Metadata:
       m_Items: []
   - m_Id: 67100000000202
-    m_Localized: "공격 횟수 +1"
+    m_Localized: "\uACF5\uACA9 \uD69F\uC218 +1"
     m_Metadata:
       m_Items: []
   - m_Id: 67100000000301
-    m_Localized: "연쇄 폭발"
+    m_Localized: "\uCD94\uAC00 \uBC84\uC2A4\uD2B8"
     m_Metadata:
       m_Items: []
   - m_Id: 67100000000302
-    m_Localized: "공격 횟수 +1"
+    m_Localized: "\uACF5\uACA9 \uD69F\uC218 +1"
     m_Metadata:
       m_Items: []
   - m_Id: 67100000010101
-    m_Localized: "화력 강화"
+    m_Localized: "\uD50C\uB808\uC784 \uBC84\uC2A4\uD2B8 \uAC15\uD654"
     m_Metadata:
       m_Items: []
   - m_Id: 67100000010102
-    m_Localized: "공격력 +20%"
+    m_Localized: "\uACF5\uACA9\uB825 +20%"
     m_Metadata:
       m_Items: []
   - m_Id: 67100000010201
-    m_Localized: "화력 강화"
+    m_Localized: "\uD50C\uB808\uC784 \uBC84\uC2A4\uD2B8 \uAC15\uD654"
     m_Metadata:
       m_Items: []
   - m_Id: 67100000010202
-    m_Localized: "공격력 +20%"
+    m_Localized: "\uACF5\uACA9\uB825 +20%"
     m_Metadata:
       m_Items: []
   - m_Id: 67100000010301
-    m_Localized: "화력 강화"
+    m_Localized: "\uD50C\uB808\uC784 \uBC84\uC2A4\uD2B8 \uAC15\uD654"
     m_Metadata:
       m_Items: []
   - m_Id: 67100000010302
-    m_Localized: "공격력 +20%"
+    m_Localized: "\uACF5\uACA9\uB825 +20%"
     m_Metadata:
       m_Items: []
   - m_Id: 67100000020101
-    m_Localized: "범위 확장"
+    m_Localized: "\uD50C\uB808\uC784 \uBC84\uC2A4\uD2B8 \uD655\uC0B0"
     m_Metadata:
       m_Items: []
   - m_Id: 67100000020102
-    m_Localized: "범위 +15%"
+    m_Localized: "\uBC94\uC704 +15%"
     m_Metadata:
       m_Items: []
   - m_Id: 67100000020201
-    m_Localized: "범위 확장"
+    m_Localized: "\uD50C\uB808\uC784 \uBC84\uC2A4\uD2B8 \uD655\uC0B0"
     m_Metadata:
       m_Items: []
   - m_Id: 67100000020202
-    m_Localized: "범위 +15%"
+    m_Localized: "\uBC94\uC704 +15%"
     m_Metadata:
       m_Items: []
   - m_Id: 67100000020301
-    m_Localized: "범위 확장"
+    m_Localized: "\uD50C\uB808\uC784 \uBC84\uC2A4\uD2B8 \uD655\uC0B0"
     m_Metadata:
       m_Items: []
   - m_Id: 67100000020302
-    m_Localized: "범위 +15%"
+    m_Localized: "\uBC94\uC704 +15%"
     m_Metadata:
       m_Items: []
   - m_Id: 67100000030101
-    m_Localized: "소각"
+    m_Localized: "\uC18C\uAC01"
     m_Metadata:
       m_Items: []
   - m_Id: 67100000030102
-    m_Localized: "[화상] 상태인 일반 몬스터에게 피해를 줄 때 50% 확률로 처형합니다."
+    m_Localized: "[\uD654\uC0C1] \uC0C1\uD0DC\uC778 \uC77C\uBC18 \uBAAC\uC2A4\uD130\uC5D0\uAC8C
+      \uD53C\uD574\uB97C \uC904 \uB54C 50% \uD655\uB960\uB85C \uCC98\uD615\uD569\uB2C8\uB2E4."
     m_Metadata:
       m_Items: []
   - m_Id: 67100000030201
-    m_Localized: "소각"
+    m_Localized: "\uC18C\uAC01 \uAC15\uD654"
     m_Metadata:
       m_Items: []
   - m_Id: 67100000030202
-    m_Localized: "처형 확률 +10%"
+    m_Localized: "\uCC98\uD615 \uD655\uB960 +10%"
     m_Metadata:
       m_Items: []
   - m_Id: 67100000030301
-    m_Localized: "소각"
+    m_Localized: "\uC18C\uAC01 \uAC15\uD654"
     m_Metadata:
       m_Items: []
   - m_Id: 67100000030302
-    m_Localized: "처형 확률 +10%"
+    m_Localized: "\uCC98\uD615 \uD655\uB960 +10%"
     m_Metadata:
       m_Items: []
   - m_Id: 67200000000001
-    m_Localized: "공격력 10% 증가"
+    m_Localized: "\uACF5\uACA9\uB825 10% \uC99D\uAC00"
     m_Metadata:
       m_Items: []
   - m_Id: 67200000000002
-    m_Localized: "범위 +10%"
+    m_Localized: "\uBC94\uC704 +10%"
     m_Metadata:
       m_Items: []
   - m_Id: 67200000000003
-    m_Localized: "쿨타임 -5%"
+    m_Localized: "\uCFE8\uD0C0\uC784 -5%"
     m_Metadata:
       m_Items: []
   - m_Id: 67200000000004
-    m_Localized: "공격력 10% 증가"
+    m_Localized: "\uACF5\uACA9\uB825 10% \uC99D\uAC00"
     m_Metadata:
       m_Items: []
   - m_Id: 67200000000005
-    m_Localized: "[소각] 선택지 잠금 해제"
+    m_Localized: "[\uC18C\uAC01] \uC120\uD0DD\uC9C0 \uC7A0\uAE08 \uD574\uC81C"
     m_Metadata:
       m_Items: []
   - m_Id: 67200000000006
-    m_Localized: "공격 횟수 +1"
+    m_Localized: "\uACF5\uACA9 \uD69F\uC218 +1"
     m_Metadata:
       m_Items: []
   - m_Id: 67200000000007
-    m_Localized: "공격력 10% 증가"
+    m_Localized: "\uACF5\uACA9\uB825 10% \uC99D\uAC00"
     m_Metadata:
       m_Items: []
   - m_Id: 67200000000008
-    m_Localized: "범위 +10%"
+    m_Localized: "\uBC94\uC704 +10%"
     m_Metadata:
       m_Items: []
   - m_Id: 67200000000009
-    m_Localized: "쿨타임 -5%"
+    m_Localized: "\uCFE8\uD0C0\uC784 -5%"
     m_Metadata:
       m_Items: []
   - m_Id: 67200000000010
-    m_Localized: "글로벌 치명타 데미지 +5%"
+    m_Localized: "\uAE00\uB85C\uBC8C \uCE58\uBA85\uD0C0 \uB370\uBBF8\uC9C0 +5%"
     m_Metadata:
       m_Items: []
   references:

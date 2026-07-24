@@ -19,135 +19,135 @@ MonoBehaviour:
     m_Items: []
   m_TableData:
   - m_Id: 68000000000001
-    m_Localized: "バレルロール"
+    m_Localized: "\u30D0\u30EC\u30EB\u30ED\u30FC\u30EB"
     m_Metadata:
       m_Items: []
   - m_Id: 68000000000002
-    m_Localized: "バレルロール獲得"
+    m_Localized: "\u30D0\u30EC\u30EB\u30ED\u30FC\u30EB"
     m_Metadata:
       m_Items: []
   - m_Id: 68000000000003
-    m_Localized: "木樽を転がして接触した敵に継続ダメージを与え、少し後に爆発します。"
+    m_Localized: "\u30D0\u30EC\u30EB\u30ED\u30FC\u30EB\u7372\u5F97"
     m_Metadata:
       m_Items: []
   - m_Id: 68100000000101
-    m_Localized: "重い樽"
+    m_Localized: "\u30D0\u30EC\u30EB\u30ED\u30FC\u30EB\u5F37\u5316\u3002"
     m_Metadata:
       m_Items: []
   - m_Id: 68100000000102
-    m_Localized: "Barrel接触ダメージ +20%"
+    m_Localized: "\u885D\u7A81\u30C0\u30E1\u30FC\u30B8+20%"
     m_Metadata:
       m_Items: []
   - m_Id: 68100000000201
-    m_Localized: "重い樽"
+    m_Localized: "\u30D0\u30EC\u30EB\u30ED\u30FC\u30EB\u5F37\u5316"
     m_Metadata:
       m_Items: []
   - m_Id: 68100000000202
-    m_Localized: "Barrel接触ダメージ +20%"
+    m_Localized: "\u885D\u7A81\u30C0\u30E1\u30FC\u30B8+20%"
     m_Metadata:
       m_Items: []
   - m_Id: 68100000000301
-    m_Localized: "重い樽"
+    m_Localized: "\u30D0\u30EC\u30EB\u30ED\u30FC\u30EB\u5F37\u5316"
     m_Metadata:
       m_Items: []
   - m_Id: 68100000000302
-    m_Localized: "Barrel接触ダメージ +20%"
+    m_Localized: "\u885D\u7A81\u30C0\u30E1\u30FC\u30B8+20%"
     m_Metadata:
       m_Items: []
   - m_Id: 68100000010101
-    m_Localized: "爆発強化"
+    m_Localized: "\u30D0\u30EC\u30EB\u30ED\u30FC\u30EB\u7206\u767A\u5F37\u5316\u3002"
     m_Metadata:
       m_Items: []
   - m_Id: 68100000010102
-    m_Localized: "Barrel_Explosionダメージ +20%"
+    m_Localized: "\u7206\u767A\u30C0\u30E1\u30FC\u30B8+20%"
     m_Metadata:
       m_Items: []
   - m_Id: 68100000010201
-    m_Localized: "爆発強化"
+    m_Localized: "\u30D0\u30EC\u30EB\u30ED\u30FC\u30EB\u7206\u767A\u5F37\u5316\u3002"
     m_Metadata:
       m_Items: []
   - m_Id: 68100000010202
-    m_Localized: "Barrel_Explosionダメージ +20%"
+    m_Localized: "\u7206\u767A\u30C0\u30E1\u30FC\u30B8+20%"
     m_Metadata:
       m_Items: []
   - m_Id: 68100000010301
-    m_Localized: "爆発強化"
+    m_Localized: "\u30D0\u30EC\u30EB\u30ED\u30FC\u30EB\u7206\u767A\u5F37\u5316\u3002"
     m_Metadata:
       m_Items: []
   - m_Id: 68100000010302
-    m_Localized: "Barrel_Explosionダメージ +20%"
+    m_Localized: "\u7206\u767A\u30C0\u30E1\u30FC\u30B8+20%"
     m_Metadata:
       m_Items: []
   - m_Id: 68100000020101
-    m_Localized: "粘る破片"
+    m_Localized: "\u306D\u3070\u306D\u3070\u7834\u7247"
     m_Metadata:
       m_Items: []
   - m_Id: 68100000020102
-    m_Localized: "接触した敵の移動速度 -15%"
+    m_Localized: "\u63A5\u89E6\u3057\u305F\u6575\u306E\u79FB\u52D5\u901F\u5EA6 -15%"
     m_Metadata:
       m_Items: []
   - m_Id: 68100000020201
-    m_Localized: "粘る破片"
+    m_Localized: "\u306D\u3070\u306D\u3070\u7834\u7247\u5F37\u5316\u3002"
     m_Metadata:
       m_Items: []
   - m_Id: 68100000020202
-    m_Localized: "接触した敵の移動速度 -15%"
+    m_Localized: "\u885D\u7A81\u3057\u305F\u6575\u306E\u79FB\u52D5\u901F\u5EA6-15%"
     m_Metadata:
       m_Items: []
   - m_Id: 68100000020301
-    m_Localized: "粘る破片"
+    m_Localized: "\u306D\u3070\u306D\u3070\u7834\u7247\u5F37\u5316\u3002"
     m_Metadata:
       m_Items: []
   - m_Id: 68100000020302
-    m_Localized: "接触した敵の移動速度 -15%"
+    m_Localized: "\u885D\u7A81\u3057\u305F\u6575\u306E\u79FB\u52D5\u901F\u5EA6-15%"
     m_Metadata:
       m_Items: []
   - m_Id: 68100000030101
-    m_Localized: "起爆装置"
+    m_Localized: "\u8D77\u7206\u88C5\u7F6E"
     m_Metadata:
       m_Items: []
   - m_Id: 68100000030102
-    m_Localized: "押すとドカンと爆発します！"
+    m_Localized: "\u62BC\u3059\u3068\u30C9\u30AB\u30F3\u3068\u7206\u767A\u3057\u307E\u3059\uFF01"
     m_Metadata:
       m_Items: []
   - m_Id: 68200000000001
-    m_Localized: "ダメージ +10%"
+    m_Localized: "\u30C0\u30E1\u30FC\u30B8 +10%"
     m_Metadata:
       m_Items: []
   - m_Id: 68200000000002
-    m_Localized: "爆発ダメージ +10%"
+    m_Localized: "\u7206\u767A\u30C0\u30E1\u30FC\u30B8 +10%"
     m_Metadata:
       m_Items: []
   - m_Id: 68200000000003
-    m_Localized: "範囲 +10%"
+    m_Localized: "\u7BC4\u56F2 +10%"
     m_Metadata:
       m_Items: []
   - m_Id: 68200000000004
-    m_Localized: "クールタイム -5%"
+    m_Localized: "\u30AF\u30FC\u30EB\u30BF\u30A4\u30E0 -5%"
     m_Metadata:
       m_Items: []
   - m_Id: 68200000000005
-    m_Localized: "[起爆装置]選択肢を解放"
+    m_Localized: "[\u8D77\u7206\u88C5\u7F6E]\u9078\u629E\u80A2\u3092\u89E3\u653E"
     m_Metadata:
       m_Items: []
   - m_Id: 68200000000006
-    m_Localized: "ダメージ +10%"
+    m_Localized: "\u30C0\u30E1\u30FC\u30B8 +10%"
     m_Metadata:
       m_Items: []
   - m_Id: 68200000000007
-    m_Localized: "爆発ダメージ +10%"
+    m_Localized: "\u7206\u767A\u30C0\u30E1\u30FC\u30B8 +10%"
     m_Metadata:
       m_Items: []
   - m_Id: 68200000000008
-    m_Localized: "範囲 +10%"
+    m_Localized: "\u7BC4\u56F2 +10%"
     m_Metadata:
       m_Items: []
   - m_Id: 68200000000009
-    m_Localized: "クールタイム -5%"
+    m_Localized: "\u30AF\u30FC\u30EB\u30BF\u30A4\u30E0 -5%"
     m_Metadata:
       m_Items: []
   - m_Id: 68200000000010
-    m_Localized: "グローバル攻撃力 +5%"
+    m_Localized: "\u30B0\u30ED\u30FC\u30D0\u30EB\u653B\u6483\u529B +5%"
     m_Metadata:
       m_Items: []
   references:

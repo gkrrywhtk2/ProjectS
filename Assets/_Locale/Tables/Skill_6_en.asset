@@ -23,15 +23,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000002
-    m_Localized: Acquire Water Cannon
+    m_Localized: Water Cannon
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000003
-    m_Localized: Fires a fast, powerful water cannon shot that deals heavy damage to the first enemy hit.
+    m_Localized: Acquire Water Cannon
     m_Metadata:
       m_Items: []
   - m_Id: 66100000000101
-    m_Localized: Pressure Boost
+    m_Localized: Water Cannon Enhanced
     m_Metadata:
       m_Items: []
   - m_Id: 66100000000102
@@ -39,7 +39,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 66100000000201
-    m_Localized: Pressure Boost
+    m_Localized: Water Cannon Enhanced
     m_Metadata:
       m_Items: []
   - m_Id: 66100000000202
@@ -47,7 +47,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 66100000000301
-    m_Localized: Pressure Boost
+    m_Localized: Water Cannon Enhanced
     m_Metadata:
       m_Items: []
   - m_Id: 66100000000302
@@ -55,7 +55,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 66100000010101
-    m_Localized: Rapid Reload
+    m_Localized: Swift Water Cannon
     m_Metadata:
       m_Items: []
   - m_Id: 66100000010102
@@ -63,7 +63,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 66100000010201
-    m_Localized: Rapid Reload
+    m_Localized: Swift Water Cannon
     m_Metadata:
       m_Items: []
   - m_Id: 66100000010202
@@ -71,7 +71,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 66100000010301
-    m_Localized: Rapid Reload
+    m_Localized: Swift Water Cannon
     m_Metadata:
       m_Items: []
   - m_Id: 66100000010302
@@ -79,7 +79,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 66100000020101
-    m_Localized: Consecutive Spray
+    m_Localized: Water Cannon Combo
     m_Metadata:
       m_Items: []
   - m_Id: 66100000020102
@@ -87,7 +87,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 66100000020201
-    m_Localized: Consecutive Spray
+    m_Localized: Water Cannon Combo
     m_Metadata:
       m_Items: []
   - m_Id: 66100000020202
@@ -95,7 +95,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 66100000020301
-    m_Localized: Consecutive Spray
+    m_Localized: Water Cannon Combo
     m_Metadata:
       m_Items: []
   - m_Id: 66100000020302

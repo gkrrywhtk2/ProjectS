@@ -23,15 +23,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 64000000000002
-    m_Localized: Acquire Sticky Corruption Ball
+    m_Localized: Sticky Corruption Ball
     m_Metadata:
       m_Items: []
   - m_Id: 64000000000003
-    m_Localized: Roll a corruption orb to knock enemies back and deal damage.
+    m_Localized: Sticky Corruption Ball Acquired.
     m_Metadata:
       m_Items: []
   - m_Id: 64100000000101
-    m_Localized: Corruption Haste
+    m_Localized: Sticky Corruption Ball Swift
     m_Metadata:
       m_Items: []
   - m_Id: 64100000000102
@@ -39,7 +39,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 64100000000201
-    m_Localized: Corruption Haste
+    m_Localized: Sticky Corruption Ball Swift
     m_Metadata:
       m_Items: []
   - m_Id: 64100000000202
@@ -47,7 +47,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 64100000000301
-    m_Localized: Corruption Haste
+    m_Localized: Sticky Corruption Ball Swift
     m_Metadata:
       m_Items: []
   - m_Id: 64100000000302
@@ -55,7 +55,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 64100000010101
-    m_Localized: Swollen Corruption
+    m_Localized: Giant Ball
     m_Metadata:
       m_Items: []
   - m_Id: 64100000010102
@@ -63,7 +63,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 64100000010201
-    m_Localized: Swollen Corruption
+    m_Localized: Giant Ball
     m_Metadata:
       m_Items: []
   - m_Id: 64100000010202
@@ -71,7 +71,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 64100000010301
-    m_Localized: Swollen Corruption
+    m_Localized: Giant Ball
     m_Metadata:
       m_Items: []
   - m_Id: 64100000010302
@@ -79,7 +79,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 64100000020101
-    m_Localized: Add Virulent Poison
+    m_Localized: Virulent Poison
     m_Metadata:
       m_Items: []
   - m_Id: 64100000020102

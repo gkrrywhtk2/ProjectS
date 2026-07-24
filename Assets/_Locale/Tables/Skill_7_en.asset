@@ -23,15 +23,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 67000000000002
-    m_Localized: Acquire Flame Burst
+    m_Localized: Flame Burst
     m_Metadata:
       m_Items: []
   - m_Id: 67000000000003
-    m_Localized: Briefly bursts flame in front of the player, damaging enemies within the area.
+    m_Localized: Acquire Flame Burst
     m_Metadata:
       m_Items: []
   - m_Id: 67100000000101
-    m_Localized: Chain Burst
+    m_Localized: Extra Burst.
     m_Metadata:
       m_Items: []
   - m_Id: 67100000000102
@@ -39,7 +39,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 67100000000201
-    m_Localized: Chain Burst
+    m_Localized: Extra Burst
     m_Metadata:
       m_Items: []
   - m_Id: 67100000000202
@@ -47,7 +47,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 67100000000301
-    m_Localized: Chain Burst
+    m_Localized: Extra Burst
     m_Metadata:
       m_Items: []
   - m_Id: 67100000000302
@@ -55,7 +55,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 67100000010101
-    m_Localized: Flame Power
+    m_Localized: Flame Burst Enhanced
     m_Metadata:
       m_Items: []
   - m_Id: 67100000010102
@@ -63,7 +63,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 67100000010201
-    m_Localized: Flame Power
+    m_Localized: Flame Burst Enhanced
     m_Metadata:
       m_Items: []
   - m_Id: 67100000010202
@@ -71,7 +71,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 67100000010301
-    m_Localized: Flame Power
+    m_Localized: Flame Burst Enhanced
     m_Metadata:
       m_Items: []
   - m_Id: 67100000010302
@@ -79,7 +79,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 67100000020101
-    m_Localized: Expanded Range
+    m_Localized: Flame Burst Spread
     m_Metadata:
       m_Items: []
   - m_Id: 67100000020102
@@ -87,7 +87,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 67100000020201
-    m_Localized: Expanded Range
+    m_Localized: Flame Burst Spread
     m_Metadata:
       m_Items: []
   - m_Id: 67100000020202
@@ -95,7 +95,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 67100000020301
-    m_Localized: Expanded Range
+    m_Localized: Flame Burst Spread
     m_Metadata:
       m_Items: []
   - m_Id: 67100000020302
@@ -107,11 +107,12 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 67100000030102
-    m_Localized: Has a 50% chance to execute normal monsters with [Burn] when damaging them.
+    m_Localized: Has a 50% chance to execute normal monsters with [Burn] when damaging
+      them.
     m_Metadata:
       m_Items: []
   - m_Id: 67100000030201
-    m_Localized: Incineration
+    m_Localized: Incineration Enhanced
     m_Metadata:
       m_Items: []
   - m_Id: 67100000030202
@@ -119,7 +120,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 67100000030301
-    m_Localized: Incineration
+    m_Localized: Incineration Enhanced
     m_Metadata:
       m_Items: []
   - m_Id: 67100000030302

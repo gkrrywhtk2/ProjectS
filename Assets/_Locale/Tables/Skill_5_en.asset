@@ -19,155 +19,156 @@ MonoBehaviour:
     m_Items: []
   m_TableData:
   - m_Id: 65000000000001
-    m_Localized: "Ball Lightning"
+    m_Localized: Ball Lightning
     m_Metadata:
       m_Items: []
   - m_Id: 65000000000002
-    m_Localized: "Acquire Ball Lightning"
+    m_Localized: Ball Lightning
     m_Metadata:
       m_Items: []
   - m_Id: 65000000000003
-    m_Localized: "Fires an electric orb that damages enemies and can paralyze them."
+    m_Localized: Acquire Ball Lightning.
     m_Metadata:
       m_Items: []
   - m_Id: 65000000000004
-    m_Localized: "Paralysis Chance"
+    m_Localized: Paralysis Chance
     m_Metadata:
       m_Items: []
   - m_Id: 65100000000101
-    m_Localized: "Overcharge"
+    m_Localized: Ball Lightning Enhanced
     m_Metadata:
       m_Items: []
   - m_Id: 65100000000102
-    m_Localized: "Attack Power +15%"
+    m_Localized: Attack Power +15%
     m_Metadata:
       m_Items: []
   - m_Id: 65100000000201
-    m_Localized: "Overcharge"
+    m_Localized: Ball Lightning Enhanced
     m_Metadata:
       m_Items: []
   - m_Id: 65100000000202
-    m_Localized: "Attack Power +15%"
+    m_Localized: Attack Power +15%
     m_Metadata:
       m_Items: []
   - m_Id: 65100000000301
-    m_Localized: "Overcharge"
+    m_Localized: Ball Lightning Enhanced
     m_Metadata:
       m_Items: []
   - m_Id: 65100000000302
-    m_Localized: "Attack Power +15%"
+    m_Localized: Attack Power +15%
     m_Metadata:
       m_Items: []
   - m_Id: 65100000010101
-    m_Localized: "Charged Pierce"
+    m_Localized: Ball Lightning Pierce
     m_Metadata:
       m_Items: []
   - m_Id: 65100000010102
-    m_Localized: "Penetration +1"
+    m_Localized: Penetration +1
     m_Metadata:
       m_Items: []
   - m_Id: 65100000010201
-    m_Localized: "Charged Pierce"
+    m_Localized: Ball Lightning Pierce
     m_Metadata:
       m_Items: []
   - m_Id: 65100000010202
-    m_Localized: "Penetration +1"
+    m_Localized: Penetration +1
     m_Metadata:
       m_Items: []
   - m_Id: 65100000010301
-    m_Localized: "Charged Pierce"
+    m_Localized: Ball Lightning Pierce
     m_Metadata:
       m_Items: []
   - m_Id: 65100000010302
-    m_Localized: "Penetration +1"
+    m_Localized: Penetration +1
     m_Metadata:
       m_Items: []
   - m_Id: 65100000020101
-    m_Localized: "Paralyzing Current"
+    m_Localized: Paralysis Chance Up.
     m_Metadata:
       m_Items: []
   - m_Id: 65100000020102
-    m_Localized: "Paralysis Chance +10%"
+    m_Localized: Paralysis Chance +10%
     m_Metadata:
       m_Items: []
   - m_Id: 65100000020201
-    m_Localized: "Paralyzing Current"
+    m_Localized: Paralysis Chance Up.
     m_Metadata:
       m_Items: []
   - m_Id: 65100000020202
-    m_Localized: "Paralysis Chance +10%"
+    m_Localized: Paralysis Chance +10%
     m_Metadata:
       m_Items: []
   - m_Id: 65100000020301
-    m_Localized: "Paralyzing Current"
+    m_Localized: Paralysis Chance Up.
     m_Metadata:
       m_Items: []
   - m_Id: 65100000020302
-    m_Localized: "Paralysis Chance +10%"
+    m_Localized: Paralysis Chance +10%
     m_Metadata:
       m_Items: []
   - m_Id: 65100000030101
-    m_Localized: "PlazmaBall"
+    m_Localized: Plasma Ball.
     m_Metadata:
       m_Items: []
   - m_Id: 65100000030102
-    m_Localized: "Defeating an enemy with Ball Lightning creates a PlazmaBall field at the defeated enemy's position."
+    m_Localized: Defeating an enemy with Ball Lightning creates a PlazmaBall field
+      at the defeated enemy's position.
     m_Metadata:
       m_Items: []
   - m_Id: 65100000030201
-    m_Localized: "Potent PlazmaBall"
+    m_Localized: Plasma Ball Duration.
     m_Metadata:
       m_Items: []
   - m_Id: 65100000030202
-    m_Localized: "PlazmaBall duration +1 sec"
+    m_Localized: Plasma Ball duration +1 sec
     m_Metadata:
       m_Items: []
   - m_Id: 65100000030301
-    m_Localized: "Amplified PlazmaBall"
+    m_Localized: Plasma Ball Duration.
     m_Metadata:
       m_Items: []
   - m_Id: 65100000030302
-    m_Localized: "PlazmaBall duration +1 sec"
+    m_Localized: Plasma Ball duration +1 sec
     m_Metadata:
       m_Items: []
   - m_Id: 65200000000001
-    m_Localized: "Damage +10%"
+    m_Localized: Damage +10%
     m_Metadata:
       m_Items: []
   - m_Id: 65200000000002
-    m_Localized: "Cooldown -5%"
+    m_Localized: Cooldown -5%
     m_Metadata:
       m_Items: []
   - m_Id: 65200000000003
-    m_Localized: "Penetration +1"
+    m_Localized: Penetration +1
     m_Metadata:
       m_Items: []
   - m_Id: 65200000000004
-    m_Localized: "Paralysis Chance +10%"
+    m_Localized: Paralysis Chance +10%
     m_Metadata:
       m_Items: []
   - m_Id: 65200000000005
-    m_Localized: "Unlock [PlazmaBall] trait option"
+    m_Localized: Unlock [PlazmaBall] trait option
     m_Metadata:
       m_Items: []
   - m_Id: 65200000000006
-    m_Localized: "PlazmaBall duration +1 sec"
+    m_Localized: PlazmaBall duration +1 sec
     m_Metadata:
       m_Items: []
   - m_Id: 65200000000007
-    m_Localized: "Damage +10%"
+    m_Localized: Damage +10%
     m_Metadata:
       m_Items: []
   - m_Id: 65200000000008
-    m_Localized: "PlazmaBall damage +10%"
+    m_Localized: PlazmaBall damage +10%
     m_Metadata:
       m_Items: []
   - m_Id: 65200000000009
-    m_Localized: "Cooldown -5%"
+    m_Localized: Cooldown -5%
     m_Metadata:
       m_Items: []
   - m_Id: 65200000000010
-    m_Localized: "Global Critical Chance +5%"
+    m_Localized: Global Critical Chance +5%
     m_Metadata:
       m_Items: []
   references:
