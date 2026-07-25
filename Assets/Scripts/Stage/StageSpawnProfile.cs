@@ -36,17 +36,16 @@ public class StageSpawnProfile : ScriptableObject
     [SerializeField, Min(1f)] private float waveDurationSeconds = 30f;
     [SerializeField, Min(0)] private int skillChoiceRerollCount = 1;
 
-    [Header("Spawn Settings")]
-    [SerializeField, Min(0.1f)] private float spawnWindowSeconds = 2f;
-    [SerializeField, Min(0)] private int minSpawnCount = 1;
-    [SerializeField, Min(0)] private int maxSpawnCount = 1;
-    [SerializeField] private AnimationCurve spawnCountBonusCurve = AnimationCurve.Constant(0f, 600f, 0f);
-    [SerializeField, Min(0)] private int maxSpawnCountBonus;
+    [Header("Monster Health")]
     [SerializeField, Min(0f)] private float baseMonsterHealthPlus;
-    [SerializeField, Min(0.1f)] private float healthIncreaseIntervalSeconds = 30f;
-    [SerializeField, Min(0f)] private float baseHealthIncreasePercentPerInterval = 5f;
-    [SerializeField] private StageMonsterEntry[] monsters;
+    [SerializeField, Min(0f)] private float monsterHealthIncreasePercentPerWave = 5f;
+
+    [Header("Events")]
     [SerializeField] private StageSpawnEvent[] events;
+
+    [Header("Wave Table Spawn")]
+    [SerializeField] private TextAsset waveSpawnsCsv;
+    [SerializeField] private StageWaveSpawnEntry[] waveSpawns;
 
     public TraitLocalizationEntry StageName => stageName;
     public int StageNumber => stageNumber;
@@ -58,65 +57,13 @@ public class StageSpawnProfile : ScriptableObject
     public int SkillChoiceRerollCount => skillChoiceRerollCount;
     public bool HasClearCondition => playMode == StagePlayMode.WaveSurvival;
     public float TargetDurationSeconds => HasClearCondition ? targetWaveCount * waveDurationSeconds : 0f;
-    public float SpawnWindowSeconds => spawnWindowSeconds;
-    public int MinSpawnCount => minSpawnCount;
-    public int MaxSpawnCount => maxSpawnCount;
-    public AnimationCurve SpawnCountBonusCurve => spawnCountBonusCurve;
-    public int MaxSpawnCountBonus => maxSpawnCountBonus;
     public float BaseMonsterHealthPlus => baseMonsterHealthPlus;
-    public float HealthIncreaseIntervalSeconds => healthIncreaseIntervalSeconds;
-    public float BaseHealthIncreasePercentPerInterval => baseHealthIncreasePercentPerInterval;
-    public IReadOnlyList<StageMonsterEntry> Monsters => monsters;
+    public float MonsterHealthIncreasePercentPerWave => monsterHealthIncreasePercentPerWave;
     public IReadOnlyList<StageSpawnEvent> Events => events;
+    public TextAsset WaveSpawnsCsv => waveSpawnsCsv;
+    public IReadOnlyList<StageWaveSpawnEntry> WaveSpawns => waveSpawns;
 
-    public int GetRandomSpawnCount(float elapsedSeconds)
-    {
-        int spawnCountBonus = GetSpawnCountBonus(elapsedSeconds);
-        int minCount = Mathf.Min(minSpawnCount, maxSpawnCount) + spawnCountBonus;
-        int maxCount = Mathf.Max(minSpawnCount, maxSpawnCount) + spawnCountBonus;
-        return Random.Range(minCount, maxCount + 1);
-    }
-
-    public MonsterData GetRandomMonsterData(float elapsedSeconds)
-    {
-        if (monsters == null || monsters.Length == 0)
-        {
-            return null;
-        }
-
-        int totalWeight = 0;
-        for (int index = 0; index < monsters.Length; index++)
-        {
-            StageMonsterEntry entry = monsters[index];
-            if (entry != null && entry.CanSpawn(elapsedSeconds))
-            {
-                totalWeight += entry.Weight;
-            }
-        }
-
-        if (totalWeight <= 0)
-        {
-            return null;
-        }
-
-        int roll = Random.Range(0, totalWeight);
-        for (int index = 0; index < monsters.Length; index++)
-        {
-            StageMonsterEntry entry = monsters[index];
-            if (entry == null || !entry.CanSpawn(elapsedSeconds))
-            {
-                continue;
-            }
-
-            roll -= entry.Weight;
-            if (roll < 0)
-            {
-                return entry.MonsterData;
-            }
-        }
-
-        return null;
-    }
+    public bool HasWaveTableSpawns => waveSpawns != null && waveSpawns.Length > 0;
 
     public float GetMonsterHealthPlus(MonsterData monsterData, float elapsedSeconds)
     {
@@ -125,24 +72,28 @@ public class StageSpawnProfile : ScriptableObject
             return baseMonsterHealthPlus;
         }
 
-        float intervalSeconds = Mathf.Max(0.1f, healthIncreaseIntervalSeconds);
-        int elapsedIntervals = Mathf.Max(0, Mathf.FloorToInt(elapsedSeconds / intervalSeconds));
-        float timedHealthPlus = monsterData.MaxHealth
-            * (baseHealthIncreasePercentPerInterval / 100f)
-            * elapsedIntervals;
+        int waveIndex = GetWaveIndex(elapsedSeconds);
+        float waveHealthPlus = monsterData.MaxHealth
+            * (monsterHealthIncreasePercentPerWave / 100f)
+            * waveIndex;
 
-        return baseMonsterHealthPlus + timedHealthPlus;
+        return baseMonsterHealthPlus + waveHealthPlus;
     }
 
-    private int GetSpawnCountBonus(float elapsedSeconds)
+    public StageWaveSpawnEntry GetWaveSpawn(int waveIndex)
     {
-        if (spawnCountBonusCurve == null)
+        if (waveSpawns == null || waveIndex < 0 || waveIndex >= waveSpawns.Length)
         {
-            return 0;
+            return null;
         }
 
-        int curveValue = Mathf.Max(0, Mathf.FloorToInt(spawnCountBonusCurve.Evaluate(elapsedSeconds)));
-        return Mathf.Min(curveValue, maxSpawnCountBonus);
+        return waveSpawns[waveIndex];
+    }
+
+    private int GetWaveIndex(float elapsedSeconds)
+    {
+        float clampedWaveDurationSeconds = Mathf.Max(1f, waveDurationSeconds);
+        return Mathf.Max(0, Mathf.FloorToInt(Mathf.Max(0f, elapsedSeconds) / clampedWaveDurationSeconds));
     }
 
     private void OnValidate()
@@ -152,14 +103,31 @@ public class StageSpawnProfile : ScriptableObject
         targetWaveCount = Mathf.Max(1, targetWaveCount);
         waveDurationSeconds = Mathf.Max(1f, waveDurationSeconds);
         skillChoiceRerollCount = Mathf.Max(0, skillChoiceRerollCount);
-        spawnWindowSeconds = Mathf.Max(0.1f, spawnWindowSeconds);
-        minSpawnCount = Mathf.Max(0, minSpawnCount);
-        maxSpawnCount = Mathf.Max(0, maxSpawnCount);
-        maxSpawnCountBonus = Mathf.Max(0, maxSpawnCountBonus);
         baseMonsterHealthPlus = Mathf.Max(0f, baseMonsterHealthPlus);
-        healthIncreaseIntervalSeconds = Mathf.Max(0.1f, healthIncreaseIntervalSeconds);
-        baseHealthIncreasePercentPerInterval = Mathf.Max(0f, baseHealthIncreasePercentPerInterval);
+        monsterHealthIncreasePercentPerWave = Mathf.Max(0f, monsterHealthIncreasePercentPerWave);
     }
+}
+
+[System.Serializable]
+public class StageWaveSpawnEntry
+{
+    [SerializeField] private StageMonsterSpawnGroup[] monsterGroups;
+
+    public IReadOnlyList<StageMonsterSpawnGroup> MonsterGroups => monsterGroups;
+    public bool HasSpawns => monsterGroups != null && monsterGroups.Length > 0;
+}
+
+[System.Serializable]
+public class StageMonsterSpawnGroup
+{
+    [SerializeField] private MonsterData monsterData;
+    [SerializeField, Min(0)] private int spawnCount;
+    [SerializeField, Min(0f)] private float additionalHealthPlus;
+
+    public MonsterData MonsterData => monsterData;
+    public int SpawnCount => Mathf.Max(0, spawnCount);
+    public float AdditionalHealthPlus => Mathf.Max(0f, additionalHealthPlus);
+    public bool IsValid => monsterData != null && SpawnCount > 0;
 }
 
 public enum StageSpawnEventType
@@ -216,24 +184,5 @@ public class StageSpawnEvent
         }
 
         return triggerTimeSeconds >= windowStartSeconds && triggerTimeSeconds < windowEndSeconds;
-    }
-}
-
-[System.Serializable]
-public class StageMonsterEntry
-{
-    [SerializeField] private MonsterData monsterData;
-    [SerializeField, Min(0f)] private float unlockTimeSeconds;
-    [SerializeField, Min(0)] private int weight = 1;
-
-    public MonsterData MonsterData => monsterData;
-    public float UnlockTimeSeconds => unlockTimeSeconds;
-    public int Weight => Mathf.Max(0, weight);
-
-    public bool CanSpawn(float elapsedSeconds)
-    {
-        return monsterData != null
-            && Weight > 0
-            && elapsedSeconds >= unlockTimeSeconds;
     }
 }

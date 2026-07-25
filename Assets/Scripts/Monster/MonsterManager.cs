@@ -10,10 +10,11 @@ public class MonsterManager : MonoBehaviour
     [SerializeField] private ResultManager resultManager;
     [SerializeField] private StageProgressManager stageProgressManager;
     [SerializeField] private Box_Health heroHealth;
+    [SerializeField] private StageRuntimeBalanceSettings runtimeBalanceSettings;
     [SerializeField] private int defaultSpawnMonsterIndex;
     [SerializeField] private float autoSpawnInterval = 5f;
-    [SerializeField, Min(0f)] private float minimumProfileSpawnInterval = 0.05f;
-    [SerializeField, Min(0f)] private float clearDelayAfterLastMonsterDeath = 1f;
+    [SerializeField, HideInInspector, Min(0f)] private float minimumProfileSpawnInterval = 0.05f;
+    [SerializeField, HideInInspector, Min(0f)] private float clearDelayAfterLastMonsterDeath = 1f;
 
     private Coroutine autoSpawnCoroutine;
     private StageSpawnProfile currentSpawnProfile;
@@ -21,6 +22,7 @@ public class MonsterManager : MonoBehaviour
     private int currentStartedWave;
     private int[] stageEventTriggerCounts;
     private bool currentProfileClearHandled;
+    private int lastWaveTableSpawnKey;
 
     public MonsterData[] MonsterDatas => monsterDatas;
     public StageSpawnProfile CurrentSpawnProfile => currentSpawnProfile;
@@ -84,6 +86,7 @@ public class MonsterManager : MonoBehaviour
         currentProfileElapsedSeconds = 0f;
         currentStartedWave = 0;
         currentProfileClearHandled = false;
+        lastWaveTableSpawnKey = -1;
         InitializeStageEventState(profile);
         NotifyWaveProgressChanged();
     }
@@ -116,23 +119,8 @@ public class MonsterManager : MonoBehaviour
         {
             if (HasUsableSpawnProfile())
             {
-                StageSpawnProfile spawnProfile = currentSpawnProfile;
-                float windowSeconds = GetClampedProfileWindowSeconds(spawnProfile);
-                if (windowSeconds <= 0f)
-                {
-                    yield return WaitForProfileClearRoutine(spawnProfile);
-                    yield break;
-                }
-
-                NotifyWaveStartedIfNeeded(spawnProfile, currentProfileElapsedSeconds);
-                yield return SpawnProfileWindow(spawnProfile, windowSeconds, currentProfileElapsedSeconds);
-                currentProfileElapsedSeconds += windowSeconds;
-
-                if (ShouldClearCurrentProfile(spawnProfile))
-                {
-                    yield return WaitForProfileClearRoutine(spawnProfile);
-                    yield break;
-                }
+                yield return SpawnWaveTableRoutine(currentSpawnProfile);
+                yield break;
             }
             else
             {
@@ -144,15 +132,79 @@ public class MonsterManager : MonoBehaviour
         autoSpawnCoroutine = null;
     }
 
-    private IEnumerator SpawnProfileWindow(
-        StageSpawnProfile spawnProfile,
-        float windowSeconds,
-        float windowStartElapsedSeconds)
+    private IEnumerator SpawnWaveTableRoutine(StageSpawnProfile spawnProfile)
     {
-        List<SpawnScheduleItem> schedule = BuildSpawnSchedule(spawnProfile, windowSeconds, windowStartElapsedSeconds);
+        while (gameStateManager == null || gameStateManager.IsPlaying)
+        {
+            if (spawnProfile == null)
+            {
+                yield break;
+            }
+
+            if (ShouldClearCurrentProfile(spawnProfile))
+            {
+                yield return WaitForProfileClearRoutine(spawnProfile);
+                yield break;
+            }
+
+            float waveDurationSeconds = Mathf.Max(0.1f, spawnProfile.WaveDurationSeconds);
+            int targetWaveCount = Mathf.Max(1, spawnProfile.TargetWaveCount);
+            int waveIndex = Mathf.Clamp(
+                Mathf.FloorToInt(currentProfileElapsedSeconds / waveDurationSeconds),
+                0,
+                targetWaveCount - 1);
+            float waveStartSeconds = waveIndex * waveDurationSeconds;
+            float waveEndSeconds = waveStartSeconds + waveDurationSeconds;
+            if (spawnProfile.HasClearCondition)
+            {
+                waveEndSeconds = Mathf.Min(waveEndSeconds, spawnProfile.TargetDurationSeconds);
+            }
+
+            NotifyWaveStartedIfNeeded(spawnProfile, currentProfileElapsedSeconds);
+            int segmentCount = EffectiveWaveSpawnSegmentCount;
+            for (int segmentIndex = 0; segmentIndex < segmentCount; segmentIndex++)
+            {
+                float segmentTimeSeconds = waveStartSeconds
+                    + (waveEndSeconds - waveStartSeconds) * segmentIndex / segmentCount;
+                if (currentProfileElapsedSeconds < segmentTimeSeconds)
+                {
+                    yield return WaitForWaveTableSegment(
+                        spawnProfile,
+                        segmentTimeSeconds - currentProfileElapsedSeconds,
+                        currentProfileElapsedSeconds);
+                    currentProfileElapsedSeconds = segmentTimeSeconds;
+                }
+
+                SpawnWaveTableSegmentIfNeeded(spawnProfile, waveIndex, segmentIndex, segmentTimeSeconds);
+            }
+
+            if (currentProfileElapsedSeconds < waveEndSeconds)
+            {
+                yield return WaitForWaveTableSegment(
+                    spawnProfile,
+                    waveEndSeconds - currentProfileElapsedSeconds,
+                    currentProfileElapsedSeconds);
+                currentProfileElapsedSeconds = waveEndSeconds;
+                continue;
+            }
+
+            yield return null;
+        }
+
+        autoSpawnCoroutine = null;
+    }
+
+    private IEnumerator WaitForWaveTableSegment(
+        StageSpawnProfile spawnProfile,
+        float segmentSeconds,
+        float segmentStartElapsedSeconds)
+    {
+        List<SpawnScheduleItem> schedule = new();
+        AddDueStageEventsToSchedule(schedule, spawnProfile, segmentSeconds, segmentStartElapsedSeconds);
+        schedule.Sort((left, right) => left.DelaySeconds.CompareTo(right.DelaySeconds));
         if (schedule.Count <= 0)
         {
-            yield return new WaitForSeconds(windowSeconds);
+            yield return new WaitForSeconds(segmentSeconds);
             yield break;
         }
 
@@ -166,44 +218,87 @@ public class MonsterManager : MonoBehaviour
                 yield return new WaitForSeconds(waitSeconds);
             }
 
-            float spawnElapsedSeconds = windowStartElapsedSeconds + scheduleItem.DelaySeconds;
-            if (scheduleItem.EventIndex >= 0)
-            {
-                TriggerStageEvent(spawnProfile, scheduleItem.EventIndex, spawnElapsedSeconds);
-            }
-            else
-            {
-                SpawnProfileMonster(spawnProfile, spawnElapsedSeconds);
-            }
-
+            TriggerStageEvent(spawnProfile, scheduleItem.EventIndex, segmentStartElapsedSeconds + scheduleItem.DelaySeconds);
             previousDelay = scheduleItem.DelaySeconds;
         }
 
-        float remainingWindowSeconds = Mathf.Max(0f, windowSeconds - previousDelay);
-        if (remainingWindowSeconds > 0f)
+        float remainingSeconds = Mathf.Max(0f, segmentSeconds - previousDelay);
+        if (remainingSeconds > 0f)
         {
-            yield return new WaitForSeconds(remainingWindowSeconds);
+            yield return new WaitForSeconds(remainingSeconds);
         }
     }
 
-    private List<SpawnScheduleItem> BuildSpawnSchedule(
+    private void SpawnWaveTableSegmentIfNeeded(
         StageSpawnProfile spawnProfile,
-        float windowSeconds,
-        float windowStartElapsedSeconds)
+        int waveIndex,
+        int segmentIndex,
+        float elapsedSeconds)
     {
-        List<SpawnScheduleItem> schedule = new();
-        int spawnCount = HasRegularSpawns(spawnProfile)
-            ? spawnProfile.GetRandomSpawnCount(windowStartElapsedSeconds)
-            : 0;
-        List<float> spawnDelays = CreateSortedSpawnDelays(spawnCount, windowSeconds);
-        for (int index = 0; index < spawnDelays.Count; index++)
+        int spawnKey = waveIndex * EffectiveWaveSpawnSegmentCount + segmentIndex;
+        if (spawnKey <= lastWaveTableSpawnKey)
         {
-            schedule.Add(new SpawnScheduleItem(spawnDelays[index], -1));
+            return;
         }
 
-        AddDueStageEventsToSchedule(schedule, spawnProfile, windowSeconds, windowStartElapsedSeconds);
-        schedule.Sort((left, right) => left.DelaySeconds.CompareTo(right.DelaySeconds));
-        return schedule;
+        lastWaveTableSpawnKey = spawnKey;
+        SpawnWaveTableSegment(spawnProfile, waveIndex, segmentIndex, elapsedSeconds);
+    }
+
+    private void SpawnWaveTableSegment(
+        StageSpawnProfile spawnProfile,
+        int waveIndex,
+        int segmentIndex,
+        float elapsedSeconds)
+    {
+        StageWaveSpawnEntry waveSpawn = spawnProfile.GetWaveSpawn(waveIndex);
+        if (waveSpawn == null || !waveSpawn.HasSpawns || waveSpawn.MonsterGroups == null)
+        {
+            return;
+        }
+
+        for (int groupIndex = 0; groupIndex < waveSpawn.MonsterGroups.Count; groupIndex++)
+        {
+            StageMonsterSpawnGroup group = waveSpawn.MonsterGroups[groupIndex];
+            if (group == null || !group.IsValid)
+            {
+                continue;
+            }
+
+            int spawnCount = GetWaveTableSegmentSpawnCount(
+                group.SpawnCount,
+                EffectiveWaveSpawnSegmentCount,
+                segmentIndex);
+            for (int spawnIndex = 0; spawnIndex < spawnCount; spawnIndex++)
+            {
+                SpawnWaveTableMonster(spawnProfile, group, elapsedSeconds);
+            }
+        }
+    }
+
+    private static int GetWaveTableSegmentSpawnCount(int totalCount, int segmentCount, int segmentIndex)
+    {
+        int clampedTotalCount = Mathf.Max(0, totalCount);
+        int clampedSegmentCount = Mathf.Max(1, segmentCount);
+        int baseCount = clampedTotalCount / clampedSegmentCount;
+        int remainder = clampedTotalCount % clampedSegmentCount;
+        return baseCount + (segmentIndex < remainder ? 1 : 0);
+    }
+
+    private void SpawnWaveTableMonster(
+        StageSpawnProfile spawnProfile,
+        StageMonsterSpawnGroup spawnGroup,
+        float elapsedSeconds)
+    {
+        if (monsterSpawner == null || spawnGroup?.MonsterData == null)
+        {
+            return;
+        }
+
+        MonsterData monsterData = spawnGroup.MonsterData;
+        float healthPlus = spawnProfile.GetMonsterHealthPlus(monsterData, elapsedSeconds)
+            + spawnGroup.AdditionalHealthPlus;
+        monsterSpawner.SpawnAtRandomTopOffscreenPosition(monsterData, healthPlus);
     }
 
     private void AddDueStageEventsToSchedule(
@@ -244,7 +339,7 @@ public class MonsterManager : MonoBehaviour
         }
 
         float clampedWindowSeconds = Mathf.Max(0f, windowSeconds);
-        float minInterval = Mathf.Max(0f, minimumProfileSpawnInterval);
+        float minInterval = EffectiveMinimumProfileSpawnInterval;
         if (spawnCount == 1)
         {
             spawnDelays.Add(Random.Range(0f, clampedWindowSeconds));
@@ -274,24 +369,6 @@ public class MonsterManager : MonoBehaviour
         }
 
         return spawnDelays;
-    }
-
-    private void SpawnProfileMonster(StageSpawnProfile spawnProfile, float elapsedSeconds)
-    {
-        if (!HasRegularSpawns(spawnProfile))
-        {
-            return;
-        }
-
-        MonsterData monsterData = spawnProfile.GetRandomMonsterData(elapsedSeconds);
-        if (monsterData == null || monsterSpawner == null)
-        {
-            return;
-        }
-
-        monsterSpawner.SpawnAtRandomScreenWidthPosition(
-            monsterData,
-            spawnProfile.GetMonsterHealthPlus(monsterData, elapsedSeconds));
     }
 
     private void TriggerStageEvent(StageSpawnProfile spawnProfile, int eventIndex, float elapsedSeconds)
@@ -353,19 +430,8 @@ public class MonsterManager : MonoBehaviour
 
     private bool HasUsableSpawnProfile()
     {
-        return currentSpawnProfile != null && (HasUsableRegularSpawns() || HasUsableStageEvents());
-    }
-
-    private float GetClampedProfileWindowSeconds(StageSpawnProfile spawnProfile)
-    {
-        float windowSeconds = spawnProfile.SpawnWindowSeconds;
-        if (!spawnProfile.HasClearCondition)
-        {
-            return windowSeconds;
-        }
-
-        float remainingSeconds = spawnProfile.TargetDurationSeconds - currentProfileElapsedSeconds;
-        return Mathf.Min(windowSeconds, Mathf.Max(0f, remainingSeconds));
+        return currentSpawnProfile != null
+            && (currentSpawnProfile.HasWaveTableSpawns || HasUsableStageEvents());
     }
 
     private bool ShouldClearCurrentProfile(StageSpawnProfile spawnProfile)
@@ -444,9 +510,9 @@ public class MonsterManager : MonoBehaviour
                 continue;
             }
 
-            if (clearDelayAfterLastMonsterDeath > 0f)
+            if (EffectiveClearDelayAfterLastMonsterDeath > 0f)
             {
-                yield return new WaitForSeconds(clearDelayAfterLastMonsterDeath);
+                yield return new WaitForSeconds(EffectiveClearDelayAfterLastMonsterDeath);
             }
 
             if ((gameStateManager == null || gameStateManager.IsPlaying)
@@ -481,19 +547,9 @@ public class MonsterManager : MonoBehaviour
         resultManager.ShowResult(true);
     }
 
-    private bool HasUsableRegularSpawns()
-    {
-        return HasRegularSpawns(currentSpawnProfile);
-    }
-
     private bool HasUsableStageEvents()
     {
         return currentSpawnProfile.Events != null && currentSpawnProfile.Events.Count > 0;
-    }
-
-    private static bool HasRegularSpawns(StageSpawnProfile profile)
-    {
-        return profile?.Monsters != null && profile.Monsters.Count > 0;
     }
 
     private void InitializeStageEventState(StageSpawnProfile profile)
@@ -554,6 +610,18 @@ public class MonsterManager : MonoBehaviour
         minimumProfileSpawnInterval = Mathf.Max(0f, minimumProfileSpawnInterval);
         clearDelayAfterLastMonsterDeath = Mathf.Max(0f, clearDelayAfterLastMonsterDeath);
     }
+
+    private int EffectiveWaveSpawnSegmentCount => runtimeBalanceSettings != null
+        ? runtimeBalanceSettings.WaveSpawnSegmentCount
+        : 4;
+
+    private float EffectiveMinimumProfileSpawnInterval => runtimeBalanceSettings != null
+        ? runtimeBalanceSettings.MinimumProfileSpawnInterval
+        : Mathf.Max(0f, minimumProfileSpawnInterval);
+
+    private float EffectiveClearDelayAfterLastMonsterDeath => runtimeBalanceSettings != null
+        ? runtimeBalanceSettings.ClearDelayAfterLastMonsterDeath
+        : Mathf.Max(0f, clearDelayAfterLastMonsterDeath);
 
     private void OnDestroy()
     {

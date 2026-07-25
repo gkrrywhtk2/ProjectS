@@ -218,12 +218,20 @@ public class SelectLEVEL : MonoBehaviour
     List<MonsterData> BuildMonsterDisplayList(StageSpawnProfile stageProfile)
     {
         List<MonsterData> monsterDatas = new();
-        if (stageProfile.Monsters != null)
+        if (stageProfile.WaveSpawns != null)
         {
-            for (int index = 0; index < stageProfile.Monsters.Count; index++)
+            for (int waveIndex = 0; waveIndex < stageProfile.WaveSpawns.Count; waveIndex++)
             {
-                StageMonsterEntry monsterEntry = stageProfile.Monsters[index];
-                AddMonsterData(monsterDatas, monsterEntry?.MonsterData);
+                StageWaveSpawnEntry waveSpawn = stageProfile.WaveSpawns[waveIndex];
+                if (waveSpawn?.MonsterGroups == null)
+                {
+                    continue;
+                }
+
+                for (int groupIndex = 0; groupIndex < waveSpawn.MonsterGroups.Count; groupIndex++)
+                {
+                    AddMonsterData(monsterDatas, waveSpawn.MonsterGroups[groupIndex]?.MonsterData);
+                }
             }
         }
 

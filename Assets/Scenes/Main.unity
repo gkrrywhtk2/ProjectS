@@ -1912,7 +1912,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: -33.369995}
+  m_AnchoredPosition: {x: 0, y: -33.370117}
   m_SizeDelta: {x: 0, y: -170.6}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &28084536
@@ -4203,6 +4203,10 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.x
       value: 89.84009
       objectReference: {fileID: 0}
+    - target: {fileID: 6646668979989308974, guid: 21a84b7d7290b47bcad747e6d5dffcac, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 122.799805
+      objectReference: {fileID: 0}
     - target: {fileID: 6646668980264065597, guid: 21a84b7d7290b47bcad747e6d5dffcac, type: 3}
       propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
       value: 1801810542
@@ -4309,7 +4313,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6646668980593111957, guid: 21a84b7d7290b47bcad747e6d5dffcac, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 209.46704
+      value: 209.4668
       objectReference: {fileID: 0}
     - target: {fileID: 6646668980736749027, guid: 21a84b7d7290b47bcad747e6d5dffcac, type: 3}
       propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
@@ -5623,6 +5627,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4074894116915065382, guid: ef0fad8a659e04bd88d0d925142567d6, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -0.49951172
+      objectReference: {fileID: 0}
     - target: {fileID: 4181358114162525994, guid: ef0fad8a659e04bd88d0d925142567d6, type: 3}
       propertyPath: m_SizeDelta.x
       value: 82.29
@@ -5714,6 +5722,10 @@ PrefabInstance:
     - target: {fileID: 6688600045521308228, guid: ef0fad8a659e04bd88d0d925142567d6, type: 3}
       propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
       value: 1801810542
+      objectReference: {fileID: 0}
+    - target: {fileID: 7071143862106789974, guid: ef0fad8a659e04bd88d0d925142567d6, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0.5
       objectReference: {fileID: 0}
     - target: {fileID: 7188502072811688226, guid: ef0fad8a659e04bd88d0d925142567d6, type: 3}
       propertyPath: m_AnchoredPosition.y
@@ -12464,6 +12476,7 @@ MonoBehaviour:
   resultManager: {fileID: 0}
   stageProgressManager: {fileID: 0}
   heroHealth: {fileID: 0}
+  runtimeBalanceSettings: {fileID: 11400000, guid: 4422bd39b83de435096088185a546a28, type: 2}
   defaultSpawnMonsterIndex: 0
   autoSpawnInterval: 10
   minimumProfileSpawnInterval: 0.05
@@ -22092,6 +22105,10 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.x
       value: 89.84009
       objectReference: {fileID: 0}
+    - target: {fileID: 8779889330885377653, guid: 2fe52c4f691f0459da99195fe8b5666e, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 122.799805
+      objectReference: {fileID: 0}
     - target: {fileID: 8779889331062182112, guid: 2fe52c4f691f0459da99195fe8b5666e, type: 3}
       propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
       value: 1801810542
@@ -22102,7 +22119,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8779889331273947443, guid: 2fe52c4f691f0459da99195fe8b5666e, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 214.80005
+      value: 214.7998
       objectReference: {fileID: 0}
     - target: {fileID: 8779889331300127203, guid: 2fe52c4f691f0459da99195fe8b5666e, type: 3}
       propertyPath: m_AnchoredPosition.x
@@ -31782,7 +31799,7 @@ MonoBehaviour:
   - {fileID: 8919484260529707532, guid: 2c27f6103c8348844a3cc636de15052a, type: 3}
   - {fileID: 6073891735194678028, guid: 064c608c3a271334299e1fa22913842f, type: 3}
   initialPoolSize: 4
-  attackCoefficient: 150
+  attackCoefficient: 100
   canCritical: 1
   baseCooldown: 5
   baseFireCount: 1
@@ -42503,9 +42520,17 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1321480313479148126, guid: 35160ffaea0ba477293850de57e1188d, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 2.7197266
+      objectReference: {fileID: 0}
     - target: {fileID: 1321480313554280412, guid: 35160ffaea0ba477293850de57e1188d, type: 3}
       propertyPath: m_Color.a
       value: 0.9019608
+      objectReference: {fileID: 0}
+    - target: {fileID: 1321480313554280415, guid: 35160ffaea0ba477293850de57e1188d, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 2.7197266
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects:
@@ -60889,7 +60914,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: -55.233032}
+  m_AnchoredPosition: {x: 0, y: -55.23291}
   m_SizeDelta: {x: 0, y: -110.46}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1455878271
@@ -78925,8 +78950,8 @@ MonoBehaviour:
   heroFinalStatus: {fileID: 54107886}
   initialPoolSize: 6
   explosionInitialPoolSize: 6
-  attackCoefficient: 110
-  explosionAttackCoefficient: 80
+  attackCoefficient: 150
+  explosionAttackCoefficient: 100
   canCritical: 1
   baseCooldown: 6
   baseFireCount: 1
@@ -79138,8 +79163,8 @@ MonoBehaviour:
   spawnForwardReference: {fileID: 0}
   minSpawnForwardDot: 0.35
   initialPoolSize: 4
-  attackCoefficient: 10
-  poisonAttackCoefficient: 10
+  attackCoefficient: 50
+  poisonAttackCoefficient: 50
   canCritical: 1
   baseCooldown: 6
   projectileSpeed: 1
@@ -79333,7 +79358,7 @@ MonoBehaviour:
   - {fileID: 3803506460705675392, guid: efca1fc7876650244b258ed3ee1231a4, type: 3}
   spawnForwardOffset: 0.4
   initialPoolSize: 6
-  attackCoefficient: 30
+  attackCoefficient: 15
   canCritical: 1
   baseCooldown: 0.3
   projectileSpeed: 12
@@ -79424,7 +79449,7 @@ MonoBehaviour:
   ownerRoot: {fileID: 0}
   heroFinalStatus: {fileID: 54107886}
   initialPoolSize: 6
-  attackCoefficient: 80
+  attackCoefficient: 160
   canCritical: 1
   baseCooldown: 4
   baseAttackCount: 4
@@ -79630,8 +79655,8 @@ MonoBehaviour:
   minSpawnForwardDot: 0.35
   initialPoolSize: 4
   explosionInitialPoolSize: 4
-  contactAttackCoefficient: 25
-  explosionAttackCoefficient: 120
+  contactAttackCoefficient: 50
+  explosionAttackCoefficient: 500
   canCritical: 1
   explosionCanCritical: 1
   baseCooldown: 7
@@ -80004,6 +80029,7 @@ MonoBehaviour:
   monsterPrefab: {fileID: 3381105491245955506, guid: 09b1940c0e1f44e6a8740db3f6bf2d27, type: 3}
   monsterRoot: {fileID: 2115533967}
   spawnCamera: {fileID: 0}
+  runtimeBalanceSettings: {fileID: 11400000, guid: 4422bd39b83de435096088185a546a28, type: 2}
   spawnZ: 0
   spawnTopOffset: 0.5
   horizontalViewportPadding: 0.1
@@ -86732,6 +86758,10 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.x
       value: 89.84009
       objectReference: {fileID: 0}
+    - target: {fileID: 4948720515482117588, guid: 44163b477b93749c4a301cbc7e80b1a1, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 122.799805
+      objectReference: {fileID: 0}
     - target: {fileID: 4948720515845059069, guid: 44163b477b93749c4a301cbc7e80b1a1, type: 3}
       propertyPath: m_Name
       value: Play_Stage_Select_2
@@ -91990,7 +92020,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 30.967041}
+  m_AnchoredPosition: {x: 0, y: 30.966797}
   m_SizeDelta: {x: 0, y: -296.30005}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &116439737891428432
@@ -113054,7 +113084,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: -164.59985}
+  m_AnchoredPosition: {x: 0, y: -164.59961}
   m_SizeDelta: {x: 0, y: -383.5}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &1624406397767855162
@@ -132618,7 +132648,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 68.099976}
+  m_AnchoredPosition: {x: 0, y: 68.1001}
   m_SizeDelta: {x: 0, y: -177.11}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &3187233948353377013
@@ -154040,7 +154070,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: -124.19995}
+  m_AnchoredPosition: {x: 0, y: -124.200195}
   m_SizeDelta: {x: 31.699951, y: 249}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!224 &4362540541712898656
@@ -155347,7 +155377,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: -27.98999}
+  m_AnchoredPosition: {x: 0, y: -27.990234}
   m_SizeDelta: {x: 0, y: -365.56}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &4362540541858350324
@@ -227481,7 +227511,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 0.39465627}
-  m_AnchoredPosition: {x: 0, y: 0.2619629}
+  m_AnchoredPosition: {x: 0, y: 0.26171875}
   m_SizeDelta: {x: 0, y: 0.5239868}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &9158048464068411666

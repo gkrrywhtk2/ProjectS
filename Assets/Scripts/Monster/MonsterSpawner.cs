@@ -8,9 +8,10 @@ public class MonsterSpawner : MonoBehaviour
 
     [Header("Spawn Settings")]
     [SerializeField] private Camera spawnCamera;
-    [SerializeField] private float spawnZ = 0f;
-    [SerializeField, Min(0f)] private float spawnTopOffset = 0.5f;
-    [SerializeField, Range(0f, 0.5f)] private float horizontalViewportPadding = 0.1f;
+    [SerializeField] private StageRuntimeBalanceSettings runtimeBalanceSettings;
+    [SerializeField, HideInInspector] private float spawnZ = 0f;
+    [SerializeField, HideInInspector, Min(0f)] private float spawnTopOffset = 0.5f;
+    [SerializeField, HideInInspector, Range(0f, 0.5f)] private float horizontalViewportPadding = 0.1f;
 
     public GameObject Spawn(MonsterData monsterData, Vector3 position)
     {
@@ -25,6 +26,15 @@ public class MonsterSpawner : MonoBehaviour
     public GameObject SpawnAtRandomScreenWidthPosition(MonsterData monsterData, float baseHealthPlus)
     {
         return Spawn(monsterData, GetRandomScreenWidthSpawnPosition(), Quaternion.identity, baseHealthPlus);
+    }
+
+    public GameObject SpawnAtRandomTopOffscreenPosition(MonsterData monsterData, float baseHealthPlus)
+    {
+        return Spawn(
+            monsterData,
+            GetRandomTopOffscreenSpawnPosition(),
+            Quaternion.identity,
+            baseHealthPlus);
     }
 
     public GameObject Spawn(MonsterData monsterData, Vector3 position, Quaternion rotation)
@@ -177,18 +187,58 @@ public class MonsterSpawner : MonoBehaviour
         Camera targetCamera = CacheCamera();
         if (targetCamera == null)
         {
-            return new Vector3(0f, transform.position.y + spawnTopOffset, spawnZ);
+            return new Vector3(
+                0f,
+                transform.position.y + Random.Range(EffectiveTopOffsetMin, EffectiveTopOffsetMax),
+                EffectiveSpawnZ);
         }
 
-        float viewportX = Random.Range(horizontalViewportPadding, 1f - horizontalViewportPadding);
-        float cameraDistance = GetCameraDistance(targetCamera, spawnZ);
+        float viewportX = Random.Range(EffectiveHorizontalViewportPadding, 1f - EffectiveHorizontalViewportPadding);
+        float cameraDistance = GetCameraDistance(targetCamera, EffectiveSpawnZ);
 
         Vector3 viewportPosition = new Vector3(viewportX, 1f, cameraDistance);
         Vector3 worldPosition = targetCamera.ViewportToWorldPoint(viewportPosition);
-        worldPosition.y += spawnTopOffset;
-        worldPosition.z = spawnZ;
+        worldPosition.y += Random.Range(EffectiveTopOffsetMin, EffectiveTopOffsetMax);
+        worldPosition.z = EffectiveSpawnZ;
         return worldPosition;
     }
+
+    private Vector3 GetRandomTopOffscreenSpawnPosition()
+    {
+        Camera targetCamera = CacheCamera();
+        if (targetCamera == null)
+        {
+            return new Vector3(
+                0f,
+                transform.position.y + Random.Range(EffectiveTopOffsetMin, EffectiveTopOffsetMax),
+                EffectiveSpawnZ);
+        }
+
+        float viewportX = Random.Range(EffectiveHorizontalViewportPadding, 1f - EffectiveHorizontalViewportPadding);
+        float cameraDistance = GetCameraDistance(targetCamera, EffectiveSpawnZ);
+
+        Vector3 viewportPosition = new Vector3(viewportX, 1f, cameraDistance);
+        Vector3 worldPosition = targetCamera.ViewportToWorldPoint(viewportPosition);
+        worldPosition.y += Random.Range(EffectiveTopOffsetMin, EffectiveTopOffsetMax);
+        worldPosition.z = EffectiveSpawnZ;
+        return worldPosition;
+    }
+
+    private float EffectiveHorizontalViewportPadding => runtimeBalanceSettings != null
+        ? runtimeBalanceSettings.HorizontalViewportPadding
+        : Mathf.Clamp(horizontalViewportPadding, 0f, 0.5f);
+
+    private float EffectiveTopOffsetMin => runtimeBalanceSettings != null
+        ? runtimeBalanceSettings.TopOffsetMin
+        : Mathf.Max(0f, spawnTopOffset);
+
+    private float EffectiveTopOffsetMax => runtimeBalanceSettings != null
+        ? runtimeBalanceSettings.TopOffsetMax
+        : Mathf.Max(EffectiveTopOffsetMin, spawnTopOffset);
+
+    private float EffectiveSpawnZ => runtimeBalanceSettings != null
+        ? runtimeBalanceSettings.SpawnZ
+        : spawnZ;
 
     private float GetCameraDistance(Camera targetCamera, float targetZ)
     {
