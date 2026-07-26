@@ -308,15 +308,7 @@ public class SkillManager : MonoBehaviour
                     continue;
                 }
 
-                if (!slot.IsUnlocked)
-                {
-                    Debug.LogWarning(
-                        $"[SkillManager] Starting skillId {startingSkill.SkillId} is locked by the current skill slot state.",
-                        this);
-                    continue;
-                }
-
-                slot.SetActive(true);
+                slot.SetState(true, true);
             }
         }
 

@@ -159,7 +159,7 @@ public class SkillProgressService
 
         data.skills ??= new();
 
-        HashSet<int> existingSkillIds = new();
+        Dictionary<int, SkillProgressData> progressBySkillId = new();
         foreach (SkillProgressData skillProgressData in data.skills)
         {
             if (skillProgressData == null)
@@ -167,7 +167,7 @@ public class SkillProgressService
                 continue;
             }
 
-            existingSkillIds.Add(skillProgressData.skillId);
+            progressBySkillId[skillProgressData.skillId] = skillProgressData;
         }
 
         bool hasChanged = false;
@@ -178,13 +178,20 @@ public class SkillProgressService
                 continue;
             }
 
-            if (existingSkillIds.Contains(skillDefinition.SkillId))
+            if (progressBySkillId.TryGetValue(skillDefinition.SkillId, out SkillProgressData existingProgressData))
             {
+                if (!existingProgressData.isOwned)
+                {
+                    existingProgressData.isOwned = true;
+                    hasChanged = true;
+                }
+
                 continue;
             }
 
-            data.skills.Add(CreateDefaultProgressData(skillDefinition.SkillId));
-            existingSkillIds.Add(skillDefinition.SkillId);
+            SkillProgressData newProgressData = CreateDefaultProgressData(skillDefinition.SkillId);
+            data.skills.Add(newProgressData);
+            progressBySkillId.Add(newProgressData.skillId, newProgressData);
             hasChanged = true;
         }
 
@@ -214,7 +221,7 @@ public class SkillProgressService
         return new SkillProgressData
         {
             skillId = Mathf.Max(0, skillId),
-            isOwned = false,
+            isOwned = true,
             level = 0,
             exp = 0
         };
