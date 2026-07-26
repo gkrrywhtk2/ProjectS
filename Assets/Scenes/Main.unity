@@ -3938,23 +3938,23 @@ MonoBehaviour:
   - 30
   - 60
   - 90
+  - 120
   - 150
-  - 220
-  - 260
-  - 300
-  - 340
-  - 390
+  - 200
+  - 250
+  - 330
+  - 360
   - 440
   - 500
-  - 560
-  - 630
+  - 600
   - 700
-  - 780
-  - 860
-  - 950
-  - 1050
-  - 1160
-  - 1280
+  - 800
+  - 900
+  - 1000
+  - 1100
+  - 1200
+  - 1300
+  - 1400
   nowLevelText: {fileID: 4890571457943770490}
 --- !u!95 &54107888
 Animator:
@@ -7324,7 +7324,7 @@ MonoBehaviour:
   impactEffectPrefabs:
   - {fileID: 7485119826907495141, guid: bc39da201042b5e47833da1d5b7ed317, type: 3}
   initialPoolSize: 8
-  attackCoefficient: 100
+  attackCoefficient: 130
   canCritical: 1
   baseCooldown: 2
   baseFireCount: 1
@@ -31799,13 +31799,13 @@ MonoBehaviour:
   - {fileID: 8919484260529707532, guid: 2c27f6103c8348844a3cc636de15052a, type: 3}
   - {fileID: 6073891735194678028, guid: 064c608c3a271334299e1fa22913842f, type: 3}
   initialPoolSize: 4
-  attackCoefficient: 100
+  attackCoefficient: 80
   canCritical: 1
   baseCooldown: 5
   baseFireCount: 1
   spreadAngleStep: 18
   projectileSpeed: 8
-  projectileLifeTime: 6
+  projectileLifeTime: 5
   targetLayers:
     serializedVersion: 2
     m_Bits: 64
@@ -46137,8 +46137,8 @@ MonoBehaviour:
   heroRuneEquipData:
   - heroId: hero_shuri
     equippedRunes:
-    - ownedRuneId: 32f005f0ea6c42979dbf018e55573fef
-      runeData: {fileID: 11400000, guid: 27d36ce6844ed4f618f52603dbbad871, type: 2}
+    - ownedRuneId: 
+      runeData: {fileID: 0}
     - ownedRuneId: 
       runeData: {fileID: 0}
     - ownedRuneId: 
@@ -78950,10 +78950,10 @@ MonoBehaviour:
   heroFinalStatus: {fileID: 54107886}
   initialPoolSize: 6
   explosionInitialPoolSize: 6
-  attackCoefficient: 150
-  explosionAttackCoefficient: 100
+  attackCoefficient: 210
+  explosionAttackCoefficient: 150
   canCritical: 1
-  baseCooldown: 6
+  baseCooldown: 5.9
   baseFireCount: 1
   fireInterval: 0.2
   burnApplyChance: 0.5
@@ -79163,8 +79163,8 @@ MonoBehaviour:
   spawnForwardReference: {fileID: 0}
   minSpawnForwardDot: 0.35
   initialPoolSize: 4
-  attackCoefficient: 50
-  poisonAttackCoefficient: 50
+  attackCoefficient: 30
+  poisonAttackCoefficient: 20
   canCritical: 1
   baseCooldown: 6
   projectileSpeed: 1
@@ -79260,13 +79260,13 @@ MonoBehaviour:
   ownerRoot: {fileID: 0}
   heroFinalStatus: {fileID: 54107886}
   initialPoolSize: 4
-  attackCoefficient: 90
+  attackCoefficient: 130
   canCritical: 1
-  baseCooldown: 4.5
+  baseCooldown: 4
   projectileSpeed: 10
   projectileLifeTime: 4
   basePenetration: 0
-  baseParalysisChancePercent: 20
+  baseParalysisChancePercent: 50
   paralysisDuration: 1.5
   targetLayers:
     serializedVersion: 2
@@ -79358,7 +79358,7 @@ MonoBehaviour:
   - {fileID: 3803506460705675392, guid: efca1fc7876650244b258ed3ee1231a4, type: 3}
   spawnForwardOffset: 0.4
   initialPoolSize: 6
-  attackCoefficient: 15
+  attackCoefficient: 30
   canCritical: 1
   baseCooldown: 0.3
   projectileSpeed: 12
@@ -79656,7 +79656,7 @@ MonoBehaviour:
   initialPoolSize: 4
   explosionInitialPoolSize: 4
   contactAttackCoefficient: 50
-  explosionAttackCoefficient: 500
+  explosionAttackCoefficient: 350
   canCritical: 1
   explosionCanCritical: 1
   baseCooldown: 7
@@ -79664,8 +79664,8 @@ MonoBehaviour:
   projectileLifeTime: 5.5
   baseScaleMultiplier: 1
   damageTickInterval: 0.25
-  minExplosionDelay: 1
-  maxExplosionDelay: 5
+  minExplosionDelay: 0.1
+  maxExplosionDelay: 4
   explosionRadius: 1.8
   explosionLifeTime: 0.6
   contactKnockbackForce: 2.5
@@ -195298,7 +195298,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8783248936569396682, guid: bee7b1d9d7532440aa94463bdbf5e683, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -73.67987
+      value: -73.67986
       objectReference: {fileID: 0}
     - target: {fileID: 8783248936569396682, guid: bee7b1d9d7532440aa94463bdbf5e683, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x

@@ -23,6 +23,7 @@ public class MonsterVisual : MonoBehaviour
     private void OnEnable()
     {
         RestoreOriginalSpriteColors();
+        RandomizeAnimatorStartFrame();
     }
 
     private void OnDisable()
@@ -68,6 +69,10 @@ public class MonsterVisual : MonoBehaviour
         }
 
         animator.runtimeAnimatorController = controller;
+        if (isActiveAndEnabled)
+        {
+            RandomizeAnimatorStartFrame();
+        }
     }
 
     public bool TryGetTargetSortingInfo(out int sortingLayerId, out int sortingOrder)
@@ -93,6 +98,32 @@ public class MonsterVisual : MonoBehaviour
         }
 
         return targetAnimator;
+    }
+
+    private void RandomizeAnimatorStartFrame()
+    {
+        Animator animator = CacheAnimator();
+        if (!isActiveAndEnabled
+            || animator == null
+            || animator.runtimeAnimatorController == null
+            || animator.layerCount <= 0)
+        {
+            return;
+        }
+
+        animator.Update(0f);
+        for (int layerIndex = 0; layerIndex < animator.layerCount; layerIndex++)
+        {
+            AnimatorStateInfo stateInfo = animator.GetCurrentAnimatorStateInfo(layerIndex);
+            if (stateInfo.fullPathHash == 0)
+            {
+                continue;
+            }
+
+            animator.Play(stateInfo.fullPathHash, layerIndex, Random.value);
+        }
+
+        animator.Update(0f);
     }
 
     private SpriteRenderer CacheTargetSpriteRenderer()

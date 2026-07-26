@@ -20,13 +20,12 @@ public static class DamageCalculator
         float finalAttackerAttackPower = heroFinalStatus.AttackPower * clampedAttackPowerMultiplier;
         float baseDamage = finalAttackerAttackPower * (Mathf.Max(0f, attackCoefficient) / 100f);
 
-        float criticalChance = canCritical ? heroFinalStatus.CriticalChance : 0f;
-        bool isCritical = canCritical && Random.value < (criticalChance / 100f);
-        float criticalDamageMultiplier = isCritical
+        bool finalCanCritical = canCritical;
+        float criticalChance = finalCanCritical ? heroFinalStatus.CriticalChance : 0f;
+        float criticalDamageMultiplier = finalCanCritical
             ? Mathf.Max(0f, heroFinalStatus.CriticalDamageMultiplier + skillCriticalDamageBonusPercent / 100f)
             : 1f;
-
-        int finalDamage = Mathf.Max(1, Mathf.RoundToInt(baseDamage * criticalDamageMultiplier));
+        int finalDamage = Mathf.Max(1, Mathf.RoundToInt(baseDamage));
 
         return new DamageContext(
             skillId,
@@ -34,9 +33,36 @@ public static class DamageCalculator
             finalAttackerAttackPower,
             baseDamage,
             finalDamage,
-            canCritical,
-            isCritical,
+            finalCanCritical,
+            false,
             criticalChance,
             criticalDamageMultiplier);
+    }
+
+    public static DamageContext ResolveForHit(DamageContext damageContext)
+    {
+        if (damageContext.IsResolved || damageContext.FinalDamage <= 0)
+        {
+            return damageContext;
+        }
+
+        bool isCritical = damageContext.CanCritical
+            && Random.value < (damageContext.CriticalChance / 100f);
+        float criticalDamageMultiplier = isCritical
+            ? Mathf.Max(0f, damageContext.CriticalDamageMultiplier)
+            : 1f;
+        int finalDamage = Mathf.Max(1, Mathf.RoundToInt(damageContext.FinalDamage * criticalDamageMultiplier));
+
+        return new DamageContext(
+            damageContext.SkillId,
+            damageContext.AttackerRoot,
+            damageContext.AttackerAttackPower,
+            damageContext.BaseDamage,
+            finalDamage,
+            damageContext.CanCritical,
+            isCritical,
+            damageContext.CriticalChance,
+            damageContext.CriticalDamageMultiplier,
+            true);
     }
 }

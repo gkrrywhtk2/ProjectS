@@ -117,9 +117,10 @@ public class Monster_Health : MonoBehaviour, IDamageable
             return;
         }
 
-        int finalDamage = ApplyIncomingDamageTraits(damageContext);
-        float appliedDamage = ApplyDamage(finalDamage, damageContext.IsCritical);
-        SkillDamageRuntimeCache.RecordDamage(damageContext, appliedDamage);
+        DamageContext resolvedDamageContext = DamageCalculator.ResolveForHit(damageContext);
+        int finalDamage = ApplyIncomingDamageTraits(resolvedDamageContext);
+        float appliedDamage = ApplyDamage(finalDamage, resolvedDamageContext.IsCritical);
+        SkillDamageRuntimeCache.RecordDamage(resolvedDamageContext, appliedDamage);
     }
 
     public void Heal(float amount)
