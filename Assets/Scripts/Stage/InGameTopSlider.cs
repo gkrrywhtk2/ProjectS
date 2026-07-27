@@ -102,7 +102,7 @@ public class InGameTopSlider : MonoBehaviour
         {
             if (lv != null)
             {
-                lv.text = "Lv1";
+                lv.text = "0/20";
             }
 
             if (exp_Slider != null)
@@ -117,7 +117,7 @@ public class InGameTopSlider : MonoBehaviour
 
         if (lv != null)
         {
-            lv.text = $"{heroInGameLevel.CurrentLevel - 1}/20";
+            lv.text = $"{heroInGameLevel.CurrentDisplayLevel}/{heroInGameLevel.MaxDisplayLevelValue}";
         }
 
         if (exp_Slider != null)

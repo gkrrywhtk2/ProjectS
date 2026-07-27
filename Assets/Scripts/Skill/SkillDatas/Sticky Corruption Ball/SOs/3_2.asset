@@ -24,7 +24,7 @@ MonoBehaviour:
       arguments: []
     highlightValue: +10%
     highlightValues:
-    - value: 294
+    - value: +10%
       tone: 0
     isUnlockLevel: 0
     rank: 0
@@ -34,7 +34,7 @@ MonoBehaviour:
   - requirementType: 0
     traitId: 3
     level: 1
-    permanentFlagKey:
+    permanentFlagKey: 
   cooldownReductionPercent: 0
   sizeBonusPercent: 0
   enablePoison: 0

@@ -35,7 +35,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 63100000000102
-    m_Localized: "Damage {0}"
+    m_Localized: Damage {0}
     m_Metadata:
       m_Items: []
   - m_Id: 63100000000201
@@ -43,7 +43,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 63100000000202
-    m_Localized: "Damage {0}"
+    m_Localized: Damage {0}
     m_Metadata:
       m_Items: []
   - m_Id: 63100000000301
@@ -51,7 +51,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 63100000000302
-    m_Localized: "Damage {0}"
+    m_Localized: Damage {0}
     m_Metadata:
       m_Items: []
   - m_Id: 63100000010101
@@ -59,7 +59,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 63100000010102
-    m_Localized: "Additional Fire Ball {0}"
+    m_Localized: Additional Fire Ball {0}
     m_Metadata:
       m_Items: []
   - m_Id: 63100000010201
@@ -67,7 +67,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 63100000010202
-    m_Localized: "Additional Fire Ball {0}"
+    m_Localized: Additional Fire Ball {0}
     m_Metadata:
       m_Items: []
   - m_Id: 63100000010301
@@ -75,7 +75,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 63100000010302
-    m_Localized: "Additional Fire Ball {0}"
+    m_Localized: Additional Fire Ball {0}
     m_Metadata:
       m_Items: []
   - m_Id: 63100000020101
@@ -83,7 +83,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 63100000020102
-    m_Localized: "Explosion range {0}"
+    m_Localized: Explosion range {0}
     m_Metadata:
       m_Items: []
   - m_Id: 63100000020201
@@ -91,7 +91,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 63100000020202
-    m_Localized: "Explosion range {0}"
+    m_Localized: Explosion range {0}
     m_Metadata:
       m_Items: []
   - m_Id: 63100000020301
@@ -99,7 +99,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 63100000020302
-    m_Localized: "Explosion range {0}"
+    m_Localized: Explosion range {0}
     m_Metadata:
       m_Items: []
   - m_Id: 63100000030101
@@ -107,7 +107,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 63100000030102
-    m_Localized: "Enemies hit by explosion damage have a {0} chance to burn. Burning enemies take 100% ATK damage per second."
+    m_Localized: Enemies hit by explosion damage have a {0} chance to be Burned.
+      Burned enemies take damage over time.
     m_Metadata:
       m_Items: []
   - m_Id: 63100000030201
@@ -115,7 +116,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 63100000030202
-    m_Localized: "Burn damage {0}"
+    m_Localized: Burn Damage {0}.
     m_Metadata:
       m_Items: []
   - m_Id: 63100000030301
@@ -123,7 +124,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 63100000030302
-    m_Localized: "Burn damage {0}"
+    m_Localized: Burn Damage {0}.
     m_Metadata:
       m_Items: []
   - m_Id: 63200000000001

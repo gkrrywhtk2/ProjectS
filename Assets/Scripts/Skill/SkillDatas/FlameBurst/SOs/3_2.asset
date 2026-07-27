@@ -22,9 +22,9 @@ MonoBehaviour:
       tableKey: Skill_7
       key: skill.flame_burst.trait.3.level.2.description
       arguments: []
-    highlightValue: +10%
+    highlightValue: +5%
     highlightValues:
-    - value: +10%
+    - value: +5%
       tone: 0
     isUnlockLevel: 0
     rank: 0
@@ -39,4 +39,4 @@ MonoBehaviour:
   attackPowerBonusPercent: 0
   rangeBonusPercent: 0
   enableIncineration: 0
-  incinerationChanceBonusPercent: 10
+  incinerationChanceBonusPercent: 5

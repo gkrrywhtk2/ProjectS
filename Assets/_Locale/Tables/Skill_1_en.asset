@@ -31,7 +31,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3442792718336
-    m_Localized: "Damage {0}"
+    m_Localized: Damage {0}
     m_Metadata:
       m_Items: []
   - m_Id: 3557859254272
@@ -39,7 +39,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3619645546496
-    m_Localized: "Damage {0}"
+    m_Localized: Damage {0}
     m_Metadata:
       m_Items: []
   - m_Id: 3684518846464
@@ -47,7 +47,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3743352348672
-    m_Localized: "Damage {0}"
+    m_Localized: Damage {0}
     m_Metadata:
       m_Items: []
   - m_Id: 3815402102784
@@ -55,7 +55,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3908268187648
-    m_Localized: "Disco Balls {0}"
+    m_Localized: Disco Balls {0}
     m_Metadata:
       m_Items: []
   - m_Id: 4013490692096
@@ -63,7 +63,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4069543370752
-    m_Localized: "Disco Balls {0}"
+    m_Localized: Disco Balls {0}
     m_Metadata:
       m_Items: []
   - m_Id: 4107887697920
@@ -71,7 +71,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4141916086272
-    m_Localized: "Disco Balls {0}"
+    m_Localized: Disco Balls {0}
     m_Metadata:
       m_Items: []
   - m_Id: 4175676039168
@@ -79,7 +79,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4243372105728
-    m_Localized: "Duration {0} sec"
+    m_Localized: Duration {0} sec
     m_Metadata:
       m_Items: []
   - m_Id: 4309554028544
@@ -87,7 +87,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4362901381120
-    m_Localized: "Duration {0} sec"
+    m_Localized: Duration {0} sec
     m_Metadata:
       m_Items: []
   - m_Id: 4427141341184
@@ -95,7 +95,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4485173731328
-    m_Localized: "Duration {0} sec"
+    m_Localized: Duration {0} sec
     m_Metadata:
       m_Items: []
   - m_Id: 62000000000021
@@ -103,7 +103,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 62000000000022
-    m_Localized: "Damage {0} each time Disco Ball bounces"
+    m_Localized: Each bounce increases Disc Ball's damage by {0}.
     m_Metadata:
       m_Items: []
   - m_Id: 62000000000023
@@ -111,7 +111,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 62000000000024
-    m_Localized: "Crescendo Bonus Damage {0}"
+    m_Localized: Crescendo Bonus Damage {0}
     m_Metadata:
       m_Items: []
   - m_Id: 62000000000025
@@ -119,7 +119,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 62000000000026
-    m_Localized: "Crescendo Bonus Damage {0}"
+    m_Localized: Crescendo Bonus Damage {0}
     m_Metadata:
       m_Items: []
   - m_Id: 9378567736516608

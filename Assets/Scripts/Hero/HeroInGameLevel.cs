@@ -8,7 +8,8 @@ using UnityEngine.UI;
 public class HeroInGameLevel : MonoBehaviour
 {
     const int MinLevel = 1;
-    const int MaxLevel = 20;
+    const int MaxDisplayLevel = 20;
+    const int MaxInternalLevel = MaxDisplayLevel + MinLevel;
     const float DefaultMaxExp = 100f;
 
     static HeroInGameLevel instance;
@@ -36,6 +37,8 @@ public class HeroInGameLevel : MonoBehaviour
     public event Action PresentationChanged;
 
     public int CurrentLevel => nowLevel;
+    public int CurrentDisplayLevel => Mathf.Clamp(nowLevel - MinLevel, 0, MaxDisplayLevel);
+    public int MaxDisplayLevelValue => MaxDisplayLevel;
     public float CurrentExp => nowExp;
     public float RequiredExpForCurrentLevel => maxExp;
     public float ExpProgress01 => IsMaxLevel() ? 1f : maxExp > 0f ? Mathf.Clamp01(nowExp / maxExp) : 0f;
@@ -68,7 +71,7 @@ public class HeroInGameLevel : MonoBehaviour
 
     private void OnValidate()
     {
-        nowLevel = Mathf.Clamp(nowLevel, MinLevel, MaxLevel);
+        nowLevel = Mathf.Clamp(nowLevel, MinLevel, MaxInternalLevel);
         nowExp = Mathf.Max(0f, nowExp);
         ValidateRequiredExpTable();
         maxExp = GetRequiredExpForNextLevel();
@@ -168,7 +171,7 @@ public class HeroInGameLevel : MonoBehaviour
         }
 
         isWaitingForLevelUpChoice = false;
-        nowLevel = Mathf.Min(nowLevel + 1, MaxLevel);
+        nowLevel = Mathf.Min(nowLevel + 1, MaxInternalLevel);
 
         if (IsMaxLevel())
         {
@@ -281,11 +284,11 @@ public class HeroInGameLevel : MonoBehaviour
             return;
         }
 
-        nowLevelText.text = $"Lv{nowLevel} / Lv{MaxLevel}";
+        nowLevelText.text = $"Lv{CurrentDisplayLevel} / Lv{MaxDisplayLevel}";
     }
     private bool IsMaxLevel()
     {
-        return nowLevel >= MaxLevel;
+        return nowLevel >= MaxInternalLevel;
     }
 
     private void CacheReferences()
