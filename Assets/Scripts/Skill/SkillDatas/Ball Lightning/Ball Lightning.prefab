@@ -258,6 +258,16 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BallLightning
   hitBox: {fileID: 8063473016373936208}
+  createTrailOnAwake: 0
+  trailRenderers: []
+  trailMaterial: {fileID: 0}
+  trailTime: 0.05
+  trailMinVertexDistance: 0.025
+  trailStartWidth: 0.24
+  trailMiddleWidth: 0.1
+  trailHeadColor: {r: 0.10346207, g: 0.8773585, b: 0.76222366, a: 0.92}
+  trailBodyColor: {r: 0.42, g: 0.9, b: 1, a: 0.48}
+  trailTailColor: {r: 0.18, g: 0.36, b: 1, a: 0}
 --- !u!50 &5206366316974837675
 Rigidbody2D:
   serializedVersion: 5

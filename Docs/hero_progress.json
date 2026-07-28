@@ -1,6 +1,6 @@
 {
     "schemaVersion": 1,
-    "selectedHeroId": "hero_shuri",
+    "selectedHeroId": "hero_opti",
     "heroes": [
         {
             "heroId": "hero_soni",
@@ -22,7 +22,7 @@
         },
         {
             "heroId": "hero_enerzen",
-            "isOwned": false,
+            "isOwned": true,
             "level": 1,
             "exp": 0
         },
@@ -40,7 +40,7 @@
         },
         {
             "heroId": "hero_opti",
-            "isOwned": false,
+            "isOwned": true,
             "level": 1,
             "exp": 20
         },

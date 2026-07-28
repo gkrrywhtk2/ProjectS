@@ -79800,9 +79800,9 @@ MonoBehaviour:
   - {fileID: 3803506460705675392, guid: efca1fc7876650244b258ed3ee1231a4, type: 3}
   spawnForwardOffset: 0.4
   initialPoolSize: 6
-  attackCoefficient: 30
+  attackCoefficient: 60
   canCritical: 1
-  baseCooldown: 0.3
+  baseCooldown: 0.9
   projectileSpeed: 12
   projectileLifeTime: 3
   baseFireCount: 1
@@ -166193,7 +166193,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Lv1 / Lv20
+  m_text: Lv0 / Lv20
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 7137805b022d44869b12d93cb388c588, type: 2}
   m_sharedMaterial: {fileID: 8527393934874279224, guid: 7137805b022d44869b12d93cb388c588, type: 2}

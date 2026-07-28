@@ -170,6 +170,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ea3428d2bf54f402799bcbf6d1e257dd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiscoBall
+  createTrailOnAwake: 1
+  clearTrailOnBounce: 1
+  trailRenderers: []
+  trailMaterial: {fileID: 0}
+  trailTime: 0.08
+  trailMinVertexDistance: 0.025
+  trailStartWidth: 0.4
+  trailMiddleWidth: 0.1
+  trailHeadColor: {r: 1, g: 1, b: 1, a: 0.88}
+  trailBodyColor: {r: 0.92, g: 0.96, b: 1, a: 0.38}
+  trailTailColor: {r: 0.75, g: 0.86, b: 1, a: 0}
 --- !u!114 &3449254753386777834
 MonoBehaviour:
   m_ObjectHideFlags: 0

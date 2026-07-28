@@ -1,8 +1,24 @@
 using UnityEngine;
+using UnityEngine.Rendering;
 
 public class DiscoBall : MonoBehaviour
 {
     const float MinDirectionSqrMagnitude = 0.0001f;
+
+    [Header("Trail")]
+    [SerializeField] private bool createTrailOnAwake = true;
+    [SerializeField] private bool clearTrailOnBounce = true;
+    [SerializeField] private TrailRenderer[] trailRenderers;
+    [SerializeField] private Material trailMaterial;
+    [SerializeField] private float trailTime = 0.14f;
+    [SerializeField] private float trailMinVertexDistance = 0.025f;
+    [SerializeField] private float trailStartWidth = 0.18f;
+    [SerializeField] private float trailMiddleWidth = 0.06f;
+    [SerializeField] private Color trailHeadColor = new(1f, 1f, 1f, 0.88f);
+    [SerializeField] private Color trailBodyColor = new(0.92f, 0.96f, 1f, 0.38f);
+    [SerializeField] private Color trailTailColor = new(0.75f, 0.86f, 1f, 0f);
+
+    static Material fallbackTrailMaterial;
 
     Rigidbody2D cachedRigidbody;
     Collider2D[] cachedColliders;
@@ -30,6 +46,9 @@ public class DiscoBall : MonoBehaviour
         cachedRigidbody = GetComponent<Rigidbody2D>();
         cachedColliders = GetComponents<Collider2D>();
         visualModule = GetComponentInChildren<DiscoBallVisualModule>();
+        EnsureTrailRenderers();
+        ConfigureTrails();
+        StopTrails();
         SetCollidersAsTriggers();
     }
 
@@ -49,6 +68,7 @@ public class DiscoBall : MonoBehaviour
         ConfigureRuntimePool(pool, context.SourcePrefab);
         visualModule?.ResetVisual();
         ApplySpawnContext(context);
+        ResetTrails();
         SetCollidersEnabled(true);
         SetCollidersAsTriggers();
         ActivatePhysics();
@@ -128,6 +148,7 @@ public class DiscoBall : MonoBehaviour
 
         SetDirection(Vector2.Reflect(moveDirection, normal.normalized));
         ApplyVelocity();
+        ClearTrailsForBounce();
         RegisterBounce();
     }
 
@@ -186,6 +207,7 @@ public class DiscoBall : MonoBehaviour
         transform.position = position;
         SetDirection(moveDirection);
         ApplyVelocity();
+        ClearTrailsForBounce();
         RegisterBounce();
     }
 
@@ -245,6 +267,191 @@ public class DiscoBall : MonoBehaviour
         {
             cachedRigidbody.linearVelocity = moveDirection * runtimeSpeed;
         }
+    }
+
+    void EnsureTrailRenderers()
+    {
+        trailRenderers = GetComponentsInChildren<TrailRenderer>(true);
+        if ((trailRenderers == null || trailRenderers.Length == 0) && createTrailOnAwake)
+        {
+            trailRenderers = new[] { gameObject.AddComponent<TrailRenderer>() };
+        }
+    }
+
+    void ConfigureTrails()
+    {
+        if (trailRenderers == null)
+        {
+            return;
+        }
+
+        SpriteRenderer visualRenderer = GetComponentInChildren<SpriteRenderer>(true);
+
+        foreach (TrailRenderer trail in trailRenderers)
+        {
+            if (trail == null)
+            {
+                continue;
+            }
+
+            trail.time = Mathf.Max(0.01f, trailTime);
+            trail.minVertexDistance = Mathf.Max(0.001f, trailMinVertexDistance);
+            trail.alignment = LineAlignment.View;
+            trail.textureMode = LineTextureMode.Stretch;
+            trail.numCapVertices = 2;
+            trail.numCornerVertices = 2;
+            trail.widthCurve = CreateTrailWidthCurve();
+            trail.colorGradient = CreateTrailColorGradient();
+            trail.shadowCastingMode = ShadowCastingMode.Off;
+            trail.receiveShadows = false;
+            trail.autodestruct = false;
+
+            if (visualRenderer != null)
+            {
+                trail.sortingLayerID = visualRenderer.sortingLayerID;
+                trail.sortingOrder = visualRenderer.sortingOrder - 1;
+            }
+
+            Material material = trailMaterial != null ? trailMaterial : GetFallbackTrailMaterial();
+            if (material != null)
+            {
+                trail.sharedMaterial = material;
+            }
+        }
+    }
+
+    AnimationCurve CreateTrailWidthCurve()
+    {
+        return new AnimationCurve(
+            new Keyframe(0f, Mathf.Max(0f, trailStartWidth)),
+            new Keyframe(0.5f, Mathf.Max(0f, trailMiddleWidth)),
+            new Keyframe(1f, 0f));
+    }
+
+    Gradient CreateTrailColorGradient()
+    {
+        Gradient gradient = new();
+        gradient.SetKeys(
+            new[]
+            {
+                new GradientColorKey(trailHeadColor, 0f),
+                new GradientColorKey(trailBodyColor, 0.45f),
+                new GradientColorKey(trailTailColor, 1f),
+            },
+            new[]
+            {
+                new GradientAlphaKey(trailHeadColor.a, 0f),
+                new GradientAlphaKey(trailBodyColor.a, 0.45f),
+                new GradientAlphaKey(trailTailColor.a, 1f),
+            });
+
+        return gradient;
+    }
+
+    void ResetTrails()
+    {
+        if (trailRenderers == null)
+        {
+            return;
+        }
+
+        foreach (TrailRenderer trail in trailRenderers)
+        {
+            if (trail == null)
+            {
+                continue;
+            }
+
+            trail.Clear();
+            trail.emitting = true;
+        }
+    }
+
+    void StopTrails()
+    {
+        if (trailRenderers == null)
+        {
+            return;
+        }
+
+        foreach (TrailRenderer trail in trailRenderers)
+        {
+            if (trail == null)
+            {
+                continue;
+            }
+
+            trail.emitting = false;
+            trail.Clear();
+        }
+    }
+
+    void ClearTrailsForBounce()
+    {
+        if (!clearTrailOnBounce || isEndingLifetime)
+        {
+            return;
+        }
+
+        ResetTrails();
+    }
+
+    static Material GetFallbackTrailMaterial()
+    {
+        if (fallbackTrailMaterial != null)
+        {
+            return fallbackTrailMaterial;
+        }
+
+        Shader shader = Shader.Find("Universal Render Pipeline/Particles/Unlit");
+        if (shader == null)
+        {
+            shader = Shader.Find("Sprites/Default");
+        }
+
+        if (shader == null)
+        {
+            return null;
+        }
+
+        fallbackTrailMaterial = new Material(shader)
+        {
+            name = "Runtime DiscoBall Neutral Trail",
+            hideFlags = HideFlags.DontSave
+        };
+        ConfigureTransparentAdditive(fallbackTrailMaterial);
+        return fallbackTrailMaterial;
+    }
+
+    static void ConfigureTransparentAdditive(Material material)
+    {
+        if (material.HasProperty("_Surface"))
+        {
+            material.SetFloat("_Surface", 1f);
+        }
+
+        if (material.HasProperty("_Blend"))
+        {
+            material.SetFloat("_Blend", 2f);
+        }
+
+        if (material.HasProperty("_SrcBlend"))
+        {
+            material.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+        }
+
+        if (material.HasProperty("_DstBlend"))
+        {
+            material.SetFloat("_DstBlend", (float)BlendMode.One);
+        }
+
+        if (material.HasProperty("_ZWrite"))
+        {
+            material.SetFloat("_ZWrite", 0f);
+        }
+
+        material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+        material.renderQueue = (int)RenderQueue.Transparent;
     }
 
     void SpawnImpactEffect(Collider2D other, IDamageable damageable)
@@ -322,6 +529,7 @@ public class DiscoBall : MonoBehaviour
         bounceCount = 0;
         damageBonusPerBouncePercent = 0f;
         impactEffectPrefabs = null;
+        StopTrails();
 
         if (cachedRigidbody != null)
         {
@@ -342,6 +550,7 @@ public class DiscoBall : MonoBehaviour
 
         isEndingLifetime = true;
         SetCollidersEnabled(false);
+        StopTrails();
 
         if (visualModule != null && visualModule.PlaySmallAnimation())
         {

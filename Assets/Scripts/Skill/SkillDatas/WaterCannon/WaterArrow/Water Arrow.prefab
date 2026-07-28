@@ -295,3 +295,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WaterArrow_
   hitBox: {fileID: 724034167762546082}
+  createTrailOnAwake: 1
+  trailRenderers: []
+  trailMaterial: {fileID: 0}
+  trailTime: 0.1
+  trailMinVertexDistance: 0.025
+  trailStartWidth: 0.2
+  trailMiddleWidth: 0.07
+  trailHeadColor: {r: 0.86, g: 0.98, b: 1, a: 0.9}
+  trailBodyColor: {r: 0.18, g: 0.68, b: 1, a: 0.42}
+  trailTailColor: {r: 0.02, g: 0.24, b: 0.95, a: 0}
