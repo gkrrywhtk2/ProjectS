@@ -8,6 +8,17 @@ using UnityEngine.UI;
 
 public class RandomSkillFrame : MonoBehaviour
 {
+    [Serializable]
+    public class CardEffectRule
+    {
+        public string label;
+        public Transform root;
+        public TraitRank activeRank = TraitRank.Special;
+
+        [NonSerialized] public Vector3 referenceScale;
+        [NonSerialized] public bool hasReferenceScale;
+    }
+
     public TMP_Text title;
     public TMP_Text desc;
     public Image icon;
@@ -22,8 +33,20 @@ public class RandomSkillFrame : MonoBehaviour
     public Image Oblique;
     public Color ObliqueColor_Normal;
     public Color ObliqueColor_Special;
+    [SerializeField] bool useCardEffects = true;
+    [SerializeField] bool playChildEffectsWhilePaused = true;
+    [SerializeField] bool restartChildEffectsOnInit = true;
+    [SerializeField] bool fitCardEffectToFrameSize = true;
+    [SerializeField] RectTransform cardEffectFitTarget;
+    [SerializeField] Transform cardEffectRoot;
+    [SerializeField] List<CardEffectRule> cardEffects = new();
+    [SerializeField] Vector2 cardEffectReferenceFrameSize = new(186.91992f, 187.02856f);
 
     Animator countAnimator;
+    RectTransform rectTransformCache;
+    Vector2 lastAppliedFrameSize;
+    readonly List<CardEffectRule> runtimeCardEffects = new();
+    CardEffectRule fallbackCardEffect;
     TraitUpgradeCandidate candidate;
     SkillChoicePresentationData presentation;
     ChoiceSkillManager owner;
@@ -31,15 +54,26 @@ public class RandomSkillFrame : MonoBehaviour
 
     void Awake()
     {
+        CacheRectTransform();
+        RefreshCardEffectRules();
+
         if (button == null)
         {
             button = GetComponent<Button>();
         }
+
+        ConfigurePauseIndependentEffects(false);
+        FitCardEffectToFrame();
     }
 
     void OnEnable()
     {
         LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
+        CacheRectTransform();
+        RefreshCardEffectRules();
+        RefreshCardEffectVisibility(false);
+        ConfigurePauseIndependentEffects(false);
+        FitCardEffectToFrame();
     }
 
     void OnDisable()
@@ -86,6 +120,15 @@ public class RandomSkillFrame : MonoBehaviour
             button.onClick.RemoveListener(Apply);
             button.onClick.AddListener(Apply);
         }
+
+        ConfigurePauseIndependentEffects(restartChildEffectsOnInit);
+        RefreshCardEffectVisibility(restartChildEffectsOnInit);
+        FitCardEffectToFrame();
+    }
+
+    void LateUpdate()
+    {
+        FitCardEffectToFrame();
     }
 
     void OnLocaleChanged(Locale locale)
@@ -359,6 +402,271 @@ public class RandomSkillFrame : MonoBehaviour
         {
             countAnimator.updateMode = AnimatorUpdateMode.UnscaledTime;
         }
+    }
+
+    void ConfigurePauseIndependentEffects(bool restartParticles)
+    {
+        if (!useCardEffects || !playChildEffectsWhilePaused)
+        {
+            return;
+        }
+
+        ParticleSystem[] particleSystems = GetComponentsInChildren<ParticleSystem>(true);
+        for (int index = 0; index < particleSystems.Length; index++)
+        {
+            ParticleSystem particleSystem = particleSystems[index];
+            ParticleSystem.MainModule main = particleSystem.main;
+            main.useUnscaledTime = true;
+
+            if (restartParticles && particleSystem.gameObject.activeInHierarchy)
+            {
+                particleSystem.Clear(true);
+                particleSystem.Play(true);
+            }
+        }
+
+        Animator[] animators = GetComponentsInChildren<Animator>(true);
+        for (int index = 0; index < animators.Length; index++)
+        {
+            animators[index].updateMode = AnimatorUpdateMode.UnscaledTime;
+        }
+    }
+
+    void FitCardEffectToFrame()
+    {
+        if (!useCardEffects || !fitCardEffectToFrameSize)
+        {
+            return;
+        }
+
+        CacheRectTransform();
+        RefreshCardEffectRules();
+
+        RectTransform fitTarget = GetCardEffectFitTarget();
+        if (fitTarget == null || runtimeCardEffects.Count == 0)
+        {
+            return;
+        }
+
+        Vector2 frameSize = fitTarget.rect.size;
+        if (frameSize.x <= 0f || frameSize.y <= 0f)
+        {
+            return;
+        }
+
+        if (lastAppliedFrameSize == frameSize)
+        {
+            return;
+        }
+
+        Vector2 referenceSize = cardEffectReferenceFrameSize;
+        if (referenceSize.x <= 0f || referenceSize.y <= 0f)
+        {
+            referenceSize = frameSize;
+        }
+
+        for (int index = 0; index < runtimeCardEffects.Count; index++)
+        {
+            CardEffectRule effect = runtimeCardEffects[index];
+            if (effect.root == null)
+            {
+                continue;
+            }
+
+            CacheCardEffectReferenceScale(effect);
+
+            float scaleX = frameSize.x / referenceSize.x;
+            float scaleY = frameSize.y / referenceSize.y;
+
+            effect.root.localScale = new Vector3(
+                effect.referenceScale.x * scaleX,
+                effect.referenceScale.y * scaleY,
+                effect.referenceScale.z);
+        }
+
+        lastAppliedFrameSize = frameSize;
+    }
+
+    void CacheRectTransform()
+    {
+        if (rectTransformCache == null)
+        {
+            rectTransformCache = GetComponent<RectTransform>();
+        }
+
+        if (cardEffectFitTarget == null)
+        {
+            Transform skillFrame = transform.Find("SkillFrame_Purple");
+            if (skillFrame == null)
+            {
+                skillFrame = FindChildRecursive(transform, "SkillFrame_Purple");
+            }
+
+            if (skillFrame != null)
+            {
+                cardEffectFitTarget = skillFrame.GetComponent<RectTransform>();
+            }
+        }
+    }
+
+    RectTransform GetCardEffectFitTarget()
+    {
+        if (cardEffectFitTarget != null)
+        {
+            return cardEffectFitTarget;
+        }
+
+        CacheRectTransform();
+        return cardEffectFitTarget != null ? cardEffectFitTarget : rectTransformCache;
+    }
+
+    void RefreshCardEffectRules()
+    {
+        runtimeCardEffects.Clear();
+
+        if (cardEffects != null)
+        {
+            for (int index = 0; index < cardEffects.Count; index++)
+            {
+                CardEffectRule effect = cardEffects[index];
+                if (effect == null || effect.root == null)
+                {
+                    continue;
+                }
+
+                runtimeCardEffects.Add(effect);
+                CacheCardEffectReferenceScale(effect);
+            }
+        }
+
+        if (runtimeCardEffects.Count > 0)
+        {
+            return;
+        }
+
+        if (cardEffectRoot == null)
+        {
+            cardEffectRoot = transform.Find("CardVFX");
+        }
+
+        if (cardEffectRoot == null)
+        {
+            cardEffectRoot = FindChildRecursive(transform, "CardVFX");
+        }
+
+        if (cardEffectRoot == null)
+        {
+            return;
+        }
+
+        fallbackCardEffect ??= new CardEffectRule
+        {
+            label = "Special",
+            activeRank = TraitRank.Special
+        };
+        if (fallbackCardEffect.root != cardEffectRoot)
+        {
+            fallbackCardEffect.hasReferenceScale = false;
+        }
+
+        fallbackCardEffect.root = cardEffectRoot;
+        runtimeCardEffects.Add(fallbackCardEffect);
+        CacheCardEffectReferenceScale(fallbackCardEffect);
+    }
+
+    static void CacheCardEffectReferenceScale(CardEffectRule effect)
+    {
+        if (effect == null || effect.hasReferenceScale || effect.root == null)
+        {
+            return;
+        }
+
+        effect.referenceScale = effect.root.localScale;
+        effect.hasReferenceScale = true;
+    }
+
+    void RefreshCardEffectVisibility(bool restartParticles)
+    {
+        RefreshCardEffectRules();
+
+        if (!useCardEffects)
+        {
+            SetCardEffectsActive(false);
+            return;
+        }
+
+        for (int index = 0; index < runtimeCardEffects.Count; index++)
+        {
+            CardEffectRule effect = runtimeCardEffects[index];
+            if (effect.root == null)
+            {
+                continue;
+            }
+
+            bool shouldShow = initialized && presentation.Rank == effect.activeRank;
+            if (effect.root.gameObject.activeSelf != shouldShow)
+            {
+                effect.root.gameObject.SetActive(shouldShow);
+            }
+
+            if (shouldShow && restartParticles)
+            {
+                RestartParticles(effect.root);
+            }
+        }
+    }
+
+    void SetCardEffectsActive(bool active)
+    {
+        for (int index = 0; index < runtimeCardEffects.Count; index++)
+        {
+            CardEffectRule effect = runtimeCardEffects[index];
+            if (effect.root != null && effect.root.gameObject.activeSelf != active)
+            {
+                effect.root.gameObject.SetActive(active);
+            }
+        }
+
+        if (cardEffectRoot != null && cardEffectRoot.gameObject.activeSelf != active)
+        {
+            cardEffectRoot.gameObject.SetActive(active);
+        }
+    }
+
+    static void RestartParticles(Transform root)
+    {
+        ParticleSystem[] particleSystems = root.GetComponentsInChildren<ParticleSystem>(true);
+        for (int index = 0; index < particleSystems.Length; index++)
+        {
+            ParticleSystem particleSystem = particleSystems[index];
+            if (!particleSystem.gameObject.activeInHierarchy)
+            {
+                continue;
+            }
+
+            particleSystem.Clear(true);
+            particleSystem.Play(true);
+        }
+    }
+
+    static Transform FindChildRecursive(Transform root, string childName)
+    {
+        for (int index = 0; index < root.childCount; index++)
+        {
+            Transform child = root.GetChild(index);
+            if (child.name == childName)
+            {
+                return child;
+            }
+
+            Transform nested = FindChildRecursive(child, childName);
+            if (nested != null)
+            {
+                return nested;
+            }
+        }
+
+        return null;
     }
 
     static Color NormalizeColor(Color color)
