@@ -30,7 +30,8 @@ MonoBehaviour:
       key: skill.fire_ball.acquire.description
       arguments: []
     highlightValue: 
-    rank: 0
+    highlightValues: []
+    rank: 1
   levelRequirements: []
   statDisplays:
   - statType: 1

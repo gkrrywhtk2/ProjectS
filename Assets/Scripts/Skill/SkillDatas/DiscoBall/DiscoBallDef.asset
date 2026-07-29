@@ -30,7 +30,8 @@ MonoBehaviour:
       key: skill_1.desc
       arguments: []
     highlightValue: 
-    rank: 0
+    highlightValues: []
+    rank: 3
   levelRequirements: []
   statDisplays:
   - statType: 1

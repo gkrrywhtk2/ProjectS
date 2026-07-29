@@ -4,6 +4,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.Localization;
 using UnityEngine.Localization.Settings;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 public class RandomSkillFrame : MonoBehaviour
@@ -13,7 +14,7 @@ public class RandomSkillFrame : MonoBehaviour
     {
         public string label;
         public Transform root;
-        public TraitRank activeRank = TraitRank.Special;
+        public TraitRank activeRank = TraitRank.Legend;
 
         [NonSerialized] public Vector3 referenceScale;
         [NonSerialized] public bool hasReferenceScale;
@@ -25,14 +26,25 @@ public class RandomSkillFrame : MonoBehaviour
     public Image border;
     public Button button;
     public TMP_Text count_text;
+    static readonly Color DefaultRankNormalColor = new(0.16470589f, 0.6666667f, 0.99215686f, 1f);
+    static readonly Color DefaultRankRareColor = new(0f, 0.80784315f, 0.36078432f, 1f);
+    static readonly Color DefaultRankEpicColor = new(0.6156863f, 0.30588236f, 1f, 1f);
+    static readonly Color DefaultRankLegendColor = new(1f, 0.5019608f, 0.09803922f, 1f);
     public Color newCountTextColor = new(1f, 0.835f, 0.29f);
     public Color nextCountTextColor = new(0.298f, 0.686f, 0.314f);
     public Color positiveHighlightColor = new(0.298f, 0.686f, 0.314f);
     public Color negativeHighlightColor = new(0.894f, 0.208f, 0.208f);
     public Color neutralHighlightColor = Color.white;
     public Image Oblique;
-    public Color ObliqueColor_Normal;
-    public Color ObliqueColor_Special;
+    public Color ObliqueColor_Normal = DefaultRankNormalColor;
+    public Color ObliqueColor_Rare = DefaultRankRareColor;
+    public Color ObliqueColor_Epic = DefaultRankEpicColor;
+    [FormerlySerializedAs("ObliqueColor_Special")] public Color ObliqueColor_Legend = DefaultRankLegendColor;
+    [SerializeField] bool useUiBorderEffect = true;
+    [SerializeField] TraitRank uiBorderEffectRank = TraitRank.Legend;
+    [SerializeField] Material uiBorderEffectMaterial;
+    [SerializeField] Color uiBorderEffectColor = new(1f, 0.78f, 0.22f, 0.9f);
+    [SerializeField] Vector2 uiBorderEffectPadding = new(18f, 18f);
     [SerializeField] bool useCardEffects = true;
     [SerializeField] bool playChildEffectsWhilePaused = true;
     [SerializeField] bool restartChildEffectsOnInit = true;
@@ -44,6 +56,8 @@ public class RandomSkillFrame : MonoBehaviour
 
     Animator countAnimator;
     RectTransform rectTransformCache;
+    Image uiBorderEffectImage;
+    Material runtimeUiBorderEffectMaterial;
     Vector2 lastAppliedFrameSize;
     readonly List<CardEffectRule> runtimeCardEffects = new();
     CardEffectRule fallbackCardEffect;
@@ -56,6 +70,7 @@ public class RandomSkillFrame : MonoBehaviour
     {
         CacheRectTransform();
         RefreshCardEffectRules();
+        EnsureUiBorderEffect();
 
         if (button == null)
         {
@@ -63,6 +78,7 @@ public class RandomSkillFrame : MonoBehaviour
         }
 
         ConfigurePauseIndependentEffects(false);
+        RefreshUiBorderEffectVisibility();
         FitCardEffectToFrame();
     }
 
@@ -71,7 +87,9 @@ public class RandomSkillFrame : MonoBehaviour
         LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
         CacheRectTransform();
         RefreshCardEffectRules();
+        EnsureUiBorderEffect();
         RefreshCardEffectVisibility(false);
+        RefreshUiBorderEffectVisibility();
         ConfigurePauseIndependentEffects(false);
         FitCardEffectToFrame();
     }
@@ -123,11 +141,13 @@ public class RandomSkillFrame : MonoBehaviour
 
         ConfigurePauseIndependentEffects(restartChildEffectsOnInit);
         RefreshCardEffectVisibility(restartChildEffectsOnInit);
+        RefreshUiBorderEffectVisibility();
         FitCardEffectToFrame();
     }
 
     void LateUpdate()
     {
+        UpdateUiBorderEffectTime();
         FitCardEffectToFrame();
     }
 
@@ -185,6 +205,8 @@ public class RandomSkillFrame : MonoBehaviour
         {
             button.onClick.RemoveListener(Apply);
         }
+
+        ReleaseUiBorderEffectMaterial();
     }
 
     void Apply()
@@ -386,9 +408,13 @@ public class RandomSkillFrame : MonoBehaviour
 
     Color GetObliqueColor(TraitRank rank)
     {
-        return NormalizeColor(rank == TraitRank.Special
-            ? ObliqueColor_Special
-            : ObliqueColor_Normal);
+        return NormalizeColor(rank switch
+        {
+            TraitRank.Rare => ObliqueColor_Rare,
+            TraitRank.Epic => ObliqueColor_Epic,
+            TraitRank.Legend => ObliqueColor_Legend,
+            _ => ObliqueColor_Normal
+        });
     }
 
     void ConfigureCountAnimator()
@@ -429,6 +455,131 @@ public class RandomSkillFrame : MonoBehaviour
         for (int index = 0; index < animators.Length; index++)
         {
             animators[index].updateMode = AnimatorUpdateMode.UnscaledTime;
+        }
+    }
+
+    void EnsureUiBorderEffect()
+    {
+        if (uiBorderEffectImage == null)
+        {
+            Transform existing = transform.Find("UIBorderEffect_Special");
+            if (existing != null)
+            {
+                uiBorderEffectImage = existing.GetComponent<Image>();
+            }
+        }
+
+        if (uiBorderEffectImage == null)
+        {
+            GameObject effectObject = new("UIBorderEffect_Special", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            effectObject.transform.SetParent(transform, false);
+            uiBorderEffectImage = effectObject.GetComponent<Image>();
+        }
+
+        RectTransform effectRect = uiBorderEffectImage.rectTransform;
+        effectRect.anchorMin = Vector2.zero;
+        effectRect.anchorMax = Vector2.one;
+        effectRect.anchoredPosition = Vector2.zero;
+        effectRect.sizeDelta = uiBorderEffectPadding;
+        effectRect.localScale = Vector3.one;
+        effectRect.SetAsFirstSibling();
+
+        uiBorderEffectImage.raycastTarget = false;
+        uiBorderEffectImage.color = uiBorderEffectColor;
+        uiBorderEffectImage.material = GetUiBorderEffectMaterial();
+
+        if (border != null && border.sprite != null)
+        {
+            uiBorderEffectImage.sprite = border.sprite;
+            uiBorderEffectImage.type = border.type;
+            uiBorderEffectImage.pixelsPerUnitMultiplier = border.pixelsPerUnitMultiplier;
+        }
+        else
+        {
+            uiBorderEffectImage.type = Image.Type.Simple;
+        }
+
+        if (uiBorderEffectImage.type == Image.Type.Sliced)
+        {
+            uiBorderEffectImage.fillCenter = false;
+        }
+    }
+
+    Material GetUiBorderEffectMaterial()
+    {
+        if (runtimeUiBorderEffectMaterial != null)
+        {
+            runtimeUiBorderEffectMaterial.SetColor("_EffectColor", uiBorderEffectColor);
+            runtimeUiBorderEffectMaterial.SetFloat("_ManualTime", Time.unscaledTime);
+            return runtimeUiBorderEffectMaterial;
+        }
+
+        Material sourceMaterial = uiBorderEffectMaterial != null
+            ? uiBorderEffectMaterial
+            : Resources.Load<Material>("CardBorderFlow_UIMat");
+
+        if (sourceMaterial != null)
+        {
+            runtimeUiBorderEffectMaterial = new Material(sourceMaterial);
+        }
+        else
+        {
+            Shader shader = Shader.Find("ProjectS/UI/Card Border Flow");
+            if (shader != null)
+            {
+                runtimeUiBorderEffectMaterial = new Material(shader);
+            }
+        }
+
+        if (runtimeUiBorderEffectMaterial != null)
+        {
+            runtimeUiBorderEffectMaterial.SetColor("_EffectColor", uiBorderEffectColor);
+            runtimeUiBorderEffectMaterial.SetFloat("_ManualTime", Time.unscaledTime);
+        }
+
+        return runtimeUiBorderEffectMaterial;
+    }
+
+    void UpdateUiBorderEffectTime()
+    {
+        if (runtimeUiBorderEffectMaterial != null)
+        {
+            runtimeUiBorderEffectMaterial.SetFloat("_ManualTime", Time.unscaledTime);
+        }
+    }
+
+    void ReleaseUiBorderEffectMaterial()
+    {
+        if (runtimeUiBorderEffectMaterial == null)
+        {
+            return;
+        }
+
+        if (Application.isPlaying)
+        {
+            Destroy(runtimeUiBorderEffectMaterial);
+        }
+        else
+        {
+            DestroyImmediate(runtimeUiBorderEffectMaterial);
+        }
+
+        runtimeUiBorderEffectMaterial = null;
+    }
+
+    void RefreshUiBorderEffectVisibility()
+    {
+        EnsureUiBorderEffect();
+
+        if (uiBorderEffectImage == null)
+        {
+            return;
+        }
+
+        bool shouldShow = useUiBorderEffect && initialized && presentation.Rank == uiBorderEffectRank;
+        if (uiBorderEffectImage.gameObject.activeSelf != shouldShow)
+        {
+            uiBorderEffectImage.gameObject.SetActive(shouldShow);
         }
     }
 
@@ -561,8 +712,8 @@ public class RandomSkillFrame : MonoBehaviour
 
         fallbackCardEffect ??= new CardEffectRule
         {
-            label = "Special",
-            activeRank = TraitRank.Special
+            label = "Legend",
+            activeRank = TraitRank.Legend
         };
         if (fallbackCardEffect.root != cardEffectRoot)
         {

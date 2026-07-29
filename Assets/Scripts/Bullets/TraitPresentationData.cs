@@ -13,7 +13,9 @@ public enum TraitPresentationType
 public enum TraitRank
 {
     Normal = 0,
-    Special = 1
+    Rare = 1,
+    Epic = 2,
+    Legend = 3
 }
 
 public enum TraitHighlightTone
