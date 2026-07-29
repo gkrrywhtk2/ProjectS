@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 public class FireBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkillPermanentEffectReceiver, ISkillStatDisplayProvider
 {
@@ -37,13 +38,15 @@ public class FireBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkil
     [SerializeField] private float projectileLifeTime = 3f;
     [SerializeField] private int penetration = 0;
     [SerializeField] private float explosionRadius = 1.5f;
+    [SerializeField] private float explosionForwardOffset = 0.4f;
     [SerializeField] private float explosionLifeTime = 0.6f;
     [SerializeField] private LayerMask targetLayers;
 
     [Header("Runtime Stats")]
     [SerializeField] private float attackPowerBonusPercent;
     [SerializeField] private int fireCountBonus;
-    [SerializeField] private float explosionRadiusBonus;
+    [FormerlySerializedAs("explosionRadiusBonus")]
+    [SerializeField] private float explosionRadiusBonusPercent;
     [SerializeField] private bool canApplyBurn;
     [SerializeField] private float burnDamageBonusPercent;
     [SerializeField] private float permanentFinalDamageBonusPercent;
@@ -83,7 +86,7 @@ public class FireBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkil
     public int FinalFireCount => Mathf.Max(1, baseFireCount + fireCountBonus);
     public int FinalPenetration => Mathf.Max(0, penetration + permanentPenetrationBonus);
     public float FinalExplosionRadius =>
-        Mathf.Max(0.01f, (explosionRadius + explosionRadiusBonus) * (1f + permanentExplosionRadiusBonusPercent / 100f));
+        Mathf.Max(0.01f, explosionRadius * (1f + (explosionRadiusBonusPercent + permanentExplosionRadiusBonusPercent) / 100f));
 
     void Awake()
     {
@@ -185,7 +188,7 @@ public class FireBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkil
 
         attackPowerBonusPercent += effect.AttackPowerBonusPercent;
         fireCountBonus += effect.FireCountBonus;
-        explosionRadiusBonus += effect.ExplosionRadiusBonus;
+        explosionRadiusBonusPercent += effect.ExplosionRadiusBonusPercent;
         canApplyBurn |= effect.CanApplyBurn;
         burnDamageBonusPercent += effect.BurnDamageBonusPercent;
     }
@@ -194,7 +197,7 @@ public class FireBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkil
     {
         attackPowerBonusPercent = 0f;
         fireCountBonus = 0;
-        explosionRadiusBonus = 0f;
+        explosionRadiusBonusPercent = 0f;
         canApplyBurn = false;
         burnDamageBonusPercent = 0f;
         cooldownTimer = 0f;
@@ -347,6 +350,7 @@ public class FireBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkil
             projectileLifeTime,
             FinalPenetration,
             FinalExplosionRadius,
+            explosionForwardOffset,
             explosionLifeTime,
             explosionInitialPoolSize,
             targetLayers,
@@ -399,6 +403,8 @@ public class FireBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkil
         projectileLifeTime = Mathf.Max(0.01f, projectileLifeTime);
         penetration = Mathf.Max(0, penetration);
         explosionRadius = Mathf.Max(0.01f, explosionRadius);
+        explosionForwardOffset = Mathf.Max(0f, explosionForwardOffset);
+        explosionRadiusBonusPercent = Mathf.Max(0f, explosionRadiusBonusPercent);
         explosionLifeTime = Mathf.Max(0.01f, explosionLifeTime);
         SetDefaultTargetLayers();
     }

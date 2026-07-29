@@ -6,6 +6,7 @@ public readonly struct FireBallRuntimeData
     public float LifeTime { get; }
     public int Penetration { get; }
     public float ExplosionRadius { get; }
+    public float ExplosionForwardOffset { get; }
     public float ExplosionLifeTime { get; }
     public int ExplosionInitialPoolSize { get; }
     public LayerMask TargetLayers { get; }
@@ -19,6 +20,7 @@ public readonly struct FireBallRuntimeData
         float lifeTime,
         int penetration,
         float explosionRadius,
+        float explosionForwardOffset,
         float explosionLifeTime,
         int explosionInitialPoolSize,
         LayerMask targetLayers,
@@ -30,6 +32,7 @@ public readonly struct FireBallRuntimeData
         LifeTime = Mathf.Max(0f, lifeTime);
         Penetration = Mathf.Max(0, penetration);
         ExplosionRadius = Mathf.Max(0.01f, explosionRadius);
+        ExplosionForwardOffset = Mathf.Max(0f, explosionForwardOffset);
         ExplosionLifeTime = Mathf.Max(0.01f, explosionLifeTime);
         ExplosionInitialPoolSize = Mathf.Max(0, explosionInitialPoolSize);
         TargetLayers = targetLayers;

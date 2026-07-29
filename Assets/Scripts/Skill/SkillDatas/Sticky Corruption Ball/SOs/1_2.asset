@@ -27,14 +27,17 @@ MonoBehaviour:
     - value: +20%
       tone: 0
     isUnlockLevel: 0
-    rank: 0
+    rank: 1
   traitId: 1
   level: 2
   requirements:
-  - traitId: 1
+  - requirementType: 0
+    traitId: 1
     level: 1
+    permanentFlagKey: 
   cooldownReductionPercent: 0
   sizeBonusPercent: 20
   enablePoison: 0
   poisonDamageBonusPercent: 0
   poisonDurationBonus: 0
+  nerveToxinDamageBonusPercent: 0

@@ -24,7 +24,7 @@ MonoBehaviour:
       arguments: []
     highlightValue: +10%
     highlightValues:
-    - value: +10%
+    - value: +25%
       tone: 0
     isUnlockLevel: 0
     rank: 2
@@ -40,4 +40,4 @@ MonoBehaviour:
   enablePoison: 0
   poisonDamageBonusPercent: 0
   poisonDurationBonus: 0
-  nerveToxinDamageBonusPercent: 10
+  nerveToxinDamageBonusPercent: 20

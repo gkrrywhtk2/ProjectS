@@ -131,7 +131,7 @@ public class FireBall : MonoBehaviour
             return;
         }
 
-        Vector3 explosionPosition = transform.position + transform.up * 0.4f;
+        Vector3 explosionPosition = transform.position + transform.up * runtimeData.ExplosionForwardOffset;
 
         ownerPool?.SpawnFireBallExplosion(
             runtimeData.ExplosionInitialPoolSize,

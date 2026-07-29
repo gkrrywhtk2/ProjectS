@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 [CreateAssetMenu(
     fileName = "FireBallTraitLevelEffect",
@@ -15,7 +16,8 @@ public class FireBallTraitLevelEffectSO : ScriptableObject
     [Header("Runtime Effect")]
     [SerializeField] private float attackPowerBonusPercent;
     [SerializeField, Min(0)] private int fireCountBonus;
-    [SerializeField, Min(0f)] private float explosionRadiusBonus;
+    [FormerlySerializedAs("explosionRadiusBonus")]
+    [SerializeField, Min(0f)] private float explosionRadiusBonusPercent;
     [SerializeField] private bool canApplyBurn;
     [SerializeField, Min(0f)] private float burnDamageBonusPercent;
 
@@ -25,7 +27,7 @@ public class FireBallTraitLevelEffectSO : ScriptableObject
     public IReadOnlyList<TraitNodeRequirement> Requirements => requirements;
     public float AttackPowerBonusPercent => attackPowerBonusPercent;
     public int FireCountBonus => fireCountBonus;
-    public float ExplosionRadiusBonus => explosionRadiusBonus;
+    public float ExplosionRadiusBonusPercent => explosionRadiusBonusPercent;
     public bool CanApplyBurn => canApplyBurn;
     public float BurnDamageBonusPercent => burnDamageBonusPercent;
 
@@ -39,7 +41,7 @@ public class FireBallTraitLevelEffectSO : ScriptableObject
         traitId = Mathf.Max(0, traitId);
         level = Mathf.Max(1, level);
         fireCountBonus = Mathf.Max(0, fireCountBonus);
-        explosionRadiusBonus = Mathf.Max(0f, explosionRadiusBonus);
+        explosionRadiusBonusPercent = Mathf.Max(0f, explosionRadiusBonusPercent);
         burnDamageBonusPercent = Mathf.Max(0f, burnDamageBonusPercent);
         requirements ??= new();
     }

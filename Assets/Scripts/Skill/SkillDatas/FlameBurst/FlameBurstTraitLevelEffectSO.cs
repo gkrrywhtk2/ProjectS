@@ -39,7 +39,6 @@ public class FlameBurstTraitLevelEffectSO : ScriptableObject
         traitId = Mathf.Max(0, traitId);
         level = Mathf.Max(1, level);
         attackCountBonus = Mathf.Max(0, attackCountBonus);
-        attackPowerBonusPercent = Mathf.Max(0f, attackPowerBonusPercent);
         rangeBonusPercent = Mathf.Max(0f, rangeBonusPercent);
         incinerationChanceBonusPercent = Mathf.Clamp(incinerationChanceBonusPercent, 0f, 100f);
         requirements ??= new();

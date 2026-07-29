@@ -23,8 +23,9 @@ MonoBehaviour:
       key: skill.sticky_corruption_ball.trait.2.level.1.description
       arguments: []
     highlightValue: 
+    highlightValues: []
     isUnlockLevel: 1
-    rank: 0
+    rank: 1
   traitId: 2
   level: 1
   requirements: []
@@ -33,3 +34,4 @@ MonoBehaviour:
   enablePoison: 1
   poisonDamageBonusPercent: 0
   poisonDurationBonus: 0
+  nerveToxinDamageBonusPercent: 0

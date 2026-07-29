@@ -13,8 +13,6 @@ MonoBehaviour:
   m_Name: 3_2
   m_EditorClassIdentifier: Assembly-CSharp::ShurikenTraitLevelEffectSO
   presentation:
-    icon: {fileID: 1311120685705539732, guid: ab3557c73f3614f98ab1f5b940465f8e, type: 3}
-    iconColor: {r: 0.99607843, g: 0.46666667, b: 0.05490196, a: 1}
     presentationType: 0
     title:
       tableKey: Skill_0
@@ -28,14 +26,19 @@ MonoBehaviour:
     highlightValues:
     - value: +1
       tone: 0
+    - value: -10%
+      tone: 1
     isUnlockLevel: 0
     rank: 0
   traitId: 3
   level: 2
   requirements:
-  - traitId: 3
+  - requirementType: 0
+    traitId: 3
     level: 1
-  attackPowerBonusPercent: 0
+    permanentFlagKey: 
+  attackPowerBonusPercent: -10
   cooldownReductionPercent: 0
   fireCountBonus: 0
   penetrationPlus: 1
+  damageBonusPerPenetrationPercent: 0

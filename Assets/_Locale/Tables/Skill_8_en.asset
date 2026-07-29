@@ -35,7 +35,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 68100000000102
-    m_Localized: "Collision Damage {0}"
+    m_Localized: Collision Damage {0}
     m_Metadata:
       m_Items: []
   - m_Id: 68100000000201
@@ -43,7 +43,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 68100000000202
-    m_Localized: "Collision Damage {0}"
+    m_Localized: Collision Damage {0}
     m_Metadata:
       m_Items: []
   - m_Id: 68100000000301
@@ -51,7 +51,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 68100000000302
-    m_Localized: "Collision Damage {0}"
+    m_Localized: Collision Damage {0}
     m_Metadata:
       m_Items: []
   - m_Id: 68100000010101
@@ -59,7 +59,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 68100000010102
-    m_Localized: "Explosion Damage {0}"
+    m_Localized: Explosion Damage {0}
     m_Metadata:
       m_Items: []
   - m_Id: 68100000010201
@@ -67,7 +67,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 68100000010202
-    m_Localized: "Explosion Damage {0}"
+    m_Localized: Explosion Damage {0}
     m_Metadata:
       m_Items: []
   - m_Id: 68100000010301
@@ -75,7 +75,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 68100000010302
-    m_Localized: "Explosion Damage {0}"
+    m_Localized: Explosion Damage {0}
     m_Metadata:
       m_Items: []
   - m_Id: 68100000020101
@@ -83,7 +83,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 68100000020102
-    m_Localized: "Hit enemies move speed {0}"
+    m_Localized: Hit enemies move speed {0}, Collision Damage {1}
     m_Metadata:
       m_Items: []
   - m_Id: 68100000020201
@@ -91,7 +91,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 68100000020202
-    m_Localized: "Hit Enemies Move Speed {0}"
+    m_Localized: Hit Enemies Move Speed {0}, Collision Damage {1}
     m_Metadata:
       m_Items: []
   - m_Id: 68100000020301
@@ -99,7 +99,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 68100000020302
-    m_Localized: "Hit Enemies Move Speed {0}"
+    m_Localized: Hit Enemies Move Speed {0}, Collision Damage {1}
     m_Metadata:
       m_Items: []
   - m_Id: 68100000030101

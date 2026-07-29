@@ -24,17 +24,20 @@ MonoBehaviour:
       arguments: []
     highlightValue: -10%
     highlightValues:
-    - value: -10%
+    - value: -20%
       tone: 0
     isUnlockLevel: 0
-    rank: 0
+    rank: 1
   traitId: 0
   level: 3
   requirements:
-  - traitId: 0
+  - requirementType: 0
+    traitId: 0
     level: 2
-  cooldownReductionPercent: 10
+    permanentFlagKey: 
+  cooldownReductionPercent: 20
   sizeBonusPercent: 0
   enablePoison: 0
   poisonDamageBonusPercent: 0
   poisonDurationBonus: 0
+  nerveToxinDamageBonusPercent: 0

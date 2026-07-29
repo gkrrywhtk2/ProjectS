@@ -24,7 +24,7 @@ MonoBehaviour:
       arguments: []
     highlightValue: +15%
     highlightValues:
-    - value: +15%
+    - value: +10%
       tone: 0
     isUnlockLevel: 0
     rank: 0
@@ -33,4 +33,6 @@ MonoBehaviour:
   requirements: []
   attackCountBonus: 0
   attackPowerBonusPercent: 0
-  rangeBonusPercent: 15
+  rangeBonusPercent: 10
+  enableIncineration: 0
+  incinerationChanceBonusPercent: 0

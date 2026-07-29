@@ -22,15 +22,17 @@ MonoBehaviour:
       tableKey: Skill_3
       key: skill.fire_ball.trait.2.level.1.description
       arguments: []
-    highlightValue: +0.5
+    highlightValue: +20%
     highlightValues:
-    - value: +0.5
+    - value: +50%
       tone: 0
     isUnlockLevel: 0
-    rank: 0
+    rank: 1
   traitId: 2
   level: 1
   requirements: []
   attackPowerBonusPercent: 0
   fireCountBonus: 0
-  explosionRadiusBonus: 0.3
+  explosionRadiusBonusPercent: 50
+  canApplyBurn: 0
+  burnDamageBonusPercent: 0

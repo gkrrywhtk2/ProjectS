@@ -80583,7 +80583,7 @@ MonoBehaviour:
   canCritical: 1
   baseCooldown: 5.9
   baseFireCount: 1
-  fireInterval: 0.2
+  fireInterval: 0.3
   burnApplyChance: 0.5
   burnAttackCoefficient: 100
   burnTickInterval: 1
@@ -80591,13 +80591,14 @@ MonoBehaviour:
   projectileLifeTime: 3
   penetration: 0
   explosionRadius: 1.5
+  explosionForwardOffset: 0.6
   explosionLifeTime: 0.6
   targetLayers:
     serializedVersion: 2
     m_Bits: 64
   attackPowerBonusPercent: 0
   fireCountBonus: 0
-  explosionRadiusBonus: 0
+  explosionRadiusBonusPercent: 0
   canApplyBurn: 0
   burnDamageBonusPercent: 0
   permanentFinalDamageBonusPercent: 0
@@ -80794,7 +80795,7 @@ MonoBehaviour:
   attackCoefficient: 30
   poisonAttackCoefficient: 20
   canCritical: 1
-  baseCooldown: 6
+  baseCooldown: 10
   projectileSpeed: 1
   projectileLifeTime: 10
   baseScaleMultiplier: 1
@@ -80893,7 +80894,7 @@ MonoBehaviour:
   baseCooldown: 4
   projectileSpeed: 10
   projectileLifeTime: 4
-  basePenetration: 0
+  basePenetration: 3
   baseParalysisChancePercent: 50
   paralysisDuration: 1.5
   targetLayers:
@@ -81077,7 +81078,7 @@ MonoBehaviour:
   ownerRoot: {fileID: 0}
   heroFinalStatus: {fileID: 54107886}
   initialPoolSize: 6
-  attackCoefficient: 160
+  attackCoefficient: 50
   canCritical: 1
   baseCooldown: 4
   baseAttackCount: 4
@@ -81089,6 +81090,8 @@ MonoBehaviour:
   localSpawnPosition: {x: 0.07, y: 3.46, z: 0}
   localSpawnEulerAngles: {x: 0, y: 0, z: 0}
   localSpawnScale: {x: 0.4, y: 0.4, z: 0.4}
+  localSpawnYAtMaxRangeBonus: 8
+  maxRangeBonusForSpawnY: 80
   attackCountBonus: 0
   attackPowerBonusPercent: 0
   rangeBonusPercent: 0
@@ -112095,7 +112098,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: -362.64008}
+  m_AnchoredPosition: {x: 0, y: -362.64005}
   m_SizeDelta: {x: 0, y: 725.29}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1401083877969133457

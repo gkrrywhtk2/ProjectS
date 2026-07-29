@@ -27,12 +27,14 @@ MonoBehaviour:
     - value: +1
       tone: 0
     isUnlockLevel: 0
-    rank: 0
+    rank: 1
   traitId: 3
   level: 2
   requirements:
-  - traitId: 3
+  - requirementType: 0
+    traitId: 3
     level: 1
+    permanentFlagKey: 
   attackPowerBonusPercent: 0
   penetrationBonus: 0
   paralysisChanceBonusPercent: 0

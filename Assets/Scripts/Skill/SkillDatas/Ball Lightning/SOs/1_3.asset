@@ -26,13 +26,19 @@ MonoBehaviour:
     highlightValues:
     - value: +1
       tone: 0
+    - value: -20%
+      tone: 1
     isUnlockLevel: 0
     rank: 0
   traitId: 1
   level: 3
   requirements:
-  - traitId: 1
+  - requirementType: 0
+    traitId: 1
     level: 2
-  attackPowerBonusPercent: 0
+    permanentFlagKey: 
+  attackPowerBonusPercent: -20
   penetrationBonus: 1
   paralysisChanceBonusPercent: 0
+  enablePlazmaBall: 0
+  plazmaBallLifeTimeBonus: 0

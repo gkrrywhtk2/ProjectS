@@ -31,6 +31,8 @@ public class FlameBurstRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISk
     [SerializeField] private Vector3 localSpawnPosition = new(0.07f, 3.46f, 0f);
     [SerializeField] private Vector3 localSpawnEulerAngles;
     [SerializeField] private Vector3 localSpawnScale = new(0.7f, 0.7f, 0.7f);
+    [SerializeField] private float localSpawnYAtMaxRangeBonus = 8f;
+    [SerializeField] private float maxRangeBonusForSpawnY = 80f;
 
     [Header("Runtime Stats")]
     [SerializeField] private int attackCountBonus;
@@ -57,7 +59,8 @@ public class FlameBurstRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISk
     public float AttackPowerMultiplier =>
         1f + ((attackPowerBonusPercent + permanentFinalDamageBonusPercent) / 100f);
 
-    public float RangeMultiplier => 1f + ((rangeBonusPercent + permanentRangeBonusPercent) / 100f);
+    public float TotalRangeBonusPercent => rangeBonusPercent + permanentRangeBonusPercent;
+    public float RangeMultiplier => 1f + (TotalRangeBonusPercent / 100f);
     public float SkillCooldown =>
         Mathf.Max(0.05f, baseCooldown * (1f - permanentCooldownReductionPercent / 100f));
     public float FinalCooldown => Mathf.Max(0.05f, SkillCooldown / GetAttackSpeedMultiplier());
@@ -289,7 +292,19 @@ public class FlameBurstRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISk
     Vector3 GetSpawnWorldPosition()
     {
         Transform spawnReference = muzzle != null ? muzzle : transform;
-        return spawnReference.TransformPoint(localSpawnPosition);
+        return spawnReference.TransformPoint(GetScaledLocalSpawnPosition());
+    }
+
+    Vector3 GetScaledLocalSpawnPosition()
+    {
+        Vector3 scaledLocalSpawnPosition = localSpawnPosition;
+        float rangeBonusRatio = Mathf.Clamp01(TotalRangeBonusPercent / maxRangeBonusForSpawnY);
+        scaledLocalSpawnPosition.y = Mathf.Lerp(
+            localSpawnPosition.y,
+            localSpawnYAtMaxRangeBonus,
+            rangeBonusRatio);
+
+        return scaledLocalSpawnPosition;
     }
 
     Quaternion GetSpawnWorldRotation()
@@ -337,6 +352,7 @@ public class FlameBurstRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISk
         localSpawnScale.x = Mathf.Max(0.01f, localSpawnScale.x);
         localSpawnScale.y = Mathf.Max(0.01f, localSpawnScale.y);
         localSpawnScale.z = Mathf.Max(0.01f, localSpawnScale.z);
+        maxRangeBonusForSpawnY = Mathf.Max(0.01f, maxRangeBonusForSpawnY);
         SetDefaultTargetLayers();
     }
 

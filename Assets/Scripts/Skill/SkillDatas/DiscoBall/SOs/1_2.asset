@@ -26,13 +26,18 @@ MonoBehaviour:
     highlightValues:
     - value: +1
       tone: 0
+    - value: -20%
+      tone: 1
     isUnlockLevel: 0
     rank: 0
   traitId: 1
   level: 2
   requirements:
-  - traitId: 1
+  - requirementType: 0
+    traitId: 1
     level: 1
-  attackPowerBonusPercent: 0
+    permanentFlagKey: 
+  attackPowerBonusPercent: -20
   fireCountBonus: 1
   lifeTimeBonus: 0
+  damageBonusPerBouncePercent: 0

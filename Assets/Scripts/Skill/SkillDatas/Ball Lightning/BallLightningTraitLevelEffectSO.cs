@@ -38,7 +38,6 @@ public class BallLightningTraitLevelEffectSO : ScriptableObject
     {
         traitId = Mathf.Max(0, traitId);
         level = Mathf.Max(1, level);
-        attackPowerBonusPercent = Mathf.Max(0f, attackPowerBonusPercent);
         penetrationBonus = Mathf.Max(0, penetrationBonus);
         paralysisChanceBonusPercent = Mathf.Clamp(paralysisChanceBonusPercent, 0f, 100f);
         plazmaBallLifeTimeBonus = Mathf.Max(0f, plazmaBallLifeTimeBonus);

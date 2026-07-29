@@ -35,7 +35,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3805482573824
-    m_Localized: "Damage {0}"
+    m_Localized: Damage {0}
     m_Metadata:
       m_Items: []
   - m_Id: 4234727645184
@@ -47,11 +47,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4265559973888
-    m_Localized: "Damage {0}"
+    m_Localized: Damage {0}
     m_Metadata:
       m_Items: []
   - m_Id: 4288246964224
-    m_Localized: "Damage {0}"
+    m_Localized: Damage {0}
     m_Metadata:
       m_Items: []
   - m_Id: 17235346186240
@@ -59,7 +59,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 17994422935552
-    m_Localized: "Cooldown {0}"
+    m_Localized: Cooldown {0}
     m_Metadata:
       m_Items: []
   - m_Id: 18094352228352
@@ -67,7 +67,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 18159850479616
-    m_Localized: "Cooldown {0}"
+    m_Localized: Cooldown {0}
     m_Metadata:
       m_Items: []
   - m_Id: 20546984075264
@@ -87,15 +87,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 18660394524672
-    m_Localized: "Shuriken {0}"
+    m_Localized: Shuriken {0}, Damage {1}
     m_Metadata:
       m_Items: []
   - m_Id: 18716426231808
-    m_Localized: "Shuriken {0}"
+    m_Localized: Shuriken {0}, Damage {1}
     m_Metadata:
       m_Items: []
   - m_Id: 18620200509440
-    m_Localized: "Shuriken {0}"
+    m_Localized: Shuriken {0}, Damage {1}
     m_Metadata:
       m_Items: []
   - m_Id: 20578600738816
@@ -107,15 +107,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 20569192914944
-    m_Localized: "Pierce {0}"
+    m_Localized: Pierce {0}, Damage {1}
     m_Metadata:
       m_Items: []
   - m_Id: 20601916874752
-    m_Localized: "Pierce {0}"
+    m_Localized: Pierce {0}, Damage {1}
     m_Metadata:
       m_Items: []
   - m_Id: 20638344404992
-    m_Localized: "Pierce {0}"
+    m_Localized: Pierce {0}, Damage {1}
     m_Metadata:
       m_Items: []
   - m_Id: 62000000000001
@@ -123,7 +123,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 62000000000002
-    m_Localized: "Damage increases by {0} each time the shuriken pierces an enemy."
+    m_Localized: Damage increases by {0} each time the shuriken pierces an enemy.
     m_Metadata:
       m_Items: []
   - m_Id: 62000000000003
@@ -131,7 +131,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 62000000000004
-    m_Localized: "Additional pierce damage {0}"
+    m_Localized: Additional pierce damage {0}
     m_Metadata:
       m_Items: []
   - m_Id: 62000000000005
@@ -139,7 +139,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 62000000000006
-    m_Localized: "Additional pierce damage {0}"
+    m_Localized: Additional pierce damage {0}
     m_Metadata:
       m_Items: []
   - m_Id: 61000000000001
