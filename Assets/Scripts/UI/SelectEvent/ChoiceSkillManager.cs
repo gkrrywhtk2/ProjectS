@@ -25,6 +25,7 @@ public class ChoiceSkillManager : MonoBehaviour
     public SkillFrame_SkillStatus_SkillSelect[] skillFrame_SkillStatus_SkillSelects;
     public TMP_Text reset_Text;
     public Button resetButton_advertise;
+    public Image dimmed;
 
     readonly List<RandomSkillFrame> spawnedFrames = new();
     readonly List<SkillManager.RuntimeSkillSlot> activeSkillStatusSlots = new();
@@ -53,6 +54,7 @@ public class ChoiceSkillManager : MonoBehaviour
     {
         LocalizationSettings.SelectedLocaleChanged -= OnSelectedLocaleChanged;
         UnregisterResetButtonListener();
+        SetDimmedActive(false);
     }
 
     void CacheReferences()
@@ -126,6 +128,7 @@ public class ChoiceSkillManager : MonoBehaviour
     public void GenerateOnlySkillChoiceForTest(int skillId)
     {
         SetChoiceObjectActive(true);
+        SetDimmedActive(true);
         CacheReferences();
 
         if (skillManager == null)
@@ -198,6 +201,7 @@ public class ChoiceSkillManager : MonoBehaviour
     public void GenerateChoiceFrames()
     {
         SetChoiceObjectActive(true);
+        SetDimmedActive(true);
         CacheReferences();
 
         if (skillTraitUpgradeManager == null)
@@ -489,6 +493,8 @@ public class ChoiceSkillManager : MonoBehaviour
 
     void CloseChoiceEvent()
     {
+        SetDimmedActive(false);
+
         if (deactivateWhenClosed)
         {
             SetChoiceObjectActive(false);
@@ -503,6 +509,14 @@ public class ChoiceSkillManager : MonoBehaviour
         if (targetObject.activeSelf != isActive)
         {
             targetObject.SetActive(isActive);
+        }
+    }
+
+    void SetDimmedActive(bool isActive)
+    {
+        if (dimmed != null && dimmed.gameObject.activeSelf != isActive)
+        {
+            dimmed.gameObject.SetActive(isActive);
         }
     }
 
