@@ -117,7 +117,7 @@ public class InGameTopSlider : MonoBehaviour
 
         if (lv != null)
         {
-            lv.text = $"{heroInGameLevel.CurrentDisplayLevel}/{heroInGameLevel.MaxDisplayLevelValue}";
+            lv.text = GetHeroLevelText();
         }
 
         if (exp_Slider != null)
@@ -126,6 +126,14 @@ public class InGameTopSlider : MonoBehaviour
             exp_Slider.maxValue = 1f;
             exp_Slider.value = heroInGameLevel.ExpProgress01;
         }
+    }
+
+    private string GetHeroLevelText()
+    {
+        bool isMaxLevel = heroInGameLevel.CurrentDisplayLevel >= heroInGameLevel.MaxDisplayLevelValue;
+        return isMaxLevel
+            ? "MAX"
+            : $"{heroInGameLevel.CurrentDisplayLevel}/{heroInGameLevel.MaxDisplayLevelValue}";
     }
 
     private void RefreshTimerIfNeeded()

@@ -103,6 +103,48 @@ public class MonsterSpawner : MonoBehaviour
         return aliveCount;
     }
 
+    public bool TryGetNearestAliveMonster(
+        Vector3 origin,
+        bool requireDamageable,
+        out Transform nearestMonster)
+    {
+        nearestMonster = null;
+        Transform parent = monsterRoot != null ? monsterRoot : transform;
+        float nearestSqrDistance = float.PositiveInfinity;
+
+        for (int index = 0; index < parent.childCount; index++)
+        {
+            Transform child = parent.GetChild(index);
+            if (child == null || !child.gameObject.activeInHierarchy)
+            {
+                continue;
+            }
+
+            Monster_Health monsterHealth = child.GetComponentInChildren<Monster_Health>();
+            if (monsterHealth == null || monsterHealth.IsDead)
+            {
+                continue;
+            }
+
+            if (requireDamageable && !monsterHealth.CanTakeDamage)
+            {
+                continue;
+            }
+
+            Transform monsterTransform = monsterHealth.transform;
+            float sqrDistance = (monsterTransform.position - origin).sqrMagnitude;
+            if (sqrDistance >= nearestSqrDistance)
+            {
+                continue;
+            }
+
+            nearestSqrDistance = sqrDistance;
+            nearestMonster = monsterTransform;
+        }
+
+        return nearestMonster != null;
+    }
+
     private GameObject GetOrCreateMonsterInstance(Transform parent)
     {
         for (int index = 0; index < parent.childCount; index++)
