@@ -23,6 +23,8 @@ public class BulletsPolling : MonoBehaviour
     readonly Dictionary<GameObject, Transform> barrelRollPoolRoots = new();
     readonly Dictionary<GameObject, Queue<Barrel_Roll_Explosion>> availableBarrelRollExplosions = new();
     readonly Dictionary<GameObject, Transform> barrelRollExplosionPoolRoots = new();
+    readonly Dictionary<GameObject, Queue<Tornado>> availableTornados = new();
+    readonly Dictionary<GameObject, Transform> tornadoPoolRoots = new();
     readonly Dictionary<GameObject, Queue<GuideBullet>> availableGuideBullets = new();
     readonly Dictionary<GameObject, Transform> guideBulletPoolRoots = new();
 
@@ -401,6 +403,43 @@ public class BulletsPolling : MonoBehaviour
         pool.Enqueue(explosion);
     }
 
+    public Tornado SpawnTornado(
+        int initialPoolSize,
+        TornadoSpawnContext context)
+    {
+        GameObject prefab = context.SourcePrefab;
+        if (!IsValidTornadoPrefab(prefab))
+        {
+            return null;
+        }
+
+        Queue<Tornado> pool = GetOrCreateTornadoPool(prefab, initialPoolSize);
+        Tornado tornado = pool.Count > 0 ? pool.Dequeue() : CreateTornadoInstance(prefab);
+        if (tornado == null)
+        {
+            return null;
+        }
+
+        tornado.BulletObject.SetActive(true);
+        tornado.Initialize(this, context);
+        return tornado;
+    }
+
+    public void ReleaseTornado(Tornado tornado, GameObject prefab)
+    {
+        if (tornado == null || prefab == null)
+        {
+            return;
+        }
+
+        Queue<Tornado> pool = GetOrCreateTornadoPool(prefab, 0);
+        Transform poolRoot = tornadoPoolRoots[prefab];
+
+        tornado.BulletObject.SetActive(false);
+        tornado.BulletTransform.SetParent(poolRoot, false);
+        pool.Enqueue(tornado);
+    }
+
     public GuideBullet SpawnGuideBullet(
         int initialPoolSize,
         GuideBulletSpawnContext context)
@@ -450,6 +489,7 @@ public class BulletsPolling : MonoBehaviour
         ClearPoolRoots(flameBurstPoolRoots);
         ClearPoolRoots(barrelRollPoolRoots);
         ClearPoolRoots(barrelRollExplosionPoolRoots);
+        ClearPoolRoots(tornadoPoolRoots);
         ClearPoolRoots(guideBulletPoolRoots);
         availableShurikens.Clear();
         shurikenPoolRoots.Clear();
@@ -471,6 +511,8 @@ public class BulletsPolling : MonoBehaviour
         barrelRollPoolRoots.Clear();
         availableBarrelRollExplosions.Clear();
         barrelRollExplosionPoolRoots.Clear();
+        availableTornados.Clear();
+        tornadoPoolRoots.Clear();
         availableGuideBullets.Clear();
         guideBulletPoolRoots.Clear();
     }
@@ -1036,6 +1078,60 @@ public class BulletsPolling : MonoBehaviour
         if (prefab == null)
         {
             Debug.LogError("[BulletsPolling] Barrel Roll explosion prefab is missing.");
+            return false;
+        }
+
+        return true;
+    }
+
+    Queue<Tornado> GetOrCreateTornadoPool(GameObject prefab, int initialPoolSize)
+    {
+        if (availableTornados.TryGetValue(prefab, out Queue<Tornado> existingPool))
+        {
+            return existingPool;
+        }
+
+        Queue<Tornado> newPool = new();
+        availableTornados.Add(prefab, newPool);
+        tornadoPoolRoots.Add(prefab, CreatePoolRoot(prefab, "RuntimePool"));
+
+        int clampedInitialPoolSize = Mathf.Max(0, initialPoolSize);
+        for (int index = 0; index < clampedInitialPoolSize; index++)
+        {
+            Tornado tornado = CreateTornadoInstance(prefab);
+            if (tornado == null)
+            {
+                break;
+            }
+
+            tornado.BulletObject.SetActive(false);
+            newPool.Enqueue(tornado);
+        }
+
+        return newPool;
+    }
+
+    Tornado CreateTornadoInstance(GameObject prefab)
+    {
+        GameObject tornadoObject = Instantiate(prefab, tornadoPoolRoots[prefab]);
+        Tornado tornado = tornadoObject.GetComponent<Tornado>();
+        if (tornado == null)
+        {
+            Debug.LogError($"[BulletsPolling] Prefab {prefab.name} is missing a Tornado component.");
+            Destroy(tornadoObject);
+            return null;
+        }
+
+        tornado.ConfigureRuntimePool(this, prefab);
+        tornado.BulletObject.SetActive(false);
+        return tornado;
+    }
+
+    bool IsValidTornadoPrefab(GameObject prefab)
+    {
+        if (prefab == null)
+        {
+            Debug.LogError("[BulletsPolling] Tornado prefab is missing.");
             return false;
         }
 

@@ -1,0 +1,176 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Skill_9_ja
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: ja
+  m_SharedData: {fileID: 11400000, guid: c9000000000000000000000000000000, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 69000000000001
+    m_Localized: Tornado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69000000000002
+    m_Localized: Tornado Acquired
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69000000000003
+    m_Localized: Tornado Acquired
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69000000000004
+    m_Localized: Moves randomly, damages enemies it touches, and pulls them toward
+      the tornado center.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69100000000101
+    m_Localized: Strong Wind
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69100000000102
+    m_Localized: Tornado damage {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69100000000201
+    m_Localized: Strong Wind Enhanced
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69100000000202
+    m_Localized: Tornado damage {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69100000000301
+    m_Localized: Eye of the Storm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69100000000302
+    m_Localized: Tornado damage {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69100000010101
+    m_Localized: Split Vortex
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69100000010102
+    m_Localized: Tornado count {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69100000010201
+    m_Localized: Split Vortex Enhanced
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69100000010202
+    m_Localized: Tornado count {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69100000010301
+    m_Localized: Turbulence Amplified
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69100000010302
+    m_Localized: Tornado count {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69100000020101
+    m_Localized: Long Whirl
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69100000020102
+    m_Localized: Duration {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69100000020201
+    m_Localized: Long Whirl Enhanced
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69100000020202
+    m_Localized: Duration {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69100000020301
+    m_Localized: Lingering Storm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69100000020302
+    m_Localized: Duration {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69100000030101
+    m_Localized: Wide Current
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69100000030102
+    m_Localized: Range {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69100000030201
+    m_Localized: Wide Current Enhanced
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69100000030202
+    m_Localized: Range {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69100000030301
+    m_Localized: Giant Tornado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69100000030302
+    m_Localized: Range {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69200000000001
+    m_Localized: Damage +10%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69200000000002
+    m_Localized: Cooldown -5%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69200000000003
+    m_Localized: Duration +1s
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69200000000004
+    m_Localized: Damage +10%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69200000000005
+    m_Localized: Global ATK +10
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69200000000006
+    m_Localized: Range +10%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69200000000007
+    m_Localized: Damage +10%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69200000000008
+    m_Localized: Cooldown -5%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69200000000009
+    m_Localized: Critical damage +10%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69200000000010
+    m_Localized: Global ATK +20
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

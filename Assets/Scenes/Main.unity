@@ -70960,6 +70960,7 @@ Transform:
   - {fileID: 1906000001}
   - {fileID: 1907000001}
   - {fileID: 1908000001}
+  - {fileID: 1909000001}
   m_Father: {fileID: 1525722497}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1708837825
@@ -71051,6 +71052,16 @@ MonoBehaviour:
     - traitId: 3
       level: 0
   - skillId: 8
+    traits:
+    - traitId: 0
+      level: 0
+    - traitId: 1
+      level: 0
+    - traitId: 2
+      level: 0
+    - traitId: 3
+      level: 0
+  - skillId: 9
     traits:
     - traitId: 0
       level: 0
@@ -71241,6 +71252,11 @@ MonoBehaviour:
   - skillDefinition: {fileID: 11400000, guid: 64a963d0610f4046b60323ce3d6e0bb7, type: 2}
     skillId: 8
     runtimeManager: {fileID: 1908000002}
+    isUnlocked: 1
+    isActive: 0
+  - skillDefinition: {fileID: 11400000, guid: b9000000000000000000000000000001, type: 2}
+    skillId: 9
+    runtimeManager: {fileID: 1909000002}
     isUnlocked: 1
     isActive: 0
 --- !u!114 &1708837827
@@ -80392,6 +80408,7 @@ MonoBehaviour:
   attackPowerBonusPercent: 0
   penetrationBonus: 0
   paralysisChanceBonusPercent: 0
+  paralysisDurationBonus: 0
   permanentFinalDamageBonusPercent: 0
   permanentPenetrationBonus: 0
   permanentCooldownReductionPercent: 0
@@ -80568,6 +80585,7 @@ MonoBehaviour:
   baseAttackCount: 4
   burstInterval: 0.3
   activeDuration: 0.45
+  maxDamageTargets: 10
   targetLayers:
     serializedVersion: 2
     m_Bits: 64
@@ -80797,6 +80815,97 @@ MonoBehaviour:
   permanentContactDamageBonusPercent: 0
   permanentExplosionDamageBonusPercent: 0
   permanentExplosionRadiusBonusPercent: 0
+  permanentCooldownReductionPercent: 0
+  permanentCriticalDamageBonusPercent: 0
+--- !u!1 &1909000000
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1909000001}
+  - component: {fileID: 1909000002}
+  m_Layer: 0
+  m_Name: TornadoRuntimeManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1909000001
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1909000000}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1708837824}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1909000002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1909000000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a9022222222222222222222222222222, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TornadoRuntimeManager
+  skillId: 9
+  isActive: 0
+  gameStateManager: {fileID: 1673826501}
+  traitDatabase:
+    effects:
+    - {fileID: 11400000, guid: b9011111111111111111111111111111, type: 2}
+    - {fileID: 11400000, guid: b9022222222222222222222222222222, type: 2}
+    - {fileID: 11400000, guid: b9033333333333333333333333333333, type: 2}
+    - {fileID: 11400000, guid: b9044444444444444444444444444444, type: 2}
+    - {fileID: 11400000, guid: b9055555555555555555555555555555, type: 2}
+    - {fileID: 11400000, guid: b9066666666666666666666666666666, type: 2}
+    - {fileID: 11400000, guid: b9077777777777777777777777777777, type: 2}
+    - {fileID: 11400000, guid: b9088888888888888888888888888888, type: 2}
+    - {fileID: 11400000, guid: b9099999999999999999999999999999, type: 2}
+    - {fileID: 11400000, guid: b90a0000000000000000000000000000, type: 2}
+    - {fileID: 11400000, guid: b90b0000000000000000000000000000, type: 2}
+    - {fileID: 11400000, guid: b90c0000000000000000000000000000, type: 2}
+  tornadoPrefab: {fileID: 3128692721429735309, guid: 7fb2e629702c947f1a85f78b96e7d28e, type: 3}
+  bulletsPolling: {fileID: 1808877504}
+  muzzle: {fileID: 680825471}
+  spawnYOffset: 1.5
+  ownerRoot: {fileID: 0}
+  heroFinalStatus: {fileID: 54107886}
+  initialPoolSize: 3
+  attackCoefficient: 35
+  canCritical: 1
+  baseCooldown: 6
+  baseFireCount: 1
+  spreadAngleStep: 22
+  moveSpeed: 2
+  lifeTime: 5
+  damageTickInterval: 0.5
+  pullForce: 0.1
+  pullDuration: 0.03
+  targetLayers:
+    serializedVersion: 2
+    m_Bits: 64
+  attackPowerBonusPercent: 0
+  fireCountBonus: 0
+  lifeTimeBonus: 0
+  rangeBonusPercent: 0
+  permanentFinalDamageBonusPercent: 0
+  permanentFireCountBonus: 0
+  permanentLifeTimeBonus: 0
+  permanentRangeBonusPercent: 0
   permanentCooldownReductionPercent: 0
   permanentCriticalDamageBonusPercent: 0
 --- !u!114 &1911880462 stripped
@@ -197101,6 +197210,67 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!1001 &7569396079101161453
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 1602059653369929129, guid: 7fb2e629702c947f1a85f78b96e7d28e, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1602059653369929129, guid: 7fb2e629702c947f1a85f78b96e7d28e, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1602059653369929129, guid: 7fb2e629702c947f1a85f78b96e7d28e, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1602059653369929129, guid: 7fb2e629702c947f1a85f78b96e7d28e, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1602059653369929129, guid: 7fb2e629702c947f1a85f78b96e7d28e, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1602059653369929129, guid: 7fb2e629702c947f1a85f78b96e7d28e, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1602059653369929129, guid: 7fb2e629702c947f1a85f78b96e7d28e, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1602059653369929129, guid: 7fb2e629702c947f1a85f78b96e7d28e, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1602059653369929129, guid: 7fb2e629702c947f1a85f78b96e7d28e, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1602059653369929129, guid: 7fb2e629702c947f1a85f78b96e7d28e, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3128692721429735309, guid: 7fb2e629702c947f1a85f78b96e7d28e, type: 3}
+      propertyPath: m_Name
+      value: Tornado
+      objectReference: {fileID: 0}
+    - target: {fileID: 3128692721429735309, guid: 7fb2e629702c947f1a85f78b96e7d28e, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 7fb2e629702c947f1a85f78b96e7d28e, type: 3}
 --- !u!1 &7581158470584298090
 GameObject:
   m_ObjectHideFlags: 0
@@ -232858,3 +233028,4 @@ SceneRoots:
   - {fileID: 339319854}
   - {fileID: 1917481490}
   - {fileID: 1224115089}
+  - {fileID: 7569396079101161453}

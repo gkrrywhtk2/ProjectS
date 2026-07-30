@@ -1,0 +1,137 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2f389d9ad39f4e9ca8562e68a1768123, type: 3}
+  m_Name: TornadoDefinition
+  m_EditorClassIdentifier: Assembly-CSharp::SkillDefinitionSO
+  skillId: 9
+  icon: {fileID: 6233643196801466386, guid: 028d93ac8b9eb42d2b1761aea16b5501, type: 3}
+  iconColor: {r: 0.64, g: 0.7, b: 0.72, a: 1}
+  displayName:
+    tableKey: Skill_9
+    key: skill.tornado.name
+    arguments: []
+  acquirePresentation:
+    presentationType: 0
+    title:
+      tableKey: Skill_9
+      key: skill.tornado.acquire.title
+      arguments: []
+    description:
+      tableKey: Skill_9
+      key: skill.tornado.acquire.description
+      arguments: []
+    highlightValue: 
+    highlightValues: []
+    rank: 1
+  detailDescription:
+    tableKey: Skill_9
+    key: skill.tornado.detail.description
+    arguments: []
+  levelRequirements: []
+  statDisplays:
+  - statType: 1
+    statName:
+      tableKey: SkillStat
+      key: skill_stat.attack_power
+      arguments: []
+    value:
+      format: 0
+      value: 35
+      decimalPlaces: 0
+  - statType: 4
+    statName:
+      tableKey: SkillStat
+      key: skill_stat.cooldown
+      arguments: []
+    value:
+      format: 4
+      value: 6
+      decimalPlaces: 1
+  - statType: 3
+    statName:
+      tableKey: SkillStat
+      key: skill_stat.duration
+      arguments: []
+    value:
+      format: 4
+      value: 5
+      decimalPlaces: 1
+  - statType: 8
+    statName:
+      tableKey: SkillStat
+      key: skill_stat.range
+      arguments: []
+    value:
+      format: 0
+      value: 1
+      decimalPlaces: 2
+  milestones:
+  - unlockLevel: 1
+    description:
+      tableKey: Skill_9
+      key: skill.tornado.milestone.1
+      arguments: []
+    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+  - unlockLevel: 2
+    description:
+      tableKey: Skill_9
+      key: skill.tornado.milestone.2
+      arguments: []
+    effect: {fileID: 11400000, guid: 11178349cf6f4fc0abcaf2a0e5b909a9, type: 2}
+  - unlockLevel: 3
+    description:
+      tableKey: Skill_9
+      key: skill.tornado.milestone.3
+      arguments: []
+    effect: {fileID: 11400000, guid: b9200000000000000000000000000000, type: 2}
+  - unlockLevel: 4
+    description:
+      tableKey: Skill_9
+      key: skill.tornado.milestone.4
+      arguments: []
+    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+  - unlockLevel: 5
+    description:
+      tableKey: Skill_9
+      key: skill.tornado.milestone.5
+      arguments: []
+    effect: {fileID: 11400000, guid: c592c30fb7564d97946f87a5366427d1, type: 2}
+  - unlockLevel: 6
+    description:
+      tableKey: Skill_9
+      key: skill.tornado.milestone.6
+      arguments: []
+    effect: {fileID: 11400000, guid: b9220000000000000000000000000000, type: 2}
+  - unlockLevel: 7
+    description:
+      tableKey: Skill_9
+      key: skill.tornado.milestone.7
+      arguments: []
+    effect: {fileID: 11400000, guid: 2f9b55c1774c429ca9a1fe67ce4d29bf, type: 2}
+  - unlockLevel: 8
+    description:
+      tableKey: Skill_9
+      key: skill.tornado.milestone.8
+      arguments: []
+    effect: {fileID: 11400000, guid: 11178349cf6f4fc0abcaf2a0e5b909a9, type: 2}
+  - unlockLevel: 9
+    description:
+      tableKey: Skill_9
+      key: skill.tornado.milestone.9
+      arguments: []
+    effect: {fileID: 11400000, guid: 60f5b9783a5948228e7a68776e93432d, type: 2}
+  - unlockLevel: 10
+    description:
+      tableKey: Skill_9
+      key: skill.tornado.milestone.10
+      arguments: []
+    effect: {fileID: 11400000, guid: 86e8392bcb644a2899488ddc670e8913, type: 2}
