@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: StageRuntimeBalanceSettings
   m_EditorClassIdentifier: Assembly-CSharp::StageRuntimeBalanceSettings
   horizontalViewportPadding: 0.1
-  topOffsetMin: 0.8
-  topOffsetMax: 2.5
+  topOffsetMin: 0
+  topOffsetMax: 0.1
   spawnZ: 0
   waveSpawnSegmentCount: 4
   minimumProfileSpawnInterval: 0.05

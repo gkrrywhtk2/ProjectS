@@ -1,16 +1,13 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 
 public class MonsterSortingOrder : MonoBehaviour
 {
     [SerializeField] private int baseSortingOrder;
     [SerializeField] private Transform sortPivot;
     [SerializeField] private Camera sortingCamera;
-    [SerializeField, Min(1f)] private float ySortScale = 1000f;
-    [SerializeField, Min(1)] private int yBucketOrderStep = 10;
-    [SerializeField, Min(1)] private int tieBreakerSlots = 10;
-    [SerializeField, HideInInspector] private int spawnTieBreaker = -1;
-
-    private static int nextSpawnTieBreaker;
+    [FormerlySerializedAs("yBucketOrderStep")]
+    [SerializeField, Min(1)] private int orderStep = 10;
 
     private SpriteRenderer[] spriteRenderers;
     private int[] relativeSortingOrders;
@@ -26,27 +23,21 @@ public class MonsterSortingOrder : MonoBehaviour
     private void OnEnable()
     {
         NormalizeSettings();
-        AssignTieBreaker();
         CacheSpriteRenderers();
-        ApplySortingOrder(force: true);
+        MonsterSortingOrderManager.Register(this);
     }
 
     private void OnDisable()
     {
-        ReleaseTieBreaker();
+        MonsterSortingOrderManager.Unregister(this);
         lastAppliedSortingOrder = int.MinValue;
-    }
-
-    private void LateUpdate()
-    {
-        ApplySortingOrder(force: false);
     }
 
     public void RefreshSortingOrder()
     {
         NormalizeSettings();
         CacheSpriteRenderers();
-        ApplySortingOrder(force: true);
+        MonsterSortingOrderManager.ApplyNow();
     }
 
     private void OnValidate()
@@ -56,15 +47,7 @@ public class MonsterSortingOrder : MonoBehaviour
 
     private void NormalizeSettings()
     {
-        ySortScale = Mathf.Max(1f, ySortScale);
-        yBucketOrderStep = Mathf.Max(1, yBucketOrderStep);
-        tieBreakerSlots = Mathf.Clamp(tieBreakerSlots, 1, yBucketOrderStep);
-    }
-
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetStaticState()
-    {
-        nextSpawnTieBreaker = 0;
+        orderStep = Mathf.Max(1, orderStep);
     }
 
     private void CacheSpriteRenderers()
@@ -101,14 +84,18 @@ public class MonsterSortingOrder : MonoBehaviour
         }
     }
 
-    private void ApplySortingOrder(bool force)
+    internal int BaseSortingOrder => baseSortingOrder;
+    internal int OrderStep => Mathf.Max(1, orderStep);
+    internal int StableSortIndex { get; set; } = -1;
+    internal float SortDepth => GetSortDepth();
+
+    internal void ApplySortingOrder(int sortingOrder, bool force)
     {
         if (spriteRenderers == null || spriteRenderers.Length == 0)
         {
             return;
         }
 
-        int sortingOrder = CalculateSortingOrder();
         if (!force && sortingOrder == lastAppliedSortingOrder)
         {
             return;
@@ -123,12 +110,6 @@ public class MonsterSortingOrder : MonoBehaviour
         }
 
         lastAppliedSortingOrder = sortingOrder;
-    }
-
-    private int CalculateSortingOrder()
-    {
-        int yOrder = Mathf.RoundToInt(GetSortDepth() * ySortScale);
-        return baseSortingOrder + (yOrder * yBucketOrderStep) + spawnTieBreaker;
     }
 
     private Vector3 GetSortPosition()
@@ -162,28 +143,6 @@ public class MonsterSortingOrder : MonoBehaviour
         }
 
         return cachedSortingCamera;
-    }
-
-    private void AssignTieBreaker()
-    {
-        if (spawnTieBreaker >= 0 && spawnTieBreaker < tieBreakerSlots)
-        {
-            return;
-        }
-
-        spawnTieBreaker = GetNextTieBreaker(tieBreakerSlots);
-    }
-
-    private void ReleaseTieBreaker()
-    {
-        spawnTieBreaker = -1;
-    }
-
-    private static int GetNextTieBreaker(int tieBreakerSlots)
-    {
-        int tieBreaker = nextSpawnTieBreaker % tieBreakerSlots;
-        nextSpawnTieBreaker = (nextSpawnTieBreaker + 1) % tieBreakerSlots;
-        return tieBreaker;
     }
 
     private bool IsSameRendererSet(SpriteRenderer[] cachedRenderers)

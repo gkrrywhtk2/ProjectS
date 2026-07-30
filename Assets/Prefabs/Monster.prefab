@@ -298,10 +298,7 @@ MonoBehaviour:
   baseSortingOrder: 0
   sortPivot: {fileID: 0}
   sortingCamera: {fileID: 0}
-  ySortScale: 1000
-  yBucketOrderStep: 10
-  tieBreakerSlots: 10
-  spawnTieBreaker: 0
+  orderStep: 10
 --- !u!114 &5594719512587894317
 MonoBehaviour:
   m_ObjectHideFlags: 0
