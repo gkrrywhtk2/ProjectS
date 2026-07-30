@@ -115,6 +115,10 @@ MonoBehaviour:
     m_Key: skill.electric_shock.milestone.10
     m_Metadata:
       m_Items: []
+  - m_Id: 63000000000011
+    m_Key: skill.electric_shock.detail.description
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

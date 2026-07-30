@@ -7,8 +7,9 @@ public class FlameBurst : MonoBehaviour
     [SerializeField] private Collider2D hitBox;
     [SerializeField] private Animator animator;
 
-    static readonly Collider2D[] HitBuffer = new Collider2D[64];
+    static Collider2D[] HitBuffer = new Collider2D[64];
     readonly HashSet<IDamageable> damagedTargets = new();
+    readonly List<DamageCandidate> overlapCandidates = new();
 
     Transform ownerRoot;
     BulletsPolling ownerPool;
@@ -25,6 +26,26 @@ public class FlameBurst : MonoBehaviour
 
     public GameObject BurstObject => gameObject;
     public Transform BurstTransform => transform;
+
+    readonly struct DamageCandidate
+    {
+        public readonly Collider2D Collider;
+        public readonly IDamageable Damageable;
+        public readonly Monster_Health MonsterHealth;
+        public readonly float SqrDistance;
+
+        public DamageCandidate(
+            Collider2D collider,
+            IDamageable damageable,
+            Monster_Health monsterHealth,
+            float sqrDistance)
+        {
+            Collider = collider;
+            Damageable = damageable;
+            MonsterHealth = monsterHealth;
+            SqrDistance = sqrDistance;
+        }
+    }
 
     void Awake()
     {
@@ -102,6 +123,8 @@ public class FlameBurst : MonoBehaviour
 
     void DealOverlapDamage()
     {
+        overlapCandidates.Clear();
+
         if (hitBox == null)
         {
             return;
@@ -113,12 +136,80 @@ public class FlameBurst : MonoBehaviour
         filter.SetLayerMask(runtimeData.TargetLayers);
         filter.useTriggers = true;
 
-        int hitCount = hitBox.Overlap(filter, HitBuffer);
+        int hitCount = CollectOverlapHits(filter);
+        Vector3 origin = transform.position;
         for (int index = 0; index < hitCount; index++)
         {
-            TryDamage(HitBuffer[index]);
+            TryAddOverlapCandidate(HitBuffer[index], origin);
             HitBuffer[index] = null;
         }
+
+        overlapCandidates.Sort(CompareDamageCandidateDistance);
+        for (int index = 0; index < overlapCandidates.Count; index++)
+        {
+            if (damagedTargets.Count >= runtimeData.MaxDamageTargets)
+            {
+                break;
+            }
+
+            DamageCandidate candidate = overlapCandidates[index];
+            TryDamage(candidate.Collider, candidate.Damageable, candidate.MonsterHealth);
+        }
+
+        overlapCandidates.Clear();
+    }
+
+    int CollectOverlapHits(ContactFilter2D filter)
+    {
+        int hitCount = hitBox.Overlap(filter, HitBuffer);
+        while (hitCount >= HitBuffer.Length)
+        {
+            System.Array.Resize(ref HitBuffer, HitBuffer.Length * 2);
+            hitCount = hitBox.Overlap(filter, HitBuffer);
+        }
+
+        return hitCount;
+    }
+
+    void TryAddOverlapCandidate(Collider2D other, Vector3 origin)
+    {
+        if (!CanDamage(other))
+        {
+            return;
+        }
+
+        IDamageable damageable = other.GetComponentInParent<IDamageable>();
+        if (damageable == null || damagedTargets.Contains(damageable))
+        {
+            return;
+        }
+
+        Monster_Health monsterHealth = GetMonsterHealth(other, damageable);
+        Vector3 targetPosition = ImpactEffectUtility.GetTargetPosition(damageable, other, other.transform.position);
+        float sqrDistance = (targetPosition - origin).sqrMagnitude;
+
+        for (int index = 0; index < overlapCandidates.Count; index++)
+        {
+            DamageCandidate candidate = overlapCandidates[index];
+            if (!EqualityComparer<IDamageable>.Default.Equals(candidate.Damageable, damageable))
+            {
+                continue;
+            }
+
+            if (sqrDistance < candidate.SqrDistance)
+            {
+                overlapCandidates[index] = new DamageCandidate(other, damageable, monsterHealth, sqrDistance);
+            }
+
+            return;
+        }
+
+        overlapCandidates.Add(new DamageCandidate(other, damageable, monsterHealth, sqrDistance));
+    }
+
+    static int CompareDamageCandidateDistance(DamageCandidate left, DamageCandidate right)
+    {
+        return left.SqrDistance.CompareTo(right.SqrDistance);
     }
 
     bool TryDamage(Collider2D other)
@@ -128,13 +219,33 @@ public class FlameBurst : MonoBehaviour
             return false;
         }
 
+        if (damagedTargets.Count >= runtimeData.MaxDamageTargets)
+        {
+            return false;
+        }
+
         IDamageable damageable = other.GetComponentInParent<IDamageable>();
-        if (damageable == null || !damagedTargets.Add(damageable))
+        if (damageable == null)
         {
             return false;
         }
 
         Monster_Health monsterHealth = GetMonsterHealth(other, damageable);
+        return TryDamage(other, damageable, monsterHealth);
+    }
+
+    bool TryDamage(Collider2D other, IDamageable damageable, Monster_Health monsterHealth)
+    {
+        if (damagedTargets.Count >= runtimeData.MaxDamageTargets)
+        {
+            return false;
+        }
+
+        if (damageable == null || !damagedTargets.Add(damageable))
+        {
+            return false;
+        }
+
         bool shouldIncinerate = ShouldIncinerate(monsterHealth);
         damageable.TakeDamage(damageContext);
         TryIncinerate(monsterHealth, other, damageable, shouldIncinerate);

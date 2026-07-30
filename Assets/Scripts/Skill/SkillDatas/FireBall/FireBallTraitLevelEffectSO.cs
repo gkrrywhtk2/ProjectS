@@ -20,6 +20,7 @@ public class FireBallTraitLevelEffectSO : ScriptableObject
     [SerializeField, Min(0f)] private float explosionRadiusBonusPercent;
     [SerializeField] private bool canApplyBurn;
     [SerializeField, Min(0f)] private float burnDamageBonusPercent;
+    [SerializeField] private string appliedPermanentFlagKey;
 
     public TraitPresentationData Presentation => presentation;
     public int TraitId => traitId;
@@ -30,6 +31,7 @@ public class FireBallTraitLevelEffectSO : ScriptableObject
     public float ExplosionRadiusBonusPercent => explosionRadiusBonusPercent;
     public bool CanApplyBurn => canApplyBurn;
     public float BurnDamageBonusPercent => burnDamageBonusPercent;
+    public string AppliedPermanentFlagKey => appliedPermanentFlagKey;
 
     public bool Matches(int targetTraitId, int targetLevel)
     {

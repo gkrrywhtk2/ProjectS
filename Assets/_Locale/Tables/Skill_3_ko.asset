@@ -146,7 +146,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 63200000000005
-    m_Localized: "[\uD654\uC0C1] \uC120\uD0DD\uC9C0 \uCD94\uAC00"
+    m_Localized: "\uAE00\uB85C\uBC8C CRI DMG +10%"
     m_Metadata:
       m_Items: []
   - m_Id: 63200000000006
@@ -166,7 +166,12 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 63200000000010
-    m_Localized: "\uAE00\uB85C\uBC8C \uCE58\uBA85\uD0C0 \uB370\uBBF8\uC9C0 +5%"
+    m_Localized: "\uAE00\uB85C\uBC8C CRI DMG +20%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63200000000011
+    m_Localized: "\uD30C\uC774\uC5B4\uBCFC\uC740 \uCCAB \uC801\uC911 \uC2DC \uD3ED\uBC1C\uD558\uC5EC
+      \uC5EC\uB7EC \uB300\uC0C1\uC5D0\uAC8C \uD53C\uD574\uB97C \uC785\uD799\uB2C8\uB2E4."
     m_Metadata:
       m_Items: []
   references:

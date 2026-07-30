@@ -89,7 +89,7 @@ public class SkillInfo : MonoBehaviour
 
         if (skill_Desc != null)
         {
-            skill_Desc.text = GetLocalizedString(skillDefinition.AcquirePresentation.Description);
+            skill_Desc.text = GetLocalizedString(skillDefinition.DetailDescription);
         }
 
         if (gold_Value != null)

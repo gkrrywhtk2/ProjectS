@@ -32,6 +32,10 @@ MonoBehaviour:
     highlightValue: 
     highlightValues: []
     rank: 1
+  detailDescription:
+    tableKey: Skill_2
+    key: skill.electric_shock.detail.description
+    arguments: []
   levelRequirements: []
   statDisplays:
   - statType: 1

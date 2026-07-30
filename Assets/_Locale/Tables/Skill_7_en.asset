@@ -144,7 +144,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 67200000000005
-    m_Localized: Unlock [Incineration] choice
+    m_Localized: Global ATK +10
     m_Metadata:
       m_Items: []
   - m_Id: 67200000000006
@@ -164,7 +164,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 67200000000010
-    m_Localized: Global critical damage +5%
+    m_Localized: Global ATK +20
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67200000000011
+    m_Localized: Unleashes flames forward, hitting up to 10 enemies.
     m_Metadata:
       m_Items: []
   references:

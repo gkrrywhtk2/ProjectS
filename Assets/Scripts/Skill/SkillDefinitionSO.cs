@@ -119,6 +119,9 @@ public class SkillDefinitionSO : ScriptableObject
     [Header("Acquire")]
     [SerializeField] private SkillAcquirePresentationData acquirePresentation;
 
+    [Header("Detail")]
+    [SerializeField] private TraitLocalizationEntry detailDescription;
+
     [Header("Permanent Progression")]
     [SerializeField] private List<SkillLevelRequirement> levelRequirements = new();
     [SerializeField] private List<SkillStatDisplayData> statDisplays = new();
@@ -129,6 +132,8 @@ public class SkillDefinitionSO : ScriptableObject
     public Color IconColor => iconColor;
     public TraitLocalizationEntry DisplayName => displayName;
     public SkillAcquirePresentationData AcquirePresentation => acquirePresentation;
+    public TraitLocalizationEntry DetailDescription =>
+        HasLocalizationEntry(detailDescription) ? detailDescription : acquirePresentation.Description;
     public IReadOnlyList<SkillLevelRequirement> LevelRequirements => levelRequirements;
     public IReadOnlyList<SkillStatDisplayData> StatDisplays => statDisplays;
     public IReadOnlyList<SkillMilestoneDefinition> Milestones => milestones;
@@ -165,6 +170,11 @@ public class SkillDefinitionSO : ScriptableObject
     void OnValidate()
     {
         skillId = Mathf.Max(0, skillId);
+    }
+
+    static bool HasLocalizationEntry(TraitLocalizationEntry entry)
+    {
+        return !string.IsNullOrEmpty(entry.TableKey) && !string.IsNullOrEmpty(entry.Key);
     }
 
     SkillLevelRequirement FindLevelRequirement(int level)

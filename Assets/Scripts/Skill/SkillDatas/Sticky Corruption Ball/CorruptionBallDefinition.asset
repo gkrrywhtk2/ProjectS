@@ -32,6 +32,10 @@ MonoBehaviour:
     highlightValue: 
     highlightValues: []
     rank: 1
+  detailDescription:
+    tableKey: Skill_4
+    key: skill.sticky_corruption_ball.detail.description
+    arguments: []
   levelRequirements: []
   statDisplays:
   - statType: 1
@@ -91,7 +95,7 @@ MonoBehaviour:
       tableKey: Skill_4
       key: skill.sticky_corruption_ball.milestone.5
       arguments: []
-    effect: {fileID: 11400000, guid: 8a717be026504bb68ca7e8bc13ed884a, type: 2}
+    effect: {fileID: 11400000, guid: e5550254e72d44389de700ca2be6bf93, type: 2}
   - unlockLevel: 6
     description:
       tableKey: Skill_4
@@ -121,4 +125,4 @@ MonoBehaviour:
       tableKey: Skill_4
       key: skill.sticky_corruption_ball.milestone.10
       arguments: []
-    effect: {fileID: 11400000, guid: c592c30fb7564d97946f87a5366427d1, type: 2}
+    effect: {fileID: 11400000, guid: 8f0f21431689b4b34a2670a7de599685, type: 2}

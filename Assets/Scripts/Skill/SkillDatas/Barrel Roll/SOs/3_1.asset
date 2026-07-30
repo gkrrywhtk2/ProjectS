@@ -28,11 +28,7 @@ MonoBehaviour:
     rank: 3
   traitId: 3
   level: 1
-  requirements:
-  - requirementType: 1
-    traitId: 0
-    level: 1
-    permanentFlagKey: skill.barrel_roll.trait.3.unlocked
+  requirements: []
   contactDamageBonusPercent: 0
   explosionDamageBonusPercent: 0
   slowSpeedReductionPercent: 0

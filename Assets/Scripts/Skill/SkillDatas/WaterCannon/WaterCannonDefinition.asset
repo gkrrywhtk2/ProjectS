@@ -32,6 +32,10 @@ MonoBehaviour:
     highlightValue: 
     highlightValues: []
     rank: 1
+  detailDescription:
+    tableKey: Skill_6
+    key: skill.water_cannon.detail.description
+    arguments: []
   levelRequirements: []
   statDisplays:
   - statType: 1
@@ -91,7 +95,7 @@ MonoBehaviour:
       tableKey: Skill_6
       key: skill.water_cannon.milestone.5
       arguments: []
-    effect: {fileID: 11400000, guid: 57f220ff9a5341319d2601cdffa1756e, type: 2}
+    effect: {fileID: 11400000, guid: e5550254e72d44389de700ca2be6bf93, type: 2}
   - unlockLevel: 6
     description:
       tableKey: Skill_6
@@ -121,4 +125,4 @@ MonoBehaviour:
       tableKey: Skill_6
       key: skill.water_cannon.milestone.10
       arguments: []
-    effect: {fileID: 11400000, guid: 8c050be703224f68b690a3d3513a8ed6, type: 2}
+    effect: {fileID: 11400000, guid: 8f0f21431689b4b34a2670a7de599685, type: 2}

@@ -32,6 +32,10 @@ MonoBehaviour:
     highlightValue: 
     highlightValues: []
     rank: 3
+  detailDescription:
+    tableKey: Skill_1
+    key: skill_1.detail.description
+    arguments: []
   levelRequirements: []
   statDisplays:
   - statType: 1
@@ -100,7 +104,7 @@ MonoBehaviour:
       tableKey: Skill_1
       key: skill_1.milestone.5
       arguments: []
-    effect: {fileID: 11400000, guid: 220f071621ce4e1bad79aa188c4c2712, type: 2}
+    effect: {fileID: 11400000, guid: 388d887d736b4d83a6de8d9d6cda4421, type: 2}
   - unlockLevel: 6
     description:
       tableKey: Skill_1
@@ -130,4 +134,4 @@ MonoBehaviour:
       tableKey: Skill_1
       key: skill_1.milestone.10
       arguments: []
-    effect: {fileID: 11400000, guid: 388d887d736b4d83a6de8d9d6cda4421, type: 2}
+    effect: {fileID: 11400000, guid: dc7e382cf74cb407189f94b234412f11, type: 2}

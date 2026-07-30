@@ -531,7 +531,7 @@ public class HeroHomeController : MonoBehaviour
             skillBorderColor = startingSkillDefinition != null ? NormalizeColor(startingSkillDefinition.IconColor) : Color.white,
             hasSkillPresentation = startingSkillDefinition != null,
             skillDisplayName = startingSkillDefinition != null ? GetSkillDisplayName(startingSkillDefinition) : default,
-            skillDescription = startingSkillDefinition != null ? startingSkillDefinition.AcquirePresentation.Description : default,
+            skillDescription = startingSkillDefinition != null ? startingSkillDefinition.DetailDescription : default,
             baseAttackPower = attackPower,
             nextAttackPower = nextAttackPower,
             attackSpeed = heroData.AttackSpeed,

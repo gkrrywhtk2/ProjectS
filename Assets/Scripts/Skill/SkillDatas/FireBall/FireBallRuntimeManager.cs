@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Serialization;
 
@@ -59,6 +60,7 @@ public class FireBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkil
 
     float cooldownTimer;
     Coroutine fireRoutine;
+    readonly List<string> appliedTraitFlagKeys = new();
 
     public int SkillId => skillId;
     public bool IsActive => isActive;
@@ -191,10 +193,12 @@ public class FireBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkil
         explosionRadiusBonusPercent += effect.ExplosionRadiusBonusPercent;
         canApplyBurn |= effect.CanApplyBurn;
         burnDamageBonusPercent += effect.BurnDamageBonusPercent;
+        ApplyTraitPermanentFlag(effect.AppliedPermanentFlagKey);
     }
 
     public void ResetRuntimeValues()
     {
+        ClearAppliedTraitPermanentFlags();
         attackPowerBonusPercent = 0f;
         fireCountBonus = 0;
         explosionRadiusBonusPercent = 0f;
@@ -207,6 +211,30 @@ public class FireBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkil
             StopCoroutine(fireRoutine);
             fireRoutine = null;
         }
+    }
+
+    void ApplyTraitPermanentFlag(string flagKey)
+    {
+        if (string.IsNullOrWhiteSpace(flagKey))
+        {
+            return;
+        }
+
+        PermanentFlagRegistry.SetUnlocked(flagKey);
+        if (!appliedTraitFlagKeys.Contains(flagKey))
+        {
+            appliedTraitFlagKeys.Add(flagKey);
+        }
+    }
+
+    void ClearAppliedTraitPermanentFlags()
+    {
+        for (int index = 0; index < appliedTraitFlagKeys.Count; index++)
+        {
+            PermanentFlagRegistry.SetUnlocked(appliedTraitFlagKeys[index], false);
+        }
+
+        appliedTraitFlagKeys.Clear();
     }
 
     public bool TryGetSkillStatValue(SkillStatType statType, out SkillStatValueData valueData)

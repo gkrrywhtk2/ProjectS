@@ -147,8 +147,18 @@ MonoBehaviour:
     m_Key: skill.barrel_roll.milestone.10
     m_Metadata:
       m_Items: []
+  - m_Id: 68200000000011
+    m_Key: skill.barrel_roll.detail.description
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
+  m_KeyGenerator:
+    rid: 2541498683752710564
   references:
     version: 2
-    RefIds: []
+    RefIds:
+    - rid: 2541498683752710564
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1785333985157

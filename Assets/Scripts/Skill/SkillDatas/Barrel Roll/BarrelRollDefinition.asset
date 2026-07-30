@@ -32,6 +32,10 @@ MonoBehaviour:
     highlightValue: 
     highlightValues: []
     rank: 1
+  detailDescription:
+    tableKey: Skill_8
+    key: skill.barrel_roll.detail.description
+    arguments: []
   levelRequirements: []
   statDisplays:
   - statType: 1
@@ -100,7 +104,7 @@ MonoBehaviour:
       tableKey: Skill_8
       key: skill.barrel_roll.milestone.5
       arguments: []
-    effect: {fileID: 11400000, guid: d730eb1ec2254e5786e48bf22ac61bf0, type: 2}
+    effect: {fileID: 11400000, guid: 8c050be703224f68b690a3d3513a8ed6, type: 2}
   - unlockLevel: 6
     description:
       tableKey: Skill_8
@@ -130,4 +134,4 @@ MonoBehaviour:
       tableKey: Skill_8
       key: skill.barrel_roll.milestone.10
       arguments: []
-    effect: {fileID: 11400000, guid: c592c30fb7564d97946f87a5366427d1, type: 2}
+    effect: {fileID: 11400000, guid: a6489224b8f174b79bd8132ae7ce18d2, type: 2}

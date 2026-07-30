@@ -23,11 +23,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1124831584256
-    m_Localized: Disc Ball Acquired.
+    m_Localized: Disco Ball Acquired.
     m_Metadata:
       m_Items: []
   - m_Id: 3292347228160
-    m_Localized: Disc Ball Amplified
+    m_Localized: Disco Ball Amplified
     m_Metadata:
       m_Items: []
   - m_Id: 3442792718336
@@ -35,7 +35,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3557859254272
-    m_Localized: Disc Ball Amplified
+    m_Localized: Disco Ball Amplified
     m_Metadata:
       m_Items: []
   - m_Id: 3619645546496
@@ -43,7 +43,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3684518846464
-    m_Localized: Disc Ball Amplified
+    m_Localized: Disco Ball Amplified
     m_Metadata:
       m_Items: []
   - m_Id: 3743352348672
@@ -51,7 +51,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3815402102784
-    m_Localized: Disc Ball Multi
+    m_Localized: Disco Ball Multi
     m_Metadata:
       m_Items: []
   - m_Id: 3908268187648
@@ -59,7 +59,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4013490692096
-    m_Localized: Disc Ball Multi
+    m_Localized: Disco Ball Multi
     m_Metadata:
       m_Items: []
   - m_Id: 4069543370752
@@ -67,7 +67,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4107887697920
-    m_Localized: Disc Ball Multi
+    m_Localized: Disco Ball Multi
     m_Metadata:
       m_Items: []
   - m_Id: 4141916086272
@@ -75,7 +75,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4175676039168
-    m_Localized: Disc Ball Duration
+    m_Localized: Disco Ball Duration
     m_Metadata:
       m_Items: []
   - m_Id: 4243372105728
@@ -83,7 +83,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4309554028544
-    m_Localized: Disc Ball Duration
+    m_Localized: Disco Ball Duration
     m_Metadata:
       m_Items: []
   - m_Id: 4362901381120
@@ -91,7 +91,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4427141341184
-    m_Localized: Disc Ball Duration
+    m_Localized: Disco Ball Duration
     m_Metadata:
       m_Items: []
   - m_Id: 4485173731328
@@ -143,7 +143,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 62000000000005
-    m_Localized: Add [Crescendo] choice
+    m_Localized: Global CRI +3%
     m_Metadata:
       m_Items: []
   - m_Id: 62000000000006
@@ -163,7 +163,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 62000000000010
-    m_Localized: Global Critical Chance +5%
+    m_Localized: Global CRI +8%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62000000000011
+    m_Localized: Throws a Disco Ball that bounces between enemies.
     m_Metadata:
       m_Items: []
   references:

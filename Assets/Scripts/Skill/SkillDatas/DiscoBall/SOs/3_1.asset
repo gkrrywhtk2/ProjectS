@@ -30,11 +30,7 @@ MonoBehaviour:
     rank: 0
   traitId: 3
   level: 1
-  requirements:
-  - requirementType: 1
-    traitId: 0
-    level: 1
-    permanentFlagKey: skill.disco_ball.trait.3.unlocked
+  requirements: []
   attackPowerBonusPercent: 0
   fireCountBonus: 0
   lifeTimeBonus: 0

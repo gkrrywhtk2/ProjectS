@@ -32,6 +32,10 @@ MonoBehaviour:
     highlightValue: 
     highlightValues: []
     rank: 2
+  detailDescription:
+    tableKey: Skill_7
+    key: skill.flame_burst.detail.description
+    arguments: []
   levelRequirements: []
   statDisplays:
   - statType: 1
@@ -100,7 +104,7 @@ MonoBehaviour:
       tableKey: Skill_7
       key: skill.flame_burst.milestone.5
       arguments: []
-    effect: {fileID: 11400000, guid: 5f1ec08ae3d048e1b0567694acb126ce, type: 2}
+    effect: {fileID: 11400000, guid: c592c30fb7564d97946f87a5366427d1, type: 2}
   - unlockLevel: 6
     description:
       tableKey: Skill_7
@@ -130,4 +134,4 @@ MonoBehaviour:
       tableKey: Skill_7
       key: skill.flame_burst.milestone.10
       arguments: []
-    effect: {fileID: 11400000, guid: 8c050be703224f68b690a3d3513a8ed6, type: 2}
+    effect: {fileID: 11400000, guid: 86e8392bcb644a2899488ddc670e8913, type: 2}

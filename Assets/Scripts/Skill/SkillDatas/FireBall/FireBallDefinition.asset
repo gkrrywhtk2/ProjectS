@@ -32,6 +32,10 @@ MonoBehaviour:
     highlightValue: 
     highlightValues: []
     rank: 1
+  detailDescription:
+    tableKey: Skill_3
+    key: skill.fire_ball.detail.description
+    arguments: []
   levelRequirements: []
   statDisplays:
   - statType: 1
@@ -100,7 +104,7 @@ MonoBehaviour:
       tableKey: Skill_3
       key: skill.fire_ball.milestone.5
       arguments: []
-    effect: {fileID: 11400000, guid: bff40407b4a54d9093c1df0fd329e9c9, type: 2}
+    effect: {fileID: 11400000, guid: 8c050be703224f68b690a3d3513a8ed6, type: 2}
   - unlockLevel: 6
     description:
       tableKey: Skill_3
@@ -130,4 +134,4 @@ MonoBehaviour:
       tableKey: Skill_3
       key: skill.fire_ball.milestone.10
       arguments: []
-    effect: {fileID: 11400000, guid: 8c050be703224f68b690a3d3513a8ed6, type: 2}
+    effect: {fileID: 11400000, guid: a6489224b8f174b79bd8132ae7ce18d2, type: 2}

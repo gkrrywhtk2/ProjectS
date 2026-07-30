@@ -80379,8 +80379,8 @@ MonoBehaviour:
   projectileSpeed: 10
   projectileLifeTime: 4
   basePenetration: 3
-  baseParalysisChancePercent: 50
-  paralysisDuration: 1.5
+  baseParalysisChancePercent: 100
+  paralysisDuration: 0.5
   targetLayers:
     serializedVersion: 2
     m_Bits: 64

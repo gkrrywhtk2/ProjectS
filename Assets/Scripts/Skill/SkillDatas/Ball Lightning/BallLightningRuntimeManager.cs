@@ -41,6 +41,7 @@ public class BallLightningRuntimeManager : MonoBehaviour, ISkillRuntimeManager, 
     [SerializeField] private float attackPowerBonusPercent;
     [SerializeField] private int penetrationBonus;
     [SerializeField] private float paralysisChanceBonusPercent;
+    [SerializeField] private float paralysisDurationBonus;
     [SerializeField] private float permanentFinalDamageBonusPercent;
     [SerializeField] private int permanentPenetrationBonus;
     [SerializeField] private float permanentCooldownReductionPercent;
@@ -74,6 +75,9 @@ public class BallLightningRuntimeManager : MonoBehaviour, ISkillRuntimeManager, 
 
     public float FinalParalysisChance =>
         Mathf.Clamp01((baseParalysisChancePercent + paralysisChanceBonusPercent + permanentParalysisChanceBonusPercent) / 100f);
+
+    public float FinalParalysisDuration =>
+        Mathf.Max(0.01f, paralysisDuration + paralysisDurationBonus);
 
     void Awake()
     {
@@ -166,6 +170,7 @@ public class BallLightningRuntimeManager : MonoBehaviour, ISkillRuntimeManager, 
         attackPowerBonusPercent += effect.AttackPowerBonusPercent;
         penetrationBonus += effect.PenetrationBonus;
         paralysisChanceBonusPercent += effect.ParalysisChanceBonusPercent;
+        paralysisDurationBonus += effect.ParalysisDurationBonus;
         plazmaBallEnabled |= effect.EnablePlazmaBall;
         plazmaBallLifeTimeBonus += effect.PlazmaBallLifeTimeBonus;
     }
@@ -175,6 +180,7 @@ public class BallLightningRuntimeManager : MonoBehaviour, ISkillRuntimeManager, 
         attackPowerBonusPercent = 0f;
         penetrationBonus = 0;
         paralysisChanceBonusPercent = 0f;
+        paralysisDurationBonus = 0f;
         plazmaBallEnabled = false;
         plazmaBallLifeTimeBonus = 0f;
         cooldownTimer = 0f;
@@ -285,7 +291,7 @@ public class BallLightningRuntimeManager : MonoBehaviour, ISkillRuntimeManager, 
             projectileLifeTime,
             FinalPenetration,
             FinalParalysisChance,
-            paralysisDuration,
+            FinalParalysisDuration,
             targetLayers,
             plazmaBallEnabled,
             plazmaBallPrefab,
@@ -342,6 +348,7 @@ public class BallLightningRuntimeManager : MonoBehaviour, ISkillRuntimeManager, 
         basePenetration = Mathf.Max(0, basePenetration);
         baseParalysisChancePercent = Mathf.Clamp(baseParalysisChancePercent, 0f, 100f);
         paralysisDuration = Mathf.Max(0.01f, paralysisDuration);
+        paralysisDurationBonus = Mathf.Max(0f, paralysisDurationBonus);
         SetDefaultTargetLayers();
     }
 

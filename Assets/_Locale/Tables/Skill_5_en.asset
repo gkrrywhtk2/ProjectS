@@ -83,27 +83,27 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 65100000020101
-    m_Localized: Paralysis Chance Up.
+    m_Localized: Paralysis Duration Up
     m_Metadata:
       m_Items: []
   - m_Id: 65100000020102
-    m_Localized: Paralysis Chance {0}
+    m_Localized: Paralysis {0}s.
     m_Metadata:
       m_Items: []
   - m_Id: 65100000020201
-    m_Localized: Paralysis Chance Up.
+    m_Localized: Paralysis Duration Up
     m_Metadata:
       m_Items: []
   - m_Id: 65100000020202
-    m_Localized: Paralysis Chance {0}
+    m_Localized: Paralysis {0}s.
     m_Metadata:
       m_Items: []
   - m_Id: 65100000020301
-    m_Localized: Paralysis Chance Up.
+    m_Localized: Paralysis Duration Up
     m_Metadata:
       m_Items: []
   - m_Id: 65100000020302
-    m_Localized: Paralysis Chance {0}
+    m_Localized: Paralysis {0}s.
     m_Metadata:
       m_Items: []
   - m_Id: 65100000030101
@@ -148,7 +148,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 65200000000005
-    m_Localized: Unlock [PlazmaBall] trait option
+    m_Localized: Global CRI +3%
     m_Metadata:
       m_Items: []
   - m_Id: 65200000000006
@@ -168,7 +168,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 65200000000010
-    m_Localized: Global Critical Chance +5%
+    m_Localized: Global CRI +8%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65200000000011
+    m_Localized: Has high piercing power and briefly immobilizes enemies on hit.
     m_Metadata:
       m_Items: []
   references:

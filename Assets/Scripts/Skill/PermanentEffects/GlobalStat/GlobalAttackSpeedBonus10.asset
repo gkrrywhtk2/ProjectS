@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 305eabb129b54b5c8ff6540661f04eb0, type: 3}
-  m_Name: GlobalCriticalDamageBonus10
+  m_Name: GlobalAttackSpeedBonus10
   m_EditorClassIdentifier: Assembly-CSharp::GlobalStatBonusPermanentEffectSO
-  statType: 3
-  bonusAmount: 5
+  statType: 1
+  bonusAmount: 10

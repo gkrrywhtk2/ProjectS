@@ -30,13 +30,10 @@ MonoBehaviour:
     rank: 2
   traitId: 3
   level: 1
-  requirements:
-  - requirementType: 1
-    traitId: 0
-    level: 1
-    permanentFlagKey: skill.fire_ball.trait.3.unlocked
+  requirements: []
   attackPowerBonusPercent: 0
   fireCountBonus: 0
-  explosionRadiusBonus: 0
+  explosionRadiusBonusPercent: 0
   canApplyBurn: 1
   burnDamageBonusPercent: 0
+  appliedPermanentFlagKey: skill.fire_ball.trait.3.level.1.active

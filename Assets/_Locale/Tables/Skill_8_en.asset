@@ -127,7 +127,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 68200000000005
-    m_Localized: Unlock [Detonator] trait option
+    m_Localized: Global CRI DMG +10%
     m_Metadata:
       m_Items: []
   - m_Id: 68200000000006
@@ -147,7 +147,12 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 68200000000010
-    m_Localized: Global attack power +5%
+    m_Localized: Global CRI DMG +20%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68200000000011
+    m_Localized: Rolls a barrel that knocks back enemies. It explodes at random,
+      dealing heavy damage to nearby enemies.
     m_Metadata:
       m_Items: []
   references:

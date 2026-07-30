@@ -159,7 +159,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 61000000000005
-    m_Localized: Unlocks the [Piercing Shuriken] choice
+    m_Localized: Global ATK +10
     m_Metadata:
       m_Items: []
   - m_Id: 61000000000006
@@ -179,7 +179,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 61000000000010
-    m_Localized: Global ATK +10
+    m_Localized: Global ATK +20
+    m_Metadata:
+      m_Items: []
+  - m_Id: 61000000000011
+    m_Localized: Throws a shuriken at the target.
     m_Metadata:
       m_Items: []
   references:

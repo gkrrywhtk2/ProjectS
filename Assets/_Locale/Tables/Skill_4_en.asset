@@ -144,7 +144,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 64200000000005
-    m_Localized: Unlock [Neurotoxin] trait option
+    m_Localized: Global SPD +5
     m_Metadata:
       m_Items: []
   - m_Id: 64200000000006
@@ -164,7 +164,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 64200000000010
-    m_Localized: Global ATK +5%
+    m_Localized: Global SPD +10
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64200000000011
+    m_Localized: Rolls a Sticky Corruption Ball, knocking back and slowing enemies.
     m_Metadata:
       m_Items: []
   references:

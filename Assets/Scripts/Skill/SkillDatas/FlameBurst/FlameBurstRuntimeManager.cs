@@ -25,6 +25,7 @@ public class FlameBurstRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISk
     [SerializeField, Min(1)] private int baseAttackCount = 4;
     [SerializeField] private float burstInterval = 0.15f;
     [SerializeField] private float activeDuration = 0.45f;
+    [SerializeField, Min(1)] private int maxDamageTargets = 10;
     [SerializeField] private LayerMask targetLayers;
 
     [Header("Effect Placement")]
@@ -272,6 +273,7 @@ public class FlameBurstRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISk
         FlameBurstRuntimeData runtimeData = new(
             activeDuration,
             RangeMultiplier,
+            maxDamageTargets,
             targetLayers,
             incinerationEnabled,
             incinerationChancePercent,
@@ -349,6 +351,7 @@ public class FlameBurstRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISk
         baseAttackCount = Mathf.Max(1, baseAttackCount);
         burstInterval = Mathf.Max(0.01f, burstInterval);
         activeDuration = Mathf.Max(0.01f, activeDuration);
+        maxDamageTargets = Mathf.Max(1, maxDamageTargets);
         localSpawnScale.x = Mathf.Max(0.01f, localSpawnScale.x);
         localSpawnScale.y = Mathf.Max(0.01f, localSpawnScale.y);
         localSpawnScale.z = Mathf.Max(0.01f, localSpawnScale.z);

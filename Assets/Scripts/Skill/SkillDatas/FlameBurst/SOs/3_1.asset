@@ -27,14 +27,14 @@ MonoBehaviour:
     - value: +5%
       tone: 0
     isUnlockLevel: 0
-    rank: 0
+    rank: 2
   traitId: 3
   level: 1
   requirements:
   - requirementType: 1
     traitId: 0
     level: 1
-    permanentFlagKey: skill.flame_burst.trait.3.unlocked
+    permanentFlagKey: skill.fire_ball.trait.3.level.1.active
   attackCountBonus: 0
   attackPowerBonusPercent: 0
   rangeBonusPercent: 0
