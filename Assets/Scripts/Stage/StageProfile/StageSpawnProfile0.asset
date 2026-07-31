@@ -21,12 +21,4 @@ MonoBehaviour:
   skillChoiceRerollCount: 1
   baseMonsterHealthPlus: 200
   monsterHealthIncreasePercentPerWave: 20
-  events:
-  - eventType: 1
-    monsterData: {fileID: 11400000, guid: abcdebc256c594055b6ad88bbb50760d, type: 2}
-    startTimeSeconds: 30
-    repeatIntervalSeconds: 180
-    maxTriggerCount: -1
-    spawnCount: 1
-    spawnDurationSeconds: 0
-    healthPlus: 0
+  waveEvents: []

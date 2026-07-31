@@ -9,6 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2646066819891591214}
+  - component: {fileID: 6051672586437059824}
   - component: {fileID: 2160571113021243934}
   - component: {fileID: 467723014328644595}
   - component: {fileID: 4103812183246165122}
@@ -44,6 +45,22 @@ Transform:
   - {fileID: 178913967545844943}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6051672586437059824
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3381105491245955506}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b9f0f4f6f2341a6b730063c2a1b5698, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::MonsterRuntime
+  monsterHealth: {fileID: 2889078745503538504}
+  monsterVisual: {fileID: 1825337833957272527}
+  monsterMovement: {fileID: 7252109927248795138}
+  monsterAttack: {fileID: 3516479514487126032}
 --- !u!212 &2160571113021243934
 SpriteRenderer:
   serializedVersion: 2
@@ -283,6 +300,10 @@ MonoBehaviour:
   attackTargetLayerMask:
     serializedVersion: 2
     m_Bits: 8
+  defaultMonsterBulletPrefab: {fileID: 6205782743941836306, guid: fab2e6064c2214e3c9137db68c4bdb0b, type: 3}
+  monsterBulletSpeed: 5
+  monsterBulletLifeTime: 3
+  monsterBulletSpawnOffset: {x: 0, y: 0}
 --- !u!114 &8347748258166354701
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -12,9 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eca8dcffb95b473d9d58dd5d0a1d9046, type: 3}
   m_Name: MonsterData_1
   m_EditorClassIdentifier: Assembly-CSharp::MonsterData
-  monsterId: '1'
+  monsterId: 1
   monsterName: "\uC794\uB514 \uC54C"
-  description: "\uBE60\uB978 \uC774\uB3D9 \uC18D\uB3C4, \uD654\uC5FC \uACF5\uACA9\uC5D0 \uC57D\uD558\uB2E4."
+  description: "\uBE60\uB978 \uC774\uB3D9 \uC18D\uB3C4, \uD654\uC5FC \uACF5\uACA9\uC5D0
+    \uC57D\uD558\uB2E4."
   localizedName:
     tableKey: Monster
     key: monster.1.name
@@ -26,12 +27,19 @@ MonoBehaviour:
   profileImage: {fileID: 3571680773333596369, guid: 4caf963cdc66740e1991dc1520976f15, type: 3}
   maxHealth: 100
   expReward: 18
-  moveSpeedGrade: 1
+  moveSpeedGrade: 2
   attackPowerGrade: 1
   attackSpeedGrade: 1
-  attackRangeDistance: 0.5
+  attackType: 1
+  attackRangeDistance: 1.5
+  monsterBulletPrefab: {fileID: 6205782743941836306, guid: fab2e6064c2214e3c9137db68c4bdb0b, type: 3}
+  monsterBulletSpeed: 5
+  monsterBulletLifeTime: 3
+  monsterBulletSpawnOffset: {x: 0, y: -0.5}
   monsterScale: {x: 0.5, y: 0.5, z: 0.5}
   animatorController: {fileID: 9100000, guid: bf2dd26dba6214efbb5c6cb401567144, type: 2}
   deadEffectPrefab: {fileID: 8430563371308959825, guid: 7c6209b419a314759ab904d203eba266, type: 3}
   deadEffectScale: {x: 0.2, y: 0.2, z: 0.2}
-  traits: []
+  traits:
+  - {fileID: 11400000, guid: c64b1c017c5464832ae3514dccb3f473, type: 2}
+  - {fileID: 11400000, guid: 316a097d247b64ad0bf6b8bcbb23de81, type: 2}

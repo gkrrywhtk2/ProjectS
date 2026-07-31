@@ -13,11 +13,19 @@ public class MonsterAttack : MonoBehaviour
     [SerializeField, Min(0f)] private float attackRangeDistance = 1f;
     [SerializeField] private Vector2 attackRayOriginOffset = Vector2.zero;
     [SerializeField] private LayerMask attackTargetLayerMask;
+
+    [Header("Ranged Attack")]
+    [SerializeField] private GameObject defaultMonsterBulletPrefab;
+    [SerializeField, Min(0f)] private float monsterBulletSpeed = 5f;
+    [SerializeField, Min(0.01f)] private float monsterBulletLifeTime = 3f;
+    [SerializeField] private Vector2 monsterBulletSpawnOffset = Vector2.zero;
     // [SerializeField] private bool showAttackRayGizmo = true;
     // [SerializeField] private Color attackRayGizmoColor = Color.red;
 
     private MonsterMovement monsterMovement;
     private Box_Health attackTarget;
+    private MonsterData.AttackType attackType = MonsterData.AttackType.Melee;
+    private GameObject monsterBulletPrefab;
     private float attackTimer;
 
     private void Awake()
@@ -63,6 +71,13 @@ public class MonsterAttack : MonoBehaviour
         attackPower = monsterData.AttackPowerValue;
         attackIntervalSeconds = monsterData.AttackIntervalSeconds;
         attackRangeDistance = monsterData.AttackRangeDistance;
+        attackType = monsterData.MonsterAttackType;
+        monsterBulletPrefab = monsterData.MonsterBulletPrefab != null
+            ? monsterData.MonsterBulletPrefab
+            : defaultMonsterBulletPrefab;
+        monsterBulletSpeed = monsterData.MonsterBulletSpeed;
+        monsterBulletLifeTime = monsterData.MonsterBulletLifeTime;
+        monsterBulletSpawnOffset = monsterData.MonsterBulletSpawnOffset;
     }
 
     private bool CanAttack()
@@ -83,7 +98,43 @@ public class MonsterAttack : MonoBehaviour
             return;
         }
 
-        attackTarget.TakeDamage(attackPower);
+        switch (attackType)
+        {
+            case MonsterData.AttackType.Ranged:
+                FireMonsterBullet();
+                break;
+
+            default:
+                attackTarget.TakeDamage(attackPower);
+                break;
+        }
+    }
+
+    private void FireMonsterBullet()
+    {
+        if (monsterBulletPrefab == null)
+        {
+            Debug.LogWarning($"[MonsterAttack] Ranged monster is missing a MonsterBullet prefab: {name}", this);
+            return;
+        }
+
+        Vector2 spawnPosition = (Vector2)transform.position + attackRayOriginOffset + monsterBulletSpawnOffset;
+        GameObject bulletObject = Instantiate(monsterBulletPrefab, spawnPosition, Quaternion.identity);
+        MonsterBullet monsterBullet = bulletObject.GetComponent<MonsterBullet>();
+        if (monsterBullet == null)
+        {
+            Debug.LogWarning($"[MonsterAttack] MonsterBullet prefab is missing a MonsterBullet component: {monsterBulletPrefab.name}", this);
+            Destroy(bulletObject);
+            return;
+        }
+
+        monsterBullet.Initialize(
+            attackPower,
+            Vector2.down,
+            monsterBulletSpeed,
+            monsterBulletLifeTime,
+            attackTargetLayerMask,
+            transform.root);
     }
 
     private float GetAttackInterval()
@@ -160,6 +211,8 @@ public class MonsterAttack : MonoBehaviour
         attackPower = Mathf.Max(0f, attackPower);
         attackIntervalSeconds = Mathf.Max(0f, attackIntervalSeconds);
         attackRangeDistance = Mathf.Max(0f, attackRangeDistance);
+        monsterBulletSpeed = Mathf.Max(0f, monsterBulletSpeed);
+        monsterBulletLifeTime = Mathf.Max(0.01f, monsterBulletLifeTime);
         SetDefaultAttackTargetLayerMask();
     }
 

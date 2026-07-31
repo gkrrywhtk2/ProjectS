@@ -28,6 +28,12 @@ public class MonsterData : ScriptableObject
         High
     }
 
+    public enum AttackType
+    {
+        Melee,
+        Ranged
+    }
+
     [Header("Profile")]
     [SerializeField] private string monsterId;
     [SerializeField] private string monsterName;
@@ -44,7 +50,14 @@ public class MonsterData : ScriptableObject
     [SerializeField] private MoveSpeedGrade moveSpeedGrade = MoveSpeedGrade.Middle;
     [SerializeField] private AttackPowerGrade attackPowerGrade = AttackPowerGrade.Middle;
     [SerializeField] private AttackSpeedGrade attackSpeedGrade = AttackSpeedGrade.Middle;
+    [SerializeField] private AttackType attackType = AttackType.Melee;
     [SerializeField, Min(0f)] private float attackRangeDistance = 1f;
+
+    [Header("Ranged Attack")]
+    [SerializeField] private GameObject monsterBulletPrefab;
+    [SerializeField, Min(0f)] private float monsterBulletSpeed = 5f;
+    [SerializeField, Min(0.01f)] private float monsterBulletLifeTime = 3f;
+    [SerializeField] private Vector2 monsterBulletSpawnOffset = Vector2.zero;
 
     [Header("Visual")]
     [SerializeField] private Vector3 monsterScale = Vector3.one;
@@ -72,7 +85,12 @@ public class MonsterData : ScriptableObject
     public AttackSpeedGrade AttackSpeed => attackSpeedGrade;
     public float AttackIntervalSeconds => MonsterStatValueTable.GetAttackSpeed(attackSpeedGrade);
     public float AttackSpeedValue => AttackIntervalSeconds;
+    public AttackType MonsterAttackType => attackType;
     public float AttackRangeDistance => attackRangeDistance;
+    public GameObject MonsterBulletPrefab => monsterBulletPrefab;
+    public float MonsterBulletSpeed => monsterBulletSpeed;
+    public float MonsterBulletLifeTime => monsterBulletLifeTime;
+    public Vector2 MonsterBulletSpawnOffset => monsterBulletSpawnOffset;
     public Vector3 MonsterScale => monsterScale;
     public RuntimeAnimatorController AnimatorController => animatorController;
     public GameObject DeadEffectPrefab => deadEffectPrefab;
@@ -84,6 +102,8 @@ public class MonsterData : ScriptableObject
         maxHealth = Mathf.Max(0f, maxHealth);
         expReward = Mathf.Max(0f, expReward);
         attackRangeDistance = Mathf.Max(0f, attackRangeDistance);
+        monsterBulletSpeed = Mathf.Max(0f, monsterBulletSpeed);
+        monsterBulletLifeTime = Mathf.Max(0.01f, monsterBulletLifeTime);
         monsterScale.x = Mathf.Max(0.01f, monsterScale.x);
         monsterScale.y = Mathf.Max(0.01f, monsterScale.y);
         monsterScale.z = Mathf.Max(0.01f, monsterScale.z);

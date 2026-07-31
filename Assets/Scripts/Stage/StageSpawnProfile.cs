@@ -40,8 +40,8 @@ public class StageSpawnProfile : ScriptableObject
     [SerializeField, Min(0f)] private float baseMonsterHealthPlus;
     [SerializeField, Min(0f)] private float monsterHealthIncreasePercentPerWave = 5f;
 
-    [Header("Events")]
-    [SerializeField] private StageSpawnEvent[] events;
+    [Header("Wave Events")]
+    [SerializeField] private StageWaveSpawnEvent[] waveEvents;
 
     [Header("Wave Table Spawn")]
     [SerializeField] private TextAsset waveSpawnsCsv;
@@ -59,7 +59,7 @@ public class StageSpawnProfile : ScriptableObject
     public float TargetDurationSeconds => HasClearCondition ? targetWaveCount * waveDurationSeconds : 0f;
     public float BaseMonsterHealthPlus => baseMonsterHealthPlus;
     public float MonsterHealthIncreasePercentPerWave => monsterHealthIncreasePercentPerWave;
-    public IReadOnlyList<StageSpawnEvent> Events => events;
+    public IReadOnlyList<StageWaveSpawnEvent> WaveEvents => waveEvents;
     public TextAsset WaveSpawnsCsv => waveSpawnsCsv;
     public IReadOnlyList<StageWaveSpawnEntry> WaveSpawns => waveSpawns;
 
@@ -136,53 +136,35 @@ public enum StageSpawnEventType
     SpecialMonster
 }
 
-[System.Serializable]
-public class StageSpawnEvent
+public interface IStageMonsterSpawnEvent
 {
-    private const int InfiniteTriggerCount = -1;
+    StageSpawnEventType EventType { get; }
+    MonsterData MonsterData { get; }
+    int SpawnCount { get; }
+    float SpawnDurationSeconds { get; }
+    float HealthPlus { get; }
+}
 
+[System.Serializable]
+public class StageWaveSpawnEvent : IStageMonsterSpawnEvent
+{
     [SerializeField] private StageSpawnEventType eventType;
     [SerializeField] private MonsterData monsterData;
-    [SerializeField, Min(0f)] private float startTimeSeconds;
-    [SerializeField, Min(0f)] private float repeatIntervalSeconds;
-    [SerializeField] private int maxTriggerCount = 1;
+    [SerializeField, Min(1)] private int triggerWave = 1;
     [SerializeField, Min(1)] private int spawnCount = 1;
     [SerializeField, Min(0f)] private float spawnDurationSeconds;
     [SerializeField, Min(0f)] private float healthPlus;
 
     public StageSpawnEventType EventType => eventType;
     public MonsterData MonsterData => monsterData;
-    public float StartTimeSeconds => startTimeSeconds;
-    public float RepeatIntervalSeconds => repeatIntervalSeconds;
-    public int MaxTriggerCount => maxTriggerCount == InfiniteTriggerCount ? InfiniteTriggerCount : Mathf.Max(1, maxTriggerCount);
+    public int TriggerWave => Mathf.Max(1, triggerWave);
     public int SpawnCount => Mathf.Max(1, spawnCount);
     public float SpawnDurationSeconds => Mathf.Max(0f, spawnDurationSeconds);
     public float HealthPlus => Mathf.Max(0f, healthPlus);
-
     public bool IsValid => monsterData != null;
-    public bool HasTriggerLimit => MaxTriggerCount != InfiniteTriggerCount;
 
-    public bool TryGetTriggerTime(int triggeredCount, float windowStartSeconds, float windowEndSeconds, out float triggerTimeSeconds)
+    public bool ShouldTrigger(int currentWave, int triggeredCount)
     {
-        triggerTimeSeconds = 0f;
-        if (!IsValid || (HasTriggerLimit && triggeredCount >= MaxTriggerCount))
-        {
-            return false;
-        }
-
-        if (triggeredCount <= 0)
-        {
-            triggerTimeSeconds = startTimeSeconds;
-        }
-        else if (repeatIntervalSeconds > 0f)
-        {
-            triggerTimeSeconds = startTimeSeconds + repeatIntervalSeconds * triggeredCount;
-        }
-        else
-        {
-            return false;
-        }
-
-        return triggerTimeSeconds >= windowStartSeconds && triggerTimeSeconds < windowEndSeconds;
+        return IsValid && triggeredCount <= 0 && currentWave == TriggerWave;
     }
 }

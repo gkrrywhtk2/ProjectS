@@ -25,11 +25,17 @@ MonoBehaviour:
   skillChoiceRerollCount: 100
   baseMonsterHealthPlus: 200
   monsterHealthIncreasePercentPerWave: 20
-  events: []
+  waveEvents:
+  - eventType: 1
+    monsterData: {fileID: 11400000, guid: abcdebc256c594055b6ad88bbb50760d, type: 2}
+    triggerWave: 2
+    spawnCount: 1
+    spawnDurationSeconds: 0
+    healthPlus: 0
   waveSpawnsCsv: {fileID: 4900000, guid: 6303ecb3324a414980bddc8ee00a4412, type: 3}
   waveSpawns:
   - monsterGroups:
-    - monsterData: {fileID: 11400000, guid: 31c457c5809cf46ee92100f461f1c42d, type: 2}
+    - monsterData: {fileID: 11400000, guid: d0548dc1d2da44b388f1e8255699a658, type: 2}
       spawnCount: 8
       additionalHealthPlus: 0
   - monsterGroups:
@@ -54,11 +60,11 @@ MonoBehaviour:
       additionalHealthPlus: 100
   - monsterGroups:
     - monsterData: {fileID: 11400000, guid: 31c457c5809cf46ee92100f461f1c42d, type: 2}
-      spawnCount: 60
+      spawnCount: 48
       additionalHealthPlus: 100
   - monsterGroups:
     - monsterData: {fileID: 11400000, guid: 31c457c5809cf46ee92100f461f1c42d, type: 2}
-      spawnCount: 60
+      spawnCount: 48
       additionalHealthPlus: 150
   - monsterGroups:
     - monsterData: {fileID: 11400000, guid: 31c457c5809cf46ee92100f461f1c42d, type: 2}
@@ -66,7 +72,7 @@ MonoBehaviour:
       additionalHealthPlus: 150
   - monsterGroups:
     - monsterData: {fileID: 11400000, guid: 31c457c5809cf46ee92100f461f1c42d, type: 2}
-      spawnCount: 80
+      spawnCount: 60
       additionalHealthPlus: 150
   - monsterGroups:
     - monsterData: {fileID: 11400000, guid: 31c457c5809cf46ee92100f461f1c42d, type: 2}

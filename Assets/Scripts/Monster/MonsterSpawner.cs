@@ -168,6 +168,13 @@ public class MonsterSpawner : MonoBehaviour
             return;
         }
 
+        MonsterRuntime monsterRuntime = monsterObject.GetComponentInChildren<MonsterRuntime>(true);
+        if (monsterRuntime != null)
+        {
+            monsterRuntime.Initialize(monsterData, baseHealthPlus);
+            return;
+        }
+
         monsterObject.transform.localScale = monsterData.MonsterScale;
 
         Monster_Health monsterHealth = monsterObject.GetComponentInChildren<Monster_Health>(true);
