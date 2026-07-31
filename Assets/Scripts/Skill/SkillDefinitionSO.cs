@@ -59,7 +59,11 @@ public enum SkillStatType
     CriticalDamage,
     AttackSpeed,
     CriticalChance,
-    ExplosionDamage
+    ExplosionDamage,
+    AttackPowerEnhance,
+    AttackSpeedEnhance,
+    CriticalChanceEnhance,
+    CriticalDamageEnhance
 }
 
 public enum SkillStatValueFormat

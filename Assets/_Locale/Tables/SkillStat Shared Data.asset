@@ -63,6 +63,34 @@ MonoBehaviour:
     m_Key: skill_stat.explosion_damage
     m_Metadata:
       m_Items: []
+  - m_Id: 71000000000013
+    m_Key: skill_stat.attack_speed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000000014
+    m_Key: skill_stat.critical_chance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000000015
+    m_Key: skill_stat.critical_damage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000000016
+    m_Key: skill_stat.attack_power_enhance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000000017
+    m_Key: skill_stat.attack_speed_enhance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000000018
+    m_Key: skill_stat.critical_chance_enhance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000000019
+    m_Key: skill_stat.critical_damage_enhance
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

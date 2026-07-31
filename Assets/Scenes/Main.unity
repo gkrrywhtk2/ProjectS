@@ -12504,7 +12504,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4613002146694871740, guid: 86e2c14f42c244b759e35259f64c84b7, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: -237.31104
+      value: -237.311
       objectReference: {fileID: 0}
     - target: {fileID: 4613002146694871740, guid: 86e2c14f42c244b759e35259f64c84b7, type: 3}
       propertyPath: m_AnchoredPosition.y
@@ -63990,7 +63990,7 @@ Transform:
   m_GameObject: {fileID: 1525722496}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.08513, y: -2.41823, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -70961,6 +70961,7 @@ Transform:
   - {fileID: 1907000001}
   - {fileID: 1908000001}
   - {fileID: 1909000001}
+  - {fileID: 1910000001}
   m_Father: {fileID: 1525722497}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1708837825
@@ -71062,6 +71063,16 @@ MonoBehaviour:
     - traitId: 3
       level: 0
   - skillId: 9
+    traits:
+    - traitId: 0
+      level: 0
+    - traitId: 1
+      level: 0
+    - traitId: 2
+      level: 0
+    - traitId: 3
+      level: 0
+  - skillId: 10
     traits:
     - traitId: 0
       level: 0
@@ -71257,6 +71268,11 @@ MonoBehaviour:
   - skillDefinition: {fileID: 11400000, guid: b9000000000000000000000000000001, type: 2}
     skillId: 9
     runtimeManager: {fileID: 1909000002}
+    isUnlocked: 1
+    isActive: 0
+  - skillDefinition: {fileID: 11400000, guid: b1000000000000000000000000000001, type: 2}
+    skillId: 10
+    runtimeManager: {fileID: 1910000002}
     isUnlocked: 1
     isActive: 0
 --- !u!114 &1708837827
@@ -80908,6 +80924,92 @@ MonoBehaviour:
   permanentRangeBonusPercent: 0
   permanentCooldownReductionPercent: 0
   permanentCriticalDamageBonusPercent: 0
+--- !u!1 &1910000000
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1910000001}
+  - component: {fileID: 1910000002}
+  m_Layer: 0
+  m_Name: EnhancementCircleRuntimeManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1910000001
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1910000000}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 452659910206082110}
+  m_Father: {fileID: 1708837824}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1910000002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1910000000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d1000000000000000000000000000001, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::EnhancementCircleRuntimeManager
+  skillId: 10
+  isActive: 0
+  gameStateManager: {fileID: 1673826501}
+  traitDatabase:
+    effects:
+    - {fileID: 11400000, guid: b1001000000000000000000000000000, type: 2}
+    - {fileID: 11400000, guid: b1002000000000000000000000000000, type: 2}
+    - {fileID: 11400000, guid: b1003000000000000000000000000000, type: 2}
+    - {fileID: 11400000, guid: b1004000000000000000000000000000, type: 2}
+    - {fileID: 11400000, guid: b1005000000000000000000000000000, type: 2}
+    - {fileID: 11400000, guid: b1006000000000000000000000000000, type: 2}
+    - {fileID: 11400000, guid: b1007000000000000000000000000000, type: 2}
+    - {fileID: 11400000, guid: b1008000000000000000000000000000, type: 2}
+    - {fileID: 11400000, guid: b1009000000000000000000000000000, type: 2}
+    - {fileID: 11400000, guid: b1010000000000000000000000000000, type: 2}
+    - {fileID: 11400000, guid: b1011000000000000000000000000000, type: 2}
+    - {fileID: 11400000, guid: b1012000000000000000000000000000, type: 2}
+  enhancementCirclePrefab: {fileID: 3980440317471556307, guid: e65bcba19cfbc4829ba4f8d3d145e1af, type: 3}
+  sceneCircle: {fileID: 0}
+  circleParent: {fileID: 54107883}
+  heroStatController: {fileID: 605444420}
+  heroFinalStatus: {fileID: 54107886}
+  baseCooldown: 15
+  duration: 5
+  visualScaleMultiplier: 1
+  circleSpawnPosition: {x: 0.026, y: -4.263, z: 0}
+  endVisualShrinkDuration: 0.25
+  attackPowerBonusPercent: 15
+  attackSpeedBonusPercent: 10
+  criticalChanceBonusPercent: 5
+  criticalDamageBonusPercent: 20
+  traitAttackPowerBonusPercent: 0
+  traitDurationBonus: 0
+  traitCriticalDamageBonusPercent: 0
+  traitCriticalChanceBonusPercent: 0
+  permanentAttackPowerBonusPercent: 0
+  permanentAttackSpeedBonusPercent: 0
+  permanentCriticalChanceBonusPercent: 0
+  permanentCriticalDamageBonusPercent: 0
+  permanentDurationBonus: 0
+  permanentCooldownReductionPercent: 0
 --- !u!114 &1911880462 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 438807725602273568, guid: 000b620beef724a089a641af6c076036, type: 3}
@@ -102145,6 +102247,84 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4466745715283498494}
   m_CullTransparentMesh: 1
+--- !u!1001 &452659910206082109
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1910000001}
+    m_Modifications:
+    - target: {fileID: 408531359613083879, guid: e65bcba19cfbc4829ba4f8d3d145e1af, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 408531359613083879, guid: e65bcba19cfbc4829ba4f8d3d145e1af, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 408531359613083879, guid: e65bcba19cfbc4829ba4f8d3d145e1af, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4702844089435910905, guid: e65bcba19cfbc4829ba4f8d3d145e1af, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.026
+      objectReference: {fileID: 0}
+    - target: {fileID: 4702844089435910905, guid: e65bcba19cfbc4829ba4f8d3d145e1af, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -4.263
+      objectReference: {fileID: 0}
+    - target: {fileID: 4702844089435910905, guid: e65bcba19cfbc4829ba4f8d3d145e1af, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4702844089435910905, guid: e65bcba19cfbc4829ba4f8d3d145e1af, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4702844089435910905, guid: e65bcba19cfbc4829ba4f8d3d145e1af, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4702844089435910905, guid: e65bcba19cfbc4829ba4f8d3d145e1af, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4702844089435910905, guid: e65bcba19cfbc4829ba4f8d3d145e1af, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4702844089435910905, guid: e65bcba19cfbc4829ba4f8d3d145e1af, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4702844089435910905, guid: e65bcba19cfbc4829ba4f8d3d145e1af, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4702844089435910905, guid: e65bcba19cfbc4829ba4f8d3d145e1af, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5207561030188836523, guid: e65bcba19cfbc4829ba4f8d3d145e1af, type: 3}
+      propertyPath: m_Name
+      value: Enhancement Circle
+      objectReference: {fileID: 0}
+    - target: {fileID: 5207561030188836523, guid: e65bcba19cfbc4829ba4f8d3d145e1af, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: e65bcba19cfbc4829ba4f8d3d145e1af, type: 3}
+--- !u!4 &452659910206082110 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4702844089435910905, guid: e65bcba19cfbc4829ba4f8d3d145e1af, type: 3}
+  m_PrefabInstance: {fileID: 452659910206082109}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &456443495362948585
 GameObject:
   m_ObjectHideFlags: 0
@@ -210287,7 +210467,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: -55.20813}
+  m_AnchoredPosition: {x: 0, y: -55.208008}
   m_SizeDelta: {x: 0, y: -110.195984}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &8530827552057150895

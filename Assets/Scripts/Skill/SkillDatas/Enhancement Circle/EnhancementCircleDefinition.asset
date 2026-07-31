@@ -1,0 +1,155 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2f389d9ad39f4e9ca8562e68a1768123, type: 3}
+  m_Name: EnhancementCircleDefinition
+  m_EditorClassIdentifier: Assembly-CSharp::SkillDefinitionSO
+  skillId: 10
+  icon: {fileID: 4899627710152887052, guid: c9b2c0f247dcf49408abd12ee488f224, type: 3}
+  iconColor: {r: 0.45, g: 0.82, b: 1, a: 1}
+  displayName:
+    tableKey: Skill_10
+    key: skill.enhancement_circle.name
+    arguments: []
+  acquirePresentation:
+    presentationType: 0
+    title:
+      tableKey: Skill_10
+      key: skill.enhancement_circle.acquire.title
+      arguments: []
+    description:
+      tableKey: Skill_10
+      key: skill.enhancement_circle.acquire.description
+      arguments: []
+    highlightValue: 
+    highlightValues: []
+    rank: 1
+  detailDescription:
+    tableKey: Skill_10
+    key: skill.enhancement_circle.detail.description
+    arguments: []
+  levelRequirements: []
+  statDisplays:
+  - statType: 13
+    statName:
+      tableKey: SkillStat
+      key: skill_stat.attack_power_enhance
+      arguments: []
+    value:
+      format: 2
+      value: 15
+      decimalPlaces: 0
+  - statType: 14
+    statName:
+      tableKey: SkillStat
+      key: skill_stat.attack_speed_enhance
+      arguments: []
+    value:
+      format: 2
+      value: 10
+      decimalPlaces: 0
+  - statType: 15
+    statName:
+      tableKey: SkillStat
+      key: skill_stat.critical_chance_enhance
+      arguments: []
+    value:
+      format: 2
+      value: 5
+      decimalPlaces: 0
+  - statType: 16
+    statName:
+      tableKey: SkillStat
+      key: skill_stat.critical_damage_enhance
+      arguments: []
+    value:
+      format: 2
+      value: 20
+      decimalPlaces: 0
+  - statType: 3
+    statName:
+      tableKey: SkillStat
+      key: skill_stat.duration
+      arguments: []
+    value:
+      format: 4
+      value: 5
+      decimalPlaces: 1
+  - statType: 4
+    statName:
+      tableKey: SkillStat
+      key: skill_stat.cooldown
+      arguments: []
+    value:
+      format: 4
+      value: 15
+      decimalPlaces: 1
+  milestones:
+  - unlockLevel: 1
+    description:
+      tableKey: Skill_10
+      key: skill.enhancement_circle.milestone.1
+      arguments: []
+    effect: {fileID: 11400000, guid: b1200000000000000000000000000001, type: 2}
+  - unlockLevel: 2
+    description:
+      tableKey: Skill_10
+      key: skill.enhancement_circle.milestone.2
+      arguments: []
+    effect: {fileID: 11400000, guid: b1200000000000000000000000000006, type: 2}
+  - unlockLevel: 3
+    description:
+      tableKey: Skill_10
+      key: skill.enhancement_circle.milestone.3
+      arguments: []
+    effect: {fileID: 11400000, guid: b1200000000000000000000000000005, type: 2}
+  - unlockLevel: 4
+    description:
+      tableKey: Skill_10
+      key: skill.enhancement_circle.milestone.4
+      arguments: []
+    effect: {fileID: 11400000, guid: b1200000000000000000000000000002, type: 2}
+  - unlockLevel: 5
+    description:
+      tableKey: Skill_10
+      key: skill.enhancement_circle.milestone.5
+      arguments: []
+    effect: {fileID: 11400000, guid: 8c050be703224f68b690a3d3513a8ed6, type: 2}
+  - unlockLevel: 6
+    description:
+      tableKey: Skill_10
+      key: skill.enhancement_circle.milestone.6
+      arguments: []
+    effect: {fileID: 11400000, guid: b1200000000000000000000000000003, type: 2}
+  - unlockLevel: 7
+    description:
+      tableKey: Skill_10
+      key: skill.enhancement_circle.milestone.7
+      arguments: []
+    effect: {fileID: 11400000, guid: b1200000000000000000000000000001, type: 2}
+  - unlockLevel: 8
+    description:
+      tableKey: Skill_10
+      key: skill.enhancement_circle.milestone.8
+      arguments: []
+    effect: {fileID: 11400000, guid: b1200000000000000000000000000006, type: 2}
+  - unlockLevel: 9
+    description:
+      tableKey: Skill_10
+      key: skill.enhancement_circle.milestone.9
+      arguments: []
+    effect: {fileID: 11400000, guid: b1200000000000000000000000000004, type: 2}
+  - unlockLevel: 10
+    description:
+      tableKey: Skill_10
+      key: skill.enhancement_circle.milestone.10
+      arguments: []
+    effect: {fileID: 11400000, guid: a6489224b8f174b79bd8132ae7ce18d2, type: 2}

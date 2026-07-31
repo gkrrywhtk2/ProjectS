@@ -66,6 +66,34 @@ MonoBehaviour:
     m_Localized: Explosion Damage
     m_Metadata:
       m_Items: []
+  - m_Id: 71000000000013
+    m_Localized: Attack Speed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000000014
+    m_Localized: Critical Chance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000000015
+    m_Localized: Critical Damage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000000016
+    m_Localized: Attack Power Increase
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000000017
+    m_Localized: Attack Speed Increase
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000000018
+    m_Localized: Critical Chance Increase
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000000019
+    m_Localized: Critical Damage Increase
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
