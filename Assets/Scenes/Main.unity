@@ -67404,6 +67404,10 @@ PrefabInstance:
       propertyPath: displaySeconds
       value: 4
       objectReference: {fileID: 0}
+    - target: {fileID: 3768172555391475485, guid: 82ce59e2a617447eb9f54ee1391bb029, type: 3}
+      propertyPath: decoBlinkIntervalSeconds
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4168388916156839732, guid: 82ce59e2a617447eb9f54ee1391bb029, type: 3}
       propertyPath: m_Color.a
       value: 0.9411765

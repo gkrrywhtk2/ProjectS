@@ -6,7 +6,8 @@ using UnityEngine.UI;
 public class BossWarningRoot : MonoBehaviour
 {
     [SerializeField, Min(0f)] private float displaySeconds = 3f;
-    [SerializeField, Min(0.01f)] private float decoBlinkIntervalSeconds = 1f;
+    [SerializeField, Min(0f)] private float decoBlinkIntervalSeconds = 1f;
+    [SerializeField, Min(0f)] private float hideBgCollapseSeconds = 0.15f;
     [SerializeField] private string eliteText = "Elite";
     [SerializeField] private string bossText = "Boss";
     [SerializeField] private bool hideOnAwake = true;
@@ -44,6 +45,7 @@ public class BossWarningRoot : MonoBehaviour
         }
 
         ApplyText(warningText);
+        RestoreBgHeights();
         SetDecoVisible(true);
         SetVisible(true);
         ResetAnimator();
@@ -72,7 +74,8 @@ public class BossWarningRoot : MonoBehaviour
     private IEnumerator ShowRoutine()
     {
         float elapsedSeconds = 0f;
-        float nextBlinkSeconds = Mathf.Max(0.01f, decoBlinkIntervalSeconds);
+        bool shouldBlinkDeco = decoBlinkIntervalSeconds > 0f;
+        float nextBlinkSeconds = decoBlinkIntervalSeconds;
         bool decoVisible = true;
 
         while (elapsedSeconds < displaySeconds)
@@ -80,17 +83,42 @@ public class BossWarningRoot : MonoBehaviour
             yield return null;
             elapsedSeconds += Time.unscaledDeltaTime;
 
-            if (elapsedSeconds < nextBlinkSeconds)
+            if (!shouldBlinkDeco || elapsedSeconds < nextBlinkSeconds)
             {
                 continue;
             }
 
             decoVisible = !decoVisible;
             SetDecoVisible(decoVisible);
-            nextBlinkSeconds += Mathf.Max(0.01f, decoBlinkIntervalSeconds);
+            nextBlinkSeconds += decoBlinkIntervalSeconds;
         }
 
+        yield return CollapseBgRoutine();
         Hide();
+    }
+
+    private IEnumerator CollapseBgRoutine()
+    {
+        float collapseSeconds = Mathf.Max(0f, hideBgCollapseSeconds);
+        if (collapseSeconds <= 0f)
+        {
+            SetBgHeight(0f);
+            yield break;
+        }
+
+        CacheBgOriginalHeights();
+        float elapsedSeconds = 0f;
+        while (elapsedSeconds < collapseSeconds)
+        {
+            float progress = Mathf.Clamp01(elapsedSeconds / collapseSeconds);
+            float easedProgress = 1f - (1f - progress) * (1f - progress);
+            ApplyBgCollapse(easedProgress);
+
+            yield return null;
+            elapsedSeconds += Time.unscaledDeltaTime;
+        }
+
+        SetBgHeight(0f);
     }
 
     private string GetWarningText(StageSpawnEventType eventType)
@@ -136,6 +164,99 @@ public class BossWarningRoot : MonoBehaviour
         canvasGroup.alpha = visible ? 1f : 0f;
         canvasGroup.interactable = visible;
         canvasGroup.blocksRaycasts = visible;
+    }
+
+    private void CacheBgOriginalHeights()
+    {
+        if (elements == null)
+        {
+            return;
+        }
+
+        for (int index = 0; index < elements.Length; index++)
+        {
+            WarningElement element = elements[index];
+            RectTransform bgTransform = element != null && element.bg != null
+                ? element.bg.rectTransform
+                : null;
+            if (bgTransform != null && !element.HasBgOriginalHeight)
+            {
+                element.BgOriginalHeight = bgTransform.sizeDelta.y;
+                element.HasBgOriginalHeight = true;
+            }
+        }
+    }
+
+    private void RestoreBgHeights()
+    {
+        CacheBgOriginalHeights();
+        if (elements == null)
+        {
+            return;
+        }
+
+        for (int index = 0; index < elements.Length; index++)
+        {
+            WarningElement element = elements[index];
+            RectTransform bgTransform = element != null && element.bg != null
+                ? element.bg.rectTransform
+                : null;
+            if (bgTransform == null)
+            {
+                continue;
+            }
+
+            Vector2 sizeDelta = bgTransform.sizeDelta;
+            sizeDelta.y = element.BgOriginalHeight;
+            bgTransform.sizeDelta = sizeDelta;
+        }
+    }
+
+    private void ApplyBgCollapse(float progress)
+    {
+        if (elements == null)
+        {
+            return;
+        }
+
+        for (int index = 0; index < elements.Length; index++)
+        {
+            WarningElement element = elements[index];
+            RectTransform bgTransform = element != null && element.bg != null
+                ? element.bg.rectTransform
+                : null;
+            if (bgTransform == null)
+            {
+                continue;
+            }
+
+            Vector2 sizeDelta = bgTransform.sizeDelta;
+            sizeDelta.y = Mathf.Lerp(element.BgOriginalHeight, 0f, progress);
+            bgTransform.sizeDelta = sizeDelta;
+        }
+    }
+
+    private void SetBgHeight(float height)
+    {
+        if (elements == null)
+        {
+            return;
+        }
+
+        for (int index = 0; index < elements.Length; index++)
+        {
+            RectTransform bgTransform = elements[index] != null && elements[index].bg != null
+                ? elements[index].bg.rectTransform
+                : null;
+            if (bgTransform == null)
+            {
+                continue;
+            }
+
+            Vector2 sizeDelta = bgTransform.sizeDelta;
+            sizeDelta.y = height;
+            bgTransform.sizeDelta = sizeDelta;
+        }
     }
 
     private void ApplyText(string warningText)
