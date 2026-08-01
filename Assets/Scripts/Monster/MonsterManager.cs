@@ -32,6 +32,7 @@ public class MonsterManager : MonoBehaviour
         : 0;
     public float WaveProgress01 => TargetWaveCount > 0 ? Mathf.Clamp01((float)currentStartedWave / TargetWaveCount) : 0f;
     public event System.Action<int, int, float> WaveProgressChanged;
+    public BossWarningRoot bossWarningRoot;
 
     private void Awake()
     {
@@ -364,8 +365,24 @@ public class MonsterManager : MonoBehaviour
 
             stageWaveEventTriggerCounts[index]++;
             Debug.Log($"[MonsterManager] Stage wave event triggered: {waveEvent.EventType} at wave {waveNumber}");
+            ShowMonsterWarningIfNeeded(waveEvent.EventType);
             StartCoroutine(SpawnMonsterEventRoutine(spawnProfile, waveEvent, elapsedSeconds));
         }
+    }
+
+    private void ShowMonsterWarningIfNeeded(StageSpawnEventType eventType)
+    {
+        if (bossWarningRoot == null)
+        {
+            return;
+        }
+
+        if (eventType != StageSpawnEventType.SpecialMonster && eventType != StageSpawnEventType.BossMonster)
+        {
+            return;
+        }
+
+        bossWarningRoot.Show(eventType);
     }
 
     private bool HasUsableSpawnProfile()

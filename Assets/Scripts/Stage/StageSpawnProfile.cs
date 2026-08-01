@@ -133,7 +133,8 @@ public class StageMonsterSpawnGroup
 public enum StageSpawnEventType
 {
     Burst,
-    SpecialMonster
+    SpecialMonster,
+    BossMonster
 }
 
 public interface IStageMonsterSpawnEvent
