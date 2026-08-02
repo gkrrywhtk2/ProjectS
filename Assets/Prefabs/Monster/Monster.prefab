@@ -17,6 +17,7 @@ GameObject:
   - component: {fileID: 1203045967295754174}
   - component: {fileID: 2889078745503538504}
   - component: {fileID: 1825337833957272527}
+  - component: {fileID: 7815576198491635700}
   - component: {fileID: 3516479514487126032}
   - component: {fileID: 8347748258166354701}
   - component: {fileID: 5594719512587894317}
@@ -55,12 +56,13 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5b9f0f4f6f2341a6b730063c2a1b5698, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MonsterRuntime
   monsterHealth: {fileID: 2889078745503538504}
   monsterVisual: {fileID: 1825337833957272527}
   monsterMovement: {fileID: 7252109927248795138}
   monsterAttack: {fileID: 3516479514487126032}
+  healthBarPresenter: {fileID: 7815576198491635700}
 --- !u!212 &2160571113021243934
 SpriteRenderer:
   serializedVersion: 2
@@ -280,6 +282,29 @@ MonoBehaviour:
   flame: {fileID: 3285518193683545209}
   poision: {fileID: 178913967545844940}
   hitColor: {r: 1, g: 0.25, b: 0.25, a: 1}
+  SliderRoot: {fileID: 7916321753969254235, guid: f4a89213c8f624ace882f30b351176e6, type: 3}
+--- !u!114 &7815576198491635700
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3381105491245955506}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe7b0f72eb6c40c3b2de73d728a8a8a4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MonsterHealthBarPresenter
+  monsterHealth: {fileID: 2889078745503538504}
+  monsterVisual: {fileID: 1825337833957272527}
+  sliderRootPrefab: {fileID: 7916321753969254235, guid: f4a89213c8f624ace882f30b351176e6, type: 3}
+  positionFromSpriteBounds: 1
+  topWorldOffset: 0.12
+  topLocalPosition: {x: 0, y: 1.05, z: 0}
+  topLocalScale: {x: 0.01, y: 0.01, z: 0.01}
+  faceMainCamera: 1
+  sortingLayerName: UI
+  sortingOrder: -1
 --- !u!114 &3516479514487126032
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -318,6 +343,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MonsterSortingOrder
   baseSortingOrder: 0
   sortPivot: {fileID: 0}
+  sortRenderer: {fileID: 2160571113021243934}
   sortingCamera: {fileID: 0}
   orderStep: 10
 --- !u!114 &5594719512587894317

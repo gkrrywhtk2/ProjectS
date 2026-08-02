@@ -6,6 +6,7 @@ public class MonsterRuntime : MonoBehaviour
     [SerializeField] private MonsterVisual monsterVisual;
     [SerializeField] private MonsterMovement monsterMovement;
     [SerializeField] private MonsterAttack monsterAttack;
+    [SerializeField] private MonsterHealthBarPresenter healthBarPresenter;
 
     public MonsterData MonsterData { get; private set; }
 
@@ -45,6 +46,8 @@ public class MonsterRuntime : MonoBehaviour
         {
             monsterAttack.SetMonsterData(monsterData);
         }
+
+        InitializeHealthBar(monsterData);
     }
 
     private void CacheReferences()
@@ -68,6 +71,31 @@ public class MonsterRuntime : MonoBehaviour
         {
             monsterAttack = GetComponentInChildren<MonsterAttack>(true);
         }
+
+        if (healthBarPresenter == null)
+        {
+            healthBarPresenter = GetComponentInChildren<MonsterHealthBarPresenter>(true);
+        }
+    }
+
+    private void InitializeHealthBar(MonsterData monsterData)
+    {
+        if (monsterData == null || monsterData.MonsterHealthBarType == MonsterData.HealthBarType.None)
+        {
+            if (healthBarPresenter != null)
+            {
+                healthBarPresenter.Initialize(monsterData, monsterHealth, monsterVisual);
+            }
+
+            return;
+        }
+
+        if (healthBarPresenter == null)
+        {
+            healthBarPresenter = gameObject.AddComponent<MonsterHealthBarPresenter>();
+        }
+
+        healthBarPresenter.Initialize(monsterData, monsterHealth, monsterVisual);
     }
 
     private void OnValidate()

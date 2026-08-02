@@ -5,6 +5,7 @@ public class MonsterSortingOrder : MonoBehaviour
 {
     [SerializeField] private int baseSortingOrder;
     [SerializeField] private Transform sortPivot;
+    [SerializeField] private SpriteRenderer sortRenderer;
     [SerializeField] private Camera sortingCamera;
     [FormerlySerializedAs("yBucketOrderStep")]
     [SerializeField, Min(1)] private int orderStep = 10;
@@ -17,12 +18,14 @@ public class MonsterSortingOrder : MonoBehaviour
 
     private void Awake()
     {
+        CacheSortRenderer();
         CacheSpriteRenderers();
     }
 
     private void OnEnable()
     {
         NormalizeSettings();
+        CacheSortRenderer();
         CacheSpriteRenderers();
         MonsterSortingOrderManager.Register(this);
     }
@@ -43,6 +46,7 @@ public class MonsterSortingOrder : MonoBehaviour
     private void OnValidate()
     {
         NormalizeSettings();
+        CacheSortRenderer();
     }
 
     private void NormalizeSettings()
@@ -84,6 +88,20 @@ public class MonsterSortingOrder : MonoBehaviour
         }
     }
 
+    private void CacheSortRenderer()
+    {
+        if (sortRenderer != null)
+        {
+            return;
+        }
+
+        sortRenderer = GetComponent<SpriteRenderer>();
+        if (sortRenderer == null)
+        {
+            sortRenderer = GetComponentInChildren<SpriteRenderer>(true);
+        }
+    }
+
     internal int BaseSortingOrder => baseSortingOrder;
     internal int OrderStep => Mathf.Max(1, orderStep);
     internal int StableSortIndex { get; set; } = -1;
@@ -114,7 +132,25 @@ public class MonsterSortingOrder : MonoBehaviour
 
     private Vector3 GetSortPosition()
     {
-        return sortPivot != null ? sortPivot.position : transform.position;
+        if (sortPivot != null)
+        {
+            return sortPivot.position;
+        }
+
+        SpriteRenderer renderer = CacheAndGetSortRenderer();
+        if (renderer == null)
+        {
+            return transform.position;
+        }
+
+        Bounds bounds = renderer.bounds;
+        return new Vector3(bounds.center.x, bounds.min.y, transform.position.z);
+    }
+
+    private SpriteRenderer CacheAndGetSortRenderer()
+    {
+        CacheSortRenderer();
+        return sortRenderer;
     }
 
     private float GetSortDepth()

@@ -12,6 +12,7 @@ public class MonsterVisual : MonoBehaviour
     private SpriteRenderer[] spriteRenderers;
     private Color[] originalSpriteColors;
     private Coroutine hitColorCoroutine;
+    public Canvas SliderRoot;
 
     private void Awake()
     {
@@ -87,6 +88,19 @@ public class MonsterVisual : MonoBehaviour
 
         sortingLayerId = renderer.sortingLayerID;
         sortingOrder = renderer.sortingOrder;
+        return true;
+    }
+
+    public bool TryGetVisualBounds(out Bounds bounds)
+    {
+        SpriteRenderer renderer = CacheTargetSpriteRenderer();
+        if (renderer == null)
+        {
+            bounds = default;
+            return false;
+        }
+
+        bounds = renderer.bounds;
         return true;
     }
 

@@ -34,6 +34,12 @@ public class MonsterData : ScriptableObject
         Ranged
     }
 
+    public enum HealthBarType
+    {
+        None,
+        Top
+    }
+
     [Header("Profile")]
     [SerializeField] private string monsterId;
     [SerializeField] private string monsterName;
@@ -46,6 +52,7 @@ public class MonsterData : ScriptableObject
     [Header("Stats")]
     [SerializeField] private float maxHealth = 10f;
     [SerializeField] private float expReward = 1f;
+    [SerializeField] private HealthBarType healthBarType = HealthBarType.None;
     [FormerlySerializedAs("movespeed")]
     [SerializeField] private MoveSpeedGrade moveSpeedGrade = MoveSpeedGrade.Middle;
     [SerializeField] private AttackPowerGrade attackPowerGrade = AttackPowerGrade.Middle;
@@ -78,6 +85,9 @@ public class MonsterData : ScriptableObject
     public Sprite ProfileImage => profileImage;
     public float MaxHealth => maxHealth;
     public float ExpReward => expReward;
+    public HealthBarType MonsterHealthBarType => healthBarType == HealthBarType.None
+        ? HealthBarType.None
+        : HealthBarType.Top;
     public MoveSpeedGrade MoveSpeed => moveSpeedGrade;
     public float MoveSpeedValue => MonsterStatValueTable.GetMoveSpeed(moveSpeedGrade);
     public AttackPowerGrade AttackPower => attackPowerGrade;
@@ -101,6 +111,11 @@ public class MonsterData : ScriptableObject
     {
         maxHealth = Mathf.Max(0f, maxHealth);
         expReward = Mathf.Max(0f, expReward);
+        if (healthBarType != HealthBarType.None && healthBarType != HealthBarType.Top)
+        {
+            healthBarType = HealthBarType.Top;
+        }
+
         attackRangeDistance = Mathf.Max(0f, attackRangeDistance);
         monsterBulletSpeed = Mathf.Max(0f, monsterBulletSpeed);
         monsterBulletLifeTime = Mathf.Max(0.01f, monsterBulletLifeTime);

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Localization.Settings;
@@ -9,17 +10,42 @@ public class InGameTopSlider : MonoBehaviour
     public TMP_Text lv;
     public TMP_Text game_Timer;
     public Slider exp_Slider;
+    public Slider bossTime_Slider;
 
     [SerializeField] private HeroInGameLevel heroInGameLevel;
     [SerializeField] private GameTimeManager gameTimeManager;
 
+    [Header("Boss Timer Presentation")]
+    [SerializeField] private Image bossTimeFillImage;
+    [SerializeField] private TMP_Text bossTimeRemainingText;
+    [SerializeField] private Color bossTimeSafeColor = new(1f, 0.78f, 0f, 1f);
+    [SerializeField] private Color bossTimeWarningColor = new(1f, 0.42f, 0.05f, 1f);
+    [SerializeField] private Color bossTimeDangerColor = new(1f, 0.08f, 0.06f, 1f);
+    [SerializeField, Range(0f, 1f)] private float bossTimeWarningThreshold = 0.5f;
+    [SerializeField, Range(0f, 1f)] private float bossTimeDangerThreshold = 0.2f;
+    [SerializeField, Min(0f)] private float bossTimerIntroSeconds = 0.35f;
+    [SerializeField, Min(0.1f)] private float bossTimerFillCatchUpSpeed = 12f;
+    [SerializeField, Min(0f)] private float bossTimerDangerPulseSpeed = 8f;
+    [SerializeField, Range(0f, 1f)] private float bossTimerDangerPulseMinAlpha = 0.45f;
+
     private StageScript currentStage;
     private StageSpawnProfile currentStageProfile;
     private int lastDisplayedSecond = -1;
+    private bool bossTimerActive;
+    private float bossTimerDurationSeconds = 1f;
+    private float bossTimerRemainingSeconds;
+    private float bossTimerIntroElapsedSeconds;
+    private float bossTimerVisualFill01 = 1f;
+    private bool bossTimerModeApplied;
+    private bool hasAppliedBossTimerMode;
+    private Color bossTimeFillOriginalColor;
+    private bool hasBossTimeFillOriginalColor;
+    private readonly List<GameObject> hiddenBossTimeDecorations = new();
 
     private void Awake()
     {
         CacheReferences();
+        SetBossTimerMode(false);
         RefreshAll();
     }
 
@@ -33,6 +59,12 @@ public class InGameTopSlider : MonoBehaviour
 
     private void Update()
     {
+        if (bossTimerActive)
+        {
+            RefreshBossTimer();
+            return;
+        }
+
         RefreshTimerIfNeeded();
     }
 
@@ -40,6 +72,14 @@ public class InGameTopSlider : MonoBehaviour
     {
         UnsubscribeHeroLevel();
         LocalizationSettings.SelectedLocaleChanged -= HandleLocaleChanged;
+    }
+
+    private void OnValidate()
+    {
+        bossTimerFillCatchUpSpeed = Mathf.Max(0.1f, bossTimerFillCatchUpSpeed);
+        bossTimerDangerPulseMinAlpha = Mathf.Clamp01(bossTimerDangerPulseMinAlpha);
+        bossTimeDangerThreshold = Mathf.Clamp01(bossTimeDangerThreshold);
+        bossTimeWarningThreshold = Mathf.Clamp01(bossTimeWarningThreshold);
     }
 
     public void ApplyStage(StageScript stage)
@@ -51,7 +91,46 @@ public class InGameTopSlider : MonoBehaviour
     {
         currentStage = stage;
         currentStageProfile = stageProfile;
+        HideBossTimer();
         RefreshStageName();
+    }
+
+    public void ShowBossTimer(float durationSeconds)
+    {
+        bossTimerDurationSeconds = Mathf.Max(0.01f, durationSeconds);
+        bossTimerRemainingSeconds = bossTimerDurationSeconds;
+        bossTimerIntroElapsedSeconds = 0f;
+        bossTimerVisualFill01 = 1f;
+        bossTimerActive = true;
+        SetBossTimerMode(true);
+        RefreshBossTimer();
+    }
+
+    public void UpdateBossTimer(float remainingSeconds, float durationSeconds)
+    {
+        bossTimerDurationSeconds = Mathf.Max(0.01f, durationSeconds);
+        bossTimerRemainingSeconds = Mathf.Clamp(remainingSeconds, 0f, bossTimerDurationSeconds);
+        bossTimerActive = true;
+        SetBossTimerMode(true);
+        RefreshBossTimer();
+    }
+
+    public void HideBossTimer()
+    {
+        if (!bossTimerActive)
+        {
+            SetBossTimerMode(false);
+            return;
+        }
+
+        bossTimerActive = false;
+        bossTimerRemainingSeconds = 0f;
+        bossTimerIntroElapsedSeconds = 0f;
+        bossTimerVisualFill01 = 1f;
+        SetBossTimerMode(false);
+        RefreshStageName();
+        RefreshHeroLevel();
+        RefreshTimer(true);
     }
 
     public void Refresh()
@@ -62,6 +141,13 @@ public class InGameTopSlider : MonoBehaviour
 
     private void RefreshAll()
     {
+        if (bossTimerActive)
+        {
+            RefreshBossTimer();
+            return;
+        }
+
+        SetBossTimerMode(false);
         RefreshStageName();
         RefreshHeroLevel();
         RefreshTimer(true);
@@ -69,6 +155,12 @@ public class InGameTopSlider : MonoBehaviour
 
     private void RefreshStageName()
     {
+        if (bossTimerActive)
+        {
+            RefreshBossTimer();
+            return;
+        }
+
         if (stage_Name == null)
         {
             return;
@@ -138,6 +230,12 @@ public class InGameTopSlider : MonoBehaviour
 
     private void RefreshTimerIfNeeded()
     {
+        if (bossTimerActive)
+        {
+            RefreshBossTimer();
+            return;
+        }
+
         CacheReferences();
 
         int totalSeconds = gameTimeManager != null ? gameTimeManager.ElapsedTotalSeconds : 0;
@@ -151,6 +249,12 @@ public class InGameTopSlider : MonoBehaviour
 
     private void RefreshTimer(bool force)
     {
+        if (bossTimerActive)
+        {
+            RefreshBossTimer();
+            return;
+        }
+
         int totalSeconds = gameTimeManager != null ? gameTimeManager.ElapsedTotalSeconds : 0;
         if (!force && totalSeconds == lastDisplayedSecond)
         {
@@ -172,7 +276,207 @@ public class InGameTopSlider : MonoBehaviour
 
     private void HandleLocaleChanged(UnityEngine.Localization.Locale locale)
     {
+        if (bossTimerActive)
+        {
+            return;
+        }
+
         RefreshStageName();
+    }
+
+    private void RefreshBossTimer()
+    {
+        SetBossTimerMode(true);
+        float remainingRatio = Mathf.Clamp01(bossTimerRemainingSeconds / bossTimerDurationSeconds);
+        float displayRatio = GetBossTimerDisplayRatio(remainingRatio);
+        Color presentationColor = GetBossTimerPresentationColor(remainingRatio);
+        float pulseAlpha = GetBossTimerPulseAlpha(remainingRatio);
+        Color pulsedColor = presentationColor;
+        pulsedColor.a *= pulseAlpha;
+
+        if (bossTime_Slider != null)
+        {
+            bossTime_Slider.minValue = 0f;
+            bossTime_Slider.maxValue = 1f;
+            bossTime_Slider.value = displayRatio;
+        }
+
+        if (bossTimeFillImage != null)
+        {
+            bossTimeFillImage.color = pulsedColor;
+        }
+
+        if (bossTimeRemainingText != null)
+        {
+            bossTimeRemainingText.text = FormatBossTimeRemaining(bossTimerRemainingSeconds);
+            bossTimeRemainingText.color = Color.white;
+        }
+    }
+
+    private static string FormatBossTimeRemaining(float remainingSeconds)
+    {
+        int totalCentiseconds = Mathf.Max(0, Mathf.CeilToInt(remainingSeconds * 100f));
+        int seconds = totalCentiseconds / 100;
+        int centiseconds = totalCentiseconds % 100;
+        return $"{seconds:00}:{centiseconds:00}";
+    }
+
+    private void SetBossTimerMode(bool active)
+    {
+        if (hasAppliedBossTimerMode && bossTimerModeApplied == active)
+        {
+            return;
+        }
+
+        hasAppliedBossTimerMode = true;
+        bossTimerModeApplied = active;
+        if (bossTime_Slider != null && bossTime_Slider.gameObject.activeSelf != active)
+        {
+            bossTime_Slider.gameObject.SetActive(active);
+        }
+
+        bool showNormalTimer = !active;
+        if (exp_Slider != null && exp_Slider.gameObject.activeSelf != showNormalTimer)
+        {
+            exp_Slider.gameObject.SetActive(showNormalTimer);
+        }
+
+        if (game_Timer != null && game_Timer.gameObject.activeSelf != showNormalTimer)
+        {
+            game_Timer.gameObject.SetActive(showNormalTimer);
+        }
+
+        if (active)
+        {
+            CacheBossTimerPresentationReferences();
+            if (bossTimeRemainingText != null)
+            {
+                bossTimeRemainingText.gameObject.SetActive(true);
+            }
+
+            HideBossTimePositiveDecorations();
+            return;
+        }
+
+        RestoreBossTimerColors();
+        if (bossTimeRemainingText != null)
+        {
+            bossTimeRemainingText.gameObject.SetActive(false);
+        }
+    }
+
+    private float GetBossTimerDisplayRatio(float remainingRatio)
+    {
+        if (bossTimerIntroSeconds > 0f && bossTimerIntroElapsedSeconds < bossTimerIntroSeconds)
+        {
+            bossTimerIntroElapsedSeconds += Time.unscaledDeltaTime;
+            float progress = Mathf.Clamp01(bossTimerIntroElapsedSeconds / bossTimerIntroSeconds);
+            float easedProgress = 1f - (1f - progress) * (1f - progress);
+            bossTimerVisualFill01 = Mathf.Lerp(1f, remainingRatio, easedProgress);
+            return bossTimerVisualFill01;
+        }
+
+        float catchUp = 1f - Mathf.Exp(-bossTimerFillCatchUpSpeed * Time.unscaledDeltaTime);
+        bossTimerVisualFill01 = Mathf.Lerp(bossTimerVisualFill01, remainingRatio, catchUp);
+        if (Mathf.Abs(bossTimerVisualFill01 - remainingRatio) <= 0.001f)
+        {
+            bossTimerVisualFill01 = remainingRatio;
+        }
+
+        return bossTimerVisualFill01;
+    }
+
+    private Color GetBossTimerPresentationColor(float remainingRatio)
+    {
+        float warningThreshold = Mathf.Clamp01(bossTimeWarningThreshold);
+        float dangerThreshold = Mathf.Min(Mathf.Clamp01(bossTimeDangerThreshold), warningThreshold);
+
+        if (remainingRatio <= dangerThreshold)
+        {
+            return bossTimeDangerColor;
+        }
+
+        if (remainingRatio <= warningThreshold)
+        {
+            float t = Mathf.InverseLerp(dangerThreshold, warningThreshold, remainingRatio);
+            return Color.Lerp(bossTimeDangerColor, bossTimeWarningColor, t);
+        }
+
+        float safeT = Mathf.InverseLerp(warningThreshold, 1f, remainingRatio);
+        return Color.Lerp(bossTimeWarningColor, bossTimeSafeColor, safeT);
+    }
+
+    private float GetBossTimerPulseAlpha(float remainingRatio)
+    {
+        if (remainingRatio > Mathf.Clamp01(bossTimeDangerThreshold) || bossTimerDangerPulseSpeed <= 0f)
+        {
+            return 1f;
+        }
+
+        float pulse01 = (Mathf.Sin(Time.unscaledTime * bossTimerDangerPulseSpeed) + 1f) * 0.5f;
+        return Mathf.Lerp(bossTimerDangerPulseMinAlpha, 1f, pulse01);
+    }
+
+    private void CacheBossTimerPresentationReferences()
+    {
+        if (bossTime_Slider == null)
+        {
+            return;
+        }
+
+        if (bossTimeFillImage == null && bossTime_Slider.fillRect != null)
+        {
+            bossTimeFillImage = bossTime_Slider.fillRect.GetComponent<Image>();
+        }
+
+        if (bossTimeFillImage != null && !hasBossTimeFillOriginalColor)
+        {
+            bossTimeFillOriginalColor = bossTimeFillImage.color;
+            hasBossTimeFillOriginalColor = true;
+        }
+    }
+
+    private void RestoreBossTimerColors()
+    {
+        if (bossTimeFillImage != null && hasBossTimeFillOriginalColor)
+        {
+            bossTimeFillImage.color = bossTimeFillOriginalColor;
+        }
+    }
+
+    private void HideBossTimePositiveDecorations()
+    {
+        if (bossTime_Slider == null)
+        {
+            return;
+        }
+
+        if (bossTime_Slider.handleRect != null)
+        {
+            bossTime_Slider.handleRect.gameObject.SetActive(false);
+        }
+
+        Transform[] children = bossTime_Slider.GetComponentsInChildren<Transform>(true);
+        for (int index = 0; index < children.Length; index++)
+        {
+            Transform child = children[index];
+            if (child == null || child == bossTime_Slider.transform)
+            {
+                continue;
+            }
+
+            string childName = child.name.ToLowerInvariant();
+            if (!childName.Contains("star") && !childName.Contains("spark") && !childName.Contains("particle"))
+            {
+                continue;
+            }
+
+            if (child.gameObject.activeSelf)
+            {
+                hiddenBossTimeDecorations.Add(child.gameObject);
+                child.gameObject.SetActive(false);
+            }
+        }
     }
 
     private void SubscribeHeroLevel()

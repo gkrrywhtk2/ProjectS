@@ -144,6 +144,7 @@ public interface IStageMonsterSpawnEvent
     int SpawnCount { get; }
     float SpawnDurationSeconds { get; }
     float HealthPlus { get; }
+    float BossTimeLimitSeconds { get; }
 }
 
 [System.Serializable]
@@ -155,6 +156,7 @@ public class StageWaveSpawnEvent : IStageMonsterSpawnEvent
     [SerializeField, Min(1)] private int spawnCount = 1;
     [SerializeField, Min(0f)] private float spawnDurationSeconds;
     [SerializeField, Min(0f)] private float healthPlus;
+    [SerializeField, Min(0f)] private float bossTimeLimitSeconds = 20f;
 
     public StageSpawnEventType EventType => eventType;
     public MonsterData MonsterData => monsterData;
@@ -162,6 +164,7 @@ public class StageWaveSpawnEvent : IStageMonsterSpawnEvent
     public int SpawnCount => Mathf.Max(1, spawnCount);
     public float SpawnDurationSeconds => Mathf.Max(0f, spawnDurationSeconds);
     public float HealthPlus => Mathf.Max(0f, healthPlus);
+    public float BossTimeLimitSeconds => Mathf.Max(0f, bossTimeLimitSeconds);
     public bool IsValid => monsterData != null;
 
     public bool ShouldTrigger(int currentWave, int triggeredCount)

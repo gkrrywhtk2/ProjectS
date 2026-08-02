@@ -10,9 +10,11 @@ public class MonsterManager : MonoBehaviour
     [SerializeField] private ResultManager resultManager;
     [SerializeField] private StageProgressManager stageProgressManager;
     [SerializeField] private Box_Health heroHealth;
+    [SerializeField] private InGameTopSlider inGameTopSlider;
     [SerializeField] private StageRuntimeBalanceSettings runtimeBalanceSettings;
     [SerializeField] private int defaultSpawnMonsterIndex;
     [SerializeField] private float autoSpawnInterval = 5f;
+    [SerializeField, Min(0f)] private float defaultBossTimeLimitSeconds = 20f;
     [SerializeField, HideInInspector, Min(0f)] private float minimumProfileSpawnInterval = 0.05f;
     [SerializeField, HideInInspector, Min(0f)] private float clearDelayAfterLastMonsterDeath = 1f;
 
@@ -23,6 +25,11 @@ public class MonsterManager : MonoBehaviour
     private int[] stageWaveEventTriggerCounts;
     private bool currentProfileClearHandled;
     private int lastWaveTableSpawnKey;
+    private readonly HashSet<Monster_Health> trackedBossHealths = new();
+    private Coroutine bossTimeLimitCoroutine;
+    private int activeBossTimerMonsterCount;
+    private float activeBossTimeLimitSeconds;
+    private float activeBossRemainingSeconds;
 
     public MonsterData[] MonsterDatas => monsterDatas;
     public StageSpawnProfile CurrentSpawnProfile => currentSpawnProfile;
@@ -48,6 +55,7 @@ public class MonsterManager : MonoBehaviour
 
         EnsureStageProgressManager();
         EnsureHeroHealth();
+        EnsureInGameTopSlider();
     }
 
     private void OnEnable()
@@ -88,6 +96,7 @@ public class MonsterManager : MonoBehaviour
         currentStartedWave = 0;
         currentProfileClearHandled = false;
         lastWaveTableSpawnKey = -1;
+        StopBossTimeLimit();
         InitializeStageWaveEventState(profile);
         NotifyWaveProgressChanged();
     }
@@ -328,23 +337,24 @@ public class MonsterManager : MonoBehaviour
                 yield return new WaitForSeconds(waitSeconds);
             }
 
-            SpawnMonsterEventMonster(spawnProfile, spawnEvent, eventElapsedSeconds + delay);
+            GameObject spawnedMonster = SpawnMonsterEventMonster(spawnProfile, spawnEvent, eventElapsedSeconds + delay);
+            RegisterBossMonsterForTimerIfNeeded(spawnEvent, spawnedMonster);
             previousDelay = delay;
         }
     }
 
-    private void SpawnMonsterEventMonster(
+    private GameObject SpawnMonsterEventMonster(
         StageSpawnProfile spawnProfile,
         IStageMonsterSpawnEvent spawnEvent,
         float elapsedSeconds)
     {
         if (monsterSpawner == null || spawnEvent.MonsterData == null)
         {
-            return;
+            return null;
         }
 
         float healthPlus = spawnProfile.GetMonsterHealthPlus(spawnEvent.MonsterData, elapsedSeconds) + spawnEvent.HealthPlus;
-        monsterSpawner.SpawnAtRandomScreenWidthPosition(spawnEvent.MonsterData, healthPlus);
+        return monsterSpawner.SpawnAtRandomScreenWidthPosition(spawnEvent.MonsterData, healthPlus);
     }
 
     private void TriggerStageWaveEvents(StageSpawnProfile spawnProfile, int waveNumber, float elapsedSeconds)
@@ -383,6 +393,136 @@ public class MonsterManager : MonoBehaviour
         }
 
         bossWarningRoot.Show(eventType);
+    }
+
+    private void RegisterBossMonsterForTimerIfNeeded(IStageMonsterSpawnEvent spawnEvent, GameObject spawnedMonster)
+    {
+        if (spawnEvent == null || spawnEvent.EventType != StageSpawnEventType.BossMonster || spawnedMonster == null)
+        {
+            return;
+        }
+
+        float timeLimitSeconds = GetBossTimeLimitSeconds(spawnEvent);
+        if (timeLimitSeconds <= 0f)
+        {
+            return;
+        }
+
+        Monster_Health bossHealth = spawnedMonster.GetComponentInChildren<Monster_Health>(true);
+        if (bossHealth != null && trackedBossHealths.Add(bossHealth))
+        {
+            bossHealth.Died -= HandleTrackedBossDied;
+            bossHealth.Died += HandleTrackedBossDied;
+            activeBossTimerMonsterCount++;
+        }
+        else if (bossHealth == null)
+        {
+            activeBossTimerMonsterCount = Mathf.Max(1, activeBossTimerMonsterCount);
+        }
+
+        if (bossTimeLimitCoroutine == null)
+        {
+            StartBossTimeLimit(timeLimitSeconds);
+        }
+    }
+
+    private float GetBossTimeLimitSeconds(IStageMonsterSpawnEvent spawnEvent)
+    {
+        float eventTimeLimitSeconds = spawnEvent != null ? spawnEvent.BossTimeLimitSeconds : 0f;
+        return eventTimeLimitSeconds > 0f
+            ? eventTimeLimitSeconds
+            : Mathf.Max(0f, defaultBossTimeLimitSeconds);
+    }
+
+    private void StartBossTimeLimit(float timeLimitSeconds)
+    {
+        EnsureInGameTopSlider();
+
+        activeBossTimeLimitSeconds = Mathf.Max(0.01f, timeLimitSeconds);
+        activeBossRemainingSeconds = activeBossTimeLimitSeconds;
+        inGameTopSlider?.ShowBossTimer(activeBossTimeLimitSeconds);
+
+        if (bossTimeLimitCoroutine != null)
+        {
+            StopCoroutine(bossTimeLimitCoroutine);
+        }
+
+        bossTimeLimitCoroutine = StartCoroutine(BossTimeLimitRoutine());
+    }
+
+    private IEnumerator BossTimeLimitRoutine()
+    {
+        while (activeBossRemainingSeconds > 0f)
+        {
+            if (gameStateManager != null && !gameStateManager.IsPlaying)
+            {
+                yield return null;
+                continue;
+            }
+
+            activeBossRemainingSeconds = Mathf.Max(0f, activeBossRemainingSeconds - Time.deltaTime);
+            inGameTopSlider?.UpdateBossTimer(activeBossRemainingSeconds, activeBossTimeLimitSeconds);
+
+            if (activeBossRemainingSeconds <= 0f)
+            {
+                bossTimeLimitCoroutine = null;
+                FailStageByBossTimeLimit();
+                yield break;
+            }
+
+            yield return null;
+        }
+
+        bossTimeLimitCoroutine = null;
+    }
+
+    private void FailStageByBossTimeLimit()
+    {
+        ClearBossTimeLimitState();
+        gameStateManager?.GameOver();
+    }
+
+    private void HandleTrackedBossDied(Monster_Health bossHealth)
+    {
+        if (bossHealth != null)
+        {
+            bossHealth.Died -= HandleTrackedBossDied;
+            trackedBossHealths.Remove(bossHealth);
+        }
+
+        activeBossTimerMonsterCount = Mathf.Max(0, activeBossTimerMonsterCount - 1);
+        if (activeBossTimerMonsterCount <= 0)
+        {
+            StopBossTimeLimit();
+        }
+    }
+
+    private void StopBossTimeLimit()
+    {
+        if (bossTimeLimitCoroutine != null)
+        {
+            StopCoroutine(bossTimeLimitCoroutine);
+            bossTimeLimitCoroutine = null;
+        }
+
+        ClearBossTimeLimitState();
+    }
+
+    private void ClearBossTimeLimitState()
+    {
+        foreach (Monster_Health bossHealth in trackedBossHealths)
+        {
+            if (bossHealth != null)
+            {
+                bossHealth.Died -= HandleTrackedBossDied;
+            }
+        }
+
+        trackedBossHealths.Clear();
+        activeBossTimerMonsterCount = 0;
+        activeBossTimeLimitSeconds = 0f;
+        activeBossRemainingSeconds = 0f;
+        inGameTopSlider?.HideBossTimer();
     }
 
     private bool HasUsableSpawnProfile()
@@ -541,6 +681,16 @@ public class MonsterManager : MonoBehaviour
         heroHealth = FindFirstObjectByType<Box_Health>();
     }
 
+    private void EnsureInGameTopSlider()
+    {
+        if (inGameTopSlider != null)
+        {
+            return;
+        }
+
+        inGameTopSlider = FindFirstObjectByType<InGameTopSlider>(FindObjectsInactive.Include);
+    }
+
     private void SpawnDefaultMonster()
     {
         MonsterData monsterData = GetMonsterData(defaultSpawnMonsterIndex);
@@ -560,11 +710,13 @@ public class MonsterManager : MonoBehaviour
         }
 
         StopAutoSpawn();
+        StopBossTimeLimit();
     }
 
     private void OnValidate()
     {
         autoSpawnInterval = Mathf.Max(0f, autoSpawnInterval);
+        defaultBossTimeLimitSeconds = Mathf.Max(0f, defaultBossTimeLimitSeconds);
         minimumProfileSpawnInterval = Mathf.Max(0f, minimumProfileSpawnInterval);
         clearDelayAfterLastMonsterDeath = Mathf.Max(0f, clearDelayAfterLastMonsterDeath);
     }
@@ -584,6 +736,7 @@ public class MonsterManager : MonoBehaviour
     private void OnDestroy()
     {
         StopAutoSpawn();
+        StopBossTimeLimit();
     }
 
     private void StopAutoSpawn()
@@ -606,6 +759,10 @@ public class MonsterManager : MonoBehaviour
         }
 
         StopAutoSpawn();
+        if (state == GameState.Ready || state == GameState.GameOver || state == GameState.Clear)
+        {
+            StopBossTimeLimit();
+        }
     }
 
     public MonsterData GetMonsterData(int index)

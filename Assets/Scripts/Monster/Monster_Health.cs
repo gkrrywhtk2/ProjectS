@@ -48,6 +48,8 @@ public class Monster_Health : MonoBehaviour, IDamageable
     public bool IsPoisoned => poisonCoroutine != null;
     public bool CanBeExecuted => canBeExecuted && !isDead;
     public bool CanTakeDamage => canTakeDamage && !isDead;
+    public event System.Action<Monster_Health> HealthChanged;
+    public event System.Action<Monster_Health> Died;
 
     private void Awake()
     {
@@ -89,6 +91,7 @@ public class Monster_Health : MonoBehaviour, IDamageable
         StopBurn();
         StopPoison();
         nowHealth = GetConfiguredMaxHealth();
+        NotifyHealthChanged();
     }
 
     public void SetMonsterData(MonsterData data, bool resetHealth = true, float baseHealthPlus = 0f)
@@ -103,6 +106,7 @@ public class Monster_Health : MonoBehaviour, IDamageable
         }
 
         nowHealth = Mathf.Clamp(nowHealth, 0f, GetConfiguredMaxHealth());
+        NotifyHealthChanged();
     }
 
     public void SetDamageable(bool value)
@@ -130,7 +134,12 @@ public class Monster_Health : MonoBehaviour, IDamageable
             return;
         }
 
+        float previousHealth = nowHealth;
         nowHealth = Mathf.Min(nowHealth + amount, MaxHealth);
+        if (!Mathf.Approximately(previousHealth, nowHealth))
+        {
+            NotifyHealthChanged();
+        }
     }
 
     public void ApplyBurn(int damagePerTick, float duration, float tickInterval)
@@ -181,6 +190,7 @@ public class Monster_Health : MonoBehaviour, IDamageable
         float previousHealth = nowHealth;
         nowHealth = Mathf.Max(0f, nowHealth - damage);
         float appliedDamage = Mathf.Max(0f, previousHealth - nowHealth);
+        NotifyHealthChanged();
 
         PlayHitFlash();
         ShowDamageText(damage, isCritical);
@@ -329,6 +339,7 @@ public class Monster_Health : MonoBehaviour, IDamageable
         }
 
         isDead = true;
+        Died?.Invoke(this);
         StopBurn();
         StopPoison();
         GiveExpReward();
@@ -497,5 +508,10 @@ public class Monster_Health : MonoBehaviour, IDamageable
     {
         CacheMonsterMovement();
         monsterMovement?.RemovePoisonSlow();
+    }
+
+    private void NotifyHealthChanged()
+    {
+        HealthChanged?.Invoke(this);
     }
 }

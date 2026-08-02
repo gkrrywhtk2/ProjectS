@@ -45,6 +45,7 @@ public class BossWarningRoot : MonoBehaviour
         }
 
         ApplyText(warningText);
+        ApplyElementAlphas();
         RestoreBgHeights();
         SetDecoVisible(true);
         SetVisible(true);
@@ -273,6 +274,19 @@ public class BossWarningRoot : MonoBehaviour
             {
                 text.text = warningText;
             }
+        }
+    }
+
+    private void ApplyElementAlphas()
+    {
+        if (elements == null)
+        {
+            return;
+        }
+
+        for (int index = 0; index < elements.Length; index++)
+        {
+            elements[index]?.ApplyImageAlphas();
         }
     }
 
