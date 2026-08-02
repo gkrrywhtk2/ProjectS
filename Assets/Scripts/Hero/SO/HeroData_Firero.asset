@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: HeroData_Firero
   m_EditorClassIdentifier: Assembly-CSharp::HeroData
   heroId: hero_firero
-  baseAttackPower: 200
-  attackSpeed: 100
-  criticalChance: 50
+  baseAttackPower: 150
+  attackSpeed: 110
+  criticalChance: 10
   criticalDamage: 150
   price: 3000
   rank: 3

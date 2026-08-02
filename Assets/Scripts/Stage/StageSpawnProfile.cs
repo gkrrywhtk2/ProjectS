@@ -65,21 +65,6 @@ public class StageSpawnProfile : ScriptableObject
 
     public bool HasWaveTableSpawns => waveSpawns != null && waveSpawns.Length > 0;
 
-    public float GetMonsterHealthPlus(MonsterData monsterData, float elapsedSeconds)
-    {
-        if (monsterData == null)
-        {
-            return baseMonsterHealthPlus;
-        }
-
-        int waveIndex = GetWaveIndex(elapsedSeconds);
-        float waveHealthPlus = monsterData.MaxHealth
-            * (monsterHealthIncreasePercentPerWave / 100f)
-            * waveIndex;
-
-        return baseMonsterHealthPlus + waveHealthPlus;
-    }
-
     public StageWaveSpawnEntry GetWaveSpawn(int waveIndex)
     {
         if (waveSpawns == null || waveIndex < 0 || waveIndex >= waveSpawns.Length)
@@ -88,12 +73,6 @@ public class StageSpawnProfile : ScriptableObject
         }
 
         return waveSpawns[waveIndex];
-    }
-
-    private int GetWaveIndex(float elapsedSeconds)
-    {
-        float clampedWaveDurationSeconds = Mathf.Max(1f, waveDurationSeconds);
-        return Mathf.Max(0, Mathf.FloorToInt(Mathf.Max(0f, elapsedSeconds) / clampedWaveDurationSeconds));
     }
 
     private void OnValidate()

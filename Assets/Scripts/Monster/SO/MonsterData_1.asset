@@ -27,11 +27,12 @@ MonoBehaviour:
   profileImage: {fileID: 3571680773333596369, guid: 4caf963cdc66740e1991dc1520976f15, type: 3}
   maxHealth: 100
   expReward: 18
+  healthBarType: 0
   moveSpeedGrade: 2
   attackPowerGrade: 1
   attackSpeedGrade: 1
-  attackType: 1
-  attackRangeDistance: 1.5
+  attackType: 0
+  attackRangeDistance: 0.5
   monsterBulletPrefab: {fileID: 6205782743941836306, guid: fab2e6064c2214e3c9137db68c4bdb0b, type: 3}
   monsterBulletSpeed: 5
   monsterBulletLifeTime: 3

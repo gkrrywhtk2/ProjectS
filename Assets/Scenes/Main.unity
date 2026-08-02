@@ -3906,10 +3906,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 605594b26d8ae4458a381f4c29faf9c1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BaseHeroStatus
-  baseAttackPower: 150
+  baseAttackPower: 130
   attackSpeed: 100
-  criticalChance: 50
-  criticalDamage: 110
+  criticalChance: 20
+  criticalDamage: 160
 --- !u!114 &54107886
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3922,10 +3922,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5012097c326b4adeb2623db8f07b9932, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HeroFinalStatus
-  attackPower: 150
+  attackPower: 130
   attackSpeed: 100
-  criticalChance: 50
-  criticalDamage: 110
+  criticalChance: 20
+  criticalDamage: 160
 --- !u!114 &54107887
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -16395,6 +16395,18 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 2160571113021243934, guid: 09b1940c0e1f44e6a8740db3f6bf2d27, type: 3}
+      propertyPath: m_Size.y
+      value: 1.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 2160571113021243934, guid: 09b1940c0e1f44e6a8740db3f6bf2d27, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: 8702383c0197840f2af48e1214940724, type: 3}
+    - target: {fileID: 2160571113021243934, guid: 09b1940c0e1f44e6a8740db3f6bf2d27, type: 3}
+      propertyPath: m_WasSpriteAssigned
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 2646066819891591214, guid: 09b1940c0e1f44e6a8740db3f6bf2d27, type: 3}
       propertyPath: m_LocalPosition.x
       value: -1.45
@@ -31109,6 +31121,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 5167202478649911526}
     m_Modifications:
+    - target: {fileID: 2725096968509416652, guid: 23daa449451104dfe9602a85590d6045, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0.0013427734
+      objectReference: {fileID: 0}
     - target: {fileID: 5061638427442196155, guid: 23daa449451104dfe9602a85590d6045, type: 3}
       propertyPath: m_Value
       value: 0.613
@@ -31211,7 +31227,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5061638427442196157, guid: 23daa449451104dfe9602a85590d6045, type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5061638427474650152, guid: 23daa449451104dfe9602a85590d6045, type: 3}
       propertyPath: m_IsActive
@@ -32848,7 +32864,7 @@ MonoBehaviour:
   - {fileID: 8919484260529707532, guid: 2c27f6103c8348844a3cc636de15052a, type: 3}
   - {fileID: 6073891735194678028, guid: 064c608c3a271334299e1fa22913842f, type: 3}
   initialPoolSize: 4
-  attackCoefficient: 80
+  attackCoefficient: 55
   canCritical: 1
   baseCooldown: 5
   baseFireCount: 1
@@ -64003,6 +64019,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Button_Round05_BtnIcon_White
       objectReference: {fileID: 0}
+    - target: {fileID: 4373582356494560239, guid: 4c0fcd7bc4b4d400bbd83374f150d5ae, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 4373582357990263560, guid: 4c0fcd7bc4b4d400bbd83374f150d5ae, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.8
@@ -81022,9 +81042,9 @@ MonoBehaviour:
   initialPoolSize: 6
   explosionInitialPoolSize: 6
   attackCoefficient: 210
-  explosionAttackCoefficient: 150
+  explosionAttackCoefficient: 180
   canCritical: 1
-  baseCooldown: 5.9
+  baseCooldown: 5.5
   baseFireCount: 1
   fireInterval: 0.3
   burnApplyChance: 0.5
@@ -81442,7 +81462,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 64
   waterArrowAttackFrequency: 10
-  waterArrowDamageMultiplier: 10
+  waterArrowDamageMultiplier: 1
   waterArrowPenetration: 99
   attackPowerBonusPercent: 0
   cooldownReductionPercent: 0
@@ -81828,7 +81848,7 @@ MonoBehaviour:
   ownerRoot: {fileID: 0}
   heroFinalStatus: {fileID: 54107886}
   initialPoolSize: 3
-  attackCoefficient: 35
+  attackCoefficient: 45
   canCritical: 1
   baseCooldown: 6
   baseFireCount: 1
@@ -85944,7 +85964,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5061638427442196157, guid: 23daa449451104dfe9602a85590d6045, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5061638427474650152, guid: 23daa449451104dfe9602a85590d6045, type: 3}
       propertyPath: m_IsActive
@@ -171375,7 +171395,7 @@ MonoBehaviour:
   gameSpeedSteps:
   - 1
   - 1.5
-  - 2
+  - 10
   inspectorGameSpeed: 1
   useInspectorGameSpeed: 0
   gameSpeedButton: {fileID: 670401912}

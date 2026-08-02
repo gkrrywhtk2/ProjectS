@@ -38,9 +38,8 @@ public class Monster_Health : MonoBehaviour, IDamageable
     private bool isDead;
     private bool isBurning;
     private bool canTakeDamage = true;
-    private float runtimeBaseHealthPlus;
 
-    public float MaxHealth => GetConfiguredMaxHealth();
+    public float MaxHealth => Mathf.Max(0f, maxHealth);
     public float CurrentHealth => nowHealth;
     public float HealthNormalized => MaxHealth > 0f ? nowHealth / MaxHealth : 0f;
     public bool IsDead => isDead;
@@ -59,12 +58,13 @@ public class Monster_Health : MonoBehaviour, IDamageable
 
         if (!resetHealthOnEnable)
         {
-            nowHealth = Mathf.Clamp(nowHealth, 0f, GetConfiguredMaxHealth());
+            nowHealth = Mathf.Clamp(nowHealth, 0f, MaxHealth);
         }
     }
 
     private void OnValidate()
     {
+        maxHealth = Mathf.Max(0f, maxHealth);
         expRewardDelay = Mathf.Max(0f, expRewardDelay);
         CacheDamageTextPivot();
         CacheMonsterVisual();
@@ -90,14 +90,14 @@ public class Monster_Health : MonoBehaviour, IDamageable
         isDead = false;
         StopBurn();
         StopPoison();
-        nowHealth = GetConfiguredMaxHealth();
+        nowHealth = MaxHealth;
         NotifyHealthChanged();
     }
 
-    public void SetMonsterData(MonsterData data, bool resetHealth = true, float baseHealthPlus = 0f)
+    public void Initialize(MonsterData data, float resolvedMaxHealth, bool resetHealth = true)
     {
         monsterData = data;
-        runtimeBaseHealthPlus = Mathf.Max(0f, baseHealthPlus);
+        maxHealth = Mathf.Max(0f, resolvedMaxHealth);
 
         if (resetHealth)
         {
@@ -105,8 +105,13 @@ public class Monster_Health : MonoBehaviour, IDamageable
             return;
         }
 
-        nowHealth = Mathf.Clamp(nowHealth, 0f, GetConfiguredMaxHealth());
+        nowHealth = Mathf.Clamp(nowHealth, 0f, MaxHealth);
         NotifyHealthChanged();
+    }
+
+    public void SetMonsterData(MonsterData data, bool resetHealth = true)
+    {
+        Initialize(data, data != null ? data.MaxHealth : maxHealth, resetHealth);
     }
 
     public void SetDamageable(bool value)
@@ -397,16 +402,6 @@ public class Monster_Health : MonoBehaviour, IDamageable
 
         cachedEffectRootObject = effectPooling.RootObject;
         return cachedEffectRootObject;
-    }
-
-    private float GetConfiguredMaxHealth()
-    {
-        if (monsterData != null)
-        {
-            return Mathf.Max(0f, monsterData.MaxHealth + runtimeBaseHealthPlus);
-        }
-
-        return Mathf.Max(0f, maxHealth + runtimeBaseHealthPlus);
     }
 
     private GameObject GetDeathEffectPrefab()

@@ -15,21 +15,22 @@ public class MonsterRuntime : MonoBehaviour
         CacheReferences();
     }
 
-    public void Initialize(MonsterData monsterData, float baseHealthPlus)
+    public void Initialize(MonsterSpawnRuntimeStats runtimeStats)
     {
-        if (monsterData == null)
+        if (!runtimeStats.IsValid)
         {
             return;
         }
 
         CacheReferences();
 
+        MonsterData monsterData = runtimeStats.MonsterData;
         MonsterData = monsterData;
         transform.localScale = monsterData.MonsterScale;
 
         if (monsterHealth != null)
         {
-            monsterHealth.SetMonsterData(monsterData, true, baseHealthPlus);
+            monsterHealth.Initialize(monsterData, runtimeStats.MaxHealth, true);
         }
 
         if (monsterVisual != null)

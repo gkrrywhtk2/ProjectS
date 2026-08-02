@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: HeroData_Opti
   m_EditorClassIdentifier: Assembly-CSharp::HeroData
   heroId: hero_opti
-  baseAttackPower: 200
-  attackSpeed: 100
-  criticalChance: 50
+  baseAttackPower: 120
+  attackSpeed: 120
+  criticalChance: 10
   criticalDamage: 150
   price: 1500
   rank: 1

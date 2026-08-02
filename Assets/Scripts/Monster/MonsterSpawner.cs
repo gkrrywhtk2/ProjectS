@@ -15,35 +15,35 @@ public class MonsterSpawner : MonoBehaviour
 
     public GameObject Spawn(MonsterData monsterData, Vector3 position)
     {
-        return Spawn(monsterData, position, Quaternion.identity, 0f);
+        return Spawn(MonsterSpawnRuntimeStats.FromMonsterData(monsterData), position, Quaternion.identity);
     }
 
     public GameObject SpawnAtRandomScreenWidthPosition(MonsterData monsterData)
     {
-        return SpawnAtRandomScreenWidthPosition(monsterData, 0f);
+        return SpawnAtRandomScreenWidthPosition(MonsterSpawnRuntimeStats.FromMonsterData(monsterData));
     }
 
-    public GameObject SpawnAtRandomScreenWidthPosition(MonsterData monsterData, float baseHealthPlus)
+    public GameObject SpawnAtRandomScreenWidthPosition(MonsterSpawnRuntimeStats runtimeStats)
     {
-        return Spawn(monsterData, GetRandomScreenWidthSpawnPosition(), Quaternion.identity, baseHealthPlus);
+        return Spawn(runtimeStats, GetRandomScreenWidthSpawnPosition(), Quaternion.identity);
     }
 
-    public GameObject SpawnAtRandomTopOffscreenPosition(MonsterData monsterData, float baseHealthPlus)
+    public GameObject SpawnAtRandomTopOffscreenPosition(MonsterSpawnRuntimeStats runtimeStats)
     {
         return Spawn(
-            monsterData,
+            runtimeStats,
             GetRandomTopOffscreenSpawnPosition(),
-            Quaternion.identity,
-            baseHealthPlus);
+            Quaternion.identity);
     }
 
     public GameObject Spawn(MonsterData monsterData, Vector3 position, Quaternion rotation)
     {
-        return Spawn(monsterData, position, rotation, 0f);
+        return Spawn(MonsterSpawnRuntimeStats.FromMonsterData(monsterData), position, rotation);
     }
 
-    public GameObject Spawn(MonsterData monsterData, Vector3 position, Quaternion rotation, float baseHealthPlus)
+    public GameObject Spawn(MonsterSpawnRuntimeStats runtimeStats, Vector3 position, Quaternion rotation)
     {
+        MonsterData monsterData = runtimeStats.MonsterData;
         if (monsterData == null)
         {
             Debug.LogError("[MonsterSpawner] MonsterData is missing.");
@@ -62,7 +62,7 @@ public class MonsterSpawner : MonoBehaviour
         spawnedTransform.SetParent(parent, false);
         spawnedTransform.SetPositionAndRotation(position, rotation);
         ApplyMonsterLayer(spawnedMonster);
-        ApplyMonsterData(spawnedMonster, monsterData, baseHealthPlus);
+        ApplyMonsterData(spawnedMonster, runtimeStats);
         spawnedMonster.SetActive(true);
         ArmDamageVisibilityGate(spawnedMonster);
         return spawnedMonster;
@@ -161,17 +161,18 @@ public class MonsterSpawner : MonoBehaviour
         return Instantiate(monsterPrefab, parent);
     }
 
-    private void ApplyMonsterData(GameObject monsterObject, MonsterData monsterData, float baseHealthPlus)
+    private void ApplyMonsterData(GameObject monsterObject, MonsterSpawnRuntimeStats runtimeStats)
     {
-        if (monsterObject == null || monsterData == null)
+        if (monsterObject == null || !runtimeStats.IsValid)
         {
             return;
         }
 
+        MonsterData monsterData = runtimeStats.MonsterData;
         MonsterRuntime monsterRuntime = monsterObject.GetComponentInChildren<MonsterRuntime>(true);
         if (monsterRuntime != null)
         {
-            monsterRuntime.Initialize(monsterData, baseHealthPlus);
+            monsterRuntime.Initialize(runtimeStats);
             return;
         }
 
@@ -180,7 +181,7 @@ public class MonsterSpawner : MonoBehaviour
         Monster_Health monsterHealth = monsterObject.GetComponentInChildren<Monster_Health>(true);
         if (monsterHealth != null)
         {
-            monsterHealth.SetMonsterData(monsterData, true, baseHealthPlus);
+            monsterHealth.Initialize(monsterData, runtimeStats.MaxHealth, true);
         }
 
         MonsterVisual monsterVisual = monsterObject.GetComponentInChildren<MonsterVisual>(true);

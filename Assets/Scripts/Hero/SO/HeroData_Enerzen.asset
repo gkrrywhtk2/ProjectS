@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: HeroData_Enerzen
   m_EditorClassIdentifier: Assembly-CSharp::HeroData
   heroId: hero_enerzen
-  baseAttackPower: 150
+  baseAttackPower: 130
   attackSpeed: 100
-  criticalChance: 50
-  criticalDamage: 110
+  criticalChance: 20
+  criticalDamage: 160
   price: 2000
   rank: 2
   RAC: {fileID: 9100000, guid: f9702ad1372f04b77b10a5e511948cba, type: 2}
