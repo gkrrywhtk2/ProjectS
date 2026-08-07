@@ -11787,6 +11787,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: CardFrame06_Group
       objectReference: {fileID: 0}
+    - target: {fileID: 625652079191170432, guid: e71aafd4405184578abdbd8c654f874f, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 625652079191170433, guid: e71aafd4405184578abdbd8c654f874f, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5

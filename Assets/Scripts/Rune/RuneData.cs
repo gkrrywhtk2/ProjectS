@@ -65,6 +65,9 @@ public class RuneData : ScriptableObject
     [Header("Effects")]
     [SerializeField] private List<RuneEffect> effects = new();
 
+    [Header("Combat Power")]
+    [SerializeField, Min(0)] private int combatPowerScore;
+
     [Header("Economy")]
     [SerializeField, Min(0)] private int sellPrice;
 
@@ -80,10 +83,12 @@ public class RuneData : ScriptableObject
     public Sprite Icon_512 => icon_512;
     public Sprite Icon_Ori => icon_Ori;
     public IReadOnlyList<RuneEffect> Effects => effects;
+    public int CombatPowerScore => Mathf.Max(0, combatPowerScore);
     public int SellPrice => sellPrice;
 
     void OnValidate()
     {
+        combatPowerScore = Mathf.Max(0, combatPowerScore);
         sellPrice = Mathf.Max(0, sellPrice);
 
         if (effects == null)

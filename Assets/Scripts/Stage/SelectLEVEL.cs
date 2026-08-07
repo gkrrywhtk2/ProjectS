@@ -43,6 +43,7 @@ public class SelectLEVEL : MonoBehaviour
     public Image label_inner;
     public TMP_Text defficultyLevel;
     public PlayButtonVisual playbuttonvisual;
+    public Image energyRoot;
 
     [Header("Difficulty Color Presets")]
     [SerializeField] private StageDifficultyColorPreset normalColorPreset = new StageDifficultyColorPreset();
@@ -355,6 +356,16 @@ public class SelectLEVEL : MonoBehaviour
         if (playbuttonvisual != null)
         {
             playbuttonvisual.Refresh(canStart);
+        }
+
+        SetEnergyRootActive(canStart);
+    }
+
+    void SetEnergyRootActive(bool isActive)
+    {
+        if (energyRoot != null && energyRoot.gameObject.activeSelf != isActive)
+        {
+            energyRoot.gameObject.SetActive(isActive);
         }
     }
 

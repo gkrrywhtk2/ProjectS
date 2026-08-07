@@ -3,6 +3,7 @@ using UnityEngine;
 public class PauseController : MonoBehaviour
 {
     [SerializeField] private GameStateManager gameStateManager;
+    [SerializeField] private GameRuntimeResetter runtimeResetter;
     [SerializeField] private GameObject pauseRoot;
     [SerializeField] private DamageCheck damageCheck;
     [SerializeField] private bool hidePauseRootOnAwake = true;
@@ -67,6 +68,21 @@ public class PauseController : MonoBehaviour
         SetPauseRootActive(false);
     }
 
+    public void ReturnToHomeFromConfirm()
+    {
+        CacheReferences();
+        SetPauseRootActive(false);
+
+        if (runtimeResetter != null)
+        {
+            runtimeResetter.ResetToLobby();
+        }
+        else
+        {
+            gameStateManager?.ReadyGame();
+        }
+    }
+
     private void SetPauseRootActive(bool isActive)
     {
         if (pauseRoot != null)
@@ -80,6 +96,11 @@ public class PauseController : MonoBehaviour
         if (gameStateManager == null)
         {
             gameStateManager = FindFirstObjectByType<GameStateManager>();
+        }
+
+        if (runtimeResetter == null)
+        {
+            runtimeResetter = FindFirstObjectByType<GameRuntimeResetter>();
         }
 
         if (damageCheck == null)

@@ -1,4 +1,6 @@
+using TMPro;
 using UnityEngine;
+using UnityEngine.Localization.Settings;
 using UnityEngine.UI;
 
 public class StageScript : MonoBehaviour
@@ -10,6 +12,8 @@ public class StageScript : MonoBehaviour
     [SerializeField] private Button rightButton;
     [SerializeField] private Button startButton;
     [SerializeField] private Button backButton;
+    public StageVisualUI[] stageVisuals;
+    public TMP_Text StageNameText;
 
     private StageManager stageManager;
     private int stageListIndex = -1;
@@ -20,10 +24,22 @@ public class StageScript : MonoBehaviour
     public int StageListIndex => stageListIndex;
     public string StageName => stageName;
     public StageSpawnProfile SpawnProfile => spawnProfile;
+    public int StageVisualCount => stageVisuals != null ? stageVisuals.Length : 0;
 
     protected virtual void Awake()
     {
         BindButtons();
+    }
+
+    private void OnEnable()
+    {
+        LocalizationSettings.SelectedLocaleChanged += HandleLocaleChanged;
+        RefreshStageName();
+    }
+
+    private void OnDisable()
+    {
+        LocalizationSettings.SelectedLocaleChanged -= HandleLocaleChanged;
     }
 
     public void Initialize(StageManager manager, int index)
@@ -31,6 +47,13 @@ public class StageScript : MonoBehaviour
         stageManager = manager;
         stageListIndex = index;
         BindButtons();
+        RefreshStageVisuals();
+    }
+
+    public void ApplyStageIndex(int index)
+    {
+        stageListIndex = Mathf.Max(0, index);
+        RefreshStageVisuals();
     }
 
     public void Show(bool canMoveLeft, bool canMoveRight)
@@ -41,6 +64,7 @@ public class StageScript : MonoBehaviour
     public void Show(bool canMoveLeft, bool canMoveRight, bool canStart)
     {
         gameObject.SetActive(true);
+        RefreshStageVisuals();
         SetNavigationButtons(canMoveLeft, canMoveRight);
         RefreshStartButton(canStart);
     }
@@ -173,6 +197,55 @@ public class StageScript : MonoBehaviour
         {
             playButtonVisual.Refresh(canStart);
         }
+    }
+
+    private void RefreshStageVisuals()
+    {
+        if (stageVisuals == null || stageVisuals.Length == 0)
+        {
+            return;
+        }
+
+        int activeIndex = Mathf.Clamp(stageListIndex, 0, stageVisuals.Length - 1);
+        for (int index = 0; index < stageVisuals.Length; index++)
+        {
+            StageVisualUI stageVisual = stageVisuals[index];
+            if (stageVisual != null)
+            {
+                stageVisual.gameObject.SetActive(index == activeIndex);
+            }
+        }
+
+        RefreshStageName();
+    }
+
+    private void RefreshStageName()
+    {
+        if (StageNameText == null)
+        {
+            return;
+        }
+
+        StageVisualUI stageVisual = GetCurrentStageVisual();
+        StageNameText.text = stageVisual != null
+            ? stageVisual.GetLocalizedStageName(stageName)
+            : stageName;
+    }
+
+    private StageVisualUI GetCurrentStageVisual()
+    {
+        if (stageVisuals == null || stageVisuals.Length == 0)
+        {
+            return null;
+        }
+
+        int activeIndex = Mathf.Clamp(stageListIndex, 0, stageVisuals.Length - 1);
+        return stageVisuals[activeIndex];
+    }
+
+    private void HandleLocaleChanged(UnityEngine.Localization.Locale locale)
+    {
+        RefreshStageName();
     }
 
     private bool TryGetStageManager()

@@ -96,20 +96,21 @@ public class SkillProgressManager : MonoBehaviour
         IEnumerable<SkillDefinitionSO> skillDefinitions,
         SkillManager skillManager)
     {
-        if (skillManager == null)
+        if (skillManager == null || skillDefinitions == null)
         {
             return;
         }
 
-        UserSkillCollectionData data = EnsureLoaded(skillDefinitions);
-        if (data == null || skillDefinitions == null)
+        List<SkillDefinitionSO> skillDefinitionSnapshot = new(skillDefinitions);
+        UserSkillCollectionData data = EnsureLoaded(skillDefinitionSnapshot);
+        if (data == null)
         {
             return;
         }
 
-        ResetPermanentEffects(skillDefinitions, skillManager);
+        ResetPermanentEffects(skillDefinitionSnapshot, skillManager);
 
-        foreach (SkillDefinitionSO skillDefinition in skillDefinitions)
+        foreach (SkillDefinitionSO skillDefinition in skillDefinitionSnapshot)
         {
             if (skillDefinition == null)
             {
@@ -123,8 +124,14 @@ public class SkillProgressManager : MonoBehaviour
             }
 
             ISkillRuntimeManager runtimeManager = FindRuntimeManager(skillManager, skillDefinition.SkillId);
+            IReadOnlyList<SkillMilestoneDefinition> milestones = skillDefinition.Milestones;
+            if (milestones == null)
+            {
+                continue;
+            }
 
-            foreach (SkillMilestoneDefinition milestone in skillDefinition.Milestones)
+            List<SkillMilestoneDefinition> milestoneSnapshot = new(milestones);
+            foreach (SkillMilestoneDefinition milestone in milestoneSnapshot)
             {
                 if (milestone == null || milestone.Effect == null)
                 {
@@ -167,7 +174,8 @@ public class SkillProgressManager : MonoBehaviour
             return null;
         }
 
-        foreach (SkillManager.RuntimeSkillSlot slot in skillManager.RuntimeSkillSlots)
+        List<SkillManager.RuntimeSkillSlot> runtimeSlotSnapshot = new(skillManager.RuntimeSkillSlots);
+        foreach (SkillManager.RuntimeSkillSlot slot in runtimeSlotSnapshot)
         {
             if (slot == null || slot.SkillId != skillId)
             {
