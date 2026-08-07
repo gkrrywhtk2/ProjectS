@@ -28,6 +28,11 @@ public class HeroHome_HeroCard : MonoBehaviour
     public TMP_Text price;
     [SerializeField, FormerlySerializedAs("badge")] private Image badgeImage;
     [SerializeField] private Sprite[] badgeIcons;
+
+    [Header("Badge Colors")]
+    [SerializeField] private Color normalBadgeColor = Color.white;
+    [SerializeField] private Color maxLevelBadgeColor = Color.yellow;
+
     public Image rankLabel_BgMask;
     public Image rankLabel_Glow;
     public static readonly Color[] DefaultRankLabelColorBgMask =
@@ -247,6 +252,10 @@ public class HeroHome_HeroCard : MonoBehaviour
         {
             badgeImage.sprite = icon;
         }
+
+        badgeImage.color = progressState == ProgressState.MaxLevel
+            ? maxLevelBadgeColor
+            : normalBadgeColor;
     }
 
     private Sprite GetBadgeIcon(int index)

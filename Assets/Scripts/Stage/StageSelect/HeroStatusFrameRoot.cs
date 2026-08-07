@@ -13,32 +13,29 @@ public class HeroStatusFrameRoot : MonoBehaviour
     [SerializeField] private HeroManager heroManager;
     [SerializeField] private HeroProgressManager heroProgressManager;
     [SerializeField] private RuneManager runeManager;
-    [SerializeField] private SkillManager skillManager;
-    [SerializeField] private SkillProgressManager skillProgressManager;
-    [SerializeField] private GlobalStat globalStat;
+    [SerializeField] private CPManager cpManager;
+    [SerializeField, HideInInspector] private SkillManager skillManager;
+    [SerializeField, HideInInspector] private SkillProgressManager skillProgressManager;
+    [SerializeField, HideInInspector] private GlobalStat globalStat;
     public Button leftButton;
     public Button rightButton;
 
     [Header("Progression")]
-    [SerializeField, Min(1)] private int maxHeroLevel = 10;
+    [SerializeField, Min(1)] private int maxHeroLevel = 20;
     [SerializeField, Min(1)] private int expPerLevel = 100;
 
     [Header("Combat Power")]
-    [SerializeField] private HeroCombatPowerFormulaSettings combatPowerFormula = new HeroCombatPowerFormulaSettings();
+    [SerializeField, HideInInspector] private HeroCombatPowerFormulaSettings combatPowerFormula = new HeroCombatPowerFormulaSettings();
 
     void OnEnable()
     {
         CacheReferences();
         BindNavigationButtons();
+        BindCPManager();
 
         if (runeManager != null)
         {
             runeManager.RuneEquipmentChanged += HandleRuneEquipmentChanged;
-        }
-
-        if (globalStat != null)
-        {
-            globalStat.StatusChanged += Refresh;
         }
 
         Refresh();
@@ -47,15 +44,11 @@ public class HeroStatusFrameRoot : MonoBehaviour
     void OnDisable()
     {
         UnbindNavigationButtons();
+        UnbindCPManager();
 
         if (runeManager != null)
         {
             runeManager.RuneEquipmentChanged -= HandleRuneEquipmentChanged;
-        }
-
-        if (globalStat != null)
-        {
-            globalStat.StatusChanged -= Refresh;
         }
     }
 
@@ -75,11 +68,10 @@ public class HeroStatusFrameRoot : MonoBehaviour
         }
 
         HeroProgressData heroProgressData = GetHeroProgress(heroDataCollection, selectedHeroData.HeroId);
-        IReadOnlyList<RuneData> equippedRunes = GetEquippedRunes(heroDataCollection, selectedHeroData.HeroId);
 
         RefreshHeroCard(selectedHeroData, heroProgressData);
         RefreshRuneSlots(selectedHeroData.HeroId, heroProgressData);
-        RefreshCombatPower(selectedHeroData, heroProgressData, equippedRunes);
+        RefreshCombatPower(selectedHeroData);
     }
 
     void RefreshHeroCard(HeroData heroData, HeroProgressData heroProgressData)
@@ -133,31 +125,23 @@ public class HeroStatusFrameRoot : MonoBehaviour
         }
     }
 
-    void RefreshCombatPower(HeroData heroData, HeroProgressData heroProgressData, IReadOnlyList<RuneData> equippedRunes)
+    void RefreshCombatPower()
+    {
+        HeroData selectedHeroData = heroManager != null ? heroManager.GetSelectedHeroData() : null;
+        RefreshCombatPower(selectedHeroData);
+    }
+
+    void RefreshCombatPower(HeroData heroData)
     {
         if (CP_Text == null)
         {
             return;
         }
 
-        IReadOnlyList<SkillDefinitionSO> skillDefinitions = skillManager != null
-            ? skillManager.GetSkillDefinitions()
-            : System.Array.Empty<SkillDefinitionSO>();
-
-        UserSkillCollectionData skillCollectionData = skillProgressManager != null
-            ? skillProgressManager.EnsureLoaded(skillDefinitions)
-            : null;
-
-        HeroCombatPowerBreakdown combatPower = HeroCombatPowerCalculator.Calculate(
-            heroData,
-            heroProgressData,
-            equippedRunes,
-            globalStat,
-            skillDefinitions,
-            skillCollectionData,
-            combatPowerFormula);
-
-        CP_Text.text = combatPower.TotalPower.ToString();
+        int combatPower = cpManager != null && heroData != null
+            ? cpManager.GetCombatPowerValue(heroData)
+            : 0;
+        CP_Text.text = combatPower.ToString();
     }
 
     void ShowPreviousHero()
@@ -303,17 +287,6 @@ public class HeroStatusFrameRoot : MonoBehaviour
         return heroProgressManager.GetProgress(heroDataCollection, heroId);
     }
 
-    IReadOnlyList<RuneData> GetEquippedRunes(HeroData[] heroDataCollection, string heroId)
-    {
-        if (runeManager == null || string.IsNullOrWhiteSpace(heroId))
-        {
-            return System.Array.Empty<RuneData>();
-        }
-
-        runeManager.EnsureHeroRuneData(heroDataCollection);
-        return runeManager.GetEquippedRunes(heroId);
-    }
-
     int GetMaxExp(HeroProgressData heroProgressData)
     {
         int level = heroProgressData != null ? Mathf.Max(1, heroProgressData.level) : 1;
@@ -338,6 +311,25 @@ public class HeroStatusFrameRoot : MonoBehaviour
             {
                 slot.Refresh(null, false);
             }
+        }
+    }
+
+    void BindCPManager()
+    {
+        if (cpManager == null)
+        {
+            return;
+        }
+
+        cpManager.CombatPowerChanged -= RefreshCombatPower;
+        cpManager.CombatPowerChanged += RefreshCombatPower;
+    }
+
+    void UnbindCPManager()
+    {
+        if (cpManager != null)
+        {
+            cpManager.CombatPowerChanged -= RefreshCombatPower;
         }
     }
 
@@ -409,6 +401,8 @@ public class HeroStatusFrameRoot : MonoBehaviour
 
     void CacheReferences()
     {
+        bool createdCPManager = false;
+
         if (heroManager == null)
         {
             heroManager = FindFirstObjectByType<HeroManager>();
@@ -424,19 +418,29 @@ public class HeroStatusFrameRoot : MonoBehaviour
             runeManager = FindFirstObjectByType<RuneManager>();
         }
 
-        if (skillManager == null)
+        if (cpManager == null)
         {
-            skillManager = FindFirstObjectByType<SkillManager>();
+            cpManager = FindFirstObjectByType<CPManager>(FindObjectsInactive.Include);
         }
 
-        if (skillProgressManager == null)
+        if (cpManager == null && heroManager != null)
         {
-            skillProgressManager = FindFirstObjectByType<SkillProgressManager>();
+            cpManager = heroManager.GetComponent<CPManager>();
+            if (cpManager == null)
+            {
+                cpManager = heroManager.gameObject.AddComponent<CPManager>();
+                createdCPManager = true;
+            }
         }
 
-        if (globalStat == null)
+        if (cpManager != null)
         {
-            globalStat = FindFirstObjectByType<GlobalStat>();
+            if (createdCPManager)
+            {
+                cpManager.SetFormulaSettings(combatPowerFormula);
+            }
+
+            cpManager.CacheReferences();
         }
     }
 }

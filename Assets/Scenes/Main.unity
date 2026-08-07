@@ -27849,7 +27849,7 @@ MonoBehaviour:
   skillManager: {fileID: 1708837826}
   currencyManager: {fileID: 1827672050}
   heroProgressManager: {fileID: 0}
-  maxHeroLevel: 10
+  maxHeroLevel: 20
   expPerLevel: 10
   debugExpAmount: 10
   normalUpgradeGoldBase: 100
@@ -66113,6 +66113,7 @@ Transform:
   - {fileID: 1827672049}
   - {fileID: 1979035083}
   - {fileID: 1071100671}
+  - {fileID: 1846241347}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1529055914
@@ -71913,7 +71914,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 934921abb0c70421685d5eaba8b7c955, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StageManager
-  stageRoot: {fileID: 0}
+  stageRoot: {fileID: 1457362452}
   stages:
   - {fileID: 0}
   - {fileID: 0}
@@ -80262,6 +80263,62 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c5eb0d246b1944d0abb9bbda591e96a5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RunePageInvenSlot
+--- !u!1 &1846241346
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1846241347}
+  - component: {fileID: 1846241348}
+  m_Layer: 0
+  m_Name: CPManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1846241347
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1846241346}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1525722497}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1846241348
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1846241346}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 369763d27bfd4f81bd8dab93ad816d04, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CPManager
+  heroManager: {fileID: 605444419}
+  heroProgressManager: {fileID: 0}
+  runeManager: {fileID: 1071100672}
+  skillManager: {fileID: 1708837826}
+  skillProgressManager: {fileID: 1708837827}
+  globalStat: {fileID: 605444422}
+  combatPowerFormula:
+    statPowerMultiplier: 1
+    includeRuneStatEffectsInStatPower: 0
+    runePowerMultiplier: 1
+    sharedSkillLevelPower: 1
+    sharedSkillMilestonePower: 0
 --- !u!1001 &1846692985
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -83398,6 +83455,7 @@ MonoBehaviour:
   heroManager: {fileID: 605444419}
   heroProgressManager: {fileID: 0}
   runeManager: {fileID: 1071100672}
+  cpManager: {fileID: 1846241348}
   skillManager: {fileID: 1708837826}
   skillProgressManager: {fileID: 1708837827}
   globalStat: {fileID: 605444422}

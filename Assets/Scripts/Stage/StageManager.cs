@@ -78,12 +78,18 @@ public class StageManager : MonoBehaviour
 
     public void ShowPreviousStage()
     {
-        ShowStage(currentStageIndex - 1);
+        if (TryGetAdjacentStageIndex(-1, out int stageIndex))
+        {
+            ShowStage(stageIndex);
+        }
     }
 
     public void ShowNextStage()
     {
-        ShowStage(currentStageIndex + 1);
+        if (TryGetAdjacentStageIndex(1, out int stageIndex))
+        {
+            ShowStage(stageIndex);
+        }
     }
 
     public void StartCurrentStage()
@@ -127,7 +133,9 @@ public class StageManager : MonoBehaviour
         currentStageIndex = stageIndex;
         currentStageLevel = 1;
         currentStageNumber = GetStageNumberByIndex(currentStageIndex);
-        currentStageProfile = ResolveProfileByLevel(currentStageLevel);
+        currentStageProfile = ResolveCurrentProfile();
+        currentStageLevel = currentStageProfile != null ? currentStageProfile.StageLevel : 1;
+        currentStageNumber = currentStageProfile != null ? currentStageProfile.StageNumber : currentStageNumber;
         if (currentStageProfile == null)
         {
             Debug.LogWarning($"[StageManager] Stage {currentStageNumber}-{currentStageLevel} profile is missing. Level select will not open.", this);
@@ -206,6 +214,8 @@ public class StageManager : MonoBehaviour
         currentStageNumber = currentStageProfile.StageNumber;
         currentStageLevel = currentStageProfile.StageLevel;
         SetLevelSelectActive(false);
+        StageScript stageScript = GetStageScriptByIndex(currentStageIndex);
+        stageScript?.ApplyStageIndex(currentStageIndex);
 
         if (gameStartSetupManager == null)
         {
@@ -217,7 +227,7 @@ public class StageManager : MonoBehaviour
             gameStartSetupManager = gameObject.AddComponent<GameStartSetupManager>();
         }
 
-        gameStartSetupManager.PrepareAndStartStage(GetStageScriptByIndex(currentStageIndex), currentStageProfile);
+        gameStartSetupManager.PrepareAndStartStage(stageScript, currentStageProfile);
     }
 
     public void StartStageById(int stageId)
@@ -257,6 +267,12 @@ public class StageManager : MonoBehaviour
 
             root.ApplyStageIndex(currentStageIndex);
             root.Show(CanMoveLeft(), CanMoveRight(), CanStartCurrentStage());
+            return;
+        }
+
+        if (stages == null)
+        {
+            Debug.LogWarning("[StageManager] Stage array is missing.", this);
             return;
         }
 
@@ -539,12 +555,12 @@ public class StageManager : MonoBehaviour
 
     bool CanMoveLeft()
     {
-        return currentStageIndex > 0;
+        return TryGetAdjacentStageIndex(-1, out _);
     }
 
     bool CanMoveRight()
     {
-        return currentStageIndex < GetStageCount() - 1;
+        return TryGetAdjacentStageIndex(1, out _);
     }
 
     bool CanStartCurrentStage()
@@ -554,7 +570,19 @@ public class StageManager : MonoBehaviour
 
     bool IsValidStageIndex(int stageIndex)
     {
-        return stageIndex >= 0 && stageIndex < GetStageCount();
+        if (stageIndex < 0)
+        {
+            return false;
+        }
+
+        if (IsSingleRootStageMode())
+        {
+            return stageIndex < GetStageCount();
+        }
+
+        return stages != null
+            && stageIndex < stages.Length
+            && stages[stageIndex] != null;
     }
 
     bool TryFindStageIndexById(int stageId, out int stageIndex)
@@ -582,12 +610,22 @@ public class StageManager : MonoBehaviour
             return false;
         }
 
-        return CountAssignedStages() <= 1;
+        return stageRoot.StageVisualCount > 0 || CountAssignedStages() <= 1;
     }
 
     int GetStageCount()
     {
-        int count = Mathf.Max(CountAssignedStages(), GetProfileGroupCount());
+        if (IsSingleRootStageMode())
+        {
+            return GetSingleRootStageCount();
+        }
+
+        return stages != null ? stages.Length : 0;
+    }
+
+    int GetSingleRootStageCount()
+    {
+        int count = GetProfileGroupCount();
         StageScript root = GetStageRoot();
         if (root != null)
         {
@@ -644,6 +682,11 @@ public class StageManager : MonoBehaviour
 
     StageScript GetStageScriptByIndex(int stageIndex)
     {
+        if (IsSingleRootStageMode())
+        {
+            return GetStageRoot();
+        }
+
         if (stages != null
             && stageIndex >= 0
             && stageIndex < stages.Length
@@ -653,6 +696,29 @@ public class StageManager : MonoBehaviour
         }
 
         return GetStageRoot();
+    }
+
+    bool TryGetAdjacentStageIndex(int direction, out int stageIndex)
+    {
+        stageIndex = -1;
+        if (direction == 0 || currentStageIndex < 0)
+        {
+            return false;
+        }
+
+        int stageCount = GetStageCount();
+        for (int index = currentStageIndex + direction;
+             index >= 0 && index < stageCount;
+             index += direction)
+        {
+            if (IsValidStageIndex(index))
+            {
+                stageIndex = index;
+                return true;
+            }
+        }
+
+        return false;
     }
 
     StageScript GetStageRoot()
@@ -670,16 +736,47 @@ public class StageManager : MonoBehaviour
 
         if (stages != null)
         {
+            StageScript onlyAssignedStage = null;
             foreach (StageScript stage in stages)
             {
                 if (stage != null)
                 {
-                    stageRoot = stage;
-                    return;
+                    if (onlyAssignedStage != null)
+                    {
+                        onlyAssignedStage = null;
+                        break;
+                    }
+
+                    onlyAssignedStage = stage;
                 }
+            }
+
+            if (onlyAssignedStage != null)
+            {
+                stageRoot = onlyAssignedStage;
+                return;
             }
         }
 
-        stageRoot = FindFirstObjectByType<StageScript>(FindObjectsInactive.Include);
+        StageScript[] foundStages = FindObjectsByType<StageScript>(
+            FindObjectsInactive.Include,
+            FindObjectsSortMode.None);
+        StageScript visualRoot = null;
+        foreach (StageScript stage in foundStages)
+        {
+            if (stage == null || stage.StageVisualCount <= 0)
+            {
+                continue;
+            }
+
+            if (visualRoot != null)
+            {
+                return;
+            }
+
+            visualRoot = stage;
+        }
+
+        stageRoot = visualRoot;
     }
 }
