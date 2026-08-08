@@ -81,7 +81,7 @@ public class EnhancementCircleRuntimeManager : MonoBehaviour, ISkillRuntimeManag
     {
         if (!isActive)
         {
-            EndBuff();
+            EndBuff(false);
             return;
         }
 
@@ -90,7 +90,11 @@ public class EnhancementCircleRuntimeManager : MonoBehaviour, ISkillRuntimeManag
             return;
         }
 
-        UpdateBuffTimer(Time.deltaTime);
+        if (isBuffActive)
+        {
+            UpdateBuffTimer(Time.deltaTime);
+            return;
+        }
 
         cooldownTimer -= Time.deltaTime;
         if (cooldownTimer > 0f)
@@ -98,9 +102,7 @@ public class EnhancementCircleRuntimeManager : MonoBehaviour, ISkillRuntimeManag
             return;
         }
 
-        float nextCooldown = FinalCooldown;
         ActivateBuff();
-        cooldownTimer = nextCooldown;
     }
 
     public void SetActive(bool value)
@@ -109,7 +111,7 @@ public class EnhancementCircleRuntimeManager : MonoBehaviour, ISkillRuntimeManag
         if (!isActive)
         {
             cooldownTimer = 0f;
-            EndBuff();
+            EndBuff(false);
         }
     }
 
@@ -277,7 +279,7 @@ public class EnhancementCircleRuntimeManager : MonoBehaviour, ISkillRuntimeManag
         activeTimer -= deltaTime;
         if (activeTimer <= 0f)
         {
-            EndBuff();
+            EndBuff(true);
         }
     }
 
@@ -307,7 +309,7 @@ public class EnhancementCircleRuntimeManager : MonoBehaviour, ISkillRuntimeManag
         }
     }
 
-    void EndBuff()
+    void EndBuff(bool startCooldown)
     {
         if (!isBuffActive)
         {
@@ -327,6 +329,11 @@ public class EnhancementCircleRuntimeManager : MonoBehaviour, ISkillRuntimeManag
         if (activeCircle != null)
         {
             activeCircle.ShrinkAndDeactivate(endVisualShrinkDuration);
+        }
+
+        if (startCooldown)
+        {
+            cooldownTimer = FinalCooldown;
         }
     }
 
@@ -456,7 +463,7 @@ public class EnhancementCircleRuntimeManager : MonoBehaviour, ISkillRuntimeManag
 
     void OnDisable()
     {
-        EndBuff();
+        EndBuff(false);
     }
 
     void OnValidate()

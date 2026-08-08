@@ -204,9 +204,9 @@ public class HeroStatController : MonoBehaviour
         float baseCriticalDamage = baseHeroStatus.CriticalDamage + (globalStat != null ? globalStat.CriticalDamage : 0f);
 
         float finalAttackPower = ApplyModifier(baseAttackPower, attackPowerFlat, attackPowerPercent);
-        float finalAttackSpeed = ApplyModifier(baseAttackSpeed, attackSpeedFlat, attackSpeedPercent);
+        float finalAttackSpeed = ApplyAttackSpeedModifier(baseAttackSpeed, attackSpeedFlat, attackSpeedPercent);
         float finalCriticalChance = ApplyModifier(baseCriticalChance, criticalChanceFlat, criticalChancePercent);
-        float finalCriticalDamage = ApplyModifier(baseCriticalDamage, criticalDamageFlat, criticalDamagePercent);
+        float finalCriticalDamage = ApplyCriticalDamageModifier(baseCriticalDamage, criticalDamageFlat, criticalDamagePercent);
 
         heroFinalStatus.ApplyStats(
             finalAttackPower,
@@ -374,6 +374,18 @@ public class HeroStatController : MonoBehaviour
     {
         float adjustedValue = baseValue + flatValue;
         return adjustedValue * (1f + (percentValue / 100f));
+    }
+
+    private static float ApplyAttackSpeedModifier(float baseValue, float flatValue, float percentValue)
+    {
+        // Attack speed is stored as a percent stat, so percent bonuses add percentage points.
+        return baseValue + flatValue + percentValue;
+    }
+
+    private static float ApplyCriticalDamageModifier(float baseValue, float flatValue, float percentValue)
+    {
+        // Critical damage is stored as a percent stat, so percent bonuses add percentage points.
+        return baseValue + flatValue + percentValue;
     }
 
     private void NotifyLoadingFlag()

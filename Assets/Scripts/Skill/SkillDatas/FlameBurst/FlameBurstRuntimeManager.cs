@@ -253,6 +253,7 @@ public class FlameBurstRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISk
             }
         }
 
+        yield return new WaitForSeconds(activeDuration);
         cooldownTimer = FinalCooldown;
         burstRoutine = null;
     }

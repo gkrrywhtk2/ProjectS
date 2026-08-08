@@ -45,10 +45,12 @@ public class TornadoRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkill
     [SerializeField] private float permanentCriticalDamageBonusPercent;
 
     float cooldownTimer;
+    float activeTimer;
+    bool isSkillRunning;
 
     public int SkillId => skillId;
     public bool IsActive => isActive;
-    public bool IsSkillRunning => false;
+    public bool IsSkillRunning => isSkillRunning;
     public float CooldownDuration => FinalCooldown;
     public float CooldownRemaining => Mathf.Max(0f, cooldownTimer);
     public TornadoTraitDatabase TraitDatabase => traitDatabase;
@@ -93,14 +95,19 @@ public class TornadoRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkill
             return;
         }
 
+        if (isSkillRunning)
+        {
+            UpdateActiveTimer(Time.deltaTime);
+            return;
+        }
+
         cooldownTimer -= Time.deltaTime;
         if (cooldownTimer > 0f)
         {
             return;
         }
 
-        Fire();
-        cooldownTimer = FinalCooldown;
+        StartActiveDuration(Fire());
     }
 
     bool CanRun()
@@ -114,6 +121,8 @@ public class TornadoRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkill
         if (!isActive)
         {
             cooldownTimer = 0f;
+            activeTimer = 0f;
+            isSkillRunning = false;
         }
     }
 
@@ -178,6 +187,8 @@ public class TornadoRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkill
         lifeTimeBonus = 0f;
         rangeBonusPercent = 0f;
         cooldownTimer = 0f;
+        activeTimer = 0f;
+        isSkillRunning = false;
     }
 
     public bool TryGetSkillStatValue(SkillStatType statType, out SkillStatValueData valueData)
@@ -258,13 +269,14 @@ public class TornadoRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkill
         permanentCriticalDamageBonusPercent += percent;
     }
 
-    void Fire()
+    float Fire()
     {
         Transform fireTransform = muzzle != null ? muzzle : transform;
         Transform tornadoOwnerRoot = ownerRoot != null ? ownerRoot : fireTransform.root;
         Vector2 baseDirection = fireTransform.up;
         Vector3 spawnPosition = fireTransform.position + Vector3.up * spawnYOffset;
         int fireCount = FinalFireCount;
+        float activeDuration = FinalLifeTime;
 
         DamageContext damageContext = DamageCalculator.Build(
             skillId,
@@ -295,8 +307,33 @@ public class TornadoRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkill
                 spreadDirection,
                 tornadoOwnerRoot);
 
-            bulletsPolling.SpawnTornado(initialPoolSize, spawnContext);
+            Tornado tornado = bulletsPolling.SpawnTornado(initialPoolSize, spawnContext);
+            if (tornado != null)
+            {
+                activeDuration = Mathf.Max(activeDuration, tornado.ExpectedTotalDuration);
+            }
         }
+
+        return activeDuration;
+    }
+
+    void StartActiveDuration(float duration)
+    {
+        activeTimer = Mathf.Max(0.1f, duration);
+        isSkillRunning = true;
+    }
+
+    void UpdateActiveTimer(float deltaTime)
+    {
+        activeTimer -= deltaTime;
+        if (activeTimer > 0f)
+        {
+            return;
+        }
+
+        activeTimer = 0f;
+        isSkillRunning = false;
+        cooldownTimer = FinalCooldown;
     }
 
     Vector2 GetSpreadDirection(Vector2 baseDirection, int projectileIndex, int totalProjectileCount)

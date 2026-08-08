@@ -31,5 +31,30 @@ MonoBehaviour:
     m_Key: rune.1011.description
     m_Metadata:
       m_Items: []
+  - m_Id: 64000000000005
+    m_Key: rune.1021.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64000000000006
+    m_Key: rune.1021.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64000000000007
+    m_Key: rune.1031.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64000000000008
+    m_Key: rune.1031.description
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
+  m_KeyGenerator:
+    rid: 5063880153127977076
+  references:
+    version: 2
+    RefIds:
+    - rid: 5063880153127977076
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1786170613605

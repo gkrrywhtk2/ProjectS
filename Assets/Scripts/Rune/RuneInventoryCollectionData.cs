@@ -20,3 +20,9 @@ public class OwnedRuneData
     public string ownedRuneId;
     public RuneData runeData;
 }
+
+public class RuneInventoryStackData
+{
+    public OwnedRuneData representativeRune;
+    public int count;
+}

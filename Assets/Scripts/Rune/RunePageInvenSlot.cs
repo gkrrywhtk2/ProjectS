@@ -1,4 +1,5 @@
 using System;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -12,10 +13,12 @@ public class RunePageInvenSlot : MonoBehaviour
     public Color unLockColor;
     public Image backGroundImage;
     public Button button;
+    public TMP_Text count_Text;
 
     Action<RunePageInvenSlot> clicked;
 
     public OwnedRuneData OwnedRuneData { get; private set; }
+    public int RuneCount { get; private set; }
     public bool IsUnlocked { get; private set; }
     public bool HasRune => IsUnlocked && OwnedRuneData != null && OwnedRuneData.runeData != null;
 
@@ -26,7 +29,13 @@ public class RunePageInvenSlot : MonoBehaviour
 
     public void Refresh(OwnedRuneData ownedRuneData, bool isUnlocked, bool isFocused, Action<RunePageInvenSlot> onClicked)
     {
+        Refresh(ownedRuneData, 1, isUnlocked, isFocused, onClicked);
+    }
+
+    public void Refresh(OwnedRuneData ownedRuneData, int runeCount, bool isUnlocked, bool isFocused, Action<RunePageInvenSlot> onClicked)
+    {
         OwnedRuneData = ownedRuneData;
+        RuneCount = Mathf.Max(0, runeCount);
         IsUnlocked = isUnlocked;
         clicked = onClicked;
 
@@ -54,6 +63,12 @@ public class RunePageInvenSlot : MonoBehaviour
         if (icon_Foucus != null)
         {
             icon_Foucus.gameObject.SetActive(isUnlocked && isFocused);
+        }
+
+        if (count_Text != null)
+        {
+            count_Text.gameObject.SetActive(hasRune);
+            count_Text.text = hasRune ? RuneCount.ToString() : string.Empty;
         }
 
         BindButton(hasRune);

@@ -216,7 +216,7 @@ public class RuneFusionPage : MonoBehaviour
         }
 
         runeManager.SortInventoryByEffectType();
-        List<OwnedRuneData> visibleRunes = BuildVisibleInventoryRunes();
+        List<RuneInventoryStackData> visibleRuneStacks = BuildVisibleInventoryRuneStacks();
 
         for (int index = 0; index < runePageInvenSlots.Length; index++)
         {
@@ -227,46 +227,36 @@ public class RuneFusionPage : MonoBehaviour
             }
 
             slot.slotIndex = index;
-            OwnedRuneData ownedRuneData = index < visibleRunes.Count ? visibleRunes[index] : null;
-            slot.Refresh(ownedRuneData, true, false, HandleInventorySlotClicked);
+            RuneInventoryStackData stack = index < visibleRuneStacks.Count ? visibleRuneStacks[index] : null;
+            OwnedRuneData ownedRuneData = stack != null ? stack.representativeRune : null;
+            int runeCount = stack != null ? stack.count : 0;
+            slot.Refresh(ownedRuneData, runeCount, true, false, HandleInventorySlotClicked);
         }
     }
 
-    List<OwnedRuneData> BuildVisibleInventoryRunes()
+    List<RuneInventoryStackData> BuildVisibleInventoryRuneStacks()
     {
-        List<OwnedRuneData> visibleRunes = new();
         if (runeManager == null)
         {
-            return visibleRunes;
+            return new List<RuneInventoryStackData>();
         }
 
-        for (int index = 0; index < RuneManager.MaxRuneInventorySlotCount; index++)
+        return runeManager.GetInventoryRuneStacks(ownedRuneData =>
         {
-            OwnedRuneData ownedRuneData = runeManager.GetInventoryRuneAt(index);
             if (ownedRuneData == null || ownedRuneData.runeData == null)
             {
-                continue;
+                return false;
             }
 
             if (mode == FusionMode.WaitingTarget)
             {
-                if (runeManager.CanUseAsFusionTarget(ownedRuneData))
-                {
-                    visibleRunes.Add(ownedRuneData);
-                }
-
-                continue;
+                return runeManager.CanUseAsFusionTarget(ownedRuneData);
             }
 
-            if (targetRune != null
+            return targetRune != null
                 && !IsSelectedRune(ownedRuneData.ownedRuneId)
-                && runeManager.CanUseAsFusionIngredient(targetRune.runeData, ownedRuneData))
-            {
-                visibleRunes.Add(ownedRuneData);
-            }
-        }
-
-        return visibleRunes;
+                && runeManager.CanUseAsFusionIngredient(targetRune.runeData, ownedRuneData);
+        });
     }
 
     void HandleInventorySlotClicked(RunePageInvenSlot slot)

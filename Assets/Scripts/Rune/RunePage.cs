@@ -217,8 +217,8 @@ public class RunePage : MonoBehaviour
             ApplyCurrentInventorySort();
             RefreshSortButtonText();
 
-            int count = Mathf.Min(runePageInvenSlots.Length, RuneManager.MaxRuneInventorySlotCount);
-            for (int index = 0; index < count; index++)
+            List<RuneInventoryStackData> visibleRuneStacks = runeManager.GetInventoryRuneStacks();
+            for (int index = 0; index < runePageInvenSlots.Length; index++)
             {
                 RunePageInvenSlot slot = runePageInvenSlots[index];
                 if (slot == null)
@@ -227,8 +227,10 @@ public class RunePage : MonoBehaviour
                 }
 
                 slot.slotIndex = index;
-                OwnedRuneData ownedRuneData = runeManager.GetInventoryRuneAt(index);
-                slot.Refresh(ownedRuneData, true, false, OpenRuneInfoForInventorySlot);
+                RuneInventoryStackData stack = index < visibleRuneStacks.Count ? visibleRuneStacks[index] : null;
+                OwnedRuneData ownedRuneData = stack != null ? stack.representativeRune : null;
+                int runeCount = stack != null ? stack.count : 0;
+                slot.Refresh(ownedRuneData, runeCount, true, false, OpenRuneInfoForInventorySlot);
             }
         }
         finally

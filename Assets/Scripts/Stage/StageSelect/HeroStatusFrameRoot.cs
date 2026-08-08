@@ -19,6 +19,7 @@ public class HeroStatusFrameRoot : MonoBehaviour
     [SerializeField, HideInInspector] private GlobalStat globalStat;
     public Button leftButton;
     public Button rightButton;
+    public RuneInfo_HeroDetail runeInfo;
 
     [Header("Progression")]
     [SerializeField, Min(1)] private int maxHeroLevel = 20;
@@ -26,6 +27,9 @@ public class HeroStatusFrameRoot : MonoBehaviour
 
     [Header("Combat Power")]
     [SerializeField, HideInInspector] private HeroCombatPowerFormulaSettings combatPowerFormula = new HeroCombatPowerFormulaSettings();
+
+    string displayedHeroId;
+    int selectedRuneInfoSlotIndex = -1;
 
     void OnEnable()
     {
@@ -38,6 +42,7 @@ public class HeroStatusFrameRoot : MonoBehaviour
             runeManager.RuneEquipmentChanged += HandleRuneEquipmentChanged;
         }
 
+        HideRuneInfo();
         Refresh();
     }
 
@@ -68,6 +73,11 @@ public class HeroStatusFrameRoot : MonoBehaviour
         }
 
         HeroProgressData heroProgressData = GetHeroProgress(heroDataCollection, selectedHeroData.HeroId);
+        if (!string.Equals(displayedHeroId, selectedHeroData.HeroId, System.StringComparison.Ordinal))
+        {
+            displayedHeroId = selectedHeroData.HeroId;
+            HideRuneInfo();
+        }
 
         RefreshHeroCard(selectedHeroData, heroProgressData);
         RefreshRuneSlots(selectedHeroData.HeroId, heroProgressData);
@@ -112,7 +122,8 @@ public class HeroStatusFrameRoot : MonoBehaviour
                 ? runeManager.GetEquippedRune(heroId, slotIndex)
                 : null;
 
-            slot.Refresh(equippedRune, isUnlocked);
+            slot.Refresh(equippedRune, isUnlocked, OpenRuneInfo);
+            RefreshVisibleRuneInfo(slotIndex, equippedRune, isUnlocked);
         }
 
         for (int slotIndex = count; slotIndex < runeSlot_Heros.Length; slotIndex++)
@@ -122,6 +133,11 @@ public class HeroStatusFrameRoot : MonoBehaviour
             {
                 slot.Refresh(null, false);
             }
+        }
+
+        if (selectedRuneInfoSlotIndex >= count)
+        {
+            HideRuneInfo();
         }
     }
 
@@ -295,6 +311,9 @@ public class HeroStatusFrameRoot : MonoBehaviour
 
     void Clear()
     {
+        displayedHeroId = null;
+        HideRuneInfo();
+
         if (CP_Text != null)
         {
             CP_Text.text = "0";
@@ -311,6 +330,53 @@ public class HeroStatusFrameRoot : MonoBehaviour
             {
                 slot.Refresh(null, false);
             }
+        }
+    }
+
+    public void OpenRuneInfo(RuneSlot_Heros slot)
+    {
+        if (slot == null || !slot.HasRune || runeInfo == null)
+        {
+            return;
+        }
+
+        selectedRuneInfoSlotIndex = slot.slotIndex;
+        if (!runeInfo.gameObject.activeSelf)
+        {
+            runeInfo.gameObject.SetActive(true);
+        }
+
+        runeInfo.Refresh(slot.EquippedRune);
+    }
+
+    public void HideRuneInfo()
+    {
+        selectedRuneInfoSlotIndex = -1;
+        if (runeInfo == null)
+        {
+            return;
+        }
+
+        runeInfo.Refresh(null);
+        runeInfo.gameObject.SetActive(false);
+    }
+
+    void RefreshVisibleRuneInfo(int slotIndex, RuneData equippedRune, bool isUnlocked)
+    {
+        if (slotIndex != selectedRuneInfoSlotIndex)
+        {
+            return;
+        }
+
+        if (!isUnlocked || equippedRune == null)
+        {
+            HideRuneInfo();
+            return;
+        }
+
+        if (runeInfo != null)
+        {
+            runeInfo.Refresh(equippedRune);
         }
     }
 

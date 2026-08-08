@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6956a12a69484aaf9fac952c1ce46f3f, type: 3}
+  m_Name: AttackSpeed_Lv3
+  m_EditorClassIdentifier: Assembly-CSharp::RuneData
+  runeId: 102103
+  runeName: AttackSpeed
+  description: Attack Speed Increase
+  localizedName:
+    tableKey: Rune
+    key: rune.1021.name
+    arguments: []
+  localizedDescription:
+    tableKey: Rune
+    key: rune.1021.description
+    arguments: []
+  grade: 3
+  icon_64: {fileID: 21300000, guid: 7ad54d0410b2445c3b0ae60e4b27526c, type: 3}
+  icon_128: {fileID: 21300000, guid: 3c857b5244e1d43d78b202e27a1c12b0, type: 3}
+  icon_256: {fileID: 21300000, guid: c83e4b6b4fee044d5940f239b9e38a75, type: 3}
+  icon_512: {fileID: 21300000, guid: 29ba1061991af47c085f6b3efd335065, type: 3}
+  icon_Ori: {fileID: 21300000, guid: a7394279986944ece84c90f77921cd68, type: 3}
+  effects:
+  - effectType: 5
+    value: 6
+    skillId: 0
+  combatPowerScore: 6
+  sellPrice: 100

@@ -156,9 +156,9 @@ public static class HeroCombatPowerCalculator
 
         return new HeroCombatPowerStats(
             ApplyModifier(baseAttackPower, attackPowerFlat, attackPowerPercent),
-            ApplyModifier(baseAttackSpeed, attackSpeedFlat, attackSpeedPercent),
+            ApplyAttackSpeedModifier(baseAttackSpeed, attackSpeedFlat, attackSpeedPercent),
             ApplyModifier(baseCriticalChance, criticalChanceFlat, criticalChancePercent),
-            ApplyModifier(baseCriticalDamage, criticalDamageFlat, criticalDamagePercent));
+            ApplyCriticalDamageModifier(baseCriticalDamage, criticalDamageFlat, criticalDamagePercent));
     }
 
     public static float CalculateStatPower(HeroCombatPowerStats stats, float skillDamageBonusPercent = 0f)
@@ -370,5 +370,15 @@ public static class HeroCombatPowerCalculator
     static float ApplyModifier(float baseValue, float flatValue, float percentValue)
     {
         return (baseValue + flatValue) * (1f + percentValue / 100f);
+    }
+
+    static float ApplyAttackSpeedModifier(float baseValue, float flatValue, float percentValue)
+    {
+        return baseValue + flatValue + percentValue;
+    }
+
+    static float ApplyCriticalDamageModifier(float baseValue, float flatValue, float percentValue)
+    {
+        return baseValue + flatValue + percentValue;
     }
 }

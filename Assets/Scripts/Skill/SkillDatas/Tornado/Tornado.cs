@@ -56,6 +56,9 @@ public class Tornado : MonoBehaviour
 
     public GameObject BulletObject => gameObject;
     public Transform BulletTransform => transform;
+    public float ExpectedTotalDuration => isInitialized
+        ? Mathf.Max(0f, runtimeData.LifeTime) + Mathf.Max(0f, shrinkDuration)
+        : 0f;
 
     protected virtual void Awake()
     {

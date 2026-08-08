@@ -34,6 +34,22 @@ MonoBehaviour:
     m_Localized: 치명타 확률 증가
     m_Metadata:
       m_Items: []
+  - m_Id: 64000000000005
+    m_Localized: 질풍의 룬
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64000000000006
+    m_Localized: 공격속도 증가
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64000000000007
+    m_Localized: 일격의 룬
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64000000000008
+    m_Localized: 치명타 공격력 증가
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

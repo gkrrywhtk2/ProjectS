@@ -252,7 +252,7 @@ public class HeroDetail : MonoBehaviour
 
         if (heroStat_SPD != null)
         {
-            float runeBonus = GetRuneAdjustedStat(viewData.heroId, viewData.attackSpeed, RuneEffectType.AttackSpeedFlat, RuneEffectType.AttackSpeedPercent)
+            float runeBonus = GetRuneAdjustedAttackSpeed(viewData.heroId, viewData.attackSpeed)
                 - viewData.attackSpeed;
             heroStat_SPD.text = FormatRuneStat(FormatPercent(viewData.attackSpeed), runeBonus, true);
         }
@@ -271,7 +271,7 @@ public class HeroDetail : MonoBehaviour
         {
             float runeBonus = Mathf.Max(
                     0f,
-                    GetRuneAdjustedStat(viewData.heroId, viewData.criticalDamage, RuneEffectType.CriticalDamageFlat, RuneEffectType.CriticalDamagePercent))
+                    GetRuneAdjustedCriticalDamage(viewData.heroId, viewData.criticalDamage))
                 - viewData.criticalDamage;
             heroStat_CRI_DMG.text = FormatRuneStat(FormatPercent(viewData.criticalDamage), runeBonus, true);
         }
@@ -618,6 +618,28 @@ public class HeroDetail : MonoBehaviour
     {
         GetRuneStatModifiers(heroId, flatType, percentType, out float flatBonus, out float percentBonus);
         return (baseValue + flatBonus) * (1f + percentBonus / 100f);
+    }
+
+    private float GetRuneAdjustedAttackSpeed(string heroId, float baseValue)
+    {
+        GetRuneStatModifiers(
+            heroId,
+            RuneEffectType.AttackSpeedFlat,
+            RuneEffectType.AttackSpeedPercent,
+            out float flatBonus,
+            out float percentBonus);
+        return baseValue + flatBonus + percentBonus;
+    }
+
+    private float GetRuneAdjustedCriticalDamage(string heroId, float baseValue)
+    {
+        GetRuneStatModifiers(
+            heroId,
+            RuneEffectType.CriticalDamageFlat,
+            RuneEffectType.CriticalDamagePercent,
+            out float flatBonus,
+            out float percentBonus);
+        return baseValue + flatBonus + percentBonus;
     }
 
     private void GetRuneStatModifiers(

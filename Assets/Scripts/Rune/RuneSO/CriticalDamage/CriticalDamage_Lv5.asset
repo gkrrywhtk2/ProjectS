@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6956a12a69484aaf9fac952c1ce46f3f, type: 3}
+  m_Name: CriticalDamage_Lv5
+  m_EditorClassIdentifier: Assembly-CSharp::RuneData
+  runeId: 103105
+  runeName: CriticalDamage
+  description: Critical Damage Increase
+  localizedName:
+    tableKey: Rune
+    key: rune.1031.name
+    arguments: []
+  localizedDescription:
+    tableKey: Rune
+    key: rune.1031.description
+    arguments: []
+  grade: 5
+  icon_64: {fileID: 21300000, guid: cf7eec4a743474680b46bfb420a3c1e8, type: 3}
+  icon_128: {fileID: 21300000, guid: 8943d2269adb84e2891db0eafe1ca993, type: 3}
+  icon_256: {fileID: 21300000, guid: 578ddce36d8694d4b80ebc43d23c33a7, type: 3}
+  icon_512: {fileID: 21300000, guid: 239f886be11e84d78885906d78db577c, type: 3}
+  icon_Ori: {fileID: 21300000, guid: 599eb303a1d9e41b3a21149969590cdb, type: 3}
+  effects:
+  - effectType: 7
+    value: 25
+    skillId: 0
+  combatPowerScore: 25
+  sellPrice: 100

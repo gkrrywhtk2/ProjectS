@@ -324,6 +324,42 @@ public class RuneManager : MonoBehaviour
         return IsValidOwnedRuneData(inventoryRunes[slotIndex]) ? inventoryRunes[slotIndex] : null;
     }
 
+    public List<RuneInventoryStackData> GetInventoryRuneStacks(Predicate<OwnedRuneData> filter = null)
+    {
+        EnsureInventoryLoaded();
+
+        List<RuneInventoryStackData> stacks = new();
+        Dictionary<string, RuneInventoryStackData> stackByRuneId = new();
+        if (inventoryRunes == null)
+        {
+            return stacks;
+        }
+
+        foreach (OwnedRuneData ownedRuneData in inventoryRunes)
+        {
+            if (!IsValidOwnedRuneData(ownedRuneData) || (filter != null && !filter(ownedRuneData)))
+            {
+                continue;
+            }
+
+            string runeId = GetInventoryStackKey(ownedRuneData);
+
+            if (!stackByRuneId.TryGetValue(runeId, out RuneInventoryStackData stack))
+            {
+                stack = new RuneInventoryStackData
+                {
+                    representativeRune = ownedRuneData
+                };
+                stackByRuneId.Add(runeId, stack);
+                stacks.Add(stack);
+            }
+
+            stack.count++;
+        }
+
+        return stacks;
+    }
+
     public void CompactInventory()
     {
         EnsureInventoryLoaded();
@@ -1051,6 +1087,19 @@ public class RuneManager : MonoBehaviour
     string GetRuneId(OwnedRuneData ownedRuneData)
     {
         return ownedRuneData != null && ownedRuneData.runeData != null ? ownedRuneData.runeData.RuneId : string.Empty;
+    }
+
+    string GetInventoryStackKey(OwnedRuneData ownedRuneData)
+    {
+        string runeId = GetRuneId(ownedRuneData);
+        if (!string.IsNullOrWhiteSpace(runeId))
+        {
+            return runeId;
+        }
+
+        return ownedRuneData != null && ownedRuneData.runeData != null
+            ? $"instance:{ownedRuneData.runeData.GetInstanceID()}"
+            : string.Empty;
     }
 
     int GetGradeIndex(RuneGrade grade)
