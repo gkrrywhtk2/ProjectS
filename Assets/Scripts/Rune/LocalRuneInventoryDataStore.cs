@@ -56,9 +56,9 @@ public class LocalRuneInventoryDataStore : IRuneInventoryDataStore
             data.schemaVersion = 1;
         }
 
-        if (data.ownedRunes == null || data.ownedRunes.Length != RuneManager.MaxRuneInventorySlotCount)
+        if (data.ownedRunes == null || data.ownedRunes.Length != RuneManager.MaxOwnedRuneInventoryCount)
         {
-            OwnedRuneSaveData[] normalizedRunes = new OwnedRuneSaveData[RuneManager.MaxRuneInventorySlotCount];
+            OwnedRuneSaveData[] normalizedRunes = new OwnedRuneSaveData[RuneManager.MaxOwnedRuneInventoryCount];
             if (data.ownedRunes != null)
             {
                 int copyCount = Mathf.Min(data.ownedRunes.Length, normalizedRunes.Length);

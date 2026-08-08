@@ -4,7 +4,7 @@ using System;
 public class RuneInventoryCollectionData
 {
     public int schemaVersion = 1;
-    public OwnedRuneSaveData[] ownedRunes = new OwnedRuneSaveData[RuneManager.MaxRuneInventorySlotCount];
+    public OwnedRuneSaveData[] ownedRunes = new OwnedRuneSaveData[RuneManager.MaxOwnedRuneInventoryCount];
 }
 
 [Serializable]
