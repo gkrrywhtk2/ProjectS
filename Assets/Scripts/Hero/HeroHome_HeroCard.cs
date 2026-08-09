@@ -35,24 +35,7 @@ public class HeroHome_HeroCard : MonoBehaviour
 
     public Image rankLabel_BgMask;
     public Image rankLabel_Glow;
-    public static readonly Color[] DefaultRankLabelColorBgMask =
-    {
-        new(0.16470589f, 0.6666667f, 0.99215686f, 1f),
-        new(0f, 0.80784315f, 0.36078432f, 1f),
-        new(0.6156863f, 0.30588236f, 1f, 1f),
-        new(1f, 0.5019608f, 0.09803922f, 1f)
-    };
-
-    public static readonly Color[] DefaultRankLabelColorGlow =
-    {
-        new(0f, 1f, 1f, 1f),
-        new(0.42745098f, 1f, 0.68235296f, 1f),
-        new(0.99215686f, 0.49411765f, 1f, 1f),
-        new(1f, 0.7882353f, 0.14509805f, 1f)
-    };
-
-    public Color[] rankLabelColor_BgMask;//0: Normal, 1 : Rare 2 : Epic 3 : Legend
-    public Color[] rankLabelColor_Glow;
+    [SerializeField] private HeroRankColorPalette rankColorPalette;
 
 
 
@@ -171,14 +154,17 @@ public class HeroHome_HeroCard : MonoBehaviour
 
     private void ApplyRankLabelColors(HeroData.Rank rank)
     {
-        int rankIndex = (int)rank;
+        if (rankColorPalette == null || !rankColorPalette.TryGetColors(rank, out Color bgMaskColor, out Color glowColor))
+        {
+            return;
+        }
 
-        if (rankLabel_BgMask != null && TryGetRankColor(rankLabelColor_BgMask, DefaultRankLabelColorBgMask, rankIndex, out Color bgMaskColor))
+        if (rankLabel_BgMask != null)
         {
             rankLabel_BgMask.color = bgMaskColor;
         }
 
-        if (rankLabel_Glow != null && TryGetRankColor(rankLabelColor_Glow, DefaultRankLabelColorGlow, rankIndex, out Color glowColor))
+        if (rankLabel_Glow != null)
         {
             rankLabel_Glow.color = glowColor;
         }
@@ -266,28 +252,6 @@ public class HeroHome_HeroCard : MonoBehaviour
         }
 
         return badgeIcons[index];
-    }
-
-    private static bool TryGetColor(Color[] colors, int index, out Color color)
-    {
-        if (colors == null || index < 0 || index >= colors.Length)
-        {
-            color = default;
-            return false;
-        }
-
-        color = colors[index];
-        return true;
-    }
-
-    private static bool TryGetRankColor(Color[] colors, Color[] fallbackColors, int index, out Color color)
-    {
-        if (TryGetColor(colors, index, out color))
-        {
-            return true;
-        }
-
-        return TryGetColor(fallbackColors, index, out color);
     }
 
     private static ProgressState GetProgressState(int level, int exp, int maxExp, int maxLevel)

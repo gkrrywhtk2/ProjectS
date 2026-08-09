@@ -230,7 +230,12 @@ public class RuneFusionPage : MonoBehaviour
             RuneInventoryStackData stack = index < visibleRuneStacks.Count ? visibleRuneStacks[index] : null;
             OwnedRuneData ownedRuneData = stack != null ? stack.representativeRune : null;
             int runeCount = stack != null ? stack.count : 0;
-            slot.Refresh(ownedRuneData, runeCount, true, false, HandleInventorySlotClicked);
+            slot.Refresh(
+                ownedRuneData,
+                runeCount,
+                true,
+                false,
+                (clickedSlot, clickedRuneData) => HandleInventorySlotClicked(clickedSlot, clickedRuneData));
         }
     }
 
@@ -261,18 +266,23 @@ public class RuneFusionPage : MonoBehaviour
 
     void HandleInventorySlotClicked(RunePageInvenSlot slot)
     {
-        if (slot == null || !slot.HasRune)
+        HandleInventorySlotClicked(slot, slot != null ? slot.OwnedRuneData : null);
+    }
+
+    void HandleInventorySlotClicked(RunePageInvenSlot slot, OwnedRuneData ownedRuneData)
+    {
+        if (slot == null || !slot.HasRune || ownedRuneData == null || ownedRuneData.runeData == null)
         {
             return;
         }
 
         if (mode == FusionMode.WaitingTarget)
         {
-            SelectTargetRune(slot.OwnedRuneData);
+            SelectTargetRune(ownedRuneData);
             return;
         }
 
-        SelectIngredientRune(slot.OwnedRuneData);
+        SelectIngredientRune(ownedRuneData);
     }
 
     bool IsReadyToFuse()

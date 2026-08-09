@@ -56,7 +56,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 0.08627451, g: 0.18431373, b: 0.48235294, a: 1}
@@ -86,7 +86,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
-  m_Name: 
+  m_Name: ""
   m_EditorClassIdentifier: 
   m_EffectColor: {r: 0, g: 0, b: 0, a: 0.29803923}
   m_EffectDistance: {x: 0, y: -15}
@@ -537,6 +537,7 @@ GameObject:
   - component: {fileID: 8936671460081267014}
   - component: {fileID: 2863989656721003757}
   - component: {fileID: 7392450146697320040}
+  - component: {fileID: 2198422033123571747}
   m_Layer: 5
   m_Name: Button_Sell
   m_TagString: Untagged
@@ -661,6 +662,18 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!225 &2198422033123571747
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1980098207500103244}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &3084274842376255529
 GameObject:
   m_ObjectHideFlags: 0
@@ -2433,6 +2446,7 @@ GameObject:
   - component: {fileID: 532045231380949239}
   - component: {fileID: 1944203052774094238}
   - component: {fileID: 4432118216729881118}
+  - component: {fileID: 6112048082367750991}
   m_Layer: 5
   m_Name: RuneInfo_Inven
   m_TagString: Untagged
@@ -2509,6 +2523,22 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RuneInfo_Inven
   runeInfo_HeroDetail: {fileID: 532045231380949239}
   equipModule: {fileID: 1944203052774094238}
+  sellModule: {fileID: 6112048082367750991}
+--- !u!114 &6112048082367750991
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8265530367498660649}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 035c6537676a6413aaaaad5232c630a2, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::RuneInfo_SellModule
+  sellUI: {fileID: 0}
+  canvasGroup: {fileID: 2198422033123571747}
+  actionButton: {fileID: 7392450146697320040}
 --- !u!1 &8807820152482995837
 GameObject:
   m_ObjectHideFlags: 0

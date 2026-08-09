@@ -564,6 +564,25 @@ public class RuneManager : MonoBehaviour
         return true;
     }
 
+    public bool TrySellInventoryRune(string ownedRuneId, out int sellPrice)
+    {
+        sellPrice = 0;
+        EnsureInventoryLoaded();
+
+        OwnedRuneData ownedRuneData = GetInventoryOwnedRune(ownedRuneId);
+        if (!IsValidOwnedRuneData(ownedRuneData))
+        {
+            return false;
+        }
+
+        sellPrice = ownedRuneData.runeData != null ? Mathf.Max(0, ownedRuneData.runeData.SellPrice) : 0;
+        RemoveInventoryRune(ownedRuneId);
+        CompactInventory();
+        hasUnsavedInventoryChanges = true;
+        RuneInventoryChanged?.Invoke();
+        return true;
+    }
+
     public bool IsSlotUnlocked(int heroLevel, int slotIndex)
     {
         if (slotIndex < 0 || slotIndex >= MaxRuneSlotCount)

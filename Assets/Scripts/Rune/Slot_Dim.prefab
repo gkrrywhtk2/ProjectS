@@ -392,6 +392,9 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 3f6f2ab09fc584ce88bbaceab7a3534a, type: 3}
   badge_LV: {fileID: 1820809547509275544}
   character_Icon: {fileID: 1160163558178494719}
+  bgmask: {fileID: 1459410051334709829}
+  glow: {fileID: 8747843296641802249}
+  rankColorPalette: {fileID: 11400000, guid: 21779fd508244648b64eefd1e9090416, type: 2}
   Dim: {fileID: 2128446474993133759}
   isFocused: 0
   foucsBorder: {fileID: 4410575152416347155}

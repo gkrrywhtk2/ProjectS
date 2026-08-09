@@ -1,6 +1,7 @@
 using System;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.UI;
 
 public class RunePageInvenSlot : MonoBehaviour
@@ -16,30 +17,50 @@ public class RunePageInvenSlot : MonoBehaviour
     public TMP_Text count_Text;
 
     Action<RunePageInvenSlot> clicked;
+    Action<RunePageInvenSlot, OwnedRuneData> clickedWithRune;
+    UnityAction buttonClickHandler;
 
     public OwnedRuneData OwnedRuneData { get; private set; }
     public int RuneCount { get; private set; }
     public bool IsUnlocked { get; private set; }
-    public bool HasRune => IsUnlocked && OwnedRuneData != null && OwnedRuneData.runeData != null;
+    public bool HasRune => IsUnlocked && IsValidRune(OwnedRuneData);
+    public string OwnedRuneId => OwnedRuneData != null ? OwnedRuneData.ownedRuneId : string.Empty;
 
     public void Refresh(OwnedRuneData ownedRuneData, bool isUnlocked, bool isFocused = false)
     {
-        Refresh(ownedRuneData, isUnlocked, isFocused, clicked);
+        RefreshInternal(ownedRuneData, 1, isUnlocked, isFocused, clicked, clickedWithRune);
     }
 
     public void Refresh(OwnedRuneData ownedRuneData, bool isUnlocked, bool isFocused, Action<RunePageInvenSlot> onClicked)
     {
-        Refresh(ownedRuneData, 1, isUnlocked, isFocused, onClicked);
+        RefreshInternal(ownedRuneData, 1, isUnlocked, isFocused, onClicked, null);
     }
 
     public void Refresh(OwnedRuneData ownedRuneData, int runeCount, bool isUnlocked, bool isFocused, Action<RunePageInvenSlot> onClicked)
+    {
+        RefreshInternal(ownedRuneData, runeCount, isUnlocked, isFocused, onClicked, null);
+    }
+
+    public void Refresh(OwnedRuneData ownedRuneData, int runeCount, bool isUnlocked, bool isFocused, Action<RunePageInvenSlot, OwnedRuneData> onClicked)
+    {
+        RefreshInternal(ownedRuneData, runeCount, isUnlocked, isFocused, null, onClicked);
+    }
+
+    void RefreshInternal(
+        OwnedRuneData ownedRuneData,
+        int runeCount,
+        bool isUnlocked,
+        bool isFocused,
+        Action<RunePageInvenSlot> onClicked,
+        Action<RunePageInvenSlot, OwnedRuneData> onClickedWithRune)
     {
         OwnedRuneData = ownedRuneData;
         RuneCount = Mathf.Max(0, runeCount);
         IsUnlocked = isUnlocked;
         clicked = onClicked;
+        clickedWithRune = onClickedWithRune;
 
-        bool hasRune = isUnlocked && ownedRuneData != null && ownedRuneData.runeData != null;
+        bool hasRune = isUnlocked && IsValidRune(ownedRuneData);
 
         if (backGroundImage != null)
         {
@@ -92,14 +113,22 @@ public class RunePageInvenSlot : MonoBehaviour
         }
 
         button.interactable = hasRune;
-        button.onClick.RemoveListener(HandleClicked);
-        button.onClick.AddListener(HandleClicked);
+        buttonClickHandler ??= HandleClicked;
+        button.onClick = new Button.ButtonClickedEvent();
+        button.onClick.AddListener(buttonClickHandler);
     }
 
     void HandleClicked()
     {
-        if (!HasRune)
+        OwnedRuneData clickedRuneData = OwnedRuneData;
+        if (!IsUnlocked || !IsValidRune(clickedRuneData))
         {
+            return;
+        }
+
+        if (clickedWithRune != null)
+        {
+            clickedWithRune.Invoke(this, clickedRuneData);
             return;
         }
 
@@ -108,10 +137,17 @@ public class RunePageInvenSlot : MonoBehaviour
 
     void OnDestroy()
     {
-        if (button != null)
+        if (button != null && buttonClickHandler != null)
         {
-            button.onClick.RemoveListener(HandleClicked);
+            button.onClick.RemoveListener(buttonClickHandler);
         }
+    }
+
+    bool IsValidRune(OwnedRuneData ownedRuneData)
+    {
+        return ownedRuneData != null
+            && ownedRuneData.runeData != null
+            && !string.IsNullOrWhiteSpace(ownedRuneData.ownedRuneId);
     }
 
     Sprite GetRuneIcon(RuneData runeData)

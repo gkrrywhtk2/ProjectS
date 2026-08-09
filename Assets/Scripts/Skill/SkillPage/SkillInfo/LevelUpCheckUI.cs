@@ -57,6 +57,42 @@ public class LevelUpCheckUI : MonoBehaviour
         }
     }
 
+    public void RefreshSell(
+        Sprite icon,
+        Color borderColor,
+        int sellGold,
+        Action confirmedCallback)
+    {
+        gameObject.SetActive(true);
+
+        if (LevelUpCheckUI_icon != null)
+        {
+            LevelUpCheckUI_icon.sprite = icon;
+        }
+
+        if (LevelUpCheckUI_border != null)
+        {
+            LevelUpCheckUI_border.color = borderColor;
+        }
+
+        if (LevelUpCheckUI_exp != null)
+        {
+            LevelUpCheckUI_exp.text = string.Empty;
+        }
+
+        if (LevelUpCheckUI_gold != null)
+        {
+            LevelUpCheckUI_gold.text = $"{Mathf.Max(0, sellGold)}";
+        }
+
+        confirmed = confirmedCallback;
+        if (LevelUpCheckUI_Confirm != null)
+        {
+            LevelUpCheckUI_Confirm.onClick.RemoveListener(Confirm);
+            LevelUpCheckUI_Confirm.onClick.AddListener(Confirm);
+        }
+    }
+
     void Confirm()
     {
         confirmed?.Invoke();

@@ -230,7 +230,12 @@ public class RunePage : MonoBehaviour
                 RuneInventoryStackData stack = index < visibleRuneStacks.Count ? visibleRuneStacks[index] : null;
                 OwnedRuneData ownedRuneData = stack != null ? stack.representativeRune : null;
                 int runeCount = stack != null ? stack.count : 0;
-                slot.Refresh(ownedRuneData, runeCount, true, false, OpenRuneInfoForInventorySlot);
+                slot.Refresh(
+                    ownedRuneData,
+                    runeCount,
+                    true,
+                    false,
+                    (clickedSlot, clickedRuneData) => OpenRuneInfoForInventorySlot(clickedSlot, clickedRuneData));
             }
         }
         finally
@@ -328,8 +333,8 @@ public class RunePage : MonoBehaviour
         }
 
         sortButton_Text.text = currentInventorySortMode == RuneInventorySortMode.GradeDescending
-            ? "Sort: Grade"
-            : "Sort: Effect Type";
+            ? "Grade"
+            : "Type";
     }
 
     void EnsureFocusedHeroId(HeroData[] heroDataCollection, Dictionary<string, HeroProgressData> progressByHeroId)
@@ -471,7 +476,17 @@ public class RunePage : MonoBehaviour
 
     public void OpenRuneInfoForInventorySlot(RunePageInvenSlot slot)
     {
+        OpenRuneInfoForInventorySlot(slot, slot != null ? slot.OwnedRuneData : null);
+    }
+
+    void OpenRuneInfoForInventorySlot(RunePageInvenSlot slot, OwnedRuneData ownedRuneData)
+    {
         if (slot == null || !slot.HasRune || string.IsNullOrWhiteSpace(focusedHeroId))
+        {
+            return;
+        }
+
+        if (ownedRuneData == null || ownedRuneData.runeData == null || string.IsNullOrWhiteSpace(ownedRuneData.ownedRuneId))
         {
             return;
         }
@@ -485,7 +500,7 @@ public class RunePage : MonoBehaviour
         info.OpenForEquip(
             runeManager,
             this,
-            slot.OwnedRuneData,
+            ownedRuneData,
             focusedHeroId,
             GetFocusedHeroLevel());
     }

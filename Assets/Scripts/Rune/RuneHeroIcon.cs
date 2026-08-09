@@ -10,6 +10,9 @@ public class RuneHeroIcon : MonoBehaviour, IPointerClickHandler
     public Sprite[] badgeSprites; 
     public TMP_Text badge_LV;
     public Image character_Icon;
+    public Image bgmask;
+    public Image glow;
+    [SerializeField] private HeroRankColorPalette rankColorPalette;
 
     public enum OwnedState
     {
@@ -38,11 +41,13 @@ public class RuneHeroIcon : MonoBehaviour, IPointerClickHandler
         int level = progressData != null ? Mathf.Max(1, progressData.level) : 1;
         isOwned = progressData != null && progressData.isOwned;
         bool isMaxLevel = level >= Mathf.Max(1, maxHeroLevel);
+        HeroData.Rank rank = heroData != null ? heroData.rank : HeroData.Rank.Normal;
 
         state = isOwned ? OwnedState.isOwned : OwnedState.isNotOwned;
 
         ApplyBadge(isMaxLevel ? 1 : 0);
         ApplyLevel(level);
+        ApplyRankLabelColors(rank);
         ApplyOwnedState(isOwned);
         SetFocused(focused);
         BindButton();
@@ -90,6 +95,24 @@ public class RuneHeroIcon : MonoBehaviour, IPointerClickHandler
         if (Dim != null)
         {
             Dim.gameObject.SetActive(!isOwned);
+        }
+    }
+
+    void ApplyRankLabelColors(HeroData.Rank rank)
+    {
+        if (rankColorPalette == null || !rankColorPalette.TryGetColors(rank, out Color bgMaskColor, out Color glowColor))
+        {
+            return;
+        }
+
+        if (bgmask != null)
+        {
+            bgmask.color = bgMaskColor;
+        }
+
+        if (glow != null)
+        {
+            glow.color = glowColor;
         }
     }
 
@@ -156,4 +179,5 @@ public class RuneHeroIcon : MonoBehaviour, IPointerClickHandler
 
         return null;
     }
+
 }

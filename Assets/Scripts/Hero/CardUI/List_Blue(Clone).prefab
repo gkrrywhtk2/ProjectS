@@ -691,18 +691,11 @@ MonoBehaviour:
   badgeIcons:
   - {fileID: 21300000, guid: 039615c9ca458484e8964f956b26135d, type: 3}
   - {fileID: 21300000, guid: 3f6f2ab09fc584ce88bbaceab7a3534a, type: 3}
+  normalBadgeColor: {r: 1, g: 1, b: 1, a: 1}
+  maxLevelBadgeColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
   rankLabel_BgMask: {fileID: 5865014894166030253}
   rankLabel_Glow: {fileID: 6957267702146506721}
-  rankLabelColor_BgMask:
-  - {r: 0.16470589, g: 0.6666667, b: 0.99215686, a: 1}
-  - {r: 0, g: 0.80784315, b: 0.36078432, a: 1}
-  - {r: 0.6156863, g: 0.30588236, b: 1, a: 1}
-  - {r: 1, g: 0.5019608, b: 0.09803922, a: 1}
-  rankLabelColor_Glow:
-  - {r: 0, g: 1, b: 1, a: 1}
-  - {r: 0.42745098, g: 1, b: 0.68235296, a: 1}
-  - {r: 0.99215686, g: 0.49411765, b: 1, a: 1}
-  - {r: 1, g: 0.7882353, b: 0.14509805, a: 1}
+  rankColorPalette: {fileID: 11400000, guid: 21779fd508244648b64eefd1e9090416, type: 2}
   slider: {fileID: 3433477338231447690}
   fillImage: {fileID: 7755478798835716410}
   fillShadowImage: {fileID: 2541479644847681476}

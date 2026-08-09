@@ -6,16 +6,30 @@ using UnityEngine;
 public class HeroCombatPowerFormulaSettings
 {
     [SerializeField, Min(0f)] private float statPowerMultiplier = 1f;
-    [SerializeField] private bool includeRuneStatEffectsInStatPower;
-    [SerializeField, Min(0f)] private float runePowerMultiplier = 1f;
-    [SerializeField, Min(0f)] private float sharedSkillLevelPower = 1f;
-    [SerializeField, Min(0f)] private float sharedSkillMilestonePower;
+    [SerializeField, Min(0f)] private float runeGrade1Power = 5f;
+    [SerializeField, Min(0f)] private float runeGrade2Power = 10f;
+    [SerializeField, Min(0f)] private float runeGrade3Power = 15f;
+    [SerializeField, Min(0f)] private float runeGrade4Power = 20f;
+    [SerializeField, Min(0f)] private float runeGrade5Power = 25f;
+    [SerializeField, Min(0f)] private float runeGrade6Power = 30f;
+    [SerializeField, Min(0f)] private float skillLevelPower = 1f;
 
     public float StatPowerMultiplier => Mathf.Max(0f, statPowerMultiplier);
-    public bool IncludeRuneStatEffectsInStatPower => includeRuneStatEffectsInStatPower;
-    public float RunePowerMultiplier => Mathf.Max(0f, runePowerMultiplier);
-    public float SharedSkillLevelPower => Mathf.Max(0f, sharedSkillLevelPower);
-    public float SharedSkillMilestonePower => Mathf.Max(0f, sharedSkillMilestonePower);
+    public float SkillLevelPower => Mathf.Max(0f, skillLevelPower);
+
+    public float GetRuneGradePower(RuneGrade grade)
+    {
+        return grade switch
+        {
+            RuneGrade.Grade1 => Mathf.Max(0f, runeGrade1Power),
+            RuneGrade.Grade2 => Mathf.Max(0f, runeGrade2Power),
+            RuneGrade.Grade3 => Mathf.Max(0f, runeGrade3Power),
+            RuneGrade.Grade4 => Mathf.Max(0f, runeGrade4Power),
+            RuneGrade.Grade5 => Mathf.Max(0f, runeGrade5Power),
+            RuneGrade.Grade6 => Mathf.Max(0f, runeGrade6Power),
+            _ => 0f
+        };
+    }
 }
 
 public struct HeroCombatPowerStats
@@ -40,8 +54,7 @@ public struct HeroCombatPowerBreakdown
         int totalPower,
         float statPower,
         float runePower,
-        float sharedSkillPower,
-        float skillDamageBonusPercent,
+        float skillPower,
         int sharedSkillLevelTotal,
         int sharedSkillMilestoneCount,
         HeroCombatPowerStats finalStats)
@@ -49,8 +62,7 @@ public struct HeroCombatPowerBreakdown
         TotalPower = Mathf.Max(0, totalPower);
         StatPower = Mathf.Max(0f, statPower);
         RunePower = Mathf.Max(0f, runePower);
-        SharedSkillPower = Mathf.Max(0f, sharedSkillPower);
-        SkillDamageBonusPercent = Mathf.Max(0f, skillDamageBonusPercent);
+        SkillPower = Mathf.Max(0f, skillPower);
         SharedSkillLevelTotal = Mathf.Max(0, sharedSkillLevelTotal);
         SharedSkillMilestoneCount = Mathf.Max(0, sharedSkillMilestoneCount);
         FinalStats = finalStats;
@@ -59,8 +71,11 @@ public struct HeroCombatPowerBreakdown
     public int TotalPower { get; }
     public float StatPower { get; }
     public float RunePower { get; }
-    public float SharedSkillPower { get; }
-    public float SkillDamageBonusPercent { get; }
+    public float SkillPower { get; }
+    public float BaseStatExpectedDps => StatPower;
+    public float SkillExpectedDpsContribution => SkillPower;
+    public float CombatUtilityValue => 0f;
+    public float SkillDamageBonusPercent => 0f;
     public int SharedSkillLevelTotal { get; }
     public int SharedSkillMilestoneCount { get; }
     public HeroCombatPowerStats FinalStats { get; }
@@ -85,17 +100,10 @@ public static class HeroCombatPowerCalculator
         }
 
         formulaSettings ??= DefaultFormulaSettings;
-        IEnumerable<RuneData> statRunes = formulaSettings.IncludeRuneStatEffectsInStatPower
-            ? equippedRunes
-            : null;
 
-        HeroCombatPowerStats finalStats = CalculateFinalStats(heroData, heroProgressData, statRunes, globalStat);
-        float skillDamageBonusPercent = formulaSettings.IncludeRuneStatEffectsInStatPower
-            ? GetRuneSkillDamageBonusPercent(heroData, equippedRunes)
-            : 0f;
-
-        float statPower = CalculateStatPower(finalStats, skillDamageBonusPercent) * formulaSettings.StatPowerMultiplier;
-        float runePower = GetRuneCombatPowerScore(equippedRunes) * formulaSettings.RunePowerMultiplier;
+        HeroCombatPowerStats finalStats = CalculateFinalStats(heroData, heroProgressData, null, globalStat);
+        float statPower = CalculateStatPower(finalStats) * formulaSettings.StatPowerMultiplier;
+        float runePower = CalculateRuneGradePower(equippedRunes, formulaSettings);
 
         GetSharedSkillProgress(
             skillDefinitions,
@@ -103,17 +111,13 @@ public static class HeroCombatPowerCalculator
             out int sharedSkillLevelTotal,
             out int sharedSkillMilestoneCount);
 
-        float sharedSkillPower =
-            sharedSkillLevelTotal * formulaSettings.SharedSkillLevelPower +
-            sharedSkillMilestoneCount * formulaSettings.SharedSkillMilestonePower;
-
-        int totalPower = Mathf.RoundToInt(statPower + runePower + sharedSkillPower);
+        float skillPower = sharedSkillLevelTotal * formulaSettings.SkillLevelPower;
+        int totalPower = Mathf.RoundToInt(statPower + runePower + skillPower);
         return new HeroCombatPowerBreakdown(
             totalPower,
             statPower,
             runePower,
-            sharedSkillPower,
-            skillDamageBonusPercent,
+            skillPower,
             sharedSkillLevelTotal,
             sharedSkillMilestoneCount,
             finalStats);
@@ -164,15 +168,42 @@ public static class HeroCombatPowerCalculator
     public static float CalculateStatPower(HeroCombatPowerStats stats, float skillDamageBonusPercent = 0f)
     {
         float attackSpeedMultiplier = Mathf.Max(0.01f, stats.AttackSpeed) / 100f;
-        float criticalChance = Mathf.Clamp01(stats.CriticalChance / 100f);
-        float criticalDamageMultiplier = Mathf.Max(0f, stats.CriticalDamage) / 100f;
-        float expectedCriticalMultiplier = 1f + criticalChance * Mathf.Max(0f, criticalDamageMultiplier - 1f);
         float skillDamageMultiplier = 1f + Mathf.Max(0f, skillDamageBonusPercent) / 100f;
 
         return Mathf.Max(0f, stats.AttackPower) *
             attackSpeedMultiplier *
-            expectedCriticalMultiplier *
+            CalculateExpectedCriticalMultiplier(stats.CriticalChance, stats.CriticalDamage) *
             skillDamageMultiplier;
+    }
+
+    static float CalculateRuneGradePower(
+        IEnumerable<RuneData> equippedRunes,
+        HeroCombatPowerFormulaSettings formulaSettings)
+    {
+        if (equippedRunes == null || formulaSettings == null)
+        {
+            return 0f;
+        }
+
+        float total = 0f;
+        foreach (RuneData runeData in equippedRunes)
+        {
+            if (runeData == null)
+            {
+                continue;
+            }
+
+            total += formulaSettings.GetRuneGradePower(runeData.Grade);
+        }
+
+        return total;
+    }
+
+    static float CalculateExpectedCriticalMultiplier(float criticalChancePercent, float criticalDamagePercent)
+    {
+        float criticalChance = Mathf.Clamp01(criticalChancePercent / 100f);
+        float criticalDamageMultiplier = Mathf.Max(0f, criticalDamagePercent) / 100f;
+        return 1f + criticalChance * Mathf.Max(0f, criticalDamageMultiplier - 1f);
     }
 
     static void GetRuneStatModifiers(
@@ -238,70 +269,6 @@ public static class HeroCombatPowerCalculator
                 }
             }
         }
-    }
-
-    static float GetRuneSkillDamageBonusPercent(HeroData heroData, IEnumerable<RuneData> equippedRunes)
-    {
-        if (equippedRunes == null)
-        {
-            return 0f;
-        }
-
-        float allSkillDamageBonusPercent = 0f;
-        float startingSkillSpecificBonusPercent = 0f;
-        int startingSkillCount = heroData != null && heroData.StartingSkills != null ? heroData.StartingSkills.Count : 0;
-
-        foreach (RuneData runeData in equippedRunes)
-        {
-            if (runeData == null || runeData.Effects == null)
-            {
-                continue;
-            }
-
-            foreach (RuneEffect effect in runeData.Effects)
-            {
-                if (effect.EffectType == RuneEffectType.AllSkillDamagePercent)
-                {
-                    allSkillDamageBonusPercent += effect.Value;
-                    continue;
-                }
-
-                if (effect.EffectType != RuneEffectType.SkillDamagePercent || startingSkillCount <= 0)
-                {
-                    continue;
-                }
-
-                for (int index = 0; index < startingSkillCount; index++)
-                {
-                    if (heroData.StartingSkills[index].SkillId == effect.SkillId)
-                    {
-                        startingSkillSpecificBonusPercent += effect.Value;
-                        break;
-                    }
-                }
-            }
-        }
-
-        return allSkillDamageBonusPercent + startingSkillSpecificBonusPercent;
-    }
-
-    static int GetRuneCombatPowerScore(IEnumerable<RuneData> equippedRunes)
-    {
-        if (equippedRunes == null)
-        {
-            return 0;
-        }
-
-        int total = 0;
-        foreach (RuneData runeData in equippedRunes)
-        {
-            if (runeData != null)
-            {
-                total += runeData.CombatPowerScore;
-            }
-        }
-
-        return total;
     }
 
     static void GetSharedSkillProgress(
