@@ -13,6 +13,10 @@ MonoBehaviour:
   m_Name: HeroData_Hook
   m_EditorClassIdentifier: Assembly-CSharp::HeroData
   heroId: hero_hook
+  localizedName:
+    tableKey: Hero
+    key: hero.hero_hook.name
+    arguments: []
   baseAttackPower: 130
   attackSpeed: 100
   criticalChance: 5

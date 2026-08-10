@@ -7,41 +7,53 @@ using UnityEngine.Localization.Settings;
 public class LocalizedFontManager : MonoBehaviour
 {
     [System.Serializable]
+    private class LocaleFont
+    {
+        [SerializeField] private string localeCode = "en";
+        [SerializeField] private TMP_FontAsset font = null;
+
+        public TMP_FontAsset Font => font;
+        public int CodeLength => string.IsNullOrEmpty(localeCode) ? 0 : localeCode.Length;
+
+        public bool Matches(string selectedLocaleCode)
+        {
+            return font != null
+                && !string.IsNullOrEmpty(localeCode)
+                && !string.IsNullOrEmpty(selectedLocaleCode)
+                && selectedLocaleCode.StartsWith(localeCode, System.StringComparison.OrdinalIgnoreCase);
+        }
+    }
+
+    [System.Serializable]
     private class LocalizedFontMapping
     {
         [SerializeField] private TMP_FontAsset sourceFont = null;
-        [SerializeField] private TMP_FontAsset englishFont = null;
-        [SerializeField] private TMP_FontAsset koreanFont = null;
-        [SerializeField] private TMP_FontAsset japaneseFont = null;
+        [SerializeField] private TMP_FontAsset defaultFont = null;
+        [SerializeField] private List<LocaleFont> localeFonts = new();
 
         public bool Matches(TMP_FontAsset font)
         {
-            return font != null && (font == sourceFont || font == englishFont);
+            return font != null && (font == sourceFont || font == defaultFont);
         }
 
         public TMP_FontAsset GetFont(string localeCode)
         {
-            if (localeCode.StartsWith("ko") && koreanFont != null)
-                return koreanFont;
+            LocaleFont bestMatch = null;
+            foreach (var localeFont in localeFonts)
+            {
+                if (localeFont == null || !localeFont.Matches(localeCode))
+                    continue;
 
-            if (localeCode.StartsWith("ja") && japaneseFont != null)
-                return japaneseFont;
+                if (bestMatch == null || localeFont.CodeLength > bestMatch.CodeLength)
+                    bestMatch = localeFont;
+            }
 
-            return englishFont != null ? englishFont : sourceFont;
+            if (bestMatch != null)
+                return bestMatch.Font;
+
+            return defaultFont != null ? defaultFont : sourceFont;
         }
     }
-
-    [Header("English")]
-    [SerializeField] private TMP_FontAsset englishTitleFont;
-    [SerializeField] private TMP_FontAsset englishDescFont;
-
-    [Header("Korean")]
-    [SerializeField] private TMP_FontAsset koreanTitleFont;
-    [SerializeField] private TMP_FontAsset koreanDescFont;
-
-    [Header("Japanese")]
-    [SerializeField] private TMP_FontAsset japaneseTitleFont;
-    [SerializeField] private TMP_FontAsset japaneseDescFont;
 
     [Header("Original Font Mappings")]
     [SerializeField] private bool applyMappedFontsByOriginalFont = true;
@@ -49,7 +61,6 @@ public class LocalizedFontManager : MonoBehaviour
 
     [SerializeField] private bool includeInactive = true;
 
-    private readonly List<UIFontRoleComponent> roleComponents = new();
     private readonly List<TMP_Text> textComponents = new();
     private readonly Dictionary<TMP_Text, TMP_FontAsset> originalFontsByText = new();
 
@@ -83,9 +94,6 @@ public class LocalizedFontManager : MonoBehaviour
 
     public void RefreshTargets()
     {
-        roleComponents.Clear();
-        GetComponentsInChildren(includeInactive, roleComponents);
-
         textComponents.Clear();
         GetComponentsInChildren(includeInactive, textComponents);
         RegisterOriginalFonts(textComponents);
@@ -106,11 +114,6 @@ public class LocalizedFontManager : MonoBehaviour
                 ApplyMappedFont(text);
             }
         }
-
-        foreach (var roleComponent in roleComponents)
-        {
-            ApplyFont(roleComponent);
-        }
     }
 
     public void ApplyFonts(Transform root)
@@ -128,24 +131,6 @@ public class LocalizedFontManager : MonoBehaviour
                 ApplyMappedFont(text);
             }
         }
-
-        var roles = root.GetComponentsInChildren<UIFontRoleComponent>(includeInactive);
-        foreach (var roleComponent in roles)
-        {
-            ApplyFont(roleComponent);
-        }
-    }
-
-    public void ApplyFont(UIFontRoleComponent roleComponent)
-    {
-        if (roleComponent == null || roleComponent.Text == null)
-            return;
-
-        RegisterOriginalFont(roleComponent.Text);
-
-        var font = GetFont(roleComponent.role);
-        if (font != null)
-            roleComponent.Text.font = font;
     }
 
     private void OnTransformChildrenChanged()
@@ -157,26 +142,9 @@ public class LocalizedFontManager : MonoBehaviour
         ApplyFonts();
     }
 
-    private TMP_FontAsset GetFont(UIFontRole role)
-    {
-        var code = GetLocaleCode();
-
-        if (code.StartsWith("ko"))
-            return role == UIFontRole.Title ? koreanTitleFont : koreanDescFont;
-
-        if (code.StartsWith("ja"))
-            return role == UIFontRole.Title ? japaneseTitleFont : japaneseDescFont;
-
-        return role switch
-        {
-            UIFontRole.Title => englishTitleFont,
-            _ => englishDescFont,
-        };
-    }
-
     private void ApplyMappedFont(TMP_Text text)
     {
-        if (text == null)
+        if (text == null || text.GetComponent<LocalizedFontIgnore>() != null)
             return;
 
         RegisterOriginalFont(text);

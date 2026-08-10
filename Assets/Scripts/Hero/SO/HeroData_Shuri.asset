@@ -13,6 +13,10 @@ MonoBehaviour:
   m_Name: HeroData_Shuri
   m_EditorClassIdentifier: Assembly-CSharp::HeroData
   heroId: hero_shuri
+  localizedName:
+    tableKey: Hero
+    key: hero.hero_shuri.name
+    arguments: []
   baseAttackPower: 100
   attackSpeed: 100
   criticalChance: 5

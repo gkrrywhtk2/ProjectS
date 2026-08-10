@@ -1,6 +1,8 @@
 using System;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
 using UnityEngine.Serialization;
 using UnityEngine.UI;
 
@@ -54,10 +56,22 @@ public class HeroHome_HeroCard : MonoBehaviour
 
     Button cardButton;
     Action<string> clicked;
+    HeroData currentHeroData;
 
     private void Awake()
     {
         CacheButton();
+    }
+
+    private void OnEnable()
+    {
+        LocalizationSettings.SelectedLocaleChanged += HandleLocaleChanged;
+        ApplyHeroName();
+    }
+
+    private void OnDisable()
+    {
+        LocalizationSettings.SelectedLocaleChanged -= HandleLocaleChanged;
     }
 
     private void OnDestroy()
@@ -91,6 +105,7 @@ public class HeroHome_HeroCard : MonoBehaviour
         }
 
         heroCardId = heroData.HeroId;
+        currentHeroData = heroData;
 
         int level = progressData != null ? Mathf.Max(1, progressData.level) : 1;
         int exp = progressData != null ? Mathf.Max(0, progressData.exp) : 0;
@@ -140,8 +155,23 @@ public class HeroHome_HeroCard : MonoBehaviour
 
         if (heroNameText != null)
         {
-            heroNameText.text = string.IsNullOrWhiteSpace(heroData.HeroId) ? heroData.name : heroData.HeroId;
+            ApplyHeroName();
         }
+    }
+
+    private void ApplyHeroName()
+    {
+        if (heroNameText == null || currentHeroData == null)
+        {
+            return;
+        }
+
+        heroNameText.text = currentHeroData.HeroName;
+    }
+
+    private void HandleLocaleChanged(Locale locale)
+    {
+        ApplyHeroName();
     }
 
     private void ApplyCharacterImage(HeroData heroData)

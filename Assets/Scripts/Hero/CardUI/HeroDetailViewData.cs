@@ -5,6 +5,7 @@ public class HeroDetailViewData
     public string heroId;
     public int heroIndex;
     public string displayName;
+    public TraitLocalizationEntry displayNameLocalization;
     public Sprite characterImage;
 
     public bool isOwned;

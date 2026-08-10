@@ -164,6 +164,7 @@ GameObject:
   - component: {fileID: 60901261757511123}
   - component: {fileID: 1982527108695651321}
   - component: {fileID: 401520685207769827}
+  - component: {fileID: 8208743079006021214}
   m_Layer: 5
   m_Name: T_AttackDamage_Value
   m_TagString: Untagged
@@ -290,6 +291,18 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &8208743079006021214
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7940276769600982267}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8e5e30a89aef49719794c8e87da65140, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedFontIgnore
 --- !u!1 &8963783244317298173
 GameObject:
   m_ObjectHideFlags: 0

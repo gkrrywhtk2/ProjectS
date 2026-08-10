@@ -73,6 +73,7 @@ public class HeroDetail : MonoBehaviour
     private void OnEnable()
     {
         LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
+        UpdateLocalizedHeroNameText();
         UpdateLocalizedSkillInfoTexts();
     }
 
@@ -230,7 +231,7 @@ public class HeroDetail : MonoBehaviour
     {
         if (name_Text != null)
         {
-            name_Text.text = viewData.displayName;
+            name_Text.text = GetLocalizedString(viewData.displayNameLocalization, viewData.displayName);
         }
 
         if (lv_text != null)
@@ -562,7 +563,18 @@ public class HeroDetail : MonoBehaviour
 
     private void OnLocaleChanged(Locale locale)
     {
+        UpdateLocalizedHeroNameText();
         UpdateLocalizedSkillInfoTexts();
+    }
+
+    private void UpdateLocalizedHeroNameText()
+    {
+        if (currentViewData == null || name_Text == null)
+        {
+            return;
+        }
+
+        name_Text.text = GetLocalizedString(currentViewData.displayNameLocalization, currentViewData.displayName);
     }
 
     private void UpdateLocalizedSkillInfoTexts()
@@ -585,14 +597,18 @@ public class HeroDetail : MonoBehaviour
 
     private static string GetLocalizedString(TraitLocalizationEntry entry)
     {
+        return GetLocalizedString(entry, entry.Key);
+    }
+
+    private static string GetLocalizedString(TraitLocalizationEntry entry, string fallback)
+    {
         if (string.IsNullOrEmpty(entry.TableKey) || string.IsNullOrEmpty(entry.Key))
         {
-            return entry.Key;
+            return fallback;
         }
 
-        return LocalizationSettings.StringDatabase.GetLocalizedString(
-            entry.TableKey,
-            entry.Key);
+        string localized = LocalizationSettings.StringDatabase.GetLocalizedString(entry.TableKey, entry.Key);
+        return string.IsNullOrEmpty(localized) ? fallback : localized;
     }
 
     private static string FormatStatPreview(string currentValue, string nextValue, bool showPreview)

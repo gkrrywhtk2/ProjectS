@@ -13,6 +13,10 @@ MonoBehaviour:
   m_Name: HeroData_Enerzen
   m_EditorClassIdentifier: Assembly-CSharp::HeroData
   heroId: hero_enerzen
+  localizedName:
+    tableKey: Hero
+    key: hero.hero_enerzen.name
+    arguments: []
   baseAttackPower: 130
   attackSpeed: 100
   criticalChance: 20

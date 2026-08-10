@@ -13,6 +13,10 @@ MonoBehaviour:
   m_Name: HeroData_Cozic
   m_EditorClassIdentifier: Assembly-CSharp::HeroData
   heroId: hero_cozic
+  localizedName:
+    tableKey: Hero
+    key: hero.hero_cozic.name
+    arguments: []
   baseAttackPower: 110
   attackSpeed: 110
   criticalChance: 5

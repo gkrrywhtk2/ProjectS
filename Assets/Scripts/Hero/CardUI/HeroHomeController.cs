@@ -11,6 +11,7 @@ public class HeroHomeController : MonoBehaviour
     [SerializeField] private SkillManager skillManager;
     [SerializeField] private CurrencyManager currencyManager;
     [SerializeField] private HeroProgressManager heroProgressManager;
+    [SerializeField] private LocalizedFontManager localizedFontManager;
 
     [Header("Progression")]
     [SerializeField, Min(1)] private int maxHeroLevel = 10;
@@ -80,6 +81,7 @@ public class HeroHomeController : MonoBehaviour
 
             HeroHome_HeroCard card = Instantiate(heroCardPrefab, heroCardRoot);
             card.Init(heroData, progressData, GetMaxExp(progressData), maxHeroLevel, OpenHeroDetailFromHeroHome);
+            ApplyLocalizedFonts(card.transform);
             spawnedCards.Add(card);
         }
     }
@@ -508,7 +510,8 @@ public class HeroHomeController : MonoBehaviour
         {
             heroId = heroData.HeroId,
             heroIndex = heroIndex,
-            displayName = string.IsNullOrWhiteSpace(heroData.HeroId) ? heroData.name : heroData.HeroId,
+            displayName = heroData.HeroName,
+            displayNameLocalization = heroData.LocalizedName,
             characterImage = heroData.CardImage,
             isOwned = progressData != null && progressData.isOwned,
             isEquipped = userHeroCollectionData != null && string.Equals(userHeroCollectionData.selectedHeroId, heroId, System.StringComparison.Ordinal),
@@ -719,7 +722,37 @@ public class HeroHomeController : MonoBehaviour
             heroProgressManager = FindFirstObjectByType<HeroProgressManager>();
         }
 
+        if (localizedFontManager == null)
+        {
+            localizedFontManager = GetComponentInParent<LocalizedFontManager>();
+        }
+
+        if (localizedFontManager == null)
+        {
+            localizedFontManager = FindFirstObjectByType<LocalizedFontManager>();
+        }
+
         CacheHeroDetail();
+    }
+
+    private void ApplyLocalizedFonts(Transform root)
+    {
+        if (root == null)
+        {
+            return;
+        }
+
+        if (localizedFontManager == null)
+        {
+            localizedFontManager = GetComponentInParent<LocalizedFontManager>();
+        }
+
+        if (localizedFontManager == null)
+        {
+            localizedFontManager = FindFirstObjectByType<LocalizedFontManager>();
+        }
+
+        localizedFontManager?.ApplyFonts(root);
     }
 
     private bool TrySpendUpgradeGold(int amount)

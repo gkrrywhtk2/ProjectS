@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Localization.Settings;
 
 [Serializable]
 public struct HeroStartingSkillState
@@ -15,6 +16,7 @@ public class HeroData : ScriptableObject
 {
     [Header("Identity")]
     [SerializeField] private string heroId;
+    [SerializeField] private TraitLocalizationEntry localizedName;
 
     [Header("Core Stats")]
     [SerializeField] private int baseAttackPower = 1;
@@ -41,6 +43,8 @@ public class HeroData : ScriptableObject
     [SerializeField] private HeroStartingSkillState[] startingSkills;
 
     public string HeroId => heroId;
+    public string HeroName => GetLocalizedString(localizedName, string.IsNullOrWhiteSpace(heroId) ? name : heroId);
+    public TraitLocalizationEntry LocalizedName => localizedName;
     public int BaseAttackPower => Mathf.Max(0, baseAttackPower);
 
     // 100 means normal speed, 110 means 10% faster cooldowns.
@@ -56,4 +60,22 @@ public class HeroData : ScriptableObject
     public float CardImageHeight => Mathf.Max(0f, cardImageHeight);
     public RuntimeAnimatorController AnimatorController => RAC;
     public IReadOnlyList<HeroStartingSkillState> StartingSkills => startingSkills;
+
+    static string GetLocalizedString(TraitLocalizationEntry entry, string fallback)
+    {
+        if (string.IsNullOrWhiteSpace(entry.TableKey) || string.IsNullOrWhiteSpace(entry.Key))
+        {
+            return fallback;
+        }
+
+        try
+        {
+            string localized = LocalizationSettings.StringDatabase.GetLocalizedString(entry.TableKey, entry.Key);
+            return string.IsNullOrEmpty(localized) ? fallback : localized;
+        }
+        catch (Exception)
+        {
+            return fallback;
+        }
+    }
 }

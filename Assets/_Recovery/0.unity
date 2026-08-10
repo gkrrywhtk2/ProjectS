@@ -55589,18 +55589,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b88c3f652cebf4abdaa7952f2175ed9c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LocalizedFontManager
-  englishTitleFont: {fileID: 11400000, guid: 1b5c9a7370e424d53a1b8a999cf54a02, type: 2}
-  englishDescFont: {fileID: 11400000, guid: d2d1aeb954629457095df6b4603312c4, type: 2}
-  koreanTitleFont: {fileID: 11400000, guid: 3bfb9ad0e39ff4d7d85728896b36fff5, type: 2}
-  koreanDescFont: {fileID: 11400000, guid: 3bfb9ad0e39ff4d7d85728896b36fff5, type: 2}
-  japaneseTitleFont: {fileID: 11400000, guid: 3fd3eb8cdbf7645bfac0484d16783a39, type: 2}
-  japaneseDescFont: {fileID: 11400000, guid: 3fd3eb8cdbf7645bfac0484d16783a39, type: 2}
   applyMappedFontsByOriginalFont: 1
   fontMappings:
   - sourceFont: {fileID: 11400000, guid: 1b5c9a7370e424d53a1b8a999cf54a02, type: 2}
-    englishFont: {fileID: 11400000, guid: 1b5c9a7370e424d53a1b8a999cf54a02, type: 2}
-    koreanFont: {fileID: 11400000, guid: 3bfb9ad0e39ff4d7d85728896b36fff5, type: 2}
-    japaneseFont: {fileID: 11400000, guid: 3fd3eb8cdbf7645bfac0484d16783a39, type: 2}
+    defaultFont: {fileID: 11400000, guid: 1b5c9a7370e424d53a1b8a999cf54a02, type: 2}
+    localeFonts:
+    - localeCode: en
+      font: {fileID: 11400000, guid: 1b5c9a7370e424d53a1b8a999cf54a02, type: 2}
+    - localeCode: ko
+      font: {fileID: 11400000, guid: 3bfb9ad0e39ff4d7d85728896b36fff5, type: 2}
+    - localeCode: ja
+      font: {fileID: 11400000, guid: 3fd3eb8cdbf7645bfac0484d16783a39, type: 2}
   includeInactive: 1
 --- !u!1 &1316233165
 GameObject:

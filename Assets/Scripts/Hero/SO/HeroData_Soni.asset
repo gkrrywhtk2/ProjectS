@@ -13,6 +13,10 @@ MonoBehaviour:
   m_Name: HeroData_Soni
   m_EditorClassIdentifier: Assembly-CSharp::HeroData
   heroId: hero_soni
+  localizedName:
+    tableKey: Hero
+    key: hero.hero_soni.name
+    arguments: []
   baseAttackPower: 125
   attackSpeed: 90
   criticalChance: 5

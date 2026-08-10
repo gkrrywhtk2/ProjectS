@@ -13,6 +13,10 @@ MonoBehaviour:
   m_Name: HeroData_Dunk
   m_EditorClassIdentifier: Assembly-CSharp::HeroData
   heroId: hero_dunk
+  localizedName:
+    tableKey: Hero
+    key: hero.hero_dunk.name
+    arguments: []
   baseAttackPower: 90
   attackSpeed: 120
   criticalChance: 10
