@@ -22,6 +22,7 @@ public class RuneInfo_SellModule : MonoBehaviour
 
         EnsureReferences();
         sellUI?.Hide();
+        SetButtonVisible(true);
         SetInteractable(CanSell());
     }
 
@@ -35,6 +36,7 @@ public class RuneInfo_SellModule : MonoBehaviour
         sellUI?.Hide();
         EnsureReferences();
         SetInteractable(false);
+        SetButtonVisible(false);
     }
 
     public void OpenSellUI()
@@ -150,6 +152,20 @@ public class RuneInfo_SellModule : MonoBehaviour
             Color color = buttonGraphic.color;
             color.a = isInteractable ? 1f : 0.45f;
             buttonGraphic.color = color;
+        }
+    }
+
+    void SetButtonVisible(bool isVisible)
+    {
+        if (actionButton != null)
+        {
+            actionButton.gameObject.SetActive(isVisible);
+            return;
+        }
+
+        if (canvasGroup != null)
+        {
+            canvasGroup.gameObject.SetActive(isVisible);
         }
     }
 

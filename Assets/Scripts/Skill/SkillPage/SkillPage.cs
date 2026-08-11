@@ -172,6 +172,12 @@ public class SkillPage : MonoBehaviour
     {
         CacheReferences();
 
+        if (IsUpgradeResourceInsufficient(viewData))
+        {
+            ToastMessage.Instance?.ShowNotEnoughCurrency();
+            return;
+        }
+
         if (!CanUpgradeSkill(viewData, true))
         {
             return;
@@ -180,6 +186,7 @@ public class SkillPage : MonoBehaviour
         int requiredGold = Mathf.Max(0, viewData.UpgradeGoldCost);
         if (currencyManager != null && !currencyManager.TrySpendGold(requiredGold))
         {
+            ToastMessage.Instance?.ShowNotEnoughCurrency();
             Debug.LogWarning(
                 $"[SkillPage] Not enough gold to upgrade skillId {viewData.SkillDefinition.SkillId}. Required: {requiredGold}, Current: {currencyManager.Gold}",
                 this);
@@ -273,6 +280,26 @@ public class SkillPage : MonoBehaviour
         }
 
         return true;
+    }
+
+    bool IsUpgradeResourceInsufficient(SkillFrameViewData viewData)
+    {
+        if (!HasValidUpgradeData(viewData, false))
+        {
+            return false;
+        }
+
+        SkillProgressData progressData = viewData.ProgressData;
+        int currentExp = progressData != null ? Mathf.Max(0, progressData.exp) : 0;
+        int requiredExp = Mathf.Max(1, viewData.RequiredExp);
+        if (currentExp < requiredExp)
+        {
+            return true;
+        }
+
+        int currentGold = currencyManager != null ? currencyManager.Gold : 0;
+        int requiredGold = Mathf.Max(0, viewData.UpgradeGoldCost);
+        return currentGold < requiredGold;
     }
 
     bool HasValidUpgradeData(SkillFrameViewData viewData, bool logFailure)

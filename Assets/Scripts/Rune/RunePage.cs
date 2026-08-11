@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using TMPro;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -11,6 +13,10 @@ public class RunePage : MonoBehaviour
         EffectType,
         GradeDescending
     }
+
+    const string RuneTable = "Rune";
+    const string SortTypeKey = "rune.sort.type";
+    const string SortGradeKey = "rune.sort.grade";
 
     public RuneHeroIcon[] runeHeroIcon;
     public RuneSlot_Heros[] runeSlot_Heros;
@@ -45,6 +51,7 @@ public class RunePage : MonoBehaviour
     void OnEnable()
     {
         EnsureReferences();
+        LocalizationSettings.SelectedLocaleChanged += HandleLocaleChanged;
         SubscribeRuneInventoryChanged();
         currentInventorySortMode = RuneInventorySortMode.EffectType;
         RunePageRefresh();
@@ -52,6 +59,7 @@ public class RunePage : MonoBehaviour
 
     void OnDisable()
     {
+        LocalizationSettings.SelectedLocaleChanged -= HandleLocaleChanged;
         UnsubscribeRuneInventoryChanged();
     }
 
@@ -333,8 +341,31 @@ public class RunePage : MonoBehaviour
         }
 
         sortButton_Text.text = currentInventorySortMode == RuneInventorySortMode.GradeDescending
-            ? "Grade"
-            : "Type";
+            ? GetLocalizedString(SortGradeKey, "Grade")
+            : GetLocalizedString(SortTypeKey, "Type");
+    }
+
+    void HandleLocaleChanged(Locale locale)
+    {
+        RefreshSortButtonText();
+    }
+
+    static string GetLocalizedString(string key, string fallback)
+    {
+        if (string.IsNullOrWhiteSpace(key))
+        {
+            return fallback;
+        }
+
+        try
+        {
+            string localized = LocalizationSettings.StringDatabase.GetLocalizedString(RuneTable, key);
+            return string.IsNullOrEmpty(localized) ? fallback : localized;
+        }
+        catch (Exception)
+        {
+            return fallback;
+        }
     }
 
     void EnsureFocusedHeroId(HeroData[] heroDataCollection, Dictionary<string, HeroProgressData> progressByHeroId)

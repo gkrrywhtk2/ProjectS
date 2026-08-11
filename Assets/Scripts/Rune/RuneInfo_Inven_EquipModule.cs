@@ -1,9 +1,15 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
 using UnityEngine.UI;
 
 public class RuneInfo_Inven_EquipModule : MonoBehaviour
 {
+   const string RuneTable = "Rune";
+   const string EquipKey = "rune.equip";
+   const string UnequipKey = "rune.unequip";
+
    public TMP_Text button_text;
    public CanvasGroup canvasGroup;
    public Button actionButton;
@@ -34,7 +40,7 @@ public class RuneInfo_Inven_EquipModule : MonoBehaviour
       mode = Mode.Equip;
 
       SetInteractable(runeManager != null && !string.IsNullOrWhiteSpace(heroId) && !string.IsNullOrWhiteSpace(ownedRuneId));
-      SetButtonText("Equip");
+      RefreshButtonText();
       BindButton();
    }
 
@@ -49,8 +55,19 @@ public class RuneInfo_Inven_EquipModule : MonoBehaviour
       mode = Mode.Unequip;
 
       SetInteractable(runeManager != null && !string.IsNullOrWhiteSpace(heroId) && slotIndex >= 0);
-      SetButtonText("Unequip");
+      RefreshButtonText();
       BindButton();
+   }
+
+   void OnEnable()
+   {
+      LocalizationSettings.SelectedLocaleChanged += HandleLocaleChanged;
+      RefreshButtonText();
+   }
+
+   void OnDisable()
+   {
+      LocalizationSettings.SelectedLocaleChanged -= HandleLocaleChanged;
    }
 
    void BindButton()
@@ -80,6 +97,12 @@ public class RuneInfo_Inven_EquipModule : MonoBehaviour
       switch (mode)
       {
          case Mode.Equip:
+            if (runeManager != null && !runeManager.HasAvailableRuneSlot(heroId, heroLevel))
+            {
+               ToastMessage.Instance?.ShowRuneEquipSlotFull();
+               return;
+            }
+
             success = runeManager != null && runeManager.TryEquipRuneToFirstAvailableSlot(heroId, ownedRuneId, heroLevel);
             break;
          case Mode.Unequip:
@@ -94,6 +117,45 @@ public class RuneInfo_Inven_EquipModule : MonoBehaviour
 
       runePage?.CloseRuneInfoInven();
       runePage?.RunePageRefresh();
+   }
+
+   void HandleLocaleChanged(Locale locale)
+   {
+      RefreshButtonText();
+   }
+
+   void RefreshButtonText()
+   {
+      switch (mode)
+      {
+         case Mode.Equip:
+            SetButtonText(GetLocalizedString(EquipKey, "Equip"));
+            break;
+         case Mode.Unequip:
+            SetButtonText(GetLocalizedString(UnequipKey, "Unequip"));
+            break;
+         default:
+            SetButtonText(string.Empty);
+            break;
+      }
+   }
+
+   static string GetLocalizedString(string key, string fallback)
+   {
+      if (string.IsNullOrWhiteSpace(key))
+      {
+         return fallback;
+      }
+
+      try
+      {
+         string localized = LocalizationSettings.StringDatabase.GetLocalizedString(RuneTable, key);
+         return string.IsNullOrEmpty(localized) ? fallback : localized;
+      }
+      catch
+      {
+         return fallback;
+      }
    }
 
    void SetButtonText(string text)

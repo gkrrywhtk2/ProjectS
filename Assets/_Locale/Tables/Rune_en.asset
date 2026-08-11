@@ -50,6 +50,58 @@ MonoBehaviour:
     m_Localized: Increases critical damage
     m_Metadata:
       m_Items: []
+  - m_Id: 1069578435158016
+    m_Localized: Fusion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1070801888468992
+    m_Localized: My Rune
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1072000000000001
+    m_Localized: Type
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1072000000000002
+    m_Localized: Grade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1072224936124416
+    m_Localized: Equip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1072224936124417
+    m_Localized: Unequip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1072389491253248
+    m_Localized: Sell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1078273713889280
+    m_Localized: Are you sure you want to sell?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1078375052468224
+    m_Localized: Close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1078612269719552
+    m_Localized: Confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1081824624238592
+    m_Localized: Select the Rune you want to fuse!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1082135388610560
+    m_Localized: Rune Fusion Cost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1083448990097408
+    m_Localized: Rune Fusion Complete!
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

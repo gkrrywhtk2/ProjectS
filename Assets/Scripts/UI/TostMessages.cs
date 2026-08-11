@@ -10,6 +10,7 @@ public class TostMessages : MonoBehaviour
     const string ComingSoonKey = "toast.coming_soon";
     const string NotEnoughCurrencyKey = "toast.not_enough_currency";
     const string StageLockedKey = "toast.stage_locked";
+    const string RuneEquipSlotFullKey = "toast.rune_equip_slot_full";
 
     public ToastMessage parent;
     public Sprite[] colors;
@@ -118,6 +119,7 @@ public class TostMessages : MonoBehaviour
         {
             ToastMessageMenu.NotEnoughCurrency => NotEnoughCurrencyKey,
             ToastMessageMenu.StageLocked => StageLockedKey,
+            ToastMessageMenu.RuneEquipSlotFull => RuneEquipSlotFullKey,
             _ => ComingSoonKey
         };
     }

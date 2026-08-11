@@ -94,6 +94,46 @@ MonoBehaviour:
     m_Localized: Critical Damage Increase
     m_Metadata:
       m_Items: []
+  - m_Id: 31164527306334208
+    m_Localized: Global ATK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31164771108642816
+    m_Localized: Global SPD
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31164910133043200
+    m_Localized: Global CRI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31165059320242176
+    m_Localized: Global CRI DMG
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31165205042946048
+    m_Localized: SKILL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31166016464609280
+    m_Localized: Global Stats
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31166564664336384
+    m_Localized: Level Up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31167161358606336
+    m_Localized: Would you like to level up?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31167229260193792
+    m_Localized: Close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31167354284007424
+    m_Localized: Confirm
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

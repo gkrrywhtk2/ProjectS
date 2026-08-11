@@ -91,6 +91,46 @@ MonoBehaviour:
     m_Key: skill_stat.critical_damage_enhance
     m_Metadata:
       m_Items: []
+  - m_Id: 31164527306334208
+    m_Key: skill.global.atk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31164771108642816
+    m_Key: skill.global.atkspd
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31164910133043200
+    m_Key: skill.global.cri
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31165059320242176
+    m_Key: skill.global.cridmg
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31165205042946048
+    m_Key: skill.skill
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31166016464609280
+    m_Key: skill.globalstats
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31166564664336384
+    m_Key: skill.levelup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31167161358606336
+    m_Key: skill.sure
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31167229260193792
+    m_Key: skill.close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31167354284007424
+    m_Key: skill.confirm
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

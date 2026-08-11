@@ -288,6 +288,29 @@ public class RuneManager : MonoBehaviour
         return false;
     }
 
+    public bool HasAvailableRuneSlot(string heroId, int heroLevel)
+    {
+        if (string.IsNullOrWhiteSpace(heroId))
+        {
+            return false;
+        }
+
+        for (int slotIndex = 0; slotIndex < MaxRuneSlotCount; slotIndex++)
+        {
+            if (!IsSlotUnlocked(heroLevel, slotIndex))
+            {
+                continue;
+            }
+
+            if (GetEquippedRune(heroId, slotIndex) == null)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public bool TryUnequipRune(string heroId, int slotIndex)
     {
         if (slotIndex < 0 || slotIndex >= MaxRuneSlotCount)

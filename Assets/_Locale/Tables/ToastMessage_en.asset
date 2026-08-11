@@ -34,6 +34,10 @@ MonoBehaviour:
     m_Localized: "Refreshes left: {0}/{1}"
     m_Metadata:
       m_Items: []
+  - m_Id: 66000000000005
+    m_Localized: Cannot equip any more runes.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -34,6 +34,10 @@ MonoBehaviour:
     m_Localized: "残り更新 : {0}/{1}"
     m_Metadata:
       m_Items: []
+  - m_Id: 66000000000005
+    m_Localized: これ以上装備できません。
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
