@@ -15,7 +15,8 @@ public enum TraitRank
     Normal = 0,
     Rare = 1,
     Epic = 2,
-    Legend = 3
+    Legend = 3,
+    Earn = 4
 }
 
 public enum TraitHighlightTone

@@ -30,6 +30,7 @@ public class RandomSkillFrame : MonoBehaviour
     static readonly Color DefaultRankRareColor = new(0f, 0.80784315f, 0.36078432f, 1f);
     static readonly Color DefaultRankEpicColor = new(0.6156863f, 0.30588236f, 1f, 1f);
     static readonly Color DefaultRankLegendColor = new(1f, 0.5019608f, 0.09803922f, 1f);
+    static readonly Color DefaultRankEarnColor = Color.white;
     public Color newCountTextColor = new(1f, 0.835f, 0.29f);
     public Color nextCountTextColor = new(0.298f, 0.686f, 0.314f);
     public Color positiveHighlightColor = new(0.298f, 0.686f, 0.314f);
@@ -40,6 +41,7 @@ public class RandomSkillFrame : MonoBehaviour
     public Color ObliqueColor_Rare = DefaultRankRareColor;
     public Color ObliqueColor_Epic = DefaultRankEpicColor;
     [FormerlySerializedAs("ObliqueColor_Special")] public Color ObliqueColor_Legend = DefaultRankLegendColor;
+    public Color ObliqueColor_Earn = DefaultRankEarnColor;
     [SerializeField] bool useUiBorderEffect = true;
     [SerializeField] TraitRank uiBorderEffectRank = TraitRank.Legend;
     [SerializeField] Material uiBorderEffectMaterial;
@@ -413,6 +415,7 @@ public class RandomSkillFrame : MonoBehaviour
             TraitRank.Rare => ObliqueColor_Rare,
             TraitRank.Epic => ObliqueColor_Epic,
             TraitRank.Legend => ObliqueColor_Legend,
+            TraitRank.Earn => ObliqueColor_Earn,
             _ => ObliqueColor_Normal
         });
     }

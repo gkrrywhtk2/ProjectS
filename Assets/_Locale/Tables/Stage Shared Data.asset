@@ -39,6 +39,58 @@ MonoBehaviour:
     m_Key: box.3.desc
     m_Metadata:
       m_Items: []
+  - m_Id: 7934076618006528
+    m_Key: pause.pause
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7937364419665920
+    m_Key: pause.total
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7937974724452352
+    m_Key: pause.resume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7938334981611520
+    m_Key: pause.quit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7938569950715904
+    m_Key: puase.sure
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7938643745300480
+    m_Key: pause.confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7938778671865856
+    m_Key: puase.cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7942795900739584
+    m_Key: select.select
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7942932546969600
+    m_Key: select.reroll
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7943013698363392
+    m_Key: select.normal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7943039560441856
+    m_Key: select.rare
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7943060569710592
+    m_Key: select.epic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7943079267917824
+    m_Key: select.legend
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
