@@ -227,9 +227,10 @@ public class StageScript : MonoBehaviour
         }
 
         StageVisualUI stageVisual = GetCurrentStageVisual();
-        StageNameText.text = stageVisual != null
+        string localizedStageName = stageVisual != null
             ? stageVisual.GetLocalizedStageName(stageName)
             : stageName;
+        StageNameText.text = $"{StageId}. {localizedStageName}";
     }
 
     private StageVisualUI GetCurrentStageVisual()

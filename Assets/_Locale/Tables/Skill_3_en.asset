@@ -107,8 +107,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 63100000030102
-    m_Localized: Enemies hit by explosion damage have a {0} chance to be Burned.
-      Burned enemies take damage over time.
+    m_Localized: Burn Damage Over Time
     m_Metadata:
       m_Items: []
   - m_Id: 63100000030201
@@ -116,7 +115,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 63100000030202
-    m_Localized: Burn Damage {0}.
+    m_Localized: Burn Damage {0}
     m_Metadata:
       m_Items: []
   - m_Id: 63100000030301
@@ -124,7 +123,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 63100000030302
-    m_Localized: Burn Damage {0}.
+    m_Localized: Burn Damage {0}
     m_Metadata:
       m_Items: []
   - m_Id: 63200000000001

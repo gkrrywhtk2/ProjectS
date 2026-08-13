@@ -174,16 +174,24 @@ public class InGameTopSlider : MonoBehaviour
         StageSpawnProfile spawnProfile = currentStageProfile != null
             ? currentStageProfile
             : currentStage != null ? currentStage.SpawnProfile : null;
+
+        int stageLevel = spawnProfile != null ? spawnProfile.StageLevel : 0;
+        string stageNameText = string.Empty;
         if (spawnProfile != null)
         {
             TraitLocalizationEntry stageName = spawnProfile.StageName;
             if (!string.IsNullOrEmpty(stageName.TableKey) && !string.IsNullOrEmpty(stageName.Key))
             {
-                return LocalizationSettings.StringDatabase.GetLocalizedString(stageName.TableKey, stageName.Key);
+                stageNameText = LocalizationSettings.StringDatabase.GetLocalizedString(stageName.TableKey, stageName.Key);
             }
         }
 
-        return currentStage != null ? currentStage.StageName : string.Empty;
+        if (string.IsNullOrEmpty(stageNameText) && currentStage != null)
+        {
+            stageNameText = currentStage.StageName;
+        }
+
+        return stageLevel > 0 ? $"{stageNameText} Lv{stageLevel}" : stageNameText;
     }
 
     private void RefreshHeroLevel()

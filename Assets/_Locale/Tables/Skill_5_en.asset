@@ -111,12 +111,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 65100000030102
-    m_Localized: Defeating an enemy with Ball Lightning creates a PlazmaBall field
-      at the defeated enemy's position.
+    m_Localized: Creates a Plasma Zone on Kill
     m_Metadata:
       m_Items: []
   - m_Id: 65100000030201
-    m_Localized: Plasma Ball Duration.
+    m_Localized: Plasma Ball Duration
     m_Metadata:
       m_Items: []
   - m_Id: 65100000030202
@@ -124,7 +123,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 65100000030301
-    m_Localized: Plasma Ball Duration.
+    m_Localized: Plasma Ball Duration
     m_Metadata:
       m_Items: []
   - m_Id: 65100000030302

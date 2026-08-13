@@ -32,6 +32,11 @@ public class SkillPage : MonoBehaviour
         Refresh();
     }
 
+    void OnDisable()
+    {
+        CloseSkillInfoUI();
+    }
+
     public void Refresh()
     {
         CacheReferences();
@@ -120,6 +125,16 @@ public class SkillPage : MonoBehaviour
         {
             skillInfo.SetUpgradeRequestedHandler(OpenLevelUpCheckUI);
             skillInfo.Refresh(viewData);
+        }
+    }
+
+    void CloseSkillInfoUI()
+    {
+        LevelUpCheckUI?.Hide();
+
+        if (skillInfoUI != null)
+        {
+            skillInfoUI.SetActive(false);
         }
     }
 

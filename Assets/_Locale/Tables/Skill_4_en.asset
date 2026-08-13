@@ -27,7 +27,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 64000000000003
-    m_Localized: Sticky Corruption Ball Acquired.
+    m_Localized: Sticky Corruption Ball Acquired
     m_Metadata:
       m_Items: []
   - m_Id: 64100000000101
@@ -83,8 +83,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 64100000020102
-    m_Localized: 'Inflicts Venom on enemies it touches. (Venom: damage per second
-      and reduced movement speed)'
+    m_Localized: Poison on Contact
     m_Metadata:
       m_Items: []
   - m_Id: 64100000020201

@@ -59,6 +59,7 @@ public class RunePage : MonoBehaviour
 
     void OnDisable()
     {
+        CloseRuneInfoInven();
         LocalizationSettings.SelectedLocaleChanged -= HandleLocaleChanged;
         UnsubscribeRuneInventoryChanged();
     }

@@ -8,6 +8,8 @@ using Spine.Unity;
 
 public class HeroDetail : MonoBehaviour
 {
+    const string StageTable = "Stage";
+
     public SkeletonAnimation[] skeletonAnimations;
     //public Image charecter;
     public Image rankLabel;
@@ -74,6 +76,7 @@ public class HeroDetail : MonoBehaviour
     {
         LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
         UpdateLocalizedHeroNameText();
+        UpdateLocalizedRankLabelText();
         UpdateLocalizedSkillInfoTexts();
     }
 
@@ -197,7 +200,7 @@ public class HeroDetail : MonoBehaviour
 
         if (rankLabel_Text != null)
         {
-            rankLabel_Text.text = viewData.rank.ToString();
+            rankLabel_Text.text = GetLocalizedRankLabel(viewData.rank);
         }
 
         if (badge != null)
@@ -564,6 +567,7 @@ public class HeroDetail : MonoBehaviour
     private void OnLocaleChanged(Locale locale)
     {
         UpdateLocalizedHeroNameText();
+        UpdateLocalizedRankLabelText();
         UpdateLocalizedSkillInfoTexts();
     }
 
@@ -575,6 +579,16 @@ public class HeroDetail : MonoBehaviour
         }
 
         name_Text.text = GetLocalizedString(currentViewData.displayNameLocalization, currentViewData.displayName);
+    }
+
+    private void UpdateLocalizedRankLabelText()
+    {
+        if (currentViewData == null || rankLabel_Text == null)
+        {
+            return;
+        }
+
+        rankLabel_Text.text = GetLocalizedRankLabel(currentViewData.rank);
     }
 
     private void UpdateLocalizedSkillInfoTexts()
@@ -609,6 +623,26 @@ public class HeroDetail : MonoBehaviour
 
         string localized = LocalizationSettings.StringDatabase.GetLocalizedString(entry.TableKey, entry.Key);
         return string.IsNullOrEmpty(localized) ? fallback : localized;
+    }
+
+    private static string GetLocalizedRankLabel(HeroData.Rank rank)
+    {
+        string key = rank switch
+        {
+            HeroData.Rank.Normal => "select.normal",
+            HeroData.Rank.Rare => "select.rare",
+            HeroData.Rank.Epic => "select.epic",
+            HeroData.Rank.Legend => "select.legend",
+            _ => string.Empty
+        };
+
+        if (string.IsNullOrEmpty(key))
+        {
+            return rank.ToString();
+        }
+
+        string localized = LocalizationSettings.StringDatabase.GetLocalizedString(StageTable, key);
+        return string.IsNullOrEmpty(localized) ? rank.ToString() : localized;
     }
 
     private static string FormatStatPreview(string currentValue, string nextValue, bool showPreview)
