@@ -15,23 +15,8 @@ MonoBehaviour:
   m_GroupName: Localization-Assets-Shared
   m_GUID: 1064b1bd821114b0db0be26313825dbf
   m_SerializeEntries:
-  - m_GUID: c44f0d0aaf7d435c9833a1d15e79ea19
-    m_Address: Assets/_Locale/Tables/Rune Shared Data.asset
-    m_ReadOnly: 1
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 1b45b71592714abfbe3cad741d94f539
     m_Address: Assets/_Locale/Tables/Reward Shared Data.asset
-    m_ReadOnly: 1
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: a27f414d101e4b0a95aa92fbd0e48001
-    m_Address: Assets/_Locale/Tables/Monster Shared Data.asset
-    m_ReadOnly: 1
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: c032f253051644a2b2893c4647b63e8f
-    m_Address: Assets/_Locale/Tables/Hero Shared Data.asset
     m_ReadOnly: 1
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -85,8 +70,23 @@ MonoBehaviour:
     m_ReadOnly: 1
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: c9000000000000000000000000000000
-    m_Address: Assets/_Locale/Tables/Skill_9 Shared Data.asset
+  - m_GUID: a27f414d101e4b0a95aa92fbd0e48001
+    m_Address: Assets/_Locale/Tables/Monster Shared Data.asset
+    m_ReadOnly: 1
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ac1c202f2f9e4f2c8471ba8a253ef6d1
+    m_Address: Assets/_Locale/Tables/Skill_7 Shared Data.asset
+    m_ReadOnly: 1
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b9012bb6bc5e84399bc4e572b6dfc073
+    m_Address: Assets/_Locale/Tables/ButtomUI Shared Data.asset
+    m_ReadOnly: 1
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c032f253051644a2b2893c4647b63e8f
+    m_Address: Assets/_Locale/Tables/Hero Shared Data.asset
     m_ReadOnly: 1
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -95,8 +95,13 @@ MonoBehaviour:
     m_ReadOnly: 1
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: ac1c202f2f9e4f2c8471ba8a253ef6d1
-    m_Address: Assets/_Locale/Tables/Skill_7 Shared Data.asset
+  - m_GUID: c44f0d0aaf7d435c9833a1d15e79ea19
+    m_Address: Assets/_Locale/Tables/Rune Shared Data.asset
+    m_ReadOnly: 1
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c9000000000000000000000000000000
+    m_Address: Assets/_Locale/Tables/Skill_9 Shared Data.asset
     m_ReadOnly: 1
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0

@@ -15,30 +15,6 @@ MonoBehaviour:
   m_GroupName: Localization-String-Tables-Japanese (ja)
   m_GUID: 9fbdb49a2348346dab263e40eeed7e70
   m_SerializeEntries:
-  - m_GUID: 4a0a33a0b821408b96836b5bd6ee1265
-    m_Address: Rune_ja
-    m_ReadOnly: 1
-    m_SerializedLabels:
-    - Locale-ja
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: da0379f90081490d92fe4418b0902da3
-    m_Address: Reward_ja
-    m_ReadOnly: 1
-    m_SerializedLabels:
-    - Locale-ja
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: d380d4c3e89643c0831a98d4a95e6c32
-    m_Address: Monster_ja
-    m_ReadOnly: 1
-    m_SerializedLabels:
-    - Locale-ja
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 3ede1336a31747389e7ec7533bb0fe21
-    m_Address: Hero_ja
-    m_ReadOnly: 1
-    m_SerializedLabels:
-    - Locale-ja
-    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 14f8f936e63248669e0123c8720fe286
     m_Address: Skill_4_ja
     m_ReadOnly: 1
@@ -57,8 +33,26 @@ MonoBehaviour:
     m_SerializedLabels:
     - Locale-ja
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 34b3978e013a40c68f150ad8486a061a
+    m_Address: ToastMessage_ja
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-ja
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 3ede1336a31747389e7ec7533bb0fe21
+    m_Address: Hero_ja
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-ja
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 3ff29aa0984d84f9d829a7543159b95e
     m_Address: Skill_1_ja
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-ja
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4a0a33a0b821408b96836b5bd6ee1265
+    m_Address: Rune_ja
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-ja
@@ -75,8 +69,14 @@ MonoBehaviour:
     m_SerializedLabels:
     - Locale-ja
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: c9040000000000000000000000000000
-    m_Address: Skill_9_ja
+  - m_GUID: 8f78144d66b6475ba7dc0f81f313cfa0
+    m_Address: Skill_7_ja
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-ja
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b9f05c10853684b299a4f8777d6c1855
+    m_Address: ButtomUI_ja
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-ja
@@ -87,14 +87,26 @@ MonoBehaviour:
     m_SerializedLabels:
     - Locale-ja
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 8f78144d66b6475ba7dc0f81f313cfa0
-    m_Address: Skill_7_ja
+  - m_GUID: c54defaaf6c34c95bf662113a4818e25
+    m_Address: Skill_5_ja
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-ja
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: c54defaaf6c34c95bf662113a4818e25
-    m_Address: Skill_5_ja
+  - m_GUID: c9040000000000000000000000000000
+    m_Address: Skill_9_ja
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-ja
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d380d4c3e89643c0831a98d4a95e6c32
+    m_Address: Monster_ja
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-ja
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: da0379f90081490d92fe4418b0902da3
+    m_Address: Reward_ja
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-ja
@@ -119,12 +131,6 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: ff35a78985cb24cb5bb14bf6b4513c65
     m_Address: Skill_0_ja
-    m_ReadOnly: 1
-    m_SerializedLabels:
-    - Locale-ja
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 34b3978e013a40c68f150ad8486a061a
-    m_Address: ToastMessage_ja
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-ja
