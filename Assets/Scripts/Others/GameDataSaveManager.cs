@@ -2,6 +2,7 @@ using UnityEngine;
 
 public class GameDataSaveManager : MonoBehaviour
 {
+    [SerializeField] private bool loadAllOnStart = true;
     [SerializeField] private CurrencyManager currencyManager;
     [SerializeField] private HeroHomeController heroHomeController;
     [SerializeField] private HeroManager heroManager;
@@ -10,6 +11,9 @@ public class GameDataSaveManager : MonoBehaviour
     [SerializeField] private SkillManager skillManager;
     [SerializeField] private SkillProgressManager skillProgressManager;
     [SerializeField] private SkillPage skillPage;
+    [SerializeField] private BoxProgressManager boxProgressManager;
+    [SerializeField] private BoxSkinUnlockService boxSkinUnlockService;
+    [SerializeField] private InGameBoxSkinApplier[] inGameBoxSkinAppliers;
 
     public void Save()
     {
@@ -28,6 +32,9 @@ public class GameDataSaveManager : MonoBehaviour
         heroProgressManager?.Save(heroManager != null ? heroManager.HeroDataSO : null);
         runeManager?.Save();
         skillProgressManager?.Save(skillManager != null ? skillManager.GetSkillDefinitions() : null);
+        boxSkinUnlockService?.TryUnlockAvailableSkins();
+        boxProgressManager?.Save();
+        RefreshInGameBoxSkins();
     }
 
     public void LoadAll()
@@ -41,6 +48,9 @@ public class GameDataSaveManager : MonoBehaviour
         skillProgressManager?.ApplyUnlockedMilestoneEffects(
             skillManager != null ? skillManager.GetSkillDefinitions() : null,
             skillManager);
+        boxProgressManager?.Load();
+        boxSkinUnlockService?.TryUnlockAvailableSkins();
+        RefreshInGameBoxSkins();
         skillPage?.Refresh();
     }
 
@@ -52,6 +62,14 @@ public class GameDataSaveManager : MonoBehaviour
     private void Awake()
     {
         CacheReferences();
+    }
+
+    private void Start()
+    {
+        if (loadAllOnStart)
+        {
+            LoadAll();
+        }
     }
 
     private void CacheReferences()
@@ -106,6 +124,55 @@ public class GameDataSaveManager : MonoBehaviour
         if (skillPage == null)
         {
             skillPage = FindFirstObjectByType<SkillPage>();
+        }
+
+        if (boxProgressManager == null)
+        {
+            boxProgressManager = FindFirstObjectByType<BoxProgressManager>(FindObjectsInactive.Include);
+        }
+
+        if (boxProgressManager == null)
+        {
+            GameObject managerObject = new GameObject(nameof(BoxProgressManager));
+            boxProgressManager = managerObject.AddComponent<BoxProgressManager>();
+        }
+
+        if (boxSkinUnlockService == null)
+        {
+            boxSkinUnlockService = FindFirstObjectByType<BoxSkinUnlockService>(FindObjectsInactive.Include);
+        }
+
+        if (boxSkinUnlockService == null)
+        {
+            GameObject serviceObject = new GameObject(nameof(BoxSkinUnlockService));
+            boxSkinUnlockService = serviceObject.AddComponent<BoxSkinUnlockService>();
+        }
+
+        if (inGameBoxSkinAppliers == null || inGameBoxSkinAppliers.Length == 0)
+        {
+            inGameBoxSkinAppliers = FindObjectsByType<InGameBoxSkinApplier>(
+                FindObjectsInactive.Include,
+                FindObjectsSortMode.None);
+        }
+    }
+
+    private void RefreshInGameBoxSkins()
+    {
+        if (inGameBoxSkinAppliers == null || inGameBoxSkinAppliers.Length == 0)
+        {
+            inGameBoxSkinAppliers = FindObjectsByType<InGameBoxSkinApplier>(
+                FindObjectsInactive.Include,
+                FindObjectsSortMode.None);
+        }
+
+        if (inGameBoxSkinAppliers == null)
+        {
+            return;
+        }
+
+        foreach (InGameBoxSkinApplier applier in inGameBoxSkinAppliers)
+        {
+            applier?.Refresh();
         }
     }
 }

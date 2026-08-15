@@ -5,6 +5,9 @@ using UnityEngine;
 [Serializable]
 public class HeroCombatPowerFormulaSettings
 {
+    const float DefaultBoxHpCombatPowerMultiplier = 0.01f;
+    const float DefaultCombatPowerDisplayMultiplier = 10f;
+
     [SerializeField, Min(0f)] private float statPowerMultiplier = 1f;
     [SerializeField, Min(0f)] private float runeGrade1Power = 5f;
     [SerializeField, Min(0f)] private float runeGrade2Power = 10f;
@@ -13,9 +16,17 @@ public class HeroCombatPowerFormulaSettings
     [SerializeField, Min(0f)] private float runeGrade5Power = 25f;
     [SerializeField, Min(0f)] private float runeGrade6Power = 30f;
     [SerializeField, Min(0f)] private float skillLevelPower = 1f;
+    [SerializeField, Min(0f)] private float boxHpCombatPowerMultiplier = 0.01f;
+    [SerializeField, Min(0f)] private float combatPowerDisplayMultiplier = 10f;
 
     public float StatPowerMultiplier => Mathf.Max(0f, statPowerMultiplier);
     public float SkillLevelPower => Mathf.Max(0f, skillLevelPower);
+    public float BoxHpCombatPowerMultiplier => boxHpCombatPowerMultiplier > 0f
+        ? boxHpCombatPowerMultiplier
+        : DefaultBoxHpCombatPowerMultiplier;
+    public float CombatPowerDisplayMultiplier => combatPowerDisplayMultiplier > 0f
+        ? combatPowerDisplayMultiplier
+        : DefaultCombatPowerDisplayMultiplier;
 
     public float GetRuneGradePower(RuneGrade grade)
     {
@@ -55,6 +66,7 @@ public struct HeroCombatPowerBreakdown
         float statPower,
         float runePower,
         float skillPower,
+        float boxPower,
         int sharedSkillLevelTotal,
         int sharedSkillMilestoneCount,
         HeroCombatPowerStats finalStats)
@@ -63,6 +75,7 @@ public struct HeroCombatPowerBreakdown
         StatPower = Mathf.Max(0f, statPower);
         RunePower = Mathf.Max(0f, runePower);
         SkillPower = Mathf.Max(0f, skillPower);
+        BoxPower = Mathf.Max(0f, boxPower);
         SharedSkillLevelTotal = Mathf.Max(0, sharedSkillLevelTotal);
         SharedSkillMilestoneCount = Mathf.Max(0, sharedSkillMilestoneCount);
         FinalStats = finalStats;
@@ -72,9 +85,10 @@ public struct HeroCombatPowerBreakdown
     public float StatPower { get; }
     public float RunePower { get; }
     public float SkillPower { get; }
+    public float BoxPower { get; }
     public float BaseStatExpectedDps => StatPower;
     public float SkillExpectedDpsContribution => SkillPower;
-    public float CombatUtilityValue => 0f;
+    public float CombatUtilityValue => BoxPower;
     public float SkillDamageBonusPercent => 0f;
     public int SharedSkillLevelTotal { get; }
     public int SharedSkillMilestoneCount { get; }
@@ -92,6 +106,7 @@ public static class HeroCombatPowerCalculator
         GlobalStat globalStat,
         IEnumerable<SkillDefinitionSO> skillDefinitions,
         UserSkillCollectionData skillCollectionData,
+        BoxProgressManager boxProgressManager,
         HeroCombatPowerFormulaSettings formulaSettings = null)
     {
         if (heroData == null)
@@ -112,12 +127,15 @@ public static class HeroCombatPowerCalculator
             out int sharedSkillMilestoneCount);
 
         float skillPower = sharedSkillLevelTotal * formulaSettings.SkillLevelPower;
-        int totalPower = Mathf.RoundToInt(statPower + runePower + skillPower);
+        float boxPower = CalculateBoxPower(boxProgressManager, formulaSettings);
+        float rawTotalPower = statPower + runePower + skillPower + boxPower;
+        int totalPower = Mathf.RoundToInt(rawTotalPower * formulaSettings.CombatPowerDisplayMultiplier);
         return new HeroCombatPowerBreakdown(
             totalPower,
             statPower,
             runePower,
             skillPower,
+            boxPower,
             sharedSkillLevelTotal,
             sharedSkillMilestoneCount,
             finalStats);
@@ -197,6 +215,19 @@ public static class HeroCombatPowerCalculator
         }
 
         return total;
+    }
+
+    static float CalculateBoxPower(
+        BoxProgressManager boxProgressManager,
+        HeroCombatPowerFormulaSettings formulaSettings)
+    {
+        if (boxProgressManager == null || formulaSettings == null)
+        {
+            return 0f;
+        }
+
+        int boxHpGrowth = Mathf.Max(0, boxProgressManager.MaxHealth - BoxProgressManager.BaseMaxHealth);
+        return boxHpGrowth * formulaSettings.BoxHpCombatPowerMultiplier;
     }
 
     static float CalculateExpectedCriticalMultiplier(float criticalChancePercent, float criticalDamagePercent)

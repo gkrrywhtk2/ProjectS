@@ -10,12 +10,14 @@ public class CPManager : MonoBehaviour
     [SerializeField] private SkillManager skillManager;
     [SerializeField] private SkillProgressManager skillProgressManager;
     [SerializeField] private GlobalStat globalStat;
+    [SerializeField] private BoxProgressManager boxProgressManager;
 
     [Header("Combat Power")]
     [SerializeField] private HeroCombatPowerFormulaSettings combatPowerFormula = new HeroCombatPowerFormulaSettings();
 
     RuneManager subscribedRuneManager;
     GlobalStat subscribedGlobalStat;
+    BoxProgressManager subscribedBoxProgressManager;
 
     public event Action CombatPowerChanged;
 
@@ -76,6 +78,7 @@ public class CPManager : MonoBehaviour
             globalStat,
             skillDefinitions,
             skillCollectionData,
+            boxProgressManager,
             combatPowerFormula);
     }
 
@@ -116,6 +119,17 @@ public class CPManager : MonoBehaviour
             globalStat = FindFirstObjectByType<GlobalStat>();
         }
 
+        if (boxProgressManager == null)
+        {
+            boxProgressManager = FindFirstObjectByType<BoxProgressManager>(FindObjectsInactive.Include);
+        }
+
+        if (boxProgressManager == null)
+        {
+            GameObject managerObject = new GameObject(nameof(BoxProgressManager));
+            boxProgressManager = managerObject.AddComponent<BoxProgressManager>();
+        }
+
         SubscribeChangeEvents();
     }
 
@@ -148,6 +162,20 @@ public class CPManager : MonoBehaviour
                 subscribedGlobalStat.StatusChanged += HandleGlobalStatusChanged;
             }
         }
+
+        if (boxProgressManager != subscribedBoxProgressManager)
+        {
+            if (subscribedBoxProgressManager != null)
+            {
+                subscribedBoxProgressManager.ProgressChanged -= HandleBoxProgressChanged;
+            }
+
+            subscribedBoxProgressManager = boxProgressManager;
+            if (subscribedBoxProgressManager != null)
+            {
+                subscribedBoxProgressManager.ProgressChanged += HandleBoxProgressChanged;
+            }
+        }
     }
 
     void UnsubscribeChangeEvents()
@@ -162,6 +190,12 @@ public class CPManager : MonoBehaviour
         {
             subscribedGlobalStat.StatusChanged -= HandleGlobalStatusChanged;
             subscribedGlobalStat = null;
+        }
+
+        if (subscribedBoxProgressManager != null)
+        {
+            subscribedBoxProgressManager.ProgressChanged -= HandleBoxProgressChanged;
+            subscribedBoxProgressManager = null;
         }
     }
 
@@ -202,6 +236,11 @@ public class CPManager : MonoBehaviour
     }
 
     void HandleGlobalStatusChanged()
+    {
+        NotifyCombatPowerChanged();
+    }
+
+    void HandleBoxProgressChanged(BoxProgressManager manager)
     {
         NotifyCombatPowerChanged();
     }

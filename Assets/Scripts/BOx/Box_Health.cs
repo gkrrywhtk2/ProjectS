@@ -71,6 +71,30 @@ public class Box_Health : MonoBehaviour
         SetHealth(maxHealth);
     }
 
+    public void SetMaxHealth(float value, bool fillHealth)
+    {
+        float previousMaxHealth = maxHealth;
+        maxHealth = Mathf.Max(0f, value);
+
+        if (fillHealth)
+        {
+            isDead = false;
+            SetHealth(maxHealth);
+            if (Mathf.Approximately(previousMaxHealth, maxHealth))
+            {
+                NotifyHealthChanged();
+            }
+
+            return;
+        }
+
+        nowHealth = Mathf.Clamp(nowHealth, 0f, maxHealth);
+        if (!Mathf.Approximately(previousMaxHealth, maxHealth))
+        {
+            NotifyHealthChanged();
+        }
+    }
+
     public void TakeDamage(float damage)
     {
         if (isDead || damage <= 0f)
