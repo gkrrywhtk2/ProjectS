@@ -67,5 +67,34 @@ MonoBehaviour:
     m_Key: box_skin.4003.unlock
     m_Metadata:
       m_Items: []
+  - m_Id: 26007822336
+    m_Key: box_skin.4004.unlock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1359813271552
+    m_Key: box_skin.4005.unlock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2614606422016
+    m_Key: box.box
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2700254109696
+    m_Key: box.skin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2852998078464
+    m_Key: box.select
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
+  m_KeyGenerator:
+    rid: 5063880311731912858
+  references:
+    version: 2
+    RefIds:
+    - rid: 5063880311731912858
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1786858427716

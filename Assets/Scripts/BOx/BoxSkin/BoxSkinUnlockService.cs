@@ -18,7 +18,7 @@ public class BoxSkinUnlockService : MonoBehaviour
             return false;
         }
 
-        if (stageProgressManager == null)
+        if (stageProgressManager == null || boxProgressManager == null)
         {
             CacheReferences();
         }
@@ -30,6 +30,14 @@ public class BoxSkinUnlockService : MonoBehaviour
             case BoxSkinUnlockConditionType.StageClear:
                 return stageProgressManager != null
                     && stageProgressManager.IsStageCleared(skin.RequiredStageNumber, skin.RequiredStageLevel);
+            case BoxSkinUnlockConditionType.BoxLevel:
+                if (boxProgressManager == null)
+                {
+                    return false;
+                }
+
+                boxProgressManager.EnsureLoadedFromDataStore();
+                return boxProgressManager.Level >= skin.RequiredBoxLevel;
             default:
                 return false;
         }

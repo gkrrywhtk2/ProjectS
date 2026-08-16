@@ -18,8 +18,9 @@ MonoBehaviour:
   skinNameKey: box_skin.4003.name
   unlockTextTable: ToastMessage
   unlockTextKey: box_skin.4003.unlock
-  unlockConditionType: 1
+  unlockConditionType: 2
   requiredStageNumber: 1
   requiredStageLevel: 9
+  requiredBoxLevel: 10
   isDefaultSkin: 0
   displayOrder: 0

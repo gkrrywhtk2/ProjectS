@@ -20,6 +20,7 @@ MonoBehaviour:
   unlockTextKey: box_skin.4001.unlock
   unlockConditionType: 1
   requiredStageNumber: 1
-  requiredStageLevel: 2
+  requiredStageLevel: 5
+  requiredBoxLevel: 1
   isDefaultSkin: 0
   displayOrder: 0
