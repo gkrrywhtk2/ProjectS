@@ -18,6 +18,7 @@ public class Monster_Health : MonoBehaviour, IDamageable
     [SerializeField, Min(0f)] private float expRewardDelay = 1f;
 
     private static Transform cachedEffectRootObject;
+    private static MonsterSpawner cachedMonsterSpawner;
 
     [Header("Burn")]
     [SerializeField] private bool canReceiveBurn = true;
@@ -38,11 +39,14 @@ public class Monster_Health : MonoBehaviour, IDamageable
     private bool isDead;
     private bool isBurning;
     private bool canTakeDamage = true;
+    private int splitDepth;
 
+    public MonsterData MonsterData => monsterData;
     public float MaxHealth => Mathf.Max(0f, maxHealth);
     public float CurrentHealth => nowHealth;
     public float HealthNormalized => MaxHealth > 0f ? nowHealth / MaxHealth : 0f;
     public bool IsDead => isDead;
+    public int SplitDepth => splitDepth;
     public bool IsBurning => isBurning;
     public bool IsPoisoned => poisonCoroutine != null;
     public bool CanBeExecuted => canBeExecuted && !isDead;
@@ -94,10 +98,15 @@ public class Monster_Health : MonoBehaviour, IDamageable
         NotifyHealthChanged();
     }
 
-    public void Initialize(MonsterData data, float resolvedMaxHealth, bool resetHealth = true)
+    public void Initialize(
+        MonsterData data,
+        float resolvedMaxHealth,
+        bool resetHealth = true,
+        int runtimeSplitDepth = 0)
     {
         monsterData = data;
         maxHealth = Mathf.Max(0f, resolvedMaxHealth);
+        splitDepth = Mathf.Max(0, runtimeSplitDepth);
 
         if (resetHealth)
         {
@@ -111,7 +120,7 @@ public class Monster_Health : MonoBehaviour, IDamageable
 
     public void SetMonsterData(MonsterData data, bool resetHealth = true)
     {
-        Initialize(data, data != null ? data.MaxHealth : maxHealth, resetHealth);
+        Initialize(data, data != null ? data.MaxHealth : maxHealth, resetHealth, 0);
     }
 
     public void SetDamageable(bool value)
@@ -344,6 +353,7 @@ public class Monster_Health : MonoBehaviour, IDamageable
         }
 
         isDead = true;
+        ApplyDeathTraits();
         Died?.Invoke(this);
         StopBurn();
         StopPoison();
@@ -354,6 +364,50 @@ public class Monster_Health : MonoBehaviour, IDamageable
         {
             gameObject.SetActive(false);
         }
+    }
+
+    private void ApplyDeathTraits()
+    {
+        if (monsterData == null || monsterData.Traits == null)
+        {
+            return;
+        }
+
+        MonsterDeathContext deathContext = new(
+            this,
+            monsterData,
+            GetMonsterSpawner(),
+            transform.position,
+            transform.rotation,
+            splitDepth);
+
+        foreach (MonsterTraitSO trait in monsterData.Traits)
+        {
+            if (trait == null)
+            {
+                continue;
+            }
+
+            trait.OnDeath(deathContext);
+        }
+    }
+
+    private MonsterSpawner GetMonsterSpawner()
+    {
+        MonsterSpawner parentSpawner = GetComponentInParent<MonsterSpawner>();
+        if (parentSpawner != null)
+        {
+            cachedMonsterSpawner = parentSpawner;
+            return parentSpawner;
+        }
+
+        if (cachedMonsterSpawner != null)
+        {
+            return cachedMonsterSpawner;
+        }
+
+        cachedMonsterSpawner = FindFirstObjectByType<MonsterSpawner>();
+        return cachedMonsterSpawner;
     }
 
     private void GiveExpReward()

@@ -14,4 +14,8 @@ public abstract class MonsterTraitSO : ScriptableObject
     {
         return currentDamage;
     }
+
+    public virtual void OnDeath(MonsterDeathContext context)
+    {
+    }
 }

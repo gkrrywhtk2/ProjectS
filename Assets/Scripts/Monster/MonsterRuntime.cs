@@ -30,7 +30,7 @@ public class MonsterRuntime : MonoBehaviour
 
         if (monsterHealth != null)
         {
-            monsterHealth.Initialize(monsterData, runtimeStats.MaxHealth, true);
+            monsterHealth.Initialize(monsterData, runtimeStats.MaxHealth, true, runtimeStats.SplitDepth);
         }
 
         if (monsterVisual != null)

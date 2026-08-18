@@ -181,7 +181,7 @@ public class MonsterSpawner : MonoBehaviour
         Monster_Health monsterHealth = monsterObject.GetComponentInChildren<Monster_Health>(true);
         if (monsterHealth != null)
         {
-            monsterHealth.Initialize(monsterData, runtimeStats.MaxHealth, true);
+            monsterHealth.Initialize(monsterData, runtimeStats.MaxHealth, true, runtimeStats.SplitDepth);
         }
 
         MonsterVisual monsterVisual = monsterObject.GetComponentInChildren<MonsterVisual>(true);

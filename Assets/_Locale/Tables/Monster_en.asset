@@ -23,7 +23,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000002
-    m_Localized: A very common specimen.
+    m_Localized: A Very Common Monster
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000003
@@ -39,7 +39,23 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 48136970240
-    m_Localized: A special variant that attacks from a distance.
+    m_Localized: A Special Monster That Attacks from a Distance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5797931390066688
+    m_Localized: Water Egg
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5799513326346240
+    m_Localized: A monster that loves the water. Fast, but low on HP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5812660955242496
+    m_Localized: Moves slowly. Splits into 2 Mini Clone Eggs on death
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5812633486745600
+    m_Localized: Clone Egg
     m_Metadata:
       m_Items: []
   references:

@@ -36,14 +36,20 @@ MonoBehaviour:
     - monsterData: {fileID: 11400000, guid: 31c457c5809cf46ee92100f461f1c42d, type: 2}
       spawnCount: 6
       additionalHealthPlus: 0
-  - monsterGroups:
-    - monsterData: {fileID: 11400000, guid: 31c457c5809cf46ee92100f461f1c42d, type: 2}
-      spawnCount: 11
+    - monsterData: {fileID: 11400000, guid: 9ff8ae9ec7c6945d492773c8749c5fd6, type: 2}
+      spawnCount: 6
       additionalHealthPlus: 0
   - monsterGroups:
     - monsterData: {fileID: 11400000, guid: 31c457c5809cf46ee92100f461f1c42d, type: 2}
-      spawnCount: 11
+      spawnCount: 5
+      additionalHealthPlus: 0
+  - monsterGroups:
+    - monsterData: {fileID: 11400000, guid: 31c457c5809cf46ee92100f461f1c42d, type: 2}
+      spawnCount: 5
       additionalHealthPlus: 50
+    - monsterData: {fileID: 11400000, guid: 8d70d5d17ebe04a6ca09a08e8f14bd4f, type: 2}
+      spawnCount: 6
+      additionalHealthPlus: 0
   - monsterGroups:
     - monsterData: {fileID: 11400000, guid: 31c457c5809cf46ee92100f461f1c42d, type: 2}
       spawnCount: 17

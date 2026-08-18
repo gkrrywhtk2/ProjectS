@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6cc9000d104249df985f1dc4bde6bd2a, type: 3}
+  m_Name: SplitOnDeathMonsterTrait
+  m_EditorClassIdentifier: Assembly-CSharp::SplitOnDeathMonsterTraitSO
+  description: 
+  childMonsterData: {fileID: 11400000, guid: 1ab53cc186d804d358c0bf5c3435a8a7, type: 2}
+  splitCount: 2
+  childHealthMultiplier: 0.5
+  spawnRadius: 0.35
+  maxSplitDepth: 1
+  useParentDataIfChildMissing: 0
