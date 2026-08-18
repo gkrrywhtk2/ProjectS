@@ -136,6 +136,7 @@ public class StageManager : MonoBehaviour
         currentStageProfile = ResolveCurrentProfile();
         currentStageLevel = currentStageProfile != null ? currentStageProfile.StageLevel : 1;
         currentStageNumber = currentStageProfile != null ? currentStageProfile.StageNumber : currentStageNumber;
+        RefreshCurrentStageImage();
         if (currentStageProfile == null)
         {
             Debug.LogWarning($"[StageManager] Stage {currentStageNumber}-{currentStageLevel} profile is missing. Level select will not open.", this);
@@ -166,6 +167,7 @@ public class StageManager : MonoBehaviour
         currentStageNumber = stageProfile.StageNumber;
         currentStageLevel = stageProfile.StageLevel;
         currentStageProfile = stageProfile;
+        RefreshCurrentStageImage();
     }
 
     public void SelectLevelAndStart(StageSpawnProfile stageProfile)
@@ -255,6 +257,7 @@ public class StageManager : MonoBehaviour
         currentStageProfile = ResolveCurrentProfile();
         currentStageLevel = currentStageProfile != null ? currentStageProfile.StageLevel : 1;
         SetLevelSelectActive(false);
+        RefreshCurrentStageImage();
 
         if (IsSingleRootStageMode())
         {
@@ -266,6 +269,7 @@ public class StageManager : MonoBehaviour
             }
 
             root.ApplyStageIndex(currentStageIndex);
+            root.ApplyStageProfileVisual(currentStageProfile);
             root.Show(CanMoveLeft(), CanMoveRight(), CanStartCurrentStage());
             return;
         }
@@ -286,6 +290,7 @@ public class StageManager : MonoBehaviour
             if (i == currentStageIndex)
             {
                 stages[i].ApplyStageIndex(currentStageIndex);
+                stages[i].ApplyStageProfileVisual(currentStageProfile);
                 stages[i].Show(CanMoveLeft(), CanMoveRight(), CanStartCurrentStage());
             }
             else
@@ -434,6 +439,7 @@ public class StageManager : MonoBehaviour
         currentStageLevel = nextLevel;
         currentStageProfile = nextProfile;
         currentStageNumber = nextProfile.StageNumber;
+        RefreshCurrentStageImage();
         RefreshLevelSelectUI();
     }
 
@@ -725,6 +731,15 @@ public class StageManager : MonoBehaviour
     {
         CacheStageRoot();
         return stageRoot;
+    }
+
+    void RefreshCurrentStageImage()
+    {
+        StageScript stageScript = GetStageScriptByIndex(currentStageIndex);
+        if (stageScript != null)
+        {
+            stageScript.ApplyStageProfileVisual(currentStageProfile);
+        }
     }
 
     void CacheStageRoot()

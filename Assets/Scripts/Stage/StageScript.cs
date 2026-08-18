@@ -18,6 +18,7 @@ public class StageScript : MonoBehaviour
     private StageManager stageManager;
     private int stageListIndex = -1;
     private bool buttonsBound;
+    private StageSpawnProfile activeStageImageProfile;
     public PlayButtonVisual playButtonVisual;
 
     public int StageId => GetStageId();
@@ -25,10 +26,12 @@ public class StageScript : MonoBehaviour
     public string StageName => stageName;
     public StageSpawnProfile SpawnProfile => spawnProfile;
     public int StageVisualCount => stageVisuals != null ? stageVisuals.Length : 0;
+    public Image StageImage;
 
     protected virtual void Awake()
     {
         BindButtons();
+        ApplyStageImage(GetActiveStageImageProfile());
     }
 
     private void OnEnable()
@@ -56,6 +59,12 @@ public class StageScript : MonoBehaviour
         RefreshStageVisuals();
     }
 
+    public void ApplyStageProfileVisual(StageSpawnProfile stageProfile)
+    {
+        activeStageImageProfile = stageProfile != null ? stageProfile : spawnProfile;
+        ApplyStageImage(GetActiveStageImageProfile());
+    }
+
     public void Show(bool canMoveLeft, bool canMoveRight)
     {
         Show(canMoveLeft, canMoveRight, true);
@@ -64,6 +73,7 @@ public class StageScript : MonoBehaviour
     public void Show(bool canMoveLeft, bool canMoveRight, bool canStart)
     {
         gameObject.SetActive(true);
+        ApplyStageImage(GetActiveStageImageProfile());
         RefreshStageVisuals();
         SetNavigationButtons(canMoveLeft, canMoveRight);
         RefreshStartButton(canStart);
@@ -233,6 +243,27 @@ public class StageScript : MonoBehaviour
         StageNameText.text = $"{StageId}. {localizedStageName}";
     }
 
+    private void ApplyStageImage(StageSpawnProfile stageProfile)
+    {
+        if (StageImage == null || stageProfile == null)
+        {
+            return;
+        }
+
+        StageImage.sprite = stageProfile.StageSprite;
+        StageImage.enabled = stageProfile.StageSprite != null;
+
+        RectTransform rectTransform = StageImage.rectTransform;
+        rectTransform.offsetMin = new Vector2(rectTransform.offsetMin.x, stageProfile.StageImageBottom);
+        rectTransform.offsetMax = new Vector2(rectTransform.offsetMax.x, -stageProfile.StageImageTop);
+        rectTransform.localScale = stageProfile.StageImageScale;
+    }
+
+    private StageSpawnProfile GetActiveStageImageProfile()
+    {
+        return activeStageImageProfile != null ? activeStageImageProfile : spawnProfile;
+    }
+
     private StageVisualUI GetCurrentStageVisual()
     {
         if (stageVisuals == null || stageVisuals.Length == 0)
@@ -280,5 +311,10 @@ public class StageScript : MonoBehaviour
         }
 
         return stageId;
+    }
+
+    private void OnValidate()
+    {
+        ApplyStageImage(GetActiveStageImageProfile());
     }
 }

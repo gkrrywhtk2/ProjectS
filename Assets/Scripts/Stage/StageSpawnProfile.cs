@@ -30,6 +30,12 @@ public class StageSpawnProfile : ScriptableObject
     [SerializeField, Range(1, 10)] private int stageLevel = 1;
     [SerializeField] private StageUnlockRequirement[] unlockRequirements;
 
+    [Header("Stage Image")]
+    [SerializeField] private Sprite stageSprite;
+    [SerializeField] private float stageImageTop;
+    [SerializeField] private float stageImageBottom;
+    [SerializeField] private Vector3 stageImageScale = Vector3.one;
+
     [Header("Mode")]
     [SerializeField] private StagePlayMode playMode = StagePlayMode.Infinite;
     [SerializeField, Min(1)] private int targetWaveCount = 20;
@@ -51,6 +57,10 @@ public class StageSpawnProfile : ScriptableObject
     public int StageNumber => stageNumber;
     public int StageLevel => stageLevel;
     public IReadOnlyList<StageUnlockRequirement> UnlockRequirements => unlockRequirements;
+    public Sprite StageSprite => stageSprite;
+    public float StageImageTop => stageImageTop;
+    public float StageImageBottom => stageImageBottom;
+    public Vector3 StageImageScale => stageImageScale == Vector3.zero ? Vector3.one : stageImageScale;
     public StagePlayMode PlayMode => playMode;
     public int TargetWaveCount => targetWaveCount;
     public float WaveDurationSeconds => waveDurationSeconds;
@@ -84,6 +94,10 @@ public class StageSpawnProfile : ScriptableObject
         skillChoiceRerollCount = Mathf.Max(0, skillChoiceRerollCount);
         baseMonsterHealthPlus = Mathf.Max(0f, baseMonsterHealthPlus);
         monsterHealthIncreasePercentPerWave = Mathf.Max(0f, monsterHealthIncreasePercentPerWave);
+        if (stageImageScale == Vector3.zero)
+        {
+            stageImageScale = Vector3.one;
+        }
     }
 }
 

@@ -21,6 +21,10 @@ MonoBehaviour:
   unlockRequirements:
   - requiredStageNumber: 1
     requiredStageLevel: 1
+  stageSprite: {fileID: 6937817954938267909, guid: 4641a3b3d1db54a419a827730afc5de9, type: 3}
+  stageImageTop: -267
+  stageImageBottom: 267
+  stageImageScale: {x: 1.4, y: 1.4, z: 1.4}
   playMode: 1
   targetWaveCount: 20
   waveDurationSeconds: 20
