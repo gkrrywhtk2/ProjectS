@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eca8dcffb95b473d9d58dd5d0a1d9046, type: 3}
   m_Name: MonsterData_0
   m_EditorClassIdentifier: Assembly-CSharp::MonsterData
-  monsterId: '0'
+  monsterId: 0
   monsterName: "\uD754\uD55C \uC54C"
   description: "\uD754\uD558\uB514 \uD754\uD55C \uAC1C\uCCB4."
   localizedName:
@@ -26,10 +26,17 @@ MonoBehaviour:
   profileImage: {fileID: 21300000, guid: 8196568e557b8489eb7ace1547874606, type: 3}
   maxHealth: 100
   expReward: 15
+  healthBarType: 0
   moveSpeedGrade: 0
   attackPowerGrade: 1
   attackSpeedGrade: 1
+  movementType: 1
+  attackType: 0
   attackRangeDistance: 0.5
+  monsterBulletPrefab: {fileID: 0}
+  monsterBulletSpeed: 5
+  monsterBulletLifeTime: 3
+  monsterBulletSpawnOffset: {x: 0, y: 0}
   monsterScale: {x: 0.5, y: 0.5, z: 0.5}
   animatorController: {fileID: 9100000, guid: 5a2f9215f201f4a92b6431c5b0480a9a, type: 2}
   deadEffectPrefab: {fileID: 8430563371308959825, guid: 7c6209b419a314759ab904d203eba266, type: 3}

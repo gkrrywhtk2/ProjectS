@@ -33,16 +33,19 @@ MonoBehaviour:
   waveSpawnsCsv: {fileID: 4900000, guid: 6303ecb3324a414980bddc8ee00a4412, type: 3}
   waveSpawns:
   - monsterGroups:
-    - monsterData: {fileID: 11400000, guid: 31c457c5809cf46ee92100f461f1c42d, type: 2}
+    - monsterData: {fileID: 11400000, guid: f97ed02632abc4369a210021c8638dbc, type: 2}
       spawnCount: 6
       additionalHealthPlus: 0
-    - monsterData: {fileID: 11400000, guid: 9ff8ae9ec7c6945d492773c8749c5fd6, type: 2}
+    - monsterData: {fileID: 11400000, guid: 856a8de9a0993479db93fc6f934f9ae9, type: 2}
       spawnCount: 6
       additionalHealthPlus: 0
-  - monsterGroups:
-    - monsterData: {fileID: 11400000, guid: 31c457c5809cf46ee92100f461f1c42d, type: 2}
+    - monsterData: {fileID: 11400000, guid: 7e9597f6a45b44e02aca8b0855b9d678, type: 2}
       spawnCount: 5
       additionalHealthPlus: 0
+    - monsterData: {fileID: 11400000, guid: a3048e7a2acaf45318d349fd4b1d4f04, type: 2}
+      spawnCount: 5
+      additionalHealthPlus: 0
+  - monsterGroups: []
   - monsterGroups:
     - monsterData: {fileID: 11400000, guid: 31c457c5809cf46ee92100f461f1c42d, type: 2}
       spawnCount: 5

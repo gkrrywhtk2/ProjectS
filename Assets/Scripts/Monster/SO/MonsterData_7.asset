@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eca8dcffb95b473d9d58dd5d0a1d9046, type: 3}
+  m_Name: MonsterData_7
+  m_EditorClassIdentifier: Assembly-CSharp::MonsterData
+  monsterId: 7
+  monsterName: "\uC5D4\uC824 \uC5D0\uADF8"
+  description: "\uC9C0\uADF8\uC7AC\uADF8\uB85C \uC774\uB3D9\uD558\uB294 \uBAAC\uC2A4\uD130.
+    \uACF5\uACA9\uB825\uC774 \uAC15\uD558\uAE30 \uB54C\uBB38\uC5D0 \uC8FC\uC758\uD574\uC57C\uD55C\uB2E4."
+  localizedName:
+    tableKey: Monster
+    key: monster.7.name
+    arguments: []
+  localizedDescription:
+    tableKey: Monster
+    key: monster.7.description
+    arguments: []
+  profileImage: {fileID: 21300000, guid: e265e75005b8e4509987e64e43d08594, type: 3}
+  maxHealth: 100
+  expReward: 15
+  healthBarType: 0
+  moveSpeedGrade: 1
+  attackPowerGrade: 2
+  attackSpeedGrade: 0
+  movementType: 1
+  attackType: 0
+  attackRangeDistance: 0.5
+  monsterBulletPrefab: {fileID: 0}
+  monsterBulletSpeed: 0
+  monsterBulletLifeTime: 0.01
+  monsterBulletSpawnOffset: {x: 0, y: 0}
+  monsterScale: {x: 0.45, y: 0.45, z: 0.45}
+  animatorController: {fileID: 9100000, guid: 5179447e56ad44d4ebdc97fc9d6af3c8, type: 2}
+  deadEffectPrefab: {fileID: 8430563371308959825, guid: 7c6209b419a314759ab904d203eba266, type: 3}
+  deadEffectScale: {x: 0.2, y: 0.2, z: 0.2}
+  traits: []

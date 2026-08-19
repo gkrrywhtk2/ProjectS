@@ -23,6 +23,7 @@ public class MonsterRuntime : MonoBehaviour
         }
 
         CacheReferences();
+        ResetTraitRuntimes();
 
         MonsterData monsterData = runtimeStats.MonsterData;
         MonsterData = monsterData;
@@ -49,6 +50,7 @@ public class MonsterRuntime : MonoBehaviour
         }
 
         InitializeHealthBar(monsterData);
+        ApplySpawnTraits(runtimeStats);
     }
 
     private void CacheReferences()
@@ -97,6 +99,44 @@ public class MonsterRuntime : MonoBehaviour
         }
 
         healthBarPresenter.Initialize(monsterData, monsterHealth, monsterVisual);
+    }
+
+    private void ApplySpawnTraits(MonsterSpawnRuntimeStats runtimeStats)
+    {
+        MonsterData monsterData = runtimeStats.MonsterData;
+        if (monsterData?.Traits == null)
+        {
+            return;
+        }
+
+        MonsterSpawnContext context = new(
+            gameObject,
+            monsterData,
+            monsterHealth,
+            monsterMovement,
+            monsterAttack,
+            runtimeStats);
+        foreach (MonsterTraitSO trait in monsterData.Traits)
+        {
+            if (trait == null)
+            {
+                continue;
+            }
+
+            trait.OnSpawn(context);
+        }
+    }
+
+    private void ResetTraitRuntimes()
+    {
+        MonoBehaviour[] behaviours = GetComponentsInChildren<MonoBehaviour>(true);
+        foreach (MonoBehaviour behaviour in behaviours)
+        {
+            if (behaviour is IMonsterTraitRuntime traitRuntime)
+            {
+                traitRuntime.ResetTraitRuntime();
+            }
+        }
     }
 
     private void OnValidate()

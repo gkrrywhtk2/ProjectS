@@ -57,6 +57,7 @@ public class MonsterData : ScriptableObject
     [SerializeField] private MoveSpeedGrade moveSpeedGrade = MoveSpeedGrade.Middle;
     [SerializeField] private AttackPowerGrade attackPowerGrade = AttackPowerGrade.Middle;
     [SerializeField] private AttackSpeedGrade attackSpeedGrade = AttackSpeedGrade.Middle;
+    [SerializeField] private MonsterMovement.MovementType movementType = MonsterMovement.MovementType.Straight;
     [SerializeField] private AttackType attackType = AttackType.Melee;
     [SerializeField, Min(0f)] private float attackRangeDistance = 1f;
 
@@ -95,6 +96,7 @@ public class MonsterData : ScriptableObject
     public AttackSpeedGrade AttackSpeed => attackSpeedGrade;
     public float AttackIntervalSeconds => MonsterStatValueTable.GetAttackSpeed(attackSpeedGrade);
     public float AttackSpeedValue => AttackIntervalSeconds;
+    public MonsterMovement.MovementType MovementType => movementType;
     public AttackType MonsterAttackType => attackType;
     public float AttackRangeDistance => attackRangeDistance;
     public GameObject MonsterBulletPrefab => monsterBulletPrefab;

@@ -22,7 +22,8 @@ public class MonsterMovement : MonoBehaviour
         Freeze,
         Slow,
         PoisonSlow,
-        PlazmaSlow
+        PlazmaSlow,
+        TraitSpeedBoost
     }
 
     class StatusEffectInstance
@@ -138,6 +139,7 @@ public class MonsterMovement : MonoBehaviour
         }
 
         moveSpeed = data.MoveSpeedValue;
+        movementType = data.MovementType;
     }
 
     public void ApplyFreeze(float duration)
@@ -172,6 +174,12 @@ public class MonsterMovement : MonoBehaviour
     public void RemovePlazmaSlow()
     {
         RemoveStatusEffect(StatusEffectType.PlazmaSlow);
+    }
+
+    public void ApplyTraitSpeedBoost(float speedMultiplier, float duration)
+    {
+        float safeMultiplier = Mathf.Max(0f, speedMultiplier);
+        AddOrReplaceStatusEffect(StatusEffectType.TraitSpeedBoost, safeMultiplier, duration);
     }
 
     public void ClearStatusEffects()
@@ -449,7 +457,8 @@ public class MonsterMovement : MonoBehaviour
             StatusEffectInstance effect = activeStatusEffects[i];
             if (effect.Type != StatusEffectType.Slow &&
                 effect.Type != StatusEffectType.PoisonSlow &&
-                effect.Type != StatusEffectType.PlazmaSlow)
+                effect.Type != StatusEffectType.PlazmaSlow &&
+                effect.Type != StatusEffectType.TraitSpeedBoost)
             {
                 continue;
             }

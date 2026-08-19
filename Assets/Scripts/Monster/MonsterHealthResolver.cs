@@ -32,9 +32,10 @@ public static class MonsterHealthResolver
             * (GetHealthIncreasePercentPerWave(spawnProfile) / 100f)
             * Mathf.Max(0, waveIndex);
 
-        return Mathf.Max(
+        float resolvedMaxHealth = Mathf.Max(
             0f,
             baseMaxHealth + stageBaseHealthPlus + waveHealthPlus + Mathf.Max(0f, additionalHealthPlus));
+        return ApplyMaxHealthTraits(monsterData, resolvedMaxHealth);
     }
 
     private static float GetHealthIncreasePercentPerWave(StageSpawnProfile spawnProfile)
@@ -42,5 +43,26 @@ public static class MonsterHealthResolver
         return spawnProfile != null
             ? Mathf.Max(0f, spawnProfile.MonsterHealthIncreasePercentPerWave)
             : 0f;
+    }
+
+    private static float ApplyMaxHealthTraits(MonsterData monsterData, float currentMaxHealth)
+    {
+        if (monsterData?.Traits == null)
+        {
+            return currentMaxHealth;
+        }
+
+        float resolvedMaxHealth = currentMaxHealth;
+        foreach (MonsterTraitSO trait in monsterData.Traits)
+        {
+            if (trait == null)
+            {
+                continue;
+            }
+
+            resolvedMaxHealth = trait.ModifyMaxHealth(monsterData, resolvedMaxHealth);
+        }
+
+        return Mathf.Max(0f, resolvedMaxHealth);
     }
 }

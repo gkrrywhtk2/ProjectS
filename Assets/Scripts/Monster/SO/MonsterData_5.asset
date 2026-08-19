@@ -13,33 +13,35 @@ MonoBehaviour:
   m_Name: MonsterData_5
   m_EditorClassIdentifier: Assembly-CSharp::MonsterData
   monsterId: 5
-  monsterName: "\uBBF8\uB2C8 \uBCF5\uC81C \uC5D0\uADF8"
-  description: "\uBCF5\uC81C \uC774\uADF8 \uC0AC\uB9DD\uC2DC \uBD84\uC5F4\uB41C \uBBF8\uB2C8
-    \uBCF5\uC81C \uC5D0\uADF8,\uBAAC\uC2A4\uD130 \uC124\uBA85 UI\uC5D0\uB294 \uD45C\uC2DC
-    \uB420 \uD544\uC694 \uC5C6\uC74C"
+  monsterName: "\uD3ED\uC8FC \uC5D0\uADF8"
+  description: "\uC77C\uC815 \uD655\uB960\uB85C \uD3ED\uBC1C\uC801\uC778 \uC774\uB3D9\uC18D\uB3C4\uB97C
+    \uC5BB\uACE0, \uBC14\uB78C \uC18D\uC131\uC758 \uACF5\uACA9\uC5D0 \uCDE8\uC57D\uD558\uB2E4."
   localizedName:
-    tableKey: 
-    key: 
+    tableKey: Monster
+    key: monster.5.name
     arguments: []
   localizedDescription:
-    tableKey: 
-    key: 
+    tableKey: Monster
+    key: monster.5.description
     arguments: []
-  profileImage: {fileID: 21300000, guid: 5327248e280e04c798954f3f92e4aac2, type: 3}
+  profileImage: {fileID: 21300000, guid: 1e7cb87d5c79e48328f00425e5fa9d1d, type: 3}
   maxHealth: 100
-  expReward: 5
+  expReward: 15
   healthBarType: 0
-  moveSpeedGrade: 1
+  moveSpeedGrade: 0
   attackPowerGrade: 0
   attackSpeedGrade: 0
+  movementType: 0
   attackType: 0
   attackRangeDistance: 0.5
   monsterBulletPrefab: {fileID: 0}
   monsterBulletSpeed: 0
   monsterBulletLifeTime: 0.01
   monsterBulletSpawnOffset: {x: 0, y: 0}
-  monsterScale: {x: 0.35, y: 0.35, z: 0.35}
-  animatorController: {fileID: 9100000, guid: 1f4f739eb0078490082e8e84fa960c8d, type: 2}
+  monsterScale: {x: 0.45, y: 0.45, z: 0.45}
+  animatorController: {fileID: 9100000, guid: f84f51ce4f2f5432592e1071935c5950, type: 2}
   deadEffectPrefab: {fileID: 8430563371308959825, guid: 7c6209b419a314759ab904d203eba266, type: 3}
-  deadEffectScale: {x: 0.1, y: 0.1, z: 0.1}
-  traits: []
+  deadEffectScale: {x: 0.2, y: 0.2, z: 0.2}
+  traits:
+  - {fileID: 11400000, guid: 56dee5544d784baca76682a7abe0690d, type: 2}
+  - {fileID: 11400000, guid: b882e10466f544a6bfe52ce331040ec6, type: 2}

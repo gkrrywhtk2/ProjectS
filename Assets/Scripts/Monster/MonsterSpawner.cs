@@ -169,6 +169,7 @@ public class MonsterSpawner : MonoBehaviour
         }
 
         MonsterData monsterData = runtimeStats.MonsterData;
+        ResetTraitRuntimes(monsterObject);
         MonsterRuntime monsterRuntime = monsterObject.GetComponentInChildren<MonsterRuntime>(true);
         if (monsterRuntime != null)
         {
@@ -200,6 +201,56 @@ public class MonsterSpawner : MonoBehaviour
         if (monsterAttack != null)
         {
             monsterAttack.SetMonsterData(monsterData);
+        }
+
+        ApplySpawnTraits(monsterObject, runtimeStats, monsterHealth, monsterMovement, monsterAttack);
+    }
+
+    private static void ApplySpawnTraits(
+        GameObject monsterObject,
+        MonsterSpawnRuntimeStats runtimeStats,
+        Monster_Health monsterHealth,
+        MonsterMovement monsterMovement,
+        MonsterAttack monsterAttack)
+    {
+        MonsterData monsterData = runtimeStats.MonsterData;
+        if (monsterObject == null || monsterData?.Traits == null)
+        {
+            return;
+        }
+
+        MonsterSpawnContext context = new(
+            monsterObject,
+            monsterData,
+            monsterHealth,
+            monsterMovement,
+            monsterAttack,
+            runtimeStats);
+        foreach (MonsterTraitSO trait in monsterData.Traits)
+        {
+            if (trait == null)
+            {
+                continue;
+            }
+
+            trait.OnSpawn(context);
+        }
+    }
+
+    private static void ResetTraitRuntimes(GameObject monsterObject)
+    {
+        if (monsterObject == null)
+        {
+            return;
+        }
+
+        MonoBehaviour[] behaviours = monsterObject.GetComponentsInChildren<MonoBehaviour>(true);
+        foreach (MonoBehaviour behaviour in behaviours)
+        {
+            if (behaviour is IMonsterTraitRuntime traitRuntime)
+            {
+                traitRuntime.ResetTraitRuntime();
+            }
         }
     }
 

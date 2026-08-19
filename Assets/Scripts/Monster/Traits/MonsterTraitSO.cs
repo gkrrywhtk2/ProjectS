@@ -15,6 +15,15 @@ public abstract class MonsterTraitSO : ScriptableObject
         return currentDamage;
     }
 
+    public virtual float ModifyMaxHealth(MonsterData monsterData, float currentMaxHealth)
+    {
+        return currentMaxHealth;
+    }
+
+    public virtual void OnSpawn(MonsterSpawnContext context)
+    {
+    }
+
     public virtual void OnDeath(MonsterDeathContext context)
     {
     }

@@ -18,6 +18,6 @@ public readonly struct MonsterSpawnRuntimeStats
     {
         return new MonsterSpawnRuntimeStats(
             monsterData,
-            monsterData != null ? monsterData.MaxHealth : 0f);
+            MonsterHealthResolver.ResolveMaxHealth(monsterData, null, 0, 0f));
     }
 }
