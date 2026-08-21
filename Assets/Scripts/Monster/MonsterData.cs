@@ -50,7 +50,8 @@ public class MonsterData : ScriptableObject
     [SerializeField] private Sprite profileImage;
 
     [Header("Stats")]
-    [SerializeField] private float maxHealth = 10f;
+    [FormerlySerializedAs("maxHealth")]
+    [SerializeField] private float baseHealth = 10f;
     [SerializeField] private float expReward = 1f;
     [SerializeField] private HealthBarType healthBarType = HealthBarType.None;
     [FormerlySerializedAs("movespeed")]
@@ -84,7 +85,7 @@ public class MonsterData : ScriptableObject
     public TraitLocalizationEntry LocalizedName => localizedName;
     public TraitLocalizationEntry LocalizedDescription => localizedDescription;
     public Sprite ProfileImage => profileImage;
-    public float MaxHealth => maxHealth;
+    public float BaseHealth => baseHealth;
     public float ExpReward => expReward;
     public HealthBarType MonsterHealthBarType => healthBarType == HealthBarType.None
         ? HealthBarType.None
@@ -111,7 +112,7 @@ public class MonsterData : ScriptableObject
 
     private void OnValidate()
     {
-        maxHealth = Mathf.Max(0f, maxHealth);
+        baseHealth = Mathf.Max(0f, baseHealth);
         expReward = Mathf.Max(0f, expReward);
         if (healthBarType != HealthBarType.None && healthBarType != HealthBarType.Top)
         {

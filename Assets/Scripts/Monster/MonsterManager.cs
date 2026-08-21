@@ -4,7 +4,6 @@ using UnityEngine;
 
 public class MonsterManager : MonoBehaviour
 {
-    [SerializeField] private MonsterData[] monsterDatas;
     [SerializeField] private MonsterSpawner monsterSpawner;
     [SerializeField] private GameStateManager gameStateManager;
     [SerializeField] private ResultManager resultManager;
@@ -12,8 +11,6 @@ public class MonsterManager : MonoBehaviour
     [SerializeField] private Box_Health heroHealth;
     [SerializeField] private InGameTopSlider inGameTopSlider;
     [SerializeField] private StageRuntimeBalanceSettings runtimeBalanceSettings;
-    [SerializeField] private int defaultSpawnMonsterIndex;
-    [SerializeField] private float autoSpawnInterval = 5f;
     [SerializeField, Min(0f)] private float defaultBossTimeLimitSeconds = 20f;
     [SerializeField, HideInInspector, Min(0f)] private float minimumProfileSpawnInterval = 0.05f;
     [SerializeField, HideInInspector, Min(0f)] private float clearDelayAfterLastMonsterDeath = 1f;
@@ -31,7 +28,6 @@ public class MonsterManager : MonoBehaviour
     private float activeBossTimeLimitSeconds;
     private float activeBossRemainingSeconds;
 
-    public MonsterData[] MonsterDatas => monsterDatas;
     public StageSpawnProfile CurrentSpawnProfile => currentSpawnProfile;
     public int CurrentStartedWave => currentStartedWave;
     public int TargetWaveCount => currentSpawnProfile != null && currentSpawnProfile.HasClearCondition
@@ -66,18 +62,6 @@ public class MonsterManager : MonoBehaviour
         }
     }
 
-    public void SpawnMonster(int index, Transform spawnPoint)
-    {
-        MonsterData monsterData = GetMonsterData(index);
-        if (monsterData == null || monsterSpawner == null)
-        {
-            return;
-        }
-
-        Vector3 spawnPosition = spawnPoint != null ? spawnPoint.position : transform.position;
-        monsterSpawner.Spawn(monsterData, spawnPosition);
-    }
-
     public GameObject SpawnMonster(MonsterData monsterData, Transform spawnPoint)
     {
         if (monsterData == null || monsterSpawner == null)
@@ -101,21 +85,50 @@ public class MonsterManager : MonoBehaviour
         NotifyWaveProgressChanged();
     }
 
-    public void StartSpawnFromButton()
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+    public void ExportBalanceReport()
     {
-        ApplyStageSpawnProfile(null);
-
-        if (gameStateManager != null && !gameStateManager.IsPlaying)
+        if (currentSpawnProfile == null)
         {
-            gameStateManager.StartGame();
+            Debug.LogWarning("[MonsterManager] Cannot export balance report because currentSpawnProfile is missing.", this);
+            return;
         }
 
-        StartAutoSpawn();
+        BalanceReportExporter.Export(
+            currentSpawnProfile,
+            EffectiveWaveSpawnSegmentCount,
+            currentStartedWave,
+            IsCurrentProfileSpawnCompleted());
+    }
+#endif
+
+    private bool IsCurrentProfileSpawnCompleted()
+    {
+        if (currentSpawnProfile == null)
+        {
+            return false;
+        }
+
+        if (!currentSpawnProfile.HasClearCondition)
+        {
+            return currentStartedWave > 0;
+        }
+
+        if (currentProfileElapsedSeconds >= currentSpawnProfile.TargetDurationSeconds)
+        {
+            return true;
+        }
+
+        int finalSpawnKey = Mathf.Max(0, currentSpawnProfile.TargetWaveCount * EffectiveWaveSpawnSegmentCount - 1);
+        return currentStartedWave >= currentSpawnProfile.TargetWaveCount
+            && lastWaveTableSpawnKey >= finalSpawnKey;
     }
 
     private void StartAutoSpawn()
     {
-        if (autoSpawnCoroutine != null || (gameStateManager != null && !gameStateManager.IsPlaying))
+        if (autoSpawnCoroutine != null
+            || (gameStateManager != null && !gameStateManager.IsPlaying)
+            || !HasUsableSpawnProfile())
         {
             return;
         }
@@ -127,16 +140,14 @@ public class MonsterManager : MonoBehaviour
     {
         while (gameStateManager == null || gameStateManager.IsPlaying)
         {
-            if (HasUsableSpawnProfile())
+            if (!HasUsableSpawnProfile())
             {
-                yield return SpawnWaveTableRoutine(currentSpawnProfile);
+                autoSpawnCoroutine = null;
                 yield break;
             }
-            else
-            {
-                SpawnDefaultMonster();
-                yield return new WaitForSeconds(autoSpawnInterval);
-            }
+
+            yield return SpawnWaveTableRoutine(currentSpawnProfile);
+            yield break;
         }
 
         autoSpawnCoroutine = null;
@@ -696,17 +707,6 @@ public class MonsterManager : MonoBehaviour
         inGameTopSlider = FindFirstObjectByType<InGameTopSlider>(FindObjectsInactive.Include);
     }
 
-    private void SpawnDefaultMonster()
-    {
-        MonsterData monsterData = GetMonsterData(defaultSpawnMonsterIndex);
-        if (monsterData == null || monsterSpawner == null)
-        {
-            return;
-        }
-
-        monsterSpawner.SpawnAtRandomScreenWidthPosition(monsterData);
-    }
-
     private void OnDisable()
     {
         if (gameStateManager != null)
@@ -720,7 +720,6 @@ public class MonsterManager : MonoBehaviour
 
     private void OnValidate()
     {
-        autoSpawnInterval = Mathf.Max(0f, autoSpawnInterval);
         defaultBossTimeLimitSeconds = Mathf.Max(0f, defaultBossTimeLimitSeconds);
         minimumProfileSpawnInterval = Mathf.Max(0f, minimumProfileSpawnInterval);
         clearDelayAfterLastMonsterDeath = Mathf.Max(0f, clearDelayAfterLastMonsterDeath);
@@ -770,26 +769,4 @@ public class MonsterManager : MonoBehaviour
         }
     }
 
-    public MonsterData GetMonsterData(int index)
-    {
-        if (monsterDatas == null || index < 0 || index >= monsterDatas.Length)
-        {
-            Debug.LogWarning($"[MonsterManager] MonsterData index out of range: {index}");
-            return null;
-        }
-
-        return monsterDatas[index];
-    }
-
-    public MonsterData GetRandomMonsterData()
-    {
-        if (monsterDatas == null || monsterDatas.Length == 0)
-        {
-            Debug.LogWarning("[MonsterManager] No MonsterData configured.");
-            return null;
-        }
-
-        int randomIndex = Random.Range(0, monsterDatas.Length);
-        return monsterDatas[randomIndex];
-    }
 }

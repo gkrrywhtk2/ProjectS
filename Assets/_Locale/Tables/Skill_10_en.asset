@@ -35,7 +35,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 70100000000101
-    m_Localized: Attack Surge
+    m_Localized: Attack Surge Lv1
     m_Metadata:
       m_Items: []
   - m_Id: 70100000000102
@@ -43,7 +43,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 70100000000201
-    m_Localized: Attack Surge+
+    m_Localized: Attack Surge Lv2
     m_Metadata:
       m_Items: []
   - m_Id: 70100000000202
@@ -51,7 +51,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 70100000000301
-    m_Localized: Overflowing Power
+    m_Localized: Attack Surge Lv3
     m_Metadata:
       m_Items: []
   - m_Id: 70100000000302
@@ -59,7 +59,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 70100000010101
-    m_Localized: Lingering Glyph
+    m_Localized: Lingering Glyph Lv1
     m_Metadata:
       m_Items: []
   - m_Id: 70100000010102
@@ -67,7 +67,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 70100000010201
-    m_Localized: Lingering Glyph+
+    m_Localized: Lingering Glyph Lv2
     m_Metadata:
       m_Items: []
   - m_Id: 70100000010202
@@ -75,7 +75,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 70100000010301
-    m_Localized: Enduring Circle
+    m_Localized: Lingering Glyph Lv3
     m_Metadata:
       m_Items: []
   - m_Id: 70100000010302
@@ -83,7 +83,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 70100000020101
-    m_Localized: Keen Aura
+    m_Localized: Keen Aura Lv1
     m_Metadata:
       m_Items: []
   - m_Id: 70100000020102
@@ -91,7 +91,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 70100000020201
-    m_Localized: Keen Aura+
+    m_Localized: Keen Aura Lv2
     m_Metadata:
       m_Items: []
   - m_Id: 70100000020202
@@ -99,7 +99,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 70100000020301
-    m_Localized: Ruin Sigil
+    m_Localized: Keen Aura Lv3
     m_Metadata:
       m_Items: []
   - m_Id: 70100000020302
@@ -107,7 +107,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 70100000030101
-    m_Localized: Circle of Focus
+    m_Localized: Circle of Focus LV1
     m_Metadata:
       m_Items: []
   - m_Id: 70100000030102
@@ -115,7 +115,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 70100000030201
-    m_Localized: Circle of Focus+
+    m_Localized: Circle of Focus LV2
     m_Metadata:
       m_Items: []
   - m_Id: 70100000030202
@@ -123,7 +123,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 70100000030301
-    m_Localized: Perfect Focus
+    m_Localized: Circle of Focus LV3
     m_Metadata:
       m_Items: []
   - m_Id: 70100000030302

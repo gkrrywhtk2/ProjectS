@@ -120,7 +120,7 @@ public class Monster_Health : MonoBehaviour, IDamageable
 
     public void SetMonsterData(MonsterData data, bool resetHealth = true)
     {
-        Initialize(data, data != null ? data.MaxHealth : maxHealth, resetHealth, 0);
+        Initialize(data, data != null ? data.BaseHealth : maxHealth, resetHealth, 0);
     }
 
     public void SetDamageable(bool value)

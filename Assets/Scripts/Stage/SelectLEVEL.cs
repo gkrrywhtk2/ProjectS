@@ -200,20 +200,25 @@ public class SelectLEVEL : MonoBehaviour
 
     void RefreshMonsterFrames(StageSpawnProfile stageProfile)
     {
-        ClearMonsterFrames();
+        List<MonsterFrame> candidateFrames = DeactivateMonsterFrameCandidates();
         if (stageProfile == null || monsterframe == null || mobiconparent == null)
         {
+            RefreshMonsterFrameParentPivot(0);
             return;
         }
 
         List<MonsterData> monsterDatas = BuildMonsterDisplayList(stageProfile);
         for (int index = 0; index < monsterDatas.Count; index++)
         {
-            MonsterFrame frame = Instantiate(monsterframe, mobiconparent.transform);
+            MonsterFrame frame = index < candidateFrames.Count
+                ? candidateFrames[index]
+                : Instantiate(monsterframe, mobiconparent.transform);
             frame.gameObject.SetActive(true);
             frame.Refresh(monsterDatas[index]);
             spawnedMonsterFrames.Add(frame);
         }
+
+        RefreshMonsterFrameParentPivot(monsterDatas.Count);
     }
 
     List<MonsterData> BuildMonsterDisplayList(StageSpawnProfile stageProfile)
@@ -249,18 +254,48 @@ public class SelectLEVEL : MonoBehaviour
         monsterDatas.Add(monsterData);
     }
 
-    void ClearMonsterFrames()
+    List<MonsterFrame> DeactivateMonsterFrameCandidates()
     {
-        for (int index = spawnedMonsterFrames.Count - 1; index >= 0; index--)
+        spawnedMonsterFrames.Clear();
+        List<MonsterFrame> candidates = new();
+        if (mobiconparent == null)
         {
-            MonsterFrame frame = spawnedMonsterFrames[index];
-            if (frame != null)
-            {
-                Destroy(frame.gameObject);
-            }
+            return candidates;
         }
 
-        spawnedMonsterFrames.Clear();
+        MonsterFrame[] childFrames = mobiconparent.GetComponentsInChildren<MonsterFrame>(true);
+        for (int index = 0; index < childFrames.Length; index++)
+        {
+            MonsterFrame frame = childFrames[index];
+            if (frame == null)
+            {
+                continue;
+            }
+
+            frame.SetEmpty();
+            frame.gameObject.SetActive(false);
+            candidates.Add(frame);
+        }
+
+        return candidates;
+    }
+
+    void RefreshMonsterFrameParentPivot(int activeMonsterFrameCount)
+    {
+        if (mobiconparent == null)
+        {
+            return;
+        }
+
+        RectTransform parentRectTransform = mobiconparent.GetComponent<RectTransform>();
+        if (parentRectTransform == null)
+        {
+            return;
+        }
+
+        Vector2 pivot = parentRectTransform.pivot;
+        pivot.x = activeMonsterFrameCount <= 3 ? 0.5f : 0f;
+        parentRectTransform.pivot = pivot;
     }
 
     static StageDifficultyLevel GetDifficultyLevel(StageSpawnProfile stageProfile)

@@ -25,20 +25,21 @@ MonoBehaviour:
     key: monster.1.description
     arguments: []
   profileImage: {fileID: 21300000, guid: ae66f63d8e63e4541939c821af3482df, type: 3}
-  maxHealth: 100
+  baseHealth: 100
   expReward: 18
   healthBarType: 0
   moveSpeedGrade: 2
   attackPowerGrade: 1
   attackSpeedGrade: 1
+  movementType: 0
   attackType: 0
   attackRangeDistance: 0.5
   monsterBulletPrefab: {fileID: 6205782743941836306, guid: fab2e6064c2214e3c9137db68c4bdb0b, type: 3}
   monsterBulletSpeed: 5
   monsterBulletLifeTime: 3
   monsterBulletSpawnOffset: {x: 0, y: -0.5}
-  monsterScale: {x: 0.5, y: 0.5, z: 0.5}
-  animatorController: {fileID: 9100000, guid: 401953e50f1c141a1bbba097fdd3424b, type: 2}
+  monsterScale: {x: 0.45, y: 0.45, z: 0.45}
+  animatorController: {fileID: 9100000, guid: 2f975a872e1254e5bb8c5ab79d2fd31c, type: 2}
   deadEffectPrefab: {fileID: 8430563371308959825, guid: 7c6209b419a314759ab904d203eba266, type: 3}
   deadEffectScale: {x: 0.2, y: 0.2, z: 0.2}
   traits:

@@ -103,6 +103,28 @@ public class MonsterSpawner : MonoBehaviour
         return aliveCount;
     }
 
+    public float SumAliveSpawnedMonsterHealth()
+    {
+        Transform parent = monsterRoot != null ? monsterRoot : transform;
+        float totalHealth = 0f;
+        for (int index = 0; index < parent.childCount; index++)
+        {
+            Transform child = parent.GetChild(index);
+            if (child == null || !child.gameObject.activeInHierarchy)
+            {
+                continue;
+            }
+
+            Monster_Health monsterHealth = child.GetComponentInChildren<Monster_Health>();
+            if (monsterHealth != null && !monsterHealth.IsDead)
+            {
+                totalHealth += monsterHealth.CurrentHealth;
+            }
+        }
+
+        return totalHealth;
+    }
+
     public bool TryGetNearestAliveMonster(
         Vector3 origin,
         bool requireDamageable,

@@ -24,17 +24,21 @@ public static class MonsterHealthResolver
             return 0f;
         }
 
-        float baseMaxHealth = monsterData.MaxHealth;
+        float baseHealth = monsterData.BaseHealth;
+        float stageBaseHealthMultiplier = spawnProfile != null
+            ? spawnProfile.BaseMonsterHealthMultiplier
+            : 1f;
         float stageBaseHealthPlus = spawnProfile != null
             ? spawnProfile.BaseMonsterHealthPlus
             : 0f;
-        float waveHealthPlus = baseMaxHealth
-            * (GetHealthIncreasePercentPerWave(spawnProfile) / 100f)
-            * Mathf.Max(0, waveIndex);
+        float waveHealthMultiplier = 1f
+            + (GetHealthIncreasePercentPerWave(spawnProfile) / 100f * Mathf.Max(0, waveIndex));
 
         float resolvedMaxHealth = Mathf.Max(
             0f,
-            baseMaxHealth + stageBaseHealthPlus + waveHealthPlus + Mathf.Max(0f, additionalHealthPlus));
+            (baseHealth * stageBaseHealthMultiplier * waveHealthMultiplier)
+            + stageBaseHealthPlus
+            + Mathf.Max(0f, additionalHealthPlus));
         return ApplyMaxHealthTraits(monsterData, resolvedMaxHealth);
     }
 

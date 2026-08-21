@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Globalization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -21,12 +22,13 @@ public class HeroInGameLevel : MonoBehaviour
 
     [SerializeField] private ChoiceSkillManager choiceSkillManager;
     [SerializeField] private bool triggerChoiceEventOnLevelUp = true;
+    [SerializeField] private TextAsset requiredExpByLevelCsv;
     [SerializeField] private float[] requiredExpByLevel =
     {
-        100f, 130f, 160f, 190f, 220f,
-        260f, 300f, 340f, 390f, 440f,
-        500f, 560f, 630f, 700f, 780f,
-        860f, 950f, 1050f, 1160f, 1280f
+        30f, 60f, 80f, 105f, 130f,
+        155f, 185f, 215f, 245f, 275f,
+        305f, 335f, 365f, 395f, 425f,
+        455f, 485f, 515f, 545f, 585f
     };
     public TMP_Text nowLevelText;
 
@@ -48,6 +50,7 @@ public class HeroInGameLevel : MonoBehaviour
     {
         instance = this;
         CacheReferences();
+        LoadRequiredExpByLevelCsv();
         ResetRuntimeState();
     }
 
@@ -73,6 +76,7 @@ public class HeroInGameLevel : MonoBehaviour
     {
         nowLevel = Mathf.Clamp(nowLevel, MinLevel, MaxInternalLevel);
         nowExp = Mathf.Max(0f, nowExp);
+        LoadRequiredExpByLevelCsv();
         ValidateRequiredExpTable();
         maxExp = GetRequiredExpForNextLevel();
         RefreshPresentation();
@@ -135,6 +139,7 @@ public class HeroInGameLevel : MonoBehaviour
     public void ResetRuntimeState()
     {
         StopDelayedExpRewards();
+        LoadRequiredExpByLevelCsv();
         nowLevel = MinLevel;
         nowExp = 0f;
         maxExp = GetRequiredExpForNextLevel();
@@ -252,8 +257,6 @@ public class HeroInGameLevel : MonoBehaviour
 
     private float GetRequiredExpForNextLevel()
     {
-        ValidateRequiredExpTable();
-
         if (requiredExpByLevel == null || requiredExpByLevel.Length == 0)
         {
             return DefaultMaxExp;
@@ -275,6 +278,77 @@ public class HeroInGameLevel : MonoBehaviour
         {
             requiredExpByLevel[index] = Mathf.Max(1f, requiredExpByLevel[index]);
         }
+    }
+
+    private void LoadRequiredExpByLevelCsv()
+    {
+        if (requiredExpByLevelCsv == null)
+        {
+            ValidateRequiredExpTable();
+            return;
+        }
+
+        if (!TryParseRequiredExpByLevelCsv(requiredExpByLevelCsv.text, out float[] parsedExpTable))
+        {
+            Debug.LogWarning($"[HeroInGameLevel] Failed to parse required EXP CSV: {requiredExpByLevelCsv.name}", this);
+            ValidateRequiredExpTable();
+            return;
+        }
+
+        requiredExpByLevel = parsedExpTable;
+        ValidateRequiredExpTable();
+    }
+
+    private static bool TryParseRequiredExpByLevelCsv(string csvText, out float[] parsedExpTable)
+    {
+        parsedExpTable = null;
+        if (string.IsNullOrWhiteSpace(csvText))
+        {
+            return false;
+        }
+
+        List<float> requiredExpValues = new();
+        string[] lines = csvText.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+        foreach (string rawLine in lines)
+        {
+            string line = rawLine.Trim();
+            if (string.IsNullOrEmpty(line) || line.StartsWith("#", StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            string[] columns = line.Split(',');
+            if (columns.Length == 0)
+            {
+                continue;
+            }
+
+            string firstColumn = columns[0].Trim().Trim('\uFEFF');
+            if (firstColumn.Equals("level", StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            string expColumn = columns.Length >= 2 ? columns[1].Trim() : firstColumn;
+            if (!float.TryParse(
+                    expColumn,
+                    NumberStyles.Float,
+                    CultureInfo.InvariantCulture,
+                    out float requiredExp))
+            {
+                return false;
+            }
+
+            requiredExpValues.Add(Mathf.Max(1f, requiredExp));
+        }
+
+        if (requiredExpValues.Count == 0)
+        {
+            return false;
+        }
+
+        parsedExpTable = requiredExpValues.ToArray();
+        return true;
     }
 
     private void RefreshLevelText()

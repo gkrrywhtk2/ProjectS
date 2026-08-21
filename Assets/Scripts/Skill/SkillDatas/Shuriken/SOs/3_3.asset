@@ -24,12 +24,12 @@ MonoBehaviour:
       arguments: []
     highlightValue: 
     highlightValues:
-    - value: +1
+    - value: +2
       tone: 0
     - value: -10%
       tone: 1
     isUnlockLevel: 0
-    rank: 0
+    rank: 2
   traitId: 3
   level: 3
   requirements:
@@ -40,5 +40,5 @@ MonoBehaviour:
   attackPowerBonusPercent: -10
   cooldownReductionPercent: 0
   fireCountBonus: 0
-  penetrationPlus: 1
+  penetrationPlus: 2
   damageBonusPerPenetrationPercent: 0

@@ -27,6 +27,7 @@ public class MonsterAttack : MonoBehaviour
     private MonsterData.AttackType attackType = MonsterData.AttackType.Melee;
     private GameObject monsterBulletPrefab;
     private float attackTimer;
+    private bool recordedBoxReach;
 
     private void Awake()
     {
@@ -39,6 +40,7 @@ public class MonsterAttack : MonoBehaviour
         monsterMovement?.SetAttackTargetInRange(false);
         attackTarget = null;
         attackTimer = GetAttackInterval();
+        recordedBoxReach = false;
     }
 
     private void Update()
@@ -158,6 +160,12 @@ public class MonsterAttack : MonoBehaviour
         {
             attackTarget = detectedTarget;
             attackTimer = GetAttackInterval();
+        }
+
+        if (!recordedBoxReach)
+        {
+            recordedBoxReach = true;
+            attackTarget.NotifyMonsterReachedBox();
         }
 
         monsterMovement?.SetAttackTargetInRange(true);

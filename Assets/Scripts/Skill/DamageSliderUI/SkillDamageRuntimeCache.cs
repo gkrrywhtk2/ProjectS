@@ -3,6 +3,29 @@ using UnityEngine;
 
 public class SkillDamageRuntimeCache : MonoBehaviour
 {
+    public readonly struct SkillDamageSnapshot
+    {
+        public SkillDamageSnapshot(
+            int skillId,
+            float totalDamage,
+            int hitCount,
+            int criticalHitCount,
+            int choiceCount)
+        {
+            SkillId = skillId;
+            TotalDamage = totalDamage;
+            HitCount = hitCount;
+            CriticalHitCount = criticalHitCount;
+            ChoiceCount = choiceCount;
+        }
+
+        public int SkillId { get; }
+        public float TotalDamage { get; }
+        public int HitCount { get; }
+        public int CriticalHitCount { get; }
+        public int ChoiceCount { get; }
+    }
+
     class SkillDamageRecord
     {
         public float TotalDamage { get; private set; }
@@ -93,6 +116,28 @@ public class SkillDamageRuntimeCache : MonoBehaviour
         return TryGetRecord(skillId, out SkillDamageRecord record)
             ? record.ChoiceCount
             : 0;
+    }
+
+    public List<SkillDamageSnapshot> GetSnapshots()
+    {
+        List<SkillDamageSnapshot> snapshots = new(recordsBySkillId.Count);
+        foreach (KeyValuePair<int, SkillDamageRecord> pair in recordsBySkillId)
+        {
+            SkillDamageRecord record = pair.Value;
+            if (record == null)
+            {
+                continue;
+            }
+
+            snapshots.Add(new SkillDamageSnapshot(
+                pair.Key,
+                record.TotalDamage,
+                record.HitCount,
+                record.CriticalHitCount,
+                record.ChoiceCount));
+        }
+
+        return snapshots;
     }
 
     public void Clear()

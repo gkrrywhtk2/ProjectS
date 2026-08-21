@@ -1,5 +1,6 @@
 using TMPro;
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -12,9 +13,14 @@ public class Box_Health : MonoBehaviour
     [SerializeField] private bool deactivateOnDeath;
     public TMP_Text healthText;
     public Slider healthSlider;
+    public GameObject boxDamageTextPrefab;
 
+    private readonly List<HpDamageText> boxDamageTextPool = new();
     private bool isDead;
     private GameStateManager gameStateManager;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+    private MonsterManager monsterManager;
+#endif
 
     public float MaxHealth => maxHealth;
     public float CurrentHealth => nowHealth;
@@ -27,6 +33,9 @@ public class Box_Health : MonoBehaviour
     private void Awake()
     {
         gameStateManager = FindFirstObjectByType<GameStateManager>();
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        monsterManager = FindFirstObjectByType<MonsterManager>();
+#endif
 
         if (!resetHealthOnEnable)
         {
@@ -68,6 +77,9 @@ public class Box_Health : MonoBehaviour
     public void ResetHealth()
     {
         isDead = false;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        BoxBalanceReportRuntimeCache.ResetRuntimeData();
+#endif
         SetHealth(maxHealth);
     }
 
@@ -102,11 +114,24 @@ public class Box_Health : MonoBehaviour
             return;
         }
 
+        float previousHealth = nowHealth;
         SetHealth(nowHealth - damage);
+        float appliedDamage = previousHealth - nowHealth;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        RecordBoxDamageForBalanceReport(appliedDamage);
+#endif
+        ShowBoxDamageText(appliedDamage);
         if (nowHealth <= 0f)
         {
             Die();
         }
+    }
+
+    public void NotifyMonsterReachedBox()
+    {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        BoxBalanceReportRuntimeCache.RecordMonsterReachBox();
+#endif
     }
 
     public void Heal(float amount)
@@ -147,6 +172,28 @@ public class Box_Health : MonoBehaviour
         HealthChanged?.Invoke(nowHealth, maxHealth);
     }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+    private void RecordBoxDamageForBalanceReport(float appliedDamage)
+    {
+        if (appliedDamage <= 0f)
+        {
+            return;
+        }
+
+        BoxBalanceReportRuntimeCache.RecordBoxDamage(appliedDamage, GetCurrentWave());
+    }
+
+    private int GetCurrentWave()
+    {
+        if (monsterManager == null)
+        {
+            monsterManager = FindFirstObjectByType<MonsterManager>();
+        }
+
+        return monsterManager != null ? monsterManager.CurrentStartedWave : 0;
+    }
+#endif
+
     private void UpdateHealthText(float currentHealth, float currentMaxHealth)
     {
         if (healthText == null)
@@ -165,6 +212,63 @@ public class Box_Health : MonoBehaviour
         }
 
         healthSlider.value = HealthNormalized;
+    }
+
+    private void ShowBoxDamageText(float damage)
+    {
+        if (damage <= 0f || boxDamageTextPrefab == null || healthText == null)
+        {
+            return;
+        }
+
+        HpDamageText damageText = GetBoxDamageText();
+        if (damageText == null)
+        {
+            return;
+        }
+
+        RectTransform healthTextRectTransform = healthText.rectTransform;
+        damageText.Play(damage, healthTextRectTransform.anchoredPosition);
+    }
+
+    private HpDamageText GetBoxDamageText()
+    {
+        for (int index = 0; index < boxDamageTextPool.Count; index++)
+        {
+            HpDamageText pooledText = boxDamageTextPool[index];
+            if (pooledText != null && !pooledText.gameObject.activeSelf)
+            {
+                pooledText.gameObject.SetActive(true);
+                return pooledText;
+            }
+        }
+
+        Transform parent = GetBoxDamageTextParent();
+        GameObject damageTextObject = Instantiate(boxDamageTextPrefab, parent, false);
+        HpDamageText damageText = damageTextObject.GetComponent<HpDamageText>();
+        if (damageText == null)
+        {
+            damageText = damageTextObject.AddComponent<HpDamageText>();
+        }
+
+        damageTextObject.SetActive(true);
+        boxDamageTextPool.Add(damageText);
+        return damageText;
+    }
+
+    private Transform GetBoxDamageTextParent()
+    {
+        if (healthText != null && healthText.transform.parent != null)
+        {
+            return healthText.transform.parent;
+        }
+
+        if (healthSlider != null)
+        {
+            return healthSlider.transform;
+        }
+
+        return transform;
     }
 
     private void Die()
