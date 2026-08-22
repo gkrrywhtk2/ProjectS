@@ -24,16 +24,17 @@ MonoBehaviour:
       arguments: []
     highlightValue: -15%
     highlightValues:
-    - value: -15%
+    - value: -25%
       tone: 0
     - value: +15%
       tone: 0
     isUnlockLevel: 0
-    rank: 0
+    rank: 2
   traitId: 2
   level: 3
   requirements: []
   contactDamageBonusPercent: 10
   explosionDamageBonusPercent: 0
-  slowSpeedReductionPercent: 15
+  stickyDurationBonus: 0
+  stickySpeedReductionBonusPercent: 20
   enableManualDetonation: 0

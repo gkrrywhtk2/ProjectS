@@ -27,14 +27,10 @@ MonoBehaviour:
     - value: +30%
       tone: 0
     isUnlockLevel: 0
-    rank: 1
+    rank: 2
   traitId: 1
   level: 3
-  requirements:
-  - requirementType: 0
-    traitId: 1
-    level: 2
-    permanentFlagKey: 
+  requirements: []
   cooldownReductionPercent: 0
   sizeBonusPercent: 30
   enablePoison: 0

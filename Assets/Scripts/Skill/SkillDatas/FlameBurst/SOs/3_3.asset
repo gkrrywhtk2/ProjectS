@@ -24,7 +24,7 @@ MonoBehaviour:
       arguments: []
     highlightValue: +5%
     highlightValues:
-    - value: +5%
+    - value: +10%
       tone: 0
     isUnlockLevel: 0
     rank: 2
@@ -33,10 +33,10 @@ MonoBehaviour:
   requirements:
   - requirementType: 0
     traitId: 3
-    level: 2
+    level: 1
     permanentFlagKey: 
   attackCountBonus: 0
   attackPowerBonusPercent: 0
   rangeBonusPercent: 0
   enableIncineration: 0
-  incinerationChanceBonusPercent: 5
+  incinerationChanceBonusPercent: 10

@@ -113,6 +113,16 @@ public class SkillTraitUpgradeManager : MonoBehaviour
 
     public IReadOnlyList<TraitUpgradeCandidate> GenerateUpgradeCandidates()
     {
+        return GenerateUpgradeCandidates(false, TraitRank.Normal);
+    }
+
+    public IReadOnlyList<TraitUpgradeCandidate> GenerateUpgradeCandidatesForRankForTest(TraitRank forcedRank)
+    {
+        return GenerateUpgradeCandidates(true, forcedRank);
+    }
+
+    IReadOnlyList<TraitUpgradeCandidate> GenerateUpgradeCandidates(bool useForcedRank, TraitRank forcedRank)
+    {
         BuildAvailableUpgradeCandidates();
 
         currentCandidates.Clear();
@@ -129,7 +139,7 @@ public class SkillTraitUpgradeManager : MonoBehaviour
         int remainingTraitSlots = selectionCount - currentCandidates.Count;
         if (remainingTraitSlots > 0 && traitCandidatePool.Count > 0)
         {
-            TraitRank selectedRank = SelectTraitRankForChoice();
+            TraitRank selectedRank = useForcedRank ? forcedRank : SelectTraitRankForChoice();
             AddTraitCandidatesForChoice(selectedRank, remainingTraitSlots);
         }
 

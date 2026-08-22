@@ -76,6 +76,9 @@ public class MonsterData : ScriptableObject
     [SerializeField] private GameObject deadEffectPrefab;
     [SerializeField] private Vector3 deadEffectScale = Vector3.one;
 
+    [Header("Status Effects")]
+    [SerializeField] private List<MonsterStatusEffectRule> statusEffectRules = new();
+
     [Header("Traits")]
     [SerializeField] private List<MonsterTraitSO> traits = new();
 
@@ -108,7 +111,13 @@ public class MonsterData : ScriptableObject
     public RuntimeAnimatorController AnimatorController => animatorController;
     public GameObject DeadEffectPrefab => deadEffectPrefab;
     public Vector3 DeadEffectScale => deadEffectScale;
+    public IReadOnlyList<MonsterStatusEffectRule> StatusEffectRules => statusEffectRules;
     public IReadOnlyList<MonsterTraitSO> Traits => traits;
+
+    private void OnEnable()
+    {
+        ValidateStatusEffectRules();
+    }
 
     private void OnValidate()
     {
@@ -125,6 +134,17 @@ public class MonsterData : ScriptableObject
         monsterScale.x = Mathf.Max(0.01f, monsterScale.x);
         monsterScale.y = Mathf.Max(0.01f, monsterScale.y);
         monsterScale.z = Mathf.Max(0.01f, monsterScale.z);
+        ValidateStatusEffectRules();
+    }
+
+    private void ValidateStatusEffectRules()
+    {
+        statusEffectRules ??= new();
+        MonsterStatusEffectProfile.EnsureDefaultRules(statusEffectRules);
+        for (int i = 0; i < statusEffectRules.Count; i++)
+        {
+            statusEffectRules[i]?.Validate();
+        }
     }
 
     static string GetLocalizedString(TraitLocalizationEntry entry, string fallback)

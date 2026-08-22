@@ -24,10 +24,10 @@ MonoBehaviour:
       arguments: []
     highlightValue: +10%
     highlightValues:
-    - value: +10%
+    - value: +30%
       tone: 0
     isUnlockLevel: 0
-    rank: 2
+    rank: 3
   traitId: 3
   level: 1
   requirements:
@@ -40,4 +40,4 @@ MonoBehaviour:
   enablePoison: 0
   poisonDamageBonusPercent: 0
   poisonDurationBonus: 0
-  nerveToxinDamageBonusPercent: 10
+  nerveToxinDamageBonusPercent: 30

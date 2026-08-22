@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 public class BarrelRollRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkillPermanentEffectReceiver, ISkillStatDisplayProvider
 {
@@ -41,13 +42,18 @@ public class BarrelRollRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISk
     [SerializeField] private float explosionLifeTime = 0.6f;
     [SerializeField] private float contactKnockbackForce = 2.5f;
     [SerializeField] private float contactKnockbackDuration = 0.12f;
-    [SerializeField] private float slowDuration = 2f;
     [SerializeField] private LayerMask targetLayers;
+
+    [Header("Sticky Status")]
+    [SerializeField, FormerlySerializedAs("slowDuration")] private float stickyDuration = 2f;
+    [SerializeField, FormerlySerializedAs("slowSpeedReductionPercent")] private float stickySpeedReductionPercent;
+    [SerializeField, Range(0f, 100f)] private float stickyApplyChancePercent = 100f;
 
     [Header("Runtime Stats")]
     [SerializeField] private float contactDamageBonusPercent;
     [SerializeField] private float explosionDamageBonusPercent;
-    [SerializeField] private float slowSpeedReductionPercent;
+    [SerializeField] private float stickyDurationBonus;
+    [SerializeField] private float stickySpeedReductionBonusPercent;
     [SerializeField] private bool manualDetonationEnabled;
     [SerializeField] private float permanentFinalDamageBonusPercent;
     [SerializeField] private float permanentContactDamageBonusPercent;
@@ -80,10 +86,19 @@ public class BarrelRollRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISk
     public float SkillCooldown =>
         Mathf.Max(0.05f, baseCooldown * (1f - permanentCooldownReductionPercent / 100f));
 
-    public bool SlowEnabled => slowSpeedReductionPercent > 0f;
+    public bool StickyEnabled => FinalStickySpeedReductionPercent > 0f;
 
-    public float FinalSlowSpeedMultiplier =>
-        Mathf.Clamp(1f - slowSpeedReductionPercent / 100f, 0.01f, 1f);
+    public float FinalStickyDuration =>
+        Mathf.Max(0.01f, stickyDuration + stickyDurationBonus);
+
+    public float FinalStickySpeedReductionPercent =>
+        Mathf.Max(0f, stickySpeedReductionPercent + stickySpeedReductionBonusPercent);
+
+    public float FinalStickySpeedMultiplier =>
+        Mathf.Clamp(1f - FinalStickySpeedReductionPercent / 100f, 0.01f, 1f);
+
+    public float StickyApplyChance =>
+        Mathf.Clamp01(stickyApplyChancePercent / 100f);
 
     void Awake()
     {
@@ -185,7 +200,8 @@ public class BarrelRollRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISk
 
         contactDamageBonusPercent += effect.ContactDamageBonusPercent;
         explosionDamageBonusPercent += effect.ExplosionDamageBonusPercent;
-        slowSpeedReductionPercent += effect.SlowSpeedReductionPercent;
+        stickyDurationBonus += effect.StickyDurationBonus;
+        stickySpeedReductionBonusPercent += effect.StickySpeedReductionBonusPercent;
         manualDetonationEnabled |= effect.EnableManualDetonation;
     }
 
@@ -193,7 +209,8 @@ public class BarrelRollRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISk
     {
         contactDamageBonusPercent = 0f;
         explosionDamageBonusPercent = 0f;
-        slowSpeedReductionPercent = 0f;
+        stickyDurationBonus = 0f;
+        stickySpeedReductionBonusPercent = 0f;
         manualDetonationEnabled = false;
         cooldownTimer = 0f;
     }
@@ -292,6 +309,11 @@ public class BarrelRollRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISk
             ExplosionAttackPowerMultiplier,
             permanentCriticalDamageBonusPercent);
 
+        MonsterStatusEffectRequest stickyRequest = MonsterStatusEffectRequest.Timed(
+            MonsterStatusEffectType.Sticky,
+            FinalStickyDuration,
+            value: FinalStickySpeedMultiplier);
+
         BarrelRollRuntimeData runtimeData = new(
             projectileSpeed,
             projectileLifeTime,
@@ -304,9 +326,9 @@ public class BarrelRollRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISk
             explosionInitialPoolSize,
             contactKnockbackForce,
             contactKnockbackDuration,
-            SlowEnabled,
-            FinalSlowSpeedMultiplier,
-            slowDuration,
+            StickyEnabled,
+            StickyApplyChance,
+            stickyRequest,
             manualDetonationEnabled,
             targetLayers);
 
@@ -384,7 +406,11 @@ public class BarrelRollRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISk
         contactKnockbackDuration = Mathf.Max(0f, contactKnockbackDuration);
         spawnForwardOffset = Mathf.Max(0f, spawnForwardOffset);
         minSpawnForwardDot = Mathf.Clamp(minSpawnForwardDot, 0.1f, 1f);
-        slowDuration = Mathf.Max(0.01f, slowDuration);
+        stickyDuration = Mathf.Max(0.01f, stickyDuration);
+        stickySpeedReductionPercent = Mathf.Max(0f, stickySpeedReductionPercent);
+        stickyApplyChancePercent = Mathf.Clamp(stickyApplyChancePercent, 0f, 100f);
+        stickyDurationBonus = Mathf.Max(0f, stickyDurationBonus);
+        stickySpeedReductionBonusPercent = Mathf.Max(0f, stickySpeedReductionBonusPercent);
         SetDefaultTargetLayers();
     }
 

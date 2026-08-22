@@ -19,11 +19,12 @@ public class MonsterMovement : MonoBehaviour
 
     public enum StatusEffectType
     {
-        Freeze,
-        Slow,
-        PoisonSlow,
-        PlazmaSlow,
-        TraitSpeedBoost
+        Freeze = 0,
+        Paralysis = 1,
+        Slow = 2,
+        Sticky = 3,
+        PlazmaSlow = 5,
+        TraitSpeedBoost = 6
     }
 
     class StatusEffectInstance
@@ -56,6 +57,9 @@ public class MonsterMovement : MonoBehaviour
     [SerializeField] private float knockbackDamping = 20f;
     [SerializeField] private float minimumKnockbackSpeed = 0.05f;
 
+    [Header("Runtime Debug")]
+    [SerializeField] private float currentMoveSpeedMultiplierDebug = 1f;
+
     [Header("Zigzag")]
     [SerializeField] private float zigzagAmplitude = 1.5f;
     [SerializeField] private float zigzagFrequency = 3f;
@@ -75,13 +79,14 @@ public class MonsterMovement : MonoBehaviour
     private int wallContactCount;
     private bool hasAttackTargetInRange;
     private Animator cachedAnimator;
+    private MonsterStatusEffectController statusEffectController;
     private float animatorSpeedBeforeFreeze = 1f;
     private bool isAnimatorFrozen;
 
     private readonly List<StatusEffectInstance> activeStatusEffects = new();
 
     public MonsterState CurrentState { get; private set; } = MonsterState.Moving;
-    public float CurrentMoveSpeedMultiplier => GetMoveSpeedMultiplier();
+    public float CurrentMoveSpeedMultiplier { get; private set; } = 1f;
     public bool IsTouchingWall => wallContactCount > 0;
     public bool HasAttackTargetInRange => hasAttackTargetInRange;
     public bool CanMove => CurrentState == MonsterState.Moving && !HasMovementBlockingEffect();
@@ -90,6 +95,7 @@ public class MonsterMovement : MonoBehaviour
     {
         CacheCamera();
         CacheAnimator();
+        CacheStatusEffectController();
         ResetMovement();
     }
 
@@ -100,6 +106,7 @@ public class MonsterMovement : MonoBehaviour
 
         UpdateStatusEffects(deltaTime);
         UpdateAnimatorFreezeState();
+        RefreshMoveSpeedMultiplier();
 
         if (IsKnockbackActive())
         {
@@ -128,6 +135,7 @@ public class MonsterMovement : MonoBehaviour
         hasAttackTargetInRange = false;
         activeStatusEffects.Clear();
         CurrentState = MonsterState.Moving;
+        RefreshMoveSpeedMultiplier();
         RestoreAnimatorSpeed();
     }
 
@@ -148,21 +156,27 @@ public class MonsterMovement : MonoBehaviour
         UpdateAnimatorFreezeState();
     }
 
+    public void ApplyParalysis(float duration)
+    {
+        AddStatusEffect(StatusEffectType.Paralysis, 1f, duration);
+        UpdateAnimatorFreezeState();
+    }
+
     public void ApplySlow(float speedMultiplier, float duration)
     {
         float clampedMultiplier = Mathf.Clamp01(speedMultiplier);
         AddStatusEffect(StatusEffectType.Slow, clampedMultiplier, duration);
     }
 
-    public void ApplyPoisonSlow(float speedMultiplier, float duration)
+    public void ApplySticky(float speedMultiplier, float duration)
     {
         float clampedMultiplier = Mathf.Clamp01(speedMultiplier);
-        AddOrReplaceStatusEffect(StatusEffectType.PoisonSlow, clampedMultiplier, duration);
+        AddOrReplaceStatusEffect(StatusEffectType.Sticky, clampedMultiplier, duration);
     }
 
-    public void RemovePoisonSlow()
+    public void RemoveSticky()
     {
-        RemoveStatusEffect(StatusEffectType.PoisonSlow);
+        RemoveStatusEffect(StatusEffectType.Sticky);
     }
 
     public void ApplyPlazmaSlow(float speedMultiplier, float duration)
@@ -201,6 +215,28 @@ public class MonsterMovement : MonoBehaviour
         return false;
     }
 
+    public void CollectStatusEffectSnapshots(List<MonsterStatusEffectSnapshot> results)
+    {
+        if (results == null)
+        {
+            return;
+        }
+
+        for (int i = 0; i < activeStatusEffects.Count; i++)
+        {
+            StatusEffectInstance effect = activeStatusEffects[i];
+            if (effect.Type == StatusEffectType.Sticky)
+            {
+                continue;
+            }
+
+            results.Add(new MonsterStatusEffectSnapshot(
+                ToMonsterStatusEffectType(effect.Type),
+                effect.RemainingDuration,
+                value: effect.Value));
+        }
+    }
+
     public void ApplyKnockback(Vector3 force, float duration = -1f)
     {
         knockbackVelocity = force;
@@ -221,7 +257,7 @@ public class MonsterMovement : MonoBehaviour
             return;
         }
 
-        float effectiveDeltaTime = deltaTime * GetMoveSpeedMultiplier();
+        float effectiveDeltaTime = deltaTime * CurrentMoveSpeedMultiplier;
         if (effectiveDeltaTime <= 0f)
         {
             return;
@@ -443,12 +479,46 @@ public class MonsterMovement : MonoBehaviour
         }
     }
 
-    private bool HasMovementBlockingEffect()
+    private static MonsterStatusEffectType ToMonsterStatusEffectType(StatusEffectType effectType)
     {
-        return HasStatusEffect(StatusEffectType.Freeze);
+        switch (effectType)
+        {
+            case StatusEffectType.Freeze:
+                return MonsterStatusEffectType.Freeze;
+
+            case StatusEffectType.Paralysis:
+                return MonsterStatusEffectType.Paralysis;
+
+            case StatusEffectType.Slow:
+                return MonsterStatusEffectType.Slow;
+
+            case StatusEffectType.Sticky:
+                return MonsterStatusEffectType.Sticky;
+
+            case StatusEffectType.PlazmaSlow:
+                return MonsterStatusEffectType.PlazmaSlow;
+
+            case StatusEffectType.TraitSpeedBoost:
+                return MonsterStatusEffectType.TraitSpeedBoost;
+
+            default:
+                return MonsterStatusEffectType.Slow;
+        }
     }
 
-    private float GetMoveSpeedMultiplier()
+    private bool HasMovementBlockingEffect()
+    {
+        return HasStatusEffect(StatusEffectType.Freeze) ||
+            HasStatusEffect(StatusEffectType.Paralysis);
+    }
+
+    private void RefreshMoveSpeedMultiplier()
+    {
+        CurrentMoveSpeedMultiplier = CalculateMoveSpeedMultiplier();
+        currentMoveSpeedMultiplierDebug = CurrentMoveSpeedMultiplier;
+    }
+
+    private float CalculateMoveSpeedMultiplier()
     {
         float multiplier = 1f;
 
@@ -456,7 +526,7 @@ public class MonsterMovement : MonoBehaviour
         {
             StatusEffectInstance effect = activeStatusEffects[i];
             if (effect.Type != StatusEffectType.Slow &&
-                effect.Type != StatusEffectType.PoisonSlow &&
+                effect.Type != StatusEffectType.Sticky &&
                 effect.Type != StatusEffectType.PlazmaSlow &&
                 effect.Type != StatusEffectType.TraitSpeedBoost)
             {
@@ -466,7 +536,27 @@ public class MonsterMovement : MonoBehaviour
             multiplier *= effect.Value;
         }
 
+        MonsterStatusEffectController controller = CacheStatusEffectController();
+        if (controller != null)
+        {
+            multiplier *= controller.GetMoveSpeedMultiplier();
+        }
+
         return Mathf.Max(0f, multiplier);
+    }
+
+    private MonsterStatusEffectController CacheStatusEffectController()
+    {
+        if (statusEffectController == null)
+        {
+            statusEffectController = GetComponent<MonsterStatusEffectController>();
+            if (statusEffectController == null)
+            {
+                statusEffectController = GetComponentInParent<MonsterStatusEffectController>();
+            }
+        }
+
+        return statusEffectController;
     }
 
     private bool IsKnockbackActive()

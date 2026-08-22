@@ -24,7 +24,7 @@ MonoBehaviour:
       arguments: []
     highlightValue: 
     highlightValues:
-    - value: +3
+    - value: +1
       tone: 0
     isUnlockLevel: 0
     rank: 0
@@ -33,4 +33,5 @@ MonoBehaviour:
   requirements: []
   attackPowerBonusPercent: 0
   fireCountBonus: 0
-  lifeTimeBonus: 3
+  lifeTimeBonus: 1
+  damageBonusPerBouncePercent: 0

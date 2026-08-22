@@ -14,11 +14,10 @@ public class FireBall_Explosion : MonoBehaviour
     GameObject sourcePrefab;
     Transform ownerRoot;
     DamageContext damageContext;
-    DamageContext burnDamageContext;
+    MonsterStatusEffectRequest burnRequest;
     LayerMask targetLayers;
     Vector3 baseLocalScale;
     float burnChance;
-    float burnTickInterval;
     float remainingLifetime;
     bool isInitialized;
 
@@ -45,9 +44,8 @@ public class FireBall_Explosion : MonoBehaviour
         ConfigureRuntimePool(pool, context.SourcePrefab);
         transform.position = context.Position;
         damageContext = context.DamageContext;
-        burnDamageContext = context.BurnDamageContext;
+        burnRequest = context.BurnRequest;
         burnChance = context.BurnChance;
-        burnTickInterval = context.BurnTickInterval;
         targetLayers = context.TargetLayers;
         ownerRoot = context.OwnerRoot;
         remainingLifetime = context.LifeTime;
@@ -126,27 +124,29 @@ public class FireBall_Explosion : MonoBehaviour
 
     void TryApplyBurn(Collider2D hit)
     {
-        if (burnChance <= 0f || burnDamageContext.FinalDamage <= 0 || Random.value > burnChance)
+        if (burnChance <= 0f ||
+            !burnRequest.UsesDamageContext ||
+            burnRequest.DamageContext.FinalDamage <= 0 ||
+            Random.value > burnChance)
         {
             return;
         }
 
-        Monster_Health monsterHealth = hit.GetComponentInParent<Monster_Health>();
-        if (monsterHealth == null)
+        MonsterStatusEffectController statusEffectController = hit.GetComponentInParent<MonsterStatusEffectController>();
+        if (statusEffectController == null)
         {
             return;
         }
 
-        monsterHealth.ApplyPersistentBurn(burnDamageContext, burnTickInterval);
+        statusEffectController.Apply(burnRequest);
     }
 
     void ReturnToPool()
     {
         isInitialized = false;
         damageContext = default;
-        burnDamageContext = default;
+        burnRequest = default;
         burnChance = 0f;
-        burnTickInterval = 0f;
         targetLayers = 0;
         ownerRoot = null;
         remainingLifetime = 0f;

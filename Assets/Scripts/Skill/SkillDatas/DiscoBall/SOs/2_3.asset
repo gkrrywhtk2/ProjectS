@@ -27,12 +27,11 @@ MonoBehaviour:
     - value: +3
       tone: 0
     isUnlockLevel: 0
-    rank: 0
+    rank: 2
   traitId: 2
   level: 3
-  requirements:
-  - traitId: 2
-    level: 2
+  requirements: []
   attackPowerBonusPercent: 0
   fireCountBonus: 0
   lifeTimeBonus: 3
+  damageBonusPerBouncePercent: 0

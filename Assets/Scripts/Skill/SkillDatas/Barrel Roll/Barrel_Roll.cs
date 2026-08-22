@@ -16,7 +16,7 @@ public class Barrel_Roll : MonoBehaviour
 
     readonly Dictionary<Collider2D, IDamageable> activeColliderTargets = new();
     readonly Dictionary<IDamageable, ContactState> activeTargetContacts = new();
-    readonly HashSet<IDamageable> slowedTargets = new();
+    readonly HashSet<IDamageable> initialEffectTargets = new();
     readonly List<IDamageable> damageTickTargets = new();
 
     Rigidbody2D cachedRigidbody;
@@ -219,23 +219,29 @@ public class Barrel_Roll : MonoBehaviour
 
     void TryApplyInitialContactEffects(Collider2D other, IDamageable damageable)
     {
-        if (!slowedTargets.Add(damageable))
+        if (!initialEffectTargets.Add(damageable))
         {
             return;
         }
 
         MonsterMovement movement = other.GetComponentInParent<MonsterMovement>();
-        if (movement == null)
+        if (movement != null)
+        {
+            ApplySideKnockback(other.transform, movement);
+        }
+
+        if (!runtimeData.StickyEnabled)
         {
             return;
         }
 
-        ApplySideKnockback(other.transform, movement);
-
-        if (runtimeData.SlowEnabled)
+        if (Random.value > runtimeData.StickyApplyChance)
         {
-            movement.ApplySlow(runtimeData.SlowSpeedMultiplier, runtimeData.SlowDuration);
+            return;
         }
+
+        MonsterStatusEffectController statusEffectController = other.GetComponentInParent<MonsterStatusEffectController>();
+        statusEffectController?.Apply(runtimeData.StickyRequest);
     }
 
     bool TryHandleManualDetonation()
@@ -408,6 +414,6 @@ public class Barrel_Roll : MonoBehaviour
     {
         activeColliderTargets.Clear();
         activeTargetContacts.Clear();
-        slowedTargets.Clear();
+        initialEffectTargets.Clear();
     }
 }

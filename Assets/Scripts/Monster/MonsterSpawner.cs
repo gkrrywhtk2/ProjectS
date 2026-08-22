@@ -207,6 +207,12 @@ public class MonsterSpawner : MonoBehaviour
             monsterHealth.Initialize(monsterData, runtimeStats.MaxHealth, true, runtimeStats.SplitDepth);
         }
 
+        MonsterStatusEffectProfile statusEffectProfile = monsterObject.GetComponentInChildren<MonsterStatusEffectProfile>(true);
+        if (statusEffectProfile != null)
+        {
+            statusEffectProfile.ApplyRulesFromMonsterData(monsterData);
+        }
+
         MonsterVisual monsterVisual = monsterObject.GetComponentInChildren<MonsterVisual>(true);
         if (monsterVisual != null)
         {

@@ -13,9 +13,9 @@ public readonly struct BarrelRollRuntimeData
     public int ExplosionInitialPoolSize { get; }
     public float KnockbackForce { get; }
     public float KnockbackDuration { get; }
-    public bool SlowEnabled { get; }
-    public float SlowSpeedMultiplier { get; }
-    public float SlowDuration { get; }
+    public bool StickyEnabled { get; }
+    public float StickyApplyChance { get; }
+    public MonsterStatusEffectRequest StickyRequest { get; }
     public bool ManualDetonationEnabled { get; }
     public LayerMask TargetLayers { get; }
 
@@ -31,9 +31,9 @@ public readonly struct BarrelRollRuntimeData
         int explosionInitialPoolSize,
         float knockbackForce,
         float knockbackDuration,
-        bool slowEnabled,
-        float slowSpeedMultiplier,
-        float slowDuration,
+        bool stickyEnabled,
+        float stickyApplyChance,
+        MonsterStatusEffectRequest stickyRequest,
         bool manualDetonationEnabled,
         LayerMask targetLayers)
     {
@@ -48,9 +48,9 @@ public readonly struct BarrelRollRuntimeData
         ExplosionInitialPoolSize = Mathf.Max(0, explosionInitialPoolSize);
         KnockbackForce = Mathf.Max(0f, knockbackForce);
         KnockbackDuration = Mathf.Max(0f, knockbackDuration);
-        SlowEnabled = slowEnabled;
-        SlowSpeedMultiplier = Mathf.Clamp(slowSpeedMultiplier, 0.01f, 1f);
-        SlowDuration = Mathf.Max(0.01f, slowDuration);
+        StickyEnabled = stickyEnabled;
+        StickyApplyChance = Mathf.Clamp01(stickyApplyChance);
+        StickyRequest = stickyRequest;
         ManualDetonationEnabled = manualDetonationEnabled;
         TargetLayers = targetLayers;
     }

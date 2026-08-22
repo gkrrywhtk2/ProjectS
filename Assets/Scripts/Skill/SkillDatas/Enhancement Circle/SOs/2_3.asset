@@ -30,11 +30,7 @@ MonoBehaviour:
     rank: 2
   traitId: 2
   level: 3
-  requirements: 
-  - requirementType: 0
-    traitId: 2
-    level: 2
-    permanentFlagKey: 
+  requirements: []
   attackPowerBonusPercent: 0
   durationBonus: 0
   criticalDamageBonusPercent: 30

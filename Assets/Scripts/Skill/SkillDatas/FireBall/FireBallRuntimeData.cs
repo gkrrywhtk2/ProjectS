@@ -10,10 +10,11 @@ public readonly struct FireBallRuntimeData
     public float ExplosionLifeTime { get; }
     public int ExplosionInitialPoolSize { get; }
     public LayerMask TargetLayers { get; }
-    public DamageContext BurnDamageContext { get; }
+    public MonsterStatusEffectRequest BurnRequest { get; }
     public float BurnChance { get; }
-    public float BurnTickInterval { get; }
-    public bool CanApplyBurn => BurnChance > 0f && BurnDamageContext.FinalDamage > 0;
+    public bool CanApplyBurn => BurnChance > 0f &&
+        BurnRequest.UsesDamageContext &&
+        BurnRequest.DamageContext.FinalDamage > 0;
 
     public FireBallRuntimeData(
         float speed,
@@ -24,9 +25,8 @@ public readonly struct FireBallRuntimeData
         float explosionLifeTime,
         int explosionInitialPoolSize,
         LayerMask targetLayers,
-        DamageContext burnDamageContext,
-        float burnChance,
-        float burnTickInterval)
+        MonsterStatusEffectRequest burnRequest,
+        float burnChance)
     {
         Speed = Mathf.Max(0f, speed);
         LifeTime = Mathf.Max(0f, lifeTime);
@@ -36,8 +36,7 @@ public readonly struct FireBallRuntimeData
         ExplosionLifeTime = Mathf.Max(0.01f, explosionLifeTime);
         ExplosionInitialPoolSize = Mathf.Max(0, explosionInitialPoolSize);
         TargetLayers = targetLayers;
-        BurnDamageContext = burnDamageContext;
+        BurnRequest = burnRequest;
         BurnChance = Mathf.Clamp01(burnChance);
-        BurnTickInterval = Mathf.Max(0.01f, burnTickInterval);
     }
 }

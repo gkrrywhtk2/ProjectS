@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 [CreateAssetMenu(
     fileName = "BarrelRollTraitLevelEffect",
@@ -15,7 +16,8 @@ public class BarrelRollTraitLevelEffectSO : ScriptableObject, ISkillTraitLevelEf
     [Header("Runtime Effect")]
     [SerializeField] private float contactDamageBonusPercent;
     [SerializeField] private float explosionDamageBonusPercent;
-    [SerializeField] private float slowSpeedReductionPercent;
+    [SerializeField] private float stickyDurationBonus;
+    [SerializeField, FormerlySerializedAs("slowSpeedReductionPercent")] private float stickySpeedReductionBonusPercent;
     [SerializeField] private bool enableManualDetonation;
 
     public TraitPresentationData Presentation => presentation;
@@ -24,7 +26,8 @@ public class BarrelRollTraitLevelEffectSO : ScriptableObject, ISkillTraitLevelEf
     public IReadOnlyList<TraitNodeRequirement> Requirements => requirements;
     public float ContactDamageBonusPercent => contactDamageBonusPercent;
     public float ExplosionDamageBonusPercent => explosionDamageBonusPercent;
-    public float SlowSpeedReductionPercent => slowSpeedReductionPercent;
+    public float StickyDurationBonus => stickyDurationBonus;
+    public float StickySpeedReductionBonusPercent => stickySpeedReductionBonusPercent;
     public bool EnableManualDetonation => enableManualDetonation;
 
     public bool Matches(int targetTraitId, int targetLevel)
@@ -38,7 +41,8 @@ public class BarrelRollTraitLevelEffectSO : ScriptableObject, ISkillTraitLevelEf
         level = Mathf.Max(1, level);
         contactDamageBonusPercent = Mathf.Max(0f, contactDamageBonusPercent);
         explosionDamageBonusPercent = Mathf.Max(0f, explosionDamageBonusPercent);
-        slowSpeedReductionPercent = Mathf.Max(0f, slowSpeedReductionPercent);
+        stickyDurationBonus = Mathf.Max(0f, stickyDurationBonus);
+        stickySpeedReductionBonusPercent = Mathf.Max(0f, stickySpeedReductionBonusPercent);
         requirements ??= new();
     }
 }

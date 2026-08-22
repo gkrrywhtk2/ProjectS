@@ -7,6 +7,7 @@ public class MonsterRuntime : MonoBehaviour
     [SerializeField] private MonsterMovement monsterMovement;
     [SerializeField] private MonsterAttack monsterAttack;
     [SerializeField] private MonsterHealthBarPresenter healthBarPresenter;
+    [SerializeField] private MonsterStatusEffectProfile statusEffectProfile;
 
     public MonsterData MonsterData { get; private set; }
 
@@ -32,6 +33,11 @@ public class MonsterRuntime : MonoBehaviour
         if (monsterHealth != null)
         {
             monsterHealth.Initialize(monsterData, runtimeStats.MaxHealth, true, runtimeStats.SplitDepth);
+        }
+
+        if (statusEffectProfile != null)
+        {
+            statusEffectProfile.ApplyRulesFromMonsterData(monsterData);
         }
 
         if (monsterVisual != null)
@@ -78,6 +84,11 @@ public class MonsterRuntime : MonoBehaviour
         if (healthBarPresenter == null)
         {
             healthBarPresenter = GetComponentInChildren<MonsterHealthBarPresenter>(true);
+        }
+
+        if (statusEffectProfile == null)
+        {
+            statusEffectProfile = GetComponentInChildren<MonsterStatusEffectProfile>(true);
         }
     }
 

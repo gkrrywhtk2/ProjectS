@@ -143,9 +143,8 @@ public class FireBall : MonoBehaviour
                 runtimeData.ExplosionLifeTime,
                 runtimeData.TargetLayers,
                 ownerRoot,
-                runtimeData.BurnDamageContext,
-                runtimeData.BurnChance,
-                runtimeData.BurnTickInterval));
+                runtimeData.BurnRequest,
+                runtimeData.BurnChance));
 
         ReturnToPool();
     }

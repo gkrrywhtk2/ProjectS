@@ -296,21 +296,28 @@ public class BallLightningRuntimeManager : MonoBehaviour, ISkillRuntimeManager, 
             canCritical,
             AttackPowerMultiplier * (1f + permanentPlazmaBallDamageBonusPercent / 100f),
             permanentCriticalDamageBonusPercent);
+        MonsterStatusEffectRequest paralysisRequest = MonsterStatusEffectRequest.Timed(
+            MonsterStatusEffectType.Paralysis,
+            FinalParalysisDuration);
+        float plazmaSlowSpeedMultiplier = 1f - (plazmaBallSlowPercent / 100f);
+        MonsterStatusEffectRequest plazmaSlowRequest = MonsterStatusEffectRequest.Timed(
+            MonsterStatusEffectType.PlazmaSlow,
+            plazmaBallSlowRefreshDuration,
+            value: plazmaSlowSpeedMultiplier);
 
         BallLightningRuntimeData runtimeData = new(
             projectileSpeed,
             projectileLifeTime,
             FinalPenetration,
             FinalParalysisChance,
-            FinalParalysisDuration,
+            paralysisRequest,
             targetLayers,
             plazmaBallEnabled,
             plazmaBallPrefab,
             plazmaBallDamageContext,
             plazmaBallLifeTime + plazmaBallLifeTimeBonus + permanentPlazmaBallLifeTimeBonus,
             plazmaBallTickInterval,
-            plazmaBallSlowPercent,
-            plazmaBallSlowRefreshDuration);
+            plazmaSlowRequest);
 
         BallLightningSpawnContext spawnContext = new(
             ballLightningPrefab,

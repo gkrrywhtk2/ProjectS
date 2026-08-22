@@ -288,6 +288,26 @@ public class ChoiceSkillManager : MonoBehaviour
         }
     }
 
+    public void GenerateNormalRankSkillChoiceForTest()
+    {
+        GenerateRankSkillChoiceForTest(TraitRank.Normal);
+    }
+
+    public void GenerateRareRankSkillChoiceForTest()
+    {
+        GenerateRankSkillChoiceForTest(TraitRank.Rare);
+    }
+
+    public void GenerateEpicRankSkillChoiceForTest()
+    {
+        GenerateRankSkillChoiceForTest(TraitRank.Epic);
+    }
+
+    public void GenerateLegendRankSkillChoiceForTest()
+    {
+        GenerateRankSkillChoiceForTest(TraitRank.Legend);
+    }
+
     public void ResetRerollRuntimeState()
     {
         rerollProfile = null;
@@ -295,6 +315,46 @@ public class ChoiceSkillManager : MonoBehaviour
         remainingSkillChoiceRerollCount = 0;
         hasRerollState = false;
         RefreshRerollUI();
+    }
+
+    void GenerateRankSkillChoiceForTest(TraitRank rank)
+    {
+        SetChoiceObjectActive(true);
+        SetDimmedActive(true);
+        CacheReferences();
+
+        if (skillTraitUpgradeManager == null)
+        {
+            Debug.LogWarning("[ChoiceSkillManager] SkillTraitUpgradeManager reference is missing.", this);
+            CloseChoiceEvent();
+            return;
+        }
+
+        if (randomSkillFrame_Prefab == null)
+        {
+            Debug.LogWarning("[ChoiceSkillManager] RandomSkillFrame prefab reference is missing.", this);
+            CloseChoiceEvent();
+            return;
+        }
+
+        ClearFrames(false);
+        RefreshSkillStatusFrames();
+
+        IReadOnlyList<TraitUpgradeCandidate> candidates =
+            skillTraitUpgradeManager.GenerateUpgradeCandidatesForRankForTest(rank);
+        SpawnChoiceFrames(candidates);
+
+        RefreshRerollUI();
+        RefreshLocalizedFonts();
+
+        if (spawnedFrames.Count > 0)
+        {
+            PauseGame();
+        }
+        else
+        {
+            CloseChoiceEvent();
+        }
     }
 
     void GenerateAndSpawnChoiceFrames()
@@ -305,6 +365,11 @@ public class ChoiceSkillManager : MonoBehaviour
         }
 
         IReadOnlyList<TraitUpgradeCandidate> candidates = skillTraitUpgradeManager.GenerateUpgradeCandidates();
+        SpawnChoiceFrames(candidates);
+    }
+
+    void SpawnChoiceFrames(IReadOnlyList<TraitUpgradeCandidate> candidates)
+    {
         for (int index = 0; index < candidates.Count; index++)
         {
             TraitUpgradeCandidate candidate = candidates[index];

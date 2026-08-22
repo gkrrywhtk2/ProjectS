@@ -99,9 +99,8 @@ public class PlazmaBall : MonoBehaviour
             return;
         }
 
-        MonsterMovement movement = other.GetComponentInParent<MonsterMovement>();
-        float speedMultiplier = 1f - runtimeData.PlazmaBallSlowPercent / 100f;
-        movement?.ApplyPlazmaSlow(speedMultiplier, runtimeData.PlazmaBallSlowRefreshDuration);
+        MonsterStatusEffectController statusEffectController = other.GetComponentInParent<MonsterStatusEffectController>();
+        statusEffectController?.Apply(runtimeData.PlazmaSlowRequest);
 
         IDamageable damageable = other.GetComponentInParent<IDamageable>();
         if (damageable == null)

@@ -30,11 +30,7 @@ MonoBehaviour:
     rank: 1
   traitId: 1
   level: 2
-  requirements:
-  - requirementType: 0
-    traitId: 1
-    level: 1
-    permanentFlagKey: 
+  requirements: []
   attackCountBonus: 0
   attackPowerBonusPercent: 40
   rangeBonusPercent: 0

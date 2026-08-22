@@ -32,13 +32,9 @@ MonoBehaviour:
     rank: 2
   traitId: 0
   level: 3
-  requirements:
-  - requirementType: 0
-    traitId: 0
-    level: 2
-    permanentFlagKey: 
+  requirements: []
   attackCountBonus: 3
-  attackPowerBonusPercent: -50
+  attackPowerBonusPercent: -20
   rangeBonusPercent: 0
   enableIncineration: 0
   incinerationChanceBonusPercent: 0

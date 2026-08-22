@@ -207,13 +207,13 @@ public class CorruptionBall : MonoBehaviour
 
     DamageContext GetTickDamageContext(IDamageable damageable)
     {
-        if (runtimeData.NerveToxinDamageBonusPercent <= 0f || damageable is not Monster_Health monsterHealth || !monsterHealth.IsPoisoned)
+        if (runtimeData.NerveToxinDamageBonusPercent <= 0f || !HasNerveToxinStatus(damageable))
         {
             return damageContext;
         }
 
         float damageMultiplier = 1f + runtimeData.NerveToxinDamageBonusPercent / 100f;
-        return new DamageContext(
+        DamageContext nerveToxinDamageContext = new(
             damageContext.SkillId,
             damageContext.AttackerRoot,
             damageContext.AttackerAttackPower,
@@ -223,6 +223,12 @@ public class CorruptionBall : MonoBehaviour
             damageContext.IsCritical,
             damageContext.CriticalChance,
             damageContext.CriticalDamageMultiplier);
+
+        Debug.Log(
+            $"[CorruptionBall] NerveToxin damage bonus applied. BaseDamageWithoutNerveToxin: {damageContext.FinalDamage}, CurrentDamage: {nerveToxinDamageContext.FinalDamage}, BonusPercent: {runtimeData.NerveToxinDamageBonusPercent}%",
+            this);
+
+        return nerveToxinDamageContext;
     }
 
     void TryApplyInitialEffects(Collider2D other, IDamageable damageable)
@@ -241,12 +247,53 @@ public class CorruptionBall : MonoBehaviour
 
         if (runtimeData.PoisonEnabled)
         {
-            Monster_Health monsterHealth = other.GetComponentInParent<Monster_Health>();
-            monsterHealth?.ApplyPoison(
+            ApplyPoisonStatuses(other);
+        }
+    }
+
+    void ApplyPoisonStatuses(Collider2D targetCollider)
+    {
+        MonsterStatusEffectController statusController = targetCollider.GetComponentInParent<MonsterStatusEffectController>();
+        if (statusController != null)
+        {
+            bool poisonApplied = statusController.Apply(MonsterStatusEffectRequest.DamageContextTick(
+                MonsterStatusEffectType.Poison,
                 poisonDamageContext,
                 runtimeData.PoisonDuration,
-                runtimeData.PoisonTickInterval);
+                runtimeData.PoisonTickInterval));
+
+            if (poisonApplied && runtimeData.NerveToxinDamageBonusPercent > 0f)
+            {
+                statusController.Apply(MonsterStatusEffectRequest.Timed(
+                    MonsterStatusEffectType.NerveToxin,
+                    runtimeData.PoisonDuration,
+                    value: runtimeData.NerveToxinDamageBonusPercent));
+            }
+
+            return;
         }
+
+        Monster_Health monsterHealth = targetCollider.GetComponentInParent<Monster_Health>();
+        monsterHealth?.ApplyPoison(
+            poisonDamageContext,
+            runtimeData.PoisonDuration,
+            runtimeData.PoisonTickInterval);
+    }
+
+    bool HasNerveToxinStatus(IDamageable damageable)
+    {
+        if (damageable is not Monster_Health monsterHealth)
+        {
+            return false;
+        }
+
+        MonsterStatusEffectController statusController = monsterHealth.GetComponentInParent<MonsterStatusEffectController>();
+        if (statusController != null)
+        {
+            return statusController.HasStatus(MonsterStatusEffectType.NerveToxin);
+        }
+
+        return monsterHealth.IsPoisoned;
     }
 
     void ApplyInitialKnockback(Transform targetTransform, MonsterMovement movement)

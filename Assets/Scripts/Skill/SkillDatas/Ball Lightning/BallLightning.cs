@@ -146,8 +146,8 @@ public class BallLightning : MonoBehaviour
             return;
         }
 
-        MonsterMovement movement = other.GetComponentInParent<MonsterMovement>();
-        movement?.ApplyFreeze(runtimeData.ParalysisDuration);
+        MonsterStatusEffectController statusEffectController = other.GetComponentInParent<MonsterStatusEffectController>();
+        statusEffectController?.Apply(runtimeData.ParalysisRequest);
     }
 
     void TrySpawnPlazmaBall(Monster_Health monsterHealth, bool wasDead, Vector3 position)

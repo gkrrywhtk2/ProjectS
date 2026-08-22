@@ -382,6 +382,15 @@ public class FireBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkil
                 BurnAttackPowerMultiplier,
                 0f)
             : default;
+        MonsterStatusEffectRequest burnRequest = canApplyBurn
+            ? MonsterStatusEffectRequest.DamageContextTick(
+                MonsterStatusEffectType.Burn,
+                burnDamageContext,
+                0f,
+                burnTickInterval,
+                true,
+                false)
+            : default;
 
         FireBallRuntimeData runtimeData = new(
             projectileSpeed,
@@ -392,9 +401,8 @@ public class FireBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkil
             explosionLifeTime,
             explosionInitialPoolSize,
             targetLayers,
-            burnDamageContext,
-            canApplyBurn ? burnApplyChance : 0f,
-            burnTickInterval);
+            burnRequest,
+            canApplyBurn ? burnApplyChance : 0f);
 
         FireBallSpawnContext spawnContext = new(
             fireBallPrefab,

@@ -33,4 +33,5 @@ MonoBehaviour:
   requirements: []
   contactDamageBonusPercent: 0
   explosionDamageBonusPercent: 20
-  slowSpeedReductionPercent: 0
+  stickyDurationBonus: 0
+  stickySpeedReductionBonusPercent: 0

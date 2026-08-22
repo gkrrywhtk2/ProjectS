@@ -28,6 +28,9 @@ public class Monster_Health : MonoBehaviour, IDamageable
     [SerializeField] private bool canReceivePoison = true;
     [SerializeField, Range(0f, 100f)] private float poisonMoveSpeedReductionPercent = 10f;
 
+    [Header("Status Effects")]
+    [SerializeField] private MonsterStatusEffectController statusEffectController;
+
     [Header("Damage Text")]
     [SerializeField] private Transform damageTextPivot;
     [SerializeField] private int damageTextPoolIndex;
@@ -47,10 +50,20 @@ public class Monster_Health : MonoBehaviour, IDamageable
     public float HealthNormalized => MaxHealth > 0f ? nowHealth / MaxHealth : 0f;
     public bool IsDead => isDead;
     public int SplitDepth => splitDepth;
-    public bool IsBurning => isBurning;
-    public bool IsPoisoned => poisonCoroutine != null;
+    public bool IsBurning => statusEffectController != null
+        ? statusEffectController.HasStatus(MonsterStatusEffectType.Burn)
+        : isBurning;
+    public bool IsPoisoned => statusEffectController != null
+        ? statusEffectController.HasStatus(MonsterStatusEffectType.Poison)
+        : poisonCoroutine != null;
     public bool CanBeExecuted => canBeExecuted && !isDead;
     public bool CanTakeDamage => canTakeDamage && !isDead;
+    public System.Collections.Generic.IReadOnlyList<MonsterStatusEffectSnapshot> ActiveStatusEffects =>
+        CacheStatusEffectController()?.ActiveStatusEffects ?? System.Array.Empty<MonsterStatusEffectSnapshot>();
+    internal bool CanReceiveBurnStatus => canReceiveBurn && !isDead;
+    internal bool CanReceivePoisonStatus => canReceivePoison && !isDead;
+    internal bool IsActiveForStatusEffects => !isDead && isActiveAndEnabled;
+    internal float LegacyPoisonStatusSpeedMultiplier => Mathf.Clamp01(1f - (poisonMoveSpeedReductionPercent / 100f));
     public event System.Action<Monster_Health> HealthChanged;
     public event System.Action<Monster_Health> Died;
 
@@ -59,6 +72,7 @@ public class Monster_Health : MonoBehaviour, IDamageable
         CacheDamageTextPivot();
         CacheMonsterVisual();
         CacheMonsterMovement();
+        CacheStatusEffectController();
 
         if (!resetHealthOnEnable)
         {
@@ -73,6 +87,7 @@ public class Monster_Health : MonoBehaviour, IDamageable
         CacheDamageTextPivot();
         CacheMonsterVisual();
         CacheMonsterMovement();
+        CacheStatusEffectController(false);
     }
 
     private void OnEnable()
@@ -158,6 +173,11 @@ public class Monster_Health : MonoBehaviour, IDamageable
 
     public void ApplyBurn(int damagePerTick, float duration, float tickInterval)
     {
+        if (TryApplyBurnWithStatusController(damagePerTick, duration, tickInterval))
+        {
+            return;
+        }
+
         if (!canReceiveBurn || isDead || damagePerTick <= 0 || duration <= 0f)
         {
             return;
@@ -171,6 +191,11 @@ public class Monster_Health : MonoBehaviour, IDamageable
 
     public void ApplyPersistentBurn(DamageContext damageContext, float tickInterval)
     {
+        if (TryApplyPersistentBurnWithStatusController(damageContext, tickInterval))
+        {
+            return;
+        }
+
         if (!canReceiveBurn || isDead || damageContext.FinalDamage <= 0 || isBurning)
         {
             return;
@@ -183,6 +208,11 @@ public class Monster_Health : MonoBehaviour, IDamageable
 
     public void ApplyPoison(DamageContext damageContext, float duration, float tickInterval)
     {
+        if (TryApplyPoisonWithStatusController(damageContext, duration, tickInterval))
+        {
+            return;
+        }
+
         if (!canReceivePoison || isDead || damageContext.FinalDamage <= 0 || duration <= 0f)
         {
             return;
@@ -190,8 +220,32 @@ public class Monster_Health : MonoBehaviour, IDamageable
 
         StopPoison();
         SetPoisonVisualActive(true);
-        ApplyPoisonSlow(duration);
         poisonCoroutine = StartCoroutine(PoisonRoutine(damageContext, duration, tickInterval));
+    }
+
+    public void CollectStatusEffectSnapshots(System.Collections.Generic.List<MonsterStatusEffectSnapshot> results)
+    {
+        CacheStatusEffectController()?.CollectStatusEffectSnapshots(results);
+    }
+
+    internal void ApplyStatusDamage(float damage)
+    {
+        ApplyDamage(damage);
+    }
+
+    internal void ApplyStatusDamage(DamageContext damageContext)
+    {
+        TakeDamage(damageContext);
+    }
+
+    internal void SetBurnStatusVisual(bool active)
+    {
+        SetBurnVisualActive(active);
+    }
+
+    internal void SetPoisonStatusVisual(bool active)
+    {
+        SetPoisonVisualActive(active);
     }
 
     private float ApplyDamage(float damage, bool isCritical = false)
@@ -318,11 +372,16 @@ public class Monster_Health : MonoBehaviour, IDamageable
 
         poisonCoroutine = null;
         SetPoisonVisualActive(false);
-        RemovePoisonSlow();
     }
 
     private void StopBurn()
     {
+        if (statusEffectController != null)
+        {
+            statusEffectController.RemoveStatus(MonsterStatusEffectType.Burn);
+            return;
+        }
+
         if (burnCoroutine != null)
         {
             StopCoroutine(burnCoroutine);
@@ -335,6 +394,12 @@ public class Monster_Health : MonoBehaviour, IDamageable
 
     private void StopPoison()
     {
+        if (statusEffectController != null)
+        {
+            statusEffectController.RemoveStatus(MonsterStatusEffectType.Poison);
+            return;
+        }
+
         if (poisonCoroutine != null)
         {
             StopCoroutine(poisonCoroutine);
@@ -342,7 +407,6 @@ public class Monster_Health : MonoBehaviour, IDamageable
         }
 
         SetPoisonVisualActive(false);
-        RemovePoisonSlow();
     }
 
     private void Die()
@@ -364,6 +428,56 @@ public class Monster_Health : MonoBehaviour, IDamageable
         {
             gameObject.SetActive(false);
         }
+    }
+
+    private bool TryApplyBurnWithStatusController(int damagePerTick, float duration, float tickInterval)
+    {
+        MonsterStatusEffectController controller = CacheStatusEffectController();
+        if (controller == null)
+        {
+            return false;
+        }
+
+        controller.Apply(MonsterStatusEffectRequest.RawDamage(
+            MonsterStatusEffectType.Burn,
+            damagePerTick,
+            duration,
+            tickInterval));
+        return true;
+    }
+
+    private bool TryApplyPersistentBurnWithStatusController(DamageContext damageContext, float tickInterval)
+    {
+        MonsterStatusEffectController controller = CacheStatusEffectController();
+        if (controller == null)
+        {
+            return false;
+        }
+
+        controller.Apply(MonsterStatusEffectRequest.DamageContextTick(
+            MonsterStatusEffectType.Burn,
+            damageContext,
+            0f,
+            tickInterval,
+            true,
+            false));
+        return true;
+    }
+
+    private bool TryApplyPoisonWithStatusController(DamageContext damageContext, float duration, float tickInterval)
+    {
+        MonsterStatusEffectController controller = CacheStatusEffectController();
+        if (controller == null)
+        {
+            return false;
+        }
+
+        controller.Apply(MonsterStatusEffectRequest.DamageContextTick(
+            MonsterStatusEffectType.Poison,
+            damageContext,
+            duration,
+            tickInterval));
+        return true;
     }
 
     private void ApplyDeathTraits()
@@ -513,6 +627,26 @@ public class Monster_Health : MonoBehaviour, IDamageable
         }
     }
 
+    private MonsterStatusEffectController CacheStatusEffectController(bool allowAddComponent = true)
+    {
+        if (statusEffectController == null)
+        {
+            statusEffectController = GetComponent<MonsterStatusEffectController>();
+        }
+
+        if (statusEffectController == null && allowAddComponent)
+        {
+            statusEffectController = gameObject.AddComponent<MonsterStatusEffectController>();
+        }
+
+        if (statusEffectController != null)
+        {
+            statusEffectController.Initialize(this, monsterMovement);
+        }
+
+        return statusEffectController;
+    }
+
     private void SetBurnVisualActive(bool active)
     {
         CacheMonsterVisual();
@@ -539,24 +673,6 @@ public class Monster_Health : MonoBehaviour, IDamageable
         }
 
         monsterVisual.poision.SetActive(active);
-    }
-
-    private void ApplyPoisonSlow(float duration)
-    {
-        CacheMonsterMovement();
-        if (monsterMovement == null || poisonMoveSpeedReductionPercent <= 0f)
-        {
-            return;
-        }
-
-        float speedMultiplier = 1f - (poisonMoveSpeedReductionPercent / 100f);
-        monsterMovement.ApplyPoisonSlow(speedMultiplier, duration);
-    }
-
-    private void RemovePoisonSlow()
-    {
-        CacheMonsterMovement();
-        monsterMovement?.RemovePoisonSlow();
     }
 
     private void NotifyHealthChanged()
