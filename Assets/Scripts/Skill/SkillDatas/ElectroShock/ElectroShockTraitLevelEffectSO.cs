@@ -4,7 +4,7 @@ using UnityEngine;
 [CreateAssetMenu(
     fileName = "ElectroShockTraitLevelEffect",
     menuName = "Skill/Electro Shock/Trait Level Effect")]
-public class ElectroShockTraitLevelEffectSO : ScriptableObject
+public class ElectroShockTraitLevelEffectSO : ScriptableObject, ISkillTraitLevelEffectNode
 {
     [Header("Node")]
     [SerializeField] private TraitPresentationData presentation;

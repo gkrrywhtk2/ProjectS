@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class BallLightningRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkillPermanentEffectReceiver, ISkillStatDisplayProvider
@@ -128,6 +129,16 @@ public class BallLightningRuntimeManager : MonoBehaviour, ISkillRuntimeManager, 
         }
 
         return traitDatabase.CanUpgradeTrait(skillTraitState, traitId, nextLevel);
+    }
+
+    public void CollectTraitUpgradeCandidates(SkillTraitState skillTraitState, List<TraitUpgradeCandidate> results)
+    {
+        SkillTraitCandidateCollector.Collect(
+            skillId,
+            skillTraitState,
+            traitDatabase?.Effects,
+            results,
+            CanUpgradeTrait);
     }
 
     public bool TryGetTraitPresentation(int traitId, int level, out TraitPresentationData presentation)

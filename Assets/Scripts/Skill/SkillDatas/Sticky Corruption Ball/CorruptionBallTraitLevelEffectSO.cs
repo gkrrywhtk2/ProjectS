@@ -4,7 +4,7 @@ using UnityEngine;
 [CreateAssetMenu(
     fileName = "CorruptionBallTraitLevelEffect",
     menuName = "Skill/Sticky Corruption Ball/Trait Level Effect")]
-public class CorruptionBallTraitLevelEffectSO : ScriptableObject
+public class CorruptionBallTraitLevelEffectSO : ScriptableObject, ISkillTraitLevelEffectNode
 {
     [Header("Node")]
     [SerializeField] private TraitPresentationData presentation;

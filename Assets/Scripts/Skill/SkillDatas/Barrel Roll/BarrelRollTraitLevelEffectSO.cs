@@ -4,7 +4,7 @@ using UnityEngine;
 [CreateAssetMenu(
     fileName = "BarrelRollTraitLevelEffect",
     menuName = "Skill/Barrel Roll/Trait Level Effect")]
-public class BarrelRollTraitLevelEffectSO : ScriptableObject
+public class BarrelRollTraitLevelEffectSO : ScriptableObject, ISkillTraitLevelEffectNode
 {
     [Header("Node")]
     [SerializeField] private TraitPresentationData presentation;

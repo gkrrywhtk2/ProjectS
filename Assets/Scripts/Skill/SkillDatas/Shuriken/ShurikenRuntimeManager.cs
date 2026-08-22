@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class ShurikenRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkillPermanentEffectReceiver, ISkillStatDisplayProvider
@@ -154,6 +155,16 @@ public class ShurikenRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkil
         }
 
         return traitDatabase.CanUpgradeTrait(skillTraitState, traitId, nextLevel);
+    }
+
+    public void CollectTraitUpgradeCandidates(SkillTraitState skillTraitState, List<TraitUpgradeCandidate> results)
+    {
+        SkillTraitCandidateCollector.Collect(
+            skillId,
+            skillTraitState,
+            traitDatabase?.Effects,
+            results,
+            CanUpgradeTrait);
     }
 
     public bool TryGetTraitPresentation(int traitId, int level, out TraitPresentationData presentation)

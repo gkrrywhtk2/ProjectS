@@ -4,7 +4,7 @@ using UnityEngine;
 [CreateAssetMenu(
     fileName = "TornadoTraitLevelEffect",
     menuName = "Skill/Tornado/Trait Level Effect")]
-public class TornadoTraitLevelEffectSO : ScriptableObject
+public class TornadoTraitLevelEffectSO : ScriptableObject, ISkillTraitLevelEffectNode
 {
     [Header("Node")]
     [SerializeField] private TraitPresentationData presentation;

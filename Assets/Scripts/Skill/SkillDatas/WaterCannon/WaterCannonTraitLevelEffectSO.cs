@@ -4,7 +4,7 @@ using UnityEngine;
 [CreateAssetMenu(
     fileName = "WaterCannonTraitLevelEffect",
     menuName = "Skill/WaterCannon/Trait Level Effect")]
-public class WaterCannonTraitLevelEffectSO : ScriptableObject
+public class WaterCannonTraitLevelEffectSO : ScriptableObject, ISkillTraitLevelEffectNode
 {
     [Header("Node")]
     [SerializeField] private TraitPresentationData presentation;

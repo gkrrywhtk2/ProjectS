@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class WaterCannonRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkillPermanentEffectReceiver, ISkillStatDisplayProvider
@@ -121,6 +122,16 @@ public class WaterCannonRuntimeManager : MonoBehaviour, ISkillRuntimeManager, IS
         }
 
         return traitDatabase.CanUpgradeTrait(skillTraitState, traitId, nextLevel);
+    }
+
+    public void CollectTraitUpgradeCandidates(SkillTraitState skillTraitState, List<TraitUpgradeCandidate> results)
+    {
+        SkillTraitCandidateCollector.Collect(
+            skillId,
+            skillTraitState,
+            traitDatabase?.Effects,
+            results,
+            CanUpgradeTrait);
     }
 
     public bool TryGetTraitPresentation(int traitId, int level, out TraitPresentationData presentation)

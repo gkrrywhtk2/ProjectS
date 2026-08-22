@@ -24,10 +24,10 @@ MonoBehaviour:
       arguments: []
     highlightValue: +15%
     highlightValues:
-    - value: +75%
+    - value: +70%
       tone: 0
     isUnlockLevel: 0
-    rank: 1
+    rank: 2
   traitId: 0
   level: 3
   requirements:
@@ -35,7 +35,7 @@ MonoBehaviour:
     traitId: 0
     level: 2
     permanentFlagKey: 
-  attackPowerBonusPercent: 75
+  attackPowerBonusPercent: 70
   penetrationBonus: 0
   paralysisChanceBonusPercent: 0
   paralysisDurationBonus: 0

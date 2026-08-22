@@ -14,11 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   rankColors:
   - rank: 0
-    bgMaskColor: {r: 0.16470589, g: 0.6666667, b: 0.99215686, a: 1}
-    glowColor: {r: 0, g: 1, b: 1, a: 1}
-  - rank: 1
     bgMaskColor: {r: 0, g: 0.80784315, b: 0.36078432, a: 1}
     glowColor: {r: 0.42745098, g: 1, b: 0.68235296, a: 1}
+  - rank: 1
+    bgMaskColor: {r: 0.16470589, g: 0.6666667, b: 0.99215686, a: 1}
+    glowColor: {r: 0, g: 1, b: 1, a: 1}
   - rank: 2
     bgMaskColor: {r: 0.6156863, g: 0.30588236, b: 1, a: 1}
     glowColor: {r: 0.99215686, g: 0.49411765, b: 1, a: 1}

@@ -4,7 +4,7 @@ using UnityEngine;
 [CreateAssetMenu(
     fileName = "FlameBurstTraitLevelEffect",
     menuName = "Skill/FlameBurst/Trait Level Effect")]
-public class FlameBurstTraitLevelEffectSO : ScriptableObject
+public class FlameBurstTraitLevelEffectSO : ScriptableObject, ISkillTraitLevelEffectNode
 {
     [Header("Node")]
     [SerializeField] private TraitPresentationData presentation;

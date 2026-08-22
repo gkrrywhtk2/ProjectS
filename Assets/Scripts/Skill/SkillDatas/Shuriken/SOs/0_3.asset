@@ -30,11 +30,7 @@ MonoBehaviour:
     rank: 2
   traitId: 0
   level: 3
-  requirements:
-  - requirementType: 0
-    traitId: 0
-    level: 2
-    permanentFlagKey: 
+  requirements: []
   attackPowerBonusPercent: 75
   cooldownReductionPercent: 0
   fireCountBonus: 0

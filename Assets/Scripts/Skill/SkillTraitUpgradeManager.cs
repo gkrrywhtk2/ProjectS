@@ -1,16 +1,44 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+[System.Serializable]
+public struct TraitRankWeight
+{
+    [SerializeField] private TraitRank rank;
+    [SerializeField, Min(0f)] private float weight;
+
+    public TraitRank Rank => rank;
+    public float Weight => weight;
+
+    public TraitRankWeight(TraitRank rank, float weight)
+    {
+        this.rank = rank;
+        this.weight = Mathf.Max(0f, weight);
+    }
+}
+
 public class SkillTraitUpgradeManager : MonoBehaviour
 {
     [SerializeField, Min(1)] private int selectionCount = 3;
     [SerializeField, Min(1)] private int maxActiveSkillCount = 5;
+    [SerializeField] private List<TraitRankWeight> traitRankWeights = new()
+    {
+        new TraitRankWeight(TraitRank.Normal, 55f),
+        new TraitRankWeight(TraitRank.Rare, 30f),
+        new TraitRankWeight(TraitRank.Epic, 13f),
+        new TraitRankWeight(TraitRank.Legend, 2f)
+    };
     [SerializeField] private SkillManager skillManager;
     [SerializeField] private List<SkillTraitState> skillTraitStates = new();
     [SerializeField] private List<TraitUpgradeCandidate> availableCandidates = new();
     [SerializeField] private List<TraitUpgradeCandidate> currentCandidates = new();
 
     readonly List<TraitUpgradeCandidate> candidatePool = new();
+    readonly List<TraitUpgradeCandidate> acquireCandidatePool = new();
+    readonly List<TraitUpgradeCandidate> traitCandidatePool = new();
+    readonly List<TraitUpgradeCandidate> matchingRankCandidatePool = new();
+    readonly List<TraitUpgradeCandidate> fallbackCandidatePool = new();
+    readonly List<TraitUpgradeCandidate> collectedTraitCandidatePool = new();
     readonly HashSet<string> candidateKeys = new();
 
     public IReadOnlyList<SkillTraitState> SkillTraitStates => skillTraitStates;
@@ -89,19 +117,20 @@ public class SkillTraitUpgradeManager : MonoBehaviour
 
         currentCandidates.Clear();
         candidatePool.Clear();
+        acquireCandidatePool.Clear();
+        traitCandidatePool.Clear();
 
         candidatePool.AddRange(availableCandidates);
         Shuffle(candidatePool);
 
-        if (selectionCount > 0 && TryTakeSkillAcquireCandidate(candidatePool, out TraitUpgradeCandidate acquireCandidate))
-        {
-            currentCandidates.Add(acquireCandidate);
-        }
+        SplitCandidatePool(candidatePool, acquireCandidatePool, traitCandidatePool);
+        AddSkillAcquireCandidatesForChoice();
 
-        int resultCount = Mathf.Min(selectionCount, candidatePool.Count);
-        for (int index = 0; currentCandidates.Count < selectionCount && index < resultCount; index++)
+        int remainingTraitSlots = selectionCount - currentCandidates.Count;
+        if (remainingTraitSlots > 0 && traitCandidatePool.Count > 0)
         {
-            currentCandidates.Add(candidatePool[index]);
+            TraitRank selectedRank = SelectTraitRankForChoice();
+            AddTraitCandidatesForChoice(selectedRank, remainingTraitSlots);
         }
 
         Shuffle(currentCandidates);
@@ -201,12 +230,10 @@ public class SkillTraitUpgradeManager : MonoBehaviour
             return false;
         }
 
-        int currentLevel = skillTraitState.GetLevel(candidate.TraitId);
-        int expectedNextLevel = currentLevel + 1;
-        if (candidate.NextLevel != expectedNextLevel)
+        if (skillTraitState.HasAcquiredNode(candidate.TraitId, candidate.NextLevel))
         {
             Debug.LogWarning(
-                $"[SkillTraitUpgradeManager] Stale upgrade candidate. Expected level {expectedNextLevel}, got {candidate.NextLevel}.",
+                $"[SkillTraitUpgradeManager] Trait node is already acquired: {candidate}.",
                 this);
             return false;
         }
@@ -234,10 +261,10 @@ public class SkillTraitUpgradeManager : MonoBehaviour
             return false;
         }
 
-        if (!skillTraitState.TrySetLevel(candidate.TraitId, candidate.NextLevel))
+        if (!skillTraitState.TryAcquireNode(candidate.TraitId, candidate.NextLevel))
         {
             Debug.LogWarning(
-                $"[SkillTraitUpgradeManager] Missing traitId {candidate.TraitId} in skillId {candidate.SkillId}.",
+                $"[SkillTraitUpgradeManager] Failed to acquire trait node: {candidate}.",
                 this);
             return false;
         }
@@ -427,13 +454,7 @@ public class SkillTraitUpgradeManager : MonoBehaviour
 
     static int GetSkillTraitUpgradeCount(SkillTraitState skillTraitState)
     {
-        int count = 0;
-        foreach (TraitLevel traitLevel in skillTraitState.Traits)
-        {
-            count += traitLevel.Level;
-        }
-
-        return count;
+        return skillTraitState.GetAcquiredNodeCount();
     }
 
     void AddSkillAcquireCandidate(int skillId, List<TraitUpgradeCandidate> results)
@@ -452,45 +473,173 @@ public class SkillTraitUpgradeManager : MonoBehaviour
         ISkillRuntimeManager runtimeManager,
         List<TraitUpgradeCandidate> results)
     {
-        foreach (TraitLevel traitLevel in skillTraitState.Traits)
+        collectedTraitCandidatePool.Clear();
+        runtimeManager.CollectTraitUpgradeCandidates(skillTraitState, collectedTraitCandidatePool);
+
+        foreach (TraitUpgradeCandidate candidate in collectedTraitCandidatePool)
         {
-            int nextLevel = traitLevel.Level + 1;
-            if (!runtimeManager.CanUpgradeTrait(skillTraitState, traitLevel.TraitId, nextLevel))
+            if (!candidate.IsTraitUpgrade)
             {
                 continue;
             }
 
-            string candidateKey = $"trait:{skillTraitState.SkillId}:{traitLevel.TraitId}";
+            string candidateKey = $"trait:{candidate.SkillId}:{candidate.TraitId}:{candidate.NextLevel}";
             if (!candidateKeys.Add(candidateKey))
             {
                 continue;
             }
 
-            results.Add(new TraitUpgradeCandidate(
-                skillTraitState.SkillId,
-                traitLevel.TraitId,
-                nextLevel));
+            results.Add(candidate);
         }
     }
 
-    static bool TryTakeSkillAcquireCandidate(
-        List<TraitUpgradeCandidate> candidates,
-        out TraitUpgradeCandidate acquireCandidate)
+    static void SplitCandidatePool(
+        IReadOnlyList<TraitUpgradeCandidate> source,
+        List<TraitUpgradeCandidate> acquireCandidates,
+        List<TraitUpgradeCandidate> traitCandidates)
     {
-        for (int index = 0; index < candidates.Count; index++)
+        acquireCandidates.Clear();
+        traitCandidates.Clear();
+
+        foreach (TraitUpgradeCandidate candidate in source)
         {
-            if (!candidates[index].IsSkillAcquire)
+            if (candidate.IsSkillAcquire)
+            {
+                acquireCandidates.Add(candidate);
+                continue;
+            }
+
+            if (candidate.IsTraitUpgrade)
+            {
+                traitCandidates.Add(candidate);
+            }
+        }
+    }
+
+    void AddSkillAcquireCandidatesForChoice()
+    {
+        if (selectionCount <= 0 || acquireCandidatePool.Count <= 0)
+        {
+            return;
+        }
+
+        int maxAcquireSlots = Mathf.Min(Mathf.Min(3, selectionCount), acquireCandidatePool.Count);
+        int acquireSlotCount = Random.Range(1, maxAcquireSlots + 1);
+        AddRandomCandidates(acquireCandidatePool, acquireSlotCount);
+    }
+
+    TraitRank SelectTraitRankForChoice()
+    {
+        float totalWeight = 0f;
+        foreach (TraitRankWeight rankWeight in traitRankWeights)
+        {
+            totalWeight += Mathf.Max(0f, rankWeight.Weight);
+        }
+
+        if (totalWeight <= 0f)
+        {
+            return TraitRank.Normal;
+        }
+
+        float roll = Random.Range(0f, totalWeight);
+        foreach (TraitRankWeight rankWeight in traitRankWeights)
+        {
+            float weight = Mathf.Max(0f, rankWeight.Weight);
+            if (weight <= 0f)
             {
                 continue;
             }
 
-            acquireCandidate = candidates[index];
-            candidates.RemoveAt(index);
-            return true;
+            if (roll < weight)
+            {
+                return rankWeight.Rank;
+            }
+
+            roll -= weight;
         }
 
-        acquireCandidate = default;
-        return false;
+        return TraitRank.Normal;
+    }
+
+    void AddTraitCandidatesForChoice(TraitRank selectedRank, int targetCount)
+    {
+        AddTraitCandidatesByRank(selectedRank, targetCount);
+
+        for (int rankValue = (int)selectedRank - 1;
+             currentCandidates.Count < selectionCount && rankValue >= (int)TraitRank.Normal;
+             rankValue--)
+        {
+            AddTraitCandidatesByRank((TraitRank)rankValue, targetCount);
+        }
+
+        if (currentCandidates.Count < selectionCount)
+        {
+            AddRandomCandidates(traitCandidatePool, targetCount);
+        }
+    }
+
+    void AddTraitCandidatesByRank(TraitRank rank, int targetCount)
+    {
+        matchingRankCandidatePool.Clear();
+
+        foreach (TraitUpgradeCandidate candidate in traitCandidatePool)
+        {
+            if (currentCandidates.Contains(candidate))
+            {
+                continue;
+            }
+
+            if (TryGetCandidateRank(candidate, out TraitRank candidateRank) && candidateRank == rank)
+            {
+                matchingRankCandidatePool.Add(candidate);
+            }
+        }
+
+        AddRandomCandidates(matchingRankCandidatePool, targetCount);
+    }
+
+    void AddRandomCandidates(List<TraitUpgradeCandidate> source, int targetCount)
+    {
+        if (targetCount <= 0 || source.Count <= 0)
+        {
+            return;
+        }
+
+        int targetSelectionCount = Mathf.Min(selectionCount, currentCandidates.Count + targetCount);
+        fallbackCandidatePool.Clear();
+        fallbackCandidatePool.AddRange(source);
+        Shuffle(fallbackCandidatePool);
+
+        for (int index = 0;
+             currentCandidates.Count < targetSelectionCount && index < fallbackCandidatePool.Count;
+             index++)
+        {
+            TraitUpgradeCandidate candidate = fallbackCandidatePool[index];
+            if (currentCandidates.Contains(candidate))
+            {
+                continue;
+            }
+
+            currentCandidates.Add(candidate);
+        }
+    }
+
+    bool TryGetCandidateRank(TraitUpgradeCandidate candidate, out TraitRank rank)
+    {
+        rank = TraitRank.Normal;
+
+        if (!candidate.IsTraitUpgrade)
+        {
+            return false;
+        }
+
+        if (!TryGetCandidatePresentation(candidate, out SkillChoicePresentationData presentation))
+        {
+            return false;
+        }
+
+        rank = presentation.Rank;
+        return true;
     }
 
     ISkillRuntimeManager FindRuntimeManager(int skillId)

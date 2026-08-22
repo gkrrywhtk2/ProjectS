@@ -92262,6 +92262,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SkillTraitUpgradeManager
   selectionCount: 3
   maxActiveSkillCount: 5
+  traitRankWeights:
+  - rank: 0
+    weight: 55
+  - rank: 1
+    weight: 30
+  - rank: 2
+    weight: 13
+  - rank: 3
+    weight: 2
   skillManager: {fileID: 1708837826}
   skillTraitStates:
   - skillId: 0
@@ -92276,6 +92285,7 @@ MonoBehaviour:
       level: 0
     - traitId: 4
       level: 0
+    acquiredTraitNodes: []
   - skillId: 1
     traits:
     - traitId: 0
@@ -92286,6 +92296,7 @@ MonoBehaviour:
       level: 0
     - traitId: 3
       level: 0
+    acquiredTraitNodes: []
   - skillId: 3
     traits:
     - traitId: 0
@@ -92296,6 +92307,7 @@ MonoBehaviour:
       level: 0
     - traitId: 3
       level: 0
+    acquiredTraitNodes: []
   - skillId: 4
     traits:
     - traitId: 0
@@ -92306,6 +92318,7 @@ MonoBehaviour:
       level: 0
     - traitId: 3
       level: 0
+    acquiredTraitNodes: []
   - skillId: 5
     traits:
     - traitId: 0
@@ -92316,6 +92329,7 @@ MonoBehaviour:
       level: 0
     - traitId: 3
       level: 0
+    acquiredTraitNodes: []
   - skillId: 6
     traits:
     - traitId: 0
@@ -92326,6 +92340,7 @@ MonoBehaviour:
       level: 0
     - traitId: 3
       level: 0
+    acquiredTraitNodes: []
   - skillId: 7
     traits:
     - traitId: 0
@@ -92336,6 +92351,7 @@ MonoBehaviour:
       level: 0
     - traitId: 3
       level: 0
+    acquiredTraitNodes: []
   - skillId: 8
     traits:
     - traitId: 0
@@ -92346,6 +92362,7 @@ MonoBehaviour:
       level: 0
     - traitId: 3
       level: 0
+    acquiredTraitNodes: []
   - skillId: 9
     traits:
     - traitId: 0
@@ -92356,6 +92373,7 @@ MonoBehaviour:
       level: 0
     - traitId: 3
       level: 0
+    acquiredTraitNodes: []
   - skillId: 10
     traits:
     - traitId: 0
@@ -92366,6 +92384,7 @@ MonoBehaviour:
       level: 0
     - traitId: 3
       level: 0
+    acquiredTraitNodes: []
   availableCandidates:
   - candidateType: 0
     skillId: 0
@@ -273694,8 +273713,8 @@ MonoBehaviour:
   rankLabel: {fileID: 711506807215374720}
   rankLabel_Text: {fileID: 711506806196440033}
   rankLabels:
-  - {fileID: 21300000, guid: 0a471b67a715a454e86de7d2cdbb3fbc, type: 3}
   - {fileID: 21300000, guid: d834b05ae375d4b03a3899c750f557b3, type: 3}
+  - {fileID: 21300000, guid: 0a471b67a715a454e86de7d2cdbb3fbc, type: 3}
   - {fileID: 21300000, guid: 98dd8b50393bf481b90c7bb51d042460, type: 3}
   - {fileID: 21300000, guid: c9d2595043477478e92c9bb0c93116e6, type: 3}
   name_Text: {fileID: 9158048465183749041}

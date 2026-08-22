@@ -24,7 +24,7 @@ MonoBehaviour:
       arguments: []
     highlightValue: 
     highlightValues:
-    - value: +1
+    - value: +2
       tone: 0
     - value: -10%
       tone: 1
@@ -32,13 +32,9 @@ MonoBehaviour:
     rank: 1
   traitId: 3
   level: 2
-  requirements:
-  - requirementType: 0
-    traitId: 3
-    level: 1
-    permanentFlagKey: 
+  requirements: []
   attackPowerBonusPercent: -10
   cooldownReductionPercent: 0
   fireCountBonus: 0
-  penetrationPlus: 1
+  penetrationPlus: 2
   damageBonusPerPenetrationPercent: 0

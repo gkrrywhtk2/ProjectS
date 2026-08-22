@@ -35,7 +35,7 @@ public enum TraitRequirementType
 [CreateAssetMenu(
     fileName = "ShurikenTraitLevelEffect",
     menuName = "Skill/Shuriken/Trait Level Effect")]
-public class ShurikenTraitLevelEffectSO : ScriptableObject
+public class ShurikenTraitLevelEffectSO : ScriptableObject, ISkillTraitLevelEffectNode
 {
     [Header("Node")]
     [SerializeField] private TraitPresentationData presentation;

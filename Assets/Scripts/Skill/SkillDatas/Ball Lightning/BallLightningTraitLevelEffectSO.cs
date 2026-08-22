@@ -4,7 +4,7 @@ using UnityEngine;
 [CreateAssetMenu(
     fileName = "BallLightningTraitLevelEffect",
     menuName = "Skill/Ball Lightning/Trait Level Effect")]
-public class BallLightningTraitLevelEffectSO : ScriptableObject
+public class BallLightningTraitLevelEffectSO : ScriptableObject, ISkillTraitLevelEffectNode
 {
     [Header("Node")]
     [SerializeField] private TraitPresentationData presentation;

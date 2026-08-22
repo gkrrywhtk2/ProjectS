@@ -1460,8 +1460,8 @@ MonoBehaviour:
   negativeHighlightColor: {r: 0.894, g: 0.208, b: 0.208, a: 1}
   neutralHighlightColor: {r: 1, g: 1, b: 1, a: 1}
   Oblique: {fileID: 3796429440712335864}
-  ObliqueColor_Normal: {r: 0.16470589, g: 0.6666667, b: 0.99215686, a: 1}
-  ObliqueColor_Rare: {r: 0, g: 0.80784315, b: 0.36078432, a: 1}
+  ObliqueColor_Normal: {r: 0, g: 0.80784315, b: 0.36078432, a: 1}
+  ObliqueColor_Rare: {r: 0.16470589, g: 0.6666667, b: 0.99215686, a: 1}
   ObliqueColor_Epic: {r: 0.6156863, g: 0.30588236, b: 1, a: 1}
   ObliqueColor_Legend: {r: 1, g: 0.5019608, b: 0.09803922, a: 1}
   ObliqueColor_Earn: {r: 0.17254902, g: 0.17254902, b: 0.17254902, a: 1}
@@ -2453,11 +2453,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1501090504957994596, guid: c2bdf784eb530814984af5c037f4bd04, type: 3}
       propertyPath: InitialModule.startColor.maxColor.b
-      value: 1
+      value: 0.6901961
       objectReference: {fileID: 0}
     - target: {fileID: 1501090504957994596, guid: c2bdf784eb530814984af5c037f4bd04, type: 3}
       propertyPath: InitialModule.startColor.maxColor.g
-      value: 0.41960785
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 1501090504957994596, guid: c2bdf784eb530814984af5c037f4bd04, type: 3}
       propertyPath: InitialModule.startColor.maxColor.r
@@ -2873,11 +2873,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1501090504957994596, guid: c2bdf784eb530814984af5c037f4bd04, type: 3}
       propertyPath: InitialModule.startColor.maxColor.b
-      value: 0.69157124
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 1501090504957994596, guid: c2bdf784eb530814984af5c037f4bd04, type: 3}
       propertyPath: InitialModule.startColor.maxColor.g
-      value: 1
+      value: 0.41960785
       objectReference: {fileID: 0}
     - target: {fileID: 1501090504957994596, guid: c2bdf784eb530814984af5c037f4bd04, type: 3}
       propertyPath: InitialModule.startColor.maxColor.r

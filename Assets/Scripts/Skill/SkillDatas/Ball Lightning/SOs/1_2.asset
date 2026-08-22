@@ -24,21 +24,17 @@ MonoBehaviour:
       arguments: []
     highlightValue: +1
     highlightValues:
-    - value: +1
+    - value: +2
       tone: 0
     - value: -20%
       tone: 1
     isUnlockLevel: 0
-    rank: 0
+    rank: 1
   traitId: 1
   level: 2
-  requirements:
-  - requirementType: 0
-    traitId: 1
-    level: 1
-    permanentFlagKey: 
+  requirements: []
   attackPowerBonusPercent: -20
-  penetrationBonus: 1
+  penetrationBonus: 2
   paralysisChanceBonusPercent: 0
   paralysisDurationBonus: 0
   enablePlazmaBall: 0

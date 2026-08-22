@@ -24,7 +24,7 @@ MonoBehaviour:
       arguments: []
     highlightValue: +1s
     highlightValues:
-    - value: +1
+    - value: +2
       tone: 0
     isUnlockLevel: 0
     rank: 1
@@ -40,4 +40,4 @@ MonoBehaviour:
   paralysisChanceBonusPercent: 0
   paralysisDurationBonus: 0
   enablePlazmaBall: 0
-  plazmaBallLifeTimeBonus: 1
+  plazmaBallLifeTimeBonus: 2

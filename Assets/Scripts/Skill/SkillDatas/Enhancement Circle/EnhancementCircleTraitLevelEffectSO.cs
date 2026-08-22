@@ -4,7 +4,7 @@ using UnityEngine;
 [CreateAssetMenu(
     fileName = "EnhancementCircleTraitLevelEffect",
     menuName = "Skill/Enhancement Circle/Trait Level Effect")]
-public class EnhancementCircleTraitLevelEffectSO : ScriptableObject
+public class EnhancementCircleTraitLevelEffectSO : ScriptableObject, ISkillTraitLevelEffectNode
 {
     [Header("Node")]
     [SerializeField] private TraitPresentationData presentation;

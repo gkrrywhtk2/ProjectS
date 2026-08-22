@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class DiscoBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkillPermanentEffectReceiver, ISkillStatDisplayProvider
@@ -114,6 +115,16 @@ public class DiscoBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISki
         }
 
         return traitDatabase.CanUpgradeTrait(skillTraitState, traitId, nextLevel);
+    }
+
+    public void CollectTraitUpgradeCandidates(SkillTraitState skillTraitState, List<TraitUpgradeCandidate> results)
+    {
+        SkillTraitCandidateCollector.Collect(
+            skillId,
+            skillTraitState,
+            traitDatabase?.Effects,
+            results,
+            CanUpgradeTrait);
     }
 
     public bool TryGetTraitPresentation(int traitId, int level, out TraitPresentationData presentation)

@@ -5,7 +5,7 @@ using UnityEngine.Serialization;
 [CreateAssetMenu(
     fileName = "FireBallTraitLevelEffect",
     menuName = "Skill/Fire Ball/Trait Level Effect")]
-public class FireBallTraitLevelEffectSO : ScriptableObject
+public class FireBallTraitLevelEffectSO : ScriptableObject, ISkillTraitLevelEffectNode
 {
     [Header("Node")]
     [SerializeField] private TraitPresentationData presentation;

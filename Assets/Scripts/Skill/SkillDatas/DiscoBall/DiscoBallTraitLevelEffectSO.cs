@@ -4,7 +4,7 @@ using UnityEngine;
 [CreateAssetMenu(
     fileName = "DiscoBallTraitLevelEffect",
     menuName = "Skill/Disco Ball/Trait Level Effect")]
-public class DiscoBallTraitLevelEffectSO : ScriptableObject
+public class DiscoBallTraitLevelEffectSO : ScriptableObject, ISkillTraitLevelEffectNode
 {
     [Header("Node")]
     [SerializeField] private TraitPresentationData presentation;

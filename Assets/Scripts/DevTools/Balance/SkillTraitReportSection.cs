@@ -36,31 +36,54 @@ public static class SkillTraitReportSection
                 ? context.SkillManager.FindRuntimeManager(skillTraitState.SkillId)
                 : null;
 
+            foreach (TraitLevel traitLevel in skillTraitState.AcquiredTraitNodes)
+            {
+                AppendTraitNode(builder, skillTraitState, skillDefinition, runtimeManager, traitLevel);
+            }
+
+            if (skillTraitState.AcquiredTraitNodes.Count > 0)
+            {
+                continue;
+            }
+
             foreach (TraitLevel traitLevel in skillTraitState.Traits)
             {
-                if (traitLevel.Level <= 0)
+                if (traitLevel.Level > 0)
                 {
-                    continue;
+                    AppendTraitNode(builder, skillTraitState, skillDefinition, runtimeManager, traitLevel);
                 }
-
-                TraitPresentationData presentation = default;
-                bool hasPresentation = runtimeManager != null
-                    && runtimeManager.TryGetTraitPresentation(traitLevel.TraitId, traitLevel.Level, out presentation);
-
-                BalanceReportCsvWriter.AppendCsvLine(
-                    builder,
-                    skillTraitState.SkillId,
-                    BalanceReportNameUtility.GetSkillName(skillDefinition),
-                    traitLevel.TraitId,
-                    traitLevel.Level,
-                    hasPresentation ? BalanceReportNameUtility.GetLocalizedString(presentation.Title) : string.Empty,
-                    hasPresentation ? presentation.Rank.ToString() : string.Empty,
-                    hasPresentation ? presentation.PresentationType.ToString() : string.Empty,
-                    hasPresentation ? GetHighlightText(presentation) : string.Empty);
             }
         }
 
         return builder.ToString();
+    }
+
+    static void AppendTraitNode(
+        StringBuilder builder,
+        SkillTraitState skillTraitState,
+        SkillDefinitionSO skillDefinition,
+        ISkillRuntimeManager runtimeManager,
+        TraitLevel traitLevel)
+    {
+        if (traitLevel.Level <= 0)
+        {
+            return;
+        }
+
+        TraitPresentationData presentation = default;
+        bool hasPresentation = runtimeManager != null
+            && runtimeManager.TryGetTraitPresentation(traitLevel.TraitId, traitLevel.Level, out presentation);
+
+        BalanceReportCsvWriter.AppendCsvLine(
+            builder,
+            skillTraitState.SkillId,
+            BalanceReportNameUtility.GetSkillName(skillDefinition),
+            traitLevel.TraitId,
+            traitLevel.Level,
+            hasPresentation ? BalanceReportNameUtility.GetLocalizedString(presentation.Title) : string.Empty,
+            hasPresentation ? presentation.Rank.ToString() : string.Empty,
+            hasPresentation ? presentation.PresentationType.ToString() : string.Empty,
+            hasPresentation ? GetHighlightText(presentation) : string.Empty);
     }
 
     static string GetHighlightText(TraitPresentationData presentation)
