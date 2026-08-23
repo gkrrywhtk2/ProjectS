@@ -42,6 +42,12 @@ public class SkillProgressManager : MonoBehaviour
         progressService.Save();
     }
 
+    public UserSkillCollectionData ResetToInitialState(IEnumerable<SkillDefinitionSO> skillDefinitions)
+    {
+        EnsureService();
+        return progressService.ResetToInitialState(skillDefinitions);
+    }
+
     public SkillProgressData GetProgress(IEnumerable<SkillDefinitionSO> skillDefinitions, int skillId)
     {
         EnsureLoaded(skillDefinitions);
@@ -60,12 +66,24 @@ public class SkillProgressManager : MonoBehaviour
         return progressService.TrySetOwned(skillDefinitions, skillId, isOwned);
     }
 
+    public bool TrySetProgress(
+        IEnumerable<SkillDefinitionSO> skillDefinitions,
+        int skillId,
+        bool isOwned,
+        int level,
+        int exp)
+    {
+        EnsureLoaded(skillDefinitions);
+        return progressService.TrySetProgress(skillDefinitions, skillId, isOwned, level, exp);
+    }
+
     public int UnlockAllSkills(IEnumerable<SkillDefinitionSO> skillDefinitions)
     {
         EnsureLoaded(skillDefinitions);
         return progressService.UnlockAllSkills(skillDefinitions);
     }
 
+    [ContextMenu("Unlock All Skills For Test")]
     public void UnlockAllSkillsForTest()
     {
         SkillManager skillManager = FindFirstObjectByType<SkillManager>();
@@ -78,6 +96,8 @@ public class SkillProgressManager : MonoBehaviour
         IReadOnlyList<SkillDefinitionSO> skillDefinitions = skillManager.GetSkillDefinitions();
         int changedCount = UnlockAllSkills(skillDefinitions);
         progressService.Save();
+        UserSkillCollectionData userSkillData = EnsureLoaded(skillDefinitions);
+        skillManager.ApplyUserProgressOwnership(userSkillData);
         ApplyUnlockedMilestoneEffects(skillDefinitions, skillManager);
 
         SkillPage skillPage = FindFirstObjectByType<SkillPage>(FindObjectsInactive.Include);

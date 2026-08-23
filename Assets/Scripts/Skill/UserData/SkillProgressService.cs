@@ -46,6 +46,13 @@ public class SkillProgressService
         hasUnsavedChanges = false;
     }
 
+    public UserSkillCollectionData ResetToInitialState(IEnumerable<SkillDefinitionSO> skillDefinitions)
+    {
+        cachedData = CreateInitialData(skillDefinitions);
+        MarkDirty();
+        return cachedData;
+    }
+
     public SkillProgressData GetProgress(IEnumerable<SkillDefinitionSO> skillDefinitions, int skillId)
     {
         UserSkillCollectionData data = LoadAndInitialize(skillDefinitions);
@@ -80,6 +87,26 @@ public class SkillProgressService
         }
 
         progressData.isOwned = isOwned;
+        MarkDirty();
+        return true;
+    }
+
+    public bool TrySetProgress(
+        IEnumerable<SkillDefinitionSO> skillDefinitions,
+        int skillId,
+        bool isOwned,
+        int level,
+        int exp)
+    {
+        SkillProgressData progressData = GetProgress(skillDefinitions, skillId);
+        if (progressData == null)
+        {
+            return false;
+        }
+
+        progressData.isOwned = isOwned;
+        progressData.level = Mathf.Max(0, level);
+        progressData.exp = Mathf.Max(0, exp);
         MarkDirty();
         return true;
     }
@@ -180,16 +207,10 @@ public class SkillProgressService
 
             if (progressBySkillId.TryGetValue(skillDefinition.SkillId, out SkillProgressData existingProgressData))
             {
-                if (!existingProgressData.isOwned)
-                {
-                    existingProgressData.isOwned = true;
-                    hasChanged = true;
-                }
-
                 continue;
             }
 
-            SkillProgressData newProgressData = CreateDefaultProgressData(skillDefinition.SkillId);
+            SkillProgressData newProgressData = CreateDefaultProgressData(skillDefinition);
             data.skills.Add(newProgressData);
             progressBySkillId.Add(newProgressData.skillId, newProgressData);
             hasChanged = true;
@@ -216,14 +237,22 @@ public class SkillProgressService
         return null;
     }
 
-    static SkillProgressData CreateDefaultProgressData(int skillId)
+    static SkillProgressData CreateDefaultProgressData(SkillDefinitionSO skillDefinition)
     {
+        int skillId = skillDefinition != null ? skillDefinition.SkillId : 0;
         return new SkillProgressData
         {
             skillId = Mathf.Max(0, skillId),
-            isOwned = true,
+            isOwned = skillDefinition != null && skillDefinition.OwnedOnFirstLaunch,
             level = 0,
             exp = 0
         };
+    }
+
+    static UserSkillCollectionData CreateInitialData(IEnumerable<SkillDefinitionSO> skillDefinitions)
+    {
+        UserSkillCollectionData data = new();
+        EnsureSkillProgressEntries(data, skillDefinitions);
+        return data;
     }
 }

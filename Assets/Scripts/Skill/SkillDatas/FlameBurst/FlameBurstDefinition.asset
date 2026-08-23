@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: FlameBurstDefinition
   m_EditorClassIdentifier: Assembly-CSharp::SkillDefinitionSO
   skillId: 7
+  order: 7
   icon: {fileID: 53614598965328666, guid: c5ce589e1d2a645969a90ddc0d8c2211, type: 3}
   iconColor: {r: 1, g: 0.3529412, b: 0.078431375, a: 1}
   displayName:

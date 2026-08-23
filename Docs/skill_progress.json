@@ -5,37 +5,31 @@
             "skillId": 0,
             "isOwned": true,
             "level": 0,
-            "exp": 50
+            "exp": 0
         },
         {
             "skillId": 1,
             "isOwned": true,
             "level": 0,
-            "exp": 6499
-        },
-        {
-            "skillId": 2,
-            "isOwned": true,
-            "level": 0,
-            "exp": 250
+            "exp": 0
         },
         {
             "skillId": 3,
             "isOwned": true,
             "level": 0,
-            "exp": 6999
+            "exp": 0
         },
         {
             "skillId": 4,
             "isOwned": true,
             "level": 0,
-            "exp": 7249
+            "exp": 0
         },
         {
             "skillId": 5,
             "isOwned": true,
             "level": 0,
-            "exp": 8899
+            "exp": 0
         },
         {
             "skillId": 6,
@@ -45,13 +39,13 @@
         },
         {
             "skillId": 7,
-            "isOwned": true,
+            "isOwned": false,
             "level": 0,
             "exp": 0
         },
         {
             "skillId": 8,
-            "isOwned": true,
+            "isOwned": false,
             "level": 0,
             "exp": 0
         },
@@ -63,9 +57,9 @@
         },
         {
             "skillId": 10,
-            "isOwned": true,
+            "isOwned": false,
             "level": 0,
-            "exp": 8049
+            "exp": 0
         }
     ]
 }

@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: FireBallDefinition
   m_EditorClassIdentifier: Assembly-CSharp::SkillDefinitionSO
   skillId: 3
+  order: 1
   icon: {fileID: 21300000, guid: 8d83580762155464299ab879ee497f35, type: 3}
   iconColor: {r: 1, g: 0.3529412, b: 0.078431375, a: 1}
   displayName:
@@ -36,6 +37,7 @@ MonoBehaviour:
     tableKey: Skill_3
     key: skill.fire_ball.detail.description
     arguments: []
+  ownedOnFirstLaunch: 1
   levelRequirements: []
   statDisplays:
   - statType: 1

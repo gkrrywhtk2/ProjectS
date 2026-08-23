@@ -344,6 +344,14 @@ public class SkillPage : MonoBehaviour
                 skillDefinitions.Add(skillDefinition);
             }
         }
+
+        skillDefinitions.Sort((left, right) =>
+        {
+            int orderCompare = left.Order.CompareTo(right.Order);
+            return orderCompare != 0
+                ? orderCompare
+                : left.SkillId.CompareTo(right.SkillId);
+        });
     }
 
     static Dictionary<int, SkillProgressData> BuildProgressLookup(UserSkillCollectionData userSkillCollectionData)

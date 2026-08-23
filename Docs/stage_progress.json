@@ -58,7 +58,7 @@
                 {
                     "boxIndex": 2,
                     "unlocked": true,
-                    "claimed": false
+                    "claimed": true
                 },
                 {
                     "boxIndex": 3,
@@ -84,7 +84,7 @@
                 },
                 {
                     "boxIndex": 3,
-                    "unlocked": false,
+                    "unlocked": true,
                     "claimed": false
                 }
             ]
@@ -92,21 +92,21 @@
         {
             "stageNumber": 1,
             "stageLevel": 5,
-            "cleared": false,
+            "cleared": true,
             "rewardBoxes": [
                 {
                     "boxIndex": 1,
-                    "unlocked": false,
+                    "unlocked": true,
                     "claimed": false
                 },
                 {
                     "boxIndex": 2,
-                    "unlocked": false,
+                    "unlocked": true,
                     "claimed": false
                 },
                 {
                     "boxIndex": 3,
-                    "unlocked": false,
+                    "unlocked": true,
                     "claimed": false
                 }
             ]
@@ -114,21 +114,21 @@
         {
             "stageNumber": 1,
             "stageLevel": 6,
-            "cleared": false,
+            "cleared": true,
             "rewardBoxes": [
                 {
                     "boxIndex": 1,
-                    "unlocked": false,
+                    "unlocked": true,
                     "claimed": false
                 },
                 {
                     "boxIndex": 2,
-                    "unlocked": false,
+                    "unlocked": true,
                     "claimed": false
                 },
                 {
                     "boxIndex": 3,
-                    "unlocked": false,
+                    "unlocked": true,
                     "claimed": false
                 }
             ]
@@ -136,21 +136,21 @@
         {
             "stageNumber": 1,
             "stageLevel": 7,
-            "cleared": false,
+            "cleared": true,
             "rewardBoxes": [
                 {
                     "boxIndex": 1,
-                    "unlocked": false,
+                    "unlocked": true,
                     "claimed": false
                 },
                 {
                     "boxIndex": 2,
-                    "unlocked": false,
+                    "unlocked": true,
                     "claimed": false
                 },
                 {
                     "boxIndex": 3,
-                    "unlocked": false,
+                    "unlocked": true,
                     "claimed": false
                 }
             ]
@@ -158,16 +158,16 @@
         {
             "stageNumber": 1,
             "stageLevel": 8,
-            "cleared": false,
+            "cleared": true,
             "rewardBoxes": [
                 {
                     "boxIndex": 1,
-                    "unlocked": false,
+                    "unlocked": true,
                     "claimed": false
                 },
                 {
                     "boxIndex": 2,
-                    "unlocked": false,
+                    "unlocked": true,
                     "claimed": false
                 },
                 {
@@ -180,16 +180,16 @@
         {
             "stageNumber": 1,
             "stageLevel": 9,
-            "cleared": false,
+            "cleared": true,
             "rewardBoxes": [
                 {
                     "boxIndex": 1,
-                    "unlocked": false,
+                    "unlocked": true,
                     "claimed": false
                 },
                 {
                     "boxIndex": 2,
-                    "unlocked": false,
+                    "unlocked": true,
                     "claimed": false
                 },
                 {

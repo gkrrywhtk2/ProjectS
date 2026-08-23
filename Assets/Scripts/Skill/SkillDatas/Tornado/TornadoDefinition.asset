@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: TornadoDefinition
   m_EditorClassIdentifier: Assembly-CSharp::SkillDefinitionSO
   skillId: 9
+  order: 6
   icon: {fileID: 6233643196801466386, guid: 028d93ac8b9eb42d2b1761aea16b5501, type: 3}
   iconColor: {r: 0.64, g: 0.7, b: 0.72, a: 1}
   displayName:

@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: BarrelRollDefinition
   m_EditorClassIdentifier: Assembly-CSharp::SkillDefinitionSO
   skillId: 8
+  order: 8
   icon: {fileID: 1472783123246643629, guid: 6b80628f76afe436abb2358acbca4a88, type: 3}
   iconColor: {r: 0.68235296, g: 0.3764706, b: 0.1764706, a: 1}
   displayName:

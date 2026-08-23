@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: EnhancementCircleDefinition
   m_EditorClassIdentifier: Assembly-CSharp::SkillDefinitionSO
   skillId: 10
+  order: 9
   icon: {fileID: 4899627710152887052, guid: c9b2c0f247dcf49408abd12ee488f224, type: 3}
   iconColor: {r: 0.45, g: 0.82, b: 1, a: 1}
   displayName:

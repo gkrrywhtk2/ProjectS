@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: WaterCannonDefinition
   m_EditorClassIdentifier: Assembly-CSharp::SkillDefinitionSO
   skillId: 6
+  order: 2
   icon: {fileID: 4842034708350189232, guid: 0bfc7ea1cd63e468ab79feca8b04517b, type: 3}
   iconColor: {r: 0.1764706, g: 0.6627451, b: 1, a: 1}
   displayName:
@@ -36,6 +37,7 @@ MonoBehaviour:
     tableKey: Skill_6
     key: skill.water_cannon.detail.description
     arguments: []
+  ownedOnFirstLaunch: 1
   levelRequirements: []
   statDisplays:
   - statType: 1

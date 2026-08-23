@@ -114,6 +114,7 @@ public class SkillDefinitionSO : ScriptableObject
 {
     [Header("Identity")]
     [SerializeField, Min(0)] private int skillId;
+    [SerializeField, Min(0)] private int order;
     [FormerlySerializedAs("iconId")]
     [SerializeField] private Sprite icon;
     [FormerlySerializedAs("icon_Color")]
@@ -127,17 +128,20 @@ public class SkillDefinitionSO : ScriptableObject
     [SerializeField] private TraitLocalizationEntry detailDescription;
 
     [Header("Permanent Progression")]
+    [SerializeField] private bool ownedOnFirstLaunch;
     [SerializeField] private List<SkillLevelRequirement> levelRequirements = new();
     [SerializeField] private List<SkillStatDisplayData> statDisplays = new();
     [SerializeField] private List<SkillMilestoneDefinition> milestones = new();
 
     public int SkillId => skillId;
+    public int Order => order;
     public Sprite Icon => icon;
     public Color IconColor => iconColor;
     public TraitLocalizationEntry DisplayName => displayName;
     public SkillAcquirePresentationData AcquirePresentation => acquirePresentation;
     public TraitLocalizationEntry DetailDescription =>
         HasLocalizationEntry(detailDescription) ? detailDescription : acquirePresentation.Description;
+    public bool OwnedOnFirstLaunch => ownedOnFirstLaunch;
     public IReadOnlyList<SkillLevelRequirement> LevelRequirements => levelRequirements;
     public IReadOnlyList<SkillStatDisplayData> StatDisplays => statDisplays;
     public IReadOnlyList<SkillMilestoneDefinition> Milestones => milestones;
@@ -174,6 +178,7 @@ public class SkillDefinitionSO : ScriptableObject
     void OnValidate()
     {
         skillId = Mathf.Max(0, skillId);
+        order = Mathf.Max(0, order);
     }
 
     static bool HasLocalizationEntry(TraitLocalizationEntry entry)
