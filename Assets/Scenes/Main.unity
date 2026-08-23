@@ -11389,7 +11389,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 281.92996, y: -50}
+  m_AnchoredPosition: {x: 265.975, y: -50}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &179105518
@@ -23291,7 +23291,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6023503026709959466, guid: edb511d2bf8c148a58b3974c3aa88597, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 106.41
+      value: 138.32
       objectReference: {fileID: 0}
     - target: {fileID: 6023503026709959466, guid: edb511d2bf8c148a58b3974c3aa88597, type: 3}
       propertyPath: m_SizeDelta.y
@@ -23375,11 +23375,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6023503027173836169, guid: edb511d2bf8c148a58b3974c3aa88597, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 82.41
+      value: 114.32
       objectReference: {fileID: 0}
     - target: {fileID: 6023503027173836169, guid: edb511d2bf8c148a58b3974c3aa88597, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 55.205
+      value: 71.16
       objectReference: {fileID: 0}
     - target: {fileID: 6023503027173836169, guid: edb511d2bf8c148a58b3974c3aa88597, type: 3}
       propertyPath: m_AnchoredPosition.y
@@ -27671,7 +27671,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &454170224
 RectTransform:
   m_ObjectHideFlags: 0
@@ -47860,7 +47860,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 585.23, y: -50}
+  m_AnchoredPosition: {x: 569.275, y: -50}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &857265487
@@ -54033,7 +54033,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6023503026709959466, guid: edb511d2bf8c148a58b3974c3aa88597, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 734.185
+      value: 718.23004
       objectReference: {fileID: 0}
     - target: {fileID: 6023503026709959466, guid: edb511d2bf8c148a58b3974c3aa88597, type: 3}
       propertyPath: m_AnchoredPosition.y
@@ -84198,7 +84198,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6023503026709959466, guid: edb511d2bf8c148a58b3974c3aa88597, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 433.57996
+      value: 417.625
       objectReference: {fileID: 0}
     - target: {fileID: 6023503026709959466, guid: edb511d2bf8c148a58b3974c3aa88597, type: 3}
       propertyPath: m_AnchoredPosition.y
@@ -86653,7 +86653,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 883.14, y: -50}
+  m_AnchoredPosition: {x: 867.18506, y: -50}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1608374577
@@ -104197,8 +104197,6 @@ MonoBehaviour:
     - {fileID: 11400000, guid: c9b91b3adfdb4ac3a138f50d9a8f7764, type: 2}
     - {fileID: 11400000, guid: e669f72529494fc0a2dff09df9e20585, type: 2}
     - {fileID: 11400000, guid: 4e4bc593272e433ca2127a3b0d8aa480, type: 2}
-    - {fileID: 11400000, guid: 244178c1c99f4a34867bc0a81b149afe, type: 2}
-    - {fileID: 11400000, guid: d98474efe18642aea996b4a23553e545, type: 2}
   fireBallPrefab: {fileID: 3436752527717037444, guid: b98859f3c0c434b1388dbd8779b85cc1, type: 3}
   explosionPrefab: {fileID: 688362175060864436, guid: 5f77266c1f52b4c40bc01b072d4e6f09, type: 3}
   bulletsPolling: {fileID: 1808877504}
@@ -104214,8 +104212,6 @@ MonoBehaviour:
   baseFireCount: 1
   fireInterval: 0.3
   burnApplyChance: 0.5
-  burnAttackCoefficient: 100
-  burnTickInterval: 1
   projectileSpeed: 10
   projectileLifeTime: 3
   penetration: 0
@@ -104229,7 +104225,6 @@ MonoBehaviour:
   fireCountBonus: 0
   explosionRadiusBonusPercent: 0
   canApplyBurn: 0
-  burnDamageBonusPercent: 0
   permanentFinalDamageBonusPercent: 0
   permanentProjectileDamageBonusPercent: 0
   permanentExplosionDamageBonusPercent: 0
@@ -104619,11 +104614,11 @@ MonoBehaviour:
   initialPoolSize: 6
   attackCoefficient: 80
   canCritical: 1
-  baseCooldown: 0.9
+  baseCooldown: 2
   projectileSpeed: 12
   projectileLifeTime: 3
   baseFireCount: 1
-  burstInterval: 0.08
+  burstInterval: 0.1
   targetLayers:
     serializedVersion: 2
     m_Bits: 64
@@ -105085,6 +105080,7 @@ MonoBehaviour:
     - {fileID: 11400000, guid: b90a0000000000000000000000000000, type: 2}
     - {fileID: 11400000, guid: b90b0000000000000000000000000000, type: 2}
     - {fileID: 11400000, guid: b90c0000000000000000000000000000, type: 2}
+    - {fileID: 11400000, guid: ff900971d59a405fbb17909ac68db4e8, type: 2}
   tornadoPrefab: {fileID: 3128692721429735309, guid: 7fb2e629702c947f1a85f78b96e7d28e, type: 3}
   bulletsPolling: {fileID: 1808877504}
   muzzle: {fileID: 680825471}
@@ -105109,6 +105105,7 @@ MonoBehaviour:
   fireCountBonus: 0
   lifeTimeBonus: 0
   rangeBonusPercent: 0
+  fireTornadoEnabled: 0
   permanentFinalDamageBonusPercent: 0
   permanentFireCountBonus: 0
   permanentLifeTimeBonus: 0
@@ -118171,7 +118168,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6023503026709959466, guid: edb511d2bf8c148a58b3974c3aa88597, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 117.68996
+      value: 101.735
       objectReference: {fileID: 0}
     - target: {fileID: 6023503026709959466, guid: edb511d2bf8c148a58b3974c3aa88597, type: 3}
       propertyPath: m_AnchoredPosition.y
@@ -221999,7 +221996,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &6230869146479018212
 MonoBehaviour:
   m_ObjectHideFlags: 0

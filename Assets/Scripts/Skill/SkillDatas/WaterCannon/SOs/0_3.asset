@@ -24,18 +24,14 @@ MonoBehaviour:
       arguments: []
     highlightValue: +20%
     highlightValues:
-    - value: +50%
+    - value: +60%
       tone: 0
     isUnlockLevel: 0
     rank: 2
   traitId: 0
   level: 3
-  requirements:
-  - requirementType: 0
-    traitId: 0
-    level: 2
-    permanentFlagKey: 
-  attackPowerBonusPercent: 50
+  requirements: []
+  attackPowerBonusPercent: 60
   cooldownReductionPercent: 0
   fireCountBonus: 0
   enableWaterArrow: 0

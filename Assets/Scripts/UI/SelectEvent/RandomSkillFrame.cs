@@ -177,7 +177,7 @@ public class RandomSkillFrame : MonoBehaviour
     string BuildLocalizedDescription()
     {
         string localized = GetLocalizedString(presentation.Description);
-        if (string.IsNullOrEmpty(localized) || ContainsColorTag(localized))
+        if (string.IsNullOrEmpty(localized))
         {
             return localized;
         }
@@ -252,11 +252,6 @@ public class RandomSkillFrame : MonoBehaviour
     static string ColorizeText(string text, Color color)
     {
         return $"<color=#{ColorUtility.ToHtmlStringRGB(color)}>{text}</color>";
-    }
-
-    static bool ContainsColorTag(string text)
-    {
-        return text.IndexOf("<color", StringComparison.OrdinalIgnoreCase) >= 0;
     }
 
     static bool HasHighlightValues(IReadOnlyList<TraitHighlightValue> highlights)

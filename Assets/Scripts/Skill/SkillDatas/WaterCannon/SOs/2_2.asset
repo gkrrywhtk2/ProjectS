@@ -24,15 +24,16 @@ MonoBehaviour:
       arguments: []
     highlightValue: +1
     highlightValues:
-    - value: +1
+    - value: +2
       tone: 0
+    - value: -10%
+      tone: 1
     isUnlockLevel: 0
-    rank: 0
+    rank: 1
   traitId: 2
   level: 2
-  requirements:
-  - traitId: 2
-    level: 1
-  attackPowerBonusPercent: 0
+  requirements: []
+  attackPowerBonusPercent: -10
   cooldownReductionPercent: 0
-  fireCountBonus: 1
+  fireCountBonus: 2
+  enableWaterArrow: 0

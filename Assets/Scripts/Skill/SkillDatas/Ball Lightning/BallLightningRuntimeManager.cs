@@ -36,7 +36,7 @@ public class BallLightningRuntimeManager : MonoBehaviour, ISkillRuntimeManager, 
     [SerializeField] private float plazmaBallLifeTime = 3f;
     [SerializeField] private float plazmaBallTickInterval = 0.5f;
     [SerializeField, Range(0f, 100f)] private float plazmaBallSlowPercent = 30f;
-    [SerializeField] private float plazmaBallSlowRefreshDuration = 0.2f;
+    [SerializeField] private float plazmaBallSlowRefreshDuration = 1f;
 
     [Header("Runtime Stats")]
     [SerializeField] private float attackPowerBonusPercent;
@@ -317,6 +317,7 @@ public class BallLightningRuntimeManager : MonoBehaviour, ISkillRuntimeManager, 
             plazmaBallDamageContext,
             plazmaBallLifeTime + plazmaBallLifeTimeBonus + permanentPlazmaBallLifeTimeBonus,
             plazmaBallTickInterval,
+            plazmaBallSlowRefreshDuration,
             plazmaSlowRequest);
 
         BallLightningSpawnContext spawnContext = new(

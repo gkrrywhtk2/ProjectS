@@ -17,6 +17,7 @@ public class TornadoTraitLevelEffectSO : ScriptableObject, ISkillTraitLevelEffec
     [SerializeField] private int fireCountBonus;
     [SerializeField] private float lifeTimeBonus;
     [SerializeField] private float rangeBonusPercent;
+    [SerializeField] private bool enableFireTornado;
 
     public TraitPresentationData Presentation => presentation;
     public int TraitId => traitId;
@@ -26,6 +27,7 @@ public class TornadoTraitLevelEffectSO : ScriptableObject, ISkillTraitLevelEffec
     public int FireCountBonus => fireCountBonus;
     public float LifeTimeBonus => lifeTimeBonus;
     public float RangeBonusPercent => rangeBonusPercent;
+    public bool EnableFireTornado => enableFireTornado;
 
     public bool Matches(int targetTraitId, int targetLevel)
     {

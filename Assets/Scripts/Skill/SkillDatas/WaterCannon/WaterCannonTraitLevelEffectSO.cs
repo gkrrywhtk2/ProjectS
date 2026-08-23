@@ -36,7 +36,6 @@ public class WaterCannonTraitLevelEffectSO : ScriptableObject, ISkillTraitLevelE
     {
         traitId = Mathf.Max(0, traitId);
         level = Mathf.Max(1, level);
-        attackPowerBonusPercent = Mathf.Max(0f, attackPowerBonusPercent);
         cooldownReductionPercent = Mathf.Max(0f, cooldownReductionPercent);
         fireCountBonus = Mathf.Max(0, fireCountBonus);
         requirements ??= new();

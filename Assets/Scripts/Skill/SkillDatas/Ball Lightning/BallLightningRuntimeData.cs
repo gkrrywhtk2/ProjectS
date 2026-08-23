@@ -13,6 +13,7 @@ public readonly struct BallLightningRuntimeData
     public DamageContext PlazmaBallDamageContext { get; }
     public float PlazmaBallLifeTime { get; }
     public float PlazmaBallTickInterval { get; }
+    public float PlazmaSlowRequestInterval { get; }
     public MonsterStatusEffectRequest PlazmaSlowRequest { get; }
 
     public BallLightningRuntimeData(
@@ -27,6 +28,7 @@ public readonly struct BallLightningRuntimeData
         DamageContext plazmaBallDamageContext,
         float plazmaBallLifeTime,
         float plazmaBallTickInterval,
+        float plazmaSlowRequestInterval,
         MonsterStatusEffectRequest plazmaSlowRequest)
     {
         Speed = speed;
@@ -40,6 +42,7 @@ public readonly struct BallLightningRuntimeData
         PlazmaBallDamageContext = plazmaBallDamageContext;
         PlazmaBallLifeTime = Mathf.Max(0f, plazmaBallLifeTime);
         PlazmaBallTickInterval = Mathf.Max(0.01f, plazmaBallTickInterval);
+        PlazmaSlowRequestInterval = Mathf.Max(0.01f, plazmaSlowRequestInterval);
         PlazmaSlowRequest = plazmaSlowRequest;
     }
 }

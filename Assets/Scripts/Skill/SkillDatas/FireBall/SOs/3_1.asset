@@ -23,11 +23,9 @@ MonoBehaviour:
       key: skill.fire_ball.trait.3.level.1.description
       arguments: []
     highlightValue: 50%
-    highlightValues:
-    - value: 50%
-      tone: 0
+    highlightValues: []
     isUnlockLevel: 0
-    rank: 2
+    rank: 3
   traitId: 3
   level: 1
   requirements: []
@@ -35,5 +33,4 @@ MonoBehaviour:
   fireCountBonus: 0
   explosionRadiusBonusPercent: 0
   canApplyBurn: 1
-  burnDamageBonusPercent: 0
   appliedPermanentFlagKey: skill.fire_ball.trait.3.level.1.active

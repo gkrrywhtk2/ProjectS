@@ -38,6 +38,7 @@ public class TornadoRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkill
     [SerializeField] private int fireCountBonus;
     [SerializeField] private float lifeTimeBonus;
     [SerializeField] private float rangeBonusPercent;
+    [SerializeField] private bool fireTornadoEnabled;
     [SerializeField] private float permanentFinalDamageBonusPercent;
     [SerializeField] private int permanentFireCountBonus;
     [SerializeField] private float permanentLifeTimeBonus;
@@ -189,6 +190,7 @@ public class TornadoRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkill
         fireCountBonus += effect.FireCountBonus;
         lifeTimeBonus += effect.LifeTimeBonus;
         rangeBonusPercent += effect.RangeBonusPercent;
+        fireTornadoEnabled |= effect.EnableFireTornado;
     }
 
     public void ResetRuntimeValues()
@@ -197,6 +199,7 @@ public class TornadoRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkill
         fireCountBonus = 0;
         lifeTimeBonus = 0f;
         rangeBonusPercent = 0f;
+        fireTornadoEnabled = false;
         cooldownTimer = 0f;
         activeTimer = 0f;
         isSkillRunning = false;
@@ -297,6 +300,12 @@ public class TornadoRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkill
             canCritical,
             AttackPowerMultiplier,
             permanentCriticalDamageBonusPercent);
+        MonsterStatusEffectRequest burnRequest = fireTornadoEnabled
+            ? MonsterStatusEffectDefinitions.CreateBurnRequest(
+                skillId,
+                heroFinalStatus,
+                tornadoOwnerRoot)
+            : default;
 
         TornadoRuntimeData runtimeData = new(
             moveSpeed,
@@ -305,7 +314,9 @@ public class TornadoRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkill
             pullForce,
             pullDuration,
             RangeMultiplier,
-            targetLayers);
+            targetLayers,
+            fireTornadoEnabled,
+            burnRequest);
 
         for (int projectileIndex = 0; projectileIndex < fireCount; projectileIndex++)
         {

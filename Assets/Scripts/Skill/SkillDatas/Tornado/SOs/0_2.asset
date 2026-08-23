@@ -24,18 +24,14 @@ MonoBehaviour:
       arguments: []
     highlightValue: 
     highlightValues:
-    - value: +20%
+    - value: +40%
       tone: 0
     isUnlockLevel: 0
-    rank: 0
+    rank: 1
   traitId: 0
   level: 2
-  requirements:
-  - requirementType: 0
-    traitId: 0
-    level: 1
-    permanentFlagKey: 
-  attackPowerBonusPercent: 20
+  requirements: []
+  attackPowerBonusPercent: 40
   fireCountBonus: 0
   lifeTimeBonus: 0
   rangeBonusPercent: 0

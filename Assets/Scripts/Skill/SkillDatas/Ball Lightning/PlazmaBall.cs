@@ -8,6 +8,7 @@ public class PlazmaBall : MonoBehaviour
 
     BallLightningRuntimeData runtimeData;
     readonly Dictionary<IDamageable, float> tickTimers = new();
+    readonly Dictionary<MonsterStatusEffectController, float> slowRequestTimers = new();
     float remainingLifeTime;
     bool isInitialized;
 
@@ -25,6 +26,7 @@ public class PlazmaBall : MonoBehaviour
     {
         isInitialized = false;
         tickTimers.Clear();
+        slowRequestTimers.Clear();
     }
 
     void Update()
@@ -36,6 +38,7 @@ public class PlazmaBall : MonoBehaviour
 
         remainingLifeTime -= Time.deltaTime;
         TickDamageTimers(Time.deltaTime);
+        TickSlowRequestTimers(Time.deltaTime);
         PollAreaEffects();
 
         if (remainingLifeTime <= 0f)
@@ -78,6 +81,7 @@ public class PlazmaBall : MonoBehaviour
         runtimeData = data;
         remainingLifeTime = runtimeData.PlazmaBallLifeTime;
         tickTimers.Clear();
+        slowRequestTimers.Clear();
         isInitialized = true;
 
         CacheReferences();
@@ -100,7 +104,7 @@ public class PlazmaBall : MonoBehaviour
         }
 
         MonsterStatusEffectController statusEffectController = other.GetComponentInParent<MonsterStatusEffectController>();
-        statusEffectController?.Apply(runtimeData.PlazmaSlowRequest);
+        TryApplyPlazmaSlow(statusEffectController);
 
         IDamageable damageable = other.GetComponentInParent<IDamageable>();
         if (damageable == null)
@@ -117,6 +121,23 @@ public class PlazmaBall : MonoBehaviour
         tickTimers[damageable] = runtimeData.PlazmaBallTickInterval;
     }
 
+    void TryApplyPlazmaSlow(MonsterStatusEffectController statusEffectController)
+    {
+        if (statusEffectController == null)
+        {
+            return;
+        }
+
+        if (slowRequestTimers.TryGetValue(statusEffectController, out float remainingRequestTime) &&
+            remainingRequestTime > 0f)
+        {
+            return;
+        }
+
+        statusEffectController.Apply(runtimeData.PlazmaSlowRequest);
+        slowRequestTimers[statusEffectController] = runtimeData.PlazmaSlowRequestInterval;
+    }
+
     void TickDamageTimers(float deltaTime)
     {
         if (tickTimers.Count == 0)
@@ -128,6 +149,27 @@ public class PlazmaBall : MonoBehaviour
         for (int i = 0; i < keys.Count; i++)
         {
             tickTimers[keys[i]] = tickTimers[keys[i]] - deltaTime;
+        }
+    }
+
+    void TickSlowRequestTimers(float deltaTime)
+    {
+        if (slowRequestTimers.Count == 0)
+        {
+            return;
+        }
+
+        List<MonsterStatusEffectController> keys = new List<MonsterStatusEffectController>(slowRequestTimers.Keys);
+        for (int i = 0; i < keys.Count; i++)
+        {
+            MonsterStatusEffectController statusEffectController = keys[i];
+            if (statusEffectController == null)
+            {
+                slowRequestTimers.Remove(statusEffectController);
+                continue;
+            }
+
+            slowRequestTimers[statusEffectController] = slowRequestTimers[statusEffectController] - deltaTime;
         }
     }
 

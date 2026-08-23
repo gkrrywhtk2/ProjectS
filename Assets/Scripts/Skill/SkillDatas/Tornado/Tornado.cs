@@ -35,6 +35,9 @@ public class Tornado : MonoBehaviour
     readonly Dictionary<IDamageable, ContactState> activeTargetContacts = new();
     readonly List<IDamageable> targetBuffer = new();
 
+    [Header("Visuals")]
+    public ParticleSystem[] visuals;
+
     Rigidbody2D hitboxRigidbody;
     ParticleSystem[] particleSystems;
     BulletsPolling ownerPool;
@@ -350,6 +353,19 @@ public class Tornado : MonoBehaviour
     void DealTickDamage(IDamageable damageable)
     {
         damageable.TakeDamage(damageContext);
+        TryApplyBurn(damageable);
+    }
+
+    void TryApplyBurn(IDamageable damageable)
+    {
+        if (!runtimeData.CanApplyBurn || damageable is not Monster_Health monsterHealth)
+        {
+            return;
+        }
+
+        MonsterStatusEffectController statusEffectController =
+            monsterHealth.GetComponentInParent<MonsterStatusEffectController>();
+        statusEffectController?.Apply(runtimeData.BurnRequest);
     }
 
     void ApplyPullToContacts()
@@ -452,6 +468,15 @@ public class Tornado : MonoBehaviour
 
     void PlayParticles()
     {
+        StopParticles();
+
+        ParticleSystem activeVisual = GetActiveVisual();
+        if (activeVisual != null)
+        {
+            PlayParticleSystem(activeVisual);
+            return;
+        }
+
         if (particleSystems == null)
         {
             return;
@@ -459,14 +484,36 @@ public class Tornado : MonoBehaviour
 
         foreach (ParticleSystem particleSystem in particleSystems)
         {
-            if (particleSystem == null)
-            {
-                continue;
-            }
-
-            particleSystem.Clear(true);
-            particleSystem.Play(true);
+            PlayParticleSystem(particleSystem);
         }
+    }
+
+    ParticleSystem GetActiveVisual()
+    {
+        if (visuals == null || visuals.Length == 0)
+        {
+            return null;
+        }
+
+        int visualIndex = runtimeData.IsFireTornado ? 1 : 0;
+        if (visualIndex < visuals.Length && visuals[visualIndex] != null)
+        {
+            return visuals[visualIndex];
+        }
+
+        return visuals[0];
+    }
+
+    static void PlayParticleSystem(ParticleSystem particleSystem)
+    {
+        if (particleSystem == null)
+        {
+            return;
+        }
+
+        SetParticleSystemActive(particleSystem, true);
+        particleSystem.Clear(true);
+        particleSystem.Play(true);
     }
 
     void StopParticles(bool clear = true)
@@ -485,6 +532,29 @@ public class Tornado : MonoBehaviour
                     : ParticleSystemStopBehavior.StopEmitting;
                 particleSystem.Stop(true, stopBehavior);
             }
+        }
+
+        SetVisualRootsActive(false);
+    }
+
+    static void SetParticleSystemActive(ParticleSystem particleSystem, bool isActive)
+    {
+        if (particleSystem != null && particleSystem.gameObject.activeSelf != isActive)
+        {
+            particleSystem.gameObject.SetActive(isActive);
+        }
+    }
+
+    void SetVisualRootsActive(bool isActive)
+    {
+        if (visuals == null)
+        {
+            return;
+        }
+
+        for (int i = 0; i < visuals.Length; i++)
+        {
+            SetParticleSystemActive(visuals[i], isActive);
         }
     }
 
