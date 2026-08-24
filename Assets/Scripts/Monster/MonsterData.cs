@@ -62,6 +62,10 @@ public class MonsterData : ScriptableObject
     [SerializeField] private AttackType attackType = AttackType.Melee;
     [SerializeField, Min(0f)] private float attackRangeDistance = 1f;
 
+    [Header("Zigzag Movement")]
+    [SerializeField, Min(0f)] private float zigzagAmplitude = 1.5f;
+    [SerializeField, Min(0f)] private float zigzagFrequency = 3f;
+
     [Header("Ranged Attack")]
     [SerializeField] private GameObject monsterBulletPrefab;
     [SerializeField, Min(0f)] private float monsterBulletSpeed = 5f;
@@ -101,6 +105,8 @@ public class MonsterData : ScriptableObject
     public float AttackIntervalSeconds => MonsterStatValueTable.GetAttackSpeed(attackSpeedGrade);
     public float AttackSpeedValue => AttackIntervalSeconds;
     public MonsterMovement.MovementType MovementType => movementType;
+    public float ZigzagAmplitude => zigzagAmplitude;
+    public float ZigzagFrequency => zigzagFrequency;
     public AttackType MonsterAttackType => attackType;
     public float AttackRangeDistance => attackRangeDistance;
     public GameObject MonsterBulletPrefab => monsterBulletPrefab;
@@ -129,6 +135,8 @@ public class MonsterData : ScriptableObject
         }
 
         attackRangeDistance = Mathf.Max(0f, attackRangeDistance);
+        zigzagAmplitude = Mathf.Max(0f, zigzagAmplitude);
+        zigzagFrequency = Mathf.Max(0f, zigzagFrequency);
         monsterBulletSpeed = Mathf.Max(0f, monsterBulletSpeed);
         monsterBulletLifeTime = Mathf.Max(0.01f, monsterBulletLifeTime);
         monsterScale.x = Mathf.Max(0.01f, monsterScale.x);

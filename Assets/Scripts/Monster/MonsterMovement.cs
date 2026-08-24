@@ -148,6 +148,8 @@ public class MonsterMovement : MonoBehaviour
 
         moveSpeed = data.MoveSpeedValue;
         movementType = data.MovementType;
+        zigzagAmplitude = data.ZigzagAmplitude;
+        zigzagFrequency = data.ZigzagFrequency;
     }
 
     public void ApplyFreeze(float duration)

@@ -15,7 +15,8 @@ MonoBehaviour:
   monsterId: 3
   monsterName: "\uC6CC\uD130 \uC54C"
   description: "\uBB3C\uAC00\uB97C \uC88B\uC544\uD558\uB294 \uBAAC\uC2A4\uD130. \uBE60\uB974\uAC8C
-    \uC6C0\uC9C1\uC774\uC9C0\uB9CC \uCCB4\uB825\uC740 \uB0AE\uB2E4."
+    \uC6C0\uC9C1\uC774\uC9C0\uB9CC \uCCB4\uB825\uC740 \uB0AE\uB2E4.  [\uD654\uC0C1
+    \uBA74\uC5ED]"
   localizedName:
     tableKey: Monster
     key: monster.3.name
@@ -25,14 +26,17 @@ MonoBehaviour:
     key: monster.3.description
     arguments: []
   profileImage: {fileID: 21300000, guid: b6eaa847f3c5347f5bb6a483d2feb8d5, type: 3}
-  maxHealth: 100
+  baseHealth: 50
   expReward: 15
   healthBarType: 0
   moveSpeedGrade: 2
   attackPowerGrade: 0
   attackSpeedGrade: 0
+  movementType: 0
   attackType: 0
   attackRangeDistance: 0.5
+  zigzagAmplitude: 1.5
+  zigzagFrequency: 3
   monsterBulletPrefab: {fileID: 0}
   monsterBulletSpeed: 0
   monsterBulletLifeTime: 0.01
@@ -41,4 +45,60 @@ MonoBehaviour:
   animatorController: {fileID: 9100000, guid: 44ea60e05694f446990085f804740d9c, type: 2}
   deadEffectPrefab: {fileID: 8430563371308959825, guid: 7c6209b419a314759ab904d203eba266, type: 3}
   deadEffectScale: {x: 0.2, y: 0.2, z: 0.2}
-  traits: []
+  statusEffectRules:
+  - type: 0
+    canReceive: 0
+    durationMultiplier: 1
+    damageMultiplier: 1
+    valueMultiplier: 1
+    defaultValue: 0
+  - type: 1
+    canReceive: 1
+    durationMultiplier: 1
+    damageMultiplier: 1
+    valueMultiplier: 1
+    defaultValue: 0.9
+  - type: 2
+    canReceive: 1
+    durationMultiplier: 1
+    damageMultiplier: 1
+    valueMultiplier: 1
+    defaultValue: 0
+  - type: 3
+    canReceive: 1
+    durationMultiplier: 1
+    damageMultiplier: 1
+    valueMultiplier: 1
+    defaultValue: 0
+  - type: 5
+    canReceive: 1
+    durationMultiplier: 1
+    damageMultiplier: 1
+    valueMultiplier: 1
+    defaultValue: 0
+  - type: 6
+    canReceive: 1
+    durationMultiplier: 1
+    damageMultiplier: 1
+    valueMultiplier: 1
+    defaultValue: 0
+  - type: 7
+    canReceive: 1
+    durationMultiplier: 1
+    damageMultiplier: 1
+    valueMultiplier: 1
+    defaultValue: 0
+  - type: 8
+    canReceive: 1
+    durationMultiplier: 1
+    damageMultiplier: 1
+    valueMultiplier: 1
+    defaultValue: 0
+  - type: 9
+    canReceive: 1
+    durationMultiplier: 1
+    damageMultiplier: 1
+    valueMultiplier: 1
+    defaultValue: 0
+  traits:
+  - {fileID: 11400000, guid: 5f2a7915253841a4ac48ad018a897bc7, type: 2}

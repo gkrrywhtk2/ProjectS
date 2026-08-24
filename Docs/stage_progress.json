@@ -198,6 +198,50 @@
                     "claimed": false
                 }
             ]
+        },
+        {
+            "stageNumber": 2,
+            "stageLevel": 1,
+            "cleared": true,
+            "rewardBoxes": [
+                {
+                    "boxIndex": 1,
+                    "unlocked": true,
+                    "claimed": false
+                },
+                {
+                    "boxIndex": 2,
+                    "unlocked": true,
+                    "claimed": false
+                },
+                {
+                    "boxIndex": 3,
+                    "unlocked": true,
+                    "claimed": false
+                }
+            ]
+        },
+        {
+            "stageNumber": 2,
+            "stageLevel": 2,
+            "cleared": true,
+            "rewardBoxes": [
+                {
+                    "boxIndex": 1,
+                    "unlocked": true,
+                    "claimed": false
+                },
+                {
+                    "boxIndex": 2,
+                    "unlocked": true,
+                    "claimed": false
+                },
+                {
+                    "boxIndex": 3,
+                    "unlocked": true,
+                    "claimed": false
+                }
+            ]
         }
     ]
 }

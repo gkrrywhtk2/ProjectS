@@ -18682,6 +18682,7 @@ MonoBehaviour:
   skillProgressManager: {fileID: 1708837827}
   skillPage: {fileID: 1624406398888258559}
   startOpen: 0
+  dimmedAlpha: 0.55
 --- !u!1001 &303998098
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -90224,6 +90225,10 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 7e86eae02b504db5ab8e25c4febe318b, type: 2}
     - {fileID: 11400000, guid: 022e2b846855407ba34c94dd2c6faaa9, type: 2}
     - {fileID: 11400000, guid: d19dd2b94dac46b0a7bea478ef6e4215, type: 2}
+  - stageNumber: 2
+    levelProfiles:
+    - {fileID: 11400000, guid: a2b7a6efbb8fe44588e3f1050f4d2612, type: 2}
+    - {fileID: 11400000, guid: a4fb480fee251460e8353ee94d5a8ca2, type: 2}
   levelSelectRoot: {fileID: 0}
   levelSelectUI: {fileID: 7078611029990315024}
   firstStageIndex: 0
