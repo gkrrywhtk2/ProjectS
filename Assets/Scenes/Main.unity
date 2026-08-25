@@ -59434,16 +59434,16 @@ MonoBehaviour:
       runeData: {fileID: 0}
   - heroId: hero_dunk
     equippedRunes:
-    - ownedRuneId: 
-      runeData: {fileID: 0}
-    - ownedRuneId: 
-      runeData: {fileID: 0}
-    - ownedRuneId: 
-      runeData: {fileID: 0}
-    - ownedRuneId: 
-      runeData: {fileID: 0}
-    - ownedRuneId: 
-      runeData: {fileID: 0}
+    - ownedRuneId: 72ea41d561d343e383a67c80e8e42b16
+      runeData: {fileID: 11400000, guid: 240399f006d824e8b9da34e1f267d8e3, type: 2}
+    - ownedRuneId: bc3ae80e9fde49a38b96997d3a6aa9d0
+      runeData: {fileID: 11400000, guid: 240399f006d824e8b9da34e1f267d8e3, type: 2}
+    - ownedRuneId: d2ff1b94db8e412c8b24b8d306348ff6
+      runeData: {fileID: 11400000, guid: 240399f006d824e8b9da34e1f267d8e3, type: 2}
+    - ownedRuneId: 2d7a1814a62b492db63dc2719d518bb2
+      runeData: {fileID: 11400000, guid: f13e3fcff98747bea2f300c1667d1ea8, type: 2}
+    - ownedRuneId: 372eedcca7464566a7cb6f4461716b00
+      runeData: {fileID: 11400000, guid: f13e3fcff98747bea2f300c1667d1ea8, type: 2}
     - ownedRuneId: 
       runeData: {fileID: 0}
   - heroId: hero_cozic
@@ -90229,6 +90229,24 @@ MonoBehaviour:
     levelProfiles:
     - {fileID: 11400000, guid: a2b7a6efbb8fe44588e3f1050f4d2612, type: 2}
     - {fileID: 11400000, guid: a4fb480fee251460e8353ee94d5a8ca2, type: 2}
+    - {fileID: 11400000, guid: 290fe9e269e4d49409741fb340758839, type: 2}
+    - {fileID: 11400000, guid: 4aac0b4d39af94a92819679e88ccdaf0, type: 2}
+    - {fileID: 11400000, guid: 604bcd835f7f14e0d966a3f7e26e16d1, type: 2}
+    - {fileID: 11400000, guid: d105efb1ec78243d1ad388e86d7bc0c9, type: 2}
+    - {fileID: 11400000, guid: 49b19664336df471882e86a183473250, type: 2}
+    - {fileID: 11400000, guid: b2426872f4a2a41b3b3402cdafd6466f, type: 2}
+    - {fileID: 11400000, guid: 3ebbc33a61a7d4b59a95681de4de116d, type: 2}
+  - stageNumber: 3
+    levelProfiles:
+    - {fileID: 11400000, guid: 15e3e50ecf0eb4625923e964777879f8, type: 2}
+    - {fileID: 11400000, guid: 96d9dd140002344aa92af2b1821b9a51, type: 2}
+    - {fileID: 11400000, guid: 85b900b94c534ea59285b2f5735a7271, type: 2}
+    - {fileID: 11400000, guid: 83cbdb32d4d9416ab21491d5dd0c6760, type: 2}
+    - {fileID: 11400000, guid: 457cd08fd3ff467099289a8a7d031c46, type: 2}
+    - {fileID: 11400000, guid: d17a64d4ddfe448f866e411368c1c3d8, type: 2}
+    - {fileID: 11400000, guid: 5ae84735718743009817834b971867f8, type: 2}
+    - {fileID: 11400000, guid: 43806bbfac484e7597ef1c68c30f895e, type: 2}
+    - {fileID: 11400000, guid: 2381becaeb6a404f95d016ca9647bc43, type: 2}
   levelSelectRoot: {fileID: 0}
   levelSelectUI: {fileID: 7078611029990315024}
   firstStageIndex: 0

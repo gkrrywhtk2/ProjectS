@@ -27,7 +27,8 @@ MonoBehaviour:
   targetWaveCount: 20
   waveDurationSeconds: 20
   skillChoiceRerollCount: 100
-  baseMonsterHealthMultiplier: 0.8
+  stageDifficultyMultiplier: 1
+  baseMonsterHealthMultiplier: 1
   baseMonsterHealthPlus: 200
   monsterHealthIncreasePercentPerWave: 20
   waveEvents: []

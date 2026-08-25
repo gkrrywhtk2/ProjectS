@@ -123,7 +123,8 @@ public static class RunSummaryReportSection
                         waveEvent.MonsterData,
                         stageProfile,
                         Mathf.Max(0, waveEvent.TriggerWave - 1),
-                        waveEvent.HealthPlus)
+                        waveEvent.HealthPlus,
+                        false)
                     * Mathf.Max(0, waveEvent.SpawnCount);
             }
         }

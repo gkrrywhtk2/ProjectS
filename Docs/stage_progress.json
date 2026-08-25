@@ -242,6 +242,226 @@
                     "claimed": false
                 }
             ]
+        },
+        {
+            "stageNumber": 2,
+            "stageLevel": 3,
+            "cleared": true,
+            "rewardBoxes": [
+                {
+                    "boxIndex": 1,
+                    "unlocked": true,
+                    "claimed": false
+                },
+                {
+                    "boxIndex": 2,
+                    "unlocked": true,
+                    "claimed": false
+                },
+                {
+                    "boxIndex": 3,
+                    "unlocked": true,
+                    "claimed": false
+                }
+            ]
+        },
+        {
+            "stageNumber": 2,
+            "stageLevel": 4,
+            "cleared": true,
+            "rewardBoxes": [
+                {
+                    "boxIndex": 1,
+                    "unlocked": true,
+                    "claimed": false
+                },
+                {
+                    "boxIndex": 2,
+                    "unlocked": true,
+                    "claimed": false
+                },
+                {
+                    "boxIndex": 3,
+                    "unlocked": false,
+                    "claimed": false
+                }
+            ]
+        },
+        {
+            "stageNumber": 2,
+            "stageLevel": 5,
+            "cleared": true,
+            "rewardBoxes": [
+                {
+                    "boxIndex": 1,
+                    "unlocked": true,
+                    "claimed": false
+                },
+                {
+                    "boxIndex": 2,
+                    "unlocked": true,
+                    "claimed": false
+                },
+                {
+                    "boxIndex": 3,
+                    "unlocked": false,
+                    "claimed": false
+                }
+            ]
+        },
+        {
+            "stageNumber": 2,
+            "stageLevel": 6,
+            "cleared": true,
+            "rewardBoxes": [
+                {
+                    "boxIndex": 1,
+                    "unlocked": true,
+                    "claimed": false
+                },
+                {
+                    "boxIndex": 2,
+                    "unlocked": true,
+                    "claimed": false
+                },
+                {
+                    "boxIndex": 3,
+                    "unlocked": false,
+                    "claimed": false
+                }
+            ]
+        },
+        {
+            "stageNumber": 2,
+            "stageLevel": 7,
+            "cleared": true,
+            "rewardBoxes": [
+                {
+                    "boxIndex": 1,
+                    "unlocked": true,
+                    "claimed": false
+                },
+                {
+                    "boxIndex": 2,
+                    "unlocked": true,
+                    "claimed": false
+                },
+                {
+                    "boxIndex": 3,
+                    "unlocked": false,
+                    "claimed": false
+                }
+            ]
+        },
+        {
+            "stageNumber": 2,
+            "stageLevel": 8,
+            "cleared": true,
+            "rewardBoxes": [
+                {
+                    "boxIndex": 1,
+                    "unlocked": false,
+                    "claimed": false
+                },
+                {
+                    "boxIndex": 2,
+                    "unlocked": false,
+                    "claimed": false
+                },
+                {
+                    "boxIndex": 3,
+                    "unlocked": false,
+                    "claimed": false
+                }
+            ]
+        },
+        {
+            "stageNumber": 2,
+            "stageLevel": 9,
+            "cleared": true,
+            "rewardBoxes": [
+                {
+                    "boxIndex": 1,
+                    "unlocked": false,
+                    "claimed": false
+                },
+                {
+                    "boxIndex": 2,
+                    "unlocked": false,
+                    "claimed": false
+                },
+                {
+                    "boxIndex": 3,
+                    "unlocked": false,
+                    "claimed": false
+                }
+            ]
+        },
+        {
+            "stageNumber": 3,
+            "stageLevel": 1,
+            "cleared": true,
+            "rewardBoxes": [
+                {
+                    "boxIndex": 1,
+                    "unlocked": true,
+                    "claimed": false
+                },
+                {
+                    "boxIndex": 2,
+                    "unlocked": true,
+                    "claimed": false
+                },
+                {
+                    "boxIndex": 3,
+                    "unlocked": true,
+                    "claimed": false
+                }
+            ]
+        },
+        {
+            "stageNumber": 3,
+            "stageLevel": 2,
+            "cleared": true,
+            "rewardBoxes": [
+                {
+                    "boxIndex": 1,
+                    "unlocked": true,
+                    "claimed": false
+                },
+                {
+                    "boxIndex": 2,
+                    "unlocked": true,
+                    "claimed": false
+                },
+                {
+                    "boxIndex": 3,
+                    "unlocked": true,
+                    "claimed": false
+                }
+            ]
+        },
+        {
+            "stageNumber": 3,
+            "stageLevel": 3,
+            "cleared": false,
+            "rewardBoxes": [
+                {
+                    "boxIndex": 1,
+                    "unlocked": false,
+                    "claimed": false
+                },
+                {
+                    "boxIndex": 2,
+                    "unlocked": false,
+                    "claimed": false
+                },
+                {
+                    "boxIndex": 3,
+                    "unlocked": false,
+                    "claimed": false
+                }
+            ]
         }
     ]
 }

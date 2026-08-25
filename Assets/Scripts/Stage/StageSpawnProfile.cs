@@ -43,6 +43,7 @@ public class StageSpawnProfile : ScriptableObject
     [SerializeField, Min(0)] private int skillChoiceRerollCount = 1;
 
     [Header("Monster Health")]
+    [SerializeField, Min(0.01f)] private float stageDifficultyMultiplier = 1f;
     [SerializeField, Min(0.01f)] private float baseMonsterHealthMultiplier = 1f;
     [SerializeField, Min(0f)] private float baseMonsterHealthPlus;
     [SerializeField, Min(0f)] private float monsterHealthIncreasePercentPerWave = 5f;
@@ -68,6 +69,7 @@ public class StageSpawnProfile : ScriptableObject
     public int SkillChoiceRerollCount => skillChoiceRerollCount;
     public bool HasClearCondition => playMode == StagePlayMode.WaveSurvival;
     public float TargetDurationSeconds => HasClearCondition ? targetWaveCount * waveDurationSeconds : 0f;
+    public float StageDifficultyMultiplier => stageDifficultyMultiplier > 0f ? stageDifficultyMultiplier : 1f;
     public float BaseMonsterHealthMultiplier => baseMonsterHealthMultiplier > 0f ? baseMonsterHealthMultiplier : 1f;
     public float BaseMonsterHealthPlus => baseMonsterHealthPlus;
     public float MonsterHealthIncreasePercentPerWave => monsterHealthIncreasePercentPerWave;
@@ -97,6 +99,10 @@ public class StageSpawnProfile : ScriptableObject
         if (baseMonsterHealthMultiplier <= 0f)
         {
             baseMonsterHealthMultiplier = 1f;
+        }
+        if (stageDifficultyMultiplier <= 0f)
+        {
+            stageDifficultyMultiplier = 1f;
         }
         baseMonsterHealthPlus = Mathf.Max(0f, baseMonsterHealthPlus);
         monsterHealthIncreasePercentPerWave = Mathf.Max(0f, monsterHealthIncreasePercentPerWave);

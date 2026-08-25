@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4ddf7799737744f68346fee3d0f490b5, type: 3}
   m_Name: HalfMaxHealthMonsterTrait
   m_EditorClassIdentifier: Assembly-CSharp::MaxHealthMultiplierMonsterTraitSO
-  description: Spawns with 50% max health.
-  maxHealthMultiplier: 0.5
+  description: Spawns with 70% max health.
+  maxHealthMultiplier: 0.7

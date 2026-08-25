@@ -6,18 +6,25 @@ public static class MonsterHealthResolver
         MonsterData monsterData,
         StageSpawnProfile spawnProfile,
         int waveIndex,
-        float additionalHealthPlus)
+        float additionalHealthPlus,
+        bool applyStageDifficultyMultiplier = true)
     {
         return new MonsterSpawnRuntimeStats(
             monsterData,
-            ResolveMaxHealth(monsterData, spawnProfile, waveIndex, additionalHealthPlus));
+            ResolveMaxHealth(
+                monsterData,
+                spawnProfile,
+                waveIndex,
+                additionalHealthPlus,
+                applyStageDifficultyMultiplier));
     }
 
     public static float ResolveMaxHealth(
         MonsterData monsterData,
         StageSpawnProfile spawnProfile,
         int waveIndex,
-        float additionalHealthPlus)
+        float additionalHealthPlus,
+        bool applyStageDifficultyMultiplier = true)
     {
         if (monsterData == null)
         {
@@ -39,7 +46,14 @@ public static class MonsterHealthResolver
             (baseHealth * stageBaseHealthMultiplier * waveHealthMultiplier)
             + stageBaseHealthPlus
             + Mathf.Max(0f, additionalHealthPlus));
-        return ApplyMaxHealthTraits(monsterData, resolvedMaxHealth);
+        resolvedMaxHealth = ApplyMaxHealthTraits(monsterData, resolvedMaxHealth);
+
+        if (applyStageDifficultyMultiplier && spawnProfile != null)
+        {
+            resolvedMaxHealth *= spawnProfile.StageDifficultyMultiplier;
+        }
+
+        return Mathf.Max(0f, resolvedMaxHealth);
     }
 
     private static float GetHealthIncreasePercentPerWave(StageSpawnProfile spawnProfile)

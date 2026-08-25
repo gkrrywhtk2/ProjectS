@@ -21,7 +21,7 @@ MonoBehaviour:
   unlockRequirements:
   - requiredStageNumber: 1
     requiredStageLevel: 9
-  stageSprite: {fileID: -6470460504253458178, guid: 1ca5a5c84582b41f78b512d71cae7abb, type: 3}
+  stageSprite: {fileID: 603645287242772497, guid: bfca974adcccb4fd3bc8fc1e4d3374de, type: 3}
   stageImageTop: 0
   stageImageBottom: 0
   stageImageScale: {x: 1.4, y: 1.4, z: 1.4}
@@ -29,9 +29,10 @@ MonoBehaviour:
   targetWaveCount: 20
   waveDurationSeconds: 20
   skillChoiceRerollCount: 100
+  stageDifficultyMultiplier: 1.45
   baseMonsterHealthMultiplier: 1
-  baseMonsterHealthPlus: 250
-  monsterHealthIncreasePercentPerWave: 22
+  baseMonsterHealthPlus: 200
+  monsterHealthIncreasePercentPerWave: 20
   waveEvents: []
   waveSpawnsCsv: {fileID: 4900000, guid: b4e13d055a9984edebc6de1cc88ff350, type: 3}
   waveSpawns:

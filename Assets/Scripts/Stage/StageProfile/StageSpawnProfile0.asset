@@ -19,6 +19,7 @@ MonoBehaviour:
   stageNumber: 1
   stageLevel: 1
   skillChoiceRerollCount: 1
+  stageDifficultyMultiplier: 1
   baseMonsterHealthPlus: 200
   monsterHealthIncreasePercentPerWave: 20
   waveEvents: []

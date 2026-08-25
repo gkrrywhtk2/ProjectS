@@ -369,7 +369,8 @@ public class MonsterManager : MonoBehaviour
             spawnEvent.MonsterData,
             spawnProfile,
             waveIndex,
-            spawnEvent.HealthPlus);
+            spawnEvent.HealthPlus,
+            false);
         return monsterSpawner.SpawnAtRandomScreenWidthPosition(runtimeStats);
     }
 

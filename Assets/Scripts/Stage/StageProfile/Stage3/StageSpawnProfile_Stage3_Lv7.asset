@@ -1,0 +1,148 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d547bfe046bc48ea8d2d4ceaf7d8be73, type: 3}
+  m_Name: StageSpawnProfile_Stage3_Lv7
+  m_EditorClassIdentifier: Assembly-CSharp::StageSpawnProfile
+  stageName:
+    tableKey: Stage
+    key: stage.3.name
+    arguments: []
+  stageNumber: 3
+  stageLevel: 7
+  unlockRequirements:
+  - requiredStageNumber: 3
+    requiredStageLevel: 6
+  stageSprite: {fileID: 603645287242772497, guid: bfca974adcccb4fd3bc8fc1e4d3374de, type: 3}
+  stageImageTop: 200
+  stageImageBottom: -200
+  stageImageScale: {x: 1.4, y: 1.4, z: 1.4}
+  playMode: 1
+  targetWaveCount: 20
+  waveDurationSeconds: 20
+  skillChoiceRerollCount: 100
+  stageDifficultyMultiplier: 2.2
+  baseMonsterHealthMultiplier: 1
+  baseMonsterHealthPlus: 200
+  monsterHealthIncreasePercentPerWave: 20
+  waveEvents: []
+  waveSpawnsCsv: {fileID: 4900000, guid: 74bd5ff0f19e4136bd70d427f6896308, type: 3}
+  waveSpawns:
+  - monsterGroups:
+    - monsterData: {fileID: 11400000, guid: a3048e7a2acaf45318d349fd4b1d4f04, type: 2}
+      spawnCount: 5
+      additionalHealthPlus: 0
+  - monsterGroups:
+    - monsterData: {fileID: 11400000, guid: a3048e7a2acaf45318d349fd4b1d4f04, type: 2}
+      spawnCount: 6
+      additionalHealthPlus: 0
+    - monsterData: {fileID: 11400000, guid: dd09ae6561ba84e0bada63c0607ee364, type: 2}
+      spawnCount: 5
+      additionalHealthPlus: 0
+  - monsterGroups:
+    - monsterData: {fileID: 11400000, guid: a3048e7a2acaf45318d349fd4b1d4f04, type: 2}
+      spawnCount: 7
+      additionalHealthPlus: 0
+  - monsterGroups:
+    - monsterData: {fileID: 11400000, guid: a3048e7a2acaf45318d349fd4b1d4f04, type: 2}
+      spawnCount: 8
+      additionalHealthPlus: 0
+    - monsterData: {fileID: 11400000, guid: dd09ae6561ba84e0bada63c0607ee364, type: 2}
+      spawnCount: 5
+      additionalHealthPlus: 0
+  - monsterGroups:
+    - monsterData: {fileID: 11400000, guid: a3048e7a2acaf45318d349fd4b1d4f04, type: 2}
+      spawnCount: 10
+      additionalHealthPlus: 0
+  - monsterGroups:
+    - monsterData: {fileID: 11400000, guid: a3048e7a2acaf45318d349fd4b1d4f04, type: 2}
+      spawnCount: 12
+      additionalHealthPlus: 0
+    - monsterData: {fileID: 11400000, guid: dd09ae6561ba84e0bada63c0607ee364, type: 2}
+      spawnCount: 5
+      additionalHealthPlus: 0
+  - monsterGroups:
+    - monsterData: {fileID: 11400000, guid: a3048e7a2acaf45318d349fd4b1d4f04, type: 2}
+      spawnCount: 14
+      additionalHealthPlus: 0
+  - monsterGroups:
+    - monsterData: {fileID: 11400000, guid: a3048e7a2acaf45318d349fd4b1d4f04, type: 2}
+      spawnCount: 16
+      additionalHealthPlus: 0
+    - monsterData: {fileID: 11400000, guid: dd09ae6561ba84e0bada63c0607ee364, type: 2}
+      spawnCount: 10
+      additionalHealthPlus: 0
+  - monsterGroups:
+    - monsterData: {fileID: 11400000, guid: a3048e7a2acaf45318d349fd4b1d4f04, type: 2}
+      spawnCount: 18
+      additionalHealthPlus: 0
+  - monsterGroups:
+    - monsterData: {fileID: 11400000, guid: a3048e7a2acaf45318d349fd4b1d4f04, type: 2}
+      spawnCount: 20
+      additionalHealthPlus: 0
+    - monsterData: {fileID: 11400000, guid: dd09ae6561ba84e0bada63c0607ee364, type: 2}
+      spawnCount: 10
+      additionalHealthPlus: 0
+  - monsterGroups:
+    - monsterData: {fileID: 11400000, guid: a3048e7a2acaf45318d349fd4b1d4f04, type: 2}
+      spawnCount: 22
+      additionalHealthPlus: 0
+  - monsterGroups:
+    - monsterData: {fileID: 11400000, guid: a3048e7a2acaf45318d349fd4b1d4f04, type: 2}
+      spawnCount: 24
+      additionalHealthPlus: 0
+    - monsterData: {fileID: 11400000, guid: dd09ae6561ba84e0bada63c0607ee364, type: 2}
+      spawnCount: 10
+      additionalHealthPlus: 0
+  - monsterGroups:
+    - monsterData: {fileID: 11400000, guid: a3048e7a2acaf45318d349fd4b1d4f04, type: 2}
+      spawnCount: 26
+      additionalHealthPlus: 0
+  - monsterGroups:
+    - monsterData: {fileID: 11400000, guid: a3048e7a2acaf45318d349fd4b1d4f04, type: 2}
+      spawnCount: 28
+      additionalHealthPlus: 0
+    - monsterData: {fileID: 11400000, guid: dd09ae6561ba84e0bada63c0607ee364, type: 2}
+      spawnCount: 15
+      additionalHealthPlus: 0
+  - monsterGroups:
+    - monsterData: {fileID: 11400000, guid: a3048e7a2acaf45318d349fd4b1d4f04, type: 2}
+      spawnCount: 30
+      additionalHealthPlus: 0
+  - monsterGroups:
+    - monsterData: {fileID: 11400000, guid: a3048e7a2acaf45318d349fd4b1d4f04, type: 2}
+      spawnCount: 34
+      additionalHealthPlus: 0
+    - monsterData: {fileID: 11400000, guid: dd09ae6561ba84e0bada63c0607ee364, type: 2}
+      spawnCount: 15
+      additionalHealthPlus: 0
+  - monsterGroups:
+    - monsterData: {fileID: 11400000, guid: a3048e7a2acaf45318d349fd4b1d4f04, type: 2}
+      spawnCount: 38
+      additionalHealthPlus: 0
+  - monsterGroups:
+    - monsterData: {fileID: 11400000, guid: a3048e7a2acaf45318d349fd4b1d4f04, type: 2}
+      spawnCount: 42
+      additionalHealthPlus: 0
+    - monsterData: {fileID: 11400000, guid: dd09ae6561ba84e0bada63c0607ee364, type: 2}
+      spawnCount: 15
+      additionalHealthPlus: 0
+  - monsterGroups:
+    - monsterData: {fileID: 11400000, guid: a3048e7a2acaf45318d349fd4b1d4f04, type: 2}
+      spawnCount: 46
+      additionalHealthPlus: 0
+  - monsterGroups:
+    - monsterData: {fileID: 11400000, guid: a3048e7a2acaf45318d349fd4b1d4f04, type: 2}
+      spawnCount: 50
+      additionalHealthPlus: 0
+    - monsterData: {fileID: 11400000, guid: dd09ae6561ba84e0bada63c0607ee364, type: 2}
+      spawnCount: 20
+      additionalHealthPlus: 0

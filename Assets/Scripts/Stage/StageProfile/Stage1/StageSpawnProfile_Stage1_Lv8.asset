@@ -29,9 +29,10 @@ MonoBehaviour:
   targetWaveCount: 20
   waveDurationSeconds: 20
   skillChoiceRerollCount: 1
+  stageDifficultyMultiplier: 1.35
   baseMonsterHealthMultiplier: 1
   baseMonsterHealthPlus: 200
-  monsterHealthIncreasePercentPerWave: 21
+  monsterHealthIncreasePercentPerWave: 20
   waveEvents:
   - eventType: 1
     monsterData: {fileID: 11400000, guid: abcdebc256c594055b6ad88bbb50760d, type: 2}

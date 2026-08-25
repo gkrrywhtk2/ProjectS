@@ -100,7 +100,8 @@ public static class StageWaveBalanceReportSection
                     waveEvent.MonsterData,
                     stageProfile,
                     waveNumber - 1,
-                    waveEvent.HealthPlus),
+                    waveEvent.HealthPlus,
+                    false),
                 GetEventDurationSeconds(stageProfile, waveEvent));
         }
     }
