@@ -45,7 +45,7 @@ MonoBehaviour:
       spawnCount: 6
       additionalHealthPlus: 0
     - monsterData: {fileID: 11400000, guid: dd09ae6561ba84e0bada63c0607ee364, type: 2}
-      spawnCount: 5
+      spawnCount: 2
       additionalHealthPlus: 0
   - monsterGroups:
     - monsterData: {fileID: 11400000, guid: a3048e7a2acaf45318d349fd4b1d4f04, type: 2}
@@ -56,7 +56,7 @@ MonoBehaviour:
       spawnCount: 8
       additionalHealthPlus: 0
     - monsterData: {fileID: 11400000, guid: dd09ae6561ba84e0bada63c0607ee364, type: 2}
-      spawnCount: 5
+      spawnCount: 4
       additionalHealthPlus: 0
   - monsterGroups:
     - monsterData: {fileID: 11400000, guid: a3048e7a2acaf45318d349fd4b1d4f04, type: 2}
@@ -67,7 +67,7 @@ MonoBehaviour:
       spawnCount: 10
       additionalHealthPlus: 0
     - monsterData: {fileID: 11400000, guid: dd09ae6561ba84e0bada63c0607ee364, type: 2}
-      spawnCount: 5
+      spawnCount: 6
       additionalHealthPlus: 0
   - monsterGroups:
     - monsterData: {fileID: 11400000, guid: a3048e7a2acaf45318d349fd4b1d4f04, type: 2}
@@ -78,7 +78,7 @@ MonoBehaviour:
       spawnCount: 14
       additionalHealthPlus: 0
     - monsterData: {fileID: 11400000, guid: dd09ae6561ba84e0bada63c0607ee364, type: 2}
-      spawnCount: 10
+      spawnCount: 8
       additionalHealthPlus: 0
   - monsterGroups:
     - monsterData: {fileID: 11400000, guid: a3048e7a2acaf45318d349fd4b1d4f04, type: 2}

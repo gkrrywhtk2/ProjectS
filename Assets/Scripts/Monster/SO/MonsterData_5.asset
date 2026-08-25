@@ -25,8 +25,8 @@ MonoBehaviour:
     key: monster.5.description
     arguments: []
   profileImage: {fileID: 21300000, guid: 1e7cb87d5c79e48328f00425e5fa9d1d, type: 3}
-  maxHealth: 100
-  expReward: 15
+  baseHealth: 100
+  expReward: 20
   healthBarType: 0
   moveSpeedGrade: 0
   attackPowerGrade: 0
@@ -34,6 +34,8 @@ MonoBehaviour:
   movementType: 0
   attackType: 0
   attackRangeDistance: 0.5
+  zigzagAmplitude: 1.5
+  zigzagFrequency: 3
   monsterBulletPrefab: {fileID: 0}
   monsterBulletSpeed: 0
   monsterBulletLifeTime: 0.01
@@ -42,6 +44,61 @@ MonoBehaviour:
   animatorController: {fileID: 9100000, guid: f84f51ce4f2f5432592e1071935c5950, type: 2}
   deadEffectPrefab: {fileID: 8430563371308959825, guid: 7c6209b419a314759ab904d203eba266, type: 3}
   deadEffectScale: {x: 0.2, y: 0.2, z: 0.2}
+  statusEffectRules:
+  - type: 0
+    canReceive: 1
+    durationMultiplier: 1
+    damageMultiplier: 1
+    valueMultiplier: 1
+    defaultValue: 0
+  - type: 1
+    canReceive: 1
+    durationMultiplier: 1
+    damageMultiplier: 1
+    valueMultiplier: 1
+    defaultValue: 0.9
+  - type: 2
+    canReceive: 1
+    durationMultiplier: 1
+    damageMultiplier: 1
+    valueMultiplier: 1
+    defaultValue: 0
+  - type: 3
+    canReceive: 1
+    durationMultiplier: 1
+    damageMultiplier: 1
+    valueMultiplier: 1
+    defaultValue: 0
+  - type: 5
+    canReceive: 1
+    durationMultiplier: 1
+    damageMultiplier: 1
+    valueMultiplier: 1
+    defaultValue: 0
+  - type: 6
+    canReceive: 1
+    durationMultiplier: 1
+    damageMultiplier: 1
+    valueMultiplier: 1
+    defaultValue: 0
+  - type: 7
+    canReceive: 1
+    durationMultiplier: 1
+    damageMultiplier: 1
+    valueMultiplier: 1
+    defaultValue: 0
+  - type: 8
+    canReceive: 1
+    durationMultiplier: 1
+    damageMultiplier: 1
+    valueMultiplier: 1
+    defaultValue: 0
+  - type: 9
+    canReceive: 1
+    durationMultiplier: 1
+    damageMultiplier: 1
+    valueMultiplier: 1
+    defaultValue: 0
   traits:
   - {fileID: 11400000, guid: 56dee5544d784baca76682a7abe0690d, type: 2}
   - {fileID: 11400000, guid: b882e10466f544a6bfe52ce331040ec6, type: 2}

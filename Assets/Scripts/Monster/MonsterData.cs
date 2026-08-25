@@ -9,9 +9,11 @@ public class MonsterData : ScriptableObject
 {
     public enum MoveSpeedGrade
     {
+        VeryLow = -1,
         Low,
         Middle,
-        High
+        High,
+        VeryHigh
     }
 
     public enum AttackPowerGrade

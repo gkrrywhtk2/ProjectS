@@ -24,14 +24,17 @@ MonoBehaviour:
     key: monster.2.description
     arguments: []
   profileImage: {fileID: 21300000, guid: 8702383c0197840f2af48e1214940724, type: 3}
-  maxHealth: 100
-  expReward: 18
+  baseHealth: 100
+  expReward: 20
   healthBarType: 0
   moveSpeedGrade: 1
   attackPowerGrade: 1
   attackSpeedGrade: 1
+  movementType: 0
   attackType: 1
   attackRangeDistance: 1.5
+  zigzagAmplitude: 1.5
+  zigzagFrequency: 3
   monsterBulletPrefab: {fileID: 6205782743941836306, guid: fab2e6064c2214e3c9137db68c4bdb0b, type: 3}
   monsterBulletSpeed: 5
   monsterBulletLifeTime: 3
@@ -40,4 +43,59 @@ MonoBehaviour:
   animatorController: {fileID: 9100000, guid: b2573a984c99542cbb8e745d3aad7cb9, type: 2}
   deadEffectPrefab: {fileID: 8430563371308959825, guid: 7c6209b419a314759ab904d203eba266, type: 3}
   deadEffectScale: {x: 0.2, y: 0.2, z: 0.2}
+  statusEffectRules:
+  - type: 0
+    canReceive: 1
+    durationMultiplier: 1
+    damageMultiplier: 1
+    valueMultiplier: 1
+    defaultValue: 0
+  - type: 1
+    canReceive: 1
+    durationMultiplier: 1
+    damageMultiplier: 1
+    valueMultiplier: 1
+    defaultValue: 0.9
+  - type: 2
+    canReceive: 1
+    durationMultiplier: 1
+    damageMultiplier: 1
+    valueMultiplier: 1
+    defaultValue: 0
+  - type: 3
+    canReceive: 1
+    durationMultiplier: 1
+    damageMultiplier: 1
+    valueMultiplier: 1
+    defaultValue: 0
+  - type: 5
+    canReceive: 1
+    durationMultiplier: 1
+    damageMultiplier: 1
+    valueMultiplier: 1
+    defaultValue: 0
+  - type: 6
+    canReceive: 1
+    durationMultiplier: 1
+    damageMultiplier: 1
+    valueMultiplier: 1
+    defaultValue: 0
+  - type: 7
+    canReceive: 1
+    durationMultiplier: 1
+    damageMultiplier: 1
+    valueMultiplier: 1
+    defaultValue: 0
+  - type: 8
+    canReceive: 1
+    durationMultiplier: 1
+    damageMultiplier: 1
+    valueMultiplier: 1
+    defaultValue: 0
+  - type: 9
+    canReceive: 1
+    durationMultiplier: 1
+    damageMultiplier: 1
+    valueMultiplier: 1
+    defaultValue: 0
   traits: []
