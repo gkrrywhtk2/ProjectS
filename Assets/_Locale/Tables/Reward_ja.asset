@@ -42,6 +42,78 @@ MonoBehaviour:
     m_Localized: 手裏剣の強化に使用します。
     m_Metadata:
       m_Items: []
+  - m_Id: 65000000000101
+    m_Localized: ディスコボールの欠片
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000102
+    m_Localized: ディスコボールの強化に使用します。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000301
+    m_Localized: ファイアボールの欠片
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000302
+    m_Localized: ファイアボールの強化に使用します。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000401
+    m_Localized: ねばねば汚染球の欠片
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000402
+    m_Localized: ねばねば汚染球の強化に使用します。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000501
+    m_Localized: ボールライトニングの欠片
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000502
+    m_Localized: ボールライトニングの強化に使用します。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000601
+    m_Localized: ウォーターキャノンの欠片
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000602
+    m_Localized: ウォーターキャノンの強化に使用します。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000701
+    m_Localized: フレイムバーストの欠片
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000702
+    m_Localized: フレイムバーストの強化に使用します。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000801
+    m_Localized: バレルロールの欠片
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000802
+    m_Localized: バレルロールの強化に使用します。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000901
+    m_Localized: Tornadoの欠片
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000902
+    m_Localized: Tornadoの強化に使用します。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000001001
+    m_Localized: 強化魔法陣の欠片
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000001002
+    m_Localized: 強化魔法陣の強化に使用します。
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

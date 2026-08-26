@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a17665f1671d4954b198ea03e2cd5cda, type: 3}
+  m_Name: RewardItem_BallLightningSkillPiece
+  m_EditorClassIdentifier: 
+  itemId: skill_5_piece
+  itemType: 2
+  itemName: Ball Lightning Piece
+  description: Used to upgrade Ball Lightning.
+  localizedName:
+    tableKey: Reward
+    key: reward.skill.5.piece.name
+    arguments: []
+  localizedDescription:
+    tableKey: Reward
+    key: reward.skill.5.piece.description
+    arguments: []
+  frameColorPreset: 8
+  bg: {r: 0.7372549, g: 0.5764706, b: 1, a: 1}
+  light: {r: 0.8627451, g: 0.9647059, b: 0.99215686, a: 1}
+  border: {r: 0.7372549, g: 0.5764706, b: 1, a: 1}
+  icon: {fileID: 21300000, guid: a033cea4a39ce430ea12f95b9b9edb9e, type: 3}
+  skillDefinition: {fileID: 11400000, guid: abc0e54f3a054f79be835e2348c7cf4f, type: 2}

@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a17665f1671d4954b198ea03e2cd5cda, type: 3}
+  m_Name: RewardItem_DiscoBallSkillPiece
+  m_EditorClassIdentifier: 
+  itemId: skill_1_piece
+  itemType: 2
+  itemName: Disco Ball Piece
+  description: Used to upgrade Disco Ball.
+  localizedName:
+    tableKey: Reward
+    key: reward.skill.1.piece.name
+    arguments: []
+  localizedDescription:
+    tableKey: Reward
+    key: reward.skill.1.piece.description
+    arguments: []
+  frameColorPreset: 8
+  bg: {r: 0.7372549, g: 0.5764706, b: 1, a: 1}
+  light: {r: 0.8627451, g: 0.9647059, b: 0.99215686, a: 1}
+  border: {r: 0.7372549, g: 0.5764706, b: 1, a: 1}
+  icon: {fileID: 21300000, guid: 8af8700e64b714e4da249bd0f983f178, type: 3}
+  skillDefinition: {fileID: 11400000, guid: 01f56e4bd452748f3a033bc30d32f8d1, type: 2}
