@@ -151,8 +151,16 @@ public class Monster_Health : MonoBehaviour, IDamageable
         }
 
         DamageContext resolvedDamageContext = DamageCalculator.ResolveForHit(damageContext);
+        AttackBlockCountMonsterTraitRuntime blockRuntime = GetComponent<AttackBlockCountMonsterTraitRuntime>();
+        blockRuntime?.ClearBlockedIncomingDamage();
+
         int finalDamage = ApplyIncomingDamageTraits(resolvedDamageContext);
         float appliedDamage = ApplyDamage(finalDamage, resolvedDamageContext.IsCritical);
+        if (finalDamage <= 0 && blockRuntime != null && blockRuntime.ConsumeBlockedIncomingDamage())
+        {
+            ShowDamageText(0f, resolvedDamageContext.IsCritical);
+        }
+
         SkillDamageRuntimeCache.RecordDamage(resolvedDamageContext, appliedDamage);
     }
 

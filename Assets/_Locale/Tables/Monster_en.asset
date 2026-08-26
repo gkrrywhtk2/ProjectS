@@ -59,7 +59,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6059282767273984
-    m_Localized: Cupid Egg
+    m_Localized: Corrupted Egg
     m_Metadata:
       m_Items: []
   - m_Id: 6059349523816448
@@ -98,6 +98,14 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 8259740827115520
     m_Localized: Blocks shuriken damage with a shield
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8592071270064128
+    m_Localized: Blocks up to 5 attacks with its shield
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8592045890330624
+    m_Localized: Shield Egg.
     m_Metadata:
       m_Items: []
   references:

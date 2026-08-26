@@ -33,6 +33,14 @@ MonoBehaviour:
   baseMonsterHealthMultiplier: 1
   baseMonsterHealthPlus: 200
   monsterHealthIncreasePercentPerWave: 20
+  resultReward:
+    perfectClearRewards:
+    - item: {fileID: 11400000, guid: d268708b0e9b454da98be67a4607a83e, type: 2}
+      count: 600
+    clearRewards:
+    - item: {fileID: 11400000, guid: d268708b0e9b454da98be67a4607a83e, type: 2}
+      count: 200
+    giveUpRewards: []
   waveEvents: []
   waveSpawnsCsv: {fileID: 4900000, guid: 528b2e8fe44184251bc47622527f5d41, type: 3}
   waveSpawns:

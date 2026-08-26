@@ -6,6 +6,7 @@ public class GameOverUIController : MonoBehaviour
 {
     [SerializeField] private GameStateManager gameStateManager;
     [SerializeField] private GameRuntimeResetter runtimeResetter;
+    [SerializeField] private ResultManager resultManager;
     [SerializeField] private GameObject gameOverRoot;
 
     private void Awake()
@@ -38,6 +39,8 @@ public class GameOverUIController : MonoBehaviour
 
     public void ReturnToLobby()
     {
+        CacheReferences();
+        resultManager?.GrantPendingRewards();
         runtimeResetter?.ResetToLobby();
         SetGameOverUIActive(false);
         gameStateManager?.ReadyGame();
@@ -112,6 +115,11 @@ public class GameOverUIController : MonoBehaviour
         if (runtimeResetter == null)
         {
             runtimeResetter = FindFirstObjectByType<GameRuntimeResetter>();
+        }
+
+        if (resultManager == null)
+        {
+            resultManager = FindFirstObjectByType<ResultManager>(FindObjectsInactive.Include);
         }
     }
 }

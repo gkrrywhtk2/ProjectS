@@ -593,7 +593,7 @@ public class MonsterManager : MonoBehaviour
         autoSpawnCoroutine = null;
         RecordStageClearProgress(spawnProfile);
         gameStateManager?.ClearGame();
-        ShowClearResult();
+        ShowClearResult(spawnProfile);
     }
 
     private void RecordStageClearProgress(StageSpawnProfile spawnProfile)
@@ -646,7 +646,7 @@ public class MonsterManager : MonoBehaviour
         return monsterSpawner != null ? monsterSpawner.CountAliveSpawnedMonsters() : 0;
     }
 
-    private void ShowClearResult()
+    private void ShowClearResult(StageSpawnProfile spawnProfile)
     {
         if (resultManager == null)
         {
@@ -658,7 +658,15 @@ public class MonsterManager : MonoBehaviour
             return;
         }
 
+        EnsureHeroHealth();
+
         resultManager.gameObject.SetActive(true);
+        if (spawnProfile != null && heroHealth != null)
+        {
+            resultManager.ShowClearResult(spawnProfile, heroHealth.CurrentHealth, heroHealth.MaxHealth);
+            return;
+        }
+
         resultManager.ShowResult(true);
     }
 

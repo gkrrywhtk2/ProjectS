@@ -4,6 +4,8 @@ public class PauseController : MonoBehaviour
 {
     [SerializeField] private GameStateManager gameStateManager;
     [SerializeField] private GameRuntimeResetter runtimeResetter;
+    [SerializeField] private ResultManager resultManager;
+    [SerializeField] private MonsterManager monsterManager;
     [SerializeField] private GameObject pauseRoot;
     [SerializeField] private DamageCheck damageCheck;
     [SerializeField] private bool hidePauseRootOnAwake = true;
@@ -73,6 +75,14 @@ public class PauseController : MonoBehaviour
         CacheReferences();
         SetPauseRootActive(false);
 
+        StageSpawnProfile stageProfile = monsterManager != null ? monsterManager.CurrentSpawnProfile : null;
+        if (resultManager != null && stageProfile != null)
+        {
+            resultManager.gameObject.SetActive(true);
+            resultManager.ShowSurvivalGiveUpResult(stageProfile);
+            return;
+        }
+
         if (runtimeResetter != null)
         {
             runtimeResetter.ResetToLobby();
@@ -101,6 +111,16 @@ public class PauseController : MonoBehaviour
         if (runtimeResetter == null)
         {
             runtimeResetter = FindFirstObjectByType<GameRuntimeResetter>();
+        }
+
+        if (resultManager == null)
+        {
+            resultManager = FindFirstObjectByType<ResultManager>(FindObjectsInactive.Include);
+        }
+
+        if (monsterManager == null)
+        {
+            monsterManager = FindFirstObjectByType<MonsterManager>(FindObjectsInactive.Include);
         }
 
         if (damageCheck == null)

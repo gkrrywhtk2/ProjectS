@@ -4394,9 +4394,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5012097c326b4adeb2623db8f07b9932, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HeroFinalStatus
-  attackPower: 130
+  attackPower: 155
   attackSpeed: 100
-  criticalChance: 20
+  criticalChance: 40
   criticalDamage: 160
 --- !u!114 &54107887
 MonoBehaviour:
@@ -4606,6 +4606,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1457362450}
     m_Modifications:
+    - target: {fileID: 3170307225203348154, guid: bb8e883a44dfa461b85d880a652a1dfb, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3170307225203348154, guid: bb8e883a44dfa461b85d880a652a1dfb, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 119.8501
+      objectReference: {fileID: 0}
     - target: {fileID: 3170307225638056650, guid: bb8e883a44dfa461b85d880a652a1dfb, type: 3}
       propertyPath: m_Name
       value: Play_Stage_Select_4
@@ -10082,7 +10090,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 0.392}
+  m_Color: {r: 1, g: 1, b: 1, a: 0}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -59629,18 +59637,18 @@ MonoBehaviour:
       runeData: {fileID: 0}
   - heroId: hero_enerzen
     equippedRunes:
-    - ownedRuneId: 
-      runeData: {fileID: 0}
-    - ownedRuneId: 
-      runeData: {fileID: 0}
-    - ownedRuneId: 
-      runeData: {fileID: 0}
-    - ownedRuneId: 
-      runeData: {fileID: 0}
-    - ownedRuneId: 
-      runeData: {fileID: 0}
-    - ownedRuneId: 
-      runeData: {fileID: 0}
+    - ownedRuneId: 28467caf92074423aa80e69b16344455
+      runeData: {fileID: 11400000, guid: 872827e59624f4920a2fe9028cd95320, type: 2}
+    - ownedRuneId: 2e9cc533b88a4a1099799ec8806e30e1
+      runeData: {fileID: 11400000, guid: 4a13b64a2259e45cb948bab1e6f6b778, type: 2}
+    - ownedRuneId: 996e96bc15a4499dbb1265b35dc81596
+      runeData: {fileID: 11400000, guid: 4a13b64a2259e45cb948bab1e6f6b778, type: 2}
+    - ownedRuneId: b5b5bc2619664b90a36a6638e10a4357
+      runeData: {fileID: 11400000, guid: af5af8b97c19e4ee0aa416decbda6eac, type: 2}
+    - ownedRuneId: bd9d1646d1ab489285209a15472cbf29
+      runeData: {fileID: 11400000, guid: af5af8b97c19e4ee0aa416decbda6eac, type: 2}
+    - ownedRuneId: 5602705691474af0892e565b68746ea0
+      runeData: {fileID: 11400000, guid: f13e3fcff98747bea2f300c1667d1ea8, type: 2}
   - heroId: hero_firero
     equippedRunes:
     - ownedRuneId: 
@@ -90338,6 +90346,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameOverUIController
   gameStateManager: {fileID: 1673826501}
   runtimeResetter: {fileID: 1673826502}
+  resultManager: {fileID: 0}
   gameOverRoot: {fileID: 1415824018413187936}
 --- !u!114 &1673826504
 MonoBehaviour:
@@ -90401,6 +90410,17 @@ MonoBehaviour:
     - {fileID: 11400000, guid: aca032dc45d74c9498df1d09c479815e, type: 2}
     - {fileID: 11400000, guid: d4bf6984e23c4886a8e3389a75e2b099, type: 2}
     - {fileID: 11400000, guid: beab9471ffbb48e1b035f70f06ae3d5d, type: 2}
+  - stageNumber: 5
+    levelProfiles:
+    - {fileID: 11400000, guid: b5f213df4174f45c5803dd7aca7122ef, type: 2}
+    - {fileID: 11400000, guid: a7ef6be4c23547d2a99d25b0757f4bd6, type: 2}
+    - {fileID: 11400000, guid: 877e85701cc24941beb2de2ec332eb6a, type: 2}
+    - {fileID: 11400000, guid: c6b9d67e9afe497782aa08f00ce54efb, type: 2}
+    - {fileID: 11400000, guid: a9fb77f292994290baca732cd839a99a, type: 2}
+    - {fileID: 11400000, guid: 0bc12223b6a7481ab979f8c814c2d4f2, type: 2}
+    - {fileID: 11400000, guid: b8046bad2a8c44f5b0359fd7020051ea, type: 2}
+    - {fileID: 11400000, guid: 88212e45f8ee4b5e9244db058025ec8d, type: 2}
+    - {fileID: 11400000, guid: 783ebb29df1b4d8eaf275fbc3165fdc9, type: 2}
   levelSelectRoot: {fileID: 0}
   levelSelectUI: {fileID: 7078611029990315024}
   firstStageIndex: 0
@@ -90422,6 +90442,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PauseController
   gameStateManager: {fileID: 1673826501}
   runtimeResetter: {fileID: 1673826502}
+  resultManager: {fileID: 0}
+  monsterManager: {fileID: 0}
   pauseRoot: {fileID: 750315292}
   damageCheck: {fileID: 1156306569}
   hidePauseRootOnAwake: 1
@@ -111461,6 +111483,10 @@ PrefabInstance:
       propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
       value: 1801810542
       objectReference: {fileID: 0}
+    - target: {fileID: 3523275474734832494, guid: 37070fa41c0534f3e9e561a1f0d55fbe, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 237.80005
+      objectReference: {fileID: 0}
     - target: {fileID: 3523275474949338151, guid: 37070fa41c0534f3e9e561a1f0d55fbe, type: 3}
       propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
       value: 1801810542
@@ -111568,6 +111594,14 @@ PrefabInstance:
     - target: {fileID: 3523275476502400895, guid: 37070fa41c0534f3e9e561a1f0d55fbe, type: 3}
       propertyPath: m_IsActive
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3523275476541230210, guid: 37070fa41c0534f3e9e561a1f0d55fbe, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 50.80005
+      objectReference: {fileID: 0}
+    - target: {fileID: 3523275476541230210, guid: 37070fa41c0534f3e9e561a1f0d55fbe, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 428.80005
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects:

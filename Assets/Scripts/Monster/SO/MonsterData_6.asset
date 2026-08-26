@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: MonsterData_6
   m_EditorClassIdentifier: Assembly-CSharp::MonsterData
   monsterId: 6
-  monsterName: "\uD050\uD53C\uD2B8 \uC5D0\uADF8"
+  monsterName: "\uC624\uC5FC\uB41C \uC5D0\uADF8"
   description: "\uC6C0\uC9C1\uC784\uC774 \uC608\uCE21 \uBD88\uAC00\uB2A5\uD55C \uBAAC\uC2A4\uD130."
   localizedName:
     tableKey: Monster
@@ -27,7 +27,7 @@ MonoBehaviour:
   baseHealth: 100
   expReward: 20
   healthBarType: 0
-  moveSpeedGrade: 0
+  moveSpeedGrade: 1
   attackPowerGrade: 1
   attackSpeedGrade: 1
   movementType: 2

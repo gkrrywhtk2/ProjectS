@@ -64,6 +64,11 @@ public class ResultManager : MonoBehaviour
         ShowResult(isClear ? ResultFinishReason.Clear : ResultFinishReason.Defeat);
     }
 
+    public void ShowResult(bool isClear, StageSpawnProfile stageProfile, float currentHealth, float maxHealth)
+    {
+        ShowResult(isClear ? ResultFinishReason.Clear : ResultFinishReason.Defeat, stageProfile, currentHealth, maxHealth);
+    }
+
     public void ShowSurvivalDefeatResult()
     {
         ShowResult(ResultFinishReason.Defeat);
@@ -71,7 +76,24 @@ public class ResultManager : MonoBehaviour
 
     public void ShowSurvivalGiveUpResult()
     {
+        StageSpawnProfile stageProfile = FindCurrentStageProfile();
+        if (stageProfile != null)
+        {
+            ShowSurvivalGiveUpResult(stageProfile);
+            return;
+        }
+
         ShowResult(ResultFinishReason.GiveUp);
+    }
+
+    public void ShowSurvivalGiveUpResult(StageSpawnProfile stageProfile)
+    {
+        ShowResult(ResultFinishReason.GiveUp, stageProfile, 0f, 0f);
+    }
+
+    public void ShowClearResult(StageSpawnProfile stageProfile, float currentHealth, float maxHealth)
+    {
+        ShowResult(ResultFinishReason.Clear, stageProfile, currentHealth, maxHealth);
     }
 
     public void ShowResult(ResultFinishReason finishReason)
@@ -86,6 +108,24 @@ public class ResultManager : MonoBehaviour
         {
             pendingRewards.AddRange(rewardProfile.Calculate(context));
         }
+
+        PrepareRewardFrames();
+        PlayResultIconAnimation();
+
+        if (grantRewardsOnShow)
+        {
+            GrantPendingRewards();
+        }
+    }
+
+    public void ShowResult(ResultFinishReason finishReason, StageSpawnProfile stageProfile, float currentHealth, float maxHealth)
+    {
+        CacheReferences();
+
+        pendingRewards.Clear();
+        pendingRewardsGranted = false;
+
+        AddRewardStacks(GetStageRewards(finishReason, stageProfile, currentHealth, maxHealth));
 
         PrepareRewardFrames();
         PlayResultIconAnimation();
@@ -130,6 +170,63 @@ public class ResultManager : MonoBehaviour
     {
         int survivedSeconds = gameTimeManager != null ? gameTimeManager.ElapsedTotalSeconds : 0;
         return new ResultRewardContext(contentType, 0, survivedSeconds, finishReason);
+    }
+
+    private IReadOnlyList<RewardItemStack> GetStageRewards(
+        ResultFinishReason finishReason,
+        StageSpawnProfile stageProfile,
+        float currentHealth,
+        float maxHealth)
+    {
+        StageResultReward resultReward = stageProfile != null ? stageProfile.ResultReward : null;
+        if (resultReward == null)
+        {
+            return System.Array.Empty<RewardItemStack>();
+        }
+
+        bool isPerfectClear = finishReason == ResultFinishReason.Clear && currentHealth == maxHealth;
+        return resultReward.GetRewards(finishReason, isPerfectClear);
+    }
+
+    private void AddRewardStacks(IReadOnlyList<RewardItemStack> rewards)
+    {
+        if (rewards == null)
+        {
+            return;
+        }
+
+        for (int i = 0; i < rewards.Count; i++)
+        {
+            AddOrMergeReward(rewards[i]);
+        }
+    }
+
+    private void AddOrMergeReward(RewardItemStack stack)
+    {
+        if (!stack.IsValid)
+        {
+            return;
+        }
+
+        for (int i = 0; i < pendingRewards.Count; i++)
+        {
+            RewardItemStack existing = pendingRewards[i];
+            if (existing.Item != stack.Item)
+            {
+                continue;
+            }
+
+            pendingRewards[i] = new RewardItemStack(existing.Item, existing.Count + stack.Count);
+            return;
+        }
+
+        pendingRewards.Add(stack);
+    }
+
+    private StageSpawnProfile FindCurrentStageProfile()
+    {
+        MonsterManager monsterManager = FindFirstObjectByType<MonsterManager>(FindObjectsInactive.Include);
+        return monsterManager != null ? monsterManager.CurrentSpawnProfile : null;
     }
 
     private void HandleGameStateChanged(GameState state)

@@ -48,6 +48,9 @@ public class StageSpawnProfile : ScriptableObject
     [SerializeField, Min(0f)] private float baseMonsterHealthPlus;
     [SerializeField, Min(0f)] private float monsterHealthIncreasePercentPerWave = 5f;
 
+    [Header("Result Reward")]
+    [SerializeField] private StageResultReward resultReward = new StageResultReward();
+
     [Header("Wave Events")]
     [SerializeField] private StageWaveSpawnEvent[] waveEvents;
 
@@ -73,6 +76,7 @@ public class StageSpawnProfile : ScriptableObject
     public float BaseMonsterHealthMultiplier => baseMonsterHealthMultiplier > 0f ? baseMonsterHealthMultiplier : 1f;
     public float BaseMonsterHealthPlus => baseMonsterHealthPlus;
     public float MonsterHealthIncreasePercentPerWave => monsterHealthIncreasePercentPerWave;
+    public StageResultReward ResultReward => resultReward;
     public IReadOnlyList<StageWaveSpawnEvent> WaveEvents => waveEvents;
     public TextAsset WaveSpawnsCsv => waveSpawnsCsv;
     public IReadOnlyList<StageWaveSpawnEntry> WaveSpawns => waveSpawns;
@@ -106,10 +110,41 @@ public class StageSpawnProfile : ScriptableObject
         }
         baseMonsterHealthPlus = Mathf.Max(0f, baseMonsterHealthPlus);
         monsterHealthIncreasePercentPerWave = Mathf.Max(0f, monsterHealthIncreasePercentPerWave);
+        if (resultReward == null)
+        {
+            resultReward = new StageResultReward();
+        }
         if (stageImageScale == Vector3.zero)
         {
             stageImageScale = Vector3.one;
         }
+    }
+}
+
+[System.Serializable]
+public class StageResultReward
+{
+    [SerializeField] private RewardItemStack[] perfectClearRewards = new RewardItemStack[0];
+    [SerializeField] private RewardItemStack[] clearRewards = new RewardItemStack[0];
+    [SerializeField] private RewardItemStack[] giveUpRewards = new RewardItemStack[0];
+
+    public IReadOnlyList<RewardItemStack> PerfectClearRewards => perfectClearRewards ?? System.Array.Empty<RewardItemStack>();
+    public IReadOnlyList<RewardItemStack> ClearRewards => clearRewards ?? System.Array.Empty<RewardItemStack>();
+    public IReadOnlyList<RewardItemStack> GiveUpRewards => giveUpRewards ?? System.Array.Empty<RewardItemStack>();
+
+    public IReadOnlyList<RewardItemStack> GetRewards(ResultFinishReason finishReason, bool isPerfectClear)
+    {
+        if (finishReason == ResultFinishReason.GiveUp)
+        {
+            return GiveUpRewards;
+        }
+
+        if (finishReason == ResultFinishReason.Clear)
+        {
+            return isPerfectClear ? PerfectClearRewards : ClearRewards;
+        }
+
+        return System.Array.Empty<RewardItemStack>();
     }
 }
 

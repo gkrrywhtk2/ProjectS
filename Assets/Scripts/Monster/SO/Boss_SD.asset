@@ -1,0 +1,103 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eca8dcffb95b473d9d58dd5d0a1d9046, type: 3}
+  m_Name: Boss_SD
+  m_EditorClassIdentifier: Assembly-CSharp::MonsterData
+  monsterId: sd
+  monsterName: "\uC2E4\uB4DC \uC5D0\uADF8"
+  description: "\uC190\uC5D0 \uB4E0 \uBC29\uD328\uB85C \uACF5\uACA9\uC744 [5]\uBC88
+    \uAE4C\uC9C0 \uBC29\uC5B4\uD55C\uB2E4."
+  localizedName:
+    tableKey: 
+    key: 
+    arguments: []
+  localizedDescription:
+    tableKey: 
+    key: 
+    arguments: []
+  profileImage: {fileID: 21300000, guid: 1fd8de2cadd5e428795401371dc1f0f5, type: 3}
+  baseHealth: 1000
+  expReward: 100
+  healthBarType: 1
+  moveSpeedGrade: 0
+  attackPowerGrade: 2
+  attackSpeedGrade: 0
+  movementType: 0
+  attackType: 0
+  attackRangeDistance: 1
+  zigzagAmplitude: 1.5
+  zigzagFrequency: 3
+  monsterBulletPrefab: {fileID: 0}
+  monsterBulletSpeed: 5
+  monsterBulletLifeTime: 3
+  monsterBulletSpawnOffset: {x: 0, y: 0}
+  monsterScale: {x: 0.8, y: 0.8, z: 0.8}
+  animatorController: {fileID: 9100000, guid: 4b292f01152e14e7f9c41b92166b4074, type: 2}
+  deadEffectPrefab: {fileID: 8430563371308959825, guid: 7c6209b419a314759ab904d203eba266, type: 3}
+  deadEffectScale: {x: 0.6, y: 0.6, z: 0.6}
+  statusEffectRules:
+  - type: 0
+    canReceive: 1
+    durationMultiplier: 1
+    damageMultiplier: 1
+    valueMultiplier: 1
+    defaultValue: 0
+  - type: 1
+    canReceive: 1
+    durationMultiplier: 1
+    damageMultiplier: 1
+    valueMultiplier: 1
+    defaultValue: 0.9
+  - type: 2
+    canReceive: 1
+    durationMultiplier: 1
+    damageMultiplier: 1
+    valueMultiplier: 1
+    defaultValue: 0
+  - type: 3
+    canReceive: 1
+    durationMultiplier: 1
+    damageMultiplier: 1
+    valueMultiplier: 1
+    defaultValue: 0
+  - type: 5
+    canReceive: 1
+    durationMultiplier: 1
+    damageMultiplier: 1
+    valueMultiplier: 1
+    defaultValue: 0
+  - type: 6
+    canReceive: 1
+    durationMultiplier: 1
+    damageMultiplier: 1
+    valueMultiplier: 1
+    defaultValue: 0
+  - type: 7
+    canReceive: 1
+    durationMultiplier: 1
+    damageMultiplier: 1
+    valueMultiplier: 1
+    defaultValue: 0
+  - type: 8
+    canReceive: 1
+    durationMultiplier: 1
+    damageMultiplier: 1
+    valueMultiplier: 1
+    defaultValue: 0
+  - type: 9
+    canReceive: 1
+    durationMultiplier: 1
+    damageMultiplier: 1
+    valueMultiplier: 1
+    defaultValue: 0
+  traits:
+  - {fileID: 11400000, guid: 2884c9c63f5ef43ae993b9944ccfdd4b, type: 2}

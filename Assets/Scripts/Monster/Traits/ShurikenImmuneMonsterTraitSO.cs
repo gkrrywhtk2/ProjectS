@@ -12,6 +12,6 @@ public class ShurikenImmuneMonsterTraitSO : MonsterTraitSO
         DamageContext damageContext,
         int currentDamage)
     {
-        return damageContext.SkillId == ShurikenSkillId ? 1 : currentDamage;
+        return damageContext.SkillId == ShurikenSkillId && currentDamage > 0 ? 1 : currentDamage;
     }
 }
