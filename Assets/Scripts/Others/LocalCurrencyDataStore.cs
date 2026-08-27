@@ -63,6 +63,7 @@ public class LocalCurrencyDataStore : ICurrencyDataStore
         data.gem = Mathf.Max(0, data.gem);
         data.normalKey = Mathf.Max(0, data.normalKey);
         data.epicKey = Mathf.Max(0, data.epicKey);
+        data.dungeonKey = Mathf.Max(0, data.dungeonKey);
         data.nowEnerge = Mathf.Max(0, data.nowEnerge);
         data.energeRecoveryTimeRemained = Mathf.Max(0f, data.energeRecoveryTimeRemained);
         data.lastUpdatedUnixTime = Math.Max(0, data.lastUpdatedUnixTime);

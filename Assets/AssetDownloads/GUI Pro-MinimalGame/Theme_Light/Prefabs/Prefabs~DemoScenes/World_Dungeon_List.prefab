@@ -31,7 +31,6 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 4646695202826353475}
-  m_RootOrder: 1
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 1, y: 1}
@@ -107,7 +106,6 @@ RectTransform:
   m_Children:
   - {fileID: 4646695202108380306}
   m_Father: {fileID: 4646695202826353475}
-  m_RootOrder: 4
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
@@ -178,7 +176,6 @@ RectTransform:
   - {fileID: 6510521618171043139}
   - {fileID: 5107032678707552440}
   m_Father: {fileID: 4646695202108380306}
-  m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
@@ -258,7 +255,6 @@ RectTransform:
   m_Children:
   - {fileID: 4646695201945619611}
   m_Father: {fileID: 4646695201562885661}
-  m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
@@ -347,7 +343,6 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 4646695202826353475}
-  m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
@@ -423,7 +418,6 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 4646695201945619611}
-  m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
@@ -496,20 +490,23 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 1
+  m_TextWrappingMode: 1
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 1
+  m_ActiveFontFeatures: 6e72656b
   m_enableExtraPadding: 0
   checkPaddingRequired: 0
   m_isRichText: 1
+  m_EmojiFallbackSupport: 1
   m_parseCtrlCharacters: 1
   m_isOrthographic: 1
   m_isCullingEnabled: 0
@@ -562,7 +559,6 @@ RectTransform:
   - {fileID: 4646695201562885661}
   - {fileID: 3272667715357643745}
   m_Father: {fileID: 0}
-  m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
@@ -574,8 +570,13 @@ PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Modification:
+    serializedVersion: 3
     m_TransformParent: {fileID: 6510521618171043139}
     m_Modifications:
+    - target: {fileID: 7485208567217377568, guid: 6929289d21f144d43a1575e4e98a491f, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
     - target: {fileID: 7485208567217377571, guid: 6929289d21f144d43a1575e4e98a491f, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -705,14 +706,27 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 6929289d21f144d43a1575e4e98a491f, type: 3}
+--- !u!224 &4646695201693771434 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 7485208568455296871, guid: 6929289d21f144d43a1575e4e98a491f, type: 3}
+  m_PrefabInstance: {fileID: 2854346626661929421}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &4646695201150683749
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Modification:
+    serializedVersion: 3
     m_TransformParent: {fileID: 5107032678707552440}
     m_Modifications:
+    - target: {fileID: 7485208567217377568, guid: 6929289d21f144d43a1575e4e98a491f, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
     - target: {fileID: 7485208567217377571, guid: 6929289d21f144d43a1575e4e98a491f, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -846,12 +860,21 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 6929289d21f144d43a1575e4e98a491f, type: 3}
+--- !u!224 &2854346627205152002 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 7485208568455296871, guid: 6929289d21f144d43a1575e4e98a491f, type: 3}
+  m_PrefabInstance: {fileID: 4646695201150683749}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &4646695201676068244
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Modification:
+    serializedVersion: 3
     m_TransformParent: {fileID: 6510521618171043139}
     m_Modifications:
     - target: {fileID: 89717431981014992, guid: f3d5b1ab0f8364de0b558497f7361ff1, type: 3}
@@ -974,7 +997,17 @@ PrefabInstance:
       propertyPath: m_text
       value: Enter
       objectReference: {fileID: 0}
+    - target: {fileID: 5987644222195289303, guid: f3d5b1ab0f8364de0b558497f7361ff1, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 1712714511052409394, guid: f3d5b1ab0f8364de0b558497f7361ff1, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8683719704813472826}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: f3d5b1ab0f8364de0b558497f7361ff1, type: 3}
 --- !u!224 &6320987261702082470 stripped
 RectTransform:
@@ -986,6 +1019,7 @@ PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Modification:
+    serializedVersion: 3
     m_TransformParent: {fileID: 5107032678707552440}
     m_Modifications:
     - target: {fileID: 89717431981014992, guid: f3d5b1ab0f8364de0b558497f7361ff1, type: 3}
@@ -1108,7 +1142,17 @@ PrefabInstance:
       propertyPath: m_text
       value: Enter
       objectReference: {fileID: 0}
+    - target: {fileID: 5987644222195289303, guid: f3d5b1ab0f8364de0b558497f7361ff1, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 1712714511052409394, guid: f3d5b1ab0f8364de0b558497f7361ff1, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8683719704281177275}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: f3d5b1ab0f8364de0b558497f7361ff1, type: 3}
 --- !u!224 &6320987261814716693 stripped
 RectTransform:
@@ -1120,6 +1164,7 @@ PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Modification:
+    serializedVersion: 3
     m_TransformParent: {fileID: 4646695202826353475}
     m_Modifications:
     - target: {fileID: 39889927152137434, guid: e89b1aa4229f043f282a1fd2a9bc4548, type: 3}
@@ -1606,6 +1651,10 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 8.042496
       objectReference: {fileID: 0}
+    - target: {fileID: 6859228525220561170, guid: e89b1aa4229f043f282a1fd2a9bc4548, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
     - target: {fileID: 7049813330468240957, guid: e89b1aa4229f043f282a1fd2a9bc4548, type: 3}
       propertyPath: m_IsActive
       value: 1
@@ -1747,6 +1796,9 @@ PrefabInstance:
       value: Tab_01_BottomFlushMenu
       objectReference: {fileID: 0}
     m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: e89b1aa4229f043f282a1fd2a9bc4548, type: 3}
 --- !u!224 &3272667715357643745 stripped
 RectTransform:
@@ -1758,6 +1810,7 @@ PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Modification:
+    serializedVersion: 3
     m_TransformParent: {fileID: 4646695202826353475}
     m_Modifications:
     - target: {fileID: 1683025373553149541, guid: d36591cb023c44490abab04824979a76, type: 3}
@@ -1767,6 +1820,14 @@ PrefabInstance:
     - target: {fileID: 3876458400362595473, guid: d36591cb023c44490abab04824979a76, type: 3}
       propertyPath: m_IsActive
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4819963814387292270, guid: d36591cb023c44490abab04824979a76, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
+    - target: {fileID: 5181236984731220941, guid: d36591cb023c44490abab04824979a76, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
       objectReference: {fileID: 0}
     - target: {fileID: 6965188749628519291, guid: d36591cb023c44490abab04824979a76, type: 3}
       propertyPath: m_AnchorMax.y
@@ -1909,6 +1970,9 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: d36591cb023c44490abab04824979a76, type: 3}
 --- !u!224 &4048931086513913076 stripped
 RectTransform:
@@ -1920,6 +1984,7 @@ PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Modification:
+    serializedVersion: 3
     m_TransformParent: {fileID: 6320987261702082470}
     m_Modifications:
     - target: {fileID: 4106902132402067042, guid: 341bd0387f7054b36b8415821994beb6, type: 3}
@@ -2011,12 +2076,21 @@ PrefabInstance:
       value: Alert_Dot_01_Red
       objectReference: {fileID: 0}
     m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 341bd0387f7054b36b8415821994beb6, type: 3}
+--- !u!224 &8683719704813472826 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 4106902132402067042, guid: 341bd0387f7054b36b8415821994beb6, type: 3}
+  m_PrefabInstance: {fileID: 4646695202145770072}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &4646695202375098306
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Modification:
+    serializedVersion: 3
     m_TransformParent: {fileID: 4646695201945619611}
     m_Modifications:
     - target: {fileID: 478423362460761978, guid: f0fb8711e7a6549668debb26c0129547, type: 3}
@@ -2131,6 +2205,10 @@ PrefabInstance:
       propertyPath: m_text
       value: Dr. Churr's Laboratory
       objectReference: {fileID: 0}
+    - target: {fileID: 2745007279687614549, guid: f0fb8711e7a6549668debb26c0129547, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
     - target: {fileID: 4890565146767716454, guid: f0fb8711e7a6549668debb26c0129547, type: 3}
       propertyPath: m_Type
       value: 0
@@ -2148,6 +2226,15 @@ PrefabInstance:
       value: -9.900002
       objectReference: {fileID: 0}
     m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 478423362460761978, guid: f0fb8711e7a6549668debb26c0129547, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6320987261814716693}
+    - targetCorrespondingSourceObject: {fileID: 478423362460761978, guid: f0fb8711e7a6549668debb26c0129547, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2854346627205152002}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: f0fb8711e7a6549668debb26c0129547, type: 3}
 --- !u!224 &5107032678707552440 stripped
 RectTransform:
@@ -2159,11 +2246,16 @@ PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Modification:
+    serializedVersion: 3
     m_TransformParent: {fileID: 4646695201945619611}
     m_Modifications:
     - target: {fileID: 270683916805931384, guid: 61185b3edd4f047569242736ec1d31b5, type: 3}
       propertyPath: m_Name
       value: CardFrame_03_Plum
+      objectReference: {fileID: 0}
+    - target: {fileID: 270683916805931384, guid: 61185b3edd4f047569242736ec1d31b5, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 1387064630251289048, guid: 61185b3edd4f047569242736ec1d31b5, type: 3}
       propertyPath: m_AnchoredPosition.x
@@ -2265,6 +2357,10 @@ PrefabInstance:
       propertyPath: m_text
       value: Demon Invasion
       objectReference: {fileID: 0}
+    - target: {fileID: 4223794055371013724, guid: 61185b3edd4f047569242736ec1d31b5, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
     - target: {fileID: 6537744967993282111, guid: 61185b3edd4f047569242736ec1d31b5, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: -9.900002
@@ -2274,6 +2370,15 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 21300000, guid: fd0b80a933f2c496a9f1b18bd0c98eec, type: 3}
     m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 1884303721129001331, guid: 61185b3edd4f047569242736ec1d31b5, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6320987261702082470}
+    - targetCorrespondingSourceObject: {fileID: 1884303721129001331, guid: 61185b3edd4f047569242736ec1d31b5, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4646695201693771434}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 61185b3edd4f047569242736ec1d31b5, type: 3}
 --- !u!224 &6510521618171043139 stripped
 RectTransform:
@@ -2285,6 +2390,7 @@ PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Modification:
+    serializedVersion: 3
     m_TransformParent: {fileID: 6320987261814716693}
     m_Modifications:
     - target: {fileID: 4106902132402067042, guid: 341bd0387f7054b36b8415821994beb6, type: 3}
@@ -2376,12 +2482,21 @@ PrefabInstance:
       value: Alert_Dot_01_Red
       objectReference: {fileID: 0}
     m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 341bd0387f7054b36b8415821994beb6, type: 3}
+--- !u!224 &8683719704281177275 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 4106902132402067042, guid: 341bd0387f7054b36b8415821994beb6, type: 3}
+  m_PrefabInstance: {fileID: 4646695202686487257}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &8151671140414850317
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Modification:
+    serializedVersion: 3
     m_TransformParent: {fileID: 4646695202826353475}
     m_Modifications:
     - target: {fileID: 3556978513238063566, guid: 7c5211f3f3fc54b7288a3d5473784bb3, type: 3}
@@ -2427,6 +2542,10 @@ PrefabInstance:
     - target: {fileID: 3556978513823608795, guid: 7c5211f3f3fc54b7288a3d5473784bb3, type: 3}
       propertyPath: m_text
       value: Dungeon
+      objectReference: {fileID: 0}
+    - target: {fileID: 3556978513823608795, guid: 7c5211f3f3fc54b7288a3d5473784bb3, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
       objectReference: {fileID: 0}
     - target: {fileID: 3556978514327419683, guid: 7c5211f3f3fc54b7288a3d5473784bb3, type: 3}
       propertyPath: m_AnchorMax.y
@@ -2537,6 +2656,9 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 7c5211f3f3fc54b7288a3d5473784bb3, type: 3}
 --- !u!224 &4646695200996941683 stripped
 RectTransform:

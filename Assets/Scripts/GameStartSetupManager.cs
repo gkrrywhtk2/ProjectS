@@ -11,6 +11,7 @@ public class GameStartSetupManager : MonoBehaviour
     [SerializeField] private MonsterManager monsterManager;
     [SerializeField] private InGameTopSlider inGameTopSlider;
     [SerializeField] private WaveSliderUI waveSliderUI;
+    [SerializeField] private StageScript stageVisualRoot;
     [SerializeField] private bool resetRuntimeBeforeStart = true;
     [SerializeField] private bool enterPlayModeOnStart = true;
 
@@ -45,6 +46,7 @@ public class GameStartSetupManager : MonoBehaviour
         heroManager.ApplySelectedHeroData();
         skillProgressManager.ApplyUnlockedMilestoneEffects(skillDefinitions, skillManager);
         monsterManager?.ApplyStageSpawnProfile(spawnProfile);
+        RefreshStageImage(stage, spawnProfile);
         RefreshWaveSliderUI(spawnProfile);
 
         if (enterPlayModeOnStart)
@@ -112,6 +114,23 @@ public class GameStartSetupManager : MonoBehaviour
         {
             waveSliderUI = FindFirstObjectByType<WaveSliderUI>(FindObjectsInactive.Include);
         }
+
+        if (stageVisualRoot == null)
+        {
+            stageVisualRoot = FindFirstObjectByType<StageScript>(FindObjectsInactive.Include);
+        }
+    }
+
+    void RefreshStageImage(StageScript stage, StageSpawnProfile spawnProfile)
+    {
+        StageScript targetStage = stage != null ? stage : stageVisualRoot;
+        if (targetStage == null)
+        {
+            targetStage = FindFirstObjectByType<StageScript>(FindObjectsInactive.Include);
+            stageVisualRoot = targetStage;
+        }
+
+        targetStage?.ApplyStageProfileVisual(spawnProfile);
     }
 
     void RefreshInGameTopSlider(StageScript stage, StageSpawnProfile spawnProfile)

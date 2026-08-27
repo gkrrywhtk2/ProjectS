@@ -9,6 +9,7 @@ public class CurrencyManager : MonoBehaviour
     public int gem;
     public int normalKey;
     public int epicKey;
+    public int dungeonKey;
     public int nowEnerge;
     private const int maxEnerge = 30; // maxEnerge는 고정이지만 nowEnerge가 maxEnerge할수있음!
     public float energerecoveryTime_remained;//에너지 1회복까지 남은 시간
@@ -20,11 +21,16 @@ public class CurrencyManager : MonoBehaviour
     public TMP_Text topbar_Gem;
     public TMP_Text topbar_Energe;
     public TMP_Text topbar_Energe_RecoveryTime;//00:00이라면 비활성화
+    public TMP_Text topbar_DungeonKey;
+    public GameObject dungeonkey_Root;
+    [SerializeField] private BottomFlushMenuControl bottomFlushMenuControl;
+    [SerializeField] private int dungeonKeyTabIndex = 3;
 
     int lastNotifiedGold = int.MinValue;
     int lastNotifiedGem = int.MinValue;
     int lastNotifiedNormalKey = int.MinValue;
     int lastNotifiedEpicKey = int.MinValue;
+    int lastNotifiedDungeonKey = int.MinValue;
     int lastNotifiedEnerge = int.MinValue;
     float lastNotifiedEnergeRecoveryTime = float.MinValue;
     bool hasUnsavedCurrencyChanges;
@@ -35,6 +41,7 @@ public class CurrencyManager : MonoBehaviour
     public event Action<int> GemChanged;
     public event Action<int> NormalKeyChanged;
     public event Action<int> EpicKeyChanged;
+    public event Action<int> DungeonKeyChanged;
     public event Action<int, int> EnergeChanged;
     public event Action<float> EnergeRecoveryTimeChanged;
 
@@ -42,6 +49,7 @@ public class CurrencyManager : MonoBehaviour
     public int Gem => Mathf.Max(0, gem);
     public int NormalKey => Mathf.Max(0, normalKey);
     public int EpicKey => Mathf.Max(0, epicKey);
+    public int DungeonKey => Mathf.Max(0, dungeonKey);
     public int NowEnerge => Mathf.Clamp(nowEnerge, 0, maxEnerge);
     public int MaxEnerge => maxEnerge;
     public float EnergeRecoveryTimeRemained => Mathf.Max(0f, energerecoveryTime_remained);
@@ -54,12 +62,16 @@ public class CurrencyManager : MonoBehaviour
         NormalizeValues();
         EnsureEnergeRecoveryTimerState();
         SubscribeTopbarPresentation();
+        SubscribeBottomFlushMenu();
         NotifyAllChanged();
+        RefreshDungeonKeyRoot();
     }
 
     private void OnEnable()
     {
+        SubscribeBottomFlushMenu();
         RefreshTopbar();
+        RefreshDungeonKeyRoot();
     }
 
     private void Update()
@@ -70,6 +82,7 @@ public class CurrencyManager : MonoBehaviour
 
     private void OnDestroy()
     {
+        UnsubscribeBottomFlushMenu();
         UnsubscribeTopbarPresentation();
     }
 
@@ -239,6 +252,46 @@ public class CurrencyManager : MonoBehaviour
         return true;
     }
 
+    public void SetDungeonKey(int value)
+    {
+        int nextDungeonKey = Mathf.Max(0, value);
+        if (dungeonKey == nextDungeonKey)
+        {
+            return;
+        }
+
+        dungeonKey = nextDungeonKey;
+        lastNotifiedDungeonKey = dungeonKey;
+        MarkCurrencyDirty();
+        DungeonKeyChanged?.Invoke(DungeonKey);
+    }
+
+    public void AddDungeonKey(int amount)
+    {
+        if (amount == 0)
+        {
+            return;
+        }
+
+        SetDungeonKey(dungeonKey + amount);
+    }
+
+    public bool TrySpendDungeonKey(int amount)
+    {
+        if (amount <= 0)
+        {
+            return true;
+        }
+
+        if (DungeonKey < amount)
+        {
+            return false;
+        }
+
+        SetDungeonKey(DungeonKey - amount);
+        return true;
+    }
+
     public void SetEnerge(int value)
     {
         int nextEnerge = Mathf.Clamp(value, 0, maxEnerge);
@@ -326,6 +379,7 @@ public class CurrencyManager : MonoBehaviour
     {
         UpdateGoldText(Gold);
         UpdateGemText(Gem);
+        UpdateDungeonKeyText(DungeonKey);
         UpdateEnergePresentation(NowEnerge, MaxEnerge);
         UpdateEnergeRecoveryTime(EnergeRecoveryTimeRemained);
     }
@@ -335,6 +389,7 @@ public class CurrencyManager : MonoBehaviour
         UnsubscribeTopbarPresentation();
         GoldChanged += UpdateGoldText;
         GemChanged += UpdateGemText;
+        DungeonKeyChanged += UpdateDungeonKeyText;
         EnergeChanged += UpdateEnergePresentation;
         EnergeRecoveryTimeChanged += UpdateEnergeRecoveryTime;
     }
@@ -343,8 +398,54 @@ public class CurrencyManager : MonoBehaviour
     {
         GoldChanged -= UpdateGoldText;
         GemChanged -= UpdateGemText;
+        DungeonKeyChanged -= UpdateDungeonKeyText;
         EnergeChanged -= UpdateEnergePresentation;
         EnergeRecoveryTimeChanged -= UpdateEnergeRecoveryTime;
+    }
+
+    private void SubscribeBottomFlushMenu()
+    {
+        if (bottomFlushMenuControl == null)
+        {
+            bottomFlushMenuControl = FindFirstObjectByType<BottomFlushMenuControl>();
+        }
+
+        if (bottomFlushMenuControl == null)
+        {
+            return;
+        }
+
+        bottomFlushMenuControl.FocusedIndexChanged -= HandleFocusedMenuChanged;
+        bottomFlushMenuControl.FocusedIndexChanged += HandleFocusedMenuChanged;
+    }
+
+    private void UnsubscribeBottomFlushMenu()
+    {
+        if (bottomFlushMenuControl != null)
+        {
+            bottomFlushMenuControl.FocusedIndexChanged -= HandleFocusedMenuChanged;
+        }
+    }
+
+    private void HandleFocusedMenuChanged(int focusedIndex)
+    {
+        RefreshDungeonKeyRoot(focusedIndex);
+    }
+
+    private void RefreshDungeonKeyRoot()
+    {
+        int focusedIndex = bottomFlushMenuControl != null
+            ? bottomFlushMenuControl.CurrentFocusedIndex
+            : -1;
+        RefreshDungeonKeyRoot(focusedIndex);
+    }
+
+    private void RefreshDungeonKeyRoot(int focusedIndex)
+    {
+        if (dungeonkey_Root != null)
+        {
+            dungeonkey_Root.SetActive(focusedIndex == dungeonKeyTabIndex);
+        }
     }
 
     private void NotifyAllChanged()
@@ -353,6 +454,7 @@ public class CurrencyManager : MonoBehaviour
         lastNotifiedGem = Gem;
         lastNotifiedNormalKey = NormalKey;
         lastNotifiedEpicKey = EpicKey;
+        lastNotifiedDungeonKey = DungeonKey;
         lastNotifiedEnerge = NowEnerge;
         lastNotifiedEnergeRecoveryTime = EnergeRecoveryTimeRemained;
 
@@ -360,6 +462,7 @@ public class CurrencyManager : MonoBehaviour
         GemChanged?.Invoke(Gem);
         NormalKeyChanged?.Invoke(NormalKey);
         EpicKeyChanged?.Invoke(EpicKey);
+        DungeonKeyChanged?.Invoke(DungeonKey);
         EnergeChanged?.Invoke(NowEnerge, MaxEnerge);
         EnergeRecoveryTimeChanged?.Invoke(EnergeRecoveryTimeRemained);
     }
@@ -397,6 +500,13 @@ public class CurrencyManager : MonoBehaviour
             EpicKeyChanged?.Invoke(EpicKey);
         }
 
+        if (lastNotifiedDungeonKey != DungeonKey)
+        {
+            lastNotifiedDungeonKey = DungeonKey;
+            MarkCurrencyDirty();
+            DungeonKeyChanged?.Invoke(DungeonKey);
+        }
+
         if (lastNotifiedEnerge != NowEnerge)
         {
             lastNotifiedEnerge = NowEnerge;
@@ -423,6 +533,7 @@ public class CurrencyManager : MonoBehaviour
         gem = data.gem;
         normalKey = data.normalKey;
         epicKey = data.epicKey;
+        dungeonKey = data.dungeonKey;
         nowEnerge = data.nowEnerge;
         energerecoveryTime_remained = data.energeRecoveryTimeRemained;
         ApplyOfflineEnergeRecovery(data.lastUpdatedUnixTime);
@@ -439,6 +550,7 @@ public class CurrencyManager : MonoBehaviour
             gem = Gem,
             normalKey = NormalKey,
             epicKey = EpicKey,
+            dungeonKey = DungeonKey,
             nowEnerge = NowEnerge,
             energeRecoveryTimeRemained = EnergeRecoveryTimeRemained,
             lastUpdatedUnixTime = GetUnixTime()
@@ -495,6 +607,7 @@ public class CurrencyManager : MonoBehaviour
         gem = Mathf.Max(0, gem);
         normalKey = Mathf.Max(0, normalKey);
         epicKey = Mathf.Max(0, epicKey);
+        dungeonKey = Mathf.Max(0, dungeonKey);
         nowEnerge = Mathf.Clamp(nowEnerge, 0, maxEnerge);
         energerecoveryTime_remained = Mathf.Max(0f, energerecoveryTime_remained);
     }
@@ -555,6 +668,14 @@ public class CurrencyManager : MonoBehaviour
         if (topbar_Gem != null)
         {
             topbar_Gem.text = value.ToString();
+        }
+    }
+
+    private void UpdateDungeonKeyText(int value)
+    {
+        if (topbar_DungeonKey != null)
+        {
+            topbar_DungeonKey.text = value.ToString();
         }
     }
 

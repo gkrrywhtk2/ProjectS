@@ -29,6 +29,7 @@ public class StageSpawnProfile : ScriptableObject
     [SerializeField, Min(1)] private int stageNumber = 1;
     [SerializeField, Range(1, 10)] private int stageLevel = 1;
     [SerializeField] private StageUnlockRequirement[] unlockRequirements;
+    [SerializeField] private bool recordStageClearProgress = true;
 
     [Header("Stage Image")]
     [SerializeField] private Sprite stageSprite;
@@ -62,6 +63,7 @@ public class StageSpawnProfile : ScriptableObject
     public int StageNumber => stageNumber;
     public int StageLevel => stageLevel;
     public IReadOnlyList<StageUnlockRequirement> UnlockRequirements => unlockRequirements;
+    public bool RecordStageClearProgress => recordStageClearProgress;
     public Sprite StageSprite => stageSprite;
     public float StageImageTop => stageImageTop;
     public float StageImageBottom => stageImageBottom;

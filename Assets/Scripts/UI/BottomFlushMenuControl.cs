@@ -15,6 +15,11 @@ public class BottomFlushMenuControl : MonoBehaviour
     [SerializeField] private int defaultFocusIndex = 2;
     public GameObject energeTopBar;
 
+    private int currentFocusedIndex = -1;
+
+    public int CurrentFocusedIndex => currentFocusedIndex;
+    public event System.Action<int> FocusedIndexChanged;
+
     private void Awake()
     {
         BindNormalIconClicks();
@@ -72,6 +77,8 @@ public class BottomFlushMenuControl : MonoBehaviour
         int focusCount = focusIcons != null ? focusIcons.Length : 0;
         int contentCount = contentRoots != null ? contentRoots.Length : 0;
         int iconCount = GetTabCount();
+        bool focusChanged = currentFocusedIndex != focusedIndex;
+        currentFocusedIndex = focusedIndex;
 
         for (int i = 0; i < iconCount; i++)
         {
@@ -93,6 +100,10 @@ public class BottomFlushMenuControl : MonoBehaviour
 
         RefreshTopBarPosition(focusedIndex);
         RefreshEnergeTopBar(focusedIndex);
+        if (focusChanged)
+        {
+            FocusedIndexChanged?.Invoke(focusedIndex);
+        }
     }
 
     private void RefreshTopBarPosition(int focusedIndex)

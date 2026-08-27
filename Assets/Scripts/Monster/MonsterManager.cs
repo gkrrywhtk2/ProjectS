@@ -598,6 +598,11 @@ public class MonsterManager : MonoBehaviour
 
     private void RecordStageClearProgress(StageSpawnProfile spawnProfile)
     {
+        if (spawnProfile != null && !spawnProfile.RecordStageClearProgress)
+        {
+            return;
+        }
+
         EnsureStageProgressManager();
         EnsureHeroHealth();
 

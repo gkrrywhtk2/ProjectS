@@ -26,6 +26,7 @@ public class StageDifficultyColorPreset
 public class SelectLEVEL : MonoBehaviour
 {
     [SerializeField] private StageSpawnProfile profile;
+    [SerializeField] private bool bindButtonsAutomatically = true;
     [FormerlySerializedAs("selectButton")]
     [SerializeField] private Button startButton;
     [SerializeField] private Button leftButton;
@@ -44,6 +45,9 @@ public class SelectLEVEL : MonoBehaviour
     public TMP_Text defficultyLevel;
     public PlayButtonVisual playbuttonvisual;
     public Image energyRoot;
+    public Button StartButton => startButton;
+    public Button LeftButton => leftButton;
+    public Button RightButton => rightButton;
 
     [Header("Difficulty Color Presets")]
     [SerializeField] private StageDifficultyColorPreset normalColorPreset = new StageDifficultyColorPreset();
@@ -74,15 +78,23 @@ public class SelectLEVEL : MonoBehaviour
     bool selectButtonBound;
     public BoxFrame[] boxFrames;
     [SerializeField] private StageRewardBoxTable rewardBoxTable;
+    [SerializeField] private bool showRewardBoxes = true;
 
     private void Awake()
     {
-        BindSelectButton();
+        if (bindButtonsAutomatically)
+        {
+            BindSelectButton();
+        }
     }
 
     private void OnEnable()
     {
-        BindSelectButton();
+        if (bindButtonsAutomatically)
+        {
+            BindSelectButton();
+        }
+
         Refresh();
     }
 
@@ -111,6 +123,16 @@ public class SelectLEVEL : MonoBehaviour
     public void SetProfile(StageSpawnProfile stageProfile)
     {
         Refresh(stageProfile);
+    }
+
+    public void SetProfileWithoutMonsterFrames(StageSpawnProfile stageProfile)
+    {
+        profile = stageProfile;
+        RefreshLevelName(stageProfile);
+        RefreshDifficulty(stageProfile);
+        HideMonsterFrames();
+        RefreshRewardBoxes(stageProfile);
+        RefreshPlayButtonVisual(stageProfile);
     }
 
     public void OnClickSelectLevel()
@@ -200,6 +222,11 @@ public class SelectLEVEL : MonoBehaviour
 
     void RefreshMonsterFrames(StageSpawnProfile stageProfile)
     {
+        if (mobiconparent != null)
+        {
+            mobiconparent.SetActive(true);
+        }
+
         List<MonsterFrame> candidateFrames = DeactivateMonsterFrameCandidates();
         if (stageProfile == null || monsterframe == null || mobiconparent == null)
         {
@@ -278,6 +305,12 @@ public class SelectLEVEL : MonoBehaviour
         }
 
         return candidates;
+    }
+
+    void HideMonsterFrames()
+    {
+        DeactivateMonsterFrameCandidates();
+        RefreshMonsterFrameParentPivot(0);
     }
 
     void RefreshMonsterFrameParentPivot(int activeMonsterFrameCount)
@@ -371,6 +404,13 @@ public class SelectLEVEL : MonoBehaviour
 
     void RefreshRewardBoxes(StageSpawnProfile stageProfile)
     {
+        if (!showRewardBoxes)
+        {
+            SetRewardBoxesActive(false);
+            return;
+        }
+
+        SetRewardBoxesActive(true);
         if (stageProfile == null)
         {
             RefreshRewardBoxLogs(null, null);
@@ -466,6 +506,22 @@ public class SelectLEVEL : MonoBehaviour
         }
 
         return boxFrames[arrayIndex];
+    }
+
+    void SetRewardBoxesActive(bool isActive)
+    {
+        if (boxFrames == null)
+        {
+            return;
+        }
+
+        for (int index = 0; index < boxFrames.Length; index++)
+        {
+            if (boxFrames[index] != null)
+            {
+                boxFrames[index].gameObject.SetActive(isActive);
+            }
+        }
     }
 
     void EnsureStageProgressManager()
