@@ -35,6 +35,10 @@ MonoBehaviour:
     m_Key: toast.rune_equip_slot_full
     m_Metadata:
       m_Items: []
+  - m_Id: 66000000000006
+    m_Key: toast.daily_dungeon_stage_locked
+    m_Metadata:
+      m_Items: []
   - m_Id: 66000000400001
     m_Key: box_skin.4000.name
     m_Metadata:

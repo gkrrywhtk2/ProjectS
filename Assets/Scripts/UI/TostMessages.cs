@@ -10,6 +10,7 @@ public class TostMessages : MonoBehaviour
     const string ComingSoonKey = "toast.coming_soon";
     const string NotEnoughCurrencyKey = "toast.not_enough_currency";
     const string StageLockedKey = "toast.stage_locked";
+    const string DailyDungeonStageLockedKey = "toast.daily_dungeon_stage_locked";
     const string RuneEquipSlotFullKey = "toast.rune_equip_slot_full";
 
     public ToastMessage parent;
@@ -104,6 +105,12 @@ public class TostMessages : MonoBehaviour
             int requiredStageLevel = toastParent != null ? toastParent.StageLockedRequiredStageLevel : 1;
             message.text = string.Format(localizedMessage, requiredStageNumber, requiredStageLevel);
         }
+        else if (menu == ToastMessageMenu.DailyDungeonStageLocked)
+        {
+            ToastMessage toastParent = parent != null ? parent : ToastMessage.Instance;
+            int requiredLevel = toastParent != null ? toastParent.DailyDungeonStageLockedRequiredLevel : 1;
+            message.text = string.Format(localizedMessage, requiredLevel);
+        }
         else
         {
             message.text = localizedMessage;
@@ -119,6 +126,7 @@ public class TostMessages : MonoBehaviour
         {
             ToastMessageMenu.NotEnoughCurrency => NotEnoughCurrencyKey,
             ToastMessageMenu.StageLocked => StageLockedKey,
+            ToastMessageMenu.DailyDungeonStageLocked => DailyDungeonStageLockedKey,
             ToastMessageMenu.RuneEquipSlotFull => RuneEquipSlotFullKey,
             _ => ComingSoonKey
         };

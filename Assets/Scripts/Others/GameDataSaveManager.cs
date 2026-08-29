@@ -14,6 +14,8 @@ public class GameDataSaveManager : MonoBehaviour
     [SerializeField] private BoxProgressManager boxProgressManager;
     [SerializeField] private BoxSkinUnlockService boxSkinUnlockService;
     [SerializeField] private InGameBoxSkinApplier[] inGameBoxSkinAppliers;
+    [SerializeField] private UserProfileManager userProfileManager;
+    [SerializeField] private UserProfileUI userProfileUI;
 
     public void Save()
     {
@@ -34,7 +36,9 @@ public class GameDataSaveManager : MonoBehaviour
         skillProgressManager?.Save(skillManager != null ? skillManager.GetSkillDefinitions() : null);
         boxSkinUnlockService?.TryUnlockAvailableSkins();
         boxProgressManager?.Save();
+        userProfileManager?.Save();
         RefreshInGameBoxSkins();
+        userProfileUI?.Refresh();
     }
 
     public void LoadAll()
@@ -49,9 +53,11 @@ public class GameDataSaveManager : MonoBehaviour
             skillManager != null ? skillManager.GetSkillDefinitions() : null,
             skillManager);
         boxProgressManager?.Load();
+        userProfileManager?.Load();
         boxSkinUnlockService?.TryUnlockAvailableSkins();
         RefreshInGameBoxSkins();
         skillPage?.Refresh();
+        userProfileUI?.Refresh();
     }
 
     private void Reset()
@@ -146,6 +152,22 @@ public class GameDataSaveManager : MonoBehaviour
         {
             GameObject serviceObject = new GameObject(nameof(BoxSkinUnlockService));
             boxSkinUnlockService = serviceObject.AddComponent<BoxSkinUnlockService>();
+        }
+
+        if (userProfileManager == null)
+        {
+            userProfileManager = FindFirstObjectByType<UserProfileManager>(FindObjectsInactive.Include);
+        }
+
+        if (userProfileManager == null)
+        {
+            GameObject managerObject = new GameObject(nameof(UserProfileManager));
+            userProfileManager = managerObject.AddComponent<UserProfileManager>();
+        }
+
+        if (userProfileUI == null)
+        {
+            userProfileUI = FindFirstObjectByType<UserProfileUI>(FindObjectsInactive.Include);
         }
 
         if (inGameBoxSkinAppliers == null || inGameBoxSkinAppliers.Length == 0)

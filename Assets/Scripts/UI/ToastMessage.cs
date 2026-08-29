@@ -5,7 +5,8 @@ public enum ToastMessageMenu
     ComingSoon = 0,
     NotEnoughCurrency = 1,
     StageLocked = 2,
-    RuneEquipSlotFull = 3
+    RuneEquipSlotFull = 3,
+    DailyDungeonStageLocked = 4
 }
 
 public enum ToastMessageColorType
@@ -39,9 +40,11 @@ public class ToastMessage : MonoBehaviour
     ToastMessageMenu lastMenu = ToastMessageMenu.ComingSoon;
     int stageLockedRequiredStageNumber = 1;
     int stageLockedRequiredStageLevel = 1;
+    int dailyDungeonStageLockedRequiredLevel = 1;
 
     public int StageLockedRequiredStageNumber => stageLockedRequiredStageNumber;
     public int StageLockedRequiredStageLevel => stageLockedRequiredStageLevel;
+    public int DailyDungeonStageLockedRequiredLevel => dailyDungeonStageLockedRequiredLevel;
 
     void Awake()
     {
@@ -103,6 +106,28 @@ public class ToastMessage : MonoBehaviour
         }
 
          toastMessage.Refresh(ToastMessageMenu.StageLocked, colorType);
+        ShowToastObject();
+    }
+
+    public void ShowDailyDungeonStageLocked(int requiredLevel)
+    {
+        ShowDailyDungeonStageLocked(requiredLevel, ToastMessageColorType.Blue);
+    }
+
+    public void ShowDailyDungeonStageLocked(int requiredLevel, ToastMessageColorType colorType)
+    {
+        lastMenu = ToastMessageMenu.DailyDungeonStageLocked;
+        dailyDungeonStageLockedRequiredLevel = Mathf.Max(1, requiredLevel);
+        CacheReferences();
+
+        gameObject.SetActive(true);
+
+        if (toastMessage == null)
+        {
+            return;
+        }
+
+        toastMessage.Refresh(ToastMessageMenu.DailyDungeonStageLocked, colorType);
         ShowToastObject();
     }
 

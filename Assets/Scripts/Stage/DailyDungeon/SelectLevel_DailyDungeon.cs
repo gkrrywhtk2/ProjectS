@@ -6,7 +6,7 @@ using UnityEngine.UI;
 public enum DailyDungeonType
 {
     Gold,
-    Diamond
+    Gem
 }
 
 [System.Serializable]
@@ -49,7 +49,7 @@ public class DailyDungeonConfig
     {
         return dungeonType switch
         {
-            DailyDungeonType.Diamond => "Diamond Dungeon",
+            DailyDungeonType.Gem => "Gem Dungeon",
             _ => "Gold Dungeon"
         };
     }
@@ -114,9 +114,14 @@ public class SelectLevel_DailyDungeon : MonoBehaviour
         OpenDungeon(DailyDungeonType.Gold);
     }
 
+    public void OpenGemDungeon()
+    {
+        OpenDungeon(DailyDungeonType.Gem);
+    }
+
     public void OpenDiamondDungeon()
     {
-        OpenDungeon(DailyDungeonType.Diamond);
+        OpenGemDungeon();
     }
 
     public void OpenDungeon(DailyDungeonType dungeonType)
@@ -359,7 +364,7 @@ public class SelectLevel_DailyDungeon : MonoBehaviour
             return;
         }
 
-        ToastMessage.Instance?.ShowStageLocked(requirement.RequiredStageNumber, requirement.RequiredStageLevel);
+        ToastMessage.Instance?.ShowDailyDungeonStageLocked(requirement.RequiredStageLevel);
     }
 
     DailyDungeonLevelEntry GetCurrentLevelEntry()

@@ -34,6 +34,14 @@ MonoBehaviour:
     m_Localized: ステージ入場に使用するリソースです。
     m_Metadata:
       m_Items: []
+  - m_Id: 65000000000007
+    m_Localized: ジェム
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000008
+    m_Localized: 購入に使用するプレミアム通貨です。
+    m_Metadata:
+      m_Items: []
   - m_Id: 65000000000005
     m_Localized: 手裏剣の欠片
     m_Metadata:

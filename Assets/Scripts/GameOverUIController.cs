@@ -7,7 +7,12 @@ public class GameOverUIController : MonoBehaviour
     [SerializeField] private GameStateManager gameStateManager;
     [SerializeField] private GameRuntimeResetter runtimeResetter;
     [SerializeField] private ResultManager resultManager;
+    [SerializeField] private MonsterManager monsterManager;
     [SerializeField] private GameObject gameOverRoot;
+
+    [Header("Daily Dungeon Return")]
+    [SerializeField] private GameObject homeBasicRoot;
+    [SerializeField, Min(1)] private int dailyDungeonStageNumberStart = 100;
 
     private void Awake()
     {
@@ -40,8 +45,16 @@ public class GameOverUIController : MonoBehaviour
     public void ReturnToLobby()
     {
         CacheReferences();
+        bool returningFromDailyDungeon = IsCurrentStageDailyDungeon();
+
         resultManager?.GrantPendingRewards();
         runtimeResetter?.ResetToLobby();
+
+        if (returningFromDailyDungeon)
+        {
+            SetHomeBasicActive(false);
+        }
+
         SetGameOverUIActive(false);
         gameStateManager?.ReadyGame();
     }
@@ -62,6 +75,25 @@ public class GameOverUIController : MonoBehaviour
         {
             gameOverRoot.SetActive(isActive);
         }
+    }
+
+    private void SetHomeBasicActive(bool isActive)
+    {
+        if (homeBasicRoot == null)
+        {
+            return;
+        }
+
+        if (homeBasicRoot.activeSelf != isActive)
+        {
+            homeBasicRoot.SetActive(isActive);
+        }
+    }
+
+    private bool IsCurrentStageDailyDungeon()
+    {
+        StageSpawnProfile currentProfile = monsterManager != null ? monsterManager.CurrentSpawnProfile : null;
+        return currentProfile != null && currentProfile.StageNumber >= dailyDungeonStageNumberStart;
     }
 
     private void EnsureGameOverRoot()
@@ -121,5 +153,35 @@ public class GameOverUIController : MonoBehaviour
         {
             resultManager = FindFirstObjectByType<ResultManager>(FindObjectsInactive.Include);
         }
+
+        if (monsterManager == null)
+        {
+            monsterManager = FindFirstObjectByType<MonsterManager>(FindObjectsInactive.Include);
+        }
+
+        if (homeBasicRoot == null)
+        {
+            homeBasicRoot = FindSceneObjectByName("Home_Basic");
+        }
+    }
+
+    private static GameObject FindSceneObjectByName(string objectName)
+    {
+        Transform[] transforms = Resources.FindObjectsOfTypeAll<Transform>();
+        foreach (Transform targetTransform in transforms)
+        {
+            if (targetTransform == null)
+            {
+                continue;
+            }
+
+            GameObject targetObject = targetTransform.gameObject;
+            if (targetObject.scene.IsValid() && targetObject.name == objectName)
+            {
+                return targetObject;
+            }
+        }
+
+        return null;
     }
 }
