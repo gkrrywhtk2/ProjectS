@@ -21,7 +21,7 @@ MonoBehaviour:
   unlockRequirements:
   - requiredStageNumber: 101
     requiredStageLevel: 4
-  recordStageClearProgress: 0
+  recordStageClearProgress: 1
   stageSprite: {fileID: 21300000, guid: e26d317b1d94e4cc6b6bc91570b51dfa, type: 3}
   stageImageTop: 0
   stageImageBottom: 0
@@ -30,17 +30,17 @@ MonoBehaviour:
   targetWaveCount: 10
   waveDurationSeconds: 20
   skillChoiceRerollCount: 1
-  stageDifficultyMultiplier: 1.20
+  stageDifficultyMultiplier: 1.2
   baseMonsterHealthMultiplier: 1
   baseMonsterHealthPlus: 200
   monsterHealthIncreasePercentPerWave: 20
   resultReward:
     perfectClearRewards:
     - item: {fileID: 11400000, guid: d268708b0e9b454da98be67a4607a83e, type: 2}
-      count: 500
+      count: 900
     clearRewards:
     - item: {fileID: 11400000, guid: d268708b0e9b454da98be67a4607a83e, type: 2}
-      count: 500
+      count: 900
     giveUpRewards: []
   waveEvents: []
   waveSpawnsCsv: {fileID: 4900000, guid: ff98bbd7564d457a82284fcd1a9216fa, type: 3}

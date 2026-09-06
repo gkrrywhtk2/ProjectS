@@ -61,6 +61,7 @@ public class SelectLevel_DailyDungeon : MonoBehaviour
     public SelectLEVEL selectLevel;
     public TMP_Text dungeonTitle;
     public TMP_Text recommendedCP;
+    public TMP_Text keyCost;
 
     [Header("Expected Reward")]
     public GameObject resultContentRoot;
@@ -193,6 +194,7 @@ public class SelectLevel_DailyDungeon : MonoBehaviour
         RefreshDungeonTitle();
         RefreshLevelPresentation(profile);
         RefreshRecommendedCombatPower(entry);
+        RefreshKeyCost();
         RefreshExpectedRewards(profile);
         RefreshArrowButtons();
         RefreshStartVisual(profile);
@@ -236,6 +238,18 @@ public class SelectLevel_DailyDungeon : MonoBehaviour
 
         int combatPower = entry != null ? entry.RecommendedCombatPower : 0;
         recommendedCP.text = combatPower > 0 ? combatPower.ToString() : "-";
+    }
+
+    void RefreshKeyCost()
+    {
+        if (keyCost == null)
+        {
+            return;
+        }
+
+        keyCost.text = currentConfig != null
+            ? currentConfig.DungeonKeyCost.ToString()
+            : string.Empty;
     }
 
     void RefreshExpectedRewards(StageSpawnProfile profile)

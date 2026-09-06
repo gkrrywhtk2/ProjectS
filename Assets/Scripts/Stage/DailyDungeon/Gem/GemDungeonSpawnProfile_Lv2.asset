@@ -21,7 +21,7 @@ MonoBehaviour:
   unlockRequirements:
   - requiredStageNumber: 102
     requiredStageLevel: 1
-  recordStageClearProgress: 0
+  recordStageClearProgress: 1
   stageSprite: {fileID: 21300000, guid: f7a455c8b3bcb45199137d86b87524f0, type: 3}
   stageImageTop: 0
   stageImageBottom: 0
@@ -37,10 +37,10 @@ MonoBehaviour:
   resultReward:
     perfectClearRewards:
     - item: {fileID: 11400000, guid: 7dedad5230044887910427cc1a40f7cf, type: 2}
-      count: 50
+      count: 60
     clearRewards:
     - item: {fileID: 11400000, guid: 7dedad5230044887910427cc1a40f7cf, type: 2}
-      count: 50
+      count: 60
     giveUpRewards: []
   waveEvents: []
   waveSpawnsCsv: {fileID: 4900000, guid: a333fa6af5a0411eb4626fa0b0c866f9, type: 3}
