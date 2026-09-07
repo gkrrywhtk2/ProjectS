@@ -8,7 +8,8 @@ public enum RewardItemType
     Energe,
     SkillPiece,
     Rune,
-    Gem
+    Gem,
+    DungeonKey
 }
 
 public enum RewardFrameColorPreset

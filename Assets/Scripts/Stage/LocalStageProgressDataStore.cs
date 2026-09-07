@@ -5,6 +5,9 @@ using UnityEngine;
 public class LocalStageProgressDataStore
 {
     const string FileName = "stage_progress.json";
+    const int GoldDailyDungeonStageNumber = 101;
+    const int GemDailyDungeonStageNumber = 102;
+    const int DailyDungeonLevelCount = 9;
 
     public string FilePath => Path.Combine(GetSaveDirectoryPath(), FileName);
     public bool Exists => File.Exists(FilePath);
@@ -25,7 +28,15 @@ public class LocalStageProgressDataStore
             }
 
             UserStageProgressData data = JsonUtility.FromJson<UserStageProgressData>(json);
-            return Normalize(data);
+            bool hasDailyDungeonSchema = HasDailyDungeonSchema(data);
+            UserStageProgressData normalizedData = Normalize(data);
+
+            if (!hasDailyDungeonSchema)
+            {
+                Save(normalizedData);
+            }
+
+            return normalizedData;
         }
         catch (Exception exception)
         {
@@ -73,7 +84,79 @@ public class LocalStageProgressDataStore
             EnsureRewardBoxes(stage);
         }
 
+        EnsureDailyDungeonSchema(data);
+
         return data;
+    }
+
+    static void EnsureDailyDungeonSchema(UserStageProgressData data)
+    {
+        EnsureDailyDungeonStages(data, GoldDailyDungeonStageNumber);
+        EnsureDailyDungeonStages(data, GemDailyDungeonStageNumber);
+    }
+
+    static void EnsureDailyDungeonStages(UserStageProgressData data, int stageNumber)
+    {
+        for (int stageLevel = 1; stageLevel <= DailyDungeonLevelCount; stageLevel++)
+        {
+            StageLevelProgressData stageProgress = FindStage(data, stageNumber, stageLevel);
+            if (stageProgress == null)
+            {
+                stageProgress = new StageLevelProgressData
+                {
+                    stageNumber = stageNumber,
+                    stageLevel = stageLevel
+                };
+                data.stages.Add(stageProgress);
+            }
+
+            EnsureRewardBoxes(stageProgress);
+        }
+    }
+
+    static bool HasDailyDungeonSchema(UserStageProgressData data)
+    {
+        return HasDailyDungeonStages(data, GoldDailyDungeonStageNumber)
+            && HasDailyDungeonStages(data, GemDailyDungeonStageNumber);
+    }
+
+    static bool HasDailyDungeonStages(UserStageProgressData data, int stageNumber)
+    {
+        if (data?.stages == null)
+        {
+            return false;
+        }
+
+        for (int stageLevel = 1; stageLevel <= DailyDungeonLevelCount; stageLevel++)
+        {
+            if (FindStage(data, stageNumber, stageLevel) == null)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    static StageLevelProgressData FindStage(UserStageProgressData data, int stageNumber, int stageLevel)
+    {
+        if (data?.stages == null)
+        {
+            return null;
+        }
+
+        for (int index = 0; index < data.stages.Count; index++)
+        {
+            StageLevelProgressData stage = data.stages[index];
+            if (stage != null
+                && stage.stageNumber == stageNumber
+                && stage.stageLevel == stageLevel)
+            {
+                return stage;
+            }
+        }
+
+        return null;
     }
 
     static void EnsureRewardBoxes(StageLevelProgressData stage)

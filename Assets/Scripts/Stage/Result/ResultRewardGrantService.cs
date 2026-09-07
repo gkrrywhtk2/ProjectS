@@ -50,6 +50,9 @@ public class ResultRewardGrantService : MonoBehaviour
             case RewardItemType.Rune:
                 GrantRune(stack.Item, stack.Count);
                 break;
+            case RewardItemType.DungeonKey:
+                GrantDungeonKey(stack.Count);
+                break;
             default:
                 Debug.LogWarning($"[ResultRewardGrantService] Unsupported reward type: {stack.Item.ItemType}", this);
                 break;
@@ -137,6 +140,17 @@ public class ResultRewardGrantService : MonoBehaviour
         {
             Debug.LogWarning($"[ResultRewardGrantService] Rune inventory is full. RuneId: {item.RuneData.RuneId}, OverflowCount: {overflowCount}. Mailbox fallback is not implemented yet.", this);
         }
+    }
+
+    private void GrantDungeonKey(int count)
+    {
+        if (currencyManager == null)
+        {
+            Debug.LogWarning("[ResultRewardGrantService] CurrencyManager reference is missing.", this);
+            return;
+        }
+
+        currencyManager.AddDungeonKey(count);
     }
 
     private IEnumerable<SkillDefinitionSO> GetSkillDefinitionsForReward(RewardItemData item)

@@ -1,0 +1,587 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
+public class ShopManager : MonoBehaviour
+{
+    [Header("Daily Deals")]
+    public DailydealsDefinition dailydealsDefinition;
+    public Dailydeals dailydeals;
+    [SerializeField] private Transform[] guaranteedItemParents = new Transform[DailydealsDefinition.GuaranteedItemCount];
+    [SerializeField] private Transform[] randomItemParents = new Transform[DailydealsDefinition.RandomItemCount];
+    [SerializeField] private string dailyDealsStateKey = "project_s.shop.daily_deals.state";
+
+    [Header("Purchase Confirmation")]
+    public GameObject confirmUI;
+    public Button confirmUI_Close;
+    public Button confirmUI_Confirm;
+
+    [Header("Purchase Result")]
+    public RewardPageColorSet rewardPageColorSet;
+    public ItemFrameData itemFrameData;
+    [SerializeField] private Transform rewardItemFrameRoot;
+    [SerializeField] private ItemReward_Popup itemRewardPopup;
+    [SerializeField] private string itemFrameShowTrigger = "Play";
+
+    [Header("Services")]
+    [SerializeField] private CurrencyManager currencyManager;
+    [SerializeField] private ResultRewardGrantService rewardGrantService;
+    [SerializeField] private GameDataSaveManager gameDataSaveManager;
+
+    private readonly List<Dailydeals> spawnedDailyDeals = new();
+    private readonly List<ItemFrameData> spawnedRewardFrames = new();
+
+    private IDailyDealsTimeProvider timeProvider;
+    private IDailyDealsStateStore stateStore;
+    private DailyDealsStateData dailyDealsState;
+    private DailyDealItemDefinition pendingPurchase;
+    private string currentDayKey;
+    private float nextDayKeyCheckTime;
+
+    public string CurrentDayKey => currentDayKey;
+    public DailyDealsStateData CurrentDailyDealsState => dailyDealsState;
+
+    private void Awake()
+    {
+        timeProvider = new SystemDailyDealsTimeProvider();
+        stateStore = new PlayerPrefsDailyDealsStateStore(dailyDealsStateKey);
+        CacheReferences();
+    }
+
+    private void OnEnable()
+    {
+        CacheReferences();
+        SubscribeConfirmationButtons();
+        RefreshDailyDealsIfNeeded(false);
+    }
+
+    private void Start()
+    {
+        if (string.IsNullOrEmpty(currentDayKey))
+        {
+            RefreshDailyDealsIfNeeded(false);
+        }
+    }
+
+    private void Update()
+    {
+        if (Time.unscaledTime < nextDayKeyCheckTime)
+        {
+            return;
+        }
+
+        nextDayKeyCheckTime = Time.unscaledTime + 1f;
+        RefreshDailyDealsIfNeeded(false);
+    }
+
+    private void OnDisable()
+    {
+        UnsubscribeConfirmationButtons();
+    }
+
+    private void OnDestroy()
+    {
+        UnsubscribeConfirmationButtons();
+    }
+
+    public void SetTimeProvider(IDailyDealsTimeProvider provider)
+    {
+        timeProvider = provider ?? new SystemDailyDealsTimeProvider();
+        currentDayKey = null;
+        RefreshDailyDealsIfNeeded(false);
+    }
+
+    public void SetStateStore(IDailyDealsStateStore store)
+    {
+        stateStore = store ?? new PlayerPrefsDailyDealsStateStore(dailyDealsStateKey);
+        dailyDealsState = null;
+        currentDayKey = null;
+        RefreshDailyDealsIfNeeded(false);
+    }
+
+    public void RefreshDailyDeals()
+    {
+        RefreshDailyDealsIfNeeded(false);
+        RenderDailyDeals();
+    }
+
+    [ContextMenu("Reset Daily Deal Purchases (Testing)")]
+    public void ResetDailyDealPurchasesForTesting()
+    {
+        RefreshDailyDealsIfNeeded(false);
+        if (dailyDealsState == null)
+        {
+            return;
+        }
+
+        dailyDealsState.purchasedItemIds = Array.Empty<string>();
+        SaveDailyDealsState();
+        CloseDailyDealConfirmation();
+        RenderDailyDeals();
+    }
+
+    public void OpenDailyDealConfirmation(DailyDealItemDefinition item)
+    {
+        if (item == null || !item.IsValid || IsPurchased(item.ItemId))
+        {
+            return;
+        }
+
+        pendingPurchase = item;
+
+        if (confirmUI == null)
+        {
+            Debug.LogWarning("[ShopManager] Confirm UI reference is missing.", this);
+            return;
+        }
+
+        confirmUI.SetActive(true);
+        confirmUI.transform.SetAsLastSibling();
+    }
+
+    public void CloseDailyDealConfirmation()
+    {
+        pendingPurchase = null;
+
+        if (confirmUI != null)
+        {
+            confirmUI.SetActive(false);
+        }
+    }
+
+    public void ConfirmDailyDealPurchase()
+    {
+        DailyDealItemDefinition item = pendingPurchase;
+        if (item == null)
+        {
+            CloseDailyDealConfirmation();
+            return;
+        }
+
+        if (!item.IsValid || IsPurchased(item.ItemId))
+        {
+            CloseDailyDealConfirmation();
+            return;
+        }
+
+        CacheReferences();
+
+        if (rewardGrantService == null)
+        {
+            Debug.LogWarning("[ShopManager] ResultRewardGrantService reference is missing.", this);
+            return;
+        }
+
+        RewardItemStack reward = item.CreateRewardStack();
+        if (!reward.IsValid)
+        {
+            Debug.LogWarning($"[ShopManager] Daily deal reward is invalid: {item.ItemId}", this);
+            return;
+        }
+
+        if (!TrySpendPayment(item))
+        {
+            Debug.Log($"[ShopManager] Not enough currency for daily deal: {item.ItemId}", this);
+            return;
+        }
+
+        rewardGrantService.Grant(new[] { reward });
+        MarkPurchased(item.ItemId);
+        SaveDailyDealsState();
+
+        CloseDailyDealConfirmation();
+        RenderDailyDeals();
+        ShowPurchaseResult(reward);
+    }
+
+    private void RefreshDailyDealsIfNeeded(bool _)
+    {
+        if (dailydealsDefinition == null)
+        {
+            return;
+        }
+
+        if (timeProvider == null)
+        {
+            timeProvider = new SystemDailyDealsTimeProvider();
+        }
+
+        if (stateStore == null)
+        {
+            stateStore = new PlayerPrefsDailyDealsStateStore(dailyDealsStateKey);
+        }
+
+        if (dailyDealsState == null)
+        {
+            dailyDealsState = stateStore.Load();
+        }
+
+        string dayKey = DailyDealsCalendar.GetDayKey(timeProvider.UtcNow);
+        bool shouldCreateNewState = dailyDealsState == null
+            || !string.Equals(dailyDealsState.dayKey, dayKey, StringComparison.Ordinal)
+            || !dailydealsDefinition.AreRandomItemIdsValid(dailyDealsState.randomItemIds);
+        bool shouldRender = string.IsNullOrEmpty(currentDayKey)
+            || !string.Equals(currentDayKey, dayKey, StringComparison.Ordinal);
+
+        if (shouldCreateNewState)
+        {
+            dailyDealsState = CreateNewState(dayKey);
+            stateStore.Save(dailyDealsState);
+            shouldRender = true;
+
+            if (!string.IsNullOrEmpty(currentDayKey) && !string.Equals(currentDayKey, dayKey, StringComparison.Ordinal))
+            {
+                CloseDailyDealConfirmation();
+            }
+        }
+
+        currentDayKey = dayKey;
+        if (shouldRender)
+        {
+            RenderDailyDeals();
+        }
+    }
+
+    private DailyDealsStateData CreateNewState(string dayKey)
+    {
+        int seed = Guid.NewGuid().GetHashCode();
+        List<DailyDealItemDefinition> randomItems = dailydealsDefinition.SelectRandomItems(seed);
+        string[] randomItemIds = new string[randomItems.Count];
+
+        for (int i = 0; i < randomItems.Count; i++)
+        {
+            randomItemIds[i] = randomItems[i].ItemId;
+        }
+
+        if (randomItems.Count != DailydealsDefinition.RandomItemCount)
+        {
+            Debug.LogWarning(
+                $"[ShopManager] Daily Deals random pool has only {randomItems.Count} valid unique item(s). " +
+                $"{DailydealsDefinition.RandomItemCount} item(s) are required.",
+                this);
+        }
+
+        return new DailyDealsStateData
+        {
+            schemaVersion = 1,
+            dayKey = dayKey,
+            randomSeed = seed,
+            randomItemIds = randomItemIds,
+            purchasedItemIds = new string[0]
+        };
+    }
+
+    private void RenderDailyDeals()
+    {
+        if (dailydealsDefinition == null || dailydeals == null || dailyDealsState == null)
+        {
+            SetGeneratedDailyDealsActive(false);
+            return;
+        }
+
+        for (int i = 0; i < DailydealsDefinition.GuaranteedItemCount; i++)
+        {
+            DailyDealItemDefinition item = dailydealsDefinition.GetGuaranteedItem(i);
+            Transform parent = GetParent(guaranteedItemParents, i);
+            BindOrSpawnDailyDeal(item, parent, i);
+        }
+
+        int randomItemIdCount = dailyDealsState.randomItemIds?.Length ?? 0;
+        for (int i = 0; i < DailydealsDefinition.RandomItemCount; i++)
+        {
+            DailyDealItemDefinition item = null;
+            if (i < randomItemIdCount)
+            {
+                dailydealsDefinition.TryGetItem(dailyDealsState.randomItemIds[i], out item);
+            }
+
+            Transform parent = GetParent(randomItemParents, i);
+            BindOrSpawnDailyDeal(item, parent, i);
+        }
+    }
+
+    private void BindOrSpawnDailyDeal(DailyDealItemDefinition item, Transform parent, int slotIndex)
+    {
+        Dailydeals existingCard = FindExistingDailyDealCard(parent, slotIndex);
+        if (existingCard != null)
+        {
+            existingCard.gameObject.SetActive(item != null && item.IsValid);
+            if (item != null && item.IsValid)
+            {
+                existingCard.Bind(
+                    item,
+                    this,
+                    IsPurchased(item.ItemId),
+                    dailydealsDefinition.RankColorPalette,
+                    dailydealsDefinition.GetPriceIcon(item.PaymentType));
+            }
+
+            return;
+        }
+
+        if (item == null || !item.IsValid)
+        {
+            return;
+        }
+
+        if (parent == null)
+        {
+            Debug.LogWarning($"[ShopManager] Daily deal parent is missing for item: {item.ItemId}", this);
+            return;
+        }
+
+        Dailydeals card = Instantiate(dailydeals, parent, false);
+        card.Bind(
+            item,
+            this,
+            IsPurchased(item.ItemId),
+            dailydealsDefinition.RankColorPalette,
+            dailydealsDefinition.GetPriceIcon(item.PaymentType));
+        spawnedDailyDeals.Add(card);
+    }
+
+    private static Dailydeals FindExistingDailyDealCard(Transform parent, int slotIndex)
+    {
+        if (parent == null)
+        {
+            return null;
+        }
+
+        Dailydeals directCard = parent.GetComponent<Dailydeals>();
+        if (directCard != null)
+        {
+            return directCard;
+        }
+
+        int cardIndex = 0;
+        for (int i = 0; i < parent.childCount; i++)
+        {
+            Dailydeals childCard = parent.GetChild(i).GetComponent<Dailydeals>();
+            if (childCard == null)
+            {
+                continue;
+            }
+
+            if (cardIndex == slotIndex)
+            {
+                return childCard;
+            }
+
+            cardIndex++;
+        }
+
+        return null;
+    }
+
+    private void SetGeneratedDailyDealsActive(bool isActive)
+    {
+        for (int i = spawnedDailyDeals.Count - 1; i >= 0; i--)
+        {
+            Dailydeals card = spawnedDailyDeals[i];
+            if (card == null)
+            {
+                spawnedDailyDeals.RemoveAt(i);
+                continue;
+            }
+
+            card.gameObject.SetActive(isActive);
+        }
+    }
+
+    private void ShowPurchaseResult(RewardItemStack reward)
+    {
+        if (rewardPageColorSet != null)
+        {
+            rewardPageColorSet.ApplyNormal();
+            rewardPageColorSet.gameObject.SetActive(true);
+        }
+
+        ClearRewardFrames();
+
+        if (itemFrameData == null)
+        {
+            Debug.LogWarning("[ShopManager] ItemFrameData prefab reference is missing.", this);
+            return;
+        }
+
+        Transform parent = GetRewardItemFrameRoot();
+        if (parent == null)
+        {
+            Debug.LogWarning("[ShopManager] Reward item frame root reference is missing.", this);
+            return;
+        }
+
+        ItemFrameData frame = Instantiate(itemFrameData, parent, false);
+        if (itemRewardPopup != null)
+        {
+            frame.SetItemRewardPopup(itemRewardPopup);
+        }
+
+        frame.Bind(reward);
+        frame.gameObject.SetActive(true);
+        frame.PlayShowAnimation(itemFrameShowTrigger, true);
+        spawnedRewardFrames.Add(frame);
+    }
+
+    private void ClearRewardFrames()
+    {
+        for (int i = spawnedRewardFrames.Count - 1; i >= 0; i--)
+        {
+            ItemFrameData frame = spawnedRewardFrames[i];
+            if (frame != null)
+            {
+                Destroy(frame.gameObject);
+            }
+        }
+
+        spawnedRewardFrames.Clear();
+    }
+
+    private Transform GetRewardItemFrameRoot()
+    {
+        if (rewardItemFrameRoot != null)
+        {
+            return rewardItemFrameRoot;
+        }
+
+        if (rewardPageColorSet == null)
+        {
+            return null;
+        }
+
+        ItemFrameData existingFrame = rewardPageColorSet.GetComponentInChildren<ItemFrameData>(true);
+        if (existingFrame != null)
+        {
+            rewardItemFrameRoot = existingFrame.transform.parent;
+            return rewardItemFrameRoot;
+        }
+
+        return rewardPageColorSet.transform;
+    }
+
+    private bool TrySpendPayment(DailyDealItemDefinition item)
+    {
+        if (item == null || item.IsFree)
+        {
+            return true;
+        }
+
+        if (currencyManager == null)
+        {
+            Debug.LogWarning("[ShopManager] CurrencyManager reference is missing.", this);
+            return false;
+        }
+
+        switch (item.PaymentType)
+        {
+            case DailyDealPaymentType.Gem:
+                return currencyManager.TrySpendGem(item.Price);
+            case DailyDealPaymentType.Gold:
+                return currencyManager.TrySpendGold(item.Price);
+            default:
+                return true;
+        }
+    }
+
+    private bool IsPurchased(string itemId)
+    {
+        if (dailyDealsState?.purchasedItemIds == null || string.IsNullOrWhiteSpace(itemId))
+        {
+            return false;
+        }
+
+        for (int i = 0; i < dailyDealsState.purchasedItemIds.Length; i++)
+        {
+            if (string.Equals(dailyDealsState.purchasedItemIds[i], itemId, StringComparison.Ordinal))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private void MarkPurchased(string itemId)
+    {
+        if (string.IsNullOrWhiteSpace(itemId) || IsPurchased(itemId))
+        {
+            return;
+        }
+
+        List<string> purchasedItems = dailyDealsState?.purchasedItemIds != null
+            ? new List<string>(dailyDealsState.purchasedItemIds)
+            : new List<string>();
+        purchasedItems.Add(itemId);
+        dailyDealsState.purchasedItemIds = purchasedItems.ToArray();
+    }
+
+    private void SaveDailyDealsState()
+    {
+        stateStore?.Save(dailyDealsState);
+        gameDataSaveManager?.SaveAll();
+    }
+
+    private void SubscribeConfirmationButtons()
+    {
+        if (confirmUI_Close != null)
+        {
+            confirmUI_Close.onClick.RemoveListener(CloseDailyDealConfirmation);
+            confirmUI_Close.onClick.AddListener(CloseDailyDealConfirmation);
+        }
+
+        if (confirmUI_Confirm != null)
+        {
+            confirmUI_Confirm.onClick.RemoveListener(ConfirmDailyDealPurchase);
+            confirmUI_Confirm.onClick.AddListener(ConfirmDailyDealPurchase);
+        }
+    }
+
+    private void UnsubscribeConfirmationButtons()
+    {
+        if (confirmUI_Close != null)
+        {
+            confirmUI_Close.onClick.RemoveListener(CloseDailyDealConfirmation);
+        }
+
+        if (confirmUI_Confirm != null)
+        {
+            confirmUI_Confirm.onClick.RemoveListener(ConfirmDailyDealPurchase);
+        }
+    }
+
+    private void CacheReferences()
+    {
+        if (currencyManager == null)
+        {
+            currencyManager = FindFirstObjectByType<CurrencyManager>();
+        }
+
+        if (rewardGrantService == null)
+        {
+            rewardGrantService = FindFirstObjectByType<ResultRewardGrantService>();
+        }
+
+        if (gameDataSaveManager == null)
+        {
+            gameDataSaveManager = FindFirstObjectByType<GameDataSaveManager>();
+        }
+
+        if (rewardPageColorSet == null)
+        {
+            rewardPageColorSet = FindFirstObjectByType<RewardPageColorSet>(FindObjectsInactive.Include);
+        }
+
+        if (itemRewardPopup == null)
+        {
+            itemRewardPopup = FindFirstObjectByType<ItemReward_Popup>(FindObjectsInactive.Include);
+        }
+    }
+
+    private static Transform GetParent(Transform[] parents, int index)
+    {
+        return parents != null && index >= 0 && index < parents.Length
+            ? parents[index]
+            : null;
+    }
+}

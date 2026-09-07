@@ -6,7 +6,7 @@ public class Home_HeroIdleAnim : MonoBehaviour
     public SkeletonAnimation[] skeletonAnimations;
     [SerializeField] private HeroManager heroManager;
     [SerializeField] private HeroHomeController heroHomeController;
-
+    public GameObject skeletionRoot;
     private void Awake()
     {
         CacheReferences();
