@@ -17,8 +17,8 @@ MonoBehaviour:
   itemName: DAILY Dungeon key
   description: Key used to enter the Daily Dungeon.
   localizedName:
-    tableKey: 
-    key: 
+    tableKey: Reward
+    key: reward.dungeon_key.name
     arguments: []
   localizedDescription:
     tableKey: 

@@ -21,7 +21,6 @@ public sealed class DailyDealItemDefinition
 
     [Header("Visual")]
     [SerializeField] private Vector2 itemIconScale = Vector2.one;
-    [SerializeField] private HeroData.Rank visualRank = HeroData.Rank.Normal;
 
     [Header("Purchase")]
     [SerializeField] private DailyDealPaymentType paymentType = DailyDealPaymentType.Gem;
@@ -38,7 +37,6 @@ public sealed class DailyDealItemDefinition
     public RewardItemData RewardItem => rewardItem;
     public int RewardCount => Mathf.Max(1, rewardCount);
     public Vector2 ItemIconScale => itemIconScale;
-    public HeroData.Rank VisualRank => visualRank;
     public DailyDealPaymentType PaymentType => paymentType;
     public int Price => paymentType == DailyDealPaymentType.Free ? 0 : Mathf.Max(0, price);
     public int Weight => Mathf.Max(1, weight);
@@ -131,7 +129,7 @@ public sealed class DailydealsDefinition : ScriptableObject
     [SerializeField] private DailyDealItemDefinition[] randomItems = new DailyDealItemDefinition[0];
 
     [Header("Visual")]
-    [SerializeField] private HeroRankColorPalette rankColorPalette;
+    [SerializeField] private DailyDealsColorPalette colorPalette;
 
     [Header("Payment Icons")]
     [SerializeField] private Sprite gemPriceIcon;
@@ -139,7 +137,7 @@ public sealed class DailydealsDefinition : ScriptableObject
 
     public IReadOnlyList<DailyDealItemDefinition> GuaranteedItems => guaranteedItems;
     public IReadOnlyList<DailyDealItemDefinition> RandomItems => randomItems;
-    public HeroRankColorPalette RankColorPalette => rankColorPalette;
+    public DailyDealsColorPalette ColorPalette => colorPalette;
 
     public Sprite GetPriceIcon(DailyDealPaymentType paymentType)
     {

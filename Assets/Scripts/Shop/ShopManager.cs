@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -28,7 +29,8 @@ public class ShopManager : MonoBehaviour
     [SerializeField] private CurrencyManager currencyManager;
     [SerializeField] private ResultRewardGrantService rewardGrantService;
     [SerializeField] private GameDataSaveManager gameDataSaveManager;
-
+    [SerializeField] private LocalizedFontManager localizedFontManager;
+    public TMP_Text time;
     private readonly List<Dailydeals> spawnedDailyDeals = new();
     private readonly List<ItemFrameData> spawnedRewardFrames = new();
 
@@ -47,6 +49,7 @@ public class ShopManager : MonoBehaviour
         timeProvider = new SystemDailyDealsTimeProvider();
         stateStore = new PlayerPrefsDailyDealsStateStore(dailyDealsStateKey);
         CacheReferences();
+        RefreshDailyDealsResetTime();
     }
 
     private void OnEnable()
@@ -54,6 +57,7 @@ public class ShopManager : MonoBehaviour
         CacheReferences();
         SubscribeConfirmationButtons();
         RefreshDailyDealsIfNeeded(false);
+        RefreshDailyDealsResetTime();
     }
 
     private void Start()
@@ -73,6 +77,7 @@ public class ShopManager : MonoBehaviour
 
         nextDayKeyCheckTime = Time.unscaledTime + 1f;
         RefreshDailyDealsIfNeeded(false);
+        RefreshDailyDealsResetTime();
     }
 
     private void OnDisable()
@@ -90,6 +95,7 @@ public class ShopManager : MonoBehaviour
         timeProvider = provider ?? new SystemDailyDealsTimeProvider();
         currentDayKey = null;
         RefreshDailyDealsIfNeeded(false);
+        RefreshDailyDealsResetTime();
     }
 
     public void SetStateStore(IDailyDealsStateStore store)
@@ -98,12 +104,14 @@ public class ShopManager : MonoBehaviour
         dailyDealsState = null;
         currentDayKey = null;
         RefreshDailyDealsIfNeeded(false);
+        RefreshDailyDealsResetTime();
     }
 
     public void RefreshDailyDeals()
     {
         RefreshDailyDealsIfNeeded(false);
         RenderDailyDeals();
+        RefreshDailyDealsResetTime();
     }
 
     [ContextMenu("Reset Daily Deal Purchases (Testing)")]
@@ -243,6 +251,27 @@ public class ShopManager : MonoBehaviour
         }
     }
 
+    private void RefreshDailyDealsResetTime()
+    {
+        if (time == null)
+        {
+            return;
+        }
+
+        if (timeProvider == null)
+        {
+            timeProvider = new SystemDailyDealsTimeProvider();
+        }
+
+        TimeSpan remaining = DailyDealsCalendar.GetTimeUntilNextReset(timeProvider.UtcNow);
+        int totalSeconds = Math.Max(0, (int)remaining.TotalSeconds);
+        int hours = totalSeconds / 3600;
+        int minutes = totalSeconds % 3600 / 60;
+        int seconds = totalSeconds % 60;
+
+        time.text = $"{hours}h {minutes}m {seconds}s";
+    }
+
     private DailyDealsStateData CreateNewState(string dayKey)
     {
         int seed = Guid.NewGuid().GetHashCode();
@@ -313,8 +342,9 @@ public class ShopManager : MonoBehaviour
                     item,
                     this,
                     IsPurchased(item.ItemId),
-                    dailydealsDefinition.RankColorPalette,
+                    dailydealsDefinition.ColorPalette,
                     dailydealsDefinition.GetPriceIcon(item.PaymentType));
+                ApplyLocalizedFonts(existingCard);
             }
 
             return;
@@ -336,8 +366,9 @@ public class ShopManager : MonoBehaviour
             item,
             this,
             IsPurchased(item.ItemId),
-            dailydealsDefinition.RankColorPalette,
+            dailydealsDefinition.ColorPalette,
             dailydealsDefinition.GetPriceIcon(item.PaymentType));
+        ApplyLocalizedFonts(card);
         spawnedDailyDeals.Add(card);
     }
 
@@ -386,6 +417,14 @@ public class ShopManager : MonoBehaviour
             }
 
             card.gameObject.SetActive(isActive);
+        }
+    }
+
+    private void ApplyLocalizedFonts(Dailydeals card)
+    {
+        if (localizedFontManager != null && card != null)
+        {
+            localizedFontManager.ApplyFonts(card.transform);
         }
     }
 
@@ -575,6 +614,15 @@ public class ShopManager : MonoBehaviour
         if (itemRewardPopup == null)
         {
             itemRewardPopup = FindFirstObjectByType<ItemReward_Popup>(FindObjectsInactive.Include);
+        }
+
+        if (localizedFontManager == null)
+        {
+            localizedFontManager = GetComponentInParent<LocalizedFontManager>();
+            if (localizedFontManager == null)
+            {
+                localizedFontManager = FindFirstObjectByType<LocalizedFontManager>();
+            }
         }
     }
 

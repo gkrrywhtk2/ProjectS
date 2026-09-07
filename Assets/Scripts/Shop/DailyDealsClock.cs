@@ -24,4 +24,28 @@ public static class DailyDealsCalendar
     {
         return ToKoreanTime(utcNow).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
     }
+
+    /// <summary>
+    /// Returns the upcoming daily-deals reset moment: the next midnight in Korea Standard Time.
+    /// The input remains UTC so a future server-backed time provider can use the same API.
+    /// </summary>
+    public static DateTimeOffset GetNextResetTime(DateTimeOffset utcNow)
+    {
+        DateTimeOffset koreanNow = ToKoreanTime(utcNow);
+        DateTimeOffset todayMidnight = new DateTimeOffset(
+            koreanNow.Year,
+            koreanNow.Month,
+            koreanNow.Day,
+            0,
+            0,
+            0,
+            KoreanStandardTimeOffset);
+
+        return todayMidnight.AddDays(1);
+    }
+
+    public static TimeSpan GetTimeUntilNextReset(DateTimeOffset utcNow)
+    {
+        return GetNextResetTime(utcNow) - ToKoreanTime(utcNow);
+    }
 }

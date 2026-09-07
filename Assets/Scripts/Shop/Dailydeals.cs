@@ -2,6 +2,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
+using UnityEngine.Localization.Settings;
 
 public class Dailydeals : MonoBehaviour, IPointerClickHandler
 {
@@ -22,11 +23,22 @@ public class Dailydeals : MonoBehaviour, IPointerClickHandler
     public DailyDealItemDefinition Definition => definition;
     public bool IsPurchased => isPurchased;
 
+    private void OnEnable()
+    {
+        LocalizationSettings.SelectedLocaleChanged += HandleLocaleChanged;
+        RefreshItemName();
+    }
+
+    private void OnDisable()
+    {
+        LocalizationSettings.SelectedLocaleChanged -= HandleLocaleChanged;
+    }
+
     public void Bind(
         DailyDealItemDefinition item,
         ShopManager owner,
         bool purchased,
-        HeroRankColorPalette rankColorPalette,
+        DailyDealsColorPalette colorPalette,
         Sprite priceIconSprite)
     {
         definition = item;
@@ -49,12 +61,9 @@ public class Dailydeals : MonoBehaviour, IPointerClickHandler
             itemIcon.gameObject.SetActive(definition.DisplayIcon != null);
         }
 
-        ApplyRankColors(rankColorPalette);
+        ApplyPaymentColors(colorPalette);
 
-        if (itemName != null)
-        {
-            itemName.text = definition.DisplayName;
-        }
+        RefreshItemName();
 
         if (itemCount != null)
         {
@@ -70,11 +79,11 @@ public class Dailydeals : MonoBehaviour, IPointerClickHandler
         RefreshPurchaseState();
     }
 
-    private void ApplyRankColors(HeroRankColorPalette rankColorPalette)
+    private void ApplyPaymentColors(DailyDealsColorPalette colorPalette)
     {
         if (definition == null
-            || rankColorPalette == null
-            || !rankColorPalette.TryGetColors(definition.VisualRank, out Color bgColor, out Color innerBgColor))
+            || colorPalette == null
+            || !colorPalette.TryGetColorsForPayment(definition.PaymentType, out Color bgColor, out Color innerBgColor))
         {
             return;
         }
@@ -87,6 +96,19 @@ public class Dailydeals : MonoBehaviour, IPointerClickHandler
         if (innerBg != null)
         {
             innerBg.color = innerBgColor;
+        }
+    }
+
+    private void HandleLocaleChanged(UnityEngine.Localization.Locale _)
+    {
+        RefreshItemName();
+    }
+
+    private void RefreshItemName()
+    {
+        if (itemName != null)
+        {
+            itemName.text = definition != null ? definition.DisplayName : string.Empty;
         }
     }
 
