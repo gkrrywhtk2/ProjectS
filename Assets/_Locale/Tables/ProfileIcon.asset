@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5be51871efa6c3e4eae1703925c8f5ac, type: 3}
+  m_Name: ProfileIcon
+  m_EditorClassIdentifier: Unity.Localization.Editor::UnityEditor.Localization.StringTableCollection
+  m_SharedTableData: {fileID: 11400000, guid: 17fbdd0c04bc4b498110d8419af0385f, type: 2}
+  m_Tables:
+  - {fileID: 11400000, guid: e60d587cd59e4007bc43ebda518a9b80, type: 2}
+  - {fileID: 11400000, guid: 266bd735709648f485ed8b671e0d50af, type: 2}
+  - {fileID: 11400000, guid: 4d5e97d0071840d2bf5c01768b101335, type: 2}
+  m_Extensions: []
+  m_Group: String Table
+  references:
+    version: 2
+    RefIds: []

@@ -1,11 +1,14 @@
 using System;
+using System.Collections.Generic;
 
 [Serializable]
 public class UserProfileData
 {
-    public int schemaVersion = 1;
+    public int schemaVersion = 2;
     public string uid;
     public string userName = "Player";
     public int level = 1;
     public int exp;
+    public string equippedProfileIconId;
+    public List<string> unlockedProfileIconIds = new();
 }

@@ -36,6 +36,28 @@ public class CPManager : MonoBehaviour
         return GetCombatPower(heroData).TotalPower;
     }
 
+    public int GetHighestCombatPowerValue()
+    {
+        CacheReferences();
+
+        int highestCombatPower = 0;
+        HeroData[] heroDataCollection = heroManager != null ? heroManager.HeroDataSO : null;
+        if (heroDataCollection == null)
+        {
+            return highestCombatPower;
+        }
+
+        foreach (HeroData heroData in heroDataCollection)
+        {
+            if (heroData != null)
+            {
+                highestCombatPower = Mathf.Max(highestCombatPower, GetCombatPowerValue(heroData));
+            }
+        }
+
+        return highestCombatPower;
+    }
+
     public void SetFormulaSettings(HeroCombatPowerFormulaSettings formulaSettings)
     {
         if (formulaSettings == null)

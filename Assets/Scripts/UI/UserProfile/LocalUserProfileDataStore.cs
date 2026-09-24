@@ -1,11 +1,12 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
 public class LocalUserProfileDataStore : IUserProfileDataStore
 {
     const string FileName = "user_profile.json";
-    const int CurrentSchemaVersion = 1;
+    const int CurrentSchemaVersion = 2;
     const string DefaultUserName = "Player";
 
     public string FilePath => Path.Combine(GetSaveDirectoryPath(), FileName);
@@ -70,7 +71,27 @@ public class LocalUserProfileDataStore : IUserProfileDataStore
 
         data.level = Mathf.Max(1, data.level);
         data.exp = Mathf.Max(0, data.exp);
+        NormalizeProfileIcons(data);
         return data;
+    }
+
+    static void NormalizeProfileIcons(UserProfileData data)
+    {
+        data.equippedProfileIconId = data.equippedProfileIconId?.Trim() ?? string.Empty;
+        data.unlockedProfileIconIds ??= new List<string>();
+
+        HashSet<string> uniqueIconIds = new(StringComparer.Ordinal);
+        for (int index = data.unlockedProfileIconIds.Count - 1; index >= 0; index--)
+        {
+            string iconId = data.unlockedProfileIconIds[index]?.Trim();
+            if (string.IsNullOrEmpty(iconId) || !uniqueIconIds.Add(iconId))
+            {
+                data.unlockedProfileIconIds.RemoveAt(index);
+                continue;
+            }
+
+            data.unlockedProfileIconIds[index] = iconId;
+        }
     }
 
     static UserProfileData CreateDefaultData()
@@ -81,7 +102,9 @@ public class LocalUserProfileDataStore : IUserProfileDataStore
             uid = CreateTemporaryUid(),
             userName = DefaultUserName,
             level = 1,
-            exp = 0
+            exp = 0,
+            equippedProfileIconId = string.Empty,
+            unlockedProfileIconIds = new List<string>()
         };
     }
 

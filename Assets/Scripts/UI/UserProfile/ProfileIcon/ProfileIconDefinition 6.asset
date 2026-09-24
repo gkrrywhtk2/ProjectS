@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9782b90c36d416f97e0ce9a84cae84c, type: 3}
+  m_Name: ProfileIconDefinition 6
+  m_EditorClassIdentifier: Assembly-CSharp::ProfileIconDefinitionSO
+  iconId: 6
+  displayOrder: 6
+  isDefaultIcon: 0
+  mainColor: {fileID: 21300000, guid: 697e7b9f430524d66816a45f59d03581, type: 3}
+  mainColorTint: {r: 0.6, g: 0.8901961, b: 0.9764706, a: 1}
+  mainIcon: {fileID: 21300000, guid: e2b68560eaef34e189eb63dbf6b199bc, type: 3}
+  mainIconTint: {r: 1, g: 1, b: 1, a: 1}
+  border: {fileID: 21300000, guid: 409f39c09b66b436eb3ab140072377e7, type: 3}
+  borderTint: {r: 0, g: 0, b: 0, a: 1}
+  unlockType: 1
+  requiredLevel: 1
+  unlockDescription:
+    tableKey: ProfileIcon
+    key: profile_icon.unlock.player_level
+    arguments: []

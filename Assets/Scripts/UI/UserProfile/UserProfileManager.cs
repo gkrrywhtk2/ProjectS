@@ -7,6 +7,7 @@ public class UserProfileManager : MonoBehaviour
     public GameObject userProfileRoot;
     const string DefaultExpTableResourcePath = "UserLevelExpTable";
     const int DefaultRequiredExp = 100;
+    const string DefaultProfileIconId = "0";
 
     [SerializeField] private TextAsset userLevelExpTableCsv;
     [SerializeField, Min(1)] private int fallbackRequiredExp = DefaultRequiredExp;
@@ -26,6 +27,7 @@ public class UserProfileManager : MonoBehaviour
     public int Exp => EnsureLoaded().exp;
     public string UserName => EnsureLoaded().userName;
     public string Uid => EnsureLoaded().uid;
+    public string EquippedProfileIconId => EnsureLoaded().equippedProfileIconId;
     public int RequiredExpForCurrentLevel => GetRequiredExpForLevel(Level);
     public float ExpProgress01 => RequiredExpForCurrentLevel > 0
         ? Mathf.Clamp01((float)Exp / RequiredExpForCurrentLevel)
@@ -34,6 +36,7 @@ public class UserProfileManager : MonoBehaviour
     void Awake()
     {
         EnsureLoaded();
+        InitializeProfileIconState();
     }
 
     public void OpenUserProfile()
@@ -104,6 +107,7 @@ public class UserProfileManager : MonoBehaviour
 
         data.userName = normalizedName;
         MarkDirty();
+        Save();
         NotifyProfileChanged();
     }
 
@@ -132,6 +136,140 @@ public class UserProfileManager : MonoBehaviour
         NormalizeProfileLevelExp(data);
         MarkDirty();
         NotifyProfileChanged();
+    }
+
+    public bool IsProfileIconUnlocked(string iconId)
+    {
+        if (string.IsNullOrWhiteSpace(iconId))
+        {
+            return false;
+        }
+
+        List<string> unlockedIconIds = EnsureLoaded().unlockedProfileIconIds;
+        return unlockedIconIds != null && unlockedIconIds.Contains(iconId);
+    }
+
+    public bool UnlockProfileIcon(string iconId)
+    {
+        if (string.IsNullOrWhiteSpace(iconId) || IsProfileIconUnlocked(iconId))
+        {
+            return false;
+        }
+
+        UserProfileData data = EnsureLoaded();
+        data.unlockedProfileIconIds ??= new List<string>();
+        data.unlockedProfileIconIds.Add(iconId);
+        SaveProfileIconChanges();
+        return true;
+    }
+
+    public bool EquipProfileIcon(string iconId)
+    {
+        if (!IsProfileIconUnlocked(iconId))
+        {
+            return false;
+        }
+
+        UserProfileData data = EnsureLoaded();
+        if (string.Equals(data.equippedProfileIconId, iconId, StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        data.equippedProfileIconId = iconId;
+        SaveProfileIconChanges();
+        return true;
+    }
+
+    public void EnsureProfileIconState(IEnumerable<ProfileIconDefinitionSO> definitions)
+    {
+        if (definitions == null)
+        {
+            return;
+        }
+
+        UserProfileData data = EnsureLoaded();
+        data.unlockedProfileIconIds ??= new List<string>();
+
+        HashSet<string> validIconIds = new(StringComparer.Ordinal);
+        ProfileIconDefinitionSO firstDefinition = null;
+        ProfileIconDefinitionSO zeroIdDefinition = null;
+        ProfileIconDefinitionSO defaultDefinition = null;
+        bool changed = false;
+
+        foreach (ProfileIconDefinitionSO definition in definitions)
+        {
+            if (definition == null || string.IsNullOrWhiteSpace(definition.IconId))
+            {
+                continue;
+            }
+
+            if (!validIconIds.Add(definition.IconId))
+            {
+                Debug.LogWarning($"[UserProfileManager] Duplicate profile icon ID: {definition.IconId}", definition);
+                continue;
+            }
+
+            firstDefinition ??= definition;
+            if (string.Equals(definition.IconId, DefaultProfileIconId, StringComparison.Ordinal))
+            {
+                zeroIdDefinition = definition;
+            }
+
+            if (definition.IsDefaultIcon && defaultDefinition == null)
+            {
+                defaultDefinition = definition;
+            }
+
+            if (IsProfileIconUnlockConditionMet(definition, data)
+                && !data.unlockedProfileIconIds.Contains(definition.IconId))
+            {
+                data.unlockedProfileIconIds.Add(definition.IconId);
+                changed = true;
+            }
+        }
+
+        defaultDefinition = zeroIdDefinition ?? defaultDefinition ?? firstDefinition;
+        if (defaultDefinition == null)
+        {
+            return;
+        }
+
+        if (!data.unlockedProfileIconIds.Contains(defaultDefinition.IconId))
+        {
+            data.unlockedProfileIconIds.Add(defaultDefinition.IconId);
+            changed = true;
+        }
+
+        bool equippedIconIsValid = !string.IsNullOrWhiteSpace(data.equippedProfileIconId)
+            && validIconIds.Contains(data.equippedProfileIconId)
+            && data.unlockedProfileIconIds.Contains(data.equippedProfileIconId);
+        if (!equippedIconIsValid)
+        {
+            data.equippedProfileIconId = defaultDefinition.IconId;
+            changed = true;
+        }
+
+        if (changed)
+        {
+            SaveProfileIconChanges();
+        }
+    }
+
+    static bool IsProfileIconUnlockConditionMet(
+        ProfileIconDefinitionSO definition,
+        UserProfileData profileData)
+    {
+        if (definition == null || profileData == null)
+        {
+            return false;
+        }
+
+        return definition.UnlockType switch
+        {
+            ProfileIconUnlockType.PlayerLevel => profileData.level >= definition.RequiredLevel,
+            _ => false
+        };
     }
 
     public int GetRequiredExpForLevel(int level)
@@ -187,6 +325,12 @@ public class UserProfileManager : MonoBehaviour
     void EnsureDataStore()
     {
         dataStore ??= new LocalUserProfileDataStore();
+    }
+
+    void InitializeProfileIconState()
+    {
+        ProfileIcon profileIcon = FindFirstObjectByType<ProfileIcon>(FindObjectsInactive.Include);
+        profileIcon?.EnsureProfileIconData();
     }
 
     void EnsureExpTableLoaded()
@@ -247,6 +391,13 @@ public class UserProfileManager : MonoBehaviour
     void MarkDirty()
     {
         hasUnsavedChanges = true;
+    }
+
+    void SaveProfileIconChanges()
+    {
+        MarkDirty();
+        Save();
+        NotifyProfileChanged();
     }
 
     void NotifyProfileChanged()

@@ -8,6 +8,7 @@ public class UserProfileUI : MonoBehaviour
    [SerializeField] private CPManager cpManager;
    [SerializeField] private HeroManager heroManager;
    [SerializeField] private StageProgressManager stageProgressManager;
+   [SerializeField] private ProfileIcon profileIconSelector;
    [SerializeField, Min(1)] private int dailyDungeonStageNumberStart = 100;
 
    public UserIcon userIcon;
@@ -19,6 +20,9 @@ public class UserProfileUI : MonoBehaviour
    public TMP_Text bestCombatPower;
    public TMP_Text bestStage;
 
+   Button nameEditButton;
+   UserProfileNameEditPopup nameEditPopup;
+
    private void Awake()
    {
       CacheReferences();
@@ -27,13 +31,37 @@ public class UserProfileUI : MonoBehaviour
    private void OnEnable()
    {
       CacheReferences();
+      SubscribeNameEditButton();
       SubscribeEvents();
       Refresh();
    }
 
    private void OnDisable()
    {
+      UnsubscribeNameEditButton();
       UnsubscribeEvents();
+      CloseNameEditPopup();
+   }
+
+   /// <summary>
+   /// Opens the name editor shown by the profile's Edit button.
+   /// This is public so the button can also be wired directly from the Inspector.
+   /// </summary>
+   public void OpenNameEditPopup()
+   {
+      CacheReferences();
+      if (userProfileManager == null)
+      {
+         return;
+      }
+
+      if (nameEditPopup != null)
+      {
+         return;
+      }
+
+      TMP_FontAsset font = userName != null ? userName.font : null;
+      nameEditPopup = UserProfileNameEditPopup.Show(transform, userProfileManager, font, CloseNameEditPopup);
    }
 
    public void Refresh()
@@ -66,6 +94,23 @@ public class UserProfileUI : MonoBehaviour
       SetText(userLevel, $"Lv.{profileData.level}");
       SetText(userExp, $"{profileData.exp}/{requiredExp}");
       SetSlider(levelSlider, requiredExp > 0 ? Mathf.Clamp01((float)profileData.exp / requiredExp) : 0f);
+      RefreshProfileIcon(profileData);
+   }
+
+   void RefreshProfileIcon(UserProfileData profileData)
+   {
+      if (userIcon == null || profileIconSelector == null)
+      {
+         return;
+      }
+
+      ProfileIconDefinitionSO definition = profileData != null
+         ? profileIconSelector.GetDefinitionById(profileData.equippedProfileIconId)
+         : null;
+      definition ??= profileIconSelector.GetDefaultDefinition();
+
+      userIcon.SetDefinition(definition);
+      userIcon.SetState(true, false, false);
    }
 
    void RefreshBestCombatPower()
@@ -75,22 +120,9 @@ public class UserProfileUI : MonoBehaviour
          return;
       }
 
-      int highestCombatPower = 0;
-      HeroData[] heroDataCollection = heroManager != null ? heroManager.HeroDataSO : null;
-      if (cpManager != null && heroDataCollection != null)
-      {
-         foreach (HeroData heroData in heroDataCollection)
-         {
-            if (heroData == null)
-            {
-               continue;
-            }
-
-            highestCombatPower = Mathf.Max(highestCombatPower, cpManager.GetCombatPowerValue(heroData));
-         }
-      }
-
-      bestCombatPower.text = highestCombatPower.ToString();
+      bestCombatPower.text = cpManager != null
+         ? cpManager.GetHighestCombatPowerValue().ToString()
+         : "0";
    }
 
    void RefreshBestStage()
@@ -157,6 +189,41 @@ public class UserProfileUI : MonoBehaviour
       }
    }
 
+   void SubscribeNameEditButton()
+   {
+      if (nameEditButton == null && userName != null && userName.transform.parent != null)
+      {
+         nameEditButton = userName.transform.parent.GetComponentInChildren<Button>(true);
+      }
+
+      if (nameEditButton == null)
+      {
+         return;
+      }
+
+      nameEditButton.onClick.RemoveListener(OpenNameEditPopup);
+      nameEditButton.onClick.AddListener(OpenNameEditPopup);
+   }
+
+   void UnsubscribeNameEditButton()
+   {
+      if (nameEditButton != null)
+      {
+         nameEditButton.onClick.RemoveListener(OpenNameEditPopup);
+      }
+   }
+
+   void CloseNameEditPopup()
+   {
+      if (nameEditPopup == null)
+      {
+         return;
+      }
+
+      Destroy(nameEditPopup.gameObject);
+      nameEditPopup = null;
+   }
+
    void UnsubscribeEvents()
    {
       if (userProfileManager != null)
@@ -212,6 +279,11 @@ public class UserProfileUI : MonoBehaviour
       {
          GameObject managerObject = new(nameof(StageProgressManager));
          stageProgressManager = managerObject.AddComponent<StageProgressManager>();
+      }
+
+      if (profileIconSelector == null)
+      {
+         profileIconSelector = FindFirstObjectByType<ProfileIcon>(FindObjectsInactive.Include);
       }
    }
 
