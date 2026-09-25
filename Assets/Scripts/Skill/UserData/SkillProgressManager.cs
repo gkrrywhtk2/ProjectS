@@ -74,7 +74,13 @@ public class SkillProgressManager : MonoBehaviour
         int exp)
     {
         EnsureLoaded(skillDefinitions);
-        return progressService.TrySetProgress(skillDefinitions, skillId, isOwned, level, exp);
+        bool changed = progressService.TrySetProgress(skillDefinitions, skillId, isOwned, level, exp);
+        if (changed)
+        {
+            ProfileIconUnlockProgressNotifier.Notify(ProfileIconUnlockType.SkillLevel, skillId);
+        }
+
+        return changed;
     }
 
     public int UnlockAllSkills(IEnumerable<SkillDefinitionSO> skillDefinitions)
@@ -109,7 +115,13 @@ public class SkillProgressManager : MonoBehaviour
     public bool TryUpgrade(IEnumerable<SkillDefinitionSO> skillDefinitions, int skillId, int requiredExp, int maxLevel)
     {
         EnsureLoaded(skillDefinitions);
-        return progressService.TryUpgrade(skillDefinitions, skillId, requiredExp, maxLevel);
+        bool upgraded = progressService.TryUpgrade(skillDefinitions, skillId, requiredExp, maxLevel);
+        if (upgraded)
+        {
+            ProfileIconUnlockProgressNotifier.Notify(ProfileIconUnlockType.SkillLevel, skillId);
+        }
+
+        return upgraded;
     }
 
     public void ApplyUnlockedMilestoneEffects(

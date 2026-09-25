@@ -22,12 +22,44 @@ MonoBehaviour:
     m_Localized: Reach Level {0}
     m_Metadata:
       m_Items: []
+  - m_Id: 77000000000002
+    m_Localized: Reach Combat Power {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 77000000000003
+    m_Localized: Clear Stage {0}-{1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 77000000000004
+    m_Localized: Reach Disco Ball Level {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 77000000000005
+    m_Localized: Reach Shuriken Level {0}
+    m_Metadata:
+      m_Items: []
   - m_Id: 77000000000101
     m_Localized: Equip
     m_Metadata:
       m_Items: []
   - m_Id: 77000000000102
     m_Localized: Equipped
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397160255315968
+    m_Localized: Profile Icon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 403825516077056
+    m_Localized: Best Combat Power
+    m_Metadata:
+      m_Items: []
+  - m_Id: 403918029840384
+    m_Localized: Best Stage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 404417743413248
+    m_Localized: Profile
     m_Metadata:
       m_Items: []
   references:

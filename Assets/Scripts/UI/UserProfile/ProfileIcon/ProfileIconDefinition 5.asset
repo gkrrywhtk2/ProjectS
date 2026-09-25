@@ -21,9 +21,14 @@ MonoBehaviour:
   mainIconTint: {r: 1, g: 1, b: 1, a: 1}
   border: {fileID: 21300000, guid: 409f39c09b66b436eb3ab140072377e7, type: 3}
   borderTint: {r: 0, g: 0, b: 0, a: 1}
-  unlockType: 1
+  unlockType: 3
   requiredLevel: 1
+  requiredCombatPower: 1
+  requiredStageNumber: 1
+  requiredStageLevel: 9
+  requiredSkillId: 0
+  requiredSkillLevel: 1
   unlockDescription:
     tableKey: ProfileIcon
-    key: profile_icon.unlock.player_level
+    key: profile_icon.unlock.stage
     arguments: []

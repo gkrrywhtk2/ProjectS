@@ -107,6 +107,7 @@ public class CPManager : MonoBehaviour
     public void NotifyCombatPowerChanged()
     {
         CombatPowerChanged?.Invoke();
+        ProfileIconUnlockProgressNotifier.Notify(ProfileIconUnlockType.HighestCombatPower);
     }
 
     public void CacheReferences()

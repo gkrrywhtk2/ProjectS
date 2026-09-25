@@ -27,13 +27,14 @@ public class UserIcon : MonoBehaviour,
     public bool IsUnlocked { get; private set; }
     public bool IsEquipped { get; private set; }
     public bool IsSelected { get; private set; }
+    bool hasAppliedDefinition;
 
     public event Action<UserIcon> Clicked;
 
     void Awake()
     {
         CacheVisualReferences();
-        ApplyDefinition();
+        ApplyDefinitionIfNeeded();
     }
 
     public void ApplyDefinition()
@@ -41,13 +42,27 @@ public class UserIcon : MonoBehaviour,
         if (definition != null)
         {
             definition.ApplyTo(this);
+            hasAppliedDefinition = true;
         }
     }
 
     public void SetDefinition(ProfileIconDefinitionSO nextDefinition)
     {
+        if (definition == nextDefinition && hasAppliedDefinition)
+        {
+            return;
+        }
+
         definition = nextDefinition;
         ApplyDefinition();
+    }
+
+    void ApplyDefinitionIfNeeded()
+    {
+        if (!hasAppliedDefinition)
+        {
+            ApplyDefinition();
+        }
     }
 
     public void SetState(bool isUnlocked, bool isEquipped, bool isSelected)

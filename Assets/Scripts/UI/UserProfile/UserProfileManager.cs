@@ -18,6 +18,7 @@ public class UserProfileManager : MonoBehaviour
     bool isLoaded;
     bool hasLoadedExpTable;
     bool hasUnsavedChanges;
+    bool hasInitializedProfileIconState;
 
     public event Action<UserProfileData> ProfileChanged;
 
@@ -37,6 +38,16 @@ public class UserProfileManager : MonoBehaviour
     {
         EnsureLoaded();
         InitializeProfileIconState();
+    }
+
+    void OnEnable()
+    {
+        ProfileIconUnlockProgressNotifier.ProgressChanged += HandleProfileIconProgressChanged;
+    }
+
+    void OnDisable()
+    {
+        ProfileIconUnlockProgressNotifier.ProgressChanged -= HandleProfileIconProgressChanged;
     }
 
     public void OpenUserProfile()
@@ -85,6 +96,8 @@ public class UserProfileManager : MonoBehaviour
         NormalizeProfileLevelExp(cachedData);
         isLoaded = true;
         hasUnsavedChanges = false;
+        hasInitializedProfileIconState = false;
+        InitializeProfileIconState();
         NotifyProfileChanged();
         return cachedData;
     }
@@ -135,7 +148,10 @@ public class UserProfileManager : MonoBehaviour
         data.exp += amount;
         NormalizeProfileLevelExp(data);
         MarkDirty();
-        NotifyProfileChanged();
+        if (!EvaluateProfileIconUnlocks(ProfileIconUnlockType.PlayerLevel))
+        {
+            NotifyProfileChanged();
+        }
     }
 
     public bool IsProfileIconUnlocked(string iconId)
@@ -188,6 +204,7 @@ public class UserProfileManager : MonoBehaviour
             return;
         }
 
+        List<ProfileIconDefinitionSO> definitionSnapshot = new(definitions);
         UserProfileData data = EnsureLoaded();
         data.unlockedProfileIconIds ??= new List<string>();
 
@@ -195,9 +212,9 @@ public class UserProfileManager : MonoBehaviour
         ProfileIconDefinitionSO firstDefinition = null;
         ProfileIconDefinitionSO zeroIdDefinition = null;
         ProfileIconDefinitionSO defaultDefinition = null;
-        bool changed = false;
+        bool changed = SyncHighestCombatPower(data, ProfileIconUnlockType.HighestCombatPower);
 
-        foreach (ProfileIconDefinitionSO definition in definitions)
+        foreach (ProfileIconDefinitionSO definition in definitionSnapshot)
         {
             if (definition == null || string.IsNullOrWhiteSpace(definition.IconId))
             {
@@ -221,7 +238,8 @@ public class UserProfileManager : MonoBehaviour
                 defaultDefinition = definition;
             }
 
-            if (IsProfileIconUnlockConditionMet(definition, data)
+            if (!hasInitializedProfileIconState
+                && IsProfileIconUnlockConditionMet(definition, data)
                 && !data.unlockedProfileIconIds.Contains(definition.IconId))
             {
                 data.unlockedProfileIconIds.Add(definition.IconId);
@@ -250,13 +268,67 @@ public class UserProfileManager : MonoBehaviour
             changed = true;
         }
 
+        hasInitializedProfileIconState = true;
         if (changed)
         {
             SaveProfileIconChanges();
         }
     }
 
-    static bool IsProfileIconUnlockConditionMet(
+    public bool EvaluateProfileIconUnlocks(ProfileIconUnlockType unlockType, int changedSkillId = -1)
+    {
+        ProfileIcon profileIcon = FindFirstObjectByType<ProfileIcon>(FindObjectsInactive.Include);
+        return profileIcon != null
+            && profileIcon.EvaluateUnlockConditions(unlockType, changedSkillId);
+    }
+
+    public bool EvaluateProfileIconUnlocks(
+        IEnumerable<ProfileIconDefinitionSO> definitions,
+        ProfileIconUnlockType unlockType,
+        int changedSkillId = -1)
+    {
+        if (definitions == null)
+        {
+            return false;
+        }
+
+        List<ProfileIconDefinitionSO> definitionSnapshot = new(definitions);
+        if (!hasInitializedProfileIconState)
+        {
+            EnsureProfileIconState(definitionSnapshot);
+            return false;
+        }
+
+        UserProfileData data = EnsureLoaded();
+        data.unlockedProfileIconIds ??= new List<string>();
+        bool changed = SyncHighestCombatPower(data, unlockType);
+
+        foreach (ProfileIconDefinitionSO definition in definitionSnapshot)
+        {
+            if (definition == null
+                || definition.UnlockType != unlockType
+                || unlockType == ProfileIconUnlockType.SkillLevel
+                    && definition.RequiredSkillId != changedSkillId
+                || string.IsNullOrWhiteSpace(definition.IconId)
+                || data.unlockedProfileIconIds.Contains(definition.IconId)
+                || !IsProfileIconUnlockConditionMet(definition, data))
+            {
+                continue;
+            }
+
+            data.unlockedProfileIconIds.Add(definition.IconId);
+            changed = true;
+        }
+
+        if (changed)
+        {
+            SaveProfileIconChanges();
+        }
+
+        return changed;
+    }
+
+    bool IsProfileIconUnlockConditionMet(
         ProfileIconDefinitionSO definition,
         UserProfileData profileData)
     {
@@ -268,8 +340,67 @@ public class UserProfileManager : MonoBehaviour
         return definition.UnlockType switch
         {
             ProfileIconUnlockType.PlayerLevel => profileData.level >= definition.RequiredLevel,
+            ProfileIconUnlockType.HighestCombatPower => profileData.highestCombatPower >= definition.RequiredCombatPower,
+            ProfileIconUnlockType.HighestStage => HasReachedStage(definition),
+            ProfileIconUnlockType.SkillLevel => HasReachedSkillLevel(definition),
             _ => false
         };
+    }
+
+    bool SyncHighestCombatPower(UserProfileData data, ProfileIconUnlockType unlockType)
+    {
+        if (data == null || unlockType != ProfileIconUnlockType.HighestCombatPower)
+        {
+            return false;
+        }
+
+        CPManager cpManager = FindFirstObjectByType<CPManager>(FindObjectsInactive.Include);
+        int currentCombatPower = cpManager != null ? cpManager.GetHighestCombatPowerValue() : 0;
+        if (currentCombatPower <= data.highestCombatPower)
+        {
+            return false;
+        }
+
+        data.highestCombatPower = currentCombatPower;
+        return true;
+    }
+
+    bool HasReachedStage(ProfileIconDefinitionSO definition)
+    {
+        StageProgressManager stageProgressManager = FindFirstObjectByType<StageProgressManager>(FindObjectsInactive.Include);
+        return stageProgressManager != null
+            && stageProgressManager.HasReachedStage(
+                definition.RequiredStageNumber,
+                definition.RequiredStageLevel);
+    }
+
+    bool HasReachedSkillLevel(ProfileIconDefinitionSO definition)
+    {
+        SkillManager skillManager = FindFirstObjectByType<SkillManager>(FindObjectsInactive.Include);
+        SkillProgressManager skillProgressManager = FindFirstObjectByType<SkillProgressManager>(FindObjectsInactive.Include);
+        if (skillManager == null || skillProgressManager == null)
+        {
+            return false;
+        }
+
+        SkillProgressData progressData = skillProgressManager.GetProgress(
+            skillManager.GetSkillDefinitions(),
+            definition.RequiredSkillId);
+        return progressData != null
+            && progressData.isOwned
+            && progressData.level >= definition.RequiredSkillLevel;
+    }
+
+    void HandleProfileIconProgressChanged(ProfileIconUnlockType unlockType, int skillId)
+    {
+        EvaluateProfileIconUnlocks(unlockType, skillId);
+
+        // Permanent skill levels are part of combat-power calculation, so one
+        // skill-level event can also advance a combat-power icon condition.
+        if (unlockType == ProfileIconUnlockType.SkillLevel)
+        {
+            EvaluateProfileIconUnlocks(ProfileIconUnlockType.HighestCombatPower);
+        }
     }
 
     public int GetRequiredExpForLevel(int level)
@@ -330,6 +461,7 @@ public class UserProfileManager : MonoBehaviour
     void InitializeProfileIconState()
     {
         ProfileIcon profileIcon = FindFirstObjectByType<ProfileIcon>(FindObjectsInactive.Include);
+        profileIcon?.InitializeIconVisuals();
         profileIcon?.EnsureProfileIconData();
     }
 

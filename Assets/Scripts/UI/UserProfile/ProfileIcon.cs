@@ -19,6 +19,7 @@ public class ProfileIcon : MonoBehaviour
     [SerializeField] private RectTransform iconContent;
     public TMP_Text unlockDesc;
     public Button selectButton;
+    [SerializeField] private Color equippedButtonDisabledColor = new(0.42f, 0.42f, 0.42f, 1f);
 
     [Header("Open Animation")]
     [SerializeField, Range(0.1f, 1f)] private float startScale = 0.72f;
@@ -30,17 +31,18 @@ public class ProfileIcon : MonoBehaviour
     TMP_Text selectButtonLabel;
     Sequence openSequence;
     Vector3 originalScale;
+    bool hasInitializedIconVisuals;
 
     void Awake()
     {
         originalScale = transform.localScale;
         CacheReferences();
+        InitializeIconVisuals();
     }
 
     void OnEnable()
     {
         CacheReferences();
-        EnsureContentAutoSize();
         BindEvents();
         EnsureProfileIconData();
 
@@ -90,7 +92,6 @@ public class ProfileIcon : MonoBehaviour
                 }
 
                 ProfileIconDefinitionSO definition = GetDefinitionAt(index);
-                icon.SetDefinition(definition);
 
                 bool isUnlocked = definition != null
                     && userProfileManager != null
@@ -104,6 +105,31 @@ public class ProfileIcon : MonoBehaviour
         }
 
         RefreshSelectionPanel();
+    }
+
+    // Visual assets are stable for the lifetime of this scene. Set them once during
+    // startup so opening the popup only changes the current unlock/equip state.
+    public void InitializeIconVisuals()
+    {
+        if (hasInitializedIconVisuals)
+        {
+            return;
+        }
+
+        CacheReferences();
+        if (icons != null)
+        {
+            for (int index = 0; index < icons.Length; index++)
+            {
+                UserIcon icon = icons[index];
+                if (icon != null)
+                {
+                    icon.SetDefinition(GetDefinitionAt(index));
+                }
+            }
+        }
+
+        hasInitializedIconVisuals = true;
         RefreshContentLayout();
     }
 
@@ -161,6 +187,16 @@ public class ProfileIcon : MonoBehaviour
         userProfileManager?.EnsureProfileIconState(EnumerateDefinitions());
     }
 
+    public bool EvaluateUnlockConditions(ProfileIconUnlockType unlockType, int changedSkillId = -1)
+    {
+        CacheReferences();
+        return userProfileManager != null
+            && userProfileManager.EvaluateProfileIconUnlocks(
+                EnumerateDefinitions(),
+                unlockType,
+                changedSkillId);
+    }
+
     void HandleIconClicked(UserIcon icon)
     {
         if (icon == null || icon.Definition == null)
@@ -211,7 +247,12 @@ public class ProfileIcon : MonoBehaviour
 
         if (selectButton != null)
         {
-            selectButton.interactable = isUnlocked;
+            selectButton.gameObject.SetActive(hasSelection && isUnlocked);
+
+            ColorBlock buttonColors = selectButton.colors;
+            buttonColors.disabledColor = equippedButtonDisabledColor;
+            selectButton.colors = buttonColors;
+            selectButton.interactable = isUnlocked && !isEquipped;
         }
 
         if (selectButtonLabel != null)

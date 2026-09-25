@@ -116,6 +116,7 @@ public class StageProgressManager : MonoBehaviour
     public void RecordStageClear(int stageNumber, int stageLevel, float currentHealth, float maxHealth)
     {
         StageLevelProgressData stageProgress = GetOrCreateStage(stageNumber, stageLevel);
+        bool wasCleared = stageProgress.cleared;
         stageProgress.cleared = true;
 
         float healthRate = maxHealth > 0f ? currentHealth / maxHealth : 0f;
@@ -124,7 +125,39 @@ public class StageProgressManager : MonoBehaviour
         UnlockRewardBox(stageProgress, 3, maxHealth > 0f && currentHealth == maxHealth);
 
         Save();
+        if (!wasCleared)
+        {
+            ProfileIconUnlockProgressNotifier.Notify(ProfileIconUnlockType.HighestStage);
+        }
+
         Debug.Log($"[StageProgressManager] Recorded clear {stageNumber}-{stageLevel}. HP {currentHealth:0.##}/{maxHealth:0.##}. Box1:{IsRewardBoxUnlocked(stageProgress, 1)}, Box2:{IsRewardBoxUnlocked(stageProgress, 2)}, Box3:{IsRewardBoxUnlocked(stageProgress, 3)}", this);
+    }
+
+    public bool HasReachedStage(int requiredStageNumber, int requiredStageLevel)
+    {
+        UserStageProgressData data = EnsureLoaded();
+        if (data?.stages == null)
+        {
+            return false;
+        }
+
+        int safeStageNumber = Mathf.Max(1, requiredStageNumber);
+        int safeStageLevel = Mathf.Max(1, requiredStageLevel);
+        foreach (StageLevelProgressData stage in data.stages)
+        {
+            if (stage == null || !stage.cleared)
+            {
+                continue;
+            }
+
+            if (stage.stageNumber > safeStageNumber
+                || stage.stageNumber == safeStageNumber && stage.stageLevel >= safeStageLevel)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public bool TryClaimRewardBox(int stageNumber, int stageLevel, int boxIndex, out StageRewardBoxProgressData boxProgress)

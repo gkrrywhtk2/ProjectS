@@ -79,7 +79,7 @@ public class UserProfileUI : MonoBehaviour
       {
          SetText(userName, "Player");
          SetText(UID, string.Empty);
-         SetText(userLevel, "Lv.1");
+         SetText(userLevel, "1");
          SetText(userExp, "0/100");
          SetSlider(levelSlider, 0f);
          return;
@@ -91,7 +91,7 @@ public class UserProfileUI : MonoBehaviour
 
       SetText(userName, profileData.userName);
       SetText(UID, profileData.uid);
-      SetText(userLevel, $"Lv.{profileData.level}");
+      SetText(userLevel, profileData.level.ToString());
       SetText(userExp, $"{profileData.exp}/{requiredExp}");
       SetSlider(levelSlider, requiredExp > 0 ? Mathf.Clamp01((float)profileData.exp / requiredExp) : 0f);
       RefreshProfileIcon(profileData);

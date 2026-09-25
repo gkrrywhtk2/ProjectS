@@ -6,7 +6,7 @@ using UnityEngine;
 public class LocalUserProfileDataStore : IUserProfileDataStore
 {
     const string FileName = "user_profile.json";
-    const int CurrentSchemaVersion = 2;
+    const int CurrentSchemaVersion = 3;
     const string DefaultUserName = "Player";
 
     public string FilePath => Path.Combine(GetSaveDirectoryPath(), FileName);
@@ -71,6 +71,7 @@ public class LocalUserProfileDataStore : IUserProfileDataStore
 
         data.level = Mathf.Max(1, data.level);
         data.exp = Mathf.Max(0, data.exp);
+        data.highestCombatPower = Mathf.Max(0, data.highestCombatPower);
         NormalizeProfileIcons(data);
         return data;
     }
@@ -103,6 +104,7 @@ public class LocalUserProfileDataStore : IUserProfileDataStore
             userName = DefaultUserName,
             level = 1,
             exp = 0,
+            highestCombatPower = 0,
             equippedProfileIconId = string.Empty,
             unlockedProfileIconIds = new List<string>()
         };
