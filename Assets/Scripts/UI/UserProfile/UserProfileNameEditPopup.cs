@@ -1,168 +1,283 @@
-using System;
 using System.Collections;
 using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 /// <summary>
-/// Runtime popup used to edit and persist the current player's display name.
-/// Keeping it runtime-created lets the existing profile layout stay unchanged.
+/// Controls the scene-authored User_Name popup rather than creating UI at runtime.
 /// </summary>
 public sealed class UserProfileNameEditPopup : MonoBehaviour
 {
-    const float PanelWidth = 720f;
-    const float PanelHeight = 400f;
+    const int NameChangeGemCost = 300;
+    const string NameInputPath = "Popup_OutTitle/Top/InputField01_Name";
+    const string GemTextPath = "Dimmed/ResourceBar_Gem (2)/Text";
+
+    [SerializeField] private TMP_InputField nameInput;
+    [SerializeField] private TMP_Text gemAmountText;
 
     UserProfileManager userProfileManager;
-    TMP_InputField nameInput;
-    TMP_Text validationText;
-    Action onClosed;
+    CurrencyManager currencyManager;
+    IMECompositionMode previousImeCompositionMode;
+    bool hasStoredImeCompositionMode;
 
-    public static UserProfileNameEditPopup Show(
-        Transform parent,
-        UserProfileManager userProfileManager,
-        TMP_FontAsset font,
-        Action onClosed)
+    void Awake()
     {
-        GameObject popupObject = new("NameEditPopup", typeof(RectTransform), typeof(Image), typeof(UserProfileNameEditPopup));
-        popupObject.transform.SetParent(parent, false);
-
-        RectTransform popupRect = popupObject.GetComponent<RectTransform>();
-        StretchToParent(popupRect);
-
-        Image dimmedBackground = popupObject.GetComponent<Image>();
-        dimmedBackground.color = new Color(0f, 0f, 0f, 0.65f);
-
-        UserProfileNameEditPopup popup = popupObject.GetComponent<UserProfileNameEditPopup>();
-        popup.userProfileManager = userProfileManager;
-        popup.onClosed = onClosed;
-        popup.Build(font);
-        return popup;
+        CacheReferences();
+        BindEvents();
     }
 
-    void Build(TMP_FontAsset font)
+    void OnDestroy()
     {
-        Image panel = CreateImage("Panel", transform, new Color(0.08f, 0.24f, 0.5f, 1f));
-        RectTransform panelRect = panel.rectTransform;
-        panelRect.anchorMin = panelRect.anchorMax = new Vector2(0.5f, 0.5f);
-        panelRect.pivot = new Vector2(0.5f, 0.5f);
-        panelRect.sizeDelta = new Vector2(PanelWidth, PanelHeight);
-        panelRect.anchoredPosition = Vector2.zero;
+        RestoreImeComposition();
+        UnsubscribeCurrencyEvents();
+        UnbindEvents();
+    }
 
-        TMP_Text title = CreateText("Title", panel.transform, font, 46, TextAlignmentOptions.Center, Color.white);
-        SetRect(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -70f), new Vector2(PanelWidth - 80f, 70f));
-        title.text = "Change Name";
+    void OnEnable()
+    {
+        SubscribeCurrencyEvents();
+        RefreshGemAmount();
+    }
 
-        Image inputBackground = CreateImage("NameInputBackground", panel.transform, Color.white);
-        SetRect(inputBackground.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 25f), new Vector2(PanelWidth - 100f, 80f));
+    void OnDisable()
+    {
+        RestoreImeComposition();
+        UnsubscribeCurrencyEvents();
+    }
 
-        nameInput = inputBackground.gameObject.AddComponent<TMP_InputField>();
-        nameInput.lineType = TMP_InputField.LineType.SingleLine;
-        nameInput.contentType = TMP_InputField.ContentType.Standard;
-        nameInput.text = userProfileManager != null ? userProfileManager.UserName : string.Empty;
+    public void Open(UserProfileManager manager)
+    {
+        userProfileManager = manager;
+        CacheReferences();
+        BindEvents();
 
-        TMP_Text inputText = CreateText("Text", inputBackground.transform, font, 34, TextAlignmentOptions.Left, new Color(0.08f, 0.12f, 0.2f));
-        SetRect(inputText.rectTransform, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(-36f, -14f));
-        inputText.textWrappingMode = TextWrappingModes.NoWrap;
-        inputText.overflowMode = TextOverflowModes.Ellipsis;
+        gameObject.SetActive(true);
+        if (nameInput != null)
+        {
+            nameInput.text = FilterName(userProfileManager != null ? userProfileManager.UserName : string.Empty);
+        }
 
-        TMP_Text placeholder = CreateText("Placeholder", inputBackground.transform, font, 34, TextAlignmentOptions.Left, new Color(0.08f, 0.12f, 0.2f, 0.45f));
-        SetRect(placeholder.rectTransform, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(-36f, -14f));
-        placeholder.text = "Enter your name";
-        placeholder.textWrappingMode = TextWrappingModes.NoWrap;
-
-        nameInput.textViewport = inputBackground.rectTransform;
-        nameInput.textComponent = inputText;
-        nameInput.placeholder = placeholder;
-        nameInput.onSubmit.AddListener(_ => SaveName());
-
-        validationText = CreateText("Validation", panel.transform, font, 24, TextAlignmentOptions.Center, new Color(1f, 0.78f, 0.78f));
-        SetRect(validationText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -50f), new Vector2(PanelWidth - 100f, 44f));
-
-        Button cancelButton = CreateButton("CancelButton", panel.transform, font, "Cancel", new Color(0.34f, 0.38f, 0.52f));
-        SetRect(cancelButton.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(1f, 0f), new Vector2(-25f, 30f), new Vector2(250f, 80f));
-        cancelButton.onClick.AddListener(Close);
-
-        Button saveButton = CreateButton("SaveButton", panel.transform, font, "Save", new Color(0.1f, 0.65f, 0.95f));
-        SetRect(saveButton.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 0f), new Vector2(25f, 30f), new Vector2(250f, 80f));
-        saveButton.onClick.AddListener(SaveName);
-
+        RefreshGemAmount();
         StartCoroutine(SelectInputOnNextFrame());
+    }
+
+    public void Close()
+    {
+        gameObject.SetActive(false);
+    }
+
+    /// <summary>
+    /// Assign this method to Button_Ok's On Click event.
+    /// </summary>
+    public void ConfirmNameChange()
+    {
+        SaveName();
     }
 
     void SaveName()
     {
-        string nextName = nameInput != null ? nameInput.text.Trim() : string.Empty;
+        string nextName = FilterName(nameInput != null ? nameInput.text : string.Empty);
         if (string.IsNullOrEmpty(nextName))
         {
-            validationText.text = "Please enter a name.";
             nameInput?.ActivateInputField();
             return;
         }
 
-        userProfileManager?.SetUserName(nextName);
-        Close();
-    }
+        if (userProfileManager == null)
+        {
+            return;
+        }
 
-    void Close()
-    {
-        onClosed?.Invoke();
+        if (userProfileManager.UserName == nextName)
+        {
+            ToastMessage.Instance?.ShowSameName();
+            return;
+        }
+
+        CacheReferences();
+        if (currencyManager == null || !currencyManager.TrySpendGem(NameChangeGemCost))
+        {
+            ToastMessage.Instance?.ShowNotEnoughCurrency();
+            return;
+        }
+
+        currencyManager.Save();
+        userProfileManager.SetUserName(nextName);
+        Close();
     }
 
     IEnumerator SelectInputOnNextFrame()
     {
         yield return null;
-        if (nameInput == null)
+        if (nameInput == null || !gameObject.activeInHierarchy)
         {
             yield break;
         }
 
+        DisableImeComposition();
         nameInput.Select();
         nameInput.ActivateInputField();
     }
 
-    static Image CreateImage(string name, Transform parent, Color color)
+    void BindEvents()
     {
-        GameObject imageObject = new(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-        imageObject.transform.SetParent(parent, false);
-        Image image = imageObject.GetComponent<Image>();
-        image.color = color;
-        return image;
+        if (nameInput != null)
+        {
+            nameInput.onSelect.RemoveListener(HandleNameSelected);
+            nameInput.onSelect.AddListener(HandleNameSelected);
+            nameInput.onDeselect.RemoveListener(HandleNameDeselected);
+            nameInput.onDeselect.AddListener(HandleNameDeselected);
+            nameInput.onValueChanged.RemoveListener(HandleNameValueChanged);
+            nameInput.onValueChanged.AddListener(HandleNameValueChanged);
+        }
     }
 
-    static TMP_Text CreateText(string name, Transform parent, TMP_FontAsset font, float fontSize, TextAlignmentOptions alignment, Color color)
+    void UnbindEvents()
     {
-        GameObject textObject = new(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
-        textObject.transform.SetParent(parent, false);
-        TextMeshProUGUI text = textObject.GetComponent<TextMeshProUGUI>();
-        text.font = font != null ? font : TMP_Settings.defaultFontAsset;
-        text.fontSize = fontSize;
-        text.alignment = alignment;
-        text.color = color;
-        return text;
+        if (nameInput != null)
+        {
+            nameInput.onSelect.RemoveListener(HandleNameSelected);
+            nameInput.onDeselect.RemoveListener(HandleNameDeselected);
+            nameInput.onValueChanged.RemoveListener(HandleNameValueChanged);
+        }
     }
 
-    static Button CreateButton(string name, Transform parent, TMP_FontAsset font, string label, Color color)
+    void HandleNameSelected(string _)
     {
-        Image buttonImage = CreateImage(name, parent, color);
-        Button button = buttonImage.gameObject.AddComponent<Button>();
-        TMP_Text buttonText = CreateText("Text", button.transform, font, 32, TextAlignmentOptions.Center, Color.white);
-        StretchToParent(buttonText.rectTransform);
-        buttonText.text = label;
-        return button;
+        DisableImeComposition();
     }
 
-    static void StretchToParent(RectTransform rectTransform)
+    void HandleNameDeselected(string _)
     {
-        SetRect(rectTransform, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+        RestoreImeComposition();
     }
 
-    static void SetRect(RectTransform rectTransform, Vector2 anchorMin, Vector2 anchorMax, Vector2 pivot, Vector2 anchoredPosition, Vector2 sizeDelta)
+    void HandleNameValueChanged(string value)
     {
-        rectTransform.anchorMin = anchorMin;
-        rectTransform.anchorMax = anchorMax;
-        rectTransform.pivot = pivot;
-        rectTransform.anchoredPosition = anchoredPosition;
-        rectTransform.sizeDelta = sizeDelta;
+        if (nameInput == null)
+        {
+            return;
+        }
+
+        string filteredName = FilterName(value);
+        if (filteredName == value)
+        {
+            return;
+        }
+
+        nameInput.SetTextWithoutNotify(filteredName);
+        nameInput.caretPosition = filteredName.Length;
+        nameInput.ForceLabelUpdate();
+    }
+
+    void DisableImeComposition()
+    {
+        if (!hasStoredImeCompositionMode)
+        {
+            previousImeCompositionMode = Input.imeCompositionMode;
+            hasStoredImeCompositionMode = true;
+        }
+
+        Input.imeCompositionMode = IMECompositionMode.Off;
+    }
+
+    void RestoreImeComposition()
+    {
+        if (!hasStoredImeCompositionMode)
+        {
+            return;
+        }
+
+        Input.imeCompositionMode = previousImeCompositionMode;
+        hasStoredImeCompositionMode = false;
+    }
+
+    void SubscribeCurrencyEvents()
+    {
+        CacheReferences();
+        if (currencyManager == null)
+        {
+            return;
+        }
+
+        currencyManager.GemChanged -= HandleGemChanged;
+        currencyManager.GemChanged += HandleGemChanged;
+    }
+
+    void UnsubscribeCurrencyEvents()
+    {
+        if (currencyManager != null)
+        {
+            currencyManager.GemChanged -= HandleGemChanged;
+        }
+    }
+
+    void HandleGemChanged(int _)
+    {
+        RefreshGemAmount();
+    }
+
+    void RefreshGemAmount()
+    {
+        if (gemAmountText != null)
+        {
+            gemAmountText.text = currencyManager != null ? currencyManager.Gem.ToString() : "0";
+        }
+    }
+
+    void CacheReferences()
+    {
+        if (nameInput == null)
+        {
+            Transform inputTransform = transform.Find(NameInputPath);
+            nameInput = inputTransform != null ? inputTransform.GetComponent<TMP_InputField>() : null;
+        }
+
+        if (nameInput != null)
+        {
+            nameInput.onValidateInput = ValidateNameCharacter;
+        }
+
+        if (gemAmountText == null)
+        {
+            Transform gemTextTransform = transform.Find(GemTextPath);
+            gemAmountText = gemTextTransform != null ? gemTextTransform.GetComponent<TMP_Text>() : null;
+        }
+
+        if (currencyManager == null)
+        {
+            currencyManager = FindFirstObjectByType<CurrencyManager>(FindObjectsInactive.Include);
+        }
+    }
+
+    static char ValidateNameCharacter(string _, int __, char addedChar)
+    {
+        return IsEnglishLetterOrDigit(addedChar) ? addedChar : '\0';
+    }
+
+    static string FilterName(string value)
+    {
+        if (string.IsNullOrEmpty(value))
+        {
+            return string.Empty;
+        }
+
+        char[] filteredCharacters = new char[value.Length];
+        int filteredLength = 0;
+        foreach (char character in value)
+        {
+            if (IsEnglishLetterOrDigit(character))
+            {
+                filteredCharacters[filteredLength++] = character;
+            }
+        }
+
+        return new string(filteredCharacters, 0, filteredLength);
+    }
+
+    static bool IsEnglishLetterOrDigit(char character)
+    {
+        return character >= 'A' && character <= 'Z'
+            || character >= 'a' && character <= 'z'
+            || character >= '0' && character <= '9';
     }
 }

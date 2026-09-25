@@ -55,13 +55,18 @@ public class UserProfileUI : MonoBehaviour
          return;
       }
 
-      if (nameEditPopup != null)
+      if (nameEditPopup == null)
       {
+         nameEditPopup = FindFirstObjectByType<UserProfileNameEditPopup>(FindObjectsInactive.Include);
+      }
+
+      if (nameEditPopup == null)
+      {
+         Debug.LogWarning("[UserProfileUI] User_Name popup is missing.", this);
          return;
       }
 
-      TMP_FontAsset font = userName != null ? userName.font : null;
-      nameEditPopup = UserProfileNameEditPopup.Show(transform, userProfileManager, font, CloseNameEditPopup);
+      nameEditPopup.Open(userProfileManager);
    }
 
    public void Refresh()
@@ -220,8 +225,7 @@ public class UserProfileUI : MonoBehaviour
          return;
       }
 
-      Destroy(nameEditPopup.gameObject);
-      nameEditPopup = null;
+      nameEditPopup.Close();
    }
 
    void UnsubscribeEvents()

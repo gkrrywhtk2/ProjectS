@@ -9,6 +9,7 @@ public class TostMessages : MonoBehaviour
     const string ToastTable = "ToastMessage";
     const string ComingSoonKey = "toast.coming_soon";
     const string NotEnoughCurrencyKey = "toast.not_enough_currency";
+    const string SameNameKey = "toast.same_name";
     const string StageLockedKey = "toast.stage_locked";
     const string DailyDungeonStageLockedKey = "toast.daily_dungeon_stage_locked";
     const string RuneEquipSlotFullKey = "toast.rune_equip_slot_full";
@@ -125,6 +126,7 @@ public class TostMessages : MonoBehaviour
         return menu switch
         {
             ToastMessageMenu.NotEnoughCurrency => NotEnoughCurrencyKey,
+            ToastMessageMenu.SameName => SameNameKey,
             ToastMessageMenu.StageLocked => StageLockedKey,
             ToastMessageMenu.DailyDungeonStageLocked => DailyDungeonStageLockedKey,
             ToastMessageMenu.RuneEquipSlotFull => RuneEquipSlotFullKey,

@@ -6,7 +6,8 @@ public enum ToastMessageMenu
     NotEnoughCurrency = 1,
     StageLocked = 2,
     RuneEquipSlotFull = 3,
-    DailyDungeonStageLocked = 4
+    DailyDungeonStageLocked = 4,
+    SameName = 5
 }
 
 public enum ToastMessageColorType
@@ -79,6 +80,11 @@ public class ToastMessage : MonoBehaviour
     public void ShowNotEnoughGem()
     {
         ShowNotEnoughCurrency();
+    }
+
+    public void ShowSameName()
+    {
+        Show(ToastMessageMenu.SameName, ToastMessageColorType.Red);
     }
 
     public void ShowRuneEquipSlotFull()
