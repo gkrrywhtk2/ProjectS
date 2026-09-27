@@ -162,8 +162,14 @@ public class ResultManager : MonoBehaviour
             return;
         }
 
-        rewardGrantService.Grant(pendingRewards);
-        pendingRewardsGranted = true;
+        if (rewardGrantService.TryGrant(pendingRewards))
+        {
+            pendingRewardsGranted = true;
+        }
+        else
+        {
+            Debug.LogWarning("[ResultManager] Pending rewards could not be granted.", this);
+        }
     }
 
     private ResultRewardContext BuildRewardContext(ResultFinishReason finishReason)

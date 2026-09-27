@@ -4,18 +4,84 @@ using UnityEngine;
 public class ResultRewardGrantService : MonoBehaviour
 {
     [SerializeField] private CurrencyManager currencyManager;
-    [SerializeField] private GameDataSaveManager gameDataSaveManager;
     [SerializeField] private SkillManager skillManager;
     [SerializeField] private SkillProgressManager skillProgressManager;
     [SerializeField] private RuneManager runeManager;
 
-    public void Grant(IReadOnlyList<RewardItemStack> rewards)
+    public bool CanGrant(IReadOnlyList<RewardItemStack> rewards)
     {
         CacheReferences();
 
         if (rewards == null)
         {
-            return;
+            return false;
+        }
+
+        bool hasValidReward = false;
+        List<RuneData> runesToGrant = new();
+        for (int i = 0; i < rewards.Count; i++)
+        {
+            RewardItemStack stack = rewards[i];
+            if (!stack.IsValid)
+            {
+                Debug.LogWarning("[ResultRewardGrantService] Reward list contains an invalid stack.", this);
+                return false;
+            }
+
+            hasValidReward = true;
+            switch (stack.Item.ItemType)
+            {
+                case RewardItemType.Gold:
+                case RewardItemType.Gem:
+                case RewardItemType.Energe:
+                case RewardItemType.DungeonKey:
+                    if (currencyManager == null)
+                    {
+                        Debug.LogWarning("[ResultRewardGrantService] CurrencyManager reference is missing.", this);
+                        return false;
+                    }
+
+                    break;
+                case RewardItemType.SkillPiece:
+                    if (stack.Item.SkillDefinition == null || skillProgressManager == null)
+                    {
+                        Debug.LogWarning("[ResultRewardGrantService] SkillPiece reward cannot be granted because its definition or progress manager is missing.", this);
+                        return false;
+                    }
+
+                    break;
+                case RewardItemType.Rune:
+                    if (stack.Item.RuneData == null || runeManager == null)
+                    {
+                        Debug.LogWarning("[ResultRewardGrantService] Rune reward cannot be granted because its definition or inventory manager is missing.", this);
+                        return false;
+                    }
+
+                    for (int count = 0; count < stack.Count; count++)
+                    {
+                        runesToGrant.Add(stack.Item.RuneData);
+                    }
+
+                    break;
+                default:
+                    Debug.LogWarning($"[ResultRewardGrantService] Unsupported reward type: {stack.Item.ItemType}", this);
+                    return false;
+            }
+        }
+
+        if (!hasValidReward)
+        {
+            return false;
+        }
+
+        return runeManager == null || runeManager.CanAddRunesToInventory(runesToGrant);
+    }
+
+    public bool TryGrant(IReadOnlyList<RewardItemStack> rewards)
+    {
+        if (!CanGrant(rewards))
+        {
+            return false;
         }
 
         for (int i = 0; i < rewards.Count; i++)
@@ -23,7 +89,13 @@ public class ResultRewardGrantService : MonoBehaviour
             Grant(rewards[i]);
         }
 
-        gameDataSaveManager?.SaveAll();
+        PlayerDataCoordinator.TryRequestSave(PlayerDataDomain.All);
+        return true;
+    }
+
+    public void Grant(IReadOnlyList<RewardItemStack> rewards)
+    {
+        TryGrant(rewards);
     }
 
     private void Grant(RewardItemStack stack)
@@ -168,11 +240,6 @@ public class ResultRewardGrantService : MonoBehaviour
         if (currencyManager == null)
         {
             currencyManager = FindFirstObjectByType<CurrencyManager>();
-        }
-
-        if (gameDataSaveManager == null)
-        {
-            gameDataSaveManager = FindFirstObjectByType<GameDataSaveManager>();
         }
 
         if (skillManager == null)

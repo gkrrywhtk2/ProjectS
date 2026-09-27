@@ -204,7 +204,7 @@ public class HeroStatusFrameRoot : MonoBehaviour
             heroManager.ApplySelectedHeroData(nextProgressData);
         }
 
-        heroProgressManager?.Save(heroDataCollection);
+        PlayerDataCoordinator.TryRequestSave(PlayerDataDomain.Heroes);
         Refresh();
     }
 
@@ -263,7 +263,7 @@ public class HeroStatusFrameRoot : MonoBehaviour
             HeroData[] heroDataCollection = heroManager.HeroDataSO;
             if (heroProgressManager != null && heroProgressManager.TryEquip(heroDataCollection, firstOwnedHero.HeroId))
             {
-                heroProgressManager.Save(heroDataCollection);
+                PlayerDataCoordinator.TryRequestSave(PlayerDataDomain.Heroes);
             }
 
             heroManager.TrySetSelectedHeroId(firstOwnedHero.HeroId, true);

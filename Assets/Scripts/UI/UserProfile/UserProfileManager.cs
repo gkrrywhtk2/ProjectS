@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
 using UnityEngine;
 
 public class UserProfileManager : MonoBehaviour
@@ -19,6 +21,7 @@ public class UserProfileManager : MonoBehaviour
     bool hasLoadedExpTable;
     bool hasUnsavedChanges;
     bool hasInitializedProfileIconState;
+    RemoteUserProfileSyncService remoteProfileSyncService;
 
     public event Action<UserProfileData> ProfileChanged;
 
@@ -40,6 +43,30 @@ public class UserProfileManager : MonoBehaviour
         InitializeProfileIconState();
     }
 
+    async void Start()
+    {
+        if (!ShouldSynchronizeRemoteProfile())
+        {
+            return;
+        }
+
+        try
+        {
+            await InitializeRemoteProfileAsync();
+        }
+        catch (Exception exception)
+        {
+            // The startup gate has already proved that the backend is reachable.
+            // A later profile command failure must leave the local cache intact
+            // and retry through the persisted command outbox on the next save.
+            Debug.LogWarning(
+                "[RemoteUserProfile] Initial profile synchronization failed. " +
+                "The local cache and pending command remain available for retry.\n" +
+                exception,
+                this);
+        }
+    }
+
     void OnEnable()
     {
         ProfileIconUnlockProgressNotifier.ProgressChanged += HandleProfileIconProgressChanged;
@@ -48,6 +75,12 @@ public class UserProfileManager : MonoBehaviour
     void OnDisable()
     {
         ProfileIconUnlockProgressNotifier.ProgressChanged -= HandleProfileIconProgressChanged;
+    }
+
+    void OnDestroy()
+    {
+        remoteProfileSyncService?.Dispose();
+        remoteProfileSyncService = null;
     }
 
     public void OpenUserProfile()
@@ -76,11 +109,16 @@ public class UserProfileManager : MonoBehaviour
 
     public UserProfileData EnsureLoaded()
     {
+        return EnsureLoadedAsync().GetAwaiter().GetResult();
+    }
+
+    public async Task<UserProfileData> EnsureLoadedAsync(CancellationToken cancellationToken = default)
+    {
         EnsureDataStore();
 
         if (!isLoaded)
         {
-            cachedData = dataStore.Load();
+            cachedData = await dataStore.LoadAsync(cancellationToken);
             NormalizeProfileLevelExp(cachedData);
             isLoaded = true;
             hasUnsavedChanges = false;
@@ -91,22 +129,89 @@ public class UserProfileManager : MonoBehaviour
 
     public UserProfileData Load()
     {
+        return LoadAsync().GetAwaiter().GetResult();
+    }
+
+    public async Task<UserProfileData> LoadAsync(CancellationToken cancellationToken = default)
+    {
         EnsureDataStore();
-        cachedData = dataStore.Load();
+        cachedData = await dataStore.LoadAsync(cancellationToken);
         NormalizeProfileLevelExp(cachedData);
         isLoaded = true;
         hasUnsavedChanges = false;
         hasInitializedProfileIconState = false;
         InitializeProfileIconState();
+
+        if (ShouldSynchronizeRemoteProfile())
+        {
+            await InitializeRemoteProfileAsync(cancellationToken);
+        }
+
         NotifyProfileChanged();
         return cachedData;
     }
 
     public void Save()
     {
+        SaveAsync().GetAwaiter().GetResult();
+    }
+
+    public async Task SaveAsync(CancellationToken cancellationToken = default)
+    {
         EnsureDataStore();
-        dataStore.Save(EnsureLoaded());
+        UserProfileData data = await EnsureLoadedAsync(cancellationToken);
+        await dataStore.SaveAsync(data, cancellationToken);
+
+        if (ShouldSynchronizeRemoteProfile())
+        {
+            RemoteUserProfileSyncResult result = await GetRemoteProfileSyncService()
+                .SaveProjectionAsync(
+                    data,
+                    BackendSession.HandshakeResult?.Bootstrap?.state,
+                    cancellationToken);
+            await dataStore.SaveAsync(data, cancellationToken);
+
+            if (result.Status == RemoteUserProfileSyncStatus.RevisionConflict)
+            {
+                Debug.LogWarning(
+                    "[RemoteUserProfile] A newer server profile won a revision conflict. " +
+                    "The local cache now mirrors the server-owned profile fields.",
+                    this);
+                NotifyProfileChanged();
+            }
+        }
+
         hasUnsavedChanges = false;
+    }
+
+    public void SetDataStore(IUserProfileDataStore nextDataStore)
+    {
+        dataStore = nextDataStore ?? new LocalUserProfileDataStore();
+        cachedData = null;
+        isLoaded = false;
+        hasUnsavedChanges = false;
+        hasInitializedProfileIconState = false;
+        remoteProfileSyncService?.Dispose();
+        remoteProfileSyncService = null;
+    }
+
+    /// <summary>
+    /// Applies a server-confirmed profile projection without issuing the older
+    /// standalone profile write.  RenameProfile owns the wallet deduction and
+    /// profile update together, so callers must save this local cache only
+    /// after that command has been acknowledged.
+    /// </summary>
+    public void ApplyAuthoritativeProfile(RemotePlayerState state)
+    {
+        if (state == null)
+        {
+            throw new ArgumentNullException(nameof(state));
+        }
+
+        UserProfileData data = EnsureLoaded();
+        RemoteUserProfileProjection.ApplyToLocalCache(data, state);
+        hasUnsavedChanges = true;
+        NotifyProfileChanged();
     }
 
     public void SetUserName(string nextUserName)
@@ -120,7 +225,7 @@ public class UserProfileManager : MonoBehaviour
 
         data.userName = normalizedName;
         MarkDirty();
-        Save();
+        RequestSave();
         NotifyProfileChanged();
     }
 
@@ -458,6 +563,57 @@ public class UserProfileManager : MonoBehaviour
         dataStore ??= new LocalUserProfileDataStore();
     }
 
+    async Task InitializeRemoteProfileAsync(CancellationToken cancellationToken = default)
+    {
+        if (!ShouldSynchronizeRemoteProfile())
+        {
+            return;
+        }
+
+        UserProfileData data = await EnsureLoadedAsync(cancellationToken);
+        RemoteUserProfileSyncResult result = await GetRemoteProfileSyncService()
+            .InitializeAsync(
+                data,
+                BackendSession.HandshakeResult?.Bootstrap?.state,
+                cancellationToken);
+        await dataStore.SaveAsync(data, cancellationToken);
+        hasUnsavedChanges = false;
+
+        Debug.Log(
+            $"[RemoteUserProfile] status={result.Status}, stateVersion={result.State?.version}, " +
+            $"replayed={result.Replayed}.",
+            this);
+        NotifyProfileChanged();
+    }
+
+    bool ShouldSynchronizeRemoteProfile()
+    {
+        if (BackendSession.State != BackendSessionState.Ready)
+        {
+            return false;
+        }
+
+        ProjectSBackendSettings settings = ProjectSBackendSettings.LoadFromResources();
+        return settings != null && settings.IsRemoteUserProfileOwnershipEnabledForCurrentBuild;
+    }
+
+    RemoteUserProfileSyncService GetRemoteProfileSyncService()
+    {
+        if (remoteProfileSyncService != null)
+        {
+            return remoteProfileSyncService;
+        }
+
+        ProjectSBackendSettings settings = ProjectSBackendSettings.LoadFromResources();
+        if (settings == null || !settings.IsConfigured)
+        {
+            throw new InvalidOperationException("Configured backend settings are required for remote profile sync.");
+        }
+
+        remoteProfileSyncService = new RemoteUserProfileSyncService(settings);
+        return remoteProfileSyncService;
+    }
+
     void InitializeProfileIconState()
     {
         ProfileIcon profileIcon = FindFirstObjectByType<ProfileIcon>(FindObjectsInactive.Include);
@@ -528,8 +684,37 @@ public class UserProfileManager : MonoBehaviour
     void SaveProfileIconChanges()
     {
         MarkDirty();
-        Save();
+        RequestSave();
         NotifyProfileChanged();
+    }
+
+    void RequestSave()
+    {
+        if (!PlayerDataCoordinator.TryRequestSave(PlayerDataDomain.Profile))
+        {
+            if (ShouldSynchronizeRemoteProfile())
+            {
+                _ = SaveRemoteProfileWithLoggingAsync();
+                return;
+            }
+
+            Save();
+        }
+    }
+
+    async Task SaveRemoteProfileWithLoggingAsync()
+    {
+        try
+        {
+            await SaveAsync();
+        }
+        catch (Exception exception)
+        {
+            Debug.LogWarning(
+                "[RemoteUserProfile] Profile save is pending server confirmation and will retry " +
+                "with the same command ID.\n" + exception,
+                this);
+        }
     }
 
     void NotifyProfileChanged()

@@ -1,0 +1,275 @@
+using System;
+using System.Threading;
+using System.Threading.Tasks;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+/// <summary>
+/// The only production route into Main. It lives in the lightweight
+/// BackendStartup scene, verifies the guest session, then loads Main only after
+/// a successful /bootstrap response. Failure intentionally leaves the player on
+/// this retry UI instead of loading local gameplay state.
+/// </summary>
+public sealed class BackendStartupGate : MonoBehaviour
+{
+    public const string StartupSceneName = "BackendStartup";
+    public const string DefaultGameplaySceneName = "Main";
+
+    [SerializeField] private string gameplaySceneName = DefaultGameplaySceneName;
+    [SerializeField] private Font messageFont;
+
+    ProjectSBackendSettings settings;
+    CancellationTokenSource cancellationTokenSource;
+    RemoteGuestBootstrapService bootstrapService;
+    Exception lastFailure;
+    bool isConnecting;
+    bool isLoadingGameplayScene;
+
+    void Awake()
+    {
+        settings = ProjectSBackendSettings.LoadFromResources();
+        cancellationTokenSource = new CancellationTokenSource();
+        EnsureBootCamera();
+    }
+
+    async void Start()
+    {
+        if (settings == null)
+        {
+            if (MustFailClosedWithoutSettings())
+            {
+                SetFailure(new InvalidOperationException("The backend startup settings are missing."));
+                return;
+            }
+
+            BackendSession.MarkBypassed();
+            await LoadGameplaySceneAsync();
+            return;
+        }
+
+        if (!settings.RequiresSuccessfulHandshakeForCurrentBuild)
+        {
+            BackendSession.MarkBypassed();
+            await LoadGameplaySceneAsync();
+            return;
+        }
+
+        await AttemptHandshakeAsync();
+    }
+
+    public void RetryHandshake()
+    {
+        _ = AttemptHandshakeAsync();
+    }
+
+    async Task AttemptHandshakeAsync()
+    {
+        if (isConnecting || isLoadingGameplayScene)
+        {
+            return;
+        }
+
+        isConnecting = true;
+        lastFailure = null;
+        BackendSession.MarkConnecting();
+        try
+        {
+            if (settings == null || !settings.IsConfigured)
+            {
+                throw new InvalidOperationException("The backend startup settings are incomplete.");
+            }
+
+            bootstrapService ??= new RemoteGuestBootstrapService(settings);
+            RemoteGuestBootstrapResult result = await bootstrapService.HandshakeAsync(
+                cancellationTokenSource.Token);
+            BackendSession.MarkReady(result);
+            Debug.Log(result.CacheComparison.ToLogMessage(), this);
+            await LoadGameplaySceneAsync();
+        }
+        catch (OperationCanceledException) when (cancellationTokenSource.IsCancellationRequested)
+        {
+            // Expected when the app is closing or this startup scene is replaced.
+        }
+        catch (Exception exception)
+        {
+            SetFailure(exception);
+        }
+        finally
+        {
+            isConnecting = false;
+        }
+    }
+
+    async Task LoadGameplaySceneAsync()
+    {
+        if (isLoadingGameplayScene)
+        {
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(gameplaySceneName))
+        {
+            SetFailure(new InvalidOperationException("A gameplay scene name is required."));
+            return;
+        }
+
+        isLoadingGameplayScene = true;
+        try
+        {
+            AsyncOperation loadOperation = SceneManager.LoadSceneAsync(gameplaySceneName, LoadSceneMode.Single);
+            if (loadOperation == null)
+            {
+                throw new InvalidOperationException($"Could not load scene '{gameplaySceneName}'.");
+            }
+
+            while (!loadOperation.isDone)
+            {
+                await Task.Yield();
+            }
+        }
+        catch (Exception exception)
+        {
+            isLoadingGameplayScene = false;
+            SetFailure(exception);
+        }
+    }
+
+    void SetFailure(Exception exception)
+    {
+        lastFailure = exception;
+        BackendSession.MarkFailed(exception);
+        Debug.LogWarning(
+            "[BackendStartup] Guest handshake failed. Main will remain blocked until retry succeeds. " +
+            exception.Message,
+            this);
+    }
+
+    void OnGUI()
+    {
+        Color previousColor = GUI.color;
+        GUI.color = new Color(0.035f, 0.055f, 0.09f, 1f);
+        GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), Texture2D.whiteTexture);
+        GUI.color = previousColor;
+
+        float panelWidth = Mathf.Min(620f, Screen.width - 48f);
+        float panelHeight = lastFailure == null ? 230f : 330f;
+        Rect panelRect = new(
+            (Screen.width - panelWidth) * 0.5f,
+            (Screen.height - panelHeight) * 0.5f,
+            panelWidth,
+            panelHeight);
+
+        GUIStyle panelStyle = new(GUI.skin.box);
+        panelStyle.normal.background = Texture2D.whiteTexture;
+        GUI.color = new Color(0.1f, 0.15f, 0.23f, 0.98f);
+        GUI.Box(panelRect, GUIContent.none, panelStyle);
+        GUI.color = previousColor;
+
+        GUIStyle titleStyle = CreateLabelStyle(34, FontStyle.Bold, Color.white);
+        GUIStyle bodyStyle = CreateLabelStyle(21, FontStyle.Normal, new Color(0.83f, 0.88f, 0.95f));
+        GUI.Label(
+            new Rect(panelRect.x + 24f, panelRect.y + 42f, panelRect.width - 48f, 50f),
+            "게임 서버에 연결하는 중입니다",
+            titleStyle);
+
+        if (lastFailure == null)
+        {
+            GUI.Label(
+                new Rect(panelRect.x + 24f, panelRect.y + 118f, panelRect.width - 48f, 42f),
+                "잠시만 기다려주세요.",
+                bodyStyle);
+            return;
+        }
+
+        GUI.Label(
+            new Rect(panelRect.x + 24f, panelRect.y + 118f, panelRect.width - 48f, 70f),
+            "서버에 연결할 수 없습니다.\n인터넷 연결을 확인한 뒤 다시 시도해주세요.",
+            bodyStyle);
+
+        GUIStyle buttonStyle = new(GUI.skin.button)
+        {
+            alignment = TextAnchor.MiddleCenter,
+            font = messageFont != null ? messageFont : GUI.skin.font,
+            fontSize = 22,
+            fontStyle = FontStyle.Bold
+        };
+        if (GUI.Button(
+                new Rect(panelRect.x + (panelRect.width - 200f) * 0.5f, panelRect.y + 235f, 200f, 52f),
+                "다시 시도",
+                buttonStyle))
+        {
+            RetryHandshake();
+        }
+    }
+
+    GUIStyle CreateLabelStyle(int fontSize, FontStyle fontStyle, Color color)
+    {
+        GUIStyle style = new(GUI.skin.label)
+        {
+            alignment = TextAnchor.MiddleCenter,
+            font = messageFont != null ? messageFont : GUI.skin.font,
+            fontSize = fontSize,
+            fontStyle = fontStyle,
+            wordWrap = true
+        };
+        style.normal.textColor = color;
+        return style;
+    }
+
+    void EnsureBootCamera()
+    {
+        if (GetComponentInChildren<Camera>() != null)
+        {
+            return;
+        }
+
+        GameObject cameraObject = new("BackendStartupCamera");
+        cameraObject.transform.SetParent(transform, false);
+        Camera bootCamera = cameraObject.AddComponent<Camera>();
+        bootCamera.clearFlags = CameraClearFlags.SolidColor;
+        bootCamera.backgroundColor = new Color(0.035f, 0.055f, 0.09f, 1f);
+        bootCamera.orthographic = true;
+    }
+
+    static bool MustFailClosedWithoutSettings()
+    {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        return false;
+#else
+        return true;
+#endif
+    }
+
+    void OnDestroy()
+    {
+        cancellationTokenSource?.Cancel();
+        cancellationTokenSource?.Dispose();
+        bootstrapService?.Dispose();
+    }
+
+    /// <summary>
+    /// Keeps an editor started directly from Main from silently bypassing a
+    /// configured internal-test gate. Production starts in BackendStartup from
+    /// Build Settings, so Main normally never appears before this check.
+    /// </summary>
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void RedirectDirectGameplayEntryWhenRequired()
+    {
+        ProjectSBackendSettings startupSettings = ProjectSBackendSettings.LoadFromResources();
+        if (startupSettings == null
+            || !startupSettings.RequiresSuccessfulHandshakeForCurrentBuild
+            || BackendSession.CanEnterGameplay)
+        {
+            return;
+        }
+
+        Scene activeScene = SceneManager.GetActiveScene();
+        if (!string.Equals(activeScene.name, DefaultGameplaySceneName, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        Debug.LogWarning("[BackendStartup] Main was opened before the required guest handshake. Redirecting to BackendStartup.");
+        SceneManager.LoadScene(StartupSceneName, LoadSceneMode.Single);
+    }
+}

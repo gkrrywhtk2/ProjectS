@@ -220,8 +220,7 @@ public class SkillPage : MonoBehaviour
         }
 
         skillProgressManager.ApplyUnlockedMilestoneEffects(skillDefinitions, skillManager);
-        skillProgressManager.Save(skillDefinitions);
-        currencyManager?.Save();
+        PlayerDataCoordinator.TryRequestSave(PlayerDataDomain.Skills | PlayerDataDomain.Wallet);
         LevelUpCheckUI?.Hide();
         Refresh();
 

@@ -1,14 +1,35 @@
 using System;
 using System.IO;
+using System.Threading;
+using System.Threading.Tasks;
 using UnityEngine;
 
 public class LocalCurrencyDataStore : ICurrencyDataStore
 {
     const string FileName = "currency.json";
+    readonly string saveDirectoryPath;
 
-    public string FilePath => Path.Combine(GetSaveDirectoryPath(), FileName);
+    public LocalCurrencyDataStore(string saveDirectoryPath = null)
+    {
+        this.saveDirectoryPath = saveDirectoryPath;
+    }
 
-    public CurrencyData Load()
+    public string FilePath => Path.Combine(saveDirectoryPath ?? GetSaveDirectoryPath(), FileName);
+
+    public Task<CurrencyData> LoadAsync(CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        return Task.FromResult(LoadLocal());
+    }
+
+    public Task SaveAsync(CurrencyData data, CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        SaveLocal(data);
+        return Task.CompletedTask;
+    }
+
+    CurrencyData LoadLocal()
     {
         if (!File.Exists(FilePath))
         {
@@ -33,7 +54,7 @@ public class LocalCurrencyDataStore : ICurrencyDataStore
         }
     }
 
-    public void Save(CurrencyData data)
+    void SaveLocal(CurrencyData data)
     {
         CurrencyData normalizedData = Normalize(data);
         string directoryPath = Path.GetDirectoryName(FilePath);

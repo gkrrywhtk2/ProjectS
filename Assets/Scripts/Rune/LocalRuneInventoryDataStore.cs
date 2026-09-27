@@ -1,14 +1,35 @@
 using System;
 using System.IO;
+using System.Threading;
+using System.Threading.Tasks;
 using UnityEngine;
 
 public class LocalRuneInventoryDataStore : IRuneInventoryDataStore
 {
     const string FileName = "rune_inventory.json";
+    readonly string saveDirectoryPath;
 
-    public string FilePath => Path.Combine(GetSaveDirectoryPath(), FileName);
+    public LocalRuneInventoryDataStore(string saveDirectoryPath = null)
+    {
+        this.saveDirectoryPath = saveDirectoryPath;
+    }
 
-    public RuneInventoryCollectionData Load()
+    public string FilePath => Path.Combine(saveDirectoryPath ?? GetSaveDirectoryPath(), FileName);
+
+    public Task<RuneInventoryCollectionData> LoadAsync(CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        return Task.FromResult(LoadLocal());
+    }
+
+    public Task SaveAsync(RuneInventoryCollectionData data, CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        SaveLocal(data);
+        return Task.CompletedTask;
+    }
+
+    RuneInventoryCollectionData LoadLocal()
     {
         if (!File.Exists(FilePath))
         {
@@ -33,7 +54,7 @@ public class LocalRuneInventoryDataStore : IRuneInventoryDataStore
         }
     }
 
-    public void Save(RuneInventoryCollectionData data)
+    void SaveLocal(RuneInventoryCollectionData data)
     {
         RuneInventoryCollectionData normalizedData = Normalize(data);
         string directoryPath = Path.GetDirectoryName(FilePath);

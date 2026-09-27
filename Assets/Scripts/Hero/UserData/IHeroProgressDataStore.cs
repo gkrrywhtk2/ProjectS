@@ -1,5 +1,3 @@
-public interface IHeroProgressDataStore
+public interface IHeroProgressDataStore : IAsyncPlayerDataStore<UserHeroCollectionData>
 {
-    UserHeroCollectionData Load();
-    void Save(UserHeroCollectionData data);
 }

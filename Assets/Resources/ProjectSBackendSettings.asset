@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dc9a8d31112d4f1382e569fa3019c6cd, type: 3}
+  m_Name: ProjectSBackendSettings
+  m_EditorClassIdentifier: 
+  enableForInternalTesters: 1
+  blockGameplayEntryUntilHandshakeForInternalTesters: 1
+  compareLocalJsonCache: 1
+  enableUserProfileRemoteOwnershipForInternalTesters: 1
+  enableWalletAndRuneRemoteOwnershipForInternalTesters: 0
+  region: ap-northeast-2
+  identityPoolId: ap-northeast-2:2df02497-eb5d-4915-a787-70b703f97bb3
+  apiEndpoint: https://f9rkt66j08.execute-api.ap-northeast-2.amazonaws.com/dev
+  requestTimeoutSeconds: 10

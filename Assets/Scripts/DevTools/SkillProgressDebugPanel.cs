@@ -216,7 +216,7 @@ public class SkillProgressDebugPanel : MonoBehaviour
             return;
         }
 
-        skillProgressManager.Save(skillDefinitions);
+        PlayerDataCoordinator.TryRequestSave(PlayerDataDomain.Skills);
         UserSkillCollectionData userSkillData = skillProgressManager.EnsureLoaded(skillDefinitions);
         skillManager.ApplyUserProgressOwnership(userSkillData);
         skillProgressManager.ApplyUnlockedMilestoneEffects(skillDefinitions, skillManager);
@@ -259,7 +259,7 @@ public class SkillProgressDebugPanel : MonoBehaviour
     {
         resetConfirmArmed = false;
         UserSkillCollectionData userSkillData = skillProgressManager.ResetToInitialState(skillDefinitions);
-        skillProgressManager.Save(skillDefinitions);
+        PlayerDataCoordinator.TryRequestSave(PlayerDataDomain.Skills);
         skillManager.ApplyUserProgressOwnership(userSkillData);
         skillProgressManager.ApplyUnlockedMilestoneEffects(skillDefinitions, skillManager);
         skillPage?.Refresh();

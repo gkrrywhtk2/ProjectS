@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
 using UnityEngine;
 
 public class HeroProgressService
@@ -31,19 +33,35 @@ public class HeroProgressService
 
     public void Save()
     {
+        SaveAsync().GetAwaiter().GetResult();
+    }
+
+    public async Task SaveAsync(CancellationToken cancellationToken = default)
+    {
         if (cachedData == null)
         {
             return;
         }
 
-        dataStore?.Save(cachedData);
+        if (dataStore != null)
+        {
+            await dataStore.SaveAsync(cachedData, cancellationToken);
+        }
+
         hasUnsavedChanges = false;
     }
 
     public UserHeroCollectionData Load(IEnumerable<HeroData> heroDataCollection)
     {
+        return LoadAsync(heroDataCollection).GetAwaiter().GetResult();
+    }
+
+    public async Task<UserHeroCollectionData> LoadAsync(
+        IEnumerable<HeroData> heroDataCollection,
+        CancellationToken cancellationToken = default)
+    {
         cachedData = dataStore != null
-            ? dataStore.Load()
+            ? await dataStore.LoadAsync(cancellationToken)
             : new UserHeroCollectionData();
 
         bool hasChanged = EnsureHeroProgressEntries(cachedData, heroDataCollection);
@@ -171,7 +189,7 @@ public class HeroProgressService
         if (cachedData == null)
         {
             cachedData = dataStore != null
-                ? dataStore.Load()
+                ? dataStore.LoadBlocking()
                 : new UserHeroCollectionData();
         }
 

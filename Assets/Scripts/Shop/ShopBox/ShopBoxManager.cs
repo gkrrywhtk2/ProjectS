@@ -38,7 +38,7 @@ public class ShopBoxManager : MonoBehaviour
 
     [Header("Services")]
     public CurrencyManager currencyManager;
-    public GameDataSaveManager gameDataSaveManager;
+    [SerializeField] private ResultRewardGrantService rewardGrantService;
 
     private bool waitingForFirstFrame;
     private Coroutine hideTapItNowCoroutine;
@@ -175,8 +175,27 @@ public class ShopBoxManager : MonoBehaviour
             return;
         }
 
+        if (rewardGrantService == null)
+        {
+            Debug.LogWarning("[ShopBoxManager] ResultRewardGrantService reference is missing.", this);
+            return;
+        }
+
+        if (!rewardGrantService.CanGrant(rewards))
+        {
+            Debug.LogWarning($"[ShopBoxManager] Rewards cannot be granted for box: {boxData.BoxId}", this);
+            return;
+        }
+
         if (!TryCommitPayment(paymentPlan))
         {
+            return;
+        }
+
+        if (!rewardGrantService.TryGrant(rewards))
+        {
+            RefundPayment(paymentPlan);
+            Debug.LogError($"[ShopBoxManager] Reward grant failed after payment. Payment was refunded. Box: {boxData.BoxId}", this);
             return;
         }
 
@@ -534,6 +553,35 @@ public class ShopBoxManager : MonoBehaviour
             : currencyManager.TrySpendNormalKey(count);
     }
 
+    private void RefundPayment(ShopBoxPaymentPlan paymentPlan)
+    {
+        if (currencyManager == null)
+        {
+            return;
+        }
+
+        switch (paymentPlan.PaymentType)
+        {
+            case ShopBoxPaymentType.Key:
+                if (paymentPlan.Grade == ShopBoxGrade.Epic)
+                {
+                    currencyManager.AddEpicKey(paymentPlan.OpenCount);
+                }
+                else
+                {
+                    currencyManager.AddNormalKey(paymentPlan.OpenCount);
+                }
+
+                break;
+            case ShopBoxPaymentType.Gem:
+                currencyManager.AddGem(paymentPlan.GemCost);
+                break;
+        }
+
+        SaveCurrency();
+        RefreshShopBoxButtons();
+    }
+
     private int GetKeyCount(ShopBoxGrade grade)
     {
         if (currencyManager == null)
@@ -548,13 +596,7 @@ public class ShopBoxManager : MonoBehaviour
 
     private void SaveCurrency()
     {
-        if (gameDataSaveManager != null)
-        {
-            gameDataSaveManager.SaveAll();
-            return;
-        }
-
-        currencyManager?.Save();
+        PlayerDataCoordinator.TryRequestSave(PlayerDataDomain.Wallet);
     }
 
     private void ShowNotEnoughGemMessage()
@@ -657,9 +699,9 @@ public class ShopBoxManager : MonoBehaviour
             currencyManager = FindFirstObjectByType<CurrencyManager>();
         }
 
-        if (gameDataSaveManager == null)
+        if (rewardGrantService == null)
         {
-            gameDataSaveManager = FindFirstObjectByType<GameDataSaveManager>();
+            rewardGrantService = FindFirstObjectByType<ResultRewardGrantService>(FindObjectsInactive.Include);
         }
     }
 

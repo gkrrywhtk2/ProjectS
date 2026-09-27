@@ -88,6 +88,7 @@ public class BoxUI : MonoBehaviour
             return;
         }
 
+        PlayerDataCoordinator.TryRequestSave(PlayerDataDomain.Box | PlayerDataDomain.Wallet);
         Refresh();
     }
 

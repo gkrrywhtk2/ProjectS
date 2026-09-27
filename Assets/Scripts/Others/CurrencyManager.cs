@@ -1,4 +1,6 @@
 using System;
+using System.Threading;
+using System.Threading.Tasks;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -350,19 +352,75 @@ public class CurrencyManager : MonoBehaviour
 
     public void Save()
     {
-        EnsureLoaded();
+        SaveAsync().GetAwaiter().GetResult();
+    }
+
+    public async Task SaveAsync(CancellationToken cancellationToken = default)
+    {
+        await EnsureLoadedAsync(cancellationToken);
         dataStore ??= new LocalCurrencyDataStore();
-        dataStore.Save(BuildCurrencyData());
+        await dataStore.SaveAsync(BuildCurrencyData(), cancellationToken);
         hasUnsavedCurrencyChanges = false;
     }
 
     public void Load()
     {
+        LoadAsync().GetAwaiter().GetResult();
+    }
+
+    public async Task<CurrencyData> LoadAsync(CancellationToken cancellationToken = default)
+    {
         dataStore ??= new LocalCurrencyDataStore();
-        CurrencyData data = dataStore.Load();
+        CurrencyData data = await dataStore.LoadAsync(cancellationToken);
         ApplyCurrencyData(data);
         isLoaded = true;
         NotifyAllChanged();
+        return data;
+    }
+
+    public async Task<CurrencyData> EnsureLoadedAsync(CancellationToken cancellationToken = default)
+    {
+        if (!isLoaded)
+        {
+            return await LoadAsync(cancellationToken);
+        }
+
+        return BuildCurrencyData();
+    }
+
+    /// <summary>
+    /// Returns the current local cache projection used solely by the explicit
+    /// one-time wallet migration.  It is not a general server-save payload.
+    /// </summary>
+    public CurrencyData GetCurrentDataSnapshot()
+    {
+        EnsureLoaded();
+        return BuildCurrencyData();
+    }
+
+    /// <summary>
+    /// Applies only the wallet fields that are currently server owned.  Keys
+    /// and energy remain local until their own command migrations exist.
+    /// Callers persist this cache after a successful server response.
+    /// </summary>
+    public void ApplyAuthoritativeWallet(RemoteWalletState wallet)
+    {
+        if (wallet == null)
+        {
+            throw new ArgumentNullException(nameof(wallet));
+        }
+
+        EnsureLoaded();
+        gold = Mathf.Max(0, wallet.gold);
+        gem = Mathf.Max(0, wallet.gem);
+        hasUnsavedCurrencyChanges = true;
+        NotifyAllChanged();
+    }
+
+    public void SetDataStore(ICurrencyDataStore nextDataStore)
+    {
+        dataStore = nextDataStore ?? new LocalCurrencyDataStore();
+        isLoaded = false;
     }
 
     public void SaveCurrencyData()

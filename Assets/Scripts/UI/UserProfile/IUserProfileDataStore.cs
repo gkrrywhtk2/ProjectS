@@ -1,5 +1,3 @@
-public interface IUserProfileDataStore
+public interface IUserProfileDataStore : IAsyncPlayerDataStore<UserProfileData>
 {
-    UserProfileData Load();
-    void Save(UserProfileData data);
 }

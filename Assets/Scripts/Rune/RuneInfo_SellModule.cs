@@ -12,6 +12,7 @@ public class RuneInfo_SellModule : MonoBehaviour
     CurrencyManager currencyManager;
     string ownedRuneId;
     RuneData runeData;
+    bool isSubmitting;
 
     public void Init(RuneManager targetRuneManager, RunePage targetRunePage, OwnedRuneData ownedRuneData)
     {
@@ -68,6 +69,16 @@ public class RuneInfo_SellModule : MonoBehaviour
             return;
         }
 
+        if (RemoteEconomyCoordinator.IsEnabledForCurrentBuild)
+        {
+            if (!isSubmitting)
+            {
+                _ = ConfirmRemoteSellAsync();
+            }
+
+            return;
+        }
+
         if (currencyManager == null)
         {
             Debug.LogWarning("[RuneInfo_SellModule] CurrencyManager reference is missing.", this);
@@ -80,11 +91,42 @@ public class RuneInfo_SellModule : MonoBehaviour
         }
 
         currencyManager.AddGold(sellPrice);
-        runeManager.Save();
-        currencyManager.Save();
+        PlayerDataCoordinator.TryRequestSave(PlayerDataDomain.Runes | PlayerDataDomain.Wallet);
         sellUI?.Hide();
         runePage?.CloseRuneInfoInven();
         runePage?.RunePageRefresh();
+    }
+
+    async System.Threading.Tasks.Task ConfirmRemoteSellAsync()
+    {
+        isSubmitting = true;
+        SetInteractable(false);
+
+        try
+        {
+            RemoteEconomyCommandResult result = await RemoteEconomyCoordinator.GetOrCreate()
+                .SellRuneAsync(ownedRuneId);
+            if (!result.IsSuccess)
+            {
+                Debug.LogWarning(
+                    $"[RemoteEconomy] SellRune was not accepted: {result.ErrorCode ?? "unknown_error"}.",
+                    this);
+                return;
+            }
+
+            sellUI?.Hide();
+            runePage?.CloseRuneInfoInven();
+            runePage?.RunePageRefresh();
+        }
+        catch (System.Exception exception)
+        {
+            Debug.LogWarning("[RemoteEconomy] SellRune could not be confirmed.\n" + exception, this);
+        }
+        finally
+        {
+            isSubmitting = false;
+            SetInteractable(CanSell());
+        }
     }
 
     bool CanSell()

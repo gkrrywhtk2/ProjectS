@@ -1,15 +1,36 @@
 using System;
 using System.IO;
+using System.Threading;
+using System.Threading.Tasks;
 using UnityEngine;
 
 public class LocalSkillProgressDataStore : ISkillProgressDataStore
 {
     const string FileName = "skill_progress.json";
     const int CurrentSchemaVersion = 2;
+    readonly string saveDirectoryPath;
 
-    public string FilePath => Path.Combine(GetSaveDirectoryPath(), FileName);
+    public LocalSkillProgressDataStore(string saveDirectoryPath = null)
+    {
+        this.saveDirectoryPath = saveDirectoryPath;
+    }
 
-    public UserSkillCollectionData Load()
+    public string FilePath => Path.Combine(saveDirectoryPath ?? GetSaveDirectoryPath(), FileName);
+
+    public Task<UserSkillCollectionData> LoadAsync(CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        return Task.FromResult(LoadLocal());
+    }
+
+    public Task SaveAsync(UserSkillCollectionData data, CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        SaveLocal(data);
+        return Task.CompletedTask;
+    }
+
+    UserSkillCollectionData LoadLocal()
     {
         if (!File.Exists(FilePath))
         {
@@ -34,7 +55,7 @@ public class LocalSkillProgressDataStore : ISkillProgressDataStore
         }
     }
 
-    public void Save(UserSkillCollectionData data)
+    void SaveLocal(UserSkillCollectionData data)
     {
         UserSkillCollectionData normalizedData = Normalize(data);
         string directoryPath = Path.GetDirectoryName(FilePath);

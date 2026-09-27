@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Threading;
+using System.Threading.Tasks;
 using UnityEngine;
 
 public class LocalUserProfileDataStore : IUserProfileDataStore
@@ -8,10 +10,29 @@ public class LocalUserProfileDataStore : IUserProfileDataStore
     const string FileName = "user_profile.json";
     const int CurrentSchemaVersion = 3;
     const string DefaultUserName = "Player";
+    readonly string saveDirectoryPath;
 
-    public string FilePath => Path.Combine(GetSaveDirectoryPath(), FileName);
+    public LocalUserProfileDataStore(string saveDirectoryPath = null)
+    {
+        this.saveDirectoryPath = saveDirectoryPath;
+    }
 
-    public UserProfileData Load()
+    public string FilePath => Path.Combine(saveDirectoryPath ?? GetSaveDirectoryPath(), FileName);
+
+    public Task<UserProfileData> LoadAsync(CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        return Task.FromResult(LoadLocal());
+    }
+
+    public Task SaveAsync(UserProfileData data, CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        SaveLocal(data);
+        return Task.CompletedTask;
+    }
+
+    UserProfileData LoadLocal()
     {
         if (!File.Exists(FilePath))
         {
@@ -36,7 +57,7 @@ public class LocalUserProfileDataStore : IUserProfileDataStore
         }
     }
 
-    public void Save(UserProfileData data)
+    void SaveLocal(UserProfileData data)
     {
         UserProfileData normalizedData = Normalize(data);
         string directoryPath = Path.GetDirectoryName(FilePath);

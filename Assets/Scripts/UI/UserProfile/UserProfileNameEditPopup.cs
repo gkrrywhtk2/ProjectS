@@ -18,6 +18,7 @@ public sealed class UserProfileNameEditPopup : MonoBehaviour
     CurrencyManager currencyManager;
     IMECompositionMode previousImeCompositionMode;
     bool hasStoredImeCompositionMode;
+    bool isSubmitting;
 
     void Awake()
     {
@@ -93,6 +94,16 @@ public sealed class UserProfileNameEditPopup : MonoBehaviour
             return;
         }
 
+        if (RemoteEconomyCoordinator.IsEnabledForCurrentBuild)
+        {
+            if (!isSubmitting)
+            {
+                _ = SaveRemoteNameAsync(nextName);
+            }
+
+            return;
+        }
+
         CacheReferences();
         if (currencyManager == null || !currencyManager.TrySpendGem(NameChangeGemCost))
         {
@@ -100,9 +111,52 @@ public sealed class UserProfileNameEditPopup : MonoBehaviour
             return;
         }
 
-        currencyManager.Save();
         userProfileManager.SetUserName(nextName);
+        PlayerDataCoordinator.TryRequestSave(PlayerDataDomain.Wallet | PlayerDataDomain.Profile);
         Close();
+    }
+
+    async System.Threading.Tasks.Task SaveRemoteNameAsync(string nextName)
+    {
+        isSubmitting = true;
+        if (nameInput != null)
+        {
+            nameInput.interactable = false;
+        }
+
+        try
+        {
+            RemoteEconomyCommandResult result = await RemoteEconomyCoordinator.GetOrCreate()
+                .RenameProfileAsync(nextName);
+            if (result.IsSuccess)
+            {
+                Close();
+                return;
+            }
+
+            if (string.Equals(result.ErrorCode, "INSUFFICIENT_CURRENCY", System.StringComparison.Ordinal))
+            {
+                ToastMessage.Instance?.ShowNotEnoughCurrency();
+            }
+            else
+            {
+                Debug.LogWarning(
+                    $"[RemoteEconomy] RenameProfile was not accepted: {result.ErrorCode ?? "unknown_error"}.",
+                    this);
+            }
+        }
+        catch (System.Exception exception)
+        {
+            Debug.LogWarning("[RemoteEconomy] RenameProfile could not be confirmed.\n" + exception, this);
+        }
+        finally
+        {
+            isSubmitting = false;
+            if (nameInput != null)
+            {
+                nameInput.interactable = true;
+            }
+        }
     }
 
     IEnumerator SelectInputOnNextFrame()

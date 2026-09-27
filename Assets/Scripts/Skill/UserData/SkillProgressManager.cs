@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
 using UnityEngine;
 
 public class SkillProgressManager : MonoBehaviour
@@ -28,6 +30,22 @@ public class SkillProgressManager : MonoBehaviour
         return progressService.LoadAndInitialize(skillDefinitions);
     }
 
+    public async Task<UserSkillCollectionData> EnsureLoadedAsync(
+        IEnumerable<SkillDefinitionSO> skillDefinitions,
+        CancellationToken cancellationToken = default)
+    {
+        EnsureService();
+
+        if (!isLoaded)
+        {
+            UserSkillCollectionData loadedData = await progressService.LoadAsync(skillDefinitions, cancellationToken);
+            isLoaded = true;
+            return loadedData;
+        }
+
+        return progressService.LoadAndInitialize(skillDefinitions);
+    }
+
     public UserSkillCollectionData Load(IEnumerable<SkillDefinitionSO> skillDefinitions)
     {
         EnsureService();
@@ -36,10 +54,28 @@ public class SkillProgressManager : MonoBehaviour
         return data;
     }
 
+    public async Task<UserSkillCollectionData> LoadAsync(
+        IEnumerable<SkillDefinitionSO> skillDefinitions,
+        CancellationToken cancellationToken = default)
+    {
+        EnsureService();
+        UserSkillCollectionData data = await progressService.LoadAsync(skillDefinitions, cancellationToken);
+        isLoaded = true;
+        return data;
+    }
+
     public void Save(IEnumerable<SkillDefinitionSO> skillDefinitions)
     {
         EnsureLoaded(skillDefinitions);
         progressService.Save();
+    }
+
+    public async Task SaveAsync(
+        IEnumerable<SkillDefinitionSO> skillDefinitions,
+        CancellationToken cancellationToken = default)
+    {
+        await EnsureLoadedAsync(skillDefinitions, cancellationToken);
+        await progressService.SaveAsync(cancellationToken);
     }
 
     public UserSkillCollectionData ResetToInitialState(IEnumerable<SkillDefinitionSO> skillDefinitions)
@@ -101,7 +137,7 @@ public class SkillProgressManager : MonoBehaviour
 
         IReadOnlyList<SkillDefinitionSO> skillDefinitions = skillManager.GetSkillDefinitions();
         int changedCount = UnlockAllSkills(skillDefinitions);
-        progressService.Save();
+        PlayerDataCoordinator.TryRequestSave(PlayerDataDomain.Skills);
         UserSkillCollectionData userSkillData = EnsureLoaded(skillDefinitions);
         skillManager.ApplyUserProgressOwnership(userSkillData);
         ApplyUnlockedMilestoneEffects(skillDefinitions, skillManager);

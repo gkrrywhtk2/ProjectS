@@ -173,7 +173,13 @@ public class HeroHomeController : MonoBehaviour
             return false;
         }
 
-        return heroProgressManager.TryAddExp(heroDataCollection, heroId, amount);
+        bool added = heroProgressManager.TryAddExp(heroDataCollection, heroId, amount);
+        if (added)
+        {
+            PlayerDataCoordinator.TryRequestSave(PlayerDataDomain.Heroes);
+        }
+
+        return added;
     }
 
     public void UpgradeHero(string heroId)
@@ -217,6 +223,11 @@ public class HeroHomeController : MonoBehaviour
             ApplyEquippedHeroToManager(heroId, heroDataCollection, progressData);
         }
 
+        if (didUpgrade)
+        {
+            PlayerDataCoordinator.TryRequestSave(PlayerDataDomain.Heroes | PlayerDataDomain.Wallet);
+        }
+
         return didUpgrade;
     }
 
@@ -245,7 +256,13 @@ public class HeroHomeController : MonoBehaviour
             return false;
         }
 
-        return heroProgressManager.TrySetOwned(heroDataCollection, heroId, isOwned);
+        bool changed = heroProgressManager.TrySetOwned(heroDataCollection, heroId, isOwned);
+        if (changed)
+        {
+            PlayerDataCoordinator.TryRequestSave(PlayerDataDomain.Heroes);
+        }
+
+        return changed;
     }
 
     public void PurchaseHero(string heroId)
@@ -282,6 +299,11 @@ public class HeroHomeController : MonoBehaviour
             currencyManager.AddGem(purchasePrice);
         }
 
+        if (didPurchase)
+        {
+            PlayerDataCoordinator.TryRequestSave(PlayerDataDomain.Heroes | PlayerDataDomain.Wallet);
+        }
+
         return didPurchase;
     }
 
@@ -305,6 +327,11 @@ public class HeroHomeController : MonoBehaviour
         {
             HeroProgressData progressData = heroProgressManager.GetProgress(heroDataCollection, heroId);
             ApplyEquippedHeroToManager(heroId, heroDataCollection, progressData);
+        }
+
+        if (isEquipped)
+        {
+            PlayerDataCoordinator.TryRequestSave(PlayerDataDomain.Heroes);
         }
 
         return isEquipped;
@@ -358,7 +385,13 @@ public class HeroHomeController : MonoBehaviour
             return false;
         }
 
-        return heroProgressManager.TryUnequip(heroDataCollection, heroId);
+        bool unequipped = heroProgressManager.TryUnequip(heroDataCollection, heroId);
+        if (unequipped)
+        {
+            PlayerDataCoordinator.TryRequestSave(PlayerDataDomain.Heroes);
+        }
+
+        return unequipped;
     }
 
     public void SaveHeroProgress()
@@ -373,10 +406,7 @@ public class HeroHomeController : MonoBehaviour
 
     public void Save()
     {
-        if (TryGetHeroDataCollection(out HeroData[] heroDataCollection))
-        {
-            heroProgressManager.Save(heroDataCollection);
-        }
+        PlayerDataCoordinator.TryRequestSave(PlayerDataDomain.Heroes);
     }
 
     public void Load()
@@ -386,9 +416,7 @@ public class HeroHomeController : MonoBehaviour
             return;
         }
 
-        UserHeroCollectionData userHeroCollectionData = heroProgressManager.Load(heroDataCollection);
-        ApplyEquippedHeroToManager(userHeroCollectionData?.selectedHeroId, heroDataCollection);
-        RefreshHeroCards();
+        PlayerDataCoordinator.TryRequestLoad(PlayerDataDomain.Heroes);
     }
 
     private void ClearHeroCards()

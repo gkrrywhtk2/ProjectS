@@ -341,7 +341,7 @@ public class SelectLevel_DailyDungeon : MonoBehaviour
 
         if (saveCurrencyOnStart)
         {
-            currencyManager.Save();
+            PlayerDataCoordinator.TryRequestSave(PlayerDataDomain.Wallet);
         }
 
         return true;

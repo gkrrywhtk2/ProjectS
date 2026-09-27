@@ -21,6 +21,7 @@ public class RuneInfo_Inven_EquipModule : MonoBehaviour
    int heroLevel;
    int slotIndex;
    string ownedRuneId;
+   bool isSubmitting;
 
    enum Mode
    {
@@ -93,6 +94,16 @@ public class RuneInfo_Inven_EquipModule : MonoBehaviour
 
    void HandleActionClicked()
    {
+      if (RemoteEconomyCoordinator.IsEnabledForCurrentBuild)
+      {
+         if (!isSubmitting)
+         {
+            _ = HandleRemoteActionAsync();
+         }
+
+         return;
+      }
+
       bool success = false;
       switch (mode)
       {
@@ -115,8 +126,85 @@ public class RuneInfo_Inven_EquipModule : MonoBehaviour
          return;
       }
 
+      PlayerDataCoordinator.TryRequestSave(PlayerDataDomain.Runes);
       runePage?.CloseRuneInfoInven();
       runePage?.RunePageRefresh();
+   }
+
+   async System.Threading.Tasks.Task HandleRemoteActionAsync()
+   {
+      if (runeManager == null || string.IsNullOrWhiteSpace(heroId))
+      {
+         return;
+      }
+
+      int targetSlotIndex = slotIndex;
+      if (mode == Mode.Equip)
+      {
+         targetSlotIndex = FindFirstAvailableSlot();
+         if (targetSlotIndex < 0)
+         {
+            ToastMessage.Instance?.ShowRuneEquipSlotFull();
+            return;
+         }
+      }
+
+      isSubmitting = true;
+      SetInteractable(false);
+      try
+      {
+         RemoteEconomyCommandResult result = mode == Mode.Equip
+            ? await RemoteEconomyCoordinator.GetOrCreate().EquipRuneAsync(
+               ownedRuneId,
+               heroId,
+               targetSlotIndex)
+            : await RemoteEconomyCoordinator.GetOrCreate().UnequipRuneAsync(
+               heroId,
+               targetSlotIndex);
+
+         if (!result.IsSuccess)
+         {
+            Debug.LogWarning(
+               $"[RemoteEconomy] {(mode == Mode.Equip ? "EquipRune" : "UnequipRune")} was not accepted: " +
+               $"{result.ErrorCode ?? "unknown_error"}.",
+               this);
+            runePage?.RunePageRefresh();
+            return;
+         }
+
+         runePage?.CloseRuneInfoInven();
+         runePage?.RunePageRefresh();
+      }
+      catch (System.Exception exception)
+      {
+         Debug.LogWarning("[RemoteEconomy] Rune equipment change could not be confirmed.\n" + exception, this);
+      }
+      finally
+      {
+         isSubmitting = false;
+         SetInteractable(runeManager != null && !string.IsNullOrWhiteSpace(heroId));
+      }
+   }
+
+   int FindFirstAvailableSlot()
+   {
+      if (runeManager == null)
+      {
+         return -1;
+      }
+
+      for (int candidateSlot = 0; candidateSlot < RuneManager.MaxRuneSlotCount; candidateSlot++)
+      {
+         if (!runeManager.IsSlotUnlocked(heroLevel, candidateSlot)
+            || runeManager.GetEquippedRune(heroId, candidateSlot) != null)
+         {
+            continue;
+         }
+
+         return candidateSlot;
+      }
+
+      return -1;
    }
 
    void HandleLocaleChanged(Locale locale)

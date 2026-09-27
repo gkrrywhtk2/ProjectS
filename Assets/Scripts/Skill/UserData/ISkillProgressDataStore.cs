@@ -1,5 +1,3 @@
-public interface ISkillProgressDataStore
+public interface ISkillProgressDataStore : IAsyncPlayerDataStore<UserSkillCollectionData>
 {
-    UserSkillCollectionData Load();
-    void Save(UserSkillCollectionData data);
 }

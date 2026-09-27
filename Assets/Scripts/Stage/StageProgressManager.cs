@@ -1,24 +1,41 @@
 using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
 using UnityEngine;
 
 public class StageProgressManager : MonoBehaviour
 {
     public const int RewardBoxCount = 3;
 
-    LocalStageProgressDataStore dataStore;
+    IStageProgressDataStore dataStore;
     UserStageProgressData cachedData;
 
     public UserStageProgressData EnsureLoaded()
     {
+        return EnsureLoadedAsync().GetAwaiter().GetResult();
+    }
+
+    public async Task<UserStageProgressData> EnsureLoadedAsync(CancellationToken cancellationToken = default)
+    {
         dataStore ??= new LocalStageProgressDataStore();
-        bool shouldCreateFile = !dataStore.Exists;
-        cachedData ??= dataStore.Load();
+        bool shouldCreateFile = !await dataStore.ExistsAsync(cancellationToken);
+        if (cachedData == null)
+        {
+            cachedData = await dataStore.LoadAsync(cancellationToken);
+        }
+
         if (shouldCreateFile)
         {
-            dataStore.Save(cachedData);
+            await dataStore.SaveAsync(cachedData, cancellationToken);
         }
 
         return cachedData;
+    }
+
+    public void SetDataStore(IStageProgressDataStore nextDataStore)
+    {
+        dataStore = nextDataStore ?? new LocalStageProgressDataStore();
+        cachedData = null;
     }
 
     public StageLevelProgressData GetProgress(int stageNumber, int stageLevel)
@@ -30,7 +47,7 @@ public class StageProgressManager : MonoBehaviour
     public StageLevelProgressData GetOrCreateProgress(int stageNumber, int stageLevel)
     {
         StageLevelProgressData stageProgress = GetOrCreateStage(stageNumber, stageLevel);
-        Save();
+        RequestSave();
         return stageProgress;
     }
 
@@ -124,7 +141,7 @@ public class StageProgressManager : MonoBehaviour
         UnlockRewardBox(stageProgress, 2, maxHealth > 0f && healthRate >= 0.5f);
         UnlockRewardBox(stageProgress, 3, maxHealth > 0f && currentHealth == maxHealth);
 
-        Save();
+        RequestSave();
         if (!wasCleared)
         {
             ProfileIconUnlockProgressNotifier.Notify(ProfileIconUnlockType.HighestStage);
@@ -183,15 +200,29 @@ public class StageProgressManager : MonoBehaviour
         }
 
         boxProgress.claimed = true;
-        Save();
+        RequestSave();
         Debug.Log($"[StageProgressManager] Reward box claimed. Stage {stageNumber}-{stageLevel} Box {boxIndex}", this);
         return true;
     }
 
     public void Save()
     {
+        SaveAsync().GetAwaiter().GetResult();
+    }
+
+    public async Task SaveAsync(CancellationToken cancellationToken = default)
+    {
         dataStore ??= new LocalStageProgressDataStore();
-        dataStore.Save(EnsureLoaded());
+        UserStageProgressData data = await EnsureLoadedAsync(cancellationToken);
+        await dataStore.SaveAsync(data, cancellationToken);
+    }
+
+    void RequestSave()
+    {
+        if (!PlayerDataCoordinator.TryRequestSave(PlayerDataDomain.Stages))
+        {
+            Save();
+        }
     }
 
     StageLevelProgressData GetOrCreateStage(int stageNumber, int stageLevel)

@@ -1,5 +1,3 @@
-public interface IRuneInventoryDataStore
+public interface IRuneInventoryDataStore : IAsyncPlayerDataStore<RuneInventoryCollectionData>
 {
-    RuneInventoryCollectionData Load();
-    void Save(RuneInventoryCollectionData data);
 }

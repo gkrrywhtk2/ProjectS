@@ -9,6 +9,10 @@ public class StageRewardBoxTable : ScriptableObject
 {
     [SerializeField] private List<StageRewardBoxRewardEntry> rewards = new();
 
+    public IReadOnlyList<StageRewardBoxRewardEntry> Rewards => rewards != null
+        ? rewards
+        : System.Array.Empty<StageRewardBoxRewardEntry>();
+
     public RewardItemStack[] GetRewards(int stageNumber, int stageLevel, int boxIndex)
     {
         if (rewards == null)

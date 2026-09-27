@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
 using UnityEngine;
 
 public class HeroProgressManager : MonoBehaviour
@@ -28,6 +30,22 @@ public class HeroProgressManager : MonoBehaviour
         return progressService.LoadAndInitialize(heroDataCollection);
     }
 
+    public async Task<UserHeroCollectionData> EnsureLoadedAsync(
+        IEnumerable<HeroData> heroDataCollection,
+        CancellationToken cancellationToken = default)
+    {
+        EnsureService();
+
+        if (!isLoaded)
+        {
+            UserHeroCollectionData loadedData = await progressService.LoadAsync(heroDataCollection, cancellationToken);
+            isLoaded = true;
+            return loadedData;
+        }
+
+        return progressService.LoadAndInitialize(heroDataCollection);
+    }
+
     public UserHeroCollectionData Load(IEnumerable<HeroData> heroDataCollection)
     {
         EnsureService();
@@ -36,10 +54,28 @@ public class HeroProgressManager : MonoBehaviour
         return data;
     }
 
+    public async Task<UserHeroCollectionData> LoadAsync(
+        IEnumerable<HeroData> heroDataCollection,
+        CancellationToken cancellationToken = default)
+    {
+        EnsureService();
+        UserHeroCollectionData data = await progressService.LoadAsync(heroDataCollection, cancellationToken);
+        isLoaded = true;
+        return data;
+    }
+
     public void Save(IEnumerable<HeroData> heroDataCollection)
     {
         EnsureLoaded(heroDataCollection);
         progressService.Save();
+    }
+
+    public async Task SaveAsync(
+        IEnumerable<HeroData> heroDataCollection,
+        CancellationToken cancellationToken = default)
+    {
+        await EnsureLoadedAsync(heroDataCollection, cancellationToken);
+        await progressService.SaveAsync(cancellationToken);
     }
 
     public HeroProgressData GetProgress(IEnumerable<HeroData> heroDataCollection, string heroId)
@@ -76,6 +112,13 @@ public class HeroProgressManager : MonoBehaviour
     {
         EnsureLoaded(heroDataCollection);
         return progressService.TryUnequip(heroDataCollection, heroId);
+    }
+
+    public void SetDataStore(IHeroProgressDataStore nextDataStore)
+    {
+        dataStore = nextDataStore ?? new LocalHeroProgressDataStore();
+        progressService = new HeroProgressService(dataStore);
+        isLoaded = false;
     }
 
     void EnsureService()

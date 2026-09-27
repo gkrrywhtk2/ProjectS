@@ -28,7 +28,6 @@ public class ShopManager : MonoBehaviour
     [Header("Services")]
     [SerializeField] private CurrencyManager currencyManager;
     [SerializeField] private ResultRewardGrantService rewardGrantService;
-    [SerializeField] private GameDataSaveManager gameDataSaveManager;
     [SerializeField] private LocalizedFontManager localizedFontManager;
     public TMP_Text time;
     private readonly List<Dailydeals> spawnedDailyDeals = new();
@@ -188,13 +187,25 @@ public class ShopManager : MonoBehaviour
             return;
         }
 
+        if (!rewardGrantService.CanGrant(new[] { reward }))
+        {
+            Debug.LogWarning($"[ShopManager] Daily deal reward cannot be granted: {item.ItemId}", this);
+            return;
+        }
+
         if (!TrySpendPayment(item))
         {
             Debug.Log($"[ShopManager] Not enough currency for daily deal: {item.ItemId}", this);
             return;
         }
 
-        rewardGrantService.Grant(new[] { reward });
+        if (!rewardGrantService.TryGrant(new[] { reward }))
+        {
+            RefundPayment(item);
+            Debug.LogError($"[ShopManager] Daily deal reward grant failed after payment. Payment was refunded: {item.ItemId}", this);
+            return;
+        }
+
         MarkPurchased(item.ItemId);
         SaveDailyDealsState();
 
@@ -541,6 +552,26 @@ public class ShopManager : MonoBehaviour
         return false;
     }
 
+    private void RefundPayment(DailyDealItemDefinition item)
+    {
+        if (item == null || item.IsFree || currencyManager == null)
+        {
+            return;
+        }
+
+        switch (item.PaymentType)
+        {
+            case DailyDealPaymentType.Gem:
+                currencyManager.AddGem(item.Price);
+                break;
+            case DailyDealPaymentType.Gold:
+                currencyManager.AddGold(item.Price);
+                break;
+        }
+
+        PlayerDataCoordinator.TryRequestSave(PlayerDataDomain.Wallet);
+    }
+
     private void MarkPurchased(string itemId)
     {
         if (string.IsNullOrWhiteSpace(itemId) || IsPurchased(itemId))
@@ -558,7 +589,7 @@ public class ShopManager : MonoBehaviour
     private void SaveDailyDealsState()
     {
         stateStore?.Save(dailyDealsState);
-        gameDataSaveManager?.SaveAll();
+        PlayerDataCoordinator.TryRequestSave(PlayerDataDomain.Wallet);
     }
 
     private void SubscribeConfirmationButtons()
@@ -599,11 +630,6 @@ public class ShopManager : MonoBehaviour
         if (rewardGrantService == null)
         {
             rewardGrantService = FindFirstObjectByType<ResultRewardGrantService>();
-        }
-
-        if (gameDataSaveManager == null)
-        {
-            gameDataSaveManager = FindFirstObjectByType<GameDataSaveManager>();
         }
 
         if (rewardPageColorSet == null)

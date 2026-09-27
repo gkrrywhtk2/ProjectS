@@ -1,5 +1,3 @@
-public interface IRuneEquipDataStore
+public interface IRuneEquipDataStore : IAsyncPlayerDataStore<RuneEquipCollectionData>
 {
-    RuneEquipCollectionData Load();
-    void Save(RuneEquipCollectionData data);
 }

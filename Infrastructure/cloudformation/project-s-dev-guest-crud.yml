@@ -1,0 +1,2148 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  ProjectS development guest bootstrap and low-risk profile CRUD. This stack deliberately
+  excludes Google and Apple identity providers; those are a later migration phase.
+
+Metadata:
+  AWS::CloudFormation::Interface:
+    ParameterGroups:
+      - Label:
+          default: ProjectS environment
+        Parameters:
+          - EnvironmentName
+
+Parameters:
+  EnvironmentName:
+    Type: String
+    Default: dev
+    AllowedPattern: '^[a-z0-9-]{2,16}$'
+    Description: Lowercase environment name used in human-readable resource names.
+
+Resources:
+  PlayerStateTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub project-s-${EnvironmentName}-player-state
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: pk
+          AttributeType: S
+        - AttributeName: sk
+          AttributeType: S
+      KeySchema:
+        - AttributeName: pk
+          KeyType: HASH
+        - AttributeName: sk
+          KeyType: RANGE
+      SSESpecification:
+        SSEEnabled: true
+      TimeToLiveSpecification:
+        AttributeName: expiresAt
+        Enabled: true
+      Tags:
+        - Key: Project
+          Value: ProjectS
+        - Key: Environment
+          Value: !Ref EnvironmentName
+        - Key: ManagedBy
+          Value: CloudFormation
+
+  GuestIdentityPool:
+    Type: AWS::Cognito::IdentityPool
+    Properties:
+      IdentityPoolName: !Sub project-s-${EnvironmentName}-guests
+      AllowUnauthenticatedIdentities: true
+      AllowClassicFlow: false
+      IdentityPoolTags:
+        - Key: Project
+          Value: ProjectS
+        - Key: Environment
+          Value: !Ref EnvironmentName
+        - Key: ManagedBy
+          Value: CloudFormation
+
+  GuestCrudApi:
+    Type: AWS::ApiGateway::RestApi
+    Properties:
+      Name: !Sub project-s-${EnvironmentName}-guest-crud
+      Description: ProjectS guest bootstrap and low-risk profile CRUD validation API.
+      EndpointConfiguration:
+        Types:
+          - REGIONAL
+      Tags:
+        - Key: Project
+          Value: ProjectS
+        - Key: Environment
+          Value: !Ref EnvironmentName
+        - Key: ManagedBy
+          Value: CloudFormation
+
+  GuestRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub project-s-${EnvironmentName}-guest-api-invoke
+      Description: Guest identity pool role with permission to invoke only the ProjectS CRUD API.
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Federated: cognito-identity.amazonaws.com
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                cognito-identity.amazonaws.com:aud: !Ref GuestIdentityPool
+              ForAnyValue:StringLike:
+                cognito-identity.amazonaws.com:amr: unauthenticated
+      Policies:
+        - PolicyName: invoke-project-s-guest-crud-api
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: execute-api:Invoke
+                Resource: !Sub arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${GuestCrudApi}/*/*/*
+      Tags:
+        - Key: Project
+          Value: ProjectS
+        - Key: Environment
+          Value: !Ref EnvironmentName
+        - Key: ManagedBy
+          Value: CloudFormation
+
+  GuestIdentityPoolRoleAttachment:
+    Type: AWS::Cognito::IdentityPoolRoleAttachment
+    Properties:
+      IdentityPoolId: !Ref GuestIdentityPool
+      Roles:
+        unauthenticated: !GetAtt GuestRole.Arn
+
+  GuestCrudFunctionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub project-s-${EnvironmentName}-guest-crud-function
+      Description: Execution role for the ProjectS guest CRUD Lambda function.
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: player-state-and-logs
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - dynamodb:GetItem
+                  - dynamodb:PutItem
+                  - dynamodb:Query
+                  - dynamodb:UpdateItem
+                  - dynamodb:TransactWriteItems
+                Resource: !GetAtt PlayerStateTable.Arn
+              - Effect: Allow
+                Action:
+                  - logs:CreateLogGroup
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !Sub arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:*
+      Tags:
+        - Key: Project
+          Value: ProjectS
+        - Key: Environment
+          Value: !Ref EnvironmentName
+        - Key: ManagedBy
+          Value: CloudFormation
+
+  GuestCrudFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Sub project-s-${EnvironmentName}-guest-crud
+      Description: ProjectS guest bootstrap and low-risk profile CRUD validation endpoint.
+      Runtime: python3.12
+      Handler: index.lambda_handler
+      Architectures:
+        - arm64
+      MemorySize: 256
+      Timeout: 10
+      Role: !GetAtt GuestCrudFunctionRole.Arn
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref PlayerStateTable
+      Tags:
+        - Key: Project
+          Value: ProjectS
+        - Key: Environment
+          Value: !Ref EnvironmentName
+        - Key: ManagedBy
+          Value: CloudFormation
+      Code:
+        ZipFile: |
+          import base64
+          import json
+          import os
+          import time
+          import uuid
+
+          import boto3
+          from boto3.dynamodb.conditions import Key
+          from boto3.dynamodb.types import TypeSerializer
+          from botocore.exceptions import ClientError
+
+
+          TABLE = boto3.resource("dynamodb").Table(os.environ["TABLE_NAME"])
+          DYNAMODB = boto3.client("dynamodb")
+          SERIALIZER = TypeSerializer()
+          DEFAULT_PROFILE = {
+              "displayName": None,
+              "equippedProfileIconId": None,
+              "tutorialComplete": False,
+          }
+          LEGACY_PROFILE_MIGRATION_VERSION = "legacy-user-profile-v1"
+          LEGACY_WALLET_MIGRATION_VERSION = "legacy-wallet-v1"
+          LEGACY_RUNES_MIGRATION_VERSION = "legacy-runes-v1"
+          OPERATION_TTL_SECONDS = 30 * 24 * 60 * 60
+          PROFILE_RENAME_GEM_COST = 300
+          MAX_MIGRATION_CURRENCY = 1_000_000
+          MAX_RUNE_COUNT = 1_000
+          MAX_RUNE_STACK_COUNT = 100
+          MAX_RUNE_BATCH_SIZE = 25
+          MAX_HERO_LEVEL = 100
+          RUNE_CATALOG = {
+              "100101": {"sellPrice": 100}, "100102": {"sellPrice": 100},
+              "100103": {"sellPrice": 100}, "100104": {"sellPrice": 100},
+              "100105": {"sellPrice": 100}, "100106": {"sellPrice": 100},
+              "101101": {"sellPrice": 100}, "101102": {"sellPrice": 100},
+              "101103": {"sellPrice": 100}, "101104": {"sellPrice": 100},
+              "101105": {"sellPrice": 100}, "101106": {"sellPrice": 100},
+              "102101": {"sellPrice": 100}, "102102": {"sellPrice": 100},
+              "102103": {"sellPrice": 100}, "102104": {"sellPrice": 100},
+              "102105": {"sellPrice": 100}, "102106": {"sellPrice": 100},
+              "103101": {"sellPrice": 100}, "103102": {"sellPrice": 100},
+              "103103": {"sellPrice": 100}, "103104": {"sellPrice": 100},
+              "103105": {"sellPrice": 100}, "103106": {"sellPrice": 100},
+          }
+
+
+          class CommandError(Exception):
+              def __init__(self, code, status_code=400):
+                  super().__init__(code)
+                  self.code = code
+                  self.status_code = status_code
+
+
+          def response(status_code, body):
+              return {
+                  "statusCode": status_code,
+                  "headers": {
+                      "Content-Type": "application/json; charset=utf-8",
+                      "Cache-Control": "no-store",
+                  },
+                  "body": json.dumps(body, separators=(",", ":"), default=int),
+              }
+
+
+          def parse_json_body(event):
+              body = event.get("body") or "{}"
+              if event.get("isBase64Encoded"):
+                  body = base64.b64decode(body).decode("utf-8")
+              try:
+                  value = json.loads(body)
+              except (TypeError, ValueError, UnicodeDecodeError):
+                  raise ValueError("invalid_json")
+              if not isinstance(value, dict):
+                  raise ValueError("body_must_be_object")
+              return value
+
+
+          def current_identity_id(event):
+              return (
+                  event.get("requestContext", {})
+                  .get("identity", {})
+                  .get("cognitoIdentityId")
+              )
+
+
+          def state_key(player_id):
+              return {"pk": "player#" + player_id, "sk": "state"}
+
+
+          def operation_key(player_id, request_id):
+              return {
+                  "pk": "player#" + player_id,
+                  "sk": "operation#" + request_id,
+              }
+
+
+          def wallet_key(player_id):
+              return {"pk": "player#" + player_id, "sk": "wallet"}
+
+
+          def rune_state_key(player_id):
+              return {"pk": "player#" + player_id, "sk": "rune-state"}
+
+
+          def rune_key(player_id, owned_rune_id):
+              return {
+                  "pk": "player#" + player_id,
+                  "sk": "rune#" + owned_rune_id,
+              }
+
+
+          def public_state(item):
+              profile = item.get("profile")
+              if not isinstance(profile, dict):
+                  profile = DEFAULT_PROFILE
+              return {
+                  "playerId": item["playerId"],
+                  "schemaVersion": item.get("schemaVersion", 1),
+                  "version": item.get("version", 1),
+                  "profile": {
+                      "displayName": profile.get("displayName"),
+                      "equippedProfileIconId": profile.get("equippedProfileIconId"),
+                      "tutorialComplete": bool(profile.get("tutorialComplete", False)),
+                  },
+                  "profileMigrationVersion": item.get("profileMigrationVersion"),
+                  "createdAt": item.get("createdAt"),
+                  "updatedAt": item.get("updatedAt"),
+              }
+
+
+          def load_or_create_state(identity_id):
+              mapping_key = {"pk": "identity#" + identity_id, "sk": "mapping"}
+              mapping = TABLE.get_item(Key=mapping_key, ConsistentRead=True).get("Item")
+              if mapping is None:
+                  candidate_id = str(uuid.uuid4())
+                  try:
+                      TABLE.put_item(
+                          Item={
+                              **mapping_key,
+                              "playerId": candidate_id,
+                              "createdAt": int(time.time()),
+                          },
+                          ConditionExpression="attribute_not_exists(pk)",
+                      )
+                      mapping = {"playerId": candidate_id}
+                  except ClientError as error:
+                      if error.response["Error"]["Code"] != "ConditionalCheckFailedException":
+                          raise
+                      mapping = TABLE.get_item(Key=mapping_key, ConsistentRead=True).get("Item")
+
+              player_id = mapping["playerId"]
+              key = state_key(player_id)
+              state = TABLE.get_item(Key=key, ConsistentRead=True).get("Item")
+              state_created = False
+              if state is None:
+                  now = int(time.time())
+                  default_state = {
+                      **key,
+                      "playerId": player_id,
+                      "schemaVersion": 1,
+                      "version": 1,
+                      "profile": DEFAULT_PROFILE,
+                      "createdAt": now,
+                      "updatedAt": now,
+                  }
+                  try:
+                      TABLE.put_item(
+                          Item=default_state,
+                          ConditionExpression="attribute_not_exists(pk)",
+                      )
+                      state = default_state
+                      state_created = True
+                  except ClientError as error:
+                      if error.response["Error"]["Code"] != "ConditionalCheckFailedException":
+                          raise
+                      state = TABLE.get_item(Key=key, ConsistentRead=True).get("Item")
+              return player_id, state, state_created
+
+
+          def request_id_from(payload):
+              request_id = payload.get("requestId")
+              if not isinstance(request_id, str):
+                  raise CommandError("REQUEST_ID_REQUIRED")
+              request_id = request_id.strip()
+              if not request_id or len(request_id) > 128:
+                  raise CommandError("REQUEST_ID_REQUIRED")
+              return request_id
+
+
+          def expected_version_from(payload):
+              expected_version = payload.get("expectedVersion")
+              if (
+                  isinstance(expected_version, bool)
+                  or not isinstance(expected_version, int)
+                  or expected_version < 1
+              ):
+                  raise CommandError("EXPECTED_VERSION_REQUIRED")
+              return expected_version
+
+
+          def sanitized_profile_projection(payload):
+              profile = payload.get("profile")
+              if not isinstance(profile, dict):
+                  raise CommandError("PROFILE_REQUIRED")
+              display_name = profile.get("displayName")
+              if not isinstance(display_name, str):
+                  raise CommandError("DISPLAY_NAME_MUST_BE_STRING")
+              display_name = display_name.strip()
+              if (
+                  not display_name
+                  or len(display_name) > 24
+                  or any(ord(character) < 32 for character in display_name)
+              ):
+                  raise CommandError("DISPLAY_NAME_INVALID")
+
+              equipped_icon_id = profile.get("equippedProfileIconId")
+              if equipped_icon_id is None:
+                  equipped_icon_id = ""
+              if not isinstance(equipped_icon_id, str):
+                  raise CommandError("PROFILE_ICON_ID_MUST_BE_STRING")
+              equipped_icon_id = equipped_icon_id.strip()
+              if (
+                  len(equipped_icon_id) > 64
+                  or any(ord(character) < 32 for character in equipped_icon_id)
+              ):
+                  raise CommandError("PROFILE_ICON_ID_INVALID")
+
+              return {
+                  "displayName": display_name,
+                  "equippedProfileIconId": equipped_icon_id,
+              }
+
+
+          def is_server_profile_uninitialized(state):
+              profile = state.get("profile")
+              if not isinstance(profile, dict):
+                  return True
+              return not profile.get("displayName") and not profile.get("equippedProfileIconId")
+
+
+          def profile_with_projection(state, projection):
+              current_profile = state.get("profile")
+              if not isinstance(current_profile, dict):
+                  current_profile = DEFAULT_PROFILE
+              return {
+                  "displayName": projection["displayName"],
+                  "equippedProfileIconId": projection["equippedProfileIconId"],
+                  "tutorialComplete": bool(current_profile.get("tutorialComplete", False)),
+              }
+
+
+          def get_state(player_id):
+              return TABLE.get_item(Key=state_key(player_id), ConsistentRead=True).get("Item")
+
+
+          def get_operation(player_id, request_id):
+              return TABLE.get_item(
+                  Key=operation_key(player_id, request_id),
+                  ConsistentRead=True,
+              ).get("Item")
+
+
+          def replay_response(operation, command):
+              if operation.get("command") != command:
+                  raise CommandError("REQUEST_ID_REUSED", 409)
+              saved_response = operation.get("response")
+              if not isinstance(saved_response, dict):
+                  raise CommandError("OPERATION_RECORD_INVALID", 500)
+              replay = dict(saved_response)
+              replay["replayed"] = True
+              return replay
+
+
+          def command_response(state, request_id, command, migration_status=None):
+              result = {
+                  "state": public_state(state),
+                  "requestId": request_id,
+                  "command": command,
+                  "replayed": False,
+              }
+              if migration_status is not None:
+                  result["migrationStatus"] = migration_status
+              return result
+
+
+          def serialize(value):
+              return SERIALIZER.serialize(value)
+
+
+          def serialize_map(values):
+              return {key: serialize(value) for key, value in values.items()}
+
+
+          def put_noop_operation(player_id, request_id, command, result):
+              now = int(time.time())
+              operation = {
+                  **operation_key(player_id, request_id),
+                  "command": command,
+                  "response": result,
+                  "createdAt": now,
+                  "expiresAt": now + OPERATION_TTL_SECONDS,
+              }
+              try:
+                  TABLE.put_item(
+                      Item=operation,
+                      ConditionExpression="attribute_not_exists(pk)",
+                  )
+                  return result
+              except ClientError as error:
+                  if error.response["Error"]["Code"] != "ConditionalCheckFailedException":
+                      raise
+                  return replay_response(get_operation(player_id, request_id), command)
+
+
+          def write_profile_command(
+              player_id,
+              state,
+              request_id,
+              command,
+              expected_version,
+              projection,
+              migration_status=None,
+          ):
+              existing_operation = get_operation(player_id, request_id)
+              if existing_operation is not None:
+                  return replay_response(existing_operation, command)
+
+              if state.get("version", 1) != expected_version:
+                  raise CommandError("STATE_REVISION_CONFLICT", 409)
+
+              now = int(time.time())
+              next_state = dict(state)
+              next_state["profile"] = profile_with_projection(state, projection)
+              next_state["version"] = expected_version + 1
+              next_state["updatedAt"] = now
+              is_migration = command == "MigrateLegacyUserProfileV1"
+              if is_migration:
+                  next_state["profileMigrationVersion"] = LEGACY_PROFILE_MIGRATION_VERSION
+
+              result = command_response(
+                  next_state,
+                  request_id,
+                  command,
+                  migration_status,
+              )
+              operation = {
+                  **operation_key(player_id, request_id),
+                  "command": command,
+                  "response": result,
+                  "createdAt": now,
+                  "expiresAt": now + OPERATION_TTL_SECONDS,
+              }
+
+              update_expression = "SET #profile = :profile, #updatedAt = :updatedAt, #version = :version"
+              condition_expression = "attribute_exists(pk) AND #version = :expectedVersion"
+              names = {
+                  "#profile": "profile",
+                  "#updatedAt": "updatedAt",
+                  "#version": "version",
+              }
+              values = {
+                  ":profile": next_state["profile"],
+                  ":updatedAt": now,
+                  ":version": next_state["version"],
+                  ":expectedVersion": expected_version,
+              }
+              if is_migration:
+                  update_expression += ", #profileMigrationVersion = :migrationVersion"
+                  condition_expression += " AND attribute_not_exists(#profileMigrationVersion)"
+                  names["#profileMigrationVersion"] = "profileMigrationVersion"
+                  values[":migrationVersion"] = LEGACY_PROFILE_MIGRATION_VERSION
+
+              try:
+                  DYNAMODB.transact_write_items(
+                      TransactItems=[
+                          {
+                              "Update": {
+                                  "TableName": TABLE.name,
+                                  "Key": serialize_map(state_key(player_id)),
+                                  "UpdateExpression": update_expression,
+                                  "ConditionExpression": condition_expression,
+                                  "ExpressionAttributeNames": names,
+                                  "ExpressionAttributeValues": serialize_map(values),
+                              }
+                          },
+                          {
+                              "Put": {
+                                  "TableName": TABLE.name,
+                                  "Item": serialize_map(operation),
+                                  "ConditionExpression": "attribute_not_exists(pk)",
+                              }
+                          },
+                      ]
+                  )
+                  return result
+              except ClientError as error:
+                  if error.response["Error"]["Code"] != "TransactionCanceledException":
+                      raise
+                  existing_operation = get_operation(player_id, request_id)
+                  if existing_operation is not None:
+                      return replay_response(existing_operation, command)
+                  latest_state = get_state(player_id)
+                  if latest_state is not None and latest_state.get("version", 1) != expected_version:
+                      raise CommandError("STATE_REVISION_CONFLICT", 409)
+                  raise CommandError("RETRY_LATER", 503)
+
+
+          def migrate_legacy_profile(player_id, state, payload):
+              request_id = request_id_from(payload)
+              expected_version = expected_version_from(payload)
+              projection = sanitized_profile_projection(payload)
+              command = "MigrateLegacyUserProfileV1"
+              existing_operation = get_operation(player_id, request_id)
+              if existing_operation is not None:
+                  return replay_response(existing_operation, command)
+
+              if state.get("profileMigrationVersion") == LEGACY_PROFILE_MIGRATION_VERSION:
+                  return put_noop_operation(
+                      player_id,
+                      request_id,
+                      command,
+                      command_response(state, request_id, command, "alreadyMigrated"),
+                  )
+              if state.get("profileMigrationVersion"):
+                  raise CommandError("MIGRATION_ALREADY_RESOLVED", 409)
+              if not is_server_profile_uninitialized(state):
+                  raise CommandError("SERVER_PROFILE_ALREADY_INITIALIZED", 409)
+
+              return write_profile_command(
+                  player_id,
+                  state,
+                  request_id,
+                  command,
+                  expected_version,
+                  projection,
+                  "applied",
+              )
+
+
+          def set_profile(player_id, state, payload):
+              request_id = request_id_from(payload)
+              expected_version = expected_version_from(payload)
+              projection = sanitized_profile_projection(payload)
+              command = "SetUserProfile"
+              existing_operation = get_operation(player_id, request_id)
+              if existing_operation is not None:
+                  return replay_response(existing_operation, command)
+              if state.get("profileMigrationVersion") != LEGACY_PROFILE_MIGRATION_VERSION:
+                  raise CommandError("PROFILE_MIGRATION_REQUIRED", 409)
+              # Once a tester has a migrated wallet, a standalone profile PUT
+              # could otherwise rename the player without the required gem
+              # debit. RenameProfile is the only accepted name-change boundary
+              # for that account from this point onward.
+              wallet = get_wallet(player_id)
+              if wallet is not None and wallet.get("migrationVersion") == LEGACY_WALLET_MIGRATION_VERSION:
+                  raise CommandError("PROFILE_RENAME_COMMAND_REQUIRED", 409)
+
+              return write_profile_command(
+                  player_id,
+                  state,
+                  request_id,
+                  command,
+                  expected_version,
+                  projection,
+              )
+
+
+          # --- Wallet and rune aggregate helpers ---------------------------------
+          # This dev catalog is deliberately server-side: a client sends a rune
+          # definition ID, never a sell price. It is regenerated from the content
+          # export before production rollout.
+
+          def public_wallet(item):
+              if item is None:
+                  return None
+              return {
+                  "version": int(item.get("version", 1)),
+                  "migrationVersion": item.get("migrationVersion"),
+                  "gold": int(item.get("gold", 0)),
+                  "gem": int(item.get("gem", 0)),
+                  "createdAt": item.get("createdAt"),
+                  "updatedAt": item.get("updatedAt"),
+              }
+
+
+          def public_rune_state(item):
+              if item is None:
+                  return None
+              return {
+                  "version": int(item.get("version", 1)),
+                  "migrationVersion": item.get("migrationVersion"),
+                  "migrationStatus": item.get("migrationStatus"),
+                  "migrationId": item.get("migrationId"),
+                  "sourceFingerprint": item.get("sourceFingerprint"),
+                  "expectedCount": int(item.get("expectedCount", 0)),
+                  "uploadedCount": int(item.get("uploadedCount", 0)),
+                  "totalCount": int(item.get("totalCount", 0)),
+                  "inventoryStackCount": int(item.get("inventoryStackCount", 0)),
+                  "heroEligibility": item.get("heroEligibility", []),
+                  "equipment": item.get("equipment", []),
+              }
+
+
+          def public_rune(item):
+              return {
+                  "ownedRuneId": item["ownedRuneId"],
+                  "runeDefinitionId": item["runeDefinitionId"],
+                  "location": item["location"],
+                  "equippedHeroId": item.get("equippedHeroId", ""),
+                  "equippedSlotIndex": int(item.get("equippedSlotIndex", -1)),
+              }
+
+
+          def get_wallet(player_id):
+              return TABLE.get_item(
+                  Key=wallet_key(player_id),
+                  ConsistentRead=True,
+              ).get("Item")
+
+
+          def get_rune_state(player_id):
+              return TABLE.get_item(
+                  Key=rune_state_key(player_id),
+                  ConsistentRead=True,
+              ).get("Item")
+
+
+          def get_rune(player_id, owned_rune_id):
+              return TABLE.get_item(
+                  Key=rune_key(player_id, owned_rune_id),
+                  ConsistentRead=True,
+              ).get("Item")
+
+
+          def get_runes(player_id):
+              items = []
+              query_args = {
+                  "KeyConditionExpression": (
+                      Key("pk").eq("player#" + player_id)
+                      & Key("sk").begins_with("rune#")
+                  ),
+                  "ConsistentRead": True,
+              }
+              while True:
+                  page = TABLE.query(**query_args)
+                  items.extend(page.get("Items", []))
+                  last_key = page.get("LastEvaluatedKey")
+                  if not last_key:
+                      break
+                  query_args["ExclusiveStartKey"] = last_key
+              return items
+
+
+          def economy_snapshot(player_id, profile_state=None):
+              if profile_state is None:
+                  profile_state = get_state(player_id)
+              wallet = get_wallet(player_id)
+              runes = get_rune_state(player_id)
+              rune_items = sorted(
+                  (public_rune(item) for item in get_runes(player_id)),
+                  key=lambda item: item["ownedRuneId"],
+              )
+              return {
+                  "profileState": public_state(profile_state),
+                  "wallet": public_wallet(wallet),
+                  "runes": public_rune_state(runes),
+                  "runeInstances": rune_items,
+              }
+
+
+          def economy_command_response(
+              request_id,
+              command,
+              profile_state,
+              wallet=None,
+              runes=None,
+              migration_status=None,
+          ):
+              result = {
+                  "requestId": request_id,
+                  "command": command,
+                  "replayed": False,
+                  "profileState": public_state(profile_state),
+                  "wallet": public_wallet(wallet),
+                  "runes": public_rune_state(runes),
+              }
+              if migration_status is not None:
+                  result["migrationStatus"] = migration_status
+              return result
+
+
+          def expected_aggregate_version(payload, field, allow_zero=False):
+              value = payload.get(field)
+              if isinstance(value, bool) or not isinstance(value, int):
+                  raise CommandError("EXPECTED_VERSION_REQUIRED")
+              if value < 0 or (not allow_zero and value < 1):
+                  raise CommandError("EXPECTED_VERSION_REQUIRED")
+              return value
+
+
+          def required_string(value, error_code, maximum=128):
+              if not isinstance(value, str):
+                  raise CommandError(error_code)
+              value = value.strip()
+              if (
+                  not value
+                  or len(value) > maximum
+                  or any(ord(character) < 32 for character in value)
+              ):
+                  raise CommandError(error_code)
+              return value
+
+
+          def non_negative_integer(value, error_code, maximum):
+              if isinstance(value, bool) or not isinstance(value, int):
+                  raise CommandError(error_code)
+              if value < 0 or value > maximum:
+                  raise CommandError(error_code)
+              return value
+
+
+          def profile_display_name_from_payload(payload):
+              return required_string(payload.get("displayName"), "DISPLAY_NAME_INVALID", 24)
+
+
+          def validate_rune_definition_id(value):
+              rune_id = required_string(value, "CONTENT_NOT_FOUND", 64)
+              if rune_id not in RUNE_CATALOG:
+                  raise CommandError("CONTENT_NOT_FOUND", 409)
+              return rune_id
+
+
+          def slot_is_unlocked(hero_level, slot_index):
+              if slot_index <= 2:
+                  return True
+              if slot_index == 3:
+                  return hero_level >= 5
+              if slot_index == 4:
+                  return hero_level >= 10
+              return hero_level >= 15
+
+
+          def parse_hero_eligibility(payload):
+              source = payload.get("heroEligibility")
+              if not isinstance(source, list) or len(source) > 128:
+                  raise CommandError("HERO_ELIGIBILITY_INVALID")
+              normalized = []
+              hero_ids = set()
+              for entry in source:
+                  if not isinstance(entry, dict):
+                      raise CommandError("HERO_ELIGIBILITY_INVALID")
+                  hero_id = required_string(entry.get("heroId"), "HERO_ELIGIBILITY_INVALID", 64)
+                  if hero_id in hero_ids:
+                      raise CommandError("HERO_ELIGIBILITY_INVALID")
+                  is_owned = entry.get("isOwned")
+                  level = entry.get("level")
+                  if not isinstance(is_owned, bool):
+                      raise CommandError("HERO_ELIGIBILITY_INVALID")
+                  if isinstance(level, bool) or not isinstance(level, int) or level < 1 or level > MAX_HERO_LEVEL:
+                      raise CommandError("HERO_ELIGIBILITY_INVALID")
+                  hero_ids.add(hero_id)
+                  normalized.append({
+                      "heroId": hero_id,
+                      "isOwned": is_owned,
+                      "level": level,
+                  })
+              normalized.sort(key=lambda entry: entry["heroId"])
+              return normalized
+
+
+          def normalized_equipment_by_hero(rune_state):
+              result = {}
+              source = rune_state.get("equipment", [])
+              if not isinstance(source, list):
+                  raise CommandError("RUNE_STATE_CORRUPT", 500)
+              for entry in source:
+                  if not isinstance(entry, dict):
+                      raise CommandError("RUNE_STATE_CORRUPT", 500)
+                  hero_id = entry.get("heroId")
+                  slots = entry.get("slots")
+                  if not isinstance(hero_id, str) or not isinstance(slots, list) or len(slots) != 6:
+                      raise CommandError("RUNE_STATE_CORRUPT", 500)
+                  if hero_id in result:
+                      raise CommandError("RUNE_STATE_CORRUPT", 500)
+                  normalized_slots = []
+                  for owned_rune_id in slots:
+                      if owned_rune_id is None:
+                          owned_rune_id = ""
+                      if not isinstance(owned_rune_id, str):
+                          raise CommandError("RUNE_STATE_CORRUPT", 500)
+                      normalized_slots.append(owned_rune_id)
+                  result[hero_id] = normalized_slots
+              return result
+
+
+          def equipment_list(equipment_by_hero):
+              return [
+                  {"heroId": hero_id, "slots": slots}
+                  for hero_id, slots in sorted(equipment_by_hero.items())
+              ]
+
+
+          def normalized_inventory_counts(rune_state):
+              source = rune_state.get("inventoryCounts", {})
+              if not isinstance(source, dict):
+                  raise CommandError("RUNE_STATE_CORRUPT", 500)
+              counts = {}
+              for rune_id, count in source.items():
+                  if rune_id not in RUNE_CATALOG:
+                      raise CommandError("RUNE_STATE_CORRUPT", 500)
+                  normalized_count = int(count)
+                  if normalized_count <= 0:
+                      continue
+                  counts[rune_id] = normalized_count
+              return counts
+
+
+          def inventory_stack_count(counts):
+              return sum(1 for count in counts.values() if count > 0)
+
+
+          def hero_eligibility_by_id(rune_state):
+              entries = rune_state.get("heroEligibility", [])
+              if not isinstance(entries, list):
+                  raise CommandError("RUNE_STATE_CORRUPT", 500)
+              result = {}
+              for entry in entries:
+                  if not isinstance(entry, dict):
+                      raise CommandError("RUNE_STATE_CORRUPT", 500)
+                  hero_id = entry.get("heroId")
+                  if not isinstance(hero_id, str) or hero_id in result:
+                      raise CommandError("RUNE_STATE_CORRUPT", 500)
+                  result[hero_id] = {
+                      "isOwned": bool(entry.get("isOwned", False)),
+                      "level": int(entry.get("level", 0)),
+                  }
+              return result
+
+
+          def operation_item(player_id, request_id, command, result, now):
+              return {
+                  **operation_key(player_id, request_id),
+                  "command": command,
+                  "response": result,
+                  "createdAt": now,
+                  "expiresAt": now + OPERATION_TTL_SECONDS,
+              }
+
+
+          def get_existing_operation_or_none(player_id, request_id, command):
+              existing = get_operation(player_id, request_id)
+              if existing is None:
+                  return None
+              return replay_response(existing, command)
+
+
+          def require_economy_migrations(profile_state, wallet, runes):
+              if profile_state.get("profileMigrationVersion") != LEGACY_PROFILE_MIGRATION_VERSION:
+                  raise CommandError("PROFILE_MIGRATION_REQUIRED", 409)
+              if wallet is None or wallet.get("migrationVersion") != LEGACY_WALLET_MIGRATION_VERSION:
+                  raise CommandError("WALLET_MIGRATION_REQUIRED", 409)
+              if (
+                  runes is None
+                  or runes.get("migrationVersion") != LEGACY_RUNES_MIGRATION_VERSION
+                  or runes.get("migrationStatus") != "COMPLETE"
+              ):
+                  raise CommandError("RUNE_MIGRATION_REQUIRED", 409)
+
+
+          def migration_wallet(player_id, profile_state, payload):
+              request_id = request_id_from(payload)
+              command = "MigrateLegacyWalletV1"
+              existing = get_existing_operation_or_none(player_id, request_id, command)
+              if existing is not None:
+                  return existing
+              expected_version = expected_aggregate_version(
+                  payload, "expectedWalletVersion", allow_zero=True)
+              if expected_version != 0:
+                  raise CommandError("EXPECTED_VERSION_REQUIRED")
+              gold = non_negative_integer(payload.get("gold"), "WALLET_MIGRATION_INVALID", MAX_MIGRATION_CURRENCY)
+              gem = non_negative_integer(payload.get("gem"), "WALLET_MIGRATION_INVALID", MAX_MIGRATION_CURRENCY)
+              wallet = get_wallet(player_id)
+              runes = get_rune_state(player_id)
+              if wallet is not None:
+                  if wallet.get("migrationVersion") == LEGACY_WALLET_MIGRATION_VERSION:
+                      return put_noop_operation(
+                          player_id,
+                          request_id,
+                          command,
+                          economy_command_response(
+                              request_id, command, profile_state, wallet, runes, "alreadyMigrated"),
+                      )
+                  raise CommandError("MIGRATION_ALREADY_RESOLVED", 409)
+
+              now = int(time.time())
+              next_wallet = {
+                  **wallet_key(player_id),
+                  "version": 1,
+                  "migrationVersion": LEGACY_WALLET_MIGRATION_VERSION,
+                  "gold": gold,
+                  "gem": gem,
+                  "createdAt": now,
+                  "updatedAt": now,
+              }
+              result = economy_command_response(
+                  request_id, command, profile_state, next_wallet, runes, "applied")
+              operation = operation_item(player_id, request_id, command, result, now)
+              try:
+                  DYNAMODB.transact_write_items(
+                      TransactItems=[
+                          {
+                              "Put": {
+                                  "TableName": TABLE.name,
+                                  "Item": serialize_map(next_wallet),
+                                  "ConditionExpression": "attribute_not_exists(pk)",
+                              }
+                          },
+                          {
+                              "Put": {
+                                  "TableName": TABLE.name,
+                                  "Item": serialize_map(operation),
+                                  "ConditionExpression": "attribute_not_exists(pk)",
+                              }
+                          },
+                      ]
+                  )
+                  return result
+              except ClientError as error:
+                  if error.response["Error"]["Code"] != "TransactionCanceledException":
+                      raise
+                  existing = get_existing_operation_or_none(player_id, request_id, command)
+                  if existing is not None:
+                      return existing
+                  latest_wallet = get_wallet(player_id)
+                  if latest_wallet is not None and latest_wallet.get("migrationVersion") == LEGACY_WALLET_MIGRATION_VERSION:
+                      return put_noop_operation(
+                          player_id,
+                          request_id,
+                          command,
+                          economy_command_response(
+                              request_id, command, profile_state, latest_wallet, get_rune_state(player_id), "alreadyMigrated"),
+                      )
+                  raise CommandError("RETRY_LATER", 503)
+
+
+          def begin_rune_migration(player_id, profile_state, payload):
+              request_id = request_id_from(payload)
+              command = "BeginLegacyRunesMigrationV1"
+              existing = get_existing_operation_or_none(player_id, request_id, command)
+              if existing is not None:
+                  return existing
+              expected_version = expected_aggregate_version(
+                  payload, "expectedRuneVersion", allow_zero=True)
+              if expected_version != 0:
+                  raise CommandError("EXPECTED_VERSION_REQUIRED")
+              expected_count = non_negative_integer(
+                  payload.get("expectedRuneCount"), "RUNE_MIGRATION_INVALID", MAX_RUNE_COUNT)
+              source_fingerprint = required_string(
+                  payload.get("sourceFingerprint"), "RUNE_MIGRATION_INVALID", 128)
+              hero_eligibility = parse_hero_eligibility(payload)
+              runes = get_rune_state(player_id)
+              wallet = get_wallet(player_id)
+              if runes is not None:
+                  if (
+                      runes.get("migrationStatus") == "UPLOADING"
+                      and runes.get("sourceFingerprint") == source_fingerprint
+                      and int(runes.get("expectedCount", 0)) == expected_count
+                  ):
+                      return put_noop_operation(
+                          player_id,
+                          request_id,
+                          command,
+                          economy_command_response(
+                              request_id, command, profile_state, wallet, runes, "resumed"),
+                      )
+                  if runes.get("migrationVersion") == LEGACY_RUNES_MIGRATION_VERSION:
+                      return put_noop_operation(
+                          player_id,
+                          request_id,
+                          command,
+                          economy_command_response(
+                              request_id, command, profile_state, wallet, runes, "alreadyMigrated"),
+                      )
+                  raise CommandError("RUNE_MIGRATION_IN_PROGRESS", 409)
+
+              now = int(time.time())
+              next_runes = {
+                  **rune_state_key(player_id),
+                  "version": 1,
+                  "migrationStatus": "UPLOADING",
+                  "migrationId": str(uuid.uuid4()),
+                  "sourceFingerprint": source_fingerprint,
+                  "expectedCount": expected_count,
+                  "uploadedCount": 0,
+                  "totalCount": 0,
+                  "inventoryStackCount": 0,
+                  "inventoryCounts": {},
+                  "heroEligibility": hero_eligibility,
+                  "equipment": [],
+                  "createdAt": now,
+                  "updatedAt": now,
+              }
+              result = economy_command_response(
+                  request_id, command, profile_state, wallet, next_runes, "started")
+              operation = operation_item(player_id, request_id, command, result, now)
+              try:
+                  DYNAMODB.transact_write_items(
+                      TransactItems=[
+                          {
+                              "Put": {
+                                  "TableName": TABLE.name,
+                                  "Item": serialize_map(next_runes),
+                                  "ConditionExpression": "attribute_not_exists(pk)",
+                              }
+                          },
+                          {
+                              "Put": {
+                                  "TableName": TABLE.name,
+                                  "Item": serialize_map(operation),
+                                  "ConditionExpression": "attribute_not_exists(pk)",
+                              }
+                          },
+                      ]
+                  )
+                  return result
+              except ClientError as error:
+                  if error.response["Error"]["Code"] != "TransactionCanceledException":
+                      raise
+                  existing = get_existing_operation_or_none(player_id, request_id, command)
+                  if existing is not None:
+                      return existing
+                  raise CommandError("RETRY_LATER", 503)
+
+
+          def upload_rune_migration_batch(player_id, profile_state, payload):
+              request_id = request_id_from(payload)
+              command = "UploadLegacyRunesBatchV1"
+              existing = get_existing_operation_or_none(player_id, request_id, command)
+              if existing is not None:
+                  return existing
+              expected_version = expected_aggregate_version(payload, "expectedRuneVersion")
+              migration_id = required_string(payload.get("migrationId"), "RUNE_MIGRATION_INVALID", 128)
+              source = payload.get("runeInstances")
+              if not isinstance(source, list) or not source or len(source) > MAX_RUNE_BATCH_SIZE:
+                  raise CommandError("RUNE_MIGRATION_INVALID")
+
+              runes = get_rune_state(player_id)
+              wallet = get_wallet(player_id)
+              if runes is None or runes.get("migrationStatus") != "UPLOADING":
+                  raise CommandError("RUNE_MIGRATION_REQUIRED", 409)
+              if runes.get("migrationId") != migration_id:
+                  raise CommandError("RUNE_MIGRATION_INVALID", 409)
+              if int(runes.get("version", 0)) != expected_version:
+                  raise CommandError("STATE_REVISION_CONFLICT", 409)
+              if int(runes.get("uploadedCount", 0)) != int(runes.get("totalCount", 0)):
+                  raise CommandError("RUNE_STATE_CORRUPT", 500)
+              if int(runes.get("totalCount", 0)) + len(source) > int(runes.get("expectedCount", 0)):
+                  raise CommandError("RUNE_MIGRATION_INVALID", 409)
+
+              eligibility_by_hero = hero_eligibility_by_id(runes)
+              equipment_by_hero = normalized_equipment_by_hero(runes)
+              inventory_counts = normalized_inventory_counts(runes)
+              batch_ids = set()
+              rune_items = []
+              for entry in source:
+                  if not isinstance(entry, dict):
+                      raise CommandError("RUNE_MIGRATION_INVALID")
+                  owned_rune_id = required_string(
+                      entry.get("ownedRuneId"), "RUNE_MIGRATION_INVALID", 128)
+                  if owned_rune_id in batch_ids:
+                      raise CommandError("RUNE_MIGRATION_INVALID")
+                  batch_ids.add(owned_rune_id)
+                  if get_rune(player_id, owned_rune_id) is not None:
+                      raise CommandError("RUNE_INSTANCE_ALREADY_EXISTS", 409)
+                  rune_definition_id = validate_rune_definition_id(entry.get("runeDefinitionId"))
+                  location = entry.get("location")
+                  if location not in ("INVENTORY", "EQUIPPED"):
+                      raise CommandError("RUNE_MIGRATION_INVALID")
+                  equipped_hero_id = ""
+                  equipped_slot_index = -1
+                  if location == "INVENTORY":
+                      inventory_counts[rune_definition_id] = inventory_counts.get(rune_definition_id, 0) + 1
+                  else:
+                      equipped_hero_id = required_string(
+                          entry.get("equippedHeroId"), "RUNE_MIGRATION_INVALID", 64)
+                      equipped_slot_index = entry.get("equippedSlotIndex")
+                      if (
+                          isinstance(equipped_slot_index, bool)
+                          or not isinstance(equipped_slot_index, int)
+                          or equipped_slot_index < 0
+                          or equipped_slot_index > 5
+                      ):
+                          raise CommandError("RUNE_MIGRATION_INVALID")
+                      hero = eligibility_by_hero.get(equipped_hero_id)
+                      if hero is None or not hero["isOwned"]:
+                          raise CommandError("NOT_OWNED", 409)
+                      if not slot_is_unlocked(hero["level"], equipped_slot_index):
+                          raise CommandError("LOCKED", 409)
+                      slots = equipment_by_hero.setdefault(equipped_hero_id, ["", "", "", "", "", ""])
+                      if slots[equipped_slot_index]:
+                          raise CommandError("CONFLICT", 409)
+                      slots[equipped_slot_index] = owned_rune_id
+                  rune_items.append({
+                      **rune_key(player_id, owned_rune_id),
+                      "ownedRuneId": owned_rune_id,
+                      "runeDefinitionId": rune_definition_id,
+                      "location": location,
+                      "equippedHeroId": equipped_hero_id,
+                      "equippedSlotIndex": equipped_slot_index,
+                  })
+
+              next_stack_count = inventory_stack_count(inventory_counts)
+              if next_stack_count > MAX_RUNE_STACK_COUNT:
+                  raise CommandError("INVENTORY_FULL", 409)
+              now = int(time.time())
+              next_runes = dict(runes)
+              next_runes["version"] = expected_version + 1
+              next_runes["uploadedCount"] = int(runes.get("uploadedCount", 0)) + len(rune_items)
+              next_runes["totalCount"] = int(runes.get("totalCount", 0)) + len(rune_items)
+              next_runes["inventoryCounts"] = inventory_counts
+              next_runes["inventoryStackCount"] = next_stack_count
+              next_runes["equipment"] = equipment_list(equipment_by_hero)
+              next_runes["updatedAt"] = now
+              for item in rune_items:
+                  item["createdAt"] = now
+                  item["updatedAt"] = now
+              result = economy_command_response(
+                  request_id, command, profile_state, wallet, next_runes, "uploaded")
+              operation = operation_item(player_id, request_id, command, result, now)
+              transaction_items = [
+                  {
+                      "Update": {
+                          "TableName": TABLE.name,
+                          "Key": serialize_map(rune_state_key(player_id)),
+                          "UpdateExpression": (
+                              "SET #version = :version, #uploadedCount = :uploadedCount, "
+                              "#totalCount = :totalCount, #inventoryCounts = :inventoryCounts, "
+                              "#inventoryStackCount = :inventoryStackCount, #equipment = :equipment, "
+                              "#updatedAt = :updatedAt"
+                          ),
+                          "ConditionExpression": (
+                              "attribute_exists(pk) AND #version = :expectedVersion "
+                              "AND #migrationStatus = :uploading AND #migrationId = :migrationId"
+                          ),
+                          "ExpressionAttributeNames": {
+                              "#version": "version",
+                              "#uploadedCount": "uploadedCount",
+                              "#totalCount": "totalCount",
+                              "#inventoryCounts": "inventoryCounts",
+                              "#inventoryStackCount": "inventoryStackCount",
+                              "#equipment": "equipment",
+                              "#updatedAt": "updatedAt",
+                              "#migrationStatus": "migrationStatus",
+                              "#migrationId": "migrationId",
+                          },
+                          "ExpressionAttributeValues": serialize_map({
+                              ":version": next_runes["version"],
+                              ":uploadedCount": next_runes["uploadedCount"],
+                              ":totalCount": next_runes["totalCount"],
+                              ":inventoryCounts": inventory_counts,
+                              ":inventoryStackCount": next_stack_count,
+                              ":equipment": next_runes["equipment"],
+                              ":updatedAt": now,
+                              ":expectedVersion": expected_version,
+                              ":uploading": "UPLOADING",
+                              ":migrationId": migration_id,
+                          }),
+                      }
+                  }
+              ]
+              for item in rune_items:
+                  transaction_items.append({
+                      "Put": {
+                          "TableName": TABLE.name,
+                          "Item": serialize_map(item),
+                          "ConditionExpression": "attribute_not_exists(pk)",
+                      }
+                  })
+              transaction_items.append({
+                  "Put": {
+                      "TableName": TABLE.name,
+                      "Item": serialize_map(operation),
+                      "ConditionExpression": "attribute_not_exists(pk)",
+                  }
+              })
+              try:
+                  DYNAMODB.transact_write_items(TransactItems=transaction_items)
+                  return result
+              except ClientError as error:
+                  if error.response["Error"]["Code"] != "TransactionCanceledException":
+                      raise
+                  existing = get_existing_operation_or_none(player_id, request_id, command)
+                  if existing is not None:
+                      return existing
+                  latest_runes = get_rune_state(player_id)
+                  if latest_runes is not None and int(latest_runes.get("version", 0)) != expected_version:
+                      raise CommandError("STATE_REVISION_CONFLICT", 409)
+                  raise CommandError("RETRY_LATER", 503)
+
+
+          def finalize_rune_migration(player_id, profile_state, payload):
+              request_id = request_id_from(payload)
+              command = "FinalizeLegacyRunesMigrationV1"
+              existing = get_existing_operation_or_none(player_id, request_id, command)
+              if existing is not None:
+                  return existing
+              expected_version = expected_aggregate_version(payload, "expectedRuneVersion")
+              migration_id = required_string(payload.get("migrationId"), "RUNE_MIGRATION_INVALID", 128)
+              runes = get_rune_state(player_id)
+              wallet = get_wallet(player_id)
+              if runes is None or runes.get("migrationStatus") != "UPLOADING":
+                  raise CommandError("RUNE_MIGRATION_REQUIRED", 409)
+              if runes.get("migrationId") != migration_id:
+                  raise CommandError("RUNE_MIGRATION_INVALID", 409)
+              if int(runes.get("version", 0)) != expected_version:
+                  raise CommandError("STATE_REVISION_CONFLICT", 409)
+              expected_count = int(runes.get("expectedCount", 0))
+              if (
+                  int(runes.get("uploadedCount", 0)) != expected_count
+                  or int(runes.get("totalCount", 0)) != expected_count
+              ):
+                  raise CommandError("RUNE_MIGRATION_INCOMPLETE", 409)
+              now = int(time.time())
+              next_runes = dict(runes)
+              next_runes["version"] = expected_version + 1
+              next_runes["migrationVersion"] = LEGACY_RUNES_MIGRATION_VERSION
+              next_runes["migrationStatus"] = "COMPLETE"
+              next_runes["updatedAt"] = now
+              result = economy_command_response(
+                  request_id, command, profile_state, wallet, next_runes, "applied")
+              operation = operation_item(player_id, request_id, command, result, now)
+              try:
+                  DYNAMODB.transact_write_items(
+                      TransactItems=[
+                          {
+                              "Update": {
+                                  "TableName": TABLE.name,
+                                  "Key": serialize_map(rune_state_key(player_id)),
+                                  "UpdateExpression": (
+                                      "SET #version = :version, #migrationVersion = :migrationVersion, "
+                                      "#migrationStatus = :complete, #updatedAt = :updatedAt"
+                                  ),
+                                  "ConditionExpression": (
+                                      "attribute_exists(pk) AND #version = :expectedVersion "
+                                      "AND #migrationStatus = :uploading AND #migrationId = :migrationId"
+                                  ),
+                                  "ExpressionAttributeNames": {
+                                      "#version": "version",
+                                      "#migrationVersion": "migrationVersion",
+                                      "#migrationStatus": "migrationStatus",
+                                      "#updatedAt": "updatedAt",
+                                      "#migrationId": "migrationId",
+                                  },
+                                  "ExpressionAttributeValues": serialize_map({
+                                      ":version": next_runes["version"],
+                                      ":migrationVersion": LEGACY_RUNES_MIGRATION_VERSION,
+                                      ":complete": "COMPLETE",
+                                      ":updatedAt": now,
+                                      ":expectedVersion": expected_version,
+                                      ":uploading": "UPLOADING",
+                                      ":migrationId": migration_id,
+                                  }),
+                              }
+                          },
+                          {
+                              "Put": {
+                                  "TableName": TABLE.name,
+                                  "Item": serialize_map(operation),
+                                  "ConditionExpression": "attribute_not_exists(pk)",
+                              }
+                          },
+                      ]
+                  )
+                  return result
+              except ClientError as error:
+                  if error.response["Error"]["Code"] != "TransactionCanceledException":
+                      raise
+                  existing = get_existing_operation_or_none(player_id, request_id, command)
+                  if existing is not None:
+                      return existing
+                  latest_runes = get_rune_state(player_id)
+                  if latest_runes is not None and int(latest_runes.get("version", 0)) != expected_version:
+                      raise CommandError("STATE_REVISION_CONFLICT", 409)
+                  raise CommandError("RETRY_LATER", 503)
+
+
+          def rename_profile(player_id, profile_state, payload):
+              request_id = request_id_from(payload)
+              command = "RenameProfile"
+              existing = get_existing_operation_or_none(player_id, request_id, command)
+              if existing is not None:
+                  return existing
+              expected_profile_version = expected_aggregate_version(payload, "expectedProfileVersion")
+              expected_wallet_version = expected_aggregate_version(payload, "expectedWalletVersion")
+              display_name = profile_display_name_from_payload(payload)
+              wallet = get_wallet(player_id)
+              runes = get_rune_state(player_id)
+              if profile_state.get("profileMigrationVersion") != LEGACY_PROFILE_MIGRATION_VERSION:
+                  raise CommandError("PROFILE_MIGRATION_REQUIRED", 409)
+              if wallet is None or wallet.get("migrationVersion") != LEGACY_WALLET_MIGRATION_VERSION:
+                  raise CommandError("WALLET_MIGRATION_REQUIRED", 409)
+              if int(profile_state.get("version", 0)) != expected_profile_version:
+                  raise CommandError("STATE_REVISION_CONFLICT", 409)
+              if int(wallet.get("version", 0)) != expected_wallet_version:
+                  raise CommandError("STATE_REVISION_CONFLICT", 409)
+              if int(wallet.get("gem", 0)) < PROFILE_RENAME_GEM_COST:
+                  raise CommandError("INSUFFICIENT_CURRENCY", 409)
+
+              now = int(time.time())
+              current_profile = profile_state.get("profile") or DEFAULT_PROFILE
+              next_profile = {
+                  "displayName": display_name,
+                  "equippedProfileIconId": current_profile.get("equippedProfileIconId"),
+                  "tutorialComplete": bool(current_profile.get("tutorialComplete", False)),
+              }
+              next_profile_state = dict(profile_state)
+              next_profile_state["profile"] = next_profile
+              next_profile_state["version"] = expected_profile_version + 1
+              next_profile_state["updatedAt"] = now
+              next_wallet = dict(wallet)
+              next_wallet["gem"] = int(wallet.get("gem", 0)) - PROFILE_RENAME_GEM_COST
+              next_wallet["version"] = expected_wallet_version + 1
+              next_wallet["updatedAt"] = now
+              result = economy_command_response(
+                  request_id, command, next_profile_state, next_wallet, runes)
+              operation = operation_item(player_id, request_id, command, result, now)
+              try:
+                  DYNAMODB.transact_write_items(
+                      TransactItems=[
+                          {
+                              "Update": {
+                                  "TableName": TABLE.name,
+                                  "Key": serialize_map(state_key(player_id)),
+                                  "UpdateExpression": "SET #profile = :profile, #version = :version, #updatedAt = :updatedAt",
+                                  "ConditionExpression": (
+                                      "attribute_exists(pk) AND #version = :expectedVersion "
+                                      "AND #profileMigrationVersion = :migrationVersion"
+                                  ),
+                                  "ExpressionAttributeNames": {
+                                      "#profile": "profile",
+                                      "#version": "version",
+                                      "#updatedAt": "updatedAt",
+                                      "#profileMigrationVersion": "profileMigrationVersion",
+                                  },
+                                  "ExpressionAttributeValues": serialize_map({
+                                      ":profile": next_profile,
+                                      ":version": next_profile_state["version"],
+                                      ":updatedAt": now,
+                                      ":expectedVersion": expected_profile_version,
+                                      ":migrationVersion": LEGACY_PROFILE_MIGRATION_VERSION,
+                                  }),
+                              }
+                          },
+                          {
+                              "Update": {
+                                  "TableName": TABLE.name,
+                                  "Key": serialize_map(wallet_key(player_id)),
+                                  "UpdateExpression": "SET #gem = :gem, #version = :version, #updatedAt = :updatedAt",
+                                  "ConditionExpression": (
+                                      "attribute_exists(pk) AND #version = :expectedVersion "
+                                      "AND #migrationVersion = :migrationVersion AND #gem >= :cost"
+                                  ),
+                                  "ExpressionAttributeNames": {
+                                      "#gem": "gem",
+                                      "#version": "version",
+                                      "#updatedAt": "updatedAt",
+                                      "#migrationVersion": "migrationVersion",
+                                  },
+                                  "ExpressionAttributeValues": serialize_map({
+                                      ":gem": next_wallet["gem"],
+                                      ":version": next_wallet["version"],
+                                      ":updatedAt": now,
+                                      ":expectedVersion": expected_wallet_version,
+                                      ":migrationVersion": LEGACY_WALLET_MIGRATION_VERSION,
+                                      ":cost": PROFILE_RENAME_GEM_COST,
+                                  }),
+                              }
+                          },
+                          {
+                              "Put": {
+                                  "TableName": TABLE.name,
+                                  "Item": serialize_map(operation),
+                                  "ConditionExpression": "attribute_not_exists(pk)",
+                              }
+                          },
+                      ]
+                  )
+                  return result
+              except ClientError as error:
+                  if error.response["Error"]["Code"] != "TransactionCanceledException":
+                      raise
+                  existing = get_existing_operation_or_none(player_id, request_id, command)
+                  if existing is not None:
+                      return existing
+                  latest_profile = get_state(player_id)
+                  latest_wallet = get_wallet(player_id)
+                  if (
+                      latest_profile is None
+                      or latest_wallet is None
+                      or int(latest_profile.get("version", 0)) != expected_profile_version
+                      or int(latest_wallet.get("version", 0)) != expected_wallet_version
+                  ):
+                      raise CommandError("STATE_REVISION_CONFLICT", 409)
+                  if int(latest_wallet.get("gem", 0)) < PROFILE_RENAME_GEM_COST:
+                      raise CommandError("INSUFFICIENT_CURRENCY", 409)
+                  raise CommandError("RETRY_LATER", 503)
+
+
+          def sell_rune(player_id, profile_state, payload):
+              request_id = request_id_from(payload)
+              command = "SellRune"
+              existing = get_existing_operation_or_none(player_id, request_id, command)
+              if existing is not None:
+                  return existing
+              expected_wallet_version = expected_aggregate_version(payload, "expectedWalletVersion")
+              expected_rune_version = expected_aggregate_version(payload, "expectedRuneVersion")
+              owned_rune_id = required_string(payload.get("ownedRuneId"), "INVALID_ARGUMENT", 128)
+              wallet = get_wallet(player_id)
+              runes = get_rune_state(player_id)
+              require_economy_migrations(profile_state, wallet, runes)
+              if int(wallet.get("version", 0)) != expected_wallet_version or int(runes.get("version", 0)) != expected_rune_version:
+                  raise CommandError("STATE_REVISION_CONFLICT", 409)
+              rune = get_rune(player_id, owned_rune_id)
+              if rune is None:
+                  raise CommandError("NOT_OWNED", 409)
+              if rune.get("location") != "INVENTORY":
+                  raise CommandError("CONFLICT", 409)
+              rune_definition_id = validate_rune_definition_id(rune.get("runeDefinitionId"))
+              inventory_counts = normalized_inventory_counts(runes)
+              if inventory_counts.get(rune_definition_id, 0) < 1:
+                  raise CommandError("RUNE_STATE_CORRUPT", 500)
+              inventory_counts[rune_definition_id] -= 1
+              if inventory_counts[rune_definition_id] <= 0:
+                  del inventory_counts[rune_definition_id]
+
+              now = int(time.time())
+              sell_price = int(RUNE_CATALOG[rune_definition_id]["sellPrice"])
+              next_wallet = dict(wallet)
+              next_wallet["gold"] = int(wallet.get("gold", 0)) + sell_price
+              next_wallet["version"] = expected_wallet_version + 1
+              next_wallet["updatedAt"] = now
+              next_runes = dict(runes)
+              next_runes["version"] = expected_rune_version + 1
+              next_runes["totalCount"] = int(runes.get("totalCount", 0)) - 1
+              next_runes["uploadedCount"] = int(runes.get("uploadedCount", 0)) - 1
+              next_runes["inventoryCounts"] = inventory_counts
+              next_runes["inventoryStackCount"] = inventory_stack_count(inventory_counts)
+              next_runes["updatedAt"] = now
+              if next_runes["totalCount"] < 0 or next_runes["uploadedCount"] < 0:
+                  raise CommandError("RUNE_STATE_CORRUPT", 500)
+              result = economy_command_response(
+                  request_id, command, profile_state, next_wallet, next_runes)
+              operation = operation_item(player_id, request_id, command, result, now)
+              try:
+                  DYNAMODB.transact_write_items(
+                      TransactItems=[
+                          {
+                              "Delete": {
+                                  "TableName": TABLE.name,
+                                  "Key": serialize_map(rune_key(player_id, owned_rune_id)),
+                                  "ConditionExpression": "attribute_exists(pk) AND #location = :inventory",
+                                  "ExpressionAttributeNames": {"#location": "location"},
+                                  "ExpressionAttributeValues": serialize_map({":inventory": "INVENTORY"}),
+                              }
+                          },
+                          {
+                              "Update": {
+                                  "TableName": TABLE.name,
+                                  "Key": serialize_map(wallet_key(player_id)),
+                                  "UpdateExpression": "SET #gold = :gold, #version = :version, #updatedAt = :updatedAt",
+                                  "ConditionExpression": "attribute_exists(pk) AND #version = :expectedVersion AND #migrationVersion = :migrationVersion",
+                                  "ExpressionAttributeNames": {
+                                      "#gold": "gold", "#version": "version", "#updatedAt": "updatedAt", "#migrationVersion": "migrationVersion"},
+                                  "ExpressionAttributeValues": serialize_map({
+                                      ":gold": next_wallet["gold"], ":version": next_wallet["version"],
+                                      ":updatedAt": now, ":expectedVersion": expected_wallet_version,
+                                      ":migrationVersion": LEGACY_WALLET_MIGRATION_VERSION}),
+                              }
+                          },
+                          {
+                              "Update": {
+                                  "TableName": TABLE.name,
+                                  "Key": serialize_map(rune_state_key(player_id)),
+                                  "UpdateExpression": (
+                                      "SET #version = :version, #totalCount = :totalCount, #uploadedCount = :uploadedCount, "
+                                      "#inventoryCounts = :inventoryCounts, #inventoryStackCount = :inventoryStackCount, #updatedAt = :updatedAt"),
+                                  "ConditionExpression": (
+                                      "attribute_exists(pk) AND #version = :expectedVersion AND #migrationVersion = :migrationVersion "
+                                      "AND #migrationStatus = :complete"),
+                                  "ExpressionAttributeNames": {
+                                      "#version": "version", "#totalCount": "totalCount", "#uploadedCount": "uploadedCount",
+                                      "#inventoryCounts": "inventoryCounts", "#inventoryStackCount": "inventoryStackCount",
+                                      "#updatedAt": "updatedAt", "#migrationVersion": "migrationVersion", "#migrationStatus": "migrationStatus"},
+                                  "ExpressionAttributeValues": serialize_map({
+                                      ":version": next_runes["version"], ":totalCount": next_runes["totalCount"],
+                                      ":uploadedCount": next_runes["uploadedCount"], ":inventoryCounts": inventory_counts,
+                                      ":inventoryStackCount": next_runes["inventoryStackCount"], ":updatedAt": now,
+                                      ":expectedVersion": expected_rune_version,
+                                      ":migrationVersion": LEGACY_RUNES_MIGRATION_VERSION, ":complete": "COMPLETE"}),
+                              }
+                          },
+                          {
+                              "Put": {
+                                  "TableName": TABLE.name, "Item": serialize_map(operation),
+                                  "ConditionExpression": "attribute_not_exists(pk)"}
+                          },
+                      ]
+                  )
+                  return result
+              except ClientError as error:
+                  if error.response["Error"]["Code"] != "TransactionCanceledException":
+                      raise
+                  existing = get_existing_operation_or_none(player_id, request_id, command)
+                  if existing is not None:
+                      return existing
+                  latest_wallet = get_wallet(player_id)
+                  latest_runes = get_rune_state(player_id)
+                  if (
+                      latest_wallet is None or latest_runes is None
+                      or int(latest_wallet.get("version", 0)) != expected_wallet_version
+                      or int(latest_runes.get("version", 0)) != expected_rune_version
+                  ):
+                      raise CommandError("STATE_REVISION_CONFLICT", 409)
+                  latest_rune = get_rune(player_id, owned_rune_id)
+                  if latest_rune is None:
+                      raise CommandError("NOT_OWNED", 409)
+                  if latest_rune.get("location") != "INVENTORY":
+                      raise CommandError("CONFLICT", 409)
+                  raise CommandError("RETRY_LATER", 503)
+
+
+          def equip_rune(player_id, profile_state, payload):
+              request_id = request_id_from(payload)
+              command = "EquipRune"
+              existing = get_existing_operation_or_none(player_id, request_id, command)
+              if existing is not None:
+                  return existing
+              expected_rune_version = expected_aggregate_version(payload, "expectedRuneVersion")
+              owned_rune_id = required_string(payload.get("ownedRuneId"), "INVALID_ARGUMENT", 128)
+              hero_id = required_string(payload.get("heroId"), "INVALID_ARGUMENT", 64)
+              slot_index = payload.get("slotIndex")
+              if (
+                  isinstance(slot_index, bool)
+                  or not isinstance(slot_index, int)
+                  or slot_index < 0
+                  or slot_index > 5
+              ):
+                  raise CommandError("INVALID_ARGUMENT")
+              wallet = get_wallet(player_id)
+              runes = get_rune_state(player_id)
+              require_economy_migrations(profile_state, wallet, runes)
+              if int(runes.get("version", 0)) != expected_rune_version:
+                  raise CommandError("STATE_REVISION_CONFLICT", 409)
+              eligibility = hero_eligibility_by_id(runes).get(hero_id)
+              if eligibility is None or not eligibility["isOwned"]:
+                  raise CommandError("NOT_OWNED", 409)
+              if not slot_is_unlocked(eligibility["level"], slot_index):
+                  raise CommandError("LOCKED", 409)
+              target_rune = get_rune(player_id, owned_rune_id)
+              if target_rune is None:
+                  raise CommandError("NOT_OWNED", 409)
+              if target_rune.get("location") != "INVENTORY":
+                  raise CommandError("CONFLICT", 409)
+              target_definition_id = validate_rune_definition_id(target_rune.get("runeDefinitionId"))
+              equipment_by_hero = normalized_equipment_by_hero(runes)
+              target_slots = equipment_by_hero.setdefault(hero_id, ["", "", "", "", "", ""])
+              previous_owned_rune_id = target_slots[slot_index]
+              if previous_owned_rune_id == owned_rune_id:
+                  raise CommandError("CONFLICT", 409)
+              previous_rune = None
+              previous_definition_id = None
+              if previous_owned_rune_id:
+                  previous_rune = get_rune(player_id, previous_owned_rune_id)
+                  if (
+                      previous_rune is None
+                      or previous_rune.get("location") != "EQUIPPED"
+                      or previous_rune.get("equippedHeroId") != hero_id
+                      or int(previous_rune.get("equippedSlotIndex", -1)) != slot_index
+                  ):
+                      raise CommandError("RUNE_STATE_CORRUPT", 500)
+                  previous_definition_id = validate_rune_definition_id(previous_rune.get("runeDefinitionId"))
+              inventory_counts = normalized_inventory_counts(runes)
+              if inventory_counts.get(target_definition_id, 0) < 1:
+                  raise CommandError("RUNE_STATE_CORRUPT", 500)
+              inventory_counts[target_definition_id] -= 1
+              if inventory_counts[target_definition_id] <= 0:
+                  del inventory_counts[target_definition_id]
+              if previous_definition_id is not None:
+                  inventory_counts[previous_definition_id] = inventory_counts.get(previous_definition_id, 0) + 1
+              next_stack_count = inventory_stack_count(inventory_counts)
+              if next_stack_count > MAX_RUNE_STACK_COUNT:
+                  raise CommandError("INVENTORY_FULL", 409)
+
+              now = int(time.time())
+              target_slots[slot_index] = owned_rune_id
+              next_runes = dict(runes)
+              next_runes["version"] = expected_rune_version + 1
+              next_runes["inventoryCounts"] = inventory_counts
+              next_runes["inventoryStackCount"] = next_stack_count
+              next_runes["equipment"] = equipment_list(equipment_by_hero)
+              next_runes["updatedAt"] = now
+              result = economy_command_response(request_id, command, profile_state, wallet, next_runes)
+              operation = operation_item(player_id, request_id, command, result, now)
+              transaction_items = [
+                  {
+                      "Update": {
+                          "TableName": TABLE.name,
+                          "Key": serialize_map(rune_key(player_id, owned_rune_id)),
+                          "UpdateExpression": (
+                              "SET #location = :equipped, #equippedHeroId = :heroId, "
+                              "#equippedSlotIndex = :slotIndex, #updatedAt = :updatedAt"),
+                          "ConditionExpression": "attribute_exists(pk) AND #location = :inventory",
+                          "ExpressionAttributeNames": {
+                              "#location": "location", "#equippedHeroId": "equippedHeroId",
+                              "#equippedSlotIndex": "equippedSlotIndex", "#updatedAt": "updatedAt"},
+                          "ExpressionAttributeValues": serialize_map({
+                              ":equipped": "EQUIPPED", ":heroId": hero_id, ":slotIndex": slot_index,
+                              ":updatedAt": now, ":inventory": "INVENTORY"}),
+                      }
+                  }
+              ]
+              if previous_rune is not None:
+                  transaction_items.append({
+                      "Update": {
+                          "TableName": TABLE.name,
+                          "Key": serialize_map(rune_key(player_id, previous_owned_rune_id)),
+                          "UpdateExpression": (
+                              "SET #location = :inventory, #equippedHeroId = :emptyHero, "
+                              "#equippedSlotIndex = :emptySlot, #updatedAt = :updatedAt"),
+                          "ConditionExpression": (
+                              "attribute_exists(pk) AND #location = :equipped AND #equippedHeroId = :heroId "
+                              "AND #equippedSlotIndex = :slotIndex"),
+                          "ExpressionAttributeNames": {
+                              "#location": "location", "#equippedHeroId": "equippedHeroId",
+                              "#equippedSlotIndex": "equippedSlotIndex", "#updatedAt": "updatedAt"},
+                          "ExpressionAttributeValues": serialize_map({
+                              ":inventory": "INVENTORY", ":emptyHero": "", ":emptySlot": -1,
+                              ":updatedAt": now, ":equipped": "EQUIPPED", ":heroId": hero_id,
+                              ":slotIndex": slot_index}),
+                      }
+                  })
+              transaction_items.extend([
+                  {
+                      "Update": {
+                          "TableName": TABLE.name,
+                          "Key": serialize_map(rune_state_key(player_id)),
+                          "UpdateExpression": (
+                              "SET #version = :version, #inventoryCounts = :inventoryCounts, "
+                              "#inventoryStackCount = :inventoryStackCount, #equipment = :equipment, "
+                              "#updatedAt = :updatedAt"),
+                          "ConditionExpression": (
+                              "attribute_exists(pk) AND #version = :expectedVersion "
+                              "AND #migrationVersion = :migrationVersion AND #migrationStatus = :complete"),
+                          "ExpressionAttributeNames": {
+                              "#version": "version", "#inventoryCounts": "inventoryCounts",
+                              "#inventoryStackCount": "inventoryStackCount", "#equipment": "equipment",
+                              "#updatedAt": "updatedAt", "#migrationVersion": "migrationVersion",
+                              "#migrationStatus": "migrationStatus"},
+                          "ExpressionAttributeValues": serialize_map({
+                              ":version": next_runes["version"], ":inventoryCounts": inventory_counts,
+                              ":inventoryStackCount": next_stack_count, ":equipment": next_runes["equipment"],
+                              ":updatedAt": now, ":expectedVersion": expected_rune_version,
+                              ":migrationVersion": LEGACY_RUNES_MIGRATION_VERSION, ":complete": "COMPLETE"}),
+                      }
+                  },
+                  {
+                      "Put": {
+                          "TableName": TABLE.name, "Item": serialize_map(operation),
+                          "ConditionExpression": "attribute_not_exists(pk)"}
+                  },
+              ])
+              try:
+                  DYNAMODB.transact_write_items(TransactItems=transaction_items)
+                  return result
+              except ClientError as error:
+                  if error.response["Error"]["Code"] != "TransactionCanceledException":
+                      raise
+                  existing = get_existing_operation_or_none(player_id, request_id, command)
+                  if existing is not None:
+                      return existing
+                  latest_runes = get_rune_state(player_id)
+                  if latest_runes is None or int(latest_runes.get("version", 0)) != expected_rune_version:
+                      raise CommandError("STATE_REVISION_CONFLICT", 409)
+                  latest_target = get_rune(player_id, owned_rune_id)
+                  if latest_target is None:
+                      raise CommandError("NOT_OWNED", 409)
+                  if latest_target.get("location") != "INVENTORY":
+                      raise CommandError("CONFLICT", 409)
+                  raise CommandError("RETRY_LATER", 503)
+
+
+          def unequip_rune(player_id, profile_state, payload):
+              request_id = request_id_from(payload)
+              command = "UnequipRune"
+              existing = get_existing_operation_or_none(player_id, request_id, command)
+              if existing is not None:
+                  return existing
+              expected_rune_version = expected_aggregate_version(payload, "expectedRuneVersion")
+              hero_id = required_string(payload.get("heroId"), "INVALID_ARGUMENT", 64)
+              slot_index = payload.get("slotIndex")
+              if (
+                  isinstance(slot_index, bool)
+                  or not isinstance(slot_index, int)
+                  or slot_index < 0
+                  or slot_index > 5
+              ):
+                  raise CommandError("INVALID_ARGUMENT")
+              wallet = get_wallet(player_id)
+              runes = get_rune_state(player_id)
+              require_economy_migrations(profile_state, wallet, runes)
+              if int(runes.get("version", 0)) != expected_rune_version:
+                  raise CommandError("STATE_REVISION_CONFLICT", 409)
+              eligibility = hero_eligibility_by_id(runes).get(hero_id)
+              if eligibility is None or not eligibility["isOwned"]:
+                  raise CommandError("NOT_OWNED", 409)
+              equipment_by_hero = normalized_equipment_by_hero(runes)
+              slots = equipment_by_hero.get(hero_id)
+              if slots is None or not slots[slot_index]:
+                  raise CommandError("CONFLICT", 409)
+              owned_rune_id = slots[slot_index]
+              rune = get_rune(player_id, owned_rune_id)
+              if (
+                  rune is None
+                  or rune.get("location") != "EQUIPPED"
+                  or rune.get("equippedHeroId") != hero_id
+                  or int(rune.get("equippedSlotIndex", -1)) != slot_index
+              ):
+                  raise CommandError("RUNE_STATE_CORRUPT", 500)
+              rune_definition_id = validate_rune_definition_id(rune.get("runeDefinitionId"))
+              inventory_counts = normalized_inventory_counts(runes)
+              inventory_counts[rune_definition_id] = inventory_counts.get(rune_definition_id, 0) + 1
+              next_stack_count = inventory_stack_count(inventory_counts)
+              if next_stack_count > MAX_RUNE_STACK_COUNT:
+                  raise CommandError("INVENTORY_FULL", 409)
+
+              now = int(time.time())
+              slots[slot_index] = ""
+              next_runes = dict(runes)
+              next_runes["version"] = expected_rune_version + 1
+              next_runes["inventoryCounts"] = inventory_counts
+              next_runes["inventoryStackCount"] = next_stack_count
+              next_runes["equipment"] = equipment_list(equipment_by_hero)
+              next_runes["updatedAt"] = now
+              result = economy_command_response(request_id, command, profile_state, wallet, next_runes)
+              operation = operation_item(player_id, request_id, command, result, now)
+              try:
+                  DYNAMODB.transact_write_items(
+                      TransactItems=[
+                          {
+                              "Update": {
+                                  "TableName": TABLE.name,
+                                  "Key": serialize_map(rune_key(player_id, owned_rune_id)),
+                                  "UpdateExpression": (
+                                      "SET #location = :inventory, #equippedHeroId = :emptyHero, "
+                                      "#equippedSlotIndex = :emptySlot, #updatedAt = :updatedAt"),
+                                  "ConditionExpression": (
+                                      "attribute_exists(pk) AND #location = :equipped AND #equippedHeroId = :heroId "
+                                      "AND #equippedSlotIndex = :slotIndex"),
+                                  "ExpressionAttributeNames": {
+                                      "#location": "location", "#equippedHeroId": "equippedHeroId",
+                                      "#equippedSlotIndex": "equippedSlotIndex", "#updatedAt": "updatedAt"},
+                                  "ExpressionAttributeValues": serialize_map({
+                                      ":inventory": "INVENTORY", ":emptyHero": "", ":emptySlot": -1,
+                                      ":updatedAt": now, ":equipped": "EQUIPPED", ":heroId": hero_id,
+                                      ":slotIndex": slot_index}),
+                              }
+                          },
+                          {
+                              "Update": {
+                                  "TableName": TABLE.name,
+                                  "Key": serialize_map(rune_state_key(player_id)),
+                                  "UpdateExpression": (
+                                      "SET #version = :version, #inventoryCounts = :inventoryCounts, "
+                                      "#inventoryStackCount = :inventoryStackCount, #equipment = :equipment, "
+                                      "#updatedAt = :updatedAt"),
+                                  "ConditionExpression": (
+                                      "attribute_exists(pk) AND #version = :expectedVersion "
+                                      "AND #migrationVersion = :migrationVersion AND #migrationStatus = :complete"),
+                                  "ExpressionAttributeNames": {
+                                      "#version": "version", "#inventoryCounts": "inventoryCounts",
+                                      "#inventoryStackCount": "inventoryStackCount", "#equipment": "equipment",
+                                      "#updatedAt": "updatedAt", "#migrationVersion": "migrationVersion",
+                                      "#migrationStatus": "migrationStatus"},
+                                  "ExpressionAttributeValues": serialize_map({
+                                      ":version": next_runes["version"], ":inventoryCounts": inventory_counts,
+                                      ":inventoryStackCount": next_stack_count, ":equipment": next_runes["equipment"],
+                                      ":updatedAt": now, ":expectedVersion": expected_rune_version,
+                                      ":migrationVersion": LEGACY_RUNES_MIGRATION_VERSION, ":complete": "COMPLETE"}),
+                              }
+                          },
+                          {
+                              "Put": {
+                                  "TableName": TABLE.name, "Item": serialize_map(operation),
+                                  "ConditionExpression": "attribute_not_exists(pk)"}
+                          },
+                      ]
+                  )
+                  return result
+              except ClientError as error:
+                  if error.response["Error"]["Code"] != "TransactionCanceledException":
+                      raise
+                  existing = get_existing_operation_or_none(player_id, request_id, command)
+                  if existing is not None:
+                      return existing
+                  latest_runes = get_rune_state(player_id)
+                  if latest_runes is None or int(latest_runes.get("version", 0)) != expected_rune_version:
+                      raise CommandError("STATE_REVISION_CONFLICT", 409)
+                  raise CommandError("RETRY_LATER", 503)
+
+
+          def dispatch_economy_command(player_id, profile_state, payload):
+              command = payload.get("command")
+              command_payload = payload.get("payload")
+              if not isinstance(command_payload, dict):
+                  raise CommandError("PAYLOAD_REQUIRED")
+              command_payload = dict(command_payload)
+              command_payload["requestId"] = payload.get("requestId")
+              command_payload["command"] = command
+              command_payload["expectedProfileVersion"] = payload.get("expectedProfileVersion")
+              command_payload["expectedWalletVersion"] = payload.get("expectedWalletVersion")
+              command_payload["expectedRuneVersion"] = payload.get("expectedRuneVersion")
+              if command == "MigrateLegacyWalletV1":
+                  return migration_wallet(player_id, profile_state, command_payload)
+              if command == "BeginLegacyRunesMigrationV1":
+                  return begin_rune_migration(player_id, profile_state, command_payload)
+              if command == "UploadLegacyRunesBatchV1":
+                  return upload_rune_migration_batch(player_id, profile_state, command_payload)
+              if command == "FinalizeLegacyRunesMigrationV1":
+                  return finalize_rune_migration(player_id, profile_state, command_payload)
+              if command == "RenameProfile":
+                  return rename_profile(player_id, profile_state, command_payload)
+              if command == "SellRune":
+                  return sell_rune(player_id, profile_state, command_payload)
+              if command == "EquipRune":
+                  return equip_rune(player_id, profile_state, command_payload)
+              if command == "UnequipRune":
+                  return unequip_rune(player_id, profile_state, command_payload)
+              raise CommandError("COMMAND_NOT_SUPPORTED", 404)
+
+
+          def lambda_handler(event, context):
+              identity_id = current_identity_id(event)
+              if not identity_id:
+                  return response(401, {"error": "guest_identity_required"})
+
+              resource = event.get("resource")
+              method = event.get("httpMethod")
+              try:
+                  player_id, state, state_created = load_or_create_state(identity_id)
+                  if resource == "/bootstrap" and method == "GET":
+                      return response(200, {"state": public_state(state), "created": state_created})
+
+                  if resource == "/profile" and method == "GET":
+                      return response(200, {"state": public_state(state)})
+
+                  if resource == "/profile" and method == "PUT":
+                      payload = parse_json_body(event)
+                      return response(200, set_profile(player_id, state, payload))
+
+                  if resource == "/profile/migrations/legacy-v1" and method == "POST":
+                      payload = parse_json_body(event)
+                      return response(200, migrate_legacy_profile(player_id, state, payload))
+
+                  if resource == "/economy" and method == "GET":
+                      return response(200, economy_snapshot(player_id, state))
+
+                  if resource == "/commands" and method == "POST":
+                      payload = parse_json_body(event)
+                      return response(200, dispatch_economy_command(player_id, state, payload))
+              except CommandError as error:
+                  return response(error.status_code, {"error": error.code})
+              except ValueError as error:
+                  return response(400, {"error": str(error)})
+              except ClientError as error:
+                  print(json.dumps({"awsError": error.response["Error"]["Code"]}))
+                  return response(500, {"error": "persistence_failed"})
+              except Exception:
+                  print("unhandled_error")
+                  return response(500, {"error": "internal_error"})
+
+              return response(404, {"error": "route_not_found"})
+
+  GuestCrudFunctionLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${GuestCrudFunction}
+      RetentionInDays: 14
+      Tags:
+        - Key: Project
+          Value: ProjectS
+        - Key: Environment
+          Value: !Ref EnvironmentName
+        - Key: ManagedBy
+          Value: CloudFormation
+
+  BootstrapResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ParentId: !GetAtt GuestCrudApi.RootResourceId
+      PathPart: bootstrap
+
+  ProfileResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ParentId: !GetAtt GuestCrudApi.RootResourceId
+      PathPart: profile
+
+  ProfileMigrationsResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ParentId: !Ref ProfileResource
+      PathPart: migrations
+
+  LegacyProfileMigrationResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ParentId: !Ref ProfileMigrationsResource
+      PathPart: legacy-v1
+
+  EconomyResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ParentId: !GetAtt GuestCrudApi.RootResourceId
+      PathPart: economy
+
+  CommandsResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ParentId: !GetAtt GuestCrudApi.RootResourceId
+      PathPart: commands
+
+  BootstrapGetMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ResourceId: !Ref BootstrapResource
+      HttpMethod: GET
+      AuthorizationType: AWS_IAM
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub
+          - arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${FunctionArn}/invocations
+          - FunctionArn: !GetAtt GuestCrudFunction.Arn
+
+  ProfileGetMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ResourceId: !Ref ProfileResource
+      HttpMethod: GET
+      AuthorizationType: AWS_IAM
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub
+          - arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${FunctionArn}/invocations
+          - FunctionArn: !GetAtt GuestCrudFunction.Arn
+
+  ProfilePutMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ResourceId: !Ref ProfileResource
+      HttpMethod: PUT
+      AuthorizationType: AWS_IAM
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub
+          - arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${FunctionArn}/invocations
+          - FunctionArn: !GetAtt GuestCrudFunction.Arn
+
+  LegacyProfileMigrationPostMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ResourceId: !Ref LegacyProfileMigrationResource
+      HttpMethod: POST
+      AuthorizationType: AWS_IAM
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub
+          - arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${FunctionArn}/invocations
+          - FunctionArn: !GetAtt GuestCrudFunction.Arn
+
+  EconomyGetMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ResourceId: !Ref EconomyResource
+      HttpMethod: GET
+      AuthorizationType: AWS_IAM
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub
+          - arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${FunctionArn}/invocations
+          - FunctionArn: !GetAtt GuestCrudFunction.Arn
+
+  CommandsPostMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ResourceId: !Ref CommandsResource
+      HttpMethod: POST
+      AuthorizationType: AWS_IAM
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub
+          - arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${FunctionArn}/invocations
+          - FunctionArn: !GetAtt GuestCrudFunction.Arn
+
+  GuestCrudApiPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref GuestCrudFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${GuestCrudApi}/*/*/*
+
+  GuestCrudDeployment:
+    Type: AWS::ApiGateway::Deployment
+    DependsOn:
+      - BootstrapGetMethod
+      - ProfileGetMethod
+      - ProfilePutMethod
+      - LegacyProfileMigrationPostMethod
+      - EconomyGetMethod
+      - CommandsPostMethod
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      StageName: !Ref EnvironmentName
+      StageDescription:
+        Description: ProjectS guest profile and economy command validation environment v3.
+        MethodSettings:
+          - HttpMethod: '*'
+            ResourcePath: '/*'
+            ThrottlingBurstLimit: 10
+            ThrottlingRateLimit: 5
+      Description: ProjectS guest profile and economy command validation deployment v3.
+
+Outputs:
+  GuestCrudApiId:
+    Description: API Gateway REST API ID, used to explicitly publish a new deployment after route changes.
+    Value: !Ref GuestCrudApi
+  ApiEndpoint:
+    Description: API base URL. Calls require AWS IAM signing from the guest identity pool credentials.
+    Value: !Sub https://${GuestCrudApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/${EnvironmentName}
+  GuestIdentityPoolId:
+    Description: Cognito identity pool ID for Unity guest bootstrap.
+    Value: !Ref GuestIdentityPool
+  PlayerStateTableName:
+    Description: DynamoDB table owned by the ProjectS guest CRUD backend.
+    Value: !Ref PlayerStateTable
+  StackScope:
+    Description: Explicit reminder of the intentionally limited phase-two scope.
+    Value: Guest bootstrap plus explicit low-risk profile migration and command validation only; no Google or Apple provider is configured.

@@ -121,6 +121,7 @@ public class BoxSkinUIController : MonoBehaviour
 
         if (boxProgressManager.TrySelectSkin(focusedButton.Skin))
         {
+            PlayerDataCoordinator.TryRequestSave(PlayerDataDomain.Box);
             RefreshFocusState();
         }
     }

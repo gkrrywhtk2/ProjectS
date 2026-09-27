@@ -1,0 +1,38 @@
+{
+  "fixtureVersion": 1,
+  "source": "Docs root JSON snapshots captured for backend migration",
+  "files": [
+    {
+      "name": "box_progress.json",
+      "sampleSha256": "36747717de516eb589d375a0096eb0c58f7c1acf12a66ba3550f0900f7925b5c"
+    },
+    {
+      "name": "currency.json",
+      "sampleSha256": "40d28dbd256314289cb0640037dc6cb2a4e1aa6397055f0fad03c7387a809c9c"
+    },
+    {
+      "name": "hero_progress.json",
+      "sampleSha256": "06381ea4f17e48b50e53b20b7123b8ad3feebc0af5989d076b03e79096cd927d"
+    },
+    {
+      "name": "hero_runes.json",
+      "sampleSha256": "a08f5215dc0d3fdabc8f3d171e2ee49ca38e0a362570a1dfadf7a27810b9e51d"
+    },
+    {
+      "name": "rune_inventory.json",
+      "sampleSha256": "e4a6379a93e64d51df01dcdd1d1870100925033bfef887b3884051db5fbf7347"
+    },
+    {
+      "name": "skill_progress.json",
+      "sampleSha256": "6db9441206e044f1a8c8bbc52f645917151732135158417ac969ba392553c975"
+    },
+    {
+      "name": "stage_progress.json",
+      "sampleSha256": "2089930fad49063167a167adedd26f6a1f136161a4314fc8eb6097168389919b"
+    },
+    {
+      "name": "user_profile.json",
+      "sampleSha256": "e226c1601fea2af84a746a52b7e5857b2fb7695ff6c525d6d39945faaf8a9229"
+    }
+  ]
+}

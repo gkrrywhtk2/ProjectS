@@ -18,6 +18,7 @@ public class BoxFrame : MonoBehaviour
    RewardItemStack[] rewards = System.Array.Empty<RewardItemStack>();
    StageProgressManager stageProgressManager;
    ShopBoxManager rewardPagePresenter;
+   [SerializeField] ResultRewardGrantService rewardGrantService;
 
    private void Awake()
     {
@@ -88,8 +89,31 @@ public class BoxFrame : MonoBehaviour
             return;
         }
 
+        if (rewardGrantService == null)
+        {
+            rewardGrantService = FindFirstObjectByType<ResultRewardGrantService>(FindObjectsInactive.Include);
+        }
+
+        if (rewardGrantService == null)
+        {
+            Debug.LogWarning($"[BoxFrame] ResultRewardGrantService reference is missing. Stage {stageNumber}-{stageLevel} Box {boxIndex}", this);
+            return;
+        }
+
+        if (!rewardGrantService.CanGrant(rewards))
+        {
+            Debug.LogWarning($"[BoxFrame] Reward cannot be granted. Claim was not recorded. Stage {stageNumber}-{stageLevel} Box {boxIndex}", this);
+            return;
+        }
+
         if (stageProgressManager.TryClaimRewardBox(stageNumber, stageLevel, boxIndex, out StageRewardBoxProgressData claimedProgress))
         {
+            if (!rewardGrantService.TryGrant(rewards))
+            {
+                Debug.LogError($"[BoxFrame] Reward grant failed after claim. Stage {stageNumber}-{stageLevel} Box {boxIndex}", this);
+                return;
+            }
+
             ShowRewardPage();
             Refresh(stageNumber, stageLevel, boxIndex, claimedProgress, rewards, stageProgressManager);
         }

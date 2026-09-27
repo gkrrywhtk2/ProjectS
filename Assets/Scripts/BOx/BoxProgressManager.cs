@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
 using UnityEngine;
 
 public class BoxProgressManager : MonoBehaviour
@@ -55,8 +57,16 @@ public class BoxProgressManager : MonoBehaviour
 
     public BoxProgressData Load(bool fillHealth)
     {
+        return LoadAsync(fillHealth).GetAwaiter().GetResult();
+    }
+
+    public async Task<BoxProgressData> LoadAsync(
+        bool fillHealth = true,
+        CancellationToken cancellationToken = default)
+    {
         EnsureService();
-        SetRuntimeData(dataStore.Load(), false, false);
+        BoxProgressData data = await dataStore.LoadAsync(cancellationToken);
+        SetRuntimeData(data, false, false);
         hasLoadedFromDataStore = true;
         hasUnsavedChanges = false;
         ApplyToBoxHealth(fillHealth);
@@ -66,18 +76,32 @@ public class BoxProgressManager : MonoBehaviour
 
     public void Save()
     {
+        SaveAsync().GetAwaiter().GetResult();
+    }
+
+    public async Task SaveAsync(CancellationToken cancellationToken = default)
+    {
         EnsureService();
-        EnsureLoadedFromDataStore();
-        dataStore.Save(GetRuntimeDataCopy());
+        await EnsureLoadedFromDataStoreAsync(false, cancellationToken);
+        await dataStore.SaveAsync(GetRuntimeDataCopy(), cancellationToken);
         hasUnsavedChanges = false;
     }
 
     public void EnsureLoadedFromDataStore(bool fillHealth = false)
     {
+        EnsureLoadedFromDataStoreAsync(fillHealth).GetAwaiter().GetResult();
+    }
+
+    public async Task<BoxProgressData> EnsureLoadedFromDataStoreAsync(
+        bool fillHealth = false,
+        CancellationToken cancellationToken = default)
+    {
         if (!hasLoadedFromDataStore)
         {
-            Load(fillHealth);
+            return await LoadAsync(fillHealth, cancellationToken);
         }
+
+        return EnsureProgressData();
     }
 
     public void SetRuntimeData(BoxProgressData progressData)

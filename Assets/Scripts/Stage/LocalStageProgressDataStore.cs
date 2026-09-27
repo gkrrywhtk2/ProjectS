@@ -1,18 +1,45 @@
 using System;
 using System.IO;
+using System.Threading;
+using System.Threading.Tasks;
 using UnityEngine;
 
-public class LocalStageProgressDataStore
+public class LocalStageProgressDataStore : IStageProgressDataStore
 {
     const string FileName = "stage_progress.json";
     const int GoldDailyDungeonStageNumber = 101;
     const int GemDailyDungeonStageNumber = 102;
     const int DailyDungeonLevelCount = 9;
+    readonly string saveDirectoryPath;
 
-    public string FilePath => Path.Combine(GetSaveDirectoryPath(), FileName);
+    public LocalStageProgressDataStore(string saveDirectoryPath = null)
+    {
+        this.saveDirectoryPath = saveDirectoryPath;
+    }
+
+    public string FilePath => Path.Combine(saveDirectoryPath ?? GetSaveDirectoryPath(), FileName);
     public bool Exists => File.Exists(FilePath);
 
-    public UserStageProgressData Load()
+    public Task<bool> ExistsAsync(CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        return Task.FromResult(Exists);
+    }
+
+    public Task<UserStageProgressData> LoadAsync(CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        return Task.FromResult(LoadLocal());
+    }
+
+    public Task SaveAsync(UserStageProgressData data, CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        SaveLocal(data);
+        return Task.CompletedTask;
+    }
+
+    UserStageProgressData LoadLocal()
     {
         if (!File.Exists(FilePath))
         {
@@ -33,7 +60,7 @@ public class LocalStageProgressDataStore
 
             if (!hasDailyDungeonSchema)
             {
-                Save(normalizedData);
+                SaveLocal(normalizedData);
             }
 
             return normalizedData;
@@ -45,7 +72,7 @@ public class LocalStageProgressDataStore
         }
     }
 
-    public void Save(UserStageProgressData data)
+    void SaveLocal(UserStageProgressData data)
     {
         UserStageProgressData normalizedData = Normalize(data);
         string directoryPath = Path.GetDirectoryName(FilePath);

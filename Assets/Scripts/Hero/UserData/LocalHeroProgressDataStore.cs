@@ -1,14 +1,35 @@
 using System;
 using System.IO;
+using System.Threading;
+using System.Threading.Tasks;
 using UnityEngine;
 
 public class LocalHeroProgressDataStore : IHeroProgressDataStore
 {
     const string FileName = "hero_progress.json";
+    readonly string saveDirectoryPath;
 
-    public string FilePath => Path.Combine(GetSaveDirectoryPath(), FileName);
+    public LocalHeroProgressDataStore(string saveDirectoryPath = null)
+    {
+        this.saveDirectoryPath = saveDirectoryPath;
+    }
 
-    public UserHeroCollectionData Load()
+    public string FilePath => Path.Combine(saveDirectoryPath ?? GetSaveDirectoryPath(), FileName);
+
+    public Task<UserHeroCollectionData> LoadAsync(CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        return Task.FromResult(LoadLocal());
+    }
+
+    public Task SaveAsync(UserHeroCollectionData data, CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        SaveLocal(data);
+        return Task.CompletedTask;
+    }
+
+    UserHeroCollectionData LoadLocal()
     {
         if (!File.Exists(FilePath))
         {
@@ -33,7 +54,7 @@ public class LocalHeroProgressDataStore : IHeroProgressDataStore
         }
     }
 
-    public void Save(UserHeroCollectionData data)
+    void SaveLocal(UserHeroCollectionData data)
     {
         UserHeroCollectionData normalizedData = Normalize(data);
         string directoryPath = Path.GetDirectoryName(FilePath);

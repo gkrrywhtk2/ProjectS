@@ -101,6 +101,7 @@ public class RuneFusionPage : MonoBehaviour
             return;
         }
 
+        PlayerDataCoordinator.TryRequestSave(PlayerDataDomain.Runes);
         ownerRunePage?.RunePageRefresh();
         ResetSelection();
         runeFusion_ResultPage?.Open(resultRune != null ? resultRune.runeData : null, runeManager);

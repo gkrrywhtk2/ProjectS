@@ -1,5 +1,3 @@
-public interface ICurrencyDataStore
+public interface ICurrencyDataStore : IAsyncPlayerDataStore<CurrencyData>
 {
-    CurrencyData Load();
-    void Save(CurrencyData data);
 }

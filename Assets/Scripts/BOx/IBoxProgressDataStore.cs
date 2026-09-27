@@ -1,5 +1,3 @@
-public interface IBoxProgressDataStore
+public interface IBoxProgressDataStore : IAsyncPlayerDataStore<BoxProgressData>
 {
-    BoxProgressData Load();
-    void Save(BoxProgressData data);
 }

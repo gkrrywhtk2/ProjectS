@@ -1,14 +1,35 @@
 using System;
 using System.IO;
+using System.Threading;
+using System.Threading.Tasks;
 using UnityEngine;
 
 public class LocalRuneEquipDataStore : IRuneEquipDataStore
 {
     const string FileName = "hero_runes.json";
+    readonly string saveDirectoryPath;
 
-    public string FilePath => Path.Combine(GetSaveDirectoryPath(), FileName);
+    public LocalRuneEquipDataStore(string saveDirectoryPath = null)
+    {
+        this.saveDirectoryPath = saveDirectoryPath;
+    }
 
-    public RuneEquipCollectionData Load()
+    public string FilePath => Path.Combine(saveDirectoryPath ?? GetSaveDirectoryPath(), FileName);
+
+    public Task<RuneEquipCollectionData> LoadAsync(CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        return Task.FromResult(LoadLocal());
+    }
+
+    public Task SaveAsync(RuneEquipCollectionData data, CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        SaveLocal(data);
+        return Task.CompletedTask;
+    }
+
+    RuneEquipCollectionData LoadLocal()
     {
         if (!File.Exists(FilePath))
         {
@@ -33,7 +54,7 @@ public class LocalRuneEquipDataStore : IRuneEquipDataStore
         }
     }
 
-    public void Save(RuneEquipCollectionData data)
+    void SaveLocal(RuneEquipCollectionData data)
     {
         RuneEquipCollectionData normalizedData = Normalize(data);
         string directoryPath = Path.GetDirectoryName(FilePath);

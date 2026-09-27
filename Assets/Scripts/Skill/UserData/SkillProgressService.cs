@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
 using UnityEngine;
 
 public class SkillProgressService
@@ -27,8 +29,15 @@ public class SkillProgressService
 
     public UserSkillCollectionData Load(IEnumerable<SkillDefinitionSO> skillDefinitions)
     {
+        return LoadAsync(skillDefinitions).GetAwaiter().GetResult();
+    }
+
+    public async Task<UserSkillCollectionData> LoadAsync(
+        IEnumerable<SkillDefinitionSO> skillDefinitions,
+        CancellationToken cancellationToken = default)
+    {
         cachedData = dataStore != null
-            ? dataStore.Load()
+            ? await dataStore.LoadAsync(cancellationToken)
             : new UserSkillCollectionData();
 
         hasUnsavedChanges = EnsureSkillProgressEntries(cachedData, skillDefinitions);
@@ -37,12 +46,21 @@ public class SkillProgressService
 
     public void Save()
     {
+        SaveAsync().GetAwaiter().GetResult();
+    }
+
+    public async Task SaveAsync(CancellationToken cancellationToken = default)
+    {
         if (cachedData == null)
         {
             return;
         }
 
-        dataStore?.Save(cachedData);
+        if (dataStore != null)
+        {
+            await dataStore.SaveAsync(cachedData, cancellationToken);
+        }
+
         hasUnsavedChanges = false;
     }
 
@@ -165,7 +183,7 @@ public class SkillProgressService
         if (cachedData == null)
         {
             cachedData = dataStore != null
-                ? dataStore.Load()
+                ? dataStore.LoadBlocking()
                 : new UserSkillCollectionData();
         }
 

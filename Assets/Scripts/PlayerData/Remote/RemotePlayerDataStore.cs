@@ -1,0 +1,278 @@
+using System;
+using System.Collections.Generic;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+using UnityEngine;
+
+public interface IRemotePlayerDataStore
+{
+    Task<RemotePlayerBootstrapResponse> LoadBootstrapAsync(CancellationToken cancellationToken = default);
+    Task<RemotePlayerProfileResponse> LoadProfileAsync(CancellationToken cancellationToken = default);
+    Task<RemotePlayerMutationResponse> SaveProfileAsync(
+        RemotePlayerProfile profile,
+        int expectedVersion,
+        string requestId = null,
+        CancellationToken cancellationToken = default);
+    Task<RemotePlayerMutationResponse> MigrateLegacyUserProfileAsync(
+        RemotePlayerProfile profile,
+        int expectedVersion,
+        string requestId = null,
+        CancellationToken cancellationToken = default);
+}
+
+/// <summary>
+/// Separate remote boundary for the server-owned economy aggregates.  Keeping
+/// it apart from the profile interface prevents older profile tests and local
+/// cache code from accidentally treating wallet/rune data as a generic player
+/// snapshot.
+/// </summary>
+public interface IRemoteEconomyDataStore
+{
+    Task<RemoteEconomySnapshotResponse> LoadEconomyAsync(
+        CancellationToken cancellationToken = default);
+    Task<RemoteEconomyCommandResponse> ExecuteEconomyCommandAsync(
+        PendingRemoteEconomyCommand command,
+        CancellationToken cancellationToken = default);
+}
+
+/// <summary>
+/// A typed API failure returned by the command boundary. Callers use
+/// <see cref="ErrorCode"/> to distinguish a retryable transport failure from a
+/// revision conflict that needs a fresh bootstrap.
+/// </summary>
+public sealed class RemotePlayerApiException : Exception
+{
+    public long StatusCode { get; }
+    public string ErrorCode { get; }
+    public string ResponseBody { get; }
+
+    public RemotePlayerApiException(
+        long statusCode,
+        string errorCode,
+        string responseBody,
+        Exception innerException = null)
+        : base(
+            string.IsNullOrWhiteSpace(errorCode)
+                ? $"Player API request failed with HTTP {statusCode}."
+                : $"Player API request failed: {errorCode}.",
+            innerException)
+    {
+        StatusCode = statusCode;
+        ErrorCode = errorCode;
+        ResponseBody = responseBody;
+    }
+}
+
+/// <summary>
+/// Remote boundary for guest bootstrap and explicit profile commands. It does
+/// not replace the existing local domain stores or upload arbitrary JSON.
+/// </summary>
+public sealed class RemotePlayerDataStore : IRemotePlayerDataStore, IRemoteEconomyDataStore, IDisposable
+{
+    readonly ProjectSBackendSettings settings;
+    readonly Uri apiEndpoint;
+    readonly IAwsGuestCredentialProvider credentialProvider;
+    readonly IDisposable ownedCredentialProvider;
+
+    public RemotePlayerDataStore(ProjectSBackendSettings settings)
+        : this(settings, new CognitoGuestCredentialProvider(settings), true)
+    {
+    }
+
+    public RemotePlayerDataStore(
+        ProjectSBackendSettings settings,
+        IAwsGuestCredentialProvider credentialProvider)
+        : this(settings, credentialProvider, false)
+    {
+    }
+
+    RemotePlayerDataStore(
+        ProjectSBackendSettings settings,
+        IAwsGuestCredentialProvider credentialProvider,
+        bool ownsCredentialProvider)
+    {
+        if (settings == null || !settings.IsConfigured || !settings.TryGetApiEndpoint(out Uri endpoint))
+        {
+            throw new ArgumentException("Configured ProjectS backend settings are required.", nameof(settings));
+        }
+
+        this.settings = settings;
+        apiEndpoint = endpoint;
+        this.credentialProvider = credentialProvider
+            ?? throw new ArgumentNullException(nameof(credentialProvider));
+        ownedCredentialProvider = ownsCredentialProvider
+            ? credentialProvider as IDisposable
+            : null;
+    }
+
+    public Task<RemotePlayerBootstrapResponse> LoadBootstrapAsync(
+        CancellationToken cancellationToken = default)
+    {
+        return SendAsync<RemotePlayerBootstrapResponse>("GET", "bootstrap", null, cancellationToken);
+    }
+
+    public Task<RemotePlayerProfileResponse> LoadProfileAsync(
+        CancellationToken cancellationToken = default)
+    {
+        return SendAsync<RemotePlayerProfileResponse>("GET", "profile", null, cancellationToken);
+    }
+
+    public Task<RemotePlayerMutationResponse> SaveProfileAsync(
+        RemotePlayerProfile profile,
+        int expectedVersion,
+        string requestId = null,
+        CancellationToken cancellationToken = default)
+    {
+        if (profile == null)
+        {
+            throw new ArgumentNullException(nameof(profile));
+        }
+
+        if (expectedVersion < 1)
+        {
+            throw new ArgumentOutOfRangeException(nameof(expectedVersion));
+        }
+
+        RemoteProfileMutationRequest request = new()
+        {
+            requestId = NormalizeRequestId(requestId),
+            expectedVersion = expectedVersion,
+            profile = profile
+        };
+        return SendAsync<RemotePlayerMutationResponse>("PUT", "profile", request, cancellationToken);
+    }
+
+    public Task<RemotePlayerMutationResponse> MigrateLegacyUserProfileAsync(
+        RemotePlayerProfile profile,
+        int expectedVersion,
+        string requestId = null,
+        CancellationToken cancellationToken = default)
+    {
+        if (profile == null)
+        {
+            throw new ArgumentNullException(nameof(profile));
+        }
+
+        if (expectedVersion < 1)
+        {
+            throw new ArgumentOutOfRangeException(nameof(expectedVersion));
+        }
+
+        RemoteLegacyProfileMigrationRequest request = new()
+        {
+            requestId = NormalizeRequestId(requestId),
+            expectedVersion = expectedVersion,
+            profile = profile
+        };
+        return SendAsync<RemotePlayerMutationResponse>(
+            "POST",
+            "profile/migrations/legacy-v1",
+            request,
+            cancellationToken);
+    }
+
+    public Task<RemoteEconomySnapshotResponse> LoadEconomyAsync(
+        CancellationToken cancellationToken = default)
+    {
+        return SendAsync<RemoteEconomySnapshotResponse>("GET", "economy", null, cancellationToken);
+    }
+
+    public Task<RemoteEconomyCommandResponse> ExecuteEconomyCommandAsync(
+        PendingRemoteEconomyCommand command,
+        CancellationToken cancellationToken = default)
+    {
+        if (command == null)
+        {
+            throw new ArgumentNullException(nameof(command));
+        }
+
+        if (!RemoteEconomyCommandNames.IsKnown(command.command)
+            || string.IsNullOrWhiteSpace(command.requestId)
+            || command.payload == null)
+        {
+            throw new ArgumentException("A complete remote economy command is required.", nameof(command));
+        }
+
+        RemoteEconomyCommandRequest request = new()
+        {
+            requestId = command.requestId.Trim(),
+            command = command.command,
+            expectedProfileVersion = command.expectedProfileVersion,
+            expectedWalletVersion = command.expectedWalletVersion,
+            expectedRuneVersion = command.expectedRuneVersion,
+            payload = command.payload
+        };
+        return SendAsync<RemoteEconomyCommandResponse>("POST", "commands", request, cancellationToken);
+    }
+
+    async Task<TResponse> SendAsync<TResponse>(
+        string method,
+        string relativePath,
+        object body,
+        CancellationToken cancellationToken)
+        where TResponse : class
+    {
+        AwsTemporaryCredentials credentials = await credentialProvider.GetCredentialsAsync(cancellationToken);
+        Uri requestUri = new($"{apiEndpoint.AbsoluteUri.TrimEnd('/')}/{relativePath.TrimStart('/')}");
+        string jsonBody = body == null ? string.Empty : JsonUtility.ToJson(body);
+        byte[] payload = Encoding.UTF8.GetBytes(jsonBody);
+        AwsSignedRequestHeaders signature = AwsSigV4Signer.Sign(
+            method,
+            requestUri,
+            settings.Region,
+            "execute-api",
+            credentials,
+            payload,
+            DateTime.UtcNow);
+        IReadOnlyDictionary<string, string> headers = new Dictionary<string, string>
+        {
+            ["Content-Type"] = "application/json",
+            ["X-Amz-Date"] = signature.AmzDate,
+            ["X-Amz-Content-Sha256"] = signature.PayloadHash,
+            ["X-Amz-Security-Token"] = signature.SessionToken,
+            ["Authorization"] = signature.Authorization
+        };
+        ProjectSHttpResponse response;
+        try
+        {
+            response = await ProjectSHttpTransport.SendJsonAsync(
+                method,
+                requestUri.AbsoluteUri,
+                jsonBody,
+                headers,
+                settings.RequestTimeoutSeconds,
+                cancellationToken);
+        }
+        catch (ProjectSHttpRequestException exception)
+        {
+            RemotePlayerErrorResponse error = string.IsNullOrWhiteSpace(exception.ResponseBody)
+                ? null
+                : JsonUtility.FromJson<RemotePlayerErrorResponse>(exception.ResponseBody);
+            throw new RemotePlayerApiException(
+                exception.StatusCode,
+                error?.error,
+                exception.ResponseBody,
+                exception);
+        }
+        TResponse result = JsonUtility.FromJson<TResponse>(response.Body);
+        if (result == null)
+        {
+            throw new InvalidOperationException($"The guest API returned an invalid {relativePath} response.");
+        }
+
+        return result;
+    }
+
+    static string NormalizeRequestId(string requestId)
+    {
+        return string.IsNullOrWhiteSpace(requestId)
+            ? Guid.NewGuid().ToString("N")
+            : requestId.Trim();
+    }
+
+    public void Dispose()
+    {
+        ownedCredentialProvider?.Dispose();
+    }
+}

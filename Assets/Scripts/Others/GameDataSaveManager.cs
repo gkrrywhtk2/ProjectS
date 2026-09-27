@@ -3,18 +3,10 @@ using UnityEngine;
 public class GameDataSaveManager : MonoBehaviour
 {
     [SerializeField] private bool loadAllOnStart = true;
-    [SerializeField] private CurrencyManager currencyManager;
+    [SerializeField] private PlayerDataCoordinator playerDataCoordinator;
     [SerializeField] private HeroHomeController heroHomeController;
-    [SerializeField] private HeroManager heroManager;
-    [SerializeField] private HeroProgressManager heroProgressManager;
-    [SerializeField] private RuneManager runeManager;
-    [SerializeField] private SkillManager skillManager;
-    [SerializeField] private SkillProgressManager skillProgressManager;
     [SerializeField] private SkillPage skillPage;
-    [SerializeField] private BoxProgressManager boxProgressManager;
-    [SerializeField] private BoxSkinUnlockService boxSkinUnlockService;
     [SerializeField] private InGameBoxSkinApplier[] inGameBoxSkinAppliers;
-    [SerializeField] private UserProfileManager userProfileManager;
     [SerializeField] private UserProfileUI userProfileUI;
 
     public void Save()
@@ -30,34 +22,13 @@ public class GameDataSaveManager : MonoBehaviour
     public void SaveAll()
     {
         CacheReferences();
-        currencyManager?.Save();
-        heroProgressManager?.Save(heroManager != null ? heroManager.HeroDataSO : null);
-        runeManager?.Save();
-        skillProgressManager?.Save(skillManager != null ? skillManager.GetSkillDefinitions() : null);
-        boxSkinUnlockService?.TryUnlockAvailableSkins();
-        boxProgressManager?.Save();
-        userProfileManager?.Save();
-        RefreshInGameBoxSkins();
-        userProfileUI?.Refresh();
+        playerDataCoordinator?.RequestSave(PlayerDataDomain.All);
     }
 
     public void LoadAll()
     {
         CacheReferences();
-        currencyManager?.Load();
-        heroProgressManager?.Load(heroManager != null ? heroManager.HeroDataSO : null);
-        heroHomeController?.RefreshHeroCards();
-        runeManager?.Load();
-        skillProgressManager?.Load(skillManager != null ? skillManager.GetSkillDefinitions() : null);
-        skillProgressManager?.ApplyUnlockedMilestoneEffects(
-            skillManager != null ? skillManager.GetSkillDefinitions() : null,
-            skillManager);
-        boxProgressManager?.Load();
-        userProfileManager?.Load();
-        boxSkinUnlockService?.TryUnlockAvailableSkins();
-        RefreshInGameBoxSkins();
-        skillPage?.Refresh();
-        userProfileUI?.Refresh();
+        playerDataCoordinator?.RequestLoad(PlayerDataDomain.All);
     }
 
     private void Reset()
@@ -68,6 +39,12 @@ public class GameDataSaveManager : MonoBehaviour
     private void Awake()
     {
         CacheReferences();
+        SubscribeToPersistenceEvents();
+    }
+
+    private void OnDestroy()
+    {
+        UnsubscribeFromPersistenceEvents();
     }
 
     private void Start()
@@ -80,89 +57,24 @@ public class GameDataSaveManager : MonoBehaviour
 
     private void CacheReferences()
     {
-        if (currencyManager == null)
+        if (playerDataCoordinator == null)
         {
-            currencyManager = FindFirstObjectByType<CurrencyManager>();
+            playerDataCoordinator = FindFirstObjectByType<PlayerDataCoordinator>(FindObjectsInactive.Include);
+        }
+
+        if (playerDataCoordinator == null)
+        {
+            playerDataCoordinator = PlayerDataCoordinator.GetOrCreate();
         }
 
         if (heroHomeController == null)
         {
-            heroHomeController = FindFirstObjectByType<HeroHomeController>();
-        }
-
-        if (heroManager == null)
-        {
-            heroManager = FindFirstObjectByType<HeroManager>();
-        }
-
-        if (heroProgressManager == null)
-        {
-            heroProgressManager = FindFirstObjectByType<HeroProgressManager>();
-        }
-
-        if (heroProgressManager == null)
-        {
-            GameObject managerObject = new GameObject(nameof(HeroProgressManager));
-            heroProgressManager = managerObject.AddComponent<HeroProgressManager>();
-        }
-
-        if (runeManager == null)
-        {
-            runeManager = FindFirstObjectByType<RuneManager>();
-        }
-
-        if (skillManager == null)
-        {
-            skillManager = FindFirstObjectByType<SkillManager>();
-        }
-
-        if (skillProgressManager == null)
-        {
-            skillProgressManager = FindFirstObjectByType<SkillProgressManager>();
-        }
-
-        if (skillProgressManager == null)
-        {
-            GameObject managerObject = new GameObject(nameof(SkillProgressManager));
-            skillProgressManager = managerObject.AddComponent<SkillProgressManager>();
+            heroHomeController = FindFirstObjectByType<HeroHomeController>(FindObjectsInactive.Include);
         }
 
         if (skillPage == null)
         {
-            skillPage = FindFirstObjectByType<SkillPage>();
-        }
-
-        if (boxProgressManager == null)
-        {
-            boxProgressManager = FindFirstObjectByType<BoxProgressManager>(FindObjectsInactive.Include);
-        }
-
-        if (boxProgressManager == null)
-        {
-            GameObject managerObject = new GameObject(nameof(BoxProgressManager));
-            boxProgressManager = managerObject.AddComponent<BoxProgressManager>();
-        }
-
-        if (boxSkinUnlockService == null)
-        {
-            boxSkinUnlockService = FindFirstObjectByType<BoxSkinUnlockService>(FindObjectsInactive.Include);
-        }
-
-        if (boxSkinUnlockService == null)
-        {
-            GameObject serviceObject = new GameObject(nameof(BoxSkinUnlockService));
-            boxSkinUnlockService = serviceObject.AddComponent<BoxSkinUnlockService>();
-        }
-
-        if (userProfileManager == null)
-        {
-            userProfileManager = FindFirstObjectByType<UserProfileManager>(FindObjectsInactive.Include);
-        }
-
-        if (userProfileManager == null)
-        {
-            GameObject managerObject = new GameObject(nameof(UserProfileManager));
-            userProfileManager = managerObject.AddComponent<UserProfileManager>();
+            skillPage = FindFirstObjectByType<SkillPage>(FindObjectsInactive.Include);
         }
 
         if (userProfileUI == null)
@@ -176,6 +88,54 @@ public class GameDataSaveManager : MonoBehaviour
                 FindObjectsInactive.Include,
                 FindObjectsSortMode.None);
         }
+    }
+
+    private void SubscribeToPersistenceEvents()
+    {
+        if (playerDataCoordinator == null)
+        {
+            return;
+        }
+
+        playerDataCoordinator.LoadCompleted -= HandleLoadCompleted;
+        playerDataCoordinator.LoadCompleted += HandleLoadCompleted;
+        playerDataCoordinator.SaveCompleted -= HandleSaveCompleted;
+        playerDataCoordinator.SaveCompleted += HandleSaveCompleted;
+    }
+
+    private void UnsubscribeFromPersistenceEvents()
+    {
+        if (playerDataCoordinator == null)
+        {
+            return;
+        }
+
+        playerDataCoordinator.LoadCompleted -= HandleLoadCompleted;
+        playerDataCoordinator.SaveCompleted -= HandleSaveCompleted;
+    }
+
+    private void HandleLoadCompleted(PlayerDataOperationResult result)
+    {
+        if (result == null || !result.IsSuccess)
+        {
+            return;
+        }
+
+        heroHomeController?.RefreshHeroCards();
+        RefreshInGameBoxSkins();
+        skillPage?.Refresh();
+        userProfileUI?.Refresh();
+    }
+
+    private void HandleSaveCompleted(PlayerDataOperationResult result)
+    {
+        if (result == null || !result.IsSuccess)
+        {
+            return;
+        }
+
+        RefreshInGameBoxSkins();
+        userProfileUI?.Refresh();
     }
 
     private void RefreshInGameBoxSkins()

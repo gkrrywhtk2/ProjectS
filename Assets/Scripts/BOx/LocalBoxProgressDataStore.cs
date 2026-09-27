@@ -1,14 +1,35 @@
 using System;
 using System.IO;
+using System.Threading;
+using System.Threading.Tasks;
 using UnityEngine;
 
 public class LocalBoxProgressDataStore : IBoxProgressDataStore
 {
     const string FileName = "box_progress.json";
+    readonly string saveDirectoryPath;
 
-    public string FilePath => Path.Combine(GetSaveDirectoryPath(), FileName);
+    public LocalBoxProgressDataStore(string saveDirectoryPath = null)
+    {
+        this.saveDirectoryPath = saveDirectoryPath;
+    }
 
-    public BoxProgressData Load()
+    public string FilePath => Path.Combine(saveDirectoryPath ?? GetSaveDirectoryPath(), FileName);
+
+    public Task<BoxProgressData> LoadAsync(CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        return Task.FromResult(LoadLocal());
+    }
+
+    public Task SaveAsync(BoxProgressData data, CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        SaveLocal(data);
+        return Task.CompletedTask;
+    }
+
+    BoxProgressData LoadLocal()
     {
         if (!File.Exists(FilePath))
         {
@@ -33,7 +54,7 @@ public class LocalBoxProgressDataStore : IBoxProgressDataStore
         }
     }
 
-    public void Save(BoxProgressData data)
+    void SaveLocal(BoxProgressData data)
     {
         BoxProgressData normalizedData = Normalize(data);
         string directoryPath = Path.GetDirectoryName(FilePath);
