@@ -12,6 +12,7 @@ public static class ProjectSClientPlatform
     public const string HeaderName = "X-ProjectS-Client-Platform";
     public const string VersionHeaderName = "X-ProjectS-Client-Version";
     public const string BuildHeaderName = "X-ProjectS-Client-Build";
+    public const string EnvironmentHeaderName = "X-ProjectS-Environment";
     public const string DeviceModelHeaderName = "X-ProjectS-Device-Model";
     public const string RegionHeaderName = "X-ProjectS-Region";
     public const string MacOS = "macOS";
@@ -25,7 +26,8 @@ public static class ProjectSClientPlatform
 
     public static IReadOnlyDictionary<string, string> CreateRequestHeaders(
         string clientVersion,
-        int clientBuild)
+        int clientBuild,
+        string environment)
     {
         return new Dictionary<string, string>
         {
@@ -34,9 +36,32 @@ public static class ProjectSClientPlatform
                 ? Unknown
                 : clientVersion.Trim(),
             [BuildHeaderName] = Mathf.Max(0, clientBuild).ToString(),
+            [EnvironmentHeaderName] = NormalizeEnvironment(environment),
             [DeviceModelHeaderName] = CurrentDeviceModel,
             [RegionHeaderName] = CurrentRegion
         };
+    }
+
+    public static string NormalizeEnvironment(string value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            return Unknown;
+
+        string normalized = value.Trim().ToLowerInvariant();
+        if (normalized.Length > 32)
+            return Unknown;
+
+        for (int index = 0; index < normalized.Length; index++)
+        {
+            char character = normalized[index];
+            bool isAllowed = (character >= 'a' && character <= 'z')
+                || (character >= '0' && character <= '9')
+                || character == '-';
+            if (!isAllowed)
+                return Unknown;
+        }
+
+        return normalized;
     }
 
     private static string ResolveCurrentRegion()

@@ -206,6 +206,7 @@ Resources:
           TABLE_NAME: !Ref PlayerStateTable
           SERVICE_CONTROL_TABLE_NAME: !Ref ServiceControlTableName
           USER_DIRECTORY_TABLE_NAME: !Ref UserDirectoryTableName
+          EXPECTED_CLIENT_ENVIRONMENT: !Ref EnvironmentName
       Tags:
         - Key: Project
           Value: ProjectS
@@ -237,6 +238,7 @@ Resources:
           SERIALIZER = TypeSerializer()
           SERVICE_CONTROL_CACHE_SECONDS = 5
           SERVICE_CONTROL_CACHE = {"value": None, "expiresAt": 0.0}
+          EXPECTED_CLIENT_ENVIRONMENT = os.environ["EXPECTED_CLIENT_ENVIRONMENT"]
           SERVER_ONLY_STORAGE_MODE = "SERVER_ONLY_V1"
           NEW_PLAYER_BASELINE_VERSION = 1
           NEW_PLAYER_DEFAULT_DISPLAY_NAME = "Player"
@@ -281,6 +283,7 @@ Resources:
           CLIENT_PLATFORM_HEADER_NAME = "x-projects-client-platform"
           CLIENT_VERSION_HEADER_NAME = "x-projects-client-version"
           CLIENT_BUILD_HEADER_NAME = "x-projects-client-build"
+          CLIENT_ENVIRONMENT_HEADER_NAME = "x-projects-environment"
           CLIENT_DEVICE_MODEL_HEADER_NAME = "x-projects-device-model"
           CLIENT_REGION_HEADER_NAME = "x-projects-region"
           KNOWN_CLIENT_PLATFORMS = {"macOS", "iOS", "Android", "Unknown"}
@@ -498,6 +501,7 @@ Resources:
               raw_platform = header_from_event(event, CLIENT_PLATFORM_HEADER_NAME)
               raw_version = header_from_event(event, CLIENT_VERSION_HEADER_NAME)
               raw_build = header_from_event(event, CLIENT_BUILD_HEADER_NAME)
+              raw_environment = header_from_event(event, CLIENT_ENVIRONMENT_HEADER_NAME)
               raw_device_model = header_from_event(event, CLIENT_DEVICE_MODEL_HEADER_NAME)
               raw_region = header_from_event(event, CLIENT_REGION_HEADER_NAME)
 
@@ -513,6 +517,23 @@ Resources:
               build_is_valid = isinstance(raw_build, str) and raw_build.strip().isdigit()
               if build_is_valid:
                   client_build = int(raw_build.strip())
+
+              environment = (
+                  raw_environment.strip().lower()
+                  if isinstance(raw_environment, str)
+                  else "Unknown"
+              )
+              environment_is_valid = (
+                  1 <= len(environment) <= 32
+                  and all(
+                      ("a" <= character <= "z")
+                      or ("0" <= character <= "9")
+                      or character == "-"
+                      for character in environment
+                  )
+              )
+              if not environment_is_valid:
+                  environment = "Unknown"
 
               device_model = raw_device_model.strip() if isinstance(raw_device_model, str) else "Unknown"
               device_model = "".join(
@@ -530,12 +551,15 @@ Resources:
                   "platform": platform,
                   "version": version,
                   "build": client_build,
+                  "environment": environment,
+                  "environmentMatches": environment == EXPECTED_CLIENT_ENVIRONMENT,
                   "deviceModel": device_model,
                   "region": region,
                   "isComplete": (
                       platform != "Unknown"
                       and version != "Unknown"
                       and build_is_valid
+                      and environment == EXPECTED_CLIENT_ENVIRONMENT
                   ),
               }
 
@@ -613,6 +637,8 @@ Resources:
               if mode == "SOFT_MAINTENANCE":
                   return "MAINTENANCE"
               if mode == "UPDATE_REQUIRED":
+                  return "UPDATE_REQUIRED"
+              if not client_metadata.get("environmentMatches", False):
                   return "UPDATE_REQUIRED"
               if client_is_below_minimum(
                   client_metadata,
@@ -741,6 +767,7 @@ Resources:
                   "lastLoginPlatform": item.get("lastLoginPlatform"),
                   "lastClientVersion": item.get("lastClientVersion"),
                   "lastClientBuild": int(item.get("lastClientBuild", 0)),
+                  "lastClientEnvironment": item.get("lastClientEnvironment") or "Unknown",
                   "lastDeviceModel": item.get("lastDeviceModel") or "Unknown",
                   "lastRegion": item.get("lastRegion") or "Unknown",
                   "lastLoginAt": item.get("lastLoginAt"),
@@ -771,6 +798,7 @@ Resources:
                   "lastLoginPlatform": state.get("lastLoginPlatform") or "Unknown",
                   "lastClientVersion": state.get("lastClientVersion") or "Unknown",
                   "lastClientBuild": int(state.get("lastClientBuild") or 0),
+                  "lastClientEnvironment": state.get("lastClientEnvironment") or "Unknown",
                   "lastDeviceModel": state.get("lastDeviceModel") or "Unknown",
                   "lastRegion": state.get("lastRegion") or "Unknown",
                   "updatedAt": int(time.time()),
@@ -1069,6 +1097,34 @@ Resources:
                   return current
 
 
+          def ensure_server_aggregates(player_id, state):
+              # Repair every missing row for SERVER_ONLY_V1 accounts before a
+              # snapshot is returned. Existing rows are never overwritten and
+              # legacy migration accounts remain untouched.
+              if state.get("storageMode") != SERVER_ONLY_STORAGE_MODE:
+                  return
+              assert_new_player_baseline_contract()
+              now = int(time.time())
+              for candidate in default_server_aggregate_items(player_id, now):
+                  if candidate["sk"] in {"resource-state", "box-state"}:
+                      continue
+                  key = {"pk": candidate["pk"], "sk": candidate["sk"]}
+                  if TABLE.get_item(Key=key, ConsistentRead=True).get("Item") is not None:
+                      continue
+                  try:
+                      TABLE.put_item(
+                          Item=candidate,
+                          ConditionExpression="attribute_not_exists(pk)",
+                      )
+                  except ClientError as error:
+                      if error.response["Error"]["Code"] != "ConditionalCheckFailedException":
+                          raise
+                      if TABLE.get_item(Key=key, ConsistentRead=True).get("Item") is None:
+                          raise CommandError("RETRY_LATER", 503)
+              ensure_resource_state(player_id)
+              ensure_box_state(player_id)
+
+
           def load_or_create_state(identity_id, allow_create=True, allow_repairs=True):
               mapping_key = {"pk": "identity#" + identity_id, "sk": "mapping"}
               mapping = TABLE.get_item(Key=mapping_key, ConsistentRead=True).get("Item")
@@ -1137,7 +1193,7 @@ Resources:
                       if state is None:
                           raise CommandError("RETRY_LATER", 503)
               if allow_repairs:
-                  ensure_box_state(player_id)
+                  ensure_server_aggregates(player_id, state)
               return player_id, state, state_created
 
 
@@ -1148,6 +1204,7 @@ Resources:
                   UpdateExpression=(
                       "SET #lastLoginPlatform = :platform, #lastLoginAt = :now, "
                       "#lastClientVersion = :clientVersion, #lastClientBuild = :clientBuild, "
+                      "#lastClientEnvironment = :clientEnvironment, "
                       "#lastDeviceModel = :deviceModel, #lastRegion = :region, "
                       "#firstLoginPlatform = if_not_exists(#firstLoginPlatform, :platform), "
                       "#firstLoginAt = if_not_exists(#firstLoginAt, :now)"
@@ -1157,6 +1214,7 @@ Resources:
                       "#lastLoginAt": "lastLoginAt",
                       "#lastClientVersion": "lastClientVersion",
                       "#lastClientBuild": "lastClientBuild",
+                      "#lastClientEnvironment": "lastClientEnvironment",
                       "#lastDeviceModel": "lastDeviceModel",
                       "#lastRegion": "lastRegion",
                       "#firstLoginPlatform": "firstLoginPlatform",
@@ -1166,6 +1224,7 @@ Resources:
                       ":platform": client_metadata["platform"],
                       ":clientVersion": client_metadata["version"],
                       ":clientBuild": client_metadata["build"],
+                      ":clientEnvironment": client_metadata["environment"],
                       ":deviceModel": client_metadata["deviceModel"],
                       ":region": client_metadata["region"],
                       ":now": now,
@@ -1702,6 +1761,8 @@ Resources:
           def economy_snapshot(player_id, profile_state=None, allow_repairs=True):
               if profile_state is None:
                   profile_state = get_state(player_id)
+              if allow_repairs:
+                  ensure_server_aggregates(player_id, profile_state)
               wallet = get_wallet(player_id)
               resources = (
                   ensure_resource_state(player_id)
@@ -5112,11 +5173,15 @@ Resources:
                       state = record_client_login_metadata(
                           player_id, state, client_metadata)
                       upsert_user_directory(player_id)
-                      return finish(200, {
+                      service_control = public_service_control(control, client_metadata)
+                      result = {
                           "state": public_state(state),
                           "created": state_created,
-                          "serviceControl": public_service_control(control, client_metadata),
-                      })
+                          "serviceControl": service_control,
+                      }
+                      if service_control["access"] == "ALLOWED":
+                          result["economySnapshot"] = economy_snapshot(player_id, state)
+                      return finish(200, result)
 
                   payload = None
                   if resource == "/commands" and method == "POST":

@@ -44,6 +44,7 @@ def policy_namespace():
         "CLIENT_PLATFORM_HEADER_NAME",
         "CLIENT_VERSION_HEADER_NAME",
         "CLIENT_BUILD_HEADER_NAME",
+        "CLIENT_ENVIRONMENT_HEADER_NAME",
         "CLIENT_DEVICE_MODEL_HEADER_NAME",
         "CLIENT_REGION_HEADER_NAME",
         "KNOWN_CLIENT_PLATFORMS",
@@ -61,6 +62,7 @@ def policy_namespace():
         "Decimal": Decimal,
         "json": __import__("json"),
         "time": time,
+        "EXPECTED_CLIENT_ENVIRONMENT": "dev",
         "NEW_PLAYER_DEFAULT_DISPLAY_NAME": "Player",
         "DEFAULT_PROFILE": {"displayName": "Player"},
     }
@@ -97,6 +99,8 @@ class ServiceControlPolicyTests(unittest.TestCase):
             "platform": platform,
             "version": version,
             "build": build,
+            "environment": "dev",
+            "environmentMatches": True,
             "isComplete": complete,
         }
 
@@ -178,12 +182,15 @@ class ServiceControlPolicyTests(unittest.TestCase):
             "X-ProjectS-Client-Platform": "iOS",
             "X-ProjectS-Client-Version": "1.2.3",
             "X-ProjectS-Client-Build": "45",
+            "X-ProjectS-Environment": "dev",
             "X-ProjectS-Device-Model": "iPhone17,1",
             "X-ProjectS-Region": "kr",
         }})
 
         self.assertEqual(metadata["deviceModel"], "iPhone17,1")
         self.assertEqual(metadata["region"], "KR")
+        self.assertEqual(metadata["environment"], "dev")
+        self.assertTrue(metadata["environmentMatches"])
         self.assertTrue(metadata["isComplete"])
 
     def test_client_metadata_sanitizes_untrusted_diagnostic_headers(self):
@@ -194,6 +201,20 @@ class ServiceControlPolicyTests(unittest.TestCase):
 
         self.assertEqual(metadata["deviceModel"], "x" * 128)
         self.assertEqual(metadata["region"], "Unknown")
+
+    def test_wrong_environment_fails_closed(self):
+        metadata = self.policy["client_metadata_from_event"]({"headers": {
+            "X-ProjectS-Client-Platform": "iOS",
+            "X-ProjectS-Client-Version": "1.2.3",
+            "X-ProjectS-Client-Build": "45",
+            "X-ProjectS-Environment": "production",
+        }})
+
+        self.assertFalse(metadata["environmentMatches"])
+        self.assertEqual(
+            self.policy["service_access"](self.control(), metadata),
+            "UPDATE_REQUIRED",
+        )
 
     def test_user_directory_projection_has_stable_recent_index_and_no_raw_keys(self):
         item = self.policy["user_directory_item"]({
@@ -209,6 +230,7 @@ class ServiceControlPolicyTests(unittest.TestCase):
             "lastLoginPlatform": "Android",
             "lastClientVersion": "1.2.3",
             "lastClientBuild": 45,
+            "lastClientEnvironment": "dev",
             "lastDeviceModel": "Pixel 10 Pro",
             "lastRegion": "KR",
         })

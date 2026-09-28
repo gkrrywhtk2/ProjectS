@@ -109,6 +109,15 @@ public sealed class BackendStartupGate : MonoBehaviour
             BackendSession.MarkServiceUnavailable(exception);
             Debug.LogWarning("[BackendStartup] Service control is unavailable. Main remains blocked.", this);
         }
+        catch (RemotePlayerApiException exception)
+            when (IsServiceControlRejection(exception.ErrorCode))
+        {
+            lastFailure = exception;
+            BackendSession.MarkServiceBlocked(exception.ServiceControl);
+            Debug.LogWarning(
+                $"[BackendStartup] Main entry blocked by {exception.ErrorCode}.",
+                this);
+        }
         catch (Exception exception)
         {
             SetFailure(exception);
@@ -243,6 +252,13 @@ public sealed class BackendStartupGate : MonoBehaviour
             || sessionState == BackendSessionState.Maintenance
             || sessionState == BackendSessionState.ReadOnly
             || sessionState == BackendSessionState.ServiceUnavailable;
+    }
+
+    static bool IsServiceControlRejection(string errorCode)
+    {
+        return string.Equals(errorCode, "CLIENT_UPDATE_REQUIRED", StringComparison.Ordinal)
+            || string.Equals(errorCode, "SERVICE_MAINTENANCE", StringComparison.Ordinal)
+            || string.Equals(errorCode, "SERVICE_READ_ONLY", StringComparison.Ordinal);
     }
 
     static string ServiceBlockedTitle()

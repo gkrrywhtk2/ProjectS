@@ -49,6 +49,7 @@ export const PlayerListItemSchema = z.object({
   lastLoginPlatform: z.string().nullish(),
   lastClientVersion: z.string().nullish(),
   lastClientBuild: z.number().int().nullish(),
+  lastClientEnvironment: z.string().nullish(),
 });
 
 export const UserListSchema = z.object({
@@ -82,6 +83,7 @@ export const PlayerDetailSchema = z.object({
       platform: z.string(),
       clientVersion: z.string(),
       clientBuild: z.number().int(),
+      environment: z.string(),
       deviceModel: z.string(),
       region: z.string(),
       at: z.number().int().nullable(),

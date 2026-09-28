@@ -6,6 +6,22 @@ using UnityEditor;
 public sealed class BackendStartupGateTests
 {
     [Test]
+    public void GeneratedBuildIdentity_IsDeterministicAndStoreSafe()
+    {
+        DateTime timestamp = new(2026, 9, 28, 1, 2, 3, DateTimeKind.Utc);
+
+        Assert.That(
+            ProjectSBuildIdentityProcessor.ResolveAppVersion(null, timestamp),
+            Is.EqualTo("2026.9.28"));
+        Assert.That(
+            ProjectSBuildIdentityProcessor.ResolveBuildNumber(null, timestamp),
+            Is.GreaterThan(1));
+        Assert.That(
+            ProjectSBuildIdentityProcessor.ResolveDeploymentEnvironment("staging-2", "dev"),
+            Is.EqualTo("staging-2"));
+    }
+
+    [Test]
     public void EntryGatePolicy_ProductionAlwaysRequiresHandshake()
     {
         bool requiresHandshake = BackendEntryGatePolicy.RequiresSuccessfulHandshake(

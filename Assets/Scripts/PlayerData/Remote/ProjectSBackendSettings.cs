@@ -24,11 +24,13 @@ public sealed class ProjectSBackendSettings : ScriptableObject
     [SerializeField] private bool enableBoxProgressRemoteOwnershipForInternalTesters;
 
     [Header("AWS development environment")]
+    [SerializeField] private string environment = "dev";
     [SerializeField] private string region = "ap-northeast-2";
     [SerializeField] private string identityPoolId;
     [SerializeField] private string apiEndpoint;
     [SerializeField, Min(0)] private int clientBuild = 1;
     [SerializeField, Min(3)] private int requestTimeoutSeconds = 10;
+    [SerializeField, Range(0, 4)] private int requestRetryCount = 2;
 
     public bool EnableForInternalTesters => enableForInternalTesters;
     public bool BlockGameplayEntryUntilHandshakeForInternalTesters =>
@@ -46,10 +48,12 @@ public sealed class ProjectSBackendSettings : ScriptableObject
     public bool EnableBoxProgressRemoteOwnershipForInternalTesters =>
         enableBoxProgressRemoteOwnershipForInternalTesters;
     public string Region => region?.Trim();
+    public string Environment => ProjectSClientPlatform.NormalizeEnvironment(environment);
     public string IdentityPoolId => identityPoolId?.Trim();
     public string ClientVersion => Application.version?.Trim();
     public int ClientBuild => Mathf.Max(0, clientBuild);
     public int RequestTimeoutSeconds => Mathf.Clamp(requestTimeoutSeconds, 3, 30);
+    public int RequestRetryCount => Mathf.Clamp(requestRetryCount, 0, 4);
 
     public bool IsConfigured => !string.IsNullOrWhiteSpace(Region)
         && !string.IsNullOrWhiteSpace(IdentityPoolId)
@@ -225,12 +229,22 @@ public sealed class ProjectSBackendSettings : ScriptableObject
 
     void OnValidate()
     {
+        environment = ProjectSClientPlatform.NormalizeEnvironment(environment);
         region = region?.Trim();
         identityPoolId = identityPoolId?.Trim();
         apiEndpoint = apiEndpoint?.Trim().TrimEnd('/');
         clientBuild = Mathf.Max(0, clientBuild);
         requestTimeoutSeconds = Mathf.Clamp(requestTimeoutSeconds, 3, 30);
+        requestRetryCount = Mathf.Clamp(requestRetryCount, 0, 4);
     }
+
+#if UNITY_EDITOR
+    public void SetGeneratedBuildIdentity(string generatedEnvironment, int generatedBuild)
+    {
+        environment = ProjectSClientPlatform.NormalizeEnvironment(generatedEnvironment);
+        clientBuild = Mathf.Max(1, generatedBuild);
+    }
+#endif
 }
 
 /// <summary>

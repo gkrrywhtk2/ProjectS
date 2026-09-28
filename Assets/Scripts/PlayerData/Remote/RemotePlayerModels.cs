@@ -6,6 +6,7 @@ public sealed class RemotePlayerBootstrapResponse
     public RemotePlayerState state;
     public bool created;
     public RemoteServiceControl serviceControl;
+    public RemoteEconomySnapshotResponse economySnapshot;
 }
 
 [Serializable]
@@ -64,6 +65,7 @@ public sealed class RemotePlayerState
     public string lastLoginPlatform;
     public string lastClientVersion;
     public int lastClientBuild;
+    public string lastClientEnvironment;
     public string lastDeviceModel;
     public string lastRegion;
     public long lastLoginAt;

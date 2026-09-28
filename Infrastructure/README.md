@@ -98,10 +98,21 @@ Hosted UI의 최초 로그인에서 임시 비밀번호 변경과 software TOTP 
 게스트 역할은 이 API 호출 권한만 갖고 DynamoDB를 직접 읽거나 쓸 수 없다. Unity에는 장기 AWS 키를 넣지 않고 Cognito의 단기 자격 증명으로만 요청을 서명한다.
 
 Unity는 모든 요청에 `X-ProjectS-Client-Platform`, `X-ProjectS-Client-Version`,
-`X-ProjectS-Client-Build`를 서명해 보낸다. `/bootstrap`은 이 값을 접속 metadata로 기록하고
+`X-ProjectS-Client-Build`, `X-ProjectS-Environment`를 서명해 보낸다. `/bootstrap`은 이 값을 접속 metadata로 기록하고
 public `serviceControl` projection을 반환한다. header가 없거나 형식이 잘못된 클라이언트는
 minimum build 정책이 활성화된 동안 `UPDATE_REQUIRED`로 fail closed 된다. 이 값은 클라이언트
 자기 보고 값이므로 인증이나 결제 권한의 근거로 사용하지 않는다.
+
+Player build 직전 `ProjectSBuildIdentityProcessor`가 기본 app version을 UTC 날짜
+(`yyyy.M.d`), build number를 2020-01-01 이후 UTC 초로 생성하고 iOS/Android build
+설정과 서명 header에 동일하게 반영한다. CI에서는 `PROJECTS_APP_VERSION`,
+`PROJECTS_BUILD_NUMBER`, `PROJECTS_ENVIRONMENT`로 값을 고정할 수 있다. 환경 header가
+접속한 stack의 `EnvironmentName`과 다르면 서버는 fail closed 한다.
+
+Unity transport는 연결 실패, timeout, HTTP 408/425/429/5xx만 최대 2회 exponential
+backoff로 재시도한다. 426을 포함한 영구적인 4xx는 재시도하지 않는다. Cognito의 일반
+400 응답은 저장된 guest identity를 삭제하지 않으며, 명시적인
+`ResourceNotFoundException`일 때만 identity를 다시 발급한다.
 
 `HARD_MAINTENANCE`, `READ_ONLY`, `SOFT_MAINTENANCE`, minimum build, `OPEN` 순서로
 접근 상태를 판정한다. SOFT grace 동안에는 `CompleteStage`, `ClaimStageReward`,
@@ -112,7 +123,7 @@ Main 진입을 차단하며, 실행 중 거절을 받으면 command outbox를 �
 
 ## 신규 guest 서버 baseline
 
-새 Cognito identity의 첫 `/bootstrap`은 `storageMode: "SERVER_ONLY_V1"` PlayerState와 Profile, Wallet, Resource, Hero, Skill, Stage, Box, Rune aggregate를 하나의 DynamoDB transaction으로 만든다. 다음 `/economy` 응답은 그 aggregate를 모두 version 1로 돌려준다.
+새 Cognito identity의 첫 `/bootstrap`은 `storageMode: "SERVER_ONLY_V1"` PlayerState와 Profile, Wallet, Resource, Hero, Skill, Stage, Box, Rune aggregate를 하나의 DynamoDB transaction으로 만든다. `/bootstrap.economySnapshot`과 다음 `/economy` 응답은 그 aggregate를 모두 version 1로 돌려준다. 기존 `SERVER_ONLY_V1` 계정에서 aggregate row가 누락된 경우에는 기존 row를 덮어쓰지 않는 conditional write로 서버 기본값을 자동 복구한다.
 
 - 기본값은 서버 콘텐츠와 서버 정책에서만 계산한다. 기존 iOS/Android 기기 JSON을 읽거나 비교하거나 import하지 않는다.
 - `NewPlayerBaselineV1`은 이름 `Player`, 0 gold/gem, `hero_shuri` 보유·선택·레벨 1, 모든 스킬 레벨 1, 빈 stage/rune 상태, Box level 1·기본 스킨 `4000`만 해금을 뜻한다. PlayerState의 `newPlayerBaselineVersion: 1`로 기록한다.

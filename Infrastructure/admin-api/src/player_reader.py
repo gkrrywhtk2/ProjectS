@@ -93,6 +93,7 @@ class PlayerReader:
                     "platform": state.get("lastLoginPlatform", "Unknown"),
                     "clientVersion": state.get("lastClientVersion", "Unknown"),
                     "clientBuild": int(state.get("lastClientBuild", 0)),
+                    "environment": state.get("lastClientEnvironment", "Unknown"),
                     "deviceModel": state.get("lastDeviceModel", "Unknown"),
                     "region": state.get("lastRegion", "Unknown"),
                     "at": _integer_or_none(state.get("lastLoginAt")),
@@ -153,7 +154,8 @@ class PlayerReader:
     def _directory_projection(item):
         return _allow(item, (
             "playerId", "displayName", "accountStatus", "storageMode", "createdAt",
-            "lastLoginAt", "lastLoginPlatform", "lastClientVersion", "lastClientBuild"))
+            "lastLoginAt", "lastLoginPlatform", "lastClientVersion", "lastClientBuild",
+            "lastClientEnvironment"))
 
     @staticmethod
     def _active_stage_run(item, now=None):

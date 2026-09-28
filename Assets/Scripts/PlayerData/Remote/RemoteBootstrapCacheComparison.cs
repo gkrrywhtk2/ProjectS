@@ -66,14 +66,25 @@ public static class RemoteBootstrapServerStateValidator
         if (economySnapshot == null
             || economySnapshot.profileState == null
             || !string.Equals(economySnapshot.profileState.playerId, state.playerId, StringComparison.Ordinal)
+            || economySnapshot.profileState.version < 1
             || !RemoteUserProfileProjection.IsMigrationComplete(economySnapshot.profileState)
             || !RemoteEconomyProjection.IsWalletMigrationComplete(economySnapshot.wallet)
+            || economySnapshot.wallet.version < 1
             || !RemoteEconomyProjection.IsResourceStateComplete(economySnapshot.resources)
             || !RemoteEconomyProjection.IsHeroMigrationComplete(economySnapshot.heroes)
             || !RemoteEconomyProjection.IsSkillMigrationComplete(economySnapshot.skills)
             || !RemoteEconomyProjection.IsStageMigrationComplete(economySnapshot.stages)
             || !RemoteEconomyProjection.IsBoxStateComplete(economySnapshot.box)
-            || !RemoteEconomyProjection.IsRuneMigrationComplete(economySnapshot.runes))
+            || !RemoteEconomyProjection.IsRuneMigrationComplete(economySnapshot.runes)
+            || economySnapshot.runes.version < 1
+            || economySnapshot.runes.totalCount < 0
+            || economySnapshot.runeInstances == null
+            || economySnapshot.runes.totalCount != economySnapshot.runeInstances.Length
+            || string.IsNullOrWhiteSpace(economySnapshot.contentVersion)
+            || string.IsNullOrWhiteSpace(economySnapshot.heroContentVersion)
+            || string.IsNullOrWhiteSpace(economySnapshot.skillContentVersion)
+            || string.IsNullOrWhiteSpace(economySnapshot.stageContentVersion)
+            || string.IsNullOrWhiteSpace(economySnapshot.boxContentVersion))
         {
             return new RemoteBootstrapServerStateValidation(
                 RemoteBootstrapServerStateStatus.ServerStateIncomplete,

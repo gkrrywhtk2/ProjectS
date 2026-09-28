@@ -103,8 +103,14 @@ public sealed class RemoteGuestBootstrapService : IDisposable
             throw new RemoteServiceAccessException(remoteBootstrap?.serviceControl);
         }
 
-        RemoteEconomySnapshotResponse economySnapshot = await remoteEconomyDataStore
-            .LoadEconomyAsync(cancellationToken);
+        RemoteEconomySnapshotResponse economySnapshot = remoteBootstrap.economySnapshot;
+        if (economySnapshot == null)
+        {
+            // Backward compatibility for a rolling deploy where the client can
+            // briefly reach an older API that has not embedded the snapshot in
+            // /bootstrap yet.
+            economySnapshot = await remoteEconomyDataStore.LoadEconomyAsync(cancellationToken);
+        }
         RemoteBootstrapServerStateValidation validation = RemoteBootstrapServerStateValidator.Validate(
             remoteBootstrap,
             economySnapshot);

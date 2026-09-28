@@ -144,6 +144,26 @@ public sealed class RemotePlayerBootstrapTests
     }
 
     [Test]
+    public void Handshake_UsesCompleteSnapshotEmbeddedInBootstrap()
+    {
+        RemotePlayerBootstrapResponse bootstrap = CreateBootstrap(
+            displayName: "Player",
+            created: true,
+            version: 1,
+            storageMode: RemotePlayerState.ServerOnlyStorageMode,
+            profileMigrationVersion: RemoteUserProfileProjection.LegacyMigrationVersion);
+        bootstrap.economySnapshot = CreateCompleteEconomySnapshot(bootstrap.state);
+        BootstrapStore store = new(bootstrap, null);
+        using RemoteGuestBootstrapService service = new(store, store);
+
+        RemoteGuestBootstrapResult result = service.HandshakeAsync().GetAwaiter().GetResult();
+
+        Assert.That(store.BootstrapLoadCount, Is.EqualTo(1));
+        Assert.That(store.EconomyLoadCount, Is.Zero);
+        Assert.That(result.ServerStateValidation.IsReady, Is.True);
+    }
+
+    [Test]
     public void Handshake_BlockedServiceControl_DoesNotLoadEconomy()
     {
         RemotePlayerBootstrapResponse bootstrap = CreateBootstrap(
@@ -206,15 +226,64 @@ public sealed class RemotePlayerBootstrapTests
     {
         IReadOnlyDictionary<string, string> headers = ProjectSClientPlatform.CreateRequestHeaders(
             "1.2.3",
-            42);
+            42,
+            "dev");
 
         Assert.That(headers[ProjectSClientPlatform.VersionHeaderName], Is.EqualTo("1.2.3"));
         Assert.That(headers[ProjectSClientPlatform.BuildHeaderName], Is.EqualTo("42"));
+        Assert.That(headers[ProjectSClientPlatform.EnvironmentHeaderName], Is.EqualTo("dev"));
         Assert.That(headers[ProjectSClientPlatform.HeaderName], Is.Not.Empty);
         Assert.That(headers[ProjectSClientPlatform.DeviceModelHeaderName], Is.Not.Empty);
         Assert.That(headers[ProjectSClientPlatform.DeviceModelHeaderName], Does.Not.Contain("\r"));
         Assert.That(headers[ProjectSClientPlatform.DeviceModelHeaderName], Does.Not.Contain("\n"));
         Assert.That(headers[ProjectSClientPlatform.RegionHeaderName], Is.Not.Empty);
+    }
+
+    [TestCase(0, true)]
+    [TestCase(408, true)]
+    [TestCase(425, true)]
+    [TestCase(426, false)]
+    [TestCase(429, true)]
+    [TestCase(500, true)]
+    [TestCase(503, true)]
+    [TestCase(400, false)]
+    public void NetworkRetryPolicy_RetriesOnlyTransientFailures(long statusCode, bool expected)
+    {
+        Assert.That(ProjectSNetworkRetryPolicy.IsTransientStatusCode(statusCode), Is.EqualTo(expected));
+    }
+
+    [Test]
+    public void CognitoIdentityErrorClassifier_DoesNotRotateIdentityForGeneric400()
+    {
+        Assert.That(
+            CognitoIdentityErrorClassifier.IsIdentityGone(
+                "{\"__type\":\"TooManyRequestsException\",\"message\":\"slow down\"}"),
+            Is.False);
+        Assert.That(
+            CognitoIdentityErrorClassifier.IsIdentityGone(
+                "{\"__type\":\"com.amazonaws.cognito#ResourceNotFoundException\"}"),
+            Is.True);
+    }
+
+    [Test]
+    public void CognitoGuestIdentityStorage_PersistsSameIdentityAcrossProviderLifetimes()
+    {
+        string poolId = "ap-northeast-2:" + Guid.NewGuid().ToString("N");
+        string key = CognitoGuestCredentialProvider.CreateIdentityStorageKey(poolId);
+        string identityId = "ap-northeast-2:" + Guid.NewGuid().ToString("N");
+        try
+        {
+            CognitoGuestIdentityStorage.Save(key, identityId);
+
+            Assert.That(CognitoGuestIdentityStorage.Load(key), Is.EqualTo(identityId));
+            Assert.That(
+                CognitoGuestCredentialProvider.CreateIdentityStorageKey(poolId),
+                Is.EqualTo(key));
+        }
+        finally
+        {
+            CognitoGuestIdentityStorage.Delete(key);
+        }
     }
 
     [Test]
@@ -284,6 +353,10 @@ public sealed class RemotePlayerBootstrapTests
     {
         return new RemoteEconomySnapshotResponse
         {
+            contentVersion = "bootstrap-test-content-v1",
+            heroContentVersion = "bootstrap-test-hero-content-v1",
+            skillContentVersion = "bootstrap-test-skill-content-v1",
+            stageContentVersion = "bootstrap-test-stage-content-v1",
             boxContentVersion = "bootstrap-test-box-content-v1",
             profileState = state,
             wallet = new RemoteWalletState

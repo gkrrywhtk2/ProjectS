@@ -16,7 +16,7 @@ export function PlayerTable({ players }: { players: PlayerListItem[] }) {
                 <span className="mono subline">{player.playerId}</span>
               </td>
               <td><span className="dot dot-ok" />{player.accountStatus}</td>
-              <td>{player.lastLoginPlatform ?? "—"}</td>
+              <td>{player.lastLoginPlatform ?? "—"} <span className="muted">{player.lastClientEnvironment ?? "—"}</span></td>
               <td>{player.lastClientVersion ?? "—"} <span className="muted">({player.lastClientBuild ?? 0})</span></td>
               <td><Time value={player.lastLoginAt} /></td>
             </tr>

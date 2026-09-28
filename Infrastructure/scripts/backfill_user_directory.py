@@ -59,6 +59,7 @@ def main():
         "ProjectionExpression": (
             "playerId, profile, storageMode, createdAt, firstLoginAt, firstLoginPlatform, "
             "lastLoginAt, lastLoginPlatform, lastClientVersion, lastClientBuild, "
+            "lastClientEnvironment, "
             "lastDeviceModel, lastRegion"
         ),
     }
@@ -139,6 +140,7 @@ def directory_item(state):
         "lastLoginPlatform": state.get("lastLoginPlatform") or "Unknown",
         "lastClientVersion": state.get("lastClientVersion") or "Unknown",
         "lastClientBuild": int(state.get("lastClientBuild") or 0),
+        "lastClientEnvironment": state.get("lastClientEnvironment") or "Unknown",
         "lastDeviceModel": state.get("lastDeviceModel") or "Unknown",
         "lastRegion": state.get("lastRegion") or "Unknown",
         "updatedAt": int(time.time()),

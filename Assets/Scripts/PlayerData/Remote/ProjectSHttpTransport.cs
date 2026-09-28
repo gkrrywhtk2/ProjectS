@@ -39,21 +39,56 @@ internal static class ProjectSHttpTransport
         string jsonBody,
         IReadOnlyDictionary<string, string> headers,
         int timeoutSeconds,
+        int retryCount,
         CancellationToken cancellationToken)
     {
         byte[] bodyBytes = string.IsNullOrEmpty(jsonBody)
             ? Array.Empty<byte>()
             : Encoding.UTF8.GetBytes(jsonBody);
-        return SendAsync(
+        return SendWithRetryAsync(
             method,
             url,
             bodyBytes,
             headers,
             timeoutSeconds,
+            retryCount,
             cancellationToken);
     }
 
-    static async Task<ProjectSHttpResponse> SendAsync(
+    static async Task<ProjectSHttpResponse> SendWithRetryAsync(
+        string method,
+        string url,
+        byte[] bodyBytes,
+        IReadOnlyDictionary<string, string> headers,
+        int timeoutSeconds,
+        int retryCount,
+        CancellationToken cancellationToken)
+    {
+        int maximumAttempts = 1 + Mathf.Clamp(retryCount, 0, 4);
+        for (int attempt = 1; ; attempt++)
+        {
+            try
+            {
+                return await SendOnceAsync(
+                    method,
+                    url,
+                    bodyBytes,
+                    headers,
+                    timeoutSeconds,
+                    cancellationToken);
+            }
+            catch (ProjectSHttpRequestException exception)
+                when (attempt < maximumAttempts
+                    && ProjectSNetworkRetryPolicy.IsTransientStatusCode(exception.StatusCode))
+            {
+                await Task.Delay(
+                    ProjectSNetworkRetryPolicy.DelayAfterFailure(attempt),
+                    cancellationToken);
+            }
+        }
+    }
+
+    static async Task<ProjectSHttpResponse> SendOnceAsync(
         string method,
         string url,
         byte[] bodyBytes,
@@ -111,5 +146,23 @@ internal static class ProjectSHttpTransport
 
             return new ProjectSHttpResponse(request.responseCode, responseBody);
         }
+    }
+}
+
+public static class ProjectSNetworkRetryPolicy
+{
+    public static bool IsTransientStatusCode(long statusCode)
+    {
+        return statusCode <= 0
+            || statusCode == 408
+            || statusCode == 425
+            || statusCode == 429
+            || (statusCode >= 500 && statusCode <= 599);
+    }
+
+    public static TimeSpan DelayAfterFailure(int failedAttempt)
+    {
+        int boundedAttempt = Mathf.Clamp(failedAttempt, 1, 4);
+        return TimeSpan.FromMilliseconds(250 * (1 << (boundedAttempt - 1)));
     }
 }

@@ -108,7 +108,8 @@ public sealed class RemotePlayerDataStore : IRemotePlayerDataStore, IRemoteEcono
             ?? throw new ArgumentNullException(nameof(credentialProvider));
         clientHeaders = ProjectSClientPlatform.CreateRequestHeaders(
             settings.ClientVersion,
-            settings.ClientBuild);
+            settings.ClientBuild,
+            settings.Environment);
         ownedCredentialProvider = ownsCredentialProvider
             ? credentialProvider as IDisposable
             : null;
@@ -279,6 +280,7 @@ public sealed class RemotePlayerDataStore : IRemotePlayerDataStore, IRemoteEcono
                 jsonBody,
                 headers,
                 settings.RequestTimeoutSeconds,
+                settings.RequestRetryCount,
                 cancellationToken);
         }
         catch (ProjectSHttpRequestException exception)

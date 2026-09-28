@@ -12,6 +12,7 @@ task_api_url="${PROJECT_S_API_URL:-}"
 task_initial_platform="${PROJECT_S_TEST_CLIENT_PLATFORM:-macOS}"
 task_client_version="${PROJECT_S_TEST_CLIENT_VERSION:-1.0.0}"
 task_client_build="${PROJECT_S_TEST_CLIENT_BUILD:-1}"
+task_client_environment="${PROJECT_S_TEST_CLIENT_ENVIRONMENT:-dev}"
 task_tmp_dir="$(mktemp -d "${TMPDIR:-/tmp}/project-s-server-default-test.XXXXXX")"
 
 task_cleanup() {
@@ -64,6 +65,7 @@ task_get() {
         --header "X-ProjectS-Client-Platform: ${task_client_platform:-$task_initial_platform}"
         --header "X-ProjectS-Client-Version: ${task_client_version}"
         --header "X-ProjectS-Client-Build: ${task_client_build}"
+        --header "X-ProjectS-Environment: ${task_client_environment}"
     )
 
     curl \
@@ -95,6 +97,7 @@ task_post_json() {
         --header "X-ProjectS-Client-Platform: ${task_initial_platform}" \
         --header "X-ProjectS-Client-Version: ${task_client_version}" \
         --header "X-ProjectS-Client-Build: ${task_client_build}" \
+        --header "X-ProjectS-Environment: ${task_client_environment}" \
         --data "$task_body" \
         --output "$task_output_file" \
         --write-out '%{http_code}' \
@@ -152,7 +155,7 @@ task_bootstrap_file="$task_tmp_dir/bootstrap.json"
 task_status="$(task_get /bootstrap "$task_bootstrap_file" "$task_initial_platform")"
 task_expect_status "$task_status" 200 'first guest bootstrap'
 task_expect_json "$task_bootstrap_file" \
-    ".created == true and .serviceControl.access == \"ALLOWED\" and .state.version == 1 and .state.storageMode == \"SERVER_ONLY_V1\" and .state.newPlayerBaselineVersion == 1 and .state.profileMigrationVersion == \"legacy-user-profile-v1\" and .state.profile.displayName == \"Player\" and .state.profile.equippedProfileIconId == \"\" and .state.firstLoginPlatform == \"${task_initial_platform}\" and .state.lastLoginPlatform == \"${task_initial_platform}\" and .state.lastClientVersion == \"${task_client_version}\" and .state.lastClientBuild == ${task_client_build} and (.state.firstLoginAt | type == \"number\") and (.state.lastLoginAt | type == \"number\")" \
+    ".created == true and .serviceControl.access == \"ALLOWED\" and .state.version == 1 and .state.storageMode == \"SERVER_ONLY_V1\" and .state.newPlayerBaselineVersion == 1 and .state.profileMigrationVersion == \"legacy-user-profile-v1\" and .state.profile.displayName == \"Player\" and .state.profile.equippedProfileIconId == \"\" and .state.firstLoginPlatform == \"${task_initial_platform}\" and .state.lastLoginPlatform == \"${task_initial_platform}\" and .state.lastClientVersion == \"${task_client_version}\" and .state.lastClientBuild == ${task_client_build} and .state.lastClientEnvironment == \"${task_client_environment}\" and .economySnapshot.profileState.playerId == .state.playerId and .economySnapshot.wallet.version == 1 and .economySnapshot.resources.version == 1 and .economySnapshot.heroes.version == 1 and .economySnapshot.skills.version == 1 and .economySnapshot.stages.version == 1 and .economySnapshot.box.version == 1 and .economySnapshot.runes.version == 1 and (.state.firstLoginAt | type == \"number\") and (.state.lastLoginAt | type == \"number\")" \
     'NewPlayerBaselineV1 state and first login platform'
 task_player_id="$(jq -r '.state.playerId // empty' "$task_bootstrap_file")"
 [[ -n "$task_player_id" ]] || task_fail 'The bootstrap response did not include a player ID.'

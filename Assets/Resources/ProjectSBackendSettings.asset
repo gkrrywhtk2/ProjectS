@@ -20,8 +20,10 @@ MonoBehaviour:
   enableSkillProgressRemoteOwnershipForInternalTesters: 0
   enableStageProgressRemoteOwnershipForInternalTesters: 0
   enableBoxProgressRemoteOwnershipForInternalTesters: 0
+  environment: dev
   region: ap-northeast-2
   identityPoolId: ap-northeast-2:2df02497-eb5d-4915-a787-70b703f97bb3
   apiEndpoint: https://f9rkt66j08.execute-api.ap-northeast-2.amazonaws.com/dev
   clientBuild: 1
   requestTimeoutSeconds: 10
+  requestRetryCount: 2

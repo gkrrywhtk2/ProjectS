@@ -14,6 +14,7 @@ task_api_url="${PROJECT_S_API_URL:-}"
 task_client_platform="${PROJECT_S_TEST_CLIENT_PLATFORM:-macOS}"
 task_client_version="${PROJECT_S_TEST_CLIENT_VERSION:-1.0.0}"
 task_client_build="${PROJECT_S_TEST_CLIENT_BUILD:-1}"
+task_client_environment="${PROJECT_S_TEST_CLIENT_ENVIRONMENT:-dev}"
 task_tmp_dir="$(mktemp -d "${TMPDIR:-/tmp}/project-s-resource-reward-test.XXXXXX")"
 
 task_cleanup() {
@@ -75,6 +76,7 @@ task_api_request() {
             --header "X-ProjectS-Client-Platform: ${task_client_platform}" \
             --header "X-ProjectS-Client-Version: ${task_client_version}" \
             --header "X-ProjectS-Client-Build: ${task_client_build}" \
+            --header "X-ProjectS-Environment: ${task_client_environment}" \
             --output "$task_output_file" \
             --write-out '%{http_code}' \
             "${task_api_url}${task_path}")"
@@ -91,6 +93,7 @@ task_api_request() {
             --header "X-ProjectS-Client-Platform: ${task_client_platform}" \
             --header "X-ProjectS-Client-Version: ${task_client_version}" \
             --header "X-ProjectS-Client-Build: ${task_client_build}" \
+            --header "X-ProjectS-Environment: ${task_client_environment}" \
             --data "$task_body" \
             --output "$task_output_file" \
             --write-out '%{http_code}' \

@@ -38,6 +38,7 @@ def player_rows():
             "firstLoginPlatform": "iOS", "firstLoginAt": 2,
             "lastLoginPlatform": "Android", "lastLoginAt": 3,
             "lastClientVersion": "1.0.0", "lastClientBuild": 1,
+            "lastClientEnvironment": "dev",
             "lastDeviceModel": "iPhone17,1", "lastRegion": "KR",
         },
         "wallet": {**raw, "sk": "wallet", "version": 1, "gold": 10, "gem": 2},
@@ -71,6 +72,7 @@ class PlayerReaderTests(unittest.TestCase):
         self.assertEqual(detail["economy"]["runeSummary"]["equippedCount"], 2)
         self.assertEqual(detail["player"]["lastLogin"]["deviceModel"], "iPhone17,1")
         self.assertEqual(detail["player"]["lastLogin"]["region"], "KR")
+        self.assertEqual(detail["player"]["lastLogin"]["environment"], "dev")
 
     def test_resource_projection_materializes_energy_without_writes(self):
         rows = player_rows()

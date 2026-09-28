@@ -51,6 +51,7 @@ public sealed class CognitoGuestCredentialProvider : IAwsGuestCredentialProvider
     readonly string region;
     readonly string identityPoolId;
     readonly int timeoutSeconds;
+    readonly int retryCount;
     readonly bool persistIdentity;
     readonly SemaphoreSlim credentialGate = new(1, 1);
 
@@ -70,6 +71,7 @@ public sealed class CognitoGuestCredentialProvider : IAwsGuestCredentialProvider
         region = settings.Region;
         identityPoolId = settings.IdentityPoolId;
         timeoutSeconds = settings.RequestTimeoutSeconds;
+        retryCount = settings.RequestRetryCount;
         this.persistIdentity = persistIdentity;
     }
 
@@ -94,7 +96,8 @@ public sealed class CognitoGuestCredentialProvider : IAwsGuestCredentialProvider
             {
                 cachedCredentials = await RequestCredentialsAsync(identityId, cancellationToken);
             }
-            catch (ProjectSHttpRequestException exception) when (exception.StatusCode == 400)
+            catch (ProjectSHttpRequestException exception)
+                when (CognitoIdentityErrorClassifier.IsIdentityGone(exception.ResponseBody))
             {
                 // A stale or deleted identity is recoverable for a guest. Clear just
                 // this local identity and obtain a new guest identity once.
@@ -120,7 +123,7 @@ public sealed class CognitoGuestCredentialProvider : IAwsGuestCredentialProvider
 
         if (persistIdentity)
         {
-            cachedIdentityId = PlayerPrefs.GetString(IdentityStorageKey, string.Empty)?.Trim();
+            cachedIdentityId = CognitoGuestIdentityStorage.Load(IdentityStorageKey);
             if (!string.IsNullOrWhiteSpace(cachedIdentityId))
             {
                 return cachedIdentityId;
@@ -139,8 +142,7 @@ public sealed class CognitoGuestCredentialProvider : IAwsGuestCredentialProvider
         cachedIdentityId = response.IdentityId.Trim();
         if (persistIdentity)
         {
-            PlayerPrefs.SetString(IdentityStorageKey, cachedIdentityId);
-            PlayerPrefs.Save();
+            CognitoGuestIdentityStorage.Save(IdentityStorageKey, cachedIdentityId);
         }
         return cachedIdentityId;
     }
@@ -190,6 +192,7 @@ public sealed class CognitoGuestCredentialProvider : IAwsGuestCredentialProvider
             body,
             headers,
             timeoutSeconds,
+            retryCount,
             cancellationToken);
         TResponse result = JsonUtility.FromJson<TResponse>(response.Body);
         if (result == null)
@@ -200,7 +203,14 @@ public sealed class CognitoGuestCredentialProvider : IAwsGuestCredentialProvider
         return result;
     }
 
-    string IdentityStorageKey => IdentityStorageKeyPrefix + identityPoolId.Replace(':', '_');
+    string IdentityStorageKey => CreateIdentityStorageKey(identityPoolId);
+
+    public static string CreateIdentityStorageKey(string poolId)
+    {
+        if (string.IsNullOrWhiteSpace(poolId))
+            throw new ArgumentException("An identity pool ID is required.", nameof(poolId));
+        return IdentityStorageKeyPrefix + poolId.Trim().Replace(':', '_');
+    }
 
     void ClearCachedIdentity()
     {
@@ -208,8 +218,7 @@ public sealed class CognitoGuestCredentialProvider : IAwsGuestCredentialProvider
         cachedCredentials = null;
         if (persistIdentity)
         {
-            PlayerPrefs.DeleteKey(IdentityStorageKey);
-            PlayerPrefs.Save();
+            CognitoGuestIdentityStorage.Delete(IdentityStorageKey);
         }
     }
 
@@ -263,5 +272,65 @@ public sealed class CognitoGuestCredentialProvider : IAwsGuestCredentialProvider
         public string SecretKey;
         public string SessionToken;
         public double Expiration;
+    }
+}
+
+public static class CognitoGuestIdentityStorage
+{
+    public static string Load(string key)
+    {
+        return PlayerPrefs.GetString(key, string.Empty)?.Trim();
+    }
+
+    public static void Save(string key, string identityId)
+    {
+        if (string.IsNullOrWhiteSpace(identityId))
+            throw new ArgumentException("A Cognito identity ID is required.", nameof(identityId));
+        PlayerPrefs.SetString(key, identityId.Trim());
+        PlayerPrefs.Save();
+    }
+
+    public static void Delete(string key)
+    {
+        PlayerPrefs.DeleteKey(key);
+        PlayerPrefs.Save();
+    }
+}
+
+public static class CognitoIdentityErrorClassifier
+{
+    public static bool IsIdentityGone(string responseBody)
+    {
+        if (string.IsNullOrWhiteSpace(responseBody))
+            return false;
+
+        CognitoErrorResponse error;
+        try
+        {
+            error = JsonUtility.FromJson<CognitoErrorResponse>(responseBody);
+        }
+        catch (ArgumentException)
+        {
+            return false;
+        }
+
+        string errorType = error?.__type;
+        if (string.IsNullOrWhiteSpace(errorType))
+            return false;
+
+        int separatorIndex = errorType.LastIndexOf('#');
+        if (separatorIndex >= 0 && separatorIndex + 1 < errorType.Length)
+            errorType = errorType.Substring(separatorIndex + 1);
+
+        return string.Equals(
+            errorType,
+            "ResourceNotFoundException",
+            StringComparison.Ordinal);
+    }
+
+    [Serializable]
+    sealed class CognitoErrorResponse
+    {
+        public string __type;
     }
 }
