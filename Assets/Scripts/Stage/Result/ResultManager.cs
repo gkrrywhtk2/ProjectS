@@ -96,6 +96,46 @@ public class ResultManager : MonoBehaviour
         ShowResult(ResultFinishReason.Clear, stageProfile, currentHealth, maxHealth);
     }
 
+    /// <summary>
+    /// Shows the current content-versioned clear reward preview after the
+    /// backend has already committed the matching reward transaction. The
+    /// local reward grant path must stay disabled here: the refreshed wallet
+    /// and skill caches are the only source of truth for this result.
+    /// </summary>
+    public void ShowServerConfirmedClearResult(
+        StageSpawnProfile stageProfile,
+        float currentHealth,
+        float maxHealth)
+    {
+        CacheReferences();
+
+        pendingRewards.Clear();
+        pendingRewardsGranted = true;
+        AddRewardStacks(GetStageRewards(
+            ResultFinishReason.Clear,
+            stageProfile,
+            currentHealth,
+            maxHealth));
+
+        PrepareRewardFrames();
+        PlayResultIconAnimation();
+    }
+
+    /// <summary>
+    /// A remote stage run was abandoned. The current server contract grants no
+    /// give-up reward, so showing local content rewards here would create a
+    /// second, client-authoritative economic path.
+    /// </summary>
+    public void ShowRemoteGiveUpResultWithoutLocalRewards(StageSpawnProfile stageProfile)
+    {
+        CacheReferences();
+
+        pendingRewards.Clear();
+        pendingRewardsGranted = true;
+        PrepareRewardFrames();
+        PlayResultIconAnimation();
+    }
+
     public void ShowResult(ResultFinishReason finishReason)
     {
         CacheReferences();

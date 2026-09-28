@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Localization.Settings;
@@ -18,6 +19,7 @@ public class BoxSkinUIController : MonoBehaviour
     readonly List<SkinBoxButton> skinButtons = new();
     SkinBoxButton focusedButton;
     bool isRefreshing;
+    bool isRemoteCommandInFlight;
 
     void Awake()
     {
@@ -112,10 +114,42 @@ public class BoxSkinUIController : MonoBehaviour
         SelectFocusedSkin();
     }
 
-    public void SelectFocusedSkin()
+    public async void SelectFocusedSkin()
     {
         if (boxProgressManager == null || focusedButton == null)
         {
+            return;
+        }
+
+        if (RemoteEconomyCoordinator.IsBoxProgressEnabledForCurrentBuild)
+        {
+            if (isRemoteCommandInFlight || focusedButton.Skin == null)
+            {
+                return;
+            }
+
+            isRemoteCommandInFlight = true;
+            try
+            {
+                RemoteEconomyCommandResult result = await RemoteEconomyCoordinator.GetOrCreate()
+                    .SelectBoxSkinAsync(focusedButton.Skin.SkinId);
+                if (!result.IsSuccess)
+                {
+                    Debug.LogWarning(
+                        $"[BoxSkinUI] SelectBoxSkin was rejected: {result.ErrorCode}",
+                        this);
+                }
+            }
+            catch (Exception exception)
+            {
+                Debug.LogException(exception, this);
+            }
+            finally
+            {
+                isRemoteCommandInFlight = false;
+                RefreshFocusState();
+            }
+
             return;
         }
 

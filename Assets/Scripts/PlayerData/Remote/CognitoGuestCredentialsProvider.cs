@@ -51,13 +51,16 @@ public sealed class CognitoGuestCredentialProvider : IAwsGuestCredentialProvider
     readonly string region;
     readonly string identityPoolId;
     readonly int timeoutSeconds;
+    readonly bool persistIdentity;
     readonly SemaphoreSlim credentialGate = new(1, 1);
 
     AwsTemporaryCredentials cachedCredentials;
     string cachedIdentityId;
     bool disposed;
 
-    public CognitoGuestCredentialProvider(ProjectSBackendSettings settings)
+    public CognitoGuestCredentialProvider(
+        ProjectSBackendSettings settings,
+        bool persistIdentity = true)
     {
         if (settings == null || !settings.IsConfigured)
         {
@@ -67,6 +70,7 @@ public sealed class CognitoGuestCredentialProvider : IAwsGuestCredentialProvider
         region = settings.Region;
         identityPoolId = settings.IdentityPoolId;
         timeoutSeconds = settings.RequestTimeoutSeconds;
+        this.persistIdentity = persistIdentity;
     }
 
     public async Task<AwsTemporaryCredentials> GetCredentialsAsync(CancellationToken cancellationToken = default)
@@ -114,10 +118,13 @@ public sealed class CognitoGuestCredentialProvider : IAwsGuestCredentialProvider
             return cachedIdentityId;
         }
 
-        cachedIdentityId = PlayerPrefs.GetString(IdentityStorageKey, string.Empty)?.Trim();
-        if (!string.IsNullOrWhiteSpace(cachedIdentityId))
+        if (persistIdentity)
         {
-            return cachedIdentityId;
+            cachedIdentityId = PlayerPrefs.GetString(IdentityStorageKey, string.Empty)?.Trim();
+            if (!string.IsNullOrWhiteSpace(cachedIdentityId))
+            {
+                return cachedIdentityId;
+            }
         }
 
         CognitoGetIdResponse response = await SendCognitoRequestAsync<CognitoGetIdResponse>(
@@ -130,8 +137,11 @@ public sealed class CognitoGuestCredentialProvider : IAwsGuestCredentialProvider
         }
 
         cachedIdentityId = response.IdentityId.Trim();
-        PlayerPrefs.SetString(IdentityStorageKey, cachedIdentityId);
-        PlayerPrefs.Save();
+        if (persistIdentity)
+        {
+            PlayerPrefs.SetString(IdentityStorageKey, cachedIdentityId);
+            PlayerPrefs.Save();
+        }
         return cachedIdentityId;
     }
 
@@ -196,8 +206,11 @@ public sealed class CognitoGuestCredentialProvider : IAwsGuestCredentialProvider
     {
         cachedIdentityId = null;
         cachedCredentials = null;
-        PlayerPrefs.DeleteKey(IdentityStorageKey);
-        PlayerPrefs.Save();
+        if (persistIdentity)
+        {
+            PlayerPrefs.DeleteKey(IdentityStorageKey);
+            PlayerPrefs.Save();
+        }
     }
 
     void ThrowIfDisposed()

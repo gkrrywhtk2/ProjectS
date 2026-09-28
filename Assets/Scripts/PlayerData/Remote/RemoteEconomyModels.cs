@@ -8,8 +8,22 @@ using System;
 [Serializable]
 public sealed class RemoteEconomySnapshotResponse
 {
+    // Global content version is useful for diagnostics. Commands use the
+    // domain-specific version so an unrelated stage table edit cannot reject
+    // a hero purchase or upgrade.
+    public string contentVersion;
+    public string heroContentVersion;
+    public string skillContentVersion;
+    public string stageContentVersion;
+    public string boxContentVersion;
     public RemotePlayerState profileState;
     public RemoteWalletState wallet;
+    public RemoteResourceState resources;
+    public RemoteHeroState heroes;
+    public RemoteSkillState skills;
+    public RemoteStageState stages;
+    public RemoteStageRun activeStageRun;
+    public RemoteBoxState box;
     public RemoteRuneState runes;
     public RemoteRuneInstance[] runeInstances;
 }
@@ -23,6 +37,153 @@ public sealed class RemoteWalletState
     public int gem;
     public long createdAt;
     public long updatedAt;
+}
+
+/// <summary>
+/// Server-owned consumable resources. Gold and gems intentionally remain in
+/// <see cref="RemoteWalletState"/>: keys and energy have their own revision
+/// because their timer-driven lifecycle must not cause wallet conflicts.
+/// </summary>
+[Serializable]
+public sealed class RemoteResourceState
+{
+    public int version;
+    public string migrationVersion;
+    public int normalKey;
+    public int epicKey;
+    public int dungeonKey;
+    public int energy;
+    public int maxEnergy;
+    public int energyRecoverySeconds;
+    public long nextEnergyRecoveryAt;
+    public long serverNow;
+    public long createdAt;
+    public long updatedAt;
+}
+
+/// <summary>
+/// Server-owned hero aggregate.  The current hero catalog is small enough to
+/// keep the selected hero and every progress record in one optimistic-concurrency
+/// boundary; it prevents a buy/upgrade/select from becoming a client snapshot PUT.
+/// </summary>
+[Serializable]
+public sealed class RemoteHeroState
+{
+    public int version;
+    public string migrationVersion;
+    public string contentVersion;
+    public string selectedHeroId;
+    public RemoteHeroProgress[] heroes;
+    public long createdAt;
+    public long updatedAt;
+}
+
+[Serializable]
+public sealed class RemoteHeroProgress
+{
+    public string heroId;
+    public bool isOwned;
+    public int level = 1;
+    public int exp;
+}
+
+/// <summary>
+/// Server-owned permanent skill progress. It is split from Hero because stage
+/// reward boxes can grant skill pieces independently of hero mutations.
+/// </summary>
+[Serializable]
+public sealed class RemoteSkillState
+{
+    public int version;
+    public string migrationVersion;
+    public string contentVersion;
+    public RemoteSkillProgress[] skills;
+    public long createdAt;
+    public long updatedAt;
+}
+
+[Serializable]
+public sealed class RemoteSkillProgress
+{
+    public int skillId;
+    public bool isOwned;
+    public int level;
+    public int exp;
+}
+
+/// <summary>
+/// Server-owned stage clear and reward-box claim state. A progress record is
+/// stored only for a stage that has been migrated or played.
+/// </summary>
+[Serializable]
+public sealed class RemoteStageState
+{
+    public int version;
+    public string migrationVersion;
+    public string contentVersion;
+    public RemoteStageProgress[] stages;
+    public long createdAt;
+    public long updatedAt;
+}
+
+[Serializable]
+public sealed class RemoteStageProgress
+{
+    public int stageNumber;
+    public int stageLevel;
+    public bool cleared;
+    public RemoteStageRewardBox[] rewardBoxes;
+}
+
+[Serializable]
+public sealed class RemoteStageRewardBox
+{
+    public int boxIndex;
+    public bool unlocked;
+    public bool claimed;
+}
+
+[Serializable]
+public sealed class RemoteStageRun
+{
+    public string runId;
+    public int stageNumber;
+    public int stageLevel;
+    public long startedAt;
+    public long minCompleteAt;
+    public long expiresAt;
+}
+
+[Serializable]
+public sealed class RemoteGrantedReward
+{
+    public string itemId;
+    public int count;
+}
+
+/// <summary>
+/// Server-owned permanent Box progression. The selected skin and every skin
+/// unlock flag live in this same optimistic-concurrency boundary so they
+/// cannot be recreated from a device cache after a reinstall.
+/// </summary>
+[Serializable]
+public sealed class RemoteBoxState
+{
+    public int version;
+    public string migrationVersion;
+    public string contentVersion;
+    public int level;
+    public string selectedSkinId;
+    public RemoteBoxSkinProgress[] skins;
+    public long createdAt;
+    public long updatedAt;
+}
+
+[Serializable]
+public sealed class RemoteBoxSkinProgress
+{
+    public string skinId;
+    public bool isUnlocked;
 }
 
 [Serializable]
@@ -73,9 +234,42 @@ public sealed class RemoteEconomyCommandResponse
     public string command;
     public bool replayed;
     public string migrationStatus;
+    public string contentVersion;
+    public string heroContentVersion;
+    public string skillContentVersion;
+    public string stageContentVersion;
+    public string boxContentVersion;
+    // JsonUtility can turn omitted nested objects into empty instances. Each
+    // aggregate therefore has an explicit presence bit; only marked fields
+    // are authoritative patches for the cached snapshot.
+    public bool includesProfileState;
     public RemotePlayerState profileState;
+    public bool includesWallet;
     public RemoteWalletState wallet;
+    public bool includesResources;
+    public RemoteResourceState resources;
+    public bool includesHeroes;
+    public RemoteHeroState heroes;
+    public bool includesSkills;
+    public RemoteSkillState skills;
+    public bool includesStages;
+    public RemoteStageState stages;
+    public bool includesBox;
+    public RemoteBoxState box;
+    // JsonUtility cannot distinguish an omitted nested object from an explicit
+    // JSON null. This flag makes clearing a completed/abandoned active run an
+    // authoritative patch instead of accidentally retaining a stale run.
+    public bool includesActiveStageRun;
+    public RemoteStageRun activeStageRun;
+    public bool includesRunes;
     public RemoteRuneState runes;
+    // Rune commands return only their changed instances. This avoids a full
+    // /economy read (and an expensive complete rune inventory transfer) after
+    // a sell, equip, unequip, or migration upload.
+    public bool includesRuneInstancePatch;
+    public RemoteRuneInstance[] runeInstanceUpserts;
+    public string[] runeInstanceRemovals;
+    public RemoteGrantedReward[] grantedRewards;
 }
 
 [Serializable]
@@ -95,6 +289,24 @@ public sealed class RemoteEconomyCommandPayload
     public RemoteRuneHeroEligibility[] heroEligibility;
     public RemoteRuneInstance[] runeInstances;
 
+    // Legacy hero-progress migration.
+    public string selectedHeroId;
+    public RemoteHeroProgress[] heroProgress;
+
+    // Legacy skill and stage migrations.
+    public RemoteSkillProgress[] skillProgress;
+    public RemoteStageProgress[] stageProgress;
+
+    // Stage run, clear, and reward-box claim.
+    public string runId;
+    public int stageNumber;
+    public int stageLevel;
+    public int boxIndex;
+    public int healthPermille;
+
+    // SelectBoxSkin
+    public string boxSkinId;
+
     // SellRune, EquipRune and UnequipRune
     public string ownedRuneId;
     public string heroId;
@@ -106,8 +318,17 @@ internal sealed class RemoteEconomyCommandRequest
 {
     public string requestId;
     public string command;
+    // Observability only. It is signed with the request but never influences
+    // command validation or reward calculation on the server.
+    public int clientAttempt = 1;
+    public string contentVersion;
     public int expectedProfileVersion;
     public int expectedWalletVersion;
+    public int expectedHeroVersion;
+    public int expectedSkillVersion;
+    public int expectedStageVersion;
+    public int expectedBoxVersion;
+    public int expectedResourceVersion;
     public int expectedRuneVersion;
     public RemoteEconomyCommandPayload payload;
 }

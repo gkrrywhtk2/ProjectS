@@ -76,6 +76,12 @@ public class PauseController : MonoBehaviour
         SetPauseRootActive(false);
 
         StageSpawnProfile stageProfile = monsterManager != null ? monsterManager.CurrentSpawnProfile : null;
+        if (UsesRemoteStageRun(stageProfile))
+        {
+            _ = ReturnToHomeAfterRemoteAbandonAsync(stageProfile);
+            return;
+        }
+
         if (resultManager != null && stageProfile != null)
         {
             resultManager.gameObject.SetActive(true);
@@ -91,6 +97,59 @@ public class PauseController : MonoBehaviour
         {
             gameStateManager?.ReadyGame();
         }
+    }
+
+    async System.Threading.Tasks.Task ReturnToHomeAfterRemoteAbandonAsync(StageSpawnProfile stageProfile)
+    {
+        RemoteEconomyCoordinator coordinator = RemoteEconomyCoordinator.GetOrCreate();
+        RemoteStageRun activeRun = coordinator.ActiveStageRun;
+        if (activeRun != null
+            && activeRun.stageNumber == stageProfile.StageNumber
+            && activeRun.stageLevel == stageProfile.StageLevel)
+        {
+            try
+            {
+                RemoteEconomyCommandResult result = await coordinator.AbandonStageRunAsync(activeRun.runId);
+                if (!result.IsSuccess)
+                {
+                    Debug.LogWarning(
+                        $"[PauseController] The server did not confirm abandoning Stage {stageProfile.StageNumber}-{stageProfile.StageLevel}: {result.ErrorCode ?? "unknown_error"}.",
+                        this);
+                }
+            }
+            catch (System.Exception exception)
+            {
+                // No local reward is granted. The durable outbox retries the
+                // same abandon command during the next initialization or the
+                // next command's outbox-recovery synchronization.
+                Debug.LogWarning(
+                    $"[PauseController] The server abandon request was interrupted for Stage {stageProfile.StageNumber}-{stageProfile.StageLevel}: {exception.Message}",
+                    this);
+            }
+        }
+
+        if (resultManager != null)
+        {
+            resultManager.gameObject.SetActive(true);
+            resultManager.ShowRemoteGiveUpResultWithoutLocalRewards(stageProfile);
+            return;
+        }
+
+        if (runtimeResetter != null)
+        {
+            runtimeResetter.ResetToLobby();
+        }
+        else
+        {
+            gameStateManager?.ReadyGame();
+        }
+    }
+
+    static bool UsesRemoteStageRun(StageSpawnProfile stageProfile)
+    {
+        return RemoteEconomyCoordinator.IsStageProgressEnabledForCurrentBuild
+            && stageProfile != null
+            && stageProfile.RecordStageClearProgress;
     }
 
     private void SetPauseRootActive(bool isActive)

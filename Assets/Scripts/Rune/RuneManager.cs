@@ -72,9 +72,9 @@ public class RuneManager : MonoBehaviour
     }
 
     /// <summary>
-    /// Replaces the local rune cache with the server-confirmed aggregate.  The
-    /// cache remains serialized by the existing Local*DataStores; no UI caller
-    /// can use this method to manufacture a new authoritative rune instance.
+    /// Replaces the in-memory rune projection with the server-confirmed
+    /// aggregate. No UI caller can use this method to manufacture a new
+    /// authoritative rune instance.
     /// </summary>
     public void ApplyAuthoritativeRuneSnapshot(
         RemoteRuneState remoteState,
@@ -89,9 +89,6 @@ public class RuneManager : MonoBehaviour
         {
             throw new ArgumentNullException(nameof(remoteRuneInstances));
         }
-
-        EnsureLoaded(null);
-        EnsureInventoryLoaded();
 
         Dictionary<string, RuneData> runeLookup = BuildRuneLookup();
         Dictionary<string, HeroRuneEquipData> equipmentByHeroId = new(StringComparer.Ordinal);
@@ -170,8 +167,8 @@ public class RuneManager : MonoBehaviour
         inventoryRunes = nextInventory;
         isLoaded = true;
         isInventoryLoaded = true;
-        hasUnsavedChanges = true;
-        hasUnsavedInventoryChanges = true;
+        hasUnsavedChanges = !BackendSession.UsesServerOnlyStorage;
+        hasUnsavedInventoryChanges = !BackendSession.UsesServerOnlyStorage;
 
         foreach (HeroRuneEquipData equipment in heroRuneEquipData)
         {
@@ -183,8 +180,11 @@ public class RuneManager : MonoBehaviour
 
     void Awake()
     {
-        dataStore = new LocalRuneEquipDataStore();
-        inventoryDataStore = new LocalRuneInventoryDataStore();
+        if (!BackendSession.UsesServerOnlyStorage)
+        {
+            dataStore = new LocalRuneEquipDataStore();
+            inventoryDataStore = new LocalRuneInventoryDataStore();
+        }
     }
 
     public void Load()
@@ -207,6 +207,13 @@ public class RuneManager : MonoBehaviour
         IEnumerable<HeroData> heroDataCollection,
         CancellationToken cancellationToken = default)
     {
+        if (BackendSession.UsesServerOnlyStorage)
+        {
+            EnsureServerOnlySnapshotApplied();
+            EnsureHeroRuneDataEntries(heroDataCollection);
+            return;
+        }
+
         dataStore ??= new LocalRuneEquipDataStore();
         RuneEquipCollectionData data = await dataStore.LoadAsync(cancellationToken);
         ApplySaveDataToCache(data);
@@ -222,6 +229,12 @@ public class RuneManager : MonoBehaviour
 
     public async Task SaveAsync(CancellationToken cancellationToken = default)
     {
+        if (BackendSession.UsesServerOnlyStorage)
+        {
+            EnsureServerOnlySnapshotApplied();
+            return;
+        }
+
         await EnsureLoadedAsync(null, cancellationToken);
         await EnsureInventoryLoadedAsync(cancellationToken);
         dataStore ??= new LocalRuneEquipDataStore();
@@ -239,6 +252,12 @@ public class RuneManager : MonoBehaviour
 
     public async Task LoadInventoryAsync(CancellationToken cancellationToken = default)
     {
+        if (BackendSession.UsesServerOnlyStorage)
+        {
+            EnsureServerOnlySnapshotApplied();
+            return;
+        }
+
         inventoryDataStore ??= new LocalRuneInventoryDataStore();
         RuneInventoryCollectionData data = await inventoryDataStore.LoadAsync(cancellationToken);
         ApplyInventorySaveDataToCache(data);
@@ -250,8 +269,13 @@ public class RuneManager : MonoBehaviour
         IRuneEquipDataStore nextEquipDataStore,
         IRuneInventoryDataStore nextInventoryDataStore)
     {
-        dataStore = nextEquipDataStore ?? new LocalRuneEquipDataStore();
-        inventoryDataStore = nextInventoryDataStore ?? new LocalRuneInventoryDataStore();
+        dataStore = nextEquipDataStore;
+        inventoryDataStore = nextInventoryDataStore;
+        if (!BackendSession.UsesServerOnlyStorage)
+        {
+            dataStore ??= new LocalRuneEquipDataStore();
+            inventoryDataStore ??= new LocalRuneInventoryDataStore();
+        }
         heroRuneEquipData = new List<HeroRuneEquipData>();
         inventoryRunes = new OwnedRuneData[MaxOwnedRuneInventoryCount];
         isLoaded = false;
@@ -869,6 +893,13 @@ public class RuneManager : MonoBehaviour
             return;
         }
 
+        if (BackendSession.UsesServerOnlyStorage)
+        {
+            EnsureServerOnlySnapshotApplied();
+            EnsureHeroRuneDataEntries(heroDataCollection);
+            return;
+        }
+
         Load(heroDataCollection);
     }
 
@@ -878,6 +909,13 @@ public class RuneManager : MonoBehaviour
     {
         if (!isLoaded)
         {
+            if (BackendSession.UsesServerOnlyStorage)
+            {
+                EnsureServerOnlySnapshotApplied();
+                EnsureHeroRuneDataEntries(heroDataCollection);
+                return;
+            }
+
             await LoadAsync(heroDataCollection, cancellationToken);
         }
     }
@@ -889,6 +927,12 @@ public class RuneManager : MonoBehaviour
             return;
         }
 
+        if (BackendSession.UsesServerOnlyStorage)
+        {
+            EnsureServerOnlySnapshotApplied();
+            return;
+        }
+
         LoadInventory();
     }
 
@@ -896,8 +940,33 @@ public class RuneManager : MonoBehaviour
     {
         if (!isInventoryLoaded)
         {
+            if (BackendSession.UsesServerOnlyStorage)
+            {
+                EnsureServerOnlySnapshotApplied();
+                return;
+            }
+
             await LoadInventoryAsync(cancellationToken);
         }
+    }
+
+    void EnsureServerOnlySnapshotApplied()
+    {
+        if (!BackendSession.UsesServerOnlyStorage || (isLoaded && isInventoryLoaded))
+        {
+            return;
+        }
+
+        RemoteEconomySnapshotResponse snapshot = BackendSession.GetServerOnlyEconomySnapshotOrThrow();
+        if (snapshot.runes == null)
+        {
+            throw new InvalidOperationException(
+                "The server-only startup snapshot is missing its rune aggregate.");
+        }
+
+        ApplyAuthoritativeRuneSnapshot(
+            snapshot.runes,
+            snapshot.runeInstances ?? Array.Empty<RemoteRuneInstance>());
     }
 
     void ApplySaveDataToCache(RuneEquipCollectionData data)

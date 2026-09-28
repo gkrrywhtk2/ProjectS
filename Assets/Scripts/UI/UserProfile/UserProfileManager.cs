@@ -114,8 +114,13 @@ public class UserProfileManager : MonoBehaviour
 
     public async Task<UserProfileData> EnsureLoadedAsync(CancellationToken cancellationToken = default)
     {
-        EnsureDataStore();
+        if (BackendSession.UsesServerOnlyStorage)
+        {
+            EnsureServerOnlySnapshotApplied();
+            return cachedData;
+        }
 
+        EnsureDataStore();
         if (!isLoaded)
         {
             cachedData = await dataStore.LoadAsync(cancellationToken);
@@ -134,6 +139,13 @@ public class UserProfileManager : MonoBehaviour
 
     public async Task<UserProfileData> LoadAsync(CancellationToken cancellationToken = default)
     {
+        if (BackendSession.UsesServerOnlyStorage)
+        {
+            EnsureServerOnlySnapshotApplied();
+            NotifyProfileChanged();
+            return cachedData;
+        }
+
         EnsureDataStore();
         cachedData = await dataStore.LoadAsync(cancellationToken);
         NormalizeProfileLevelExp(cachedData);
@@ -158,6 +170,12 @@ public class UserProfileManager : MonoBehaviour
 
     public async Task SaveAsync(CancellationToken cancellationToken = default)
     {
+        if (BackendSession.UsesServerOnlyStorage)
+        {
+            EnsureServerOnlySnapshotApplied();
+            return;
+        }
+
         EnsureDataStore();
         UserProfileData data = await EnsureLoadedAsync(cancellationToken);
         await dataStore.SaveAsync(data, cancellationToken);
@@ -186,7 +204,12 @@ public class UserProfileManager : MonoBehaviour
 
     public void SetDataStore(IUserProfileDataStore nextDataStore)
     {
-        dataStore = nextDataStore ?? new LocalUserProfileDataStore();
+        dataStore = nextDataStore;
+        if (dataStore == null && !BackendSession.UsesServerOnlyStorage)
+        {
+            dataStore = new LocalUserProfileDataStore();
+        }
+
         cachedData = null;
         isLoaded = false;
         hasUnsavedChanges = false;
@@ -198,8 +221,9 @@ public class UserProfileManager : MonoBehaviour
     /// <summary>
     /// Applies a server-confirmed profile projection without issuing the older
     /// standalone profile write.  RenameProfile owns the wallet deduction and
-    /// profile update together, so callers must save this local cache only
-    /// after that command has been acknowledged.
+    /// profile update together. Legacy sessions may update their local cache
+    /// only after that command has been acknowledged; SERVER_ONLY_V1 keeps the
+    /// projection in memory.
     /// </summary>
     public void ApplyAuthoritativeProfile(RemotePlayerState state)
     {
@@ -208,9 +232,27 @@ public class UserProfileManager : MonoBehaviour
             throw new ArgumentNullException(nameof(state));
         }
 
-        UserProfileData data = EnsureLoaded();
+        UserProfileData data;
+        if (cachedData == null)
+        {
+            if (BackendSession.UsesServerOnlyStorage)
+            {
+                // Start from the code-level neutral profile rather than the
+                // device JSON. The server state below then fills the fields it
+                // owns (player ID, name, icon, tutorial flag).
+                cachedData = new UserProfileData();
+                isLoaded = true;
+            }
+            else
+            {
+                cachedData = EnsureLoaded();
+            }
+        }
+
+        data = cachedData;
         RemoteUserProfileProjection.ApplyToLocalCache(data, state);
-        hasUnsavedChanges = true;
+        NormalizeProfileLevelExp(data);
+        hasUnsavedChanges = !BackendSession.UsesServerOnlyStorage;
         NotifyProfileChanged();
     }
 
@@ -563,6 +605,29 @@ public class UserProfileManager : MonoBehaviour
         dataStore ??= new LocalUserProfileDataStore();
     }
 
+    void EnsureServerOnlySnapshotApplied()
+    {
+        if (!BackendSession.UsesServerOnlyStorage || isLoaded)
+        {
+            return;
+        }
+
+        RemotePlayerState state = BackendSession.GetServerOnlyEconomySnapshotOrThrow().profileState;
+        if (state == null)
+        {
+            throw new InvalidOperationException(
+                "The server-only startup snapshot is missing its profile state.");
+        }
+
+        cachedData = new UserProfileData();
+        isLoaded = true;
+        hasUnsavedChanges = false;
+        hasInitializedProfileIconState = false;
+        RemoteUserProfileProjection.ApplyToLocalCache(cachedData, state);
+        NormalizeProfileLevelExp(cachedData);
+        InitializeProfileIconState();
+    }
+
     async Task InitializeRemoteProfileAsync(CancellationToken cancellationToken = default)
     {
         if (!ShouldSynchronizeRemoteProfile())
@@ -589,6 +654,14 @@ public class UserProfileManager : MonoBehaviour
     bool ShouldSynchronizeRemoteProfile()
     {
         if (BackendSession.State != BackendSessionState.Ready)
+        {
+            return false;
+        }
+
+        // Server-only accounts are initialized from the atomic startup
+        // snapshot by PlayerDataCoordinator. Do not let this older profile
+        // migration service inspect or promote a local cache first.
+        if (BackendSession.UsesServerOnlyStorage)
         {
             return false;
         }

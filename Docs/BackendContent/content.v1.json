@@ -1,0 +1,3047 @@
+{
+    "schemaVersion": 1,
+    "releaseId": "development",
+    "contentVersion": "sha256:771b364d8670dc712e9596b8fe9759d8ded392724faa26cf86bd9675727a44c2",
+    "heroContentVersion": "sha256:87beb5e4688d413b0eda80449bafdde2e073b72d2528f041a923e0bf004534e9",
+    "skillContentVersion": "sha256:991a12053d8f230503f1eced0393434a104fe156dd3a076685563c3942eb898b",
+    "stageContentVersion": "sha256:5648ce51f13d08627f14a3725bd335f4b4f0ea9e44008fed48eacdc85374eb07",
+    "boxContentVersion": "sha256:cc966a05fbd7d7690fa23fead233e4637c27dcba0c7ff5fc8f358aa9c5963466",
+    "newPlayerBaseline": {
+        "version": 1,
+        "displayName": "Player",
+        "equippedProfileIconId": "",
+        "tutorialComplete": false,
+        "initialGold": 0,
+        "initialGem": 0,
+        "defaultSelectedHeroId": "hero_shuri",
+        "defaultHeroLevel": 1,
+        "minimumSkillLevel": 1,
+        "stageProgressStartsEmpty": true,
+        "initialRuneInstanceCount": 0,
+        "defaultBoxLevel": 1,
+        "defaultBoxSkinId": "4000"
+    },
+    "heroProgression": {
+        "maxLevel": 10,
+        "expPerLevel": 100,
+        "rankUpgradeCosts": [
+            {
+                "rank": "Epic",
+                "baseGoldCost": 200,
+                "increaseGoldCostPerLevel": 40
+            },
+            {
+                "rank": "Legend",
+                "baseGoldCost": 300,
+                "increaseGoldCostPerLevel": 50
+            },
+            {
+                "rank": "Normal",
+                "baseGoldCost": 100,
+                "increaseGoldCostPerLevel": 20
+            },
+            {
+                "rank": "Rare",
+                "baseGoldCost": 150,
+                "increaseGoldCostPerLevel": 30
+            }
+        ]
+    },
+    "boxProgression": {
+        "minLevel": 1,
+        "maxLevel": 30,
+        "baseMaxHealth": 3000,
+        "maxHealthIncreasePerLevel": 100,
+        "maxLevelMaxHealth": 6000,
+        "baseUpgradeGoldCost": 1000,
+        "upgradeGoldCostIncreasePerLevel": 100,
+        "levels": [
+            {
+                "level": 1,
+                "maxHealth": 3000,
+                "upgradeGoldCost": 1000
+            },
+            {
+                "level": 2,
+                "maxHealth": 3100,
+                "upgradeGoldCost": 1100
+            },
+            {
+                "level": 3,
+                "maxHealth": 3200,
+                "upgradeGoldCost": 1200
+            },
+            {
+                "level": 4,
+                "maxHealth": 3300,
+                "upgradeGoldCost": 1300
+            },
+            {
+                "level": 5,
+                "maxHealth": 3400,
+                "upgradeGoldCost": 1400
+            },
+            {
+                "level": 6,
+                "maxHealth": 3500,
+                "upgradeGoldCost": 1500
+            },
+            {
+                "level": 7,
+                "maxHealth": 3600,
+                "upgradeGoldCost": 1600
+            },
+            {
+                "level": 8,
+                "maxHealth": 3700,
+                "upgradeGoldCost": 1700
+            },
+            {
+                "level": 9,
+                "maxHealth": 3800,
+                "upgradeGoldCost": 1800
+            },
+            {
+                "level": 10,
+                "maxHealth": 3900,
+                "upgradeGoldCost": 1900
+            },
+            {
+                "level": 11,
+                "maxHealth": 4000,
+                "upgradeGoldCost": 2000
+            },
+            {
+                "level": 12,
+                "maxHealth": 4100,
+                "upgradeGoldCost": 2100
+            },
+            {
+                "level": 13,
+                "maxHealth": 4200,
+                "upgradeGoldCost": 2200
+            },
+            {
+                "level": 14,
+                "maxHealth": 4300,
+                "upgradeGoldCost": 2300
+            },
+            {
+                "level": 15,
+                "maxHealth": 4400,
+                "upgradeGoldCost": 2400
+            },
+            {
+                "level": 16,
+                "maxHealth": 4500,
+                "upgradeGoldCost": 2500
+            },
+            {
+                "level": 17,
+                "maxHealth": 4600,
+                "upgradeGoldCost": 2600
+            },
+            {
+                "level": 18,
+                "maxHealth": 4700,
+                "upgradeGoldCost": 2700
+            },
+            {
+                "level": 19,
+                "maxHealth": 4800,
+                "upgradeGoldCost": 2800
+            },
+            {
+                "level": 20,
+                "maxHealth": 4900,
+                "upgradeGoldCost": 2900
+            },
+            {
+                "level": 21,
+                "maxHealth": 5000,
+                "upgradeGoldCost": 3000
+            },
+            {
+                "level": 22,
+                "maxHealth": 5100,
+                "upgradeGoldCost": 3100
+            },
+            {
+                "level": 23,
+                "maxHealth": 5200,
+                "upgradeGoldCost": 3200
+            },
+            {
+                "level": 24,
+                "maxHealth": 5300,
+                "upgradeGoldCost": 3300
+            },
+            {
+                "level": 25,
+                "maxHealth": 5400,
+                "upgradeGoldCost": 3400
+            },
+            {
+                "level": 26,
+                "maxHealth": 5500,
+                "upgradeGoldCost": 3500
+            },
+            {
+                "level": 27,
+                "maxHealth": 5600,
+                "upgradeGoldCost": 3600
+            },
+            {
+                "level": 28,
+                "maxHealth": 5700,
+                "upgradeGoldCost": 3700
+            },
+            {
+                "level": 29,
+                "maxHealth": 5800,
+                "upgradeGoldCost": 3800
+            },
+            {
+                "level": 30,
+                "maxHealth": 6000,
+                "upgradeGoldCost": 0
+            }
+        ]
+    },
+    "boxSkins": [
+        {
+            "skinId": "4000",
+            "unlockConditionType": "StageClear",
+            "requiredStageNumber": 1,
+            "requiredStageLevel": 2,
+            "requiredBoxLevel": 1,
+            "isDefaultSkin": true,
+            "displayOrder": 0
+        },
+        {
+            "skinId": "4001",
+            "unlockConditionType": "StageClear",
+            "requiredStageNumber": 1,
+            "requiredStageLevel": 5,
+            "requiredBoxLevel": 1,
+            "isDefaultSkin": false,
+            "displayOrder": 0
+        },
+        {
+            "skinId": "4002",
+            "unlockConditionType": "StageClear",
+            "requiredStageNumber": 1,
+            "requiredStageLevel": 9,
+            "requiredBoxLevel": 1,
+            "isDefaultSkin": false,
+            "displayOrder": 0
+        },
+        {
+            "skinId": "4003",
+            "unlockConditionType": "BoxLevel",
+            "requiredStageNumber": 1,
+            "requiredStageLevel": 9,
+            "requiredBoxLevel": 10,
+            "isDefaultSkin": false,
+            "displayOrder": 0
+        },
+        {
+            "skinId": "4004",
+            "unlockConditionType": "BoxLevel",
+            "requiredStageNumber": 1,
+            "requiredStageLevel": 9,
+            "requiredBoxLevel": 20,
+            "isDefaultSkin": false,
+            "displayOrder": 0
+        },
+        {
+            "skinId": "4005",
+            "unlockConditionType": "BoxLevel",
+            "requiredStageNumber": 1,
+            "requiredStageLevel": 9,
+            "requiredBoxLevel": 30,
+            "isDefaultSkin": false,
+            "displayOrder": 0
+        }
+    ],
+    "heroes": [
+        {
+            "heroId": "hero_cozic",
+            "rank": "Normal",
+            "purchaseGemPrice": 1000,
+            "baseAttackPower": 110,
+            "attackSpeed": 110.0,
+            "criticalChance": 5.0,
+            "criticalDamage": 150.0
+        },
+        {
+            "heroId": "hero_dunk",
+            "rank": "Normal",
+            "purchaseGemPrice": 1000,
+            "baseAttackPower": 90,
+            "attackSpeed": 120.0,
+            "criticalChance": 10.0,
+            "criticalDamage": 150.0
+        },
+        {
+            "heroId": "hero_enerzen",
+            "rank": "Epic",
+            "purchaseGemPrice": 2000,
+            "baseAttackPower": 130,
+            "attackSpeed": 100.0,
+            "criticalChance": 20.0,
+            "criticalDamage": 160.0
+        },
+        {
+            "heroId": "hero_firero",
+            "rank": "Legend",
+            "purchaseGemPrice": 3000,
+            "baseAttackPower": 150,
+            "attackSpeed": 110.0,
+            "criticalChance": 10.0,
+            "criticalDamage": 150.0
+        },
+        {
+            "heroId": "hero_hook",
+            "rank": "Rare",
+            "purchaseGemPrice": 1500,
+            "baseAttackPower": 130,
+            "attackSpeed": 100.0,
+            "criticalChance": 5.0,
+            "criticalDamage": 150.0
+        },
+        {
+            "heroId": "hero_opti",
+            "rank": "Rare",
+            "purchaseGemPrice": 1500,
+            "baseAttackPower": 120,
+            "attackSpeed": 120.0,
+            "criticalChance": 10.0,
+            "criticalDamage": 150.0
+        },
+        {
+            "heroId": "hero_shuri",
+            "rank": "Normal",
+            "purchaseGemPrice": 0,
+            "baseAttackPower": 100,
+            "attackSpeed": 100.0,
+            "criticalChance": 5.0,
+            "criticalDamage": 150.0
+        },
+        {
+            "heroId": "hero_soni",
+            "rank": "Normal",
+            "purchaseGemPrice": 1000,
+            "baseAttackPower": 125,
+            "attackSpeed": 90.0,
+            "criticalChance": 5.0,
+            "criticalDamage": 150.0
+        }
+    ],
+    "runes": [
+        {
+            "runeId": "100101",
+            "grade": "Grade1",
+            "sellGold": 100,
+            "effects": [
+                {
+                    "effectType": "AttackFlat",
+                    "value": 5.0,
+                    "skillId": 0
+                }
+            ]
+        },
+        {
+            "runeId": "100102",
+            "grade": "Grade2",
+            "sellGold": 100,
+            "effects": [
+                {
+                    "effectType": "AttackFlat",
+                    "value": 10.0,
+                    "skillId": 0
+                }
+            ]
+        },
+        {
+            "runeId": "100103",
+            "grade": "Grade3",
+            "sellGold": 100,
+            "effects": [
+                {
+                    "effectType": "AttackFlat",
+                    "value": 15.0,
+                    "skillId": 0
+                }
+            ]
+        },
+        {
+            "runeId": "100104",
+            "grade": "Grade4",
+            "sellGold": 100,
+            "effects": [
+                {
+                    "effectType": "AttackFlat",
+                    "value": 20.0,
+                    "skillId": 0
+                }
+            ]
+        },
+        {
+            "runeId": "100105",
+            "grade": "Grade5",
+            "sellGold": 100,
+            "effects": [
+                {
+                    "effectType": "AttackFlat",
+                    "value": 25.0,
+                    "skillId": 0
+                }
+            ]
+        },
+        {
+            "runeId": "100106",
+            "grade": "Grade6",
+            "sellGold": 100,
+            "effects": [
+                {
+                    "effectType": "AttackFlat",
+                    "value": 30.0,
+                    "skillId": 0
+                }
+            ]
+        },
+        {
+            "runeId": "101101",
+            "grade": "Grade1",
+            "sellGold": 100,
+            "effects": [
+                {
+                    "effectType": "CriticalChanceFlat",
+                    "value": 5.0,
+                    "skillId": 0
+                }
+            ]
+        },
+        {
+            "runeId": "101102",
+            "grade": "Grade2",
+            "sellGold": 100,
+            "effects": [
+                {
+                    "effectType": "CriticalChanceFlat",
+                    "value": 10.0,
+                    "skillId": 0
+                }
+            ]
+        },
+        {
+            "runeId": "101103",
+            "grade": "Grade3",
+            "sellGold": 100,
+            "effects": [
+                {
+                    "effectType": "CriticalChanceFlat",
+                    "value": 15.0,
+                    "skillId": 0
+                }
+            ]
+        },
+        {
+            "runeId": "101104",
+            "grade": "Grade4",
+            "sellGold": 100,
+            "effects": [
+                {
+                    "effectType": "CriticalChanceFlat",
+                    "value": 20.0,
+                    "skillId": 0
+                }
+            ]
+        },
+        {
+            "runeId": "101105",
+            "grade": "Grade5",
+            "sellGold": 100,
+            "effects": [
+                {
+                    "effectType": "CriticalChanceFlat",
+                    "value": 25.0,
+                    "skillId": 0
+                }
+            ]
+        },
+        {
+            "runeId": "101106",
+            "grade": "Grade6",
+            "sellGold": 100,
+            "effects": [
+                {
+                    "effectType": "CriticalChanceFlat",
+                    "value": 30.0,
+                    "skillId": 0
+                }
+            ]
+        },
+        {
+            "runeId": "102101",
+            "grade": "Grade1",
+            "sellGold": 100,
+            "effects": [
+                {
+                    "effectType": "AttackSpeedPercent",
+                    "value": 2.0,
+                    "skillId": 0
+                }
+            ]
+        },
+        {
+            "runeId": "102102",
+            "grade": "Grade2",
+            "sellGold": 100,
+            "effects": [
+                {
+                    "effectType": "AttackSpeedPercent",
+                    "value": 4.0,
+                    "skillId": 0
+                }
+            ]
+        },
+        {
+            "runeId": "102103",
+            "grade": "Grade3",
+            "sellGold": 100,
+            "effects": [
+                {
+                    "effectType": "AttackSpeedPercent",
+                    "value": 6.0,
+                    "skillId": 0
+                }
+            ]
+        },
+        {
+            "runeId": "102104",
+            "grade": "Grade4",
+            "sellGold": 100,
+            "effects": [
+                {
+                    "effectType": "AttackSpeedPercent",
+                    "value": 8.0,
+                    "skillId": 0
+                }
+            ]
+        },
+        {
+            "runeId": "102105",
+            "grade": "Grade5",
+            "sellGold": 100,
+            "effects": [
+                {
+                    "effectType": "AttackSpeedPercent",
+                    "value": 10.0,
+                    "skillId": 0
+                }
+            ]
+        },
+        {
+            "runeId": "102106",
+            "grade": "Grade6",
+            "sellGold": 100,
+            "effects": [
+                {
+                    "effectType": "AttackSpeedPercent",
+                    "value": 12.0,
+                    "skillId": 0
+                }
+            ]
+        },
+        {
+            "runeId": "103101",
+            "grade": "Grade1",
+            "sellGold": 100,
+            "effects": [
+                {
+                    "effectType": "CriticalDamagePercent",
+                    "value": 5.0,
+                    "skillId": 0
+                }
+            ]
+        },
+        {
+            "runeId": "103102",
+            "grade": "Grade2",
+            "sellGold": 100,
+            "effects": [
+                {
+                    "effectType": "CriticalDamagePercent",
+                    "value": 10.0,
+                    "skillId": 0
+                }
+            ]
+        },
+        {
+            "runeId": "103103",
+            "grade": "Grade3",
+            "sellGold": 100,
+            "effects": [
+                {
+                    "effectType": "CriticalDamagePercent",
+                    "value": 15.0,
+                    "skillId": 0
+                }
+            ]
+        },
+        {
+            "runeId": "103104",
+            "grade": "Grade4",
+            "sellGold": 100,
+            "effects": [
+                {
+                    "effectType": "CriticalDamagePercent",
+                    "value": 20.0,
+                    "skillId": 0
+                }
+            ]
+        },
+        {
+            "runeId": "103105",
+            "grade": "Grade5",
+            "sellGold": 100,
+            "effects": [
+                {
+                    "effectType": "CriticalDamagePercent",
+                    "value": 25.0,
+                    "skillId": 0
+                }
+            ]
+        },
+        {
+            "runeId": "103106",
+            "grade": "Grade6",
+            "sellGold": 100,
+            "effects": [
+                {
+                    "effectType": "CriticalDamagePercent",
+                    "value": 30.0,
+                    "skillId": 0
+                }
+            ]
+        }
+    ],
+    "skills": [
+        {
+            "skillId": 0,
+            "maxLevel": 1,
+            "ownedOnFirstLaunch": true,
+            "upgrades": []
+        },
+        {
+            "skillId": 1,
+            "maxLevel": 1,
+            "ownedOnFirstLaunch": true,
+            "upgrades": []
+        },
+        {
+            "skillId": 2,
+            "maxLevel": 1,
+            "ownedOnFirstLaunch": false,
+            "upgrades": []
+        },
+        {
+            "skillId": 3,
+            "maxLevel": 1,
+            "ownedOnFirstLaunch": true,
+            "upgrades": []
+        },
+        {
+            "skillId": 4,
+            "maxLevel": 1,
+            "ownedOnFirstLaunch": true,
+            "upgrades": []
+        },
+        {
+            "skillId": 5,
+            "maxLevel": 1,
+            "ownedOnFirstLaunch": true,
+            "upgrades": []
+        },
+        {
+            "skillId": 6,
+            "maxLevel": 1,
+            "ownedOnFirstLaunch": true,
+            "upgrades": []
+        },
+        {
+            "skillId": 7,
+            "maxLevel": 1,
+            "ownedOnFirstLaunch": false,
+            "upgrades": []
+        },
+        {
+            "skillId": 8,
+            "maxLevel": 1,
+            "ownedOnFirstLaunch": false,
+            "upgrades": []
+        },
+        {
+            "skillId": 9,
+            "maxLevel": 1,
+            "ownedOnFirstLaunch": false,
+            "upgrades": []
+        },
+        {
+            "skillId": 10,
+            "maxLevel": 1,
+            "ownedOnFirstLaunch": false,
+            "upgrades": []
+        }
+    ],
+    "rewardItems": [
+        {
+            "itemId": "dungeon_key",
+            "itemType": "DungeonKey",
+            "skillId": -1,
+            "runeId": ""
+        },
+        {
+            "itemId": "energe",
+            "itemType": "Energe",
+            "skillId": -1,
+            "runeId": ""
+        },
+        {
+            "itemId": "gem",
+            "itemType": "Gem",
+            "skillId": -1,
+            "runeId": ""
+        },
+        {
+            "itemId": "gold",
+            "itemType": "Gold",
+            "skillId": -1,
+            "runeId": ""
+        },
+        {
+            "itemId": "rune_100101",
+            "itemType": "Rune",
+            "skillId": -1,
+            "runeId": "100101"
+        },
+        {
+            "itemId": "rune_100102",
+            "itemType": "Rune",
+            "skillId": -1,
+            "runeId": "100102"
+        },
+        {
+            "itemId": "rune_100103",
+            "itemType": "Rune",
+            "skillId": -1,
+            "runeId": "100103"
+        },
+        {
+            "itemId": "rune_100104",
+            "itemType": "Rune",
+            "skillId": -1,
+            "runeId": "100104"
+        },
+        {
+            "itemId": "rune_100105",
+            "itemType": "Rune",
+            "skillId": -1,
+            "runeId": "100105"
+        },
+        {
+            "itemId": "rune_100106",
+            "itemType": "Rune",
+            "skillId": -1,
+            "runeId": "100106"
+        },
+        {
+            "itemId": "rune_101101",
+            "itemType": "Rune",
+            "skillId": -1,
+            "runeId": "101101"
+        },
+        {
+            "itemId": "rune_102101",
+            "itemType": "Rune",
+            "skillId": -1,
+            "runeId": "102101"
+        },
+        {
+            "itemId": "rune_103101",
+            "itemType": "Rune",
+            "skillId": -1,
+            "runeId": "103101"
+        },
+        {
+            "itemId": "skill_0_piece",
+            "itemType": "SkillPiece",
+            "skillId": 0,
+            "runeId": ""
+        },
+        {
+            "itemId": "skill_10_piece",
+            "itemType": "SkillPiece",
+            "skillId": 10,
+            "runeId": ""
+        },
+        {
+            "itemId": "skill_1_piece",
+            "itemType": "SkillPiece",
+            "skillId": 1,
+            "runeId": ""
+        },
+        {
+            "itemId": "skill_3_piece",
+            "itemType": "SkillPiece",
+            "skillId": 3,
+            "runeId": ""
+        },
+        {
+            "itemId": "skill_4_piece",
+            "itemType": "SkillPiece",
+            "skillId": 4,
+            "runeId": ""
+        },
+        {
+            "itemId": "skill_5_piece",
+            "itemType": "SkillPiece",
+            "skillId": 5,
+            "runeId": ""
+        },
+        {
+            "itemId": "skill_6_piece",
+            "itemType": "SkillPiece",
+            "skillId": 6,
+            "runeId": ""
+        },
+        {
+            "itemId": "skill_7_piece",
+            "itemType": "SkillPiece",
+            "skillId": 7,
+            "runeId": ""
+        },
+        {
+            "itemId": "skill_8_piece",
+            "itemType": "SkillPiece",
+            "skillId": 8,
+            "runeId": ""
+        },
+        {
+            "itemId": "skill_9_piece",
+            "itemType": "SkillPiece",
+            "skillId": 9,
+            "runeId": ""
+        }
+    ],
+    "shopBoxes": [
+        {
+            "boxId": "epic_shop_box",
+            "grade": "Epic",
+            "gemPrice": 300,
+            "drawCount": 1,
+            "mergeDuplicateItems": true,
+            "dropEntries": [
+                {
+                    "itemId": "gold",
+                    "minCount": 100,
+                    "maxCount": 100,
+                    "weight": 500
+                },
+                {
+                    "itemId": "energe",
+                    "minCount": 5,
+                    "maxCount": 5,
+                    "weight": 300
+                },
+                {
+                    "itemId": "skill_0_piece",
+                    "minCount": 10,
+                    "maxCount": 10,
+                    "weight": 200
+                }
+            ]
+        },
+        {
+            "boxId": "normal_shop_box",
+            "grade": "Normal",
+            "gemPrice": 80,
+            "drawCount": 1,
+            "mergeDuplicateItems": false,
+            "dropEntries": [
+                {
+                    "itemId": "gold",
+                    "minCount": 100,
+                    "maxCount": 100,
+                    "weight": 500
+                },
+                {
+                    "itemId": "energe",
+                    "minCount": 5,
+                    "maxCount": 5,
+                    "weight": 300
+                },
+                {
+                    "itemId": "skill_0_piece",
+                    "minCount": 10,
+                    "maxCount": 10,
+                    "weight": 200
+                },
+                {
+                    "itemId": "skill_0_piece",
+                    "minCount": 10,
+                    "maxCount": 10,
+                    "weight": 200
+                },
+                {
+                    "itemId": "rune_100101",
+                    "minCount": 1,
+                    "maxCount": 1,
+                    "weight": 2000
+                }
+            ]
+        }
+    ],
+    "stageRewardBoxes": [
+        {
+            "stageNumber": 1,
+            "stageLevel": 1,
+            "boxIndex": 1,
+            "rewards": [
+                {
+                    "itemId": "gold",
+                    "count": 1000
+                }
+            ]
+        },
+        {
+            "stageNumber": 1,
+            "stageLevel": 1,
+            "boxIndex": 2,
+            "rewards": [
+                {
+                    "itemId": "gold",
+                    "count": 1000
+                }
+            ]
+        },
+        {
+            "stageNumber": 1,
+            "stageLevel": 1,
+            "boxIndex": 3,
+            "rewards": [
+                {
+                    "itemId": "gold",
+                    "count": 1000
+                },
+                {
+                    "itemId": "skill_0_piece",
+                    "count": 50
+                }
+            ]
+        },
+        {
+            "stageNumber": 1,
+            "stageLevel": 2,
+            "boxIndex": 1,
+            "rewards": [
+                {
+                    "itemId": "gold",
+                    "count": 1000
+                }
+            ]
+        },
+        {
+            "stageNumber": 1,
+            "stageLevel": 2,
+            "boxIndex": 2,
+            "rewards": [
+                {
+                    "itemId": "gold",
+                    "count": 1000
+                }
+            ]
+        },
+        {
+            "stageNumber": 1,
+            "stageLevel": 2,
+            "boxIndex": 3,
+            "rewards": [
+                {
+                    "itemId": "gold",
+                    "count": 1000
+                }
+            ]
+        },
+        {
+            "stageNumber": 1,
+            "stageLevel": 3,
+            "boxIndex": 1,
+            "rewards": [
+                {
+                    "itemId": "gold",
+                    "count": 1000
+                }
+            ]
+        },
+        {
+            "stageNumber": 1,
+            "stageLevel": 3,
+            "boxIndex": 2,
+            "rewards": [
+                {
+                    "itemId": "gold",
+                    "count": 1000
+                }
+            ]
+        },
+        {
+            "stageNumber": 1,
+            "stageLevel": 3,
+            "boxIndex": 3,
+            "rewards": [
+                {
+                    "itemId": "gold",
+                    "count": 1000
+                }
+            ]
+        },
+        {
+            "stageNumber": 1,
+            "stageLevel": 4,
+            "boxIndex": 1,
+            "rewards": [
+                {
+                    "itemId": "gold",
+                    "count": 1000
+                }
+            ]
+        },
+        {
+            "stageNumber": 1,
+            "stageLevel": 4,
+            "boxIndex": 2,
+            "rewards": [
+                {
+                    "itemId": "gold",
+                    "count": 1000
+                }
+            ]
+        },
+        {
+            "stageNumber": 1,
+            "stageLevel": 4,
+            "boxIndex": 3,
+            "rewards": [
+                {
+                    "itemId": "gold",
+                    "count": 1000
+                }
+            ]
+        },
+        {
+            "stageNumber": 1,
+            "stageLevel": 5,
+            "boxIndex": 1,
+            "rewards": [
+                {
+                    "itemId": "gold",
+                    "count": 1000
+                }
+            ]
+        },
+        {
+            "stageNumber": 1,
+            "stageLevel": 5,
+            "boxIndex": 2,
+            "rewards": [
+                {
+                    "itemId": "gold",
+                    "count": 1000
+                }
+            ]
+        },
+        {
+            "stageNumber": 1,
+            "stageLevel": 5,
+            "boxIndex": 3,
+            "rewards": [
+                {
+                    "itemId": "gold",
+                    "count": 1000
+                }
+            ]
+        },
+        {
+            "stageNumber": 1,
+            "stageLevel": 6,
+            "boxIndex": 1,
+            "rewards": [
+                {
+                    "itemId": "gold",
+                    "count": 1000
+                }
+            ]
+        },
+        {
+            "stageNumber": 1,
+            "stageLevel": 6,
+            "boxIndex": 2,
+            "rewards": [
+                {
+                    "itemId": "gold",
+                    "count": 1000
+                }
+            ]
+        },
+        {
+            "stageNumber": 1,
+            "stageLevel": 6,
+            "boxIndex": 3,
+            "rewards": [
+                {
+                    "itemId": "gold",
+                    "count": 1000
+                }
+            ]
+        },
+        {
+            "stageNumber": 1,
+            "stageLevel": 7,
+            "boxIndex": 1,
+            "rewards": [
+                {
+                    "itemId": "gold",
+                    "count": 1000
+                }
+            ]
+        },
+        {
+            "stageNumber": 1,
+            "stageLevel": 7,
+            "boxIndex": 2,
+            "rewards": [
+                {
+                    "itemId": "gold",
+                    "count": 1000
+                }
+            ]
+        },
+        {
+            "stageNumber": 1,
+            "stageLevel": 7,
+            "boxIndex": 3,
+            "rewards": [
+                {
+                    "itemId": "gold",
+                    "count": 1000
+                }
+            ]
+        },
+        {
+            "stageNumber": 1,
+            "stageLevel": 8,
+            "boxIndex": 1,
+            "rewards": [
+                {
+                    "itemId": "gold",
+                    "count": 1000
+                }
+            ]
+        },
+        {
+            "stageNumber": 1,
+            "stageLevel": 8,
+            "boxIndex": 2,
+            "rewards": [
+                {
+                    "itemId": "gold",
+                    "count": 1000
+                }
+            ]
+        },
+        {
+            "stageNumber": 1,
+            "stageLevel": 8,
+            "boxIndex": 3,
+            "rewards": [
+                {
+                    "itemId": "gold",
+                    "count": 1000
+                }
+            ]
+        },
+        {
+            "stageNumber": 1,
+            "stageLevel": 9,
+            "boxIndex": 1,
+            "rewards": [
+                {
+                    "itemId": "gold",
+                    "count": 1000
+                }
+            ]
+        },
+        {
+            "stageNumber": 1,
+            "stageLevel": 9,
+            "boxIndex": 2,
+            "rewards": [
+                {
+                    "itemId": "gold",
+                    "count": 1000
+                }
+            ]
+        },
+        {
+            "stageNumber": 1,
+            "stageLevel": 9,
+            "boxIndex": 3,
+            "rewards": [
+                {
+                    "itemId": "gold",
+                    "count": 1000
+                }
+            ]
+        }
+    ],
+    "stages": [
+        {
+            "stageNumber": 1,
+            "stageLevel": 1,
+            "playMode": "WaveSurvival",
+            "recordStageClearProgress": true,
+            "targetWaveCount": 20,
+            "waveDurationSeconds": 20.0,
+            "minimumCompletionSeconds": 400,
+            "unlockRequirements": [],
+            "perfectClearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 500
+                }
+            ],
+            "clearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 100
+                }
+            ],
+            "giveUpRewards": []
+        },
+        {
+            "stageNumber": 1,
+            "stageLevel": 2,
+            "playMode": "WaveSurvival",
+            "recordStageClearProgress": true,
+            "targetWaveCount": 20,
+            "waveDurationSeconds": 20.0,
+            "minimumCompletionSeconds": 400,
+            "unlockRequirements": [
+                {
+                    "stageNumber": 1,
+                    "stageLevel": 1
+                }
+            ],
+            "perfectClearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 500
+                }
+            ],
+            "clearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 100
+                }
+            ],
+            "giveUpRewards": []
+        },
+        {
+            "stageNumber": 1,
+            "stageLevel": 3,
+            "playMode": "WaveSurvival",
+            "recordStageClearProgress": true,
+            "targetWaveCount": 20,
+            "waveDurationSeconds": 20.0,
+            "minimumCompletionSeconds": 400,
+            "unlockRequirements": [
+                {
+                    "stageNumber": 1,
+                    "stageLevel": 2
+                }
+            ],
+            "perfectClearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 500
+                }
+            ],
+            "clearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 100
+                }
+            ],
+            "giveUpRewards": []
+        },
+        {
+            "stageNumber": 1,
+            "stageLevel": 4,
+            "playMode": "WaveSurvival",
+            "recordStageClearProgress": true,
+            "targetWaveCount": 20,
+            "waveDurationSeconds": 20.0,
+            "minimumCompletionSeconds": 400,
+            "unlockRequirements": [
+                {
+                    "stageNumber": 1,
+                    "stageLevel": 3
+                }
+            ],
+            "perfectClearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 500
+                }
+            ],
+            "clearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 100
+                }
+            ],
+            "giveUpRewards": []
+        },
+        {
+            "stageNumber": 1,
+            "stageLevel": 5,
+            "playMode": "WaveSurvival",
+            "recordStageClearProgress": true,
+            "targetWaveCount": 20,
+            "waveDurationSeconds": 20.0,
+            "minimumCompletionSeconds": 400,
+            "unlockRequirements": [
+                {
+                    "stageNumber": 1,
+                    "stageLevel": 4
+                }
+            ],
+            "perfectClearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 500
+                }
+            ],
+            "clearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 100
+                }
+            ],
+            "giveUpRewards": []
+        },
+        {
+            "stageNumber": 1,
+            "stageLevel": 6,
+            "playMode": "WaveSurvival",
+            "recordStageClearProgress": true,
+            "targetWaveCount": 20,
+            "waveDurationSeconds": 20.0,
+            "minimumCompletionSeconds": 400,
+            "unlockRequirements": [
+                {
+                    "stageNumber": 1,
+                    "stageLevel": 5
+                }
+            ],
+            "perfectClearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 500
+                }
+            ],
+            "clearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 100
+                }
+            ],
+            "giveUpRewards": []
+        },
+        {
+            "stageNumber": 1,
+            "stageLevel": 7,
+            "playMode": "WaveSurvival",
+            "recordStageClearProgress": true,
+            "targetWaveCount": 20,
+            "waveDurationSeconds": 20.0,
+            "minimumCompletionSeconds": 400,
+            "unlockRequirements": [
+                {
+                    "stageNumber": 1,
+                    "stageLevel": 6
+                }
+            ],
+            "perfectClearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 500
+                }
+            ],
+            "clearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 100
+                }
+            ],
+            "giveUpRewards": []
+        },
+        {
+            "stageNumber": 1,
+            "stageLevel": 8,
+            "playMode": "WaveSurvival",
+            "recordStageClearProgress": true,
+            "targetWaveCount": 20,
+            "waveDurationSeconds": 20.0,
+            "minimumCompletionSeconds": 400,
+            "unlockRequirements": [
+                {
+                    "stageNumber": 1,
+                    "stageLevel": 7
+                }
+            ],
+            "perfectClearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 500
+                }
+            ],
+            "clearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 100
+                }
+            ],
+            "giveUpRewards": []
+        },
+        {
+            "stageNumber": 1,
+            "stageLevel": 9,
+            "playMode": "WaveSurvival",
+            "recordStageClearProgress": true,
+            "targetWaveCount": 20,
+            "waveDurationSeconds": 20.0,
+            "minimumCompletionSeconds": 400,
+            "unlockRequirements": [
+                {
+                    "stageNumber": 1,
+                    "stageLevel": 8
+                }
+            ],
+            "perfectClearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 500
+                }
+            ],
+            "clearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 100
+                }
+            ],
+            "giveUpRewards": []
+        },
+        {
+            "stageNumber": 2,
+            "stageLevel": 1,
+            "playMode": "WaveSurvival",
+            "recordStageClearProgress": true,
+            "targetWaveCount": 20,
+            "waveDurationSeconds": 20.0,
+            "minimumCompletionSeconds": 400,
+            "unlockRequirements": [
+                {
+                    "stageNumber": 1,
+                    "stageLevel": 9
+                }
+            ],
+            "perfectClearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 600
+                }
+            ],
+            "clearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 200
+                }
+            ],
+            "giveUpRewards": []
+        },
+        {
+            "stageNumber": 2,
+            "stageLevel": 2,
+            "playMode": "WaveSurvival",
+            "recordStageClearProgress": true,
+            "targetWaveCount": 20,
+            "waveDurationSeconds": 20.0,
+            "minimumCompletionSeconds": 400,
+            "unlockRequirements": [
+                {
+                    "stageNumber": 2,
+                    "stageLevel": 1
+                }
+            ],
+            "perfectClearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 600
+                }
+            ],
+            "clearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 200
+                }
+            ],
+            "giveUpRewards": []
+        },
+        {
+            "stageNumber": 2,
+            "stageLevel": 3,
+            "playMode": "WaveSurvival",
+            "recordStageClearProgress": true,
+            "targetWaveCount": 20,
+            "waveDurationSeconds": 20.0,
+            "minimumCompletionSeconds": 400,
+            "unlockRequirements": [
+                {
+                    "stageNumber": 2,
+                    "stageLevel": 2
+                }
+            ],
+            "perfectClearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 600
+                }
+            ],
+            "clearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 200
+                }
+            ],
+            "giveUpRewards": []
+        },
+        {
+            "stageNumber": 2,
+            "stageLevel": 4,
+            "playMode": "WaveSurvival",
+            "recordStageClearProgress": true,
+            "targetWaveCount": 20,
+            "waveDurationSeconds": 20.0,
+            "minimumCompletionSeconds": 400,
+            "unlockRequirements": [
+                {
+                    "stageNumber": 2,
+                    "stageLevel": 3
+                }
+            ],
+            "perfectClearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 600
+                }
+            ],
+            "clearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 200
+                }
+            ],
+            "giveUpRewards": []
+        },
+        {
+            "stageNumber": 2,
+            "stageLevel": 5,
+            "playMode": "WaveSurvival",
+            "recordStageClearProgress": true,
+            "targetWaveCount": 20,
+            "waveDurationSeconds": 20.0,
+            "minimumCompletionSeconds": 400,
+            "unlockRequirements": [
+                {
+                    "stageNumber": 2,
+                    "stageLevel": 4
+                }
+            ],
+            "perfectClearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 600
+                }
+            ],
+            "clearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 200
+                }
+            ],
+            "giveUpRewards": []
+        },
+        {
+            "stageNumber": 2,
+            "stageLevel": 6,
+            "playMode": "WaveSurvival",
+            "recordStageClearProgress": true,
+            "targetWaveCount": 20,
+            "waveDurationSeconds": 20.0,
+            "minimumCompletionSeconds": 400,
+            "unlockRequirements": [
+                {
+                    "stageNumber": 2,
+                    "stageLevel": 5
+                }
+            ],
+            "perfectClearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 600
+                }
+            ],
+            "clearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 200
+                }
+            ],
+            "giveUpRewards": []
+        },
+        {
+            "stageNumber": 2,
+            "stageLevel": 7,
+            "playMode": "WaveSurvival",
+            "recordStageClearProgress": true,
+            "targetWaveCount": 20,
+            "waveDurationSeconds": 20.0,
+            "minimumCompletionSeconds": 400,
+            "unlockRequirements": [
+                {
+                    "stageNumber": 2,
+                    "stageLevel": 6
+                }
+            ],
+            "perfectClearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 600
+                }
+            ],
+            "clearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 200
+                }
+            ],
+            "giveUpRewards": []
+        },
+        {
+            "stageNumber": 2,
+            "stageLevel": 8,
+            "playMode": "WaveSurvival",
+            "recordStageClearProgress": true,
+            "targetWaveCount": 20,
+            "waveDurationSeconds": 20.0,
+            "minimumCompletionSeconds": 400,
+            "unlockRequirements": [
+                {
+                    "stageNumber": 2,
+                    "stageLevel": 7
+                }
+            ],
+            "perfectClearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 600
+                }
+            ],
+            "clearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 200
+                }
+            ],
+            "giveUpRewards": []
+        },
+        {
+            "stageNumber": 2,
+            "stageLevel": 9,
+            "playMode": "WaveSurvival",
+            "recordStageClearProgress": true,
+            "targetWaveCount": 20,
+            "waveDurationSeconds": 20.0,
+            "minimumCompletionSeconds": 400,
+            "unlockRequirements": [
+                {
+                    "stageNumber": 2,
+                    "stageLevel": 8
+                }
+            ],
+            "perfectClearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 600
+                }
+            ],
+            "clearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 200
+                }
+            ],
+            "giveUpRewards": []
+        },
+        {
+            "stageNumber": 3,
+            "stageLevel": 1,
+            "playMode": "WaveSurvival",
+            "recordStageClearProgress": true,
+            "targetWaveCount": 20,
+            "waveDurationSeconds": 20.0,
+            "minimumCompletionSeconds": 400,
+            "unlockRequirements": [
+                {
+                    "stageNumber": 2,
+                    "stageLevel": 9
+                }
+            ],
+            "perfectClearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 700
+                }
+            ],
+            "clearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 300
+                }
+            ],
+            "giveUpRewards": []
+        },
+        {
+            "stageNumber": 3,
+            "stageLevel": 2,
+            "playMode": "WaveSurvival",
+            "recordStageClearProgress": true,
+            "targetWaveCount": 20,
+            "waveDurationSeconds": 20.0,
+            "minimumCompletionSeconds": 400,
+            "unlockRequirements": [
+                {
+                    "stageNumber": 3,
+                    "stageLevel": 1
+                }
+            ],
+            "perfectClearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 700
+                }
+            ],
+            "clearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 300
+                }
+            ],
+            "giveUpRewards": []
+        },
+        {
+            "stageNumber": 3,
+            "stageLevel": 3,
+            "playMode": "WaveSurvival",
+            "recordStageClearProgress": true,
+            "targetWaveCount": 20,
+            "waveDurationSeconds": 20.0,
+            "minimumCompletionSeconds": 400,
+            "unlockRequirements": [
+                {
+                    "stageNumber": 3,
+                    "stageLevel": 2
+                }
+            ],
+            "perfectClearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 700
+                }
+            ],
+            "clearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 300
+                }
+            ],
+            "giveUpRewards": []
+        },
+        {
+            "stageNumber": 3,
+            "stageLevel": 4,
+            "playMode": "WaveSurvival",
+            "recordStageClearProgress": true,
+            "targetWaveCount": 20,
+            "waveDurationSeconds": 20.0,
+            "minimumCompletionSeconds": 400,
+            "unlockRequirements": [
+                {
+                    "stageNumber": 3,
+                    "stageLevel": 3
+                }
+            ],
+            "perfectClearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 700
+                }
+            ],
+            "clearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 300
+                }
+            ],
+            "giveUpRewards": []
+        },
+        {
+            "stageNumber": 3,
+            "stageLevel": 5,
+            "playMode": "WaveSurvival",
+            "recordStageClearProgress": true,
+            "targetWaveCount": 20,
+            "waveDurationSeconds": 20.0,
+            "minimumCompletionSeconds": 400,
+            "unlockRequirements": [
+                {
+                    "stageNumber": 3,
+                    "stageLevel": 4
+                }
+            ],
+            "perfectClearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 700
+                }
+            ],
+            "clearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 300
+                }
+            ],
+            "giveUpRewards": []
+        },
+        {
+            "stageNumber": 3,
+            "stageLevel": 6,
+            "playMode": "WaveSurvival",
+            "recordStageClearProgress": true,
+            "targetWaveCount": 20,
+            "waveDurationSeconds": 20.0,
+            "minimumCompletionSeconds": 400,
+            "unlockRequirements": [
+                {
+                    "stageNumber": 3,
+                    "stageLevel": 5
+                }
+            ],
+            "perfectClearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 700
+                }
+            ],
+            "clearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 300
+                }
+            ],
+            "giveUpRewards": []
+        },
+        {
+            "stageNumber": 3,
+            "stageLevel": 7,
+            "playMode": "WaveSurvival",
+            "recordStageClearProgress": true,
+            "targetWaveCount": 20,
+            "waveDurationSeconds": 20.0,
+            "minimumCompletionSeconds": 400,
+            "unlockRequirements": [
+                {
+                    "stageNumber": 3,
+                    "stageLevel": 6
+                }
+            ],
+            "perfectClearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 700
+                }
+            ],
+            "clearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 300
+                }
+            ],
+            "giveUpRewards": []
+        },
+        {
+            "stageNumber": 3,
+            "stageLevel": 8,
+            "playMode": "WaveSurvival",
+            "recordStageClearProgress": true,
+            "targetWaveCount": 20,
+            "waveDurationSeconds": 20.0,
+            "minimumCompletionSeconds": 400,
+            "unlockRequirements": [
+                {
+                    "stageNumber": 3,
+                    "stageLevel": 7
+                }
+            ],
+            "perfectClearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 700
+                }
+            ],
+            "clearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 300
+                }
+            ],
+            "giveUpRewards": []
+        },
+        {
+            "stageNumber": 3,
+            "stageLevel": 9,
+            "playMode": "WaveSurvival",
+            "recordStageClearProgress": true,
+            "targetWaveCount": 20,
+            "waveDurationSeconds": 20.0,
+            "minimumCompletionSeconds": 400,
+            "unlockRequirements": [
+                {
+                    "stageNumber": 3,
+                    "stageLevel": 8
+                }
+            ],
+            "perfectClearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 700
+                }
+            ],
+            "clearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 300
+                }
+            ],
+            "giveUpRewards": []
+        },
+        {
+            "stageNumber": 4,
+            "stageLevel": 1,
+            "playMode": "WaveSurvival",
+            "recordStageClearProgress": true,
+            "targetWaveCount": 20,
+            "waveDurationSeconds": 20.0,
+            "minimumCompletionSeconds": 400,
+            "unlockRequirements": [
+                {
+                    "stageNumber": 3,
+                    "stageLevel": 9
+                }
+            ],
+            "perfectClearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 800
+                }
+            ],
+            "clearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 400
+                }
+            ],
+            "giveUpRewards": []
+        },
+        {
+            "stageNumber": 4,
+            "stageLevel": 2,
+            "playMode": "WaveSurvival",
+            "recordStageClearProgress": true,
+            "targetWaveCount": 20,
+            "waveDurationSeconds": 20.0,
+            "minimumCompletionSeconds": 400,
+            "unlockRequirements": [
+                {
+                    "stageNumber": 4,
+                    "stageLevel": 1
+                }
+            ],
+            "perfectClearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 800
+                }
+            ],
+            "clearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 400
+                }
+            ],
+            "giveUpRewards": []
+        },
+        {
+            "stageNumber": 4,
+            "stageLevel": 3,
+            "playMode": "WaveSurvival",
+            "recordStageClearProgress": true,
+            "targetWaveCount": 20,
+            "waveDurationSeconds": 20.0,
+            "minimumCompletionSeconds": 400,
+            "unlockRequirements": [
+                {
+                    "stageNumber": 4,
+                    "stageLevel": 2
+                }
+            ],
+            "perfectClearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 800
+                }
+            ],
+            "clearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 400
+                }
+            ],
+            "giveUpRewards": []
+        },
+        {
+            "stageNumber": 4,
+            "stageLevel": 4,
+            "playMode": "WaveSurvival",
+            "recordStageClearProgress": true,
+            "targetWaveCount": 20,
+            "waveDurationSeconds": 20.0,
+            "minimumCompletionSeconds": 400,
+            "unlockRequirements": [
+                {
+                    "stageNumber": 4,
+                    "stageLevel": 3
+                }
+            ],
+            "perfectClearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 800
+                }
+            ],
+            "clearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 400
+                }
+            ],
+            "giveUpRewards": []
+        },
+        {
+            "stageNumber": 4,
+            "stageLevel": 5,
+            "playMode": "WaveSurvival",
+            "recordStageClearProgress": true,
+            "targetWaveCount": 20,
+            "waveDurationSeconds": 20.0,
+            "minimumCompletionSeconds": 400,
+            "unlockRequirements": [
+                {
+                    "stageNumber": 4,
+                    "stageLevel": 4
+                }
+            ],
+            "perfectClearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 800
+                }
+            ],
+            "clearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 400
+                }
+            ],
+            "giveUpRewards": []
+        },
+        {
+            "stageNumber": 4,
+            "stageLevel": 6,
+            "playMode": "WaveSurvival",
+            "recordStageClearProgress": true,
+            "targetWaveCount": 20,
+            "waveDurationSeconds": 20.0,
+            "minimumCompletionSeconds": 400,
+            "unlockRequirements": [
+                {
+                    "stageNumber": 4,
+                    "stageLevel": 5
+                }
+            ],
+            "perfectClearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 800
+                }
+            ],
+            "clearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 400
+                }
+            ],
+            "giveUpRewards": []
+        },
+        {
+            "stageNumber": 4,
+            "stageLevel": 7,
+            "playMode": "WaveSurvival",
+            "recordStageClearProgress": true,
+            "targetWaveCount": 20,
+            "waveDurationSeconds": 20.0,
+            "minimumCompletionSeconds": 400,
+            "unlockRequirements": [
+                {
+                    "stageNumber": 4,
+                    "stageLevel": 6
+                }
+            ],
+            "perfectClearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 800
+                }
+            ],
+            "clearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 400
+                }
+            ],
+            "giveUpRewards": []
+        },
+        {
+            "stageNumber": 4,
+            "stageLevel": 8,
+            "playMode": "WaveSurvival",
+            "recordStageClearProgress": true,
+            "targetWaveCount": 20,
+            "waveDurationSeconds": 20.0,
+            "minimumCompletionSeconds": 400,
+            "unlockRequirements": [
+                {
+                    "stageNumber": 4,
+                    "stageLevel": 7
+                }
+            ],
+            "perfectClearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 800
+                }
+            ],
+            "clearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 400
+                }
+            ],
+            "giveUpRewards": []
+        },
+        {
+            "stageNumber": 4,
+            "stageLevel": 9,
+            "playMode": "WaveSurvival",
+            "recordStageClearProgress": true,
+            "targetWaveCount": 20,
+            "waveDurationSeconds": 20.0,
+            "minimumCompletionSeconds": 400,
+            "unlockRequirements": [
+                {
+                    "stageNumber": 4,
+                    "stageLevel": 8
+                }
+            ],
+            "perfectClearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 800
+                }
+            ],
+            "clearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 400
+                }
+            ],
+            "giveUpRewards": []
+        },
+        {
+            "stageNumber": 5,
+            "stageLevel": 1,
+            "playMode": "WaveSurvival",
+            "recordStageClearProgress": true,
+            "targetWaveCount": 20,
+            "waveDurationSeconds": 20.0,
+            "minimumCompletionSeconds": 400,
+            "unlockRequirements": [
+                {
+                    "stageNumber": 4,
+                    "stageLevel": 9
+                }
+            ],
+            "perfectClearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 1000
+                }
+            ],
+            "clearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 500
+                }
+            ],
+            "giveUpRewards": []
+        },
+        {
+            "stageNumber": 5,
+            "stageLevel": 2,
+            "playMode": "WaveSurvival",
+            "recordStageClearProgress": true,
+            "targetWaveCount": 20,
+            "waveDurationSeconds": 20.0,
+            "minimumCompletionSeconds": 400,
+            "unlockRequirements": [
+                {
+                    "stageNumber": 5,
+                    "stageLevel": 1
+                }
+            ],
+            "perfectClearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 1000
+                }
+            ],
+            "clearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 500
+                }
+            ],
+            "giveUpRewards": []
+        },
+        {
+            "stageNumber": 5,
+            "stageLevel": 3,
+            "playMode": "WaveSurvival",
+            "recordStageClearProgress": true,
+            "targetWaveCount": 20,
+            "waveDurationSeconds": 20.0,
+            "minimumCompletionSeconds": 400,
+            "unlockRequirements": [
+                {
+                    "stageNumber": 5,
+                    "stageLevel": 2
+                }
+            ],
+            "perfectClearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 1000
+                }
+            ],
+            "clearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 500
+                }
+            ],
+            "giveUpRewards": []
+        },
+        {
+            "stageNumber": 5,
+            "stageLevel": 4,
+            "playMode": "WaveSurvival",
+            "recordStageClearProgress": true,
+            "targetWaveCount": 20,
+            "waveDurationSeconds": 20.0,
+            "minimumCompletionSeconds": 400,
+            "unlockRequirements": [
+                {
+                    "stageNumber": 5,
+                    "stageLevel": 3
+                }
+            ],
+            "perfectClearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 1000
+                }
+            ],
+            "clearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 500
+                }
+            ],
+            "giveUpRewards": []
+        },
+        {
+            "stageNumber": 5,
+            "stageLevel": 5,
+            "playMode": "WaveSurvival",
+            "recordStageClearProgress": true,
+            "targetWaveCount": 20,
+            "waveDurationSeconds": 20.0,
+            "minimumCompletionSeconds": 400,
+            "unlockRequirements": [
+                {
+                    "stageNumber": 5,
+                    "stageLevel": 4
+                }
+            ],
+            "perfectClearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 1000
+                }
+            ],
+            "clearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 500
+                }
+            ],
+            "giveUpRewards": []
+        },
+        {
+            "stageNumber": 5,
+            "stageLevel": 6,
+            "playMode": "WaveSurvival",
+            "recordStageClearProgress": true,
+            "targetWaveCount": 20,
+            "waveDurationSeconds": 20.0,
+            "minimumCompletionSeconds": 400,
+            "unlockRequirements": [
+                {
+                    "stageNumber": 5,
+                    "stageLevel": 5
+                }
+            ],
+            "perfectClearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 1000
+                }
+            ],
+            "clearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 500
+                }
+            ],
+            "giveUpRewards": []
+        },
+        {
+            "stageNumber": 5,
+            "stageLevel": 7,
+            "playMode": "WaveSurvival",
+            "recordStageClearProgress": true,
+            "targetWaveCount": 20,
+            "waveDurationSeconds": 20.0,
+            "minimumCompletionSeconds": 400,
+            "unlockRequirements": [
+                {
+                    "stageNumber": 5,
+                    "stageLevel": 6
+                }
+            ],
+            "perfectClearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 1000
+                }
+            ],
+            "clearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 500
+                }
+            ],
+            "giveUpRewards": []
+        },
+        {
+            "stageNumber": 5,
+            "stageLevel": 8,
+            "playMode": "WaveSurvival",
+            "recordStageClearProgress": true,
+            "targetWaveCount": 20,
+            "waveDurationSeconds": 20.0,
+            "minimumCompletionSeconds": 400,
+            "unlockRequirements": [
+                {
+                    "stageNumber": 5,
+                    "stageLevel": 7
+                }
+            ],
+            "perfectClearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 1000
+                }
+            ],
+            "clearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 500
+                }
+            ],
+            "giveUpRewards": []
+        },
+        {
+            "stageNumber": 5,
+            "stageLevel": 9,
+            "playMode": "WaveSurvival",
+            "recordStageClearProgress": true,
+            "targetWaveCount": 20,
+            "waveDurationSeconds": 20.0,
+            "minimumCompletionSeconds": 400,
+            "unlockRequirements": [
+                {
+                    "stageNumber": 5,
+                    "stageLevel": 8
+                }
+            ],
+            "perfectClearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 1000
+                }
+            ],
+            "clearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 500
+                }
+            ],
+            "giveUpRewards": []
+        },
+        {
+            "stageNumber": 101,
+            "stageLevel": 1,
+            "playMode": "WaveSurvival",
+            "recordStageClearProgress": true,
+            "targetWaveCount": 10,
+            "waveDurationSeconds": 20.0,
+            "minimumCompletionSeconds": 200,
+            "unlockRequirements": [],
+            "perfectClearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 500
+                }
+            ],
+            "clearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 500
+                }
+            ],
+            "giveUpRewards": []
+        },
+        {
+            "stageNumber": 101,
+            "stageLevel": 2,
+            "playMode": "WaveSurvival",
+            "recordStageClearProgress": true,
+            "targetWaveCount": 10,
+            "waveDurationSeconds": 20.0,
+            "minimumCompletionSeconds": 200,
+            "unlockRequirements": [
+                {
+                    "stageNumber": 101,
+                    "stageLevel": 1
+                }
+            ],
+            "perfectClearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 600
+                }
+            ],
+            "clearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 600
+                }
+            ],
+            "giveUpRewards": []
+        },
+        {
+            "stageNumber": 101,
+            "stageLevel": 3,
+            "playMode": "WaveSurvival",
+            "recordStageClearProgress": true,
+            "targetWaveCount": 10,
+            "waveDurationSeconds": 20.0,
+            "minimumCompletionSeconds": 200,
+            "unlockRequirements": [
+                {
+                    "stageNumber": 101,
+                    "stageLevel": 2
+                }
+            ],
+            "perfectClearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 700
+                }
+            ],
+            "clearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 700
+                }
+            ],
+            "giveUpRewards": []
+        },
+        {
+            "stageNumber": 101,
+            "stageLevel": 4,
+            "playMode": "WaveSurvival",
+            "recordStageClearProgress": true,
+            "targetWaveCount": 10,
+            "waveDurationSeconds": 20.0,
+            "minimumCompletionSeconds": 200,
+            "unlockRequirements": [
+                {
+                    "stageNumber": 101,
+                    "stageLevel": 3
+                }
+            ],
+            "perfectClearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 800
+                }
+            ],
+            "clearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 800
+                }
+            ],
+            "giveUpRewards": []
+        },
+        {
+            "stageNumber": 101,
+            "stageLevel": 5,
+            "playMode": "WaveSurvival",
+            "recordStageClearProgress": true,
+            "targetWaveCount": 10,
+            "waveDurationSeconds": 20.0,
+            "minimumCompletionSeconds": 200,
+            "unlockRequirements": [
+                {
+                    "stageNumber": 101,
+                    "stageLevel": 4
+                }
+            ],
+            "perfectClearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 900
+                }
+            ],
+            "clearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 900
+                }
+            ],
+            "giveUpRewards": []
+        },
+        {
+            "stageNumber": 101,
+            "stageLevel": 6,
+            "playMode": "WaveSurvival",
+            "recordStageClearProgress": true,
+            "targetWaveCount": 10,
+            "waveDurationSeconds": 20.0,
+            "minimumCompletionSeconds": 200,
+            "unlockRequirements": [
+                {
+                    "stageNumber": 101,
+                    "stageLevel": 5
+                }
+            ],
+            "perfectClearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 1000
+                }
+            ],
+            "clearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 1000
+                }
+            ],
+            "giveUpRewards": []
+        },
+        {
+            "stageNumber": 101,
+            "stageLevel": 7,
+            "playMode": "WaveSurvival",
+            "recordStageClearProgress": true,
+            "targetWaveCount": 10,
+            "waveDurationSeconds": 20.0,
+            "minimumCompletionSeconds": 200,
+            "unlockRequirements": [
+                {
+                    "stageNumber": 101,
+                    "stageLevel": 6
+                }
+            ],
+            "perfectClearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 1100
+                }
+            ],
+            "clearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 1100
+                }
+            ],
+            "giveUpRewards": []
+        },
+        {
+            "stageNumber": 101,
+            "stageLevel": 8,
+            "playMode": "WaveSurvival",
+            "recordStageClearProgress": true,
+            "targetWaveCount": 10,
+            "waveDurationSeconds": 20.0,
+            "minimumCompletionSeconds": 200,
+            "unlockRequirements": [
+                {
+                    "stageNumber": 101,
+                    "stageLevel": 7
+                }
+            ],
+            "perfectClearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 1200
+                }
+            ],
+            "clearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 1200
+                }
+            ],
+            "giveUpRewards": []
+        },
+        {
+            "stageNumber": 101,
+            "stageLevel": 9,
+            "playMode": "WaveSurvival",
+            "recordStageClearProgress": true,
+            "targetWaveCount": 10,
+            "waveDurationSeconds": 20.0,
+            "minimumCompletionSeconds": 200,
+            "unlockRequirements": [
+                {
+                    "stageNumber": 101,
+                    "stageLevel": 8
+                }
+            ],
+            "perfectClearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 1300
+                }
+            ],
+            "clearRewards": [
+                {
+                    "itemId": "gold",
+                    "count": 1300
+                }
+            ],
+            "giveUpRewards": []
+        },
+        {
+            "stageNumber": 102,
+            "stageLevel": 1,
+            "playMode": "WaveSurvival",
+            "recordStageClearProgress": true,
+            "targetWaveCount": 10,
+            "waveDurationSeconds": 20.0,
+            "minimumCompletionSeconds": 200,
+            "unlockRequirements": [],
+            "perfectClearRewards": [
+                {
+                    "itemId": "gem",
+                    "count": 50
+                }
+            ],
+            "clearRewards": [
+                {
+                    "itemId": "gem",
+                    "count": 50
+                }
+            ],
+            "giveUpRewards": []
+        },
+        {
+            "stageNumber": 102,
+            "stageLevel": 2,
+            "playMode": "WaveSurvival",
+            "recordStageClearProgress": true,
+            "targetWaveCount": 10,
+            "waveDurationSeconds": 20.0,
+            "minimumCompletionSeconds": 200,
+            "unlockRequirements": [
+                {
+                    "stageNumber": 102,
+                    "stageLevel": 1
+                }
+            ],
+            "perfectClearRewards": [
+                {
+                    "itemId": "gem",
+                    "count": 60
+                }
+            ],
+            "clearRewards": [
+                {
+                    "itemId": "gem",
+                    "count": 60
+                }
+            ],
+            "giveUpRewards": []
+        },
+        {
+            "stageNumber": 102,
+            "stageLevel": 3,
+            "playMode": "WaveSurvival",
+            "recordStageClearProgress": true,
+            "targetWaveCount": 10,
+            "waveDurationSeconds": 20.0,
+            "minimumCompletionSeconds": 200,
+            "unlockRequirements": [
+                {
+                    "stageNumber": 102,
+                    "stageLevel": 2
+                }
+            ],
+            "perfectClearRewards": [
+                {
+                    "itemId": "gem",
+                    "count": 70
+                }
+            ],
+            "clearRewards": [
+                {
+                    "itemId": "gem",
+                    "count": 70
+                }
+            ],
+            "giveUpRewards": []
+        },
+        {
+            "stageNumber": 102,
+            "stageLevel": 4,
+            "playMode": "WaveSurvival",
+            "recordStageClearProgress": true,
+            "targetWaveCount": 10,
+            "waveDurationSeconds": 20.0,
+            "minimumCompletionSeconds": 200,
+            "unlockRequirements": [
+                {
+                    "stageNumber": 102,
+                    "stageLevel": 3
+                }
+            ],
+            "perfectClearRewards": [
+                {
+                    "itemId": "gem",
+                    "count": 80
+                }
+            ],
+            "clearRewards": [
+                {
+                    "itemId": "gem",
+                    "count": 80
+                }
+            ],
+            "giveUpRewards": []
+        },
+        {
+            "stageNumber": 102,
+            "stageLevel": 5,
+            "playMode": "WaveSurvival",
+            "recordStageClearProgress": true,
+            "targetWaveCount": 10,
+            "waveDurationSeconds": 20.0,
+            "minimumCompletionSeconds": 200,
+            "unlockRequirements": [
+                {
+                    "stageNumber": 102,
+                    "stageLevel": 4
+                }
+            ],
+            "perfectClearRewards": [
+                {
+                    "itemId": "gem",
+                    "count": 90
+                }
+            ],
+            "clearRewards": [
+                {
+                    "itemId": "gem",
+                    "count": 90
+                }
+            ],
+            "giveUpRewards": []
+        },
+        {
+            "stageNumber": 102,
+            "stageLevel": 6,
+            "playMode": "WaveSurvival",
+            "recordStageClearProgress": true,
+            "targetWaveCount": 10,
+            "waveDurationSeconds": 20.0,
+            "minimumCompletionSeconds": 200,
+            "unlockRequirements": [
+                {
+                    "stageNumber": 102,
+                    "stageLevel": 5
+                }
+            ],
+            "perfectClearRewards": [
+                {
+                    "itemId": "gem",
+                    "count": 100
+                }
+            ],
+            "clearRewards": [
+                {
+                    "itemId": "gem",
+                    "count": 100
+                }
+            ],
+            "giveUpRewards": []
+        },
+        {
+            "stageNumber": 102,
+            "stageLevel": 7,
+            "playMode": "WaveSurvival",
+            "recordStageClearProgress": true,
+            "targetWaveCount": 10,
+            "waveDurationSeconds": 20.0,
+            "minimumCompletionSeconds": 200,
+            "unlockRequirements": [
+                {
+                    "stageNumber": 102,
+                    "stageLevel": 6
+                }
+            ],
+            "perfectClearRewards": [
+                {
+                    "itemId": "gem",
+                    "count": 110
+                }
+            ],
+            "clearRewards": [
+                {
+                    "itemId": "gem",
+                    "count": 110
+                }
+            ],
+            "giveUpRewards": []
+        },
+        {
+            "stageNumber": 102,
+            "stageLevel": 8,
+            "playMode": "WaveSurvival",
+            "recordStageClearProgress": true,
+            "targetWaveCount": 10,
+            "waveDurationSeconds": 20.0,
+            "minimumCompletionSeconds": 200,
+            "unlockRequirements": [
+                {
+                    "stageNumber": 102,
+                    "stageLevel": 7
+                }
+            ],
+            "perfectClearRewards": [
+                {
+                    "itemId": "gem",
+                    "count": 120
+                }
+            ],
+            "clearRewards": [
+                {
+                    "itemId": "gem",
+                    "count": 120
+                }
+            ],
+            "giveUpRewards": []
+        },
+        {
+            "stageNumber": 102,
+            "stageLevel": 9,
+            "playMode": "WaveSurvival",
+            "recordStageClearProgress": true,
+            "targetWaveCount": 10,
+            "waveDurationSeconds": 20.0,
+            "minimumCompletionSeconds": 200,
+            "unlockRequirements": [
+                {
+                    "stageNumber": 102,
+                    "stageLevel": 8
+                }
+            ],
+            "perfectClearRewards": [
+                {
+                    "itemId": "gem",
+                    "count": 130
+                }
+            ],
+            "clearRewards": [
+                {
+                    "itemId": "gem",
+                    "count": 130
+                }
+            ],
+            "giveUpRewards": []
+        }
+    ],
+    "dailyDeals": [
+        {
+            "itemId": "daily_dungeon_key_1",
+            "pool": "guaranteed",
+            "paymentType": "Free",
+            "price": 0,
+            "weight": 1,
+            "enabled": true,
+            "reward": {
+                "itemId": "dungeon_key",
+                "count": 1
+            }
+        },
+        {
+            "itemId": "daily_energy_5",
+            "pool": "guaranteed",
+            "paymentType": "Gem",
+            "price": 12,
+            "weight": 1,
+            "enabled": true,
+            "reward": {
+                "itemId": "energe",
+                "count": 5
+            }
+        },
+        {
+            "itemId": "daily_gold_2000",
+            "pool": "guaranteed",
+            "paymentType": "Gem",
+            "price": 30,
+            "weight": 1,
+            "enabled": true,
+            "reward": {
+                "itemId": "gold",
+                "count": 2000
+            }
+        },
+        {
+            "itemId": "daily_random_barrel_roll_piece",
+            "pool": "random",
+            "paymentType": "Gold",
+            "price": 3000,
+            "weight": 1,
+            "enabled": true,
+            "reward": {
+                "itemId": "skill_8_piece",
+                "count": 5
+            }
+        },
+        {
+            "itemId": "daily_random_fireball_piece",
+            "pool": "random",
+            "paymentType": "Gold",
+            "price": 0,
+            "weight": 1,
+            "enabled": true,
+            "reward": {
+                "itemId": "skill_3_piece",
+                "count": 5
+            }
+        },
+        {
+            "itemId": "daily_random_rune_atk_lv1",
+            "pool": "random",
+            "paymentType": "Free",
+            "price": 0,
+            "weight": 1,
+            "enabled": true,
+            "reward": {
+                "itemId": "rune_100101",
+                "count": 1
+            }
+        },
+        {
+            "itemId": "daily_random_shuriken_piece",
+            "pool": "random",
+            "paymentType": "Free",
+            "price": 0,
+            "weight": 1,
+            "enabled": true,
+            "reward": {
+                "itemId": "skill_0_piece",
+                "count": 5
+            }
+        }
+    ]
+}

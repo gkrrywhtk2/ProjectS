@@ -1,0 +1,532 @@
+#if UNITY_INCLUDE_TESTS
+using System;
+using System.Collections.Generic;
+using System.Reflection;
+using System.Threading;
+using System.Threading.Tasks;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+
+public sealed class ServerOnlySnapshotProjectionTests
+{
+    readonly List<UnityEngine.Object> createdObjects = new();
+
+    [SetUp]
+    public void SetUp()
+    {
+        ResetBackendSession();
+        MarkServerOnlySessionReady(CreateServerOnlyHandshakeResult());
+    }
+
+    [TearDown]
+    public void TearDown()
+    {
+        for (int index = createdObjects.Count - 1; index >= 0; index--)
+        {
+            if (createdObjects[index] != null)
+            {
+                UnityEngine.Object.DestroyImmediate(createdObjects[index]);
+            }
+        }
+
+        createdObjects.Clear();
+        ResetBackendSession();
+    }
+
+    [Test]
+    public async Task ServerOnlySnapshot_ProjectsManagersWithoutReadingOrWritingInjectedLocalStores()
+    {
+        CountingCurrencyStore currencyStore = new();
+        CurrencyManager currencyManager = CreateComponent<CurrencyManager>();
+        currencyManager.SetDataStore(currencyStore);
+        await currencyManager.LoadAsync();
+
+        CountingUserProfileStore profileStore = new();
+        UserProfileManager profileManager = CreateComponent<UserProfileManager>();
+        profileManager.SetDataStore(profileStore);
+        await profileManager.LoadAsync();
+
+        HeroData shuri = CreateHero(NewPlayerBaselineV1.DefaultSelectedHeroId);
+        CountingHeroProgressStore heroStore = new();
+        HeroProgressManager heroProgressManager = CreateComponent<HeroProgressManager>();
+        heroProgressManager.SetDataStore(heroStore);
+        UserHeroCollectionData heroes = heroProgressManager.EnsureLoaded(new[] { shuri });
+
+        CountingSkillProgressStore skillStore = new();
+        SkillProgressManager skillProgressManager = CreateComponent<SkillProgressManager>();
+        skillProgressManager.SetDataStore(skillStore);
+        UserSkillCollectionData skills = skillProgressManager.EnsureLoaded(null);
+
+        CountingStageProgressStore stageStore = new();
+        StageProgressManager stageProgressManager = CreateComponent<StageProgressManager>();
+        stageProgressManager.SetDataStore(stageStore);
+        UserStageProgressData stages = await stageProgressManager.EnsureLoadedAsync();
+
+        CountingRuneEquipStore runeEquipStore = new();
+        CountingRuneInventoryStore runeInventoryStore = new();
+        RuneManager runeManager = CreateComponent<RuneManager>();
+        runeManager.runeDatas = Array.Empty<RuneData>();
+        runeManager.SetDataStores(runeEquipStore, runeInventoryStore);
+        await runeManager.LoadAsync();
+
+        CountingBoxProgressStore boxStore = new();
+        BoxProgressManager boxProgressManager = CreateComponent<BoxProgressManager>();
+        boxProgressManager.SetDataStore(boxStore);
+        await boxProgressManager.LoadAsync(fillHealth: false);
+
+        Assert.That(currencyManager.Gold, Is.EqualTo(123));
+        Assert.That(currencyManager.Gem, Is.EqualTo(45));
+        Assert.That(currencyManager.NormalKey, Is.EqualTo(7));
+        Assert.That(currencyManager.EpicKey, Is.EqualTo(8));
+        Assert.That(currencyManager.DungeonKey, Is.EqualTo(9));
+        Assert.That(currencyManager.NowEnerge, Is.EqualTo(10));
+        Assert.That(currencyManager.MaxEnerge, Is.EqualTo(NewPlayerBaselineV1.DefaultMaxEnergy));
+        Assert.That(profileManager.Uid, Is.EqualTo("server-only-test-player"));
+        Assert.That(profileManager.UserName, Is.EqualTo("Server Player"));
+        Assert.That(heroes.selectedHeroId, Is.EqualTo(NewPlayerBaselineV1.DefaultSelectedHeroId));
+        Assert.That(heroes.heroes, Has.Count.EqualTo(1));
+        Assert.That(heroes.heroes[0].isOwned, Is.True);
+        Assert.That(heroes.heroes[0].level, Is.EqualTo(3));
+        Assert.That(skills.skills, Has.Count.EqualTo(1));
+        Assert.That(skills.skills[0].level, Is.EqualTo(2));
+        Assert.That(stages.stages, Has.Count.EqualTo(1));
+        Assert.That(stages.stages[0].stageNumber, Is.EqualTo(2));
+        Assert.That(runeManager.InventoryCount, Is.Zero);
+        Assert.That(boxProgressManager.Level, Is.EqualTo(4));
+        Assert.That(boxProgressManager.SelectedSkinId, Is.EqualTo(NewPlayerBaselineV1.DefaultBoxSkinId));
+
+        await currencyManager.SaveAsync();
+        await profileManager.SaveAsync();
+        await heroProgressManager.SaveAsync(new[] { shuri });
+        await skillProgressManager.SaveAsync(null);
+        await stageProgressManager.SaveAsync();
+        await runeManager.SaveAsync();
+        await boxProgressManager.SaveAsync();
+
+        AssertStoreWasNeverUsed(currencyStore);
+        AssertStoreWasNeverUsed(profileStore);
+        AssertStoreWasNeverUsed(heroStore);
+        AssertStoreWasNeverUsed(skillStore);
+        AssertStoreWasNeverUsed(stageStore);
+        Assert.That(stageStore.ExistsCount, Is.Zero, "CountingStageProgressStore unexpectedly inspected local data.");
+        AssertStoreWasNeverUsed(runeEquipStore);
+        AssertStoreWasNeverUsed(runeInventoryStore);
+        AssertStoreWasNeverUsed(boxStore);
+    }
+
+    [Test]
+    public void ServerOnlySnapshotAccessor_RejectsNonServerOnlySessions()
+    {
+        ResetBackendSession();
+
+        InvalidOperationException exception = Assert.Throws<InvalidOperationException>(
+            () => BackendSession.GetServerOnlyEconomySnapshotOrThrow());
+
+        Assert.That(exception.Message, Does.Contain("server-only"));
+    }
+
+    [Test]
+    public async Task ServerBootstrapCoordinator_ProjectsSnapshotWithoutWritingLocalStores()
+    {
+        HeroData shuri = CreateHero(NewPlayerBaselineV1.DefaultSelectedHeroId);
+        HeroData funky = CreateHero("hero_funky");
+
+        CountingCurrencyStore currencyStore = new();
+        CurrencyManager currencyManager = CreateComponent<CurrencyManager>();
+        currencyManager.SetDataStore(currencyStore);
+
+        CountingUserProfileStore profileStore = new();
+        UserProfileManager profileManager = CreateComponent<UserProfileManager>();
+        profileManager.SetDataStore(profileStore);
+
+        CountingHeroProgressStore heroStore = new();
+        HeroProgressManager heroProgressManager = CreateComponent<HeroProgressManager>();
+        heroProgressManager.SetDataStore(heroStore);
+
+        HeroManager heroManager = CreateComponent<HeroManager>();
+        SetPrivateField(heroManager, "heroDataSO", new[] { funky, shuri });
+
+        CountingRuneEquipStore runeEquipStore = new();
+        CountingRuneInventoryStore runeInventoryStore = new();
+        RuneManager runeManager = CreateComponent<RuneManager>();
+        runeManager.runeDatas = Array.Empty<RuneData>();
+        runeManager.SetDataStores(runeEquipStore, runeInventoryStore);
+
+        CountingSkillProgressStore skillStore = new();
+        SkillProgressManager skillProgressManager = CreateComponent<SkillProgressManager>();
+        skillProgressManager.SetDataStore(skillStore);
+        SkillManager skillManager = CreateComponent<SkillManager>();
+
+        CountingStageProgressStore stageStore = new();
+        StageProgressManager stageProgressManager = CreateComponent<StageProgressManager>();
+        stageProgressManager.SetDataStore(stageStore);
+
+        CountingBoxProgressStore boxStore = new();
+        BoxProgressManager boxProgressManager = CreateComponent<BoxProgressManager>();
+        boxProgressManager.SetDataStore(boxStore);
+
+        ProjectSBackendSettings settings = CreateScriptableObject<ProjectSBackendSettings>();
+        SetPrivateField(settings, "region", "ap-northeast-2");
+        SetPrivateField(settings, "identityPoolId", "ap-northeast-2:00000000-0000-0000-0000-000000000000");
+        SetPrivateField(settings, "apiEndpoint", "https://example.invalid");
+
+        RemoteEconomyCoordinator coordinator = CreateComponent<RemoteEconomyCoordinator>();
+        SetPrivateField(coordinator, "settings", settings);
+
+        RemoteEconomySyncResult result = await coordinator.InitializeFromServerBootstrapAsync(
+            BackendSession.GetServerOnlyEconomySnapshotOrThrow(),
+            currencyManager,
+            heroManager,
+            heroProgressManager,
+            runeManager,
+            profileManager,
+            skillManager,
+            skillProgressManager,
+            stageProgressManager,
+            boxProgressManager);
+
+        Assert.That(result.Status, Is.EqualTo(RemoteEconomySyncStatus.Ready));
+        Assert.That(currencyManager.Gold, Is.EqualTo(123));
+        Assert.That(profileManager.UserName, Is.EqualTo("Server Player"));
+        Assert.That(heroManager.GetSelectedHeroData(), Is.SameAs(shuri));
+        Assert.That(stageProgressManager.IsStageCleared(2, 1), Is.True);
+        Assert.That(boxProgressManager.Level, Is.EqualTo(4));
+        Assert.That(boxProgressManager.SelectedSkinId, Is.EqualTo(NewPlayerBaselineV1.DefaultBoxSkinId));
+
+        AssertStoreWasNeverUsed(currencyStore);
+        AssertStoreWasNeverUsed(profileStore);
+        AssertStoreWasNeverUsed(heroStore);
+        AssertStoreWasNeverUsed(skillStore);
+        AssertStoreWasNeverUsed(stageStore);
+        Assert.That(stageStore.ExistsCount, Is.Zero);
+        AssertStoreWasNeverUsed(runeEquipStore);
+        AssertStoreWasNeverUsed(runeInventoryStore);
+        AssertStoreWasNeverUsed(boxStore);
+    }
+
+    T CreateComponent<T>() where T : Component
+    {
+        GameObject gameObject = new(typeof(T).Name);
+        createdObjects.Add(gameObject);
+        return gameObject.AddComponent<T>();
+    }
+
+    HeroData CreateHero(string heroId)
+    {
+        HeroData hero = ScriptableObject.CreateInstance<HeroData>();
+        createdObjects.Add(hero);
+        SerializedObject serializedHero = new(hero);
+        serializedHero.FindProperty("heroId").stringValue = heroId;
+        serializedHero.ApplyModifiedPropertiesWithoutUndo();
+        return hero;
+    }
+
+    T CreateScriptableObject<T>() where T : ScriptableObject
+    {
+        T item = ScriptableObject.CreateInstance<T>();
+        createdObjects.Add(item);
+        return item;
+    }
+
+    static void SetPrivateField<T>(object target, string fieldName, T value)
+    {
+        FieldInfo field = target.GetType().GetField(
+            fieldName,
+            BindingFlags.Instance | BindingFlags.NonPublic);
+        Assert.That(field, Is.Not.Null, $"Missing field '{fieldName}' on {target.GetType().Name}.");
+        field.SetValue(target, value);
+    }
+
+    static RemoteGuestBootstrapResult CreateServerOnlyHandshakeResult()
+    {
+        RemotePlayerState state = new()
+        {
+            playerId = "server-only-test-player",
+            schemaVersion = 1,
+            version = 3,
+            storageMode = RemotePlayerState.ServerOnlyStorageMode,
+            profileMigrationVersion = RemoteUserProfileProjection.LegacyMigrationVersion,
+            profile = new RemotePlayerProfile
+            {
+                displayName = "Server Player",
+                equippedProfileIconId = string.Empty,
+                tutorialComplete = false
+            }
+        };
+
+        RemoteEconomySnapshotResponse snapshot = new()
+        {
+            boxContentVersion = "server-only-test-box-content-v1",
+            profileState = state,
+            wallet = new RemoteWalletState
+            {
+                version = 4,
+                migrationVersion = RemoteEconomyProjection.LegacyWalletMigrationVersion,
+                gold = 123,
+                gem = 45
+            },
+            resources = new RemoteResourceState
+            {
+                version = 3,
+                migrationVersion = RemoteEconomyProjection.ResourceStateMigrationVersion,
+                normalKey = 7,
+                epicKey = 8,
+                dungeonKey = 9,
+                energy = 10,
+                maxEnergy = NewPlayerBaselineV1.DefaultMaxEnergy,
+                energyRecoverySeconds = NewPlayerBaselineV1.EnergyRecoverySeconds,
+                nextEnergyRecoveryAt = 1_300,
+                serverNow = 1_000,
+                createdAt = 900,
+                updatedAt = 1_000
+            },
+            heroes = new RemoteHeroState
+            {
+                version = 5,
+                migrationVersion = RemoteEconomyProjection.LegacyHeroProgressMigrationVersion,
+                selectedHeroId = NewPlayerBaselineV1.DefaultSelectedHeroId,
+                heroes = new[]
+                {
+                    new RemoteHeroProgress
+                    {
+                        heroId = NewPlayerBaselineV1.DefaultSelectedHeroId,
+                        isOwned = true,
+                        level = 3,
+                        exp = 20
+                    }
+                }
+            },
+            skills = new RemoteSkillState
+            {
+                version = 6,
+                migrationVersion = RemoteEconomyProjection.LegacySkillsMigrationVersion,
+                skills = new[]
+                {
+                    new RemoteSkillProgress
+                    {
+                        skillId = 7,
+                        isOwned = true,
+                        level = 2,
+                        exp = 9
+                    }
+                }
+            },
+            stages = new RemoteStageState
+            {
+                version = 7,
+                migrationVersion = RemoteEconomyProjection.LegacyStageProgressMigrationVersion,
+                stages = new[]
+                {
+                    new RemoteStageProgress
+                    {
+                        stageNumber = 2,
+                        stageLevel = 1,
+                        cleared = true,
+                        rewardBoxes = new[]
+                        {
+                            new RemoteStageRewardBox { boxIndex = 1, unlocked = true, claimed = true }
+                        }
+                    }
+                }
+            },
+            box = new RemoteBoxState
+            {
+                version = 9,
+                migrationVersion = RemoteEconomyProjection.BoxStateMigrationVersion,
+                contentVersion = "server-only-test-box-content-v1",
+                level = 4,
+                selectedSkinId = NewPlayerBaselineV1.DefaultBoxSkinId,
+                skins = new[]
+                {
+                    new RemoteBoxSkinProgress
+                    {
+                        skinId = NewPlayerBaselineV1.DefaultBoxSkinId,
+                        isUnlocked = true
+                    }
+                }
+            },
+            runes = new RemoteRuneState
+            {
+                version = 8,
+                migrationVersion = RemoteEconomyProjection.LegacyRunesMigrationVersion,
+                migrationStatus = "COMPLETE",
+                totalCount = 0,
+                equipment = Array.Empty<RemoteRuneEquipment>()
+            },
+            runeInstances = Array.Empty<RemoteRuneInstance>()
+        };
+
+        RemotePlayerBootstrapResponse bootstrap = new()
+        {
+            state = state,
+            created = false
+        };
+        RemoteBootstrapServerStateValidation validation = RemoteBootstrapServerStateValidator.Validate(
+            bootstrap,
+            snapshot);
+        Assert.That(validation.IsReady, Is.True, validation.FailureReason);
+
+        return new RemoteGuestBootstrapResult(bootstrap, snapshot, validation);
+    }
+
+    static void MarkServerOnlySessionReady(RemoteGuestBootstrapResult result)
+    {
+        InvokeBackendSessionMethod("MarkReady", result);
+    }
+
+    static void ResetBackendSession()
+    {
+        InvokeBackendSessionMethod("ResetForApplicationLaunch");
+    }
+
+    static void InvokeBackendSessionMethod(string methodName, params object[] arguments)
+    {
+        MethodInfo method = typeof(BackendSession).GetMethod(
+            methodName,
+            BindingFlags.Static | BindingFlags.NonPublic);
+        Assert.That(method, Is.Not.Null, $"BackendSession.{methodName} was not found.");
+        method.Invoke(null, arguments);
+    }
+
+    static void AssertStoreWasNeverUsed(CountingStore store)
+    {
+        Assert.That(store.LoadCount, Is.Zero, $"{store.GetType().Name} unexpectedly read local data.");
+        Assert.That(store.SaveCount, Is.Zero, $"{store.GetType().Name} unexpectedly wrote local data.");
+    }
+
+    abstract class CountingStore
+    {
+        public int LoadCount { get; protected set; }
+        public int SaveCount { get; protected set; }
+    }
+
+    sealed class CountingCurrencyStore : CountingStore, ICurrencyDataStore
+    {
+        public Task<CurrencyData> LoadAsync(CancellationToken cancellationToken = default)
+        {
+            LoadCount++;
+            return Task.FromResult(new CurrencyData { gold = 9999, gem = 9999 });
+        }
+
+        public Task SaveAsync(CurrencyData data, CancellationToken cancellationToken = default)
+        {
+            SaveCount++;
+            return Task.CompletedTask;
+        }
+    }
+
+    sealed class CountingUserProfileStore : CountingStore, IUserProfileDataStore
+    {
+        public Task<UserProfileData> LoadAsync(CancellationToken cancellationToken = default)
+        {
+            LoadCount++;
+            return Task.FromResult(new UserProfileData { uid = "legacy-player", userName = "Legacy Player" });
+        }
+
+        public Task SaveAsync(UserProfileData data, CancellationToken cancellationToken = default)
+        {
+            SaveCount++;
+            return Task.CompletedTask;
+        }
+    }
+
+    sealed class CountingHeroProgressStore : CountingStore, IHeroProgressDataStore
+    {
+        public Task<UserHeroCollectionData> LoadAsync(CancellationToken cancellationToken = default)
+        {
+            LoadCount++;
+            return Task.FromResult(new UserHeroCollectionData());
+        }
+
+        public Task SaveAsync(UserHeroCollectionData data, CancellationToken cancellationToken = default)
+        {
+            SaveCount++;
+            return Task.CompletedTask;
+        }
+    }
+
+    sealed class CountingSkillProgressStore : CountingStore, ISkillProgressDataStore
+    {
+        public Task<UserSkillCollectionData> LoadAsync(CancellationToken cancellationToken = default)
+        {
+            LoadCount++;
+            return Task.FromResult(new UserSkillCollectionData());
+        }
+
+        public Task SaveAsync(UserSkillCollectionData data, CancellationToken cancellationToken = default)
+        {
+            SaveCount++;
+            return Task.CompletedTask;
+        }
+    }
+
+    sealed class CountingStageProgressStore : CountingStore, IStageProgressDataStore
+    {
+        public int ExistsCount { get; private set; }
+
+        public Task<bool> ExistsAsync(CancellationToken cancellationToken = default)
+        {
+            ExistsCount++;
+            return Task.FromResult(true);
+        }
+
+        public Task<UserStageProgressData> LoadAsync(CancellationToken cancellationToken = default)
+        {
+            LoadCount++;
+            return Task.FromResult(new UserStageProgressData());
+        }
+
+        public Task SaveAsync(UserStageProgressData data, CancellationToken cancellationToken = default)
+        {
+            SaveCount++;
+            return Task.CompletedTask;
+        }
+    }
+
+    sealed class CountingRuneEquipStore : CountingStore, IRuneEquipDataStore
+    {
+        public Task<RuneEquipCollectionData> LoadAsync(CancellationToken cancellationToken = default)
+        {
+            LoadCount++;
+            return Task.FromResult(new RuneEquipCollectionData());
+        }
+
+        public Task SaveAsync(RuneEquipCollectionData data, CancellationToken cancellationToken = default)
+        {
+            SaveCount++;
+            return Task.CompletedTask;
+        }
+    }
+
+    sealed class CountingRuneInventoryStore : CountingStore, IRuneInventoryDataStore
+    {
+        public Task<RuneInventoryCollectionData> LoadAsync(CancellationToken cancellationToken = default)
+        {
+            LoadCount++;
+            return Task.FromResult(new RuneInventoryCollectionData());
+        }
+
+        public Task SaveAsync(RuneInventoryCollectionData data, CancellationToken cancellationToken = default)
+        {
+            SaveCount++;
+            return Task.CompletedTask;
+        }
+    }
+
+    sealed class CountingBoxProgressStore : CountingStore, IBoxProgressDataStore
+    {
+        public Task<BoxProgressData> LoadAsync(CancellationToken cancellationToken = default)
+        {
+            LoadCount++;
+            return Task.FromResult(new BoxProgressData { level = BoxProgressManager.MaxLevel });
+        }
+
+        public Task SaveAsync(BoxProgressData data, CancellationToken cancellationToken = default)
+        {
+            SaveCount++;
+            return Task.CompletedTask;
+        }
+    }
+}
+#endif

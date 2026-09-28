@@ -1,0 +1,52 @@
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { Link, useParams } from "react-router-dom";
+import { adminApi } from "../api/queries";
+import { useRuntimeConfig } from "../app/runtimeConfig";
+import { ErrorState, LoadingState } from "../components/AsyncState";
+import { JsonSummary } from "../components/JsonSummary";
+import { Time } from "../components/Time";
+
+export function UserDetailPage() {
+  const config = useRuntimeConfig();
+  const { playerId = "" } = useParams();
+  const [runeCursor, setRuneCursor] = useState<string | null>(null);
+  const [runeHistory, setRuneHistory] = useState<(string | null)[]>([]);
+  const detail = useQuery({ queryKey: ["player", playerId], queryFn: () => adminApi.player(config, playerId) });
+  const runes = useQuery({ queryKey: ["runes", playerId, runeCursor], queryFn: () => adminApi.runes(config, playerId, runeCursor), enabled: Boolean(detail.data) });
+  if (detail.isLoading) return <LoadingState />;
+  if (detail.error || !detail.data) return <ErrorState error={detail.error} retry={() => void detail.refetch()} />;
+  const { player, economy } = detail.data;
+  return <div className="page">
+    <div className="breadcrumb"><Link to="/users">유저</Link><span>/</span><span className="mono">{player.playerId}</span></div>
+    <header className="page-header"><div><span className="eyebrow">PLAYER DETAIL</span><h1>{player.displayName}</h1><p className="mono">{player.playerId}</p></div><span className="count-pill">{player.accountStatus}</span></header>
+    <section className="detail-grid">
+      <article className="panel"><h2>Profile</h2><dl className="key-values"><dt>Storage</dt><dd>{player.storageMode}</dd><dt>Baseline</dt><dd>v{player.newPlayerBaselineVersion}</dd><dt>생성</dt><dd><Time value={player.createdAt} /></dd><dt>첫 접속</dt><dd>{player.firstLogin.platform} · <Time value={player.firstLogin.at} /></dd><dt>마지막 접속</dt><dd>{player.lastLogin.platform} · {player.lastLogin.clientVersion} ({player.lastLogin.clientBuild})<br /><Time value={player.lastLogin.at} /></dd><dt>기기 모델</dt><dd>{player.lastLogin.deviceModel}</dd><dt>접속 지역</dt><dd>{formatRegion(player.lastLogin.region)}</dd></dl><p className="muted">기기 모델과 지역은 클라이언트가 보고한 참고 정보입니다.</p></article>
+      <EconomyCard title="Wallet" value={economy.wallet} />
+      <EconomyCard title="Resource State" value={economy.resources} />
+      <EconomyCard title="Hero Summary" value={economy.heroes} />
+      <EconomyCard title="Skill Summary" value={economy.skills} />
+      <EconomyCard title="Stage Summary" value={economy.stages} />
+      <EconomyCard title="Box State" value={economy.box} />
+      <EconomyCard title="Rune Summary" value={economy.runeSummary} />
+      <EconomyCard title="Active Run" value={economy.activeStageRun} />
+    </section>
+    <section className="panel"><div className="section-header"><div><span className="eyebrow">PAGINATED</span><h2>Rune instances</h2></div></div>
+      {runes.isLoading ? <LoadingState /> : runes.error || !runes.data ? <ErrorState error={runes.error} retry={() => void runes.refetch()} /> : <><div className="table-wrap"><table><thead><tr><th>Owned Rune ID</th><th>Definition</th><th>Location</th><th>장착</th></tr></thead><tbody>{runes.data.items.map((rune) => <tr key={rune.ownedRuneId}><td className="mono">{rune.ownedRuneId}</td><td>{rune.runeDefinitionId}</td><td>{rune.location}</td><td>{rune.equippedHeroId ? `${rune.equippedHeroId} / ${rune.equippedSlotIndex}` : "—"}</td></tr>)}</tbody></table></div><div className="pagination"><button className="button secondary" disabled={!runeHistory.length} type="button" onClick={() => { const previous = [...runeHistory]; setRuneCursor(previous.pop() ?? null); setRuneHistory(previous); }}>이전</button><button className="button secondary" disabled={!runes.data.nextCursor} type="button" onClick={() => { setRuneHistory((items) => [...items, runeCursor]); setRuneCursor(runes.data.nextCursor); }}>다음</button></div></>}
+    </section>
+  </div>;
+}
+
+function formatRegion(region: string) {
+  if (region === "Unknown") return region;
+  try {
+    const name = new Intl.DisplayNames(["ko"], { type: "region" }).of(region);
+    return name ? `${name} (${region})` : region;
+  } catch {
+    return region;
+  }
+}
+
+function EconomyCard({ title, value }: { title: string; value: unknown }) {
+  return <article className="panel"><h2>{title}</h2><JsonSummary value={value} /></article>;
+}

@@ -82,6 +82,8 @@ public static class BackendContentExporter
 
         settings.heroProgression ??= HeroProgressionExport.CreateDefault();
         settings.heroProgression.Normalize();
+        settings.newPlayerBaseline ??= NewPlayerBaselineExport.CreateDefault();
+        settings.newPlayerBaseline.Normalize();
         settings.stageProfilePathPrefixes ??= BackendContentExportSettings.CreateDefaultStageProfilePathPrefixes();
         if (settings.stageProfilePathPrefixes.Count == 0)
         {
@@ -92,8 +94,10 @@ public static class BackendContentExporter
         {
             schemaVersion = Mathf.Max(1, settings.contentSchemaVersion),
             releaseId = settings.releaseId?.Trim() ?? string.Empty,
+            newPlayerBaseline = CopyNewPlayerBaseline(settings.newPlayerBaseline),
             heroProgression = CopyHeroProgression(settings.heroProgression),
             boxProgression = BuildBoxProgression(),
+            boxSkins = BuildBoxSkins(),
             heroes = BuildHeroes(),
             runes = BuildRunes(),
             skills = BuildSkills(),
@@ -106,6 +110,26 @@ public static class BackendContentExporter
 
         // Hash only stable gameplay content. The output intentionally has no generated timestamp,
         // so an unchanged content set keeps the same version in source control and on the server.
+        document.heroContentVersion = "sha256:" + CalculateSha256(JsonUtility.ToJson(new HeroContentVersionExport
+        {
+            heroProgression = document.heroProgression,
+            heroes = document.heroes
+        }));
+        document.skillContentVersion = "sha256:" + CalculateSha256(JsonUtility.ToJson(new SkillContentVersionExport
+        {
+            skills = document.skills
+        }));
+        document.stageContentVersion = "sha256:" + CalculateSha256(JsonUtility.ToJson(new StageContentVersionExport
+        {
+            rewardItems = document.rewardItems,
+            stageRewardBoxes = document.stageRewardBoxes,
+            stages = document.stages
+        }));
+        document.boxContentVersion = "sha256:" + CalculateSha256(JsonUtility.ToJson(new BoxContentVersionExport
+        {
+            boxProgression = document.boxProgression,
+            boxSkins = document.boxSkins
+        }));
         document.contentVersion = "sha256:" + CalculateSha256(JsonUtility.ToJson(document));
         return document;
     }
@@ -321,8 +345,19 @@ public static class BackendContentExporter
                 stageNumber = stage.StageNumber,
                 stageLevel = stage.StageLevel,
                 playMode = stage.PlayMode.ToString(),
-                recordStageClearProgress = stage.RecordStageClearProgress
+                recordStageClearProgress = stage.RecordStageClearProgress,
+                targetWaveCount = stage.TargetWaveCount,
+                waveDurationSeconds = stage.WaveDurationSeconds,
+                minimumCompletionSeconds = Mathf.CeilToInt(stage.TargetDurationSeconds)
             };
+
+            StageResultReward resultReward = stage.ResultReward;
+            if (resultReward != null)
+            {
+                AddRewardStacks(exportedStage.perfectClearRewards, resultReward.PerfectClearRewards);
+                AddRewardStacks(exportedStage.clearRewards, resultReward.ClearRewards);
+                AddRewardStacks(exportedStage.giveUpRewards, resultReward.GiveUpRewards);
+            }
 
             IReadOnlyList<StageUnlockRequirement> requirements = stage.UnlockRequirements;
             if (requirements != null)
@@ -431,6 +466,26 @@ public static class BackendContentExporter
         return copy;
     }
 
+    static NewPlayerBaselineExport CopyNewPlayerBaseline(NewPlayerBaselineExport source)
+    {
+        return new NewPlayerBaselineExport
+        {
+            version = source.version,
+            displayName = source.displayName,
+            equippedProfileIconId = source.equippedProfileIconId,
+            tutorialComplete = source.tutorialComplete,
+            initialGold = source.initialGold,
+            initialGem = source.initialGem,
+            defaultSelectedHeroId = source.defaultSelectedHeroId,
+            defaultHeroLevel = source.defaultHeroLevel,
+            minimumSkillLevel = source.minimumSkillLevel,
+            stageProgressStartsEmpty = source.stageProgressStartsEmpty,
+            initialRuneInstanceCount = source.initialRuneInstanceCount,
+            defaultBoxLevel = source.defaultBoxLevel,
+            defaultBoxSkinId = source.defaultBoxSkinId
+        };
+    }
+
     static BoxProgressionContentExport BuildBoxProgression()
     {
         BoxProgressionContentExport progression = new()
@@ -455,6 +510,27 @@ public static class BackendContentExporter
         }
 
         return progression;
+    }
+
+    static List<BoxSkinContentExport> BuildBoxSkins()
+    {
+        List<BoxSkinContentExport> skins = new();
+        foreach (BoxSkinSO skin in LoadAssets<BoxSkinSO>())
+        {
+            skins.Add(new BoxSkinContentExport
+            {
+                skinId = skin.SkinId,
+                unlockConditionType = skin.UnlockConditionType.ToString(),
+                requiredStageNumber = skin.RequiredStageNumber,
+                requiredStageLevel = skin.RequiredStageLevel,
+                requiredBoxLevel = skin.RequiredBoxLevel,
+                isDefaultSkin = skin.IsDefaultSkin,
+                displayOrder = skin.DisplayOrder
+            });
+        }
+
+        skins.Sort((left, right) => string.CompareOrdinal(left.skinId, right.skinId));
+        return skins;
     }
 
     static RewardItemContentExport BuildRewardItem(RewardItemData item)
@@ -485,9 +561,21 @@ public static class BackendContentExporter
         string path = AssetDatabase.GetAssetPath(stage);
         for (int index = 0; index < includedPathPrefixes.Count; index++)
         {
-            string prefix = includedPathPrefixes[index];
-            if (!string.IsNullOrWhiteSpace(prefix)
-                && path.StartsWith(prefix, StringComparison.Ordinal))
+            string prefix = includedPathPrefixes[index]?.Trim().Replace('\\', '/');
+            if (string.IsNullOrWhiteSpace(prefix))
+            {
+                continue;
+            }
+
+            // Stage content sources are directories. Require the path boundary
+            // so a prefix such as ".../Stage1/" never pulls in experimental
+            // siblings such as StageSpawnProfile0.asset.
+            if (!prefix.EndsWith("/", StringComparison.Ordinal))
+            {
+                prefix += "/";
+            }
+
+            if (path.StartsWith(prefix, StringComparison.Ordinal))
             {
                 return true;
             }
@@ -550,6 +638,20 @@ public static class BackendContentExporter
         ValidateUniqueIds(document.rewardItems, value => value.itemId, "reward itemId", errors);
         ValidateUniqueIds(document.shopBoxes, value => value.boxId, "shop boxId", errors);
         ValidateUniqueIds(document.dailyDeals, value => value.itemId, "daily deal itemId", errors);
+        ValidateUniqueIds(document.boxSkins, value => value.skinId, "box skinId", errors);
+        ValidateUniqueStageIds(document.stages, errors);
+        ValidateUniqueStageRewardBoxIds(document.stageRewardBoxes, errors);
+        ValidateNewPlayerBaseline(document, errors);
+
+        for (int stageIndex = 0; stageIndex < document.stages.Count; stageIndex++)
+        {
+            StageContentExport stage = document.stages[stageIndex];
+            if (stage.recordStageClearProgress && stage.minimumCompletionSeconds < 1)
+            {
+                errors.Add(
+                    $"Stage '{stage.stageNumber}-{stage.stageLevel}' records clear progress but has no server completion duration.");
+            }
+        }
 
         for (int index = 0; index < document.shopBoxes.Count; index++)
         {
@@ -567,6 +669,105 @@ public static class BackendContentExporter
 
         ValidateRewardReferences(document, errors);
         return errors;
+    }
+
+    static void ValidateNewPlayerBaseline(BackendContentExportDocument document, List<string> errors)
+    {
+        NewPlayerBaselineExport baseline = document.newPlayerBaseline;
+        if (baseline == null)
+        {
+            errors.Add("NewPlayerBaselineV1 is missing.");
+            return;
+        }
+
+        if (baseline.version != NewPlayerBaselineV1.Version
+            || !string.Equals(baseline.displayName, NewPlayerBaselineV1.DefaultDisplayName, StringComparison.Ordinal)
+            || !string.Equals(
+                baseline.equippedProfileIconId,
+                NewPlayerBaselineV1.DefaultEquippedProfileIconId,
+                StringComparison.Ordinal)
+            || baseline.tutorialComplete != NewPlayerBaselineV1.InitialTutorialComplete
+            || baseline.initialGold != NewPlayerBaselineV1.InitialGold
+            || baseline.initialGem != NewPlayerBaselineV1.InitialGem
+            || !string.Equals(
+                baseline.defaultSelectedHeroId,
+                NewPlayerBaselineV1.DefaultSelectedHeroId,
+                StringComparison.Ordinal)
+            || baseline.defaultHeroLevel != NewPlayerBaselineV1.DefaultHeroLevel
+            || baseline.minimumSkillLevel != NewPlayerBaselineV1.MinimumSkillLevel
+            || baseline.stageProgressStartsEmpty != NewPlayerBaselineV1.InitialStageProgressIsEmpty
+            || baseline.initialRuneInstanceCount != NewPlayerBaselineV1.InitialRuneInstanceCount
+            || baseline.defaultBoxLevel != NewPlayerBaselineV1.InitialBoxLevel
+            || !string.Equals(
+                baseline.defaultBoxSkinId,
+                NewPlayerBaselineV1.DefaultBoxSkinId,
+                StringComparison.Ordinal))
+        {
+            errors.Add("NewPlayerBaselineV1 must exactly match the runtime contract. Create a new baseline version for a changed starting experience.");
+        }
+
+        bool hasDefaultHero = false;
+        for (int index = 0; index < document.heroes.Count; index++)
+        {
+            if (string.Equals(
+                    document.heroes[index].heroId,
+                    baseline.defaultSelectedHeroId,
+                    StringComparison.Ordinal))
+            {
+                hasDefaultHero = true;
+                break;
+            }
+        }
+
+        if (!hasDefaultHero)
+        {
+            errors.Add($"NewPlayerBaselineV1 references missing hero '{baseline.defaultSelectedHeroId}'.");
+        }
+
+        if (baseline.defaultHeroLevel > document.heroProgression.maxLevel)
+        {
+            errors.Add("NewPlayerBaselineV1 defaultHeroLevel exceeds hero progression maxLevel.");
+        }
+
+        for (int index = 0; index < document.skills.Count; index++)
+        {
+            SkillContentExport skill = document.skills[index];
+            if (skill.maxLevel < baseline.minimumSkillLevel)
+            {
+                errors.Add($"NewPlayerBaselineV1 minimumSkillLevel exceeds skill {skill.skillId} maxLevel.");
+            }
+        }
+
+        BoxSkinContentExport defaultBoxSkin = null;
+        for (int index = 0; index < document.boxSkins.Count; index++)
+        {
+            BoxSkinContentExport skin = document.boxSkins[index];
+            if (skin.isDefaultSkin)
+            {
+                if (defaultBoxSkin != null)
+                {
+                    errors.Add("Box content must contain exactly one default skin.");
+                    break;
+                }
+
+                defaultBoxSkin = skin;
+            }
+        }
+
+        if (defaultBoxSkin == null)
+        {
+            errors.Add("Box content has no default skin.");
+        }
+        else if (!string.Equals(defaultBoxSkin.skinId, baseline.defaultBoxSkinId, StringComparison.Ordinal))
+        {
+            errors.Add("NewPlayerBaselineV1 defaultBoxSkinId must reference the default Box skin.");
+        }
+
+        if (baseline.defaultBoxLevel < document.boxProgression.minLevel
+            || baseline.defaultBoxLevel > document.boxProgression.maxLevel)
+        {
+            errors.Add("NewPlayerBaselineV1 defaultBoxLevel is outside Box progression bounds.");
+        }
     }
 
     static void ValidateRewardReferences(BackendContentExportDocument document, List<string> errors)
@@ -598,6 +799,15 @@ public static class BackendContentExporter
         {
             StageRewardBoxContentExport box = document.stageRewardBoxes[boxIndex];
             ValidateRewardStackReferences(box.rewards, rewardItemIds, $"stage reward {box.stageNumber}-{box.stageLevel}-{box.boxIndex}", errors);
+        }
+
+        for (int stageIndex = 0; stageIndex < document.stages.Count; stageIndex++)
+        {
+            StageContentExport stage = document.stages[stageIndex];
+            string source = $"stage result {stage.stageNumber}-{stage.stageLevel}";
+            ValidateRewardStackReferences(stage.perfectClearRewards, rewardItemIds, $"{source} perfect clear", errors);
+            ValidateRewardStackReferences(stage.clearRewards, rewardItemIds, $"{source} clear", errors);
+            ValidateRewardStackReferences(stage.giveUpRewards, rewardItemIds, $"{source} give up", errors);
         }
 
         for (int dealIndex = 0; dealIndex < document.dailyDeals.Count; dealIndex++)
@@ -645,6 +855,34 @@ public static class BackendContentExporter
         }
     }
 
+    static void ValidateUniqueStageIds(List<StageContentExport> stages, List<string> errors)
+    {
+        HashSet<string> ids = new(StringComparer.Ordinal);
+        for (int index = 0; index < stages.Count; index++)
+        {
+            StageContentExport stage = stages[index];
+            string id = $"{stage.stageNumber}-{stage.stageLevel}";
+            if (!ids.Add(id))
+            {
+                errors.Add($"Duplicate stage identity: '{id}'.");
+            }
+        }
+    }
+
+    static void ValidateUniqueStageRewardBoxIds(List<StageRewardBoxContentExport> boxes, List<string> errors)
+    {
+        HashSet<string> ids = new(StringComparer.Ordinal);
+        for (int index = 0; index < boxes.Count; index++)
+        {
+            StageRewardBoxContentExport box = boxes[index];
+            string id = $"{box.stageNumber}-{box.stageLevel}-{box.boxIndex}";
+            if (!ids.Add(id))
+            {
+                errors.Add($"Duplicate stage reward box identity: '{id}'.");
+            }
+        }
+    }
+
     static int CompareStageRewardBoxes(StageRewardBoxContentExport left, StageRewardBoxContentExport right)
     {
         int stageComparison = left.stageNumber.CompareTo(right.stageNumber);
@@ -677,8 +915,14 @@ public sealed class BackendContentExportDocument
     public int schemaVersion;
     public string releaseId;
     public string contentVersion;
+    public string heroContentVersion;
+    public string skillContentVersion;
+    public string stageContentVersion;
+    public string boxContentVersion;
+    public NewPlayerBaselineExport newPlayerBaseline;
     public HeroProgressionExport heroProgression;
     public BoxProgressionContentExport boxProgression;
+    public List<BoxSkinContentExport> boxSkins = new();
     public List<HeroContentExport> heroes = new();
     public List<RuneContentExport> runes = new();
     public List<SkillContentExport> skills = new();
@@ -687,6 +931,34 @@ public sealed class BackendContentExportDocument
     public List<StageRewardBoxContentExport> stageRewardBoxes = new();
     public List<StageContentExport> stages = new();
     public List<DailyDealContentExport> dailyDeals = new();
+}
+
+[Serializable]
+public sealed class HeroContentVersionExport
+{
+    public HeroProgressionExport heroProgression;
+    public List<HeroContentExport> heroes = new();
+}
+
+[Serializable]
+public sealed class SkillContentVersionExport
+{
+    public List<SkillContentExport> skills = new();
+}
+
+[Serializable]
+public sealed class StageContentVersionExport
+{
+    public List<RewardItemContentExport> rewardItems = new();
+    public List<StageRewardBoxContentExport> stageRewardBoxes = new();
+    public List<StageContentExport> stages = new();
+}
+
+[Serializable]
+public sealed class BoxContentVersionExport
+{
+    public BoxProgressionContentExport boxProgression;
+    public List<BoxSkinContentExport> boxSkins = new();
 }
 
 [Serializable]
@@ -787,7 +1059,13 @@ public sealed class StageContentExport
     public int stageLevel;
     public string playMode;
     public bool recordStageClearProgress;
+    public int targetWaveCount;
+    public float waveDurationSeconds;
+    public int minimumCompletionSeconds;
     public List<StageUnlockRequirementContentExport> unlockRequirements = new();
+    public List<RewardStackContentExport> perfectClearRewards = new();
+    public List<RewardStackContentExport> clearRewards = new();
+    public List<RewardStackContentExport> giveUpRewards = new();
 }
 
 [Serializable]
@@ -828,4 +1106,16 @@ public sealed class BoxLevelContentExport
     public int level;
     public int maxHealth;
     public int upgradeGoldCost;
+}
+
+[Serializable]
+public sealed class BoxSkinContentExport
+{
+    public string skinId;
+    public string unlockConditionType;
+    public int requiredStageNumber;
+    public int requiredStageLevel;
+    public int requiredBoxLevel;
+    public bool isDefaultSkin;
+    public int displayOrder;
 }

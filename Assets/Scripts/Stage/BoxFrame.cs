@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -19,6 +20,7 @@ public class BoxFrame : MonoBehaviour
    StageProgressManager stageProgressManager;
    ShopBoxManager rewardPagePresenter;
    [SerializeField] ResultRewardGrantService rewardGrantService;
+   bool remoteClaimInFlight;
 
    private void Awake()
     {
@@ -89,6 +91,18 @@ public class BoxFrame : MonoBehaviour
             return;
         }
 
+        if (RemoteEconomyCoordinator.IsStageProgressEnabledForCurrentBuild)
+        {
+            if (remoteClaimInFlight)
+            {
+                Debug.LogWarning($"[BoxFrame] A server reward-box claim is already in flight. Stage {stageNumber}-{stageLevel} Box {boxIndex}", this);
+                return;
+            }
+
+            _ = ClaimStageRewardRemotelyAsync();
+            return;
+        }
+
         if (rewardGrantService == null)
         {
             rewardGrantService = FindFirstObjectByType<ResultRewardGrantService>(FindObjectsInactive.Include);
@@ -116,6 +130,48 @@ public class BoxFrame : MonoBehaviour
 
             ShowRewardPage();
             Refresh(stageNumber, stageLevel, boxIndex, claimedProgress, rewards, stageProgressManager);
+        }
+    }
+
+    async Task ClaimStageRewardRemotelyAsync()
+    {
+        remoteClaimInFlight = true;
+        try
+        {
+            RemoteEconomyCommandResult result = await RemoteEconomyCoordinator.GetOrCreate().ClaimStageRewardAsync(
+                stageNumber,
+                stageLevel,
+                boxIndex);
+            if (!result.IsSuccess)
+            {
+                Debug.LogWarning(
+                    $"[BoxFrame] The server rejected reward-box claim. Stage {stageNumber}-{stageLevel} Box {boxIndex}, error={result.ErrorCode ?? "unknown_error"}",
+                    this);
+                return;
+            }
+
+            StageLevelProgressData refreshedStage = stageProgressManager.GetProgress(stageNumber, stageLevel);
+            StageRewardBoxProgressData claimedProgress = StageProgressManager.FindRewardBox(refreshedStage, boxIndex);
+            if (claimedProgress == null || !claimedProgress.claimed)
+            {
+                Debug.LogWarning(
+                    $"[BoxFrame] The server confirmed a reward-box claim, but the local cache did not refresh. Stage {stageNumber}-{stageLevel} Box {boxIndex}",
+                    this);
+                return;
+            }
+
+            ShowRewardPage();
+            Refresh(stageNumber, stageLevel, boxIndex, claimedProgress, rewards, stageProgressManager);
+        }
+        catch (System.Exception exception)
+        {
+            Debug.LogWarning(
+                $"[BoxFrame] The server reward-box claim failed. Stage {stageNumber}-{stageLevel} Box {boxIndex}, error={exception.Message}",
+                this);
+        }
+        finally
+        {
+            remoteClaimInFlight = false;
         }
     }
 

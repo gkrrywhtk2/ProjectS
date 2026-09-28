@@ -1,0 +1,9 @@
+{
+  "apiBaseUrl": "http://localhost:3000",
+  "cognitoDomain": "https://replace-me.auth.ap-northeast-2.amazoncognito.com",
+  "clientId": "replace-me",
+  "userPoolId": "ap-northeast-2_replace-me",
+  "region": "ap-northeast-2",
+  "redirectUri": "http://localhost:5173/auth/callback",
+  "logoutUri": "http://localhost:5173/login"
+}

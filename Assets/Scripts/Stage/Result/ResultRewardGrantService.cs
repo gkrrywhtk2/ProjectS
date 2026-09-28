@@ -10,6 +10,18 @@ public class ResultRewardGrantService : MonoBehaviour
 
     public bool CanGrant(IReadOnlyList<RewardItemStack> rewards)
     {
+        // A server-only player may only receive a reward through the command
+        // that established its source (stage settlement, reward-box claim,
+        // and later shop/daily-deal commands). Letting a presentation object
+        // mutate CurrencyManager here would recreate a local source of truth.
+        if (BackendSession.UsesServerOnlyStorage)
+        {
+            Debug.LogWarning(
+                "[ResultRewardGrantService] Local reward grant is blocked for SERVER_ONLY_V1. Use a server command.",
+                this);
+            return false;
+        }
+
         CacheReferences();
 
         if (rewards == null)

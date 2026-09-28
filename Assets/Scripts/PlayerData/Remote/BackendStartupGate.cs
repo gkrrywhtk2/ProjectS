@@ -83,12 +83,31 @@ public sealed class BackendStartupGate : MonoBehaviour
             RemoteGuestBootstrapResult result = await bootstrapService.HandshakeAsync(
                 cancellationTokenSource.Token);
             BackendSession.MarkReady(result);
-            Debug.Log(result.CacheComparison.ToLogMessage(), this);
+            Debug.Log(result.ToLogMessage(), this);
             await LoadGameplaySceneAsync();
         }
         catch (OperationCanceledException) when (cancellationTokenSource.IsCancellationRequested)
         {
             // Expected when the app is closing or this startup scene is replaced.
+        }
+        catch (RemoteServiceAccessException exception)
+        {
+            lastFailure = exception;
+            BackendSession.MarkServiceBlocked(exception.ServiceControl);
+            Debug.LogWarning(
+                $"[BackendStartup] Main entry blocked by service control: " +
+                $"{exception.ServiceControl?.access ?? "UNAVAILABLE"}.",
+                this);
+        }
+        catch (RemotePlayerApiException exception)
+            when (string.Equals(
+                exception.ErrorCode,
+                "SERVICE_CONTROL_UNAVAILABLE",
+                StringComparison.Ordinal))
+        {
+            lastFailure = exception;
+            BackendSession.MarkServiceUnavailable(exception);
+            Debug.LogWarning("[BackendStartup] Service control is unavailable. Main remains blocked.", this);
         }
         catch (Exception exception)
         {
@@ -152,7 +171,8 @@ public sealed class BackendStartupGate : MonoBehaviour
         GUI.color = previousColor;
 
         float panelWidth = Mathf.Min(620f, Screen.width - 48f);
-        float panelHeight = lastFailure == null ? 230f : 330f;
+        bool serviceBlocked = IsServiceBlockedState(BackendSession.State);
+        float panelHeight = lastFailure == null ? 230f : 360f;
         Rect panelRect = new(
             (Screen.width - panelWidth) * 0.5f,
             (Screen.height - panelHeight) * 0.5f,
@@ -167,9 +187,10 @@ public sealed class BackendStartupGate : MonoBehaviour
 
         GUIStyle titleStyle = CreateLabelStyle(34, FontStyle.Bold, Color.white);
         GUIStyle bodyStyle = CreateLabelStyle(21, FontStyle.Normal, new Color(0.83f, 0.88f, 0.95f));
+        string title = serviceBlocked ? ServiceBlockedTitle() : "게임 서버에 연결하는 중입니다";
         GUI.Label(
             new Rect(panelRect.x + 24f, panelRect.y + 42f, panelRect.width - 48f, 50f),
-            "게임 서버에 연결하는 중입니다",
+            title,
             titleStyle);
 
         if (lastFailure == null)
@@ -181,9 +202,12 @@ public sealed class BackendStartupGate : MonoBehaviour
             return;
         }
 
+        string failureMessage = serviceBlocked
+            ? ServiceBlockedMessage()
+            : "서버에 연결할 수 없습니다.\n인터넷 연결을 확인한 뒤 다시 시도해주세요.";
         GUI.Label(
             new Rect(panelRect.x + 24f, panelRect.y + 118f, panelRect.width - 48f, 70f),
-            "서버에 연결할 수 없습니다.\n인터넷 연결을 확인한 뒤 다시 시도해주세요.",
+            failureMessage,
             bodyStyle);
 
         GUIStyle buttonStyle = new(GUI.skin.button)
@@ -193,13 +217,60 @@ public sealed class BackendStartupGate : MonoBehaviour
             fontSize = 22,
             fontStyle = FontStyle.Bold
         };
+        string actionLabel = BackendSession.State == BackendSessionState.UpdateRequired
+            && !string.IsNullOrWhiteSpace(BackendSession.ServiceControl?.storeUrl)
+            ? "업데이트 페이지 열기"
+            : "다시 시도";
         if (GUI.Button(
                 new Rect(panelRect.x + (panelRect.width - 200f) * 0.5f, panelRect.y + 235f, 200f, 52f),
-                "다시 시도",
+                actionLabel,
                 buttonStyle))
         {
-            RetryHandshake();
+            if (actionLabel == "업데이트 페이지 열기")
+            {
+                Application.OpenURL(BackendSession.ServiceControl.storeUrl);
+            }
+            else
+            {
+                RetryHandshake();
+            }
         }
+    }
+
+    static bool IsServiceBlockedState(BackendSessionState sessionState)
+    {
+        return sessionState == BackendSessionState.UpdateRequired
+            || sessionState == BackendSessionState.Maintenance
+            || sessionState == BackendSessionState.ReadOnly
+            || sessionState == BackendSessionState.ServiceUnavailable;
+    }
+
+    static string ServiceBlockedTitle()
+    {
+        return BackendSession.State switch
+        {
+            BackendSessionState.UpdateRequired => "업데이트가 필요합니다",
+            BackendSessionState.ReadOnly => "현재 읽기 전용 상태입니다",
+            BackendSessionState.Maintenance => "서버 점검 중입니다",
+            _ => "서버 상태를 확인할 수 없습니다"
+        };
+    }
+
+    static string ServiceBlockedMessage()
+    {
+        string configuredMessage = BackendSession.ServiceControl?.message?.ko;
+        if (!string.IsNullOrWhiteSpace(configuredMessage))
+        {
+            return configuredMessage;
+        }
+
+        return BackendSession.State switch
+        {
+            BackendSessionState.UpdateRequired => "최신 버전으로 업데이트한 뒤 다시 실행해주세요.",
+            BackendSessionState.ReadOnly => "현재 게임에 입장할 수 없습니다. 잠시 후 다시 시도해주세요.",
+            BackendSessionState.Maintenance => "점검이 끝난 뒤 다시 시도해주세요.",
+            _ => "안전을 위해 게임 진입을 중단했습니다. 잠시 후 다시 시도해주세요."
+        };
     }
 
     GUIStyle CreateLabelStyle(int fontSize, FontStyle fontStyle, Color color)

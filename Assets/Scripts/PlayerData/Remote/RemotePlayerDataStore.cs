@@ -33,6 +33,7 @@ public interface IRemoteEconomyDataStore
         CancellationToken cancellationToken = default);
     Task<RemoteEconomyCommandResponse> ExecuteEconomyCommandAsync(
         PendingRemoteEconomyCommand command,
+        int clientAttempt,
         CancellationToken cancellationToken = default);
 }
 
@@ -46,11 +47,13 @@ public sealed class RemotePlayerApiException : Exception
     public long StatusCode { get; }
     public string ErrorCode { get; }
     public string ResponseBody { get; }
+    public RemoteServiceControl ServiceControl { get; }
 
     public RemotePlayerApiException(
         long statusCode,
         string errorCode,
         string responseBody,
+        RemoteServiceControl serviceControl = null,
         Exception innerException = null)
         : base(
             string.IsNullOrWhiteSpace(errorCode)
@@ -61,6 +64,7 @@ public sealed class RemotePlayerApiException : Exception
         StatusCode = statusCode;
         ErrorCode = errorCode;
         ResponseBody = responseBody;
+        ServiceControl = serviceControl;
     }
 }
 
@@ -74,6 +78,7 @@ public sealed class RemotePlayerDataStore : IRemotePlayerDataStore, IRemoteEcono
     readonly Uri apiEndpoint;
     readonly IAwsGuestCredentialProvider credentialProvider;
     readonly IDisposable ownedCredentialProvider;
+    readonly IReadOnlyDictionary<string, string> clientHeaders;
 
     public RemotePlayerDataStore(ProjectSBackendSettings settings)
         : this(settings, new CognitoGuestCredentialProvider(settings), true)
@@ -101,6 +106,9 @@ public sealed class RemotePlayerDataStore : IRemotePlayerDataStore, IRemoteEcono
         apiEndpoint = endpoint;
         this.credentialProvider = credentialProvider
             ?? throw new ArgumentNullException(nameof(credentialProvider));
+        clientHeaders = ProjectSClientPlatform.CreateRequestHeaders(
+            settings.ClientVersion,
+            settings.ClientBuild);
         ownedCredentialProvider = ownsCredentialProvider
             ? credentialProvider as IDisposable
             : null;
@@ -109,7 +117,11 @@ public sealed class RemotePlayerDataStore : IRemotePlayerDataStore, IRemoteEcono
     public Task<RemotePlayerBootstrapResponse> LoadBootstrapAsync(
         CancellationToken cancellationToken = default)
     {
-        return SendAsync<RemotePlayerBootstrapResponse>("GET", "bootstrap", null, cancellationToken);
+        return SendAsync<RemotePlayerBootstrapResponse>(
+            "GET",
+            "bootstrap",
+            null,
+            cancellationToken);
     }
 
     public Task<RemotePlayerProfileResponse> LoadProfileAsync(
@@ -180,6 +192,7 @@ public sealed class RemotePlayerDataStore : IRemotePlayerDataStore, IRemoteEcono
 
     public Task<RemoteEconomyCommandResponse> ExecuteEconomyCommandAsync(
         PendingRemoteEconomyCommand command,
+        int clientAttempt,
         CancellationToken cancellationToken = default)
     {
         if (command == null)
@@ -198,8 +211,15 @@ public sealed class RemotePlayerDataStore : IRemotePlayerDataStore, IRemoteEcono
         {
             requestId = command.requestId.Trim(),
             command = command.command,
+            clientAttempt = Math.Max(1, clientAttempt),
+            contentVersion = command.contentVersion,
             expectedProfileVersion = command.expectedProfileVersion,
             expectedWalletVersion = command.expectedWalletVersion,
+            expectedHeroVersion = command.expectedHeroVersion,
+            expectedSkillVersion = command.expectedSkillVersion,
+            expectedStageVersion = command.expectedStageVersion,
+            expectedBoxVersion = command.expectedBoxVersion,
+            expectedResourceVersion = command.expectedResourceVersion,
             expectedRuneVersion = command.expectedRuneVersion,
             payload = command.payload
         };
@@ -210,9 +230,11 @@ public sealed class RemotePlayerDataStore : IRemotePlayerDataStore, IRemoteEcono
         string method,
         string relativePath,
         object body,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        IReadOnlyDictionary<string, string> additionalSignedHeaders = null)
         where TResponse : class
     {
+        additionalSignedHeaders ??= clientHeaders;
         AwsTemporaryCredentials credentials = await credentialProvider.GetCredentialsAsync(cancellationToken);
         Uri requestUri = new($"{apiEndpoint.AbsoluteUri.TrimEnd('/')}/{relativePath.TrimStart('/')}");
         string jsonBody = body == null ? string.Empty : JsonUtility.ToJson(body);
@@ -224,8 +246,9 @@ public sealed class RemotePlayerDataStore : IRemotePlayerDataStore, IRemoteEcono
             "execute-api",
             credentials,
             payload,
-            DateTime.UtcNow);
-        IReadOnlyDictionary<string, string> headers = new Dictionary<string, string>
+            DateTime.UtcNow,
+            additionalSignedHeaders);
+        Dictionary<string, string> headers = new()
         {
             ["Content-Type"] = "application/json",
             ["X-Amz-Date"] = signature.AmzDate,
@@ -233,6 +256,20 @@ public sealed class RemotePlayerDataStore : IRemotePlayerDataStore, IRemoteEcono
             ["X-Amz-Security-Token"] = signature.SessionToken,
             ["Authorization"] = signature.Authorization
         };
+        if (additionalSignedHeaders != null)
+        {
+            foreach (KeyValuePair<string, string> header in additionalSignedHeaders)
+            {
+                if (headers.ContainsKey(header.Key))
+                {
+                    throw new ArgumentException(
+                        $"The request header '{header.Key}' is already reserved.",
+                        nameof(additionalSignedHeaders));
+                }
+
+                headers.Add(header.Key, header.Value);
+            }
+        }
         ProjectSHttpResponse response;
         try
         {
@@ -249,11 +286,14 @@ public sealed class RemotePlayerDataStore : IRemotePlayerDataStore, IRemoteEcono
             RemotePlayerErrorResponse error = string.IsNullOrWhiteSpace(exception.ResponseBody)
                 ? null
                 : JsonUtility.FromJson<RemotePlayerErrorResponse>(exception.ResponseBody);
-            throw new RemotePlayerApiException(
+            RemotePlayerApiException apiException = new(
                 exception.StatusCode,
                 error?.error,
                 exception.ResponseBody,
+                error?.serviceControl,
                 exception);
+            ApplyServiceControlRejection(apiException);
+            throw apiException;
         }
         TResponse result = JsonUtility.FromJson<TResponse>(response.Body);
         if (result == null)
@@ -269,6 +309,30 @@ public sealed class RemotePlayerDataStore : IRemotePlayerDataStore, IRemoteEcono
         return string.IsNullOrWhiteSpace(requestId)
             ? Guid.NewGuid().ToString("N")
             : requestId.Trim();
+    }
+
+    static void ApplyServiceControlRejection(RemotePlayerApiException exception)
+    {
+        if (exception == null)
+        {
+            return;
+        }
+
+        if (string.Equals(
+            exception.ErrorCode,
+            "SERVICE_CONTROL_UNAVAILABLE",
+            StringComparison.Ordinal))
+        {
+            BackendSession.MarkServiceUnavailable(exception);
+            return;
+        }
+
+        if (string.Equals(exception.ErrorCode, "CLIENT_UPDATE_REQUIRED", StringComparison.Ordinal)
+            || string.Equals(exception.ErrorCode, "SERVICE_MAINTENANCE", StringComparison.Ordinal)
+            || string.Equals(exception.ErrorCode, "SERVICE_READ_ONLY", StringComparison.Ordinal))
+        {
+            BackendSession.MarkServiceBlocked(exception.ServiceControl);
+        }
     }
 
     public void Dispose()

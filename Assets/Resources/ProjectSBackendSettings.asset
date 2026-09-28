@@ -14,10 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   enableForInternalTesters: 1
   blockGameplayEntryUntilHandshakeForInternalTesters: 1
-  compareLocalJsonCache: 1
   enableUserProfileRemoteOwnershipForInternalTesters: 1
   enableWalletAndRuneRemoteOwnershipForInternalTesters: 0
+  enableHeroProgressRemoteOwnershipForInternalTesters: 0
+  enableSkillProgressRemoteOwnershipForInternalTesters: 0
+  enableStageProgressRemoteOwnershipForInternalTesters: 0
+  enableBoxProgressRemoteOwnershipForInternalTesters: 0
   region: ap-northeast-2
   identityPoolId: ap-northeast-2:2df02497-eb5d-4915-a787-70b703f97bb3
   apiEndpoint: https://f9rkt66j08.execute-api.ap-northeast-2.amazonaws.com/dev
+  clientBuild: 1
   requestTimeoutSeconds: 10

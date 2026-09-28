@@ -1,4 +1,5 @@
 using TMPro;
+using System;
 using UnityEngine;
 
 public class BoxUI : MonoBehaviour
@@ -13,6 +14,8 @@ public class BoxUI : MonoBehaviour
     [SerializeField] private CurrencyManager currencyManager;
     [SerializeField] private Color affordableCostColor = Color.white;
     [SerializeField] private Color insufficientCostColor = Color.red;
+
+    bool isRemoteCommandInFlight;
 
     private void Awake()
     {
@@ -64,7 +67,7 @@ public class BoxUI : MonoBehaviour
         RefreshCostColor(upgradeCost, isMaxLevel);
     }
 
-    public void OnClickLevelUp()
+    public async void OnClickLevelUp()
     {
         CacheReferences();
 
@@ -78,6 +81,43 @@ public class BoxUI : MonoBehaviour
         {
             ToastMessage.Instance?.ShowNotEnoughCurrency();
             Refresh();
+            return;
+        }
+
+        if (RemoteEconomyCoordinator.IsBoxProgressEnabledForCurrentBuild)
+        {
+            if (isRemoteCommandInFlight)
+            {
+                return;
+            }
+
+            isRemoteCommandInFlight = true;
+            try
+            {
+                RemoteEconomyCommandResult result = await RemoteEconomyCoordinator.GetOrCreate()
+                    .UpgradeBoxAsync();
+                if (!result.IsSuccess)
+                {
+                    if (string.Equals(result.ErrorCode, "INSUFFICIENT_GOLD", StringComparison.Ordinal))
+                    {
+                        ToastMessage.Instance?.ShowNotEnoughCurrency();
+                    }
+                    else
+                    {
+                        Debug.LogWarning($"[BoxUI] UpgradeBox was rejected: {result.ErrorCode}", this);
+                    }
+                }
+            }
+            catch (Exception exception)
+            {
+                Debug.LogException(exception, this);
+            }
+            finally
+            {
+                isRemoteCommandInFlight = false;
+                Refresh();
+            }
+
             return;
         }
 

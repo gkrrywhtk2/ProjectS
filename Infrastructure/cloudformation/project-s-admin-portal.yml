@@ -1,0 +1,537 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: ProjectS administrator identity, HTTP API, and private CloudFront-hosted SPA.
+
+Parameters:
+  EnvironmentName:
+    Type: String
+    Default: dev
+    AllowedPattern: '^[a-z0-9-]{2,16}$'
+  AdminApiCodeBucket:
+    Type: String
+    MinLength: 3
+    Description: Private S3 bucket containing the packaged Admin API zip.
+  AdminApiCodeKey:
+    Type: String
+    MinLength: 1
+    Description: S3 object key for admin-api.zip.
+  AdminWebAclArn:
+    Type: String
+    AllowedPattern: '^arn:[^:]+:wafv2:us-east-1:[0-9]{12}:global/webacl/.+$'
+    Description: CLOUDFRONT-scope WebACL ARN from project-s-admin-edge.yml in us-east-1.
+  PlayerStateTableName:
+    Type: String
+  PlayerStateTableArn:
+    Type: String
+  ServiceControlTableName:
+    Type: String
+  ServiceControlTableArn:
+    Type: String
+  UserDirectoryTableName:
+    Type: String
+  UserDirectoryTableArn:
+    Type: String
+  AdminAuditTableName:
+    Type: String
+  AdminAuditTableArn:
+    Type: String
+
+Resources:
+  AdminUserPool:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UserPoolName: !Sub project-s-${EnvironmentName}-admin
+      UsernameAttributes:
+        - email
+      AutoVerifiedAttributes:
+        - email
+      MfaConfiguration: 'ON'
+      EnabledMfas:
+        - SOFTWARE_TOKEN_MFA
+      AdminCreateUserConfig:
+        AllowAdminCreateUserOnly: true
+      AccountRecoverySetting:
+        RecoveryMechanisms:
+          - Name: verified_email
+            Priority: 1
+      Policies:
+        PasswordPolicy:
+          MinimumLength: 14
+          RequireLowercase: true
+          RequireNumbers: true
+          RequireSymbols: true
+          RequireUppercase: true
+          TemporaryPasswordValidityDays: 1
+      UserPoolTags:
+        Project: ProjectS
+        Environment: !Ref EnvironmentName
+        ManagedBy: CloudFormation
+
+  AdminUserPoolClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      ClientName: !Sub project-s-${EnvironmentName}-admin-spa
+      UserPoolId: !Ref AdminUserPool
+      GenerateSecret: false
+      AllowedOAuthFlowsUserPoolClient: true
+      AllowedOAuthFlows:
+        - code
+      AllowedOAuthScopes:
+        - openid
+        - email
+        - profile
+      SupportedIdentityProviders:
+        - COGNITO
+      CallbackURLs:
+        - !Sub https://${AdminPortalDistribution.DomainName}/auth/callback
+      LogoutURLs:
+        - !Sub https://${AdminPortalDistribution.DomainName}/login
+      AccessTokenValidity: 60
+      IdTokenValidity: 60
+      RefreshTokenValidity: 8
+      TokenValidityUnits:
+        AccessToken: minutes
+        IdToken: minutes
+        RefreshToken: hours
+      EnableTokenRevocation: true
+      PreventUserExistenceErrors: ENABLED
+
+  AdminUserPoolDomain:
+    Type: AWS::Cognito::UserPoolDomain
+    Properties:
+      Domain: !Sub project-s-${EnvironmentName}-admin-${AWS::AccountId}-${AWS::Region}
+      UserPoolId: !Ref AdminUserPool
+
+  ViewerGroup:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties:
+      GroupName: viewer
+      Precedence: 30
+      UserPoolId: !Ref AdminUserPool
+  OperatorGroup:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties:
+      GroupName: operator
+      Precedence: 20
+      UserPoolId: !Ref AdminUserPool
+  AdminGroup:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties:
+      GroupName: admin
+      Precedence: 10
+      UserPoolId: !Ref AdminUserPool
+
+  AdminPortalBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      VersioningConfiguration:
+        Status: Enabled
+      Tags:
+        - Key: Project
+          Value: ProjectS
+        - Key: Environment
+          Value: !Ref EnvironmentName
+        - Key: ManagedBy
+          Value: CloudFormation
+
+  AdminPortalOriginAccessControl:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub project-s-${EnvironmentName}-admin-portal
+        Description: Signed access to the private ProjectS admin portal bucket.
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  AdminPortalResponseHeaders:
+    Type: AWS::CloudFront::ResponseHeadersPolicy
+    Properties:
+      ResponseHeadersPolicyConfig:
+        Name: !Sub project-s-${EnvironmentName}-admin-security-headers
+        SecurityHeadersConfig:
+          ContentSecurityPolicy:
+            ContentSecurityPolicy: !Sub >-
+              default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:;
+              font-src 'self'; connect-src 'self' https://cognito-idp.${AWS::Region}.${AWS::URLSuffix}
+              https://${AdminUserPoolDomain}.auth.${AWS::Region}.amazoncognito.com
+              https://*.execute-api.${AWS::Region}.${AWS::URLSuffix};
+              object-src 'none'; base-uri 'self'; frame-ancestors 'none'
+            Override: true
+          ContentTypeOptions:
+            Override: true
+          FrameOptions:
+            FrameOption: DENY
+            Override: true
+          ReferrerPolicy:
+            ReferrerPolicy: same-origin
+            Override: true
+          StrictTransportSecurity:
+            AccessControlMaxAgeSec: 63072000
+            IncludeSubdomains: true
+            Preload: true
+            Override: true
+          XSSProtection:
+            Protection: true
+            ModeBlock: true
+            Override: true
+        CustomHeadersConfig:
+          Items:
+            - Header: Permissions-Policy
+              Value: camera=(), microphone=(), geolocation=(), payment=()
+              Override: true
+
+  AdminPortalDistribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        Comment: !Sub ProjectS ${EnvironmentName} admin portal
+        DefaultRootObject: index.html
+        HttpVersion: http2and3
+        IPV6Enabled: true
+        PriceClass: PriceClass_200
+        WebACLId: !Ref AdminWebAclArn
+        Origins:
+          - Id: AdminPortalS3Origin
+            DomainName: !GetAtt AdminPortalBucket.RegionalDomainName
+            OriginAccessControlId: !Ref AdminPortalOriginAccessControl
+            S3OriginConfig:
+              OriginAccessIdentity: ''
+        DefaultCacheBehavior:
+          TargetOriginId: AdminPortalS3Origin
+          ViewerProtocolPolicy: redirect-to-https
+          AllowedMethods:
+            - GET
+            - HEAD
+            - OPTIONS
+          CachedMethods:
+            - GET
+            - HEAD
+            - OPTIONS
+          CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+          Compress: true
+          ResponseHeadersPolicyId: !Ref AdminPortalResponseHeaders
+        CacheBehaviors:
+          - PathPattern: runtime-config.json
+            TargetOriginId: AdminPortalS3Origin
+            ViewerProtocolPolicy: redirect-to-https
+            AllowedMethods:
+              - GET
+              - HEAD
+              - OPTIONS
+            CachedMethods:
+              - GET
+              - HEAD
+              - OPTIONS
+            CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad
+            Compress: true
+            ResponseHeadersPolicyId: !Ref AdminPortalResponseHeaders
+        CustomErrorResponses:
+          - ErrorCode: 403
+            ResponseCode: 200
+            ResponsePagePath: /index.html
+            ErrorCachingMinTTL: 0
+          - ErrorCode: 404
+            ResponseCode: 200
+            ResponsePagePath: /index.html
+            ErrorCachingMinTTL: 0
+      Tags:
+        - Key: Project
+          Value: ProjectS
+        - Key: Environment
+          Value: !Ref EnvironmentName
+        - Key: ManagedBy
+          Value: CloudFormation
+
+  AdminPortalBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref AdminPortalBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: AllowCloudFrontServicePrincipalReadOnly
+            Effect: Allow
+            Principal:
+              Service: cloudfront.amazonaws.com
+            Action: s3:GetObject
+            Resource: !Sub ${AdminPortalBucket.Arn}/*
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${AdminPortalDistribution}
+
+  AdminApiFunctionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub project-s-${EnvironmentName}-admin-api-function
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: project-s-admin-api-data
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Sid: ReadPlayerStateOnly
+                Effect: Allow
+                Action:
+                  - dynamodb:GetItem
+                  - dynamodb:BatchGetItem
+                  - dynamodb:Query
+                Resource: !Ref PlayerStateTableArn
+              - Sid: ReadUserDirectoryOnly
+                Effect: Allow
+                Action:
+                  - dynamodb:GetItem
+                  - dynamodb:Query
+                Resource:
+                  - !Ref UserDirectoryTableArn
+                  - !Sub ${UserDirectoryTableArn}/index/*
+              - Sid: ManageServiceControl
+                Effect: Allow
+                Action:
+                  - dynamodb:GetItem
+                  - dynamodb:PutItem
+                  - dynamodb:UpdateItem
+                  - dynamodb:TransactWriteItems
+                Resource: !Ref ServiceControlTableArn
+              - Sid: ManageAdminAudit
+                Effect: Allow
+                Action:
+                  - dynamodb:GetItem
+                  - dynamodb:PutItem
+                  - dynamodb:Query
+                  - dynamodb:TransactWriteItems
+                Resource:
+                  - !Ref AdminAuditTableArn
+                  - !Sub ${AdminAuditTableArn}/index/*
+              - Sid: WriteLogs
+                Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !Sub arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/project-s-${EnvironmentName}-admin-api:*
+
+  AdminApiFunction:
+    Type: AWS::Lambda::Function
+    DependsOn:
+      - AdminApiLogGroup
+    Properties:
+      FunctionName: !Sub project-s-${EnvironmentName}-admin-api
+      Runtime: python3.12
+      Architectures:
+        - arm64
+      Handler: handler.lambda_handler
+      MemorySize: 256
+      Timeout: 15
+      Role: !GetAtt AdminApiFunctionRole.Arn
+      Code:
+        S3Bucket: !Ref AdminApiCodeBucket
+        S3Key: !Ref AdminApiCodeKey
+      Environment:
+        Variables:
+          PLAYER_STATE_TABLE_NAME: !Ref PlayerStateTableName
+          SERVICE_CONTROL_TABLE_NAME: !Ref ServiceControlTableName
+          USER_DIRECTORY_TABLE_NAME: !Ref UserDirectoryTableName
+          ADMIN_AUDIT_TABLE_NAME: !Ref AdminAuditTableName
+      Tags:
+        - Key: Project
+          Value: ProjectS
+        - Key: Environment
+          Value: !Ref EnvironmentName
+        - Key: ManagedBy
+          Value: CloudFormation
+
+  AdminApiLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/project-s-${EnvironmentName}-admin-api
+      RetentionInDays: 30
+
+  AdminHttpApi:
+    Type: AWS::ApiGatewayV2::Api
+    Properties:
+      Name: !Sub project-s-${EnvironmentName}-admin-api
+      ProtocolType: HTTP
+      CorsConfiguration:
+        AllowCredentials: false
+        AllowHeaders:
+          - Authorization
+          - Content-Type
+        AllowMethods:
+          - GET
+          - PUT
+          - OPTIONS
+        AllowOrigins:
+          - !Sub https://${AdminPortalDistribution.DomainName}
+        MaxAge: 300
+
+  AdminJwtAuthorizer:
+    Type: AWS::ApiGatewayV2::Authorizer
+    Properties:
+      ApiId: !Ref AdminHttpApi
+      AuthorizerType: JWT
+      IdentitySource:
+        - $request.header.Authorization
+      Name: !Sub project-s-${EnvironmentName}-admin-jwt
+      JwtConfiguration:
+        Audience:
+          - !Ref AdminUserPoolClient
+        Issuer: !Sub https://cognito-idp.${AWS::Region}.${AWS::URLSuffix}/${AdminUserPool}
+
+  AdminApiIntegration:
+    Type: AWS::ApiGatewayV2::Integration
+    Properties:
+      ApiId: !Ref AdminHttpApi
+      IntegrationType: AWS_PROXY
+      IntegrationUri: !GetAtt AdminApiFunction.Arn
+      PayloadFormatVersion: '2.0'
+      TimeoutInMillis: 15000
+
+  AdminApiRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref AdminHttpApi
+      RouteKey: ANY /v1/{proxy+}
+      AuthorizationType: JWT
+      AuthorizerId: !Ref AdminJwtAuthorizer
+      Target: !Sub integrations/${AdminApiIntegration}
+
+  AdminApiOptionsRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref AdminHttpApi
+      RouteKey: OPTIONS /v1/{proxy+}
+      AuthorizationType: NONE
+      Target: !Sub integrations/${AdminApiIntegration}
+
+  AdminApiStage:
+    Type: AWS::ApiGatewayV2::Stage
+    Properties:
+      ApiId: !Ref AdminHttpApi
+      StageName: $default
+      AutoDeploy: true
+      AccessLogSettings:
+        DestinationArn: !GetAtt AdminApiAccessLogGroup.Arn
+        Format: >-
+          {"requestId":"$context.requestId","routeKey":"$context.routeKey","status":"$context.status","responseLength":"$context.responseLength","integrationError":"$context.integrationErrorMessage"}
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 50
+        ThrottlingRateLimit: 25
+
+  AdminApiAccessLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/apigateway/project-s-${EnvironmentName}-admin-api
+      RetentionInDays: 30
+
+  AdminApiPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref AdminApiFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${AdminHttpApi}/*/*
+
+  AdminAlarmTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: !Sub project-s-${EnvironmentName}-admin-alerts
+
+  AdminLambdaErrorAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub project-s-${EnvironmentName}-admin-lambda-errors
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref AdminApiFunction
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - !Ref AdminAlarmTopic
+
+  AdminApi5xxAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub project-s-${EnvironmentName}-admin-api-5xx
+      Namespace: AWS/ApiGateway
+      MetricName: 5xx
+      Dimensions:
+        - Name: ApiId
+          Value: !Ref AdminHttpApi
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - !Ref AdminAlarmTopic
+
+  AdminApiThrottledMetric:
+    Type: AWS::Logs::MetricFilter
+    Properties:
+      LogGroupName: !Ref AdminApiAccessLogGroup
+      FilterPattern: '{ $.status = 429 }'
+      MetricTransformations:
+        - MetricNamespace: ProjectS/AdminApi
+          MetricName: ThrottledRequests
+          MetricValue: '1'
+          DefaultValue: 0
+
+  AdminApiThrottledAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub project-s-${EnvironmentName}-admin-api-throttled
+      Namespace: ProjectS/AdminApi
+      MetricName: ThrottledRequests
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 5
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - !Ref AdminAlarmTopic
+
+Outputs:
+  AdminApiBaseUrl:
+    Value: !GetAtt AdminHttpApi.ApiEndpoint
+  AdminPortalUrl:
+    Value: !Sub https://${AdminPortalDistribution.DomainName}
+  AdminPortalBucketName:
+    Value: !Ref AdminPortalBucket
+  AdminPortalDistributionId:
+    Value: !Ref AdminPortalDistribution
+  AdminUserPoolId:
+    Value: !Ref AdminUserPool
+  AdminUserPoolClientId:
+    Value: !Ref AdminUserPoolClient
+  AdminHostedUiDomain:
+    Value: !Sub https://${AdminUserPoolDomain}.auth.${AWS::Region}.amazoncognito.com
+  AdminAlarmTopicArn:
+    Value: !Ref AdminAlarmTopic

@@ -4,9 +4,8 @@ using System.Threading.Tasks;
 using UnityEngine;
 
 /// <summary>
-/// Retains the non-blocking comparison harness for internal diagnostics. When
-/// the entry gate is enabled, BackendStartupGate owns the one required handshake
-/// and this component deliberately does not create a second request.
+/// Retains a non-blocking server-bootstrap diagnostic for internal testers. It
+/// never scans or compares local gameplay JSON.
 /// </summary>
 public sealed class InternalTesterRemoteBootstrapper : MonoBehaviour
 {
@@ -16,9 +15,9 @@ public sealed class InternalTesterRemoteBootstrapper : MonoBehaviour
     RemoteGuestBootstrapService bootstrapService;
     bool isRunning;
 
-    public RemoteBootstrapCacheComparison LastComparison { get; private set; }
+    public RemoteBootstrapServerStateValidation LastValidation { get; private set; }
     public string LastFailureMessage { get; private set; }
-    public event Action<RemoteBootstrapCacheComparison> BootstrapCompared;
+    public event Action<RemoteBootstrapServerStateValidation> BootstrapValidated;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void CreateForInternalTesters()
@@ -74,9 +73,9 @@ public sealed class InternalTesterRemoteBootstrapper : MonoBehaviour
         {
             bootstrapService ??= new RemoteGuestBootstrapService(settings);
             RemoteGuestBootstrapResult result = await bootstrapService.HandshakeAsync(cancellationTokenSource.Token);
-            LastComparison = result.CacheComparison;
-            Debug.Log(LastComparison.ToLogMessage(), this);
-            BootstrapCompared?.Invoke(LastComparison);
+            LastValidation = result.ServerStateValidation;
+            Debug.Log(result.ToLogMessage(), this);
+            BootstrapValidated?.Invoke(LastValidation);
         }
         catch (OperationCanceledException)
         {
@@ -86,7 +85,7 @@ public sealed class InternalTesterRemoteBootstrapper : MonoBehaviour
         {
             LastFailureMessage = exception.Message;
             Debug.LogWarning(
-                "[RemoteBootstrap] Guest bootstrap failed. Local JSON cache remains active. " +
+                "[RemoteBootstrap] Guest bootstrap failed. " +
                 exception.Message,
                 this);
         }

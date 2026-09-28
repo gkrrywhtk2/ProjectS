@@ -1,0 +1,134 @@
+import { z } from "zod";
+
+export const ServiceModeSchema = z.enum([
+  "OPEN",
+  "UPDATE_REQUIRED",
+  "SOFT_MAINTENANCE",
+  "HARD_MAINTENANCE",
+  "READ_ONLY",
+]);
+
+export type ServiceMode = z.infer<typeof ServiceModeSchema>;
+
+const BuildPolicySchema = z.object({
+  minimumVersion: z.string(),
+  minimumBuild: z.number().int().nonnegative(),
+  storeUrl: z.string(),
+});
+
+export const ServiceControlSchema = z.object({
+  version: z.number().int().positive(),
+  mode: ServiceModeSchema,
+  message: z.object({ ko: z.string(), en: z.string() }),
+  retryAfterSeconds: z.number().int(),
+  minimumClientBuilds: z.object({
+    iOS: BuildPolicySchema,
+    Android: BuildPolicySchema,
+    macOS: BuildPolicySchema,
+  }),
+  settlementGraceEndsAt: z.number().int().nullable(),
+  updatedAt: z.number().int(),
+  updatedBy: z.string().optional(),
+  reason: z.string().optional(),
+});
+
+export const PermissionsSchema = z.object({
+  role: z.enum(["viewer", "operator", "admin"]),
+  canRead: z.boolean(),
+  canChangeServiceControl: z.boolean(),
+  allowedServiceControlModes: z.array(ServiceModeSchema),
+});
+
+export const PlayerListItemSchema = z.object({
+  playerId: z.string().uuid(),
+  displayName: z.string(),
+  accountStatus: z.string(),
+  storageMode: z.string().nullish(),
+  createdAt: z.number().int().nullish(),
+  lastLoginAt: z.number().int().nullish(),
+  lastLoginPlatform: z.string().nullish(),
+  lastClientVersion: z.string().nullish(),
+  lastClientBuild: z.number().int().nullish(),
+});
+
+export const UserListSchema = z.object({
+  items: z.array(PlayerListItemSchema),
+  nextCursor: z.string().nullable(),
+  indexedPlayerCount: z.number().int().nonnegative(),
+});
+
+export const DashboardSchema = z.object({
+  serviceControl: ServiceControlSchema,
+  indexedPlayerCount: z.number().int().nonnegative(),
+  recentPlayers: z.array(PlayerListItemSchema),
+});
+
+export const ServiceControlResponseSchema = z.object({
+  serviceControl: ServiceControlSchema,
+  permissions: PermissionsSchema.optional(),
+  replayed: z.boolean().optional(),
+});
+
+export const PlayerDetailSchema = z.object({
+  player: z.object({
+    playerId: z.string().uuid(),
+    displayName: z.string(),
+    accountStatus: z.string(),
+    storageMode: z.string().nullish(),
+    newPlayerBaselineVersion: z.number().int(),
+    createdAt: z.number().int().nullable(),
+    firstLogin: z.object({ platform: z.string(), at: z.number().int().nullable() }),
+    lastLogin: z.object({
+      platform: z.string(),
+      clientVersion: z.string(),
+      clientBuild: z.number().int(),
+      deviceModel: z.string(),
+      region: z.string(),
+      at: z.number().int().nullable(),
+    }),
+  }),
+  economy: z.object({
+    wallet: z.record(z.unknown()),
+    resources: z.record(z.unknown()),
+    heroes: z.record(z.unknown()),
+    skills: z.record(z.unknown()),
+    stages: z.record(z.unknown()),
+    activeStageRun: z.record(z.unknown()).nullable(),
+    box: z.record(z.unknown()),
+    runeSummary: z.record(z.unknown()),
+  }),
+});
+
+export const RunePageSchema = z.object({
+  items: z.array(z.object({
+    ownedRuneId: z.string(),
+    runeDefinitionId: z.string(),
+    location: z.string(),
+    equippedHeroId: z.string().optional(),
+    equippedSlotIndex: z.number().int().optional(),
+  })),
+  nextCursor: z.string().nullable(),
+});
+
+export const AuditPageSchema = z.object({
+  items: z.array(z.object({
+    eventId: z.string(),
+    eventType: z.string(),
+    actorSub: z.string(),
+    actorUsername: z.string(),
+    requestId: z.string(),
+    target: z.record(z.unknown()),
+    reason: z.string(),
+    before: z.record(z.unknown()),
+    after: z.record(z.unknown()),
+    createdAt: z.number().int(),
+  })),
+  nextCursor: z.string().nullable(),
+});
+
+export type ServiceControl = z.infer<typeof ServiceControlSchema>;
+export type Permissions = z.infer<typeof PermissionsSchema>;
+export type PlayerListItem = z.infer<typeof PlayerListItemSchema>;
+export type PlayerDetail = z.infer<typeof PlayerDetailSchema>;
+export type RunePage = z.infer<typeof RunePageSchema>;
+export type AuditPage = z.infer<typeof AuditPageSchema>;

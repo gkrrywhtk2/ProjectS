@@ -1,0 +1,80 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: ProjectS global CloudFront WAF for the administrator portal. Deploy in us-east-1.
+
+Parameters:
+  EnvironmentName:
+    Type: String
+    Default: dev
+    AllowedPattern: '^[a-z0-9-]{2,16}$'
+  RateLimitPerFiveMinutes:
+    Type: Number
+    Default: 300
+    MinValue: 100
+    MaxValue: 20000
+
+Resources:
+  AdminPortalWebAcl:
+    Type: AWS::WAFv2::WebACL
+    Properties:
+      Name: !Sub project-s-${EnvironmentName}-admin-portal
+      Description: IP rate limit for the ProjectS administrator portal.
+      Scope: CLOUDFRONT
+      DefaultAction:
+        Allow: {}
+      VisibilityConfig:
+        CloudWatchMetricsEnabled: true
+        MetricName: !Sub project-s-${EnvironmentName}-admin-portal
+        SampledRequestsEnabled: true
+      Rules:
+        - Name: AdminPortalIpRateLimit
+          Priority: 0
+          Action:
+            Block: {}
+          Statement:
+            RateBasedStatement:
+              AggregateKeyType: IP
+              Limit: !Ref RateLimitPerFiveMinutes
+          VisibilityConfig:
+            CloudWatchMetricsEnabled: true
+            MetricName: !Sub project-s-${EnvironmentName}-admin-rate-limit
+            SampledRequestsEnabled: true
+      Tags:
+        - Key: Project
+          Value: ProjectS
+        - Key: Environment
+          Value: !Ref EnvironmentName
+        - Key: ManagedBy
+          Value: CloudFormation
+
+  AdminEdgeAlarmTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: !Sub project-s-${EnvironmentName}-admin-edge-alerts
+
+  AdminWafBlockedAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub project-s-${EnvironmentName}-admin-waf-blocked
+      Namespace: AWS/WAFV2
+      MetricName: BlockedRequests
+      Dimensions:
+        - Name: WebACL
+          Value: !Sub project-s-${EnvironmentName}-admin-portal
+        - Name: Region
+          Value: CloudFront
+        - Name: Rule
+          Value: AdminPortalIpRateLimit
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 10
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - !Ref AdminEdgeAlarmTopic
+
+Outputs:
+  AdminWebAclArn:
+    Value: !GetAtt AdminPortalWebAcl.Arn
+  AdminEdgeAlarmTopicArn:
+    Value: !Ref AdminEdgeAlarmTopic

@@ -1,6 +1,86 @@
-# ProjectS 게스트 Profile · Wallet · Rune Command 인프라
+# ProjectS 게임 API와 관리자 Control Plane 인프라
 
-`cloudformation/project-s-dev-guest-crud.yml`은 소셜 로그인 이전에 게스트 플레이어의 서버 상태, 명시적 Profile/Wallet/Rune 이관, 첫 경제 명령을 검증하는 **dev 전용** 템플릿이다.
+`cloudformation/project-s-admin-control-plane.yml`은 게임 API와 향후 관리자 API가 공유하는
+`ServiceControl`, `UserDirectory`, `AdminAudit` 테이블을 만든다. 세 테이블은 stack 삭제나
+교체 시에도 보존되며 point-in-time recovery를 사용한다. 최초 `SERVICE_CONTROL/CURRENT`
+행은 stack 생성 후 `scripts/seed_service_control.sh`로 한 번만 생성한다. seed script는 기존
+행을 덮어쓰지 않는다.
+
+## 관리자 포털 MVP
+
+관리자 기능은 Unity 프로젝트와 분리된 루트의 `AdminPortal/`에서 관리한다.
+
+- `cloudformation/project-s-admin-control-plane.yml`: ServiceControl, UserDirectory, AdminAudit
+- `cloudformation/project-s-admin-edge.yml`: CloudFront용 global WAF rate limit. 반드시 `us-east-1` 배포
+- `cloudformation/project-s-admin-portal.yml`: Cognito User Pool/TOTP, Admin HTTP API/Lambda,
+  private S3, CloudFront OAC, 보안 헤더와 알람
+- `admin-api/src/`: PlayerState read-only projection, UserDirectory 목록, ServiceControl 변경,
+  audit/idempotency transaction
+- `scripts/backfill_user_directory.py`: 기존 state 행의 directory projection. 기본은 dry-run
+- `scripts/deploy_admin_portal.sh`: API package, 두 리전 stack, SPA build/upload/invalidation
+
+관리자 API는 `GET /v1/me`, `/v1/dashboard`, `/v1/service-control`, `/v1/users`,
+`/v1/users/{playerId}`, `/v1/users/{playerId}/runes`, `/v1/audit`와
+`PUT /v1/service-control`을 제공한다. PlayerState IAM은 `GetItem`, `BatchGetItem`, `Query`만
+허용하며 어떤 관리자 route도 유저 경제 데이터를 수정하지 않는다.
+
+operator는 OPEN, UPDATE_REQUIRED, SOFT_MAINTENANCE만 변경할 수 있다. 현재 상태가
+HARD_MAINTENANCE 또는 READ_ONLY라면 operator가 이를 해제할 수도 없고 admin이 처리해야 한다.
+모든 변경은 expectedVersion, requestId, 10자 이상 사유를 검증하고 ServiceControl, 감사 이벤트,
+멱등 ledger를 하나의 DynamoDB transaction으로 확정한다.
+
+로컬 전체 검증:
+
+```sh
+bash Infrastructure/tests/verify_admin_portal.sh
+```
+
+기존 유저 directory backfill은 먼저 dry-run 결과를 확인한 뒤에만 `--apply`한다.
+
+```sh
+python3 Infrastructure/scripts/backfill_user_directory.py \
+  --environment dev \
+  --profile easy-calendar-dev
+
+python3 Infrastructure/scripts/backfill_user_directory.py \
+  --environment dev \
+  --profile easy-calendar-dev \
+  --rate 5 \
+  --apply
+```
+
+실제 배포는 control-plane과 game stack이 먼저 배포된 뒤 실행한다. 이 명령은 WAF를
+`us-east-1`, 나머지 리소스를 기본 `ap-northeast-2`에 배포한다.
+
+```sh
+PROJECT_S_ENVIRONMENT=dev \
+PROJECT_S_AWS_PROFILE=easy-calendar-dev \
+PROJECT_S_ADMIN_ARTIFACT_BUCKET=<private-artifact-bucket> \
+bash Infrastructure/scripts/deploy_admin_portal.sh
+```
+
+배포 후 첫 계정은 UI가 아니라 AWS CLI로 만들고 정확히 하나 이상의 group에 넣는다.
+
+```sh
+aws cognito-idp admin-create-user \
+  --user-pool-id <AdminUserPoolId> \
+  --username operator@example.com \
+  --user-attributes Name=email,Value=operator@example.com Name=email_verified,Value=true \
+  --region ap-northeast-2 \
+  --profile easy-calendar-dev
+
+aws cognito-idp admin-add-user-to-group \
+  --user-pool-id <AdminUserPoolId> \
+  --username operator@example.com \
+  --group-name operator \
+  --region ap-northeast-2 \
+  --profile easy-calendar-dev
+```
+
+Hosted UI의 최초 로그인에서 임시 비밀번호 변경과 software TOTP 등록을 완료한다. 브라우저에
+관리자 계정 생성, group 변경, 비밀번호 입력 UI는 구현하지 않는다.
+
+`cloudformation/project-s-dev-guest-crud.yml`은 소셜 로그인 이전에 게스트 플레이어의 서버 기본 상태와 경제·스테이지 명령을 검증하는 **dev 전용** 템플릿이다. 명시적 migration은 `SERVER_ONLY_V1` 도입 전의 기존 테스트 계정 호환 경로로만 남아 있다.
 
 ## 현재 범위
 
@@ -10,12 +90,35 @@
 - `GET /bootstrap`, `GET /profile`
 - `POST /profile/migrations/legacy-v1`
 - `PUT /profile`
-- `GET /economy`, `POST /commands`
-- `requestId` + `expectedVersion` 기반의 DynamoDB 트랜잭션 및 재시도 응답 재사용
+- `GET /economy`, `POST /commands` (`WALLET`, `RESOURCE_STATE`, `HERO_STATE`, `RUNE_STATE`, `SKILL_STATE`, `STAGE_STATE`, `BOX_STATE`, active stage run projection)
+- `requestId` + aggregate별 expected revision 기반의 DynamoDB 트랜잭션 및 재시도 응답 재사용
+- 인증된 bootstrap의 first/last login platform과 마지막 client version/build 기록
+- 최대 5초 cache를 사용하는 `ServiceControl` 중앙 gate
 
 게스트 역할은 이 API 호출 권한만 갖고 DynamoDB를 직접 읽거나 쓸 수 없다. Unity에는 장기 AWS 키를 넣지 않고 Cognito의 단기 자격 증명으로만 요청을 서명한다.
 
+Unity는 모든 요청에 `X-ProjectS-Client-Platform`, `X-ProjectS-Client-Version`,
+`X-ProjectS-Client-Build`를 서명해 보낸다. `/bootstrap`은 이 값을 접속 metadata로 기록하고
+public `serviceControl` projection을 반환한다. header가 없거나 형식이 잘못된 클라이언트는
+minimum build 정책이 활성화된 동안 `UPDATE_REQUIRED`로 fail closed 된다. 이 값은 클라이언트
+자기 보고 값이므로 인증이나 결제 권한의 근거로 사용하지 않는다.
+
+`HARD_MAINTENANCE`, `READ_ONLY`, `SOFT_MAINTENANCE`, minimum build, `OPEN` 순서로
+접근 상태를 판정한다. SOFT grace 동안에는 `CompleteStage`, `ClaimStageReward`,
+`AbandonStageRun`만 허용한다. Unity startup은 `ALLOWED`가 아니면 `/economy`를 읽지 않고
+Main 진입을 차단하며, 실행 중 거절을 받으면 command outbox를 무한 재시도하지 않는다.
+
 `DELETE /profile`은 제거했다. 플레이어가 자신의 프로필 상태를 지우는 API는 현재 제품 요구가 아니며, 테스트 편의를 위해 공개할 이유가 없다.
+
+## 신규 guest 서버 baseline
+
+새 Cognito identity의 첫 `/bootstrap`은 `storageMode: "SERVER_ONLY_V1"` PlayerState와 Profile, Wallet, Resource, Hero, Skill, Stage, Box, Rune aggregate를 하나의 DynamoDB transaction으로 만든다. 다음 `/economy` 응답은 그 aggregate를 모두 version 1로 돌려준다.
+
+- 기본값은 서버 콘텐츠와 서버 정책에서만 계산한다. 기존 iOS/Android 기기 JSON을 읽거나 비교하거나 import하지 않는다.
+- `NewPlayerBaselineV1`은 이름 `Player`, 0 gold/gem, `hero_shuri` 보유·선택·레벨 1, 모든 스킬 레벨 1, 빈 stage/rune 상태, Box level 1·기본 스킨 `4000`만 해금을 뜻한다. PlayerState의 `newPlayerBaselineVersion: 1`로 기록한다.
+- Unity는 `/bootstrap` 뒤 `/economy`를 읽고, Profile과 여섯 경제 aggregate가 모두 있는지 검증한다. 새로 생성된 player는 V1의 Suri/skill/stage/box/rune/wallet 값까지 검증하며, 불완전하거나 다른 baseline은 startup gate가 Main 진입 전에 실패 처리한다.
+- `SERVER_ONLY_V1`은 player JSON cache를 생성·읽기·쓰기하지 않는다. `BOX_STATE`는 서버 snapshot과 command patch로만 `BoxProgressManager`에 투영된다.
+- `POST /profile/migrations/legacy-v1` 또는 legacy economy migration을 새 playerId에 보내도 `alreadyMigrated` no-op일 뿐 서버 baseline을 바꾸지 않는다.
 
 ## Legacy UserProfile 이관
 
@@ -32,7 +135,7 @@
 }
 ```
 
-- 서버 profile이 비어 있고 `profileMigrationVersion`이 없을 때만 적용한다.
+- `SERVER_ONLY_V1` 이전의 legacy server profile이 비어 있고 `profileMigrationVersion`이 없을 때만 적용한다.
 - 적용 시 상태 version을 1 증가시키고 `profileMigrationVersion: "legacy-user-profile-v1"`를 남긴다.
 - 같은 `requestId`는 저장된 최초 응답을 `replayed: true`로 재반환한다.
 - 응답을 받기 전에 앱이 종료되어도 Unity outbox가 같은 requestId로 재시도한다.
@@ -41,9 +144,9 @@
 
 `PUT /profile`은 migration이 끝난 상태에서만 허용한다. 모든 쓰기는 `expectedVersion`을 검사하며, 오래된 상태는 `409 STATE_REVISION_CONFLICT`를 돌려준다. 상태 변경과 operation ledger 기록은 한 DynamoDB transaction으로 확정된다. 다만 `legacy-wallet-v1` marker가 생긴 계정은 이 route로 닉네임을 바꾸지 못하고 `RenameProfile` command를 사용해야 한다.
 
-## Wallet/Rune 명시적 이관과 공통 Command
+## Wallet/Resource/Hero/Rune/Skill/Stage/Box 명시적 이관과 공통 Command
 
-`GET /economy`는 `PROFILE`, `WALLET`, `RUNE_STATE`, 실제 `RUNE#{ownedRuneId}`만 반환한다. 룬의 1,000-slot local JSON 배열은 서버 저장 형식이 아니다.
+`GET /economy`는 `PROFILE`, `WALLET`, `RESOURCE_STATE`, `HERO_STATE`, `RUNE_STATE`, `SKILL_STATE`, `STAGE_STATE`, active `STAGE_RUN`, 실제 `RUNE#{ownedRuneId}`를 반환한다. `RESOURCE_STATE`는 key/energy와 서버 기준 회복 시각을 갖는다. 룬의 1,000-slot local JSON 배열은 서버 저장 형식이 아니다.
 
 `POST /commands`는 다음 공통 envelope를 사용한다.
 
@@ -51,19 +154,60 @@
 {
   "requestId": "stable-command-id",
   "command": "SellRune",
+  "clientAttempt": 1,
   "expectedProfileVersion": 0,
   "expectedWalletVersion": 4,
+  "expectedHeroVersion": 2,
   "expectedRuneVersion": 9,
+  "expectedSkillVersion": 0,
+  "expectedStageVersion": 0,
+  "expectedBoxVersion": 0,
+  "expectedResourceVersion": 0,
   "payload": { "ownedRuneId": "rune-instance-id" }
 }
 ```
 
-- `MigrateLegacyWalletV1`은 gold/gem만 한 번 가져온다. key·energy는 아직 로컬 소유다.
+- `MigrateLegacyWalletV1`은 legacy 계정의 gold/gem만 한 번 가져온다. `SERVER_ONLY_V1`의 key·energy는 `RESOURCE_STATE` 서버 기본값을 사용하며 로컬 값을 이식하지 않는다.
+- `MigrateLegacyHeroProgressV1`은 Wallet 뒤, Rune 앞에 실행한다. 선택 영웅·heroId·소유·level·exp만 한 번 import하며, 현재 `Docs/BackendContent/content.v1.json`에서 export한 `contentVersion`과 server catalog가 일치해야 한다.
 - `BeginLegacyRunesMigrationV1` → `UploadLegacyRunesBatchV1`(최대 25개) → `FinalizeLegacyRunesMigrationV1`이 실제 룬 인스턴스를 이관한다. source fingerprint가 다른 중단 이관은 자동 덮어쓰지 않는다.
+- `PurchaseHero`는 gem 차감+소유권 부여, `UpgradeHero`는 gold 차감+exp 소비+level 증가, `SelectHero`는 선택 상태 변경을 각각 server transaction으로 확정한다. 가격·최대 레벨·필요 exp·등급별 gold 비용은 client가 보내지 않는다.
 - `RenameProfile`은 profile update와 gem 300 차감, `SellRune`은 inventory rune 삭제와 gold 지급, `EquipRune`/`UnequipRune`은 rune item 위치와 장착 슬롯을 하나의 DynamoDB transaction으로 갱신한다.
-- 모든 command는 operation ledger에 결과를 남긴다. Unity outbox는 응답을 잃어도 동일 requestId를 재전송하며, 성공·확정 실패 뒤 `GET /economy` snapshot만 local JSON cache에 적용한다.
+- `MigrateLegacySkillsV1`은 현재 Skill catalog 전체의 소유·level·exp만 한 번 가져온다. 그 성공 뒤 `MigrateLegacyStageProgressV1`은 clear와 상자 상태만 import하며, 과거 결과 보상이나 이미 claimed인 상자의 보상을 재지급하지 않는다.
+- `RESOURCE_STATE`는 normal/epic/dungeon key와 energy의 독립 revision이며 `/economy`와 authoritative patch에 서버 시각·다음 회복 시각·최대값을 포함한다. `SERVER_ONLY_V1`은 이 값을 local `currency.json`에서 읽거나 쓰지 않는다.
+- `StartStageRun`은 서버 Stage catalog·선행 clear·기록 가능 여부를 확인한 뒤 opaque run ID와 서버 시작/최소 완료/만료 시각을 발급한다. `CompleteStage`는 run ID와 health permille, wallet/resource/skill/stage/box revisions를 받아 서버 시각·revision을 검증하고 clear, 상자 해금, `RewardGrant` 결과와 StageClear Box 스킨 해금을 하나의 transaction으로 확정한다. 두 응답 모두 `includesActiveStageRun: true`를 보내며 Complete는 `activeStageRun: null`로 cache의 run을 확정적으로 제거한다.
+- `UpgradeBox`는 server `boxContentVersion`의 비용표만 사용해 `WALLET.gold`와 `BOX_STATE.level`을 함께 갱신하고, 만족한 BoxLevel/StageClear 스킨을 해금한다. `SelectBoxSkin`은 해금된 skin만 선택하며 둘 다 `expectedBoxVersion`과 operation ledger를 사용한다.
+- `AbandonStageRun`은 포기/홈 복귀 시 stage revision·run ID를 검증하고 active `STAGE_RUN` 삭제와 operation ledger 기록을 한 transaction으로 확정한다. 현재 포기 보상은 없으므로 stage/wallet은 바꾸지 않으며 `includesActiveStageRun: true`, `activeStageRun: null` patch만 반환한다.
+- `ClaimStageReward`는 `WALLET`, `RESOURCE_STATE`, `SKILLS`, `STAGES` revision을 함께 확인하고 공통 내부 `RewardGrant`로 Gold/Gem, key/Energe, SkillPiece 보상과 claimed 상태를 한 transaction으로 확정한다. Rune instance 생성이 필요한 보상은 별도 grant 경로 전까지 거절한다.
+- 모든 command는 operation ledger에 결과를 남긴다. Unity outbox는 응답을 잃어도 동일 requestId를 재전송한다. 성공 응답은 command가 실제로 확정한 aggregate만 담는 authoritative patch이며, 각 object에는 `includesWallet`/`includesResources` 등 명시적 presence flag가 붙는다. Unity는 JsonUtility가 생략된 object를 빈 instance로 만드는 경우에도 flag가 없는 값을 cache에 적용하지 않으며, 자동 `GET /economy`을 하지 않는다. full read는 앱 초기화, foreground 복귀, `409 STATE_REVISION_CONFLICT`, outbox 복구 직전에만 수행한다.
+- 룬 migration upload/sell/equip/unequip은 `includesRuneInstancePatch`와 `runeInstanceUpserts`/`runeInstanceRemovals` delta를 반환한다. 이 방식은 완전한 1,000-slot local inventory를 매 command 뒤 다시 전송하지 않는다.
 - 현재 Rune catalog는 24개 content ID와 sellPrice 100을 서버에서 검증하는 dev 고정값이다. 정식 콘텐츠 export가 배포되기 전에는 이 범위를 벗어난 RuneData를 허용하지 않는다.
-- hero ownership/level은 현재 rune migration snapshot으로만 검사한다. HeroProgress가 서버 소유로 이관되기 전에는 internal tester 범위 밖으로 켜지 않는다.
+- Rune migration 및 EquipRune의 영웅 소유·레벨·슬롯 해금은 client snapshot이 아니라 `HERO_STATE`를 읽는다.
+
+## Stage run 보안 경계
+
+- 서버가 시작·최소 완료·만료 시각과 active run을 소유하므로, 클라이언트는 임의 stage ID, 보상, 플레이 시간을 완료 요청에 넣을 수 없다.
+- 동일 `requestId`의 완료·상자 수령 재전송은 최초 결과를 재반환하며, stale revision 또는 동시에 같은 상자를 수령한 요청은 한 쪽만 성공한다.
+- 현재 `healthPermille`은 클라이언트 보고 값이다. run 시간과 멱등성은 반복 지급을 막는 경계일 뿐, 정식 anti-cheat를 위해서는 서버 전투 판정 또는 attestation이 추가로 필요하다.
+
+## CloudWatch 호출·재시도 관측
+
+Lambda는 모든 API 응답 시 CloudWatch Embedded Metric Format 로그를 한 줄 기록한다. 별도 쓰기 권한이나 별도 telemetry API 호출은 없다.
+
+- namespace: `ProjectS/GuestEconomy`
+- `ApiCall`, `EconomyFullSync`, `ApiFailure` dimensions: `Route`, `Method`, `StatusClass`
+- `EconomyCommand`, `EconomyCommandReplay`, `EconomyCommandRetry` dimensions: `Command`, `StatusClass`
+- metrics: `ApiCall`, `EconomyFullSync`, `EconomyCommand`, `EconomyCommandReplay`, `EconomyCommandRetry`, `ApiFailure`
+- 해당 요청과 무관한 0값 지표는 발행하지 않는다. 따라서 command/route/status 조합마다 불필요한 CloudWatch metric series가 생기지 않는다.
+- `clientAttempt > 1`인 command request는 `EconomyCommandRetry: 1`로 집계한다. 이 값은 관측 전용이며 transaction 검증이나 보상에는 사용하지 않는다.
+
+CloudWatch Metrics에서 `EconomyFullSync`와 `EconomyCommand`를 같은 기간/command dimension으로 비교하면 command 성공 뒤 불필요한 전체 read가 다시 생기는지 확인할 수 있다. Logs Insights에서는 Lambda log group에서 다음처럼 retry request를 확인한다.
+
+```text
+fields @timestamp, Route, Method, Command, StatusClass, clientAttempt, replayed
+| filter EconomyCommand = 1 and clientAttempt > 1
+| sort @timestamp desc
+| limit 100
+```
 
 ## Unity 연결 범위
 
@@ -73,9 +217,24 @@
 - 아직 로컬 전용: level, exp, highestCombatPower, unlockedProfileIconIds
 - `RemotePlayerCommandOutbox`에는 서버 확인 전인 Profile 명령 하나와 원래 requestId가 PlayerPrefs에 보관된다.
 
-기존 Profile write-through는 `Enable User Profile Remote Ownership For Internal Testers`가 켜진 Editor/Development Build에서만 동작한다. Wallet/Rune 검증은 별도 `Enable Wallet And Rune Remote Ownership For Internal Testers` flag가 켜진 경우에만 시작되며, 이 flag가 켜지면 standalone profile PUT 대신 `RenameProfile`을 사용한다. 기본값은 `false`다.
+기존 Profile write-through는 `Enable User Profile Remote Ownership For Internal Testers`가 켜진 Editor/Development Build에서만 동작한다. Wallet/Rune 검증은 별도 `Enable Wallet And Rune Remote Ownership For Internal Testers` flag가 켜진 경우에만 시작되며, 이 flag가 켜지면 standalone profile PUT 대신 `RenameProfile`을 사용한다. Hero UI command는 `Enable Hero Progress Remote Ownership For Internal Testers`를 추가로 켰을 때만 수행된다. Skill, Stage, Box도 각각의 내부 테스터 flag가 켜지고 선행 migration이 끝났을 때만 서버 소유로 전환된다. Box flag에서는 강화·스킨 선택 모두 서버 성공 전의 로컬 gold/level/skin mutation과 JSON save를 막는다. 기본값은 모두 `false`다.
 
 ## 배포 및 검증
+
+먼저 control-plane stack과 초기 행을 만든다.
+
+```sh
+aws cloudformation deploy \
+  --stack-name project-s-dev-admin-control-plane \
+  --template-file Infrastructure/cloudformation/project-s-admin-control-plane.yml \
+  --parameter-overrides EnvironmentName=dev \
+  --region ap-northeast-2 \
+  --profile easy-calendar-dev
+
+PROJECT_S_ENVIRONMENT=dev \
+PROJECT_S_AWS_PROFILE=easy-calendar-dev \
+bash Infrastructure/scripts/seed_service_control.sh
+```
 
 CloudFormation 출력값의 API endpoint와 Identity Pool ID를 Unity 환경 설정에 넣는다. 이 값들은 비밀이 아니지만, AWS 액세스 키나 Lambda 권한을 클라이언트에 넣어서는 안 된다.
 
@@ -89,28 +248,49 @@ aws cloudformation deploy \
   --template-file Infrastructure/cloudformation/project-s-dev-guest-crud.yml \
   --s3-bucket cdk-hnb659fds-assets-820697997074-ap-northeast-2 \
   --s3-prefix project-s/dev/cloudformation \
-  --parameter-overrides EnvironmentName=dev \
+  --parameter-overrides \
+      EnvironmentName=dev \
+      ServiceControlTableName=project-s-dev-service-control \
+      ServiceControlTableArn=<ServiceControlTableArn-output> \
+      UserDirectoryTableName=project-s-dev-user-directory \
+      UserDirectoryTableArn=<UserDirectoryTableArn-output> \
   --capabilities CAPABILITY_NAMED_IAM \
-  --region ap-northeast-2
+  --region ap-northeast-2 \
+  --profile easy-calendar-dev
 
 aws apigateway create-deployment \
   --rest-api-id <GuestCrudApiId output> \
   --stage-name dev \
-  --description profile-wallet-rune-command-v3 \
-  --region ap-northeast-2
+  --description box-state-command-v8 \
+  --region ap-northeast-2 \
+  --profile easy-calendar-dev
+```
+
+배포된 API의 실제 게스트 경로는 다음 재현 가능한 검증 스크립트로 확인한다.
+
+```sh
+PROJECT_S_AWS_PROFILE=easy-calendar-dev \
+bash Infrastructure/tests/verify_server_default_bootstrap.sh
+
+PROJECT_S_AWS_PROFILE=easy-calendar-dev \
+bash Infrastructure/tests/verify_box_state_commands.sh
+```
+
+이 스크립트는 매 실행마다 새 Cognito 익명 ID를 발급한다. 기존 플레이어 데이터는 읽거나 변경하지 않으며, 생성된 dev 테스트 레코드는 감사와 DynamoDB 확인을 위해 남긴다. 서버 baseline의 원자 생성, macOS → iOS → Android platform 기록, `/economy`의 완전한 기본 aggregate, 그리고 legacy profile/wallet payload가 신규 계정을 덮어쓰지 못하는지를 검증한다.
+
+배포 전 로컬 ServiceControl 정책 검증은 다음 명령으로 실행한다.
+
+```sh
+python3 Infrastructure/tests/test_service_control_policy.py
 ```
 
 배포 후 기존 게스트와 격리된 새 dev 게스트로 아래를 확인한다.
 
-1. `/bootstrap`이 `profileMigrationVersion: null`인 새 상태를 반환한다.
-2. `POST /profile/migrations/legacy-v1`이 `migrationStatus: "applied"`, 증가한 version을 반환한다.
-3. 같은 requestId 재전송은 version을 다시 올리지 않고 `replayed: true`를 반환한다.
-4. 새 requestId의 같은 migration은 `migrationStatus: "alreadyMigrated"`로 끝난다.
-5. 현재 version으로 `PUT /profile`을 수행하고, 이전 version으로 재시도하면 `409 STATE_REVISION_CONFLICT`가 나온다.
-6. `GET /economy`의 wallet/runes가 null인 새 guest에서 Wallet/Rune explicit migration을 한 번만 수행한다.
-7. 같은 migration requestId 재전송, 25개 batch 재전송, finalize 재시도에서 count와 version이 중복 증가하지 않는지 확인한다.
-8. RenameProfile의 gem 300 차감, SellRune의 inventory 삭제+gold 지급, Equip/Unequip의 위치 변경을 확인한다.
-9. 같은 ownedRuneId를 두 요청에서 동시에 Sell/Equip하여 하나만 200이고 다른 하나가 `409 STATE_REVISION_CONFLICT` 또는 `CONFLICT`인지 확인한다.
-10. Unity internal-tester flag를 마지막에만 켜고 `[RemoteEconomy] status=Migrated` 또는 `Ready` 로그와 local cache 반영을 확인한다.
+1. 첫 `/bootstrap`이 `storageMode: "SERVER_ONLY_V1"`, version 1 기본 profile, 첫 로그인 플랫폼을 반환한다.
+2. 첫 `/economy`가 Wallet/Resource/Hero/Rune/Skill/Stage/Box aggregate를 모두 version 1로 반환한다.
+3. 같은 guest의 iOS/Android bootstrap이 같은 playerId를 유지하고 first/last login platform을 올바르게 갱신한다.
+4. 임의의 legacy profile/wallet migration payload가 `alreadyMigrated` no-op으로 끝나며 기본 이름과 zero currency를 바꾸지 못한다.
+5. `UpgradeBox` 재전송은 gold를 한 번만 차감하고 같은 Box patch를 반환하며, stale `expectedBoxVersion`은 `409 STATE_REVISION_CONFLICT`로 거절된다.
+6. 마지막 `/economy`가 최초 baseline 또는 검증 command가 확정한 Box state를 계속 반환한다.
 
-Google/Apple 연동, key/energy, 뽑기·보상·스테이지, HeroProgress authority, 관리자 권한은 이 템플릿 범위에 포함하지 않는다.
+Google/Apple 연동, 상점 뽑기, 일일 특가, 관리자 권한은 이 템플릿 범위에 포함하지 않는다. key/energy 상태와 stage 보상 지급은 포함하지만, key 소비·상점 지급 같은 후속 source command는 다음 범위다. Skill 강화와 Hero EXP grant도 다음 서버 command 범위다.

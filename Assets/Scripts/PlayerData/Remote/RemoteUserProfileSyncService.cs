@@ -305,6 +305,14 @@ public sealed class RemoteUserProfileSyncService : IDisposable
             return false;
         }
 
+        if (string.Equals(exception.ErrorCode, "CLIENT_UPDATE_REQUIRED", StringComparison.Ordinal)
+            || string.Equals(exception.ErrorCode, "SERVICE_MAINTENANCE", StringComparison.Ordinal)
+            || string.Equals(exception.ErrorCode, "SERVICE_READ_ONLY", StringComparison.Ordinal)
+            || string.Equals(exception.ErrorCode, "SERVICE_CONTROL_UNAVAILABLE", StringComparison.Ordinal))
+        {
+            return false;
+        }
+
         return exception.StatusCode == 0
             || exception.StatusCode == 408
             || exception.StatusCode == 429

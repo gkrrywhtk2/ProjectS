@@ -1,195 +1,285 @@
 using System;
-using System.IO;
-using UnityEngine;
 
-public enum RemoteBootstrapCacheComparisonStatus
+public enum RemoteBootstrapServerStateStatus
 {
-    ComparisonDisabled,
-    NoLocalJsonCache,
-    NoLocalProfileCache,
-    ServerProfileUninitialized,
-    ServerProfileMigrationConflict,
-    SharedDisplayNameMatches,
-    SharedDisplayNameDiffers
+    LegacyMigrationBoundary,
+    ServerStateReady,
+    ServerStateIncomplete
 }
 
 /// <summary>
-/// Read-only inventory of the legacy JSON cache. It intentionally does not
-/// upload, replace, or mutate local files during phase-two validation.
+/// The startup gate validates only server state. It deliberately has no local
+/// JSON inspection path: a newly issued player ID must not inherit another
+/// account's device cache.
 /// </summary>
-public sealed class LocalPlayerCacheSnapshot
+public sealed class RemoteBootstrapServerStateValidation
 {
-    static readonly string[] ExpectedFileNames =
-    {
-        "currency.json",
-        "hero_progress.json",
-        "rune_inventory.json",
-        "hero_runes.json",
-        "skill_progress.json",
-        "box_progress.json",
-        "user_profile.json",
-        "stage_progress.json"
-    };
+    public RemoteBootstrapServerStateStatus Status { get; }
+    public bool IsServerOnlyStorage { get; }
+    public bool IsReady { get; }
+    public string FailureReason { get; }
 
-    public int ExistingFileCount { get; }
-    public bool HasUserProfileCache { get; }
-    public string UserName { get; }
-
-    public LocalPlayerCacheSnapshot(int existingFileCount, bool hasUserProfileCache, string userName)
-    {
-        ExistingFileCount = existingFileCount;
-        HasUserProfileCache = hasUserProfileCache;
-        UserName = userName;
-    }
-
-    public static LocalPlayerCacheSnapshot Capture()
-    {
-        string directoryPath = GetSaveDirectoryPath();
-        int existingFileCount = 0;
-        foreach (string fileName in ExpectedFileNames)
-        {
-            if (File.Exists(Path.Combine(directoryPath, fileName)))
-            {
-                existingFileCount++;
-            }
-        }
-
-        string profilePath = Path.Combine(directoryPath, "user_profile.json");
-        if (!File.Exists(profilePath))
-        {
-            return new LocalPlayerCacheSnapshot(existingFileCount, false, null);
-        }
-
-        try
-        {
-            UserProfileData profile = JsonUtility.FromJson<UserProfileData>(File.ReadAllText(profilePath));
-            string userName = profile?.userName?.Trim();
-            return new LocalPlayerCacheSnapshot(existingFileCount, true, userName);
-        }
-        catch (Exception)
-        {
-            Debug.LogWarning("[RemoteBootstrap] The local profile cache could not be read for comparison.");
-            return new LocalPlayerCacheSnapshot(existingFileCount, true, null);
-        }
-    }
-
-    static string GetSaveDirectoryPath()
-    {
-#if UNITY_EDITOR
-        return Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Docs"));
-#else
-        return Application.persistentDataPath;
-#endif
-    }
-}
-
-public sealed class RemoteBootstrapCacheComparison
-{
-    public RemoteBootstrapCacheComparisonStatus Status { get; }
-    public int LocalCacheFileCount { get; }
-    public int RemoteStateVersion { get; }
-    public bool ServerStateCreated { get; }
-    public bool RequiresExplicitMigration { get; }
-
-    public RemoteBootstrapCacheComparison(
-        RemoteBootstrapCacheComparisonStatus status,
-        int localCacheFileCount,
-        int remoteStateVersion,
-        bool serverStateCreated,
-        bool requiresExplicitMigration)
+    public RemoteBootstrapServerStateValidation(
+        RemoteBootstrapServerStateStatus status,
+        bool isServerOnlyStorage,
+        bool isReady,
+        string failureReason = null)
     {
         Status = status;
-        LocalCacheFileCount = localCacheFileCount;
-        RemoteStateVersion = remoteStateVersion;
-        ServerStateCreated = serverStateCreated;
-        RequiresExplicitMigration = requiresExplicitMigration;
-    }
-
-    public string ToLogMessage()
-    {
-        return $"[RemoteBootstrap] status={Status}, localCacheFiles={LocalCacheFileCount}, " +
-            $"remoteStateVersion={RemoteStateVersion}, serverStateCreated={ServerStateCreated}, " +
-            $"requiresExplicitMigration={RequiresExplicitMigration}. " +
-            "Only explicitly migrated profile fields may be server-owned; all other Local JSON domains remain local.";
+        IsServerOnlyStorage = isServerOnlyStorage;
+        IsReady = isReady;
+        FailureReason = failureReason;
     }
 }
 
-public static class RemoteBootstrapCacheComparator
+public static class RemoteBootstrapServerStateValidator
 {
-    public static RemoteBootstrapCacheComparison Compare(
-        LocalPlayerCacheSnapshot localCache,
-        RemotePlayerBootstrapResponse remoteBootstrap)
+    public static RemoteBootstrapServerStateValidation Validate(
+        RemotePlayerBootstrapResponse bootstrap,
+        RemoteEconomySnapshotResponse economySnapshot)
     {
-        if (localCache == null)
+        RemotePlayerState state = bootstrap?.state;
+        if (state == null || string.IsNullOrWhiteSpace(state.playerId) || state.version < 1)
         {
-            throw new ArgumentNullException(nameof(localCache));
+            return new RemoteBootstrapServerStateValidation(
+                RemoteBootstrapServerStateStatus.ServerStateIncomplete,
+                false,
+                false,
+                "The bootstrap response did not include a valid player state.");
         }
 
-        if (remoteBootstrap?.state == null)
+        bool isServerOnlyStorage = string.Equals(
+            state.storageMode,
+            RemotePlayerState.ServerOnlyStorageMode,
+            StringComparison.Ordinal);
+        if (!isServerOnlyStorage)
         {
-            throw new ArgumentException("A server bootstrap state is required.", nameof(remoteBootstrap));
-        }
-
-        int remoteStateVersion = remoteBootstrap.state.version;
-        if (localCache.ExistingFileCount == 0)
-        {
-            return Create(
-                RemoteBootstrapCacheComparisonStatus.NoLocalJsonCache,
-                localCache,
-                remoteBootstrap,
-                false);
-        }
-
-        if (!localCache.HasUserProfileCache)
-        {
-            return Create(
-                RemoteBootstrapCacheComparisonStatus.NoLocalProfileCache,
-                localCache,
-                remoteBootstrap,
-                false);
-        }
-
-        string localName = localCache.UserName?.Trim();
-        string remoteName = remoteBootstrap.state.profile?.displayName?.Trim();
-        if (string.IsNullOrWhiteSpace(remoteName))
-        {
-            return Create(
-                RemoteBootstrapCacheComparisonStatus.ServerProfileUninitialized,
-                localCache,
-                remoteBootstrap,
-                !string.IsNullOrWhiteSpace(localName));
-        }
-
-        if (!RemoteUserProfileProjection.IsMigrationComplete(remoteBootstrap.state))
-        {
-            return Create(
-                RemoteBootstrapCacheComparisonStatus.ServerProfileMigrationConflict,
-                localCache,
-                remoteBootstrap,
+            // Pre-existing internal-test players remain on their explicit
+            // migration path. They are never silently reconciled with local
+            // JSON by the bootstrap handshake.
+            return new RemoteBootstrapServerStateValidation(
+                RemoteBootstrapServerStateStatus.LegacyMigrationBoundary,
+                false,
                 true);
         }
 
-        bool namesMatch = string.Equals(localName, remoteName, StringComparison.Ordinal);
-        return Create(
-            namesMatch
-                ? RemoteBootstrapCacheComparisonStatus.SharedDisplayNameMatches
-                : RemoteBootstrapCacheComparisonStatus.SharedDisplayNameDiffers,
-            localCache,
-            remoteBootstrap,
-            !namesMatch);
+        if (economySnapshot == null
+            || economySnapshot.profileState == null
+            || !string.Equals(economySnapshot.profileState.playerId, state.playerId, StringComparison.Ordinal)
+            || !RemoteUserProfileProjection.IsMigrationComplete(economySnapshot.profileState)
+            || !RemoteEconomyProjection.IsWalletMigrationComplete(economySnapshot.wallet)
+            || !RemoteEconomyProjection.IsResourceStateComplete(economySnapshot.resources)
+            || !RemoteEconomyProjection.IsHeroMigrationComplete(economySnapshot.heroes)
+            || !RemoteEconomyProjection.IsSkillMigrationComplete(economySnapshot.skills)
+            || !RemoteEconomyProjection.IsStageMigrationComplete(economySnapshot.stages)
+            || !RemoteEconomyProjection.IsBoxStateComplete(economySnapshot.box)
+            || !RemoteEconomyProjection.IsRuneMigrationComplete(economySnapshot.runes))
+        {
+            return new RemoteBootstrapServerStateValidation(
+                RemoteBootstrapServerStateStatus.ServerStateIncomplete,
+                true,
+                false,
+                "The server-only player baseline is incomplete.");
+        }
+
+        if (bootstrap.created
+            && !HasValidFreshNewPlayerBaseline(state, economySnapshot, out string baselineFailureReason))
+        {
+            return new RemoteBootstrapServerStateValidation(
+                RemoteBootstrapServerStateStatus.ServerStateIncomplete,
+                true,
+                false,
+                baselineFailureReason);
+        }
+
+        return new RemoteBootstrapServerStateValidation(
+            RemoteBootstrapServerStateStatus.ServerStateReady,
+            true,
+            true);
     }
 
-    static RemoteBootstrapCacheComparison Create(
-        RemoteBootstrapCacheComparisonStatus status,
-        LocalPlayerCacheSnapshot localCache,
-        RemotePlayerBootstrapResponse remoteBootstrap,
-        bool requiresExplicitMigration)
+    static bool HasValidFreshNewPlayerBaseline(
+        RemotePlayerState state,
+        RemoteEconomySnapshotResponse economySnapshot,
+        out string failureReason)
     {
-        return new RemoteBootstrapCacheComparison(
-            status,
-            localCache.ExistingFileCount,
-            remoteBootstrap.state.version,
-            remoteBootstrap.created,
-            requiresExplicitMigration);
+        if (state.newPlayerBaselineVersion != NewPlayerBaselineV1.Version)
+        {
+            failureReason = "The fresh player response did not declare NewPlayerBaselineV1.";
+            return false;
+        }
+
+        if (!HasExpectedInitialProfile(state)
+            || !HasExpectedInitialProfile(economySnapshot.profileState))
+        {
+            failureReason = "The fresh player profile does not match NewPlayerBaselineV1.";
+            return false;
+        }
+
+        if (economySnapshot.wallet.gold != NewPlayerBaselineV1.InitialGold
+            || economySnapshot.wallet.gem != NewPlayerBaselineV1.InitialGem)
+        {
+            failureReason = "The fresh player wallet does not match NewPlayerBaselineV1.";
+            return false;
+        }
+
+        if (!HasExpectedInitialResources(economySnapshot.resources))
+        {
+            failureReason = "The fresh player resources do not match NewPlayerBaselineV1.";
+            return false;
+        }
+
+        RemoteHeroState heroes = economySnapshot.heroes;
+        if (heroes == null
+            || !string.Equals(
+                heroes.selectedHeroId,
+                NewPlayerBaselineV1.DefaultSelectedHeroId,
+                StringComparison.Ordinal)
+            || !HasOwnedDefaultHero(heroes.heroes))
+        {
+            failureReason = "The fresh player hero selection does not match NewPlayerBaselineV1.";
+            return false;
+        }
+
+        RemoteSkillState skills = economySnapshot.skills;
+        if (skills == null
+            || skills.skills == null
+            || skills.skills.Length == 0
+            || !HasMinimumSkillLevels(skills.skills))
+        {
+            failureReason = "The fresh player skill levels do not match NewPlayerBaselineV1.";
+            return false;
+        }
+
+        if (NewPlayerBaselineV1.InitialStageProgressIsEmpty
+            && (economySnapshot.stages?.stages == null || economySnapshot.stages.stages.Length != 0))
+        {
+            failureReason = "The fresh player stage progress does not match NewPlayerBaselineV1.";
+            return false;
+        }
+
+        if (economySnapshot.runes?.totalCount != NewPlayerBaselineV1.InitialRuneInstanceCount
+            || economySnapshot.runeInstances == null
+            || economySnapshot.runeInstances.Length != NewPlayerBaselineV1.InitialRuneInstanceCount)
+        {
+            failureReason = "The fresh player rune inventory does not match NewPlayerBaselineV1.";
+            return false;
+        }
+
+        if (!HasExpectedInitialBox(economySnapshot.box))
+        {
+            failureReason = "The fresh player Box state does not match NewPlayerBaselineV1.";
+            return false;
+        }
+
+        failureReason = null;
+        return true;
+    }
+
+    static bool HasExpectedInitialProfile(RemotePlayerState state)
+    {
+        return state != null
+            && state.newPlayerBaselineVersion == NewPlayerBaselineV1.Version
+            && state.profile != null
+            && string.Equals(
+                state.profile.displayName,
+                NewPlayerBaselineV1.DefaultDisplayName,
+                StringComparison.Ordinal)
+            && string.Equals(
+                state.profile.equippedProfileIconId ?? string.Empty,
+                NewPlayerBaselineV1.DefaultEquippedProfileIconId,
+                StringComparison.Ordinal)
+            && state.profile.tutorialComplete == NewPlayerBaselineV1.InitialTutorialComplete;
+    }
+
+    static bool HasOwnedDefaultHero(RemoteHeroProgress[] heroes)
+    {
+        if (heroes == null)
+        {
+            return false;
+        }
+
+        for (int index = 0; index < heroes.Length; index++)
+        {
+            RemoteHeroProgress hero = heroes[index];
+            if (hero != null
+                && hero.isOwned
+                && hero.level >= NewPlayerBaselineV1.DefaultHeroLevel
+                && string.Equals(
+                    hero.heroId,
+                    NewPlayerBaselineV1.DefaultSelectedHeroId,
+                    StringComparison.Ordinal))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    static bool HasMinimumSkillLevels(RemoteSkillProgress[] skills)
+    {
+        for (int index = 0; index < skills.Length; index++)
+        {
+            if (skills[index] == null || skills[index].level < NewPlayerBaselineV1.MinimumSkillLevel)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    static bool HasExpectedInitialBox(RemoteBoxState box)
+    {
+        if (box == null
+            || box.level != NewPlayerBaselineV1.InitialBoxLevel
+            || !string.Equals(
+                box.selectedSkinId,
+                NewPlayerBaselineV1.DefaultBoxSkinId,
+                StringComparison.Ordinal)
+            || box.skins == null)
+        {
+            return false;
+        }
+
+        bool foundDefaultSkin = false;
+        for (int index = 0; index < box.skins.Length; index++)
+        {
+            RemoteBoxSkinProgress skin = box.skins[index];
+            if (skin == null || string.IsNullOrWhiteSpace(skin.skinId))
+            {
+                return false;
+            }
+
+            if (string.Equals(skin.skinId, NewPlayerBaselineV1.DefaultBoxSkinId, StringComparison.Ordinal))
+            {
+                if (!skin.isUnlocked || foundDefaultSkin)
+                {
+                    return false;
+                }
+
+                foundDefaultSkin = true;
+            }
+            else if (skin.isUnlocked)
+            {
+                return false;
+            }
+        }
+
+        return foundDefaultSkin;
+    }
+
+    static bool HasExpectedInitialResources(RemoteResourceState resources)
+    {
+        return resources != null
+            && resources.normalKey == NewPlayerBaselineV1.InitialNormalKey
+            && resources.epicKey == NewPlayerBaselineV1.InitialEpicKey
+            && resources.dungeonKey == NewPlayerBaselineV1.InitialDungeonKey
+            && resources.energy == NewPlayerBaselineV1.InitialEnergy
+            && resources.maxEnergy == NewPlayerBaselineV1.DefaultMaxEnergy
+            && resources.energyRecoverySeconds == NewPlayerBaselineV1.EnergyRecoverySeconds
+            && resources.nextEnergyRecoveryAt > 0
+            && resources.serverNow > 0;
     }
 }

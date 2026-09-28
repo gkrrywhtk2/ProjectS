@@ -20,6 +20,11 @@ public class HeroProgressManager : MonoBehaviour
     {
         EnsureService();
 
+        if (!isLoaded && TryApplyServerOnlySnapshot(heroDataCollection))
+        {
+            return progressService.CurrentData;
+        }
+
         if (!isLoaded)
         {
             UserHeroCollectionData loadedData = progressService.Load(heroDataCollection);
@@ -36,6 +41,11 @@ public class HeroProgressManager : MonoBehaviour
     {
         EnsureService();
 
+        if (!isLoaded && TryApplyServerOnlySnapshot(heroDataCollection))
+        {
+            return progressService.CurrentData;
+        }
+
         if (!isLoaded)
         {
             UserHeroCollectionData loadedData = await progressService.LoadAsync(heroDataCollection, cancellationToken);
@@ -49,6 +59,13 @@ public class HeroProgressManager : MonoBehaviour
     public UserHeroCollectionData Load(IEnumerable<HeroData> heroDataCollection)
     {
         EnsureService();
+
+        if (BackendSession.UsesServerOnlyStorage)
+        {
+            TryApplyServerOnlySnapshot(heroDataCollection);
+            return progressService.CurrentData;
+        }
+
         UserHeroCollectionData data = progressService.Load(heroDataCollection);
         isLoaded = true;
         return data;
@@ -59,6 +76,13 @@ public class HeroProgressManager : MonoBehaviour
         CancellationToken cancellationToken = default)
     {
         EnsureService();
+
+        if (BackendSession.UsesServerOnlyStorage)
+        {
+            TryApplyServerOnlySnapshot(heroDataCollection);
+            return progressService.CurrentData;
+        }
+
         UserHeroCollectionData data = await progressService.LoadAsync(heroDataCollection, cancellationToken);
         isLoaded = true;
         return data;
@@ -114,16 +138,69 @@ public class HeroProgressManager : MonoBehaviour
         return progressService.TryUnequip(heroDataCollection, heroId);
     }
 
+    /// <summary>
+    /// Applies the server-confirmed Hero aggregate to the live manager state.
+    /// It is invoked only after a bootstrap, migration, or command response
+    /// has been authenticated.
+    /// </summary>
+    public void ApplyAuthoritativeHeroSnapshot(
+        RemoteHeroState remoteHeroes,
+        IEnumerable<HeroData> heroDataCollection)
+    {
+        if (remoteHeroes == null)
+        {
+            throw new System.ArgumentNullException(nameof(remoteHeroes));
+        }
+
+        EnsureService();
+        progressService.ApplyAuthoritative(
+            RemoteEconomyProjection.CreateAuthoritativeHeroCollection(remoteHeroes),
+            heroDataCollection);
+        isLoaded = true;
+    }
+
     public void SetDataStore(IHeroProgressDataStore nextDataStore)
     {
-        dataStore = nextDataStore ?? new LocalHeroProgressDataStore();
+        dataStore = nextDataStore;
+        if (dataStore == null && !BackendSession.UsesServerOnlyStorage)
+        {
+            dataStore = new LocalHeroProgressDataStore();
+        }
+
         progressService = new HeroProgressService(dataStore);
         isLoaded = false;
     }
 
     void EnsureService()
     {
-        dataStore ??= new LocalHeroProgressDataStore();
+        if (dataStore == null && !BackendSession.UsesServerOnlyStorage)
+        {
+            dataStore = new LocalHeroProgressDataStore();
+        }
+
         progressService ??= new HeroProgressService(dataStore);
+    }
+
+    bool TryApplyServerOnlySnapshot(IEnumerable<HeroData> heroDataCollection)
+    {
+        if (!BackendSession.UsesServerOnlyStorage)
+        {
+            return false;
+        }
+
+        if (isLoaded)
+        {
+            return true;
+        }
+
+        RemoteHeroState heroes = BackendSession.GetServerOnlyEconomySnapshotOrThrow().heroes;
+        if (heroes == null)
+        {
+            throw new System.InvalidOperationException(
+                "The server-only startup snapshot is missing its hero aggregate.");
+        }
+
+        ApplyAuthoritativeHeroSnapshot(heroes, heroDataCollection);
+        return true;
     }
 }

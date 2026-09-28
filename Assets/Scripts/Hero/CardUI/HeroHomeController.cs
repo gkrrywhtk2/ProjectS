@@ -32,6 +32,7 @@ public class HeroHomeController : MonoBehaviour
     [SerializeField, FormerlySerializedAs("HeroDetail_UI")] private GameObject heroDetailRoot;
     [SerializeField] private HeroDetail heroDetail;
     GameObject detailReturnRoot;
+    bool isRemoteHeroCommandSubmitting;
 
     private void Awake()
     {
@@ -162,6 +163,17 @@ public class HeroHomeController : MonoBehaviour
 
     public bool TryAddHeroExp(string heroId, int amount)
     {
+        // Stage/reward grants are not server commands yet.  Once HeroProgress
+        // ownership is enabled, accepting a local EXP mutation would create a
+        // cache-only value that the next authoritative refresh must discard.
+        if (RemoteEconomyCoordinator.IsHeroProgressEnabledForCurrentBuild)
+        {
+            Debug.LogWarning(
+                "[RemoteEconomy] Local hero EXP grants are disabled until the server reward command is enabled.",
+                this);
+            return false;
+        }
+
         if (!TryGetHeroDataCollection(out HeroData[] heroDataCollection))
         {
             return false;
@@ -184,6 +196,12 @@ public class HeroHomeController : MonoBehaviour
 
     public void UpgradeHero(string heroId)
     {
+        if (RemoteEconomyCoordinator.IsHeroProgressEnabledForCurrentBuild)
+        {
+            BeginRemoteHeroCommand(RemoteHeroCommand.Upgrade, heroId, false);
+            return;
+        }
+
         if (TryUpgradeHero(heroId))
         {
             RefreshHeroCards();
@@ -192,6 +210,11 @@ public class HeroHomeController : MonoBehaviour
 
     public bool TryUpgradeHero(string heroId)
     {
+        if (RemoteEconomyCoordinator.IsHeroProgressEnabledForCurrentBuild)
+        {
+            return false;
+        }
+
         if (!TryGetHeroDataCollection(out HeroData[] heroDataCollection))
         {
             return false;
@@ -251,6 +274,14 @@ public class HeroHomeController : MonoBehaviour
 
     public bool TrySetHeroOwned(string heroId, bool isOwned)
     {
+        if (RemoteEconomyCoordinator.IsHeroProgressEnabledForCurrentBuild)
+        {
+            Debug.LogWarning(
+                "[RemoteEconomy] Direct local hero ownership changes are disabled while HeroProgress is server-owned.",
+                this);
+            return false;
+        }
+
         if (!TryGetHeroDataCollection(out HeroData[] heroDataCollection))
         {
             return false;
@@ -267,6 +298,12 @@ public class HeroHomeController : MonoBehaviour
 
     public void PurchaseHero(string heroId)
     {
+        if (RemoteEconomyCoordinator.IsHeroProgressEnabledForCurrentBuild)
+        {
+            BeginRemoteHeroCommand(RemoteHeroCommand.Purchase, heroId, false);
+            return;
+        }
+
         if (TryPurchaseHero(heroId))
         {
             RefreshHeroCards();
@@ -275,6 +312,11 @@ public class HeroHomeController : MonoBehaviour
 
     public bool TryPurchaseHero(string heroId)
     {
+        if (RemoteEconomyCoordinator.IsHeroProgressEnabledForCurrentBuild)
+        {
+            return false;
+        }
+
         if (!TryGetHeroDataCollection(out HeroData[] heroDataCollection))
         {
             return false;
@@ -309,6 +351,12 @@ public class HeroHomeController : MonoBehaviour
 
     public void EquipHero(string heroId)
     {
+        if (RemoteEconomyCoordinator.IsHeroProgressEnabledForCurrentBuild)
+        {
+            BeginRemoteHeroCommand(RemoteHeroCommand.Select, heroId, false);
+            return;
+        }
+
         if (TryEquipHero(heroId))
         {
             RefreshHeroCards();
@@ -317,6 +365,11 @@ public class HeroHomeController : MonoBehaviour
 
     public bool TryEquipHero(string heroId)
     {
+        if (RemoteEconomyCoordinator.IsHeroProgressEnabledForCurrentBuild)
+        {
+            return false;
+        }
+
         if (!TryGetHeroDataCollection(out HeroData[] heroDataCollection))
         {
             return false;
@@ -339,6 +392,12 @@ public class HeroHomeController : MonoBehaviour
 
     private void SelectHeroFromDetail(string heroId)
     {
+        if (RemoteEconomyCoordinator.IsHeroProgressEnabledForCurrentBuild)
+        {
+            BeginRemoteHeroCommand(RemoteHeroCommand.Select, heroId, true);
+            return;
+        }
+
         if (!TryEquipHero(heroId))
         {
             return;
@@ -350,6 +409,12 @@ public class HeroHomeController : MonoBehaviour
 
     private void UpgradeHeroFromDetail(string heroId)
     {
+        if (RemoteEconomyCoordinator.IsHeroProgressEnabledForCurrentBuild)
+        {
+            BeginRemoteHeroCommand(RemoteHeroCommand.Upgrade, heroId, true);
+            return;
+        }
+
         if (!TryUpgradeHero(heroId))
         {
             return;
@@ -361,6 +426,12 @@ public class HeroHomeController : MonoBehaviour
 
     private void PurchaseHeroFromDetail(string heroId)
     {
+        if (RemoteEconomyCoordinator.IsHeroProgressEnabledForCurrentBuild)
+        {
+            BeginRemoteHeroCommand(RemoteHeroCommand.Purchase, heroId, true);
+            return;
+        }
+
         if (!TryPurchaseHero(heroId))
         {
             return;
@@ -372,6 +443,12 @@ public class HeroHomeController : MonoBehaviour
 
     public void UnequipHero(string heroId)
     {
+        if (RemoteEconomyCoordinator.IsHeroProgressEnabledForCurrentBuild)
+        {
+            BeginRemoteHeroCommand(RemoteHeroCommand.ClearSelection, string.Empty, false);
+            return;
+        }
+
         if (TryUnequipHero(heroId))
         {
             RefreshHeroCards();
@@ -380,6 +457,11 @@ public class HeroHomeController : MonoBehaviour
 
     public bool TryUnequipHero(string heroId)
     {
+        if (RemoteEconomyCoordinator.IsHeroProgressEnabledForCurrentBuild)
+        {
+            return false;
+        }
+
         if (!TryGetHeroDataCollection(out HeroData[] heroDataCollection))
         {
             return false;
@@ -392,6 +474,68 @@ public class HeroHomeController : MonoBehaviour
         }
 
         return unequipped;
+    }
+
+    enum RemoteHeroCommand
+    {
+        Purchase,
+        Upgrade,
+        Select,
+        ClearSelection
+    }
+
+    void BeginRemoteHeroCommand(RemoteHeroCommand command, string heroId, bool refreshOpenDetail)
+    {
+        if (isRemoteHeroCommandSubmitting)
+        {
+            return;
+        }
+
+        _ = ExecuteRemoteHeroCommandAsync(command, heroId, refreshOpenDetail);
+    }
+
+    async System.Threading.Tasks.Task ExecuteRemoteHeroCommandAsync(
+        RemoteHeroCommand command,
+        string heroId,
+        bool refreshOpenDetail)
+    {
+        isRemoteHeroCommandSubmitting = true;
+        try
+        {
+            RemoteEconomyCoordinator coordinator = RemoteEconomyCoordinator.GetOrCreate();
+            RemoteEconomyCommandResult result = command switch
+            {
+                RemoteHeroCommand.Purchase => await coordinator.PurchaseHeroAsync(heroId),
+                RemoteHeroCommand.Upgrade => await coordinator.UpgradeHeroAsync(heroId),
+                RemoteHeroCommand.Select => await coordinator.SelectHeroAsync(heroId),
+                RemoteHeroCommand.ClearSelection => await coordinator.SelectHeroAsync(string.Empty),
+                _ => RemoteEconomyCommandResult.Failure("INVALID_ARGUMENT", null)
+            };
+
+            if (!result.IsSuccess)
+            {
+                Debug.LogWarning(
+                    $"[RemoteEconomy] {command} hero command was not accepted: " +
+                    $"{result.ErrorCode ?? "unknown_error"}.",
+                    this);
+                RefreshHeroCards();
+                return;
+            }
+
+            RefreshHeroCards();
+            if (refreshOpenDetail && !string.IsNullOrWhiteSpace(heroId))
+            {
+                RefreshOpenHeroDetail(heroId);
+            }
+        }
+        catch (System.Exception exception)
+        {
+            Debug.LogWarning($"[RemoteEconomy] {command} hero command could not be confirmed.\n" + exception, this);
+        }
+        finally
+        {
+            isRemoteHeroCommandSubmitting = false;
+        }
     }
 
     public void SaveHeroProgress()

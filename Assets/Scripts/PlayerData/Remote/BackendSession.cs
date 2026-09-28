@@ -6,6 +6,10 @@ public enum BackendSessionState
     NotStarted,
     Connecting,
     Ready,
+    UpdateRequired,
+    Maintenance,
+    ReadOnly,
+    ServiceUnavailable,
     Failed,
     Bypassed
 }
@@ -21,12 +25,45 @@ public static class BackendSession
     static BackendSessionState state;
     static RemoteGuestBootstrapResult handshakeResult;
     static string lastFailureMessage;
+    static RemoteServiceControl serviceControl;
 
     public static BackendSessionState State => state;
     public static RemoteGuestBootstrapResult HandshakeResult => handshakeResult;
     public static string LastFailureMessage => lastFailureMessage;
+    public static RemoteServiceControl ServiceControl => serviceControl;
+    public static bool UsesServerOnlyStorage => state == BackendSessionState.Ready
+        && string.Equals(
+            handshakeResult?.Bootstrap?.state?.storageMode,
+            RemotePlayerState.ServerOnlyStorageMode,
+            StringComparison.Ordinal);
+    public static bool IsFreshServerPlayer => UsesServerOnlyStorage
+        && handshakeResult?.Bootstrap?.created == true;
+    public static RemoteEconomySnapshotResponse EconomySnapshot => handshakeResult?.EconomySnapshot;
     public static bool CanEnterGameplay => state == BackendSessionState.Ready
         || state == BackendSessionState.Bypassed;
+
+    /// <summary>
+    /// Returns the complete economy snapshot obtained during the successful
+    /// entry handshake for a server-only player.  This is deliberately an
+    /// in-memory hand-off: gameplay managers must project it before they ever
+    /// consult a Local*DataStore.
+    /// </summary>
+    public static RemoteEconomySnapshotResponse GetServerOnlyEconomySnapshotOrThrow()
+    {
+        if (!UsesServerOnlyStorage)
+        {
+            throw new InvalidOperationException(
+                "A server-only economy snapshot was requested outside a server-only session.");
+        }
+
+        if (handshakeResult?.EconomySnapshot == null)
+        {
+            throw new InvalidOperationException(
+                "The server-only player session is missing its startup economy snapshot.");
+        }
+
+        return handshakeResult.EconomySnapshot;
+    }
 
     public static event Action<BackendSessionState> StateChanged;
 
@@ -36,6 +73,7 @@ public static class BackendSession
         state = BackendSessionState.NotStarted;
         handshakeResult = null;
         lastFailureMessage = null;
+        serviceControl = null;
         StateChanged = null;
     }
 
@@ -43,6 +81,7 @@ public static class BackendSession
     {
         handshakeResult = null;
         lastFailureMessage = null;
+        serviceControl = null;
         TransitionTo(BackendSessionState.Connecting);
     }
 
@@ -50,12 +89,37 @@ public static class BackendSession
     {
         handshakeResult = result ?? throw new ArgumentNullException(nameof(result));
         lastFailureMessage = null;
+        serviceControl = result.Bootstrap.serviceControl;
         TransitionTo(BackendSessionState.Ready);
+    }
+
+    internal static void MarkServiceBlocked(RemoteServiceControl control)
+    {
+        handshakeResult = null;
+        serviceControl = control;
+        lastFailureMessage = null;
+        BackendSessionState blockedState = control?.access switch
+        {
+            RemoteServiceControl.AccessUpdateRequired => BackendSessionState.UpdateRequired,
+            RemoteServiceControl.AccessMaintenance => BackendSessionState.Maintenance,
+            RemoteServiceControl.AccessReadOnly => BackendSessionState.ReadOnly,
+            _ => BackendSessionState.ServiceUnavailable
+        };
+        TransitionTo(blockedState);
+    }
+
+    internal static void MarkServiceUnavailable(Exception exception)
+    {
+        handshakeResult = null;
+        serviceControl = null;
+        lastFailureMessage = exception?.Message;
+        TransitionTo(BackendSessionState.ServiceUnavailable);
     }
 
     internal static void MarkFailed(Exception exception)
     {
         handshakeResult = null;
+        serviceControl = null;
         lastFailureMessage = exception?.Message;
         TransitionTo(BackendSessionState.Failed);
     }
@@ -64,6 +128,7 @@ public static class BackendSession
     {
         handshakeResult = null;
         lastFailureMessage = null;
+        serviceControl = null;
         TransitionTo(BackendSessionState.Bypassed);
     }
 

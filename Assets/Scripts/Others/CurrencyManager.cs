@@ -13,9 +13,9 @@ public class CurrencyManager : MonoBehaviour
     public int epicKey;
     public int dungeonKey;
     public int nowEnerge;
-    private const int maxEnerge = 30; // maxEnerge는 고정이지만 nowEnerge가 maxEnerge할수있음!
+    private int maxEnerge = NewPlayerBaselineV1.DefaultMaxEnergy;
     public float energerecoveryTime_remained;//에너지 1회복까지 남은 시간
-    private const float ENERGERECOVERYTIME = 300;//5분에 1씩 회복
+    private float energyRecoverySeconds = NewPlayerBaselineV1.EnergyRecoverySeconds;
     public Slider energeSlider;
 
 
@@ -57,10 +57,31 @@ public class CurrencyManager : MonoBehaviour
     public float EnergeRecoveryTimeRemained => Mathf.Max(0f, energerecoveryTime_remained);
     public bool HasUnsavedChanges => hasUnsavedCurrencyChanges;
 
+    bool RejectLocalMutation(string operation)
+    {
+        if (!BackendSession.UsesServerOnlyStorage)
+        {
+            return false;
+        }
+
+        Debug.LogWarning(
+            $"[CurrencyManager] Ignored local {operation}; SERVER_ONLY_V1 resources must be changed by a server command.",
+            this);
+        return true;
+    }
+
     private void Awake()
     {
-        dataStore = new LocalCurrencyDataStore();
-        EnsureLoaded();
+        if (!BackendSession.UsesServerOnlyStorage)
+        {
+            dataStore = new LocalCurrencyDataStore();
+        }
+
+        EnsureServerOnlySnapshotApplied();
+        if (!isLoaded)
+        {
+            EnsureLoaded();
+        }
         NormalizeValues();
         EnsureEnergeRecoveryTimerState();
         SubscribeTopbarPresentation();
@@ -96,6 +117,11 @@ public class CurrencyManager : MonoBehaviour
 
     public void SetGold(int value)
     {
+        if (RejectLocalMutation(nameof(SetGold)))
+        {
+            return;
+        }
+
         int nextGold = Mathf.Max(0, value);
         if (gold == nextGold)
         {
@@ -125,6 +151,11 @@ public class CurrencyManager : MonoBehaviour
             return true;
         }
 
+        if (RejectLocalMutation(nameof(TrySpendGold)))
+        {
+            return false;
+        }
+
         if (Gold < amount)
         {
             return false;
@@ -136,6 +167,11 @@ public class CurrencyManager : MonoBehaviour
 
     public void SetGem(int value)
     {
+        if (RejectLocalMutation(nameof(SetGem)))
+        {
+            return;
+        }
+
         int nextGem = Mathf.Max(0, value);
         if (gem == nextGem)
         {
@@ -165,6 +201,11 @@ public class CurrencyManager : MonoBehaviour
             return true;
         }
 
+        if (RejectLocalMutation(nameof(TrySpendGem)))
+        {
+            return false;
+        }
+
         if (Gem < amount)
         {
             return false;
@@ -176,6 +217,11 @@ public class CurrencyManager : MonoBehaviour
 
     public void SetNormalKey(int value)
     {
+        if (RejectLocalMutation(nameof(SetNormalKey)))
+        {
+            return;
+        }
+
         int nextNormalKey = Mathf.Max(0, value);
         if (normalKey == nextNormalKey)
         {
@@ -205,6 +251,11 @@ public class CurrencyManager : MonoBehaviour
             return true;
         }
 
+        if (RejectLocalMutation(nameof(TrySpendNormalKey)))
+        {
+            return false;
+        }
+
         if (NormalKey < amount)
         {
             return false;
@@ -216,6 +267,11 @@ public class CurrencyManager : MonoBehaviour
 
     public void SetEpicKey(int value)
     {
+        if (RejectLocalMutation(nameof(SetEpicKey)))
+        {
+            return;
+        }
+
         int nextEpicKey = Mathf.Max(0, value);
         if (epicKey == nextEpicKey)
         {
@@ -245,6 +301,11 @@ public class CurrencyManager : MonoBehaviour
             return true;
         }
 
+        if (RejectLocalMutation(nameof(TrySpendEpicKey)))
+        {
+            return false;
+        }
+
         if (EpicKey < amount)
         {
             return false;
@@ -256,6 +317,11 @@ public class CurrencyManager : MonoBehaviour
 
     public void SetDungeonKey(int value)
     {
+        if (RejectLocalMutation(nameof(SetDungeonKey)))
+        {
+            return;
+        }
+
         int nextDungeonKey = Mathf.Max(0, value);
         if (dungeonKey == nextDungeonKey)
         {
@@ -285,6 +351,11 @@ public class CurrencyManager : MonoBehaviour
             return true;
         }
 
+        if (RejectLocalMutation(nameof(TrySpendDungeonKey)))
+        {
+            return false;
+        }
+
         if (DungeonKey < amount)
         {
             return false;
@@ -296,6 +367,11 @@ public class CurrencyManager : MonoBehaviour
 
     public void SetEnerge(int value)
     {
+        if (RejectLocalMutation(nameof(SetEnerge)))
+        {
+            return;
+        }
+
         int nextEnerge = Mathf.Clamp(value, 0, maxEnerge);
         if (nowEnerge == nextEnerge)
         {
@@ -327,6 +403,11 @@ public class CurrencyManager : MonoBehaviour
             return true;
         }
 
+        if (RejectLocalMutation(nameof(TrySpendEnerge)))
+        {
+            return false;
+        }
+
         if (NowEnerge < amount)
         {
             return false;
@@ -338,6 +419,11 @@ public class CurrencyManager : MonoBehaviour
 
     public void SetEnergeRecoveryTimeRemained(float seconds)
     {
+        if (RejectLocalMutation(nameof(SetEnergeRecoveryTimeRemained)))
+        {
+            return;
+        }
+
         float nextSeconds = Mathf.Max(0f, seconds);
         if (Mathf.Approximately(energerecoveryTime_remained, nextSeconds))
         {
@@ -357,6 +443,12 @@ public class CurrencyManager : MonoBehaviour
 
     public async Task SaveAsync(CancellationToken cancellationToken = default)
     {
+        if (BackendSession.UsesServerOnlyStorage)
+        {
+            EnsureServerOnlySnapshotApplied();
+            return;
+        }
+
         await EnsureLoadedAsync(cancellationToken);
         dataStore ??= new LocalCurrencyDataStore();
         await dataStore.SaveAsync(BuildCurrencyData(), cancellationToken);
@@ -370,6 +462,12 @@ public class CurrencyManager : MonoBehaviour
 
     public async Task<CurrencyData> LoadAsync(CancellationToken cancellationToken = default)
     {
+        if (BackendSession.UsesServerOnlyStorage)
+        {
+            EnsureServerOnlySnapshotApplied();
+            return BuildCurrencyData();
+        }
+
         dataStore ??= new LocalCurrencyDataStore();
         CurrencyData data = await dataStore.LoadAsync(cancellationToken);
         ApplyCurrencyData(data);
@@ -380,6 +478,12 @@ public class CurrencyManager : MonoBehaviour
 
     public async Task<CurrencyData> EnsureLoadedAsync(CancellationToken cancellationToken = default)
     {
+        if (BackendSession.UsesServerOnlyStorage)
+        {
+            EnsureServerOnlySnapshotApplied();
+            return BuildCurrencyData();
+        }
+
         if (!isLoaded)
         {
             return await LoadAsync(cancellationToken);
@@ -399,9 +503,9 @@ public class CurrencyManager : MonoBehaviour
     }
 
     /// <summary>
-    /// Applies only the wallet fields that are currently server owned.  Keys
-    /// and energy remain local until their own command migrations exist.
-    /// Callers persist this cache after a successful server response.
+    /// Applies the Gold/Gem projection owned by the Wallet aggregate. Keys
+    /// and energy are projected separately from RESOURCE_STATE so their
+    /// recovery timer cannot create a Wallet revision conflict.
     /// </summary>
     public void ApplyAuthoritativeWallet(RemoteWalletState wallet)
     {
@@ -410,16 +514,67 @@ public class CurrencyManager : MonoBehaviour
             throw new ArgumentNullException(nameof(wallet));
         }
 
-        EnsureLoaded();
+        // A SERVER_ONLY_V1 manager can receive this projection during Awake,
+        // before any LocalCurrencyDataStore may be consulted. Legacy sessions
+        // keep their existing lazy-load behavior.
+        if (!isLoaded && !BackendSession.UsesServerOnlyStorage)
+        {
+            EnsureLoaded();
+        }
+
         gold = Mathf.Max(0, wallet.gold);
         gem = Mathf.Max(0, wallet.gem);
-        hasUnsavedCurrencyChanges = true;
+        isLoaded = true;
+        hasUnsavedCurrencyChanges = !BackendSession.UsesServerOnlyStorage;
+        NotifyAllChanged();
+    }
+
+    /// <summary>
+    /// Applies the authoritative resource projection returned by the server.
+    /// The countdown is presentation-only between synchronizations: it never
+    /// creates local energy or writes currency.json in a SERVER_ONLY_V1
+    /// session.
+    /// </summary>
+    public void ApplyAuthoritativeResources(RemoteResourceState resources)
+    {
+        if (resources == null)
+        {
+            throw new ArgumentNullException(nameof(resources));
+        }
+
+        if (!RemoteEconomyProjection.IsResourceStateComplete(resources))
+        {
+            throw new InvalidOperationException(
+                "The server returned an incomplete resource-state projection.");
+        }
+
+        if (!isLoaded && !BackendSession.UsesServerOnlyStorage)
+        {
+            EnsureLoaded();
+        }
+
+        maxEnerge = Mathf.Max(1, resources.maxEnergy);
+        energyRecoverySeconds = Mathf.Max(1f, resources.energyRecoverySeconds);
+        normalKey = Mathf.Max(0, resources.normalKey);
+        epicKey = Mathf.Max(0, resources.epicKey);
+        dungeonKey = Mathf.Max(0, resources.dungeonKey);
+        nowEnerge = Mathf.Clamp(resources.energy, 0, maxEnerge);
+        energerecoveryTime_remained = nowEnerge >= maxEnerge
+            ? 0f
+            : Mathf.Max(0f, resources.nextEnergyRecoveryAt - resources.serverNow);
+        isLoaded = true;
+        hasUnsavedCurrencyChanges = !BackendSession.UsesServerOnlyStorage;
         NotifyAllChanged();
     }
 
     public void SetDataStore(ICurrencyDataStore nextDataStore)
     {
-        dataStore = nextDataStore ?? new LocalCurrencyDataStore();
+        dataStore = nextDataStore;
+        if (dataStore == null && !BackendSession.UsesServerOnlyStorage)
+        {
+            dataStore = new LocalCurrencyDataStore();
+        }
+
         isLoaded = false;
     }
 
@@ -630,13 +785,13 @@ public class CurrencyManager : MonoBehaviour
 
         float remainedTime = energerecoveryTime_remained > 0f
             ? energerecoveryTime_remained
-            : ENERGERECOVERYTIME;
+            : energyRecoverySeconds;
 
         while (elapsedSeconds >= remainedTime && NowEnerge < MaxEnerge)
         {
             elapsedSeconds -= remainedTime;
             nowEnerge = Mathf.Clamp(nowEnerge + 1, 0, maxEnerge);
-            remainedTime = ENERGERECOVERYTIME;
+            remainedTime = energyRecoverySeconds;
         }
 
         energerecoveryTime_remained = NowEnerge >= MaxEnerge
@@ -646,6 +801,11 @@ public class CurrencyManager : MonoBehaviour
 
     private void MarkCurrencyDirty()
     {
+        if (BackendSession.UsesServerOnlyStorage)
+        {
+            return;
+        }
+
         hasUnsavedCurrencyChanges = true;
     }
 
@@ -656,11 +816,39 @@ public class CurrencyManager : MonoBehaviour
             return;
         }
 
+        if (BackendSession.UsesServerOnlyStorage)
+        {
+            EnsureServerOnlySnapshotApplied();
+            return;
+        }
+
         Load();
+    }
+
+    void EnsureServerOnlySnapshotApplied()
+    {
+        if (!BackendSession.UsesServerOnlyStorage || isLoaded)
+        {
+            return;
+        }
+
+        RemoteEconomySnapshotResponse snapshot = BackendSession.GetServerOnlyEconomySnapshotOrThrow();
+        RemoteWalletState wallet = snapshot.wallet;
+        RemoteResourceState resources = snapshot.resources;
+        if (wallet == null || resources == null)
+        {
+            throw new InvalidOperationException(
+                "The server-only startup snapshot is missing its wallet or resource aggregate.");
+        }
+
+        ApplyAuthoritativeWallet(wallet);
+        ApplyAuthoritativeResources(resources);
     }
 
     private void NormalizeValues()
     {
+        maxEnerge = Mathf.Max(1, maxEnerge);
+        energyRecoverySeconds = Mathf.Max(1f, energyRecoverySeconds);
         gold = Mathf.Max(0, gold);
         gem = Mathf.Max(0, gem);
         normalKey = Mathf.Max(0, normalKey);
@@ -672,6 +860,12 @@ public class CurrencyManager : MonoBehaviour
 
     private void TickEnergeRecoveryTime()
     {
+        if (BackendSession.UsesServerOnlyStorage)
+        {
+            TickServerAuthoritativeEnergePresentation();
+            return;
+        }
+
         if (NowEnerge >= MaxEnerge)
         {
             energerecoveryTime_remained = 0f;
@@ -680,7 +874,7 @@ public class CurrencyManager : MonoBehaviour
 
         if (energerecoveryTime_remained <= 0f)
         {
-            energerecoveryTime_remained = ENERGERECOVERYTIME;
+            energerecoveryTime_remained = energyRecoverySeconds;
             return;
         }
 
@@ -693,7 +887,7 @@ public class CurrencyManager : MonoBehaviour
         SetEnerge(NowEnerge + 1);
         if (NowEnerge < MaxEnerge)
         {
-            energerecoveryTime_remained = ENERGERECOVERYTIME;
+            energerecoveryTime_remained = energyRecoverySeconds;
         }
 
         MarkCurrencyDirty();
@@ -701,6 +895,11 @@ public class CurrencyManager : MonoBehaviour
 
     private void EnsureEnergeRecoveryTimerState()
     {
+        if (BackendSession.UsesServerOnlyStorage)
+        {
+            return;
+        }
+
         if (NowEnerge >= MaxEnerge)
         {
             energerecoveryTime_remained = 0f;
@@ -709,8 +908,26 @@ public class CurrencyManager : MonoBehaviour
 
         if (energerecoveryTime_remained <= 0f)
         {
-            energerecoveryTime_remained = ENERGERECOVERYTIME;
+            energerecoveryTime_remained = energyRecoverySeconds;
         }
+    }
+
+    private void TickServerAuthoritativeEnergePresentation()
+    {
+        if (NowEnerge >= MaxEnerge || energerecoveryTime_remained <= 0f)
+        {
+            return;
+        }
+
+        float nextSeconds = Mathf.Max(0f, energerecoveryTime_remained - Time.deltaTime);
+        if (Mathf.Approximately(nextSeconds, energerecoveryTime_remained))
+        {
+            return;
+        }
+
+        energerecoveryTime_remained = nextSeconds;
+        lastNotifiedEnergeRecoveryTime = nextSeconds;
+        EnergeRecoveryTimeChanged?.Invoke(nextSeconds);
     }
 
     private void UpdateGoldText(int value)

@@ -42,7 +42,14 @@ public class BoxProgressManager : MonoBehaviour
     private void Awake()
     {
         EnsureService();
-        EnsureRuntimeData();
+
+        // A SERVER_ONLY_V1 session gets its state from the completed startup
+        // handshake. Do not manufacture a local Box default that could be
+        // mistaken for durable progress before that projection arrives.
+        if (!UsesRemoteAuthoritativeStorage)
+        {
+            EnsureRuntimeData();
+        }
 
         if (applyProgressToBoxHealthOnAwake)
         {
@@ -65,6 +72,14 @@ public class BoxProgressManager : MonoBehaviour
         CancellationToken cancellationToken = default)
     {
         EnsureService();
+
+        if (UsesRemoteAuthoritativeStorage)
+        {
+            EnsureAuthoritativeRuntimeData();
+            ApplyToBoxHealth(fillHealth);
+            return cachedData;
+        }
+
         BoxProgressData data = await dataStore.LoadAsync(cancellationToken);
         SetRuntimeData(data, false, false);
         hasLoadedFromDataStore = true;
@@ -82,6 +97,14 @@ public class BoxProgressManager : MonoBehaviour
     public async Task SaveAsync(CancellationToken cancellationToken = default)
     {
         EnsureService();
+
+        if (UsesRemoteAuthoritativeStorage)
+        {
+            EnsureAuthoritativeRuntimeData();
+            hasUnsavedChanges = false;
+            return;
+        }
+
         await EnsureLoadedFromDataStoreAsync(false, cancellationToken);
         await dataStore.SaveAsync(GetRuntimeDataCopy(), cancellationToken);
         hasUnsavedChanges = false;
@@ -96,6 +119,13 @@ public class BoxProgressManager : MonoBehaviour
         bool fillHealth = false,
         CancellationToken cancellationToken = default)
     {
+        if (UsesRemoteAuthoritativeStorage)
+        {
+            EnsureAuthoritativeRuntimeData();
+            ApplyToBoxHealth(fillHealth);
+            return cachedData;
+        }
+
         if (!hasLoadedFromDataStore)
         {
             return await LoadAsync(fillHealth, cancellationToken);
@@ -106,12 +136,34 @@ public class BoxProgressManager : MonoBehaviour
 
     public void SetRuntimeData(BoxProgressData progressData)
     {
+        ThrowIfServerOwnedMutation();
         SetRuntimeData(progressData, false, true);
     }
 
     public void SetRuntimeData(BoxProgressData progressData, bool markDirty)
     {
+        ThrowIfServerOwnedMutation();
         SetRuntimeData(progressData, markDirty, true);
+    }
+
+    /// <summary>
+    /// Applies the committed server aggregate to the live Box only. The
+    /// server has already validated level bounds, default skin, and unlock
+    /// rules, so this path intentionally does not fill missing skins from a
+    /// local catalog or persist a JSON cache.
+    /// </summary>
+    public void ApplyAuthoritativeBoxSnapshot(RemoteBoxState remoteBox)
+    {
+        if (!RemoteEconomyProjection.IsBoxStateComplete(remoteBox))
+        {
+            throw new InvalidOperationException("The server Box snapshot is incomplete.");
+        }
+
+        SetRuntimeData(
+            RemoteEconomyProjection.CreateAuthoritativeBoxProgress(remoteBox),
+            markDirty: false,
+            notifyChanged: true,
+            synchronizeRegisteredSkins: false);
     }
 
     public BoxProgressData GetRuntimeDataCopy()
@@ -139,6 +191,11 @@ public class BoxProgressManager : MonoBehaviour
 
     public bool TryUpgrade()
     {
+        if (UsesRemoteAuthoritativeStorage)
+        {
+            return false;
+        }
+
         if (!CanUpgrade())
         {
             return false;
@@ -150,6 +207,11 @@ public class BoxProgressManager : MonoBehaviour
 
     public bool TryUpgradeWithGold(CurrencyManager currencyManager)
     {
+        if (UsesRemoteAuthoritativeStorage)
+        {
+            return false;
+        }
+
         if (!CanUpgradeWithGold(currencyManager))
         {
             return false;
@@ -166,6 +228,12 @@ public class BoxProgressManager : MonoBehaviour
 
     public void SetLevel(int level, bool fillHealth)
     {
+        if (UsesRemoteAuthoritativeStorage)
+        {
+            throw new InvalidOperationException(
+                "Server-owned Box level must be changed with the UpgradeBox command.");
+        }
+
         EnsureLoadedFromDataStore();
         BoxProgressData data = EnsureProgressData();
         int nextLevel = ClampLevel(level);
@@ -227,6 +295,11 @@ public class BoxProgressManager : MonoBehaviour
 
     public bool TrySelectSkin(string skinId)
     {
+        if (UsesRemoteAuthoritativeStorage)
+        {
+            return false;
+        }
+
         EnsureLoadedFromDataStore();
 
         if (!IsSkinUnlocked(skinId))
@@ -253,6 +326,11 @@ public class BoxProgressManager : MonoBehaviour
 
     public bool UnlockSkin(string skinId)
     {
+        if (UsesRemoteAuthoritativeStorage)
+        {
+            return false;
+        }
+
         if (string.IsNullOrWhiteSpace(skinId))
         {
             return false;
@@ -302,7 +380,10 @@ public class BoxProgressManager : MonoBehaviour
             return;
         }
 
-        boxHealth.SetMaxHealth(MaxHealth, fillHealth);
+        int maxHealth = cachedData != null
+            ? GetMaxHealthForLevel(cachedData.level)
+            : MaxHealth;
+        boxHealth.SetMaxHealth(maxHealth, fillHealth);
     }
 
     public static int ClampLevel(int level)
@@ -335,6 +416,12 @@ public class BoxProgressManager : MonoBehaviour
     BoxProgressData EnsureProgressData()
     {
         EnsureService();
+        if (UsesRemoteAuthoritativeStorage)
+        {
+            EnsureAuthoritativeRuntimeData();
+            return cachedData;
+        }
+
         EnsureRuntimeData();
         SyncSkinProgressWithRegisteredSkins();
         return cachedData;
@@ -352,12 +439,52 @@ public class BoxProgressManager : MonoBehaviour
 
     void EnsureService()
     {
-        dataStore ??= new LocalBoxProgressDataStore();
+        if (dataStore == null && !UsesRemoteAuthoritativeStorage)
+        {
+            dataStore = new LocalBoxProgressDataStore();
+        }
+    }
+
+    bool UsesRemoteAuthoritativeStorage => BackendSession.UsesServerOnlyStorage
+        || RemoteEconomyCoordinator.IsBoxProgressEnabledForCurrentBuild;
+
+    void EnsureAuthoritativeRuntimeData()
+    {
+        RemoteEconomySnapshotResponse snapshot;
+        if (BackendSession.UsesServerOnlyStorage)
+        {
+            snapshot = BackendSession.GetServerOnlyEconomySnapshotOrThrow();
+        }
+        else
+        {
+            snapshot = RemoteEconomyCoordinator.GetOrCreate().CurrentSnapshot;
+        }
+
+        if (snapshot?.box == null)
+        {
+            throw new InvalidOperationException(
+                "Server-owned Box progress is unavailable before the economy snapshot is ready.");
+        }
+
+        SetRuntimeData(
+            RemoteEconomyProjection.CreateAuthoritativeBoxProgress(snapshot.box),
+            markDirty: false,
+            notifyChanged: false,
+            synchronizeRegisteredSkins: false);
     }
 
     void MarkDirty()
     {
         hasUnsavedChanges = true;
+    }
+
+    void ThrowIfServerOwnedMutation()
+    {
+        if (UsesRemoteAuthoritativeStorage)
+        {
+            throw new InvalidOperationException(
+                "Server-owned Box progress can only be changed by an authoritative server snapshot.");
+        }
     }
 
     void NotifyProgressChanged()
@@ -435,11 +562,18 @@ public class BoxProgressManager : MonoBehaviour
         return cachedData;
     }
 
-    void SetRuntimeData(BoxProgressData progressData, bool markDirty, bool notifyChanged)
+    void SetRuntimeData(
+        BoxProgressData progressData,
+        bool markDirty,
+        bool notifyChanged,
+        bool synchronizeRegisteredSkins = true)
     {
         cachedData = CloneProgressData(progressData);
         NormalizeRuntimeData(cachedData);
-        SyncSkinProgressWithRegisteredSkins();
+        if (synchronizeRegisteredSkins && !UsesRemoteAuthoritativeStorage)
+        {
+            SyncSkinProgressWithRegisteredSkins();
+        }
         hasLoadedFromDataStore = true;
         hasUnsavedChanges = markDirty;
         ApplyToBoxHealth(false);

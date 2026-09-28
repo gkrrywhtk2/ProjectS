@@ -16,26 +16,39 @@ public sealed class ProjectSBackendSettings : ScriptableObject
     [Header("Internal tester feature flag")]
     [SerializeField] private bool enableForInternalTesters;
     [SerializeField] private bool blockGameplayEntryUntilHandshakeForInternalTesters = true;
-    [SerializeField] private bool compareLocalJsonCache = true;
     [SerializeField] private bool enableUserProfileRemoteOwnershipForInternalTesters = true;
     [SerializeField] private bool enableWalletAndRuneRemoteOwnershipForInternalTesters;
+    [SerializeField] private bool enableHeroProgressRemoteOwnershipForInternalTesters;
+    [SerializeField] private bool enableSkillProgressRemoteOwnershipForInternalTesters;
+    [SerializeField] private bool enableStageProgressRemoteOwnershipForInternalTesters;
+    [SerializeField] private bool enableBoxProgressRemoteOwnershipForInternalTesters;
 
     [Header("AWS development environment")]
     [SerializeField] private string region = "ap-northeast-2";
     [SerializeField] private string identityPoolId;
     [SerializeField] private string apiEndpoint;
+    [SerializeField, Min(0)] private int clientBuild = 1;
     [SerializeField, Min(3)] private int requestTimeoutSeconds = 10;
 
     public bool EnableForInternalTesters => enableForInternalTesters;
     public bool BlockGameplayEntryUntilHandshakeForInternalTesters =>
         blockGameplayEntryUntilHandshakeForInternalTesters;
-    public bool CompareLocalJsonCache => compareLocalJsonCache;
     public bool EnableUserProfileRemoteOwnershipForInternalTesters =>
         enableUserProfileRemoteOwnershipForInternalTesters;
     public bool EnableWalletAndRuneRemoteOwnershipForInternalTesters =>
         enableWalletAndRuneRemoteOwnershipForInternalTesters;
+    public bool EnableHeroProgressRemoteOwnershipForInternalTesters =>
+        enableHeroProgressRemoteOwnershipForInternalTesters;
+    public bool EnableSkillProgressRemoteOwnershipForInternalTesters =>
+        enableSkillProgressRemoteOwnershipForInternalTesters;
+    public bool EnableStageProgressRemoteOwnershipForInternalTesters =>
+        enableStageProgressRemoteOwnershipForInternalTesters;
+    public bool EnableBoxProgressRemoteOwnershipForInternalTesters =>
+        enableBoxProgressRemoteOwnershipForInternalTesters;
     public string Region => region?.Trim();
     public string IdentityPoolId => identityPoolId?.Trim();
+    public string ClientVersion => Application.version?.Trim();
+    public int ClientBuild => Mathf.Max(0, clientBuild);
     public int RequestTimeoutSeconds => Mathf.Clamp(requestTimeoutSeconds, 3, 30);
 
     public bool IsConfigured => !string.IsNullOrWhiteSpace(Region)
@@ -43,8 +56,8 @@ public sealed class ProjectSBackendSettings : ScriptableObject
         && TryGetApiEndpoint(out _);
 
     /// <summary>
-    /// Controls only the legacy non-blocking comparison harness. The entry gate
-    /// uses <see cref="RequiresSuccessfulHandshakeForCurrentBuild"/> instead.
+    /// Controls internal-tester backend networking. The entry gate uses
+    /// <see cref="RequiresSuccessfulHandshakeForCurrentBuild"/> independently.
     /// </summary>
     public bool IsEnabledForCurrentBuild
     {
@@ -120,6 +133,77 @@ public sealed class ProjectSBackendSettings : ScriptableObject
         }
     }
 
+    /// <summary>
+    /// Hero progress depends on the same authenticated economy boundary as
+    /// Wallet/Rune.  It is a separate rollout switch so local reward sources
+    /// cannot be accidentally treated as server-authoritative before the
+    /// stage/reward command work is enabled.
+    /// </summary>
+    public bool IsRemoteHeroProgressOwnershipEnabledForCurrentBuild
+    {
+        get
+        {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            return enableHeroProgressRemoteOwnershipForInternalTesters
+                && IsRemoteWalletAndRuneOwnershipEnabledForCurrentBuild;
+#else
+            return false;
+#endif
+        }
+    }
+
+    /// <summary>
+    /// Skill ownership is rolled out before Stage because a stage reward box
+    /// can grant skill pieces. It stays opt-in for internal testers.
+    /// </summary>
+    public bool IsRemoteSkillProgressOwnershipEnabledForCurrentBuild
+    {
+        get
+        {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            return enableSkillProgressRemoteOwnershipForInternalTesters
+                && IsRemoteWalletAndRuneOwnershipEnabledForCurrentBuild;
+#else
+            return false;
+#endif
+        }
+    }
+
+    /// <summary>
+    /// Stage completion and reward claims require the server-owned Skill
+    /// aggregate as well as the existing wallet/rune boundary.
+    /// </summary>
+    public bool IsRemoteStageProgressOwnershipEnabledForCurrentBuild
+    {
+        get
+        {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            return enableStageProgressRemoteOwnershipForInternalTesters
+                && IsRemoteSkillProgressOwnershipEnabledForCurrentBuild;
+#else
+            return false;
+#endif
+        }
+    }
+
+    /// <summary>
+    /// Box level and selected skin share the authenticated economy command
+    /// boundary. This remains independently opt-in for legacy internal-test
+    /// accounts, while SERVER_ONLY_V1 always uses its server aggregate.
+    /// </summary>
+    public bool IsRemoteBoxProgressOwnershipEnabledForCurrentBuild
+    {
+        get
+        {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            return enableBoxProgressRemoteOwnershipForInternalTesters
+                && IsRemoteStageProgressOwnershipEnabledForCurrentBuild;
+#else
+            return false;
+#endif
+        }
+    }
+
     public bool TryGetApiEndpoint(out Uri endpoint)
     {
         endpoint = null;
@@ -144,6 +228,7 @@ public sealed class ProjectSBackendSettings : ScriptableObject
         region = region?.Trim();
         identityPoolId = identityPoolId?.Trim();
         apiEndpoint = apiEndpoint?.Trim().TrimEnd('/');
+        clientBuild = Mathf.Max(0, clientBuild);
         requestTimeoutSeconds = Mathf.Clamp(requestTimeoutSeconds, 3, 30);
     }
 }

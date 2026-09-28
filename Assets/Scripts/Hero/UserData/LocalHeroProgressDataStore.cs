@@ -111,10 +111,6 @@ public class LocalHeroProgressDataStore : IHeroProgressDataStore
 
     static string GetSaveDirectoryPath()
     {
-#if UNITY_EDITOR
-        return Path.Combine(Application.dataPath, "..", "Docs");
-#else
-        return Application.persistentDataPath;
-#endif
+        return PlayerDataCacheDirectory.GetSaveDirectoryPath();
     }
 }

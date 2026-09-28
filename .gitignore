@@ -218,6 +218,16 @@ Assets/Layer Lab/2D Characters-CasualMonsters/PNG/Goblin/goblin_green/goblin_arc
 Assets/Layer Lab/2D Characters-CasualMonsters/PNG/Goblin/goblin_green/goblin_archer/leg2.png
 Assets/Layer Lab/2D Characters-CasualMonsters/PNG/Goblin/goblin_green/goblin_archer/leg2.png.meta
 Assets/Layer Lab/2D Characters-CasualMonsters/PNG/Goblin/goblin_green/goblin_warrior.meta
+
+# Admin API and AdminPortal generated outputs
+Infrastructure/admin-api/dist/
+**/__pycache__/
+*.pyc
+AdminPortal/node_modules/
+AdminPortal/dist/
+AdminPortal/test-results/
+AdminPortal/playwright-report/
+AdminPortal/*.tsbuildinfo
 Assets/Layer Lab/2D Characters-CasualMonsters/PNG/Goblin/goblin_green/goblin_warrior/arm.png
 Assets/Layer Lab/2D Characters-CasualMonsters/PNG/Goblin/goblin_green/goblin_warrior/arm.png.meta
 Assets/Layer Lab/2D Characters-CasualMonsters/PNG/Goblin/goblin_green/goblin_warrior/arm2.png

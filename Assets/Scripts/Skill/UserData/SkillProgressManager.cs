@@ -20,6 +20,11 @@ public class SkillProgressManager : MonoBehaviour
     {
         EnsureService();
 
+        if (!isLoaded && TryApplyServerOnlySnapshot(skillDefinitions))
+        {
+            return progressService.CurrentData;
+        }
+
         if (!isLoaded)
         {
             UserSkillCollectionData loadedData = progressService.Load(skillDefinitions);
@@ -36,6 +41,11 @@ public class SkillProgressManager : MonoBehaviour
     {
         EnsureService();
 
+        if (!isLoaded && TryApplyServerOnlySnapshot(skillDefinitions))
+        {
+            return progressService.CurrentData;
+        }
+
         if (!isLoaded)
         {
             UserSkillCollectionData loadedData = await progressService.LoadAsync(skillDefinitions, cancellationToken);
@@ -49,6 +59,13 @@ public class SkillProgressManager : MonoBehaviour
     public UserSkillCollectionData Load(IEnumerable<SkillDefinitionSO> skillDefinitions)
     {
         EnsureService();
+
+        if (BackendSession.UsesServerOnlyStorage)
+        {
+            TryApplyServerOnlySnapshot(skillDefinitions);
+            return progressService.CurrentData;
+        }
+
         UserSkillCollectionData data = progressService.Load(skillDefinitions);
         isLoaded = true;
         return data;
@@ -59,6 +76,13 @@ public class SkillProgressManager : MonoBehaviour
         CancellationToken cancellationToken = default)
     {
         EnsureService();
+
+        if (BackendSession.UsesServerOnlyStorage)
+        {
+            TryApplyServerOnlySnapshot(skillDefinitions);
+            return progressService.CurrentData;
+        }
+
         UserSkillCollectionData data = await progressService.LoadAsync(skillDefinitions, cancellationToken);
         isLoaded = true;
         return data;
@@ -76,6 +100,34 @@ public class SkillProgressManager : MonoBehaviour
     {
         await EnsureLoadedAsync(skillDefinitions, cancellationToken);
         await progressService.SaveAsync(cancellationToken);
+    }
+
+    public void ApplyAuthoritativeSkillSnapshot(
+        RemoteSkillState remoteSkills,
+        IEnumerable<SkillDefinitionSO> skillDefinitions)
+    {
+        if (remoteSkills == null)
+        {
+            throw new System.ArgumentNullException(nameof(remoteSkills));
+        }
+
+        EnsureService();
+        progressService.ApplyAuthoritative(
+            RemoteEconomyProjection.CreateAuthoritativeSkillCollection(remoteSkills),
+            skillDefinitions);
+        isLoaded = true;
+    }
+
+    public void SetDataStore(ISkillProgressDataStore nextDataStore)
+    {
+        dataStore = nextDataStore;
+        if (dataStore == null && !BackendSession.UsesServerOnlyStorage)
+        {
+            dataStore = new LocalSkillProgressDataStore();
+        }
+
+        progressService = new SkillProgressService(dataStore);
+        isLoaded = false;
     }
 
     public UserSkillCollectionData ResetToInitialState(IEnumerable<SkillDefinitionSO> skillDefinitions)
@@ -278,7 +330,34 @@ public class SkillProgressManager : MonoBehaviour
 
     void EnsureService()
     {
-        dataStore ??= new LocalSkillProgressDataStore();
+        if (dataStore == null && !BackendSession.UsesServerOnlyStorage)
+        {
+            dataStore = new LocalSkillProgressDataStore();
+        }
+
         progressService ??= new SkillProgressService(dataStore);
+    }
+
+    bool TryApplyServerOnlySnapshot(IEnumerable<SkillDefinitionSO> skillDefinitions)
+    {
+        if (!BackendSession.UsesServerOnlyStorage)
+        {
+            return false;
+        }
+
+        if (isLoaded)
+        {
+            return true;
+        }
+
+        RemoteSkillState skills = BackendSession.GetServerOnlyEconomySnapshotOrThrow().skills;
+        if (skills == null)
+        {
+            throw new System.InvalidOperationException(
+                "The server-only startup snapshot is missing its skill aggregate.");
+        }
+
+        ApplyAuthoritativeSkillSnapshot(skills, skillDefinitions);
+        return true;
     }
 }

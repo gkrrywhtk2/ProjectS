@@ -102,10 +102,6 @@ public class LocalRuneInventoryDataStore : IRuneInventoryDataStore
 
     static string GetSaveDirectoryPath()
     {
-#if UNITY_EDITOR
-        return Path.Combine(Application.dataPath, "..", "Docs");
-#else
-        return Application.persistentDataPath;
-#endif
+        return PlayerDataCacheDirectory.GetSaveDirectoryPath();
     }
 }

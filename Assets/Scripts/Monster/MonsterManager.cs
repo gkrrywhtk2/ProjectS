@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using UnityEngine;
 
 public class MonsterManager : MonoBehaviour
@@ -591,9 +592,89 @@ public class MonsterManager : MonoBehaviour
 
         currentProfileClearHandled = true;
         autoSpawnCoroutine = null;
-        RecordStageClearProgress(spawnProfile);
+
+        if (UsesRemoteStageCompletion(spawnProfile))
+        {
+            _ = CompleteCurrentProfileClearRemotelyAsync(spawnProfile);
+            return;
+        }
+
+        FinalizeCurrentProfileClear(spawnProfile, serverConfirmed: false);
+    }
+
+    async Task CompleteCurrentProfileClearRemotelyAsync(StageSpawnProfile spawnProfile)
+    {
+        EnsureHeroHealth();
+        RemoteEconomyCoordinator coordinator = RemoteEconomyCoordinator.GetOrCreate();
+        RemoteStageRun activeRun = coordinator.ActiveStageRun;
+        if (heroHealth == null
+            || activeRun == null
+            || activeRun.stageNumber != spawnProfile.StageNumber
+            || activeRun.stageLevel != spawnProfile.StageLevel)
+        {
+            RejectRemoteStageClear(
+                spawnProfile,
+                "The local stage does not have a matching active server run.");
+            return;
+        }
+
+        gameStateManager?.PauseGame();
+        int healthPermille = CalculateHealthPermille(heroHealth.CurrentHealth, heroHealth.MaxHealth);
+        try
+        {
+            RemoteEconomyCommandResult result = await coordinator.CompleteStageAsync(
+                activeRun.runId,
+                healthPermille);
+            if (!result.IsSuccess)
+            {
+                RejectRemoteStageClear(
+                    spawnProfile,
+                    $"The server rejected the clear ({result.ErrorCode ?? "unknown_error"}).");
+                return;
+            }
+
+            FinalizeCurrentProfileClear(spawnProfile, serverConfirmed: true);
+        }
+        catch (System.Exception exception)
+        {
+            RejectRemoteStageClear(
+                spawnProfile,
+                $"The server clear request failed ({exception.Message}).");
+        }
+    }
+
+    static int CalculateHealthPermille(float currentHealth, float maxHealth)
+    {
+        if (maxHealth <= 0f || currentHealth <= 0f)
+        {
+            return 0;
+        }
+
+        if (currentHealth >= maxHealth)
+        {
+            return 1000;
+        }
+
+        return Mathf.Clamp(Mathf.FloorToInt(currentHealth / maxHealth * 1000f), 0, 999);
+    }
+
+    void FinalizeCurrentProfileClear(StageSpawnProfile spawnProfile, bool serverConfirmed)
+    {
+        if (!serverConfirmed)
+        {
+            RecordStageClearProgress(spawnProfile);
+        }
+
         gameStateManager?.ClearGame();
-        ShowClearResult(spawnProfile);
+        ShowClearResult(spawnProfile, serverConfirmed);
+    }
+
+    void RejectRemoteStageClear(StageSpawnProfile spawnProfile, string reason)
+    {
+        Debug.LogWarning(
+            $"[MonsterManager] Stage {spawnProfile.StageNumber}-{spawnProfile.StageLevel} clear was not confirmed: {reason}",
+            this);
+        gameStateManager?.GameOver();
     }
 
     private void RecordStageClearProgress(StageSpawnProfile spawnProfile)
@@ -651,7 +732,7 @@ public class MonsterManager : MonoBehaviour
         return monsterSpawner != null ? monsterSpawner.CountAliveSpawnedMonsters() : 0;
     }
 
-    private void ShowClearResult(StageSpawnProfile spawnProfile)
+    private void ShowClearResult(StageSpawnProfile spawnProfile, bool serverConfirmed)
     {
         if (resultManager == null)
         {
@@ -668,11 +749,27 @@ public class MonsterManager : MonoBehaviour
         resultManager.gameObject.SetActive(true);
         if (spawnProfile != null && heroHealth != null)
         {
+            if (serverConfirmed)
+            {
+                resultManager.ShowServerConfirmedClearResult(
+                    spawnProfile,
+                    heroHealth.CurrentHealth,
+                    heroHealth.MaxHealth);
+                return;
+            }
+
             resultManager.ShowClearResult(spawnProfile, heroHealth.CurrentHealth, heroHealth.MaxHealth);
             return;
         }
 
         resultManager.ShowResult(true);
+    }
+
+    static bool UsesRemoteStageCompletion(StageSpawnProfile spawnProfile)
+    {
+        return RemoteEconomyCoordinator.IsStageProgressEnabledForCurrentBuild
+            && spawnProfile != null
+            && spawnProfile.RecordStageClearProgress;
     }
 
     private bool HasUsableStageWaveEvents()

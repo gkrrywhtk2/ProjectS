@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
@@ -20,7 +21,8 @@ public static class AwsSigV4Signer
         string service,
         AwsTemporaryCredentials credentials,
         byte[] payload,
-        DateTime utcNow)
+        DateTime utcNow,
+        IReadOnlyDictionary<string, string> additionalSignedHeaders = null)
     {
         if (string.IsNullOrWhiteSpace(method))
         {
@@ -54,14 +56,35 @@ public static class AwsSigV4Signer
         string host = requestUri.IsDefaultPort
             ? requestUri.Host
             : $"{requestUri.Host}:{requestUri.Port}";
-        const string contentType = "application/json";
-        const string signedHeaders = "content-type;host;x-amz-content-sha256;x-amz-date;x-amz-security-token";
-        string canonicalHeaders =
-            $"content-type:{contentType}\n" +
-            $"host:{host}\n" +
-            $"x-amz-content-sha256:{payloadHash}\n" +
-            $"x-amz-date:{amzDate}\n" +
-            $"x-amz-security-token:{credentials.SessionToken}\n";
+        SortedDictionary<string, string> canonicalHeaderValues = new(StringComparer.Ordinal)
+        {
+            ["content-type"] = "application/json",
+            ["host"] = host,
+            ["x-amz-content-sha256"] = payloadHash,
+            ["x-amz-date"] = amzDate,
+            ["x-amz-security-token"] = credentials.SessionToken
+        };
+        AddAdditionalSignedHeaders(canonicalHeaderValues, additionalSignedHeaders);
+
+        StringBuilder canonicalHeadersBuilder = new();
+        StringBuilder signedHeadersBuilder = new();
+        foreach (KeyValuePair<string, string> header in canonicalHeaderValues)
+        {
+            canonicalHeadersBuilder.Append(header.Key);
+            canonicalHeadersBuilder.Append(':');
+            canonicalHeadersBuilder.Append(header.Value);
+            canonicalHeadersBuilder.Append('\n');
+
+            if (signedHeadersBuilder.Length > 0)
+            {
+                signedHeadersBuilder.Append(';');
+            }
+
+            signedHeadersBuilder.Append(header.Key);
+        }
+
+        string canonicalHeaders = canonicalHeadersBuilder.ToString();
+        string signedHeaders = signedHeadersBuilder.ToString();
         string canonicalRequest =
             $"{method.ToUpperInvariant()}\n" +
             $"{CanonicalizePath(requestUri.AbsolutePath)}\n" +
@@ -85,6 +108,61 @@ public static class AwsSigV4Signer
             $"SignedHeaders={signedHeaders}, Signature={signature}";
 
         return new AwsSignedRequestHeaders(amzDate, payloadHash, credentials.SessionToken, authorization);
+    }
+
+    static void AddAdditionalSignedHeaders(
+        IDictionary<string, string> canonicalHeaderValues,
+        IReadOnlyDictionary<string, string> additionalSignedHeaders)
+    {
+        if (additionalSignedHeaders == null)
+        {
+            return;
+        }
+
+        foreach (KeyValuePair<string, string> header in additionalSignedHeaders)
+        {
+            string name = NormalizeAdditionalHeaderName(header.Key);
+            if (canonicalHeaderValues.ContainsKey(name))
+            {
+                throw new ArgumentException($"The signed header '{header.Key}' is already reserved.", nameof(additionalSignedHeaders));
+            }
+
+            canonicalHeaderValues.Add(name, NormalizeAdditionalHeaderValue(header.Value));
+        }
+    }
+
+    static string NormalizeAdditionalHeaderName(string headerName)
+    {
+        string normalized = headerName?.Trim().ToLowerInvariant();
+        if (string.IsNullOrWhiteSpace(normalized))
+        {
+            throw new ArgumentException("A non-empty signed header name is required.", nameof(headerName));
+        }
+
+        foreach (char character in normalized)
+        {
+            bool isAllowed = (character >= 'a' && character <= 'z')
+                || (character >= '0' && character <= '9')
+                || character == '-';
+            if (!isAllowed)
+            {
+                throw new ArgumentException("Signed header names may contain only lowercase letters, digits, and hyphens.", nameof(headerName));
+            }
+        }
+
+        return normalized;
+    }
+
+    static string NormalizeAdditionalHeaderValue(string headerValue)
+    {
+        if (headerValue == null
+            || headerValue.IndexOf('\r') >= 0
+            || headerValue.IndexOf('\n') >= 0)
+        {
+            throw new ArgumentException("A signed header value must not be null or contain line breaks.", nameof(headerValue));
+        }
+
+        return headerValue.Trim();
     }
 
     public static string ComputeSha256Hex(byte[] value)

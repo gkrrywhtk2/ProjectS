@@ -10,6 +10,7 @@ public class SkillProgressService
     bool hasUnsavedChanges;
 
     public bool HasUnsavedChanges => hasUnsavedChanges;
+    public UserSkillCollectionData CurrentData => cachedData;
 
     public SkillProgressService(ISkillProgressDataStore dataStore)
     {
@@ -18,6 +19,12 @@ public class SkillProgressService
 
     public UserSkillCollectionData LoadAndInitialize(IEnumerable<SkillDefinitionSO> skillDefinitions)
     {
+        ThrowIfServerOnlySnapshotWasNotApplied();
+        if (BackendSession.UsesServerOnlyStorage)
+        {
+            return cachedData;
+        }
+
         UserSkillCollectionData data = GetOrLoadData();
         if (EnsureSkillProgressEntries(data, skillDefinitions))
         {
@@ -36,6 +43,12 @@ public class SkillProgressService
         IEnumerable<SkillDefinitionSO> skillDefinitions,
         CancellationToken cancellationToken = default)
     {
+        ThrowIfServerOnlySnapshotWasNotApplied();
+        if (BackendSession.UsesServerOnlyStorage)
+        {
+            return cachedData;
+        }
+
         cachedData = dataStore != null
             ? await dataStore.LoadAsync(cancellationToken)
             : new UserSkillCollectionData();
@@ -56,12 +69,36 @@ public class SkillProgressService
             return;
         }
 
+        if (BackendSession.UsesServerOnlyStorage)
+        {
+            return;
+        }
+
         if (dataStore != null)
         {
             await dataStore.SaveAsync(cachedData, cancellationToken);
         }
 
         hasUnsavedChanges = false;
+    }
+
+    /// <summary>
+    /// Replaces the live skill projection only with a response already
+    /// accepted by the server. It is intentionally separate from ordinary
+    /// mutation APIs so callers cannot accidentally promote a local reward
+    /// grant into server authority.
+    /// </summary>
+    public void ApplyAuthoritative(
+        UserSkillCollectionData authoritativeData,
+        IEnumerable<SkillDefinitionSO> skillDefinitions)
+    {
+        cachedData = authoritativeData ?? new UserSkillCollectionData();
+        if (!BackendSession.UsesServerOnlyStorage)
+        {
+            EnsureSkillProgressEntries(cachedData, skillDefinitions);
+        }
+
+        hasUnsavedChanges = !BackendSession.UsesServerOnlyStorage;
     }
 
     public UserSkillCollectionData ResetToInitialState(IEnumerable<SkillDefinitionSO> skillDefinitions)
@@ -123,7 +160,7 @@ public class SkillProgressService
         }
 
         progressData.isOwned = isOwned;
-        progressData.level = Mathf.Max(0, level);
+        progressData.level = Mathf.Max(NewPlayerBaselineV1.MinimumSkillLevel, level);
         progressData.exp = Mathf.Max(0, exp);
         MarkDirty();
         return true;
@@ -165,7 +202,7 @@ public class SkillProgressService
             return false;
         }
 
-        int safeMaxLevel = Mathf.Max(1, maxLevel);
+        int safeMaxLevel = Mathf.Max(NewPlayerBaselineV1.MinimumSkillLevel, maxLevel);
         int safeRequiredExp = Mathf.Max(1, requiredExp);
         if (!progressData.isOwned || progressData.level >= safeMaxLevel || progressData.exp < safeRequiredExp)
         {
@@ -180,6 +217,7 @@ public class SkillProgressService
 
     UserSkillCollectionData GetOrLoadData()
     {
+        ThrowIfServerOnlySnapshotWasNotApplied();
         if (cachedData == null)
         {
             cachedData = dataStore != null
@@ -193,6 +231,15 @@ public class SkillProgressService
     void MarkDirty()
     {
         hasUnsavedChanges = true;
+    }
+
+    void ThrowIfServerOnlySnapshotWasNotApplied()
+    {
+        if (BackendSession.UsesServerOnlyStorage && cachedData == null)
+        {
+            throw new System.InvalidOperationException(
+                "SERVER_ONLY_V1 skill progress must be initialized from the startup economy snapshot.");
+        }
     }
 
     static bool EnsureSkillProgressEntries(UserSkillCollectionData data, IEnumerable<SkillDefinitionSO> skillDefinitions)
@@ -262,7 +309,7 @@ public class SkillProgressService
         {
             skillId = Mathf.Max(0, skillId),
             isOwned = skillDefinition != null && skillDefinition.OwnedOnFirstLaunch,
-            level = 0,
+            level = NewPlayerBaselineV1.MinimumSkillLevel,
             exp = 0
         };
     }

@@ -17,24 +17,39 @@
 ```
 
 - `requestId`는 클라이언트가 재시도해도 바꾸지 않는다. 서버는 같은 플레이어의 같은 requestId에 대해 최초 성공 또는 실패 결과를 재반환한다.
-- `expectedVersion`은 마지막으로 서버에서 받은 플레이어 상태 개정 번호다. 현재 배포 대상인 Profile 명령에서는 필수이며, 이후 경제 명령도 필수로 통일한다.
-- `contentVersion`은 요청을 해석한 가격·보상 테이블 버전이다. 서버가 현재 지원하지 않으면 재동기화를 요구한다.
+- Profile route의 `expectedVersion`은 PlayerState 개정 번호다. `POST /commands` 경제 route는 대신 변경 대상 aggregate의 `expectedWalletVersion`, `expectedResourceVersion`, `expectedHeroVersion`, `expectedSkillVersion`, `expectedStageVersion`, `expectedBoxVersion`, `expectedRuneVersion`을 사용한다. 해당 aggregate를 바꾸지 않는 필드는 `0`이며, 서버는 필요한 revision만 검사한다.
+- `contentVersion`은 해당 명령을 해석한 도메인 콘텐츠 버전이다. Hero/Skill/Stage/Box 명령은 각각 `heroContentVersion`/`skillContentVersion`/`stageContentVersion`/`boxContentVersion`을 보낸다. 전체 export의 `contentVersion`은 진단·배포 추적용이며, 무관한 콘텐츠 변경 때문에 다른 도메인 명령을 막지 않는다.
 - 클라이언트는 재화 잔액, 가격, 보상 결과, 최대 레벨을 권위 값으로 보내지 않는다.
 
-성공 응답은 적어도 다음을 반환한다.
+`POST /commands` 성공 응답은 전체 `/economy` 스냅샷이 아니라 command별 authoritative patch다. 공통 식별자와 콘텐츠 버전 외에는 해당 transaction이 확정한 aggregate만 포함한다.
 
 ```json
 {
   "requestId": "uuid-v4",
-  "stateVersion": 43,
+  "command": "SellRune",
+  "replayed": false,
   "contentVersion": "sha256:...",
-  "serverTime": "2026-09-26T12:00:00Z",
-  "changes": [],
-  "grantedRewards": []
+  "wallet": { "version": 43 },
+  "runes": { "version": 17 },
+  "includesRuneInstancePatch": true,
+  "runeInstanceUpserts": [],
+  "runeInstanceRemovals": ["owned-rune-id"]
 }
 ```
 
-`changes`에는 변경된 wallet, hero, rune, stage, box, daily-deal 상태만 넣는다. Unity는 이 응답으로 로컬 캐시와 UI를 확정한다.
+- Unity는 이 응답 patch를 즉시 로컬 cache와 UI에 적용한다. 서버가 이번 command와 무관한 aggregate를 다시 보내지 않으므로, 다른 기기의 더 최근 변경을 이전 read 값으로 덮어쓰지 않는다.
+- `StartStageRun`, `CompleteStage`, `AbandonStageRun`은 `includesActiveStageRun: true`를 반드시 포함한다. `activeStageRun: null`은 run이 서버에서 확정적으로 삭제됐다는 뜻이다.
+- `UploadLegacyRunesBatchV1`, `SellRune`, `EquipRune`, `UnequipRune`은 `includesRuneInstancePatch: true`와 upsert/removal 목록을 반드시 포함한다. 목록은 전체 룬 인벤토리가 아니라 이번 transaction의 instance delta다.
+
+## Bootstrap 접속 플랫폼 메타데이터
+
+Unity는 인증된 `GET /bootstrap` 요청에 서명된 `X-ProjectS-Client-Platform` header를 보낸다. 허용 값은 `macOS`, `iOS`, `Android`, `Unknown`이다.
+
+- 서버는 PlayerState에 `firstLoginPlatform`/`firstLoginAt`과 `lastLoginPlatform`/`lastLoginAt`을 기록하고 bootstrap 응답에 포함한다.
+- header가 없는 이전 클라이언트의 bootstrap은 저장된 마지막 플랫폼을 `Unknown`으로 덮어쓰지 않는다.
+- 이 메타데이터는 운영 조회·기기 분포 확인용이다. 클라이언트가 보고하는 값이므로 인증, 권한, 보상, 밴 판정에는 사용하지 않는다.
+- 플랫폼 갱신은 PlayerState의 gameplay `version`이나 `updatedAt`을 바꾸지 않아 프로필·경제 command의 optimistic concurrency와 충돌하지 않는다.
+- 새 guest의 bootstrap은 `storageMode: "SERVER_ONLY_V1"`를 포함한다. Unity는 이어서 `/economy`를 읽어 서버가 만든 Profile, Wallet, Resource, Hero, Rune, Skill, Stage, Box baseline을 검증하며, 이 경로에서는 기기 Local JSON을 비교·읽기·migration source로 사용하지 않는다.
 
 ## 현재 구현된 Profile 명령
 
@@ -91,24 +106,32 @@ GET  /economy
 POST /commands
 ```
 
-`GET /economy`는 profile projection, `WALLET`, `RUNE_STATE`, 실제 `RUNE#{ownedRuneId}`만 돌려준다. `POST /commands`의 공통 envelope는 다음과 같다.
+`GET /economy`는 profile projection, `WALLET`, `RESOURCE_STATE`, `HERO_STATE`, `RUNE_STATE`, `SKILL_STATE`, `STAGE_STATE`, `BOX_STATE`, active stage run, 실제 `RUNE#{ownedRuneId}`를 돌려준다. `RESOURCE_STATE`는 key/energy와 서버 기준 회복 시각을 제공한다. `HERO_STATE`에는 선택 영웅과 현재 8개 영웅의 소유·레벨·경험치가 하나의 optimistic-concurrency aggregate로 들어간다. `POST /commands`의 공통 envelope는 다음과 같다.
 
 ```json
 {
   "requestId": "uuid-v4",
   "command": "SellRune",
+  "clientAttempt": 1,
   "expectedProfileVersion": 0,
   "expectedWalletVersion": 4,
+  "expectedHeroVersion": 2,
   "expectedRuneVersion": 9,
+  "expectedSkillVersion": 0,
+  "expectedStageVersion": 0,
+  "expectedBoxVersion": 0,
+  "expectedResourceVersion": 0,
   "payload": {
     "ownedRuneId": "b8bb..."
   }
 }
 ```
 
-- 명령에 관여하지 않는 aggregate의 expected version은 `0`이다. 예를 들어 `EquipRune`은 Rune version만, `RenameProfile`은 Profile과 Wallet version을 검사한다.
+- 명령에 관여하지 않는 aggregate의 expected version은 `0`이다. 예를 들어 `EquipRune`은 Rune version만, `RenameProfile`은 Profile과 Wallet version을, `PurchaseHero`/`UpgradeHero`는 Wallet과 Hero version을 검사한다.
+- `clientAttempt`는 `1`부터 시작해 같은 outbox `requestId`를 전송한 횟수를 나타내는 관측용 값이다. 서버 보상·검증·멱등성에는 영향을 주지 않으며 CloudWatch 재시도 지표에만 사용한다.
 - 클라이언트는 명령을 PlayerPrefs outbox에 먼저 기록한다. 응답을 잃으면 같은 `requestId`로 재전송하고, 서버 operation ledger는 최초 결과를 `replayed: true`로 반환한다.
-- 성공 또는 확정 실패 뒤에는 `GET /economy`으로 재조회한 서버 스냅샷만 로컬 JSON cache에 반영한다. UI는 로컬 Rune/Gold/Gem을 먼저 변경하지 않는다.
+- 성공 뒤에는 응답 patch만 live Manager에 적용하며 자동 `GET /economy`은 하지 않는다. legacy migration 계정만 필요한 local JSON cache를 함께 갱신하고, `SERVER_ONLY_V1`은 player JSON을 생성·읽기·쓰기하지 않는다. 전체 read 경계는 앱 재실행/초기화, foreground 복귀, `STATE_REVISION_CONFLICT`, persisted outbox 복구 직전뿐이다. 확정적인 입력·규칙 실패는 화면 상태를 바꾸지 않고 UI 오류만 표시한다.
+- 각 aggregate patch는 `includesWallet`, `includesResources`, `includesHeroes`, `includesSkills`, `includesStages`, `includesBox`, `includesRunes`, `includesProfileState`의 명시적 presence flag를 함께 보낸다. Unity `JsonUtility`가 생략된 nested object를 빈 instance로 역직렬화할 수 있으므로, flag가 없는 객체는 절대 cache에 적용하지 않는다. `includesActiveStageRun`과 `includesRuneInstancePatch`도 같은 역할을 하며, flag가 있는 stage run의 빈 `runId`는 완료/포기로 인한 명시적 clear로 정규화한다.
 - `RUNE_STATE.version`은 룬 위치 변경의 낙관적 동시성 경계다. 룬 개별 레코드 조건과 함께 쓰므로 두 기기가 같은 룬을 조작하면 한 쪽만 확정된다.
 
 ### MigrateLegacyWalletV1
@@ -122,7 +145,7 @@ POST /commands
 }
 ```
 
-- `currency.json` 전체가 아니라 현 스프린트에서 서버 소유로 넘기는 `gold`, `gem`만 한 번 가져온다. key/energy는 아직 로컬 소유다.
+- `currency.json` 전체가 아니라 legacy migration 계정에서 `gold`, `gem`만 한 번 가져온다. key/energy는 legacy 값으로 이식하지 않으며, `SERVER_ONLY_V1`은 `RESOURCE_STATE` 서버 기본값으로 시작한다.
 - 서버는 없는 `WALLET`만 조건부 생성하고 `migrationVersion: legacy-wallet-v1`을 기록한다. dev 보호 상한은 gold/gem 각각 1,000,000이다.
 - 서버에 다른 wallet migration marker가 있으면 자동 덮어쓰지 않는다.
 
@@ -130,14 +153,15 @@ POST /commands
 
 룬 migration은 DynamoDB 한 transaction 한도를 넘지 않도록 세 명령으로 나뉜다.
 
-1. `BeginLegacyRunesMigrationV1`: 총 인스턴스 수, source fingerprint, hero eligibility snapshot을 기록한다.
+1. `BeginLegacyRunesMigrationV1`: 총 인스턴스 수와 source fingerprint를 기록한다. 영웅 eligibility는 받지 않는다.
 2. `UploadLegacyRunesBatchV1`: 최대 25개 인스턴스를 `RUNE#{ownedRuneId}`로 넣고 inventory count·장착 슬롯을 함께 갱신한다.
 3. `FinalizeLegacyRunesMigrationV1`: expected count와 uploaded count가 일치할 때만 `legacy-runes-v1 / COMPLETE`로 전환한다.
 
 - 인벤토리의 1,000-slot JSON 배열은 서버로 옮기지 않는다. 실제 rune instance만 저장한다.
 - source fingerprint가 다른 중단 migration은 자동 재개하지 않는다. 서로 다른 로컬 cache가 서버 데이터를 덮는 것을 막기 위한 fail-closed 정책이다.
 - 서버는 현재 24개 RuneData ID와 판매가를 서버 catalog에서 검증한다. 현재 모든 항목의 sellPrice는 100이며, 정식 콘텐츠 export 배포 전의 dev catalog다.
-- 장착 슬롯 해금은 migration 시점 hero ownership/level snapshot으로 검사한다. HeroProgress가 아직 서버 권위가 아니므로 이는 내부 테스터 검증 한정이며, 정식 출시 전에 Hero aggregate로 교체해야 한다.
+- `MigrateLegacyHeroProgressV1`이 Wallet 뒤, Rune migration 앞에 한 번 실행된다. 서버 catalog의 모든 heroId, 소유 여부, 레벨, exp, 선택 영웅만 받으며 `contentVersion`이 현재 server catalog와 일치해야 한다.
+- Rune migration 및 `EquipRune`의 소유/레벨/슬롯 해금은 더 이상 client eligibility snapshot을 신뢰하지 않고 `HERO_STATE`를 읽는다. Hero upgrade가 성공하면 이후 Rune slot 판정도 즉시 새 서버 레벨을 사용한다.
 
 ### RenameProfile
 
@@ -154,6 +178,27 @@ POST /commands
 - profile migration과 wallet migration이 끝난 상태에서만 실행한다.
 - 서버가 300 gem 비용을 가진다. 클라이언트는 비용이나 결과 gem을 보내지 않는다.
 - PlayerState profile update, `WALLET.gem -= 300`, operation ledger insert는 하나의 DynamoDB transaction이다.
+
+### MigrateLegacyHeroProgressV1
+
+`POST /commands`, `command: "MigrateLegacyHeroProgressV1"`
+
+```json
+{
+  "contentVersion": "sha256:...",
+  "expectedHeroVersion": 0,
+  "payload": {
+    "selectedHeroId": "hero_shuri",
+    "heroProgress": [
+      { "heroId": "hero_shuri", "isOwned": true, "level": 1, "exp": 0 }
+    ]
+  }
+}
+```
+
+- Profile과 Wallet migration이 완료된 신규 `HERO_STATE`에만 한 번 적용한다.
+- server catalog의 모든 heroId가 정확히 한 번씩 있어야 하며, client가 가격·최대 레벨·등급·보상 값을 보낼 수 없다.
+- 성공 후 `migrationVersion: legacy-hero-progress-v1`, `contentVersion`, `version: 1`을 기록한다. 다른 local cache로 재덮어쓰기는 차단한다.
 
 ### SellRune
 
@@ -189,6 +234,15 @@ POST /commands
 | `PROFILE_MIGRATION_REQUIRED` | Profile write 전에 명시적 migration이 끝나지 않음 | migration 결과를 다시 읽음 |
 | `SERVER_PROFILE_ALREADY_INITIALIZED` | marker 없는 기존 server profile과 로컬 cache가 충돌함 | 자동 덮어쓰기 금지, 운영/개발자 확인 |
 | `REQUEST_ID_REUSED` | 서로 다른 명령에 같은 requestId를 사용함 | 새 명령에는 새 requestId 사용 |
+| `SKILL_MIGRATION_REQUIRED` / `STAGE_MIGRATION_REQUIRED` | Skill 또는 Stage 명시적 1회 이관이 아직 끝나지 않음 | 해당 순서의 migration을 먼저 실행 |
+| `STAGE_LOCKED` / `STAGE_NOT_CLEARABLE` | 선행 stage가 미완료이거나 서버 기록 대상이 아닌 stage | 잠금 UI를 갱신하거나 해당 stage를 시작하지 않음 |
+| `STAGE_RUN_NOT_ACTIVE` / `STAGE_RUN_EXPIRED` | run ID가 현재 active run이 아니거나 만료됨 | 최신 snapshot을 읽고 새 run부터 시작 |
+| `STAGE_RUN_TOO_SHORT` | 서버 최소 완료 시각 전의 완료 요청 | 플레이를 계속하고 같은 requestId를 새 명령에 재사용하지 않음 |
+| `STAGE_NOT_CLEARED` / `REWARD_BOX_LOCKED` / `REWARD_BOX_ALREADY_CLAIMED` | 상자 수령 전제 조건이 맞지 않음 | 최신 stage snapshot으로 UI 갱신 |
+| `REWARD_NOT_AVAILABLE` / `REWARD_TYPE_NOT_SUPPORTED` | server catalog에 보상이 없거나 아직 지원하지 않는 지급 타입 | 콘텐츠/서버 grant 경로를 업데이트하고 사용자에게 지급하지 않음 |
+| `BOX_STATE_REQUIRED` | Box 서버 aggregate가 없거나 현재 계약과 맞지 않음 | `/economy` 재동기화 후 운영 확인 |
+| `BOX_MAX_LEVEL` / `INSUFFICIENT_GOLD` | Box가 최대 레벨이거나 서버 gold가 부족함 | 강화 UI 갱신 또는 재화 부족 안내 |
+| `BOX_SKIN_LOCKED` / `BOX_SKIN_ALREADY_SELECTED` | 선택한 스킨이 해금되지 않았거나 이미 선택됨 | 최신 Box 상태로 UI 갱신 |
 
 ## 명령별 계약
 
@@ -215,6 +269,16 @@ POST /commands
 - 원자 변경: `WALLET.gold -= cost`, `HEROES[heroId].level += 1`, `HEROES[heroId].exp -= requiredExp`.
 - 성공 결과: 갱신된 gold 및 hero 진행 상태.
 - 실패: `NOT_OWNED`, `MAX_LEVEL`, `INSUFFICIENT_EXP`, `INSUFFICIENT_CURRENCY`.
+
+### SelectHero
+
+```json
+{ "heroId": "hero_shuri" }
+```
+
+- 소유한 영웅만 선택할 수 있다. 빈 `heroId`는 선택 해제다.
+- `HERO_STATE.selectedHeroId`와 Hero version, operation ledger를 하나의 DynamoDB transaction으로 갱신한다.
+- Wallet과 Rune version은 관여하지 않는다.
 
 ### EquipRune
 
@@ -266,45 +330,128 @@ POST /commands
 - 성공 결과: 새 룬 인스턴스와 삭제된 3개 ID.
 - 실패: `INVALID_ARGUMENT`, `NOT_OWNED`, `CONFLICT`, `CONTENT_NOT_FOUND`.
 
+### MigrateLegacySkillsV1 / MigrateLegacyStageProgressV1
+
+```json
+{
+  "command": "MigrateLegacySkillsV1",
+  "contentVersion": "skillContentVersion",
+  "expectedSkillVersion": 0,
+  "payload": {
+    "skillProgress": [
+      { "skillId": 0, "isOwned": true, "level": 0, "exp": 0 }
+    ]
+  }
+}
+```
+
+- Skill migration은 server catalog의 모든 skill ID를 정확히 한 번씩 받아 `legacy-skills-v1 / version: 1`을 만든다. 클라이언트는 level cap, 가격, reward table을 보내지 않는다.
+- Stage migration은 Skill migration이 완료된 뒤에만 실행하며, `stageProgress`의 clear/상자 상태만 한 번 import한다. 마이그레이션은 과거 결과 보상이나 이미 claimed인 상자의 보상을 재지급하지 않는다.
+- 둘 다 같은 `requestId` 재전송은 저장된 응답을 `replayed: true`로 되돌리고, 다른 local cache로의 자동 덮어쓰기는 차단한다.
+
+### StartStageRun
+
+```json
+{
+  "command": "StartStageRun",
+  "contentVersion": "stageContentVersion",
+  "expectedStageVersion": 1,
+  "payload": { "stageNumber": 1, "stageLevel": 1 }
+}
+```
+
+- 서버가 stage 존재 여부, `recordStageClearProgress`, 선행 clear 상태를 검사한다.
+- 성공하면 Stage revision을 증가시키고 `includesActiveStageRun: true`와 opaque `activeStageRun.runId`, `startedAt`, `minCompleteAt`, `expiresAt`을 반환한다. 새 run은 같은 플레이어의 이전 active run을 대체한다.
+- 클라이언트는 run 시간, 결과 보상, 해금 상태를 지정하지 않는다.
+- 실패: `STAGE_LOCKED`, `STAGE_NOT_CLEARABLE`, `CONTENT_NOT_FOUND`, `STATE_REVISION_CONFLICT`.
+
 ### CompleteStage
 
 ```json
 {
-  "stageNumber": 1,
-  "stageLevel": 1,
-  "resultToken": "server-issued-run-token"
+  "command": "CompleteStage",
+  "contentVersion": "stageContentVersion",
+  "expectedWalletVersion": 5,
+  "expectedResourceVersion": 1,
+  "expectedSkillVersion": 1,
+  "expectedStageVersion": 2,
+  "expectedBoxVersion": 1,
+  "payload": { "runId": "server-issued-run-id", "healthPermille": 1000 }
 }
 ```
 
-- 현재 규칙: 스테이지를 클리어하면 box 1은 항상, box 2는 남은 HP 비율이 50% 이상일 때, box 3은 HP가 정확히 최대일 때 해금한다.
-- 서버 규칙: 클라이언트 HP나 clear 여부만으로 확정하지 않는다. 시작 시 발급한 resultToken/서버 시뮬레이션/신뢰 경계 정책으로 클리어를 검증한 뒤 해금 조건을 계산한다.
-- 원자 변경: `STAGE.cleared=true`, 각 reward box의 `unlocked` 갱신, 결과 보상이 있으면 지급 operation도 함께 기록.
-- 성공 결과: stage 진행 및 새로 열린 상자 목록.
-- 실패: `LOCKED`, `INVALID_ARGUMENT`, `CONFLICT`.
+- stage ID는 request에 넣지 않는다. 서버가 active run record에서 결정한다.
+- 서버 시각이 `minCompleteAt`보다 이르고, run이 만료됐거나 다른 run으로 대체되었으면 지급 없이 실패한다.
+- `healthPermille`는 0~1000이며 box 1은 항상, box 2는 500 이상, box 3은 1000에서 해금된다. 이전에 해금된 상자는 낮은 HP 재클리어로 다시 잠기지 않는다.
+- 원자 변경: 공통 내부 `RewardGrant`가 보상 catalog를 해석해 `WALLET`/`RESOURCE_STATE`/`SKILLS`를 갱신하고, `STAGES` clear/상자 해금, `BOX_STATE`의 StageClear 스킨 해금, active run 삭제, operation ledger 저장을 함께 확정한다.
+- 성공 응답: 갱신된 wallet/resources/skills/stages/box, `includesActiveStageRun: true`, `activeStageRun: null`, `grantedRewards`. 실패: `STAGE_RUN_NOT_ACTIVE`, `STAGE_RUN_TOO_SHORT`, `STAGE_RUN_EXPIRED`, `STATE_REVISION_CONFLICT`.
+
+### AbandonStageRun
+
+```json
+{
+  "command": "AbandonStageRun",
+  "contentVersion": "stageContentVersion",
+  "expectedStageVersion": 6,
+  "payload": { "runId": "server-issued-run-id" }
+}
+```
+
+- 포기/홈 복귀 시 active run을 명시적으로 종료하는 멱등 command다. stage revision과 run ID를 검증하고 active run 삭제와 operation ledger 기록을 한 DynamoDB transaction으로 확정한다.
+- 현재 콘텐츠 계약의 포기 보상은 비어 있으므로 Wallet/Stage progress는 바꾸지 않는다. 포기 보상을 콘텐츠에 추가하기 전에는 이 command가 보상 계산·지급도 같은 transaction으로 처리하도록 서버를 먼저 확장해야 한다.
+- 성공 응답은 `includesActiveStageRun: true`, `activeStageRun: null`만으로 cache의 run을 제거한다. 실패: `STAGE_RUN_NOT_ACTIVE`, `STAGE_RUN_EXPIRED`, `STATE_REVISION_CONFLICT`.
 
 ### ClaimStageReward
 
 ```json
-{ "stageNumber": 1, "stageLevel": 1, "boxIndex": 1 }
+{
+  "command": "ClaimStageReward",
+  "contentVersion": "stageContentVersion",
+  "expectedWalletVersion": 6,
+  "expectedResourceVersion": 1,
+  "expectedSkillVersion": 1,
+  "expectedStageVersion": 3,
+  "payload": { "stageNumber": 1, "stageLevel": 1, "boxIndex": 3 }
+}
 ```
 
-- 현재 규칙: 잠기지 않고 아직 claimed가 아닌 상자만 받을 수 있다. 보상은 `StageRewardBoxTable`에서 찾는다.
-- 서버 검증: stage 존재, boxIndex 1~3, unlocked=true, claimed=false, 보상 테이블 존재, 모든 보상 수용 가능.
-- 원자 변경: `STAGE.rewardBoxes[boxIndex].claimed=true`와 wallet/skill/rune 지급을 같은 트랜잭션에서 처리.
-- 성공 결과: claimed 상태 및 `grantedRewards`.
-- 실패: `LOCKED`, `ALREADY_CLAIMED`, `CONTENT_NOT_FOUND`, `INVENTORY_FULL`.
+- 서버가 stage clear, box unlock/미수령, server reward catalog를 확인한다.
+- 공통 내부 `RewardGrant`는 Gold/Gem을 `WALLET`, Normal/Epic/Dungeon key와 Energe를 `RESOURCE_STATE`, SkillPiece를 `SKILLS`에 반영한다. `STAGES.claimed`와 operation ledger를 같은 DynamoDB transaction으로 확정한다. Rune reward처럼 instance 생성이 필요한 타입은 별도 mailer/instance command 전까지 `REWARD_TYPE_NOT_SUPPORTED`로 거절한다.
+- 성공 응답: 갱신된 wallet/resources/skills/stages aggregates와 정확히 지급한 `grantedRewards`. 실패: `STAGE_NOT_CLEARED`, `REWARD_BOX_LOCKED`, `REWARD_BOX_ALREADY_CLAIMED`, `REWARD_NOT_AVAILABLE`, `STATE_REVISION_CONFLICT`.
 
 ### UpgradeBox
 
 ```json
-{}
+{
+  "command": "UpgradeBox",
+  "contentVersion": "boxContentVersion",
+  "expectedWalletVersion": 5,
+  "expectedBoxVersion": 1,
+  "payload": {}
+}
 ```
 
-- 현재 규칙: box level 1~30. 현재 레벨 L의 비용은 `1000 + (L - 1) * 100`이고 max level에서는 강화할 수 없다.
-- 서버 검증: 현재 레벨, gold 잔액.
-- 원자 변경: `WALLET.gold -= cost`, `BOX.level += 1`.
-- 성공 결과: 갱신된 gold, box level, 다음 비용.
-- 실패: `MAX_LEVEL`, `INSUFFICIENT_CURRENCY`.
+- 현재 규칙: box level 1~30. 현재 레벨 L의 비용은 서버 `boxProgression.levels[L].upgradeGoldCost`이며 max level에서는 강화할 수 없다.
+- 서버 검증: `expectedWalletVersion`, `expectedBoxVersion`, 현재 레벨, gold 잔액, server `boxContentVersion`.
+- 원자 변경: `WALLET.gold -= cost`, `BOX_STATE.level += 1`, 새 level로 해금되는 BoxLevel 스킨과 이미 clear한 StageClear 스킨 반영, operation ledger 저장.
+- 성공 patch: `includesWallet`, `includesBox`. 클라이언트는 가격, 레벨, 해금 결과를 요청에 보내지 않는다.
+- 실패: `BOX_MAX_LEVEL`, `INSUFFICIENT_GOLD`, `STATE_REVISION_CONFLICT`, `CONTENT_VERSION_MISMATCH`.
+
+### SelectBoxSkin
+
+```json
+{
+  "command": "SelectBoxSkin",
+  "contentVersion": "boxContentVersion",
+  "expectedBoxVersion": 2,
+  "payload": { "boxSkinId": "4003" }
+}
+```
+
+- 서버가 스킨 ID 존재 여부와 `BOX_STATE.skins[skinId].isUnlocked`를 검증한다. 클라이언트는 unlock condition이나 선택 가능 여부를 권위 값으로 보내지 않는다.
+- 원자 변경: `BOX_STATE.selectedSkinId`, 필요 시 서버가 이미 만족한 StageClear/BoxLevel 조건을 다시 반영한 `skins`, version, operation ledger.
+- 성공 patch: `includesBox`만 반환한다. Wallet·Stage를 다시 읽지 않는다.
+- 실패: `CONTENT_NOT_FOUND`, `BOX_SKIN_LOCKED`, `BOX_SKIN_ALREADY_SELECTED`, `STATE_REVISION_CONFLICT`.
 
 ### OpenLootBox
 

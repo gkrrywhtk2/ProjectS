@@ -1,0 +1,244 @@
+import time
+
+from validation import ApiError, decode_cursor, encode_cursor, json_compatible
+
+
+REQUIRED_AGGREGATES = {
+    "state",
+    "wallet",
+    "resource-state",
+    "hero-state",
+    "skill-state",
+    "stage-state",
+    "box-state",
+    "rune-state",
+}
+RESOURCE_MAX_ENERGY = 30
+RESOURCE_ENERGY_RECOVERY_SECONDS = 300
+USER_CURSOR_FIELDS = {"playerId", "recentPartition", "recentSort"}
+RUNE_CURSOR_FIELDS = {"pk", "sk"}
+
+
+class PlayerReader:
+    def __init__(self, player_table, directory_table):
+        self.player_table = player_table
+        self.directory_table = directory_table
+
+    def list_users(self, limit, cursor=None):
+        arguments = {
+            "IndexName": "RecentPlayers",
+            "KeyConditionExpression": "recentPartition = :partition",
+            "ExpressionAttributeValues": {":partition": "PLAYER"},
+            "ScanIndexForward": False,
+            "Limit": limit,
+        }
+        start_key = decode_cursor(
+            cursor,
+            required_fields=USER_CURSOR_FIELDS,
+            allowed_fields=USER_CURSOR_FIELDS,
+        )
+        if start_key:
+            arguments["ExclusiveStartKey"] = start_key
+        page = self.directory_table.query(**arguments)
+        items = [self._directory_projection(item) for item in page.get("Items", [])]
+        return {
+            "items": items,
+            "nextCursor": encode_cursor(page.get("LastEvaluatedKey")),
+            "indexedPlayerCount": self.indexed_player_count(),
+        }
+
+    def indexed_player_count(self):
+        item = self.directory_table.get_item(
+            Key={"playerId": "__META__"},
+            ConsistentRead=True,
+        ).get("Item")
+        return int((item or {}).get("indexedPlayerCount", 0))
+
+    def get_player_detail(self, player_id):
+        rows = {}
+        for sort_key in sorted(REQUIRED_AGGREGATES | {"stage-run"}):
+            item = self.player_table.get_item(
+                Key={"pk": f"player#{player_id}", "sk": sort_key},
+                ConsistentRead=True,
+            ).get("Item")
+            if item is not None:
+                rows[sort_key] = item
+
+        if "state" not in rows:
+            raise ApiError(404, "PLAYER_NOT_FOUND")
+        missing = sorted(REQUIRED_AGGREGATES - set(rows))
+        if missing:
+            raise ApiError(
+                409,
+                "PLAYER_STATE_INCOMPLETE",
+                "Required player aggregates are missing.",
+            )
+
+        state = rows["state"]
+        profile = state.get("profile") if isinstance(state.get("profile"), dict) else {}
+        now = int(time.time())
+        return {
+            "player": {
+                "playerId": state.get("playerId", player_id),
+                "displayName": profile.get("displayName", ""),
+                "accountStatus": "ACTIVE",
+                "storageMode": state.get("storageMode"),
+                "newPlayerBaselineVersion": int(state.get("newPlayerBaselineVersion", 0)),
+                "createdAt": _integer_or_none(state.get("createdAt")),
+                "firstLogin": {
+                    "platform": state.get("firstLoginPlatform", "Unknown"),
+                    "at": _integer_or_none(state.get("firstLoginAt")),
+                },
+                "lastLogin": {
+                    "platform": state.get("lastLoginPlatform", "Unknown"),
+                    "clientVersion": state.get("lastClientVersion", "Unknown"),
+                    "clientBuild": int(state.get("lastClientBuild", 0)),
+                    "deviceModel": state.get("lastDeviceModel", "Unknown"),
+                    "region": state.get("lastRegion", "Unknown"),
+                    "at": _integer_or_none(state.get("lastLoginAt")),
+                },
+            },
+            "economy": {
+                "wallet": _allow(rows["wallet"], (
+                    "version", "gold", "gem", "createdAt", "updatedAt")),
+                "resources": _resource_projection(rows["resource-state"], now),
+                "heroes": _allow(rows["hero-state"], (
+                    "version", "selectedHeroId", "heroes", "createdAt", "updatedAt")),
+                "skills": _allow(rows["skill-state"], (
+                    "version", "skills", "createdAt", "updatedAt")),
+                "stages": _allow(rows["stage-state"], (
+                    "version", "stages", "createdAt", "updatedAt")),
+                "activeStageRun": self._active_stage_run(rows.get("stage-run"), now),
+                "box": _allow(rows["box-state"], (
+                    "version", "level", "selectedSkinId", "skins", "createdAt", "updatedAt")),
+                "runeSummary": _rune_summary(rows["rune-state"]),
+            },
+        }
+
+    def list_runes(self, player_id, limit, cursor=None):
+        if self.player_table.get_item(
+            Key={"pk": f"player#{player_id}", "sk": "state"},
+            ConsistentRead=True,
+        ).get("Item") is None:
+            raise ApiError(404, "PLAYER_NOT_FOUND")
+
+        arguments = {
+            "KeyConditionExpression": "pk = :pk AND begins_with(sk, :prefix)",
+            "ExpressionAttributeValues": {
+                ":pk": f"player#{player_id}",
+                ":prefix": "rune#",
+            },
+            "ConsistentRead": True,
+            "Limit": limit,
+        }
+        start_key = decode_cursor(
+            cursor,
+            required_fields=RUNE_CURSOR_FIELDS,
+            allowed_fields=RUNE_CURSOR_FIELDS,
+        )
+        if start_key:
+            arguments["ExclusiveStartKey"] = start_key
+        page = self.player_table.query(**arguments)
+        return {
+            "items": [
+                _allow(item, (
+                    "ownedRuneId", "runeDefinitionId", "location",
+                    "equippedHeroId", "equippedSlotIndex"))
+                for item in page.get("Items", [])
+            ],
+            "nextCursor": encode_cursor(page.get("LastEvaluatedKey")),
+        }
+
+    @staticmethod
+    def _directory_projection(item):
+        return _allow(item, (
+            "playerId", "displayName", "accountStatus", "storageMode", "createdAt",
+            "lastLoginAt", "lastLoginPlatform", "lastClientVersion", "lastClientBuild"))
+
+    @staticmethod
+    def _active_stage_run(item, now=None):
+        if not isinstance(item, dict):
+            return None
+        if now is None:
+            now = int(time.time())
+        if item.get("status") != "ACTIVE" or int(item.get("expiresAt", 0)) <= now:
+            return None
+        return _allow(item, (
+            "runId", "stageNumber", "stageLevel", "startedAt", "minCompleteAt", "expiresAt"))
+
+
+def _allow(item, fields):
+    if not isinstance(item, dict):
+        return None
+    return {
+        field: json_compatible(item[field])
+        for field in fields
+        if field in item
+    }
+
+
+def _integer_or_none(value):
+    return None if value is None else int(value)
+
+
+def _resource_projection(item, now):
+    try:
+        stored_energy = int(item["energy"])
+        energy_updated_at = int(item["energyUpdatedAt"])
+        normal_key = int(item.get("normalKey", 0))
+        epic_key = int(item.get("epicKey", 0))
+        dungeon_key = int(item.get("dungeonKey", 0))
+    except (KeyError, TypeError, ValueError):
+        raise ApiError(409, "PLAYER_STATE_INCOMPLETE", "Resource state is incomplete.")
+
+    if stored_energy < 0 or stored_energy > RESOURCE_MAX_ENERGY or energy_updated_at < 1:
+        raise ApiError(409, "PLAYER_STATE_INCOMPLETE", "Resource state is invalid.")
+
+    if stored_energy >= RESOURCE_MAX_ENERGY:
+        energy = RESOURCE_MAX_ENERGY
+        next_recovery_at = 0
+    else:
+        elapsed = max(0, now - energy_updated_at)
+        energy = min(
+            RESOURCE_MAX_ENERGY,
+            stored_energy + elapsed // RESOURCE_ENERGY_RECOVERY_SECONDS,
+        )
+        if energy >= RESOURCE_MAX_ENERGY:
+            next_recovery_at = 0
+        else:
+            canonical_updated_at = now - (elapsed % RESOURCE_ENERGY_RECOVERY_SECONDS)
+            next_recovery_at = canonical_updated_at + RESOURCE_ENERGY_RECOVERY_SECONDS
+
+    projection = {
+        "version": int(item.get("version", 1)),
+        "normalKey": normal_key,
+        "epicKey": epic_key,
+        "dungeonKey": dungeon_key,
+        "energy": energy,
+        "maxEnergy": RESOURCE_MAX_ENERGY,
+        "nextEnergyRecoveryAt": next_recovery_at,
+    }
+    for field in ("createdAt", "updatedAt"):
+        if field in item:
+            projection[field] = int(item[field])
+    return projection
+
+
+def _rune_summary(item):
+    equipment = item.get("equipment", [])
+    if not isinstance(equipment, list):
+        raise ApiError(409, "PLAYER_STATE_INCOMPLETE", "Rune state is invalid.")
+    equipped_count = 0
+    for entry in equipment:
+        if not isinstance(entry, dict) or not isinstance(entry.get("slots"), list):
+            raise ApiError(409, "PLAYER_STATE_INCOMPLETE", "Rune state is invalid.")
+        equipped_count += sum(
+            1 for owned_rune_id in entry["slots"]
+            if isinstance(owned_rune_id, str) and owned_rune_id
+        )
+    return {
+        "version": int(item.get("version", 1)),
+        "totalCount": int(item.get("totalCount", 0)),
+        "inventoryStackCount": int(item.get("inventoryStackCount", 0)),
+        "equippedCount": equipped_count,
+    }

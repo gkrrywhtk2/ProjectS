@@ -19,6 +19,16 @@
 4. 각 변경 요청에는 재시도 안전성을 위한 requestId를 넣는다.
 5. 기존 게스트 플레이어는 내부 playerId를 유지한 채 Google/Apple 계정에 연결한다.
 
+### 신규 서버 게스트 초기값 계약: NewPlayerBaselineV1
+
+신규 Cognito guest가 처음 `/bootstrap`을 호출할 때는 로컬 JSON을 읽거나 병합하지 않고, DynamoDB transaction으로 profile/wallet/hero/skill/stage/rune aggregate를 함께 만든다. 이 초기 상태는 `Docs/NewPlayerBaselineV1.md`에 고정한다.
+
+- `hero_shuri`는 기본 보유·선택 영웅이며 레벨 1이다. Inspector의 `selectedHeroIndex`는 신규 계정의 선택 값을 결정하지 않는다.
+- 모든 스킬의 최저 레벨은 1이다. 보유 여부만 콘텐츠의 `ownedOnFirstLaunch`를 따른다.
+- 재화는 0, stage/rune은 빈 상태다.
+- PlayerState에는 `newPlayerBaselineVersion: 1`을 저장하고, Unity는 새로 만들어진 guest의 bootstrap/economy snapshot이 계약과 다르면 진입을 차단한다.
+- 기존 playerId는 자동 보정하지 않는다. 시작 경험을 변경할 때는 V1을 수정하지 않고 새 버전 계약과 명시적 migration 정책을 만든다.
+
 ## 현재 로컬 CRUD 흐름
 
 ### 시작과 저장의 공통 흐름
@@ -260,38 +270,38 @@ stateVersion은 동시 기기 수정 감지에 사용하고, contentVersion은 �
 이 단계의 목표는 소셜 로그인 기능이 아니라, 게스트 플레이어 하나가 AWS에서 안정적으로 생성되고 읽히고 변경되는지 검증하는 것이다. Google/Apple IdP 설정과 계정 연동 UI는 이 단계에 넣지 않는다.
 
 - Cognito 게스트 인증(또는 동등한 게스트 토큰 발급)을 붙이고, 인증 주체와 내부 playerId의 매핑을 만드는 Lambda를 구현한다.
-- `GET /bootstrap`을 구현하고, 존재하지 않는 플레이어에는 서버 기본 상태를 생성한다.
-- `UserProfile`처럼 작은 projection부터 명시적 1회 migration command로 옮긴다. 로컬 JSON 전체를 Create/Update 요청으로 보내지 않는다.
+- `GET /bootstrap`을 구현하고, 존재하지 않는 플레이어에는 PlayerState와 Wallet/Resource/Hero/Rune/Skill/Stage/Box 기본 aggregate를 하나의 DynamoDB transaction으로 생성한다.
+- 새 PlayerState에는 `storageMode: SERVER_ONLY_V1`를 기록한다. 이 상태의 Unity 시작 경로는 기존 기기 JSON을 읽거나 비교하거나 migration하지 않고 서버 snapshot만 사용한다.
+- 기존 `storageMode` 없는 테스트 계정만 명시적 1회 migration command 대상이다. 로컬 JSON 전체를 Create/Update 요청으로 보내지 않는다.
 - 각 쓰기에는 `requestId`와 `expectedVersion`을 넣고, 상태 변경과 operation ledger 기록을 같은 DynamoDB transaction으로 확정한다.
 - 플레이어가 profile을 삭제하는 API는 노출하지 않는다. 계정 삭제와 개발 데이터 초기화는 별도 운영 경로로 다룬다.
-- 기능 플래그로 일부 내부 게스트만 원격 bootstrap과 로컬 cache를 비교한다.
+- 기능 플래그는 command별 서버 소유권 rollout에만 사용한다. bootstrap은 로컬 cache 비교를 하지 않는다.
 - 모든 운영 게임 진입은 Cognito 게스트 handshake와 `/bootstrap` 성공 뒤에만 허용한다. 실패 시 Local JSON cache가 있어도 Main을 열지 않고, 네트워크 확인 및 재시도 UI를 보여 준다.
 
-#### dev 검증 구현 상태 (2026-09-26)
+#### dev 검증 구현 상태 (2026-09-27)
 
 - `Infrastructure/cloudformation/project-s-dev-guest-crud.yml`로 Cognito Identity Pool, DynamoDB, IAM 인증 API Gateway, Lambda를 배포했다. Google/Apple 공급자는 의도적으로 구성하지 않았다.
-- 기존 배포 API는 `/bootstrap`, `/profile` GET·PUT·DELETE의 게스트 CRUD 검증까지 마쳤다. Lambda가 게스트 인증 주체를 내부 `playerId`에 매핑하고, 최초 상태를 조건부 쓰기로 한 번만 생성한다.
-- 새 게스트 임시 자격 증명으로 첫 bootstrap 생성, 동일 게스트 재실행, PROFILE 조회·저장·동일 requestId 재시도·삭제·삭제 후 조회를 모두 HTTP 200으로 확인했다. 이는 새 command 경로 배포 전의 기록이다.
-- Unity의 `RemotePlayerDataStore`, 환경별 설정 주입, 내부 테스터 feature flag와 cache 비교를 추가했다. 자세한 운영 메모는 `Infrastructure/README.md`에 둔다.
+- Lambda가 게스트 인증 주체를 내부 `playerId`에 매핑한다. 새 playerId는 PlayerState와 6개 경제 aggregate를 조건부 transaction으로 한 번에 만든다. 기본값은 서버 콘텐츠와 서버 정책에서만 만든 값이며 로컬 payload를 import하지 않는다.
+- 새 guest bootstrap은 `SERVER_ONLY_V1`과 기본 profile을, 이어지는 `/economy`는 version 1의 Wallet/Resource/Hero/Rune/Skill/Stage/Box 상태를 반환해야 한다. 어느 한 aggregate라도 없으면 Unity startup gate는 fail closed로 Main 진입을 막는다.
+- Unity의 `RemotePlayerDataStore`, 환경별 설정 주입, 내부 테스터 feature flag를 추가했다. 자세한 운영 메모는 `Infrastructure/README.md`에 둔다.
 
-#### Unity 내부 테스터 연결 상태 (2026-09-26)
+#### Unity 내부 테스터 연결 상태 (2026-09-27)
 
 - `RemotePlayerDataStore`가 Cognito Identity Pool의 게스트 ID·임시 자격 증명을 얻고, 장기 AWS 키 없이 API Gateway 요청을 SigV4로 서명한다.
-- Build Settings의 첫 `BackendStartup` 씬이 Cognito 게스트 handshake와 `/bootstrap`을 먼저 실행하고, 성공 시에만 `Main`을 연다. 네트워크·인증·서버 오류는 재시도 UI에 머물며 Local JSON cache를 게임 진입 fallback으로 사용하지 않는다. Editor/Development Build에서는 내부 테스터 feature flag로 이 Gate를 켠다.
-- 실제 Unity Editor에서 첫 실행은 `serverStateCreated=True`, 같은 설치의 재실행은 `False`를 확인했다. 두 실행 모두 8개 Local JSON cache를 찾았고, 원격 profile이 아직 비어 있으므로 명시적 마이그레이션 필요 상태로 판정됐다.
-- 현 단계의 비교는 cache 존재 여부와 공유 가능한 profile 이름만 읽는다. JSON 전체를 업로드하거나 기존 Local 데이터 저장소를 원격 구현으로 교체하지 않는다. 사용 방법은 `Docs/UnityGuestBootstrap.md`에 둔다.
+- Build Settings의 첫 `BackendStartup` 씬이 Cognito 게스트 handshake 뒤 `/bootstrap`과 `/economy`를 순서대로 실행하고, 완전한 서버 baseline을 확인한 경우에만 `Main`을 연다. 네트워크·인증·서버 오류는 재시도 UI에 머물며 Local JSON cache를 게임 진입 fallback으로 사용하지 않는다.
+- `SERVER_ONLY_V1` playerId는 기존 JSON 파일을 스캔하지 않으며 player JSON cache도 생성·읽기·쓰지 않는다. bootstrap `/economy` snapshot은 실행 중인 Manager에만 투영한다. 기존 iOS 설치의 JSON은 legacy migration 계정 경로에만 남고, 새 server-only guest와 교차하지 않는다.
+- 기존 `storageMode` 없는 내부 테스트 계정은 자동 reconciliation 없이 명시적 legacy migration 경계에 남긴다. 새 guest의 서버 baseline을 과거 기기 데이터로 덮어쓰는 경로는 없다.
 
-#### UserProfile 명시적 migration · command 기반 (dev 배포 및 기본 런타임 검증 완료)
+#### Legacy UserProfile 명시적 migration · command 기반 (기존 계정 호환 경로)
 
 - CloudFormation source는 `/profile` DELETE를 제거하고 `POST /profile/migrations/legacy-v1`, `PUT /profile`, `GET /profile`로 정리했다.
 - migration은 `userName`, `equippedProfileIconId`만 받아 `profileMigrationVersion: legacy-user-profile-v1`을 한 번 기록한다. level, exp, combat power, unlocked icon 목록과 나머지 7개 JSON은 올리지 않는다.
 - `requestId`별 operation ledger를 PlayerState와 같은 DynamoDB 테이블에 30일 TTL로 기록한다. 상태 update와 ledger insert는 `TransactWriteItems` 하나로 처리한다.
-- Unity `RemoteUserProfileSyncService`는 명시적 migration, 서버 projection 반영, PlayerPrefs outbox 기반 동일 requestId 재시도를 구현했다. `UserProfileManager`는 로컬 JSON 전체 cache를 유지하면서 서버 projection만 write-through 한다.
+- Unity `RemoteUserProfileSyncService`는 기존 계정의 명시적 migration, 서버 projection 반영, PlayerPrefs outbox 기반 동일 requestId 재시도를 구현했다. `SERVER_ONLY_V1` 계정에서는 이 서비스가 실행되지 않으며 startup `/economy` snapshot의 profile만 적용한다.
 - 현재 닉네임 변경에는 local gem 차감이 남아 있으므로 이 write-through는 내부 테스터 전용 flag다. Wallet 서버 전환 후 `RenameProfile + gem 차감`을 한 transaction으로 만들기 전에는 운영 빌드에 켜지 않는다.
-- 2026-09-26에 dev CloudFormation stack을 업데이트하고 API Gateway `dev` stage를 새 deployment로 게시했다. 실제 Unity Editor 게스트의 첫 실행은 `ServerProfileUninitialized → Migrated (stateVersion=2)`를, 재실행은 `SharedDisplayNameMatches → Active (stateVersion=2)`를 기록했다. 따라서 해당 게스트의 최초 UserProfile projection은 서버에 한 번만 생성되고 다음 실행에서 다시 읽힌다.
-- 새 projection/outbox 테스트를 포함한 Unity EditMode 28개가 통과했다. 기존 Unity 게스트와 분리된 Cognito unauthenticated guest로 실제 API도 검증했다: bootstrap은 200/버전 1을 만들었고, migration은 200/버전 2, 동일 migration requestId는 200 `replayed=true`/버전 2였다. 이어진 PUT은 200/버전 3, 동일 PUT requestId는 200 `replayed=true`/버전 3, 별도 requestId의 stale `expectedVersion: 2` PUT은 409 `STATE_REVISION_CONFLICT`를 반환했다. 최종 GET은 버전 3과 마지막 projection만 보였다.
+- 이 migration 경로의 과거 dev 검증 기록은 기존 계정 호환성만 뜻한다. 신규 guest onboarding의 기준은 version 1 서버 baseline이며, profile migration payload는 `alreadyMigrated` no-op으로 끝나 기존 로컬 이름을 import하지 않는다.
 
-완료 기준: 게스트 최초 실행에서 playerId와 기본 상태가 한 번만 생성되고, 앱 재실행 시 같은 게스트 상태를 읽으며, 운영 빌드는 성공적인 handshake 없이는 Main을 열지 않는다. 개발 환경에서 저위험 상태 CRUD·재시도·cache 비교가 검증된다. 게스트 앱 삭제/재설치는 새 게스트로 취급하며, 데이터 복구 요구는 아직 두지 않는다.
+완료 기준: 게스트 최초 실행에서 playerId와 전체 서버 baseline이 한 번만 생성되고, 앱 재실행 시 같은 서버 상태를 읽으며, 운영 빌드는 성공적인 handshake 없이는 Main을 열지 않는다. 신규 playerId가 기존 기기 Local JSON을 읽거나 migration하지 않는 것이 검증된다. 게스트 앱 삭제/재설치는 새 게스트로 취급하며, 데이터 복구 요구는 아직 두지 않는다.
 
 ### 3단계: 게스트 계정에 Google/Apple 연동을 붙인다
 
@@ -316,21 +326,56 @@ stateVersion은 동시 기기 수정 감지에 사용하고, contentVersion은 �
 
 완료 기준: 두 기기에서 같은 계정으로 로그인했을 때 마지막 서버 확정 상태가 일관되게 보인다.
 
-#### Wallet/Rune 공통 Command 기반 · dev 구현 상태 (배포 전)
+#### Wallet/Rune/Hero 공통 Command 기반 · dev 배포 및 Unity 실제 검증 완료 (2026-09-27)
 
-- `GET /economy`, `POST /commands`를 CloudFormation source에 추가했다. 각 변경은 aggregate별 optimistic version(`Profile`, `Wallet`, `Runes`)과 30일 TTL operation ledger를 사용한다.
-- Unity에는 `RemoteEconomySyncService`와 PlayerPrefs outbox를 추가했다. 명령을 먼저 outbox에 저장하고, 동일 `requestId` 재시도 후 서버 snapshot을 다시 읽어 로컬 JSON cache를 반영한다.
-- 최초 전환은 자동 전체 save가 아니다. `gold/gem`만 `MigrateLegacyWalletV1`으로, 실제 rune instance만 Begin → 25개 단위 Upload → Finalize의 명시적 1회 migration으로 이식한다. `normalKey`, `epicKey`, `dungeonKey`, energy는 아직 local cache 소유다.
+- `GET /economy`, `POST /commands`를 CloudFormation source에 추가했다. 각 변경은 aggregate별 optimistic version(`Profile`, `Wallet`, `Resource`, `Heroes`, `Runes`)과 30일 TTL operation ledger를 사용한다.
+- Unity에는 `RemoteEconomySyncService`와 PlayerPrefs outbox를 추가했다. 명령을 먼저 outbox에 저장하고, 동일 `requestId` 재시도 후 서버의 authoritative patch를 live Manager에 직접 반영한다. legacy migration 계정만 필요하면 별도 local cache를 갱신하며, `SERVER_ONLY_V1`은 player JSON을 쓰지 않는다. 성공 직후 전체 snapshot을 다시 읽지 않는다.
+- 최초 전환은 자동 전체 save가 아니다. `gold/gem`은 `MigrateLegacyWalletV1`, `hero_progress.json`은 `MigrateLegacyHeroProgressV1`, 실제 rune instance는 Begin → 25개 단위 Upload → Finalize의 명시적 1회 migration으로 이식한다. `normalKey`, `epicKey`, `dungeonKey`, energy는 `SERVER_ONLY_V1`에서 `RESOURCE_STATE` 서버 기본값으로 시작하며, 이전 기기 `currency.json` 값을 가져오지 않는다.
+- `Docs/BackendContent/content.v1.json`에서 export한 버전·가격·최대 레벨·강화 비용을 Lambda catalog와 비교한다. `PurchaseHero`, `UpgradeHero`, `SelectHero`는 Hero aggregate와 필요한 Wallet aggregate를 하나의 DynamoDB transaction으로 갱신한다.
 - `RenameProfile`은 profile 변경과 gem 300 차감을, `SellRune`은 inventory 검증·rune 삭제·gold 지급을, `EquipRune`/`UnequipRune`은 rune 위치·equipment slot 변경을 각각 하나의 DynamoDB transaction으로 처리한다.
-- Unity UI의 이름 변경, 룬 판매, 장착/해제는 feature flag가 켜진 내부 테스터에서만 해당 command를 호출하며, 성공 전에는 로컬 값을 바꾸지 않는다.
-- `ProjectSBackendSettings.enableWalletAndRuneRemoteOwnershipForInternalTesters`는 기본 `false`다. API 배포와 격리 게스트 검증이 끝나기 전에는 기존 UserProfile-only 검증 경로를 유지한다.
-- 룬 slot unlock에 쓰는 hero ownership/level은 현 단계의 migration snapshot이다. HeroProgress를 서버 소유로 옮기기 전에는 내부 테스터 검증에만 사용하며, production authority로 간주하지 않는다.
+- 룬 장착 슬롯의 영웅 보유/레벨 판정은 migration payload가 아니라 서버 `HERO_STATE`를 읽는다. 영웅 강화 성공 후 이후 룬 장착 검증은 즉시 새 서버 레벨을 사용한다.
+- Unity UI의 이름 변경, 룬 판매·장착·해제, 영웅 구매·강화·선택은 feature flag가 켜진 내부 테스터에서만 command를 호출하며, 성공 전에는 로컬 값을 바꾸지 않는다. 현재 `enableWalletAndRuneRemoteOwnershipForInternalTesters`와 `enableHeroProgressRemoteOwnershipForInternalTesters`는 모두 기본 `false`다.
+- Hero EXP 지급은 아직 별도 서버 명령이 없다. 원격 Hero flag가 켜진 경우 클라이언트가 EXP를 직접 확정하지 않으며, 향후 stage/reward command 또는 전용 grant command에 포함한다.
+- Unity 실제 검증 메뉴는 현재 로그인한 설치의 guest identity나 Local JSON cache를 건드리지 않고, 매번 새 Cognito guest를 만든다. 실제 C# Cognito 자격 증명·SigV4·DTO·outbox 경로로 Wallet → Hero → Rune migration, 영웅 구매·강화·선택을 검증하며 첫/마지막 로그인 플랫폼(`macOS`/`iOS`/`Android`)도 bootstrap에 기록한다.
 
-현재 구현의 테스트 범위는 Unity EditMode 31개(기존 28 + economy migration/outbox/retry 3)와 Lambda inline source 문법 검사다. 남은 배포 후 검증은 별도 게스트에서 wallet/rune migration 재전송, RenameProfile gem 차감, Sell/Equip/Unequip, stale version 409, 두 기기 동시 명령이다.
+현재 구현의 테스트 범위는 Unity EditMode, Lambda inline source 문법 검사, 분리 Cognito guest를 이용한 실제 dev API 재전송·409 충돌 검증이다.
 
 ### 5단계: 경제와 보상을 서버 권위로 전환한다
 
 이 단계부터는 클라이언트가 gold, gem, key, 룬 인스턴스, 수령 여부를 직접 확정하지 않는다.
+
+#### Skill/Stage 서버 소유권 · dev 검증 완료 (2026-09-27)
+
+- 콘텐츠 export는 실험용 `StageSpawnProfile*`를 제외하고 실제 Stage1~5 및 DailyDungeon 디렉터리만 포함한다. export 시 stage ID와 reward-box ID의 중복을 실패로 처리하며, 각 stage의 일반/퍼펙트/포기 결과 보상도 함께 기록한다.
+- 전체 `contentVersion`과 별도로 `heroContentVersion`, `skillContentVersion`, `stageContentVersion`을 발급한다. 한 도메인의 콘텐츠 변경이 다른 도메인 command를 불필요하게 막지 않는다.
+- `SkillProgress`는 `MigrateLegacySkillsV1`으로 한 번만 import한다. `StageProgress`는 그 성공 뒤 `MigrateLegacyStageProgressV1`으로 state만 import하며, 과거 보상은 재지급하지 않는다.
+- `StartStageRun`은 서버 content의 stage ID·선행 stage·기록 가능 여부를 검증하고, opaque `runId`, 서버 시작/최소 완료/만료 시각을 발급한다. `CompleteStage`는 그 `runId`만 받으며 server time과 wallet/resource/skill/stage/box revision을 확인한 뒤 clear, 상자 해금, 결과 보상과 StageClear 스킨 해금을 하나의 transaction으로 확정한다.
+- `ClaimStageReward`는 `WALLET`, `RESOURCE_STATE`, `SKILLS`, `STAGES`의 revision을 함께 확인한다. 내부 `RewardGrant`가 Gold/Gem, key/Energe, SkillPiece를 해당 aggregate에 같은 transaction으로 지급하고 claimed 상태를 기록한다. 1-1 세 번째 상자의 `skill_0_piece`도 로컬 지급 경로를 거치지 않는다.
+- Unity는 내부 테스터 stage flag가 켜진 경우에만 `GameStartSetupManager → StartStageRun`, `MonsterManager → CompleteStage`, `BoxFrame → ClaimStageReward` 순서로 호출한다. 포기/홈 복귀는 `AbandonStageRun`으로 active run을 명시적으로 종료한다. 서버 성공 전에는 로컬 clear/claimed/재화 지급을 수행하지 않고, 서버 authoritative patch만 기존 JSON cache에 반영한다. 기본 flag는 계속 `false`다.
+- 실제 dev 검증은 새 Cognito guest에서 Skill/Stage migration 및 replay, run 발급, 최소 시간 전 `STAGE_RUN_TOO_SHORT`, 강제 시간이 지난 isolated run의 완료/replay, Gold+SkillPiece 상자 수령/replay, 동시 상자 수령의 한쪽만 성공하는 `409 STATE_REVISION_CONFLICT`까지 통과했다. Unity Editor의 별도 guest validation도 실제 Cognito·SigV4·DTO·outbox 경로로 Skill/Stage migration, run 발급, 최소 시간 거절을 통과했다.
+
+#### Command response patch · 동기화 비용 경계
+
+- `POST /commands` 성공 응답은 전체 `/economy`가 아니라 transaction이 확정한 aggregate patch다. `includesWallet` 등 aggregate presence flag, 룬 instance upsert/removal delta, stage run의 `includesActiveStageRun` flag로 전달해 생략·`null` 삭제를 Unity `JsonUtility`에서 안전하게 구분한다. `JsonUtility`가 `null` stage run을 빈 object로 만들더라도, flag가 있는 빈 `runId`를 명시적 clear로 정규화한다.
+- Unity는 성공 직후 자동 `GET /economy`을 하지 않는다. full sync는 앱 재실행/초기화, foreground 복귀, `STATE_REVISION_CONFLICT`, persisted outbox 복구 직전에만 실행한다. 일반적인 입력·규칙 실패는 cache를 유지한다.
+- `AbandonStageRun`은 stage revision과 run ID를 조건으로 active run을 삭제하고 operation ledger에 결과를 기록한다. 현재 포기 보상은 비어 있으며, 이후 보상을 열기 전에는 지급을 이 command의 server transaction에 포함해야 한다.
+- Lambda는 CloudWatch Embedded Metric Format으로 `ProjectS/GuestEconomy`의 API call, full sync, command, replay, retry, failure를 기록한다. 요청과 무관한 0값 metric은 발행하지 않고 API 계열은 route/method/status, command 계열은 command/status dimension을 사용해 CloudWatch metric series 비용을 억제한다. `clientAttempt`는 observability 전용이며 보상·검증 입력이 아니다.
+- 현재 전투 결과(특히 `healthPermille`)는 아직 클라이언트가 보고한다. run ID·서버 시간·중복 방지는 직접 호출과 반복 지급을 막는 내부 테스터 경계일 뿐이다. 정식 anti-cheat는 서버 전투 판정 또는 플랫폼/게임플레이 attestation이 추가로 필요하다.
+
+#### Box 강화·스킨 선택 서버 소유권
+
+- `BOX_STATE`는 Box level, 선택 스킨, 모든 스킨의 서버 확정 unlock flag를 가진 별도 optimistic-concurrency aggregate다. 신규 `SERVER_ONLY_V1` baseline은 level 1과 기본 스킨 `4000`만 해금한다.
+- `UpgradeBox`는 `expectedWalletVersion`과 `expectedBoxVersion`을 함께 검증하고 server `boxContentVersion`의 비용표만 사용해 gold 차감·level 증가·BoxLevel 스킨 해금을 하나의 DynamoDB transaction으로 확정한다.
+- `SelectBoxSkin`은 `expectedBoxVersion`만 검증하고 서버가 해금된 스킨인지 판정한다. 성공 응답은 `includesBox` authoritative patch뿐이므로 Wallet/Stage full sync를 추가로 만들지 않는다.
+- `CompleteStage`는 `BOX_STATE`도 같은 transaction에서 갱신해 StageClear 스킨 unlock을 확정한다. 기존 서버 계정에 Box row가 없으면 첫 server read에서 서버 default를 조건부 생성하고, 이미 clear한 스테이지 조건은 server Stage state로 다시 계산한다. 이 과정에서 `box_progress.json`은 읽지 않는다.
+- Unity `BoxUI`와 `BoxSkinUIController`는 server ownership가 켜진 계정에서 로컬 gold 차감·level/skin mutation·JSON save를 하지 않고 command 성공 patch를 `BoxProgressManager`에 투영한다.
+
+#### Resource state · 공통 RewardGrant
+
+- `RESOURCE_STATE`는 normal/epic/dungeon key와 energy의 별도 optimistic-concurrency aggregate다. 서버는 현재 시각에 따라 energy를 materialize하고 `serverNow`, `nextEnergyRecoveryAt`, `maxEnergy`, `energyRecoverySeconds`를 snapshot/patch로 반환한다.
+- `SERVER_ONLY_V1`은 local key/energy를 읽거나 저장하지 않는다. UI의 countdown은 표시 전용이며 실제 energy 증가는 다음 서버 snapshot 또는 command patch에서만 확정된다.
+- `RewardGrant`는 public API가 아닌 Lambda 내부 helper다. 검증된 `CompleteStage`와 `ClaimStageReward`만 현재 호출하며, 향후 Shop/Daily command도 같은 helper를 재사용한다. 클라이언트는 임의 보상 ID나 수량을 직접 요청할 수 없다.
+- Rune처럼 instance 생성 또는 mailbox가 필요한 보상 타입은 helper가 transaction 전에 `REWARD_TYPE_NOT_SUPPORTED`로 거절하므로, claimed/clear만 남고 보상이 누락되는 partial commit을 만들지 않는다.
 
 - 재화 소비/지급을 명령 API로 전환한다.
 - 룬 인벤토리와 장착 상태를 서버에서 검증한다.
@@ -373,6 +418,7 @@ stateVersion은 동시 기기 수정 감지에 사용하고, contentVersion은 �
 
 ## 다음 구현 우선순위
 
-1. Wallet 서버 command를 만들고 `RenameProfile + gem 차감`을 한 transaction으로 묶는다.
-2. 게스트 CRUD와 command ledger가 안정된 뒤 게스트 -> Google/Apple 계정 연동을 구현한다.
-3. 룬, 보상, 구매를 서버 권위 명령으로 순차 전환한다.
+1. Skill 강화와 Hero EXP grant를 서버 command로 옮기고, 결과 보상 content가 추가 타입(Rune 등)을 포함할 때 mailer/instance grant transaction을 설계한다.
+2. 상점 뽑기·일일 특가를 서버 권위 command로 옮긴다.
+3. Skill/Stage flag는 별도 격리 내부 테스터에서 실제 플레이 UI로 검증한 뒤 계정 단위 rollout으로만 연다.
+4. 게스트 CRUD와 command ledger가 안정된 뒤 게스트 -> Google/Apple 계정 연동을 구현한다.

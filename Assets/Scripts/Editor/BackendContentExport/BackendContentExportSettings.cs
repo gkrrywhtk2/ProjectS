@@ -11,6 +11,8 @@ public sealed class BackendContentExportSettings : ScriptableObject
     public string releaseId = "development";
     [Tooltip("HeroHomeController의 Progression 값과 반드시 같아야 합니다.")]
     public HeroProgressionExport heroProgression = HeroProgressionExport.CreateDefault();
+    [Tooltip("새 서버 게스트가 생성될 때 한 번만 적용되는 불변 초기값 계약입니다.")]
+    public NewPlayerBaselineExport newPlayerBaseline = NewPlayerBaselineExport.CreateDefault();
     [Tooltip("이 경로 아래의 StageSpawnProfile만 서버 콘텐츠로 export합니다. 레거시/실험용 프로필은 제외합니다.")]
     public List<string> stageProfilePathPrefixes = CreateDefaultStageProfilePathPrefixes();
     public string outputRelativePath = "Docs/BackendContent/content.v1.json";
@@ -20,6 +22,8 @@ public sealed class BackendContentExportSettings : ScriptableObject
         contentSchemaVersion = Mathf.Max(1, contentSchemaVersion);
         heroProgression ??= HeroProgressionExport.CreateDefault();
         heroProgression.Normalize();
+        newPlayerBaseline ??= NewPlayerBaselineExport.CreateDefault();
+        newPlayerBaseline.Normalize();
         stageProfilePathPrefixes ??= CreateDefaultStageProfilePathPrefixes();
 
         if (stageProfilePathPrefixes.Count == 0)
@@ -42,9 +46,51 @@ public sealed class BackendContentExportSettings : ScriptableObject
     {
         return new List<string>
         {
-            "Assets/Scripts/Stage/StageProfile/Stage",
+            "Assets/Scripts/Stage/StageProfile/Stage1/",
+            "Assets/Scripts/Stage/StageProfile/Stage2/",
+            "Assets/Scripts/Stage/StageProfile/Stage3/",
+            "Assets/Scripts/Stage/StageProfile/Stage4/",
+            "Assets/Scripts/Stage/StageProfile/Stage5/",
             "Assets/Scripts/Stage/DailyDungeon/"
         };
+    }
+}
+
+[Serializable]
+public sealed class NewPlayerBaselineExport
+{
+    [Min(1)] public int version = NewPlayerBaselineV1.Version;
+    public string displayName = NewPlayerBaselineV1.DefaultDisplayName;
+    public string equippedProfileIconId = NewPlayerBaselineV1.DefaultEquippedProfileIconId;
+    public bool tutorialComplete = NewPlayerBaselineV1.InitialTutorialComplete;
+    [Min(0)] public int initialGold = NewPlayerBaselineV1.InitialGold;
+    [Min(0)] public int initialGem = NewPlayerBaselineV1.InitialGem;
+    public string defaultSelectedHeroId = NewPlayerBaselineV1.DefaultSelectedHeroId;
+    [Min(1)] public int defaultHeroLevel = NewPlayerBaselineV1.DefaultHeroLevel;
+    [Min(1)] public int minimumSkillLevel = NewPlayerBaselineV1.MinimumSkillLevel;
+    public bool stageProgressStartsEmpty = NewPlayerBaselineV1.InitialStageProgressIsEmpty;
+    [Min(0)] public int initialRuneInstanceCount = NewPlayerBaselineV1.InitialRuneInstanceCount;
+    [Min(BoxProgressManager.MinLevel)] public int defaultBoxLevel = NewPlayerBaselineV1.InitialBoxLevel;
+    public string defaultBoxSkinId = NewPlayerBaselineV1.DefaultBoxSkinId;
+
+    public static NewPlayerBaselineExport CreateDefault()
+    {
+        return new NewPlayerBaselineExport();
+    }
+
+    public void Normalize()
+    {
+        version = Mathf.Max(1, version);
+        displayName ??= string.Empty;
+        equippedProfileIconId ??= string.Empty;
+        defaultSelectedHeroId ??= string.Empty;
+        initialGold = Mathf.Max(0, initialGold);
+        initialGem = Mathf.Max(0, initialGem);
+        defaultHeroLevel = Mathf.Max(1, defaultHeroLevel);
+        minimumSkillLevel = Mathf.Max(1, minimumSkillLevel);
+        initialRuneInstanceCount = Mathf.Max(0, initialRuneInstanceCount);
+        defaultBoxLevel = BoxProgressManager.ClampLevel(defaultBoxLevel);
+        defaultBoxSkinId ??= string.Empty;
     }
 }
 

@@ -2,24 +2,53 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 
+public sealed class RemoteServiceAccessException : Exception
+{
+    public RemoteServiceControl ServiceControl { get; }
+
+    public RemoteServiceAccessException(RemoteServiceControl serviceControl)
+        : base($"Game entry is blocked by service control: {serviceControl?.access ?? "UNAVAILABLE"}.")
+    {
+        ServiceControl = serviceControl;
+    }
+}
+
 /// <summary>
-/// A completed server handshake plus the read-only local-cache comparison used
-/// during the current migration phase.
+/// A completed server handshake and its startup economy snapshot. No local
+/// player JSON participates in this result.
 /// </summary>
 public sealed class RemoteGuestBootstrapResult
 {
     public RemotePlayerBootstrapResponse Bootstrap { get; }
-    public LocalPlayerCacheSnapshot LocalCache { get; }
-    public RemoteBootstrapCacheComparison CacheComparison { get; }
+    public RemoteEconomySnapshotResponse EconomySnapshot { get; }
+    public RemoteBootstrapServerStateValidation ServerStateValidation { get; }
 
     public RemoteGuestBootstrapResult(
         RemotePlayerBootstrapResponse bootstrap,
-        LocalPlayerCacheSnapshot localCache,
-        RemoteBootstrapCacheComparison cacheComparison)
+        RemoteEconomySnapshotResponse economySnapshot,
+        RemoteBootstrapServerStateValidation serverStateValidation)
     {
         Bootstrap = bootstrap ?? throw new ArgumentNullException(nameof(bootstrap));
-        LocalCache = localCache ?? throw new ArgumentNullException(nameof(localCache));
-        CacheComparison = cacheComparison ?? throw new ArgumentNullException(nameof(cacheComparison));
+        EconomySnapshot = economySnapshot ?? throw new ArgumentNullException(nameof(economySnapshot));
+        ServerStateValidation = serverStateValidation
+            ?? throw new ArgumentNullException(nameof(serverStateValidation));
+    }
+
+    public string ToLogMessage()
+    {
+        return $"[RemoteBootstrap] status={ServerStateValidation.Status}, " +
+            $"serviceAccess={Bootstrap.serviceControl?.access}, " +
+            $"serverOnlyStorage={ServerStateValidation.IsServerOnlyStorage}, " +
+            $"serverStateCreated={Bootstrap.created}, " +
+            $"newPlayerBaselineVersion={Bootstrap.state?.newPlayerBaselineVersion}, " +
+            $"playerId={Bootstrap.state?.playerId}, " +
+            $"walletVersion={EconomySnapshot.wallet?.version}, " +
+            $"resourceVersion={EconomySnapshot.resources?.version}, " +
+            $"heroVersion={EconomySnapshot.heroes?.version}, " +
+            $"skillVersion={EconomySnapshot.skills?.version}, " +
+            $"stageVersion={EconomySnapshot.stages?.version}, " +
+            $"boxVersion={EconomySnapshot.box?.version}, " +
+            $"runeVersion={EconomySnapshot.runes?.version}.";
     }
 }
 
@@ -30,34 +59,66 @@ public sealed class RemoteGuestBootstrapResult
 /// </summary>
 public sealed class RemoteGuestBootstrapService : IDisposable
 {
-    readonly ProjectSBackendSettings settings;
-    readonly RemotePlayerDataStore remoteDataStore;
+    readonly IRemotePlayerDataStore remotePlayerDataStore;
+    readonly IRemoteEconomyDataStore remoteEconomyDataStore;
+    readonly IDisposable ownedPlayerDataStore;
+    readonly IDisposable ownedEconomyDataStore;
 
     public RemoteGuestBootstrapService(ProjectSBackendSettings settings)
+        : this(new RemotePlayerDataStore(
+            settings ?? throw new ArgumentNullException(nameof(settings))))
     {
-        this.settings = settings ?? throw new ArgumentNullException(nameof(settings));
-        remoteDataStore = new RemotePlayerDataStore(settings);
+    }
+
+    public RemoteGuestBootstrapService(RemotePlayerDataStore remoteDataStore)
+        : this(remoteDataStore, remoteDataStore)
+    {
+    }
+
+    public RemoteGuestBootstrapService(
+        IRemotePlayerDataStore remotePlayerDataStore,
+        IRemoteEconomyDataStore remoteEconomyDataStore)
+    {
+        this.remotePlayerDataStore = remotePlayerDataStore
+            ?? throw new ArgumentNullException(nameof(remotePlayerDataStore));
+        this.remoteEconomyDataStore = remoteEconomyDataStore
+            ?? throw new ArgumentNullException(nameof(remoteEconomyDataStore));
+        ownedPlayerDataStore = remotePlayerDataStore as IDisposable;
+        ownedEconomyDataStore = ReferenceEquals(remotePlayerDataStore, remoteEconomyDataStore)
+            ? null
+            : remoteEconomyDataStore as IDisposable;
     }
 
     public async Task<RemoteGuestBootstrapResult> HandshakeAsync(
         CancellationToken cancellationToken = default)
     {
-        RemotePlayerBootstrapResponse remoteBootstrap = await remoteDataStore.LoadBootstrapAsync(cancellationToken);
-        LocalPlayerCacheSnapshot localCache = LocalPlayerCacheSnapshot.Capture();
-        RemoteBootstrapCacheComparison comparison = settings.CompareLocalJsonCache
-            ? RemoteBootstrapCacheComparator.Compare(localCache, remoteBootstrap)
-            : new RemoteBootstrapCacheComparison(
-                RemoteBootstrapCacheComparisonStatus.ComparisonDisabled,
-                localCache.ExistingFileCount,
-                remoteBootstrap.state?.version ?? 0,
-                remoteBootstrap.created,
-                false);
+        RemotePlayerBootstrapResponse remoteBootstrap = await remotePlayerDataStore
+            .LoadBootstrapAsync(cancellationToken);
+        if (remoteBootstrap?.serviceControl == null
+            || !string.Equals(
+                remoteBootstrap.serviceControl.access,
+                RemoteServiceControl.AccessAllowed,
+                StringComparison.Ordinal))
+        {
+            throw new RemoteServiceAccessException(remoteBootstrap?.serviceControl);
+        }
 
-        return new RemoteGuestBootstrapResult(remoteBootstrap, localCache, comparison);
+        RemoteEconomySnapshotResponse economySnapshot = await remoteEconomyDataStore
+            .LoadEconomyAsync(cancellationToken);
+        RemoteBootstrapServerStateValidation validation = RemoteBootstrapServerStateValidator.Validate(
+            remoteBootstrap,
+            economySnapshot);
+        if (!validation.IsReady)
+        {
+            throw new InvalidOperationException(validation.FailureReason);
+        }
+
+        return new RemoteGuestBootstrapResult(remoteBootstrap, economySnapshot, validation);
     }
 
     public void Dispose()
     {
-        remoteDataStore.Dispose();
+        ownedEconomyDataStore?.Dispose();
+        ownedPlayerDataStore?.Dispose();
     }
 }

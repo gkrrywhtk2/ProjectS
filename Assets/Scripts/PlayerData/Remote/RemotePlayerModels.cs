@@ -5,6 +5,30 @@ public sealed class RemotePlayerBootstrapResponse
 {
     public RemotePlayerState state;
     public bool created;
+    public RemoteServiceControl serviceControl;
+}
+
+[Serializable]
+public sealed class RemoteServiceControl
+{
+    public const string AccessAllowed = "ALLOWED";
+    public const string AccessUpdateRequired = "UPDATE_REQUIRED";
+    public const string AccessMaintenance = "MAINTENANCE";
+    public const string AccessReadOnly = "READ_ONLY";
+
+    public string mode;
+    public string access;
+    public RemoteServiceControlMessage message;
+    public int retryAfterSeconds;
+    public string storeUrl;
+    public long serverNow;
+}
+
+[Serializable]
+public sealed class RemoteServiceControlMessage
+{
+    public string ko;
+    public string en;
 }
 
 [Serializable]
@@ -26,11 +50,23 @@ public sealed class RemotePlayerMutationResponse
 [Serializable]
 public sealed class RemotePlayerState
 {
+    public const string ServerOnlyStorageMode = "SERVER_ONLY_V1";
+
     public string playerId;
     public int schemaVersion;
     public int version;
+    public string storageMode;
+    public int newPlayerBaselineVersion;
     public RemotePlayerProfile profile;
     public string profileMigrationVersion;
+    public string firstLoginPlatform;
+    public long firstLoginAt;
+    public string lastLoginPlatform;
+    public string lastClientVersion;
+    public int lastClientBuild;
+    public string lastDeviceModel;
+    public string lastRegion;
+    public long lastLoginAt;
     public long createdAt;
     public long updatedAt;
 }
@@ -63,4 +99,5 @@ internal sealed class RemoteLegacyProfileMigrationRequest
 internal sealed class RemotePlayerErrorResponse
 {
     public string error;
+    public RemoteServiceControl serviceControl;
 }

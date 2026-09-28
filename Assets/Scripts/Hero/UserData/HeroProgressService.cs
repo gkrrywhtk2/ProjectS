@@ -10,6 +10,7 @@ public class HeroProgressService
     bool hasUnsavedChanges;
 
     public bool HasUnsavedChanges => hasUnsavedChanges;
+    public UserHeroCollectionData CurrentData => cachedData;
 
     public HeroProgressService(IHeroProgressDataStore dataStore)
     {
@@ -18,9 +19,19 @@ public class HeroProgressService
 
     public UserHeroCollectionData LoadAndInitialize(IEnumerable<HeroData> heroDataCollection)
     {
-        UserHeroCollectionData data = GetOrLoadData();
+        ThrowIfServerOnlySnapshotWasNotApplied();
+        if (BackendSession.UsesServerOnlyStorage)
+        {
+            return cachedData;
+        }
 
+        UserHeroCollectionData data = GetOrLoadData();
+        bool isFreshCollection = IsFreshCollection(data);
         bool hasChanged = EnsureHeroProgressEntries(data, heroDataCollection);
+        if (isFreshCollection && !BackendSession.UsesServerOnlyStorage)
+        {
+            hasChanged |= ApplyNewPlayerBaseline(data);
+        }
         hasChanged |= EnsureSelectedHeroIsValid(data);
 
         if (hasChanged)
@@ -43,6 +54,11 @@ public class HeroProgressService
             return;
         }
 
+        if (BackendSession.UsesServerOnlyStorage)
+        {
+            return;
+        }
+
         if (dataStore != null)
         {
             await dataStore.SaveAsync(cachedData, cancellationToken);
@@ -60,14 +76,47 @@ public class HeroProgressService
         IEnumerable<HeroData> heroDataCollection,
         CancellationToken cancellationToken = default)
     {
+        ThrowIfServerOnlySnapshotWasNotApplied();
+        if (BackendSession.UsesServerOnlyStorage)
+        {
+            return cachedData;
+        }
+
         cachedData = dataStore != null
             ? await dataStore.LoadAsync(cancellationToken)
             : new UserHeroCollectionData();
 
+        bool isFreshCollection = IsFreshCollection(cachedData);
         bool hasChanged = EnsureHeroProgressEntries(cachedData, heroDataCollection);
+        if (isFreshCollection && !BackendSession.UsesServerOnlyStorage)
+        {
+            hasChanged |= ApplyNewPlayerBaseline(cachedData);
+        }
         hasChanged |= EnsureSelectedHeroIsValid(cachedData);
         hasUnsavedChanges = hasChanged;
         return cachedData;
+    }
+
+    /// <summary>
+    /// Replaces the live projection only with a snapshot already accepted by
+    /// the server; arbitrary caller data never becomes authority.
+    /// </summary>
+    public void ApplyAuthoritative(
+        UserHeroCollectionData authoritativeData,
+        IEnumerable<HeroData> heroDataCollection)
+    {
+        cachedData = authoritativeData ?? new UserHeroCollectionData();
+
+        // SERVER_ONLY_V1 must use the server's complete Hero aggregate as-is.
+        // Creating missing entries or choosing a fallback hero here would make
+        // the client manufacture an initial state after the handshake.
+        if (!BackendSession.UsesServerOnlyStorage)
+        {
+            EnsureHeroProgressEntries(cachedData, heroDataCollection);
+            EnsureSelectedHeroIsValid(cachedData);
+        }
+
+        hasUnsavedChanges = !BackendSession.UsesServerOnlyStorage;
     }
 
     public bool TryAddExp(IEnumerable<HeroData> heroDataCollection, string heroId, int amount)
@@ -186,6 +235,7 @@ public class HeroProgressService
 
     UserHeroCollectionData GetOrLoadData()
     {
+        ThrowIfServerOnlySnapshotWasNotApplied();
         if (cachedData == null)
         {
             cachedData = dataStore != null
@@ -199,6 +249,33 @@ public class HeroProgressService
     void MarkDirty()
     {
         hasUnsavedChanges = true;
+    }
+
+    static bool IsFreshCollection(UserHeroCollectionData data)
+    {
+        return data == null || data.heroes == null || data.heroes.Count == 0;
+    }
+
+    static bool ApplyNewPlayerBaseline(UserHeroCollectionData data)
+    {
+        if (NewPlayerBaselineV1.ApplyFreshHeroCollection(data))
+        {
+            return true;
+        }
+
+        Debug.LogError(
+            $"[HeroProgressService] NewPlayerBaselineV{NewPlayerBaselineV1.Version} requires " +
+            $"'{NewPlayerBaselineV1.DefaultSelectedHeroId}' in the loaded hero catalog.");
+        return false;
+    }
+
+    void ThrowIfServerOnlySnapshotWasNotApplied()
+    {
+        if (BackendSession.UsesServerOnlyStorage && cachedData == null)
+        {
+            throw new System.InvalidOperationException(
+                "SERVER_ONLY_V1 hero progress must be initialized from the startup economy snapshot.");
+        }
     }
 
     bool EnsureHeroProgressEntries(UserHeroCollectionData data, IEnumerable<HeroData> heroDataCollection)

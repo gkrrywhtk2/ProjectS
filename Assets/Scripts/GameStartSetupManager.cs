@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using UnityEngine;
 
 public class GameStartSetupManager : MonoBehaviour
@@ -14,6 +16,8 @@ public class GameStartSetupManager : MonoBehaviour
     [SerializeField] private StageScript stageVisualRoot;
     [SerializeField] private bool resetRuntimeBeforeStart = true;
     [SerializeField] private bool enterPlayModeOnStart = true;
+
+    bool remoteStageStartInFlight;
 
     void Awake()
     {
@@ -34,6 +38,59 @@ public class GameStartSetupManager : MonoBehaviour
             Debug.LogWarning("[GameStartSetupManager] Missing required references for game start setup.", this);
             return;
         }
+
+        if (RequiresRemoteStageRun(spawnProfile))
+        {
+            if (remoteStageStartInFlight)
+            {
+                Debug.LogWarning("[GameStartSetupManager] A server stage-start request is already in flight.", this);
+                return;
+            }
+
+            _ = PrepareAndStartRemoteStageAsync(stage, spawnProfile);
+            return;
+        }
+
+        PrepareAndStartStageLocal(stage, spawnProfile);
+    }
+
+    async Task PrepareAndStartRemoteStageAsync(StageScript stage, StageSpawnProfile spawnProfile)
+    {
+        remoteStageStartInFlight = true;
+        try
+        {
+            RemoteEconomyCommandResult result = await RemoteEconomyCoordinator.GetOrCreate().StartStageRunAsync(
+                spawnProfile.StageNumber,
+                spawnProfile.StageLevel);
+            if (!result.IsSuccess
+                || result.ActiveStageRun == null
+                || result.ActiveStageRun.stageNumber != spawnProfile.StageNumber
+                || result.ActiveStageRun.stageLevel != spawnProfile.StageLevel)
+            {
+                Debug.LogWarning(
+                    "[GameStartSetupManager] The server did not authorize this stage run. " +
+                    $"Stage={spawnProfile.StageNumber}-{spawnProfile.StageLevel}, error={result.ErrorCode ?? "missing_run"}.",
+                    this);
+                return;
+            }
+
+            PrepareAndStartStageLocal(stage, spawnProfile);
+        }
+        catch (Exception exception)
+        {
+            Debug.LogWarning(
+                "[GameStartSetupManager] The server stage-start request failed. " +
+                $"Stage={spawnProfile.StageNumber}-{spawnProfile.StageLevel}, error={exception.Message}",
+                this);
+        }
+        finally
+        {
+            remoteStageStartInFlight = false;
+        }
+    }
+
+    void PrepareAndStartStageLocal(StageScript stage, StageSpawnProfile spawnProfile)
+    {
 
         if (resetRuntimeBeforeStart)
         {
@@ -63,6 +120,13 @@ public class GameStartSetupManager : MonoBehaviour
             string levelText = spawnProfile != null ? $"-{spawnProfile.StageLevel}" : string.Empty;
             Debug.Log($"[GameStartSetupManager] Prepared and started Stage {stage.StageId}{levelText}", this);
         }
+    }
+
+    static bool RequiresRemoteStageRun(StageSpawnProfile spawnProfile)
+    {
+        return RemoteEconomyCoordinator.IsStageProgressEnabledForCurrentBuild
+            && spawnProfile != null
+            && spawnProfile.RecordStageClearProgress;
     }
 
     bool CanPrepare()

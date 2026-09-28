@@ -17,12 +17,27 @@ public class StageProgressManager : MonoBehaviour
 
     public async Task<UserStageProgressData> EnsureLoadedAsync(CancellationToken cancellationToken = default)
     {
+        if (cachedData != null)
+        {
+            return cachedData;
+        }
+
+        if (BackendSession.UsesServerOnlyStorage)
+        {
+            RemoteStageState stages = BackendSession.GetServerOnlyEconomySnapshotOrThrow().stages;
+            if (stages == null)
+            {
+                throw new System.InvalidOperationException(
+                    "The server-only startup snapshot is missing its stage aggregate.");
+            }
+
+            ApplyAuthoritativeStageSnapshot(stages);
+            return cachedData;
+        }
+
         dataStore ??= new LocalStageProgressDataStore();
         bool shouldCreateFile = !await dataStore.ExistsAsync(cancellationToken);
-        if (cachedData == null)
-        {
-            cachedData = await dataStore.LoadAsync(cancellationToken);
-        }
+        cachedData = await dataStore.LoadAsync(cancellationToken);
 
         if (shouldCreateFile)
         {
@@ -34,8 +49,27 @@ public class StageProgressManager : MonoBehaviour
 
     public void SetDataStore(IStageProgressDataStore nextDataStore)
     {
-        dataStore = nextDataStore ?? new LocalStageProgressDataStore();
+        dataStore = nextDataStore;
+        if (dataStore == null && !BackendSession.UsesServerOnlyStorage)
+        {
+            dataStore = new LocalStageProgressDataStore();
+        }
+
         cachedData = null;
+    }
+
+    /// <summary>
+    /// Uses a server-confirmed stage projection as the live manager state.
+    /// SERVER_ONLY_V1 does not write this projection back to local JSON.
+    /// </summary>
+    public void ApplyAuthoritativeStageSnapshot(RemoteStageState remoteStages)
+    {
+        if (remoteStages == null)
+        {
+            throw new System.ArgumentNullException(nameof(remoteStages));
+        }
+
+        cachedData = RemoteEconomyProjection.CreateAuthoritativeStageCollection(remoteStages);
     }
 
     public StageLevelProgressData GetProgress(int stageNumber, int stageLevel)
@@ -212,6 +246,12 @@ public class StageProgressManager : MonoBehaviour
 
     public async Task SaveAsync(CancellationToken cancellationToken = default)
     {
+        if (BackendSession.UsesServerOnlyStorage)
+        {
+            await EnsureLoadedAsync(cancellationToken);
+            return;
+        }
+
         dataStore ??= new LocalStageProgressDataStore();
         UserStageProgressData data = await EnsureLoadedAsync(cancellationToken);
         await dataStore.SaveAsync(data, cancellationToken);

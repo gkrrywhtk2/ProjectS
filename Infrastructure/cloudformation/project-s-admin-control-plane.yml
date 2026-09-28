@@ -1,0 +1,162 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: ProjectS admin control-plane state shared by the game and admin APIs.
+
+Metadata:
+  AWS::CloudFormation::Interface:
+    ParameterGroups:
+      - Label:
+          default: ProjectS environment
+        Parameters:
+          - EnvironmentName
+
+Parameters:
+  EnvironmentName:
+    Type: String
+    Default: dev
+    AllowedPattern: '^[a-z0-9-]{2,16}$'
+    Description: Lowercase environment name used in ProjectS resource names and exports.
+
+Resources:
+  ServiceControlTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      TableName: !Sub project-s-${EnvironmentName}-service-control
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: pk
+          AttributeType: S
+        - AttributeName: sk
+          AttributeType: S
+      KeySchema:
+        - AttributeName: pk
+          KeyType: HASH
+        - AttributeName: sk
+          KeyType: RANGE
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: true
+      SSESpecification:
+        SSEEnabled: true
+      Tags:
+        - Key: Project
+          Value: ProjectS
+        - Key: Environment
+          Value: !Ref EnvironmentName
+        - Key: ManagedBy
+          Value: CloudFormation
+
+  UserDirectoryTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      TableName: !Sub project-s-${EnvironmentName}-user-directory
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: playerId
+          AttributeType: S
+        - AttributeName: recentPartition
+          AttributeType: S
+        - AttributeName: recentSort
+          AttributeType: S
+      KeySchema:
+        - AttributeName: playerId
+          KeyType: HASH
+      GlobalSecondaryIndexes:
+        - IndexName: RecentPlayers
+          KeySchema:
+            - AttributeName: recentPartition
+              KeyType: HASH
+            - AttributeName: recentSort
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: true
+      SSESpecification:
+        SSEEnabled: true
+      Tags:
+        - Key: Project
+          Value: ProjectS
+        - Key: Environment
+          Value: !Ref EnvironmentName
+        - Key: ManagedBy
+          Value: CloudFormation
+
+  AdminAuditTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      TableName: !Sub project-s-${EnvironmentName}-admin-audit
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: pk
+          AttributeType: S
+        - AttributeName: sk
+          AttributeType: S
+        - AttributeName: gsiActorPk
+          AttributeType: S
+        - AttributeName: gsiActorSk
+          AttributeType: S
+      KeySchema:
+        - AttributeName: pk
+          KeyType: HASH
+        - AttributeName: sk
+          KeyType: RANGE
+      GlobalSecondaryIndexes:
+        - IndexName: ActorAudit
+          KeySchema:
+            - AttributeName: gsiActorPk
+              KeyType: HASH
+            - AttributeName: gsiActorSk
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: true
+      SSESpecification:
+        SSEEnabled: true
+      TimeToLiveSpecification:
+        AttributeName: expiresAt
+        Enabled: true
+      Tags:
+        - Key: Project
+          Value: ProjectS
+        - Key: Environment
+          Value: !Ref EnvironmentName
+        - Key: ManagedBy
+          Value: CloudFormation
+
+Outputs:
+  ServiceControlTableName:
+    Description: Table containing the singleton ProjectS service-control document.
+    Value: !Ref ServiceControlTable
+    Export:
+      Name: !Sub project-s-${EnvironmentName}-ServiceControlTableName
+  ServiceControlTableArn:
+    Description: ARN of the ProjectS service-control table.
+    Value: !GetAtt ServiceControlTable.Arn
+    Export:
+      Name: !Sub project-s-${EnvironmentName}-ServiceControlTableArn
+  UserDirectoryTableName:
+    Description: Table containing the administrator-facing player directory projection.
+    Value: !Ref UserDirectoryTable
+    Export:
+      Name: !Sub project-s-${EnvironmentName}-UserDirectoryTableName
+  UserDirectoryTableArn:
+    Description: ARN of the ProjectS user-directory table.
+    Value: !GetAtt UserDirectoryTable.Arn
+    Export:
+      Name: !Sub project-s-${EnvironmentName}-UserDirectoryTableArn
+  AdminAuditTableName:
+    Description: Table containing admin audit events and idempotency records.
+    Value: !Ref AdminAuditTable
+    Export:
+      Name: !Sub project-s-${EnvironmentName}-AdminAuditTableName
+  AdminAuditTableArn:
+    Description: ARN of the ProjectS admin-audit table.
+    Value: !GetAtt AdminAuditTable.Arn
+    Export:
+      Name: !Sub project-s-${EnvironmentName}-AdminAuditTableArn

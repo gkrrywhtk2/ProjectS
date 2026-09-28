@@ -74,6 +74,7 @@ public class PlayerDataCoordinator : MonoBehaviour
     [SerializeField, Min(0f)] private float retryDelaySeconds = 0.25f;
 
     readonly SemaphoreSlim operationGate = new(1, 1);
+    bool hasLoggedServerOnlySaveRejection;
 
     public event Action<PlayerDataOperationResult> LoadCompleted;
     public event Action<PlayerDataOperationResult> SaveCompleted;
@@ -305,6 +306,16 @@ public class PlayerDataCoordinator : MonoBehaviour
     {
         EnsureManagersFor(domains);
 
+        // The entry gate already obtained and validated this snapshot before
+        // Main was allowed to load. Do not first hydrate managers from their
+        // Local*DataStores and then overwrite them: that makes an old device
+        // JSON file an accidental source of truth for a SERVER_ONLY_V1 player.
+        if (BackendSession.UsesServerOnlyStorage)
+        {
+            await LoadServerOnlyDomainsAsync(cancellationToken);
+            return;
+        }
+
         if (Includes(domains, PlayerDataDomain.Wallet) && currencyManager != null)
         {
             await currencyManager.LoadAsync(cancellationToken);
@@ -347,14 +358,20 @@ public class PlayerDataCoordinator : MonoBehaviour
 
         SynchronizeDerivedProgress(domains);
 
-        // The remote economy slice needs all of its local migration sources
-        // loaded before it can make a deliberate one-time decision. Partial
-        // UI reloads must never trigger an implicit wallet/rune upload.
+        // The remote economy slice needs all enabled migration sources loaded
+        // before it can make a deliberate one-time decision. Partial UI reloads
+        // must never trigger an implicit aggregate upload.
+        bool hasEnabledSkillSources = !RemoteEconomyCoordinator.IsSkillProgressEnabledForCurrentBuild
+            || Includes(domains, PlayerDataDomain.Skills);
+        bool hasEnabledStageSources = !RemoteEconomyCoordinator.IsStageProgressEnabledForCurrentBuild
+            || Includes(domains, PlayerDataDomain.Stages);
         if (RemoteEconomyCoordinator.IsEnabledForCurrentBuild
             && Includes(domains, PlayerDataDomain.Wallet)
             && Includes(domains, PlayerDataDomain.Heroes)
             && Includes(domains, PlayerDataDomain.Runes)
-            && Includes(domains, PlayerDataDomain.Profile))
+            && Includes(domains, PlayerDataDomain.Profile)
+            && hasEnabledSkillSources
+            && hasEnabledStageSources)
         {
             await RemoteEconomyCoordinator.GetOrCreate()
                 .InitializeFromLoadedManagersAsync(
@@ -363,6 +380,10 @@ public class PlayerDataCoordinator : MonoBehaviour
                     heroProgressManager,
                     runeManager,
                     userProfileManager,
+                    skillManager,
+                    skillProgressManager,
+                    stageProgressManager,
+                    boxProgressManager,
                     cancellationToken);
         }
     }
@@ -370,6 +391,25 @@ public class PlayerDataCoordinator : MonoBehaviour
     async Task SaveDomainsAsync(PlayerDataDomain domains, CancellationToken cancellationToken)
     {
         EnsureManagersFor(domains);
+
+        if (BackendSession.UsesServerOnlyStorage)
+        {
+            // RemoteEconomyCoordinator projects authenticated command,
+            // bootstrap, and foreground snapshots into memory. Generic UI
+            // saves must never turn a local mutation into durable
+            // server-only player state or recreate a player JSON cache.
+            if (!hasLoggedServerOnlySaveRejection)
+            {
+                hasLoggedServerOnlySaveRejection = true;
+                Debug.LogWarning(
+                    "[PlayerDataCoordinator] Ignored a generic local save for a SERVER_ONLY_V1 player. " +
+                    "Use an authoritative remote command instead.",
+                    this);
+            }
+
+            return;
+        }
+
         if (SynchronizeDerivedProgress(domains))
         {
             domains |= PlayerDataDomain.Box;
@@ -422,6 +462,40 @@ public class PlayerDataCoordinator : MonoBehaviour
         }
 
         return boxSkinUnlockService != null && boxSkinUnlockService.TryUnlockAvailableSkins();
+    }
+
+    async Task LoadServerOnlyDomainsAsync(CancellationToken cancellationToken)
+    {
+        RemoteEconomySnapshotResponse serverSnapshot = BackendSession.GetServerOnlyEconomySnapshotOrThrow();
+
+        if (currencyManager == null
+            || heroManager == null
+            || heroProgressManager == null
+            || runeManager == null
+            || userProfileManager == null
+            || skillManager == null
+            || skillProgressManager == null
+            || stageProgressManager == null
+            || boxProgressManager == null)
+        {
+            throw new InvalidOperationException(
+                "SERVER_ONLY_V1 startup requires Currency, Hero, Rune, UserProfile, Skill, Stage, and Box managers " +
+                "so the authoritative server snapshot can be projected before gameplay.");
+        }
+
+        await RemoteEconomyCoordinator.GetOrCreate()
+            .InitializeFromServerBootstrapAsync(
+                serverSnapshot,
+                currencyManager,
+                heroManager,
+                heroProgressManager,
+                runeManager,
+                userProfileManager,
+                skillManager,
+                skillProgressManager,
+                stageProgressManager,
+                boxProgressManager,
+                cancellationToken);
     }
 
     static bool Includes(PlayerDataDomain domains, PlayerDataDomain domain)

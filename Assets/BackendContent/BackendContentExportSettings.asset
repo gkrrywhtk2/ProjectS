@@ -14,6 +14,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   contentSchemaVersion: 1
   releaseId: development
+  newPlayerBaseline:
+    version: 1
+    displayName: Player
+    equippedProfileIconId: ""
+    tutorialComplete: 0
+    initialGold: 0
+    initialGem: 0
+    defaultSelectedHeroId: hero_shuri
+    defaultHeroLevel: 1
+    minimumSkillLevel: 1
+    stageProgressStartsEmpty: 1
+    initialRuneInstanceCount: 0
+    defaultBoxLevel: 1
+    defaultBoxSkinId: 4000
   heroProgression:
     maxLevel: 10
     expPerLevel: 100
@@ -31,6 +45,10 @@ MonoBehaviour:
       baseGoldCost: 300
       increaseGoldCostPerLevel: 50
   stageProfilePathPrefixes:
-  - Assets/Scripts/Stage/StageProfile/Stage
+  - Assets/Scripts/Stage/StageProfile/Stage1/
+  - Assets/Scripts/Stage/StageProfile/Stage2/
+  - Assets/Scripts/Stage/StageProfile/Stage3/
+  - Assets/Scripts/Stage/StageProfile/Stage4/
+  - Assets/Scripts/Stage/StageProfile/Stage5/
   - Assets/Scripts/Stage/DailyDungeon/
   outputRelativePath: Docs/BackendContent/content.v1.json

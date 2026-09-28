@@ -5,6 +5,6 @@ public class SkillProgressData
 {
     public int skillId;
     public bool isOwned;
-    public int level = 0;
+    public int level = NewPlayerBaselineV1.MinimumSkillLevel;
     public int exp;
 }

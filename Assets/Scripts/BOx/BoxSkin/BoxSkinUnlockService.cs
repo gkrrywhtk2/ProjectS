@@ -47,6 +47,15 @@ public class BoxSkinUnlockService : MonoBehaviour
     {
         CacheReferences();
 
+        // Skin unlocks are derived inside UpgradeBox and CompleteStage on the
+        // server. Re-running that derivation locally would create a display
+        // state that has not actually been committed for this player.
+        if (RemoteEconomyCoordinator.IsBoxProgressEnabledForCurrentBuild
+            || BackendSession.UsesServerOnlyStorage)
+        {
+            return false;
+        }
+
         if (boxSkinManager == null || boxProgressManager == null)
         {
             return false;

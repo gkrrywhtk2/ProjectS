@@ -57,8 +57,10 @@ public static class RemoteUserProfileProjection
     }
 
     /// <summary>
-    /// Mirrors only server-owned profile fields back into the local JSON cache.
-    /// It intentionally preserves level, EXP, combat power, and unlocked icons.
+    /// Mirrors only server-owned profile fields into a profile projection. In
+    /// legacy sessions this can be a local JSON cache; SERVER_ONLY_V1 creates
+    /// the projection from a neutral in-memory profile instead. Level, EXP,
+    /// combat power, and unlocked icons are intentionally preserved.
     /// </summary>
     public static void ApplyToLocalCache(UserProfileData localProfile, RemotePlayerState state)
     {
