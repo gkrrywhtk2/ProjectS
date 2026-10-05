@@ -83,7 +83,8 @@ class PlayerReaderTests(unittest.TestCase):
         resources = detail["economy"]["resources"]
         self.assertEqual(resources["energy"], 22)
         self.assertGreater(resources["nextEnergyRecoveryAt"], int(time.time()))
-        self.assertEqual(len(table.get_calls), 9)
+        self.assertEqual(len(table.get_calls), 10)
+        self.assertIn({"pk": f"player#{PLAYER_ID}", "sk": "player-snapshot"}, table.get_calls)
 
     def test_invalid_cursor_shape_is_rejected_before_query(self):
         import base64

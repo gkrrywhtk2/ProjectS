@@ -198,6 +198,14 @@ public class RuneManager : MonoBehaviour
         await LoadInventoryAsync(cancellationToken);
     }
 
+    public async Task EnsureRuntimeCacheLoadedAsync(
+        IEnumerable<HeroData> heroDataCollection,
+        CancellationToken cancellationToken = default)
+    {
+        await EnsureLoadedAsync(heroDataCollection, cancellationToken);
+        await EnsureInventoryLoadedAsync(cancellationToken);
+    }
+
     public void Load(IEnumerable<HeroData> heroDataCollection)
     {
         LoadAsync(heroDataCollection).GetAwaiter().GetResult();
@@ -232,6 +240,11 @@ public class RuneManager : MonoBehaviour
         if (BackendSession.UsesServerOnlyStorage)
         {
             EnsureServerOnlySnapshotApplied();
+            return;
+        }
+
+        if (RemoteEconomyCoordinator.IsDeferredSnapshotSaveEnabled)
+        {
             return;
         }
 

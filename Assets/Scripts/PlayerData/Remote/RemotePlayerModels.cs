@@ -79,6 +79,10 @@ public sealed class RemotePlayerProfile
     public string displayName;
     public string equippedProfileIconId;
     public bool tutorialComplete;
+    public int level = 1;
+    public int exp;
+    public int highestCombatPower;
+    public string[] unlockedProfileIconIds;
 }
 
 [Serializable]

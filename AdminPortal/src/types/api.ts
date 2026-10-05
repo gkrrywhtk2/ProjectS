@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+export const DataEnvironmentSchema = z.enum(["dev", "live"]);
+
 export const ServiceModeSchema = z.enum([
   "OPEN",
   "UPDATE_REQUIRED",
@@ -53,12 +55,14 @@ export const PlayerListItemSchema = z.object({
 });
 
 export const UserListSchema = z.object({
+  dataEnvironment: DataEnvironmentSchema,
   items: z.array(PlayerListItemSchema),
   nextCursor: z.string().nullable(),
   indexedPlayerCount: z.number().int().nonnegative(),
 });
 
 export const DashboardSchema = z.object({
+  dataEnvironment: DataEnvironmentSchema,
   serviceControl: ServiceControlSchema,
   indexedPlayerCount: z.number().int().nonnegative(),
   recentPlayers: z.array(PlayerListItemSchema),
@@ -71,6 +75,7 @@ export const ServiceControlResponseSchema = z.object({
 });
 
 export const PlayerDetailSchema = z.object({
+  dataEnvironment: DataEnvironmentSchema,
   player: z.object({
     playerId: z.string().uuid(),
     displayName: z.string(),
@@ -83,7 +88,7 @@ export const PlayerDetailSchema = z.object({
       platform: z.string(),
       clientVersion: z.string(),
       clientBuild: z.number().int(),
-      environment: z.string(),
+      environment: z.string().nullish(),
       deviceModel: z.string(),
       region: z.string(),
       at: z.number().int().nullable(),
@@ -102,6 +107,7 @@ export const PlayerDetailSchema = z.object({
 });
 
 export const RunePageSchema = z.object({
+  dataEnvironment: DataEnvironmentSchema,
   items: z.array(z.object({
     ownedRuneId: z.string(),
     runeDefinitionId: z.string(),

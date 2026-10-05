@@ -2,6 +2,8 @@ import json
 import pathlib
 import sys
 import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
 
 
 SRC = pathlib.Path(__file__).resolve().parents[1] / "src"
@@ -16,8 +18,24 @@ class FakeService:
 
 
 class FakePlayers:
+    def __init__(self, environment="dev"):
+        self.environment = environment
+
     def list_users(self, limit, cursor=None):
-        return {"items": [], "nextCursor": None, "indexedPlayerCount": 3}
+        return {
+            "items": [{"playerId": "player-one", "lastClientEnvironment": "dev"}],
+            "nextCursor": None,
+            "indexedPlayerCount": 3 if self.environment == "dev" else 7,
+        }
+
+    def get_player_detail(self, player_id):
+        return {
+            "player": {"playerId": player_id, "lastLogin": {"environment": "dev"}},
+            "economy": {},
+        }
+
+    def list_runes(self, player_id, limit, cursor=None):
+        return {"items": [], "nextCursor": None}
 
 
 class FakeAudit:
@@ -52,16 +70,64 @@ class HandlerTests(unittest.TestCase):
         handler._CONTEXT.service = FakeService()
         handler._CONTEXT.players = FakePlayers()
         handler._CONTEXT.audit = FakeAudit()
+        live = handler.AppContext.__new__(handler.AppContext)
+        live.service = FakeService()
+        live.players = FakePlayers("live")
+        live.audit = FakeAudit()
+        handler._CONTEXTS = {"dev": handler._CONTEXT, "live": live}
 
     def tearDown(self):
         handler._CONTEXT = None
+        handler._CONTEXTS = {}
 
     def test_dashboard_returns_only_contract_fields(self):
         response = handler.lambda_handler(event("/v1/dashboard"), FakeContext())
         body = json.loads(response["body"])
         self.assertEqual(response["statusCode"], 200)
         self.assertEqual(body["indexedPlayerCount"], 3)
+        self.assertEqual(body["dataEnvironment"], "dev")
         self.assertEqual(response["headers"]["X-Correlation-Id"], "correlation-one")
+
+    def test_live_user_responses_identify_the_data_server_not_the_client_report(self):
+        player_id = "c392e8b7-c03e-4374-a0db-c383230e0e5a"
+        for path in (
+            "/v1/environments/live/dashboard",
+            "/v1/environments/live/users",
+            f"/v1/environments/live/users/{player_id}",
+            f"/v1/environments/live/users/{player_id}/runes",
+        ):
+            with self.subTest(path=path):
+                response = handler.lambda_handler(event(path), FakeContext())
+                body = json.loads(response["body"])
+                self.assertEqual(response["statusCode"], 200)
+                self.assertEqual(body["dataEnvironment"], "live")
+                if path.endswith("/users"):
+                    self.assertEqual(body["indexedPlayerCount"], 7)
+                    self.assertEqual(body["items"][0]["lastClientEnvironment"], "dev")
+
+    def test_unknown_environment_is_rejected(self):
+        response = handler.lambda_handler(event("/v1/environments/staging/users"), FakeContext())
+        self.assertEqual(response["statusCode"], 404)
+
+    def test_context_maps_live_to_live_tables(self):
+        class FakeDynamo:
+            def Table(self, name):
+                return SimpleNamespace(name=name)
+
+        fake_boto3 = SimpleNamespace(resource=lambda _name: FakeDynamo(), client=lambda _name: object())
+        table_names = {
+            "LIVE_PLAYER_STATE_TABLE_NAME": "project-s-live-player-state",
+            "LIVE_USER_DIRECTORY_TABLE_NAME": "project-s-live-user-directory",
+            "LIVE_SERVICE_CONTROL_TABLE_NAME": "project-s-live-service-control",
+            "LIVE_ADMIN_AUDIT_TABLE_NAME": "project-s-live-admin-audit",
+        }
+        handler._CONTEXTS = {}
+        with patch.dict(sys.modules, {"boto3": fake_boto3}), patch.dict(handler.os.environ, table_names):
+            context = handler._context("live")
+        self.assertEqual(context.players.player_table.name, "project-s-live-player-state")
+        self.assertEqual(context.players.directory_table.name, "project-s-live-user-directory")
+        self.assertEqual(context.service.service_table.name, "project-s-live-service-control")
+        self.assertEqual(context.audit.audit_table.name, "project-s-live-admin-audit")
 
     def test_missing_claims_returns_admin_auth_required(self):
         request = event("/v1/me")

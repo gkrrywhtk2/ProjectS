@@ -18,6 +18,20 @@ Unity는 Cognito 게스트 ID와 IAM 서명된 `/bootstrap`이 성공한 뒤에�
 - Editor/Development Build에서는 `Enable For Internal Testers`와 `Block Gameplay Entry Until Handshake For Internal Testers`를 함께 켜야 같은 동작을 검증한다.
 - `CognitoGuestCredentialsProvider`는 게스트 ID만 PlayerPrefs에 보관한다. AWS 단기 자격 증명은 메모리에만 둔다.
 
+## 개발/라이브 접속 환경과 앱 설치
+
+`Assets/Resources/ProjectSBackendSettings.asset`에는 dev와 live 각각의 Region, Cognito Identity Pool ID,
+API endpoint를 입력한다. endpoint의 마지막 stage 경로도 `dev` 또는 `live`여야 한다.
+
+- Unity Editor는 asset의 모바일 빌드 선택값과 관계없이 항상 dev profile로 접속한다.
+- Android/iOS player를 만들 때 asset의 `Mobile Build Environment`에서 dev 또는 live를 선택한다.
+  CI에서는 `PROJECTS_ENVIRONMENT=dev|live`로 해당 선택을 덮어쓸 수 있다.
+- live profile의 세 값이 누락되거나 endpoint stage가 환경과 다르면 player build가 실패한다.
+- live profile로 `Development Build`를 만들 수 없다. Development Build는 dev에만 연결한다.
+- dev 빌드는 base application ID에 `.dev`, 표시 이름에 ` Dev`가 붙는다. live 빌드는 원래 ID와
+  이름을 유지하므로 Android/iOS 기기에 두 앱을 함께 설치할 수 있다.
+- 설정을 live로 바꿔도 Editor 접속은 dev로 고정된다. 실제 live 확인은 live로 만든 모바일 빌드에서 한다.
+
 ## 서버 API와 공통 명령 규칙
 
 `RemotePlayerDataStore`는 다음 계약만 노출한다.

@@ -9,6 +9,7 @@ export const RuntimeConfigSchema = z.object({
   region: z.string().min(1),
   redirectUri: z.string().url(),
   logoutUri: z.string().url(),
+  portalMode: z.enum(["shared", "dev-only"]).optional(),
 });
 
 export type RuntimeConfig = z.infer<typeof RuntimeConfigSchema>;

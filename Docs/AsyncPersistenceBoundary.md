@@ -45,8 +45,8 @@ Coordinator는 동시 요청을 하나씩 처리하고, 저장소 예외를 기�
 ## AWS 전환 시 JSON의 역할
 
 1. 최초 게스트 부팅 시에는 도메인별 명시적 migration command만 실행한다. 첫 구현은 `UserProfile`의 닉네임·장착 아이콘 projection이며, 8개 JSON 전체를 서버로 가져오지 않는다.
-2. 서버가 반환한 해당 도메인의 확정 projection만 실행 중인 Manager에 적용한다. legacy migration 계정만 필요하면 local JSON cache에도 기록하지만, `SERVER_ONLY_V1`은 player JSON을 생성·읽기·쓰기하지 않는다.
-3. `SERVER_ONLY_V1`은 오프라인 cache로 게임 진입하지 않는다. entry handshake와 snapshot이 성공해야 하며, 재화·Resource·인벤토리·보상 변경은 서버 명령으로만 확정한다. 특히 key/energy는 `RESOURCE_STATE` patch/snapshot만 Manager에 투영하고 `currency.json`을 읽거나 저장하지 않는다.
+2. 서버 연결 세션은 gameplay 변경을 런타임 Manager cache에 적용한다. 최초 local-cache hydration은 각 Manager에서 한 번만 수행하고, 이후 UI reload 요청은 이미 올라온 runtime cache를 유지한다. `SERVER_ONLY_V1`은 player JSON을 생성·읽기·쓰기하지 않는다.
+3. 연결 세션은 아이템 구매, 스테이지 종료처럼 지정한 이벤트에서만 전체 snapshot을 `/save-all`로 저장한다. 저장 이벤트 전의 변경은 메모리에 남는다. `SERVER_ONLY_V1`은 오프라인 cache로 게임에 진입하지 않으며, entry handshake와 snapshot이 성공해야 한다.
 4. 계정 연동 또는 다른 기기에서 더 최신 서버 상태가 있으면 서버 상태가 우선하며, 로컬 JSON을 다시 병합하지 않는다.
 
-`DailyDealsStateData`는 아직 PlayerPrefs에 별도 저장된다. 계정 간 일일 특가 구매 상태를 동기화할 시점에는 이를 별도 async store와 `DailyDeals` 도메인으로 추가한다.
+`DailyDealsStateData`는 연결 세션의 전체 snapshot에 포함된다. 오프라인 legacy/local 계정은 기존 PlayerPrefs 저장을 계속 사용한다.

@@ -12,12 +12,14 @@ GAME_TEMPLATE = ROOT / "Infrastructure/cloudformation/project-s-dev-guest-crud.y
 class AdminInfrastructureTests(unittest.TestCase):
     def test_admin_player_state_statement_is_read_only(self):
         template = ADMIN_TEMPLATE.read_text(encoding="utf-8")
-        start = template.index("- Sid: ReadPlayerStateOnly")
-        end = template.index("- Sid: ReadUserDirectoryOnly", start)
+        start = template.index("- Sid: ReadPlayerStateByEnvironment")
+        end = template.index("- Sid: ReadUserDirectoryByEnvironment", start)
         statement = template[start:end]
         self.assertIn("dynamodb:GetItem", statement)
         self.assertIn("dynamodb:BatchGetItem", statement)
         self.assertIn("dynamodb:Query", statement)
+        self.assertIn("!Ref DevPlayerStateTableArn", statement)
+        self.assertIn("!Ref LivePlayerStateTableArn", statement)
         for forbidden in ("PutItem", "UpdateItem", "DeleteItem", "TransactWriteItems"):
             self.assertNotIn(forbidden, statement)
 

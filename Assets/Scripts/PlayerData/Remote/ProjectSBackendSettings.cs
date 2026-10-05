@@ -1,5 +1,12 @@
 using System;
 using UnityEngine;
+using UnityEngine.Serialization;
+
+public enum ProjectSBackendEnvironment
+{
+    Development,
+    Live
+}
 
 /// <summary>
 /// Environment-specific connection details for the guest bootstrap backend.
@@ -23,11 +30,20 @@ public sealed class ProjectSBackendSettings : ScriptableObject
     [SerializeField] private bool enableStageProgressRemoteOwnershipForInternalTesters;
     [SerializeField] private bool enableBoxProgressRemoteOwnershipForInternalTesters;
 
-    [Header("AWS development environment")]
+    [Header("Mobile build environment")]
+    [SerializeField] private ProjectSBackendEnvironment mobileBuildEnvironment;
     [SerializeField] private string environment = "dev";
-    [SerializeField] private string region = "ap-northeast-2";
-    [SerializeField] private string identityPoolId;
-    [SerializeField] private string apiEndpoint;
+    [Header("Development backend")]
+    [FormerlySerializedAs("region")]
+    [SerializeField] private string developmentRegion = "ap-northeast-2";
+    [FormerlySerializedAs("identityPoolId")]
+    [SerializeField] private string developmentIdentityPoolId;
+    [FormerlySerializedAs("apiEndpoint")]
+    [SerializeField] private string developmentApiEndpoint;
+    [Header("Live backend")]
+    [SerializeField] private string liveRegion = "ap-northeast-2";
+    [SerializeField] private string liveIdentityPoolId;
+    [SerializeField] private string liveApiEndpoint;
     [SerializeField, Min(0)] private int clientBuild = 1;
     [SerializeField, Min(3)] private int requestTimeoutSeconds = 10;
     [SerializeField, Range(0, 4)] private int requestRetryCount = 2;
@@ -47,9 +63,10 @@ public sealed class ProjectSBackendSettings : ScriptableObject
         enableStageProgressRemoteOwnershipForInternalTesters;
     public bool EnableBoxProgressRemoteOwnershipForInternalTesters =>
         enableBoxProgressRemoteOwnershipForInternalTesters;
-    public string Region => region?.Trim();
-    public string Environment => ProjectSClientPlatform.NormalizeEnvironment(environment);
-    public string IdentityPoolId => identityPoolId?.Trim();
+    public ProjectSBackendEnvironment MobileBuildEnvironment => mobileBuildEnvironment;
+    public string Environment => ActiveEnvironment;
+    public string Region => GetRegionForEnvironment(ActiveEnvironment);
+    public string IdentityPoolId => GetIdentityPoolIdForEnvironment(ActiveEnvironment);
     public string ClientVersion => Application.version?.Trim();
     public int ClientBuild => Mathf.Max(0, clientBuild);
     public int RequestTimeoutSeconds => Mathf.Clamp(requestTimeoutSeconds, 3, 30);
@@ -58,6 +75,18 @@ public sealed class ProjectSBackendSettings : ScriptableObject
     public bool IsConfigured => !string.IsNullOrWhiteSpace(Region)
         && !string.IsNullOrWhiteSpace(IdentityPoolId)
         && TryGetApiEndpoint(out _);
+
+    string ActiveEnvironment
+    {
+        get
+        {
+#if UNITY_EDITOR
+            return "dev";
+#else
+            return NormalizeEnvironment(environment);
+#endif
+        }
+    }
 
     /// <summary>
     /// Controls internal-tester backend networking. The entry gate uses
@@ -210,9 +239,15 @@ public sealed class ProjectSBackendSettings : ScriptableObject
 
     public bool TryGetApiEndpoint(out Uri endpoint)
     {
+        return TryGetApiEndpointForEnvironment(ActiveEnvironment, out endpoint);
+    }
+
+    public bool TryGetApiEndpointForEnvironment(string requestedEnvironment, out Uri endpoint)
+    {
         endpoint = null;
-        if (string.IsNullOrWhiteSpace(apiEndpoint)
-            || !Uri.TryCreate(apiEndpoint.Trim(), UriKind.Absolute, out Uri parsed)
+        string configuredEndpoint = GetApiEndpointForEnvironment(requestedEnvironment);
+        if (string.IsNullOrWhiteSpace(configuredEndpoint)
+            || !Uri.TryCreate(configuredEndpoint.Trim(), UriKind.Absolute, out Uri parsed)
             || !string.Equals(parsed.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase))
         {
             return false;
@@ -222,6 +257,63 @@ public sealed class ProjectSBackendSettings : ScriptableObject
         return true;
     }
 
+    public string GetRegionForEnvironment(string requestedEnvironment)
+    {
+        return IsLiveEnvironment(requestedEnvironment)
+            ? liveRegion?.Trim()
+            : developmentRegion?.Trim();
+    }
+
+    public string GetIdentityPoolIdForEnvironment(string requestedEnvironment)
+    {
+        return IsLiveEnvironment(requestedEnvironment)
+            ? liveIdentityPoolId?.Trim()
+            : developmentIdentityPoolId?.Trim();
+    }
+
+    public string GetApiEndpointForEnvironment(string requestedEnvironment)
+    {
+        return IsLiveEnvironment(requestedEnvironment)
+            ? liveApiEndpoint?.Trim()
+            : developmentApiEndpoint?.Trim();
+    }
+
+    public bool IsEnvironmentConfigured(string requestedEnvironment)
+    {
+        string normalizedEnvironment = ProjectSClientPlatform.NormalizeEnvironment(requestedEnvironment);
+        if (!string.Equals(normalizedEnvironment, "dev", StringComparison.Ordinal)
+            && !string.Equals(normalizedEnvironment, "live", StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        string region = GetRegionForEnvironment(normalizedEnvironment);
+        string identityPoolId = GetIdentityPoolIdForEnvironment(normalizedEnvironment);
+        if (string.IsNullOrWhiteSpace(region)
+            || !IdentityPoolMatchesRegion(identityPoolId, region)
+            || !TryGetApiEndpointForEnvironment(normalizedEnvironment, out Uri endpoint))
+        {
+            return false;
+        }
+
+        string[] pathSegments = endpoint.AbsolutePath.Trim('/').Split('/');
+        return pathSegments.Length > 0
+            && string.Equals(pathSegments[pathSegments.Length - 1], normalizedEnvironment, StringComparison.Ordinal);
+    }
+
+    static bool IdentityPoolMatchesRegion(string identityPoolId, string region)
+    {
+        if (string.IsNullOrWhiteSpace(identityPoolId))
+        {
+            return false;
+        }
+
+        int separator = identityPoolId.IndexOf(':');
+        return separator > 0
+            && string.Equals(identityPoolId.Substring(0, separator), region, StringComparison.Ordinal)
+            && Guid.TryParse(identityPoolId.Substring(separator + 1), out _);
+    }
+
     public static ProjectSBackendSettings LoadFromResources()
     {
         return Resources.Load<ProjectSBackendSettings>(ResourcesPath);
@@ -229,19 +321,34 @@ public sealed class ProjectSBackendSettings : ScriptableObject
 
     void OnValidate()
     {
-        environment = ProjectSClientPlatform.NormalizeEnvironment(environment);
-        region = region?.Trim();
-        identityPoolId = identityPoolId?.Trim();
-        apiEndpoint = apiEndpoint?.Trim().TrimEnd('/');
+        developmentRegion = developmentRegion?.Trim();
+        developmentIdentityPoolId = developmentIdentityPoolId?.Trim();
+        developmentApiEndpoint = developmentApiEndpoint?.Trim().TrimEnd('/');
+        liveRegion = liveRegion?.Trim();
+        liveIdentityPoolId = liveIdentityPoolId?.Trim();
+        liveApiEndpoint = liveApiEndpoint?.Trim().TrimEnd('/');
         clientBuild = Mathf.Max(0, clientBuild);
         requestTimeoutSeconds = Mathf.Clamp(requestTimeoutSeconds, 3, 30);
         requestRetryCount = Mathf.Clamp(requestRetryCount, 0, 4);
     }
 
+    static bool IsLiveEnvironment(string value)
+    {
+        return string.Equals(NormalizeEnvironment(value), "live", StringComparison.Ordinal);
+    }
+
+    static string NormalizeEnvironment(string value)
+    {
+        string normalized = ProjectSClientPlatform.NormalizeEnvironment(value);
+        return string.Equals(normalized, ProjectSClientPlatform.Unknown, StringComparison.Ordinal)
+            ? "dev"
+            : normalized;
+    }
+
 #if UNITY_EDITOR
     public void SetGeneratedBuildIdentity(string generatedEnvironment, int generatedBuild)
     {
-        environment = ProjectSClientPlatform.NormalizeEnvironment(generatedEnvironment);
+        environment = NormalizeEnvironment(generatedEnvironment);
         clientBuild = Mathf.Max(1, generatedBuild);
     }
 #endif

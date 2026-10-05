@@ -108,6 +108,23 @@ POST /commands
 
 `GET /economy`는 profile projection, `WALLET`, `RESOURCE_STATE`, `HERO_STATE`, `RUNE_STATE`, `SKILL_STATE`, `STAGE_STATE`, `BOX_STATE`, active stage run, 실제 `RUNE#{ownedRuneId}`를 돌려준다. `RESOURCE_STATE`는 key/energy와 서버 기준 회복 시각을 제공한다. `HERO_STATE`에는 선택 영웅과 현재 8개 영웅의 소유·레벨·경험치가 하나의 optimistic-concurrency aggregate로 들어간다. `POST /commands`의 공통 envelope는 다음과 같다.
 
+연결된 서버 세션에서는 플레이어 동작마다 `/commands`를 호출하지 않는다. gameplay 변경은 런타임 Manager cache에서 이뤄지고, 아이템 구매·스테이지 종료처럼 설정한 경계에서 `POST /save-all`이 전체 snapshot을 저장한다. `SERVER_ONLY_V1` 계정은 per-action route를 항상 차단하고, 다른 legacy 계정은 full snapshot 저장 이후 `/commands`, `PUT /profile`, legacy profile migration이 차단된다. 이미 배포된 legacy command-owned 클라이언트는 아래 기존 contract를 계속 사용할 수 있다.
+
+```json
+{
+  "requestId": "uuid-v4",
+  "trigger": "StageEnded",
+  "expectedSnapshotVersion": 3,
+  "snapshot": {
+    "profileState": {}, "wallet": {}, "resources": {}, "heroes": {},
+    "skills": {}, "stages": {}, "activeStageRun": null, "box": {},
+    "runes": {}, "runeInstances": [], "dailyDeals": {}
+  }
+}
+```
+
+`/save-all`은 현재 `ItemPurchased`, `StageEnded`, `ExplicitlyConfigured` trigger를 받고, `requestId` 멱등성과 `expectedSnapshotVersion` optimistic concurrency를 적용한다. Snapshot과 표준 aggregate projection, profile 상태를 하나의 DynamoDB transaction으로 갱신한다.
+
 ```json
 {
   "requestId": "uuid-v4",

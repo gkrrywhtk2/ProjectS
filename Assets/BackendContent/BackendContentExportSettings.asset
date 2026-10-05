@@ -15,12 +15,18 @@ MonoBehaviour:
   contentSchemaVersion: 1
   releaseId: development
   newPlayerBaseline:
-    version: 1
+    version: 2
     displayName: Player
     equippedProfileIconId: ""
     tutorialComplete: 0
     initialGold: 0
     initialGem: 0
+    initialNormalKey: 0
+    initialEpicKey: 0
+    initialDungeonKey: 1
+    initialEnergy: 30
+    defaultMaxEnergy: 30
+    energyRecoverySeconds: 300
     defaultSelectedHeroId: hero_shuri
     defaultHeroLevel: 1
     minimumSkillLevel: 1

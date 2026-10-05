@@ -203,6 +203,7 @@ public class ShopBoxManager : MonoBehaviour
         pendingRewards.AddRange(rewards);
         ClearSpawnedRewardFrames();
         RefreshShopBoxButtons();
+        PlayerDataCoordinator.TryRequestServerSnapshotSave(RemotePlayerSnapshotSaveTrigger.ItemPurchased);
         PlayBoxAnimation(boxData.Grade, targetBoxAnim, targetVideoPlayer, targetTapitnow);
     }
 

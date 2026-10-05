@@ -12,12 +12,34 @@ public class Home_HeroIdleAnim : MonoBehaviour
         CacheReferences();
     }
 
+    private void OnEnable()
+    {
+        CacheReferences();
+        RefreshSelectedHero(heroManager != null ? heroManager.SelectedHeroIndex : 0);
+    }
+
+    private void OnDisable()
+    {
+        SetSkeletonAnimationsActive(false, -1);
+    }
+
     private void OnValidate()
     {
         CacheReferences();
     }
 
     public void RefreshSelectedHero(int selectedHeroIndex)
+    {
+        if (skeletonAnimations == null)
+        {
+            return;
+        }
+
+        bool pageIsVisible = isActiveAndEnabled && gameObject.activeInHierarchy;
+        SetSkeletonAnimationsActive(pageIsVisible, selectedHeroIndex);
+    }
+
+    private void SetSkeletonAnimationsActive(bool isActive, int selectedHeroIndex)
     {
         if (skeletonAnimations == null)
         {
@@ -32,7 +54,17 @@ public class Home_HeroIdleAnim : MonoBehaviour
                 continue;
             }
 
-            skeletonAnimation.gameObject.SetActive(i == selectedHeroIndex);
+            bool shouldBeActive = isActive && i == selectedHeroIndex;
+            if (shouldBeActive)
+            {
+                skeletonAnimation.gameObject.SetActive(true);
+                skeletonAnimation.enabled = true;
+            }
+            else
+            {
+                skeletonAnimation.enabled = false;
+                skeletonAnimation.gameObject.SetActive(false);
+            }
         }
     }
 

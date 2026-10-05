@@ -95,7 +95,8 @@ public class LocalCurrencyDataStore : ICurrencyDataStore
     {
         return new CurrencyData
         {
-            nowEnerge = 30
+            dungeonKey = NewPlayerBaselineV2.InitialDungeonKey,
+            nowEnerge = NewPlayerBaselineV2.InitialEnergy
         };
     }
 

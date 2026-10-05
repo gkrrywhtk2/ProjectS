@@ -1,5 +1,12 @@
 using System;
 
+public enum RemotePlayerSnapshotSaveTrigger
+{
+    ItemPurchased,
+    StageEnded,
+    ExplicitlyConfigured
+}
+
 /// <summary>
 /// Read model for the wallet and rune aggregates.  These aggregates are kept
 /// separate from <see cref="RemotePlayerState"/> so a wallet or rune command
@@ -8,6 +15,7 @@ using System;
 [Serializable]
 public sealed class RemoteEconomySnapshotResponse
 {
+    public int snapshotVersion;
     // Global content version is useful for diagnostics. Commands use the
     // domain-specific version so an unrelated stage table edit cannot reject
     // a hero purchase or upgrade.
@@ -26,6 +34,35 @@ public sealed class RemoteEconomySnapshotResponse
     public RemoteBoxState box;
     public RemoteRuneState runes;
     public RemoteRuneInstance[] runeInstances;
+    public RemoteDailyDealsState dailyDeals;
+}
+
+[Serializable]
+public sealed class RemoteDailyDealsState
+{
+    public int schemaVersion = 1;
+    public string dayKey;
+    public int randomSeed;
+    public string[] randomItemIds;
+    public string[] purchasedItemIds;
+}
+
+[Serializable]
+public sealed class RemotePlayerSnapshotSaveRequest
+{
+    public string requestId;
+    public string trigger;
+    public int expectedSnapshotVersion;
+    public RemoteEconomySnapshotResponse snapshot;
+}
+
+[Serializable]
+public sealed class RemotePlayerSnapshotSaveResponse
+{
+    public string requestId;
+    public bool replayed;
+    public int snapshotVersion;
+    public RemoteEconomySnapshotResponse snapshot;
 }
 
 [Serializable]

@@ -176,6 +176,11 @@ public class UserProfileManager : MonoBehaviour
             return;
         }
 
+        if (RemoteEconomyCoordinator.IsDeferredSnapshotSaveEnabled)
+        {
+            return;
+        }
+
         EnsureDataStore();
         UserProfileData data = await EnsureLoadedAsync(cancellationToken);
         await dataStore.SaveAsync(data, cancellationToken);
@@ -220,10 +225,8 @@ public class UserProfileManager : MonoBehaviour
 
     /// <summary>
     /// Applies a server-confirmed profile projection without issuing the older
-    /// standalone profile write.  RenameProfile owns the wallet deduction and
-    /// profile update together. Legacy sessions may update their local cache
-    /// only after that command has been acknowledged; SERVER_ONLY_V1 keeps the
-    /// projection in memory.
+    /// standalone profile write. Connected sessions keep profile mutations in
+    /// runtime memory until the configured full-snapshot save event.
     /// </summary>
     public void ApplyAuthoritativeProfile(RemotePlayerState state)
     {
@@ -658,10 +661,9 @@ public class UserProfileManager : MonoBehaviour
             return false;
         }
 
-        // Server-only accounts are initialized from the atomic startup
-        // snapshot by PlayerDataCoordinator. Do not let this older profile
-        // migration service inspect or promote a local cache first.
-        if (BackendSession.UsesServerOnlyStorage)
+        // Connected players use their live profile cache and the configured
+        // full-snapshot save boundary. Do not run profile-specific writes.
+        if (RemoteEconomyCoordinator.IsDeferredSnapshotSaveEnabled)
         {
             return false;
         }
@@ -763,6 +765,11 @@ public class UserProfileManager : MonoBehaviour
 
     void RequestSave()
     {
+        if (PlayerDataCoordinator.TryRequestExplicitServerSnapshotSave())
+        {
+            return;
+        }
+
         if (!PlayerDataCoordinator.TryRequestSave(PlayerDataDomain.Profile))
         {
             if (ShouldSynchronizeRemoteProfile())

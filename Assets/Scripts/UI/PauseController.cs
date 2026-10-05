@@ -84,7 +84,6 @@ public class PauseController : MonoBehaviour
 
         if (resultManager != null && stageProfile != null)
         {
-            resultManager.gameObject.SetActive(true);
             resultManager.ShowSurvivalGiveUpResult(stageProfile);
             return;
         }
@@ -103,34 +102,42 @@ public class PauseController : MonoBehaviour
     {
         RemoteEconomyCoordinator coordinator = RemoteEconomyCoordinator.GetOrCreate();
         RemoteStageRun activeRun = coordinator.ActiveStageRun;
-        if (activeRun != null
-            && activeRun.stageNumber == stageProfile.StageNumber
-            && activeRun.stageLevel == stageProfile.StageLevel)
+        if (activeRun == null
+            || activeRun.stageNumber != stageProfile.StageNumber
+            || activeRun.stageLevel != stageProfile.StageLevel)
         {
-            try
+            Debug.LogWarning(
+                $"[PauseController] The server has no matching active run for Stage {stageProfile.StageNumber}-{stageProfile.StageLevel}; the give-up result was withheld.",
+                this);
+            SetPauseRootActive(true);
+            return;
+        }
+
+        try
+        {
+            RemoteEconomyCommandResult result = await coordinator.AbandonStageRunAsync(activeRun.runId);
+            if (!result.IsSuccess)
             {
-                RemoteEconomyCommandResult result = await coordinator.AbandonStageRunAsync(activeRun.runId);
-                if (!result.IsSuccess)
-                {
-                    Debug.LogWarning(
-                        $"[PauseController] The server did not confirm abandoning Stage {stageProfile.StageNumber}-{stageProfile.StageLevel}: {result.ErrorCode ?? "unknown_error"}.",
-                        this);
-                }
-            }
-            catch (System.Exception exception)
-            {
-                // No local reward is granted. The durable outbox retries the
-                // same abandon command during the next initialization or the
-                // next command's outbox-recovery synchronization.
                 Debug.LogWarning(
-                    $"[PauseController] The server abandon request was interrupted for Stage {stageProfile.StageNumber}-{stageProfile.StageLevel}: {exception.Message}",
+                    $"[PauseController] The server did not confirm abandoning Stage {stageProfile.StageNumber}-{stageProfile.StageLevel}: {result.ErrorCode ?? "unknown_error"}.",
                     this);
+                SetPauseRootActive(true);
+                return;
             }
+        }
+        catch (System.Exception exception)
+        {
+            // No local reward is granted. Keep the pause UI available so the
+            // player can retry rather than presenting an unconfirmed result.
+            Debug.LogWarning(
+                $"[PauseController] The server abandon request was interrupted for Stage {stageProfile.StageNumber}-{stageProfile.StageLevel}: {exception.Message}",
+                this);
+            SetPauseRootActive(true);
+            return;
         }
 
         if (resultManager != null)
         {
-            resultManager.gameObject.SetActive(true);
             resultManager.ShowRemoteGiveUpResultWithoutLocalRewards(stageProfile);
             return;
         }

@@ -14,6 +14,8 @@ public sealed class ProjectSBuildIdentityProcessor : IPreprocessBuildWithReport
     public const string AppVersionEnvironmentVariable = "PROJECTS_APP_VERSION";
     public const string BuildNumberEnvironmentVariable = "PROJECTS_BUILD_NUMBER";
     public const string DeploymentEnvironmentVariable = "PROJECTS_ENVIRONMENT";
+    const string DevelopmentApplicationSuffix = ".dev";
+    const string DevelopmentProductSuffix = " Dev";
 
     static readonly DateTime BuildNumberEpochUtc =
         new(2020, 1, 1, 0, 0, 0, DateTimeKind.Utc);
@@ -37,18 +39,79 @@ public sealed class ProjectSBuildIdentityProcessor : IPreprocessBuildWithReport
 
         string deploymentEnvironment = ResolveDeploymentEnvironment(
             Environment.GetEnvironmentVariable(DeploymentEnvironmentVariable),
-            settings.Environment);
+            settings.MobileBuildEnvironment == ProjectSBackendEnvironment.Live ? "live" : "dev");
+        if (!string.Equals(deploymentEnvironment, "dev", StringComparison.Ordinal)
+            && !string.Equals(deploymentEnvironment, "live", StringComparison.Ordinal))
+        {
+            throw new BuildFailedException(
+                $"{DeploymentEnvironmentVariable} must be either 'dev' or 'live'.");
+        }
+        if (string.Equals(deploymentEnvironment, "live", StringComparison.Ordinal)
+            && (report.summary.options & BuildOptions.Development) != 0)
+        {
+            throw new BuildFailedException(
+                "Live backend builds must be release builds. Development builds are restricted to dev.");
+        }
+        if (!settings.IsEnvironmentConfigured(deploymentEnvironment))
+        {
+            throw new BuildFailedException(
+                $"The {deploymentEnvironment} backend profile is incomplete. Configure its region, " +
+                "Cognito Identity Pool ID, and HTTPS API endpoint whose stage matches the environment before building.");
+        }
 
         PlayerSettings.bundleVersion = appVersion;
         PlayerSettings.iOS.buildNumber = buildNumber.ToString(CultureInfo.InvariantCulture);
         PlayerSettings.Android.bundleVersionCode = buildNumber;
+        ConfigureMobileApplicationIdentity(report.summary.platform, deploymentEnvironment);
         settings.SetGeneratedBuildIdentity(deploymentEnvironment, buildNumber);
         EditorUtility.SetDirty(settings);
         AssetDatabase.SaveAssets();
 
         Debug.Log(
             $"[ProjectSBuild] target={report.summary.platform}, " +
-            $"version={appVersion}, build={buildNumber}, environment={deploymentEnvironment}");
+                $"version={appVersion}, build={buildNumber}, environment={deploymentEnvironment}");
+    }
+
+    static void ConfigureMobileApplicationIdentity(BuildTarget target, string environment)
+    {
+        if (target != BuildTarget.Android && target != BuildTarget.iOS)
+        {
+            return;
+        }
+
+        NamedBuildTarget namedBuildTarget = target == BuildTarget.Android
+            ? NamedBuildTarget.Android
+            : NamedBuildTarget.iOS;
+        string configuredIdentifier = PlayerSettings.GetApplicationIdentifier(namedBuildTarget)?.Trim();
+        if (string.IsNullOrWhiteSpace(configuredIdentifier))
+        {
+            throw new BuildFailedException(
+                $"An application identifier is required for the {target} build target.");
+        }
+
+        string baseIdentifier = StripDevelopmentSuffix(configuredIdentifier, DevelopmentApplicationSuffix);
+        string applicationIdentifier = string.Equals(environment, "dev", StringComparison.Ordinal)
+            ? baseIdentifier + DevelopmentApplicationSuffix
+            : baseIdentifier;
+        PlayerSettings.SetApplicationIdentifier(namedBuildTarget, applicationIdentifier);
+
+        string baseProductName = StripDevelopmentSuffix(PlayerSettings.productName, DevelopmentProductSuffix);
+        PlayerSettings.productName = string.Equals(environment, "dev", StringComparison.Ordinal)
+            ? baseProductName + DevelopmentProductSuffix
+            : baseProductName;
+    }
+
+    static string StripDevelopmentSuffix(string value, string suffix)
+    {
+        string normalized = value?.Trim();
+        if (string.IsNullOrWhiteSpace(normalized))
+        {
+            return normalized;
+        }
+
+        return normalized.EndsWith(suffix, StringComparison.OrdinalIgnoreCase)
+            ? normalized.Substring(0, normalized.Length - suffix.Length)
+            : normalized;
     }
 
     public static string ResolveAppVersion(string configuredValue, DateTime utcNow)

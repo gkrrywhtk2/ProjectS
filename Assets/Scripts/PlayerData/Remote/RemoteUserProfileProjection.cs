@@ -1,9 +1,9 @@
 using System;
+using System.Linq;
 
 /// <summary>
-/// The deliberately small portion of UserProfile that this backend owns in the
-/// current migration slice. Levels, experience, unlock lists, and combat power
-/// remain local until their authoritative gameplay commands are introduced.
+/// Maps the complete persisted local profile to the profile part of a full
+/// player snapshot.
 /// </summary>
 public static class RemoteUserProfileProjection
 {
@@ -22,9 +22,11 @@ public static class RemoteUserProfileProjection
         {
             displayName = NormalizeDisplayName(localProfile.userName),
             equippedProfileIconId = NormalizeIconId(localProfile.equippedProfileIconId),
-            // No local tutorial field exists yet. Do not allow this migration
-            // slice to manufacture completion state from a client cache.
-            tutorialComplete = currentServerProfile != null && currentServerProfile.tutorialComplete
+            tutorialComplete = currentServerProfile != null && currentServerProfile.tutorialComplete,
+            level = Math.Max(1, localProfile.level),
+            exp = Math.Max(0, localProfile.exp),
+            highestCombatPower = Math.Max(0, localProfile.highestCombatPower),
+            unlockedProfileIconIds = localProfile.unlockedProfileIconIds?.ToArray() ?? Array.Empty<string>()
         };
     }
 
@@ -53,14 +55,15 @@ public static class RemoteUserProfileProjection
                    NormalizeIconId(left?.equippedProfileIconId),
                    NormalizeIconId(right?.equippedProfileIconId),
                    StringComparison.Ordinal)
-               && (left?.tutorialComplete ?? false) == (right?.tutorialComplete ?? false);
+               && (left?.tutorialComplete ?? false) == (right?.tutorialComplete ?? false)
+               && Math.Max(1, left?.level ?? 1) == Math.Max(1, right?.level ?? 1)
+               && Math.Max(0, left?.exp ?? 0) == Math.Max(0, right?.exp ?? 0)
+               && Math.Max(0, left?.highestCombatPower ?? 0) == Math.Max(0, right?.highestCombatPower ?? 0)
+               && StringArrayEquals(left?.unlockedProfileIconIds, right?.unlockedProfileIconIds);
     }
 
     /// <summary>
-    /// Mirrors only server-owned profile fields into a profile projection. In
-    /// legacy sessions this can be a local JSON cache; SERVER_ONLY_V1 creates
-    /// the projection from a neutral in-memory profile instead. Level, EXP,
-    /// combat power, and unlocked icons are intentionally preserved.
+    /// Applies the profile returned with a full player snapshot.
     /// </summary>
     public static void ApplyToLocalCache(UserProfileData localProfile, RemotePlayerState state)
     {
@@ -89,6 +92,13 @@ public static class RemoteUserProfileProjection
         {
             localProfile.equippedProfileIconId = NormalizeIconId(profile.equippedProfileIconId);
         }
+
+        localProfile.level = Math.Max(1, profile.level);
+        localProfile.exp = Math.Max(0, profile.exp);
+        localProfile.highestCombatPower = Math.Max(0, profile.highestCombatPower);
+        localProfile.unlockedProfileIconIds = profile.unlockedProfileIconIds != null
+            ? new System.Collections.Generic.List<string>(profile.unlockedProfileIconIds)
+            : new System.Collections.Generic.List<string>();
     }
 
     static string NormalizeDisplayName(string value)
@@ -99,5 +109,25 @@ public static class RemoteUserProfileProjection
     static string NormalizeIconId(string value)
     {
         return value?.Trim() ?? string.Empty;
+    }
+
+    static bool StringArrayEquals(string[] left, string[] right)
+    {
+        left ??= Array.Empty<string>();
+        right ??= Array.Empty<string>();
+        if (left.Length != right.Length)
+        {
+            return false;
+        }
+
+        for (int index = 0; index < left.Length; index++)
+        {
+            if (!string.Equals(left[index], right[index], StringComparison.Ordinal))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 }

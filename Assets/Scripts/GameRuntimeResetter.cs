@@ -19,6 +19,8 @@ public class GameRuntimeResetter : MonoBehaviour
     [SerializeField] private GameObject[] lobbyRoots;
     [SerializeField] private GameObject[] playRoots;
     [SerializeField] private GameObject[] closeOnLobbyRoots;
+    [SerializeField] private BottomFlushMenuControl bottomFlushMenuControl;
+    [SerializeField] private int lobbyTabIndex = 2;
 
     private void Awake()
     {
@@ -64,6 +66,7 @@ public class GameRuntimeResetter : MonoBehaviour
         SetObjectsActive(lobbyRoots, true);
         SetObjectsActive(playRoots, false);
         SetObjectsActive(closeOnLobbyRoots, false);
+        bottomFlushMenuControl?.FocusIcon(lobbyTabIndex);
     }
 
     private void ClearRuntimeObjects()
@@ -171,6 +174,11 @@ public class GameRuntimeResetter : MonoBehaviour
         if (choiceSkillManager == null)
         {
             choiceSkillManager = FindFirstObjectByType<ChoiceSkillManager>(FindObjectsInactive.Include);
+        }
+
+        if (bottomFlushMenuControl == null)
+        {
+            bottomFlushMenuControl = FindFirstObjectByType<BottomFlushMenuControl>(FindObjectsInactive.Include);
         }
     }
 

@@ -3,6 +3,7 @@ import type { RuntimeConfig } from "../app/runtimeConfig";
 
 const SESSION_KEY = "project-s-admin-session";
 const PKCE_KEY = "project-s-admin-pkce";
+const RETURN_TO_KEY = "project-s-admin-return-to";
 
 export type AdminRole = "viewer" | "operator" | "admin";
 
@@ -52,10 +53,11 @@ function hostedUrl(config: RuntimeConfig, path: string): URL {
   return new URL(path, `${config.cognitoDomain.replace(/\/$/, "")}/`);
 }
 
-export async function beginLogin(config: RuntimeConfig): Promise<void> {
+export async function beginLogin(config: RuntimeConfig, returnTo?: string): Promise<void> {
   const verifier = randomUrlSafe(64);
   const state = randomUrlSafe(24);
   sessionStorage.setItem(PKCE_KEY, JSON.stringify({ verifier, state }));
+  sessionStorage.setItem(RETURN_TO_KEY, safeAdminPath(returnTo));
   const url = hostedUrl(config, "oauth2/authorize");
   url.search = new URLSearchParams({
     response_type: "code",
@@ -131,6 +133,17 @@ export async function validAccessToken(config: RuntimeConfig): Promise<string> {
 export function clearSession(): void {
   sessionStorage.removeItem(SESSION_KEY);
   sessionStorage.removeItem(PKCE_KEY);
+  sessionStorage.removeItem(RETURN_TO_KEY);
+}
+
+export function consumeLoginReturnTo(): string {
+  const path = sessionStorage.getItem(RETURN_TO_KEY);
+  sessionStorage.removeItem(RETURN_TO_KEY);
+  return safeAdminPath(path);
+}
+
+export function safeAdminPath(path: unknown): string {
+  return typeof path === "string" && /^\/(dev|live)(?:\/|\?|$)/.test(path) ? path : "/dev";
 }
 
 export function logout(config: RuntimeConfig): void {

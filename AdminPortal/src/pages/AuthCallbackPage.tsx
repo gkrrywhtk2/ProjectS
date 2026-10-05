@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useRuntimeConfig } from "../app/runtimeConfig";
 import { useAuth } from "../auth/AuthContext";
-import { completeLogin } from "../auth/authClient";
+import { completeLogin, consumeLoginReturnTo } from "../auth/authClient";
 import { LoadingState } from "../components/AsyncState";
 
 export function AuthCallbackPage() {
@@ -17,7 +17,7 @@ export function AuthCallbackPage() {
       .then((session) => {
         if (!active) return;
         setSession(session);
-        navigate(session.role ? "/" : "/forbidden", { replace: true });
+        navigate(session.role ? consumeLoginReturnTo() : "/forbidden", { replace: true });
       })
       .catch((reason: unknown) => {
         if (!active) return;

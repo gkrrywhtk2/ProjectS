@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
+import { Navigate, Outlet, Route, Routes, useLocation, useParams } from "react-router-dom";
 import { AuthProvider, useAuth } from "../auth/AuthContext";
+import { AdminEnvironmentRoute } from "./AdminEnvironmentContext";
 import { Layout } from "../components/Layout";
 import { AuditPage } from "../pages/AuditPage";
 import { AuthCallbackPage } from "../pages/AuthCallbackPage";
@@ -20,26 +21,38 @@ const queryClient = new QueryClient({
 
 export function App() {
   return <QueryClientProvider client={queryClient}><AuthProvider><Routes>
+    <Route path="/" element={<Navigate to="/dev" replace />} />
     <Route path="/login" element={<LoginPage />} />
     <Route path="/auth/callback" element={<AuthCallbackPage />} />
     <Route path="/forbidden" element={<ForbiddenPage />} />
+    <Route path="/users" element={<Navigate to="/dev/users" replace />} />
+    <Route path="/users/:playerId" element={<LegacyUserDetailRedirect />} />
+    <Route path="/service-control" element={<Navigate to="/dev/service-control" replace />} />
+    <Route path="/audit" element={<Navigate to="/dev/audit" replace />} />
     <Route element={<RequireAdminRole />}>
-      <Route element={<Layout />}>
-        <Route index element={<DashboardPage />} />
-        <Route path="service-control" element={<ServiceControlPage />} />
-        <Route path="users" element={<UsersPage />} />
-        <Route path="users/:playerId" element={<UserDetailPage />} />
-        <Route path="audit" element={<AuditPage />} />
+      <Route path="/:environment" element={<AdminEnvironmentRoute />}>
+        <Route element={<Layout />}>
+          <Route index element={<DashboardPage />} />
+          <Route path="service-control" element={<ServiceControlPage />} />
+          <Route path="users" element={<UsersPage />} />
+          <Route path="users/:playerId" element={<UserDetailPage />} />
+          <Route path="audit" element={<AuditPage />} />
+        </Route>
       </Route>
     </Route>
-    <Route path="*" element={<Navigate to="/" replace />} />
+    <Route path="*" element={<Navigate to="/dev" replace />} />
   </Routes></AuthProvider></QueryClientProvider>;
+}
+
+function LegacyUserDetailRedirect() {
+  const { playerId } = useParams();
+  return <Navigate to={`/dev/users/${encodeURIComponent(playerId ?? "")}`} replace />;
 }
 
 function RequireAdminRole() {
   const auth = useAuth();
   const location = useLocation();
-  if (!auth.session) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+  if (!auth.session) return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
   if (!auth.session.role) return <Navigate to="/forbidden" replace />;
   return <Outlet />;
 }

@@ -39,9 +39,56 @@ public class ShopManager : MonoBehaviour
     private DailyDealItemDefinition pendingPurchase;
     private string currentDayKey;
     private float nextDayKeyCheckTime;
+    private bool hasAppliedRemoteDailyDealsSnapshot;
 
     public string CurrentDayKey => currentDayKey;
     public DailyDealsStateData CurrentDailyDealsState => dailyDealsState;
+
+    public RemoteDailyDealsState GetDailyDealsSnapshot()
+    {
+        RefreshDailyDealsIfNeeded(false);
+        if (dailyDealsState == null)
+        {
+            return null;
+        }
+
+        return new RemoteDailyDealsState
+        {
+            schemaVersion = dailyDealsState.schemaVersion,
+            dayKey = dailyDealsState.dayKey,
+            randomSeed = dailyDealsState.randomSeed,
+            randomItemIds = dailyDealsState.randomItemIds != null
+                ? (string[])dailyDealsState.randomItemIds.Clone()
+                : Array.Empty<string>(),
+            purchasedItemIds = dailyDealsState.purchasedItemIds != null
+                ? (string[])dailyDealsState.purchasedItemIds.Clone()
+                : Array.Empty<string>()
+        };
+    }
+
+    public void ApplyRemoteDailyDealsSnapshot(RemoteDailyDealsState state)
+    {
+        if (state == null)
+        {
+            return;
+        }
+
+        hasAppliedRemoteDailyDealsSnapshot = true;
+        dailyDealsState = new DailyDealsStateData
+        {
+            schemaVersion = Math.Max(1, state.schemaVersion),
+            dayKey = state.dayKey ?? string.Empty,
+            randomSeed = state.randomSeed,
+            randomItemIds = state.randomItemIds != null
+                ? (string[])state.randomItemIds.Clone()
+                : Array.Empty<string>(),
+            purchasedItemIds = state.purchasedItemIds != null
+                ? (string[])state.purchasedItemIds.Clone()
+                : Array.Empty<string>()
+        };
+        currentDayKey = string.Empty;
+        RefreshDailyDealsIfNeeded(true);
+    }
 
     private void Awake()
     {
@@ -208,6 +255,7 @@ public class ShopManager : MonoBehaviour
 
         MarkPurchased(item.ItemId);
         SaveDailyDealsState();
+        PlayerDataCoordinator.TryRequestServerSnapshotSave(RemotePlayerSnapshotSaveTrigger.ItemPurchased);
 
         CloseDailyDealConfirmation();
         RenderDailyDeals();
@@ -221,6 +269,17 @@ public class ShopManager : MonoBehaviour
             return;
         }
 
+        if (RemoteEconomyCoordinator.IsDeferredSnapshotSaveEnabled
+            && !hasAppliedRemoteDailyDealsSnapshot)
+        {
+            RemoteEconomySnapshotResponse economySnapshot = RemoteEconomyCoordinator.GetOrCreate().CurrentSnapshot
+                ?? BackendSession.EconomySnapshot;
+            if (economySnapshot?.dailyDeals != null)
+            {
+                ApplyRemoteDailyDealsSnapshot(economySnapshot.dailyDeals);
+            }
+        }
+
         if (timeProvider == null)
         {
             timeProvider = new SystemDailyDealsTimeProvider();
@@ -231,7 +290,7 @@ public class ShopManager : MonoBehaviour
             stateStore = new PlayerPrefsDailyDealsStateStore(dailyDealsStateKey);
         }
 
-        if (dailyDealsState == null)
+        if (dailyDealsState == null && !BackendSession.UsesServerOnlyStorage)
         {
             dailyDealsState = stateStore.Load();
         }
@@ -246,7 +305,7 @@ public class ShopManager : MonoBehaviour
         if (shouldCreateNewState)
         {
             dailyDealsState = CreateNewState(dayKey);
-            stateStore.Save(dailyDealsState);
+            SaveDailyDealsState();
             shouldRender = true;
 
             if (!string.IsNullOrEmpty(currentDayKey) && !string.Equals(currentDayKey, dayKey, StringComparison.Ordinal))
@@ -588,6 +647,11 @@ public class ShopManager : MonoBehaviour
 
     private void SaveDailyDealsState()
     {
+        if (RemoteEconomyCoordinator.IsDeferredSnapshotSaveEnabled)
+        {
+            return;
+        }
+
         stateStore?.Save(dailyDealsState);
         PlayerDataCoordinator.TryRequestSave(PlayerDataDomain.Wallet);
     }

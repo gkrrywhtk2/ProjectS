@@ -22,7 +22,9 @@ LOGGER = logging.getLogger()
 LOGGER.setLevel(logging.INFO)
 USER_DETAIL_PATH = re.compile(r"^/v1/users/([^/]+)$")
 USER_RUNES_PATH = re.compile(r"^/v1/users/([^/]+)/runes$")
+ENVIRONMENT_PATH = re.compile(r"^/v1/environments/(dev|live)(?P<path>/.*)?$")
 _CONTEXT = None
+_CONTEXTS = {}
 
 
 class AppContext:
@@ -35,12 +37,12 @@ class AppContext:
 def lambda_handler(event, context):
     correlation_id = getattr(context, "aws_request_id", None) or str(uuid.uuid4())
     try:
-        method, path = _route(event)
+        method, path, environment = _route(event)
         if method == "OPTIONS" and path.startswith("/v1/"):
             return _response(204, {}, correlation_id)
         actor = actor_from_event(event)
         query = event.get("queryStringParameters") or {}
-        app = _context()
+        app = _context(environment)
 
         if method == "GET" and path == "/v1/me":
             current = app.service.get_current()
@@ -53,6 +55,7 @@ def lambda_handler(event, context):
             control = app.service.get_current()
             recent = app.players.list_users(10)
             return _response(200, {
+                "dataEnvironment": environment,
                 "serviceControl": control,
                 "indexedPlayerCount": recent["indexedPlayerCount"],
                 "recentPlayers": recent["items"],
@@ -70,23 +73,25 @@ def lambda_handler(event, context):
             return _response(200, result, correlation_id)
 
         if method == "GET" and path == "/v1/users":
-            return _response(200, app.players.list_users(
+            users = app.players.list_users(
                 parse_limit(query),
                 query.get("cursor"),
-            ), correlation_id)
+            )
+            return _response(200, {**users, "dataEnvironment": environment}, correlation_id)
 
         rune_match = USER_RUNES_PATH.fullmatch(path)
         if method == "GET" and rune_match:
-            return _response(200, app.players.list_runes(
+            runes = app.players.list_runes(
                 validate_player_id(rune_match.group(1)),
                 parse_limit(query, default=50, maximum=100),
                 query.get("cursor"),
-            ), correlation_id)
+            )
+            return _response(200, {**runes, "dataEnvironment": environment}, correlation_id)
 
         user_match = USER_DETAIL_PATH.fullmatch(path)
         if method == "GET" and user_match:
-            return _response(200, app.players.get_player_detail(
-                validate_player_id(user_match.group(1))), correlation_id)
+            player = app.players.get_player_detail(validate_player_id(user_match.group(1)))
+            return _response(200, {**player, "dataEnvironment": environment}, correlation_id)
 
         if method == "GET" and path == "/v1/audit":
             return _response(200, app.audit.list_events(
@@ -113,20 +118,41 @@ def lambda_handler(event, context):
         }, correlation_id)
 
 
-def _context():
+def _context(environment="dev"):
     global _CONTEXT
-    if _CONTEXT is not None:
+    if environment not in {"dev", "live"}:
+        raise ApiError(404, "NOT_FOUND")
+    if environment == "dev" and _CONTEXT is not None:
         return _CONTEXT
+    if environment in _CONTEXTS:
+        return _CONTEXTS[environment]
+
     import boto3
     dynamodb = boto3.resource("dynamodb")
-    _CONTEXT = AppContext(
-        dynamodb.Table(os.environ["PLAYER_STATE_TABLE_NAME"]),
-        dynamodb.Table(os.environ["USER_DIRECTORY_TABLE_NAME"]),
-        dynamodb.Table(os.environ["SERVICE_CONTROL_TABLE_NAME"]),
-        dynamodb.Table(os.environ["ADMIN_AUDIT_TABLE_NAME"]),
+    prefix = environment.upper()
+
+    def table_name(table):
+        environment_key = f"{prefix}_{table}_TABLE_NAME"
+        value = os.environ.get(environment_key)
+        if value:
+            return value
+        # Keep the previous single-dev deployment working during portal migration.
+        legacy_key = f"{table}_TABLE_NAME"
+        if environment == "dev" and os.environ.get(legacy_key):
+            return os.environ[legacy_key]
+        raise KeyError(environment_key)
+
+    app = AppContext(
+        dynamodb.Table(table_name("PLAYER_STATE")),
+        dynamodb.Table(table_name("USER_DIRECTORY")),
+        dynamodb.Table(table_name("SERVICE_CONTROL")),
+        dynamodb.Table(table_name("ADMIN_AUDIT")),
         boto3.client("dynamodb"),
     )
-    return _CONTEXT
+    _CONTEXTS[environment] = app
+    if environment == "dev":
+        _CONTEXT = app
+    return app
 
 
 def _route(event):
@@ -135,7 +161,14 @@ def _route(event):
     path = event.get("rawPath") or event.get("path")
     if not isinstance(method, str) or not isinstance(path, str):
         raise ApiError(404, "NOT_FOUND")
-    return method.upper(), path.rstrip("/") or "/"
+    path = path.rstrip("/") or "/"
+    environment_match = ENVIRONMENT_PATH.fullmatch(path)
+    if environment_match:
+        suffix = environment_match.group("path") or ""
+        return method.upper(), f"/v1{suffix}", environment_match.group(1)
+    if path.startswith("/v1/environments/"):
+        raise ApiError(404, "NOT_FOUND")
+    return method.upper(), path, "dev"
 
 
 def _response(status_code, body, correlation_id):

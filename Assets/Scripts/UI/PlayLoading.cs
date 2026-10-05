@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -18,6 +19,9 @@ public class PlayLoading : MonoBehaviour
     private readonly Dictionary<string, bool> flagStates = new();
     private bool hasCompletedLoading;
     private bool loadingRequested;
+    private int backendRequestCount;
+    private bool backendRequestActivatedObject;
+    private bool hideAfterBackendRequest;
 
     private void Awake()
     {
@@ -27,9 +31,14 @@ public class PlayLoading : MonoBehaviour
 
     private void OnEnable()
     {
+        CacheReferences();
+        if (backendRequestCount > 0)
+        {
+            return;
+        }
+
         SyncRequiredFlags();
         ResetAllFlags(false);
-        CacheReferences();
 
         if (Time.frameCount > 1)
         {
@@ -57,6 +66,18 @@ public class PlayLoading : MonoBehaviour
         }
 
         return loading.SetFlagState(flagId, isCompleted, registerIfMissing);
+    }
+
+    public static IDisposable BeginBackendRequest()
+    {
+        PlayLoading loading = FindExistingInstance();
+        if (loading == null)
+        {
+            return null;
+        }
+
+        loading.AcquireBackendRequest();
+        return new BackendRequestScope(loading);
     }
 
     public static bool RegisterRequiredFlag(string flagId)
@@ -90,6 +111,17 @@ public class PlayLoading : MonoBehaviour
         }
 
         loading.ResetAllFlags(false);
+        if (loading.backendRequestCount > 0)
+        {
+            loading.hideAfterBackendRequest = true;
+            if (!loading.gameObject.activeSelf)
+            {
+                loading.gameObject.SetActive(true);
+            }
+
+            return;
+        }
+
         loading.gameObject.SetActive(false);
     }
 
@@ -142,9 +174,72 @@ public class PlayLoading : MonoBehaviour
         hasCompletedLoading = true;
         runtimeResetter?.EnterPlayMode();
 
-        if (deactivateLoadingOnComplete)
+        if (deactivateLoadingOnComplete && backendRequestCount == 0)
         {
             gameObject.SetActive(false);
+        }
+    }
+
+    private void AcquireBackendRequest()
+    {
+        if (backendRequestCount == 0)
+        {
+            backendRequestActivatedObject = !gameObject.activeSelf;
+            hideAfterBackendRequest = false;
+        }
+
+        backendRequestCount++;
+        if (!gameObject.activeSelf)
+        {
+            gameObject.SetActive(true);
+        }
+    }
+
+    private void ReleaseBackendRequest()
+    {
+        if (backendRequestCount <= 0)
+        {
+            return;
+        }
+
+        backendRequestCount--;
+        if (backendRequestCount > 0)
+        {
+            return;
+        }
+
+        bool fullLoadingStillPending = loadingRequested && !hasCompletedLoading;
+        bool shouldHide = !fullLoadingStillPending
+            && (backendRequestActivatedObject
+                || hideAfterBackendRequest
+                || (loadingRequested && hasCompletedLoading && deactivateLoadingOnComplete));
+
+        backendRequestActivatedObject = false;
+        hideAfterBackendRequest = false;
+        if (shouldHide && gameObject.activeSelf)
+        {
+            gameObject.SetActive(false);
+        }
+    }
+
+    private sealed class BackendRequestScope : IDisposable
+    {
+        private PlayLoading loading;
+
+        public BackendRequestScope(PlayLoading loading)
+        {
+            this.loading = loading;
+        }
+
+        public void Dispose()
+        {
+            if (loading == null)
+            {
+                return;
+            }
+
+            loading.ReleaseBackendRequest();
+            loading = null;
         }
     }
 

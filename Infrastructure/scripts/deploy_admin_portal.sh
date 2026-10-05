@@ -6,18 +6,25 @@ task_script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 task_infrastructure_dir="$(cd "$task_script_dir/.." && pwd)"
 task_repository_dir="$(cd "$task_infrastructure_dir/.." && pwd)"
 task_portal_dir="$task_repository_dir/AdminPortal"
-task_environment="${PROJECT_S_ENVIRONMENT:-dev}"
+task_environment="ops"
 task_region="${PROJECT_S_AWS_REGION:-ap-northeast-2}"
 task_edge_region="us-east-1"
 task_profile="${PROJECT_S_AWS_PROFILE:-}"
+task_expected_account_id="${PROJECT_S_EXPECTED_ACCOUNT_ID:-}"
 task_artifact_bucket="${PROJECT_S_ADMIN_ARTIFACT_BUCKET:-}"
-task_game_stack="${PROJECT_S_GAME_STACK:-project-s-${task_environment}-guest-crud}"
-task_control_stack="${PROJECT_S_CONTROL_STACK:-project-s-${task_environment}-admin-control-plane}"
-task_edge_stack="${PROJECT_S_ADMIN_EDGE_STACK:-project-s-${task_environment}-admin-edge}"
-task_portal_stack="${PROJECT_S_ADMIN_PORTAL_STACK:-project-s-${task_environment}-admin-portal}"
+task_dev_game_stack="project-s-dev-guest-crud"
+task_dev_control_stack="project-s-dev-admin-control-plane"
+task_live_game_stack="project-s-live-guest-crud"
+task_live_control_stack="project-s-live-admin-control-plane"
+task_edge_stack="project-s-dev-admin-edge"
+task_portal_stack="project-s-ops-admin-portal"
 
 if [[ -z "$task_artifact_bucket" ]]; then
     printf 'ERROR: PROJECT_S_ADMIN_ARTIFACT_BUCKET is required.\n' >&2
+    exit 1
+fi
+if [[ ! "$task_expected_account_id" =~ ^[0-9]{12}$ ]]; then
+    printf 'ERROR: PROJECT_S_EXPECTED_ACCOUNT_ID must be the 12-digit AWS account ID before deploying the shared dev/live portal.\n' >&2
     exit 1
 fi
 
@@ -33,21 +40,71 @@ if [[ -n "$task_profile" ]]; then
     task_aws+=(--profile "$task_profile")
 fi
 
+task_actual_account_id="$("${task_aws[@]}" sts get-caller-identity --query Account --output text)"
+if [[ "$task_actual_account_id" != "$task_expected_account_id" ]]; then
+    printf 'ERROR: AWS credentials resolve to account %s, expected %s.\n' "$task_actual_account_id" "$task_expected_account_id" >&2
+    exit 1
+fi
+
 stack_output() {
     local task_stack_name="$1"
     local task_output_key="$2"
     local task_output_region="$3"
-    "${task_aws[@]}" cloudformation describe-stacks \
+    local task_value
+    task_value="$("${task_aws[@]}" cloudformation describe-stacks \
         --stack-name "$task_stack_name" \
         --region "$task_output_region" \
         --query "Stacks[0].Outputs[?OutputKey=='${task_output_key}'].OutputValue | [0]" \
+        --output text)"
+    if [[ -z "$task_value" || "$task_value" == "None" ]]; then
+        printf 'ERROR: stack %s has no output named %s.\n' "$task_stack_name" "$task_output_key" >&2
+        return 1
+    fi
+    printf '%s' "$task_value"
+}
+
+table_arn() {
+    local task_table_name="$1"
+    "${task_aws[@]}" dynamodb describe-table \
+        --table-name "$task_table_name" \
+        --region "$task_region" \
+        --query 'Table.TableArn' \
         --output text
 }
+
+# Resolve both environments before changing the shared portal stack.
+task_dev_player_table="$(stack_output "$task_dev_game_stack" PlayerStateTableName "$task_region")"
+task_dev_player_arn="$(table_arn "$task_dev_player_table")"
+task_dev_service_table="$(stack_output "$task_dev_control_stack" ServiceControlTableName "$task_region")"
+task_dev_service_arn="$(stack_output "$task_dev_control_stack" ServiceControlTableArn "$task_region")"
+task_dev_directory_table="$(stack_output "$task_dev_control_stack" UserDirectoryTableName "$task_region")"
+task_dev_directory_arn="$(stack_output "$task_dev_control_stack" UserDirectoryTableArn "$task_region")"
+task_dev_audit_table="$(stack_output "$task_dev_control_stack" AdminAuditTableName "$task_region")"
+task_dev_audit_arn="$(stack_output "$task_dev_control_stack" AdminAuditTableArn "$task_region")"
+task_live_player_table="$(stack_output "$task_live_game_stack" PlayerStateTableName "$task_region")"
+task_live_player_arn="$(table_arn "$task_live_player_table")"
+task_live_service_table="$(stack_output "$task_live_control_stack" ServiceControlTableName "$task_region")"
+task_live_service_arn="$(stack_output "$task_live_control_stack" ServiceControlTableArn "$task_region")"
+task_live_directory_table="$(stack_output "$task_live_control_stack" UserDirectoryTableName "$task_region")"
+task_live_directory_arn="$(stack_output "$task_live_control_stack" UserDirectoryTableArn "$task_region")"
+task_live_audit_table="$(stack_output "$task_live_control_stack" AdminAuditTableName "$task_region")"
+task_live_audit_arn="$(stack_output "$task_live_control_stack" AdminAuditTableArn "$task_region")"
+if [[ "$task_dev_player_table" != "project-s-dev-player-state" \
+    || "$task_dev_service_table" != "project-s-dev-service-control" \
+    || "$task_dev_directory_table" != "project-s-dev-user-directory" \
+    || "$task_dev_audit_table" != "project-s-dev-admin-audit" \
+    || "$task_live_player_table" != "project-s-live-player-state" \
+    || "$task_live_service_table" != "project-s-live-service-control" \
+    || "$task_live_directory_table" != "project-s-live-user-directory" \
+    || "$task_live_audit_table" != "project-s-live-admin-audit" ]]; then
+    printf 'ERROR: one or more game/control-plane outputs do not match their dev/live stack names.\n' >&2
+    exit 1
+fi
 
 bash "$task_script_dir/package_admin_api.sh"
 task_api_zip="$task_infrastructure_dir/admin-api/dist/admin-api.zip"
 task_api_hash="$(shasum -a 256 "$task_api_zip" | awk '{print $1}')"
-task_api_key="project-s/${task_environment}/admin-api/${task_api_hash}.zip"
+task_api_key="project-s/ops/admin-api/${task_api_hash}.zip"
 "${task_aws[@]}" s3 cp "$task_api_zip" "s3://${task_artifact_bucket}/${task_api_key}" \
     --region "$task_region" \
     --only-show-errors
@@ -55,36 +112,35 @@ task_api_key="project-s/${task_environment}/admin-api/${task_api_hash}.zip"
 "${task_aws[@]}" cloudformation deploy \
     --stack-name "$task_edge_stack" \
     --template-file "$task_infrastructure_dir/cloudformation/project-s-admin-edge.yml" \
-    --parameter-overrides EnvironmentName="$task_environment" \
+    --parameter-overrides EnvironmentName=dev \
     --region "$task_edge_region" \
     --no-fail-on-empty-changeset
 
 task_web_acl_arn="$(stack_output "$task_edge_stack" AdminWebAclArn "$task_edge_region")"
-task_player_table="$(stack_output "$task_game_stack" PlayerStateTableName "$task_region")"
-task_player_arn="$("${task_aws[@]}" dynamodb describe-table --table-name "$task_player_table" --region "$task_region" --query 'Table.TableArn' --output text)"
-task_service_table="$(stack_output "$task_control_stack" ServiceControlTableName "$task_region")"
-task_service_arn="$(stack_output "$task_control_stack" ServiceControlTableArn "$task_region")"
-task_directory_table="$(stack_output "$task_control_stack" UserDirectoryTableName "$task_region")"
-task_directory_arn="$(stack_output "$task_control_stack" UserDirectoryTableArn "$task_region")"
-task_audit_table="$(stack_output "$task_control_stack" AdminAuditTableName "$task_region")"
-task_audit_arn="$(stack_output "$task_control_stack" AdminAuditTableArn "$task_region")"
-
 "${task_aws[@]}" cloudformation deploy \
     --stack-name "$task_portal_stack" \
     --template-file "$task_infrastructure_dir/cloudformation/project-s-admin-portal.yml" \
     --parameter-overrides \
-        EnvironmentName="$task_environment" \
+        EnvironmentName=ops \
         AdminApiCodeBucket="$task_artifact_bucket" \
         AdminApiCodeKey="$task_api_key" \
         AdminWebAclArn="$task_web_acl_arn" \
-        PlayerStateTableName="$task_player_table" \
-        PlayerStateTableArn="$task_player_arn" \
-        ServiceControlTableName="$task_service_table" \
-        ServiceControlTableArn="$task_service_arn" \
-        UserDirectoryTableName="$task_directory_table" \
-        UserDirectoryTableArn="$task_directory_arn" \
-        AdminAuditTableName="$task_audit_table" \
-        AdminAuditTableArn="$task_audit_arn" \
+        DevPlayerStateTableName="$task_dev_player_table" \
+        DevPlayerStateTableArn="$task_dev_player_arn" \
+        DevServiceControlTableName="$task_dev_service_table" \
+        DevServiceControlTableArn="$task_dev_service_arn" \
+        DevUserDirectoryTableName="$task_dev_directory_table" \
+        DevUserDirectoryTableArn="$task_dev_directory_arn" \
+        DevAdminAuditTableName="$task_dev_audit_table" \
+        DevAdminAuditTableArn="$task_dev_audit_arn" \
+        LivePlayerStateTableName="$task_live_player_table" \
+        LivePlayerStateTableArn="$task_live_player_arn" \
+        LiveServiceControlTableName="$task_live_service_table" \
+        LiveServiceControlTableArn="$task_live_service_arn" \
+        LiveUserDirectoryTableName="$task_live_directory_table" \
+        LiveUserDirectoryTableArn="$task_live_directory_arn" \
+        LiveAdminAuditTableName="$task_live_audit_table" \
+        LiveAdminAuditTableArn="$task_live_audit_arn" \
     --capabilities CAPABILITY_NAMED_IAM \
     --region "$task_region" \
     --no-fail-on-empty-changeset
@@ -134,6 +190,6 @@ jq -n \
 "${task_aws[@]}" cloudfront create-invalidation \
     --distribution-id "$task_distribution_id" \
     --paths '/*' \
-    --region "$task_region" >/dev/null
+    --region "$task_edge_region" >/dev/null
 
 printf 'AdminPortal deployed: %s\n' "$task_portal_url"

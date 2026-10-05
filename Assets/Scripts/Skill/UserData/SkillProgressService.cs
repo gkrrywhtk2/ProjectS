@@ -69,7 +69,7 @@ public class SkillProgressService
             return;
         }
 
-        if (BackendSession.UsesServerOnlyStorage)
+        if (RemoteEconomyCoordinator.IsDeferredSnapshotSaveEnabled)
         {
             return;
         }
@@ -160,7 +160,7 @@ public class SkillProgressService
         }
 
         progressData.isOwned = isOwned;
-        progressData.level = Mathf.Max(NewPlayerBaselineV1.MinimumSkillLevel, level);
+        progressData.level = Mathf.Max(NewPlayerBaselineV2.MinimumSkillLevel, level);
         progressData.exp = Mathf.Max(0, exp);
         MarkDirty();
         return true;
@@ -202,7 +202,7 @@ public class SkillProgressService
             return false;
         }
 
-        int safeMaxLevel = Mathf.Max(NewPlayerBaselineV1.MinimumSkillLevel, maxLevel);
+        int safeMaxLevel = Mathf.Max(NewPlayerBaselineV2.MinimumSkillLevel, maxLevel);
         int safeRequiredExp = Mathf.Max(1, requiredExp);
         if (!progressData.isOwned || progressData.level >= safeMaxLevel || progressData.exp < safeRequiredExp)
         {
@@ -309,7 +309,7 @@ public class SkillProgressService
         {
             skillId = Mathf.Max(0, skillId),
             isOwned = skillDefinition != null && skillDefinition.OwnedOnFirstLaunch,
-            level = NewPlayerBaselineV1.MinimumSkillLevel,
+            level = NewPlayerBaselineV2.MinimumSkillLevel,
             exp = 0
         };
     }

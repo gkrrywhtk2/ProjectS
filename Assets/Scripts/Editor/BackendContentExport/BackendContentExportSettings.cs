@@ -59,19 +59,25 @@ public sealed class BackendContentExportSettings : ScriptableObject
 [Serializable]
 public sealed class NewPlayerBaselineExport
 {
-    [Min(1)] public int version = NewPlayerBaselineV1.Version;
-    public string displayName = NewPlayerBaselineV1.DefaultDisplayName;
-    public string equippedProfileIconId = NewPlayerBaselineV1.DefaultEquippedProfileIconId;
-    public bool tutorialComplete = NewPlayerBaselineV1.InitialTutorialComplete;
-    [Min(0)] public int initialGold = NewPlayerBaselineV1.InitialGold;
-    [Min(0)] public int initialGem = NewPlayerBaselineV1.InitialGem;
-    public string defaultSelectedHeroId = NewPlayerBaselineV1.DefaultSelectedHeroId;
-    [Min(1)] public int defaultHeroLevel = NewPlayerBaselineV1.DefaultHeroLevel;
-    [Min(1)] public int minimumSkillLevel = NewPlayerBaselineV1.MinimumSkillLevel;
-    public bool stageProgressStartsEmpty = NewPlayerBaselineV1.InitialStageProgressIsEmpty;
-    [Min(0)] public int initialRuneInstanceCount = NewPlayerBaselineV1.InitialRuneInstanceCount;
-    [Min(BoxProgressManager.MinLevel)] public int defaultBoxLevel = NewPlayerBaselineV1.InitialBoxLevel;
-    public string defaultBoxSkinId = NewPlayerBaselineV1.DefaultBoxSkinId;
+    [Min(1)] public int version = NewPlayerBaselineV2.Version;
+    public string displayName = NewPlayerBaselineV2.DefaultDisplayName;
+    public string equippedProfileIconId = NewPlayerBaselineV2.DefaultEquippedProfileIconId;
+    public bool tutorialComplete = NewPlayerBaselineV2.InitialTutorialComplete;
+    [Min(0)] public int initialGold = NewPlayerBaselineV2.InitialGold;
+    [Min(0)] public int initialGem = NewPlayerBaselineV2.InitialGem;
+    [Min(0)] public int initialNormalKey = NewPlayerBaselineV2.InitialNormalKey;
+    [Min(0)] public int initialEpicKey = NewPlayerBaselineV2.InitialEpicKey;
+    [Min(0)] public int initialDungeonKey = NewPlayerBaselineV2.InitialDungeonKey;
+    [Min(0)] public int initialEnergy = NewPlayerBaselineV2.InitialEnergy;
+    [Min(1)] public int defaultMaxEnergy = NewPlayerBaselineV2.DefaultMaxEnergy;
+    [Min(1)] public int energyRecoverySeconds = NewPlayerBaselineV2.EnergyRecoverySeconds;
+    public string defaultSelectedHeroId = NewPlayerBaselineV2.DefaultSelectedHeroId;
+    [Min(1)] public int defaultHeroLevel = NewPlayerBaselineV2.DefaultHeroLevel;
+    [Min(1)] public int minimumSkillLevel = NewPlayerBaselineV2.MinimumSkillLevel;
+    public bool stageProgressStartsEmpty = NewPlayerBaselineV2.InitialStageProgressIsEmpty;
+    [Min(0)] public int initialRuneInstanceCount = NewPlayerBaselineV2.InitialRuneInstanceCount;
+    [Min(BoxProgressManager.MinLevel)] public int defaultBoxLevel = NewPlayerBaselineV2.InitialBoxLevel;
+    public string defaultBoxSkinId = NewPlayerBaselineV2.DefaultBoxSkinId;
 
     public static NewPlayerBaselineExport CreateDefault()
     {
@@ -86,6 +92,12 @@ public sealed class NewPlayerBaselineExport
         defaultSelectedHeroId ??= string.Empty;
         initialGold = Mathf.Max(0, initialGold);
         initialGem = Mathf.Max(0, initialGem);
+        initialNormalKey = Mathf.Max(0, initialNormalKey);
+        initialEpicKey = Mathf.Max(0, initialEpicKey);
+        initialDungeonKey = Mathf.Max(0, initialDungeonKey);
+        defaultMaxEnergy = Mathf.Max(1, defaultMaxEnergy);
+        initialEnergy = Mathf.Clamp(initialEnergy, 0, defaultMaxEnergy);
+        energyRecoverySeconds = Mathf.Max(1, energyRecoverySeconds);
         defaultHeroLevel = Mathf.Max(1, defaultHeroLevel);
         minimumSkillLevel = Mathf.Max(1, minimumSkillLevel);
         initialRuneInstanceCount = Mathf.Max(0, initialRuneInstanceCount);

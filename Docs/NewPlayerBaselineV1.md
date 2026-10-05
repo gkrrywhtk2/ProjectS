@@ -23,7 +23,7 @@
 2. Lambda는 `PlayerState`, Wallet, Resource, Hero, Skill, Stage, Box, Rune 상태를 DynamoDB transaction으로 함께 만든다.
 3. PlayerState에 `storageMode: SERVER_ONLY_V1`, `newPlayerBaselineVersion: 1`을 기록한다.
 4. Unity는 첫 bootstrap의 `created: true` 응답에서 `/economy` snapshot을 함께 검증한다. Suri 소유/선택, 스킬 레벨 1, 빈 stage/rune, Box 레벨 1·기본 스킨, 0 재화와 0 key/energy 중 하나라도 다르면 게임 진입을 허용하지 않는다.
-5. Unity는 snapshot을 실행 중인 각 Manager에만 투영한다. `SERVER_ONLY_V1`에서는 player JSON cache를 생성·읽기·쓰기하지 않으며, 다음 앱 실행·foreground 동기화의 서버 snapshot만 다시 적용한다.
+5. Unity는 snapshot을 실행 중인 각 Manager에만 투영한다. `SERVER_ONLY_V1`에서는 player JSON cache를 생성·읽기·쓰기하지 않는다. gameplay 변경은 런타임 cache에 적용되며, 아이템 구매와 스테이지 종료 같은 설정된 이벤트에서 `/save-all`로 저장한다.
 
 ## Box 서버 소유권
 
@@ -35,7 +35,7 @@
 
 `RESOURCE_STATE`는 `normalKey`, `epicKey`, `dungeonKey`, energy와 energy 회복 기준 시각을 별도 revision으로 가진다. `/economy`와 command patch에는 현재 서버 시각, 다음 회복 시각, 최대 energy, 회복 주기가 함께 포함된다.
 
-`SERVER_ONLY_V1`에서 Unity는 `currency.json`의 key/energy를 읽거나 저장하지 않는다. 화면의 남은 시간은 서버가 준 다음 회복 시각을 표시할 뿐, 로컬 타이머가 energy를 확정하거나 저장하지는 않는다. 기존 서버 플레이어에게 row가 없으면 첫 server read에서 위의 중립 기본 row를 조건부로 만든다.
+`SERVER_ONLY_V1`에서 Unity는 `currency.json`의 key/energy를 읽거나 저장하지 않는다. 에너지 회복은 런타임 cache에서 진행되며 다음 전체 snapshot 저장 때 서버에 반영된다. 기존 서버 플레이어에게 row가 없으면 첫 server read에서 위의 중립 기본 row를 조건부로 만든다.
 
 ## 변경 규칙
 

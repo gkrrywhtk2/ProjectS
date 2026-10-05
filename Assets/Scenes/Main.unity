@@ -3878,6 +3878,112 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c5eb0d246b1944d0abb9bbda591e96a5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RunePageInvenSlot
+--- !u!1001 &40134467
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1314957909}
+    m_Modifications:
+    - target: {fileID: 5898557210668493568, guid: b2323f2830786470eb7a0a8c2cad0abf, type: 3}
+      propertyPath: m_Pivot.x
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 5898557210668493568, guid: b2323f2830786470eb7a0a8c2cad0abf, type: 3}
+      propertyPath: m_Pivot.y
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 5898557210668493568, guid: b2323f2830786470eb7a0a8c2cad0abf, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5898557210668493568, guid: b2323f2830786470eb7a0a8c2cad0abf, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5898557210668493568, guid: b2323f2830786470eb7a0a8c2cad0abf, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5898557210668493568, guid: b2323f2830786470eb7a0a8c2cad0abf, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5898557210668493568, guid: b2323f2830786470eb7a0a8c2cad0abf, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5898557210668493568, guid: b2323f2830786470eb7a0a8c2cad0abf, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5898557210668493568, guid: b2323f2830786470eb7a0a8c2cad0abf, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5898557210668493568, guid: b2323f2830786470eb7a0a8c2cad0abf, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5898557210668493568, guid: b2323f2830786470eb7a0a8c2cad0abf, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5898557210668493568, guid: b2323f2830786470eb7a0a8c2cad0abf, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5898557210668493568, guid: b2323f2830786470eb7a0a8c2cad0abf, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5898557210668493568, guid: b2323f2830786470eb7a0a8c2cad0abf, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5898557210668493568, guid: b2323f2830786470eb7a0a8c2cad0abf, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5898557210668493568, guid: b2323f2830786470eb7a0a8c2cad0abf, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5898557210668493568, guid: b2323f2830786470eb7a0a8c2cad0abf, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5898557210668493568, guid: b2323f2830786470eb7a0a8c2cad0abf, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5898557210668493568, guid: b2323f2830786470eb7a0a8c2cad0abf, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5898557210668493568, guid: b2323f2830786470eb7a0a8c2cad0abf, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5898557210668493695, guid: b2323f2830786470eb7a0a8c2cad0abf, type: 3}
+      propertyPath: m_Name
+      value: Common_Loading (1)
+      objectReference: {fileID: 0}
+    - target: {fileID: 5898557210668493695, guid: b2323f2830786470eb7a0a8c2cad0abf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: b2323f2830786470eb7a0a8c2cad0abf, type: 3}
+--- !u!224 &40134468 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 5898557210668493568, guid: b2323f2830786470eb7a0a8c2cad0abf, type: 3}
+  m_PrefabInstance: {fileID: 40134467}
+  m_PrefabAsset: {fileID: 0}
 --- !u!224 &42352930 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 4374154283160463098, guid: a7292a8ec9ef14aae932f009ad1a6ced, type: 3}
@@ -4618,9 +4724,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5012097c326b4adeb2623db8f07b9932, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HeroFinalStatus
-  attackPower: 155
+  attackPower: 130
   attackSpeed: 100
-  criticalChance: 40
+  criticalChance: 20
   criticalDamage: 160
 --- !u!114 &54107887
 MonoBehaviour:
@@ -9240,6 +9346,10 @@ PrefabInstance:
       value: 1394744809
       objectReference: {fileID: 0}
     - target: {fileID: 3853226901243810396, guid: fc3021aba18d3441682dd1b353fbde42, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3853226901243810396, guid: fc3021aba18d3441682dd1b353fbde42, type: 3}
       propertyPath: timeScale
       value: 0.8
       objectReference: {fileID: 0}
@@ -13139,7 +13249,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 1004021540}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d247ba06193faa74d9335f5481b2b56c, type: 3}
   m_Name: 
@@ -17540,6 +17650,10 @@ PrefabInstance:
     - target: {fileID: 1491046065191700901, guid: 406fe0fae29524e17b3f33224c22661f, type: 3}
       propertyPath: m_Mesh
       value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 1859294739692215243, guid: 406fe0fae29524e17b3f33224c22661f, type: 3}
+      propertyPath: m_Enabled
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1859294739692215243, guid: 406fe0fae29524e17b3f33224c22661f, type: 3}
       propertyPath: timeScale
@@ -24612,7 +24726,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 122169412}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d247ba06193faa74d9335f5481b2b56c, type: 3}
   m_Name: 
@@ -34662,6 +34776,10 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7113079053635187430, guid: 14fa6ec361d8743f9b233e1420d37019, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7113079053635187430, guid: 14fa6ec361d8743f9b233e1420d37019, type: 3}
       propertyPath: timeScale
       value: 0.8
       objectReference: {fileID: 0}
@@ -36198,7 +36316,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 1297065769}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d247ba06193faa74d9335f5481b2b56c, type: 3}
   m_Name: 
@@ -41233,7 +41351,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 1461665651}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d247ba06193faa74d9335f5481b2b56c, type: 3}
   m_Name: 
@@ -59837,7 +59955,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 511038433}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d247ba06193faa74d9335f5481b2b56c, type: 3}
   m_Name: 
@@ -64181,6 +64299,10 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4738490291364226601, guid: f400dbfe64b8241428b02e303ef90d27, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4738490291364226601, guid: f400dbfe64b8241428b02e303ef90d27, type: 3}
       propertyPath: timeScale
       value: 0.8
       objectReference: {fileID: 0}
@@ -68043,91 +68165,7 @@ MonoBehaviour:
       runeData: {fileID: 0}
     - ownedRuneId: 
       runeData: {fileID: 0}
-  - heroId: hero_soni
-    equippedRunes:
-    - ownedRuneId: 
-      runeData: {fileID: 0}
-    - ownedRuneId: 
-      runeData: {fileID: 0}
-    - ownedRuneId: 
-      runeData: {fileID: 0}
-    - ownedRuneId: 
-      runeData: {fileID: 0}
-    - ownedRuneId: 
-      runeData: {fileID: 0}
-    - ownedRuneId: 
-      runeData: {fileID: 0}
-  - heroId: hero_dunk
-    equippedRunes:
-    - ownedRuneId: 59a8a8108097471a9513c6bfa5d20760
-      runeData: {fileID: 11400000, guid: 1b12a6ea1c88a4f26a14ac64c8e06e62, type: 2}
-    - ownedRuneId: bc3ae80e9fde49a38b96997d3a6aa9d0
-      runeData: {fileID: 11400000, guid: 240399f006d824e8b9da34e1f267d8e3, type: 2}
-    - ownedRuneId: d2ff1b94db8e412c8b24b8d306348ff6
-      runeData: {fileID: 11400000, guid: 240399f006d824e8b9da34e1f267d8e3, type: 2}
-    - ownedRuneId: 2d7a1814a62b492db63dc2719d518bb2
-      runeData: {fileID: 11400000, guid: f13e3fcff98747bea2f300c1667d1ea8, type: 2}
-    - ownedRuneId: 372eedcca7464566a7cb6f4461716b00
-      runeData: {fileID: 11400000, guid: f13e3fcff98747bea2f300c1667d1ea8, type: 2}
-    - ownedRuneId: 
-      runeData: {fileID: 0}
-  - heroId: hero_cozic
-    equippedRunes:
-    - ownedRuneId: 
-      runeData: {fileID: 0}
-    - ownedRuneId: 
-      runeData: {fileID: 0}
-    - ownedRuneId: 
-      runeData: {fileID: 0}
-    - ownedRuneId: 
-      runeData: {fileID: 0}
-    - ownedRuneId: 
-      runeData: {fileID: 0}
-    - ownedRuneId: 
-      runeData: {fileID: 0}
-  - heroId: hero_hook
-    equippedRunes:
-    - ownedRuneId: 
-      runeData: {fileID: 0}
-    - ownedRuneId: 
-      runeData: {fileID: 0}
-    - ownedRuneId: 
-      runeData: {fileID: 0}
-    - ownedRuneId: 
-      runeData: {fileID: 0}
-    - ownedRuneId: 
-      runeData: {fileID: 0}
-    - ownedRuneId: 
-      runeData: {fileID: 0}
-  - heroId: hero_opti
-    equippedRunes:
-    - ownedRuneId: 
-      runeData: {fileID: 0}
-    - ownedRuneId: 
-      runeData: {fileID: 0}
-    - ownedRuneId: 
-      runeData: {fileID: 0}
-    - ownedRuneId: 
-      runeData: {fileID: 0}
-    - ownedRuneId: 
-      runeData: {fileID: 0}
-    - ownedRuneId: 
-      runeData: {fileID: 0}
   - heroId: hero_enerzen
-    equippedRunes:
-    - ownedRuneId: 28467caf92074423aa80e69b16344455
-      runeData: {fileID: 11400000, guid: 872827e59624f4920a2fe9028cd95320, type: 2}
-    - ownedRuneId: 2e9cc533b88a4a1099799ec8806e30e1
-      runeData: {fileID: 11400000, guid: 4a13b64a2259e45cb948bab1e6f6b778, type: 2}
-    - ownedRuneId: 996e96bc15a4499dbb1265b35dc81596
-      runeData: {fileID: 11400000, guid: 4a13b64a2259e45cb948bab1e6f6b778, type: 2}
-    - ownedRuneId: b5b5bc2619664b90a36a6638e10a4357
-      runeData: {fileID: 11400000, guid: af5af8b97c19e4ee0aa416decbda6eac, type: 2}
-    - ownedRuneId: bd9d1646d1ab489285209a15472cbf29
-      runeData: {fileID: 11400000, guid: af5af8b97c19e4ee0aa416decbda6eac, type: 2}
-    - ownedRuneId: 5602705691474af0892e565b68746ea0
-      runeData: {fileID: 11400000, guid: f13e3fcff98747bea2f300c1667d1ea8, type: 2}
-  - heroId: hero_firero
     equippedRunes:
     - ownedRuneId: 
       runeData: {fileID: 0}
@@ -81749,6 +81787,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 0}
     - target: {fileID: 8898638282475679006, guid: 88dd8a82d30cb4c19b4dbc050c41efe4, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8898638282475679006, guid: 88dd8a82d30cb4c19b4dbc050c41efe4, type: 3}
       propertyPath: timeScale
       value: 0.8
       objectReference: {fileID: 0}
@@ -83313,6 +83355,7 @@ RectTransform:
   - {fileID: 622770632}
   - {fileID: 1669188219}
   - {fileID: 154786539}
+  - {fileID: 40134468}
   m_Father: {fileID: 333210253}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -87279,7 +87322,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 1661335709}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d247ba06193faa74d9335f5481b2b56c, type: 3}
   m_Name: 
@@ -90959,6 +91002,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1827548597}
     m_Modifications:
+    - target: {fileID: 1238820019636345900, guid: ada77b61f271741ec8d192463e3bfaa5, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 1238820019636345900, guid: ada77b61f271741ec8d192463e3bfaa5, type: 3}
       propertyPath: timeScale
       value: 0.8
@@ -101457,6 +101504,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 0}
     - target: {fileID: 7260696481909051197, guid: 3371b37c455c843d7958edf14ac0b12a, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7260696481909051197, guid: 3371b37c455c843d7958edf14ac0b12a, type: 3}
       propertyPath: timeScale
       value: 0.8
       objectReference: {fileID: 0}
@@ -102730,6 +102781,8 @@ MonoBehaviour:
   playRoots:
   - {fileID: 1811196686}
   closeOnLobbyRoots: []
+  bottomFlushMenuControl: {fileID: 6248834689274707559}
+  lobbyTabIndex: 2
 --- !u!114 &1673826503
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -102745,10 +102798,7 @@ MonoBehaviour:
   gameStateManager: {fileID: 1673826501}
   runtimeResetter: {fileID: 1673826502}
   resultManager: {fileID: 0}
-  monsterManager: {fileID: 0}
   gameOverRoot: {fileID: 1415824018413187936}
-  homeBasicRoot: {fileID: 0}
-  dailyDungeonStageNumberStart: 100
 --- !u!114 &1673826504
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -109138,7 +109188,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 255996248}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d247ba06193faa74d9335f5481b2b56c, type: 3}
   m_Name: 
@@ -123894,18 +123944,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameDataSaveManager
   loadAllOnStart: 1
-  currencyManager: {fileID: 1827672050}
+  playerDataCoordinator: {fileID: 0}
   heroHomeController: {fileID: 605444421}
-  heroManager: {fileID: 605444419}
-  heroProgressManager: {fileID: 0}
-  runeManager: {fileID: 1071100672}
-  skillManager: {fileID: 1708837826}
-  skillProgressManager: {fileID: 1708837827}
   skillPage: {fileID: 1624406398888258559}
-  boxProgressManager: {fileID: 324684149}
-  boxSkinUnlockService: {fileID: 324684150}
   inGameBoxSkinAppliers: []
-  userProfileManager: {fileID: 0}
   userProfileUI: {fileID: 0}
 --- !u!1 &1982166092
 GameObject:
@@ -147887,7 +147929,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 8125189512569706872}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 1827672050}
+        m_TargetAssemblyTypeName: CurrencyManager, Assembly-CSharp
+        m_MethodName: Grant300Gems
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &698131858376265923
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -155893,7 +155947,6 @@ MonoBehaviour:
   itemFrameRoot: {fileID: 3116007131124024776}
   itemFramePrefab: {fileID: 435305623535741144, guid: 77bc18fda887442bcb69dcee34af773f, type: 3}
   itemRewardPopup: {fileID: 1574704712}
-  grantRewardsOnShow: 0
   rewardTextOjbect: {fileID: 1415824019927568000}
   resultIconPlayTrigger: Play
   itemFrameShowTrigger: Play
@@ -155913,7 +155966,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ResultRewardGrantService
   currencyManager: {fileID: 0}
-  gameDataSaveManager: {fileID: 0}
   skillManager: {fileID: 0}
   skillProgressManager: {fileID: 0}
   runeManager: {fileID: 0}
@@ -204353,7 +204405,7 @@ MonoBehaviour:
   itemFrameShowTrigger: Play
   popup: {fileID: 1574704712}
   currencyManager: {fileID: 1827672050}
-  gameDataSaveManager: {fileID: 1979035084}
+  rewardGrantService: {fileID: 0}
 --- !u!114 &4362540541812093707
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -204387,7 +204439,6 @@ MonoBehaviour:
   itemFrameShowTrigger: Play
   currencyManager: {fileID: 1827672050}
   rewardGrantService: {fileID: 1415824018413187939}
-  gameDataSaveManager: {fileID: 1979035084}
   localizedFontManager: {fileID: 0}
   time: {fileID: 2085044193}
 --- !u!1 &4362540541827875300

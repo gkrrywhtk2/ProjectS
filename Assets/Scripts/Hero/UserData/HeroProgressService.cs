@@ -54,7 +54,7 @@ public class HeroProgressService
             return;
         }
 
-        if (BackendSession.UsesServerOnlyStorage)
+        if (RemoteEconomyCoordinator.IsDeferredSnapshotSaveEnabled)
         {
             return;
         }
@@ -258,14 +258,14 @@ public class HeroProgressService
 
     static bool ApplyNewPlayerBaseline(UserHeroCollectionData data)
     {
-        if (NewPlayerBaselineV1.ApplyFreshHeroCollection(data))
+        if (NewPlayerBaselineV2.ApplyFreshHeroCollection(data))
         {
             return true;
         }
 
         Debug.LogError(
-            $"[HeroProgressService] NewPlayerBaselineV{NewPlayerBaselineV1.Version} requires " +
-            $"'{NewPlayerBaselineV1.DefaultSelectedHeroId}' in the loaded hero catalog.");
+            $"[HeroProgressService] NewPlayerBaselineV{NewPlayerBaselineV2.Version} requires " +
+            $"'{NewPlayerBaselineV2.DefaultSelectedHeroId}' in the loaded hero catalog.");
         return false;
     }
 

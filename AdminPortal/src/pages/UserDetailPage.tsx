@@ -1,27 +1,41 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "react-router-dom";
+import { useAdminEnvironment } from "../app/AdminEnvironmentContext";
 import { adminApi } from "../api/queries";
 import { useRuntimeConfig } from "../app/runtimeConfig";
 import { ErrorState, LoadingState } from "../components/AsyncState";
+import { DataEnvironmentBadge } from "../components/DataEnvironmentBadge";
 import { JsonSummary } from "../components/JsonSummary";
 import { Time } from "../components/Time";
 
 export function UserDetailPage() {
   const config = useRuntimeConfig();
+  const { environment } = useAdminEnvironment();
   const { playerId = "" } = useParams();
   const [runeCursor, setRuneCursor] = useState<string | null>(null);
   const [runeHistory, setRuneHistory] = useState<(string | null)[]>([]);
-  const detail = useQuery({ queryKey: ["player", playerId], queryFn: () => adminApi.player(config, playerId) });
-  const runes = useQuery({ queryKey: ["runes", playerId, runeCursor], queryFn: () => adminApi.runes(config, playerId, runeCursor), enabled: Boolean(detail.data) });
+  useEffect(() => {
+    setRuneCursor(null);
+    setRuneHistory([]);
+  }, [environment]);
+  const detail = useQuery({
+    queryKey: ["environment", environment, "player", playerId],
+    queryFn: () => adminApi.player(config, environment, playerId),
+  });
+  const runes = useQuery({
+    queryKey: ["environment", environment, "runes", playerId, runeCursor],
+    queryFn: () => adminApi.runes(config, environment, playerId, runeCursor),
+    enabled: Boolean(detail.data),
+  });
   if (detail.isLoading) return <LoadingState />;
   if (detail.error || !detail.data) return <ErrorState error={detail.error} retry={() => void detail.refetch()} />;
-  const { player, economy } = detail.data;
+  const { player, economy, dataEnvironment } = detail.data;
   return <div className="page">
-    <div className="breadcrumb"><Link to="/users">유저</Link><span>/</span><span className="mono">{player.playerId}</span></div>
-    <header className="page-header"><div><span className="eyebrow">PLAYER DETAIL</span><h1>{player.displayName}</h1><p className="mono">{player.playerId}</p></div><span className="count-pill">{player.accountStatus}</span></header>
+    <div className="breadcrumb"><Link to={`/${environment}/users`}>유저</Link><span>/</span><span className="mono">{player.playerId}</span></div>
+    <header className="page-header"><div><span className="eyebrow">{environment.toUpperCase()} PLAYER DETAIL</span><h1>{player.displayName}</h1><p className="mono">{player.playerId}</p><DataEnvironmentBadge environment={dataEnvironment} /></div><span className="count-pill">{player.accountStatus}</span></header>
     <section className="detail-grid">
-      <article className="panel"><h2>Profile</h2><dl className="key-values"><dt>Storage</dt><dd>{player.storageMode}</dd><dt>Baseline</dt><dd>v{player.newPlayerBaselineVersion}</dd><dt>생성</dt><dd><Time value={player.createdAt} /></dd><dt>첫 접속</dt><dd>{player.firstLogin.platform} · <Time value={player.firstLogin.at} /></dd><dt>마지막 접속</dt><dd>{player.lastLogin.platform} · {player.lastLogin.clientVersion} ({player.lastLogin.clientBuild})<br /><Time value={player.lastLogin.at} /></dd><dt>환경</dt><dd>{player.lastLogin.environment}</dd><dt>기기 모델</dt><dd>{player.lastLogin.deviceModel}</dd><dt>접속 지역</dt><dd>{formatRegion(player.lastLogin.region)}</dd></dl><p className="muted">기기 모델과 지역은 클라이언트가 보고한 참고 정보입니다.</p></article>
+      <article className="panel"><h2>Profile</h2><dl className="key-values"><dt>데이터 서버</dt><dd><DataEnvironmentBadge environment={dataEnvironment} /></dd><dt>Storage</dt><dd>{player.storageMode}</dd><dt>Baseline</dt><dd>v{player.newPlayerBaselineVersion}</dd><dt>생성</dt><dd><Time value={player.createdAt} /></dd><dt>첫 접속</dt><dd>{player.firstLogin.platform} · <Time value={player.firstLogin.at} /></dd><dt>마지막 접속</dt><dd>{player.lastLogin.platform} · {player.lastLogin.clientVersion} ({player.lastLogin.clientBuild})<br /><Time value={player.lastLogin.at} /></dd><dt>클라이언트 보고 환경</dt><dd>{player.lastLogin.environment ?? "정보 없음"}</dd><dt>기기 모델</dt><dd>{player.lastLogin.deviceModel}</dd><dt>접속 지역</dt><dd>{formatRegion(player.lastLogin.region)}</dd></dl><p className="muted">클라이언트 보고 환경, 기기 모델, 지역은 접속 시 클라이언트가 보낸 참고 정보입니다.</p></article>
       <EconomyCard title="Wallet" value={economy.wallet} />
       <EconomyCard title="Resource State" value={economy.resources} />
       <EconomyCard title="Hero Summary" value={economy.heroes} />

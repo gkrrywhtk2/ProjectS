@@ -60,7 +60,8 @@ public class StageProgressManager : MonoBehaviour
 
     /// <summary>
     /// Uses a server-confirmed stage projection as the live manager state.
-    /// SERVER_ONLY_V1 does not write this projection back to local JSON.
+    /// Connected sessions keep subsequent changes in runtime memory until the
+    /// configured full-snapshot save event.
     /// </summary>
     public void ApplyAuthoritativeStageSnapshot(RemoteStageState remoteStages)
     {
@@ -249,6 +250,11 @@ public class StageProgressManager : MonoBehaviour
         if (BackendSession.UsesServerOnlyStorage)
         {
             await EnsureLoadedAsync(cancellationToken);
+            return;
+        }
+
+        if (RemoteEconomyCoordinator.IsDeferredSnapshotSaveEnabled)
+        {
             return;
         }
 

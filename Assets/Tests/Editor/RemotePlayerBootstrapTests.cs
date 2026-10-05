@@ -72,7 +72,7 @@ public sealed class RemotePlayerBootstrapTests
     public void Validate_ServerOnlyBootstrapWithWrongFreshBaseline_FailsClosed()
     {
         RemotePlayerBootstrapResponse bootstrap = CreateBootstrap(
-            displayName: NewPlayerBaselineV1.DefaultDisplayName,
+            displayName: NewPlayerBaselineV2.DefaultDisplayName,
             created: true,
             version: 1,
             storageMode: RemotePlayerState.ServerOnlyStorageMode,
@@ -338,7 +338,7 @@ public sealed class RemotePlayerBootstrapTests
                 schemaVersion = 1,
                 version = version,
                 storageMode = storageMode,
-                newPlayerBaselineVersion = NewPlayerBaselineV1.Version,
+                newPlayerBaselineVersion = NewPlayerBaselineV2.Version,
                 profileMigrationVersion = profileMigrationVersion,
                 profile = new RemotePlayerProfile
                 {
@@ -363,20 +363,20 @@ public sealed class RemotePlayerBootstrapTests
             {
                 version = 1,
                 migrationVersion = RemoteEconomyProjection.LegacyWalletMigrationVersion,
-                gold = NewPlayerBaselineV1.InitialGold,
-                gem = NewPlayerBaselineV1.InitialGem
+                gold = NewPlayerBaselineV2.InitialGold,
+                gem = NewPlayerBaselineV2.InitialGem
             },
             resources = new RemoteResourceState
             {
                 version = 1,
                 migrationVersion = RemoteEconomyProjection.ResourceStateMigrationVersion,
-                normalKey = NewPlayerBaselineV1.InitialNormalKey,
-                epicKey = NewPlayerBaselineV1.InitialEpicKey,
-                dungeonKey = NewPlayerBaselineV1.InitialDungeonKey,
-                energy = NewPlayerBaselineV1.InitialEnergy,
-                maxEnergy = NewPlayerBaselineV1.DefaultMaxEnergy,
-                energyRecoverySeconds = NewPlayerBaselineV1.EnergyRecoverySeconds,
-                nextEnergyRecoveryAt = 1_000,
+                normalKey = NewPlayerBaselineV2.InitialNormalKey,
+                epicKey = NewPlayerBaselineV2.InitialEpicKey,
+                dungeonKey = NewPlayerBaselineV2.InitialDungeonKey,
+                energy = NewPlayerBaselineV2.InitialEnergy,
+                maxEnergy = NewPlayerBaselineV2.DefaultMaxEnergy,
+                energyRecoverySeconds = NewPlayerBaselineV2.EnergyRecoverySeconds,
+                nextEnergyRecoveryAt = 0,
                 serverNow = 900,
                 createdAt = 900,
                 updatedAt = 900
@@ -385,14 +385,14 @@ public sealed class RemotePlayerBootstrapTests
             {
                 version = 1,
                 migrationVersion = RemoteEconomyProjection.LegacyHeroProgressMigrationVersion,
-                selectedHeroId = NewPlayerBaselineV1.DefaultSelectedHeroId,
+                selectedHeroId = NewPlayerBaselineV2.DefaultSelectedHeroId,
                 heroes = new[]
                 {
                     new RemoteHeroProgress
                     {
-                        heroId = NewPlayerBaselineV1.DefaultSelectedHeroId,
+                        heroId = NewPlayerBaselineV2.DefaultSelectedHeroId,
                         isOwned = true,
-                        level = NewPlayerBaselineV1.DefaultHeroLevel,
+                        level = NewPlayerBaselineV2.DefaultHeroLevel,
                         exp = 0
                     }
                 }
@@ -407,7 +407,7 @@ public sealed class RemotePlayerBootstrapTests
                     {
                         skillId = 0,
                         isOwned = true,
-                        level = NewPlayerBaselineV1.MinimumSkillLevel,
+                        level = NewPlayerBaselineV2.MinimumSkillLevel,
                         exp = 0
                     }
                 }
@@ -423,13 +423,13 @@ public sealed class RemotePlayerBootstrapTests
                 version = 1,
                 migrationVersion = RemoteEconomyProjection.BoxStateMigrationVersion,
                 contentVersion = "bootstrap-test-box-content-v1",
-                level = NewPlayerBaselineV1.InitialBoxLevel,
-                selectedSkinId = NewPlayerBaselineV1.DefaultBoxSkinId,
+                level = NewPlayerBaselineV2.InitialBoxLevel,
+                selectedSkinId = NewPlayerBaselineV2.DefaultBoxSkinId,
                 skins = new[]
                 {
                     new RemoteBoxSkinProgress
                     {
-                        skinId = NewPlayerBaselineV1.DefaultBoxSkinId,
+                        skinId = NewPlayerBaselineV2.DefaultBoxSkinId,
                         isUnlocked = true
                     }
                 }
@@ -439,7 +439,7 @@ public sealed class RemotePlayerBootstrapTests
                 version = 1,
                 migrationVersion = RemoteEconomyProjection.LegacyRunesMigrationVersion,
                 migrationStatus = "COMPLETE",
-                totalCount = NewPlayerBaselineV1.InitialRuneInstanceCount
+                totalCount = NewPlayerBaselineV2.InitialRuneInstanceCount
             },
             runeInstances = Array.Empty<RemoteRuneInstance>()
         };

@@ -64,26 +64,29 @@ internal static class ProjectSHttpTransport
         int retryCount,
         CancellationToken cancellationToken)
     {
-        int maximumAttempts = 1 + Mathf.Clamp(retryCount, 0, 4);
-        for (int attempt = 1; ; attempt++)
+        using (PlayLoading.BeginBackendRequest())
         {
-            try
+            int maximumAttempts = 1 + Mathf.Clamp(retryCount, 0, 4);
+            for (int attempt = 1; ; attempt++)
             {
-                return await SendOnceAsync(
-                    method,
-                    url,
-                    bodyBytes,
-                    headers,
-                    timeoutSeconds,
-                    cancellationToken);
-            }
-            catch (ProjectSHttpRequestException exception)
-                when (attempt < maximumAttempts
-                    && ProjectSNetworkRetryPolicy.IsTransientStatusCode(exception.StatusCode))
-            {
-                await Task.Delay(
-                    ProjectSNetworkRetryPolicy.DelayAfterFailure(attempt),
-                    cancellationToken);
+                try
+                {
+                    return await SendOnceAsync(
+                        method,
+                        url,
+                        bodyBytes,
+                        headers,
+                        timeoutSeconds,
+                        cancellationToken);
+                }
+                catch (ProjectSHttpRequestException exception)
+                    when (attempt < maximumAttempts
+                        && ProjectSNetworkRetryPolicy.IsTransientStatusCode(exception.StatusCode))
+                {
+                    await Task.Delay(
+                        ProjectSNetworkRetryPolicy.DelayAfterFailure(attempt),
+                        cancellationToken);
+                }
             }
         }
     }

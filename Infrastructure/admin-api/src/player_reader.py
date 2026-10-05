@@ -64,6 +64,11 @@ class PlayerReader:
             if item is not None:
                 rows[sort_key] = item
 
+        rows["player-snapshot"] = self.player_table.get_item(
+            Key={"pk": f"player#{player_id}", "sk": "player-snapshot"},
+            ConsistentRead=True,
+        ).get("Item")
+
         if "state" not in rows:
             raise ApiError(404, "PLAYER_NOT_FOUND")
         missing = sorted(REQUIRED_AGGREGATES - set(rows))
@@ -122,6 +127,49 @@ class PlayerReader:
             ConsistentRead=True,
         ).get("Item") is None:
             raise ApiError(404, "PLAYER_NOT_FOUND")
+
+        saved_snapshot = self.player_table.get_item(
+            Key={"pk": f"player#{player_id}", "sk": "player-snapshot"},
+            ConsistentRead=True,
+        ).get("Item")
+        snapshot = (saved_snapshot or {}).get("snapshot")
+        if isinstance(snapshot, dict) and isinstance(snapshot.get("runeInstances"), list):
+            items = sorted(
+                snapshot["runeInstances"],
+                key=lambda item: item.get("ownedRuneId", "") if isinstance(item, dict) else "",
+            )
+            start_key = decode_cursor(
+                cursor,
+                required_fields=RUNE_CURSOR_FIELDS,
+                allowed_fields=RUNE_CURSOR_FIELDS,
+            )
+            offset = 0
+            if start_key:
+                expected_pk = f"player#{player_id}"
+                if start_key.get("pk") != expected_pk:
+                    raise ApiError(422, "INVALID_CURSOR")
+                last_id = str(start_key.get("sk", "")).removeprefix("rune#")
+                for index, item in enumerate(items):
+                    if isinstance(item, dict) and item.get("ownedRuneId") == last_id:
+                        offset = index + 1
+                        break
+            page_items = items[offset:offset + limit]
+            next_cursor = None
+            if offset + limit < len(items) and page_items:
+                last_id = page_items[-1].get("ownedRuneId", "")
+                next_cursor = encode_cursor({
+                    "pk": f"player#{player_id}",
+                    "sk": f"rune#{last_id}",
+                })
+            return {
+                "items": [
+                    _allow(item, (
+                        "ownedRuneId", "runeDefinitionId", "location",
+                        "equippedHeroId", "equippedSlotIndex"))
+                    for item in page_items
+                ],
+                "nextCursor": next_cursor,
+            }
 
         arguments = {
             "KeyConditionExpression": "pk = :pk AND begins_with(sk, :prefix)",

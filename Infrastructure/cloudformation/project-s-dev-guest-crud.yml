@@ -1,7 +1,7 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Description: >-
-  ProjectS development guest bootstrap and server-owned player command validation. This stack
-  deliberately excludes Google and Apple identity providers; those are a later migration phase.
+  ProjectS environment-specific guest bootstrap, full snapshot save, and legacy player command validation.
+  Set EnvironmentName to dev or live. This stack deliberately excludes Google and Apple identity providers.
 
 Metadata:
   AWS::CloudFormation::Interface:
@@ -19,6 +19,9 @@ Parameters:
   EnvironmentName:
     Type: String
     Default: dev
+    AllowedValues:
+      - dev
+      - live
     AllowedPattern: '^[a-z0-9-]{2,16}$'
     Description: Lowercase environment name used in human-readable resource names.
   ServiceControlTableName:
@@ -41,6 +44,8 @@ Parameters:
 Resources:
   PlayerStateTable:
     Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
     Properties:
       TableName: !Sub project-s-${EnvironmentName}-player-state
       BillingMode: PAY_PER_REQUEST
@@ -59,6 +64,8 @@ Resources:
       TimeToLiveSpecification:
         AttributeName: expiresAt
         Enabled: true
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: true
       Tags:
         - Key: Project
           Value: ProjectS
@@ -85,7 +92,7 @@ Resources:
     Type: AWS::ApiGateway::RestApi
     Properties:
       Name: !Sub project-s-${EnvironmentName}-guest-crud
-      Description: ProjectS guest bootstrap and server-owned player command validation API.
+      Description: ProjectS guest bootstrap, full snapshot save, and legacy command API.
       EndpointConfiguration:
         Types:
           - REGIONAL
@@ -193,7 +200,7 @@ Resources:
     Type: AWS::Lambda::Function
     Properties:
       FunctionName: !Sub project-s-${EnvironmentName}-guest-crud
-      Description: ProjectS guest bootstrap and server-owned player command validation endpoint.
+      Description: ProjectS guest bootstrap, full snapshot save, and legacy command endpoint.
       Runtime: python3.12
       Handler: index.lambda_handler
       Architectures:
@@ -240,7 +247,7 @@ Resources:
           SERVICE_CONTROL_CACHE = {"value": None, "expiresAt": 0.0}
           EXPECTED_CLIENT_ENVIRONMENT = os.environ["EXPECTED_CLIENT_ENVIRONMENT"]
           SERVER_ONLY_STORAGE_MODE = "SERVER_ONLY_V1"
-          NEW_PLAYER_BASELINE_VERSION = 1
+          NEW_PLAYER_BASELINE_VERSION = 2
           NEW_PLAYER_DEFAULT_DISPLAY_NAME = "Player"
           NEW_PLAYER_DEFAULT_PROFILE_ICON_ID = ""
           NEW_PLAYER_INITIAL_TUTORIAL_COMPLETE = False
@@ -248,8 +255,8 @@ Resources:
           NEW_PLAYER_INITIAL_GEM = 0
           NEW_PLAYER_INITIAL_NORMAL_KEY = 0
           NEW_PLAYER_INITIAL_EPIC_KEY = 0
-          NEW_PLAYER_INITIAL_DUNGEON_KEY = 0
-          NEW_PLAYER_INITIAL_ENERGY = 0
+          NEW_PLAYER_INITIAL_DUNGEON_KEY = 1
+          NEW_PLAYER_INITIAL_ENERGY = 30
           RESOURCE_MAX_ENERGY = 30
           RESOURCE_ENERGY_RECOVERY_SECONDS = 300
           NEW_PLAYER_DEFAULT_HERO_ID = "hero_shuri"
@@ -261,6 +268,10 @@ Resources:
               "displayName": NEW_PLAYER_DEFAULT_DISPLAY_NAME,
               "equippedProfileIconId": NEW_PLAYER_DEFAULT_PROFILE_ICON_ID,
               "tutorialComplete": NEW_PLAYER_INITIAL_TUTORIAL_COMPLETE,
+              "level": 1,
+              "exp": 0,
+              "highestCombatPower": 0,
+              "unlockedProfileIconIds": [],
           }
           LEGACY_PROFILE_MIGRATION_VERSION = "legacy-user-profile-v1"
           LEGACY_WALLET_MIGRATION_VERSION = "legacy-wallet-v1"
@@ -403,17 +414,21 @@ Resources:
               # with a zero value would create needless CloudWatch series for
               # every command/route/status combination.
               route = resource if resource in {
-                  "/bootstrap", "/profile", "/profile/migrations/legacy-v1", "/economy", "/commands"} else "Unknown"
+                  "/bootstrap", "/profile", "/profile/migrations/legacy-v1", "/economy", "/commands", "/save-all"} else "Unknown"
               request_method = method if method in {"GET", "POST", "PUT"} else "Unknown"
               metric_command = metric_command_name(command_name)
               status_class = str(status_code // 100) + "xx"
               is_economy_read = route == "/economy" and request_method == "GET"
               is_command = route == "/commands" and request_method == "POST"
+              is_snapshot_save = route == "/save-all" and request_method == "POST"
               api_metrics = [{"Name": "ApiCall", "Unit": "Count"}]
               metric_values = {"ApiCall": 1}
               if is_economy_read:
                   api_metrics.append({"Name": "EconomyFullSync", "Unit": "Count"})
                   metric_values["EconomyFullSync"] = 1
+              if is_snapshot_save:
+                  api_metrics.append({"Name": "PlayerSnapshotSave", "Unit": "Count"})
+                  metric_values["PlayerSnapshotSave"] = 1
               if status_code >= 400:
                   api_metrics.append({"Name": "ApiFailure", "Unit": "Count"})
                   metric_values["ApiFailure"] = 1
@@ -670,7 +685,7 @@ Resources:
               }
 
 
-          def enforce_service_access(control, client_metadata, resource, method, command=None):
+          def enforce_service_access(control, client_metadata, resource, method, command=None, trigger=None):
               projection = public_service_control(control, client_metadata)
               access = projection["access"]
               if access == "ALLOWED":
@@ -682,6 +697,15 @@ Resources:
                   and resource == "/commands"
                   and method == "POST"
                   and command in SOFT_MAINTENANCE_SETTLEMENT_COMMANDS
+              ):
+                  grace_ends_at = control.get("settlementGraceEndsAt")
+                  if isinstance(grace_ends_at, (int, Decimal)) and int(time.time()) < int(grace_ends_at):
+                      return projection
+              if (
+                  control["mode"] == "SOFT_MAINTENANCE"
+                  and resource == "/save-all"
+                  and method == "POST"
+                  and trigger == "StageEnded"
               ):
                   grace_ends_at = control.get("settlementGraceEndsAt")
                   if isinstance(grace_ends_at, (int, Decimal)) and int(time.time()) < int(grace_ends_at):
@@ -698,6 +722,10 @@ Resources:
 
           def state_key(player_id):
               return {"pk": "player#" + player_id, "sk": "state"}
+
+
+          def player_snapshot_key(player_id):
+              return {"pk": "player#" + player_id, "sk": "player-snapshot"}
 
 
           def operation_key(player_id, request_id):
@@ -760,6 +788,10 @@ Resources:
                       "displayName": profile.get("displayName"),
                       "equippedProfileIconId": profile.get("equippedProfileIconId"),
                       "tutorialComplete": bool(profile.get("tutorialComplete", False)),
+                      "level": int(profile.get("level", 1)),
+                      "exp": int(profile.get("exp", 0)),
+                      "highestCombatPower": int(profile.get("highestCombatPower", 0)),
+                      "unlockedProfileIconIds": profile.get("unlockedProfileIconIds", []),
                   },
                   "profileMigrationVersion": item.get("profileMigrationVersion"),
                   "firstLoginPlatform": item.get("firstLoginPlatform"),
@@ -931,7 +963,7 @@ Resources:
               ]
 
 
-          def default_resource_state_item(player_id, now):
+          def default_resource_state_item(player_id, now, is_new_player=False):
               return {
                   **resource_state_key(player_id),
                   "version": 1,
@@ -939,10 +971,13 @@ Resources:
                   "stateOrigin": "SERVER_DEFAULT",
                   "normalKey": NEW_PLAYER_INITIAL_NORMAL_KEY,
                   "epicKey": NEW_PLAYER_INITIAL_EPIC_KEY,
-                  "dungeonKey": NEW_PLAYER_INITIAL_DUNGEON_KEY,
-                  "energy": NEW_PLAYER_INITIAL_ENERGY,
-                  # This timestamp anchors the first server-side recovery.
-                  # It is never derived from device time or local JSON.
+                  # Existing server-only accounts that need a missing row get
+                  # neutral defaults; only a newly-created player gets the
+                  # V2 starting resources.
+                  "dungeonKey": NEW_PLAYER_INITIAL_DUNGEON_KEY if is_new_player else 0,
+                  "energy": NEW_PLAYER_INITIAL_ENERGY if is_new_player else 0,
+                  # This timestamp is server-owned. A full starting bar does
+                  # not recover until it drops below the cap.
                   "energyUpdatedAt": now,
                   "createdAt": now,
                   "updatedAt": now,
@@ -964,7 +999,7 @@ Resources:
               }
 
 
-          def default_server_aggregate_items(player_id, now):
+          def default_server_aggregate_items(player_id, now, is_new_player=False):
               # These rows are created with the state row for a brand-new
               # Cognito identity. The migrationVersion values describe the
               # current aggregate contract used by the command handlers; the
@@ -981,7 +1016,7 @@ Resources:
                       "createdAt": now,
                       "updatedAt": now,
                   },
-                  default_resource_state_item(player_id, now),
+                  default_resource_state_item(player_id, now, is_new_player),
                   {
                       **hero_state_key(player_id),
                       "version": 1,
@@ -1170,7 +1205,8 @@ Resources:
                       "updatedAt": now,
                   }
                   try:
-                      initial_items = [default_state] + default_server_aggregate_items(player_id, now)
+                      initial_items = [default_state] + default_server_aggregate_items(
+                          player_id, now, is_new_player=True)
                       DYNAMODB.transact_write_items(
                           TransactItems=[
                               {
@@ -1282,10 +1318,36 @@ Resources:
               ):
                   raise CommandError("PROFILE_ICON_ID_INVALID")
 
-              return {
+              projection = {
                   "displayName": display_name,
                   "equippedProfileIconId": equipped_icon_id,
               }
+
+              if "tutorialComplete" in profile:
+                  if not isinstance(profile.get("tutorialComplete"), bool):
+                      raise CommandError("TUTORIAL_COMPLETE_MUST_BE_BOOLEAN")
+                  projection["tutorialComplete"] = profile["tutorialComplete"]
+              if "level" in profile:
+                  projection["level"] = integer_value(
+                      profile.get("level"), "PROFILE_LEVEL_INVALID", 1, 1_000_000)
+              if "exp" in profile:
+                  projection["exp"] = integer_value(
+                      profile.get("exp"), "PROFILE_EXP_INVALID", 0, 1_000_000_000)
+              if "highestCombatPower" in profile:
+                  projection["highestCombatPower"] = integer_value(
+                      profile.get("highestCombatPower"), "PROFILE_COMBAT_POWER_INVALID", 0, 1_000_000_000)
+              if "unlockedProfileIconIds" in profile:
+                  icon_ids = profile.get("unlockedProfileIconIds")
+                  if not isinstance(icon_ids, list) or len(icon_ids) > 256:
+                      raise CommandError("PROFILE_ICON_LIST_INVALID")
+                  normalized_icon_ids = []
+                  for icon_id in icon_ids:
+                      if not isinstance(icon_id, str) or len(icon_id) > 64:
+                          raise CommandError("PROFILE_ICON_LIST_INVALID")
+                      normalized_icon_ids.append(icon_id.strip())
+                  projection["unlockedProfileIconIds"] = normalized_icon_ids
+
+              return projection
 
 
           def is_server_profile_uninitialized(state):
@@ -1302,12 +1364,26 @@ Resources:
               return {
                   "displayName": projection["displayName"],
                   "equippedProfileIconId": projection["equippedProfileIconId"],
-                  "tutorialComplete": bool(current_profile.get("tutorialComplete", False)),
+                  "tutorialComplete": projection.get(
+                      "tutorialComplete", bool(current_profile.get("tutorialComplete", False))),
+                  "level": projection.get("level", int(current_profile.get("level", 1))),
+                  "exp": projection.get("exp", int(current_profile.get("exp", 0))),
+                  "highestCombatPower": projection.get(
+                      "highestCombatPower", int(current_profile.get("highestCombatPower", 0))),
+                  "unlockedProfileIconIds": projection.get(
+                      "unlockedProfileIconIds", current_profile.get("unlockedProfileIconIds", [])),
               }
 
 
           def get_state(player_id):
               return TABLE.get_item(Key=state_key(player_id), ConsistentRead=True).get("Item")
+
+
+          def get_player_snapshot(player_id):
+              return TABLE.get_item(
+                  Key=player_snapshot_key(player_id),
+                  ConsistentRead=True,
+              ).get("Item")
 
 
           def get_operation(player_id, request_id):
@@ -1763,6 +1839,30 @@ Resources:
                   profile_state = get_state(player_id)
               if allow_repairs:
                   ensure_server_aggregates(player_id, profile_state)
+
+              saved_snapshot = get_player_snapshot(player_id)
+              if saved_snapshot is not None:
+                  snapshot = saved_snapshot.get("snapshot")
+                  if not isinstance(snapshot, dict):
+                      raise CommandError("PLAYER_SNAPSHOT_INVALID", 500)
+                  result = dict(snapshot)
+                  result["snapshotVersion"] = int(saved_snapshot.get("snapshotVersion", 0))
+                  result["contentVersion"] = CONTENT_VERSION
+                  result["heroContentVersion"] = HERO_CONTENT_VERSION
+                  result["skillContentVersion"] = SKILL_CONTENT_VERSION
+                  result["stageContentVersion"] = STAGE_CONTENT_VERSION
+                  result["boxContentVersion"] = BOX_CONTENT_VERSION
+                  result["profileState"] = public_state(profile_state)
+                  resources = (
+                      ensure_resource_state(player_id)
+                      if allow_repairs
+                      else get_resource_state(player_id)
+                  )
+                  result["resources"] = public_resource_state(resources)
+                  result["activeStageRun"] = public_stage_run(get_stage_run(player_id))
+                  result["runeInstances"] = result.get("runeInstances") or []
+                  return result
+
               wallet = get_wallet(player_id)
               resources = (
                   ensure_resource_state(player_id)
@@ -1795,6 +1895,532 @@ Resources:
                   "box": public_box_state(box),
                   "runes": public_rune_state(runes),
                   "runeInstances": rune_items,
+              }
+
+
+          def snapshot_record(value, field):
+              if not isinstance(value, dict):
+                  raise CommandError("SNAPSHOT_INVALID", 400, {"field": field})
+              return value
+
+
+          def snapshot_integer(record, field, minimum=0, maximum=MAX_RESOURCE_COUNT, default=0):
+              return integer_value(
+                  record.get(field, default), "SNAPSHOT_INVALID", minimum, maximum)
+
+
+          def snapshot_text(record, field, maximum=128, default=""):
+              value = record.get(field, default)
+              if value is None:
+                  return default
+              if not isinstance(value, str) or len(value) > maximum:
+                  raise CommandError("SNAPSHOT_INVALID", 400, {"field": field})
+              return value.strip()
+
+
+          def snapshot_boolean(record, field, default=False):
+              value = record.get(field, default)
+              if not isinstance(value, bool):
+                  raise CommandError("SNAPSHOT_INVALID", 400, {"field": field})
+              return value
+
+
+          def snapshot_array(value, field, maximum):
+              if value is None:
+                  return []
+              if not isinstance(value, list) or len(value) > maximum:
+                  raise CommandError("SNAPSHOT_INVALID", 400, {"field": field})
+              return value
+
+
+          def normalize_player_snapshot(value):
+              source = snapshot_record(value, "snapshot")
+              profile_state = snapshot_record(source.get("profileState"), "profileState")
+              profile = snapshot_record(profile_state.get("profile"), "profileState.profile")
+              profile_projection = sanitized_profile_projection({"profile": profile})
+
+              wallet = snapshot_record(source.get("wallet"), "wallet")
+              resources = snapshot_record(source.get("resources"), "resources")
+              heroes = snapshot_record(source.get("heroes"), "heroes")
+              skills = snapshot_record(source.get("skills"), "skills")
+              stages = snapshot_record(source.get("stages"), "stages")
+              box = snapshot_record(source.get("box"), "box")
+              runes = snapshot_record(source.get("runes"), "runes")
+
+              hero_items = []
+              for item in snapshot_array(heroes.get("heroes"), "heroes.heroes", 256):
+                  item = snapshot_record(item, "heroes.heroes[]")
+                  hero_items.append({
+                      "heroId": required_string(item.get("heroId"), "SNAPSHOT_INVALID", 128),
+                      "isOwned": snapshot_boolean(item, "isOwned"),
+                      "level": snapshot_integer(item, "level", 1, 1000, 1),
+                      "exp": snapshot_integer(item, "exp", 0, 1_000_000_000),
+                  })
+
+              skill_items = []
+              for item in snapshot_array(skills.get("skills"), "skills.skills", 512):
+                  item = snapshot_record(item, "skills.skills[]")
+                  skill_items.append({
+                      "skillId": snapshot_integer(item, "skillId", 0, 100_000),
+                      "isOwned": snapshot_boolean(item, "isOwned"),
+                      "level": snapshot_integer(item, "level", 0, 1000),
+                      "exp": snapshot_integer(item, "exp", 0, 1_000_000_000),
+                  })
+
+              stage_items = []
+              for item in snapshot_array(stages.get("stages"), "stages.stages", 1000):
+                  item = snapshot_record(item, "stages.stages[]")
+                  reward_boxes = []
+                  for reward_box in snapshot_array(item.get("rewardBoxes"), "stages.rewardBoxes", 3):
+                      reward_box = snapshot_record(reward_box, "stages.rewardBoxes[]")
+                      reward_boxes.append({
+                          "boxIndex": snapshot_integer(reward_box, "boxIndex", 1, 3),
+                          "unlocked": snapshot_boolean(reward_box, "unlocked"),
+                          "claimed": snapshot_boolean(reward_box, "claimed"),
+                      })
+                  stage_items.append({
+                      "stageNumber": snapshot_integer(item, "stageNumber", 1, 999),
+                      "stageLevel": snapshot_integer(item, "stageLevel", 1, 99),
+                      "cleared": snapshot_boolean(item, "cleared"),
+                      "rewardBoxes": reward_boxes,
+                  })
+
+              box_skins = []
+              for item in snapshot_array(box.get("skins"), "box.skins", 256):
+                  item = snapshot_record(item, "box.skins[]")
+                  box_skins.append({
+                      "skinId": required_string(item.get("skinId"), "SNAPSHOT_INVALID", 128),
+                      "isUnlocked": snapshot_boolean(item, "isUnlocked"),
+                  })
+
+              rune_eligibility = []
+              for item in snapshot_array(runes.get("heroEligibility"), "runes.heroEligibility", 256):
+                  item = snapshot_record(item, "runes.heroEligibility[]")
+                  rune_eligibility.append({
+                      "heroId": required_string(item.get("heroId"), "SNAPSHOT_INVALID", 128),
+                      "isOwned": snapshot_boolean(item, "isOwned"),
+                      "level": snapshot_integer(item, "level", 1, 1000, 1),
+                  })
+
+              rune_equipment = []
+              for item in snapshot_array(runes.get("equipment"), "runes.equipment", 256):
+                  item = snapshot_record(item, "runes.equipment[]")
+                  slots = snapshot_array(item.get("slots"), "runes.equipment.slots", 12)
+                  normalized_slots = []
+                  for owned_rune_id in slots:
+                      if not isinstance(owned_rune_id, str) or len(owned_rune_id) > 128:
+                          raise CommandError("SNAPSHOT_INVALID", 400, {"field": "runes.equipment.slots"})
+                      normalized_slots.append(owned_rune_id.strip())
+                  rune_equipment.append({
+                      "heroId": required_string(item.get("heroId"), "SNAPSHOT_INVALID", 128),
+                      "slots": normalized_slots,
+                  })
+
+              rune_instances = []
+              for item in snapshot_array(source.get("runeInstances"), "runeInstances", MAX_RUNE_COUNT):
+                  item = snapshot_record(item, "runeInstances[]")
+                  location = required_string(item.get("location"), "SNAPSHOT_INVALID", 16)
+                  if location not in {"INVENTORY", "EQUIPPED"}:
+                      raise CommandError("SNAPSHOT_INVALID", 400, {"field": "runeInstances.location"})
+                  rune_instances.append({
+                      "ownedRuneId": required_string(item.get("ownedRuneId"), "SNAPSHOT_INVALID", 128),
+                      "runeDefinitionId": required_string(item.get("runeDefinitionId"), "SNAPSHOT_INVALID", 128),
+                      "location": location,
+                      "equippedHeroId": snapshot_text(item, "equippedHeroId", 128),
+                      "equippedSlotIndex": snapshot_integer(item, "equippedSlotIndex", -1, 11, -1),
+                  })
+
+              daily_deals = source.get("dailyDeals")
+              if daily_deals is not None:
+                  daily_deals = snapshot_record(daily_deals, "dailyDeals")
+                  daily_deals = {
+                      "schemaVersion": snapshot_integer(daily_deals, "schemaVersion", 1, 100, 1),
+                      "dayKey": snapshot_text(daily_deals, "dayKey", 32),
+                      "randomSeed": snapshot_integer(daily_deals, "randomSeed", -2_147_483_648, 2_147_483_647),
+                      "randomItemIds": [
+                          required_string(item_id, "SNAPSHOT_INVALID", 128)
+                          for item_id in snapshot_array(daily_deals.get("randomItemIds"), "dailyDeals.randomItemIds", 64)
+                      ],
+                      "purchasedItemIds": [
+                          required_string(item_id, "SNAPSHOT_INVALID", 128)
+                          for item_id in snapshot_array(daily_deals.get("purchasedItemIds"), "dailyDeals.purchasedItemIds", 256)
+                      ],
+                  }
+
+              normalized = {
+                  "contentVersion": CONTENT_VERSION,
+                  "heroContentVersion": HERO_CONTENT_VERSION,
+                  "skillContentVersion": SKILL_CONTENT_VERSION,
+                  "stageContentVersion": STAGE_CONTENT_VERSION,
+                  "boxContentVersion": BOX_CONTENT_VERSION,
+                  "profileState": {"profile": profile_projection},
+                  "wallet": {
+                      "version": snapshot_integer(wallet, "version", 0),
+                      "migrationVersion": snapshot_text(wallet, "migrationVersion", 128),
+                      "gold": snapshot_integer(wallet, "gold"),
+                      "gem": snapshot_integer(wallet, "gem"),
+                  },
+                  "resources": {
+                      "version": snapshot_integer(resources, "version", 0),
+                      "migrationVersion": snapshot_text(resources, "migrationVersion", 128),
+                      "normalKey": snapshot_integer(resources, "normalKey"),
+                      "epicKey": snapshot_integer(resources, "epicKey"),
+                      "dungeonKey": snapshot_integer(resources, "dungeonKey"),
+                      "energy": snapshot_integer(resources, "energy", 0, RESOURCE_MAX_ENERGY),
+                      "maxEnergy": snapshot_integer(resources, "maxEnergy", 1, RESOURCE_MAX_ENERGY, RESOURCE_MAX_ENERGY),
+                      "energyRecoverySeconds": snapshot_integer(resources, "energyRecoverySeconds", 1, 86400, RESOURCE_ENERGY_RECOVERY_SECONDS),
+                      "nextEnergyRecoveryAt": snapshot_integer(resources, "nextEnergyRecoveryAt", 0, 9_999_999_999),
+                      "serverNow": snapshot_integer(resources, "serverNow", 0, 9_999_999_999),
+                  },
+                  "heroes": {
+                      "version": snapshot_integer(heroes, "version", 0),
+                      "migrationVersion": snapshot_text(heroes, "migrationVersion", 128),
+                      "contentVersion": HERO_CONTENT_VERSION,
+                      "selectedHeroId": snapshot_text(heroes, "selectedHeroId", 128),
+                      "heroes": hero_items,
+                  },
+                  "skills": {
+                      "version": snapshot_integer(skills, "version", 0),
+                      "migrationVersion": snapshot_text(skills, "migrationVersion", 128),
+                      "contentVersion": SKILL_CONTENT_VERSION,
+                      "skills": skill_items,
+                  },
+                  "stages": {
+                      "version": snapshot_integer(stages, "version", 0),
+                      "migrationVersion": snapshot_text(stages, "migrationVersion", 128),
+                      "contentVersion": STAGE_CONTENT_VERSION,
+                      "stages": stage_items,
+                  },
+                  "activeStageRun": None,
+                  "box": {
+                      "version": snapshot_integer(box, "version", 0),
+                      "migrationVersion": snapshot_text(box, "migrationVersion", 128),
+                      "contentVersion": BOX_CONTENT_VERSION,
+                      "level": snapshot_integer(box, "level", 1, 30, NEW_PLAYER_DEFAULT_BOX_LEVEL),
+                      "selectedSkinId": snapshot_text(box, "selectedSkinId", 128),
+                      "skins": box_skins,
+                  },
+                  "runes": {
+                      "version": snapshot_integer(runes, "version", 0),
+                      "migrationVersion": snapshot_text(runes, "migrationVersion", 128),
+                      "migrationStatus": "COMPLETE",
+                      "migrationId": snapshot_text(runes, "migrationId", 128),
+                      "sourceFingerprint": snapshot_text(runes, "sourceFingerprint", 128),
+                      "expectedCount": len(rune_instances),
+                      "uploadedCount": len(rune_instances),
+                      "totalCount": len(rune_instances),
+                      "inventoryStackCount": len({item["runeDefinitionId"] for item in rune_instances if item["location"] == "INVENTORY"}),
+                      "heroEligibility": rune_eligibility,
+                      "equipment": rune_equipment,
+                  },
+                  "runeInstances": rune_instances,
+                  "dailyDeals": daily_deals,
+              }
+              encoded = json.dumps(normalized, separators=(",", ":"), default=int).encode("utf-8")
+              if len(encoded) > 300_000:
+                  raise CommandError("SNAPSHOT_TOO_LARGE", 413)
+              return normalized
+
+
+          def snapshot_aggregate_item(key, existing, values, migration_version, now):
+              item = dict(existing) if isinstance(existing, dict) else dict(key)
+              item.update(values)
+              item["version"] = int((existing or {}).get("version", 0)) + 1
+              item["migrationVersion"] = (existing or {}).get("migrationVersion") or migration_version
+              item["createdAt"] = int((existing or {}).get("createdAt") or now)
+              item["updatedAt"] = now
+              return item
+
+
+          def snapshot_conditional_put(item, existing):
+              if existing is None:
+                  return {
+                      "Put": {
+                          "TableName": TABLE.name,
+                          "Item": serialize_map(item),
+                          "ConditionExpression": "attribute_not_exists(pk)",
+                      }
+                  }
+              return {
+                  "Put": {
+                      "TableName": TABLE.name,
+                      "Item": serialize_map(item),
+                      "ConditionExpression": "attribute_exists(pk) AND #version = :expectedVersion",
+                      "ExpressionAttributeNames": {"#version": "version"},
+                      "ExpressionAttributeValues": serialize_map({
+                          ":expectedVersion": int(existing.get("version", 0)),
+                      }),
+                  }
+              }
+
+
+          def save_all_snapshot(player_id, state, payload):
+              request_id = request_id_from(payload)
+              command = "SaveAllPlayerSnapshot"
+              existing_operation = get_operation(player_id, request_id)
+              if existing_operation is not None:
+                  if existing_operation.get("command") != command:
+                      raise CommandError("REQUEST_ID_REUSED", 409)
+                  saved_snapshot = get_player_snapshot(player_id)
+                  if saved_snapshot is None:
+                      raise CommandError("PLAYER_SNAPSHOT_INVALID", 500)
+                  latest_state = get_state(player_id) or state
+                  return {
+                      "requestId": request_id,
+                      "replayed": True,
+                      "snapshotVersion": int(saved_snapshot.get("snapshotVersion", 0)),
+                      "snapshot": economy_snapshot(player_id, latest_state),
+                  }
+
+              expected_snapshot_version = integer_value(
+                  payload.get("expectedSnapshotVersion"),
+                  "EXPECTED_VERSION_REQUIRED",
+                  0,
+              )
+              trigger = required_string(payload.get("trigger"), "SNAPSHOT_TRIGGER_REQUIRED", 64)
+              if trigger not in {"ItemPurchased", "StageEnded", "ExplicitlyConfigured"}:
+                  raise CommandError("SNAPSHOT_TRIGGER_INVALID")
+
+              previous_snapshot = get_player_snapshot(player_id)
+              current_snapshot_version = int(
+                  (previous_snapshot or {}).get("snapshotVersion", 0))
+              if current_snapshot_version != expected_snapshot_version:
+                  raise CommandError(
+                      "STATE_REVISION_CONFLICT",
+                      409,
+                      {"snapshotVersion": current_snapshot_version},
+                  )
+
+              snapshot = normalize_player_snapshot(payload.get("snapshot"))
+              current_wallet = get_wallet(player_id)
+              current_resources = get_resource_state(player_id)
+              current_heroes = get_hero_state(player_id)
+              current_skills = get_skill_state(player_id)
+              current_stages = get_stage_state(player_id)
+              current_box = get_box_state(player_id)
+              current_runes = get_rune_state(player_id)
+              now = int(time.time())
+
+              profile_projection = sanitized_profile_projection({
+                  "profile": snapshot["profileState"]["profile"],
+              })
+              next_state = dict(state)
+              next_state["profile"] = profile_with_projection(state, profile_projection)
+              next_state["version"] = int(state.get("version", 1)) + 1
+              next_state["updatedAt"] = now
+
+              wallet = snapshot_aggregate_item(
+                  wallet_key(player_id),
+                  current_wallet,
+                  {"gold": snapshot["wallet"]["gold"], "gem": snapshot["wallet"]["gem"]},
+                  LEGACY_WALLET_MIGRATION_VERSION,
+                  now,
+              )
+
+              resource_values = snapshot["resources"]
+              max_energy = min(RESOURCE_MAX_ENERGY, resource_values["maxEnergy"])
+              energy = min(max_energy, resource_values["energy"])
+              remaining = max(
+                  0,
+                  min(
+                      RESOURCE_ENERGY_RECOVERY_SECONDS,
+                      resource_values["nextEnergyRecoveryAt"] - resource_values["serverNow"],
+                  ),
+              )
+              energy_updated_at = now if energy >= max_energy else now - (RESOURCE_ENERGY_RECOVERY_SECONDS - remaining)
+              resource_state = snapshot_aggregate_item(
+                  resource_state_key(player_id),
+                  current_resources,
+                  {
+                      "normalKey": resource_values["normalKey"],
+                      "epicKey": resource_values["epicKey"],
+                      "dungeonKey": resource_values["dungeonKey"],
+                      "energy": energy,
+                      "energyUpdatedAt": energy_updated_at,
+                      "stateOrigin": "FULL_PLAYER_SNAPSHOT",
+                  },
+                  RESOURCE_STATE_MIGRATION_VERSION,
+                  now,
+              )
+              hero_state = snapshot_aggregate_item(
+                  hero_state_key(player_id),
+                  current_heroes,
+                  {
+                      "contentVersion": HERO_CONTENT_VERSION,
+                      "selectedHeroId": snapshot["heroes"]["selectedHeroId"],
+                      "heroes": snapshot["heroes"]["heroes"],
+                      "stateOrigin": "FULL_PLAYER_SNAPSHOT",
+                  },
+                  LEGACY_HERO_PROGRESS_MIGRATION_VERSION,
+                  now,
+              )
+              skill_state = snapshot_aggregate_item(
+                  skill_state_key(player_id),
+                  current_skills,
+                  {
+                      "contentVersion": SKILL_CONTENT_VERSION,
+                      "skills": snapshot["skills"]["skills"],
+                      "stateOrigin": "FULL_PLAYER_SNAPSHOT",
+                  },
+                  LEGACY_SKILLS_MIGRATION_VERSION,
+                  now,
+              )
+              stage_state = snapshot_aggregate_item(
+                  stage_state_key(player_id),
+                  current_stages,
+                  {
+                      "contentVersion": STAGE_CONTENT_VERSION,
+                      "stages": snapshot["stages"]["stages"],
+                      "stateOrigin": "FULL_PLAYER_SNAPSHOT",
+                  },
+                  LEGACY_STAGE_PROGRESS_MIGRATION_VERSION,
+                  now,
+              )
+              box_state = snapshot_aggregate_item(
+                  box_state_key(player_id),
+                  current_box,
+                  {
+                      "contentVersion": BOX_CONTENT_VERSION,
+                      "level": snapshot["box"]["level"],
+                      "selectedSkinId": snapshot["box"]["selectedSkinId"],
+                      "skins": snapshot["box"]["skins"],
+                      "stateOrigin": "FULL_PLAYER_SNAPSHOT",
+                  },
+                  BOX_STATE_MIGRATION_VERSION,
+                  now,
+              )
+              inventory_counts = {}
+              for rune in snapshot["runeInstances"]:
+                  if rune["location"] == "INVENTORY":
+                      definition_id = rune["runeDefinitionId"]
+                      inventory_counts[definition_id] = inventory_counts.get(definition_id, 0) + 1
+              rune_state = snapshot_aggregate_item(
+                  rune_state_key(player_id),
+                  current_runes,
+                  {
+                      "migrationStatus": "COMPLETE",
+                      "migrationId": "full-player-snapshot-v1",
+                      "sourceFingerprint": "full-player-snapshot-v1",
+                      "expectedCount": len(snapshot["runeInstances"]),
+                      "uploadedCount": len(snapshot["runeInstances"]),
+                      "totalCount": len(snapshot["runeInstances"]),
+                      "inventoryStackCount": len(inventory_counts),
+                      "inventoryCounts": inventory_counts,
+                      "heroEligibility": snapshot["runes"]["heroEligibility"],
+                      "equipment": snapshot["runes"]["equipment"],
+                      "stateOrigin": "FULL_PLAYER_SNAPSHOT",
+                  },
+                  LEGACY_RUNES_MIGRATION_VERSION,
+                  now,
+              )
+
+              snapshot["snapshotVersion"] = current_snapshot_version + 1
+              snapshot["profileState"] = public_state(next_state)
+              snapshot["wallet"] = public_wallet(wallet)
+              snapshot["resources"] = public_resource_state(resource_state, now)
+              snapshot["heroes"] = public_hero_state(hero_state)
+              snapshot["skills"] = public_skill_state(skill_state)
+              snapshot["stages"] = public_stage_state(stage_state)
+              snapshot["box"] = public_box_state(box_state)
+              snapshot["runes"] = public_rune_state(rune_state)
+              snapshot["runeInstances"] = sorted(
+                  snapshot["runeInstances"], key=lambda item: item["ownedRuneId"])
+              snapshot["activeStageRun"] = None
+
+              snapshot_item = {
+                  **player_snapshot_key(player_id),
+                  "snapshotVersion": current_snapshot_version + 1,
+                  "snapshot": snapshot,
+                  "trigger": trigger,
+                  "createdAt": int((previous_snapshot or {}).get("createdAt") or now),
+                  "updatedAt": now,
+              }
+              operation = {
+                  **operation_key(player_id, request_id),
+                  "command": command,
+                  "response": {"snapshotVersion": current_snapshot_version + 1},
+                  "createdAt": now,
+                  "expiresAt": now + OPERATION_TTL_SECONDS,
+              }
+
+              snapshot_condition = (
+                  "attribute_not_exists(pk)" if previous_snapshot is None
+                  else "attribute_exists(pk) AND #snapshotVersion = :expectedSnapshotVersion"
+              )
+              snapshot_put = {
+                  "Put": {
+                      "TableName": TABLE.name,
+                      "Item": serialize_map(snapshot_item),
+                      "ConditionExpression": snapshot_condition,
+                  }
+              }
+              if previous_snapshot is not None:
+                  snapshot_put["Put"]["ExpressionAttributeNames"] = {
+                      "#snapshotVersion": "snapshotVersion",
+                  }
+                  snapshot_put["Put"]["ExpressionAttributeValues"] = serialize_map({
+                      ":expectedSnapshotVersion": expected_snapshot_version,
+                  })
+
+              transaction_items = [
+                      {
+                          "Put": {
+                              "TableName": TABLE.name,
+                              "Item": serialize_map(next_state),
+                              "ConditionExpression": "attribute_exists(pk) AND #version = :expectedVersion",
+                              "ExpressionAttributeNames": {"#version": "version"},
+                              "ExpressionAttributeValues": serialize_map({
+                                  ":expectedVersion": int(state.get("version", 1)),
+                              }),
+                          }
+                      },
+                      snapshot_put,
+                      {
+                          "Put": {
+                              "TableName": TABLE.name,
+                              "Item": serialize_map(operation),
+                              "ConditionExpression": "attribute_not_exists(pk)",
+                          }
+                      },
+                      snapshot_conditional_put(wallet, current_wallet),
+                      snapshot_conditional_put(resource_state, current_resources),
+                      snapshot_conditional_put(hero_state, current_heroes),
+                      snapshot_conditional_put(skill_state, current_skills),
+                      snapshot_conditional_put(stage_state, current_stages),
+                      snapshot_conditional_put(box_state, current_box),
+                      snapshot_conditional_put(rune_state, current_runes),
+              ]
+              if trigger == "StageEnded":
+                  transaction_items.append({
+                      "Delete": {
+                          "TableName": TABLE.name,
+                          "Key": serialize_map(stage_run_key(player_id)),
+                      }
+                  })
+
+              try:
+                  DYNAMODB.transact_write_items(TransactItems=transaction_items)
+              except ClientError as error:
+                  if error.response["Error"]["Code"] != "TransactionCanceledException":
+                      raise
+                  existing_operation = get_operation(player_id, request_id)
+                  if existing_operation is not None:
+                      return save_all_snapshot(player_id, state, payload)
+                  latest_snapshot = get_player_snapshot(player_id)
+                  latest_snapshot_version = int((latest_snapshot or {}).get("snapshotVersion", 0))
+                  if latest_snapshot_version != expected_snapshot_version:
+                      raise CommandError(
+                          "STATE_REVISION_CONFLICT",
+                          409,
+                          {"snapshotVersion": latest_snapshot_version},
+                      )
+                  raise CommandError("RETRY_LATER", 503)
+
+              return {
+                  "requestId": request_id,
+                  "replayed": False,
+                  "snapshotVersion": current_snapshot_version + 1,
+                  "snapshot": economy_snapshot(player_id, next_state),
               }
 
 
@@ -5188,6 +5814,8 @@ Resources:
                       payload = parse_json_body(event)
                       command_name = metric_command_name(payload.get("command"))
                       client_attempt = metric_client_attempt(payload)
+                  elif resource == "/save-all" and method == "POST":
+                      payload = parse_json_body(event)
 
                   enforce_service_access(
                       control,
@@ -5195,6 +5823,7 @@ Resources:
                       resource,
                       method,
                       payload.get("command") if isinstance(payload, dict) else None,
+                      payload.get("trigger") if isinstance(payload, dict) else None,
                   )
                   read_only_display = (
                       control["mode"] == "READ_ONLY"
@@ -5211,10 +5840,14 @@ Resources:
                       return finish(200, {"state": public_state(state)})
 
                   if resource == "/profile" and method == "PUT":
+                      if state.get("storageMode") == SERVER_ONLY_STORAGE_MODE or get_player_snapshot(player_id) is not None:
+                          raise CommandError("SERVER_ONLY_FULL_SNAPSHOT_REQUIRED", 409)
                       payload = parse_json_body(event)
                       return finish(200, set_profile(player_id, state, payload))
 
                   if resource == "/profile/migrations/legacy-v1" and method == "POST":
+                      if state.get("storageMode") == SERVER_ONLY_STORAGE_MODE or get_player_snapshot(player_id) is not None:
+                          raise CommandError("SERVER_ONLY_FULL_SNAPSHOT_REQUIRED", 409)
                       payload = parse_json_body(event)
                       return finish(200, migrate_legacy_profile(player_id, state, payload))
 
@@ -5226,10 +5859,17 @@ Resources:
                       ))
 
                   if resource == "/commands" and method == "POST":
+                      if state.get("storageMode") == SERVER_ONLY_STORAGE_MODE or get_player_snapshot(player_id) is not None:
+                          raise CommandError("SERVER_ONLY_FULL_SNAPSHOT_REQUIRED", 409)
                       command_result = dispatch_economy_command(player_id, state, payload)
                       if payload.get("command") == "RenameProfile":
                           upsert_user_directory(player_id)
                       return finish(200, command_result, bool(command_result.get("replayed", False)))
+
+                  if resource == "/save-all" and method == "POST":
+                      snapshot_result = save_all_snapshot(player_id, state, payload)
+                      upsert_user_directory(player_id)
+                      return finish(200, snapshot_result, bool(snapshot_result.get("replayed", False)))
               except CommandError as error:
                   body = {"error": error.code}
                   body.update(error.details)
@@ -5299,6 +5939,13 @@ Resources:
       RestApiId: !Ref GuestCrudApi
       ParentId: !GetAtt GuestCrudApi.RootResourceId
       PathPart: commands
+
+  SaveAllResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ParentId: !GetAtt GuestCrudApi.RootResourceId
+      PathPart: save-all
 
   BootstrapGetMethod:
     Type: AWS::ApiGateway::Method
@@ -5384,6 +6031,20 @@ Resources:
           - arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${FunctionArn}/invocations
           - FunctionArn: !GetAtt GuestCrudFunction.Arn
 
+  SaveAllPostMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ResourceId: !Ref SaveAllResource
+      HttpMethod: POST
+      AuthorizationType: AWS_IAM
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub
+          - arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${FunctionArn}/invocations
+          - FunctionArn: !GetAtt GuestCrudFunction.Arn
+
   GuestCrudApiPermission:
     Type: AWS::Lambda::Permission
     Properties:
@@ -5401,17 +6062,18 @@ Resources:
       - LegacyProfileMigrationPostMethod
       - EconomyGetMethod
       - CommandsPostMethod
+      - SaveAllPostMethod
     Properties:
       RestApiId: !Ref GuestCrudApi
       StageName: !Ref EnvironmentName
       StageDescription:
-        Description: ProjectS guest profile, resource, economy, skill, stage, and box command validation environment v10.
+        Description: ProjectS guest profile, resource, economy, skill, stage, box, and full snapshot environment v11.
         MethodSettings:
           - HttpMethod: '*'
             ResourcePath: '/*'
             ThrottlingBurstLimit: 10
             ThrottlingRateLimit: 5
-      Description: ProjectS guest profile, resource, economy, skill, stage, and box command validation deployment v10.
+      Description: ProjectS guest profile, resource, economy, skill, stage, box, and full snapshot deployment v11.
 
 Outputs:
   GuestCrudApiId:
@@ -5428,4 +6090,4 @@ Outputs:
     Value: !Ref PlayerStateTable
   StackScope:
     Description: Explicit reminder of the intentionally limited phase-two scope.
-    Value: Guest bootstrap plus explicit Profile, Wallet, Hero, Rune, Skill, Stage, and Box command validation only; no Google or Apple provider is configured.
+    Value: Guest bootstrap, SERVER_ONLY_V1 full snapshot saves, and legacy Profile/Wallet/Hero/Rune/Skill/Stage/Box command validation; no Google or Apple provider is configured.

@@ -74,7 +74,7 @@ public class PlayerDataCoordinator : MonoBehaviour
     [SerializeField, Min(0f)] private float retryDelaySeconds = 0.25f;
 
     readonly SemaphoreSlim operationGate = new(1, 1);
-    bool hasLoggedServerOnlySaveRejection;
+    bool hasLoggedDeferredSnapshotSave;
 
     public event Action<PlayerDataOperationResult> LoadCompleted;
     public event Action<PlayerDataOperationResult> SaveCompleted;
@@ -103,6 +103,11 @@ public class PlayerDataCoordinator : MonoBehaviour
             return false;
         }
 
+        if (RemoteEconomyCoordinator.IsDeferredSnapshotSaveEnabled)
+        {
+            return true;
+        }
+
         PlayerDataCoordinator coordinator = FindFirstObjectByType<PlayerDataCoordinator>(FindObjectsInactive.Include);
         if (coordinator == null)
         {
@@ -111,6 +116,22 @@ public class PlayerDataCoordinator : MonoBehaviour
 
         coordinator.RequestSave(domains);
         return true;
+    }
+
+    public static bool TryRequestServerSnapshotSave(RemotePlayerSnapshotSaveTrigger trigger)
+    {
+        if (!RemoteEconomyCoordinator.IsDeferredSnapshotSaveEnabled)
+        {
+            return false;
+        }
+
+        RemoteEconomyCoordinator.GetOrCreate().RequestSaveAllAtTrigger(trigger);
+        return true;
+    }
+
+    public static bool TryRequestExplicitServerSnapshotSave()
+    {
+        return TryRequestServerSnapshotSave(RemotePlayerSnapshotSaveTrigger.ExplicitlyConfigured);
     }
 
     public static bool TryRequestLoad(PlayerDataDomain domains = PlayerDataDomain.All)
@@ -316,6 +337,16 @@ public class PlayerDataCoordinator : MonoBehaviour
             return;
         }
 
+        if (RemoteEconomyCoordinator.IsDeferredSnapshotSaveEnabled)
+        {
+            // A connected session uses manager memory as its live cache. Load
+            // each local seed only when its manager has not loaded yet; later
+            // UI refreshes must not replace runtime mutations with old files.
+            await EnsureRuntimeCacheDomainsLoadedAsync(domains, cancellationToken);
+            SynchronizeDerivedProgress(domains);
+            return;
+        }
+
         if (Includes(domains, PlayerDataDomain.Wallet) && currencyManager != null)
         {
             await currencyManager.LoadAsync(cancellationToken);
@@ -388,22 +419,70 @@ public class PlayerDataCoordinator : MonoBehaviour
         }
     }
 
+    async Task EnsureRuntimeCacheDomainsLoadedAsync(
+        PlayerDataDomain domains,
+        CancellationToken cancellationToken)
+    {
+        if (Includes(domains, PlayerDataDomain.Wallet) && currencyManager != null)
+        {
+            await currencyManager.EnsureLoadedAsync(cancellationToken);
+        }
+
+        if (Includes(domains, PlayerDataDomain.Heroes) && heroProgressManager != null)
+        {
+            await heroProgressManager.EnsureLoadedAsync(
+                heroManager != null ? heroManager.HeroDataSO : null,
+                cancellationToken);
+        }
+
+        if (Includes(domains, PlayerDataDomain.Runes) && runeManager != null)
+        {
+            await runeManager.EnsureRuntimeCacheLoadedAsync(
+                heroManager != null ? heroManager.HeroDataSO : null,
+                cancellationToken);
+        }
+
+        if (Includes(domains, PlayerDataDomain.Skills) && skillProgressManager != null)
+        {
+            await skillProgressManager.EnsureLoadedAsync(
+                skillManager != null ? skillManager.GetSkillDefinitions() : null,
+                cancellationToken);
+            skillProgressManager.ApplyUnlockedMilestoneEffects(
+                skillManager != null ? skillManager.GetSkillDefinitions() : null,
+                skillManager);
+        }
+
+        if (Includes(domains, PlayerDataDomain.Stages) && stageProgressManager != null)
+        {
+            await stageProgressManager.EnsureLoadedAsync(cancellationToken);
+        }
+
+        if (Includes(domains, PlayerDataDomain.Box) && boxProgressManager != null)
+        {
+            await boxProgressManager.EnsureLoadedFromDataStoreAsync(false, cancellationToken);
+        }
+
+        if (Includes(domains, PlayerDataDomain.Profile) && userProfileManager != null)
+        {
+            await userProfileManager.EnsureLoadedAsync(cancellationToken);
+        }
+    }
+
     async Task SaveDomainsAsync(PlayerDataDomain domains, CancellationToken cancellationToken)
     {
         EnsureManagersFor(domains);
 
-        if (BackendSession.UsesServerOnlyStorage)
+        if (RemoteEconomyCoordinator.IsDeferredSnapshotSaveEnabled)
         {
-            // RemoteEconomyCoordinator projects authenticated command,
-            // bootstrap, and foreground snapshots into memory. Generic UI
-            // saves must never turn a local mutation into durable
-            // server-only player state or recreate a player JSON cache.
-            if (!hasLoggedServerOnlySaveRejection)
+            // Generic UI saves must never turn a runtime-cache mutation into
+            // an individual local or server write. Only /save-all at a
+            // configured event may persist connected-player state.
+            if (!hasLoggedDeferredSnapshotSave)
             {
-                hasLoggedServerOnlySaveRejection = true;
+                hasLoggedDeferredSnapshotSave = true;
                 Debug.LogWarning(
-                    "[PlayerDataCoordinator] Ignored a generic local save for a SERVER_ONLY_V1 player. " +
-                    "Use an authoritative remote command instead.",
+                    "[PlayerDataCoordinator] Kept the connected-player change in the runtime cache. " +
+                    "A configured full-snapshot save event will persist it.",
                     this);
             }
 

@@ -163,7 +163,7 @@ task_bootstrap_file="$task_tmp_dir/bootstrap.json"
 task_status="$(task_api_request GET /bootstrap '' "$task_bootstrap_file")"
 task_expect_status "$task_status" 200 'server-only guest bootstrap'
 task_expect_json "$task_bootstrap_file" \
-    '.created == true and .state.storageMode == "SERVER_ONLY_V1" and .state.newPlayerBaselineVersion == 1' \
+    '.created == true and .state.storageMode == "SERVER_ONLY_V1" and .state.newPlayerBaselineVersion == 2' \
     'isolated guest has a server-only baseline'
 task_player_id="$(jq -r '.state.playerId // empty' "$task_bootstrap_file")"
 [[ -n "$task_player_id" ]] || task_fail 'The bootstrap response did not contain a player ID.'
@@ -172,7 +172,7 @@ task_initial_economy_file="$task_tmp_dir/economy-initial.json"
 task_status="$(task_api_request GET /economy '' "$task_initial_economy_file")"
 task_expect_status "$task_status" 200 'initial resource-state economy snapshot'
 task_expect_json "$task_initial_economy_file" \
-    '.wallet.version == 1 and .wallet.gold == 0 and .wallet.gem == 0 and .resources.version == 1 and .resources.migrationVersion == "server-resource-state-v1" and .resources.normalKey == 0 and .resources.epicKey == 0 and .resources.dungeonKey == 0 and .resources.energy == 0 and .resources.maxEnergy == 30 and .resources.energyRecoverySeconds == 300 and (.resources.serverNow | type == "number") and (.resources.nextEnergyRecoveryAt | type == "number") and .skills.version == 1 and .stages.version == 1 and .box.version == 1' \
+    '.wallet.version == 1 and .wallet.gold == 0 and .wallet.gem == 0 and .resources.version == 1 and .resources.migrationVersion == "server-resource-state-v1" and .resources.normalKey == 0 and .resources.epicKey == 0 and .resources.dungeonKey == 1 and .resources.energy == 30 and .resources.maxEnergy == 30 and .resources.energyRecoverySeconds == 300 and (.resources.serverNow | type == "number") and (.resources.nextEnergyRecoveryAt == 0) and .skills.version == 1 and .stages.version == 1 and .box.version == 1' \
     'new guest receives authoritative resource baseline'
 task_stage_content_version="$(jq -r '.stageContentVersion // empty' "$task_initial_economy_file")"
 [[ -n "$task_stage_content_version" ]] || task_fail 'The server did not return stageContentVersion.'
@@ -241,7 +241,7 @@ task_complete_file="$task_tmp_dir/stage-complete.json"
 task_status="$(task_api_request POST /commands "$task_complete_body" "$task_complete_file")"
 task_expect_status "$task_status" 200 'server stage completion with RewardGrant'
 task_expect_json "$task_complete_file" \
-    '.includesWallet == true and .wallet.version == 2 and .wallet.gold == 500 and .includesResources == true and .resources.version == 1 and .resources.energy == 0 and .includesSkills == true and .skills.version == 1 and .includesStages == true and .stages.version == 3 and .includesBox == true and .box.version == 2 and .includesActiveStageRun == true and .activeStageRun == null and ([.grantedRewards[] | select(.itemId == "gold" and .count == 500)] | length == 1)' \
+    '.includesWallet == true and .wallet.version == 2 and .wallet.gold == 500 and .includesResources == true and .resources.version == 1 and .resources.energy == 30 and .includesSkills == true and .skills.version == 1 and .includesStages == true and .stages.version == 3 and .includesBox == true and .box.version == 2 and .includesActiveStageRun == true and .activeStageRun == null and ([.grantedRewards[] | select(.itemId == "gold" and .count == 500)] | length == 1)' \
     'stage completion atomically returns wallet resource skill stage and box patches'
 
 task_complete_replay_file="$task_tmp_dir/stage-complete-replay.json"
@@ -352,7 +352,7 @@ task_final_economy_file="$task_tmp_dir/economy-final.json"
 task_status="$(task_api_request GET /economy '' "$task_final_economy_file")"
 task_expect_status "$task_status" 200 'final resource-state economy snapshot'
 task_expect_json "$task_final_economy_file" \
-    '.wallet.version == 4 and .wallet.gold == 2500 and .resources.version == 1 and .resources.migrationVersion == "server-resource-state-v1" and .resources.normalKey == 0 and .resources.epicKey == 0 and .resources.dungeonKey == 0 and .resources.energy == 0 and .skills.version == 2 and ([.skills.skills[] | select(.skillId == 0 and .exp == 50)] | length == 1) and .stages.version == 5 and ([.stages.stages[] | select(.stageNumber == 1 and .stageLevel == 1 and .rewardBoxes[2].claimed == true)] | length == 1) and ([.stages.stages[0].rewardBoxes[0].claimed, .stages.stages[0].rewardBoxes[1].claimed] | map(select(. == true)) | length) == 1' \
+    '.wallet.version == 4 and .wallet.gold == 2500 and .resources.version == 1 and .resources.migrationVersion == "server-resource-state-v1" and .resources.normalKey == 0 and .resources.epicKey == 0 and .resources.dungeonKey == 1 and .resources.energy == 30 and .skills.version == 2 and ([.skills.skills[] | select(.skillId == 0 and .exp == 50)] | length == 1) and .stages.version == 5 and ([.stages.stages[] | select(.stageNumber == 1 and .stageLevel == 1 and .rewardBoxes[2].claimed == true)] | length == 1) and ([.stages.stages[0].rewardBoxes[0].claimed, .stages.stages[0].rewardBoxes[1].claimed] | map(select(. == true)) | length) == 1' \
     'final snapshot retains only server-confirmed RewardGrant changes'
 
 printf 'SUCCESS: isolated RESOURCE_STATE and RewardGrant API verification completed. The generated remote test record remains in dev for audit.\n'

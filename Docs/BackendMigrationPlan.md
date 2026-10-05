@@ -19,14 +19,14 @@
 4. 각 변경 요청에는 재시도 안전성을 위한 requestId를 넣는다.
 5. 기존 게스트 플레이어는 내부 playerId를 유지한 채 Google/Apple 계정에 연결한다.
 
-### 신규 서버 게스트 초기값 계약: NewPlayerBaselineV1
+### 신규 서버 게스트 초기값 계약: NewPlayerBaselineV1 / V2
 
-신규 Cognito guest가 처음 `/bootstrap`을 호출할 때는 로컬 JSON을 읽거나 병합하지 않고, DynamoDB transaction으로 profile/wallet/hero/skill/stage/rune aggregate를 함께 만든다. 이 초기 상태는 `Docs/NewPlayerBaselineV1.md`에 고정한다.
+V1은 최초 서버 guest 초기값 계약이며 `Docs/NewPlayerBaselineV1.md`에 보존한다. 현재 신규 Cognito guest가 처음 `/bootstrap`을 호출할 때는 V2 계약을 사용한다. 서버는 로컬 JSON을 읽거나 병합하지 않고 DynamoDB transaction으로 초기 aggregate를 만들며, V2의 리소스 값은 `Docs/NewPlayerBaselineV2.md`에 기록한다. 이미 생성된 V1 플레이어는 자동 변경하지 않는다.
 
 - `hero_shuri`는 기본 보유·선택 영웅이며 레벨 1이다. Inspector의 `selectedHeroIndex`는 신규 계정의 선택 값을 결정하지 않는다.
 - 모든 스킬의 최저 레벨은 1이다. 보유 여부만 콘텐츠의 `ownedOnFirstLaunch`를 따른다.
 - 재화는 0, stage/rune은 빈 상태다.
-- PlayerState에는 `newPlayerBaselineVersion: 1`을 저장하고, Unity는 새로 만들어진 guest의 bootstrap/economy snapshot이 계약과 다르면 진입을 차단한다.
+- V1 플레이어에는 `newPlayerBaselineVersion: 1`, 현재 신규 플레이어에는 `newPlayerBaselineVersion: 2`를 저장한다. Unity는 새로 만들어진 guest의 bootstrap/economy snapshot이 현재 계약과 다르면 진입을 차단한다.
 - 기존 playerId는 자동 보정하지 않는다. 시작 경험을 변경할 때는 V1을 수정하지 않고 새 버전 계약과 명시적 migration 정책을 만든다.
 
 ## 현재 로컬 CRUD 흐름

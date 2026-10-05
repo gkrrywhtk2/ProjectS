@@ -344,6 +344,7 @@ public class HeroHomeController : MonoBehaviour
         if (didPurchase)
         {
             PlayerDataCoordinator.TryRequestSave(PlayerDataDomain.Heroes | PlayerDataDomain.Wallet);
+            PlayerDataCoordinator.TryRequestServerSnapshotSave(RemotePlayerSnapshotSaveTrigger.ItemPurchased);
         }
 
         return didPurchase;

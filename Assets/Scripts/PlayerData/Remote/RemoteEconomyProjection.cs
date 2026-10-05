@@ -378,17 +378,9 @@ public static class RemoteEconomyProjection
                 continue;
             }
 
-            if (!heroById.TryGetValue(equipment.heroId, out RemoteRuneHeroEligibility eligibility))
-            {
-                throw new InvalidOperationException(
-                    $"Rune equipment references hero '{equipment.heroId}', but no local hero progress exists.");
-            }
-
-            if (!eligibility.isOwned)
-            {
-                throw new InvalidOperationException(
-                    $"Rune equipment references unowned hero '{equipment.heroId}'. Resolve the local data before migration.");
-            }
+            string heroId = equipment.heroId.Trim();
+            bool canRemainEquipped = heroById.TryGetValue(heroId, out RemoteRuneHeroEligibility eligibility)
+                && eligibility.isOwned;
 
             OwnedRuneData[] equippedRunes = equipment.equippedRunes;
             if (equippedRunes == null)
@@ -404,11 +396,14 @@ public static class RemoteEconomyProjection
                     continue;
                 }
 
+                // Legacy equipment can outlive hero ownership. Preserve the
+                // rune instance, but serialize it as inventory until that hero
+                // is owned again.
                 instances.Add(CreateRuneInstance(
                     equippedRunes[slotIndex],
-                    RemoteRuneLocation.Equipped,
-                    equipment.heroId,
-                    slotIndex,
+                    canRemainEquipped ? RemoteRuneLocation.Equipped : RemoteRuneLocation.Inventory,
+                    canRemainEquipped ? heroId : string.Empty,
+                    canRemainEquipped ? slotIndex : -1,
                     ownedRuneIds));
             }
         }
@@ -526,15 +521,16 @@ public static class RemoteEconomyProjection
                 continue;
             }
 
-            if (result.ContainsKey(hero.heroId))
+            string heroId = hero.heroId.Trim();
+            if (result.ContainsKey(heroId))
             {
                 throw new InvalidOperationException(
-                    $"Local hero progress has duplicate hero ID '{hero.heroId}'.");
+                    $"Local hero progress has duplicate hero ID '{heroId}'.");
             }
 
-            result.Add(hero.heroId, new RemoteRuneHeroEligibility
+            result.Add(heroId, new RemoteRuneHeroEligibility
             {
-                heroId = hero.heroId,
+                heroId = heroId,
                 isOwned = hero.isOwned,
                 level = Math.Max(1, hero.level)
             });

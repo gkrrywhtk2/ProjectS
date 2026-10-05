@@ -1,13 +1,14 @@
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine;
 
 /// <summary>
 /// Unity-facing bridge for the staged economy ownership rollout. It delegates
-/// mutations to <see cref="RemoteEconomySyncService"/> and projects only
-/// server-confirmed values into gameplay managers. Legacy migration sessions
-/// may still update a local cache; SERVER_ONLY_V1 never does.
+/// projects backend snapshots into gameplay managers. Connected gameplay
+/// mutations stay in runtime managers and a full snapshot is sent only at a
+/// configured save event.
 /// </summary>
 public sealed class RemoteEconomyCoordinator : MonoBehaviour
 {
@@ -15,6 +16,9 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
 
     ProjectSBackendSettings settings;
     RemoteEconomySyncService syncService;
+    RemotePlayerDataStore snapshotStore;
+    RemotePlayerSnapshotSaveRequest pendingSnapshotSaveRequest;
+    readonly SemaphoreSlim snapshotSaveGate = new(1, 1);
     Task<RemoteEconomySyncResult> initializationTask;
     Task foregroundSynchronizationTask;
     bool initialized;
@@ -34,12 +38,11 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
     {
         get
         {
-            // A SERVER_ONLY_V1 player has already passed the required
-            // authenticated bootstrap. Its wallet/rune data must never fall
-            // back to the internal-tester local ownership switch.
-            if (BackendSession.UsesServerOnlyStorage)
+            // Connected sessions use runtime managers and the configured
+            // full-snapshot boundary. Per-action /commands are a legacy path.
+            if (IsDeferredSnapshotSaveEnabled)
             {
-                return true;
+                return false;
             }
 
             ProjectSBackendSettings currentSettings = ProjectSBackendSettings.LoadFromResources();
@@ -49,13 +52,16 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
         }
     }
 
+    public static bool IsDeferredSnapshotSaveEnabled => BackendSession.State == BackendSessionState.Ready
+        && BackendSession.EconomySnapshot != null;
+
     public static bool IsHeroProgressEnabledForCurrentBuild
     {
         get
         {
-            if (BackendSession.UsesServerOnlyStorage)
+            if (IsDeferredSnapshotSaveEnabled)
             {
-                return true;
+                return false;
             }
 
             ProjectSBackendSettings currentSettings = ProjectSBackendSettings.LoadFromResources();
@@ -69,9 +75,9 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
     {
         get
         {
-            if (BackendSession.UsesServerOnlyStorage)
+            if (IsDeferredSnapshotSaveEnabled)
             {
-                return true;
+                return false;
             }
 
             ProjectSBackendSettings currentSettings = ProjectSBackendSettings.LoadFromResources();
@@ -85,9 +91,9 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
     {
         get
         {
-            if (BackendSession.UsesServerOnlyStorage)
+            if (IsDeferredSnapshotSaveEnabled)
             {
-                return true;
+                return false;
             }
 
             ProjectSBackendSettings currentSettings = ProjectSBackendSettings.LoadFromResources();
@@ -101,9 +107,9 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
     {
         get
         {
-            if (BackendSession.UsesServerOnlyStorage)
+            if (IsDeferredSnapshotSaveEnabled)
             {
-                return true;
+                return false;
             }
 
             ProjectSBackendSettings currentSettings = ProjectSBackendSettings.LoadFromResources();
@@ -115,6 +121,407 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
 
     public RemoteStageRun ActiveStageRun => syncService?.CurrentSnapshot?.activeStageRun;
     public RemoteEconomySnapshotResponse CurrentSnapshot => syncService?.CurrentSnapshot;
+
+    public void RequestSaveAllAtTrigger(RemotePlayerSnapshotSaveTrigger trigger)
+    {
+        _ = SaveAllAtTriggerWithLoggingAsync(trigger);
+    }
+
+    async Task SaveAllAtTriggerWithLoggingAsync(RemotePlayerSnapshotSaveTrigger trigger)
+    {
+        try
+        {
+            await SaveAllAtTriggerAsync(trigger, CancellationToken.None);
+        }
+        catch (Exception exception)
+        {
+            Debug.LogWarning(
+                $"[RemoteSnapshot] Save at {trigger} failed; the runtime cache remains available for the next save event. " +
+                exception.Message,
+                this);
+        }
+    }
+
+    public async Task<RemotePlayerSnapshotSaveResponse> SaveAllAtTriggerAsync(
+        RemotePlayerSnapshotSaveTrigger trigger,
+        CancellationToken cancellationToken = default)
+    {
+        if (!IsDeferredSnapshotSaveEnabled)
+        {
+            throw new InvalidOperationException(
+                "Full snapshot saving requires a ready backend session with its bootstrap snapshot.");
+        }
+
+        await snapshotSaveGate.WaitAsync(cancellationToken);
+        try
+        {
+            CacheReferences();
+            EnsureRequiredManagers();
+            RemoteEconomySnapshotResponse previousSnapshot = CurrentSnapshot
+                ?? BackendSession.EconomySnapshot;
+            if (previousSnapshot == null)
+            {
+                throw new InvalidOperationException("The backend bootstrap snapshot is unavailable.");
+            }
+            settings ??= ProjectSBackendSettings.LoadFromResources();
+            if (settings == null || !settings.IsConfigured)
+            {
+                throw new InvalidOperationException("Configured backend settings are required for snapshot saving.");
+            }
+
+            bool retryingPreviousRequest = pendingSnapshotSaveRequest != null;
+            RemotePlayerSnapshotSaveRequest request = pendingSnapshotSaveRequest
+                ?? CreateSnapshotSaveRequest(trigger, previousSnapshot);
+            pendingSnapshotSaveRequest = request;
+            snapshotStore ??= new RemotePlayerDataStore(settings);
+
+            RemotePlayerSnapshotSaveResponse response = await snapshotStore.SaveAllAsync(
+                request,
+                cancellationToken);
+            ValidateSnapshotSaveResponse(response, request.requestId);
+            syncService ??= new RemoteEconomySyncService(settings);
+            syncService.AdoptServerBootstrapSnapshot(response.snapshot);
+            pendingSnapshotSaveRequest = null;
+
+            // If the previous request was uncertain, retrying it may replay an
+            // older captured cache. Persist the current trigger's cache as the
+            // next revision after that replay is acknowledged.
+            if (retryingPreviousRequest)
+            {
+                RemotePlayerSnapshotSaveRequest currentRequest = CreateSnapshotSaveRequest(
+                    trigger,
+                    response.snapshot);
+                pendingSnapshotSaveRequest = currentRequest;
+                response = await snapshotStore.SaveAllAsync(currentRequest, cancellationToken);
+                ValidateSnapshotSaveResponse(response, currentRequest.requestId);
+                syncService.AdoptServerBootstrapSnapshot(response.snapshot);
+                pendingSnapshotSaveRequest = null;
+            }
+
+            initialized = true;
+            Debug.Log(
+                $"[RemoteSnapshot] trigger={trigger}, version={response.snapshotVersion}, " +
+                $"gold={response.snapshot.wallet?.gold}, replayed={response.replayed}.",
+                this);
+            return response;
+        }
+        catch (RemotePlayerApiException exception)
+            when (string.Equals(exception.ErrorCode, "STATE_REVISION_CONFLICT", StringComparison.Ordinal))
+        {
+            // A different device may have saved since this runtime snapshot
+            // was captured. Drop the definitely rejected request and refresh
+            // the version baseline; the live managers remain untouched so
+            // their cache is available for the next configured save event.
+            pendingSnapshotSaveRequest = null;
+            try
+            {
+                RemoteEconomySnapshotResponse latestSnapshot = await snapshotStore.LoadEconomyAsync(
+                    cancellationToken);
+                syncService ??= new RemoteEconomySyncService(settings);
+                syncService.AdoptServerBootstrapSnapshot(latestSnapshot);
+            }
+            catch (Exception refreshException)
+            {
+                Debug.LogWarning(
+                    "[RemoteSnapshot] Revision conflict; the rejected request was cleared, but the latest server " +
+                    $"snapshot could not be loaded. {refreshException.Message}",
+                    this);
+            }
+
+            throw;
+        }
+        finally
+        {
+            snapshotSaveGate.Release();
+        }
+    }
+
+    RemotePlayerSnapshotSaveRequest CreateSnapshotSaveRequest(
+        RemotePlayerSnapshotSaveTrigger trigger,
+        RemoteEconomySnapshotResponse previousSnapshot)
+    {
+        return new RemotePlayerSnapshotSaveRequest
+        {
+            requestId = Guid.NewGuid().ToString("N"),
+            trigger = trigger.ToString(),
+            expectedSnapshotVersion = previousSnapshot?.snapshotVersion ?? 0,
+            snapshot = CreateRuntimeSnapshot(previousSnapshot
+                ?? BackendSession.EconomySnapshot)
+        };
+    }
+
+    static void ValidateSnapshotSaveResponse(
+        RemotePlayerSnapshotSaveResponse response,
+        string expectedRequestId)
+    {
+        if (response == null
+            || response.snapshot == null
+            || !string.Equals(response.requestId, expectedRequestId, StringComparison.Ordinal)
+            || response.snapshotVersion != response.snapshot.snapshotVersion)
+        {
+            throw new InvalidOperationException("The snapshot API returned an invalid acknowledgement.");
+        }
+    }
+
+    RemoteEconomySnapshotResponse CreateRuntimeSnapshot(RemoteEconomySnapshotResponse previous)
+    {
+        CurrencyData currency = currencyManager.GetCurrentDataSnapshot();
+        UserHeroCollectionData heroData = heroProgressManager.EnsureLoaded(heroManager.HeroDataSO);
+        UserSkillCollectionData skillData = skillProgressManager.EnsureLoaded(skillManager.GetSkillDefinitions());
+        UserStageProgressData stageData = stageProgressManager.EnsureLoaded();
+        BoxProgressData boxData = boxProgressManager.GetRuntimeDataCopy();
+
+        RemoteLegacyHeroProgressMigration heroes = RemoteEconomyProjection
+            .CreateLegacyHeroProgressMigration(heroData);
+        RemoteLegacySkillProgressMigration skills = RemoteEconomyProjection
+            .CreateLegacySkillProgressMigration(skillData);
+        RemoteLegacyStageProgressMigration stages = RemoteEconomyProjection
+            .CreateLegacyStageProgressMigration(stageData);
+        RemoteLegacyRuneMigration runeMigration = RemoteEconomyProjection
+            .CreateLegacyRuneMigration(runeManager, heroData);
+
+        long serverNow = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        RemoteEconomySnapshotResponse snapshot = new()
+        {
+            snapshotVersion = previous.snapshotVersion,
+            contentVersion = previous.contentVersion,
+            heroContentVersion = previous.heroContentVersion,
+            skillContentVersion = previous.skillContentVersion,
+            stageContentVersion = previous.stageContentVersion,
+            boxContentVersion = previous.boxContentVersion,
+            profileState = ClonePlayerState(previous.profileState
+                ?? BackendSession.HandshakeResult?.Bootstrap?.state),
+            wallet = new RemoteWalletState
+            {
+                version = previous.wallet?.version ?? 0,
+                migrationVersion = previous.wallet?.migrationVersion,
+                gold = Math.Max(0, currency.gold),
+                gem = Math.Max(0, currency.gem)
+            },
+            resources = new RemoteResourceState
+            {
+                version = previous.resources?.version ?? 0,
+                migrationVersion = previous.resources?.migrationVersion,
+                normalKey = Math.Max(0, currency.normalKey),
+                epicKey = Math.Max(0, currency.epicKey),
+                dungeonKey = Math.Max(0, currency.dungeonKey),
+                energy = Math.Max(0, currency.nowEnerge),
+                maxEnergy = Math.Max(1, previous.resources?.maxEnergy ?? 30),
+                energyRecoverySeconds = Math.Max(1, previous.resources?.energyRecoverySeconds ?? 300),
+                nextEnergyRecoveryAt = serverNow + Math.Max(0, (long)Math.Ceiling(currency.energeRecoveryTimeRemained)),
+                serverNow = serverNow
+            },
+            heroes = new RemoteHeroState
+            {
+                version = previous.heroes?.version ?? 0,
+                migrationVersion = previous.heroes?.migrationVersion,
+                contentVersion = previous.heroes?.contentVersion,
+                selectedHeroId = heroes.SelectedHeroId,
+                heroes = heroes.Heroes
+            },
+            skills = new RemoteSkillState
+            {
+                version = previous.skills?.version ?? 0,
+                migrationVersion = previous.skills?.migrationVersion,
+                contentVersion = previous.skills?.contentVersion,
+                skills = skills.Skills
+            },
+            stages = new RemoteStageState
+            {
+                version = previous.stages?.version ?? 0,
+                migrationVersion = previous.stages?.migrationVersion,
+                contentVersion = previous.stages?.contentVersion,
+                stages = stages.Stages
+            },
+            activeStageRun = null,
+            box = CreateRuntimeBoxSnapshot(previous.box, boxData),
+            runes = CreateRuntimeRuneState(previous.runes, heroData, runeMigration.RuneInstances),
+            runeInstances = runeMigration.RuneInstances,
+            dailyDeals = FindFirstObjectByType<ShopManager>(FindObjectsInactive.Include)
+                ?.GetDailyDealsSnapshot() ?? CloneDailyDeals(previous.dailyDeals)
+        };
+
+        UserProfileData profileData = userProfileManager.CurrentProfile;
+        if (snapshot.profileState != null)
+        {
+            snapshot.profileState.profile = RemoteUserProfileProjection.FromLocal(
+                profileData,
+                previous.profileState?.profile);
+        }
+
+        return snapshot;
+    }
+
+    static RemoteBoxState CreateRuntimeBoxSnapshot(RemoteBoxState previous, BoxProgressData data)
+    {
+        List<RemoteBoxSkinProgress> skins = new();
+        if (data.skins != null)
+        {
+            foreach (BoxSkinProgressData skin in data.skins)
+            {
+                if (skin == null || string.IsNullOrWhiteSpace(skin.skinId))
+                {
+                    continue;
+                }
+
+                skins.Add(new RemoteBoxSkinProgress
+                {
+                    skinId = skin.skinId.Trim(),
+                    isUnlocked = skin.isUnlocked
+                });
+            }
+        }
+
+        return new RemoteBoxState
+        {
+            version = previous?.version ?? 0,
+            migrationVersion = previous?.migrationVersion,
+            contentVersion = previous?.contentVersion,
+            level = BoxProgressManager.ClampLevel(data.level),
+            selectedSkinId = data.selectedSkinId?.Trim() ?? string.Empty,
+            skins = skins.ToArray()
+        };
+    }
+
+    RemoteRuneState CreateRuntimeRuneState(
+        RemoteRuneState previous,
+        UserHeroCollectionData heroProgress,
+        RemoteRuneInstance[] instances)
+    {
+        List<RemoteRuneHeroEligibility> eligibility = new();
+        HashSet<string> ownedHeroIds = new(StringComparer.Ordinal);
+        if (heroProgress?.heroes != null)
+        {
+            foreach (HeroProgressData hero in heroProgress.heroes)
+            {
+                if (hero == null || string.IsNullOrWhiteSpace(hero.heroId))
+                {
+                    continue;
+                }
+
+                string heroId = hero.heroId.Trim();
+                eligibility.Add(new RemoteRuneHeroEligibility
+                {
+                    heroId = heroId,
+                    isOwned = hero.isOwned,
+                    level = Math.Max(1, hero.level)
+                });
+
+                if (hero.isOwned)
+                {
+                    ownedHeroIds.Add(heroId);
+                }
+            }
+        }
+
+        List<RemoteRuneEquipment> equipment = new();
+        foreach (HeroRuneEquipData heroEquipment in runeManager.HeroRuneEquipData)
+        {
+            if (heroEquipment == null || string.IsNullOrWhiteSpace(heroEquipment.heroId))
+            {
+                continue;
+            }
+
+            string heroId = heroEquipment.heroId.Trim();
+            if (!ownedHeroIds.Contains(heroId))
+            {
+                continue;
+            }
+
+            string[] slots = new string[RuneManager.MaxRuneSlotCount];
+            for (int slotIndex = 0; slotIndex < slots.Length; slotIndex++)
+            {
+                OwnedRuneData equipped = heroEquipment.equippedRunes != null
+                    && slotIndex < heroEquipment.equippedRunes.Length
+                    ? heroEquipment.equippedRunes[slotIndex]
+                    : null;
+                slots[slotIndex] = equipped?.ownedRuneId ?? string.Empty;
+            }
+
+            equipment.Add(new RemoteRuneEquipment
+            {
+                heroId = heroId,
+                slots = slots
+            });
+        }
+
+        HashSet<string> inventoryDefinitions = new(StringComparer.Ordinal);
+        if (instances != null)
+        {
+            foreach (RemoteRuneInstance instance in instances)
+            {
+                if (instance != null
+                    && string.Equals(instance.location, RemoteRuneLocation.Inventory, StringComparison.Ordinal)
+                    && !string.IsNullOrWhiteSpace(instance.runeDefinitionId))
+                {
+                    inventoryDefinitions.Add(instance.runeDefinitionId);
+                }
+            }
+        }
+
+        int instanceCount = instances?.Length ?? 0;
+        return new RemoteRuneState
+        {
+            version = previous?.version ?? 0,
+            migrationVersion = previous?.migrationVersion,
+            migrationStatus = "COMPLETE",
+            migrationId = previous?.migrationId,
+            sourceFingerprint = previous?.sourceFingerprint,
+            expectedCount = instanceCount,
+            uploadedCount = instanceCount,
+            totalCount = instanceCount,
+            inventoryStackCount = inventoryDefinitions.Count,
+            heroEligibility = eligibility.ToArray(),
+            equipment = equipment.ToArray()
+        };
+    }
+
+    static RemotePlayerState ClonePlayerState(RemotePlayerState state)
+    {
+        if (state == null)
+        {
+            return null;
+        }
+
+        return new RemotePlayerState
+        {
+            playerId = state.playerId,
+            schemaVersion = state.schemaVersion,
+            version = state.version,
+            storageMode = state.storageMode,
+            newPlayerBaselineVersion = state.newPlayerBaselineVersion,
+            profile = state.profile,
+            profileMigrationVersion = state.profileMigrationVersion,
+            firstLoginPlatform = state.firstLoginPlatform,
+            firstLoginAt = state.firstLoginAt,
+            lastLoginPlatform = state.lastLoginPlatform,
+            lastClientVersion = state.lastClientVersion,
+            lastClientBuild = state.lastClientBuild,
+            lastClientEnvironment = state.lastClientEnvironment,
+            lastDeviceModel = state.lastDeviceModel,
+            lastRegion = state.lastRegion,
+            lastLoginAt = state.lastLoginAt,
+            createdAt = state.createdAt,
+            updatedAt = state.updatedAt
+        };
+    }
+
+    static RemoteDailyDealsState CloneDailyDeals(RemoteDailyDealsState state)
+    {
+        if (state == null)
+        {
+            return null;
+        }
+
+        return new RemoteDailyDealsState
+        {
+            schemaVersion = state.schemaVersion,
+            dayKey = state.dayKey,
+            randomSeed = state.randomSeed,
+            randomItemIds = state.randomItemIds != null ? (string[])state.randomItemIds.Clone() : Array.Empty<string>(),
+            purchasedItemIds = state.purchasedItemIds != null ? (string[])state.purchasedItemIds.Clone() : Array.Empty<string>()
+        };
+    }
 
     public static RemoteEconomyCoordinator GetOrCreate()
     {
@@ -149,6 +556,8 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
 
     void OnDestroy()
     {
+        snapshotStore?.Dispose();
+        snapshotStore = null;
         if (instance == this)
         {
             instance = null;
@@ -682,7 +1091,10 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
 
     async Task SynchronizeAfterForegroundAsync()
     {
-        if (!initialized || syncService == null || !IsEnabledForCurrentBuild)
+        if (IsDeferredSnapshotSaveEnabled
+            || !initialized
+            || syncService == null
+            || !IsEnabledForCurrentBuild)
         {
             return;
         }
@@ -812,9 +1224,9 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
             throw new ArgumentNullException(nameof(snapshot));
         }
 
-        // SERVER_ONLY_V1 intentionally has no local player-data cache. The
-        // snapshot is projected into the live managers only; an authenticated
-        // command or a later full /economy read is the durable source of truth.
+        // SERVER_ONLY_V1 intentionally has no local player-data cache. Startup
+        // data is projected into the live managers; configured /save-all
+        // events are the only write boundary for this mode.
         bool shouldPersistLegacyLocalCache = !BackendSession.UsesServerOnlyStorage;
 
         if (snapshot.profileState != null)
@@ -910,6 +1322,12 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
             // The Box aggregate is already durable on the backend. Even for a
             // legacy internal tester that has opted into this slice, do not
             // re-create a competing box_progress.json source of truth.
+        }
+
+        if (IsDeferredSnapshotSaveEnabled && snapshot.dailyDeals != null)
+        {
+            FindFirstObjectByType<ShopManager>(FindObjectsInactive.Include)
+                ?.ApplyRemoteDailyDealsSnapshot(snapshot.dailyDeals);
         }
     }
 

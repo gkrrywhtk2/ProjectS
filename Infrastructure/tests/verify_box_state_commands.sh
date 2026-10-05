@@ -172,7 +172,7 @@ task_economy_file="$task_tmp_dir/economy-initial.json"
 task_status="$(task_api_request GET /economy '' "$task_economy_file")"
 task_expect_status "$task_status" 200 'initial Box economy snapshot'
 task_expect_json "$task_economy_file" \
-    '.wallet.version == 1 and .wallet.gold == 0 and .resources.version == 1 and .resources.migrationVersion == "server-resource-state-v1" and .resources.normalKey == 0 and .resources.epicKey == 0 and .resources.dungeonKey == 0 and .resources.energy == 0 and .resources.maxEnergy == 30 and .resources.energyRecoverySeconds == 300 and .box.version == 1 and .box.migrationVersion == "server-box-state-v1" and .box.contentVersion == .boxContentVersion and .box.level == 1 and .box.selectedSkinId == "4000" and ([.box.skins[] | select(.skinId == "4000" and .isUnlocked == true)] | length == 1) and ([.box.skins[] | select(.skinId != "4000" and .isUnlocked == true)] | length == 0)' \
+    '.wallet.version == 1 and .wallet.gold == 0 and .resources.version == 1 and .resources.migrationVersion == "server-resource-state-v1" and .resources.normalKey == 0 and .resources.epicKey == 0 and .resources.dungeonKey == 1 and .resources.energy == 30 and .resources.maxEnergy == 30 and .resources.energyRecoverySeconds == 300 and .box.version == 1 and .box.migrationVersion == "server-box-state-v1" and .box.contentVersion == .boxContentVersion and .box.level == 1 and .box.selectedSkinId == "4000" and ([.box.skins[] | select(.skinId == "4000" and .isUnlocked == true)] | length == 1) and ([.box.skins[] | select(.skinId != "4000" and .isUnlocked == true)] | length == 0)' \
     'new guest receives the authoritative Box baseline'
 task_box_content_version="$(jq -r '.boxContentVersion // empty' "$task_economy_file")"
 task_stage_content_version="$(jq -r '.stageContentVersion // empty' "$task_economy_file")"
@@ -428,7 +428,7 @@ task_final_economy_file="$task_tmp_dir/economy-final.json"
 task_status="$(task_api_request GET /economy '' "$task_final_economy_file")"
 task_expect_status "$task_status" 200 'final Box economy snapshot'
 task_expect_json "$task_final_economy_file" \
-    '.wallet.version == 11 and .wallet.gold == 37900 and .resources.version == 1 and .resources.normalKey == 0 and .resources.epicKey == 0 and .resources.dungeonKey == 0 and .resources.energy == 0 and .stages.version == 3 and ([.stages.stages[] | select(.stageNumber == 1 and .stageLevel == 5 and .cleared == true)] | length == 1) and .box.version == 12 and .box.level == 10 and .box.selectedSkinId == "4003" and ([.box.skins[] | select(.skinId == "4001" and .isUnlocked == true)] | length == 1) and ([.box.skins[] | select(.skinId == "4003" and .isUnlocked == true)] | length == 1)' \
+    '.wallet.version == 11 and .wallet.gold == 37900 and .resources.version == 1 and .resources.normalKey == 0 and .resources.epicKey == 0 and .resources.dungeonKey == 1 and .resources.energy == 30 and .stages.version == 3 and ([.stages.stages[] | select(.stageNumber == 1 and .stageLevel == 5 and .cleared == true)] | length == 1) and .box.version == 12 and .box.level == 10 and .box.selectedSkinId == "4003" and ([.box.skins[] | select(.skinId == "4001" and .isUnlocked == true)] | length == 1) and ([.box.skins[] | select(.skinId == "4003" and .isUnlocked == true)] | length == 1)' \
     'final BOX_STATE persists only the server-confirmed changes'
 
 printf 'SUCCESS: isolated guest BOX_STATE command verification completed. The generated remote test record remains in dev for audit.\n'

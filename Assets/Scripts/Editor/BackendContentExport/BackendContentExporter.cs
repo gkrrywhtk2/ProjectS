@@ -476,6 +476,12 @@ public static class BackendContentExporter
             tutorialComplete = source.tutorialComplete,
             initialGold = source.initialGold,
             initialGem = source.initialGem,
+            initialNormalKey = source.initialNormalKey,
+            initialEpicKey = source.initialEpicKey,
+            initialDungeonKey = source.initialDungeonKey,
+            initialEnergy = source.initialEnergy,
+            defaultMaxEnergy = source.defaultMaxEnergy,
+            energyRecoverySeconds = source.energyRecoverySeconds,
             defaultSelectedHeroId = source.defaultSelectedHeroId,
             defaultHeroLevel = source.defaultHeroLevel,
             minimumSkillLevel = source.minimumSkillLevel,
@@ -676,34 +682,40 @@ public static class BackendContentExporter
         NewPlayerBaselineExport baseline = document.newPlayerBaseline;
         if (baseline == null)
         {
-            errors.Add("NewPlayerBaselineV1 is missing.");
+            errors.Add("NewPlayerBaselineV2 is missing.");
             return;
         }
 
-        if (baseline.version != NewPlayerBaselineV1.Version
-            || !string.Equals(baseline.displayName, NewPlayerBaselineV1.DefaultDisplayName, StringComparison.Ordinal)
+        if (baseline.version != NewPlayerBaselineV2.Version
+            || !string.Equals(baseline.displayName, NewPlayerBaselineV2.DefaultDisplayName, StringComparison.Ordinal)
             || !string.Equals(
                 baseline.equippedProfileIconId,
-                NewPlayerBaselineV1.DefaultEquippedProfileIconId,
+                NewPlayerBaselineV2.DefaultEquippedProfileIconId,
                 StringComparison.Ordinal)
-            || baseline.tutorialComplete != NewPlayerBaselineV1.InitialTutorialComplete
-            || baseline.initialGold != NewPlayerBaselineV1.InitialGold
-            || baseline.initialGem != NewPlayerBaselineV1.InitialGem
+            || baseline.tutorialComplete != NewPlayerBaselineV2.InitialTutorialComplete
+            || baseline.initialGold != NewPlayerBaselineV2.InitialGold
+            || baseline.initialGem != NewPlayerBaselineV2.InitialGem
+            || baseline.initialNormalKey != NewPlayerBaselineV2.InitialNormalKey
+            || baseline.initialEpicKey != NewPlayerBaselineV2.InitialEpicKey
+            || baseline.initialDungeonKey != NewPlayerBaselineV2.InitialDungeonKey
+            || baseline.initialEnergy != NewPlayerBaselineV2.InitialEnergy
+            || baseline.defaultMaxEnergy != NewPlayerBaselineV2.DefaultMaxEnergy
+            || baseline.energyRecoverySeconds != NewPlayerBaselineV2.EnergyRecoverySeconds
             || !string.Equals(
                 baseline.defaultSelectedHeroId,
-                NewPlayerBaselineV1.DefaultSelectedHeroId,
+                NewPlayerBaselineV2.DefaultSelectedHeroId,
                 StringComparison.Ordinal)
-            || baseline.defaultHeroLevel != NewPlayerBaselineV1.DefaultHeroLevel
-            || baseline.minimumSkillLevel != NewPlayerBaselineV1.MinimumSkillLevel
-            || baseline.stageProgressStartsEmpty != NewPlayerBaselineV1.InitialStageProgressIsEmpty
-            || baseline.initialRuneInstanceCount != NewPlayerBaselineV1.InitialRuneInstanceCount
-            || baseline.defaultBoxLevel != NewPlayerBaselineV1.InitialBoxLevel
+            || baseline.defaultHeroLevel != NewPlayerBaselineV2.DefaultHeroLevel
+            || baseline.minimumSkillLevel != NewPlayerBaselineV2.MinimumSkillLevel
+            || baseline.stageProgressStartsEmpty != NewPlayerBaselineV2.InitialStageProgressIsEmpty
+            || baseline.initialRuneInstanceCount != NewPlayerBaselineV2.InitialRuneInstanceCount
+            || baseline.defaultBoxLevel != NewPlayerBaselineV2.InitialBoxLevel
             || !string.Equals(
                 baseline.defaultBoxSkinId,
-                NewPlayerBaselineV1.DefaultBoxSkinId,
+                NewPlayerBaselineV2.DefaultBoxSkinId,
                 StringComparison.Ordinal))
         {
-            errors.Add("NewPlayerBaselineV1 must exactly match the runtime contract. Create a new baseline version for a changed starting experience.");
+            errors.Add("NewPlayerBaselineV2 must exactly match the runtime contract.");
         }
 
         bool hasDefaultHero = false;
@@ -721,12 +733,12 @@ public static class BackendContentExporter
 
         if (!hasDefaultHero)
         {
-            errors.Add($"NewPlayerBaselineV1 references missing hero '{baseline.defaultSelectedHeroId}'.");
+            errors.Add($"NewPlayerBaselineV2 references missing hero '{baseline.defaultSelectedHeroId}'.");
         }
 
         if (baseline.defaultHeroLevel > document.heroProgression.maxLevel)
         {
-            errors.Add("NewPlayerBaselineV1 defaultHeroLevel exceeds hero progression maxLevel.");
+            errors.Add("NewPlayerBaselineV2 defaultHeroLevel exceeds hero progression maxLevel.");
         }
 
         for (int index = 0; index < document.skills.Count; index++)
@@ -734,7 +746,7 @@ public static class BackendContentExporter
             SkillContentExport skill = document.skills[index];
             if (skill.maxLevel < baseline.minimumSkillLevel)
             {
-                errors.Add($"NewPlayerBaselineV1 minimumSkillLevel exceeds skill {skill.skillId} maxLevel.");
+                errors.Add($"NewPlayerBaselineV2 minimumSkillLevel exceeds skill {skill.skillId} maxLevel.");
             }
         }
 
@@ -760,13 +772,13 @@ public static class BackendContentExporter
         }
         else if (!string.Equals(defaultBoxSkin.skinId, baseline.defaultBoxSkinId, StringComparison.Ordinal))
         {
-            errors.Add("NewPlayerBaselineV1 defaultBoxSkinId must reference the default Box skin.");
+            errors.Add("NewPlayerBaselineV2 defaultBoxSkinId must reference the default Box skin.");
         }
 
         if (baseline.defaultBoxLevel < document.boxProgression.minLevel
             || baseline.defaultBoxLevel > document.boxProgression.maxLevel)
         {
-            errors.Add("NewPlayerBaselineV1 defaultBoxLevel is outside Box progression bounds.");
+            errors.Add("NewPlayerBaselineV2 defaultBoxLevel is outside Box progression bounds.");
         }
     }
 

@@ -37,6 +37,13 @@ public interface IRemoteEconomyDataStore
         CancellationToken cancellationToken = default);
 }
 
+public interface IRemotePlayerSnapshotDataStore
+{
+    Task<RemotePlayerSnapshotSaveResponse> SaveAllAsync(
+        RemotePlayerSnapshotSaveRequest request,
+        CancellationToken cancellationToken = default);
+}
+
 /// <summary>
 /// A typed API failure returned by the command boundary. Callers use
 /// <see cref="ErrorCode"/> to distinguish a retryable transport failure from a
@@ -69,10 +76,14 @@ public sealed class RemotePlayerApiException : Exception
 }
 
 /// <summary>
-/// Remote boundary for guest bootstrap and explicit profile commands. It does
-/// not replace the existing local domain stores or upload arbitrary JSON.
+/// Remote boundary for guest bootstrap, legacy profile commands, and the
+/// configured full-snapshot save path for connected player sessions. Local
+/// sessions continue to use their existing domain stores.
 /// </summary>
-public sealed class RemotePlayerDataStore : IRemotePlayerDataStore, IRemoteEconomyDataStore, IDisposable
+public sealed class RemotePlayerDataStore : IRemotePlayerDataStore,
+    IRemoteEconomyDataStore,
+    IRemotePlayerSnapshotDataStore,
+    IDisposable
 {
     readonly ProjectSBackendSettings settings;
     readonly Uri apiEndpoint;
@@ -189,6 +200,22 @@ public sealed class RemotePlayerDataStore : IRemotePlayerDataStore, IRemoteEcono
         CancellationToken cancellationToken = default)
     {
         return SendAsync<RemoteEconomySnapshotResponse>("GET", "economy", null, cancellationToken);
+    }
+
+    public Task<RemotePlayerSnapshotSaveResponse> SaveAllAsync(
+        RemotePlayerSnapshotSaveRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        if (request == null)
+        {
+            throw new ArgumentNullException(nameof(request));
+        }
+
+        return SendAsync<RemotePlayerSnapshotSaveResponse>(
+            "POST",
+            "save-all",
+            request,
+            cancellationToken);
     }
 
     public Task<RemoteEconomyCommandResponse> ExecuteEconomyCommandAsync(

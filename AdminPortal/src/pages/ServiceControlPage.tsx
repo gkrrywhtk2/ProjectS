@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { z } from "zod";
 import { AdminApiError } from "../api/client";
+import { useAdminEnvironment, type AdminEnvironment } from "../app/AdminEnvironmentContext";
 import { adminApi } from "../api/queries";
 import { useRuntimeConfig } from "../app/runtimeConfig";
 import { ErrorState, LoadingState } from "../components/AsyncState";
@@ -27,30 +28,50 @@ interface Draft {
 
 export function ServiceControlPage() {
   const config = useRuntimeConfig();
+  const { environment } = useAdminEnvironment();
   const client = useQueryClient();
-  const query = useQuery({ queryKey: ["service-control"], queryFn: () => adminApi.serviceControl(config) });
+  const serviceControlKey = ["environment", environment, "service-control"];
+  const query = useQuery({
+    queryKey: serviceControlKey,
+    queryFn: () => adminApi.serviceControl(config, environment),
+  });
   const [draft, setDraft] = useState<Draft | null>(null);
+  const [draftEnvironment, setDraftEnvironment] = useState<AdminEnvironment | null>(null);
   const [clientError, setClientError] = useState<string | null>(null);
   const mutation = useMutation({
-    mutationFn: (value: ReturnType<typeof requestFromDraft>) => adminApi.updateServiceControl(config, value),
+    mutationFn: (input: { environment: AdminEnvironment; value: ReturnType<typeof requestFromDraft> }) =>
+      adminApi.updateServiceControl(config, input.environment, input.value),
     retry: false,
-    onSuccess: (result) => {
-      client.setQueryData(["service-control"], {
-        ...result,
-        permissions: query.data?.permissions,
-      });
-      void client.invalidateQueries({ queryKey: ["dashboard"] });
+    onSuccess: (result, input) => {
+      const updatedServiceControlKey = ["environment", input.environment, "service-control"];
+      const updatedDashboardKey = ["environment", input.environment, "dashboard"];
+      client.setQueryData(updatedServiceControlKey, (
+        current: typeof query.data | undefined,
+      ) => current ? { ...result, permissions: current.permissions } : result);
+      void client.invalidateQueries({ queryKey: updatedServiceControlKey });
+      void client.invalidateQueries({ queryKey: updatedDashboardKey });
       setDraft(toDraft(result.serviceControl));
+      setDraftEnvironment(input.environment);
       setClientError(null);
     },
   });
 
   useEffect(() => {
-    if (query.data && !draft) setDraft(toDraft(query.data.serviceControl));
-  }, [draft, query.data]);
+    mutation.reset();
+    setClientError(null);
+  }, [environment]);
 
-  if (query.isLoading || !draft) return <LoadingState />;
+  useEffect(() => {
+    if (query.data && draftEnvironment !== environment) {
+      setDraft(toDraft(query.data.serviceControl));
+      setDraftEnvironment(environment);
+      setClientError(null);
+    }
+  }, [draftEnvironment, environment, query.data]);
+
+  if (query.isLoading) return <LoadingState />;
   if (query.error || !query.data) return <ErrorState error={query.error} retry={() => void query.refetch()} />;
+  if (!draft || draftEnvironment !== environment) return <LoadingState />;
   const current = query.data.serviceControl;
   const permissions = query.data.permissions;
   const canChange = Boolean(permissions?.canChangeServiceControl);
@@ -59,14 +80,14 @@ export function ServiceControlPage() {
     event.preventDefault();
     try {
       setClientError(null);
-      mutation.mutate(requestFromDraft(draft, current.version));
+      mutation.mutate({ environment, value: requestFromDraft(draft, current.version) });
     } catch (error) {
       setClientError(error instanceof Error ? error.message : "입력값을 확인해 주세요.");
     }
   };
 
   return <div className="page">
-    <header className="page-header"><div><span className="eyebrow">GLOBAL POLICY</span><h1>서비스 제어</h1></div><StatusBadge mode={current.mode} /></header>
+    <header className="page-header"><div><span className="eyebrow">{environment.toUpperCase()} SERVICE POLICY</span><h1>서비스 제어</h1></div><StatusBadge mode={current.mode} /></header>
     <section className="current-strip"><div><span>현재 정책</span><strong>{current.mode}</strong></div><div><span>Version</span><strong>v{current.version}</strong></div><div><span>마지막 사유</span><strong>{current.reason || "—"}</strong></div></section>
     <form className="panel control-form" onSubmit={submit}>
       <div className="section-header"><div><span className="eyebrow">DRAFT</span><h2>변경안</h2></div><button className="text-button" type="button" onClick={() => setDraft(toDraft(current))}>현재 값으로 초기화</button></div>
@@ -78,7 +99,7 @@ export function ServiceControlPage() {
       <div className="field"><label htmlFor="reason">변경 사유 (10자 이상)</label><textarea id="reason" required minLength={10} maxLength={500} value={draft.reason} disabled={!canChange} onChange={(event) => setDraft({ ...draft, reason: event.target.value })} /></div>
       {ADMIN_CONFIRM_MODES.has(draft.mode) && permissions?.role === "admin" && <div className="field danger-field"><label htmlFor="confirmation">확인을 위해 <strong>{draft.mode}</strong> 입력</label><input id="confirmation" value={draft.confirmation} onChange={(event) => setDraft({ ...draft, confirmation: event.target.value })} /></div>}
       {(clientError || mutation.error) && <div className="notice error-text" role="alert">{clientError ?? mutationMessage(mutation.error)}</div>}
-      {mutation.isSuccess && <div className="notice success">정책 v{mutation.data.serviceControl.version} 적용 완료. <Link to="/audit">감사 로그 보기 →</Link></div>}
+      {mutation.isSuccess && <div className="notice success">정책 v{mutation.data.serviceControl.version} 적용 완료. <Link to={`/${environment}/audit`}>감사 로그 보기 →</Link></div>}
       <div className="form-actions"><span>expectedVersion: <strong>{current.version}</strong></span><button className="button danger" type="submit" disabled={!canChange || mutation.isPending}>{mutation.isPending ? "적용 중…" : "정책 적용"}</button></div>
     </form>
   </div>;

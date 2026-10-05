@@ -746,11 +746,11 @@ public class MonsterManager : MonoBehaviour
 
         EnsureHeroHealth();
 
-        resultManager.gameObject.SetActive(true);
         if (spawnProfile != null && heroHealth != null)
         {
             if (serverConfirmed)
             {
+                resultManager.gameObject.SetActive(true);
                 resultManager.ShowServerConfirmedClearResult(
                     spawnProfile,
                     heroHealth.CurrentHealth,

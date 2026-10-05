@@ -17,6 +17,7 @@ describe("admin API schemas", () => {
 
   it("does not accept raw DynamoDB keys in user list items", () => {
     const result = UserListSchema.parse({
+      dataEnvironment: "dev",
       items: [{
         playerId: "c392e8b7-c03e-4374-a0db-c383230e0e5a",
         displayName: "Player",

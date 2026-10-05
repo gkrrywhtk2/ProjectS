@@ -114,29 +114,29 @@ public static class RemoteBootstrapServerStateValidator
         RemoteEconomySnapshotResponse economySnapshot,
         out string failureReason)
     {
-        if (state.newPlayerBaselineVersion != NewPlayerBaselineV1.Version)
+        if (state.newPlayerBaselineVersion != NewPlayerBaselineV2.Version)
         {
-            failureReason = "The fresh player response did not declare NewPlayerBaselineV1.";
+            failureReason = "The fresh player response did not declare NewPlayerBaselineV2.";
             return false;
         }
 
         if (!HasExpectedInitialProfile(state)
             || !HasExpectedInitialProfile(economySnapshot.profileState))
         {
-            failureReason = "The fresh player profile does not match NewPlayerBaselineV1.";
+            failureReason = "The fresh player profile does not match NewPlayerBaselineV2.";
             return false;
         }
 
-        if (economySnapshot.wallet.gold != NewPlayerBaselineV1.InitialGold
-            || economySnapshot.wallet.gem != NewPlayerBaselineV1.InitialGem)
+        if (economySnapshot.wallet.gold != NewPlayerBaselineV2.InitialGold
+            || economySnapshot.wallet.gem != NewPlayerBaselineV2.InitialGem)
         {
-            failureReason = "The fresh player wallet does not match NewPlayerBaselineV1.";
+            failureReason = "The fresh player wallet does not match NewPlayerBaselineV2.";
             return false;
         }
 
         if (!HasExpectedInitialResources(economySnapshot.resources))
         {
-            failureReason = "The fresh player resources do not match NewPlayerBaselineV1.";
+            failureReason = "The fresh player resources do not match NewPlayerBaselineV2.";
             return false;
         }
 
@@ -144,11 +144,11 @@ public static class RemoteBootstrapServerStateValidator
         if (heroes == null
             || !string.Equals(
                 heroes.selectedHeroId,
-                NewPlayerBaselineV1.DefaultSelectedHeroId,
+                NewPlayerBaselineV2.DefaultSelectedHeroId,
                 StringComparison.Ordinal)
             || !HasOwnedDefaultHero(heroes.heroes))
         {
-            failureReason = "The fresh player hero selection does not match NewPlayerBaselineV1.";
+            failureReason = "The fresh player hero selection does not match NewPlayerBaselineV2.";
             return false;
         }
 
@@ -158,28 +158,28 @@ public static class RemoteBootstrapServerStateValidator
             || skills.skills.Length == 0
             || !HasMinimumSkillLevels(skills.skills))
         {
-            failureReason = "The fresh player skill levels do not match NewPlayerBaselineV1.";
+            failureReason = "The fresh player skill levels do not match NewPlayerBaselineV2.";
             return false;
         }
 
-        if (NewPlayerBaselineV1.InitialStageProgressIsEmpty
+        if (NewPlayerBaselineV2.InitialStageProgressIsEmpty
             && (economySnapshot.stages?.stages == null || economySnapshot.stages.stages.Length != 0))
         {
-            failureReason = "The fresh player stage progress does not match NewPlayerBaselineV1.";
+            failureReason = "The fresh player stage progress does not match NewPlayerBaselineV2.";
             return false;
         }
 
-        if (economySnapshot.runes?.totalCount != NewPlayerBaselineV1.InitialRuneInstanceCount
+        if (economySnapshot.runes?.totalCount != NewPlayerBaselineV2.InitialRuneInstanceCount
             || economySnapshot.runeInstances == null
-            || economySnapshot.runeInstances.Length != NewPlayerBaselineV1.InitialRuneInstanceCount)
+            || economySnapshot.runeInstances.Length != NewPlayerBaselineV2.InitialRuneInstanceCount)
         {
-            failureReason = "The fresh player rune inventory does not match NewPlayerBaselineV1.";
+            failureReason = "The fresh player rune inventory does not match NewPlayerBaselineV2.";
             return false;
         }
 
         if (!HasExpectedInitialBox(economySnapshot.box))
         {
-            failureReason = "The fresh player Box state does not match NewPlayerBaselineV1.";
+            failureReason = "The fresh player Box state does not match NewPlayerBaselineV2.";
             return false;
         }
 
@@ -190,17 +190,17 @@ public static class RemoteBootstrapServerStateValidator
     static bool HasExpectedInitialProfile(RemotePlayerState state)
     {
         return state != null
-            && state.newPlayerBaselineVersion == NewPlayerBaselineV1.Version
+            && state.newPlayerBaselineVersion == NewPlayerBaselineV2.Version
             && state.profile != null
             && string.Equals(
                 state.profile.displayName,
-                NewPlayerBaselineV1.DefaultDisplayName,
+                NewPlayerBaselineV2.DefaultDisplayName,
                 StringComparison.Ordinal)
             && string.Equals(
                 state.profile.equippedProfileIconId ?? string.Empty,
-                NewPlayerBaselineV1.DefaultEquippedProfileIconId,
+                NewPlayerBaselineV2.DefaultEquippedProfileIconId,
                 StringComparison.Ordinal)
-            && state.profile.tutorialComplete == NewPlayerBaselineV1.InitialTutorialComplete;
+            && state.profile.tutorialComplete == NewPlayerBaselineV2.InitialTutorialComplete;
     }
 
     static bool HasOwnedDefaultHero(RemoteHeroProgress[] heroes)
@@ -215,10 +215,10 @@ public static class RemoteBootstrapServerStateValidator
             RemoteHeroProgress hero = heroes[index];
             if (hero != null
                 && hero.isOwned
-                && hero.level >= NewPlayerBaselineV1.DefaultHeroLevel
+                && hero.level >= NewPlayerBaselineV2.DefaultHeroLevel
                 && string.Equals(
                     hero.heroId,
-                    NewPlayerBaselineV1.DefaultSelectedHeroId,
+                    NewPlayerBaselineV2.DefaultSelectedHeroId,
                     StringComparison.Ordinal))
             {
                 return true;
@@ -232,7 +232,7 @@ public static class RemoteBootstrapServerStateValidator
     {
         for (int index = 0; index < skills.Length; index++)
         {
-            if (skills[index] == null || skills[index].level < NewPlayerBaselineV1.MinimumSkillLevel)
+            if (skills[index] == null || skills[index].level < NewPlayerBaselineV2.MinimumSkillLevel)
             {
                 return false;
             }
@@ -244,10 +244,10 @@ public static class RemoteBootstrapServerStateValidator
     static bool HasExpectedInitialBox(RemoteBoxState box)
     {
         if (box == null
-            || box.level != NewPlayerBaselineV1.InitialBoxLevel
+            || box.level != NewPlayerBaselineV2.InitialBoxLevel
             || !string.Equals(
                 box.selectedSkinId,
-                NewPlayerBaselineV1.DefaultBoxSkinId,
+                NewPlayerBaselineV2.DefaultBoxSkinId,
                 StringComparison.Ordinal)
             || box.skins == null)
         {
@@ -263,7 +263,7 @@ public static class RemoteBootstrapServerStateValidator
                 return false;
             }
 
-            if (string.Equals(skin.skinId, NewPlayerBaselineV1.DefaultBoxSkinId, StringComparison.Ordinal))
+            if (string.Equals(skin.skinId, NewPlayerBaselineV2.DefaultBoxSkinId, StringComparison.Ordinal))
             {
                 if (!skin.isUnlocked || foundDefaultSkin)
                 {
@@ -284,13 +284,13 @@ public static class RemoteBootstrapServerStateValidator
     static bool HasExpectedInitialResources(RemoteResourceState resources)
     {
         return resources != null
-            && resources.normalKey == NewPlayerBaselineV1.InitialNormalKey
-            && resources.epicKey == NewPlayerBaselineV1.InitialEpicKey
-            && resources.dungeonKey == NewPlayerBaselineV1.InitialDungeonKey
-            && resources.energy == NewPlayerBaselineV1.InitialEnergy
-            && resources.maxEnergy == NewPlayerBaselineV1.DefaultMaxEnergy
-            && resources.energyRecoverySeconds == NewPlayerBaselineV1.EnergyRecoverySeconds
-            && resources.nextEnergyRecoveryAt > 0
+            && resources.normalKey == NewPlayerBaselineV2.InitialNormalKey
+            && resources.epicKey == NewPlayerBaselineV2.InitialEpicKey
+            && resources.dungeonKey == NewPlayerBaselineV2.InitialDungeonKey
+            && resources.energy == NewPlayerBaselineV2.InitialEnergy
+            && resources.maxEnergy == NewPlayerBaselineV2.DefaultMaxEnergy
+            && resources.energyRecoverySeconds == NewPlayerBaselineV2.EnergyRecoverySeconds
+            && resources.nextEnergyRecoveryAt == 0
             && resources.serverNow > 0;
     }
 }

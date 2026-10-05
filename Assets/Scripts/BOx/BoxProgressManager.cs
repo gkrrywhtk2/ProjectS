@@ -44,8 +44,8 @@ public class BoxProgressManager : MonoBehaviour
         EnsureService();
 
         // A SERVER_ONLY_V1 session gets its state from the completed startup
-        // handshake. Do not manufacture a local Box default that could be
-        // mistaken for durable progress before that projection arrives.
+        // handshake. Do not manufacture a local Box default before that
+        // projection arrives.
         if (!UsesRemoteAuthoritativeStorage)
         {
             EnsureRuntimeData();
@@ -102,6 +102,11 @@ public class BoxProgressManager : MonoBehaviour
         {
             EnsureAuthoritativeRuntimeData();
             hasUnsavedChanges = false;
+            return;
+        }
+
+        if (RemoteEconomyCoordinator.IsDeferredSnapshotSaveEnabled)
+        {
             return;
         }
 
@@ -191,7 +196,7 @@ public class BoxProgressManager : MonoBehaviour
 
     public bool TryUpgrade()
     {
-        if (UsesRemoteAuthoritativeStorage)
+        if (ShouldRejectServerOwnedMutation)
         {
             return false;
         }
@@ -207,7 +212,7 @@ public class BoxProgressManager : MonoBehaviour
 
     public bool TryUpgradeWithGold(CurrencyManager currencyManager)
     {
-        if (UsesRemoteAuthoritativeStorage)
+        if (ShouldRejectServerOwnedMutation)
         {
             return false;
         }
@@ -228,10 +233,10 @@ public class BoxProgressManager : MonoBehaviour
 
     public void SetLevel(int level, bool fillHealth)
     {
-        if (UsesRemoteAuthoritativeStorage)
+        if (ShouldRejectServerOwnedMutation)
         {
             throw new InvalidOperationException(
-                "Server-owned Box level must be changed with the UpgradeBox command.");
+                "Server-owned Box level must be changed through the configured full-snapshot flow.");
         }
 
         EnsureLoadedFromDataStore();
@@ -295,7 +300,7 @@ public class BoxProgressManager : MonoBehaviour
 
     public bool TrySelectSkin(string skinId)
     {
-        if (UsesRemoteAuthoritativeStorage)
+        if (ShouldRejectServerOwnedMutation)
         {
             return false;
         }
@@ -326,7 +331,7 @@ public class BoxProgressManager : MonoBehaviour
 
     public bool UnlockSkin(string skinId)
     {
-        if (UsesRemoteAuthoritativeStorage)
+        if (ShouldRejectServerOwnedMutation)
         {
             return false;
         }
@@ -418,7 +423,10 @@ public class BoxProgressManager : MonoBehaviour
         EnsureService();
         if (UsesRemoteAuthoritativeStorage)
         {
-            EnsureAuthoritativeRuntimeData();
+            if (cachedData == null)
+            {
+                EnsureAuthoritativeRuntimeData();
+            }
             return cachedData;
         }
 
@@ -448,8 +456,16 @@ public class BoxProgressManager : MonoBehaviour
     bool UsesRemoteAuthoritativeStorage => BackendSession.UsesServerOnlyStorage
         || RemoteEconomyCoordinator.IsBoxProgressEnabledForCurrentBuild;
 
+    bool ShouldRejectServerOwnedMutation => UsesRemoteAuthoritativeStorage
+        && !RemoteEconomyCoordinator.IsDeferredSnapshotSaveEnabled;
+
     void EnsureAuthoritativeRuntimeData()
     {
+        if (cachedData != null)
+        {
+            return;
+        }
+
         RemoteEconomySnapshotResponse snapshot;
         if (BackendSession.UsesServerOnlyStorage)
         {
@@ -480,10 +496,10 @@ public class BoxProgressManager : MonoBehaviour
 
     void ThrowIfServerOwnedMutation()
     {
-        if (UsesRemoteAuthoritativeStorage)
+        if (ShouldRejectServerOwnedMutation)
         {
             throw new InvalidOperationException(
-                "Server-owned Box progress can only be changed by an authoritative server snapshot.");
+                "Server-owned Box progress cannot be changed before its runtime snapshot is available.");
         }
     }
 

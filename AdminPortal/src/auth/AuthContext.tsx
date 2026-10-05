@@ -11,7 +11,7 @@ import {
 interface AuthValue {
   session: AuthSession | null;
   setSession: (session: AuthSession | null) => void;
-  login: () => Promise<void>;
+  login: (returnTo?: string) => Promise<void>;
   logout: () => void;
 }
 
@@ -24,7 +24,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
     if (!next) clearSession();
     setSessionState(next);
   }, []);
-  const login = useCallback(() => beginLogin(config), [config]);
+  const login = useCallback((returnTo?: string) => beginLogin(config, returnTo), [config]);
   const signOut = useCallback(() => logout(config), [config]);
   const value = useMemo<AuthValue>(() => ({
     session,

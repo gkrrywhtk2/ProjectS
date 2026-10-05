@@ -13,6 +13,9 @@ Parameters:
   EnvironmentName:
     Type: String
     Default: dev
+    AllowedValues:
+      - dev
+      - live
     AllowedPattern: '^[a-z0-9-]{2,16}$'
     Description: Lowercase environment name used in ProjectS resource names and exports.
 

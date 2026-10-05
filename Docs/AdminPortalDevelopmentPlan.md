@@ -65,8 +65,9 @@ CloudFront ──> private S3 static AdminPortal SPA
 Admin HTTP API (별도 API Gateway HTTP API, JWT authorizer)
   ▼
 Admin API Lambda
-  ├─ 읽기: PlayerState, UserDirectory, ServiceControl, AdminAudit
-  ├─ 쓰기: ServiceControl, AdminAudit
+  ├─ /v1/environments/dev/... → dev PlayerState, UserDirectory, ServiceControl, AdminAudit
+  ├─ /v1/environments/live/... → live PlayerState, UserDirectory, ServiceControl, AdminAudit
+  ├─ 쓰기: 선택 환경의 ServiceControl, AdminAudit
   └─ 금지: PlayerState 직접 변경
 
 Unity game client
@@ -83,6 +84,8 @@ MUST:
 - AdminPortal은 별도 정적 웹 프로젝트다. Unity 프로젝트 내부에 웹 화면을 넣지 않는다.
 - Admin API는 기존 GuestCrudApi와 별도 API Gateway HTTP API다.
 - 관리자 인증은 새 Cognito User Pool을 사용한다. 기존 GuestIdentityPool은 절대 사용하지 않는다.
+- AdminPortal과 관리자 Cognito는 공용 ops stack으로 배포한다. UI에 dev/live 환경 탭을 제공하며,
+  Admin API는 환경별 고정 DynamoDB mapping을 사용한다. 클라이언트가 테이블 이름을 지정하면 안 된다.
 - 브라우저에는 AWS access key, DynamoDB 권한, Lambda invoke 권한, Cognito app client secret을 넣지 않는다.
 - S3 버킷은 public access를 차단한다. CloudFront Origin Access Control만 S3 읽기를 허용한다.
 - Admin API Lambda의 IAM role에는 PlayerState 테이블의 GetItem, BatchGetItem, Query만 부여한다. PutItem, UpdateItem, DeleteItem, TransactWriteItems를 PlayerState에 부여하면 안 된다.
@@ -121,6 +124,7 @@ Infrastructure/
   scripts/
     package_admin_api.sh
     deploy_admin_portal.sh
+    deploy_game_environment.sh
   tests/
     verify_admin_portal.sh
 ~~~
@@ -137,28 +141,31 @@ project-s-admin-control-plane.yml:
 
 project-s-admin-portal.yml:
 
-- Admin Cognito User Pool, app client, domain, groups
+- 공용 ops Admin Cognito User Pool, app client, domain, groups
 - Admin HTTP API, JWT authorizer, Admin API Lambda와 IAM role
+- dev와 live의 PlayerState, UserDirectory, ServiceControl, AdminAudit table name/ARN parameter
 - S3 배포 버킷, CloudFront distribution, OAC
 - 최소 WAF rate-limit rule
 - CloudWatch log group, Lambda error/5xx alarm, SNS topic
 
-기존 project-s-dev-guest-crud.yml:
+환경별로 재사용하는 project-s-dev-guest-crud.yml:
 
 - ServiceControlTableName, ServiceControlTableArn, UserDirectoryTableName, UserDirectoryTableArn parameter를 추가한다.
 - Game Lambda environment에 두 table name을 전달한다.
 - Game Lambda role에는 ServiceControlTable GetItem만, UserDirectoryTable GetItem/PutItem/UpdateItem/TransactWriteItems만 부여한다.
 - Game Lambda는 AdminAuditTable에 쓰지 않는다.
+- PlayerState는 SSE, TTL, PITR를 사용하고 CloudFormation 삭제·교체 시 Retain한다.
 
 ### 4.2 배포 순서
 
-1. control-plane stack을 생성한다.
-2. 기존 game stack을 ServiceControl/UserDirectory table parameter와 함께 업데이트한다.
-3. Admin API artifact를 package한다.
-4. admin-portal stack을 생성한다.
-5. User Pool에 첫 운영자 계정을 out-of-band로 생성하고 group에 배정한다.
-6. AdminPortal을 build하여 private S3 origin에 배포하고 CloudFront invalidation을 실행한다.
-7. dev에서 API, 권한, Unity startup gate 통합 검증을 통과한 뒤에만 production 환경에 같은 순서로 배포한다.
+1. `deploy_game_environment.sh`로 dev control-plane, ServiceControl seed, game backend를 배포한다.
+2. 같은 스크립트로 live stack을 별도 이름으로 만든다. 새 live ServiceControl은 HARD_MAINTENANCE로
+   시작해 관리자 준비가 끝날 때까지 게임 접속을 막는다.
+3. dev/live stack output을 연결해 공용 ops AdminPortal을 배포한다.
+4. ops User Pool에 첫 운영자 계정을 out-of-band로 생성하고 group에 배정한다.
+5. AdminPortal에서 dev와 live의 데이터와 ServiceControl을 각각 확인한다.
+6. 이후 live game stack 변경은 live를 HARD_MAINTENANCE로 설정한 뒤 실행한다. 배포 스크립트도
+   이 mode가 아니면 기존 live stack 변경을 거부하고 API stage를 다시 게시한다.
 
 ## 5. 관리자 인증과 권한
 
@@ -166,7 +173,7 @@ project-s-admin-portal.yml:
 
 관리자 전용 User Pool을 만든다.
 
-- 이름: project-s-<environment>-admin
+- 이름: project-s-ops-admin (두 게임 환경에서 공유)
 - self sign-up: 비활성화
 - 계정 생성: AWS CLI 또는 운영 전용 bootstrap script의 AdminCreateUser만 허용
 - 로그인: 이메일 또는 사전에 정한 관리자 username
@@ -436,12 +443,12 @@ Unity는 BackendStartupGate에서 serviceControl.access가 ALLOWED가 아니면 
 
 ### 7.3 ServiceControl Admin API
 
-GET /v1/service-control:
+GET /v1/environments/{environment}/service-control:
 
 - viewer 이상
-- 최신 control 행과 current actor 권한을 반환
+- dev 또는 live 최신 control 행과 current actor 권한을 반환
 
-PUT /v1/service-control:
+PUT /v1/environments/{environment}/service-control:
 
 ~~~json
 {
@@ -487,7 +494,11 @@ PUT 요청은 version mismatch일 때 409 CONTROL_VERSION_CONFLICT를 반환한�
 
 ## 8. Admin API 계약
 
-모든 경로의 실제 base URL은 Admin HTTP API stage URL이며, 프런트엔드는 VITE_ADMIN_API_BASE_URL runtime config에서만 읽는다.
+모든 경로의 실제 base URL은 Admin HTTP API stage URL이다. `/v1/environments/dev` 또는
+`/v1/environments/live` prefix를 포함해야 하며, 선택값은 서버의 고정 환경 mapping만 고른다.
+프런트엔드는 runtime config의 Admin API URL에서만 base URL을 읽는다.
+대시보드·유저 목록·유저 상세·룬 목록 응답의 `dataEnvironment`는 관리 API가 실제 선택한
+테이블 환경이다. 화면은 `/dev` 또는 `/live` 경로와 이 값이 일치할 때만 유저 데이터를 표시한다.
 
 ### 8.1 공통
 
@@ -502,23 +513,24 @@ PUT 요청은 version mismatch일 때 409 CONTROL_VERSION_CONFLICT를 반환한�
 
 | Method | Path | 최소 권한 | 목적 |
 | --- | --- | --- | --- |
-| GET | /v1/me | viewer | 현재 관리자와 group 조회 |
-| GET | /v1/dashboard | viewer | ServiceControl 요약, indexed player 수, 최근 유저 10명 |
-| GET | /v1/service-control | viewer | 현재 운영 상태 조회 |
-| PUT | /v1/service-control | operator 또는 admin | 운영 상태 변경 |
-| GET | /v1/users | viewer | recent UserDirectory 목록 |
-| GET | /v1/users/{playerId} | viewer | 유저 서버 상태 상세 |
-| GET | /v1/users/{playerId}/runes | viewer | 룬 instance page 조회 |
-| GET | /v1/audit | viewer | 운영 감사 로그 목록 |
+| GET | /v1/environments/{environment}/me | viewer | 선택 환경 기준 권한 조회 |
+| GET | /v1/environments/{environment}/dashboard | viewer | ServiceControl 요약, indexed player 수, 최근 유저 10명 |
+| GET | /v1/environments/{environment}/service-control | viewer | 선택 환경의 운영 상태 조회 |
+| PUT | /v1/environments/{environment}/service-control | operator 또는 admin | 선택 환경의 운영 상태 변경 |
+| GET | /v1/environments/{environment}/users | viewer | 선택 환경의 recent UserDirectory 목록 |
+| GET | /v1/environments/{environment}/users/{playerId} | viewer | 선택 환경의 유저 서버 상태 상세 |
+| GET | /v1/environments/{environment}/users/{playerId}/runes | viewer | 선택 환경 룬 instance page 조회 |
+| GET | /v1/environments/{environment}/audit | viewer | 선택 환경 운영 감사 로그 목록 |
 
 ### 8.3 유저 목록
 
-GET /v1/users?limit=25&cursor=<opaque>
+GET /v1/environments/{environment}/users?limit=25&cursor=<opaque>
 
 응답:
 
 ~~~json
 {
+  "dataEnvironment": "dev",
   "items": [
     {
       "playerId": "uuid",
@@ -541,7 +553,7 @@ recent list는 RecentPlayers GSI를 reverse order로 query한다. PlayerState Sc
 
 ### 8.4 유저 상세
 
-GET /v1/users/{playerId}
+GET /v1/environments/{environment}/users/{playerId}
 
 Admin Lambda는 PlayerState에서 state, wallet, resource-state, hero-state, skill-state, stage-state, stage-run, box-state, rune-state를 consistent read로 조회한다. rune instance 전체는 이 endpoint에 포함하지 않는다.
 
@@ -549,6 +561,7 @@ Admin Lambda는 PlayerState에서 state, wallet, resource-state, hero-state, ski
 
 ~~~json
 {
+  "dataEnvironment": "dev",
   "player": {
     "playerId": "uuid",
     "displayName": "Player",
@@ -606,13 +619,13 @@ MUST:
 
 ### 8.5 룬 목록
 
-GET /v1/users/{playerId}/runes?limit=50&cursor=<opaque>
+GET /v1/environments/{environment}/users/{playerId}/runes?limit=50&cursor=<opaque>
 
 응답은 ownedRuneId, runeDefinitionId, location, equippedHeroId, equippedSlotIndex만 반환한다. limit은 최대 100이다. 1,000개 룬을 한 번에 반환하지 않는다.
 
 ### 8.6 감사 로그
 
-GET /v1/audit?limit=25&cursor=<opaque>&actorSub=<optional>
+GET /v1/environments/{environment}/audit?limit=25&cursor=<opaque>&actorSub=<optional>
 
 MVP는 관리자 mutation 감사 로그만 보인다. 현재 PlayerState operation ledger는 TTL이 있는 게임 command idempotency 용도이므로, 이를 장기 운영 분석 화면으로 사용하지 않는다.
 
@@ -774,8 +787,9 @@ MUST NOT:
 
 1. unit, integration, e2e, IAM policy 검증을 실행한다.
 2. 새 격리 Cognito guest로 Unity와 Admin API를 함께 검증한다.
-3. dev CloudFront URL에서 MFA 로그인과 권한 차이를 검증한다.
-4. production에는 빈 UserDirectory 또는 필요 시 backfill 계획을 확정한 뒤 배포한다.
+3. 공용 ops CloudFront URL에서 MFA 로그인과 dev/live tab scope를 확인한다.
+4. live 최초 배포는 HARD_MAINTENANCE에서 시작한다. 실제 클라이언트 오픈 전 live ServiceControl과
+   운영자 MFA, endpoint/Identity Pool 설정을 확인한다. 기존 live 갱신은 점검 모드 확인 뒤 배포한다.
 
 ## 12. 필수 테스트와 완료 기준
 
@@ -879,4 +893,3 @@ AdminGrant는 다음 조건이 충족된 뒤에만 시작한다.
 - 운영 상태 변경을 audit 없이 처리하지 않는다.
 - 실제 App Store/Google Play 배포 준비 전 minimum build를 올리지 않는다.
 - maintenance 중 완료되지 않은 게임 상태를 로컬 JSON으로 확정하거나 보상하지 않는다.
-

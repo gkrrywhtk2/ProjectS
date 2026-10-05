@@ -1,11 +1,12 @@
 AWSTemplateFormatVersion: '2010-09-09'
-Description: ProjectS administrator identity, HTTP API, and private CloudFront-hosted SPA.
+Description: Shared ProjectS operations portal for the isolated dev and live game environments.
 
 Parameters:
   EnvironmentName:
     Type: String
-    Default: dev
+    Default: ops
     AllowedPattern: '^[a-z0-9-]{2,16}$'
+    Description: Name for the shared operations portal stack; game data is selected only through dev/live parameters.
   AdminApiCodeBucket:
     Type: String
     MinLength: 3
@@ -18,22 +19,54 @@ Parameters:
     Type: String
     AllowedPattern: '^arn:[^:]+:wafv2:us-east-1:[0-9]{12}:global/webacl/.+$'
     Description: CLOUDFRONT-scope WebACL ARN from project-s-admin-edge.yml in us-east-1.
-  PlayerStateTableName:
+  DevPlayerStateTableName:
     Type: String
-  PlayerStateTableArn:
+    AllowedPattern: '^project-s-dev-player-state$'
+  DevPlayerStateTableArn:
     Type: String
-  ServiceControlTableName:
+    AllowedPattern: '^arn:[^:]+:dynamodb:[^:]+:[0-9]{12}:table/project-s-dev-player-state$'
+  DevServiceControlTableName:
     Type: String
-  ServiceControlTableArn:
+    AllowedPattern: '^project-s-dev-service-control$'
+  DevServiceControlTableArn:
     Type: String
-  UserDirectoryTableName:
+    AllowedPattern: '^arn:[^:]+:dynamodb:[^:]+:[0-9]{12}:table/project-s-dev-service-control$'
+  DevUserDirectoryTableName:
     Type: String
-  UserDirectoryTableArn:
+    AllowedPattern: '^project-s-dev-user-directory$'
+  DevUserDirectoryTableArn:
     Type: String
-  AdminAuditTableName:
+    AllowedPattern: '^arn:[^:]+:dynamodb:[^:]+:[0-9]{12}:table/project-s-dev-user-directory$'
+  DevAdminAuditTableName:
     Type: String
-  AdminAuditTableArn:
+    AllowedPattern: '^project-s-dev-admin-audit$'
+  DevAdminAuditTableArn:
     Type: String
+    AllowedPattern: '^arn:[^:]+:dynamodb:[^:]+:[0-9]{12}:table/project-s-dev-admin-audit$'
+  LivePlayerStateTableName:
+    Type: String
+    AllowedPattern: '^project-s-live-player-state$'
+  LivePlayerStateTableArn:
+    Type: String
+    AllowedPattern: '^arn:[^:]+:dynamodb:[^:]+:[0-9]{12}:table/project-s-live-player-state$'
+  LiveServiceControlTableName:
+    Type: String
+    AllowedPattern: '^project-s-live-service-control$'
+  LiveServiceControlTableArn:
+    Type: String
+    AllowedPattern: '^arn:[^:]+:dynamodb:[^:]+:[0-9]{12}:table/project-s-live-service-control$'
+  LiveUserDirectoryTableName:
+    Type: String
+    AllowedPattern: '^project-s-live-user-directory$'
+  LiveUserDirectoryTableArn:
+    Type: String
+    AllowedPattern: '^arn:[^:]+:dynamodb:[^:]+:[0-9]{12}:table/project-s-live-user-directory$'
+  LiveAdminAuditTableName:
+    Type: String
+    AllowedPattern: '^project-s-live-admin-audit$'
+  LiveAdminAuditTableArn:
+    Type: String
+    AllowedPattern: '^arn:[^:]+:dynamodb:[^:]+:[0-9]{12}:table/project-s-live-admin-audit$'
 
 Resources:
   AdminUserPool:
@@ -290,30 +323,36 @@ Resources:
           PolicyDocument:
             Version: '2012-10-17'
             Statement:
-              - Sid: ReadPlayerStateOnly
+              - Sid: ReadPlayerStateByEnvironment
                 Effect: Allow
                 Action:
                   - dynamodb:GetItem
                   - dynamodb:BatchGetItem
                   - dynamodb:Query
-                Resource: !Ref PlayerStateTableArn
-              - Sid: ReadUserDirectoryOnly
+                Resource:
+                  - !Ref DevPlayerStateTableArn
+                  - !Ref LivePlayerStateTableArn
+              - Sid: ReadUserDirectoryByEnvironment
                 Effect: Allow
                 Action:
                   - dynamodb:GetItem
                   - dynamodb:Query
                 Resource:
-                  - !Ref UserDirectoryTableArn
-                  - !Sub ${UserDirectoryTableArn}/index/*
-              - Sid: ManageServiceControl
+                  - !Ref DevUserDirectoryTableArn
+                  - !Sub ${DevUserDirectoryTableArn}/index/*
+                  - !Ref LiveUserDirectoryTableArn
+                  - !Sub ${LiveUserDirectoryTableArn}/index/*
+              - Sid: ManageServiceControlByEnvironment
                 Effect: Allow
                 Action:
                   - dynamodb:GetItem
                   - dynamodb:PutItem
                   - dynamodb:UpdateItem
                   - dynamodb:TransactWriteItems
-                Resource: !Ref ServiceControlTableArn
-              - Sid: ManageAdminAudit
+                Resource:
+                  - !Ref DevServiceControlTableArn
+                  - !Ref LiveServiceControlTableArn
+              - Sid: ManageAdminAuditByEnvironment
                 Effect: Allow
                 Action:
                   - dynamodb:GetItem
@@ -321,8 +360,10 @@ Resources:
                   - dynamodb:Query
                   - dynamodb:TransactWriteItems
                 Resource:
-                  - !Ref AdminAuditTableArn
-                  - !Sub ${AdminAuditTableArn}/index/*
+                  - !Ref DevAdminAuditTableArn
+                  - !Sub ${DevAdminAuditTableArn}/index/*
+                  - !Ref LiveAdminAuditTableArn
+                  - !Sub ${LiveAdminAuditTableArn}/index/*
               - Sid: WriteLogs
                 Effect: Allow
                 Action:
@@ -348,10 +389,14 @@ Resources:
         S3Key: !Ref AdminApiCodeKey
       Environment:
         Variables:
-          PLAYER_STATE_TABLE_NAME: !Ref PlayerStateTableName
-          SERVICE_CONTROL_TABLE_NAME: !Ref ServiceControlTableName
-          USER_DIRECTORY_TABLE_NAME: !Ref UserDirectoryTableName
-          ADMIN_AUDIT_TABLE_NAME: !Ref AdminAuditTableName
+          DEV_PLAYER_STATE_TABLE_NAME: !Ref DevPlayerStateTableName
+          DEV_SERVICE_CONTROL_TABLE_NAME: !Ref DevServiceControlTableName
+          DEV_USER_DIRECTORY_TABLE_NAME: !Ref DevUserDirectoryTableName
+          DEV_ADMIN_AUDIT_TABLE_NAME: !Ref DevAdminAuditTableName
+          LIVE_PLAYER_STATE_TABLE_NAME: !Ref LivePlayerStateTableName
+          LIVE_SERVICE_CONTROL_TABLE_NAME: !Ref LiveServiceControlTableName
+          LIVE_USER_DIRECTORY_TABLE_NAME: !Ref LiveUserDirectoryTableName
+          LIVE_ADMIN_AUDIT_TABLE_NAME: !Ref LiveAdminAuditTableName
       Tags:
         - Key: Project
           Value: ProjectS

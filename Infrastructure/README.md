@@ -1,10 +1,28 @@
 # ProjectS 게임 API와 관리자 Control Plane 인프라
 
-`cloudformation/project-s-admin-control-plane.yml`은 게임 API와 향후 관리자 API가 공유하는
+`cloudformation/project-s-admin-control-plane.yml`은 환경별 게임 API와 관리자 API가 공유하는
 `ServiceControl`, `UserDirectory`, `AdminAudit` 테이블을 만든다. 세 테이블은 stack 삭제나
 교체 시에도 보존되며 point-in-time recovery를 사용한다. 최초 `SERVICE_CONTROL/CURRENT`
 행은 stack 생성 후 `scripts/seed_service_control.sh`로 한 번만 생성한다. seed script는 기존
 행을 덮어쓰지 않는다.
+
+## dev/live 환경 분리
+
+같은 AWS account 안에 `dev`와 `live` 게임 백엔드 스택을 별도로 둔다. 게임 템플릿은
+`EnvironmentName`으로 리소스 이름, API stage, 환경 검증 값을 나눈다. dev와 live는
+PlayerState, Cognito Identity Pool, 게임 API, ServiceControl, UserDirectory, AdminAudit를
+공유하지 않는다. PlayerState는 SSE, TTL, PITR, CloudFormation 삭제·교체 시 Retain을 사용한다.
+최초 ServiceControl은 dev에서 OPEN, live에서 HARD_MAINTENANCE로 seed해 live는 운영자가
+준비를 끝내고 AdminPortal에서 열기 전까지 접속을 막는다.
+새 live PlayerState와 guest Identity Pool은 빈 상태로 시작하며 dev 플레이어 데이터는 자동 복사하지 않는다.
+현재 dev 환경에 실제 사용자 데이터가 있다면 스토어 클라이언트를 live로 전환하기 전에 별도 계정/데이터
+이관 계획이 필요하다.
+
+Unity Editor의 접속 환경은 항상 dev다. 모바일 player build는
+`ProjectSBackendSettings.asset`의 `Mobile Build Environment`에서 dev/live를 고른다.
+빌드 시 선택한 프로필의 region, Identity Pool ID, HTTPS endpoint stage가 모두 일치해야 한다.
+dev 앱은 base application ID 뒤에 `.dev`, 표시 이름 뒤에 ` Dev`를 붙여 live 앱과 나란히
+설치할 수 있다. live 앱은 현재 base application ID와 표시 이름을 유지한다.
 
 ## 관리자 포털 MVP
 
@@ -12,17 +30,21 @@
 
 - `cloudformation/project-s-admin-control-plane.yml`: ServiceControl, UserDirectory, AdminAudit
 - `cloudformation/project-s-admin-edge.yml`: CloudFront용 global WAF rate limit. 반드시 `us-east-1` 배포
-- `cloudformation/project-s-admin-portal.yml`: Cognito User Pool/TOTP, Admin HTTP API/Lambda,
-  private S3, CloudFront OAC, 보안 헤더와 알람
+- `cloudformation/project-s-admin-portal.yml`: 단일 ops 관리자 포털, 공용 Cognito User Pool/TOTP,
+  환경 선택 API/Lambda, private S3, CloudFront OAC, 보안 헤더와 알람
 - `admin-api/src/`: PlayerState read-only projection, UserDirectory 목록, ServiceControl 변경,
   audit/idempotency transaction
 - `scripts/backfill_user_directory.py`: 기존 state 행의 directory projection. 기본은 dry-run
-- `scripts/deploy_admin_portal.sh`: API package, 두 리전 stack, SPA build/upload/invalidation
+- `scripts/deploy_game_environment.sh`: 한 환경의 control-plane/게임 스택 배포, 최초 제어 행 초기화,
+  API stage 게시. 기존 live 스택 갱신은 HARD_MAINTENANCE에서만 진행
+- `scripts/deploy_admin_portal.sh`: dev/live 둘 다 연결하는 공용 관리자 포털 배포
 
-관리자 API는 `GET /v1/me`, `/v1/dashboard`, `/v1/service-control`, `/v1/users`,
-`/v1/users/{playerId}`, `/v1/users/{playerId}/runes`, `/v1/audit`와
-`PUT /v1/service-control`을 제공한다. PlayerState IAM은 `GetItem`, `BatchGetItem`, `Query`만
-허용하며 어떤 관리자 route도 유저 경제 데이터를 수정하지 않는다.
+관리자 포털은 개발/라이브 탭으로 같은 화면을 두 환경에 연결한다. 데이터 API는
+`/v1/environments/{dev|live}/dashboard`, `service-control`, `users`,
+`users/{playerId}`, `users/{playerId}/runes`, `audit`와
+`PUT /v1/environments/{dev|live}/service-control`을 제공한다. 환경은 브라우저가 보내는 테이블
+이름이 아니라 서버의 고정 dev/live table mapping으로 선택한다. PlayerState IAM은 두 테이블 모두
+`GetItem`, `BatchGetItem`, `Query`만 허용하며 어떤 관리자 route도 유저 경제 데이터를 수정하지 않는다.
 
 operator는 OPEN, UPDATE_REQUIRED, SOFT_MAINTENANCE만 변경할 수 있다. 현재 상태가
 HARD_MAINTENANCE 또는 READ_ONLY라면 operator가 이를 해제할 수도 없고 admin이 처리해야 한다.
@@ -49,12 +71,22 @@ python3 Infrastructure/scripts/backfill_user_directory.py \
   --apply
 ```
 
-실제 배포는 control-plane과 game stack이 먼저 배포된 뒤 실행한다. 이 명령은 WAF를
-`us-east-1`, 나머지 리소스를 기본 `ap-northeast-2`에 배포한다.
+두 환경의 게임 stack을 먼저 배포한 뒤 공용 관리자 포털을 배포한다. AWS 계정 ID를 매 실행마다
+확인하며, WAF는 `us-east-1`, 나머지 리소스는 기본 `ap-northeast-2`에 배포한다.
+
+기존 개발 전용 포털의 화면만 갱신할 때는 게임/Lambda/CloudFormation 리소스를 변경하지 않는
+스크립트를 사용한다. 개발 전용 스택의 테이블 매핑을 확인한 뒤 DEV 표시와 비활성 라이브 탭을
+배포한다.
 
 ```sh
-PROJECT_S_ENVIRONMENT=dev \
 PROJECT_S_AWS_PROFILE=easy-calendar-dev \
+PROJECT_S_EXPECTED_ACCOUNT_ID=<12-digit-account-id> \
+bash Infrastructure/scripts/deploy_dev_admin_portal_ui.sh
+```
+
+```sh
+PROJECT_S_AWS_PROFILE=easy-calendar-dev \
+PROJECT_S_EXPECTED_ACCOUNT_ID=<12-digit-account-id> \
 PROJECT_S_ADMIN_ARTIFACT_BUCKET=<private-artifact-bucket> \
 bash Infrastructure/scripts/deploy_admin_portal.sh
 ```
@@ -80,7 +112,9 @@ aws cognito-idp admin-add-user-to-group \
 Hosted UI의 최초 로그인에서 임시 비밀번호 변경과 software TOTP 등록을 완료한다. 브라우저에
 관리자 계정 생성, group 변경, 비밀번호 입력 UI는 구현하지 않는다.
 
-`cloudformation/project-s-dev-guest-crud.yml`은 소셜 로그인 이전에 게스트 플레이어의 서버 기본 상태와 경제·스테이지 명령을 검증하는 **dev 전용** 템플릿이다. 명시적 migration은 `SERVER_ONLY_V1` 도입 전의 기존 테스트 계정 호환 경로로만 남아 있다.
+`cloudformation/project-s-dev-guest-crud.yml`은 기존 이름을 유지하지만 `EnvironmentName`으로
+dev/live에 재사용하는 게임 백엔드 템플릿이다. 명시적 migration은 `SERVER_ONLY_V1` 도입 전의
+기존 테스트 계정 호환 경로로만 남아 있다.
 
 ## 현재 범위
 
@@ -90,7 +124,7 @@ Hosted UI의 최초 로그인에서 임시 비밀번호 변경과 software TOTP 
 - `GET /bootstrap`, `GET /profile`
 - `POST /profile/migrations/legacy-v1`
 - `PUT /profile`
-- `GET /economy`, `POST /commands` (`WALLET`, `RESOURCE_STATE`, `HERO_STATE`, `RUNE_STATE`, `SKILL_STATE`, `STAGE_STATE`, `BOX_STATE`, active stage run projection)
+- `GET /economy`, `POST /commands` (legacy command-owned clients), `POST /save-all` (connected-player full snapshot)
 - `requestId` + aggregate별 expected revision 기반의 DynamoDB 트랜잭션 및 재시도 응답 재사용
 - 인증된 bootstrap의 first/last login platform과 마지막 client version/build 기록
 - 최대 5초 cache를 사용하는 `ServiceControl` 중앙 gate
@@ -116,8 +150,9 @@ backoff로 재시도한다. 426을 포함한 영구적인 4xx는 재시도하지
 
 `HARD_MAINTENANCE`, `READ_ONLY`, `SOFT_MAINTENANCE`, minimum build, `OPEN` 순서로
 접근 상태를 판정한다. SOFT grace 동안에는 `CompleteStage`, `ClaimStageReward`,
-`AbandonStageRun`만 허용한다. Unity startup은 `ALLOWED`가 아니면 `/economy`를 읽지 않고
-Main 진입을 차단하며, 실행 중 거절을 받으면 command outbox를 무한 재시도하지 않는다.
+`AbandonStageRun`과 `StageEnded` 전체 snapshot 저장을 허용한다. Unity startup은
+`ALLOWED`가 아니면 `/economy`를 읽지 않고 Main 진입을 차단하며, 실행 중 거절을 받으면
+command outbox를 무한 재시도하지 않는다.
 
 `DELETE /profile`은 제거했다. 플레이어가 자신의 프로필 상태를 지우는 API는 현재 제품 요구가 아니며, 테스트 편의를 위해 공개할 이유가 없다.
 
@@ -126,10 +161,11 @@ Main 진입을 차단하며, 실행 중 거절을 받으면 command outbox를 �
 새 Cognito identity의 첫 `/bootstrap`은 `storageMode: "SERVER_ONLY_V1"` PlayerState와 Profile, Wallet, Resource, Hero, Skill, Stage, Box, Rune aggregate를 하나의 DynamoDB transaction으로 만든다. `/bootstrap.economySnapshot`과 다음 `/economy` 응답은 그 aggregate를 모두 version 1로 돌려준다. 기존 `SERVER_ONLY_V1` 계정에서 aggregate row가 누락된 경우에는 기존 row를 덮어쓰지 않는 conditional write로 서버 기본값을 자동 복구한다.
 
 - 기본값은 서버 콘텐츠와 서버 정책에서만 계산한다. 기존 iOS/Android 기기 JSON을 읽거나 비교하거나 import하지 않는다.
-- `NewPlayerBaselineV1`은 이름 `Player`, 0 gold/gem, `hero_shuri` 보유·선택·레벨 1, 모든 스킬 레벨 1, 빈 stage/rune 상태, Box level 1·기본 스킨 `4000`만 해금을 뜻한다. PlayerState의 `newPlayerBaselineVersion: 1`로 기록한다.
-- Unity는 `/bootstrap` 뒤 `/economy`를 읽고, Profile과 여섯 경제 aggregate가 모두 있는지 검증한다. 새로 생성된 player는 V1의 Suri/skill/stage/box/rune/wallet 값까지 검증하며, 불완전하거나 다른 baseline은 startup gate가 Main 진입 전에 실패 처리한다.
-- `SERVER_ONLY_V1`은 player JSON cache를 생성·읽기·쓰기하지 않는다. `BOX_STATE`는 서버 snapshot과 command patch로만 `BoxProgressManager`에 투영된다.
-- `POST /profile/migrations/legacy-v1` 또는 legacy economy migration을 새 playerId에 보내도 `alreadyMigrated` no-op일 뿐 서버 baseline을 바꾸지 않는다.
+- `NewPlayerBaselineV2`는 V1의 시작 진행 상태를 유지하면서 신규 계정에 에너지 30/30과 일일 던전 키 1개를 지급한다. PlayerState의 `newPlayerBaselineVersion: 2`로 기록하며, 기존 계정의 누락 aggregate 복구는 중립 기본값을 유지한다.
+- Unity는 `/bootstrap` 뒤 `/economy`를 읽고, Profile과 여섯 경제 aggregate가 모두 있는지 검증한다. 새로 생성된 player는 V2의 Suri/skill/stage/box/rune/wallet/resource 값까지 검증하며, 불완전하거나 다른 baseline은 startup gate가 Main 진입 전에 실패 처리한다.
+- 서버 연결 세션의 gameplay 변경은 런타임 Manager cache에서 처리한다. 앱 진입 때 도메인 데이터는 한 번만 읽고, 이후 UI 재로드는 현재 메모리 cache를 유지한다. `SERVER_ONLY_V1`은 시작 snapshot을 Manager에 적용하고 player JSON을 읽거나 쓰지 않는다.
+- 아이템 구매와 스테이지 종료에서 Unity가 `POST /save-all`을 호출한다. 이 API는 전체 snapshot과 profile/aggregate projection을 DynamoDB transaction 하나로 저장하며, 지정하지 않은 이벤트의 변경은 런타임 cache에 남는다. `SERVER_ONLY_V1`의 `/commands`와 profile PUT/migration route는 차단되고, 다른 legacy 계정은 full snapshot 저장을 시작한 뒤 해당 쓰기 경로가 차단된다.
+- 기존 profile/economy migration 경로는 서버 기본값을 덮어쓰지 않는다. `SERVER_ONLY_V1`은 이 쓰기를 거부하고, 다른 legacy 계정도 전체 snapshot 저장을 시작한 뒤에는 기존 쓰기 경로를 차단한다.
 
 ## Legacy UserProfile 이관
 
@@ -157,9 +193,29 @@ Main 진입을 차단하며, 실행 중 거절을 받으면 command outbox를 �
 
 ## Wallet/Resource/Hero/Rune/Skill/Stage/Box 명시적 이관과 공통 Command
 
-`GET /economy`는 `PROFILE`, `WALLET`, `RESOURCE_STATE`, `HERO_STATE`, `RUNE_STATE`, `SKILL_STATE`, `STAGE_STATE`, active `STAGE_RUN`, 실제 `RUNE#{ownedRuneId}`를 반환한다. `RESOURCE_STATE`는 key/energy와 서버 기준 회복 시각을 갖는다. 룬의 1,000-slot local JSON 배열은 서버 저장 형식이 아니다.
+`GET /economy`는 `PROFILE`, `WALLET`, `RESOURCE_STATE`, `HERO_STATE`, `RUNE_STATE`, `SKILL_STATE`, `STAGE_STATE`, active `STAGE_RUN`, 실제 `RUNE#{ownedRuneId}`를 반환한다. 저장된 전체 snapshot이 있는 player는 `/economy`와 다음 `/bootstrap`에서 그 snapshot을 반환한다. `RESOURCE_STATE`는 key/energy와 서버 기준 회복 시각을 갖는다. 룬의 1,000-slot local JSON 배열은 서버 저장 형식이 아니다.
 
-`POST /commands`는 다음 공통 envelope를 사용한다.
+### 연결 세션의 전체 snapshot 저장
+
+`POST /save-all`은 player의 전체 런타임 상태를 저장하는 유일한 write 경계다. 클라이언트는 저장 이벤트에서 현재 cache 전체와 `expectedSnapshotVersion`을 보낸다.
+
+```json
+{
+  "requestId": "uuid-v4",
+  "trigger": "ItemPurchased",
+  "expectedSnapshotVersion": 0,
+  "snapshot": {
+    "profileState": { "profile": { "displayName": "Player" } },
+    "wallet": {}, "resources": {}, "heroes": {}, "skills": {},
+    "stages": {}, "box": {}, "runes": {}, "runeInstances": [],
+    "dailyDeals": null
+  }
+}
+```
+
+`trigger`는 현재 `ItemPurchased`, `StageEnded`, `ExplicitlyConfigured`를 받는다. 서버는 request ID 멱등 처리, 예상 snapshot version 검사, 상태/aggregate revision 검사와 전체 snapshot 및 aggregate 갱신을 한 transaction에서 수행한다. 성공 응답의 `snapshot`은 서버가 정리한 저장 결과다. `/economy`는 이후 저장된 snapshot을 bootstrap과 재접속 시 복원한다.
+
+legacy command-owned 계정은 `POST /commands`를 사용한다. `SERVER_ONLY_V1` gameplay 동작은 이 route를 호출하지 않는다.
 
 ```json
 {
@@ -232,50 +288,34 @@ fields @timestamp, Route, Method, Command, StatusClass, clientAttempt, replayed
 
 ## 배포 및 검증
 
-먼저 control-plane stack과 초기 행을 만든다.
+각 환경은 같은 스크립트로 control-plane, 최초 ServiceControl 행, 게임 백엔드 순서로 배포한다.
+현재 dev는 기존 데이터를 그대로 유지하며, live 최초 생성은 기존 stack이나 보존된 live PlayerState
+table이 없을 때만 진행한다. 모든 배포와 seed는 현재 AWS 계정 ID가 지정한 값과 일치하는지 확인한다.
 
 ```sh
-aws cloudformation deploy \
-  --stack-name project-s-dev-admin-control-plane \
-  --template-file Infrastructure/cloudformation/project-s-admin-control-plane.yml \
-  --parameter-overrides EnvironmentName=dev \
-  --region ap-northeast-2 \
-  --profile easy-calendar-dev
-
 PROJECT_S_ENVIRONMENT=dev \
 PROJECT_S_AWS_PROFILE=easy-calendar-dev \
-bash Infrastructure/scripts/seed_service_control.sh
+PROJECT_S_EXPECTED_ACCOUNT_ID=<12-digit-account-id> \
+PROJECT_S_CLOUDFORMATION_BUCKET=<approved-private-artifact-bucket> \
+bash Infrastructure/scripts/deploy_game_environment.sh
+
+PROJECT_S_ENVIRONMENT=live \
+PROJECT_S_AWS_PROFILE=easy-calendar-dev \
+PROJECT_S_EXPECTED_ACCOUNT_ID=<12-digit-account-id> \
+PROJECT_S_CLOUDFORMATION_BUCKET=<approved-private-artifact-bucket> \
+bash Infrastructure/scripts/deploy_game_environment.sh
 ```
 
-CloudFormation 출력값의 API endpoint와 Identity Pool ID를 Unity 환경 설정에 넣는다. 이 값들은 비밀이 아니지만, AWS 액세스 키나 Lambda 권한을 클라이언트에 넣어서는 안 된다.
+기존 live 스택을 갱신할 때에는 먼저 공용 Admin Portal의 라이브 탭에서
+`SOFT_MAINTENANCE` grace를 운영하고, 정산을 마친 뒤 `HARD_MAINTENANCE`로 바꾼다.
+배포 스크립트는 현재 mode를 일관 읽기로 확인하고, 5초 service cache와 최대 10초 game Lambda
+요청이 끝나도록 16초 기다린 뒤 다시 확인한다. 두 번 중 한 번이라도 HARD가 아니면 게임 stack을
+변경하지 않고 종료한다.
+게임 stack 업데이트 후 API stage를 명시적으로 다시 게시한다. 배포 뒤 앱과 API를 확인한 다음
+관리자 포털에서 서비스를 `OPEN`으로 되돌린다.
 
-CLI 세션이 유효한 상태에서 dev stack을 업데이트한 뒤, API Gateway REST stage를 명시적으로 새 deployment로 publish한다. route 추가는 Lambda code update만으로 stage에 노출되지 않을 수 있기 때문이다.
-
-현재 inline Lambda source가 CloudFormation 직접 request body 제한(51,200 bytes)을 넘으므로, deploy가 새 해시 경로로 template를 업로드할 수 있도록 승인된 dev artifact bucket을 명시해야 한다. 기존 object를 덮어쓰지 않는 prefix를 사용한다.
-
-```sh
-aws cloudformation deploy \
-  --stack-name project-s-dev-guest-crud \
-  --template-file Infrastructure/cloudformation/project-s-dev-guest-crud.yml \
-  --s3-bucket cdk-hnb659fds-assets-820697997074-ap-northeast-2 \
-  --s3-prefix project-s/dev/cloudformation \
-  --parameter-overrides \
-      EnvironmentName=dev \
-      ServiceControlTableName=project-s-dev-service-control \
-      ServiceControlTableArn=<ServiceControlTableArn-output> \
-      UserDirectoryTableName=project-s-dev-user-directory \
-      UserDirectoryTableArn=<UserDirectoryTableArn-output> \
-  --capabilities CAPABILITY_NAMED_IAM \
-  --region ap-northeast-2 \
-  --profile easy-calendar-dev
-
-aws apigateway create-deployment \
-  --rest-api-id <GuestCrudApiId output> \
-  --stage-name dev \
-  --description box-state-command-v8 \
-  --region ap-northeast-2 \
-  --profile easy-calendar-dev
-```
+CloudFormation 출력의 API endpoint와 Identity Pool ID를 Unity 설정의 해당 환경 profile에
+입력한다. 이 값들은 비밀이 아니며, AWS access key나 Lambda 권한을 클라이언트에 넣지 않는다.
 
 배포된 API의 실제 게스트 경로는 다음 재현 가능한 검증 스크립트로 확인한다.
 
