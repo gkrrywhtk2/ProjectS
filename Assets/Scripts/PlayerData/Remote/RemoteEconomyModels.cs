@@ -35,6 +35,34 @@ public sealed class RemoteEconomySnapshotResponse
     public RemoteRuneState runes;
     public RemoteRuneInstance[] runeInstances;
     public RemoteDailyDealsState dailyDeals;
+    public RemoteDailyLoginState dailyLogin;
+}
+
+[Serializable]
+public sealed class RemoteDailyLoginState
+{
+    public int nextDay = 1;
+    public string lastClaimDayKey;
+    public string serverDayKey;
+    public bool claimable;
+}
+
+[Serializable]
+public sealed class RemoteDailyLoginClaimRequest
+{
+    public string requestId;
+    public int expectedSnapshotVersion;
+}
+
+[Serializable]
+public sealed class RemoteDailyLoginClaimResponse
+{
+    public string requestId;
+    public bool replayed;
+    public int claimedDay;
+    public string rewardItemId;
+    public int rewardCount;
+    public RemoteEconomySnapshotResponse snapshot;
 }
 
 [Serializable]

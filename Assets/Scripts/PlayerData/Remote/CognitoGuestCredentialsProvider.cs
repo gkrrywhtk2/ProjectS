@@ -33,7 +33,10 @@ public sealed class AwsTemporaryCredentials
     }
 }
 
-public interface IAwsGuestCredentialProvider
+// The API client depends on temporary AWS credentials, independently of how
+// the player's identity is established. An account provider can replace the
+// guest implementation without changing reward or snapshot requests.
+public interface IAwsCredentialProvider
 {
     Task<AwsTemporaryCredentials> GetCredentialsAsync(CancellationToken cancellationToken = default);
 }
@@ -43,7 +46,7 @@ public interface IAwsGuestCredentialProvider
 /// in PlayerPrefs so the same installed guest keeps the same server player state.
 /// It is not a secret and does not grant API access without a fresh session token.
 /// </summary>
-public sealed class CognitoGuestCredentialProvider : IAwsGuestCredentialProvider, IDisposable
+public sealed class CognitoGuestCredentialProvider : IAwsCredentialProvider, IDisposable
 {
     const string CognitoTargetPrefix = "com.amazonaws.cognito.identity.model.AWSCognitoIdentityService.";
     const string IdentityStorageKeyPrefix = "ProjectS.GuestIdentity.";

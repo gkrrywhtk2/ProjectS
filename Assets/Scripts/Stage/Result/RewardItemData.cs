@@ -9,7 +9,10 @@ public enum RewardItemType
     SkillPiece,
     Rune,
     Gem,
-    DungeonKey
+    DungeonKey,
+    NormalKey,
+    EpicKey,
+    HeroExp
 }
 
 public enum RewardFrameColorPreset
@@ -56,6 +59,9 @@ public class RewardItemData : ScriptableObject
     [Header("Rune Reward")]
     [SerializeField] private RuneData runeData;
 
+    [Header("Hero EXP Reward")]
+    [SerializeField] private HeroData heroData;
+
     public string ItemId => itemId;
     public RewardItemType ItemType => itemType;
     public string ItemName => GetDisplayName();
@@ -69,6 +75,7 @@ public class RewardItemData : ScriptableObject
     public Sprite Icon => icon;
     public SkillDefinitionSO SkillDefinition => skillDefinition;
     public RuneData RuneData => runeData;
+    public HeroData HeroData => heroData;
 
     private void OnValidate()
     {

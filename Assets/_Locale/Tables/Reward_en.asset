@@ -46,6 +46,30 @@ MonoBehaviour:
     m_Localized: Daily Dungeon Key
     m_Metadata:
       m_Items: []
+  - m_Id: 65000000000010
+    m_Localized: Normal Chest Key
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000011
+    m_Localized: Opens one normal chest later.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000012
+    m_Localized: Epic Chest Key
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000013
+    m_Localized: Opens one epic chest later.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000014
+    m_Localized: Funky Pieces
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000015
+    m_Localized: Adds EXP to Funky for hero upgrades.
+    m_Metadata:
+      m_Items: []
   - m_Id: 65000000000005
     m_Localized: Shuriken Piece
     m_Metadata:

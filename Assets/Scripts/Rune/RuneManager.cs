@@ -170,7 +170,10 @@ public class RuneManager : MonoBehaviour
         hasUnsavedChanges = !BackendSession.UsesServerOnlyStorage;
         hasUnsavedInventoryChanges = !BackendSession.UsesServerOnlyStorage;
 
-        foreach (HeroRuneEquipData equipment in heroRuneEquipData)
+        // Listeners may create missing hero entries while recalculating stats.
+        // Notify from a stable snapshot so that those additions do not abort
+        // the authoritative projection before the rest of the game can load.
+        foreach (HeroRuneEquipData equipment in heroRuneEquipData.ToArray())
         {
             RuneEquipmentChanged?.Invoke(equipment.heroId);
         }

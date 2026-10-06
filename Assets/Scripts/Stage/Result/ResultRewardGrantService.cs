@@ -7,6 +7,8 @@ public class ResultRewardGrantService : MonoBehaviour
     [SerializeField] private SkillManager skillManager;
     [SerializeField] private SkillProgressManager skillProgressManager;
     [SerializeField] private RuneManager runeManager;
+    [SerializeField] private HeroManager heroManager;
+    [SerializeField] private HeroProgressManager heroProgressManager;
 
     public bool CanGrant(IReadOnlyList<RewardItemStack> rewards)
     {
@@ -35,6 +37,8 @@ public class ResultRewardGrantService : MonoBehaviour
                 case RewardItemType.Gem:
                 case RewardItemType.Energe:
                 case RewardItemType.DungeonKey:
+                case RewardItemType.NormalKey:
+                case RewardItemType.EpicKey:
                     if (currencyManager == null)
                     {
                         Debug.LogWarning("[ResultRewardGrantService] CurrencyManager reference is missing.", this);
@@ -60,6 +64,34 @@ public class ResultRewardGrantService : MonoBehaviour
                     for (int count = 0; count < stack.Count; count++)
                     {
                         runesToGrant.Add(stack.Item.RuneData);
+                    }
+
+                    break;
+                case RewardItemType.HeroExp:
+                    if (stack.Item.HeroData == null || heroManager == null || heroProgressManager == null)
+                    {
+                        Debug.LogWarning("[ResultRewardGrantService] Hero EXP reward is missing its hero or progress manager.", this);
+                        return false;
+                    }
+
+                    HeroData[] heroes = heroManager.HeroDataSO;
+                    bool heroExists = false;
+                    if (heroes != null)
+                    {
+                        foreach (HeroData hero in heroes)
+                        {
+                            if (hero != null && hero.HeroId == stack.Item.HeroData.HeroId)
+                            {
+                                heroExists = true;
+                                break;
+                            }
+                        }
+                    }
+                    if (!heroExists || heroProgressManager.GetProgress(
+                            heroes, stack.Item.HeroData.HeroId) == null)
+                    {
+                        Debug.LogWarning("[ResultRewardGrantService] Hero EXP reward target is not in the player hero collection.", this);
+                        return false;
                     }
 
                     break;
@@ -124,6 +156,16 @@ public class ResultRewardGrantService : MonoBehaviour
                 break;
             case RewardItemType.DungeonKey:
                 GrantDungeonKey(stack.Count);
+                break;
+            case RewardItemType.NormalKey:
+                currencyManager.AddNormalKey(stack.Count);
+                break;
+            case RewardItemType.EpicKey:
+                currencyManager.AddEpicKey(stack.Count);
+                break;
+            case RewardItemType.HeroExp:
+                heroProgressManager.TryAddExp(
+                    heroManager.HeroDataSO, stack.Item.HeroData.HeroId, stack.Count);
                 break;
             default:
                 Debug.LogWarning($"[ResultRewardGrantService] Unsupported reward type: {stack.Item.ItemType}", this);
@@ -261,6 +303,16 @@ public class ResultRewardGrantService : MonoBehaviour
         if (runeManager == null)
         {
             runeManager = FindFirstObjectByType<RuneManager>();
+        }
+
+        if (heroManager == null)
+        {
+            heroManager = FindFirstObjectByType<HeroManager>();
+        }
+
+        if (heroProgressManager == null)
+        {
+            heroProgressManager = FindFirstObjectByType<HeroProgressManager>();
         }
     }
 }

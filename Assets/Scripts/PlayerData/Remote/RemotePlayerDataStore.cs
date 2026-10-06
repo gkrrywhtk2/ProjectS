@@ -87,7 +87,7 @@ public sealed class RemotePlayerDataStore : IRemotePlayerDataStore,
 {
     readonly ProjectSBackendSettings settings;
     readonly Uri apiEndpoint;
-    readonly IAwsGuestCredentialProvider credentialProvider;
+    readonly IAwsCredentialProvider credentialProvider;
     readonly IDisposable ownedCredentialProvider;
     readonly IReadOnlyDictionary<string, string> clientHeaders;
 
@@ -98,14 +98,14 @@ public sealed class RemotePlayerDataStore : IRemotePlayerDataStore,
 
     public RemotePlayerDataStore(
         ProjectSBackendSettings settings,
-        IAwsGuestCredentialProvider credentialProvider)
+        IAwsCredentialProvider credentialProvider)
         : this(settings, credentialProvider, false)
     {
     }
 
     RemotePlayerDataStore(
         ProjectSBackendSettings settings,
-        IAwsGuestCredentialProvider credentialProvider,
+        IAwsCredentialProvider credentialProvider,
         bool ownsCredentialProvider)
     {
         if (settings == null || !settings.IsConfigured || !settings.TryGetApiEndpoint(out Uri endpoint))
@@ -200,6 +200,27 @@ public sealed class RemotePlayerDataStore : IRemotePlayerDataStore,
         CancellationToken cancellationToken = default)
     {
         return SendAsync<RemoteEconomySnapshotResponse>("GET", "economy", null, cancellationToken);
+    }
+
+    public Task<RemoteDailyLoginClaimResponse> ClaimDailyLoginAsync(
+        int expectedSnapshotVersion,
+        string requestId,
+        CancellationToken cancellationToken = default)
+    {
+        if (expectedSnapshotVersion < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(expectedSnapshotVersion));
+        }
+
+        return SendAsync<RemoteDailyLoginClaimResponse>(
+            "POST",
+            "daily-login/claim",
+            new RemoteDailyLoginClaimRequest
+            {
+                requestId = NormalizeRequestId(requestId),
+                expectedSnapshotVersion = expectedSnapshotVersion
+            },
+            cancellationToken);
     }
 
     public Task<RemotePlayerSnapshotSaveResponse> SaveAllAsync(

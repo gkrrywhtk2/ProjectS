@@ -7,7 +7,8 @@ public enum ToastMessageMenu
     StageLocked = 2,
     RuneEquipSlotFull = 3,
     DailyDungeonStageLocked = 4,
-    SameName = 5
+    SameName = 5,
+    DailyLoginClaimFailed = 6
 }
 
 public enum ToastMessageColorType

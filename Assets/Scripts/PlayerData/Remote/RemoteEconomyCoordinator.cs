@@ -18,6 +18,8 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
     RemoteEconomySyncService syncService;
     RemotePlayerDataStore snapshotStore;
     RemotePlayerSnapshotSaveRequest pendingSnapshotSaveRequest;
+    string pendingDailyLoginRequestId;
+    int pendingDailyLoginSnapshotVersion;
     readonly SemaphoreSlim snapshotSaveGate = new(1, 1);
     Task<RemoteEconomySyncResult> initializationTask;
     Task foregroundSynchronizationTask;
@@ -121,6 +123,66 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
 
     public RemoteStageRun ActiveStageRun => syncService?.CurrentSnapshot?.activeStageRun;
     public RemoteEconomySnapshotResponse CurrentSnapshot => syncService?.CurrentSnapshot;
+
+    public async Task<RemoteDailyLoginState> LoadDailyLoginStateAsync(
+        CancellationToken cancellationToken = default)
+    {
+        if (!IsDeferredSnapshotSaveEnabled)
+        {
+            throw new InvalidOperationException("Daily login requires a ready backend session.");
+        }
+
+        settings ??= ProjectSBackendSettings.LoadFromResources();
+        snapshotStore ??= new RemotePlayerDataStore(settings);
+        RemoteEconomySnapshotResponse snapshot = await snapshotStore.LoadEconomyAsync(cancellationToken);
+        return snapshot.dailyLogin;
+    }
+
+    public async Task<RemoteDailyLoginClaimResponse> ClaimDailyLoginAsync(
+        CancellationToken cancellationToken = default)
+    {
+        if (!IsDeferredSnapshotSaveEnabled)
+        {
+            throw new InvalidOperationException("Daily login requires a ready backend session.");
+        }
+
+        if (pendingDailyLoginRequestId == null)
+        {
+            // Flush local runtime changes before projecting the server grant.
+            // The claim then advances the snapshot revision in its own transaction.
+            RemotePlayerSnapshotSaveResponse saved = await SaveAllAtTriggerAsync(
+                RemotePlayerSnapshotSaveTrigger.ExplicitlyConfigured, cancellationToken);
+            pendingDailyLoginSnapshotVersion = saved.snapshotVersion;
+            pendingDailyLoginRequestId = Guid.NewGuid().ToString("N");
+        }
+
+        settings ??= ProjectSBackendSettings.LoadFromResources();
+        snapshotStore ??= new RemotePlayerDataStore(settings);
+        RemoteDailyLoginClaimResponse response;
+        try
+        {
+            response = await snapshotStore.ClaimDailyLoginAsync(
+                pendingDailyLoginSnapshotVersion, pendingDailyLoginRequestId, cancellationToken);
+        }
+        catch (RemotePlayerApiException exception) when (
+            string.Equals(exception.ErrorCode, "DAILY_LOGIN_ALREADY_CLAIMED", StringComparison.Ordinal)
+            || string.Equals(exception.ErrorCode, "STATE_REVISION_CONFLICT", StringComparison.Ordinal))
+        {
+            pendingDailyLoginRequestId = null;
+            throw;
+        }
+        if (response?.snapshot == null || response.claimedDay < 1 || response.claimedDay > 7)
+        {
+            throw new InvalidOperationException("The daily login claim response is incomplete.");
+        }
+
+        syncService ??= new RemoteEconomySyncService(settings);
+        syncService.AdoptServerBootstrapSnapshot(response.snapshot);
+        await ApplySnapshotAndPersistAsync(response.snapshot, cancellationToken);
+        pendingDailyLoginRequestId = null;
+        initialized = true;
+        return response;
+    }
 
     public void RequestSaveAllAtTrigger(RemotePlayerSnapshotSaveTrigger trigger)
     {
@@ -1251,7 +1313,9 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
         // players therefore project it immediately, while pre-existing
         // internal-test accounts keep their local key/energy cache until a
         // dedicated resource rollout switch is introduced.
-        if (BackendSession.UsesServerOnlyStorage && snapshot.resources != null)
+        if ((BackendSession.UsesServerOnlyStorage
+                || !string.IsNullOrEmpty(snapshot.dailyLogin?.lastClaimDayKey))
+            && snapshot.resources != null)
         {
             currencyManager.ApplyAuthoritativeResources(snapshot.resources);
         }

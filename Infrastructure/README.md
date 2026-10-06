@@ -124,7 +124,7 @@ dev/live에 재사용하는 게임 백엔드 템플릿이다. 명시적 migratio
 - `GET /bootstrap`, `GET /profile`
 - `POST /profile/migrations/legacy-v1`
 - `PUT /profile`
-- `GET /economy`, `POST /commands` (legacy command-owned clients), `POST /save-all` (connected-player full snapshot)
+- `GET /economy`, `POST /commands` (legacy command-owned clients), `POST /save-all` (connected-player full snapshot), `POST /daily-login/claim`
 - `requestId` + aggregate별 expected revision 기반의 DynamoDB 트랜잭션 및 재시도 응답 재사용
 - 인증된 bootstrap의 first/last login platform과 마지막 client version/build 기록
 - 최대 5초 cache를 사용하는 `ServiceControl` 중앙 gate
@@ -197,7 +197,7 @@ command outbox를 무한 재시도하지 않는다.
 
 ### 연결 세션의 전체 snapshot 저장
 
-`POST /save-all`은 player의 전체 런타임 상태를 저장하는 유일한 write 경계다. 클라이언트는 저장 이벤트에서 현재 cache 전체와 `expectedSnapshotVersion`을 보낸다.
+`POST /save-all`은 일반 gameplay 변경의 전체 런타임 상태를 저장하는 write 경계다. 출석 수령은 아래의 별도 서버 트랜잭션을 사용한다. 클라이언트는 저장 이벤트에서 현재 cache 전체와 `expectedSnapshotVersion`을 보낸다.
 
 ```json
 {
@@ -214,6 +214,24 @@ command outbox를 무한 재시도하지 않는다.
 ```
 
 `trigger`는 현재 `ItemPurchased`, `StageEnded`, `ExplicitlyConfigured`를 받는다. 서버는 request ID 멱등 처리, 예상 snapshot version 검사, 상태/aggregate revision 검사와 전체 snapshot 및 aggregate 갱신을 한 transaction에서 수행한다. 성공 응답의 `snapshot`은 서버가 정리한 저장 결과다. `/economy`는 이후 저장된 snapshot을 bootstrap과 재접속 시 복원한다.
+
+### 일일 출석 보상
+
+`GET /bootstrap`과 `GET /economy`의 `dailyLogin`은 다음 미수령 일차, 마지막 수령일, 한국 날짜, 수령 가능 여부를 반환한다. 서버는 UTC에 9시간을 더한 한국 날짜를 기준으로 하루 한 번만 지급한다. 접속하지 않은 날은 일차가 진행되지 않으며, 7일차 수령 다음 한국 날짜에 1일차를 다시 받을 수 있다.
+
+현재 출석 기록은 내부 `playerId` 아래에 저장되고 Cognito 게스트 Identity ID 매핑으로 조회한다. 따라서 같은 게스트 ID를 유지하는 설치에서만 기록이 이어진다. Apple/Google 계정 연동과 기기 간 동기화는 아직 제공하지 않는다. 향후 계정 연동에서는 인증된 ID를 기존 `playerId`에 연결하고, Unity의 `IAwsCredentialProvider` 구현을 교체하면 출석 지급 API와 보상 기록을 그대로 사용할 수 있다. 이미 다른 `playerId`에 묶인 계정으로 로그인할 때의 병합 규칙은 그때 정의해야 한다.
+
+Unity는 수령 직전 런타임 변경을 `/save-all`로 저장한 뒤 `POST /daily-login/claim`에 `requestId`와 `expectedSnapshotVersion`만 보낸다. 서버가 보상 종류와 수량을 결정한다. 출석 row, 해당 Wallet/Resource/Hero aggregate, 전체 snapshot revision, operation ledger를 한 DynamoDB transaction으로 갱신한다. 동일 requestId 재시도는 이전 수령 결과를 재사용하고 다른 requestId의 같은 날짜 수령은 `DAILY_LOGIN_ALREADY_CLAIMED`로 거절한다.
+
+| 일차 | 서버 지급 |
+| --- | --- |
+| 1 | Gold 1,000 |
+| 2 | Gem 100 |
+| 3 | NormalKey 1 |
+| 4 | EpicKey 1 |
+| 5 | Gold 3,000 |
+| 6 | Gem 300 |
+| 7 | Funky (`hero_enerzen`) EXP 50 |
 
 legacy command-owned 계정은 `POST /commands`를 사용한다. `SERVER_ONLY_V1` gameplay 동작은 이 route를 호출하지 않는다.
 
@@ -325,9 +343,13 @@ bash Infrastructure/tests/verify_server_default_bootstrap.sh
 
 PROJECT_S_AWS_PROFILE=easy-calendar-dev \
 bash Infrastructure/tests/verify_box_state_commands.sh
+
+PROJECT_S_AWS_PROFILE=easy-calendar-dev \
+bash Infrastructure/tests/verify_daily_login_claim.sh
 ```
 
 이 스크립트는 매 실행마다 새 Cognito 익명 ID를 발급한다. 기존 플레이어 데이터는 읽거나 변경하지 않으며, 생성된 dev 테스트 레코드는 감사와 DynamoDB 확인을 위해 남긴다. 서버 baseline의 원자 생성, macOS → iOS → Android platform 기록, `/economy`의 완전한 기본 aggregate, 그리고 legacy profile/wallet payload가 신규 계정을 덮어쓰지 못하는지를 검증한다.
+출석 검증 스크립트는 별도의 새 dev 게스트에서 `/save-all` 후 1일차 골드 1,000 지급, 동일 요청 재시도, 같은 날 중복 수령 거절, 재접속 시 잔액 보존을 확인한다.
 
 배포 전 로컬 ServiceControl 정책 검증은 다음 명령으로 실행한다.
 

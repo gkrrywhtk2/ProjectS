@@ -1,5 +1,4 @@
 using TMPro;
-using System;
 using UnityEngine;
 
 public class BoxUI : MonoBehaviour
@@ -11,11 +10,10 @@ public class BoxUI : MonoBehaviour
     public TMP_Text levelUpCost;//레벨업 비용 텍스트
 
     [SerializeField] private BoxProgressManager boxProgressManager;
+    [SerializeField] private BoxSkinUnlockService boxSkinUnlockService;
     [SerializeField] private CurrencyManager currencyManager;
     [SerializeField] private Color affordableCostColor = Color.white;
     [SerializeField] private Color insufficientCostColor = Color.red;
-
-    bool isRemoteCommandInFlight;
 
     private void Awake()
     {
@@ -67,7 +65,7 @@ public class BoxUI : MonoBehaviour
         RefreshCostColor(upgradeCost, isMaxLevel);
     }
 
-    public async void OnClickLevelUp()
+    public void OnClickLevelUp()
     {
         CacheReferences();
 
@@ -84,43 +82,6 @@ public class BoxUI : MonoBehaviour
             return;
         }
 
-        if (RemoteEconomyCoordinator.IsBoxProgressEnabledForCurrentBuild)
-        {
-            if (isRemoteCommandInFlight)
-            {
-                return;
-            }
-
-            isRemoteCommandInFlight = true;
-            try
-            {
-                RemoteEconomyCommandResult result = await RemoteEconomyCoordinator.GetOrCreate()
-                    .UpgradeBoxAsync();
-                if (!result.IsSuccess)
-                {
-                    if (string.Equals(result.ErrorCode, "INSUFFICIENT_GOLD", StringComparison.Ordinal))
-                    {
-                        ToastMessage.Instance?.ShowNotEnoughCurrency();
-                    }
-                    else
-                    {
-                        Debug.LogWarning($"[BoxUI] UpgradeBox was rejected: {result.ErrorCode}", this);
-                    }
-                }
-            }
-            catch (Exception exception)
-            {
-                Debug.LogException(exception, this);
-            }
-            finally
-            {
-                isRemoteCommandInFlight = false;
-                Refresh();
-            }
-
-            return;
-        }
-
         if (!boxProgressManager.TryUpgradeWithGold(currencyManager))
         {
             ToastMessage.Instance?.ShowNotEnoughCurrency();
@@ -128,6 +89,10 @@ public class BoxUI : MonoBehaviour
             return;
         }
 
+        // Keep the BoxLevel skin unlocks in the same runtime snapshot as the
+        // gold spend and level change. Connected players persist that snapshot
+        // at a configured save event, not at this button click.
+        boxSkinUnlockService?.TryUnlockAvailableSkins();
         PlayerDataCoordinator.TryRequestSave(PlayerDataDomain.Box | PlayerDataDomain.Wallet);
         Refresh();
     }
@@ -193,6 +158,11 @@ public class BoxUI : MonoBehaviour
         if (boxProgressManager == null)
         {
             boxProgressManager = FindFirstObjectByType<BoxProgressManager>(FindObjectsInactive.Include);
+        }
+
+        if (boxSkinUnlockService == null)
+        {
+            boxSkinUnlockService = FindFirstObjectByType<BoxSkinUnlockService>(FindObjectsInactive.Include);
         }
 
         if (currencyManager == null)

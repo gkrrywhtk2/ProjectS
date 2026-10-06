@@ -1,6 +1,6 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Description: >-
-  ProjectS environment-specific guest bootstrap, full snapshot save, and legacy player command validation.
+  ProjectS environment-specific guest bootstrap, full snapshot save, daily login rewards, and legacy player command validation.
   Set EnvironmentName to dev or live. This stack deliberately excludes Google and Apple identity providers.
 
 Metadata:
@@ -228,6 +228,7 @@ Resources:
           import os
           import time
           import uuid
+          from datetime import datetime, timedelta, timezone
           from decimal import Decimal
 
           import boto3
@@ -348,6 +349,11 @@ Resources:
           }
           HERO_MAX_LEVEL = 10
           HERO_EXP_PER_LEVEL = 100
+          DAILY_LOGIN_REWARDS = (
+              ("gold", 1000), ("gem", 100), ("normal_key", 1),
+              ("epic_key", 1), ("gold", 3000), ("gem", 300),
+              ("hero_enerzen_exp", 50),
+          )
           HERO_RANK_UPGRADE_COSTS = {
               "Normal": {"baseGoldCost": 100, "increaseGoldCostPerLevel": 20},
               "Rare": {"baseGoldCost": 150, "increaseGoldCostPerLevel": 30},
@@ -414,7 +420,7 @@ Resources:
               # with a zero value would create needless CloudWatch series for
               # every command/route/status combination.
               route = resource if resource in {
-                  "/bootstrap", "/profile", "/profile/migrations/legacy-v1", "/economy", "/commands", "/save-all"} else "Unknown"
+                  "/bootstrap", "/profile", "/profile/migrations/legacy-v1", "/economy", "/commands", "/save-all", "/daily-login/claim"} else "Unknown"
               request_method = method if method in {"GET", "POST", "PUT"} else "Unknown"
               metric_command = metric_command_name(command_name)
               status_class = str(status_code // 100) + "xx"
@@ -741,6 +747,10 @@ Resources:
 
           def resource_state_key(player_id):
               return {"pk": "player#" + player_id, "sk": "resource-state"}
+
+
+          def daily_login_key(player_id):
+              return {"pk": "player#" + player_id, "sk": "daily-login"}
 
 
           def hero_state_key(player_id):
@@ -1386,6 +1396,32 @@ Resources:
               ).get("Item")
 
 
+          def get_daily_login(player_id):
+              return TABLE.get_item(
+                  Key=daily_login_key(player_id),
+                  ConsistentRead=True,
+              ).get("Item")
+
+
+          def korean_day_key(now=None):
+              if now is None:
+                  now = time.time()
+              return datetime.fromtimestamp(now, timezone.utc).astimezone(
+                  timezone(timedelta(hours=9))).date().isoformat()
+
+
+          def public_daily_login(item, now=None):
+              today = korean_day_key(now)
+              next_day = int((item or {}).get("nextDay", 1))
+              last_claim_day_key = (item or {}).get("lastClaimDayKey", "")
+              return {
+                  "nextDay": next_day,
+                  "lastClaimDayKey": last_claim_day_key,
+                  "serverDayKey": today,
+                  "claimable": last_claim_day_key < today,
+              }
+
+
           def get_operation(player_id, request_id):
               return TABLE.get_item(
                   Key=operation_key(player_id, request_id),
@@ -1859,6 +1895,7 @@ Resources:
                       else get_resource_state(player_id)
                   )
                   result["resources"] = public_resource_state(resources)
+                  result["dailyLogin"] = public_daily_login(get_daily_login(player_id))
                   result["activeStageRun"] = public_stage_run(get_stage_run(player_id))
                   result["runeInstances"] = result.get("runeInstances") or []
                   return result
@@ -1895,6 +1932,7 @@ Resources:
                   "box": public_box_state(box),
                   "runes": public_rune_state(runes),
                   "runeInstances": rune_items,
+                  "dailyLogin": public_daily_login(get_daily_login(player_id)),
               }
 
 
@@ -2152,6 +2190,147 @@ Resources:
                       }),
                   }
               }
+
+
+          def claim_daily_login(player_id, state, payload):
+              request_id = request_id_from(payload)
+              command = "ClaimDailyLogin"
+              existing_operation = get_operation(player_id, request_id)
+              if existing_operation is not None:
+                  result = replay_response(existing_operation, command)
+                  result["snapshot"] = economy_snapshot(player_id, state)
+                  return result
+
+              expected_snapshot_version = integer_value(
+                  payload.get("expectedSnapshotVersion"), "EXPECTED_VERSION_REQUIRED", 0)
+              previous_snapshot = get_player_snapshot(player_id)
+              if previous_snapshot is None and state.get("storageMode") != SERVER_ONLY_STORAGE_MODE:
+                  raise CommandError("PLAYER_SNAPSHOT_REQUIRED", 409)
+              current_snapshot_version = int((previous_snapshot or {}).get("snapshotVersion", 0))
+              if expected_snapshot_version != current_snapshot_version:
+                  raise CommandError("STATE_REVISION_CONFLICT", 409, {
+                      "snapshotVersion": current_snapshot_version,
+                  })
+
+              now = int(time.time())
+              today = korean_day_key(now)
+              current_login = get_daily_login(player_id)
+              if (current_login or {}).get("lastClaimDayKey", "") >= today:
+                  raise CommandError("DAILY_LOGIN_ALREADY_CLAIMED", 409)
+              day = int((current_login or {}).get("nextDay", 1))
+              if day < 1 or day > len(DAILY_LOGIN_REWARDS):
+                  raise CommandError("DAILY_LOGIN_STATE_CORRUPT", 500)
+              item_id, amount = DAILY_LOGIN_REWARDS[day - 1]
+
+              wallet = get_wallet(player_id)
+              resources = ensure_resource_state(player_id)
+              heroes = get_hero_state(player_id)
+              if wallet is None or resources is None or heroes is None:
+                  raise CommandError("PLAYER_STATE_INCOMPLETE", 409)
+              changed_item = None
+              original_item = None
+              if item_id in {"gold", "gem"}:
+                  original_item = wallet
+                  changed_item = snapshot_aggregate_item(
+                      wallet_key(player_id), wallet,
+                      {item_id: checked_reward_add(wallet.get(item_id, 0), amount)},
+                      LEGACY_WALLET_MIGRATION_VERSION, now)
+              elif item_id in {"normal_key", "epic_key"}:
+                  original_item = resources
+                  field = "normalKey" if item_id == "normal_key" else "epicKey"
+                  changed_item = snapshot_aggregate_item(
+                      resource_state_key(player_id), resources,
+                      {field: checked_reward_add(resources.get(field, 0), amount)},
+                      RESOURCE_STATE_MIGRATION_VERSION, now)
+              elif item_id == "hero_enerzen_exp":
+                  original_item = heroes
+                  progress = []
+                  found = False
+                  for hero in heroes.get("heroes", []):
+                      entry = dict(hero)
+                      if entry.get("heroId") == "hero_enerzen":
+                          entry["exp"] = checked_reward_add(entry.get("exp", 0), amount)
+                          found = True
+                      progress.append(entry)
+                  if not found:
+                      raise CommandError("HERO_STATE_CORRUPT", 500)
+                  changed_item = snapshot_aggregate_item(
+                      hero_state_key(player_id), heroes,
+                      {"heroes": progress, "contentVersion": HERO_CONTENT_VERSION},
+                      LEGACY_HERO_PROGRESS_MIGRATION_VERSION, now)
+
+              if changed_item is None:
+                  raise CommandError("DAILY_LOGIN_REWARD_INVALID", 500)
+              next_login = {
+                  **daily_login_key(player_id),
+                  "version": int((current_login or {}).get("version", 0)) + 1,
+                  "nextDay": day % len(DAILY_LOGIN_REWARDS) + 1,
+                  "lastClaimDayKey": today,
+                  "createdAt": int((current_login or {}).get("createdAt") or now),
+                  "updatedAt": now,
+              }
+
+              if previous_snapshot is None:
+                  snapshot = economy_snapshot(player_id, state, allow_repairs=False)
+              else:
+                  snapshot = dict(previous_snapshot.get("snapshot") or {})
+              snapshot["snapshotVersion"] = current_snapshot_version + 1
+              if item_id in {"gold", "gem"}:
+                  snapshot["wallet"] = public_wallet(changed_item)
+              elif item_id in {"normal_key", "epic_key"}:
+                  snapshot["resources"] = public_resource_state(changed_item, now)
+              else:
+                  snapshot["heroes"] = public_hero_state(changed_item)
+              snapshot["dailyLogin"] = public_daily_login(next_login, now)
+              snapshot_item = {
+                  **player_snapshot_key(player_id),
+                  "snapshotVersion": current_snapshot_version + 1,
+                  "snapshot": snapshot,
+                  "trigger": command,
+                  "createdAt": int((previous_snapshot or {}).get("createdAt") or now),
+                  "updatedAt": now,
+              }
+              receipt = {"requestId": request_id, "replayed": False,
+                         "claimedDay": day, "rewardItemId": item_id, "rewardCount": amount}
+              operation = operation_item(player_id, request_id, command, receipt, now)
+              snapshot_put = {
+                  "Put": {"TableName": TABLE.name, "Item": serialize_map(snapshot_item),
+                          "ConditionExpression": (
+                              "attribute_not_exists(pk)" if previous_snapshot is None
+                              else "attribute_exists(pk) AND #version = :expectedVersion")}
+              }
+              if previous_snapshot is not None:
+                  snapshot_put["Put"]["ExpressionAttributeNames"] = {"#version": "snapshotVersion"}
+                  snapshot_put["Put"]["ExpressionAttributeValues"] = serialize_map({
+                      ":expectedVersion": current_snapshot_version,
+                  })
+              try:
+                  DYNAMODB.transact_write_items(TransactItems=[
+                      snapshot_conditional_put(next_login, current_login),
+                      snapshot_conditional_put(changed_item, original_item),
+                      snapshot_put,
+                      {"Put": {"TableName": TABLE.name, "Item": serialize_map(operation),
+                               "ConditionExpression": "attribute_not_exists(pk)"}},
+                  ])
+              except ClientError as error:
+                  if error.response["Error"]["Code"] != "TransactionCanceledException":
+                      raise
+                  existing_operation = get_operation(player_id, request_id)
+                  if existing_operation is not None:
+                      result = replay_response(existing_operation, command)
+                      result["snapshot"] = economy_snapshot(player_id, state)
+                      return result
+                  if (get_daily_login(player_id) or {}).get("lastClaimDayKey", "") >= today:
+                      raise CommandError("DAILY_LOGIN_ALREADY_CLAIMED", 409)
+                  latest_snapshot = get_player_snapshot(player_id)
+                  if int((latest_snapshot or {}).get("snapshotVersion", 0)) != current_snapshot_version:
+                      raise CommandError("STATE_REVISION_CONFLICT", 409, {
+                          "snapshotVersion": int((latest_snapshot or {}).get("snapshotVersion", 0)),
+                      })
+                  raise CommandError("RETRY_LATER", 503)
+
+              receipt["snapshot"] = economy_snapshot(player_id, state)
+              return receipt
 
 
           def save_all_snapshot(player_id, state, payload):
@@ -5814,7 +5993,7 @@ Resources:
                       payload = parse_json_body(event)
                       command_name = metric_command_name(payload.get("command"))
                       client_attempt = metric_client_attempt(payload)
-                  elif resource == "/save-all" and method == "POST":
+                  elif resource in {"/save-all", "/daily-login/claim"} and method == "POST":
                       payload = parse_json_body(event)
 
                   enforce_service_access(
@@ -5870,6 +6049,10 @@ Resources:
                       snapshot_result = save_all_snapshot(player_id, state, payload)
                       upsert_user_directory(player_id)
                       return finish(200, snapshot_result, bool(snapshot_result.get("replayed", False)))
+
+                  if resource == "/daily-login/claim" and method == "POST":
+                      result = claim_daily_login(player_id, state, payload)
+                      return finish(200, result, bool(result.get("replayed", False)))
               except CommandError as error:
                   body = {"error": error.code}
                   body.update(error.details)
@@ -5946,6 +6129,20 @@ Resources:
       RestApiId: !Ref GuestCrudApi
       ParentId: !GetAtt GuestCrudApi.RootResourceId
       PathPart: save-all
+
+  DailyLoginResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ParentId: !GetAtt GuestCrudApi.RootResourceId
+      PathPart: daily-login
+
+  DailyLoginClaimResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ParentId: !Ref DailyLoginResource
+      PathPart: claim
 
   BootstrapGetMethod:
     Type: AWS::ApiGateway::Method
@@ -6045,6 +6242,20 @@ Resources:
           - arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${FunctionArn}/invocations
           - FunctionArn: !GetAtt GuestCrudFunction.Arn
 
+  DailyLoginClaimPostMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ResourceId: !Ref DailyLoginClaimResource
+      HttpMethod: POST
+      AuthorizationType: AWS_IAM
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub
+          - arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${FunctionArn}/invocations
+          - FunctionArn: !GetAtt GuestCrudFunction.Arn
+
   GuestCrudApiPermission:
     Type: AWS::Lambda::Permission
     Properties:
@@ -6063,17 +6274,18 @@ Resources:
       - EconomyGetMethod
       - CommandsPostMethod
       - SaveAllPostMethod
+      - DailyLoginClaimPostMethod
     Properties:
       RestApiId: !Ref GuestCrudApi
       StageName: !Ref EnvironmentName
       StageDescription:
-        Description: ProjectS guest profile, resource, economy, skill, stage, box, and full snapshot environment v11.
+        Description: ProjectS guest profile, resource, economy, skill, stage, box, full snapshot, and daily login environment v12.
         MethodSettings:
           - HttpMethod: '*'
             ResourcePath: '/*'
             ThrottlingBurstLimit: 10
             ThrottlingRateLimit: 5
-      Description: ProjectS guest profile, resource, economy, skill, stage, box, and full snapshot deployment v11.
+      Description: ProjectS guest profile, resource, economy, skill, stage, box, full snapshot, and daily login deployment v12.
 
 Outputs:
   GuestCrudApiId:
@@ -6090,4 +6302,4 @@ Outputs:
     Value: !Ref PlayerStateTable
   StackScope:
     Description: Explicit reminder of the intentionally limited phase-two scope.
-    Value: Guest bootstrap, SERVER_ONLY_V1 full snapshot saves, and legacy Profile/Wallet/Hero/Rune/Skill/Stage/Box command validation; no Google or Apple provider is configured.
+    Value: Guest bootstrap, SERVER_ONLY_V1 full snapshot saves, daily login rewards, and legacy Profile/Wallet/Hero/Rune/Skill/Stage/Box command validation; no Google or Apple provider is configured.
