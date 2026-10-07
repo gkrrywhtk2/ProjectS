@@ -53,6 +53,13 @@ public class RewardItemData : ScriptableObject
     [Header("Icon")]
     [SerializeField] private Sprite icon;
 
+    [Header("Daily Bonus Icon")]
+    [SerializeField] private Sprite dailyBonusIcon;
+
+    [Header("Item Reward Popup Icon")]
+    [SerializeField] private Vector2 popupIconSize = new Vector2(164f, 164f);
+    [SerializeField] private Vector2 popupIconPosition = new Vector2(0f, 4.4f);
+
     [Header("Skill Reward")]
     [SerializeField] private SkillDefinitionSO skillDefinition;
 
@@ -73,6 +80,9 @@ public class RewardItemData : ScriptableObject
     public Color Light => light;
     public Color Border => border;
     public Sprite Icon => icon;
+    public Sprite DailyBonusIcon => dailyBonusIcon != null ? dailyBonusIcon : icon;
+    public Vector2 PopupIconSize => popupIconSize;
+    public Vector2 PopupIconPosition => popupIconPosition;
     public SkillDefinitionSO SkillDefinition => skillDefinition;
     public RuneData RuneData => runeData;
     public HeroData HeroData => heroData;

@@ -4,6 +4,7 @@ import {
   AuditPageSchema,
   DataEnvironmentSchema,
   DashboardSchema,
+  DailyLoginAdjustmentResponseSchema,
   PlayerDetailSchema,
   RunePageSchema,
   ServiceControlResponseSchema,
@@ -16,6 +17,7 @@ const DashboardTransportSchema = DashboardSchema.extend({ dataEnvironment: DataE
 const UserListTransportSchema = UserListSchema.extend({ dataEnvironment: DataEnvironmentSchema.optional() });
 const PlayerDetailTransportSchema = PlayerDetailSchema.extend({ dataEnvironment: DataEnvironmentSchema.optional() });
 const RunePageTransportSchema = RunePageSchema.extend({ dataEnvironment: DataEnvironmentSchema.optional() });
+const DailyLoginAdjustmentTransportSchema = DailyLoginAdjustmentResponseSchema.extend({ dataEnvironment: DataEnvironmentSchema.optional() });
 
 function queryString(values: Record<string, string | number | null | undefined>): string {
   const query = new URLSearchParams();
@@ -47,6 +49,17 @@ export const adminApi = {
     checkedEnvironment(apiRequest(config, `${environmentPath(config, environment, "/users")}${queryString({ limit: 25, cursor })}`, UserListTransportSchema), environment, config),
   player: (config: RuntimeConfig, environment: AdminEnvironment, playerId: string) =>
     checkedEnvironment(apiRequest(config, environmentPath(config, environment, `/users/${encodeURIComponent(playerId)}`), PlayerDetailTransportSchema), environment, config),
+  adjustDailyLogin: (
+    config: RuntimeConfig,
+    environment: AdminEnvironment,
+    playerId: string,
+    body: { requestId: string; expectedVersion: number; nextDay: number; lastClaimDayKey: string; reason: string },
+  ) => checkedEnvironment(apiRequest(
+    config,
+    environmentPath(config, environment, `/users/${encodeURIComponent(playerId)}/daily-login`),
+    DailyLoginAdjustmentTransportSchema,
+    { method: "PUT", body: JSON.stringify(body) },
+  ), environment, config),
   runes: (config: RuntimeConfig, environment: AdminEnvironment, playerId: string, cursor?: string | null) =>
     checkedEnvironment(apiRequest(
       config,

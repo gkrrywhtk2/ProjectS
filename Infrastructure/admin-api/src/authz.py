@@ -43,6 +43,11 @@ def require_service_control_write(actor, current_mode, target_mode):
         raise ApiError(403, "ADMIN_ROLE_REQUIRED")
 
 
+def require_daily_login_write(actor):
+    if not isinstance(actor, dict) or actor.get("role") != "admin":
+        raise ApiError(403, "ADMIN_ROLE_REQUIRED")
+
+
 def actor_permissions(actor, current_mode=None):
     role = actor["role"]
     can_change = role in {"operator", "admin"}

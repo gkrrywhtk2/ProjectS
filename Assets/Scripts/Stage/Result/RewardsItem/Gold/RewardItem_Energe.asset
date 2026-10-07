@@ -29,3 +29,5 @@ MonoBehaviour:
   light: {r: 0.20784314, g: 0.9843137, b: 1, a: 1}
   border: {r: 0.11372549, g: 0.24705882, b: 0.69411767, a: 1}
   icon: {fileID: 21300000, guid: 899fa0aad4654488abd2e26b078c542d, type: 3}
+  popupIconSize: {x: 164, y: 164}
+  popupIconPosition: {x: 0, y: 4.4}

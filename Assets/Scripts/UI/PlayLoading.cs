@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using UnityEngine;
 
 public class PlayLoading : MonoBehaviour
@@ -78,6 +79,15 @@ public class PlayLoading : MonoBehaviour
 
         loading.AcquireBackendRequest();
         return new BackendRequestScope(loading);
+    }
+
+    public static async Task WaitUntilHiddenAsync()
+    {
+        PlayLoading loading = FindExistingInstance();
+        while (loading != null && loading.gameObject.activeInHierarchy)
+        {
+            await Task.Yield();
+        }
     }
 
     public static bool RegisterRequiredFlag(string flagId)

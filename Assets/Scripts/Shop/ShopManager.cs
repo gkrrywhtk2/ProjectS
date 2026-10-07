@@ -204,7 +204,7 @@ public class ShopManager : MonoBehaviour
         }
     }
 
-    public void ConfirmDailyDealPurchase()
+    public async void ConfirmDailyDealPurchase()
     {
         DailyDealItemDefinition item = pendingPurchase;
         if (item == null)
@@ -255,10 +255,15 @@ public class ShopManager : MonoBehaviour
 
         MarkPurchased(item.ItemId);
         SaveDailyDealsState();
-        PlayerDataCoordinator.TryRequestServerSnapshotSave(RemotePlayerSnapshotSaveTrigger.ItemPurchased);
-
         CloseDailyDealConfirmation();
         RenderDailyDeals();
+
+        await PlayerDataCoordinator.RequestServerSnapshotSaveAsync(RemotePlayerSnapshotSaveTrigger.ItemPurchased);
+        if (this == null)
+        {
+            return;
+        }
+
         ShowPurchaseResult(reward);
     }
 
@@ -535,16 +540,7 @@ public class ShopManager : MonoBehaviour
 
     private void ClearRewardFrames()
     {
-        for (int i = spawnedRewardFrames.Count - 1; i >= 0; i--)
-        {
-            ItemFrameData frame = spawnedRewardFrames[i];
-            if (frame != null)
-            {
-                Destroy(frame.gameObject);
-            }
-        }
-
-        spawnedRewardFrames.Clear();
+        ItemFrameData.ClearDisplayedFrames(GetRewardItemFrameRoot(), spawnedRewardFrames);
     }
 
     private Transform GetRewardItemFrameRoot()

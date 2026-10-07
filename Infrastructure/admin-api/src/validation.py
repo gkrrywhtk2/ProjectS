@@ -2,6 +2,7 @@ import base64
 import json
 import re
 import uuid
+from datetime import date
 from decimal import Decimal
 from urllib.parse import urlparse
 
@@ -185,6 +186,37 @@ def validate_service_control_request(payload, now):
             "minimumClientBuilds": normalized_builds,
             "settlementGraceEndsAt": grace,
         },
+        "reason": reason,
+    }
+
+
+def validate_daily_login_adjustment(payload, today):
+    allowed = {"requestId", "expectedVersion", "nextDay", "lastClaimDayKey", "reason"}
+    if set(payload) != allowed:
+        raise ApiError(422, "INVALID_REQUEST", "Daily login adjustment fields are invalid.")
+    request_id = _uuid_field(payload, "requestId")
+    expected_version = _integer(payload.get("expectedVersion"), "expectedVersion", minimum=0)
+    next_day = _integer(payload.get("nextDay"), "nextDay", minimum=1, maximum=7)
+    last_claim_day_key = payload.get("lastClaimDayKey")
+    if not isinstance(last_claim_day_key, str):
+        raise ApiError(422, "INVALID_REQUEST", "lastClaimDayKey must be a Korean date or empty.")
+    if last_claim_day_key:
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", last_claim_day_key):
+            raise ApiError(422, "INVALID_REQUEST", "lastClaimDayKey must use YYYY-MM-DD.")
+        try:
+            date.fromisoformat(last_claim_day_key)
+        except ValueError:
+            raise ApiError(422, "INVALID_REQUEST", "lastClaimDayKey is not a valid date.")
+        if last_claim_day_key > today:
+            raise ApiError(422, "INVALID_REQUEST", "lastClaimDayKey cannot be in the future.")
+    reason = _plain_text(payload.get("reason"), "reason", 500, required=True)
+    if len(reason) < 10:
+        raise ApiError(422, "INVALID_REQUEST", "reason must contain at least 10 characters.")
+    return {
+        "requestId": request_id,
+        "expectedVersion": expected_version,
+        "nextDay": next_day,
+        "lastClaimDayKey": last_claim_day_key,
         "reason": reason,
     }
 

@@ -129,6 +129,17 @@ public class PlayerDataCoordinator : MonoBehaviour
         return true;
     }
 
+    public static async Task RequestServerSnapshotSaveAsync(RemotePlayerSnapshotSaveTrigger trigger)
+    {
+        if (!RemoteEconomyCoordinator.IsDeferredSnapshotSaveEnabled)
+        {
+            return;
+        }
+
+        await RemoteEconomyCoordinator.GetOrCreate().RequestSaveAllAtTriggerAsync(trigger);
+        await PlayLoading.WaitUntilHiddenAsync();
+    }
+
     public static bool TryRequestExplicitServerSnapshotSave()
     {
         return TryRequestServerSnapshotSave(RemotePlayerSnapshotSaveTrigger.ExplicitlyConfigured);

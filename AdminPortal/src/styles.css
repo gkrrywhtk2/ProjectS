@@ -100,4 +100,17 @@ textarea { min-height: 92px; resize: vertical; }.field { margin-bottom: 17px; }
 fieldset { border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin: 8px 0 18px; } legend { color: var(--muted); font-size: 12px; padding: 0 7px; }
 .platform-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }.platform-card { background: #0c1119; border-radius: 9px; padding: 14px; }.platform-card label { display: block; color: var(--muted); font-size: 10px; margin-top: 10px; }.platform-card input { margin-top: 5px; }
 .notice { padding: 12px 14px; border: 1px solid var(--line); background: #111927; border-radius: 8px; margin-bottom: 16px; font-size: 13px; }.notice.success { border-color: #275e4c; color: var(--accent); }.danger-field { padding: 14px; border: 1px solid #77434a; background: #211217; border-radius: 9px; }.error-text { color: var(--danger) !important; }.empty-state { padding: 30px; text-align: center; color: var(--muted); }
+.daily-login-panel .section-header h2 { margin-bottom: 0; }
+.daily-login-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12px; }
+.daily-login-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; margin-top: 22px; }
+.daily-login-day { display: grid; gap: 5px; padding: 12px 8px; border: 1px solid var(--line); border-radius: 9px; text-align: center; font-size: 11px; color: var(--muted); }
+.daily-login-day strong { color: var(--text); }
+.daily-login-day.claimed { background: #1a2938; border-color: #435773; }
+.daily-login-day.available { background: rgba(97, 229, 179, .1); border-color: var(--accent); color: var(--accent); }
+.daily-login-help { margin: 13px 0 0; font-size: 12px; line-height: 1.5; }
+.daily-login-form { border-top: 1px solid var(--line); margin-top: 22px; padding-top: 20px; }
+.daily-login-form h3 { margin-bottom: 16px; }
+.daily-login-preview { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; font-size: 13px; }
+.daily-login-preview + .daily-login-help { margin-bottom: 18px; }
 @media (max-width: 900px) { .app-shell { grid-template-columns: 1fr; }.sidebar { position: static; height: auto; padding: 16px; }.brand { margin-bottom: 14px; }.environment-picker { max-width: 340px; margin: 0 0 10px; }.sidebar nav { display: flex; overflow-x: auto; }.account-card { display: none; }.page { width: min(100% - 30px, 1200px); padding-top: 28px; }.metric-grid, .detail-grid, .audit-diff, .platform-grid { grid-template-columns: 1fr; }.form-grid, .form-grid.compact { grid-template-columns: 1fr; }.current-strip { grid-template-columns: 1fr; } }
+@media (max-width: 650px) { .daily-login-days { grid-template-columns: repeat(4, minmax(0, 1fr)); } }

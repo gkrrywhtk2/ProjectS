@@ -32,24 +32,30 @@ dev 앱은 base application ID 뒤에 `.dev`, 표시 이름 뒤에 ` Dev`를 붙
 - `cloudformation/project-s-admin-edge.yml`: CloudFront용 global WAF rate limit. 반드시 `us-east-1` 배포
 - `cloudformation/project-s-admin-portal.yml`: 단일 ops 관리자 포털, 공용 Cognito User Pool/TOTP,
   환경 선택 API/Lambda, private S3, CloudFront OAC, 보안 헤더와 알람
-- `admin-api/src/`: PlayerState read-only projection, UserDirectory 목록, ServiceControl 변경,
-  audit/idempotency transaction
+- `admin-api/src/`: PlayerState 조회 projection, UserDirectory 목록, ServiceControl 변경,
+  admin 전용 일일 출석 상태 보정, audit/idempotency transaction
 - `scripts/backfill_user_directory.py`: 기존 state 행의 directory projection. 기본은 dry-run
 - `scripts/deploy_game_environment.sh`: 한 환경의 control-plane/게임 스택 배포, 최초 제어 행 초기화,
   API stage 게시. 기존 live 스택 갱신은 HARD_MAINTENANCE에서만 진행
 - `scripts/deploy_admin_portal.sh`: dev/live 둘 다 연결하는 공용 관리자 포털 배포
+- `scripts/deploy_dev_admin_portal.sh`: 기존 dev 전용 관리자 API·UI를 같은 dev 스택에 배포
 
 관리자 포털은 개발/라이브 탭으로 같은 화면을 두 환경에 연결한다. 데이터 API는
 `/v1/environments/{dev|live}/dashboard`, `service-control`, `users`,
 `users/{playerId}`, `users/{playerId}/runes`, `audit`와
-`PUT /v1/environments/{dev|live}/service-control`을 제공한다. 환경은 브라우저가 보내는 테이블
-이름이 아니라 서버의 고정 dev/live table mapping으로 선택한다. PlayerState IAM은 두 테이블 모두
-`GetItem`, `BatchGetItem`, `Query`만 허용하며 어떤 관리자 route도 유저 경제 데이터를 수정하지 않는다.
+`PUT /v1/environments/{dev|live}/service-control`,
+`PUT /v1/environments/{dev|live}/users/{playerId}/daily-login`을 제공한다. 환경은 브라우저가 보내는
+테이블 이름이 아니라 서버의 고정 dev/live table mapping으로 선택한다. 일일 출석 보정만
+PlayerState의 `daily-login` 행을 쓸 수 있으며, Wallet/Resource/Hero 경제 데이터는 관리자
+route에서 수정하지 않는다.
 
 operator는 OPEN, UPDATE_REQUIRED, SOFT_MAINTENANCE만 변경할 수 있다. 현재 상태가
 HARD_MAINTENANCE 또는 READ_ONLY라면 operator가 이를 해제할 수도 없고 admin이 처리해야 한다.
-모든 변경은 expectedVersion, requestId, 10자 이상 사유를 검증하고 ServiceControl, 감사 이벤트,
-멱등 ledger를 하나의 DynamoDB transaction으로 확정한다.
+모든 변경은 expectedVersion, requestId, 10자 이상 사유를 검증하고 상태 변경, 감사 이벤트,
+멱등 ledger를 하나의 DynamoDB transaction으로 확정한다. 일일 출석 보정은 `admin` 역할만
+실행하며, 다음 수령 일차(1~7)와 마지막 한국 날짜의 수령일만 받는다. 수령일은 오늘 이후로 설정할
+수 없다. 수정한 다음 수령 가능 보상은 유저가 게임에서 직접 수령하며, 관리자가 보상을 즉시 지급하지
+않는다. 게임의 `/economy`와 `/bootstrap`은 매번 출석 행을 읽으므로 별도 snapshot 보정은 필요 없다.
 
 로컬 전체 검증:
 
@@ -77,6 +83,17 @@ python3 Infrastructure/scripts/backfill_user_directory.py \
 기존 개발 전용 포털의 화면만 갱신할 때는 게임/Lambda/CloudFormation 리소스를 변경하지 않는
 스크립트를 사용한다. 개발 전용 스택의 테이블 매핑을 확인한 뒤 DEV 표시와 비활성 라이브 탭을
 배포한다.
+
+개발 전용 포털의 관리자 API와 화면을 함께 갱신할 때는 다음 명령을 사용한다. 기존 스택의
+dev 테이블 ARN과 AWS 계정을 확인하고, 같은 스택의 Lambda 코드·IAM·정적 화면을 갱신한다.
+
+```sh
+PROJECT_S_AWS_PROFILE=easy-calendar-dev \
+PROJECT_S_EXPECTED_ACCOUNT_ID=<12-digit-account-id> \
+bash Infrastructure/scripts/deploy_dev_admin_portal.sh
+```
+
+화면만 갱신할 때:
 
 ```sh
 PROJECT_S_AWS_PROFILE=easy-calendar-dev \

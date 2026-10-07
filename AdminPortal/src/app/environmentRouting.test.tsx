@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { adminApi } from "../api/queries";
 import { RuntimeConfigProvider, type RuntimeConfig } from "./runtimeConfig";
@@ -124,6 +124,10 @@ it("keeps the existing user detail URL working with a dev server badge", async (
         wallet: {}, resources: {}, heroes: {}, skills: {}, stages: {},
         activeStageRun: null, box: {}, runeSummary: {},
       },
+      dailyLogin: {
+        version: 0, nextDay: 1, lastClaimDayKey: "", serverDayKey: "2026-10-07",
+        claimable: true, updatedAt: null, hasRecord: false,
+      },
     });
   });
   vi.stubGlobal("fetch", fetchMock);
@@ -135,7 +139,63 @@ it("keeps the existing user detail URL working with a dev server badge", async (
   expect(await screen.findByRole("heading", { name: "Dev player" })).toBeInTheDocument();
   expect(screen.getAllByText("데이터 서버: 개발 서버 (DEV)")).toHaveLength(2);
   expect(screen.getByText("클라이언트 보고 환경").nextElementSibling).toHaveTextContent("live");
+  expect(screen.getByText("조회만 가능합니다. 출석 상태 수정은 admin 역할이 필요합니다.")).toBeInTheDocument();
   expect(fetchMock.mock.calls[0][0]).toContain(`/v1/users/${playerId}`);
+});
+
+it("lets an admin restore a player's claimable day with a reason", async () => {
+  const rescuePlayerId = "e09ad4e2-3d3d-4ee0-b86b-5d35395347d0";
+  sessionStorage.setItem("project-s-admin-session", JSON.stringify({
+    accessToken: "test-access-token", idToken: "test-id-token",
+    expiresAt: Math.floor(Date.now() / 1000) + 3600,
+    sub: "admin-one", email: "admin@example.com", groups: ["admin"], role: "admin",
+  }));
+  const base = {
+    version: 2, nextDay: 3, lastClaimDayKey: "2026-10-07", serverDayKey: "2026-10-07",
+    claimable: false, updatedAt: 1, hasRecord: true,
+  };
+  const fetchMock = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
+    if (init?.method === "PUT") return response({
+      dataEnvironment: "dev",
+      dailyLogin: { ...base, version: 3, nextDay: 2, lastClaimDayKey: "2026-10-06", claimable: true },
+      replayed: false,
+    });
+    if (String(_input).includes("/runes?")) return response({ dataEnvironment: "dev", items: [], nextCursor: null });
+    return response({
+      dataEnvironment: "dev",
+      player: {
+        playerId: rescuePlayerId, displayName: "Rescue player", accountStatus: "ACTIVE",
+        storageMode: "SERVER_ONLY_V1", newPlayerBaselineVersion: 1, createdAt: 1,
+        firstLogin: { platform: "iOS", at: 1 },
+        lastLogin: { platform: "iOS", clientVersion: "1.0.0", clientBuild: 1,
+          environment: "dev", deviceModel: "Unknown", region: "KR", at: 1 },
+      },
+      economy: { wallet: {}, resources: {}, heroes: {}, skills: {}, stages: {},
+        activeStageRun: null, box: {}, runeSummary: {} },
+      dailyLogin: base,
+    });
+  });
+  vi.stubGlobal("fetch", fetchMock);
+
+  render(<RuntimeConfigProvider value={config}>
+    <MemoryRouter initialEntries={[`/dev/users/${rescuePlayerId}`]}><App /></MemoryRouter>
+  </RuntimeConfigProvider>);
+
+  await screen.findByRole("heading", { name: "Rescue player" });
+  fireEvent.change(screen.getByLabelText("다음 수령 일차"), { target: { value: "2" } });
+  fireEvent.click(screen.getByRole("button", { name: "오늘 다시 수령 가능하게" }));
+  fireEvent.change(screen.getByLabelText("수정 사유 (10자 이상)"), {
+    target: { value: "Client bug prevented the player from claiming" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "출석 상태 적용" }));
+
+  await waitFor(() => expect(fetchMock.mock.calls.some(([, init]) => init?.method === "PUT")).toBe(true));
+  const [url, init] = fetchMock.mock.calls.find(([, request]) => request?.method === "PUT")!;
+  expect(String(url)).toContain(`/v1/environments/dev/users/${rescuePlayerId}/daily-login`);
+  expect(JSON.parse(String(init?.body))).toMatchObject({
+    expectedVersion: 2, nextDay: 2, lastClaimDayKey: "2026-10-06",
+    reason: "Client bug prevented the player from claiming",
+  });
 });
 
 it("identifies the live data server separately from the client's reported environment", async () => {
@@ -167,6 +227,10 @@ it("identifies the live data server separately from the client's reported enviro
       economy: {
         wallet: {}, resources: {}, heroes: {}, skills: {}, stages: {},
         activeStageRun: null, box: {}, runeSummary: {},
+      },
+      dailyLogin: {
+        version: 2, nextDay: 3, lastClaimDayKey: "2026-10-06", serverDayKey: "2026-10-07",
+        claimable: true, updatedAt: 1, hasRecord: true,
       },
     });
   });

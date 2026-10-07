@@ -83,8 +83,24 @@ class PlayerReaderTests(unittest.TestCase):
         resources = detail["economy"]["resources"]
         self.assertEqual(resources["energy"], 22)
         self.assertGreater(resources["nextEnergyRecoveryAt"], int(time.time()))
-        self.assertEqual(len(table.get_calls), 10)
+        self.assertEqual(len(table.get_calls), 11)
         self.assertIn({"pk": f"player#{PLAYER_ID}", "sk": "player-snapshot"}, table.get_calls)
+        self.assertIn({"pk": f"player#{PLAYER_ID}", "sk": "daily-login"}, table.get_calls)
+        self.assertEqual(detail["dailyLogin"]["nextDay"], 1)
+        self.assertTrue(detail["dailyLogin"]["claimable"])
+
+    def test_detail_includes_existing_daily_login_state(self):
+        rows = player_rows()
+        rows["daily-login"] = {
+            "pk": f"player#{PLAYER_ID}", "sk": "daily-login", "version": 4,
+            "nextDay": 5, "lastClaimDayKey": "2026-10-06", "updatedAt": 10,
+        }
+        detail = PlayerReader(FakeTable(rows), FakeTable()).get_player_detail(PLAYER_ID)
+        daily_login = detail["dailyLogin"]
+        self.assertEqual(daily_login["version"], 4)
+        self.assertEqual(daily_login["nextDay"], 5)
+        self.assertEqual(daily_login["lastClaimDayKey"], "2026-10-06")
+        self.assertTrue(daily_login["hasRecord"])
 
     def test_invalid_cursor_shape_is_rejected_before_query(self):
         import base64

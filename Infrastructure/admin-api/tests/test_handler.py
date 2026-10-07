@@ -42,6 +42,22 @@ class FakeAudit:
     pass
 
 
+class FakeDailyLogin:
+    def update(self, player_id, payload, actor):
+        return {
+            "dailyLogin": {
+                "version": payload["expectedVersion"] + 1,
+                "nextDay": payload["nextDay"],
+                "lastClaimDayKey": payload["lastClaimDayKey"],
+                "serverDayKey": "2026-10-07",
+                "claimable": True,
+                "updatedAt": 1,
+                "hasRecord": True,
+            },
+            "replayed": False,
+        }
+
+
 class FakeContext:
     aws_request_id = "correlation-one"
 
@@ -70,10 +86,12 @@ class HandlerTests(unittest.TestCase):
         handler._CONTEXT.service = FakeService()
         handler._CONTEXT.players = FakePlayers()
         handler._CONTEXT.audit = FakeAudit()
+        handler._CONTEXT.daily_login = FakeDailyLogin()
         live = handler.AppContext.__new__(handler.AppContext)
         live.service = FakeService()
         live.players = FakePlayers("live")
         live.audit = FakeAudit()
+        live.daily_login = FakeDailyLogin()
         handler._CONTEXTS = {"dev": handler._CONTEXT, "live": live}
 
     def tearDown(self):
@@ -108,6 +126,17 @@ class HandlerTests(unittest.TestCase):
     def test_unknown_environment_is_rejected(self):
         response = handler.lambda_handler(event("/v1/environments/staging/users"), FakeContext())
         self.assertEqual(response["statusCode"], 404)
+
+    def test_daily_login_update_routes_to_selected_environment(self):
+        player_id = "c392e8b7-c03e-4374-a0db-c383230e0e5a"
+        request = event(f"/v1/environments/live/users/{player_id}/daily-login")
+        request["requestContext"]["http"]["method"] = "PUT"
+        request["body"] = json.dumps({"expectedVersion": 1, "nextDay": 2, "lastClaimDayKey": "2026-10-06"})
+        response = handler.lambda_handler(request, FakeContext())
+        body = json.loads(response["body"])
+        self.assertEqual(response["statusCode"], 200)
+        self.assertEqual(body["dataEnvironment"], "live")
+        self.assertEqual(body["dailyLogin"]["nextDay"], 2)
 
     def test_context_maps_live_to_live_tables(self):
         class FakeDynamo:

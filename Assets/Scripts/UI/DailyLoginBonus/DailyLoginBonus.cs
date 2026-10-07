@@ -1,6 +1,7 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using DG.Tweening;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -8,6 +9,11 @@ using UnityEngine.UI;
 public class DailyLoginBonus : MonoBehaviour
 {
     const string LocalStateKey = "project_s.daily_login.v1";
+    static readonly Color ClaimedDividerColor = new Color32(0x82, 0x99, 0xB4, 0xFF);
+    static readonly Color UnclaimedDividerColor = new Color32(0x08, 0x6C, 0xF4, 0xFF);
+    static readonly Color ClaimedDayTextColor = new Color32(0x8D, 0xA2, 0xBB, 0xFF);
+    static readonly Color UnclaimedDayTextColor = new Color32(0xFF, 0xFF, 0xFF, 0xFF);
+    const float ClaimedCountAlpha = 130f / 255f;
 
     [Serializable]
     public struct DailyReward
@@ -34,7 +40,15 @@ public class DailyLoginBonus : MonoBehaviour
     [SerializeField] private ShopBoxManager shopBoxManager;
     [SerializeField] private ResultRewardGrantService localGrantService;
 
+    [Header("Open Animation")]
+    [SerializeField, Range(0.1f, 1f)] private float startScale = 0.88f;
+    [SerializeField, Range(1f, 1.3f)] private float overshootScale = 1.08f;
+    [SerializeField, Min(0.01f)] private float growDuration = 0.18f;
+    [SerializeField, Min(0.01f)] private float settleDuration = 0.12f;
+
     RemoteDailyLoginState state;
+    Sequence openSequence;
+    Vector3 originalScale;
     CancellationTokenSource lifetime;
     bool claimInProgress;
     bool refreshInProgress;
@@ -43,12 +57,14 @@ public class DailyLoginBonus : MonoBehaviour
 
     void Awake()
     {
+        originalScale = transform.localScale;
         BindButtons();
         CacheReferences();
     }
 
     void OnEnable()
     {
+        PlayOpenAnimation();
         lifetime = new CancellationTokenSource();
         CacheReferences();
         BackendSession.StateChanged += HandleSessionStateChanged;
@@ -57,10 +73,35 @@ public class DailyLoginBonus : MonoBehaviour
 
     void OnDisable()
     {
+        StopOpenAnimation();
         BackendSession.StateChanged -= HandleSessionStateChanged;
         lifetime?.Cancel();
         lifetime?.Dispose();
         lifetime = null;
+    }
+
+    void PlayOpenAnimation()
+    {
+        StopOpenAnimation();
+        transform.localScale = originalScale * startScale;
+        openSequence = DOTween.Sequence()
+            .SetUpdate(true)
+            .SetLink(gameObject, LinkBehaviour.KillOnDisable)
+            .Append(transform.DOScale(originalScale * overshootScale, growDuration)
+                .SetEase(Ease.OutCubic))
+            .Append(transform.DOScale(originalScale, settleDuration)
+                .SetEase(Ease.InOutSine));
+    }
+
+    void StopOpenAnimation()
+    {
+        if (openSequence != null && openSequence.IsActive())
+        {
+            openSequence.Kill();
+        }
+
+        openSequence = null;
+        transform.localScale = originalScale;
     }
 
     void Update()
@@ -314,14 +355,17 @@ public class DailyLoginBonus : MonoBehaviour
             if (dayLabel != null)
             {
                 dayLabel.text = $"DAY {day}";
+                dayLabel.color = claimed ? ClaimedDayTextColor : UnclaimedDayTextColor;
             }
             Color statusColor = claimed ? list.checkedColor : list.unCheckedColor;
             if (list.itemicon != null)
             {
                 if (reward.item != null)
                 {
-                    list.itemicon.sprite = reward.item.Icon;
+                    list.itemicon.sprite = reward.item.DailyBonusIcon;
                 }
+
+                list.itemicon.SetNativeSize();
 
                 Color iconColor = list.itemicon.color;
                 iconColor.a = claimed ? 0.7f : 1f;
@@ -330,6 +374,9 @@ public class DailyLoginBonus : MonoBehaviour
             if (list.text_num != null)
             {
                 list.text_num.text = CountText(reward);
+                Color countColor = list.text_num.color;
+                countColor.a = claimed ? ClaimedCountAlpha : 1f;
+                list.text_num.color = countColor;
             }
             if (list.icon_check != null)
             {
@@ -341,7 +388,7 @@ public class DailyLoginBonus : MonoBehaviour
             }
             if (list.dividerline != null)
             {
-                list.dividerline.color = statusColor;
+                list.dividerline.color = claimed ? ClaimedDividerColor : UnclaimedDividerColor;
             }
             if (list.focus != null)
             {
@@ -355,9 +402,14 @@ public class DailyLoginBonus : MonoBehaviour
         }
 
         bool seventhClaimed = completedCycle;
+        TMP_Text seventhDayLabel = lastDayBonus_Root?.Find("Text_Day")?.GetComponent<TMP_Text>();
+        if (seventhDayLabel != null)
+        {
+            seventhDayLabel.color = seventhClaimed ? ClaimedDayTextColor : UnclaimedDayTextColor;
+        }
         if (lastDayBonus_Icon != null && rewards[6].item != null)
         {
-            lastDayBonus_Icon.sprite = rewards[6].item.Icon;
+            lastDayBonus_Icon.sprite = rewards[6].item.DailyBonusIcon;
             Color iconColor = lastDayBonus_Icon.color;
             iconColor.a = seventhClaimed ? 0.7f : 1f;
             lastDayBonus_Icon.color = iconColor;
@@ -365,6 +417,9 @@ public class DailyLoginBonus : MonoBehaviour
         if (lastDayBonus_count != null)
         {
             lastDayBonus_count.text = CountText(rewards[6]);
+            Color countColor = lastDayBonus_count.color;
+            countColor.a = seventhClaimed ? ClaimedCountAlpha : 1f;
+            lastDayBonus_count.color = countColor;
         }
         if (lastDayBonus_CheckIcon != null)
         {

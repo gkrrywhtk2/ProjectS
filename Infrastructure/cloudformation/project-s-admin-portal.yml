@@ -332,6 +332,15 @@ Resources:
                 Resource:
                   - !Ref DevPlayerStateTableArn
                   - !Ref LivePlayerStateTableArn
+              - Sid: WritePlayerStateForDailyLoginRoute
+                Effect: Allow
+                Action:
+                  - dynamodb:PutItem
+                  - dynamodb:ConditionCheckItem
+                  - dynamodb:TransactWriteItems
+                Resource:
+                  - !Ref DevPlayerStateTableArn
+                  - !Ref LivePlayerStateTableArn
               - Sid: ReadUserDirectoryByEnvironment
                 Effect: Allow
                 Action:

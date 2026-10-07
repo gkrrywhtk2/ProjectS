@@ -6,6 +6,7 @@ import uuid
 
 from audit import AuditReader
 from authz import actor_from_event, actor_permissions
+from daily_login import DailyLoginService
 from player_reader import PlayerReader
 from service_control import ServiceControlService
 from validation import (
@@ -22,6 +23,7 @@ LOGGER = logging.getLogger()
 LOGGER.setLevel(logging.INFO)
 USER_DETAIL_PATH = re.compile(r"^/v1/users/([^/]+)$")
 USER_RUNES_PATH = re.compile(r"^/v1/users/([^/]+)/runes$")
+USER_DAILY_LOGIN_PATH = re.compile(r"^/v1/users/([^/]+)/daily-login$")
 ENVIRONMENT_PATH = re.compile(r"^/v1/environments/(dev|live)(?P<path>/.*)?$")
 _CONTEXT = None
 _CONTEXTS = {}
@@ -30,6 +32,7 @@ _CONTEXTS = {}
 class AppContext:
     def __init__(self, player_table, directory_table, service_table, audit_table, dynamodb_client):
         self.players = PlayerReader(player_table, directory_table)
+        self.daily_login = DailyLoginService(player_table, audit_table, dynamodb_client)
         self.service = ServiceControlService(service_table, audit_table, dynamodb_client)
         self.audit = AuditReader(audit_table)
 
@@ -87,6 +90,12 @@ def lambda_handler(event, context):
                 query.get("cursor"),
             )
             return _response(200, {**runes, "dataEnvironment": environment}, correlation_id)
+
+        daily_login_match = USER_DAILY_LOGIN_PATH.fullmatch(path)
+        if method == "PUT" and daily_login_match:
+            player_id = validate_player_id(daily_login_match.group(1))
+            result = app.daily_login.update(player_id, json_body(event), actor)
+            return _response(200, {**result, "dataEnvironment": environment}, correlation_id)
 
         user_match = USER_DETAIL_PATH.fullmatch(path)
         if method == "GET" and user_match:

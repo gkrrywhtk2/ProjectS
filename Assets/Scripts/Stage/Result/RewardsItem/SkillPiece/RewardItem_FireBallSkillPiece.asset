@@ -29,4 +29,6 @@ MonoBehaviour:
   light: {r: 0.8627451, g: 0.9647059, b: 0.99215686, a: 1}
   border: {r: 0.7372549, g: 0.5764706, b: 1, a: 1}
   icon: {fileID: 21300000, guid: 8d83580762155464299ab879ee497f35, type: 3}
+  popupIconSize: {x: 164, y: 164}
+  popupIconPosition: {x: 0, y: 4.4}
   skillDefinition: {fileID: 11400000, guid: e3f7aab7c62d4c2a8c09552d995fbf31, type: 2}

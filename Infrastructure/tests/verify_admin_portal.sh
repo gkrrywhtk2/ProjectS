@@ -15,10 +15,12 @@ ruby -e 'require "yaml"; ARGV.each { |file| YAML.load_file(file); puts "parsed #
     "$task_infrastructure_dir/cloudformation/project-s-admin-control-plane.yml" \
     "$task_infrastructure_dir/cloudformation/project-s-admin-edge.yml" \
     "$task_infrastructure_dir/cloudformation/project-s-admin-portal.yml" \
+    "$task_infrastructure_dir/cloudformation/project-s-dev-admin-portal.yml" \
     "$task_infrastructure_dir/cloudformation/project-s-dev-guest-crud.yml"
 
 bash -n "$task_infrastructure_dir/scripts/package_admin_api.sh"
 bash -n "$task_infrastructure_dir/scripts/deploy_admin_portal.sh"
+bash -n "$task_infrastructure_dir/scripts/deploy_dev_admin_portal.sh"
 bash "$task_infrastructure_dir/scripts/package_admin_api.sh"
 
 (

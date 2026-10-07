@@ -74,8 +74,25 @@ export const ServiceControlResponseSchema = z.object({
   replayed: z.boolean().optional(),
 });
 
+export const DailyLoginSchema = z.object({
+  version: z.number().int().nonnegative(),
+  nextDay: z.number().int().min(1).max(7),
+  lastClaimDayKey: z.string(),
+  serverDayKey: z.string(),
+  claimable: z.boolean(),
+  updatedAt: z.number().int().nullable(),
+  hasRecord: z.boolean(),
+});
+
+export const DailyLoginAdjustmentResponseSchema = z.object({
+  dataEnvironment: DataEnvironmentSchema,
+  dailyLogin: DailyLoginSchema,
+  replayed: z.boolean(),
+});
+
 export const PlayerDetailSchema = z.object({
   dataEnvironment: DataEnvironmentSchema,
+  dailyLogin: DailyLoginSchema,
   player: z.object({
     playerId: z.string().uuid(),
     displayName: z.string(),
@@ -135,6 +152,7 @@ export const AuditPageSchema = z.object({
 });
 
 export type ServiceControl = z.infer<typeof ServiceControlSchema>;
+export type DailyLogin = z.infer<typeof DailyLoginSchema>;
 export type Permissions = z.infer<typeof PermissionsSchema>;
 export type PlayerListItem = z.infer<typeof PlayerListItemSchema>;
 export type PlayerDetail = z.infer<typeof PlayerDetailSchema>;

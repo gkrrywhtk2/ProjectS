@@ -6,6 +6,7 @@ import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 ADMIN_TEMPLATE = ROOT / "Infrastructure/cloudformation/project-s-admin-portal.yml"
+DEV_ADMIN_TEMPLATE = ROOT / "Infrastructure/cloudformation/project-s-dev-admin-portal.yml"
 GAME_TEMPLATE = ROOT / "Infrastructure/cloudformation/project-s-dev-guest-crud.yml"
 
 
@@ -13,7 +14,7 @@ class AdminInfrastructureTests(unittest.TestCase):
     def test_admin_player_state_statement_is_read_only(self):
         template = ADMIN_TEMPLATE.read_text(encoding="utf-8")
         start = template.index("- Sid: ReadPlayerStateByEnvironment")
-        end = template.index("- Sid: ReadUserDirectoryByEnvironment", start)
+        end = template.index("- Sid: WritePlayerStateForDailyLoginRoute", start)
         statement = template[start:end]
         self.assertIn("dynamodb:GetItem", statement)
         self.assertIn("dynamodb:BatchGetItem", statement)
@@ -22,6 +23,28 @@ class AdminInfrastructureTests(unittest.TestCase):
         self.assertIn("!Ref LivePlayerStateTableArn", statement)
         for forbidden in ("PutItem", "UpdateItem", "DeleteItem", "TransactWriteItems"):
             self.assertNotIn(forbidden, statement)
+
+    def test_admin_daily_login_write_statement_has_no_delete_or_generic_update(self):
+        template = ADMIN_TEMPLATE.read_text(encoding="utf-8")
+        start = template.index("- Sid: WritePlayerStateForDailyLoginRoute")
+        end = template.index("- Sid: ReadUserDirectoryByEnvironment", start)
+        statement = template[start:end]
+        for action in ("dynamodb:PutItem", "dynamodb:ConditionCheckItem", "dynamodb:TransactWriteItems"):
+            self.assertIn(action, statement)
+        self.assertNotIn("dynamodb:DeleteItem", statement)
+        self.assertNotIn("dynamodb:UpdateItem", statement)
+        self.assertIn("!Ref DevPlayerStateTableArn", statement)
+        self.assertIn("!Ref LivePlayerStateTableArn", statement)
+
+        dev_template = DEV_ADMIN_TEMPLATE.read_text(encoding="utf-8")
+        dev_start = dev_template.index("- Sid: WritePlayerStateForDailyLoginRoute")
+        dev_end = dev_template.index("- Sid: ReadUserDirectoryOnly", dev_start)
+        dev_statement = dev_template[dev_start:dev_end]
+        for action in ("dynamodb:PutItem", "dynamodb:ConditionCheckItem", "dynamodb:TransactWriteItems"):
+            self.assertIn(action, dev_statement)
+        self.assertIn("Resource: !Ref PlayerStateTableArn", dev_statement)
+        self.assertNotIn("dynamodb:DeleteItem", dev_statement)
+        self.assertNotIn("dynamodb:UpdateItem", dev_statement)
 
     def test_game_service_control_statement_is_get_only(self):
         template = GAME_TEMPLATE.read_text(encoding="utf-8")

@@ -47,6 +47,7 @@ public class ShopBoxManager : MonoBehaviour
     private GameObject currentTapitnow;
     private readonly List<RewardItemStack> pendingRewards = new();
     private readonly List<ItemFrameData> spawnedRewardFrames = new();
+    private bool purchaseInProgress;
 
     private void Awake()
     {
@@ -152,12 +153,17 @@ public class ShopBoxManager : MonoBehaviour
         ShowPendingRewards();
     }
 
-    private void OpenBox(
+    private async void OpenBox(
         ShopBoxData boxData,
         RawImage targetBoxAnim,
         VideoPlayer targetVideoPlayer,
         GameObject targetTapitnow)
     {
+        if (purchaseInProgress)
+        {
+            return;
+        }
+
         if (boxData == null)
         {
             Debug.LogWarning("[ShopBoxManager] ShopBoxData reference is missing.", this);
@@ -203,8 +209,23 @@ public class ShopBoxManager : MonoBehaviour
         pendingRewards.AddRange(rewards);
         ClearSpawnedRewardFrames();
         RefreshShopBoxButtons();
-        PlayerDataCoordinator.TryRequestServerSnapshotSave(RemotePlayerSnapshotSaveTrigger.ItemPurchased);
-        PlayBoxAnimation(boxData.Grade, targetBoxAnim, targetVideoPlayer, targetTapitnow);
+
+        purchaseInProgress = true;
+        try
+        {
+            await PlayerDataCoordinator.RequestServerSnapshotSaveAsync(RemotePlayerSnapshotSaveTrigger.ItemPurchased);
+            if (this != null)
+            {
+                PlayBoxAnimation(boxData.Grade, targetBoxAnim, targetVideoPlayer, targetTapitnow);
+            }
+        }
+        finally
+        {
+            if (this != null)
+            {
+                purchaseInProgress = false;
+            }
+        }
     }
 
     public void RefreshShopBoxButtons()
@@ -617,16 +638,7 @@ public class ShopBoxManager : MonoBehaviour
 
     private void ClearSpawnedRewardFrames()
     {
-        for (int i = spawnedRewardFrames.Count - 1; i >= 0; i--)
-        {
-            ItemFrameData frame = spawnedRewardFrames[i];
-            if (frame != null)
-            {
-                Destroy(frame.gameObject);
-            }
-        }
-
-        spawnedRewardFrames.Clear();
+        ItemFrameData.ClearDisplayedFrames(GetItemFrameRoot(), spawnedRewardFrames);
     }
 
     private IEnumerator HideTapItNowAfterFrames(int frameCount)

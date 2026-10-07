@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -19,6 +20,38 @@ public class ItemFrameData : MonoBehaviour
     public void SetItemRewardPopup(ItemReward_Popup popup)
     {
         itemRewardPopup = popup;
+    }
+
+    public static void ClearDisplayedFrames(Transform root, List<ItemFrameData> trackedFrames)
+    {
+        HashSet<ItemFrameData> framesToRemove = new HashSet<ItemFrameData>(trackedFrames);
+
+        // Runtime clones can outlive a script reload, which resets the tracking list.
+        if (root != null)
+        {
+            for (int i = root.childCount - 1; i >= 0; i--)
+            {
+                Transform child = root.GetChild(i);
+                ItemFrameData frame = child.GetComponent<ItemFrameData>();
+                if (frame != null && (child.gameObject.activeSelf || child.name.EndsWith("(Clone)")))
+                {
+                    framesToRemove.Add(frame);
+                }
+            }
+        }
+
+        foreach (ItemFrameData frame in framesToRemove)
+        {
+            if (frame == null)
+            {
+                continue;
+            }
+
+            frame.gameObject.SetActive(false);
+            Destroy(frame.gameObject);
+        }
+
+        trackedFrames.Clear();
     }
 
     public void Bind(RewardItemStack reward)
@@ -93,6 +126,13 @@ public class ItemFrameData : MonoBehaviour
         ApplyColor(bg, rewardItem.Bg);
         ApplyColor(_light, rewardItem.Light);
         ApplyColor(border, rewardItem.Border);
+
+        if (itemIcon != null)
+        {
+            RectTransform iconTransform = itemIcon.rectTransform;
+            iconTransform.sizeDelta = rewardItem.PopupIconSize;
+            iconTransform.anchoredPosition = rewardItem.PopupIconPosition;
+        }
 
         if (rewardItem.ItemType == RewardItemType.SkillPiece && rewardItem.SkillDefinition != null)
         {

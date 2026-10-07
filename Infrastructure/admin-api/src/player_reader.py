@@ -1,5 +1,6 @@
 import time
 
+from daily_login import daily_login_projection
 from validation import ApiError, decode_cursor, encode_cursor, json_compatible
 
 
@@ -56,7 +57,7 @@ class PlayerReader:
 
     def get_player_detail(self, player_id):
         rows = {}
-        for sort_key in sorted(REQUIRED_AGGREGATES | {"stage-run"}):
+        for sort_key in sorted(REQUIRED_AGGREGATES | {"stage-run", "daily-login"}):
             item = self.player_table.get_item(
                 Key={"pk": f"player#{player_id}", "sk": sort_key},
                 ConsistentRead=True,
@@ -119,6 +120,7 @@ class PlayerReader:
                     "version", "level", "selectedSkinId", "skins", "createdAt", "updatedAt")),
                 "runeSummary": _rune_summary(rows["rune-state"]),
             },
+            "dailyLogin": daily_login_projection(rows.get("daily-login"), now),
         }
 
     def list_runes(self, player_id, limit, cursor=None):

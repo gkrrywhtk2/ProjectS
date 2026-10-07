@@ -11,6 +11,14 @@
 - MVP: 첫 배포에 포함해야 하는 범위다.
 - 후속 단계: MVP에 넣지 않는다.
 
+### 2026-10-07 후속 구현 승인
+
+이 문서의 읽기 전용 PlayerState 규칙은 최초 MVP 범위에 대한 것이다. 이후 유저 요청으로
+`admin` 역할의 일일 출석 상태 보정 기능을 추가했다. `daily-login` 행의 `nextDay`와
+`lastClaimDayKey`만 서버에서 검증해 조건부 트랜잭션으로 변경하고, 관리자 감사 로그와 멱등
+기록을 같은 트랜잭션에 남긴다. 아래의 PlayerState 쓰기 금지 문구는 이 명령에 한해 예외다.
+Wallet/Resource/Hero 보상 지급과 임의 PlayerState 편집은 여전히 범위 밖이다.
+
 현재 게임 백엔드는 Cognito Identity Pool의 익명 guest 자격 증명과 AWS IAM 서명을 사용한다. 관리자 포털은 이 인증 체계, API Gateway, Lambda 경로를 재사용하지 않는다. 관리자 포털은 별도 웹사이트, 별도 Cognito User Pool 로그인, 별도 Admin API를 사용한다.
 
 ## 1. 목표와 비목표

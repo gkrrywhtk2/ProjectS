@@ -186,7 +186,12 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
 
     public void RequestSaveAllAtTrigger(RemotePlayerSnapshotSaveTrigger trigger)
     {
-        _ = SaveAllAtTriggerWithLoggingAsync(trigger);
+        _ = RequestSaveAllAtTriggerAsync(trigger);
+    }
+
+    public Task RequestSaveAllAtTriggerAsync(RemotePlayerSnapshotSaveTrigger trigger)
+    {
+        return SaveAllAtTriggerWithLoggingAsync(trigger);
     }
 
     async Task SaveAllAtTriggerWithLoggingAsync(RemotePlayerSnapshotSaveTrigger trigger)

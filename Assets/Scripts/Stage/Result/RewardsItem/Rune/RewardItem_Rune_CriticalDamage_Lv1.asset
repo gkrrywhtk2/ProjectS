@@ -29,5 +29,7 @@ MonoBehaviour:
   light: {r: 0.8627451, g: 0.9647059, b: 0.99215686, a: 1}
   border: {r: 0.7372549, g: 0.5764706, b: 1, a: 1}
   icon: {fileID: 0}
+  popupIconSize: {x: 164, y: 164}
+  popupIconPosition: {x: 0, y: 4.4}
   skillDefinition: {fileID: 0}
   runeData: {fileID: 11400000, guid: 061d0b50a03b4e308aaabfe9731a57c7, type: 2}
