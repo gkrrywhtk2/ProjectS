@@ -47,6 +47,66 @@ MonoBehaviour:
     m_Key: toast.daily_login_claim_failed
     m_Metadata:
       m_Items: []
+  - m_Id: 66000000000009
+    m_Key: mail.claim
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000010
+    m_Key: mail.claim_all
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000011
+    m_Key: mail.claimed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000012
+    m_Key: mail.days_left
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000013
+    m_Key: mail.hours_left
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000014
+    m_Key: mail.empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000015
+    m_Key: mail.loading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000016
+    m_Key: mail.load_failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000017
+    m_Key: mail.close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000018
+    m_Key: mail.claim_failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000019
+    m_Key: mail.online_required
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000020
+    m_Key: mail.update_required
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000021
+    m_Key: mail.reward_received
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000022
+    m_Key: mail.delete_failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000023
+    m_Key: mail.hours_minutes_left
+    m_Metadata:
+      m_Items: []
   - m_Id: 66000000400001
     m_Key: box_skin.4000.name
     m_Metadata:

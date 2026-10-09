@@ -20,6 +20,10 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
     RemotePlayerSnapshotSaveRequest pendingSnapshotSaveRequest;
     string pendingDailyLoginRequestId;
     int pendingDailyLoginSnapshotVersion;
+    string pendingMailId;
+    string pendingMailRequestId;
+    int pendingMailSnapshotVersion;
+    readonly SemaphoreSlim mailClaimGate = new(1, 1);
     readonly SemaphoreSlim snapshotSaveGate = new(1, 1);
     Task<RemoteEconomySyncResult> initializationTask;
     Task foregroundSynchronizationTask;
@@ -182,6 +186,108 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
         pendingDailyLoginRequestId = null;
         initialized = true;
         return response;
+    }
+
+    public async Task<RemoteMailListResponse> LoadMailAsync(CancellationToken cancellationToken = default)
+    {
+        if (!IsDeferredSnapshotSaveEnabled)
+        {
+            throw new InvalidOperationException("Mailbox requires a ready backend session.");
+        }
+        if (pendingMailRequestId != null)
+        {
+            // A previous HTTP response or local projection may have failed
+            // after the server committed the grant. Settle that receipt first.
+            await ClaimMailAsync(pendingMailId, cancellationToken);
+        }
+        settings ??= ProjectSBackendSettings.LoadFromResources();
+        snapshotStore ??= new RemotePlayerDataStore(settings);
+        return await snapshotStore.LoadMailAsync(cancellationToken);
+    }
+
+    public async Task<RemoteMailClaimResponse> ClaimMailAsync(
+        string mailId, CancellationToken cancellationToken = default)
+    {
+        if (!IsDeferredSnapshotSaveEnabled)
+        {
+            throw new InvalidOperationException("Mailbox requires a ready backend session.");
+        }
+        await mailClaimGate.WaitAsync(cancellationToken);
+        try
+        {
+            if (pendingMailRequestId != null && !string.Equals(pendingMailId, mailId, StringComparison.Ordinal))
+            {
+                throw new InvalidOperationException("Retry the pending mail claim before claiming another mail.");
+            }
+            if (pendingMailRequestId == null)
+            {
+                RemotePlayerSnapshotSaveResponse saved = await SaveAllAtTriggerAsync(
+                    RemotePlayerSnapshotSaveTrigger.ExplicitlyConfigured, cancellationToken);
+                pendingMailSnapshotVersion = saved.snapshotVersion;
+                pendingMailId = mailId;
+                pendingMailRequestId = Guid.NewGuid().ToString("N");
+            }
+            settings ??= ProjectSBackendSettings.LoadFromResources();
+            snapshotStore ??= new RemotePlayerDataStore(settings);
+            RemoteMailClaimResponse response;
+            try
+            {
+                response = await snapshotStore.ClaimMailAsync(
+                    mailId, pendingMailSnapshotVersion, pendingMailRequestId, cancellationToken);
+            }
+            catch (RemotePlayerApiException exception) when (
+                string.Equals(exception.ErrorCode, "STATE_REVISION_CONFLICT", StringComparison.Ordinal)
+                || string.Equals(exception.ErrorCode, "MAIL_EXPIRED", StringComparison.Ordinal)
+                || string.Equals(exception.ErrorCode, "MAIL_CANCELLED", StringComparison.Ordinal)
+                || string.Equals(exception.ErrorCode, "MAIL_NOT_FOUND", StringComparison.Ordinal)
+                || string.Equals(exception.ErrorCode, "MAIL_REWARD_FULL", StringComparison.Ordinal)
+                || string.Equals(exception.ErrorCode, "INVENTORY_FULL", StringComparison.Ordinal)
+                || string.Equals(exception.ErrorCode, "RUNE_STATE_REQUIRED", StringComparison.Ordinal)
+                || string.Equals(exception.ErrorCode, "MAIL_ITEM_UNSUPPORTED", StringComparison.Ordinal)
+                || string.Equals(exception.ErrorCode, "MAIL_REWARD_INVALID", StringComparison.Ordinal)
+                || string.Equals(exception.ErrorCode, "REWARD_OVERFLOW", StringComparison.Ordinal)
+                || string.Equals(exception.ErrorCode, "SNAPSHOT_TOO_LARGE", StringComparison.Ordinal))
+            {
+                pendingMailId = null;
+                pendingMailRequestId = null;
+                throw;
+            }
+            if (response?.snapshot == null)
+            {
+                throw new InvalidOperationException("The mail claim response is incomplete.");
+            }
+            syncService ??= new RemoteEconomySyncService(settings);
+            syncService.AdoptServerBootstrapSnapshot(response.snapshot);
+            await ApplySnapshotAndPersistAsync(response.snapshot, cancellationToken);
+            pendingMailId = null;
+            pendingMailRequestId = null;
+            initialized = true;
+            return response;
+        }
+        finally
+        {
+            mailClaimGate.Release();
+        }
+    }
+
+    public async Task<RemoteMailDismissResponse> DismissClaimedMailAsync(
+        string[] mailIds, CancellationToken cancellationToken = default)
+    {
+        if (!IsDeferredSnapshotSaveEnabled)
+        {
+            throw new InvalidOperationException("Mailbox requires a ready backend session.");
+        }
+        await mailClaimGate.WaitAsync(cancellationToken);
+        try
+        {
+            settings ??= ProjectSBackendSettings.LoadFromResources();
+            snapshotStore ??= new RemotePlayerDataStore(settings);
+            return await snapshotStore.DismissClaimedMailAsync(mailIds, cancellationToken);
+        }
+        finally
+        {
+            mailClaimGate.Release();
+        }
     }
 
     public void RequestSaveAllAtTrigger(RemotePlayerSnapshotSaveTrigger trigger)

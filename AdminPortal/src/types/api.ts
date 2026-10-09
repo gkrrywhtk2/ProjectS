@@ -44,6 +44,7 @@ export const PermissionsSchema = z.object({
 export const PlayerListItemSchema = z.object({
   playerId: z.string().uuid(),
   displayName: z.string(),
+  languageCode: z.enum(["en", "ko", "ja"]).nullish(),
   accountStatus: z.string(),
   storageMode: z.string().nullish(),
   createdAt: z.number().int().nullish(),
@@ -96,6 +97,7 @@ export const PlayerDetailSchema = z.object({
   player: z.object({
     playerId: z.string().uuid(),
     displayName: z.string(),
+    languageCode: z.enum(["en", "ko", "ja"]).nullish(),
     accountStatus: z.string(),
     storageMode: z.string().nullish(),
     newPlayerBaselineVersion: z.number().int(),
@@ -150,6 +152,33 @@ export const AuditPageSchema = z.object({
   })),
   nextCursor: z.string().nullable(),
 });
+
+export const LocalizedMailTextSchema = z.object({ ko: z.string(), en: z.string(), ja: z.string() });
+export const MailCatalogSchema = z.object({
+  items: z.array(z.object({ itemId: z.string(), itemType: z.string(), maxQuantity: z.number().int() })),
+});
+export const SentMailSchema = z.object({
+  mailId: z.string(), scope: z.enum(["ALL", "PLAYER"]), playerId: z.string(),
+  itemId: z.string(), quantity: z.number().int().positive(),
+  title: LocalizedMailTextSchema, body: LocalizedMailTextSchema,
+  sentAt: z.number().int(), expiresAt: z.number().int(),
+  claimedAt: z.number().int().nullable().optional(),
+  cancelledAt: z.number().int().nullable().optional(),
+});
+export const SentMailPageSchema = z.object({
+  dataEnvironment: DataEnvironmentSchema,
+  items: z.array(SentMailSchema), nextCursor: z.string().nullable(),
+});
+export const SendMailResponseSchema = z.object({
+  dataEnvironment: DataEnvironmentSchema,
+  mail: SentMailSchema, replayed: z.boolean(),
+});
+export const CancelMailResponseSchema = z.object({
+  dataEnvironment: DataEnvironmentSchema,
+  mailId: z.string(), cancelledAt: z.number().int(), replayed: z.boolean(),
+});
+
+export type SentMail = z.infer<typeof SentMailSchema>;
 
 export type ServiceControl = z.infer<typeof ServiceControlSchema>;
 export type DailyLogin = z.infer<typeof DailyLoginSchema>;

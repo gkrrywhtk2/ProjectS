@@ -7,6 +7,7 @@ import uuid
 from audit import AuditReader
 from authz import actor_from_event, actor_permissions
 from daily_login import DailyLoginService
+from mail import MailAdminService
 from player_reader import PlayerReader
 from service_control import ServiceControlService
 from validation import (
@@ -24,6 +25,7 @@ LOGGER.setLevel(logging.INFO)
 USER_DETAIL_PATH = re.compile(r"^/v1/users/([^/]+)$")
 USER_RUNES_PATH = re.compile(r"^/v1/users/([^/]+)/runes$")
 USER_DAILY_LOGIN_PATH = re.compile(r"^/v1/users/([^/]+)/daily-login$")
+MAIL_CANCEL_PATH = re.compile(r"^/v1/mails/([^/]+)/cancel$")
 ENVIRONMENT_PATH = re.compile(r"^/v1/environments/(dev|live)(?P<path>/.*)?$")
 _CONTEXT = None
 _CONTEXTS = {}
@@ -33,6 +35,7 @@ class AppContext:
     def __init__(self, player_table, directory_table, service_table, audit_table, dynamodb_client):
         self.players = PlayerReader(player_table, directory_table)
         self.daily_login = DailyLoginService(player_table, audit_table, dynamodb_client)
+        self.mail = MailAdminService(player_table, audit_table, dynamodb_client)
         self.service = ServiceControlService(service_table, audit_table, dynamodb_client)
         self.audit = AuditReader(audit_table)
 
@@ -81,6 +84,24 @@ def lambda_handler(event, context):
                 query.get("cursor"),
             )
             return _response(200, {**users, "dataEnvironment": environment}, correlation_id)
+
+        if method == "GET" and path == "/v1/mails/catalog":
+            return _response(200, app.mail.catalog(), correlation_id)
+
+        if method == "GET" and path == "/v1/mails":
+            return _response(200, {**app.mail.list_sent(
+                parse_limit(query), query.get("cursor")),
+                "dataEnvironment": environment}, correlation_id)
+
+        if method == "POST" and path == "/v1/mails":
+            result = app.mail.send(json_body(event), actor)
+            return _response(201 if not result["replayed"] else 200,
+                             {**result, "dataEnvironment": environment}, correlation_id)
+
+        cancel_match = MAIL_CANCEL_PATH.fullmatch(path)
+        if method == "POST" and cancel_match:
+            result = app.mail.cancel(cancel_match.group(1), json_body(event), actor)
+            return _response(200, {**result, "dataEnvironment": environment}, correlation_id)
 
         rune_match = USER_RUNES_PATH.fullmatch(path)
         if method == "GET" and rune_match:

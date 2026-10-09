@@ -77,6 +77,7 @@ public sealed class RemotePlayerState
 public sealed class RemotePlayerProfile
 {
     public string displayName;
+    public string languageCode;
     public string equippedProfileIconId;
     public bool tutorialComplete;
     public int level = 1;

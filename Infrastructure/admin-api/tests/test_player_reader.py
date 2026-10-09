@@ -33,7 +33,8 @@ def player_rows():
     return {
         "state": {
             **raw, "sk": "state", "playerId": PLAYER_ID,
-            "profile": {"displayName": "Player"}, "storageMode": "SERVER_ONLY_V1",
+            "profile": {"displayName": "Player", "languageCode": "ja"},
+            "storageMode": "SERVER_ONLY_V1",
             "newPlayerBaselineVersion": 1, "createdAt": 1,
             "firstLoginPlatform": "iOS", "firstLoginAt": 2,
             "lastLoginPlatform": "Android", "lastLoginAt": 3,
@@ -73,6 +74,7 @@ class PlayerReaderTests(unittest.TestCase):
         self.assertEqual(detail["player"]["lastLogin"]["deviceModel"], "iPhone17,1")
         self.assertEqual(detail["player"]["lastLogin"]["region"], "KR")
         self.assertEqual(detail["player"]["lastLogin"]["environment"], "dev")
+        self.assertEqual(detail["player"]["languageCode"], "ja")
 
     def test_resource_projection_materializes_energy_without_writes(self):
         rows = player_rows()
@@ -115,6 +117,7 @@ class PlayerReaderTests(unittest.TestCase):
                 "Items": [{
                     "playerId": PLAYER_ID,
                     "displayName": "Player",
+                    "languageCode": "ja",
                     "accountStatus": "ACTIVE",
                     "recentPartition": "PLAYER",
                     "recentSort": "0003#player",
@@ -124,6 +127,7 @@ class PlayerReaderTests(unittest.TestCase):
         result = PlayerReader(FakeTable(), directory).list_users(25)
         self.assertEqual(result["indexedPlayerCount"], 9)
         self.assertNotIn("recentSort", result["items"][0])
+        self.assertEqual(result["items"][0]["languageCode"], "ja")
 
 
 if __name__ == "__main__":

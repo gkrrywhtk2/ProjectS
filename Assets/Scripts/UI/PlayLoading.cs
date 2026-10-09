@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine;
 
@@ -81,13 +82,15 @@ public class PlayLoading : MonoBehaviour
         return new BackendRequestScope(loading);
     }
 
-    public static async Task WaitUntilHiddenAsync()
+    public static async Task WaitUntilHiddenAsync(CancellationToken cancellationToken = default)
     {
         PlayLoading loading = FindExistingInstance();
         while (loading != null && loading.gameObject.activeInHierarchy)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             await Task.Yield();
         }
+        cancellationToken.ThrowIfCancellationRequested();
     }
 
     public static bool RegisterRequiredFlag(string flagId)

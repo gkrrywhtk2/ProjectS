@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f9f9e69ae614db8b7b2ae09e84b70fb, type: 3}
+  m_Name: MailRewardCatalog
+  m_EditorClassIdentifier: 
+  items:
+  - {fileID: 11400000, guid: b1f3f2a3f2f544b3a6c3f2f2b8e6b1a4, type: 2}
+  - {fileID: 11400000, guid: ab2b030d571b43ee8167e6269ef0486a, type: 2}
+  - {fileID: 11400000, guid: e40deab775c648e89e1aaa801dc0b03c, type: 2}
+  - {fileID: 11400000, guid: 7dedad5230044887910427cc1a40f7cf, type: 2}
+  - {fileID: 11400000, guid: d268708b0e9b454da98be67a4607a83e, type: 2}
+  - {fileID: 11400000, guid: 0fd9feefd9664eb4bbed208e12aeafaf, type: 2}
+  - {fileID: 11400000, guid: 04fc9dcf22e846d28bc01e90cdda900a, type: 2}
+  - {fileID: 11400000, guid: 975165dd85c04179b99c7d5e7d73154c, type: 2}
+  - {fileID: 11400000, guid: aa0fa1d207fe4fa18cf42099c73aa57c, type: 2}
+  - {fileID: 11400000, guid: 656e872a853a4719aa9a0378f1d56876, type: 2}
+  - {fileID: 11400000, guid: f906d219d43b4871805b8debd39e9340, type: 2}
+  - {fileID: 11400000, guid: 35903e43fe464ff5ac62a872e5f9a648, type: 2}
+  - {fileID: 11400000, guid: 9624498f1a0e412b8205d3d6316ca303, type: 2}
+  - {fileID: 11400000, guid: e72c13f327474e5f8f5875e48872d22f, type: 2}
+  - {fileID: 11400000, guid: 4cd78d31e5874ddba1bea9b05ad61c3e, type: 2}
+  - {fileID: 11400000, guid: 80e28235bf4648a9abc483a88f68d2d8, type: 2}
+  - {fileID: 11400000, guid: f0c46821f5b842d59365d130fb857e63, type: 2}
+  - {fileID: 11400000, guid: f7441359839f4ed4a3f0966fb54960c1, type: 2}
+  - {fileID: 11400000, guid: 072f4a74af504f70b46410d8be7a7c18, type: 2}
+  - {fileID: 11400000, guid: 2d02d21982ed4830b02790f4cb5cf6d9, type: 2}
+  - {fileID: 11400000, guid: 70f32b7784ad464187100561cbfbd982, type: 2}
+  - {fileID: 11400000, guid: 876dba9ed9ea49a9b1faf183da67b403, type: 2}
+  - {fileID: 11400000, guid: f82e5bcbc3f54fbb8e61fccb82951e41, type: 2}
+  - {fileID: 11400000, guid: dc39e8f3f7e94e3ab598e6e02d9db6cf, type: 2}
+  - {fileID: 11400000, guid: 3c28831768914384953f2a729bdec94e, type: 2}
+  - {fileID: 11400000, guid: 72dd6871490349b49cdf9c926747acff, type: 2}
+  skillFramePrefab: {fileID: 2440064048674461654, guid: a66f6767e402541fea07b4db0510123f, type: 3}
+  rewardItemFramePrefab: {fileID: 435305623535741144, guid: 77bc18fda887442bcb69dcee34af773f, type: 3}

@@ -84,7 +84,9 @@ public sealed class BackendStartupGate : MonoBehaviour
                 cancellationTokenSource.Token);
             BackendSession.MarkReady(result);
             Debug.Log(result.ToLogMessage(), this);
-            await LoadGameplaySceneAsync();
+            string languageCode = result.EconomySnapshot?.profileState?.profile?.languageCode
+                ?? result.Bootstrap?.state?.profile?.languageCode;
+            await LoadGameplaySceneAsync(languageCode);
         }
         catch (OperationCanceledException) when (cancellationTokenSource.IsCancellationRequested)
         {
@@ -128,7 +130,7 @@ public sealed class BackendStartupGate : MonoBehaviour
         }
     }
 
-    async Task LoadGameplaySceneAsync()
+    async Task LoadGameplaySceneAsync(string languageCode = null)
     {
         if (isLoadingGameplayScene)
         {
@@ -144,6 +146,11 @@ public sealed class BackendStartupGate : MonoBehaviour
         isLoadingGameplayScene = true;
         try
         {
+            // Main's active UI receives OnEnable during scene load. Select the
+            // user's locale and load its tables before any of that UI can render.
+            await LocalizationWarmup.PrepareAsync(languageCode, cancellationTokenSource.Token);
+            cancellationTokenSource.Token.ThrowIfCancellationRequested();
+
             AsyncOperation loadOperation = SceneManager.LoadSceneAsync(gameplaySceneName, LoadSceneMode.Single);
             if (loadOperation == null)
             {
@@ -154,6 +161,10 @@ public sealed class BackendStartupGate : MonoBehaviour
             {
                 await Task.Yield();
             }
+        }
+        catch (OperationCanceledException) when (cancellationTokenSource.IsCancellationRequested)
+        {
+            isLoadingGameplayScene = false;
         }
         catch (Exception exception)
         {

@@ -50,6 +50,66 @@ MonoBehaviour:
     m_Localized: 출석 보상을 받을 수 없습니다. 잠시 후 다시 시도해 주세요.
     m_Metadata:
       m_Items: []
+  - m_Id: 66000000000009
+    m_Localized: 받기
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000010
+    m_Localized: 모두 받기
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000011
+    m_Localized: 받음
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000012
+    m_Localized: '{0}일 남음'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000013
+    m_Localized: '{0}시간 남음'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000014
+    m_Localized: 우편이 없습니다.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000015
+    m_Localized: 우편을 불러오는 중…
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000016
+    m_Localized: 우편을 불러오지 못했습니다. 메일함을 다시 열어 주세요.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000017
+    m_Localized: 닫기
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000018
+    m_Localized: 우편을 받지 못했습니다. 다시 시도해 주세요.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000019
+    m_Localized: 서버에 연결하면 우편을 볼 수 있습니다.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000020
+    m_Localized: 업데이트 필요
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000021
+    m_Localized: 보상 획득
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000022
+    m_Localized: 받은 우편을 삭제하지 못했습니다. 다시 시도해 주세요.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000023
+    m_Localized: '{0}시간 {1}분 남음'
+    m_Metadata:
+      m_Items: []
   - m_Id: 66000000400001
     m_Localized: "\uAE30\uBCF8 \uB098\uBB34 \uC0C1\uC790"
     m_Metadata:

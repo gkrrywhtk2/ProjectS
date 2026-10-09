@@ -432,6 +432,7 @@ Resources:
           - Content-Type
         AllowMethods:
           - GET
+          - POST
           - PUT
           - OPTIONS
         AllowOrigins:

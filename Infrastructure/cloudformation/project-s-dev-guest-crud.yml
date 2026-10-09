@@ -226,6 +226,7 @@ Resources:
           import base64
           import json
           import os
+          import re
           import time
           import uuid
           from datetime import datetime, timedelta, timezone
@@ -283,6 +284,8 @@ Resources:
           BOX_STATE_MIGRATION_VERSION = "server-box-state-v1"
           RESOURCE_STATE_MIGRATION_VERSION = "server-resource-state-v1"
           OPERATION_TTL_SECONDS = 30 * 24 * 60 * 60
+          MAIL_RECEIPT_RETENTION_SECONDS = 30 * 24 * 60 * 60
+          MAIL_ID_PATTERN = re.compile(r"^[0-9]{10}-[0-9a-f]{32}$")
           STAGE_RUN_TTL_SECONDS = 2 * 60 * 60
           PROFILE_RENAME_GEM_COST = 300
           MAX_MIGRATION_CURRENCY = 1_000_000
@@ -365,6 +368,19 @@ Resources:
           SKILL_CATALOG = json.loads(r'''{"0":[1,true],"1":[1,true],"2":[1,false],"3":[1,true],"4":[1,true],"5":[1,true],"6":[1,true],"7":[1,false],"8":[1,false],"9":[1,false],"10":[1,false]}''')
           # Reward item: itemId -> [itemType, skillId]
           REWARD_ITEM_CATALOG = json.loads(r'''{"dungeon_key":["DungeonKey",-1],"energe":["Energe",-1],"gem":["Gem",-1],"gold":["Gold",-1],"rune_100101":["Rune",-1],"rune_100102":["Rune",-1],"rune_100103":["Rune",-1],"rune_100104":["Rune",-1],"rune_100105":["Rune",-1],"rune_100106":["Rune",-1],"rune_101101":["Rune",-1],"rune_102101":["Rune",-1],"rune_103101":["Rune",-1],"skill_0_piece":["SkillPiece",0],"skill_10_piece":["SkillPiece",10],"skill_1_piece":["SkillPiece",1],"skill_3_piece":["SkillPiece",3],"skill_4_piece":["SkillPiece",4],"skill_5_piece":["SkillPiece",5],"skill_6_piece":["SkillPiece",6],"skill_7_piece":["SkillPiece",7],"skill_8_piece":["SkillPiece",8],"skill_9_piece":["SkillPiece",9]}''')
+          MAIL_ITEM_CATALOG = {
+              "gold": ("Gold", None), "gem": ("Gem", None),
+              "energe": ("Energe", None),
+              "normal_key": ("NormalKey", None),
+              "epic_key": ("EpicKey", None),
+              "dungeon_key": ("DungeonKey", None),
+              "hero_enerzen_exp": ("HeroExp", "hero_enerzen"),
+              **{f"skill_{skill_id}_piece": ("SkillPiece", skill_id)
+                 for skill_id in (0, 1, 3, 4, 5, 6, 7, 8, 9, 10)},
+              **{f"rune_{rune_id}": ("Rune", rune_id)
+                 for rune_id in ("100101", "100102", "100103", "100104",
+                                 "100105", "100106", "101101", "102101", "103101")},
+          }
           # Stage: stageId -> [minimumSeconds, recordProgress, unlocks,
           #                    perfectClearRewards, clearRewards]
           STAGE_CATALOG = json.loads(r'''{"1-1":[400,true,[],[["gold",500]],[["gold",100]]],"1-2":[400,true,[[1,1]],[["gold",500]],[["gold",100]]],"1-3":[400,true,[[1,2]],[["gold",500]],[["gold",100]]],"1-4":[400,true,[[1,3]],[["gold",500]],[["gold",100]]],"1-5":[400,true,[[1,4]],[["gold",500]],[["gold",100]]],"1-6":[400,true,[[1,5]],[["gold",500]],[["gold",100]]],"1-7":[400,true,[[1,6]],[["gold",500]],[["gold",100]]],"1-8":[400,true,[[1,7]],[["gold",500]],[["gold",100]]],"1-9":[400,true,[[1,8]],[["gold",500]],[["gold",100]]],"2-1":[400,true,[[1,9]],[["gold",600]],[["gold",200]]],"2-2":[400,true,[[2,1]],[["gold",600]],[["gold",200]]],"2-3":[400,true,[[2,2]],[["gold",600]],[["gold",200]]],"2-4":[400,true,[[2,3]],[["gold",600]],[["gold",200]]],"2-5":[400,true,[[2,4]],[["gold",600]],[["gold",200]]],"2-6":[400,true,[[2,5]],[["gold",600]],[["gold",200]]],"2-7":[400,true,[[2,6]],[["gold",600]],[["gold",200]]],"2-8":[400,true,[[2,7]],[["gold",600]],[["gold",200]]],"2-9":[400,true,[[2,8]],[["gold",600]],[["gold",200]]],"3-1":[400,true,[[2,9]],[["gold",700]],[["gold",300]]],"3-2":[400,true,[[3,1]],[["gold",700]],[["gold",300]]],"3-3":[400,true,[[3,2]],[["gold",700]],[["gold",300]]],"3-4":[400,true,[[3,3]],[["gold",700]],[["gold",300]]],"3-5":[400,true,[[3,4]],[["gold",700]],[["gold",300]]],"3-6":[400,true,[[3,5]],[["gold",700]],[["gold",300]]],"3-7":[400,true,[[3,6]],[["gold",700]],[["gold",300]]],"3-8":[400,true,[[3,7]],[["gold",700]],[["gold",300]]],"3-9":[400,true,[[3,8]],[["gold",700]],[["gold",300]]],"4-1":[400,true,[[3,9]],[["gold",800]],[["gold",400]]],"4-2":[400,true,[[4,1]],[["gold",800]],[["gold",400]]],"4-3":[400,true,[[4,2]],[["gold",800]],[["gold",400]]],"4-4":[400,true,[[4,3]],[["gold",800]],[["gold",400]]],"4-5":[400,true,[[4,4]],[["gold",800]],[["gold",400]]],"4-6":[400,true,[[4,5]],[["gold",800]],[["gold",400]]],"4-7":[400,true,[[4,6]],[["gold",800]],[["gold",400]]],"4-8":[400,true,[[4,7]],[["gold",800]],[["gold",400]]],"4-9":[400,true,[[4,8]],[["gold",800]],[["gold",400]]],"5-1":[400,true,[[4,9]],[["gold",1000]],[["gold",500]]],"5-2":[400,true,[[5,1]],[["gold",1000]],[["gold",500]]],"5-3":[400,true,[[5,2]],[["gold",1000]],[["gold",500]]],"5-4":[400,true,[[5,3]],[["gold",1000]],[["gold",500]]],"5-5":[400,true,[[5,4]],[["gold",1000]],[["gold",500]]],"5-6":[400,true,[[5,5]],[["gold",1000]],[["gold",500]]],"5-7":[400,true,[[5,6]],[["gold",1000]],[["gold",500]]],"5-8":[400,true,[[5,7]],[["gold",1000]],[["gold",500]]],"5-9":[400,true,[[5,8]],[["gold",1000]],[["gold",500]]],"101-1":[200,true,[],[["gold",500]],[["gold",500]]],"101-2":[200,true,[[101,1]],[["gold",600]],[["gold",600]]],"101-3":[200,true,[[101,2]],[["gold",700]],[["gold",700]]],"101-4":[200,true,[[101,3]],[["gold",800]],[["gold",800]]],"101-5":[200,true,[[101,4]],[["gold",900]],[["gold",900]]],"101-6":[200,true,[[101,5]],[["gold",1000]],[["gold",1000]]],"101-7":[200,true,[[101,6]],[["gold",1100]],[["gold",1100]]],"101-8":[200,true,[[101,7]],[["gold",1200]],[["gold",1200]]],"101-9":[200,true,[[101,8]],[["gold",1300]],[["gold",1300]]],"102-1":[200,true,[],[["gem",50]],[["gem",50]]],"102-2":[200,true,[[102,1]],[["gem",60]],[["gem",60]]],"102-3":[200,true,[[102,2]],[["gem",70]],[["gem",70]]],"102-4":[200,true,[[102,3]],[["gem",80]],[["gem",80]]],"102-5":[200,true,[[102,4]],[["gem",90]],[["gem",90]]],"102-6":[200,true,[[102,5]],[["gem",100]],[["gem",100]]],"102-7":[200,true,[[102,6]],[["gem",110]],[["gem",110]]],"102-8":[200,true,[[102,7]],[["gem",120]],[["gem",120]]],"102-9":[200,true,[[102,8]],[["gem",130]],[["gem",130]]]}''')
@@ -420,7 +436,7 @@ Resources:
               # with a zero value would create needless CloudWatch series for
               # every command/route/status combination.
               route = resource if resource in {
-                  "/bootstrap", "/profile", "/profile/migrations/legacy-v1", "/economy", "/commands", "/save-all", "/daily-login/claim"} else "Unknown"
+                  "/bootstrap", "/profile", "/profile/migrations/legacy-v1", "/economy", "/commands", "/save-all", "/daily-login/claim", "/mail", "/mail/claim", "/mail/dismiss-claimed"} else "Unknown"
               request_method = method if method in {"GET", "POST", "PUT"} else "Unknown"
               metric_command = metric_command_name(command_name)
               status_class = str(status_code // 100) + "xx"
@@ -696,7 +712,7 @@ Resources:
               access = projection["access"]
               if access == "ALLOWED":
                   return projection
-              if access == "READ_ONLY" and method == "GET" and resource in {"/profile", "/economy"}:
+              if access == "READ_ONLY" and method == "GET" and resource in {"/profile", "/economy", "/mail"}:
                   return projection
               if (
                   control["mode"] == "SOFT_MAINTENANCE"
@@ -796,6 +812,7 @@ Resources:
                   "newPlayerBaselineVersion": item.get("newPlayerBaselineVersion", 0),
                   "profile": {
                       "displayName": profile.get("displayName"),
+                      "languageCode": profile.get("languageCode"),
                       "equippedProfileIconId": profile.get("equippedProfileIconId"),
                       "tutorialComplete": bool(profile.get("tutorialComplete", False)),
                       "level": int(profile.get("level", 1)),
@@ -830,6 +847,7 @@ Resources:
                   "recentPartition": "PLAYER",
                   "recentSort": f"{last_login_at:020d}#{player_id}",
                   "displayName": display_name,
+                  "languageCode": profile.get("languageCode"),
                   "displayNameNormalized": display_name.casefold(),
                   "accountStatus": "ACTIVE",
                   "storageMode": state.get("storageMode"),
@@ -1333,6 +1351,12 @@ Resources:
                   "equippedProfileIconId": equipped_icon_id,
               }
 
+              language_code = profile.get("languageCode")
+              if language_code not in (None, ""):
+                  if not isinstance(language_code, str) or language_code not in ("en", "ko", "ja"):
+                      raise CommandError("PROFILE_LANGUAGE_INVALID")
+                  projection["languageCode"] = language_code
+
               if "tutorialComplete" in profile:
                   if not isinstance(profile.get("tutorialComplete"), bool):
                       raise CommandError("TUTORIAL_COMPLETE_MUST_BE_BOOLEAN")
@@ -1373,6 +1397,8 @@ Resources:
                   current_profile = DEFAULT_PROFILE
               return {
                   "displayName": projection["displayName"],
+                  "languageCode": projection.get(
+                      "languageCode", current_profile.get("languageCode")),
                   "equippedProfileIconId": projection["equippedProfileIconId"],
                   "tutorialComplete": projection.get(
                       "tutorialComplete", bool(current_profile.get("tutorialComplete", False))),
@@ -2190,6 +2216,330 @@ Resources:
                       }),
                   }
               }
+
+
+          def mail_receipt_key(player_id, mail_id):
+              return {"pk": "player#" + player_id, "sk": "mail-claim#" + mail_id}
+
+
+          def find_mail(player_id, state, mail_id):
+              if not isinstance(mail_id, str) or not MAIL_ID_PATTERN.fullmatch(mail_id):
+                  raise CommandError("MAIL_NOT_FOUND", 404)
+              sort_key = "mail#" + mail_id
+              personal = TABLE.get_item(
+                  Key={"pk": "player#" + player_id, "sk": sort_key},
+                  ConsistentRead=True).get("Item")
+              if personal is not None:
+                  if personal.get("cancelledAt") is not None:
+                      raise CommandError("MAIL_CANCELLED", 409)
+                  return personal
+              global_mail = TABLE.get_item(
+                  Key={"pk": "mail#all", "sk": sort_key},
+                  ConsistentRead=True).get("Item")
+              if global_mail is None or int(state.get("createdAt", 0)) > int(global_mail.get("sentAt", 0)):
+                  raise CommandError("MAIL_NOT_FOUND", 404)
+              if global_mail.get("cancelledAt") is not None:
+                  raise CommandError("MAIL_CANCELLED", 409)
+              return global_mail
+
+
+          def public_mail(item, claimed):
+              return {
+                  "mailId": item["mailId"], "scope": item["scope"],
+                  "itemId": item["itemId"], "quantity": int(item["quantity"]),
+                  "title": item["title"], "body": item["body"],
+                  "sentAt": int(item["sentAt"]),
+                  "expiresAt": int(item["expiresAt"]),
+                  "claimed": claimed,
+              }
+
+
+          def list_mail(player_id, state):
+              now = int(time.time())
+              rows = []
+              for partition in ("mail#all", "player#" + player_id):
+                  arguments = {
+                      "KeyConditionExpression": (
+                          Key("pk").eq(partition) & Key("sk").begins_with("mail#")),
+                      "ScanIndexForward": False,
+                      "ConsistentRead": True,
+                      "Limit": 100,
+                  }
+                  found = 0
+                  while found < 100:
+                      page = TABLE.query(**arguments)
+                      for item in page.get("Items", []):
+                          if item.get("cancelledAt") is not None:
+                              continue
+                          if int(item.get("expiresAt", 0)) <= now:
+                              continue
+                          if partition == "mail#all" and int(state.get("createdAt", 0)) > int(item.get("sentAt", 0)):
+                              continue
+                          receipt = TABLE.get_item(
+                              Key=mail_receipt_key(player_id, item["mailId"]),
+                              ConsistentRead=True).get("Item")
+                          if receipt is not None and receipt.get("dismissedAt") is not None:
+                              continue
+                          rows.append((item, receipt is not None))
+                          found += 1
+                          if found >= 100:
+                              break
+                      last_key = page.get("LastEvaluatedKey")
+                      if not last_key or found >= 100:
+                          break
+                      arguments["ExclusiveStartKey"] = last_key
+              rows.sort(key=lambda entry: entry[0]["mailId"], reverse=True)
+              rows = rows[:100]
+              items = [public_mail(row, claimed) for row, claimed in rows]
+              return {"items": items, "serverNow": now}
+
+
+          def dismiss_claimed_mail(player_id, payload):
+              if not isinstance(payload, dict) or set(payload) != {"mailIds"}:
+                  raise CommandError("MAIL_REQUEST_INVALID", 400)
+              mail_ids = payload["mailIds"]
+              if (not isinstance(mail_ids, list) or not 1 <= len(mail_ids) <= 100
+                      or any(not isinstance(mail_id, str) or not MAIL_ID_PATTERN.fullmatch(mail_id)
+                             for mail_id in mail_ids)
+                      or len(set(mail_ids)) != len(mail_ids)):
+                  raise CommandError("MAIL_REQUEST_INVALID", 400)
+              now = int(time.time())
+              dismissed = []
+              for mail_id in mail_ids:
+                  key = mail_receipt_key(player_id, mail_id)
+                  receipt = TABLE.get_item(Key=key, ConsistentRead=True).get("Item")
+                  if receipt is None:
+                      continue
+                  if receipt.get("dismissedAt") is None:
+                      try:
+                          TABLE.update_item(
+                              Key=key,
+                              UpdateExpression="SET dismissedAt = if_not_exists(dismissedAt, :now)",
+                              ConditionExpression="attribute_exists(pk)",
+                              ExpressionAttributeValues={":now": now},
+                          )
+                      except ClientError as error:
+                          if error.response["Error"]["Code"] != "ConditionalCheckFailedException":
+                              raise
+                          continue
+                  dismissed.append(mail_id)
+              return {"dismissedMailIds": dismissed}
+
+
+          def mail_reward_changes(player_id, item_id, quantity, snapshot, now):
+              metadata = MAIL_ITEM_CATALOG.get(item_id)
+              if metadata is None:
+                  raise CommandError("MAIL_ITEM_UNSUPPORTED", 409)
+              reward_type, target = metadata
+              maximum = 10 if reward_type == "Rune" else 30 if reward_type == "Energe" else 1_000_000
+              if isinstance(quantity, bool) or not isinstance(quantity, int) or quantity < 1 or quantity > maximum:
+                  raise CommandError("MAIL_REWARD_INVALID", 409)
+              changes = []
+              rune_rows = []
+              if reward_type in {"Gold", "Gem"}:
+                  current = get_wallet(player_id)
+                  if current is None:
+                      raise CommandError("PLAYER_STATE_INCOMPLETE", 409)
+                  field = "gold" if reward_type == "Gold" else "gem"
+                  next_item = snapshot_aggregate_item(
+                      wallet_key(player_id), current,
+                      {field: checked_reward_add(current.get(field, 0), quantity)},
+                      LEGACY_WALLET_MIGRATION_VERSION, now)
+                  snapshot["wallet"] = public_wallet(next_item)
+              elif reward_type in {"Energe", "NormalKey", "EpicKey", "DungeonKey"}:
+                  current = get_resource_state(player_id)
+                  if current is None:
+                      raise CommandError("PLAYER_STATE_INCOMPLETE", 409)
+                  fields = {"Energe": "energy", "NormalKey": "normalKey",
+                            "EpicKey": "epicKey", "DungeonKey": "dungeonKey"}
+                  field = fields[reward_type]
+                  values = materialized_resource_values(current, now)
+                  if field == "energy" and values["energy"] + quantity > RESOURCE_MAX_ENERGY:
+                      raise CommandError("MAIL_REWARD_FULL", 409)
+                  deltas = {"normalKey": 0, "epicKey": 0,
+                            "dungeonKey": 0, "energy": 0}
+                  deltas[field] = quantity
+                  next_item = next_resource_state_after_grant(
+                      current, int(current.get("version", 0)), now, deltas)
+                  snapshot["resources"] = public_resource_state(next_item, now)
+              elif reward_type == "SkillPiece":
+                  current = get_skill_state(player_id)
+                  if current is None:
+                      raise CommandError("PLAYER_STATE_INCOMPLETE", 409)
+                  by_id = normalized_skill_progress_by_id(current)
+                  key = str(target)
+                  progress = by_id.get(key)
+                  if progress is None:
+                      raise CommandError("SKILL_STATE_CORRUPT", 409)
+                  current_exp = int(progress.get("exp", 0))
+                  if current_exp + quantity > MAX_SKILL_MIGRATION_EXP:
+                      raise CommandError("MAIL_REWARD_FULL", 409)
+                  by_id[key] = {**progress, "isOwned": True, "exp": current_exp + quantity}
+                  next_item = snapshot_aggregate_item(
+                      skill_state_key(player_id), current,
+                      {"skills": skill_progress_list(by_id),
+                       "contentVersion": SKILL_CONTENT_VERSION},
+                      LEGACY_SKILLS_MIGRATION_VERSION, now)
+                  snapshot["skills"] = public_skill_state(next_item)
+              elif reward_type == "HeroExp":
+                  current = get_hero_state(player_id)
+                  if current is None:
+                      raise CommandError("PLAYER_STATE_INCOMPLETE", 409)
+                  updated = []
+                  found = False
+                  for hero in current.get("heroes", []):
+                      next_hero = dict(hero)
+                      if hero.get("heroId") == target:
+                          current_exp = int(hero.get("exp", 0))
+                          if current_exp + quantity > MAX_HERO_MIGRATION_EXP:
+                              raise CommandError("MAIL_REWARD_FULL", 409)
+                          next_hero["exp"] = current_exp + quantity
+                          found = True
+                      updated.append(next_hero)
+                  if not found:
+                      raise CommandError("HERO_STATE_CORRUPT", 409)
+                  next_item = snapshot_aggregate_item(
+                      hero_state_key(player_id), current,
+                      {"heroes": updated, "contentVersion": HERO_CONTENT_VERSION},
+                      LEGACY_HERO_PROGRESS_MIGRATION_VERSION, now)
+                  snapshot["heroes"] = public_hero_state(next_item)
+              elif reward_type == "Rune":
+                  if quantity > 10 or target not in RUNE_CATALOG:
+                      raise CommandError("MAIL_ITEM_UNSUPPORTED", 409)
+                  current = get_rune_state(player_id)
+                  if current is None or current.get("migrationStatus") != "COMPLETE":
+                      raise CommandError("RUNE_STATE_REQUIRED", 409)
+                  counts = normalized_inventory_counts(current)
+                  if (int(current.get("totalCount", 0)) + quantity > MAX_RUNE_COUNT
+                          or (target not in counts and len(counts) >= MAX_RUNE_STACK_COUNT)):
+                      raise CommandError("INVENTORY_FULL", 409)
+                  counts[target] = counts.get(target, 0) + quantity
+                  for _ in range(quantity):
+                      owned_id = uuid.uuid4().hex
+                      rune_rows.append({**rune_key(player_id, owned_id),
+                                        "ownedRuneId": owned_id,
+                                        "runeDefinitionId": target,
+                                        "location": "INVENTORY",
+                                        "equippedHeroId": "", "equippedSlotIndex": -1,
+                                        "createdAt": now, "updatedAt": now})
+                  next_item = snapshot_aggregate_item(
+                      rune_state_key(player_id), current,
+                      {"expectedCount": int(current.get("expectedCount", 0)) + quantity,
+                       "uploadedCount": int(current.get("uploadedCount", 0)) + quantity,
+                       "totalCount": int(current.get("totalCount", 0)) + quantity,
+                       "inventoryCounts": counts,
+                       "inventoryStackCount": inventory_stack_count(counts)},
+                      LEGACY_RUNES_MIGRATION_VERSION, now)
+                  snapshot["runes"] = public_rune_state(next_item)
+                  snapshot["runeInstances"] = sorted(
+                      list(snapshot.get("runeInstances") or [])
+                      + [public_rune(row) for row in rune_rows],
+                      key=lambda row: row["ownedRuneId"])
+              else:
+                  raise CommandError("MAIL_ITEM_UNSUPPORTED", 409)
+              changes.append((next_item, current))
+              return changes, rune_rows
+
+
+          def claim_mail(player_id, state, payload):
+              if not isinstance(payload, dict) or set(payload) != {"mailId", "requestId", "expectedSnapshotVersion"}:
+                  raise CommandError("MAIL_REQUEST_INVALID", 400)
+              mail_id = payload["mailId"]
+              if not isinstance(mail_id, str) or not MAIL_ID_PATTERN.fullmatch(mail_id):
+                  raise CommandError("MAIL_NOT_FOUND", 404)
+              request_id = request_id_from(payload)
+              receipt_key = mail_receipt_key(player_id, mail_id)
+              previous_receipt = TABLE.get_item(
+                  Key=receipt_key, ConsistentRead=True).get("Item")
+              if previous_receipt is not None:
+                  return {"mailId": mail_id, "requestId": request_id,
+                          "replayed": True, "snapshot": economy_snapshot(player_id, state)}
+              mail = find_mail(player_id, state, mail_id)
+              now = int(time.time())
+              if int(mail.get("expiresAt", 0)) <= now:
+                  raise CommandError("MAIL_EXPIRED", 409)
+              expected_version = integer_value(
+                  payload["expectedSnapshotVersion"], "EXPECTED_VERSION_REQUIRED", 0)
+              previous_snapshot = get_player_snapshot(player_id)
+              current_version = int((previous_snapshot or {}).get("snapshotVersion", 0))
+              if expected_version != current_version:
+                  raise CommandError("STATE_REVISION_CONFLICT", 409,
+                                     {"snapshotVersion": current_version})
+              snapshot = (dict(previous_snapshot.get("snapshot") or {})
+                          if previous_snapshot else economy_snapshot(player_id, state, allow_repairs=False))
+              changes, rune_rows = mail_reward_changes(
+                  player_id, mail["itemId"], int(mail["quantity"]), snapshot, now)
+              next_version = current_version + 1
+              snapshot["snapshotVersion"] = next_version
+              if len(json.dumps(snapshot, separators=(",", ":"), default=int).encode("utf-8")) > 300_000:
+                  raise CommandError("SNAPSHOT_TOO_LARGE", 413)
+              snapshot_item = {
+                  **player_snapshot_key(player_id),
+                  "snapshotVersion": next_version, "snapshot": snapshot,
+                  "trigger": "ClaimMail", "updatedAt": now,
+                  "createdAt": int((previous_snapshot or {}).get("createdAt") or now),
+              }
+              snapshot_put = {
+                  "Put": {"TableName": TABLE.name, "Item": serialize_map(snapshot_item),
+                          "ConditionExpression": (
+                              "attribute_not_exists(pk)" if previous_snapshot is None
+                              else "attribute_exists(pk) AND #version = :expectedVersion")}
+              }
+              if previous_snapshot is not None:
+                  snapshot_put["Put"]["ExpressionAttributeNames"] = {"#version": "snapshotVersion"}
+                  snapshot_put["Put"]["ExpressionAttributeValues"] = serialize_map({
+                      ":expectedVersion": current_version})
+              receipt = {**receipt_key, "mailId": mail_id, "requestId": request_id,
+                         "itemId": mail["itemId"], "quantity": int(mail["quantity"]),
+                         "claimedAt": now,
+                         "expiresAt": int(mail["expiresAt"]) + MAIL_RECEIPT_RETENTION_SECONDS}
+              transaction = [
+                  {"ConditionCheck": {
+                      "TableName": TABLE.name,
+                      "Key": serialize_map({"pk": mail["pk"], "sk": mail["sk"]}),
+                      "ConditionExpression": (
+                          "attribute_exists(pk) AND attribute_not_exists(cancelledAt) "
+                          "AND expiresAt > :now"),
+                      "ExpressionAttributeValues": serialize_map({":now": now}),
+                  }},
+                  {"Put": {"TableName": TABLE.name, "Item": serialize_map(receipt),
+                           "ConditionExpression": "attribute_not_exists(pk)"}},
+                  snapshot_put,
+              ]
+              if mail["scope"] == "ALL":
+                  transaction.append({"ConditionCheck": {
+                      "TableName": TABLE.name,
+                      "Key": serialize_map(state_key(player_id)),
+                      "ConditionExpression": "attribute_exists(pk) AND createdAt <= :sentAt",
+                      "ExpressionAttributeValues": serialize_map({
+                          ":sentAt": int(mail["sentAt"])}),
+                  }})
+              transaction.extend(snapshot_conditional_put(next_item, original)
+                                 for next_item, original in changes)
+              transaction.extend({"Put": {
+                  "TableName": TABLE.name, "Item": serialize_map(row),
+                  "ConditionExpression": "attribute_not_exists(pk)"}}
+                  for row in rune_rows)
+              try:
+                  DYNAMODB.transact_write_items(TransactItems=transaction)
+              except ClientError as error:
+                  if error.response["Error"]["Code"] != "TransactionCanceledException":
+                      raise
+                  if TABLE.get_item(Key=receipt_key, ConsistentRead=True).get("Item") is not None:
+                      return {"mailId": mail_id, "requestId": request_id,
+                              "replayed": True, "snapshot": economy_snapshot(player_id, state)}
+                  latest_mail = TABLE.get_item(
+                      Key={"pk": mail["pk"], "sk": mail["sk"]},
+                      ConsistentRead=True).get("Item")
+                  if latest_mail is not None and latest_mail.get("cancelledAt") is not None:
+                      raise CommandError("MAIL_CANCELLED", 409)
+                  latest = get_player_snapshot(player_id)
+                  if int((latest or {}).get("snapshotVersion", 0)) != current_version:
+                      raise CommandError("STATE_REVISION_CONFLICT", 409,
+                                         {"snapshotVersion": int((latest or {}).get("snapshotVersion", 0))})
+                  raise CommandError("RETRY_LATER", 503)
+              return {"mailId": mail_id, "requestId": request_id,
+                      "replayed": False, "snapshot": economy_snapshot(player_id, state)}
 
 
           def claim_daily_login(player_id, state, payload):
@@ -4980,12 +5330,16 @@ Resources:
 
           def next_resource_state_after_grant(resources, expected_resource_version, now, deltas):
               values = materialized_resource_values(resources, now)
-              normal_key = checked_reward_add(values["normalKey"], deltas["normalKey"])
-              epic_key = checked_reward_add(values["epicKey"], deltas["epicKey"])
-              dungeon_key = checked_reward_add(values["dungeonKey"], deltas["dungeonKey"])
+              normal_key = (checked_reward_add(values["normalKey"], deltas["normalKey"])
+                            if deltas["normalKey"] else values["normalKey"])
+              epic_key = (checked_reward_add(values["epicKey"], deltas["epicKey"])
+                          if deltas["epicKey"] else values["epicKey"])
+              dungeon_key = (checked_reward_add(values["dungeonKey"], deltas["dungeonKey"])
+                             if deltas["dungeonKey"] else values["dungeonKey"])
               energy = min(
                   RESOURCE_MAX_ENERGY,
-                  checked_reward_add(values["energy"], deltas["energy"]))
+                  checked_reward_add(values["energy"], deltas["energy"])
+                  if deltas["energy"] else values["energy"])
               next_resources = dict(resources)
               next_resources["version"] = expected_resource_version + 1
               next_resources["normalKey"] = normal_key
@@ -5993,7 +6347,7 @@ Resources:
                       payload = parse_json_body(event)
                       command_name = metric_command_name(payload.get("command"))
                       client_attempt = metric_client_attempt(payload)
-                  elif resource in {"/save-all", "/daily-login/claim"} and method == "POST":
+                  elif resource in {"/save-all", "/daily-login/claim", "/mail/claim", "/mail/dismiss-claimed"} and method == "POST":
                       payload = parse_json_body(event)
 
                   enforce_service_access(
@@ -6007,7 +6361,7 @@ Resources:
                   read_only_display = (
                       control["mode"] == "READ_ONLY"
                       and method == "GET"
-                      and resource in {"/profile", "/economy"}
+                      and resource in {"/profile", "/economy", "/mail"}
                   )
                   player_id, state, state_created = load_or_create_state(
                       identity_id,
@@ -6036,6 +6390,16 @@ Resources:
                           state,
                           allow_repairs=not read_only_display,
                       ))
+
+                  if resource == "/mail" and method == "GET":
+                      return finish(200, list_mail(player_id, state))
+
+                  if resource == "/mail/claim" and method == "POST":
+                      result = claim_mail(player_id, state, payload)
+                      return finish(200, result, bool(result.get("replayed", False)))
+
+                  if resource == "/mail/dismiss-claimed" and method == "POST":
+                      return finish(200, dismiss_claimed_mail(player_id, payload))
 
                   if resource == "/commands" and method == "POST":
                       if state.get("storageMode") == SERVER_ONLY_STORAGE_MODE or get_player_snapshot(player_id) is not None:
@@ -6143,6 +6507,27 @@ Resources:
       RestApiId: !Ref GuestCrudApi
       ParentId: !Ref DailyLoginResource
       PathPart: claim
+
+  MailResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ParentId: !GetAtt GuestCrudApi.RootResourceId
+      PathPart: mail
+
+  MailClaimResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ParentId: !Ref MailResource
+      PathPart: claim
+
+  MailDismissClaimedResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ParentId: !Ref MailResource
+      PathPart: dismiss-claimed
 
   BootstrapGetMethod:
     Type: AWS::ApiGateway::Method
@@ -6256,6 +6641,48 @@ Resources:
           - arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${FunctionArn}/invocations
           - FunctionArn: !GetAtt GuestCrudFunction.Arn
 
+  MailGetMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ResourceId: !Ref MailResource
+      HttpMethod: GET
+      AuthorizationType: AWS_IAM
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub
+          - arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${FunctionArn}/invocations
+          - FunctionArn: !GetAtt GuestCrudFunction.Arn
+
+  MailClaimPostMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ResourceId: !Ref MailClaimResource
+      HttpMethod: POST
+      AuthorizationType: AWS_IAM
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub
+          - arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${FunctionArn}/invocations
+          - FunctionArn: !GetAtt GuestCrudFunction.Arn
+
+  MailDismissClaimedPostMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ResourceId: !Ref MailDismissClaimedResource
+      HttpMethod: POST
+      AuthorizationType: AWS_IAM
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub
+          - arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${FunctionArn}/invocations
+          - FunctionArn: !GetAtt GuestCrudFunction.Arn
+
   GuestCrudApiPermission:
     Type: AWS::Lambda::Permission
     Properties:
@@ -6275,17 +6702,20 @@ Resources:
       - CommandsPostMethod
       - SaveAllPostMethod
       - DailyLoginClaimPostMethod
+      - MailGetMethod
+      - MailClaimPostMethod
+      - MailDismissClaimedPostMethod
     Properties:
       RestApiId: !Ref GuestCrudApi
       StageName: !Ref EnvironmentName
       StageDescription:
-        Description: ProjectS guest profile, resource, economy, skill, stage, box, full snapshot, and daily login environment v12.
+        Description: ProjectS guest profile, economy, full snapshot, daily login, and mailbox environment v14.
         MethodSettings:
           - HttpMethod: '*'
             ResourcePath: '/*'
             ThrottlingBurstLimit: 10
             ThrottlingRateLimit: 5
-      Description: ProjectS guest profile, resource, economy, skill, stage, box, full snapshot, and daily login deployment v12.
+      Description: ProjectS guest profile, economy, full snapshot, daily login, and mailbox deployment v14.
 
 Outputs:
   GuestCrudApiId:

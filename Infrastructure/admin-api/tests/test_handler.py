@@ -58,6 +58,20 @@ class FakeDailyLogin:
         }
 
 
+class FakeMail:
+    def catalog(self):
+        return {"items": [{"itemId": "gold", "itemType": "Gold", "maxQuantity": 1000000}]}
+
+    def list_sent(self, limit, cursor=None):
+        return {"items": [{"mailId": "mail-id", "scope": "ALL"}], "nextCursor": None}
+
+    def send(self, payload, actor):
+        return {"mail": {"mailId": "mail-id", "scope": payload["scope"]}, "replayed": False}
+
+    def cancel(self, mail_id, payload, actor):
+        return {"mailId": mail_id, "cancelledAt": 123, "replayed": False}
+
+
 class FakeContext:
     aws_request_id = "correlation-one"
 
@@ -87,11 +101,13 @@ class HandlerTests(unittest.TestCase):
         handler._CONTEXT.players = FakePlayers()
         handler._CONTEXT.audit = FakeAudit()
         handler._CONTEXT.daily_login = FakeDailyLogin()
+        handler._CONTEXT.mail = FakeMail()
         live = handler.AppContext.__new__(handler.AppContext)
         live.service = FakeService()
         live.players = FakePlayers("live")
         live.audit = FakeAudit()
         live.daily_login = FakeDailyLogin()
+        live.mail = FakeMail()
         handler._CONTEXTS = {"dev": handler._CONTEXT, "live": live}
 
     def tearDown(self):
@@ -137,6 +153,25 @@ class HandlerTests(unittest.TestCase):
         self.assertEqual(response["statusCode"], 200)
         self.assertEqual(body["dataEnvironment"], "live")
         self.assertEqual(body["dailyLogin"]["nextDay"], 2)
+
+    def test_mail_routes_use_selected_environment(self):
+        catalog = handler.lambda_handler(event("/v1/environments/live/mails/catalog"), FakeContext())
+        self.assertEqual(json.loads(catalog["body"])["items"][0]["itemId"], "gold")
+        listing = handler.lambda_handler(event("/v1/environments/live/mails"), FakeContext())
+        self.assertEqual(json.loads(listing["body"])["dataEnvironment"], "live")
+        request = event("/v1/environments/live/mails")
+        request["requestContext"]["http"]["method"] = "POST"
+        request["body"] = json.dumps({"scope": "ALL"})
+        sent = handler.lambda_handler(request, FakeContext())
+        self.assertEqual(sent["statusCode"], 201)
+        self.assertEqual(json.loads(sent["body"])["dataEnvironment"], "live")
+        cancel = event("/v1/environments/live/mails/mail-id/cancel")
+        cancel["requestContext"]["http"]["method"] = "POST"
+        cancel["body"] = json.dumps({"requestId": "request-id", "reason": "Reason for cancellation"})
+        cancelled = handler.lambda_handler(cancel, FakeContext())
+        self.assertEqual(cancelled["statusCode"], 200)
+        self.assertEqual(json.loads(cancelled["body"])["mailId"], "mail-id")
+        self.assertEqual(json.loads(cancelled["body"])["dataEnvironment"], "live")
 
     def test_context_maps_live_to_live_tables(self):
         class FakeDynamo:

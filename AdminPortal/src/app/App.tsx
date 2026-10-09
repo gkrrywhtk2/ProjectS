@@ -8,6 +8,7 @@ import { AuthCallbackPage } from "../pages/AuthCallbackPage";
 import { DashboardPage } from "../pages/DashboardPage";
 import { ForbiddenPage } from "../pages/ForbiddenPage";
 import { LoginPage } from "../pages/LoginPage";
+import { MailPage } from "../pages/MailPage";
 import { ServiceControlPage } from "../pages/ServiceControlPage";
 import { UserDetailPage } from "../pages/UserDetailPage";
 import { UsersPage } from "../pages/UsersPage";
@@ -29,12 +30,14 @@ export function App() {
     <Route path="/users/:playerId" element={<LegacyUserDetailRedirect />} />
     <Route path="/service-control" element={<Navigate to="/dev/service-control" replace />} />
     <Route path="/audit" element={<Navigate to="/dev/audit" replace />} />
+    <Route path="/mails" element={<Navigate to="/dev/mails" replace />} />
     <Route element={<RequireAdminRole />}>
       <Route path="/:environment" element={<AdminEnvironmentRoute />}>
         <Route element={<Layout />}>
           <Route index element={<DashboardPage />} />
           <Route path="service-control" element={<ServiceControlPage />} />
           <Route path="users" element={<UsersPage />} />
+          <Route path="mails" element={<MailPage />} />
           <Route path="users/:playerId" element={<UserDetailPage />} />
           <Route path="audit" element={<AuditPage />} />
         </Route>

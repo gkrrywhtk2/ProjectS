@@ -1,0 +1,173 @@
+import pathlib
+import sys
+import unittest
+
+
+SRC = pathlib.Path(__file__).resolve().parents[1] / "src"
+sys.path.insert(0, str(SRC))
+
+from mail import MailAdminService, validate_cancel_request, validate_mail_request
+from mail_catalog import MAIL_ITEMS, public_catalog
+from validation import ApiError
+
+
+PLAYER_ID = "c392e8b7-c03e-4374-a0db-c383230e0e5a"
+REQUEST_ID = "e09ad4e2-3d3d-4ee0-b86b-5d35395347d0"
+MAIL_ID = "1780000000-0123456789abcdef0123456789abcdef"
+NOW = 1_780_000_000
+ACTOR = {"sub": "admin-sub", "username": "admin@example.com", "role": "admin"}
+
+
+def payload(scope="ALL", item_id="gold", quantity=100):
+    return {
+        "requestId": REQUEST_ID, "scope": scope,
+        "playerId": PLAYER_ID if scope == "PLAYER" else None,
+        "itemId": item_id, "quantity": quantity,
+        "title": {"ko": "점검 보상", "en": "Maintenance reward", "ja": "メンテナンス報酬"},
+        "body": {"ko": "이용해 주셔서 감사합니다.",
+                 "en": "Thank you for playing.", "ja": "プレイありがとうございます。"},
+        "expiresAt": NOW + 7 * 86400,
+        "reason": "Maintenance compensation for affected players",
+    }
+
+
+class FakeTable:
+    def __init__(self, name, rows=None):
+        self.name = name
+        self.rows = rows or {}
+
+    def get_item(self, Key, **_kwargs):
+        row = self.rows.get((Key["pk"], Key["sk"]))
+        return {"Item": row} if row is not None else {}
+
+
+class FakeDynamo:
+    def __init__(self):
+        self.transactions = []
+
+    def transact_write_items(self, TransactItems):
+        self.transactions.append(TransactItems)
+
+
+class MailAdminTests(unittest.TestCase):
+    def setUp(self):
+        self.players = FakeTable("players", {
+            (f"player#{PLAYER_ID}", "state"): {"createdAt": NOW - 1000},
+        })
+        self.audit = FakeTable("audit")
+        self.client = FakeDynamo()
+        self.service = MailAdminService(self.players, self.audit, self.client, clock=lambda: NOW)
+
+    def test_broadcast_is_one_mail_row_with_audit_and_ledger(self):
+        result = self.service.send(payload(), ACTOR)
+        self.assertEqual(result["mail"]["scope"], "ALL")
+        transaction = self.client.transactions[0]
+        self.assertEqual(len(transaction), 4)
+        mail_row = transaction[0]["Put"]["Item"]
+        self.assertEqual(mail_row["pk"], {"S": "mail#all"})
+        self.assertEqual(mail_row["quantity"], {"N": "100"})
+        self.assertEqual(mail_row["title"]["M"]["ja"], {"S": "メンテナンス報酬"})
+        index_row = transaction[1]["Put"]["Item"]
+        self.assertEqual(index_row["pk"], {"S": "mail#admin"})
+        self.assertNotIn("expiresAt", index_row)
+        self.assertEqual(index_row["mailExpiresAt"], {"N": str(NOW + 7 * 86400)})
+        self.assertEqual(transaction[2]["Put"]["Item"]["eventType"], {"S": "MAIL_SENT"})
+
+    def test_targeted_mail_checks_existing_player_in_transaction(self):
+        self.service.send(payload("PLAYER"), ACTOR)
+        transaction = self.client.transactions[0]
+        self.assertEqual(len(transaction), 5)
+        self.assertEqual(transaction[0]["ConditionCheck"]["Key"]["pk"],
+                         {"S": f"player#{PLAYER_ID}"})
+        self.assertEqual(transaction[1]["Put"]["Item"]["pk"],
+                         {"S": f"player#{PLAYER_ID}"})
+        self.players.rows.clear()
+        with self.assertRaises(ApiError) as missing:
+            self.service.send(payload("PLAYER"), ACTOR)
+        self.assertEqual(missing.exception.code, "PLAYER_NOT_FOUND")
+
+    def test_permissions_catalog_and_validation(self):
+        with self.assertRaises(ApiError) as forbidden:
+            self.service.send(payload(), {**ACTOR, "role": "operator"})
+        self.assertEqual(forbidden.exception.status_code, 403)
+        self.assertEqual(self.client.transactions, [])
+        self.assertEqual({row["itemId"] for row in public_catalog()}, set(MAIL_ITEMS))
+        self.assertEqual(next(row for row in public_catalog() if row["itemId"] == "energe")["maxQuantity"], 30)
+        for invalid in (
+            {**payload(), "scope": []},
+            {**payload(), "title": {"ko": "제목", "en": "Title"}},
+            payload(item_id="not_registered"),
+            payload(item_id="energe", quantity=31),
+            {**payload(), "playerId": PLAYER_ID},
+        ):
+            with self.subTest(invalid=invalid), self.assertRaises(ApiError):
+                validate_mail_request(invalid, NOW)
+
+    def seed_mail(self, scope):
+        player_id = PLAYER_ID if scope == "PLAYER" else ""
+        mail = {
+            "pk": f"player#{player_id}" if player_id else "mail#all",
+            "sk": f"mail#{MAIL_ID}", "mailId": MAIL_ID,
+            "scope": scope, "playerId": player_id,
+            "itemId": "gold", "quantity": 7,
+            "title": payload()["title"], "body": payload()["body"],
+            "sentAt": NOW - 100, "expiresAt": NOW + 86400,
+        }
+        index = {**mail, "pk": "mail#admin", "mailExpiresAt": mail["expiresAt"]}
+        del index["expiresAt"]
+        self.players.rows[(mail["pk"], mail["sk"])] = mail
+        self.players.rows[(index["pk"], index["sk"])] = index
+        return mail, index
+
+    def test_targeted_unclaimed_mail_cancels_atomically(self):
+        self.seed_mail("PLAYER")
+        result = self.service.cancel(MAIL_ID, {"requestId": REQUEST_ID,
+                                               "reason": "Incorrect reward quantity"}, ACTOR)
+        self.assertEqual(result["cancelledAt"], NOW)
+        transaction = self.client.transactions[0]
+        self.assertEqual(len(transaction), 5)
+        self.assertEqual(transaction[0]["ConditionCheck"]["Key"]["sk"],
+                         {"S": f"mail-claim#{MAIL_ID}"})
+        self.assertEqual(transaction[1]["Put"]["Item"]["cancelledAt"], {"N": str(NOW)})
+        self.assertIn("attribute_not_exists(cancelledAt)",
+                      transaction[1]["Put"]["ConditionExpression"])
+        self.assertEqual(transaction[2]["Put"]["Item"]["pk"], {"S": "mail#admin"})
+        self.assertNotIn("expiresAt", transaction[2]["Put"]["Item"])
+        self.assertEqual(transaction[3]["Put"]["Item"]["eventType"],
+                         {"S": "MAIL_CANCELLED"})
+
+    def test_claimed_targeted_mail_cannot_cancel_but_global_can(self):
+        self.seed_mail("PLAYER")
+        self.players.rows[(f"player#{PLAYER_ID}", f"mail-claim#{MAIL_ID}")] = {
+            "claimedAt": NOW - 10}
+        with self.assertRaises(ApiError) as claimed:
+            self.service.cancel(MAIL_ID, {"requestId": REQUEST_ID,
+                                           "reason": "Incorrect reward quantity"}, ACTOR)
+        self.assertEqual(claimed.exception.code, "MAIL_ALREADY_CLAIMED")
+        self.assertEqual(self.client.transactions, [])
+
+        self.players.rows.clear()
+        self.seed_mail("ALL")
+        result = self.service.cancel(MAIL_ID, {"requestId": REQUEST_ID,
+                                               "reason": "Incorrect reward quantity"}, ACTOR)
+        self.assertEqual(result["mailId"], MAIL_ID)
+        self.assertEqual(len(self.client.transactions[0]), 4)
+
+    def test_cancel_validates_role_id_and_reason(self):
+        self.seed_mail("ALL")
+        with self.assertRaises(ApiError) as forbidden:
+            self.service.cancel(MAIL_ID, {"requestId": REQUEST_ID,
+                                           "reason": "Incorrect reward quantity"},
+                                {**ACTOR, "role": "operator"})
+        self.assertEqual(forbidden.exception.status_code, 403)
+        for mail_id, body in (
+            ("bad-id", {"requestId": REQUEST_ID, "reason": "Incorrect reward quantity"}),
+            (MAIL_ID, {"requestId": REQUEST_ID, "reason": "short"}),
+            (MAIL_ID, {"requestId": "bad", "reason": "Incorrect reward quantity"}),
+        ):
+            with self.subTest(mail_id=mail_id, body=body), self.assertRaises(ApiError):
+                validate_cancel_request(mail_id, body)
+
+
+if __name__ == "__main__":
+    unittest.main()

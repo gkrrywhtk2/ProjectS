@@ -87,6 +87,7 @@ class PlayerReader:
             "player": {
                 "playerId": state.get("playerId", player_id),
                 "displayName": profile.get("displayName", ""),
+                "languageCode": profile.get("languageCode"),
                 "accountStatus": "ACTIVE",
                 "storageMode": state.get("storageMode"),
                 "newPlayerBaselineVersion": int(state.get("newPlayerBaselineVersion", 0)),
@@ -203,7 +204,7 @@ class PlayerReader:
     @staticmethod
     def _directory_projection(item):
         return _allow(item, (
-            "playerId", "displayName", "accountStatus", "storageMode", "createdAt",
+            "playerId", "displayName", "languageCode", "accountStatus", "storageMode", "createdAt",
             "lastLoginAt", "lastLoginPlatform", "lastClientVersion", "lastClientBuild",
             "lastClientEnvironment"))
 

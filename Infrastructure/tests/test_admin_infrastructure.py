@@ -68,12 +68,14 @@ class AdminInfrastructureTests(unittest.TestCase):
         self.assertIn("ViewerProtocolPolicy: redirect-to-https", template)
 
     def test_admin_api_cors_has_no_wildcard_origin(self):
-        template = ADMIN_TEMPLATE.read_text(encoding="utf-8")
-        start = template.index("CorsConfiguration:")
-        end = template.index("AdminJwtAuthorizer:", start)
-        cors = template[start:end]
-        self.assertIn("https://${AdminPortalDistribution.DomainName}", cors)
-        self.assertNotIn("- '*'", cors)
+        for path in (ADMIN_TEMPLATE, DEV_ADMIN_TEMPLATE):
+            template = path.read_text(encoding="utf-8")
+            start = template.index("CorsConfiguration:")
+            end = template.index("AdminJwtAuthorizer:", start)
+            cors = template[start:end]
+            self.assertIn("https://${AdminPortalDistribution.DomainName}", cors)
+            self.assertNotIn("- '*'", cors)
+            self.assertIn("- POST", cors)
 
 
 if __name__ == "__main__":

@@ -1,15 +1,204 @@
+using System;
+using System.Threading;
+using System.Threading.Tasks;
 using UnityEngine;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
+using UnityEngine.UI;
 
 public class GameManager : MonoBehaviour
 {
     const int TargetFrameRate = 60;
+    const string LocalePreferenceKey = "selected-locale";
 
     [SerializeField] private GameObject dailyBonus7Day;
+    public SettingUI settingUI;
+    private bool languageButtonsRegistered;
+    private UserProfileManager userProfileManager;
+    private readonly CancellationTokenSource lifetimeCancellation = new();
+    private readonly SemaphoreSlim languageSwitchGate = new(1, 1);
 
-    void Start()
+    async void Start()
     {
         QualitySettings.vSyncCount = 0;
         Application.targetFrameRate = TargetFrameRate;
+
+        if (settingUI == null)
+            return;
+
+        CancellationToken cancellationToken = lifetimeCancellation.Token;
+        try
+        {
+            // Covers direct Main-scene Play Mode too, where BackendStartupGate
+            // has not prepared localization before this scene's first frame.
+            using (PlayLoading.BeginBackendRequest())
+            {
+                await LocalizationSettings.InitializationOperation.Task;
+                cancellationToken.ThrowIfCancellationRequested();
+
+                userProfileManager = FindFirstObjectByType<UserProfileManager>(FindObjectsInactive.Include);
+                string code = userProfileManager?.CurrentProfile?.languageCode;
+                bool needsWarmup = !LocalizationWarmup.IsReadyFor(code);
+                if (needsWarmup)
+                    await Task.Yield();
+
+                await LocalizationWarmup.PrepareAsync(code, cancellationToken);
+                if (needsWarmup)
+                    await Task.Yield();
+
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+
+            if (userProfileManager != null)
+                userProfileManager.ProfileChanged += OnProfileChanged;
+
+            if (settingUI.buttons != null)
+            {
+                foreach (var languageButton in settingUI.buttons)
+                {
+                    if (languageButton != null && languageButton.TryGetComponent(out Button button))
+                    {
+                        button.onClick.AddListener(languageButton.SelectLocale);
+                        languageButton.LocaleSelected += OnLanguageSelected;
+                    }
+                }
+            }
+
+            LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
+            languageButtonsRegistered = true;
+            if (userProfileManager != null)
+                OnProfileChanged(userProfileManager.CurrentProfile);
+            else
+                OnLocaleChanged(LocalizationSettings.SelectedLocale);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { }
+        catch (Exception exception)
+        {
+            Debug.LogError("[Localization] Initial UI language preparation failed.\n" + exception, this);
+        }
+    }
+
+    void OnDestroy()
+    {
+        lifetimeCancellation.Cancel();
+        lifetimeCancellation.Dispose();
+
+        if (userProfileManager != null)
+            userProfileManager.ProfileChanged -= OnProfileChanged;
+
+        if (!languageButtonsRegistered)
+            return;
+
+        LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
+
+        if (settingUI == null || settingUI.buttons == null)
+            return;
+
+        foreach (var languageButton in settingUI.buttons)
+        {
+            if (languageButton != null && languageButton.TryGetComponent(out Button button))
+            {
+                button.onClick.RemoveListener(languageButton.SelectLocale);
+                languageButton.LocaleSelected -= OnLanguageSelected;
+            }
+        }
+    }
+
+    void OnLanguageSelected(string code)
+    {
+        _ = ApplyLanguageAsync(code, true);
+    }
+
+    void OnProfileChanged(UserProfileData profile)
+    {
+        string code = profile?.languageCode;
+        if (code == "en" || code == "ko" || code == "ja")
+        {
+            if (!LocalizationWarmup.IsReadyFor(code))
+                _ = ApplyLanguageAsync(code, false);
+        }
+        else
+        {
+            // Older profiles have no language yet. Keep their current device locale
+            // and migrate it into the profile so subsequent logins can restore it.
+            string selectedCode = LocalizationSettings.SelectedLocale?.Identifier.Code;
+            if (selectedCode == "en" || selectedCode == "ko" || selectedCode == "ja")
+                userProfileManager?.SetLanguageCode(selectedCode);
+        }
+
+        OnLocaleChanged(LocalizationSettings.SelectedLocale);
+    }
+
+    async Task ApplyLanguageAsync(string code, bool saveSelection)
+    {
+        CancellationToken cancellationToken = lifetimeCancellation.Token;
+        bool enteredGate = false;
+        try
+        {
+            await languageSwitchGate.WaitAsync(cancellationToken);
+            enteredGate = true;
+            cancellationToken.ThrowIfCancellationRequested();
+
+            // A profile event can be queued while the player is choosing a new
+            // language. Ignore it if that profile value is no longer current.
+            if (!saveSelection && userProfileManager?.CurrentProfile?.languageCode != code)
+                return;
+
+            await PrepareLanguageWithLoadingAsync(code, cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
+
+            if (saveSelection)
+                userProfileManager?.SetLanguageCode(code);
+
+            OnLocaleChanged(LocalizationSettings.SelectedLocale);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { }
+        catch (Exception exception)
+        {
+            Debug.LogError($"[Localization] Failed to switch to '{code}'.\n" + exception, this);
+        }
+        finally
+        {
+            if (enteredGate)
+                languageSwitchGate.Release();
+        }
+    }
+
+    static async Task PrepareLanguageWithLoadingAsync(string code, CancellationToken cancellationToken)
+    {
+        if (LocalizationWarmup.IsReadyFor(code))
+            return;
+
+        using (PlayLoading.BeginBackendRequest())
+        {
+            // Let the loading overlay render before changing visible text.
+            await Task.Yield();
+            cancellationToken.ThrowIfCancellationRequested();
+            await LocalizationWarmup.PrepareAsync(code, cancellationToken);
+            // Active LocalizeStringEvent listeners update when their table load completes.
+            await Task.Yield();
+            cancellationToken.ThrowIfCancellationRequested();
+        }
+    }
+
+    void OnLocaleChanged(Locale locale)
+    {
+        string code = locale?.Identifier.Code;
+        if ((code == "en" || code == "ko" || code == "ja")
+            && PlayerPrefs.GetString(LocalePreferenceKey) != code)
+        {
+            PlayerPrefs.SetString(LocalePreferenceKey, code);
+            PlayerPrefs.Save();
+        }
+
+        if (settingUI != null)
+            settingUI.RefreshLanguage(locale);
+    }
+
+    public void OpenSettings()
+    {
+        if (settingUI != null)
+            settingUI.gameObject.SetActive(true);
     }
 
     public void OpenDailyBonus7Day()

@@ -223,6 +223,48 @@ public sealed class RemotePlayerDataStore : IRemotePlayerDataStore,
             cancellationToken);
     }
 
+    public Task<RemoteMailListResponse> LoadMailAsync(
+        CancellationToken cancellationToken = default)
+    {
+        return SendAsync<RemoteMailListResponse>("GET", "mail", null, cancellationToken);
+    }
+
+    public Task<RemoteMailClaimResponse> ClaimMailAsync(
+        string mailId,
+        int expectedSnapshotVersion,
+        string requestId,
+        CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(mailId))
+        {
+            throw new ArgumentException("Mail ID is required.", nameof(mailId));
+        }
+        if (expectedSnapshotVersion < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(expectedSnapshotVersion));
+        }
+        return SendAsync<RemoteMailClaimResponse>(
+            "POST", "mail/claim",
+            new RemoteMailClaimRequest
+            {
+                mailId = mailId,
+                requestId = NormalizeRequestId(requestId),
+                expectedSnapshotVersion = expectedSnapshotVersion
+            }, cancellationToken);
+    }
+
+    public Task<RemoteMailDismissResponse> DismissClaimedMailAsync(
+        string[] mailIds, CancellationToken cancellationToken = default)
+    {
+        if (mailIds == null || mailIds.Length == 0 || mailIds.Length > 100)
+        {
+            throw new ArgumentException("Between 1 and 100 mail IDs are required.", nameof(mailIds));
+        }
+        return SendAsync<RemoteMailDismissResponse>(
+            "POST", "mail/dismiss-claimed",
+            new RemoteMailDismissRequest { mailIds = mailIds }, cancellationToken);
+    }
+
     public Task<RemotePlayerSnapshotSaveResponse> SaveAllAsync(
         RemotePlayerSnapshotSaveRequest request,
         CancellationToken cancellationToken = default)

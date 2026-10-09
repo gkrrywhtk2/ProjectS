@@ -21,6 +21,8 @@ public static class RemoteUserProfileProjection
         return new RemotePlayerProfile
         {
             displayName = NormalizeDisplayName(localProfile.userName),
+            languageCode = NormalizeLanguageCode(localProfile.languageCode)
+                ?? NormalizeLanguageCode(currentServerProfile?.languageCode),
             equippedProfileIconId = NormalizeIconId(localProfile.equippedProfileIconId),
             tutorialComplete = currentServerProfile != null && currentServerProfile.tutorialComplete,
             level = Math.Max(1, localProfile.level),
@@ -54,6 +56,10 @@ public static class RemoteUserProfileProjection
                && string.Equals(
                    NormalizeIconId(left?.equippedProfileIconId),
                    NormalizeIconId(right?.equippedProfileIconId),
+                   StringComparison.Ordinal)
+               && string.Equals(
+                   NormalizeLanguageCode(left?.languageCode),
+                   NormalizeLanguageCode(right?.languageCode),
                    StringComparison.Ordinal)
                && (left?.tutorialComplete ?? false) == (right?.tutorialComplete ?? false)
                && Math.Max(1, left?.level ?? 1) == Math.Max(1, right?.level ?? 1)
@@ -93,6 +99,12 @@ public static class RemoteUserProfileProjection
             localProfile.equippedProfileIconId = NormalizeIconId(profile.equippedProfileIconId);
         }
 
+        string languageCode = NormalizeLanguageCode(profile.languageCode);
+        if (languageCode != null)
+        {
+            localProfile.languageCode = languageCode;
+        }
+
         localProfile.level = Math.Max(1, profile.level);
         localProfile.exp = Math.Max(0, profile.exp);
         localProfile.highestCombatPower = Math.Max(0, profile.highestCombatPower);
@@ -109,6 +121,11 @@ public static class RemoteUserProfileProjection
     static string NormalizeIconId(string value)
     {
         return value?.Trim() ?? string.Empty;
+    }
+
+    static string NormalizeLanguageCode(string value)
+    {
+        return value == "en" || value == "ko" || value == "ja" ? value : null;
     }
 
     static bool StringArrayEquals(string[] left, string[] right)

@@ -50,6 +50,66 @@ MonoBehaviour:
     m_Localized: デイリー報酬を受け取れませんでした。しばらくしてからもう一度お試しください。
     m_Metadata:
       m_Items: []
+  - m_Id: 66000000000009
+    m_Localized: 受け取る
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000010
+    m_Localized: すべて受け取る
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000011
+    m_Localized: 受取済み
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000012
+    m_Localized: '残り{0}日'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000013
+    m_Localized: '残り{0}時間'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000014
+    m_Localized: メールはありません。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000015
+    m_Localized: メールを読み込み中…
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000016
+    m_Localized: メールを読み込めませんでした。メールボックスを開き直してください。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000017
+    m_Localized: 閉じる
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000018
+    m_Localized: メールを受け取れませんでした。もう一度お試しください。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000019
+    m_Localized: サーバーに接続するとメールを確認できます。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000020
+    m_Localized: 更新が必要
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000021
+    m_Localized: 報酬を受け取りました
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000022
+    m_Localized: 受取済みメールを削除できませんでした。もう一度お試しください。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000023
+    m_Localized: '残り{0}時間{1}分'
+    m_Metadata:
+      m_Items: []
   - m_Id: 66000000400001
     m_Localized: "\u57FA\u672C\u306E\u6728\u7BB1"
     m_Metadata:

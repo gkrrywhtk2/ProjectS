@@ -274,6 +274,25 @@ public class UserProfileManager : MonoBehaviour
         NotifyProfileChanged();
     }
 
+    public void SetLanguageCode(string code)
+    {
+        if (code != "en" && code != "ko" && code != "ja")
+        {
+            throw new ArgumentException("Unsupported language code.", nameof(code));
+        }
+
+        UserProfileData data = EnsureLoaded();
+        if (string.Equals(data.languageCode, code, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        data.languageCode = code;
+        MarkDirty();
+        RequestSave();
+        NotifyProfileChanged();
+    }
+
     public void SetUid(string nextUid)
     {
         UserProfileData data = EnsureLoaded();

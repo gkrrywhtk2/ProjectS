@@ -7,6 +7,10 @@ import {
   DailyLoginAdjustmentResponseSchema,
   PlayerDetailSchema,
   RunePageSchema,
+  MailCatalogSchema,
+  SentMailPageSchema,
+  SendMailResponseSchema,
+  CancelMailResponseSchema,
   ServiceControlResponseSchema,
   UserListSchema,
   type ServiceControl,
@@ -68,6 +72,22 @@ export const adminApi = {
     ), environment, config),
   audit: (config: RuntimeConfig, environment: AdminEnvironment, cursor?: string | null, actorSub?: string) =>
     apiRequest(config, `${environmentPath(config, environment, "/audit")}${queryString({ limit: 25, cursor, actorSub })}`, AuditPageSchema),
+  mailCatalog: (config: RuntimeConfig, environment: AdminEnvironment) =>
+    apiRequest(config, environmentPath(config, environment, "/mails/catalog"), MailCatalogSchema),
+  mails: (config: RuntimeConfig, environment: AdminEnvironment, cursor?: string | null) =>
+    checkedEnvironment(apiRequest(config,
+      `${environmentPath(config, environment, "/mails")}${queryString({ limit: 25, cursor })}`,
+      SentMailPageSchema), environment, config),
+  sendMail: (config: RuntimeConfig, environment: AdminEnvironment, body: {
+    requestId: string; scope: "ALL" | "PLAYER"; playerId: string | null;
+    itemId: string; quantity: number; title: { ko: string; en: string; ja: string };
+    body: { ko: string; en: string; ja: string }; expiresAt: number; reason: string;
+  }) => checkedEnvironment(apiRequest(config, environmentPath(config, environment, "/mails"),
+    SendMailResponseSchema, { method: "POST", body: JSON.stringify(body) }), environment, config),
+  cancelMail: (config: RuntimeConfig, environment: AdminEnvironment, mailId: string,
+    body: { requestId: string; reason: string }) => checkedEnvironment(apiRequest(config,
+      environmentPath(config, environment, `/mails/${encodeURIComponent(mailId)}/cancel`),
+      CancelMailResponseSchema, { method: "POST", body: JSON.stringify(body) }), environment, config),
 };
 
 function environmentPath(config: RuntimeConfig, environment: AdminEnvironment, path: string): string {

@@ -50,6 +50,66 @@ MonoBehaviour:
     m_Localized: Could not claim the daily reward. Please try again shortly.
     m_Metadata:
       m_Items: []
+  - m_Id: 66000000000009
+    m_Localized: Claim
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000010
+    m_Localized: Claim all
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000011
+    m_Localized: Claimed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000012
+    m_Localized: '{0}d left'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000013
+    m_Localized: '{0}h left'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000014
+    m_Localized: No mail yet.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000015
+    m_Localized: Loading mail…
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000016
+    m_Localized: Could not load mail. Reopen the mailbox to retry.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000017
+    m_Localized: Close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000018
+    m_Localized: Could not claim this mail. Please try again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000019
+    m_Localized: Connect to the server to view mail.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000020
+    m_Localized: Update needed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000021
+    m_Localized: Rewards received
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000022
+    m_Localized: Could not delete claimed mail. Please try again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000023
+    m_Localized: '{0}h {1}m left'
+    m_Metadata:
+      m_Items: []
   - m_Id: 66000000400001
     m_Localized: Basic Wooden Box
     m_Metadata:

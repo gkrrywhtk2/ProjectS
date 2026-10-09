@@ -180,6 +180,7 @@ public class ItemFrameData : MonoBehaviour
         }
 
         itemRewardPopup.Open(currentRewardItem);
+        itemRewardPopup.transform.SetAsLastSibling();
     }
 
     void CacheItemRewardPopup()
