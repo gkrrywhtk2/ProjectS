@@ -223,6 +223,20 @@ public sealed class RemotePlayerDataStore : IRemotePlayerDataStore,
             cancellationToken);
     }
 
+    public Task<RemoteDailyQuestClaimCountResponse> RecordDailyQuestClaimCountAsync(
+        string requestId,
+        CancellationToken cancellationToken = default)
+    {
+        return SendAsync<RemoteDailyQuestClaimCountResponse>(
+            "POST",
+            "daily-quest/claim-count",
+            new RemoteDailyQuestClaimCountRequest
+            {
+                requestId = NormalizeRequestId(requestId)
+            },
+            cancellationToken);
+    }
+
     public Task<RemoteMailListResponse> LoadMailAsync(
         CancellationToken cancellationToken = default)
     {

@@ -13,6 +13,7 @@ public class GameManager : MonoBehaviour
 
     [SerializeField] private GameObject dailyBonus7Day;
     public SettingUI settingUI;
+    public DailyQuest_Root dailyQuest_Root;
     private bool languageButtonsRegistered;
     private UserProfileManager userProfileManager;
     private readonly CancellationTokenSource lifetimeCancellation = new();
@@ -76,6 +77,11 @@ public class GameManager : MonoBehaviour
         {
             Debug.LogError("[Localization] Initial UI language preparation failed.\n" + exception, this);
         }
+    }
+
+    private void Update()
+    {
+        DailyQuest_Root.ReportProgress(DailyQuestObjectiveType.PlayTimeSeconds, Time.unscaledDeltaTime);
     }
 
     void OnDestroy()
@@ -207,5 +213,16 @@ public class GameManager : MonoBehaviour
         {
             dailyBonus7Day.SetActive(true);
         }
+    }
+
+    public void OpenDailyQuest()
+    {
+        if (dailyQuest_Root == null)
+        {
+            Debug.LogWarning("[GameManager] DailyQuest_Root is not assigned.", this);
+            return;
+        }
+
+        dailyQuest_Root.gameObject.SetActive(true);
     }
 }

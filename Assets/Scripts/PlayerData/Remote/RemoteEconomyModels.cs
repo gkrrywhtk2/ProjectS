@@ -66,6 +66,19 @@ public sealed class RemoteDailyLoginClaimResponse
 }
 
 [Serializable]
+public sealed class RemoteDailyQuestClaimCountRequest
+{
+    public string requestId;
+}
+
+[Serializable]
+public sealed class RemoteDailyQuestClaimCountResponse
+{
+    public string requestId;
+    public bool replayed;
+}
+
+[Serializable]
 public sealed class RemoteDailyDealsState
 {
     public int schemaVersion = 1;

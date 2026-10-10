@@ -40,6 +40,7 @@ public class Monster_Health : MonoBehaviour, IDamageable
     private MonsterVisual monsterVisual;
     private MonsterMovement monsterMovement;
     private bool isDead;
+    private DailyQuestObjectiveType dailyQuestKillObjectiveType = DailyQuestObjectiveType.NormalMonsterKills;
     private bool isBurning;
     private bool canTakeDamage = true;
     private int splitDepth;
@@ -49,6 +50,7 @@ public class Monster_Health : MonoBehaviour, IDamageable
     public float CurrentHealth => nowHealth;
     public float HealthNormalized => MaxHealth > 0f ? nowHealth / MaxHealth : 0f;
     public bool IsDead => isDead;
+    public DailyQuestObjectiveType DailyQuestKillObjectiveType => dailyQuestKillObjectiveType;
     public int SplitDepth => splitDepth;
     public bool IsBurning => statusEffectController != null
         ? statusEffectController.HasStatus(MonsterStatusEffectType.Burn)
@@ -120,6 +122,7 @@ public class Monster_Health : MonoBehaviour, IDamageable
         int runtimeSplitDepth = 0)
     {
         monsterData = data;
+        dailyQuestKillObjectiveType = DailyQuestObjectiveType.NormalMonsterKills;
         maxHealth = Mathf.Max(0f, resolvedMaxHealth);
         splitDepth = Mathf.Max(0, runtimeSplitDepth);
 
@@ -136,6 +139,16 @@ public class Monster_Health : MonoBehaviour, IDamageable
     public void SetMonsterData(MonsterData data, bool resetHealth = true)
     {
         Initialize(data, data != null ? data.BaseHealth : maxHealth, resetHealth, 0);
+    }
+
+    public void SetDailyQuestKillObjectiveType(DailyQuestObjectiveType objectiveType)
+    {
+        dailyQuestKillObjectiveType = objectiveType switch
+        {
+            DailyQuestObjectiveType.BossKills => DailyQuestObjectiveType.BossKills,
+            DailyQuestObjectiveType.EliteKills => DailyQuestObjectiveType.EliteKills,
+            _ => DailyQuestObjectiveType.NormalMonsterKills
+        };
     }
 
     public void SetDamageable(bool value)
@@ -425,6 +438,7 @@ public class Monster_Health : MonoBehaviour, IDamageable
         }
 
         isDead = true;
+        DailyQuest_Root.ReportProgress(dailyQuestKillObjectiveType);
         ApplyDeathTraits();
         Died?.Invoke(this);
         StopBurn();

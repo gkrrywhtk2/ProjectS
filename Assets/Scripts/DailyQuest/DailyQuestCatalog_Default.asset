@@ -1,0 +1,94 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a6d3240bf3d24864841c99d2112aa3c0, type: 3}
+  m_Name: DailyQuestCatalog_Default
+  m_EditorClassIdentifier: Assembly-CSharp::DailyQuestCatalogSO
+  quests:
+  - questId: normal_kill_100
+    title: 일반 몬스터 처치
+    objectiveType: 0
+    difficulty: 0
+    targetCount: 100
+    targetLabel: 100마리
+    icon: {fileID: 0}
+    rewardItem: {fileID: 11400000, guid: 7dedad5230044887910427cc1a40f7cf, type: 2}
+    rewardCount: 10
+    buttonDestination: 0
+    enabled: 1
+  - questId: normal_kill_300
+    title: 일반 몬스터 처치
+    objectiveType: 0
+    difficulty: 1
+    targetCount: 300
+    targetLabel: 300마리
+    icon: {fileID: 0}
+    rewardItem: {fileID: 11400000, guid: 7dedad5230044887910427cc1a40f7cf, type: 2}
+    rewardCount: 10
+    buttonDestination: 0
+    enabled: 1
+  - questId: stage_clear_1
+    title: 스테이지 클리어
+    objectiveType: 1
+    difficulty: 1
+    targetCount: 1
+    targetLabel: 1회
+    icon: {fileID: 0}
+    rewardItem: {fileID: 11400000, guid: 7dedad5230044887910427cc1a40f7cf, type: 2}
+    rewardCount: 10
+    buttonDestination: 0
+    enabled: 1
+  - questId: stage_clear_2
+    title: 스테이지 클리어
+    objectiveType: 1
+    difficulty: 2
+    targetCount: 2
+    targetLabel: 2회
+    icon: {fileID: 0}
+    rewardItem: {fileID: 11400000, guid: 7dedad5230044887910427cc1a40f7cf, type: 2}
+    rewardCount: 10
+    buttonDestination: 0
+    enabled: 1
+  - questId: play_time_15_minutes
+    title: 앱 실행 시간
+    objectiveType: 2
+    difficulty: 2
+    targetCount: 900
+    targetLabel: 15분
+    icon: {fileID: 0}
+    rewardItem: {fileID: 11400000, guid: 7dedad5230044887910427cc1a40f7cf, type: 2}
+    rewardCount: 10
+    buttonDestination: 0
+    enabled: 1
+  - questId: boss_kill_1
+    title: 보스 처치
+    objectiveType: 3
+    difficulty: 1
+    targetCount: 1
+    targetLabel: 1회
+    icon: {fileID: 0}
+    rewardItem: {fileID: 11400000, guid: 7dedad5230044887910427cc1a40f7cf, type: 2}
+    rewardCount: 10
+    buttonDestination: 0
+    enabled: 1
+  - questId: elite_kill_3
+    title: 엘리트 몬스터 처치
+    objectiveType: 4
+    difficulty: 1
+    targetCount: 3
+    targetLabel: 3회
+    icon: {fileID: 0}
+    rewardItem: {fileID: 11400000, guid: 7dedad5230044887910427cc1a40f7cf, type: 2}
+    rewardCount: 10
+    buttonDestination: 0
+    enabled: 1
+  allQuestsRewardItem: {fileID: 11400000, guid: 7dedad5230044887910427cc1a40f7cf, type: 2}
+  allQuestsRewardCount: 50

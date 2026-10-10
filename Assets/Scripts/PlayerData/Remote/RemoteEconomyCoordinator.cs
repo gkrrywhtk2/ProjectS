@@ -188,6 +188,29 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
         return response;
     }
 
+    /// <summary>
+    /// Records only a claimed daily-quest reward count. Quest progress and
+    /// completion state remain in the local daily-quest store.
+    /// </summary>
+    public async Task<RemoteDailyQuestClaimCountResponse> RecordDailyQuestClaimCountAsync(
+        string requestId,
+        CancellationToken cancellationToken = default)
+    {
+        if (BackendSession.State != BackendSessionState.Ready)
+        {
+            throw new InvalidOperationException("Daily quest claim counts require a ready backend session.");
+        }
+
+        settings ??= ProjectSBackendSettings.LoadFromResources();
+        if (settings == null || !settings.IsConfigured)
+        {
+            throw new InvalidOperationException("Configured ProjectS backend settings are required.");
+        }
+
+        snapshotStore ??= new RemotePlayerDataStore(settings);
+        return await snapshotStore.RecordDailyQuestClaimCountAsync(requestId, cancellationToken);
+    }
+
     public async Task<RemoteMailListResponse> LoadMailAsync(CancellationToken cancellationToken = default)
     {
         if (!IsDeferredSnapshotSaveEnabled)

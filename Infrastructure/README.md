@@ -141,7 +141,7 @@ dev/live에 재사용하는 게임 백엔드 템플릿이다. 명시적 migratio
 - `GET /bootstrap`, `GET /profile`
 - `POST /profile/migrations/legacy-v1`
 - `PUT /profile`
-- `GET /economy`, `POST /commands` (legacy command-owned clients), `POST /save-all` (connected-player full snapshot), `POST /daily-login/claim`
+- `GET /economy`, `POST /commands` (legacy command-owned clients), `POST /save-all` (connected-player full snapshot), `POST /daily-login/claim`, `POST /daily-quest/claim-count`
 - `requestId` + aggregate별 expected revision 기반의 DynamoDB 트랜잭션 및 재시도 응답 재사용
 - 인증된 bootstrap의 first/last login platform과 마지막 client version/build 기록
 - 최대 5초 cache를 사용하는 `ServiceControl` 중앙 gate
@@ -239,6 +239,12 @@ command outbox를 무한 재시도하지 않는다.
 현재 출석 기록은 내부 `playerId` 아래에 저장되고 Cognito 게스트 Identity ID 매핑으로 조회한다. 따라서 같은 게스트 ID를 유지하는 설치에서만 기록이 이어진다. Apple/Google 계정 연동과 기기 간 동기화는 아직 제공하지 않는다. 향후 계정 연동에서는 인증된 ID를 기존 `playerId`에 연결하고, Unity의 `IAwsCredentialProvider` 구현을 교체하면 출석 지급 API와 보상 기록을 그대로 사용할 수 있다. 이미 다른 `playerId`에 묶인 계정으로 로그인할 때의 병합 규칙은 그때 정의해야 한다.
 
 Unity는 수령 직전 런타임 변경을 `/save-all`로 저장한 뒤 `POST /daily-login/claim`에 `requestId`와 `expectedSnapshotVersion`만 보낸다. 서버가 보상 종류와 수량을 결정한다. 출석 row, 해당 Wallet/Resource/Hero aggregate, 전체 snapshot revision, operation ledger를 한 DynamoDB transaction으로 갱신한다. 동일 requestId 재시도는 이전 수령 결과를 재사용하고 다른 requestId의 같은 날짜 수령은 `DAILY_LOGIN_ALREADY_CLAIMED`로 거절한다.
+
+### 일일 퀘스트 수령 횟수
+
+퀘스트별 진행도와 수령 여부는 Unity `PlayerPrefs`에 보관한다. 개별 보상 또는 5개 완료 보상을 실제로 받은 뒤에만 `POST /daily-quest/claim-count`를 호출하며, 요청에는 재시도에 재사용할 `requestId`만 포함한다. 서버는 player별 `daily-quest-claim-count` 행의 `claimCount`를 1 증가시키고 operation ledger와 같은 DynamoDB transaction에서 기록한다. 네트워크 실패 시 Unity는 같은 요청 ID를 로컬 outbox에 유지해 재전송하므로 중복 전송으로 횟수가 늘지 않는다.
+
+이 카운터는 클라이언트가 퀘스트 완료를 보고한 횟수이므로 분석용 통계다. 서버가 실제 사냥/스테이지 진행을 검증하거나 보상을 지급하는 권위 데이터로 사용하면 안 된다. 이 route는 dev guest CRUD CloudFormation 템플릿에 추가되어 있다.
 
 | 일차 | 서버 지급 |
 | --- | --- |

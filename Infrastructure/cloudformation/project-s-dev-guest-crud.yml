@@ -92,7 +92,7 @@ Resources:
     Type: AWS::ApiGateway::RestApi
     Properties:
       Name: !Sub project-s-${EnvironmentName}-guest-crud
-      Description: ProjectS guest bootstrap, full snapshot save, and legacy command API.
+      Description: ProjectS guest bootstrap, full snapshot save, claim counters, and legacy command API.
       EndpointConfiguration:
         Types:
           - REGIONAL
@@ -200,7 +200,7 @@ Resources:
     Type: AWS::Lambda::Function
     Properties:
       FunctionName: !Sub project-s-${EnvironmentName}-guest-crud
-      Description: ProjectS guest bootstrap, full snapshot save, and legacy command endpoint.
+      Description: ProjectS guest bootstrap, full snapshot save, claim counters, and legacy command endpoint.
       Runtime: python3.12
       Handler: index.lambda_handler
       Architectures:
@@ -436,7 +436,7 @@ Resources:
               # with a zero value would create needless CloudWatch series for
               # every command/route/status combination.
               route = resource if resource in {
-                  "/bootstrap", "/profile", "/profile/migrations/legacy-v1", "/economy", "/commands", "/save-all", "/daily-login/claim", "/mail", "/mail/claim", "/mail/dismiss-claimed"} else "Unknown"
+                  "/bootstrap", "/profile", "/profile/migrations/legacy-v1", "/economy", "/commands", "/save-all", "/daily-login/claim", "/daily-quest/claim-count", "/mail", "/mail/claim", "/mail/dismiss-claimed"} else "Unknown"
               request_method = method if method in {"GET", "POST", "PUT"} else "Unknown"
               metric_command = metric_command_name(command_name)
               status_class = str(status_code // 100) + "xx"
@@ -767,6 +767,10 @@ Resources:
 
           def daily_login_key(player_id):
               return {"pk": "player#" + player_id, "sk": "daily-login"}
+
+
+          def daily_quest_claim_count_key(player_id):
+              return {"pk": "player#" + player_id, "sk": "daily-quest-claim-count"}
 
 
           def hero_state_key(player_id):
@@ -2681,6 +2685,54 @@ Resources:
 
               receipt["snapshot"] = economy_snapshot(player_id, state)
               return receipt
+
+
+          def record_daily_quest_claim_count(player_id, payload):
+              request_id = request_id_from(payload)
+              command = "RecordDailyQuestClaimCount"
+              existing_operation = get_operation(player_id, request_id)
+              if existing_operation is not None:
+                  return replay_response(existing_operation, command)
+
+              now = int(time.time())
+              result = {"requestId": request_id, "replayed": False}
+              operation = operation_item(player_id, request_id, command, result, now)
+              try:
+                  DYNAMODB.transact_write_items(TransactItems=[
+                      {"Update": {
+                          "TableName": TABLE.name,
+                          "Key": serialize_map(daily_quest_claim_count_key(player_id)),
+                          "UpdateExpression": (
+                              "SET #claimCount = if_not_exists(#claimCount, :zero) + :one, "
+                              "#createdAt = if_not_exists(#createdAt, :now), "
+                              "#updatedAt = :now"
+                          ),
+                          "ExpressionAttributeNames": {
+                              "#claimCount": "claimCount",
+                              "#createdAt": "createdAt",
+                              "#updatedAt": "updatedAt",
+                          },
+                          "ExpressionAttributeValues": serialize_map({
+                              ":zero": 0,
+                              ":one": 1,
+                              ":now": now,
+                          }),
+                      }},
+                      {"Put": {
+                          "TableName": TABLE.name,
+                          "Item": serialize_map(operation),
+                          "ConditionExpression": "attribute_not_exists(pk)",
+                      }},
+                  ])
+              except ClientError as error:
+                  if error.response["Error"]["Code"] != "TransactionCanceledException":
+                      raise
+                  existing_operation = get_operation(player_id, request_id)
+                  if existing_operation is not None:
+                      return replay_response(existing_operation, command)
+                  raise CommandError("RETRY_LATER", 503)
+
+              return result
 
 
           def save_all_snapshot(player_id, state, payload):
@@ -6347,7 +6399,7 @@ Resources:
                       payload = parse_json_body(event)
                       command_name = metric_command_name(payload.get("command"))
                       client_attempt = metric_client_attempt(payload)
-                  elif resource in {"/save-all", "/daily-login/claim", "/mail/claim", "/mail/dismiss-claimed"} and method == "POST":
+                  elif resource in {"/save-all", "/daily-login/claim", "/daily-quest/claim-count", "/mail/claim", "/mail/dismiss-claimed"} and method == "POST":
                       payload = parse_json_body(event)
 
                   enforce_service_access(
@@ -6416,6 +6468,10 @@ Resources:
 
                   if resource == "/daily-login/claim" and method == "POST":
                       result = claim_daily_login(player_id, state, payload)
+                      return finish(200, result, bool(result.get("replayed", False)))
+
+                  if resource == "/daily-quest/claim-count" and method == "POST":
+                      result = record_daily_quest_claim_count(player_id, payload)
                       return finish(200, result, bool(result.get("replayed", False)))
               except CommandError as error:
                   body = {"error": error.code}
@@ -6507,6 +6563,20 @@ Resources:
       RestApiId: !Ref GuestCrudApi
       ParentId: !Ref DailyLoginResource
       PathPart: claim
+
+  DailyQuestResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ParentId: !GetAtt GuestCrudApi.RootResourceId
+      PathPart: daily-quest
+
+  DailyQuestClaimCountResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ParentId: !Ref DailyQuestResource
+      PathPart: claim-count
 
   MailResource:
     Type: AWS::ApiGateway::Resource
@@ -6641,6 +6711,20 @@ Resources:
           - arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${FunctionArn}/invocations
           - FunctionArn: !GetAtt GuestCrudFunction.Arn
 
+  DailyQuestClaimCountPostMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ResourceId: !Ref DailyQuestClaimCountResource
+      HttpMethod: POST
+      AuthorizationType: AWS_IAM
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub
+          - arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${FunctionArn}/invocations
+          - FunctionArn: !GetAtt GuestCrudFunction.Arn
+
   MailGetMethod:
     Type: AWS::ApiGateway::Method
     Properties:
@@ -6702,6 +6786,7 @@ Resources:
       - CommandsPostMethod
       - SaveAllPostMethod
       - DailyLoginClaimPostMethod
+      - DailyQuestClaimCountPostMethod
       - MailGetMethod
       - MailClaimPostMethod
       - MailDismissClaimedPostMethod
@@ -6709,13 +6794,13 @@ Resources:
       RestApiId: !Ref GuestCrudApi
       StageName: !Ref EnvironmentName
       StageDescription:
-        Description: ProjectS guest profile, economy, full snapshot, daily login, and mailbox environment v14.
+        Description: ProjectS guest profile, economy, full snapshot, daily login, quest claim count, and mailbox environment v15.
         MethodSettings:
           - HttpMethod: '*'
             ResourcePath: '/*'
             ThrottlingBurstLimit: 10
             ThrottlingRateLimit: 5
-      Description: ProjectS guest profile, economy, full snapshot, daily login, and mailbox deployment v14.
+      Description: ProjectS guest profile, economy, full snapshot, daily login, quest claim count, and mailbox deployment v15.
 
 Outputs:
   GuestCrudApiId:
@@ -6732,4 +6817,4 @@ Outputs:
     Value: !Ref PlayerStateTable
   StackScope:
     Description: Explicit reminder of the intentionally limited phase-two scope.
-    Value: Guest bootstrap, SERVER_ONLY_V1 full snapshot saves, daily login rewards, and legacy Profile/Wallet/Hero/Rune/Skill/Stage/Box command validation; no Google or Apple provider is configured.
+    Value: Guest bootstrap, SERVER_ONLY_V1 full snapshot saves, daily login rewards, daily quest claim counts, and legacy Profile/Wallet/Hero/Rune/Skill/Stage/Box command validation; no Google or Apple provider is configured.

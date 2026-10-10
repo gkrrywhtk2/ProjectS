@@ -372,7 +372,22 @@ public class MonsterManager : MonoBehaviour
             waveIndex,
             spawnEvent.HealthPlus,
             false);
-        return monsterSpawner.SpawnAtRandomScreenWidthPosition(runtimeStats);
+        GameObject spawnedMonster = monsterSpawner.SpawnAtRandomScreenWidthPosition(runtimeStats);
+        Monster_Health monsterHealth = spawnedMonster != null
+            ? spawnedMonster.GetComponentInChildren<Monster_Health>(true)
+            : null;
+        if (monsterHealth != null)
+        {
+            DailyQuestObjectiveType killObjectiveType = spawnEvent.EventType switch
+            {
+                StageSpawnEventType.BossMonster => DailyQuestObjectiveType.BossKills,
+                StageSpawnEventType.SpecialMonster => DailyQuestObjectiveType.EliteKills,
+                _ => DailyQuestObjectiveType.NormalMonsterKills
+            };
+            monsterHealth.SetDailyQuestKillObjectiveType(killObjectiveType);
+        }
+
+        return spawnedMonster;
     }
 
     private void TriggerStageWaveEvents(StageSpawnProfile spawnProfile, int waveNumber)

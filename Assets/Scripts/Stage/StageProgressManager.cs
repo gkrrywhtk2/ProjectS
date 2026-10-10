@@ -162,6 +162,7 @@ public class StageProgressManager : MonoBehaviour
             return;
         }
 
+        DailyQuest_Root.ReportProgress(DailyQuestObjectiveType.StageClears);
         RecordStageClear(profile.StageNumber, profile.StageLevel, currentHealth, maxHealth);
     }
 
