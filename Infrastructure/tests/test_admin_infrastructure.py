@@ -27,9 +27,9 @@ class AdminInfrastructureTests(unittest.TestCase):
     def test_admin_daily_login_write_statement_has_no_delete_or_generic_update(self):
         template = ADMIN_TEMPLATE.read_text(encoding="utf-8")
         start = template.index("- Sid: WritePlayerStateForDailyLoginRoute")
-        end = template.index("- Sid: ReadUserDirectoryByEnvironment", start)
+        end = template.index("- Sid: RemoveBossRankingRows", start)
         statement = template[start:end]
-        for action in ("dynamodb:PutItem", "dynamodb:ConditionCheckItem", "dynamodb:TransactWriteItems"):
+        for action in ("dynamodb:PutItem", "dynamodb:ConditionCheckItem"):
             self.assertIn(action, statement)
         self.assertNotIn("dynamodb:DeleteItem", statement)
         self.assertNotIn("dynamodb:UpdateItem", statement)
@@ -38,13 +38,23 @@ class AdminInfrastructureTests(unittest.TestCase):
 
         dev_template = DEV_ADMIN_TEMPLATE.read_text(encoding="utf-8")
         dev_start = dev_template.index("- Sid: WritePlayerStateForDailyLoginRoute")
-        dev_end = dev_template.index("- Sid: ReadUserDirectoryOnly", dev_start)
+        dev_end = dev_template.index("- Sid: RemoveBossRankingRows", dev_start)
         dev_statement = dev_template[dev_start:dev_end]
-        for action in ("dynamodb:PutItem", "dynamodb:ConditionCheckItem", "dynamodb:TransactWriteItems"):
+        for action in ("dynamodb:PutItem", "dynamodb:ConditionCheckItem"):
             self.assertIn(action, dev_statement)
         self.assertIn("Resource: !Ref PlayerStateTableArn", dev_statement)
         self.assertNotIn("dynamodb:DeleteItem", dev_statement)
         self.assertNotIn("dynamodb:UpdateItem", dev_statement)
+
+    def test_boss_ranking_delete_has_separate_iam_statement(self):
+        for path, next_sid in ((ADMIN_TEMPLATE, "ReadUserDirectoryByEnvironment"),
+                               (DEV_ADMIN_TEMPLATE, "ReadUserDirectoryOnly")):
+            template = path.read_text(encoding="utf-8")
+            start = template.index("- Sid: RemoveBossRankingRows")
+            end = template.index(f"- Sid: {next_sid}", start)
+            statement = template[start:end]
+            self.assertIn("dynamodb:DeleteItem", statement)
+            self.assertNotIn("dynamodb:UpdateItem", statement)
 
     def test_game_service_control_statement_is_get_only(self):
         template = GAME_TEMPLATE.read_text(encoding="utf-8")

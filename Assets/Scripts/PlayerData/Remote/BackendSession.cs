@@ -39,6 +39,7 @@ public static class BackendSession
     public static bool IsFreshServerPlayer => UsesServerOnlyStorage
         && handshakeResult?.Bootstrap?.created == true;
     public static RemoteEconomySnapshotResponse EconomySnapshot => handshakeResult?.EconomySnapshot;
+    public static BossRankingCache BossRankings { get; } = new();
     public static bool CanEnterGameplay => state == BackendSessionState.Ready
         || state == BackendSessionState.Bypassed;
 
@@ -75,6 +76,7 @@ public static class BackendSession
         lastFailureMessage = null;
         serviceControl = null;
         StateChanged = null;
+        BossRankings.Clear();
     }
 
     internal static void MarkConnecting()
@@ -135,6 +137,8 @@ public static class BackendSession
     static void TransitionTo(BackendSessionState nextState)
     {
         state = nextState;
+        if (nextState != BackendSessionState.Ready)
+            BossRankings.Clear();
         StateChanged?.Invoke(state);
     }
 }

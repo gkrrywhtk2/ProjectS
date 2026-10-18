@@ -54,6 +54,20 @@ public class GameStartSetupManager : MonoBehaviour
         PrepareAndStartStageLocal(stage, spawnProfile);
     }
 
+    public bool TryPrepareAndStartLocalStage(StageSpawnProfile spawnProfile)
+    {
+        CacheReferences();
+        if (spawnProfile == null || RequiresRemoteStageRun(spawnProfile)
+            || !CanPrepare() || gameRuntimeResetter == null || monsterManager == null)
+        {
+            Debug.LogWarning("[GameStartSetupManager] Local stage cannot start with the current profile or references.", this);
+            return false;
+        }
+
+        PrepareAndStartStageLocal(null, spawnProfile);
+        return true;
+    }
+
     async Task PrepareAndStartRemoteStageAsync(StageScript stage, StageSpawnProfile spawnProfile)
     {
         remoteStageStartInFlight = true;

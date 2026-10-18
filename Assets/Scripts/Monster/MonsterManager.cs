@@ -11,6 +11,7 @@ public class MonsterManager : MonoBehaviour
     [SerializeField] private StageProgressManager stageProgressManager;
     [SerializeField] private Box_Health heroHealth;
     [SerializeField] private InGameTopSlider inGameTopSlider;
+    [SerializeField] private GameTimeManager gameTimeManager;
     [SerializeField] private StageRuntimeBalanceSettings runtimeBalanceSettings;
     [SerializeField, Min(0f)] private float defaultBossTimeLimitSeconds = 20f;
     [SerializeField, HideInInspector, Min(0f)] private float minimumProfileSpawnInterval = 0.05f;
@@ -23,15 +24,18 @@ public class MonsterManager : MonoBehaviour
     private int[] stageWaveEventTriggerCounts;
     private bool currentProfileClearHandled;
     private int lastWaveTableSpawnKey;
+    private bool[] triggeredTimedSpawnEntries;
     private readonly HashSet<Monster_Health> trackedBossHealths = new();
     private Coroutine bossTimeLimitCoroutine;
     private int activeBossTimerMonsterCount;
     private float activeBossTimeLimitSeconds;
     private float activeBossRemainingSeconds;
+    private GameObject fixedScoreBossObject;
 
     public StageSpawnProfile CurrentSpawnProfile => currentSpawnProfile;
     public int CurrentStartedWave => currentStartedWave;
-    public int TargetWaveCount => currentSpawnProfile != null && currentSpawnProfile.HasClearCondition
+    public int TargetWaveCount => currentSpawnProfile != null
+        && currentSpawnProfile.PlayMode == StagePlayMode.WaveSurvival
         ? currentSpawnProfile.TargetWaveCount
         : 0;
     public float WaveProgress01 => TargetWaveCount > 0 ? Mathf.Clamp01((float)currentStartedWave / TargetWaveCount) : 0f;
@@ -53,6 +57,7 @@ public class MonsterManager : MonoBehaviour
         EnsureStageProgressManager();
         EnsureHeroHealth();
         EnsureInGameTopSlider();
+        EnsureGameTimeManager();
     }
 
     private void OnEnable()
@@ -76,11 +81,15 @@ public class MonsterManager : MonoBehaviour
 
     public void ApplyStageSpawnProfile(StageSpawnProfile profile)
     {
+        ClearFixedScoreBoss();
         currentSpawnProfile = profile;
         currentProfileElapsedSeconds = 0f;
         currentStartedWave = 0;
         currentProfileClearHandled = false;
         lastWaveTableSpawnKey = -1;
+        triggeredTimedSpawnEntries = profile != null && profile.HasTimedSpawns
+            ? new bool[profile.TimedSpawns.Count]
+            : null;
         StopBossTimeLimit();
         InitializeStageWaveEventState(profile);
         NotifyWaveProgressChanged();
@@ -97,7 +106,7 @@ public class MonsterManager : MonoBehaviour
 
         BalanceReportExporter.Export(
             currentSpawnProfile,
-            EffectiveWaveSpawnSegmentCount,
+            GetWaveSpawnSegmentCount(currentSpawnProfile),
             currentStartedWave,
             IsCurrentProfileSpawnCompleted());
     }
@@ -115,12 +124,16 @@ public class MonsterManager : MonoBehaviour
             return currentStartedWave > 0;
         }
 
+        if (currentSpawnProfile.PlayMode == StagePlayMode.TimedSurvival)
+            return currentProfileElapsedSeconds >= currentSpawnProfile.TargetDurationSeconds;
+
         if (currentProfileElapsedSeconds >= currentSpawnProfile.TargetDurationSeconds)
         {
             return true;
         }
 
-        int finalSpawnKey = Mathf.Max(0, currentSpawnProfile.TargetWaveCount * EffectiveWaveSpawnSegmentCount - 1);
+        int finalSpawnKey = Mathf.Max(0,
+            currentSpawnProfile.TargetWaveCount * GetWaveSpawnSegmentCount(currentSpawnProfile) - 1);
         return currentStartedWave >= currentSpawnProfile.TargetWaveCount
             && lastWaveTableSpawnKey >= finalSpawnKey;
     }
@@ -147,7 +160,10 @@ public class MonsterManager : MonoBehaviour
                 yield break;
             }
 
-            yield return SpawnWaveTableRoutine(currentSpawnProfile);
+            if (currentSpawnProfile.PlayMode == StagePlayMode.TimedSurvival)
+                yield return SpawnTimedLocalBossMonsters(currentSpawnProfile);
+            else
+                yield return SpawnWaveTableRoutine(currentSpawnProfile);
             yield break;
         }
 
@@ -165,7 +181,10 @@ public class MonsterManager : MonoBehaviour
 
             if (ShouldClearCurrentProfile(spawnProfile))
             {
-                yield return WaitForProfileClearRoutine(spawnProfile);
+                if (spawnProfile.EndImmediatelyAtDuration)
+                    CompleteCurrentProfileClear(spawnProfile);
+                else
+                    yield return WaitForProfileClearRoutine(spawnProfile);
                 yield break;
             }
 
@@ -183,7 +202,7 @@ public class MonsterManager : MonoBehaviour
             }
 
             NotifyWaveStartedIfNeeded(spawnProfile, currentProfileElapsedSeconds);
-            int segmentCount = EffectiveWaveSpawnSegmentCount;
+            int segmentCount = GetWaveSpawnSegmentCount(spawnProfile);
             for (int segmentIndex = 0; segmentIndex < segmentCount; segmentIndex++)
             {
                 float segmentTimeSeconds = waveStartSeconds
@@ -195,7 +214,7 @@ public class MonsterManager : MonoBehaviour
                     currentProfileElapsedSeconds = segmentTimeSeconds;
                 }
 
-                SpawnWaveTableSegmentIfNeeded(spawnProfile, waveIndex, segmentIndex);
+                SpawnWaveTableSegmentIfNeeded(spawnProfile, waveIndex, segmentIndex, segmentCount);
             }
 
             if (currentProfileElapsedSeconds < waveEndSeconds)
@@ -212,6 +231,73 @@ public class MonsterManager : MonoBehaviour
         autoSpawnCoroutine = null;
     }
 
+    private IEnumerator SpawnTimedLocalBossMonsters(StageSpawnProfile spawnProfile)
+    {
+        EnsureGameTimeManager();
+
+        while (gameStateManager == null || gameStateManager.IsPlaying)
+        {
+            currentProfileElapsedSeconds = gameTimeManager != null
+                ? gameTimeManager.ElapsedSeconds
+                : currentProfileElapsedSeconds + Time.deltaTime;
+
+            if (currentProfileElapsedSeconds >= spawnProfile.TargetDurationSeconds)
+            {
+                CompleteCurrentProfileClear(spawnProfile);
+                yield break;
+            }
+
+            SpawnDueTimedEntries(spawnProfile, currentProfileElapsedSeconds);
+
+            yield return null;
+        }
+
+        autoSpawnCoroutine = null;
+    }
+
+    private int SpawnDueTimedEntries(StageSpawnProfile spawnProfile, float elapsedSeconds)
+    {
+        if (spawnProfile?.TimedSpawns == null || triggeredTimedSpawnEntries == null
+            || elapsedSeconds >= spawnProfile.TargetDurationSeconds)
+            return 0;
+
+        int triggeredCount = 0;
+        for (int index = 0; index < spawnProfile.TimedSpawns.Count
+            && index < triggeredTimedSpawnEntries.Length; index++)
+        {
+            StageTimedSpawnEntry entry = spawnProfile.TimedSpawns[index];
+            if (triggeredTimedSpawnEntries[index]
+                || entry == null
+                || entry.TriggerTimeSeconds > elapsedSeconds
+                || entry.TriggerTimeSeconds >= spawnProfile.TargetDurationSeconds)
+                continue;
+
+            triggeredTimedSpawnEntries[index] = true;
+            triggeredCount++;
+            SpawnTimedEntry(spawnProfile, entry);
+        }
+
+        return triggeredCount;
+    }
+
+    private void SpawnTimedEntry(StageSpawnProfile spawnProfile, StageTimedSpawnEntry entry)
+    {
+        if (!entry.HasSpawns || entry.MonsterGroups == null || monsterSpawner == null)
+            return;
+
+        foreach (StageMonsterSpawnGroup group in entry.MonsterGroups)
+        {
+            if (group == null || !group.IsValid)
+                continue;
+
+            MonsterSpawnRuntimeStats stats = MonsterHealthResolver.ResolveTimed(
+                group.MonsterData, spawnProfile, entry.TriggerTimeSeconds,
+                group.AdditionalHealthPlus);
+            for (int index = 0; index < group.SpawnCount; index++)
+                monsterSpawner.SpawnAtRandomTopOffscreenPosition(stats);
+        }
+    }
+
     private IEnumerator WaitForWaveTableSegment(float segmentSeconds)
     {
         if (segmentSeconds > 0f)
@@ -223,22 +309,24 @@ public class MonsterManager : MonoBehaviour
     private void SpawnWaveTableSegmentIfNeeded(
         StageSpawnProfile spawnProfile,
         int waveIndex,
-        int segmentIndex)
+        int segmentIndex,
+        int segmentCount)
     {
-        int spawnKey = waveIndex * EffectiveWaveSpawnSegmentCount + segmentIndex;
+        int spawnKey = waveIndex * segmentCount + segmentIndex;
         if (spawnKey <= lastWaveTableSpawnKey)
         {
             return;
         }
 
         lastWaveTableSpawnKey = spawnKey;
-        SpawnWaveTableSegment(spawnProfile, waveIndex, segmentIndex);
+        SpawnWaveTableSegment(spawnProfile, waveIndex, segmentIndex, segmentCount);
     }
 
     private void SpawnWaveTableSegment(
         StageSpawnProfile spawnProfile,
         int waveIndex,
-        int segmentIndex)
+        int segmentIndex,
+        int segmentCount)
     {
         StageWaveSpawnEntry waveSpawn = spawnProfile.GetWaveSpawn(waveIndex);
         if (waveSpawn == null || !waveSpawn.HasSpawns || waveSpawn.MonsterGroups == null)
@@ -256,7 +344,7 @@ public class MonsterManager : MonoBehaviour
 
             int spawnCount = GetWaveTableSegmentSpawnCount(
                 group.SpawnCount,
-                EffectiveWaveSpawnSegmentCount,
+                segmentCount,
                 segmentIndex);
             for (int spawnIndex = 0; spawnIndex < spawnCount; spawnIndex++)
             {
@@ -561,7 +649,9 @@ public class MonsterManager : MonoBehaviour
     private bool HasUsableSpawnProfile()
     {
         return currentSpawnProfile != null
-            && (currentSpawnProfile.HasWaveTableSpawns || HasUsableStageWaveEvents());
+            && (currentSpawnProfile.PlayMode == StagePlayMode.TimedSurvival
+                ? currentSpawnProfile.HasTimedSpawns
+                : currentSpawnProfile.HasWaveTableSpawns || HasUsableStageWaveEvents());
     }
 
     private bool ShouldClearCurrentProfile(StageSpawnProfile spawnProfile)
@@ -833,6 +923,60 @@ public class MonsterManager : MonoBehaviour
         inGameTopSlider = FindFirstObjectByType<InGameTopSlider>(FindObjectsInactive.Include);
     }
 
+    private void EnsureGameTimeManager()
+    {
+        if (gameTimeManager == null)
+            gameTimeManager = FindFirstObjectByType<GameTimeManager>(FindObjectsInactive.Include);
+    }
+
+    private void SpawnFixedScoreBossIfNeeded()
+    {
+        if (fixedScoreBossObject != null || currentSpawnProfile == null
+            || !currentSpawnProfile.LocalOnlyResult || monsterSpawner == null)
+            return;
+
+        BossRunSession session = FindFirstObjectByType<BossRunSession>(FindObjectsInactive.Include);
+        BossContentConfig content = session != null ? session.Content : null;
+        if (session == null || session.Phase != BossRunPhase.Running
+            || content == null || content.CombatProfile != currentSpawnProfile
+            || content.BossData == null)
+            return;
+
+        Vector3 position = monsterSpawner.GetViewportWorldPosition(0.5f, content.BossViewportY);
+        GameObject bossObject = monsterSpawner.Spawn(content.BossData, position);
+        Monster_Health bossHealth = bossObject != null
+            ? bossObject.GetComponentInChildren<Monster_Health>(true)
+            : null;
+        if (bossHealth == null)
+        {
+            Debug.LogError("[MonsterManager] Fixed score boss could not spawn.", this);
+            return;
+        }
+
+        bossObject.name = "Boss_Season01";
+        bossObject.transform.localScale = Vector3.Scale(
+            content.BossData.MonsterScale,
+            Vector3.one * content.BossScaleMultiplier);
+        bossHealth.SetFixedBoss(true);
+        bossHealth.SetDamageable(true);
+        MonsterMovement movement = bossObject.GetComponentInChildren<MonsterMovement>(true);
+        movement?.SetFixedPosition(true);
+        MonsterHealthBarPresenter healthBar = bossObject.GetComponentInChildren<MonsterHealthBarPresenter>(true);
+        healthBar?.HideForScoreBoss();
+        fixedScoreBossObject = bossObject;
+        if (!session.TryBindBoss(bossHealth))
+            Debug.LogError("[MonsterManager] Fixed score boss could not bind to its run.", this);
+    }
+
+    private void ClearFixedScoreBoss()
+    {
+        if (fixedScoreBossObject == null)
+            return;
+
+        fixedScoreBossObject.SetActive(false);
+        fixedScoreBossObject = null;
+    }
+
     private void OnDisable()
     {
         if (gameStateManager != null)
@@ -842,6 +986,7 @@ public class MonsterManager : MonoBehaviour
 
         StopAutoSpawn();
         StopBossTimeLimit();
+        ClearFixedScoreBoss();
     }
 
     private void OnValidate()
@@ -855,6 +1000,14 @@ public class MonsterManager : MonoBehaviour
         ? runtimeBalanceSettings.WaveSpawnSegmentCount
         : 4;
 
+    private int GetWaveSpawnSegmentCount(StageSpawnProfile profile)
+    {
+        return profile != null && profile.LocalOnlyResult
+            && profile.WaveSpawnSegmentCountOverride > 0
+            ? profile.WaveSpawnSegmentCountOverride
+            : EffectiveWaveSpawnSegmentCount;
+    }
+
     private float EffectiveMinimumProfileSpawnInterval => runtimeBalanceSettings != null
         ? runtimeBalanceSettings.MinimumProfileSpawnInterval
         : Mathf.Max(0f, minimumProfileSpawnInterval);
@@ -867,6 +1020,7 @@ public class MonsterManager : MonoBehaviour
     {
         StopAutoSpawn();
         StopBossTimeLimit();
+        ClearFixedScoreBoss();
     }
 
     private void StopAutoSpawn()
@@ -884,6 +1038,7 @@ public class MonsterManager : MonoBehaviour
     {
         if (state == GameState.Playing)
         {
+            SpawnFixedScoreBossIfNeeded();
             StartAutoSpawn();
             return;
         }
@@ -892,6 +1047,8 @@ public class MonsterManager : MonoBehaviour
         if (state == GameState.Ready || state == GameState.GameOver || state == GameState.Clear)
         {
             StopBossTimeLimit();
+            if (state == GameState.Ready)
+                ClearFixedScoreBoss();
         }
     }
 

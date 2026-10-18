@@ -82,6 +82,7 @@ public class MonsterMovement : MonoBehaviour
     private MonsterStatusEffectController statusEffectController;
     private float animatorSpeedBeforeFreeze = 1f;
     private bool isAnimatorFrozen;
+    private bool isFixedPosition;
 
     private readonly List<StatusEffectInstance> activeStatusEffects = new();
 
@@ -101,6 +102,9 @@ public class MonsterMovement : MonoBehaviour
 
     private void Update()
     {
+        if (isFixedPosition)
+            return;
+
         float deltaTime = Time.deltaTime;
         bool processedKnockback = false;
 
@@ -141,6 +145,7 @@ public class MonsterMovement : MonoBehaviour
 
     public void SetMonsterData(MonsterData data)
     {
+        isFixedPosition = false;
         if (data == null)
         {
             return;
@@ -150,6 +155,13 @@ public class MonsterMovement : MonoBehaviour
         movementType = data.MovementType;
         zigzagAmplitude = data.ZigzagAmplitude;
         zigzagFrequency = data.ZigzagFrequency;
+    }
+
+    public void SetFixedPosition(bool value)
+    {
+        isFixedPosition = value;
+        if (value)
+            ResetMovement();
     }
 
     public void ApplyFreeze(float duration)
@@ -241,6 +253,9 @@ public class MonsterMovement : MonoBehaviour
 
     public void ApplyKnockback(Vector3 force, float duration = -1f)
     {
+        if (isFixedPosition)
+            return;
+
         knockbackVelocity = force;
         knockbackRemainingTime = duration > 0f ? duration : defaultKnockbackDuration;
         UpdateState();

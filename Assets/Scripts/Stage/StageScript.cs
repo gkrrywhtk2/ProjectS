@@ -30,6 +30,11 @@ public class StageScript : MonoBehaviour
 
     protected virtual void Awake()
     {
+        // A disabled copy is used as the boss entry layout. It must not bind
+        // stage navigation or update the original stage background.
+        if (!enabled)
+            return;
+
         BindButtons();
         ApplyStageImage(GetActiveStageImageProfile());
     }

@@ -72,6 +72,11 @@ public class MonsterHealthBarPresenter : MonoBehaviour
         SetSliderVisible(true);
     }
 
+    public void HideForScoreBoss()
+    {
+        SetSliderVisible(false);
+    }
+
     private void LateUpdate()
     {
         if (sliderRootInstance == null || !sliderRootInstance.gameObject.activeSelf)

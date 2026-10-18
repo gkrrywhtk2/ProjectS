@@ -2,6 +2,9 @@ AWSTemplateFormatVersion: '2010-09-09'
 Description: ProjectS administrator identity, HTTP API, and private CloudFront-hosted SPA.
 
 Parameters:
+  BossSeasonDomainLayerArn:
+    Type: String
+    AllowedPattern: '^arn:[^:]+:lambda:[^:]+:[0-9]{12}:layer:.+:[0-9]+$'
   EnvironmentName:
     Type: String
     Default: dev
@@ -302,7 +305,11 @@ Resources:
                 Action:
                   - dynamodb:PutItem
                   - dynamodb:ConditionCheckItem
-                  - dynamodb:TransactWriteItems
+                Resource: !Ref PlayerStateTableArn
+              - Sid: RemoveBossRankingRows
+                Effect: Allow
+                Action:
+                  - dynamodb:DeleteItem
                 Resource: !Ref PlayerStateTableArn
               - Sid: ReadUserDirectoryOnly
                 Effect: Allow
@@ -318,7 +325,6 @@ Resources:
                   - dynamodb:GetItem
                   - dynamodb:PutItem
                   - dynamodb:UpdateItem
-                  - dynamodb:TransactWriteItems
                 Resource: !Ref ServiceControlTableArn
               - Sid: ManageAdminAudit
                 Effect: Allow
@@ -326,10 +332,14 @@ Resources:
                   - dynamodb:GetItem
                   - dynamodb:PutItem
                   - dynamodb:Query
-                  - dynamodb:TransactWriteItems
                 Resource:
                   - !Ref AdminAuditTableArn
                   - !Sub ${AdminAuditTableArn}/index/*
+              - Sid: ManageBossSeasons
+                Effect: Allow
+                Action: [dynamodb:GetItem, dynamodb:Query, dynamodb:PutItem, dynamodb:DeleteItem, dynamodb:ConditionCheckItem]
+                Resource:
+                  - !Sub arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/project-s-dev-boss-season
               - Sid: WriteLogs
                 Effect: Allow
                 Action:
@@ -344,6 +354,7 @@ Resources:
     Properties:
       FunctionName: !Sub project-s-${EnvironmentName}-admin-api
       Runtime: python3.12
+      Layers: [!Ref BossSeasonDomainLayerArn]
       Architectures:
         - arm64
       Handler: handler.lambda_handler
@@ -355,6 +366,7 @@ Resources:
         S3Key: !Ref AdminApiCodeKey
       Environment:
         Variables:
+          BOSS_SEASON_TABLE_NAME: project-s-dev-boss-season
           PLAYER_STATE_TABLE_NAME: !Ref PlayerStateTableName
           SERVICE_CONTROL_TABLE_NAME: !Ref ServiceControlTableName
           USER_DIRECTORY_TABLE_NAME: !Ref UserDirectoryTableName
@@ -387,6 +399,8 @@ Resources:
           - GET
           - POST
           - PUT
+          - PATCH
+          - DELETE
           - OPTIONS
         AllowOrigins:
           - !Sub https://${AdminPortalDistribution.DomainName}

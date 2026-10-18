@@ -127,6 +127,14 @@ if [[ "$task_environment" == "live" ]]; then
     fi
 fi
 
+PROJECT_S_ENVIRONMENT="$task_environment" \
+PROJECT_S_AWS_PROFILE="$task_profile" \
+PROJECT_S_AWS_REGION="$task_region" \
+PROJECT_S_EXPECTED_ACCOUNT_ID="$task_expected_account_id" \
+PROJECT_S_CLOUDFORMATION_BUCKET="$task_template_bucket" \
+    bash "$task_script_dir/deploy_boss_season.sh" domain
+task_boss_layer="$(stack_output "project-s-$task_environment-boss-season-domain" BossSeasonDomainLayerArn)"
+
 task_service_table="$(stack_output "$task_control_stack" ServiceControlTableName)"
 task_service_arn="$(stack_output "$task_control_stack" ServiceControlTableArn)"
 task_directory_table="$(stack_output "$task_control_stack" UserDirectoryTableName)"
@@ -146,6 +154,7 @@ fi
     --s3-prefix "project-s/$task_environment/cloudformation" \
     --parameter-overrides \
         EnvironmentName="$task_environment" \
+        BossSeasonDomainLayerArn="$task_boss_layer" \
         ServiceControlTableName="$task_service_table" \
         ServiceControlTableArn="$task_service_arn" \
         UserDirectoryTableName="$task_directory_table" \
@@ -174,3 +183,10 @@ task_api_id="$(stack_output "$task_game_stack" GuestCrudApiId)"
 
 printf 'ProjectS %s game backend deployed.\nAPI: %s\nGuest Identity Pool: %s\n' \
     "$task_environment" "$task_api_endpoint" "$task_identity_pool"
+
+PROJECT_S_ENVIRONMENT="$task_environment" \
+PROJECT_S_AWS_PROFILE="$task_profile" \
+PROJECT_S_AWS_REGION="$task_region" \
+PROJECT_S_EXPECTED_ACCOUNT_ID="$task_expected_account_id" \
+PROJECT_S_CLOUDFORMATION_BUCKET="$task_template_bucket" \
+    bash "$task_script_dir/deploy_boss_season.sh" worker

@@ -221,7 +221,7 @@ export function MailPage() {
       {sent.isLoading ? <LoadingState /> : sent.error || !sent.data ? <ErrorState error={sent.error} retry={() => void sent.refetch()} /> : <>
         <div className="table-wrap"><table><thead><tr><th>발송 시각</th><th>대상</th><th>아이템</th><th>한국어 제목</th><th>상태</th><th>만료</th><th>관리</th></tr></thead><tbody>
           {sent.data.items.map((mail) => {
-            const canCancel = mail.cancelledAt == null && mail.expiresAt > now &&
+            const canCancel = mail.sourceType !== "BOSS_SEASON" && mail.cancelledAt == null && mail.expiresAt > now &&
               (mail.scope === "ALL" || mail.claimedAt == null);
             return <tr key={mail.mailId}><td>{new Date(mail.sentAt * 1000).toLocaleString()}</td><td className="mono">{mail.scope === "ALL" ? "전체" : mail.playerId}</td><td className="mono">{mail.itemId} × {mail.quantity}</td><td>{mail.title.ko}</td><td>{mailStatus(mail, now)}</td><td>{new Date(mail.expiresAt * 1000).toLocaleString()}</td><td>{canSend && canCancel ? <button className="button secondary" type="button" disabled={cancelMutation.isPending} onClick={() => selectForCancellation(mail)}>취소</button> : <span className="muted">—</span>}</td></tr>;
           })}

@@ -59,6 +59,8 @@ HARD_MAINTENANCE 또는 READ_ONLY라면 operator가 이를 해제할 수도 없�
 
 로컬 전체 검증:
 
+선택한 Python 환경에 `Infrastructure/boss-season-domain/requirements-test.txt`를 설치한다. 별도 가상환경은 `PROJECT_S_TEST_PYTHON=/path/to/venv/bin/python`으로 지정할 수 있다.
+
 ```sh
 bash Infrastructure/tests/verify_admin_portal.sh
 ```
@@ -139,6 +141,7 @@ dev/live에 재사용하는 게임 백엔드 템플릿이다. 명시적 migratio
 - DynamoDB on-demand PlayerState, 서버 측 암호화, operation ledger TTL(30일)
 - IAM 서명이 필요한 API Gateway REST API
 - `GET /bootstrap`, `GET /profile`
+- `GET /boss-ranking`, `POST /boss-ranking` (현재 `season-01` 최고 보스 피해)
 - `POST /profile/migrations/legacy-v1`
 - `PUT /profile`
 - `GET /economy`, `POST /commands` (legacy command-owned clients), `POST /save-all` (connected-player full snapshot), `POST /daily-login/claim`, `POST /daily-quest/claim-count`
@@ -147,6 +150,26 @@ dev/live에 재사용하는 게임 백엔드 템플릿이다. 명시적 migratio
 - 최대 5초 cache를 사용하는 `ServiceControl` 중앙 gate
 
 게스트 역할은 이 API 호출 권한만 갖고 DynamoDB를 직접 읽거나 쓸 수 없다. Unity에는 장기 AWS 키를 넣지 않고 Cognito의 단기 자격 증명으로만 요청을 서명한다.
+
+### 보스 시즌 랭킹
+
+게임의 `GET /boss-ranking`은 현재 시즌 상위 50명과 본인 기록·순위를 반환한다. 표시되는
+닉네임, 언어, 프로필 아이콘은 최신 PlayerState 프로필을 읽고, 점수는 해당 시즌 최고 기록을 쓴다.
+`POST /boss-ranking`은 서명된 게스트 ID로 플레이어를 확인하고 `seasonId`, `score`, `requestId`를
+받는다. 동일 요청은 멱등 처리하며, 이전 최고 점수보다 높은 점수만 순위를 바꾼다. 플레이어별 기록과
+정렬된 시즌 행을 한 DynamoDB transaction에서 갱신한다. Unity는 응답을 받기 전의 제출을 로컬
+outbox에 보존하고 다음 보스 화면에서 재시도한다. 시즌 식별자는 서버에서 `season-01`만 허용한다.
+
+관리자 API의 `GET /v1/environments/{dev|live}/boss-ranking?seasonId=season-01`과
+`GET/PUT/DELETE /v1/environments/{dev|live}/boss-ranking/season-01/players/{playerId}`는
+동일한 PlayerState를 읽고 관리한다. `admin`만 10자 이상 사유와 expectedVersion·requestId로
+점수를 수정하거나 해당 시즌 랭킹에서 유저를 제외할 수 있다. 제외 시 유저 계정은 유지되고 게임의
+재제출은 거부된다. 점수 PUT은 제외 기록을 복구한다. 모든 변경은 감사 로그와 멱등 ledger를 함께
+확정한다.
+
+현재 보스 전투 피해는 클라이언트가 계산해 서버에 보고한다. 서버는 시즌, 게스트 인증, 양의 정수,
+점수 상한, 중복 요청, 제외 상태를 검사하지만 전투 피해 자체를 재현하지 않는다. 실제 랭킹 보상
+지급 전에 서버 검증 또는 부정 점수 검토 절차가 필요하다.
 
 Unity는 모든 요청에 `X-ProjectS-Client-Platform`, `X-ProjectS-Client-Version`,
 `X-ProjectS-Client-Build`, `X-ProjectS-Environment`를 서명해 보낸다. `/bootstrap`은 이 값을 접속 metadata로 기록하고
@@ -328,6 +351,8 @@ fields @timestamp, Route, Method, Command, StatusClass, clientAttempt, replayed
 기존 Profile write-through는 `Enable User Profile Remote Ownership For Internal Testers`가 켜진 Editor/Development Build에서만 동작한다. Wallet/Rune 검증은 별도 `Enable Wallet And Rune Remote Ownership For Internal Testers` flag가 켜진 경우에만 시작되며, 이 flag가 켜지면 standalone profile PUT 대신 `RenameProfile`을 사용한다. Hero UI command는 `Enable Hero Progress Remote Ownership For Internal Testers`를 추가로 켰을 때만 수행된다. Skill, Stage, Box도 각각의 내부 테스터 flag가 켜지고 선행 migration이 끝났을 때만 서버 소유로 전환된다. Box flag에서는 강화·스킨 선택 모두 서버 성공 전의 로컬 gold/level/skin mutation과 JSON save를 막는다. 기본값은 모두 `false`다.
 
 ## 배포 및 검증
+
+보스 시즌의 종료일 관리·자동 전환·랭킹 보상 정산은 [보스 시즌 구현·배포 안내](../Docs/BossSeasonImplementation.md)를 따른다. 게임 배포 스크립트는 공통 도메인 Layer와 정산 작업자도 함께 배포하며, 최초 시즌 시드와 관리자 자동화 활성화는 별도로 수행한다.
 
 각 환경은 같은 스크립트로 control-plane, 최초 ServiceControl 행, 게임 백엔드 순서로 배포한다.
 현재 dev는 기존 데이터를 그대로 유지하며, live 최초 생성은 기존 stack이나 보존된 live PlayerState

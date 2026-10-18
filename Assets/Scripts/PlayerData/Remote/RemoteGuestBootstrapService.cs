@@ -122,6 +122,15 @@ public sealed class RemoteGuestBootstrapService : IDisposable
         return new RemoteGuestBootstrapResult(remoteBootstrap, economySnapshot, validation);
     }
 
+    public Task<BossRankingResponse> LoadBossRankingAsync(CancellationToken cancellationToken = default)
+    {
+        // Reuse the authenticated store so preloading does not fetch Cognito
+        // credentials a second time during startup.
+        if (remotePlayerDataStore is not IRemoteBossRankingReader reader)
+            throw new NotSupportedException("The bootstrap store cannot preload boss rankings.");
+        return reader.LoadBossRankingAsync(cancellationToken);
+    }
+
     public void Dispose()
     {
         ownedEconomyDataStore?.Dispose();

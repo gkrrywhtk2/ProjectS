@@ -1,0 +1,26 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Shared ProjectS boss-season domain code, versioned for all Lambda consumers.
+Parameters:
+  EnvironmentName:
+    Type: String
+    AllowedValues: [dev, live]
+  CodeBucket:
+    Type: String
+  CodeKey:
+    Type: String
+Resources:
+  DomainLayer:
+    Type: AWS::Lambda::LayerVersion
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      LayerName: !Sub project-s-${EnvironmentName}-boss-season-domain
+      Description: Calendar, season transactions, run tickets and idempotent settlement.
+      CompatibleRuntimes: [python3.12]
+      CompatibleArchitectures: [arm64, x86_64]
+      Content:
+        S3Bucket: !Ref CodeBucket
+        S3Key: !Ref CodeKey
+Outputs:
+  BossSeasonDomainLayerArn:
+    Value: !Ref DomainLayer

@@ -136,6 +136,15 @@ class MailAdminTests(unittest.TestCase):
         self.assertEqual(transaction[3]["Put"]["Item"]["eventType"],
                          {"S": "MAIL_CANCELLED"})
 
+    def test_automatic_season_reward_cannot_be_cancelled(self):
+        _, index = self.seed_mail("PLAYER")
+        index["sourceType"] = "BOSS_SEASON"
+        with self.assertRaises(ApiError) as automatic:
+            self.service.cancel(MAIL_ID, {"requestId": REQUEST_ID,
+                                         "reason": "Automatic season reward cancellation"}, ACTOR)
+        self.assertEqual(automatic.exception.code, "BOSS_SEASON_MAIL_CANNOT_CANCEL")
+        self.assertEqual(self.client.transactions, [])
+
     def test_claimed_targeted_mail_cannot_cancel_but_global_can(self):
         self.seed_mail("PLAYER")
         self.players.rows[(f"player#{PLAYER_ID}", f"mail-claim#{MAIL_ID}")] = {

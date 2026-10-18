@@ -72,6 +72,19 @@ class FakeMail:
         return {"mailId": mail_id, "cancelledAt": 123, "replayed": False}
 
 
+class FakeBossRanking:
+    def list_entries(self, season_id, limit, cursor=None):
+        return {"seasonId": season_id, "items": [], "nextCursor": None}
+
+    def get_entry(self, season_id, player_id):
+        return {"seasonId": season_id, "entry": {"playerId": player_id, "score": 100}}
+
+    def change(self, season_id, player_id, payload, actor, remove=False):
+        return {"seasonId": season_id,
+                "entry": {"playerId": player_id, "score": 0 if remove else payload["score"]},
+                "replayed": False}
+
+
 class FakeContext:
     aws_request_id = "correlation-one"
 
@@ -102,12 +115,14 @@ class HandlerTests(unittest.TestCase):
         handler._CONTEXT.audit = FakeAudit()
         handler._CONTEXT.daily_login = FakeDailyLogin()
         handler._CONTEXT.mail = FakeMail()
+        handler._CONTEXT.boss_ranking = FakeBossRanking()
         live = handler.AppContext.__new__(handler.AppContext)
         live.service = FakeService()
         live.players = FakePlayers("live")
         live.audit = FakeAudit()
         live.daily_login = FakeDailyLogin()
         live.mail = FakeMail()
+        live.boss_ranking = FakeBossRanking()
         handler._CONTEXTS = {"dev": handler._CONTEXT, "live": live}
 
     def tearDown(self):
@@ -173,6 +188,23 @@ class HandlerTests(unittest.TestCase):
         self.assertEqual(json.loads(cancelled["body"])["mailId"], "mail-id")
         self.assertEqual(json.loads(cancelled["body"])["dataEnvironment"], "live")
 
+    def test_boss_ranking_routes_use_selected_environment(self):
+        player_id = "c392e8b7-c03e-4374-a0db-c383230e0e5a"
+        listing = event("/v1/environments/live/boss-ranking")
+        listing["queryStringParameters"] = {"seasonId": "season-01"}
+        response = handler.lambda_handler(listing, FakeContext())
+        self.assertEqual(response["statusCode"], 200)
+        self.assertEqual(json.loads(response["body"])["dataEnvironment"], "live")
+        path = f"/v1/environments/live/boss-ranking/season-01/players/{player_id}"
+        detail = handler.lambda_handler(event(path), FakeContext())
+        self.assertEqual(json.loads(detail["body"])["entry"]["playerId"], player_id)
+        mutation = event(path)
+        mutation["requestContext"]["http"]["method"] = "DELETE"
+        mutation["body"] = json.dumps({"requestId": "request-id"})
+        removed = handler.lambda_handler(mutation, FakeContext())
+        self.assertEqual(removed["statusCode"], 200)
+        self.assertEqual(json.loads(removed["body"])["entry"]["score"], 0)
+
     def test_context_maps_live_to_live_tables(self):
         class FakeDynamo:
             def Table(self, name):
@@ -184,6 +216,7 @@ class HandlerTests(unittest.TestCase):
             "LIVE_USER_DIRECTORY_TABLE_NAME": "project-s-live-user-directory",
             "LIVE_SERVICE_CONTROL_TABLE_NAME": "project-s-live-service-control",
             "LIVE_ADMIN_AUDIT_TABLE_NAME": "project-s-live-admin-audit",
+            "LIVE_BOSS_SEASON_TABLE_NAME": "project-s-live-boss-season",
         }
         handler._CONTEXTS = {}
         with patch.dict(sys.modules, {"boto3": fake_boto3}), patch.dict(handler.os.environ, table_names):

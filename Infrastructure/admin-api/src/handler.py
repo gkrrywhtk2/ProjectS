@@ -6,6 +6,10 @@ import uuid
 
 from audit import AuditReader
 from authz import actor_from_event, actor_permissions
+from boss_ranking import BossRankingService
+from boss_seasons import route as route_boss_seasons
+from project_s_boss.domain import BossError
+from project_s_boss.seasons import Seasons
 from daily_login import DailyLoginService
 from mail import MailAdminService
 from player_reader import PlayerReader
@@ -27,14 +31,18 @@ USER_RUNES_PATH = re.compile(r"^/v1/users/([^/]+)/runes$")
 USER_DAILY_LOGIN_PATH = re.compile(r"^/v1/users/([^/]+)/daily-login$")
 MAIL_CANCEL_PATH = re.compile(r"^/v1/mails/([^/]+)/cancel$")
 ENVIRONMENT_PATH = re.compile(r"^/v1/environments/(dev|live)(?P<path>/.*)?$")
+BOSS_ENTRY_PATH = re.compile(r"^/v1/boss-ranking/([^/]+)/players/([^/]+)$")
 _CONTEXT = None
 _CONTEXTS = {}
 
 
 class AppContext:
-    def __init__(self, player_table, directory_table, service_table, audit_table, dynamodb_client):
+    def __init__(self, player_table, directory_table, service_table, audit_table, dynamodb_client,
+                 season_table, environment):
         self.players = PlayerReader(player_table, directory_table)
         self.daily_login = DailyLoginService(player_table, audit_table, dynamodb_client)
+        self.boss_seasons = Seasons(season_table, player_table, audit_table, dynamodb_client, environment)
+        self.boss_ranking = BossRankingService(player_table, audit_table, dynamodb_client, seasons=self.boss_seasons)
         self.mail = MailAdminService(player_table, audit_table, dynamodb_client)
         self.service = ServiceControlService(service_table, audit_table, dynamodb_client)
         self.audit = AuditReader(audit_table)
@@ -49,6 +57,12 @@ def lambda_handler(event, context):
         actor = actor_from_event(event)
         query = event.get("queryStringParameters") or {}
         app = _context(environment)
+
+        if path == "/v1/boss-seasons" or path.startswith("/v1/boss-seasons/"):
+            result = route_boss_seasons(app.boss_seasons, method, path, query, event, actor)
+            if result is None:
+                raise ApiError(404, "NOT_FOUND")
+            return _response(200, {**result, "dataEnvironment": environment}, correlation_id)
 
         if method == "GET" and path == "/v1/me":
             current = app.service.get_current()
@@ -84,6 +98,25 @@ def lambda_handler(event, context):
                 query.get("cursor"),
             )
             return _response(200, {**users, "dataEnvironment": environment}, correlation_id)
+
+        if method == "GET" and path == "/v1/boss-ranking":
+            result = app.boss_ranking.list_entries(
+                query.get("seasonId"), parse_limit(query, default=50, maximum=50),
+                query.get("cursor"))
+            return _response(200, {**result, "dataEnvironment": environment}, correlation_id)
+
+        boss_match = BOSS_ENTRY_PATH.fullmatch(path)
+        if boss_match:
+            season_id = boss_match.group(1)
+            player_id = validate_player_id(boss_match.group(2))
+            if method == "GET":
+                result = app.boss_ranking.get_entry(season_id, player_id)
+                return _response(200, {**result, "dataEnvironment": environment}, correlation_id)
+            if method in {"PUT", "DELETE"}:
+                result = app.boss_ranking.change(
+                    season_id, player_id, json_body(event), actor,
+                    remove=method == "DELETE")
+                return _response(200, {**result, "dataEnvironment": environment}, correlation_id)
 
         if method == "GET" and path == "/v1/mails/catalog":
             return _response(200, app.mail.catalog(), correlation_id)
@@ -131,7 +164,7 @@ def lambda_handler(event, context):
             ), correlation_id)
 
         raise ApiError(404, "NOT_FOUND")
-    except ApiError as error:
+    except (ApiError, BossError) as error:
         body = {"error": error.code, "correlationId": correlation_id}
         if error.message:
             body["message"] = error.message
@@ -178,6 +211,8 @@ def _context(environment="dev"):
         dynamodb.Table(table_name("SERVICE_CONTROL")),
         dynamodb.Table(table_name("ADMIN_AUDIT")),
         boto3.client("dynamodb"),
+        dynamodb.Table(table_name("BOSS_SEASON")),
+        environment,
     )
     _CONTEXTS[environment] = app
     if environment == "dev":

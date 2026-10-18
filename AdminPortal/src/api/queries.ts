@@ -1,3 +1,5 @@
+import { BossAwardsSchema, BossCatalogSchema, BossCurrentSchema, BossMutationSchema, BossSeasonDetailSchema,
+  BossSeasonListSchema, BossSettlementSchema, type BossSeasonMutation } from "../types/bossSeason";
 import type { RuntimeConfig } from "../app/runtimeConfig";
 import type { AdminEnvironment } from "../app/AdminEnvironmentContext";
 import {
@@ -5,6 +7,8 @@ import {
   DataEnvironmentSchema,
   DashboardSchema,
   DailyLoginAdjustmentResponseSchema,
+  BossRankingPageSchema,
+  BossRankingEntryResponseSchema,
   PlayerDetailSchema,
   RunePageSchema,
   MailCatalogSchema,
@@ -33,6 +37,23 @@ function queryString(values: Record<string, string | number | null | undefined>)
 }
 
 export const adminApi = {
+  bossSeasonsCurrent: (config: RuntimeConfig, environment: AdminEnvironment) =>
+    checkedEnvironment(apiRequest(config, environmentPath(config, environment, "/boss-seasons/current"), BossCurrentSchema), environment, config),
+  bossSeasons: (config: RuntimeConfig, environment: AdminEnvironment, cursor?: string | null) =>
+    checkedEnvironment(apiRequest(config, `${environmentPath(config, environment, "/boss-seasons")}${queryString({ limit: 25, cursor })}`, BossSeasonListSchema), environment, config),
+  bossSeason: (config: RuntimeConfig, environment: AdminEnvironment, seasonId: string) =>
+    checkedEnvironment(apiRequest(config, environmentPath(config, environment, `/boss-seasons/${encodeURIComponent(seasonId)}`), BossSeasonDetailSchema), environment, config),
+  bossSeasonCatalog: (config: RuntimeConfig, environment: AdminEnvironment, cursor?: string | null) =>
+    checkedEnvironment(apiRequest(config, `${environmentPath(config, environment, "/boss-seasons/catalog")}${queryString({ limit: 50, cursor })}`, BossCatalogSchema), environment, config),
+  bossSettlement: (config: RuntimeConfig, environment: AdminEnvironment, seasonId: string) =>
+    checkedEnvironment(apiRequest(config, environmentPath(config, environment, `/boss-seasons/${encodeURIComponent(seasonId)}/settlement`), BossSettlementSchema), environment, config),
+  bossAwards: (config: RuntimeConfig, environment: AdminEnvironment, seasonId: string, cursor?: string | null) =>
+    checkedEnvironment(apiRequest(config, `${environmentPath(config, environment, `/boss-seasons/${encodeURIComponent(seasonId)}/awards`)}${queryString({ limit: 25, cursor })}`, BossAwardsSchema), environment, config),
+  changeBossSeason: (config: RuntimeConfig, environment: AdminEnvironment, seasonId: string | null,
+    action: "schedule" | "configuration" | "retry" | "automation", payload: BossSeasonMutation) =>
+    checkedEnvironment(apiRequest(config, environmentPath(config, environment, action === "automation" ? "/boss-seasons/automation" :
+      `/boss-seasons/${encodeURIComponent(seasonId!)}/${action === "retry" ? "settlement/retry" : action}`), BossMutationSchema,
+      { method: action === "retry" ? "POST" : "PATCH", body: JSON.stringify(payload) }), environment, config),
   dashboard: (config: RuntimeConfig, environment: AdminEnvironment) =>
     checkedEnvironment(apiRequest(config, environmentPath(config, environment, "/dashboard"), DashboardTransportSchema), environment, config),
   serviceControl: (config: RuntimeConfig, environment: AdminEnvironment) =>
@@ -51,6 +72,23 @@ export const adminApi = {
   }),
   users: (config: RuntimeConfig, environment: AdminEnvironment, cursor?: string | null) =>
     checkedEnvironment(apiRequest(config, `${environmentPath(config, environment, "/users")}${queryString({ limit: 25, cursor })}`, UserListTransportSchema), environment, config),
+  bossRanking: (config: RuntimeConfig, environment: AdminEnvironment, seasonId: string, cursor?: string | null) =>
+    checkedEnvironment(apiRequest(config,
+      `${environmentPath(config, environment, "/boss-ranking")}${queryString({ seasonId, limit: 50, cursor })}`,
+      BossRankingPageSchema), environment, config),
+  bossRankingEntry: (config: RuntimeConfig, environment: AdminEnvironment, seasonId: string, playerId: string) =>
+    checkedEnvironment(apiRequest(config,
+      environmentPath(config, environment,
+        `/boss-ranking/${encodeURIComponent(seasonId)}/players/${encodeURIComponent(playerId)}`),
+      BossRankingEntryResponseSchema), environment, config),
+  changeBossRankingEntry: (config: RuntimeConfig, environment: AdminEnvironment,
+    seasonId: string, playerId: string,
+    body: { requestId: string; expectedVersion: number; reason: string; score?: number },
+    remove: boolean) => checkedEnvironment(apiRequest(config,
+      environmentPath(config, environment,
+        `/boss-ranking/${encodeURIComponent(seasonId)}/players/${encodeURIComponent(playerId)}`),
+      BossRankingEntryResponseSchema,
+      { method: remove ? "DELETE" : "PUT", body: JSON.stringify(body) }), environment, config),
   player: (config: RuntimeConfig, environment: AdminEnvironment, playerId: string) =>
     checkedEnvironment(apiRequest(config, environmentPath(config, environment, `/users/${encodeURIComponent(playerId)}`), PlayerDetailTransportSchema), environment, config),
   adjustDailyLogin: (

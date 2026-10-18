@@ -19,6 +19,7 @@ public class Monster_Health : MonoBehaviour, IDamageable
 
     private static Transform cachedEffectRootObject;
     private static MonsterSpawner cachedMonsterSpawner;
+    private static MonsterManager cachedMonsterManager;
 
     [Header("Burn")]
     [SerializeField] private bool canReceiveBurn = true;
@@ -43,6 +44,7 @@ public class Monster_Health : MonoBehaviour, IDamageable
     private DailyQuestObjectiveType dailyQuestKillObjectiveType = DailyQuestObjectiveType.NormalMonsterKills;
     private bool isBurning;
     private bool canTakeDamage = true;
+    private bool isFixedBoss;
     private int splitDepth;
 
     public MonsterData MonsterData => monsterData;
@@ -58,8 +60,9 @@ public class Monster_Health : MonoBehaviour, IDamageable
     public bool IsPoisoned => statusEffectController != null
         ? statusEffectController.HasStatus(MonsterStatusEffectType.Poison)
         : poisonCoroutine != null;
-    public bool CanBeExecuted => canBeExecuted && !isDead;
+    public bool CanBeExecuted => canBeExecuted && !isDead && !isFixedBoss;
     public bool CanTakeDamage => canTakeDamage && !isDead;
+    public bool IsFixedBoss => isFixedBoss;
     public System.Collections.Generic.IReadOnlyList<MonsterStatusEffectSnapshot> ActiveStatusEffects =>
         CacheStatusEffectController()?.ActiveStatusEffects ?? System.Array.Empty<MonsterStatusEffectSnapshot>();
     internal bool CanReceiveBurnStatus => canReceiveBurn && !isDead;
@@ -68,6 +71,7 @@ public class Monster_Health : MonoBehaviour, IDamageable
     internal float LegacyPoisonStatusSpeedMultiplier => Mathf.Clamp01(1f - (poisonMoveSpeedReductionPercent / 100f));
     public event System.Action<Monster_Health> HealthChanged;
     public event System.Action<Monster_Health> Died;
+    public event System.Action<Monster_Health, float> DamageApplied;
 
     private void Awake()
     {
@@ -122,6 +126,7 @@ public class Monster_Health : MonoBehaviour, IDamageable
         int runtimeSplitDepth = 0)
     {
         monsterData = data;
+        isFixedBoss = false;
         dailyQuestKillObjectiveType = DailyQuestObjectiveType.NormalMonsterKills;
         maxHealth = Mathf.Max(0f, resolvedMaxHealth);
         splitDepth = Mathf.Max(0, runtimeSplitDepth);
@@ -154,6 +159,11 @@ public class Monster_Health : MonoBehaviour, IDamageable
     public void SetDamageable(bool value)
     {
         canTakeDamage = value;
+    }
+
+    public void SetFixedBoss(bool value)
+    {
+        isFixedBoss = value;
     }
 
     public void TakeDamage(DamageContext damageContext)
@@ -276,6 +286,16 @@ public class Monster_Health : MonoBehaviour, IDamageable
             return 0f;
         }
 
+        if (isFixedBoss)
+        {
+            // A score boss has no finite health pool. Keep normal hit feedback and
+            // damage modifiers, but allow every hit to count throughout the run.
+            PlayHitFlash();
+            ShowDamageText(damage, isCritical);
+            DamageApplied?.Invoke(this, damage);
+            return damage;
+        }
+
         float previousHealth = nowHealth;
         nowHealth = Mathf.Max(0f, nowHealth - damage);
         float appliedDamage = Mathf.Max(0f, previousHealth - nowHealth);
@@ -287,6 +307,9 @@ public class Monster_Health : MonoBehaviour, IDamageable
         {
             Die();
         }
+
+        if (appliedDamage > 0f)
+            DamageApplied?.Invoke(this, appliedDamage);
 
         return appliedDamage;
     }
@@ -438,7 +461,12 @@ public class Monster_Health : MonoBehaviour, IDamageable
         }
 
         isDead = true;
-        DailyQuest_Root.ReportProgress(dailyQuestKillObjectiveType);
+        if (cachedMonsterManager == null)
+            cachedMonsterManager = FindFirstObjectByType<MonsterManager>();
+        if (cachedMonsterManager == null
+            || cachedMonsterManager.CurrentSpawnProfile == null
+            || !cachedMonsterManager.CurrentSpawnProfile.LocalOnlyResult)
+            DailyQuest_Root.ReportProgress(dailyQuestKillObjectiveType);
         ApplyDeathTraits();
         Died?.Invoke(this);
         StopBurn();

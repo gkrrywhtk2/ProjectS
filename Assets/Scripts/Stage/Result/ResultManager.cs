@@ -2,12 +2,26 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 [RequireComponent(typeof(ResultRewardGrantService))]
 public class ResultManager : MonoBehaviour
 {
     public Animator resultIconAnim;
+
+    [Header("Result Presentation")]
+    [SerializeField] private Image resultBadgeImage;
+    [SerializeField] private Sprite victoryBadgeSprite;
+    [SerializeField] private Sprite defeatBadgeSprite;
+    [SerializeField] private Image resultRibbonImage;
+    [SerializeField] private Sprite victoryRibbonSprite;
+    [SerializeField] private Sprite defeatRibbonSprite;
+    [SerializeField] private TMP_Text resultTitleText;
+    [SerializeField] private Sprite bossScorePanelSprite;
+    [SerializeField] private StageClearEffects stageClearEffects;
+    [SerializeField] private StageDefeatEffects stageDefeatEffects;
 
     [Header("Reward")]
     [SerializeField] private ResultContentType contentType = ResultContentType.Survival;
@@ -28,7 +42,9 @@ public class ResultManager : MonoBehaviour
 
     readonly List<ItemFrameData> rewardFrames = new();
     readonly List<RewardItemStack> pendingRewards = new();
+    ResultFinishReason pendingFinishReason = ResultFinishReason.Defeat;
     Coroutine rewardRevealRoutine;
+    RectTransform bossScoreResultRoot;
     bool pendingRewardsGranted;
     bool hasPreparedPendingResult;
     bool hasPresentedResult;
@@ -57,6 +73,8 @@ public class ResultManager : MonoBehaviour
 
     private void OnDisable()
     {
+        stageClearEffects?.Stop();
+        stageDefeatEffects?.Stop();
         StopRewardRevealRoutine();
         UnsubscribeGameState();
     }
@@ -125,6 +143,7 @@ public class ResultManager : MonoBehaviour
 
         pendingRewardsGranted = true;
         hasPreparedPendingResult = true;
+        pendingFinishReason = ResultFinishReason.Clear;
         PresentPreparedResult();
     }
 
@@ -140,6 +159,7 @@ public class ResultManager : MonoBehaviour
         pendingRewards.Clear();
         pendingRewardsGranted = true;
         hasPreparedPendingResult = true;
+        pendingFinishReason = ResultFinishReason.GiveUp;
         PresentPreparedResult();
     }
 
@@ -165,8 +185,25 @@ public class ResultManager : MonoBehaviour
         }
 
         CacheReferences();
+        StageSpawnProfile activeProfile = stageProfile != null ? stageProfile : FindCurrentStageProfile();
+        if (activeProfile != null && activeProfile.LocalOnlyResult)
+        {
+            BossRunSession bossRun = FindFirstObjectByType<BossRunSession>(FindObjectsInactive.Include);
+            if (bossRun != null && bossRun.Content != null
+                && bossRun.Content.CombatProfile == activeProfile)
+                bossRun.TryFinishRun();
+
+            pendingFinishReason = finishReason;
+            pendingRewards.Clear();
+            pendingRewardsGranted = true;
+            hasPreparedPendingResult = true;
+            PresentPreparedResult();
+            return;
+        }
+
         if (!hasPreparedPendingResult)
         {
+            pendingFinishReason = finishReason;
             pendingRewards.Clear();
             pendingRewardsGranted = false;
 
@@ -298,14 +335,34 @@ public class ResultManager : MonoBehaviour
             return;
         }
 
+        UpdateResultPresentation();
+
         if (!gameObject.activeSelf)
         {
             gameObject.SetActive(true);
         }
 
         PrepareRewardFrames();
+        ShowBossScoreIfNeeded();
         PlayResultIconAnimation();
+        PlayResultEffects();
         hasPresentedResult = true;
+    }
+
+    void PlayResultEffects()
+    {
+        stageClearEffects?.Stop();
+        stageDefeatEffects?.Stop();
+        RectTransform badge = resultBadgeImage != null ? resultBadgeImage.rectTransform : null;
+        if (pendingFinishReason == ResultFinishReason.Clear)
+        {
+            stageClearEffects?.Play(badge);
+        }
+        else if (pendingFinishReason == ResultFinishReason.Defeat
+            || pendingFinishReason == ResultFinishReason.GiveUp)
+        {
+            stageDefeatEffects?.Play(badge);
+        }
     }
 
     public void ShowRewardFramesFromAnimationEvent()
@@ -425,8 +482,16 @@ public class ResultManager : MonoBehaviour
 
     void ResetResultState()
     {
+        if (bossScoreResultRoot != null)
+        {
+            Destroy(bossScoreResultRoot.gameObject);
+            bossScoreResultRoot = null;
+        }
+        stageClearEffects?.Stop();
+        stageDefeatEffects?.Stop();
         StopRewardRevealRoutine();
         pendingRewards.Clear();
+        pendingFinishReason = ResultFinishReason.Defeat;
         pendingRewardsGranted = false;
         hasPreparedPendingResult = false;
         hasPresentedResult = false;
@@ -461,9 +526,75 @@ public class ResultManager : MonoBehaviour
         }
           rewardTextOjbect.gameObject.SetActive(false);
     }
+
+    private void ShowBossScoreIfNeeded()
+    {
+        StageSpawnProfile profile = FindCurrentStageProfile();
+        if (profile == null || !profile.LocalOnlyResult || resultTitleText == null)
+            return;
+
+        RectTransform rewardArea = GetItemFrameRoot() as RectTransform;
+        BossRunSession session = FindFirstObjectByType<BossRunSession>(FindObjectsInactive.Include);
+        if (rewardArea == null || rewardArea.parent == null || session == null
+            || session.Content == null || session.Content.CombatProfile != profile)
+            return;
+
+        if (rewardTextOjbect != null)
+            rewardTextOjbect.SetActive(false);
+        if (bossScoreResultRoot != null)
+            Destroy(bossScoreResultRoot.gameObject);
+
+        GameObject comparison = new("BossScoreComparison", typeof(RectTransform));
+        bossScoreResultRoot = comparison.GetComponent<RectTransform>();
+        bossScoreResultRoot.SetParent(rewardArea.parent, false);
+        bossScoreResultRoot.anchorMin = bossScoreResultRoot.anchorMax = new Vector2(0.5f, 0.5f);
+        bossScoreResultRoot.pivot = new Vector2(0.5f, 0.5f);
+        bossScoreResultRoot.anchoredPosition = rewardArea.anchoredPosition;
+        bossScoreResultRoot.sizeDelta = new Vector2(860f, 190f);
+
+        CreateBossResultValue("ThisRunScore", -215f,
+            $"<size=30>THIS RUN</size>\n{session.CurrentScore:N0}"
+            + (session.IsNewBest ? "\n<size=25><color=#FFD84A>NEW BEST!</color></size>" : ""));
+        CreateBossResultValue("BestScore", 215f,
+            $"<size=30>BEST</size>\n{session.BestScore:N0}");
+    }
+
+    private void CreateBossResultValue(string objectName, float x, string value)
+    {
+        GameObject panel = new(objectName + "Panel", typeof(RectTransform), typeof(Image));
+        RectTransform panelRect = panel.GetComponent<RectTransform>();
+        panelRect.SetParent(bossScoreResultRoot, false);
+        panelRect.anchorMin = panelRect.anchorMax = new Vector2(0.5f, 0.5f);
+        panelRect.pivot = new Vector2(0.5f, 0.5f);
+        panelRect.anchoredPosition = new Vector2(x, 0f);
+        panelRect.sizeDelta = new Vector2(410f, 180f);
+
+        Image panelImage = panel.GetComponent<Image>();
+        panelImage.sprite = bossScorePanelSprite;
+        panelImage.type = bossScorePanelSprite != null ? Image.Type.Sliced : Image.Type.Simple;
+        panelImage.color = new Color(0.12f, 0.18f, 0.43f, 0.95f);
+        panelImage.raycastTarget = false;
+
+        TMP_Text label = Instantiate(resultTitleText, panelRect, false);
+        label.gameObject.name = objectName;
+        label.text = value;
+        label.enableAutoSizing = true;
+        label.fontSizeMin = 25f;
+        label.fontSizeMax = 55f;
+        label.alignment = TextAlignmentOptions.Center;
+        label.raycastTarget = false;
+
+        RectTransform rect = label.rectTransform;
+        rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+        rect.pivot = new Vector2(0.5f, 0.5f);
+        rect.anchoredPosition = Vector2.zero;
+        rect.sizeDelta = new Vector2(390f, 170f);
+    }
     public void ShowRewardText()
     {
-         rewardTextOjbect.gameObject.SetActive(true);
+        StageSpawnProfile profile = FindCurrentStageProfile();
+        if (rewardTextOjbect != null && (profile == null || !profile.LocalOnlyResult))
+            rewardTextOjbect.SetActive(true);
     }
     [SerializeField, Min(0f)] private float firstItemFrameRevealDelaySeconds = 0.5f;
 
@@ -505,6 +636,28 @@ public class ResultManager : MonoBehaviour
         for (int i = parent.childCount - 1; i >= 0; i--)
         {
             Destroy(parent.GetChild(i).gameObject);
+        }
+    }
+
+    private void UpdateResultPresentation()
+    {
+        bool isClear = pendingFinishReason == ResultFinishReason.Clear;
+        Sprite badgeSprite = isClear ? victoryBadgeSprite : defeatBadgeSprite;
+        if (resultBadgeImage != null && badgeSprite != null)
+        {
+            resultBadgeImage.sprite = badgeSprite;
+            resultBadgeImage.SetNativeSize();
+        }
+
+        Sprite ribbonSprite = isClear ? victoryRibbonSprite : defeatRibbonSprite;
+        if (resultRibbonImage != null && ribbonSprite != null)
+        {
+            resultRibbonImage.sprite = ribbonSprite;
+        }
+
+        if (resultTitleText != null)
+        {
+            resultTitleText.text = isClear ? "VICTORY" : "DEFEAT";
         }
     }
 

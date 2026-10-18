@@ -91,6 +91,33 @@ export const DailyLoginAdjustmentResponseSchema = z.object({
   replayed: z.boolean(),
 });
 
+export const BossRankingEntrySchema = z.object({
+  rank: z.number().int().positive().optional(),
+  playerId: z.string().uuid(),
+  displayName: z.string(),
+  languageCode: z.string(),
+  profileIconId: z.string(),
+  score: z.number().int().nonnegative(),
+  status: z.enum(["ACTIVE", "REMOVED"]),
+  version: z.number().int().nonnegative(),
+  updatedAt: z.number().int(),
+});
+
+export const BossRankingPageSchema = z.object({
+  phase: z.string().optional(),
+  dataEnvironment: DataEnvironmentSchema,
+  seasonId: z.string(),
+  items: z.array(BossRankingEntrySchema),
+  nextCursor: z.string().nullable(),
+});
+
+export const BossRankingEntryResponseSchema = z.object({
+  dataEnvironment: DataEnvironmentSchema,
+  seasonId: z.string(),
+  entry: BossRankingEntrySchema,
+  replayed: z.boolean().optional(),
+});
+
 export const PlayerDetailSchema = z.object({
   dataEnvironment: DataEnvironmentSchema,
   dailyLogin: DailyLoginSchema,
@@ -158,6 +185,8 @@ export const MailCatalogSchema = z.object({
   items: z.array(z.object({ itemId: z.string(), itemType: z.string(), maxQuantity: z.number().int() })),
 });
 export const SentMailSchema = z.object({
+  sourceType: z.string().optional(),
+  seasonId: z.string().optional(),
   mailId: z.string(), scope: z.enum(["ALL", "PLAYER"]), playerId: z.string(),
   itemId: z.string(), quantity: z.number().int().positive(),
   title: LocalizedMailTextSchema, body: LocalizedMailTextSchema,
@@ -185,5 +214,6 @@ export type DailyLogin = z.infer<typeof DailyLoginSchema>;
 export type Permissions = z.infer<typeof PermissionsSchema>;
 export type PlayerListItem = z.infer<typeof PlayerListItemSchema>;
 export type PlayerDetail = z.infer<typeof PlayerDetailSchema>;
+export type BossRankingEntry = z.infer<typeof BossRankingEntrySchema>;
 export type RunePage = z.infer<typeof RunePageSchema>;
 export type AuditPage = z.infer<typeof AuditPageSchema>;

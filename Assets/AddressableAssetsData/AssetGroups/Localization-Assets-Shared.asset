@@ -15,6 +15,11 @@ MonoBehaviour:
   m_GroupName: Localization-Assets-Shared
   m_GUID: 1064b1bd821114b0db0be26313825dbf
   m_SerializeEntries:
+  - m_GUID: 1055a2fe6e80c48a1a085a6b9506e5b1
+    m_Address: Assets/_Locale/Tables/dailyquest Shared Data.asset
+    m_ReadOnly: 1
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 17fbdd0c04bc4b498110d8419af0385f
     m_Address: Assets/_Locale/Tables/ProfileIcon Shared Data.asset
     m_ReadOnly: 1

@@ -24,6 +24,7 @@ public class PlayLoading : MonoBehaviour
     private int backendRequestCount;
     private bool backendRequestActivatedObject;
     private bool hideAfterBackendRequest;
+    private static readonly AsyncLocal<int> backendOverlaySuppressionDepth = new();
 
     private void Awake()
     {
@@ -72,6 +73,11 @@ public class PlayLoading : MonoBehaviour
 
     public static IDisposable BeginBackendRequest()
     {
+        if (backendOverlaySuppressionDepth.Value > 0)
+        {
+            return null;
+        }
+
         PlayLoading loading = FindExistingInstance();
         if (loading == null)
         {
@@ -80,6 +86,14 @@ public class PlayLoading : MonoBehaviour
 
         loading.AcquireBackendRequest();
         return new BackendRequestScope(loading);
+    }
+
+    // A flow with its own blocking UI can keep that UI visible during its requests.
+    // AsyncLocal limits suppression to this async call chain, including retries.
+    public static IDisposable SuppressBackendRequestOverlay()
+    {
+        backendOverlaySuppressionDepth.Value++;
+        return new BackendOverlaySuppressionScope();
     }
 
     public static async Task WaitUntilHiddenAsync(CancellationToken cancellationToken = default)
@@ -232,6 +246,22 @@ public class PlayLoading : MonoBehaviour
         if (shouldHide && gameObject.activeSelf)
         {
             gameObject.SetActive(false);
+        }
+    }
+
+    private sealed class BackendOverlaySuppressionScope : IDisposable
+    {
+        private bool disposed;
+
+        public void Dispose()
+        {
+            if (disposed)
+            {
+                return;
+            }
+
+            disposed = true;
+            backendOverlaySuppressionDepth.Value--;
         }
     }
 

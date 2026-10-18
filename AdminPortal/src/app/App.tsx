@@ -4,6 +4,7 @@ import { AuthProvider, useAuth } from "../auth/AuthContext";
 import { AdminEnvironmentRoute } from "./AdminEnvironmentContext";
 import { Layout } from "../components/Layout";
 import { AuditPage } from "../pages/AuditPage";
+import { BossRankingPage } from "../pages/BossRankingPage";
 import { AuthCallbackPage } from "../pages/AuthCallbackPage";
 import { DashboardPage } from "../pages/DashboardPage";
 import { ForbiddenPage } from "../pages/ForbiddenPage";
@@ -31,6 +32,7 @@ export function App() {
     <Route path="/service-control" element={<Navigate to="/dev/service-control" replace />} />
     <Route path="/audit" element={<Navigate to="/dev/audit" replace />} />
     <Route path="/mails" element={<Navigate to="/dev/mails" replace />} />
+    <Route path="/boss-ranking" element={<Navigate to="/dev/boss-ranking" replace />} />
     <Route element={<RequireAdminRole />}>
       <Route path="/:environment" element={<AdminEnvironmentRoute />}>
         <Route element={<Layout />}>
@@ -38,6 +40,7 @@ export function App() {
           <Route path="service-control" element={<ServiceControlPage />} />
           <Route path="users" element={<UsersPage />} />
           <Route path="mails" element={<MailPage />} />
+          <Route path="boss-ranking" element={<BossRankingPage />} />
           <Route path="users/:playerId" element={<UserDetailPage />} />
           <Route path="audit" element={<AuditPage />} />
         </Route>

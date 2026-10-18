@@ -2,6 +2,9 @@ AWSTemplateFormatVersion: '2010-09-09'
 Description: Shared ProjectS operations portal for the isolated dev and live game environments.
 
 Parameters:
+  BossSeasonDomainLayerArn:
+    Type: String
+    AllowedPattern: '^arn:[^:]+:lambda:[^:]+:[0-9]{12}:layer:.+:[0-9]+$'
   EnvironmentName:
     Type: String
     Default: ops
@@ -337,7 +340,13 @@ Resources:
                 Action:
                   - dynamodb:PutItem
                   - dynamodb:ConditionCheckItem
-                  - dynamodb:TransactWriteItems
+                Resource:
+                  - !Ref DevPlayerStateTableArn
+                  - !Ref LivePlayerStateTableArn
+              - Sid: RemoveBossRankingRows
+                Effect: Allow
+                Action:
+                  - dynamodb:DeleteItem
                 Resource:
                   - !Ref DevPlayerStateTableArn
                   - !Ref LivePlayerStateTableArn
@@ -357,7 +366,6 @@ Resources:
                   - dynamodb:GetItem
                   - dynamodb:PutItem
                   - dynamodb:UpdateItem
-                  - dynamodb:TransactWriteItems
                 Resource:
                   - !Ref DevServiceControlTableArn
                   - !Ref LiveServiceControlTableArn
@@ -367,12 +375,17 @@ Resources:
                   - dynamodb:GetItem
                   - dynamodb:PutItem
                   - dynamodb:Query
-                  - dynamodb:TransactWriteItems
                 Resource:
                   - !Ref DevAdminAuditTableArn
                   - !Sub ${DevAdminAuditTableArn}/index/*
                   - !Ref LiveAdminAuditTableArn
                   - !Sub ${LiveAdminAuditTableArn}/index/*
+              - Sid: ManageBossSeasons
+                Effect: Allow
+                Action: [dynamodb:GetItem, dynamodb:Query, dynamodb:PutItem, dynamodb:DeleteItem, dynamodb:ConditionCheckItem]
+                Resource:
+                  - !Sub arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/project-s-dev-boss-season
+                  - !Sub arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/project-s-live-boss-season
               - Sid: WriteLogs
                 Effect: Allow
                 Action:
@@ -387,6 +400,7 @@ Resources:
     Properties:
       FunctionName: !Sub project-s-${EnvironmentName}-admin-api
       Runtime: python3.12
+      Layers: [!Ref BossSeasonDomainLayerArn]
       Architectures:
         - arm64
       Handler: handler.lambda_handler
@@ -398,10 +412,12 @@ Resources:
         S3Key: !Ref AdminApiCodeKey
       Environment:
         Variables:
+          DEV_BOSS_SEASON_TABLE_NAME: project-s-dev-boss-season
           DEV_PLAYER_STATE_TABLE_NAME: !Ref DevPlayerStateTableName
           DEV_SERVICE_CONTROL_TABLE_NAME: !Ref DevServiceControlTableName
           DEV_USER_DIRECTORY_TABLE_NAME: !Ref DevUserDirectoryTableName
           DEV_ADMIN_AUDIT_TABLE_NAME: !Ref DevAdminAuditTableName
+          LIVE_BOSS_SEASON_TABLE_NAME: project-s-live-boss-season
           LIVE_PLAYER_STATE_TABLE_NAME: !Ref LivePlayerStateTableName
           LIVE_SERVICE_CONTROL_TABLE_NAME: !Ref LiveServiceControlTableName
           LIVE_USER_DIRECTORY_TABLE_NAME: !Ref LiveUserDirectoryTableName
@@ -434,6 +450,8 @@ Resources:
           - GET
           - POST
           - PUT
+          - PATCH
+          - DELETE
           - OPTIONS
         AllowOrigins:
           - !Sub https://${AdminPortalDistribution.DomainName}

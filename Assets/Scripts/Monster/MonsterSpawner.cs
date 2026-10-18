@@ -18,6 +18,20 @@ public class MonsterSpawner : MonoBehaviour
         return Spawn(MonsterSpawnRuntimeStats.FromMonsterData(monsterData), position, Quaternion.identity);
     }
 
+    public Vector3 GetViewportWorldPosition(float viewportX, float viewportY)
+    {
+        Camera targetCamera = CacheCamera();
+        if (targetCamera == null)
+            return new Vector3(0f, 3f, EffectiveSpawnZ);
+
+        Vector3 position = targetCamera.ViewportToWorldPoint(new Vector3(
+            Mathf.Clamp01(viewportX),
+            Mathf.Clamp01(viewportY),
+            GetCameraDistance(targetCamera, EffectiveSpawnZ)));
+        position.z = EffectiveSpawnZ;
+        return position;
+    }
+
     public GameObject SpawnAtRandomScreenWidthPosition(MonsterData monsterData)
     {
         return SpawnAtRandomScreenWidthPosition(MonsterSpawnRuntimeStats.FromMonsterData(monsterData));
@@ -58,6 +72,7 @@ public class MonsterSpawner : MonoBehaviour
 
         Transform parent = monsterRoot != null ? monsterRoot : transform;
         GameObject spawnedMonster = GetOrCreateMonsterInstance(parent);
+        spawnedMonster.name = monsterPrefab.name;
         Transform spawnedTransform = spawnedMonster.transform;
         spawnedTransform.SetParent(parent, false);
         spawnedTransform.SetPositionAndRotation(position, rotation);

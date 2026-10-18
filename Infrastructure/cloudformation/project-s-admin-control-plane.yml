@@ -132,7 +132,31 @@ Resources:
         - Key: ManagedBy
           Value: CloudFormation
 
+  BossSeasonTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      TableName: !Sub project-s-${EnvironmentName}-boss-season
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - {AttributeName: pk, AttributeType: S}
+        - {AttributeName: sk, AttributeType: S}
+      KeySchema:
+        - {AttributeName: pk, KeyType: HASH}
+        - {AttributeName: sk, KeyType: RANGE}
+      SSESpecification: {SSEEnabled: true}
+      PointInTimeRecoverySpecification: {PointInTimeRecoveryEnabled: true}
+      Tags:
+        - {Key: Project, Value: ProjectS}
+        - {Key: Environment, Value: !Ref EnvironmentName}
+        - {Key: ManagedBy, Value: CloudFormation}
+
 Outputs:
+  BossSeasonTableName:
+    Value: !Ref BossSeasonTable
+  BossSeasonTableArn:
+    Value: !GetAtt BossSeasonTable.Arn
   ServiceControlTableName:
     Description: Table containing the singleton ProjectS service-control document.
     Value: !Ref ServiceControlTable

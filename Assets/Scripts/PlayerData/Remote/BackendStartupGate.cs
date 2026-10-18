@@ -86,6 +86,7 @@ public sealed class BackendStartupGate : MonoBehaviour
             Debug.Log(result.ToLogMessage(), this);
             string languageCode = result.EconomySnapshot?.profileState?.profile?.languageCode
                 ?? result.Bootstrap?.state?.profile?.languageCode;
+            await PreloadBossRankingAsync();
             await LoadGameplaySceneAsync(languageCode);
         }
         catch (OperationCanceledException) when (cancellationTokenSource.IsCancellationRequested)
@@ -127,6 +128,30 @@ public sealed class BackendStartupGate : MonoBehaviour
         finally
         {
             isConnecting = false;
+        }
+    }
+
+    async Task PreloadBossRankingAsync()
+    {
+        string identity = settings.Environment + "." + BackendSession.HandshakeResult.Bootstrap.state.playerId;
+        using CancellationTokenSource preload = CancellationTokenSource.CreateLinkedTokenSource(
+            cancellationTokenSource.Token);
+        // A boss-only outage must not indefinitely hold the whole game at startup.
+        preload.CancelAfter(TimeSpan.FromSeconds(5));
+        using IDisposable overlay = PlayLoading.SuppressBackendRequestOverlay();
+        try
+        {
+            BossRankingResponse ranking = await bootstrapService.LoadBossRankingAsync(preload.Token);
+            preload.Token.ThrowIfCancellationRequested();
+            if (!BackendSession.BossRankings.Store(identity, ranking, Time.realtimeSinceStartupAsDouble))
+                throw new InvalidOperationException("The boss preload response is incomplete.");
+        }
+        catch (Exception exception) when (!cancellationTokenSource.IsCancellationRequested
+            && BackendSession.State == BackendSessionState.Ready)
+        {
+            // The boss UI can retry quietly. Service-control rejections still
+            // propagate to the entry gate and keep Main blocked.
+            Debug.LogWarning($"[BackendStartup] Boss preload will retry in the boss screen: {exception.Message}", this);
         }
     }
 
@@ -207,7 +232,9 @@ public sealed class BackendStartupGate : MonoBehaviour
 
         GUIStyle titleStyle = CreateLabelStyle(34, FontStyle.Bold, Color.white);
         GUIStyle bodyStyle = CreateLabelStyle(21, FontStyle.Normal, new Color(0.83f, 0.88f, 0.95f));
-        string title = serviceBlocked ? ServiceBlockedTitle() : "게임 서버에 연결하는 중입니다";
+        string title = serviceBlocked ? ServiceBlockedTitle()
+            : BackendSession.State == BackendSessionState.Ready ? "게임을 준비하는 중입니다"
+            : "게임 서버에 연결하는 중입니다";
         GUI.Label(
             new Rect(panelRect.x + 24f, panelRect.y + 42f, panelRect.width - 48f, 50f),
             title,

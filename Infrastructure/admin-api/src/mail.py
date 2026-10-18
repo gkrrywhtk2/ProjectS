@@ -210,6 +210,8 @@ class MailAdminService:
         index = self.player_table.get_item(Key=index_key, ConsistentRead=True).get("Item")
         if index is None:
             raise ApiError(404, "MAIL_NOT_FOUND")
+        if index.get("sourceType") == "BOSS_SEASON":
+            raise ApiError(409, "BOSS_SEASON_MAIL_CANNOT_CANCEL")
         if index.get("cancelledAt") is not None:
             raise ApiError(409, "MAIL_ALREADY_CANCELLED")
         expires_at = int(index.get("mailExpiresAt", index.get("expiresAt", 0)))

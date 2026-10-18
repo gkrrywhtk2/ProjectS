@@ -1,0 +1,289 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Monthly boss season transition and resumable ranking reward settlement.
+Parameters:
+  EnvironmentName:
+    Type: String
+    AllowedValues: [dev, live]
+  CodeBucket:
+    Type: String
+  CodeKey:
+    Type: String
+  DomainLayerArn:
+    Type: String
+    AllowedPattern: '^arn:[^:]+:lambda:[^:]+:[0-9]{12}:layer:.+:[0-9]+$'
+  ScheduleState:
+    Type: String
+    Default: ENABLED
+    AllowedValues: [ENABLED, DISABLED]
+Resources:
+  Alerts:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: !Sub project-s-${EnvironmentName}-boss-season-alerts
+  DeadLetterQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: !Sub project-s-${EnvironmentName}-boss-season-dlq
+      SqsManagedSseEnabled: true
+      MessageRetentionPeriod: 1209600
+  WorkerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: lambda.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: season-data
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: [dynamodb:GetItem, dynamodb:Query, dynamodb:PutItem, dynamodb:ConditionCheckItem]
+                Resource:
+                  - !Sub arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/project-s-${EnvironmentName}-boss-season
+                  - !Sub arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/project-s-${EnvironmentName}-player-state
+                  - !Sub arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/project-s-${EnvironmentName}-admin-audit
+              - Effect: Allow
+                Action: dynamodb:DeleteItem
+                Resource: !Sub arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/project-s-${EnvironmentName}-boss-season
+              - Effect: Allow
+                Action: states:StartExecution
+                Resource: !Sub arn:${AWS::Partition}:states:${AWS::Region}:${AWS::AccountId}:stateMachine:project-s-${EnvironmentName}-boss-season
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !Sub arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/project-s-${EnvironmentName}-boss-season:*
+  Worker:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Sub project-s-${EnvironmentName}-boss-season
+      Runtime: python3.12
+      Handler: handler.lambda_handler
+      Architectures: [arm64]
+      MemorySize: 512
+      Timeout: 60
+      Layers: [!Ref DomainLayerArn]
+      Role: !GetAtt WorkerRole.Arn
+      Code: {S3Bucket: !Ref CodeBucket, S3Key: !Ref CodeKey}
+      Environment:
+        Variables:
+          ENVIRONMENT_NAME: !Ref EnvironmentName
+          BOSS_SEASON_TABLE_NAME: !Sub project-s-${EnvironmentName}-boss-season
+          PLAYER_STATE_TABLE_NAME: !Sub project-s-${EnvironmentName}-player-state
+          ADMIN_AUDIT_TABLE_NAME: !Sub project-s-${EnvironmentName}-admin-audit
+          WORKFLOW_ARN: !Sub arn:${AWS::Partition}:states:${AWS::Region}:${AWS::AccountId}:stateMachine:project-s-${EnvironmentName}-boss-season
+  WorkerLogs:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${Worker}
+      RetentionInDays: 90
+  WorkflowRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: states.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: invoke-worker
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: lambda:InvokeFunction
+                Resource: !GetAtt Worker.Arn
+  Workflow:
+    Type: AWS::StepFunctions::StateMachine
+    Properties:
+      StateMachineName: !Sub project-s-${EnvironmentName}-boss-season
+      StateMachineType: STANDARD
+      RoleArn: !GetAtt WorkflowRole.Arn
+      Definition:
+        StartAt: ProcessPage
+        TimeoutSeconds: 7200
+        States:
+          ProcessPage:
+            Type: Task
+            Resource: !GetAtt Worker.Arn
+            Parameters:
+              action: step
+              seasonId.$: $.seasonId
+              steps.$: $.steps
+              executionId.$: $$.Execution.Id
+            Retry:
+              - ErrorEquals: [States.TaskFailed]
+                IntervalSeconds: 2
+                BackoffRate: 2
+                MaxAttempts: 4
+            Catch:
+              - ErrorEquals: [States.ALL]
+                ResultPath: $.error
+                Next: MarkFailed
+            Next: MorePages
+          MorePages:
+            Type: Choice
+            Choices:
+              - And:
+                  - Variable: $.failed
+                    IsPresent: true
+                  - Variable: $.failed
+                    BooleanEquals: true
+                Next: Failed
+              - Variable: $.more
+                BooleanEquals: true
+                Next: Yield
+            Default: Done
+          Yield:
+            Type: Wait
+            Seconds: 1
+            Next: ProcessPage
+          MarkFailed:
+            Type: Task
+            Resource: !GetAtt Worker.Arn
+            Parameters:
+              action: fail
+              seasonId.$: $.seasonId
+              error.$: $.error
+              executionId.$: $$.Execution.Id
+            Retry:
+              - ErrorEquals: [States.TaskFailed]
+                IntervalSeconds: 2
+                MaxAttempts: 3
+            Next: Failed
+          Failed:
+            Type: Fail
+            Error: BossSettlementFailed
+          Done:
+            Type: Succeed
+  SchedulerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: scheduler.amazonaws.com}
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals: {aws:SourceAccount: !Ref 'AWS::AccountId'}
+      Policies:
+        - PolicyName: coordinate
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: lambda:InvokeFunction
+                Resource: !GetAtt Worker.Arn
+              - Effect: Allow
+                Action: sqs:SendMessage
+                Resource: !GetAtt DeadLetterQueue.Arn
+  Schedule:
+    Type: AWS::Scheduler::Schedule
+    DependsOn: WorkerLogs
+    Properties:
+      Name: !Sub project-s-${EnvironmentName}-boss-season
+      ScheduleExpression: rate(1 minute)
+      ScheduleExpressionTimezone: Asia/Seoul
+      FlexibleTimeWindow: {Mode: 'OFF'}
+      State: !Ref ScheduleState
+      Target:
+        Arn: !GetAtt Worker.Arn
+        RoleArn: !GetAtt SchedulerRole.Arn
+        Input: '{"action":"coordinate"}'
+        RetryPolicy: {MaximumEventAgeInSeconds: 3600, MaximumRetryAttempts: 3}
+        DeadLetterConfig: {Arn: !GetAtt DeadLetterQueue.Arn}
+  TransitionAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub project-s-${EnvironmentName}-boss-season-overdue
+      Namespace: ProjectS/BossSeasons
+      MetricName: SeasonTransitionOverdue
+      Dimensions: [{Name: Environment, Value: !Ref EnvironmentName}]
+      Statistic: Maximum
+      Period: 60
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref Alerts]
+  SettlementFailedAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub project-s-${EnvironmentName}-boss-settlement-failed
+      Namespace: ProjectS/BossSeasons
+      MetricName: SettlementFailed
+      Dimensions: [{Name: Environment, Value: !Ref EnvironmentName}]
+      Statistic: Sum
+      Period: 60
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref Alerts]
+  StalledAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub project-s-${EnvironmentName}-boss-settlement-stalled
+      Namespace: ProjectS/BossSeasons
+      MetricName: SettlementStalled
+      Dimensions: [{Name: Environment, Value: !Ref EnvironmentName}]
+      Statistic: Maximum
+      Period: 60
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref Alerts]
+  WorkerErrorAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub project-s-${EnvironmentName}-boss-worker-errors
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions: [{Name: FunctionName, Value: !Ref Worker}]
+      Statistic: Sum
+      Period: 60
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref Alerts]
+  WorkflowFailureAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub project-s-${EnvironmentName}-boss-workflow-failed
+      Namespace: AWS/States
+      MetricName: ExecutionsFailed
+      Dimensions: [{Name: StateMachineArn, Value: !Ref Workflow}]
+      Statistic: Sum
+      Period: 60
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref Alerts]
+  DlqAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub project-s-${EnvironmentName}-boss-scheduler-dlq
+      Namespace: AWS/SQS
+      MetricName: ApproximateNumberOfMessagesVisible
+      Dimensions: [{Name: QueueName, Value: !GetAtt DeadLetterQueue.QueueName}]
+      Statistic: Maximum
+      Period: 60
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref Alerts]
+Outputs:
+  WorkflowArn:
+    Value: !Ref Workflow
+  AlertsTopicArn:
+    Value: !Ref Alerts

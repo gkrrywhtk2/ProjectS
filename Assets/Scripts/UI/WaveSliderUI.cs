@@ -41,7 +41,8 @@ public class WaveSliderUI : MonoBehaviour
     {
         ClearMarkers();
 
-        bool hasWaveProgress = stageProfile != null && stageProfile.HasClearCondition;
+        bool hasWaveProgress = stageProfile != null
+            && stageProfile.PlayMode == StagePlayMode.WaveSurvival;
         SetVisible(hasWaveProgress);
         if (!hasWaveProgress)
         {

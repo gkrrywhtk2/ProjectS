@@ -10,17 +10,38 @@ public class StageSpawnProfileEditor : Editor
 {
     private const string WaveSpawnsCsvPropertyName = "waveSpawnsCsv";
     private const string WaveSpawnsPropertyName = "waveSpawns";
+    private const string TimedSpawnsCsvPropertyName = "timedSpawnsCsv";
+    private const string TimedSpawnsPropertyName = "timedSpawns";
     private const string MonsterGroupsPropertyName = "monsterGroups";
     private const string MonsterDataPropertyName = "monsterData";
     private const string SpawnCountPropertyName = "spawnCount";
     private const string AdditionalHealthPlusPropertyName = "additionalHealthPlus";
     private bool showGeneratedWaveSpawns;
+    private bool showGeneratedTimedSpawns;
 
     public override void OnInspectorGUI()
     {
+        StageSpawnProfile profile = (StageSpawnProfile)target;
+        bool isTimed = profile.PlayMode == StagePlayMode.TimedSurvival;
         serializedObject.Update();
-        DrawPropertiesExcluding(serializedObject, WaveSpawnsPropertyName);
+        if (isTimed)
+            DrawPropertiesExcluding(serializedObject,
+                WaveSpawnsPropertyName, TimedSpawnsPropertyName,
+                WaveSpawnsCsvPropertyName, "waveSpawnSegmentCountOverride",
+                "targetWaveCount", "waveDurationSeconds",
+                "monsterHealthIncreasePercentPerWave", "waveEvents");
+        else
+            DrawPropertiesExcluding(serializedObject,
+                WaveSpawnsPropertyName, TimedSpawnsPropertyName,
+                TimedSpawnsCsvPropertyName, "targetDurationSeconds",
+                "timedMonsterHealthIncreasePercentPerMinute");
         serializedObject.ApplyModifiedProperties();
+
+        if (isTimed)
+        {
+            DrawTimedSpawnInspector();
+            return;
+        }
 
         EditorGUILayout.Space(12f);
         EditorGUILayout.LabelField("Wave Spawn CSV", EditorStyles.boldLabel);
@@ -49,6 +70,118 @@ public class StageSpawnProfileEditor : Editor
             EditorGUILayout.PropertyField(serializedObject.FindProperty(WaveSpawnsPropertyName), true);
             serializedObject.ApplyModifiedProperties();
         }
+    }
+
+    private void DrawTimedSpawnInspector()
+    {
+        EditorGUILayout.Space(12f);
+        EditorGUILayout.LabelField("Timed Spawn CSV", EditorStyles.boldLabel);
+        SerializedProperty csvProperty = serializedObject.FindProperty(TimedSpawnsCsvPropertyName);
+        using (new EditorGUI.DisabledScope(csvProperty == null || csvProperty.objectReferenceValue == null))
+        {
+            if (GUILayout.Button("Import Timed Spawns From CSV"))
+                ImportTimedSpawnsFromCsv(csvProperty.objectReferenceValue as TextAsset);
+        }
+
+        EditorGUILayout.HelpBox(
+            "CSV columns: timeSeconds, monsterId, spawnCount, additionalHealthPlus. "
+            + "Each row spawns its monsters once when elapsed game time reaches timeSeconds. "
+            + "Rows at or after the time limit do not spawn.", MessageType.Info);
+        EditorGUILayout.Space(8f);
+        showGeneratedTimedSpawns = EditorGUILayout.Foldout(
+            showGeneratedTimedSpawns, "Timed Spawn Schedule", true);
+        if (showGeneratedTimedSpawns)
+        {
+            serializedObject.Update();
+            EditorGUILayout.PropertyField(serializedObject.FindProperty(TimedSpawnsPropertyName), true);
+            serializedObject.ApplyModifiedProperties();
+        }
+    }
+
+    private void ImportTimedSpawnsFromCsv(TextAsset csvAsset)
+    {
+        if (csvAsset == null)
+            return;
+
+        List<string[]> records = ParseCsvRecords(csvAsset.text);
+        if (records.Count == 0)
+            return;
+
+        Dictionary<string, int> header = BuildHeaderIndex(records[0]);
+        if (!header.TryGetValue("timeSeconds", out int timeColumn)
+            || !header.TryGetValue("monsterId", out int monsterColumn)
+            || !header.TryGetValue("spawnCount", out int countColumn))
+        {
+            Debug.LogError("[StageSpawnProfileEditor] Timed CSV needs timeSeconds, monsterId, spawnCount.", target);
+            return;
+        }
+
+        int healthColumn = header.TryGetValue("additionalHealthPlus", out int foundHealthColumn)
+            ? foundHealthColumn : -1;
+        Dictionary<float, List<WaveSpawnCsvRow>> rowsByTime = new();
+        for (int index = 1; index < records.Count; index++)
+        {
+            string[] record = records[index];
+            if (IsEmptyRecord(record))
+                continue;
+
+            if (!TryReadFloat(record, timeColumn, out float timeSeconds)
+                || timeSeconds < 0f
+                || !TryReadInt(record, countColumn, out int count)
+                || count < 0)
+            {
+                Debug.LogError($"[StageSpawnProfileEditor] Invalid timed spawn at row {index + 1}.", target);
+                return;
+            }
+
+            float healthPlus = 0f;
+            if (healthColumn >= 0 && TryReadFloat(record, healthColumn, out float parsedHealth))
+                healthPlus = Mathf.Max(0f, parsedHealth);
+            if (!rowsByTime.TryGetValue(timeSeconds, out List<WaveSpawnCsvRow> rows))
+            {
+                rows = new List<WaveSpawnCsvRow>();
+                rowsByTime.Add(timeSeconds, rows);
+            }
+
+            rows.Add(new WaveSpawnCsvRow(ReadString(record, monsterColumn), count, healthPlus));
+        }
+
+        if (rowsByTime.Count == 0)
+            return;
+
+        List<float> times = new(rowsByTime.Keys);
+        times.Sort();
+        Dictionary<string, MonsterData> monstersByName = LoadMonsterDataByName();
+        foreach (float time in times)
+            foreach (WaveSpawnCsvRow row in rowsByTime[time])
+                if (ResolveMonsterData(row.MonsterId, monstersByName) == null)
+                    return;
+
+        serializedObject.Update();
+        SerializedProperty schedule = serializedObject.FindProperty(TimedSpawnsPropertyName);
+        schedule.arraySize = times.Count;
+        for (int index = 0; index < times.Count; index++)
+        {
+            float time = times[index];
+            SerializedProperty entry = schedule.GetArrayElementAtIndex(index);
+            entry.FindPropertyRelative("triggerTimeSeconds").floatValue = time;
+            SerializedProperty groups = entry.FindPropertyRelative(MonsterGroupsPropertyName);
+            groups.arraySize = rowsByTime[time].Count;
+            for (int groupIndex = 0; groupIndex < groups.arraySize; groupIndex++)
+            {
+                WaveSpawnCsvRow row = rowsByTime[time][groupIndex];
+                SerializedProperty group = groups.GetArrayElementAtIndex(groupIndex);
+                group.FindPropertyRelative(MonsterDataPropertyName).objectReferenceValue =
+                    ResolveMonsterData(row.MonsterId, monstersByName);
+                group.FindPropertyRelative(SpawnCountPropertyName).intValue = row.SpawnCount;
+                group.FindPropertyRelative(AdditionalHealthPlusPropertyName).floatValue = row.AdditionalHealthPlus;
+            }
+        }
+
+        serializedObject.ApplyModifiedProperties();
+        EditorUtility.SetDirty(target);
+        AssetDatabase.SaveAssets();
+        Debug.Log($"[StageSpawnProfileEditor] Imported {times.Count} timed spawn moments from {csvAsset.name}.", target);
     }
 
     private void ImportWaveSpawnsFromCsv(TextAsset csvAsset)

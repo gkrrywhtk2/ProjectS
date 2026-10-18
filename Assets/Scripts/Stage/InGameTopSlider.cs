@@ -15,6 +15,10 @@ public class InGameTopSlider : MonoBehaviour
     [SerializeField] private HeroInGameLevel heroInGameLevel;
     [SerializeField] private GameTimeManager gameTimeManager;
 
+    [Header("Local Boss Combat HUD")]
+    [SerializeField] private Sprite bossHudBackgroundSprite;
+    [SerializeField] private Sprite bossHudBorderSprite;
+
     [Header("Boss Timer Presentation")]
     [SerializeField] private Image bossTimeFillImage;
     [SerializeField] private TMP_Text bossTimeRemainingText;
@@ -30,6 +34,11 @@ public class InGameTopSlider : MonoBehaviour
 
     private StageScript currentStage;
     private StageSpawnProfile currentStageProfile;
+    private BossRunSession bossRunSession;
+    private RectTransform bossHudRoot;
+    private TMP_Text bossDamageValue;
+    private TMP_Text bossTimeValue;
+    private long lastDisplayedBossScore = -1;
     private int lastDisplayedSecond = -1;
     private bool bossTimerActive;
     private float bossTimerDurationSeconds = 1f;
@@ -59,6 +68,7 @@ public class InGameTopSlider : MonoBehaviour
 
     private void Update()
     {
+        RefreshBossScoreIfNeeded();
         if (bossTimerActive)
         {
             RefreshBossTimer();
@@ -91,7 +101,25 @@ public class InGameTopSlider : MonoBehaviour
     {
         currentStage = stage;
         currentStageProfile = stageProfile;
+        bossRunSession = stageProfile != null && stageProfile.LocalOnlyResult
+            ? FindFirstObjectByType<BossRunSession>(FindObjectsInactive.Include)
+            : null;
+        lastDisplayedBossScore = -1;
+        lastDisplayedSecond = -1;
         HideBossTimer();
+        ConfigureBossHud();
+        RefreshStageName();
+        RefreshTimer(true);
+    }
+
+    private void RefreshBossScoreIfNeeded()
+    {
+        if (currentStageProfile == null || !currentStageProfile.LocalOnlyResult
+            || bossRunSession == null || bossDamageValue == null
+            || lastDisplayedBossScore == bossRunSession.CurrentScore)
+            return;
+
+        lastDisplayedBossScore = bossRunSession.CurrentScore;
         RefreshStageName();
     }
 
@@ -120,6 +148,7 @@ public class InGameTopSlider : MonoBehaviour
         if (!bossTimerActive)
         {
             SetBossTimerMode(false);
+            ConfigureBossHud();
             return;
         }
 
@@ -128,6 +157,7 @@ public class InGameTopSlider : MonoBehaviour
         bossTimerIntroElapsedSeconds = 0f;
         bossTimerVisualFill01 = 1f;
         SetBossTimerMode(false);
+        ConfigureBossHud();
         RefreshStageName();
         RefreshHeroLevel();
         RefreshTimer(true);
@@ -148,6 +178,7 @@ public class InGameTopSlider : MonoBehaviour
         }
 
         SetBossTimerMode(false);
+        ConfigureBossHud();
         RefreshStageName();
         RefreshHeroLevel();
         RefreshTimer(true);
@@ -158,6 +189,13 @@ public class InGameTopSlider : MonoBehaviour
         if (bossTimerActive)
         {
             RefreshBossTimer();
+            return;
+        }
+
+        if (currentStageProfile != null && currentStageProfile.LocalOnlyResult)
+        {
+            if (bossDamageValue != null)
+                bossDamageValue.text = $"{bossRunSession?.CurrentScore ?? 0:N0}";
             return;
         }
 
@@ -271,10 +309,126 @@ public class InGameTopSlider : MonoBehaviour
 
         lastDisplayedSecond = totalSeconds;
 
-        if (game_Timer != null)
+        if (currentStageProfile != null && currentStageProfile.LocalOnlyResult)
         {
-            game_Timer.text = GameTimeManager.FormatTime(totalSeconds);
+            float remaining = Mathf.Max(0f, currentStageProfile.TargetDurationSeconds
+                - (gameTimeManager != null ? gameTimeManager.ElapsedSeconds : 0f));
+            if (bossTimeValue != null)
+            {
+                bossTimeValue.text = GameTimeManager.FormatTime(Mathf.CeilToInt(remaining));
+                bossTimeValue.color = GetBossTimerPresentationColor(
+                    remaining / Mathf.Max(1f, currentStageProfile.TargetDurationSeconds));
+            }
+            return;
         }
+
+        if (game_Timer != null)
+            game_Timer.text = GameTimeManager.FormatTime(totalSeconds);
+    }
+
+    private void ConfigureBossHud()
+    {
+        bool isLocalBoss = currentStageProfile != null && currentStageProfile.LocalOnlyResult;
+        if (isLocalBoss)
+            EnsureBossHud();
+
+        bool showBossHud = isLocalBoss && bossHudRoot != null;
+        if (bossHudRoot != null)
+            bossHudRoot.gameObject.SetActive(showBossHud);
+        if (stage_Name != null)
+            stage_Name.gameObject.SetActive(!showBossHud);
+        if (game_Timer != null)
+            game_Timer.gameObject.SetActive(!showBossHud && !bossTimerActive);
+    }
+
+    private void EnsureBossHud()
+    {
+        if (bossHudRoot != null || stage_Name == null || game_Timer == null)
+            return;
+
+        GameObject root = new("BossCombatHUD", typeof(RectTransform));
+        bossHudRoot = root.GetComponent<RectTransform>();
+        bossHudRoot.SetParent(transform, false);
+        bossHudRoot.anchorMin = new Vector2(0.08f, 1f);
+        bossHudRoot.anchorMax = new Vector2(0.92f, 1f);
+        bossHudRoot.pivot = new Vector2(0.5f, 0f);
+        bossHudRoot.anchoredPosition = new Vector2(0f, 12f);
+        bossHudRoot.sizeDelta = new Vector2(0f, 104f);
+        bossHudRoot.SetAsLastSibling();
+
+        RectTransform damagePanel = CreateBossHudPanel("DamagePanel", 0f, 0.64f, 0f, -10f);
+        RectTransform timePanel = CreateBossHudPanel("TimePanel", 0.64f, 1f, 10f, 0f);
+        CreateBossHudText(stage_Name, damagePanel, "DamageLabel", "BOSS DAMAGE", 30f, false, true);
+        bossDamageValue = CreateBossHudText(stage_Name, damagePanel,
+            "DamageValue", "0", 52f, true, false);
+        CreateBossHudText(stage_Name, timePanel, "TimeLabel", "TIME LEFT", 30f, false, true);
+        bossTimeValue = CreateBossHudText(game_Timer, timePanel,
+            "TimeValue", "05:00", 52f, true, false);
+    }
+
+    private RectTransform CreateBossHudPanel(
+        string objectName, float anchorLeft, float anchorRight, float insetLeft, float insetRight)
+    {
+        GameObject panel = new(objectName, typeof(RectTransform), typeof(Image));
+        RectTransform rect = panel.GetComponent<RectTransform>();
+        rect.SetParent(bossHudRoot, false);
+        rect.anchorMin = new Vector2(anchorLeft, 0f);
+        rect.anchorMax = new Vector2(anchorRight, 1f);
+        rect.offsetMin = new Vector2(insetLeft, 0f);
+        rect.offsetMax = new Vector2(insetRight, 0f);
+
+        Image background = panel.GetComponent<Image>();
+        background.sprite = bossHudBackgroundSprite;
+        background.type = bossHudBackgroundSprite != null ? Image.Type.Sliced : Image.Type.Simple;
+        background.color = new Color(0.18f, 0.12f, 0.29f, 0.94f);
+        background.raycastTarget = false;
+
+        if (bossHudBorderSprite != null)
+        {
+            GameObject border = new("Border", typeof(RectTransform), typeof(Image));
+            RectTransform borderRect = border.GetComponent<RectTransform>();
+            borderRect.SetParent(rect, false);
+            borderRect.anchorMin = Vector2.zero;
+            borderRect.anchorMax = Vector2.one;
+            borderRect.offsetMin = Vector2.zero;
+            borderRect.offsetMax = Vector2.zero;
+            Image borderImage = border.GetComponent<Image>();
+            borderImage.sprite = bossHudBorderSprite;
+            borderImage.type = Image.Type.Sliced;
+            borderImage.color = new Color(1f, 0.74f, 0.31f, 0.95f);
+            borderImage.raycastTarget = false;
+        }
+
+        return rect;
+    }
+
+    private static TMP_Text CreateBossHudText(
+        TMP_Text template, RectTransform parent, string objectName, string value,
+        float fontSize, bool isValue, bool useGold)
+    {
+        TMP_Text label = Instantiate(template, parent, false);
+        label.gameObject.name = objectName;
+        label.gameObject.SetActive(true);
+        label.text = value;
+        label.alignment = TextAlignmentOptions.Center;
+        label.fontSize = fontSize;
+        label.enableAutoSizing = isValue;
+        label.fontSizeMin = isValue ? 32f : fontSize;
+        label.fontSizeMax = fontSize;
+        label.textWrappingMode = TextWrappingModes.NoWrap;
+        label.overflowMode = TextOverflowModes.Truncate;
+        label.color = useGold
+            ? new Color(1f, 0.81f, 0.44f, 1f)
+            : Color.white;
+        label.raycastTarget = false;
+
+        RectTransform rect = label.rectTransform;
+        rect.anchorMin = isValue ? new Vector2(0f, 0f) : new Vector2(0f, 1f);
+        rect.anchorMax = isValue ? new Vector2(1f, 0f) : new Vector2(1f, 1f);
+        rect.pivot = isValue ? new Vector2(0.5f, 0f) : new Vector2(0.5f, 1f);
+        rect.anchoredPosition = isValue ? new Vector2(0f, 8f) : new Vector2(0f, -7f);
+        rect.sizeDelta = isValue ? new Vector2(-24f, 56f) : new Vector2(-24f, 36f);
+        return label;
     }
 
     private void HandleHeroPresentationChanged()

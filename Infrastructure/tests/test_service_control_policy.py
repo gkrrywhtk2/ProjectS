@@ -167,6 +167,10 @@ class ServiceControlPolicyTests(unittest.TestCase):
         enforce = self.policy["enforce_service_access"]
         control = self.control("READ_ONLY")
         enforce(control, self.client(), "/economy", "GET")
+        enforce(control, self.client(), "/boss-ranking", "GET")
+        with self.assertRaises(self.policy["CommandError"]) as ranking_write:
+            enforce(control, self.client(), "/boss-ranking", "POST")
+        self.assertEqual(ranking_write.exception.code, "SERVICE_READ_ONLY")
         with self.assertRaises(self.policy["CommandError"]) as raised:
             enforce(control, self.client(), "/commands", "POST", "RenameProfile")
         self.assertEqual(raised.exception.code, "SERVICE_READ_ONLY")

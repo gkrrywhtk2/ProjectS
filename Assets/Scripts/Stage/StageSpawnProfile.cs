@@ -4,7 +4,8 @@ using UnityEngine;
 public enum StagePlayMode
 {
     Infinite,
-    WaveSurvival
+    WaveSurvival,
+    TimedSurvival
 }
 
 [System.Serializable]
@@ -30,6 +31,7 @@ public class StageSpawnProfile : ScriptableObject
     [SerializeField, Range(1, 10)] private int stageLevel = 1;
     [SerializeField] private StageUnlockRequirement[] unlockRequirements;
     [SerializeField] private bool recordStageClearProgress = true;
+    [SerializeField] private bool localOnlyResult;
 
     [Header("Stage Image")]
     [SerializeField] private Sprite stageSprite;
@@ -41,6 +43,8 @@ public class StageSpawnProfile : ScriptableObject
     [SerializeField] private StagePlayMode playMode = StagePlayMode.Infinite;
     [SerializeField, Min(1)] private int targetWaveCount = 20;
     [SerializeField, Min(1f)] private float waveDurationSeconds = 30f;
+    [SerializeField, Min(1f)] private float targetDurationSeconds = 300f;
+    [SerializeField] private bool endImmediatelyAtDuration;
     [SerializeField, Min(0)] private int skillChoiceRerollCount = 1;
 
     [Header("Monster Health")]
@@ -48,6 +52,7 @@ public class StageSpawnProfile : ScriptableObject
     [SerializeField, Min(0.01f)] private float baseMonsterHealthMultiplier = 1f;
     [SerializeField, Min(0f)] private float baseMonsterHealthPlus;
     [SerializeField, Min(0f)] private float monsterHealthIncreasePercentPerWave = 5f;
+    [SerializeField, Min(0f)] private float timedMonsterHealthIncreasePercentPerMinute = 36f;
 
     [Header("Result Reward")]
     [SerializeField] private StageResultReward resultReward = new StageResultReward();
@@ -57,13 +62,19 @@ public class StageSpawnProfile : ScriptableObject
 
     [Header("Wave Table Spawn")]
     [SerializeField] private TextAsset waveSpawnsCsv;
+    [SerializeField, Min(0)] private int waveSpawnSegmentCountOverride;
     [SerializeField] private StageWaveSpawnEntry[] waveSpawns;
+
+    [Header("Timed Spawn Schedule")]
+    [SerializeField] private TextAsset timedSpawnsCsv;
+    [SerializeField] private StageTimedSpawnEntry[] timedSpawns;
 
     public TraitLocalizationEntry StageName => stageName;
     public int StageNumber => stageNumber;
     public int StageLevel => stageLevel;
     public IReadOnlyList<StageUnlockRequirement> UnlockRequirements => unlockRequirements;
     public bool RecordStageClearProgress => recordStageClearProgress;
+    public bool LocalOnlyResult => localOnlyResult;
     public Sprite StageSprite => stageSprite;
     public float StageImageTop => stageImageTop;
     public float StageImageBottom => stageImageBottom;
@@ -71,19 +82,27 @@ public class StageSpawnProfile : ScriptableObject
     public StagePlayMode PlayMode => playMode;
     public int TargetWaveCount => targetWaveCount;
     public float WaveDurationSeconds => waveDurationSeconds;
+    public bool EndImmediatelyAtDuration => endImmediatelyAtDuration;
     public int SkillChoiceRerollCount => skillChoiceRerollCount;
-    public bool HasClearCondition => playMode == StagePlayMode.WaveSurvival;
-    public float TargetDurationSeconds => HasClearCondition ? targetWaveCount * waveDurationSeconds : 0f;
+    public bool HasClearCondition => playMode == StagePlayMode.WaveSurvival || playMode == StagePlayMode.TimedSurvival;
+    public float TargetDurationSeconds => playMode == StagePlayMode.TimedSurvival
+        ? Mathf.Max(1f, targetDurationSeconds)
+        : playMode == StagePlayMode.WaveSurvival ? targetWaveCount * waveDurationSeconds : 0f;
     public float StageDifficultyMultiplier => stageDifficultyMultiplier > 0f ? stageDifficultyMultiplier : 1f;
     public float BaseMonsterHealthMultiplier => baseMonsterHealthMultiplier > 0f ? baseMonsterHealthMultiplier : 1f;
     public float BaseMonsterHealthPlus => baseMonsterHealthPlus;
     public float MonsterHealthIncreasePercentPerWave => monsterHealthIncreasePercentPerWave;
+    public float TimedMonsterHealthIncreasePercentPerMinute => timedMonsterHealthIncreasePercentPerMinute;
     public StageResultReward ResultReward => resultReward;
     public IReadOnlyList<StageWaveSpawnEvent> WaveEvents => waveEvents;
     public TextAsset WaveSpawnsCsv => waveSpawnsCsv;
+    public int WaveSpawnSegmentCountOverride => Mathf.Max(0, waveSpawnSegmentCountOverride);
     public IReadOnlyList<StageWaveSpawnEntry> WaveSpawns => waveSpawns;
+    public IReadOnlyList<StageTimedSpawnEntry> TimedSpawns => timedSpawns;
+    public TextAsset TimedSpawnsCsv => timedSpawnsCsv;
 
     public bool HasWaveTableSpawns => waveSpawns != null && waveSpawns.Length > 0;
+    public bool HasTimedSpawns => timedSpawns != null && timedSpawns.Length > 0;
 
     public StageWaveSpawnEntry GetWaveSpawn(int waveIndex)
     {
@@ -101,6 +120,7 @@ public class StageSpawnProfile : ScriptableObject
         stageLevel = Mathf.Clamp(stageLevel, 1, 10);
         targetWaveCount = Mathf.Max(1, targetWaveCount);
         waveDurationSeconds = Mathf.Max(1f, waveDurationSeconds);
+        targetDurationSeconds = Mathf.Max(1f, targetDurationSeconds);
         skillChoiceRerollCount = Mathf.Max(0, skillChoiceRerollCount);
         if (baseMonsterHealthMultiplier <= 0f)
         {
@@ -112,6 +132,7 @@ public class StageSpawnProfile : ScriptableObject
         }
         baseMonsterHealthPlus = Mathf.Max(0f, baseMonsterHealthPlus);
         monsterHealthIncreasePercentPerWave = Mathf.Max(0f, monsterHealthIncreasePercentPerWave);
+        timedMonsterHealthIncreasePercentPerMinute = Mathf.Max(0f, timedMonsterHealthIncreasePercentPerMinute);
         if (resultReward == null)
         {
             resultReward = new StageResultReward();
@@ -121,6 +142,17 @@ public class StageSpawnProfile : ScriptableObject
             stageImageScale = Vector3.one;
         }
     }
+}
+
+[System.Serializable]
+public class StageTimedSpawnEntry
+{
+    [SerializeField, Min(0f)] private float triggerTimeSeconds;
+    [SerializeField] private StageMonsterSpawnGroup[] monsterGroups;
+
+    public float TriggerTimeSeconds => Mathf.Max(0f, triggerTimeSeconds);
+    public IReadOnlyList<StageMonsterSpawnGroup> MonsterGroups => monsterGroups;
+    public bool HasSpawns => monsterGroups != null && monsterGroups.Length > 0;
 }
 
 [System.Serializable]

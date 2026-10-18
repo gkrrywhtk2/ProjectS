@@ -1,0 +1,126 @@
+{
+  "rewardTableVersion": "boss-rank-v1",
+  "rewardTableHash": "8e19f46ac899dbd79d6f94916f52da2a3a7644405d682e0ad6d94dd961cd1c3b",
+  "rewardTiers": [
+    {
+      "tierOrder": 1,
+      "rankMin": 1,
+      "rankMax": 1,
+      "topPercent": 0,
+      "rewards": [
+        {
+          "itemId": "epic_key",
+          "quantity": 5
+        },
+        {
+          "itemId": "gem",
+          "quantity": 1000
+        }
+      ]
+    },
+    {
+      "tierOrder": 2,
+      "rankMin": 2,
+      "rankMax": 2,
+      "topPercent": 0,
+      "rewards": [
+        {
+          "itemId": "epic_key",
+          "quantity": 3
+        },
+        {
+          "itemId": "gem",
+          "quantity": 500
+        }
+      ]
+    },
+    {
+      "tierOrder": 3,
+      "rankMin": 3,
+      "rankMax": 3,
+      "topPercent": 0,
+      "rewards": [
+        {
+          "itemId": "epic_key",
+          "quantity": 1
+        },
+        {
+          "itemId": "gem",
+          "quantity": 300
+        }
+      ]
+    },
+    {
+      "tierOrder": 4,
+      "rankMin": 4,
+      "rankMax": 10,
+      "topPercent": 0,
+      "rewards": [
+        {
+          "itemId": "gem",
+          "quantity": 200
+        }
+      ]
+    },
+    {
+      "tierOrder": 5,
+      "rankMin": 11,
+      "rankMax": 100,
+      "topPercent": 0,
+      "rewards": [
+        {
+          "itemId": "gem",
+          "quantity": 100
+        }
+      ]
+    },
+    {
+      "tierOrder": 6,
+      "rankMin": 0,
+      "rankMax": 0,
+      "topPercent": 10,
+      "rewards": [
+        {
+          "itemId": "gem",
+          "quantity": 70
+        }
+      ]
+    },
+    {
+      "tierOrder": 7,
+      "rankMin": 0,
+      "rankMax": 0,
+      "topPercent": 20,
+      "rewards": [
+        {
+          "itemId": "gem",
+          "quantity": 50
+        }
+      ]
+    },
+    {
+      "tierOrder": 8,
+      "rankMin": 0,
+      "rankMax": 0,
+      "topPercent": 30,
+      "rewards": [
+        {
+          "itemId": "gem",
+          "quantity": 30
+        }
+      ]
+    },
+    {
+      "tierOrder": 9,
+      "rankMin": 0,
+      "rankMax": 0,
+      "topPercent": 50,
+      "rewards": [
+        {
+          "itemId": "gem",
+          "quantity": 20
+        }
+      ]
+    }
+  ]
+}

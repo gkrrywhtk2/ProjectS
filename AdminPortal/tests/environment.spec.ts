@@ -91,6 +91,11 @@ test("existing dev-only user link shows its data server", async ({ page }) => {
     const body = route.request().url().includes("/runes?") ?
       { items: [], nextCursor: null } :
       {
+        dailyLogin: {
+          version: 0, nextDay: 1, lastClaimDayKey: "",
+          serverDayKey: "2026-10-16", claimable: true,
+          updatedAt: null, hasRecord: false,
+        },
         player: {
           playerId,
           displayName: "Dev player",

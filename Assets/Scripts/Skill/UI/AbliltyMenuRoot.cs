@@ -11,6 +11,7 @@ public class AbliltyMenuRoot : MonoBehaviour
 
     public Button skill_b;
     public Button box_b;
+    [SerializeField] private BossContentController bossContentController;
 
     void OnEnable()
     {
@@ -25,6 +26,11 @@ public class AbliltyMenuRoot : MonoBehaviour
     public void OpenBoxPage()
     {
         SetPage(false);
+    }
+
+    public void OpenBossPage()
+    {
+        bossContentController?.Open();
     }
 
     void SetPage(bool showSkillPage)

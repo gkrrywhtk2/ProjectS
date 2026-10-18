@@ -16,6 +16,9 @@ Metadata:
           - UserDirectoryTableArn
 
 Parameters:
+  BossSeasonDomainLayerArn:
+    Type: String
+    AllowedPattern: '^arn:[^:]+:lambda:[^:]+:[0-9]{12}:layer:.+:[0-9]+$'
   EnvironmentName:
     Type: String
     Default: dev
@@ -164,12 +167,12 @@ Resources:
               - Effect: Allow
                 Action:
                   - dynamodb:GetItem
+                  - dynamodb:BatchGetItem
                   - dynamodb:ConditionCheckItem
                   - dynamodb:DeleteItem
                   - dynamodb:PutItem
                   - dynamodb:Query
                   - dynamodb:UpdateItem
-                  - dynamodb:TransactWriteItems
                 Resource: !GetAtt PlayerStateTable.Arn
               - Effect: Allow
                 Action:
@@ -180,8 +183,16 @@ Resources:
                   - dynamodb:GetItem
                   - dynamodb:PutItem
                   - dynamodb:UpdateItem
-                  - dynamodb:TransactWriteItems
                 Resource: !Ref UserDirectoryTableArn
+              - Effect: Allow
+                Action: [dynamodb:GetItem, dynamodb:Query, dynamodb:ConditionCheckItem]
+                Resource: !Sub arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/project-s-${EnvironmentName}-boss-season
+              - Effect: Allow
+                Action: dynamodb:PutItem
+                Resource: !Sub arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/project-s-${EnvironmentName}-boss-season
+                Condition:
+                  ForAllValues:StringLike:
+                    dynamodb:LeadingKeys: ['PLAYER#*']
               - Effect: Allow
                 Action:
                   - logs:CreateLogGroup
@@ -202,6 +213,7 @@ Resources:
       FunctionName: !Sub project-s-${EnvironmentName}-guest-crud
       Description: ProjectS guest bootstrap, full snapshot save, claim counters, and legacy command endpoint.
       Runtime: python3.12
+      Layers: [!Ref BossSeasonDomainLayerArn]
       Handler: index.lambda_handler
       Architectures:
         - arm64
@@ -211,6 +223,7 @@ Resources:
       Environment:
         Variables:
           TABLE_NAME: !Ref PlayerStateTable
+          BOSS_SEASON_TABLE_NAME: !Sub project-s-${EnvironmentName}-boss-season
           SERVICE_CONTROL_TABLE_NAME: !Ref ServiceControlTableName
           USER_DIRECTORY_TABLE_NAME: !Ref UserDirectoryTableName
           EXPECTED_CLIENT_ENVIRONMENT: !Ref EnvironmentName
@@ -234,8 +247,9 @@ Resources:
 
           import boto3
           from boto3.dynamodb.conditions import Key
-          from boto3.dynamodb.types import TypeSerializer
+          from boto3.dynamodb.types import TypeSerializer, TypeDeserializer
           from botocore.exceptions import ClientError
+          from project_s_boss.domain import BossError
 
 
           TABLE = boto3.resource("dynamodb").Table(os.environ["TABLE_NAME"])
@@ -245,6 +259,7 @@ Resources:
               os.environ["USER_DIRECTORY_TABLE_NAME"])
           DYNAMODB = boto3.client("dynamodb")
           SERIALIZER = TypeSerializer()
+          DESERIALIZER = TypeDeserializer()
           SERVICE_CONTROL_CACHE_SECONDS = 5
           SERVICE_CONTROL_CACHE = {"value": None, "expiresAt": 0.0}
           EXPECTED_CLIENT_ENVIRONMENT = os.environ["EXPECTED_CLIENT_ENVIRONMENT"]
@@ -436,7 +451,7 @@ Resources:
               # with a zero value would create needless CloudWatch series for
               # every command/route/status combination.
               route = resource if resource in {
-                  "/bootstrap", "/profile", "/profile/migrations/legacy-v1", "/economy", "/commands", "/save-all", "/daily-login/claim", "/daily-quest/claim-count", "/mail", "/mail/claim", "/mail/dismiss-claimed"} else "Unknown"
+                  "/bootstrap", "/profile", "/profile/migrations/legacy-v1", "/economy", "/commands", "/save-all", "/daily-login/claim", "/daily-quest/claim-count", "/mail", "/mail/claim", "/mail/dismiss-claimed", "/boss-ranking", "/boss-runs", "/boss-season"} else "Unknown"
               request_method = method if method in {"GET", "POST", "PUT"} else "Unknown"
               metric_command = metric_command_name(command_name)
               status_class = str(status_code // 100) + "xx"
@@ -712,7 +727,7 @@ Resources:
               access = projection["access"]
               if access == "ALLOWED":
                   return projection
-              if access == "READ_ONLY" and method == "GET" and resource in {"/profile", "/economy", "/mail"}:
+              if access == "READ_ONLY" and method == "GET" and resource in {"/profile", "/economy", "/mail", "/boss-ranking", "/boss-season"}:
                   return projection
               if (
                   control["mode"] == "SOFT_MAINTENANCE"
@@ -6355,6 +6370,23 @@ Resources:
               raise CommandError("COMMAND_NOT_SUPPORTED", 404)
 
 
+          def boss_game():
+              from project_s_boss.seasons import Seasons
+              from project_s_boss.game import BossGame
+              seasons = Seasons(
+                  boto3.resource("dynamodb").Table(os.environ["BOSS_SEASON_TABLE_NAME"]),
+                  TABLE, None, DYNAMODB, EXPECTED_CLIENT_ENVIRONMENT)
+              return BossGame(seasons)
+
+
+          def boss_ranking(player_id):
+              return boss_game().ranking(player_id)
+
+
+          def submit_boss_score(player_id, state, payload):
+              return boss_game().submit(player_id, state, payload)
+
+
           def lambda_handler(event, context):
               resource = event.get("resource")
               method = event.get("httpMethod")
@@ -6399,7 +6431,7 @@ Resources:
                       payload = parse_json_body(event)
                       command_name = metric_command_name(payload.get("command"))
                       client_attempt = metric_client_attempt(payload)
-                  elif resource in {"/save-all", "/daily-login/claim", "/daily-quest/claim-count", "/mail/claim", "/mail/dismiss-claimed"} and method == "POST":
+                  elif resource in {"/save-all", "/daily-login/claim", "/daily-quest/claim-count", "/mail/claim", "/mail/dismiss-claimed", "/boss-ranking", "/boss-runs", "/boss-season"} and method == "POST":
                       payload = parse_json_body(event)
 
                   enforce_service_access(
@@ -6413,7 +6445,7 @@ Resources:
                   read_only_display = (
                       control["mode"] == "READ_ONLY"
                       and method == "GET"
-                      and resource in {"/profile", "/economy", "/mail"}
+                      and resource in {"/profile", "/economy", "/mail", "/boss-ranking", "/boss-season"}
                   )
                   player_id, state, state_created = load_or_create_state(
                       identity_id,
@@ -6446,6 +6478,20 @@ Resources:
                   if resource == "/mail" and method == "GET":
                       return finish(200, list_mail(player_id, state))
 
+                  if resource == "/boss-season" and method == "GET":
+                      return finish(200, boss_game().seasons.game_current())
+
+                  if resource == "/boss-runs" and method == "POST":
+                      result = boss_game().start(player_id, payload, client_metadata["build"])
+                      return finish(200, result, bool(result.get("replayed", False)))
+
+                  if resource == "/boss-ranking" and method == "GET":
+                      return finish(200, boss_ranking(player_id))
+
+                  if resource == "/boss-ranking" and method == "POST":
+                      result = submit_boss_score(player_id, state, payload)
+                      return finish(200, result, bool(result.get("replayed", False)))
+
                   if resource == "/mail/claim" and method == "POST":
                       result = claim_mail(player_id, state, payload)
                       return finish(200, result, bool(result.get("replayed", False)))
@@ -6473,7 +6519,7 @@ Resources:
                   if resource == "/daily-quest/claim-count" and method == "POST":
                       result = record_daily_quest_claim_count(player_id, payload)
                       return finish(200, result, bool(result.get("replayed", False)))
-              except CommandError as error:
+              except (CommandError, BossError) as error:
                   body = {"error": error.code}
                   body.update(error.details)
                   return finish(error.status_code, body)
@@ -6598,6 +6644,55 @@ Resources:
       RestApiId: !Ref GuestCrudApi
       ParentId: !Ref MailResource
       PathPart: dismiss-claimed
+
+  BossSeasonResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ParentId: !GetAtt GuestCrudApi.RootResourceId
+      PathPart: boss-season
+
+  BossSeasonGetMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ResourceId: !Ref BossSeasonResource
+      HttpMethod: GET
+      AuthorizationType: AWS_IAM
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub
+          - arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${FunctionArn}/invocations
+          - FunctionArn: !GetAtt GuestCrudFunction.Arn
+
+  BossRunsResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ParentId: !GetAtt GuestCrudApi.RootResourceId
+      PathPart: boss-runs
+
+  BossRunsPostMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ResourceId: !Ref BossRunsResource
+      HttpMethod: POST
+      AuthorizationType: AWS_IAM
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub
+          - arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${FunctionArn}/invocations
+          - FunctionArn: !GetAtt GuestCrudFunction.Arn
+
+  BossRankingResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ParentId: !GetAtt GuestCrudApi.RootResourceId
+      PathPart: boss-ranking
 
   BootstrapGetMethod:
     Type: AWS::ApiGateway::Method
@@ -6767,6 +6862,34 @@ Resources:
           - arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${FunctionArn}/invocations
           - FunctionArn: !GetAtt GuestCrudFunction.Arn
 
+  BossRankingGetMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ResourceId: !Ref BossRankingResource
+      HttpMethod: GET
+      AuthorizationType: AWS_IAM
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub
+          - arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${FunctionArn}/invocations
+          - FunctionArn: !GetAtt GuestCrudFunction.Arn
+
+  BossRankingPostMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ResourceId: !Ref BossRankingResource
+      HttpMethod: POST
+      AuthorizationType: AWS_IAM
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub
+          - arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${FunctionArn}/invocations
+          - FunctionArn: !GetAtt GuestCrudFunction.Arn
+
   GuestCrudApiPermission:
     Type: AWS::Lambda::Permission
     Properties:
@@ -6790,17 +6913,21 @@ Resources:
       - MailGetMethod
       - MailClaimPostMethod
       - MailDismissClaimedPostMethod
+      - BossRankingGetMethod
+      - BossRankingPostMethod
+      - BossRunsPostMethod
+      - BossSeasonGetMethod
     Properties:
       RestApiId: !Ref GuestCrudApi
       StageName: !Ref EnvironmentName
       StageDescription:
-        Description: ProjectS guest profile, economy, full snapshot, daily login, quest claim count, and mailbox environment v15.
+        Description: ProjectS guest profile, economy, full snapshot, daily login, mailbox, and boss ranking environment v16.
         MethodSettings:
           - HttpMethod: '*'
             ResourcePath: '/*'
             ThrottlingBurstLimit: 10
             ThrottlingRateLimit: 5
-      Description: ProjectS guest profile, economy, full snapshot, daily login, quest claim count, and mailbox deployment v15.
+      Description: ProjectS guest profile, economy, full snapshot, daily login, mailbox, and boss ranking deployment v16.
 
 Outputs:
   GuestCrudApiId:

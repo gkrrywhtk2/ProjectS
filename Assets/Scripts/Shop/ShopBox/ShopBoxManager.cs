@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
@@ -28,6 +29,8 @@ public class ShopBoxManager : MonoBehaviour
     public GameObject tapitnow;
     public GameObject epicTapitnow;
     public RewardPageColorSet rewardPage;
+    [SerializeField, Min(0f)] private float rewardTransitionDuration = 0.22f;
+    [SerializeField, Min(1f)] private float videoPrepareTimeout = 8f;
 
     [Header("Reward UI")]
     public Transform itemFrameRoot;
@@ -41,13 +44,18 @@ public class ShopBoxManager : MonoBehaviour
     [SerializeField] private ResultRewardGrantService rewardGrantService;
 
     private bool waitingForFirstFrame;
-    private Coroutine hideTapItNowCoroutine;
+    private Coroutine rewardTransitionCoroutine;
     private RawImage currentBoxAnim;
     private VideoPlayer currentBoxVideoPlayer;
-    private GameObject currentTapitnow;
     private readonly List<RewardItemStack> pendingRewards = new();
     private readonly List<ItemFrameData> spawnedRewardFrames = new();
     private bool purchaseInProgress;
+    private bool presentationInProgress;
+    private bool revealingRewards;
+    private bool videoFailed;
+    private int presentationVersion;
+    private float firstFrameDeadline;
+    private CanvasGroup currentVideoGroup;
 
     private void Awake()
     {
@@ -56,6 +64,8 @@ public class ShopBoxManager : MonoBehaviour
         HideBoxAnim(epicBoxAnim);
         ConfigureVideoPlayer(boxVideoPlayer);
         ConfigureVideoPlayer(epicBoxVideoPlayer);
+        ConfigureVideoImage(boxAnim);
+        ConfigureVideoImage(epicBoxAnim);
     }
 
     private void OnEnable()
@@ -78,8 +88,22 @@ public class ShopBoxManager : MonoBehaviour
         UnsubscribeVideoPlayer(boxVideoPlayer);
         UnsubscribeVideoPlayer(epicBoxVideoPlayer);
 
-        waitingForFirstFrame = false;
-        StopHideTapItNowDelay();
+        ResetPresentation();
+    }
+
+    private void LateUpdate()
+    {
+        if (!presentationInProgress)
+        {
+            return;
+        }
+
+        UpdateVideoCrop(currentBoxAnim);
+        if (waitingForFirstFrame && !purchaseInProgress && Time.unscaledTime >= firstFrameDeadline)
+        {
+            Debug.LogWarning("[ShopBoxManager] Box video timed out. Showing the granted rewards.", this);
+            FinishBoxAnimation(currentBoxVideoPlayer);
+        }
     }
 
     public void NormalBoxPlayAnim()
@@ -104,14 +128,20 @@ public class ShopBoxManager : MonoBehaviour
 
     public void OpenBox(ShopBoxData boxData)
     {
-        OpenBox(boxData, boxAnim, boxVideoPlayer, tapitnow);
+        if (boxData != null && boxData.Grade == ShopBoxGrade.Epic)
+        {
+            OpenBox(boxData, epicBoxAnim, epicBoxVideoPlayer, epicTapitnow);
+        }
+        else
+        {
+            OpenBox(boxData, boxAnim, boxVideoPlayer, tapitnow);
+        }
     }
 
     public void SkipBoxAnim()
     {
-        if (currentBoxVideoPlayer == null)
+        if (!presentationInProgress || purchaseInProgress || revealingRewards)
         {
-            ShowPendingRewards();
             return;
         }
 
@@ -120,6 +150,7 @@ public class ShopBoxManager : MonoBehaviour
 
     public void ShowStageRewardBoxRewards(IReadOnlyList<RewardItemStack> rewards)
     {
+        ResetPresentation();
         pendingRewards.Clear();
         if (rewards != null)
         {
@@ -142,7 +173,6 @@ public class ShopBoxManager : MonoBehaviour
         ClearSpawnedRewardFrames();
         HideBoxAnim(boxAnim);
         HideBoxAnim(epicBoxAnim);
-        StopHideTapItNowDelay();
 
         if (rewardPage != null)
         {
@@ -159,7 +189,7 @@ public class ShopBoxManager : MonoBehaviour
         VideoPlayer targetVideoPlayer,
         GameObject targetTapitnow)
     {
-        if (purchaseInProgress)
+        if (purchaseInProgress || presentationInProgress || !isActiveAndEnabled)
         {
             return;
         }
@@ -211,19 +241,30 @@ public class ShopBoxManager : MonoBehaviour
         RefreshShopBoxButtons();
 
         purchaseInProgress = true;
+        // Keep the box cover visible while saving and preparing the video in parallel.
+        PlayBoxAnimation(boxData.Grade, targetBoxAnim, targetVideoPlayer, targetTapitnow);
+        int version = presentationVersion;
         try
         {
-            await PlayerDataCoordinator.RequestServerSnapshotSaveAsync(RemotePlayerSnapshotSaveTrigger.ItemPurchased);
-            if (this != null)
+            using (PlayLoading.SuppressBackendRequestOverlay())
             {
-                PlayBoxAnimation(boxData.Grade, targetBoxAnim, targetVideoPlayer, targetTapitnow);
+                await PlayerDataCoordinator.RequestServerSnapshotSaveAsync(RemotePlayerSnapshotSaveTrigger.ItemPurchased);
             }
+        }
+        catch (Exception exception)
+        {
+            // Payment and rewards have already been committed locally. Never strand their UI.
+            Debug.LogWarning($"[ShopBoxManager] Snapshot save failed: {exception.Message}", this);
         }
         finally
         {
             if (this != null)
             {
                 purchaseInProgress = false;
+                if (isActiveAndEnabled && version == presentationVersion)
+                {
+                    StartPreparedVideo();
+                }
             }
         }
     }
@@ -278,38 +319,35 @@ public class ShopBoxManager : MonoBehaviour
         VideoPlayer targetVideoPlayer,
         GameObject targetTapitnow)
     {
+        presentationVersion++;
+        presentationInProgress = true;
+        revealingRewards = false;
+        videoFailed = false;
         if (rewardPage != null)
         {
             rewardPage.Apply(grade);
-            rewardPage.gameObject.SetActive(true);
+            rewardPage.gameObject.SetActive(false);
         }
 
         currentBoxAnim = targetBoxAnim;
         currentBoxVideoPlayer = targetVideoPlayer;
-        currentTapitnow = targetTapitnow;
 
         HideBoxAnim(boxAnim);
         HideBoxAnim(epicBoxAnim);
-
-        StopHideTapItNowDelay();
-
-        if (targetVideoPlayer == null)
+        SetTapitnowActive(tapitnow, targetTapitnow == tapitnow);
+        SetTapitnowActive(epicTapitnow, targetTapitnow == epicTapitnow);
+        SetTapInteractable(false);
+        ConfigureVideoImage(targetBoxAnim);
+        currentVideoGroup = targetBoxAnim != null ? targetBoxAnim.GetComponent<CanvasGroup>() : null;
+        if (currentVideoGroup != null)
         {
-            ShowPendingRewards();
-            return;
-        }
-
-        if (targetVideoPlayer.targetTexture == null && targetBoxAnim != null)
-        {
-            targetVideoPlayer.targetTexture = targetBoxAnim.texture as RenderTexture;
+            currentVideoGroup.alpha = 1f;
+            currentVideoGroup.interactable = true;
+            currentVideoGroup.blocksRaycasts = true;
         }
 
         waitingForFirstFrame = true;
-        targetVideoPlayer.sendFrameReadyEvents = true;
-        targetVideoPlayer.Stop();
-        targetVideoPlayer.time = 0;
-        targetVideoPlayer.frame = 0;
-        targetVideoPlayer.Prepare();
+        PrepareVideo(targetVideoPlayer, targetBoxAnim);
     }
 
     public void ShowTapItnow()
@@ -320,42 +358,75 @@ public class ShopBoxManager : MonoBehaviour
     public void NormalBoxShowTapItnow()
     {
         //구매 버튼을 눌러 구매 가능하다면
-        if (!CanShowTapItnow(normalBoxData))
+        if (purchaseInProgress || presentationInProgress || !CanShowTapItnow(normalBoxData))
         {
             return;
         }
 
         SetTapitnowActive(tapitnow, true);
         SetTapitnowActive(epicTapitnow, false);
+        PrepareVideo(boxVideoPlayer, boxAnim);
     }
 
     public void EpicBoxShowTapItnow()
     {
         //구매 버튼을 눌러 구매 가능하다면
-        if (!CanShowTapItnow(epicBoxData))
+        if (purchaseInProgress || presentationInProgress || !CanShowTapItnow(epicBoxData))
         {
             return;
         }
 
         SetTapitnowActive(tapitnow, false);
         SetTapitnowActive(epicTapitnow, true);
+        PrepareVideo(epicBoxVideoPlayer, epicBoxAnim);
     }
 
-    private void OnBoxVideoPrepared(VideoPlayer source)
+    private static void PrepareVideo(VideoPlayer player, RawImage target)
     {
-        if (!waitingForFirstFrame || source != currentBoxVideoPlayer)
+        if (player == null || target == null || player.isPrepared)
         {
             return;
         }
 
-        source.time = 0;
-        source.frame = 0;
+        ConfigureVideoPlayer(player);
+        if (player.targetTexture == null)
+        {
+            player.targetTexture = target.texture as RenderTexture;
+        }
+
+        player.Prepare();
+    }
+
+    private void StartPreparedVideo()
+    {
+        firstFrameDeadline = Time.unscaledTime + videoPrepareTimeout;
+        if (videoFailed || currentBoxVideoPlayer == null || currentBoxAnim == null)
+        {
+            FinishBoxAnimation(currentBoxVideoPlayer);
+            return;
+        }
+
+        currentBoxVideoPlayer.sendFrameReadyEvents = true;
+        if (currentBoxVideoPlayer.isPrepared)
+        {
+            OnBoxVideoPrepared(currentBoxVideoPlayer);
+        }
+    }
+
+    private void OnBoxVideoPrepared(VideoPlayer source)
+    {
+        if (!waitingForFirstFrame || purchaseInProgress || source != currentBoxVideoPlayer)
+        {
+            return;
+        }
+
+        source.sendFrameReadyEvents = true;
         source.Play();
     }
 
     private void OnBoxVideoFrameReady(VideoPlayer source, long frameIdx)
     {
-        if (!waitingForFirstFrame || source != currentBoxVideoPlayer)
+        if (!waitingForFirstFrame || purchaseInProgress || source != currentBoxVideoPlayer)
         {
             return;
         }
@@ -365,10 +436,12 @@ public class ShopBoxManager : MonoBehaviour
 
         if (currentBoxAnim != null)
         {
+            UpdateVideoCrop(currentBoxAnim);
             currentBoxAnim.gameObject.SetActive(true);
         }
 
-        hideTapItNowCoroutine = StartCoroutine(HideTapItNowAfterFrames(10));
+        // Swap on the first decoded frame, never on an arbitrary number of UI frames.
+        HideTapCovers();
     }
 
     private void OnBoxVideoFinished(VideoPlayer source)
@@ -383,18 +456,67 @@ public class ShopBoxManager : MonoBehaviour
 
     private void FinishBoxAnimation(VideoPlayer source)
     {
+        if (!presentationInProgress || revealingRewards)
+        {
+            return;
+        }
+
         waitingForFirstFrame = false;
-        StopHideTapItNowDelay();
+        revealingRewards = true;
 
         if (source != null)
         {
             source.sendFrameReadyEvents = false;
-            source.Stop();
+            // Preserve the final texture while it fades into the reward page.
+            source.Pause();
         }
 
-        HideBoxAnim(currentBoxAnim);
-
+        if (rewardPage != null)
+        {
+            rewardPage.gameObject.SetActive(true);
+        }
+        HideTapCovers();
         ShowPendingRewards();
+
+        if (currentBoxAnim != null && currentBoxAnim.gameObject.activeInHierarchy &&
+            currentVideoGroup != null && rewardTransitionDuration > 0f)
+        {
+            currentVideoGroup.interactable = false;
+            rewardTransitionCoroutine = StartCoroutine(RevealRewards());
+        }
+        else
+        {
+            ResetPresentation();
+        }
+    }
+
+    private IEnumerator RevealRewards()
+    {
+        float elapsed = 0f;
+        while (elapsed < rewardTransitionDuration)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            currentVideoGroup.alpha = 1f - Mathf.SmoothStep(0f, 1f, elapsed / rewardTransitionDuration);
+            yield return null;
+        }
+
+        rewardTransitionCoroutine = null;
+        ResetPresentation();
+    }
+
+    private void OnBoxVideoError(VideoPlayer source, string message)
+    {
+        if (!presentationInProgress || source != currentBoxVideoPlayer)
+        {
+            return;
+        }
+
+        videoFailed = true;
+        Debug.LogWarning($"[ShopBoxManager] Box video failed: {message}", this);
+        if (!purchaseInProgress)
+        {
+            FinishBoxAnimation(source);
+        }
     }
 
     private static void HideBoxAnim(RawImage target)
@@ -416,6 +538,57 @@ public class ShopBoxManager : MonoBehaviour
         target.isLooping = false;
         target.waitForFirstFrame = true;
         target.sendFrameReadyEvents = false;
+        target.timeUpdateMode = VideoTimeUpdateMode.UnscaledGameTime;
+        target.aspectRatio = VideoAspectRatio.FitOutside;
+    }
+
+    private static void ConfigureVideoImage(RawImage target)
+    {
+        if (target == null)
+        {
+            return;
+        }
+
+        // Crop the texture instead of enlarging the UI, keeping Skip inside the screen.
+        AspectRatioFitter fitter = target.GetComponent<AspectRatioFitter>();
+        if (fitter != null)
+        {
+            fitter.enabled = false;
+        }
+
+        RectTransform rect = target.rectTransform;
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.offsetMin = Vector2.zero;
+        rect.offsetMax = Vector2.zero;
+        rect.localScale = Vector3.one;
+        target.raycastTarget = true;
+        if (target.GetComponent<CanvasGroup>() == null)
+        {
+            target.gameObject.AddComponent<CanvasGroup>();
+        }
+
+        UpdateVideoCrop(target);
+    }
+
+    private static void UpdateVideoCrop(RawImage target)
+    {
+        if (target == null || target.texture == null)
+        {
+            return;
+        }
+
+        Rect rect = target.rectTransform.rect;
+        if (rect.width <= 0f || rect.height <= 0f)
+        {
+            return;
+        }
+
+        float textureAspect = (float)target.texture.width / target.texture.height;
+        float screenAspect = rect.width / rect.height;
+        float width = Mathf.Min(1f, screenAspect / textureAspect);
+        float height = Mathf.Min(1f, textureAspect / screenAspect);
+        target.uvRect = new Rect((1f - width) * 0.5f, (1f - height) * 0.5f, width, height);
     }
 
     private void SubscribeVideoPlayer(VideoPlayer target)
@@ -428,6 +601,7 @@ public class ShopBoxManager : MonoBehaviour
         target.prepareCompleted += OnBoxVideoPrepared;
         target.frameReady += OnBoxVideoFrameReady;
         target.loopPointReached += OnBoxVideoFinished;
+        target.errorReceived += OnBoxVideoError;
     }
 
     private void UnsubscribeVideoPlayer(VideoPlayer target)
@@ -440,6 +614,7 @@ public class ShopBoxManager : MonoBehaviour
         target.prepareCompleted -= OnBoxVideoPrepared;
         target.frameReady -= OnBoxVideoFrameReady;
         target.loopPointReached -= OnBoxVideoFinished;
+        target.errorReceived -= OnBoxVideoError;
         target.sendFrameReadyEvents = false;
     }
 
@@ -641,19 +816,25 @@ public class ShopBoxManager : MonoBehaviour
         ItemFrameData.ClearDisplayedFrames(GetItemFrameRoot(), spawnedRewardFrames);
     }
 
-    private IEnumerator HideTapItNowAfterFrames(int frameCount)
+    private void HideTapCovers()
     {
-        for (int i = 0; i < frameCount; i++)
-        {
-            yield return new WaitForEndOfFrame();
-        }
+        SetTapitnowActive(tapitnow, false);
+        SetTapitnowActive(epicTapitnow, false);
+        SetTapInteractable(true);
+    }
 
-        if (currentTapitnow != null)
-        {
-            currentTapitnow.gameObject.SetActive(false);
-        }
+    private void SetTapInteractable(bool interactable)
+    {
+        SetTapInteractable(tapitnow, interactable);
+        SetTapInteractable(epicTapitnow, interactable);
+    }
 
-        hideTapItNowCoroutine = null;
+    private static void SetTapInteractable(GameObject target, bool interactable)
+    {
+        if (target != null && target.TryGetComponent(out Button button))
+        {
+            button.interactable = interactable;
+        }
     }
 
     private static void SetTapitnowActive(GameObject target, bool isActive)
@@ -664,15 +845,40 @@ public class ShopBoxManager : MonoBehaviour
         }
     }
 
-    private void StopHideTapItNowDelay()
+    private void ResetPresentation()
     {
-        if (hideTapItNowCoroutine == null)
+        presentationVersion++;
+        waitingForFirstFrame = false;
+        presentationInProgress = false;
+        revealingRewards = false;
+        if (rewardTransitionCoroutine != null)
         {
-            return;
+            StopCoroutine(rewardTransitionCoroutine);
+            rewardTransitionCoroutine = null;
         }
 
-        StopCoroutine(hideTapItNowCoroutine);
-        hideTapItNowCoroutine = null;
+        // Hide before Stop: stopping a player can clear or recycle its render texture.
+        HideBoxAnim(boxAnim);
+        HideBoxAnim(epicBoxAnim);
+        HideTapCovers();
+        StopVideo(boxVideoPlayer);
+        StopVideo(epicBoxVideoPlayer);
+        if (currentVideoGroup != null)
+        {
+            currentVideoGroup.alpha = 1f;
+        }
+        currentBoxVideoPlayer = null;
+        currentBoxAnim = null;
+        currentVideoGroup = null;
+    }
+
+    private static void StopVideo(VideoPlayer player)
+    {
+        if (player != null)
+        {
+            player.sendFrameReadyEvents = false;
+            player.Stop();
+        }
     }
 
     private void SubscribeCurrencyEvents()

@@ -83,6 +83,7 @@ public sealed class RemotePlayerApiException : Exception
 public sealed class RemotePlayerDataStore : IRemotePlayerDataStore,
     IRemoteEconomyDataStore,
     IRemotePlayerSnapshotDataStore,
+    IRemoteBossRankingReader,
     IDisposable
 {
     readonly ProjectSBackendSettings settings;
@@ -241,6 +242,42 @@ public sealed class RemotePlayerDataStore : IRemotePlayerDataStore,
         CancellationToken cancellationToken = default)
     {
         return SendAsync<RemoteMailListResponse>("GET", "mail", null, cancellationToken);
+    }
+
+    public Task<BossRankingResponse> LoadBossRankingAsync(
+        CancellationToken cancellationToken = default)
+    {
+        return SendAsync<BossRankingResponse>("GET", "boss-ranking", null, cancellationToken);
+    }
+
+    public Task<BossScoreSubmitResponse> SubmitBossScoreAsync(
+        string seasonId, string runId, long score, string requestId,
+        CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(seasonId) || string.IsNullOrWhiteSpace(runId) || score < 0)
+            throw new ArgumentException("A season, authorized run and nonnegative score are required.");
+        return SendAsync<BossScoreSubmitResponse>("POST", "boss-ranking",
+            new BossScoreSubmitRequest
+            {
+                seasonId = seasonId,
+                runId = runId,
+                requestId = NormalizeRequestId(requestId),
+                score = score
+            }, cancellationToken);
+    }
+
+    public Task<BossSeasonResponse> LoadBossSeasonAsync(CancellationToken cancellationToken = default)
+    {
+        return SendAsync<BossSeasonResponse>("GET", "boss-season", null, cancellationToken);
+    }
+
+    public Task<BossRunStartResponse> StartBossRunAsync(string seasonId, string contentId,
+        string requestId, CancellationToken cancellationToken = default)
+    {
+        return SendAsync<BossRunStartResponse>("POST", "boss-runs", new BossRunStartRequest
+        {
+            seasonId = seasonId, contentId = contentId, requestId = NormalizeRequestId(requestId)
+        }, cancellationToken);
     }
 
     public Task<RemoteMailClaimResponse> ClaimMailAsync(

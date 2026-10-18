@@ -31,6 +31,37 @@ public static class MonsterHealthResolver
             return 0f;
         }
 
+        return ResolveMaxHealthWithIncrease(
+            monsterData, spawnProfile,
+            GetHealthIncreasePercentPerWave(spawnProfile) * Mathf.Max(0, waveIndex),
+            additionalHealthPlus, applyStageDifficultyMultiplier);
+    }
+
+    public static MonsterSpawnRuntimeStats ResolveTimed(
+        MonsterData monsterData,
+        StageSpawnProfile spawnProfile,
+        float elapsedSeconds,
+        float additionalHealthPlus)
+    {
+        float increasePercent = spawnProfile != null
+            ? spawnProfile.TimedMonsterHealthIncreasePercentPerMinute
+                * Mathf.Max(0f, elapsedSeconds) / 60f
+            : 0f;
+        return new MonsterSpawnRuntimeStats(monsterData,
+            ResolveMaxHealthWithIncrease(monsterData, spawnProfile, increasePercent,
+                additionalHealthPlus, true));
+    }
+
+    private static float ResolveMaxHealthWithIncrease(
+        MonsterData monsterData,
+        StageSpawnProfile spawnProfile,
+        float healthIncreasePercent,
+        float additionalHealthPlus,
+        bool applyStageDifficultyMultiplier)
+    {
+        if (monsterData == null)
+            return 0f;
+
         float baseHealth = monsterData.BaseHealth;
         float stageBaseHealthMultiplier = spawnProfile != null
             ? spawnProfile.BaseMonsterHealthMultiplier
@@ -38,12 +69,11 @@ public static class MonsterHealthResolver
         float stageBaseHealthPlus = spawnProfile != null
             ? spawnProfile.BaseMonsterHealthPlus
             : 0f;
-        float waveHealthMultiplier = 1f
-            + (GetHealthIncreasePercentPerWave(spawnProfile) / 100f * Mathf.Max(0, waveIndex));
+        float healthMultiplier = 1f + Mathf.Max(0f, healthIncreasePercent) / 100f;
 
         float resolvedMaxHealth = Mathf.Max(
             0f,
-            (baseHealth * stageBaseHealthMultiplier * waveHealthMultiplier)
+            (baseHealth * stageBaseHealthMultiplier * healthMultiplier)
             + stageBaseHealthPlus
             + Mathf.Max(0f, additionalHealthPlus));
         resolvedMaxHealth = ApplyMaxHealthTraits(monsterData, resolvedMaxHealth);

@@ -67,6 +67,16 @@ if [[ -z "$task_artifact_bucket" || "$task_artifact_bucket" == "None" \
     exit 1
 fi
 
+task_boss_layer="$("${task_aws[@]}" cloudformation describe-stacks \
+    --stack-name project-s-dev-boss-season-domain --region "$task_region" \
+    --query "Stacks[0].Outputs[?OutputKey=='BossSeasonDomainLayerArn'].OutputValue | [0]" --output text)"
+if [[ "$task_boss_layer" != arn:*:lambda:*:layer:* ]]; then
+    printf 'ERROR: deploy the boss season domain layer first.\n' >&2
+    exit 1
+fi
+PROJECT_S_AWS_PROFILE="$task_profile" PROJECT_S_AWS_REGION="$task_region" \
+    bash "$task_script_dir/verify_boss_layers.sh" "$task_boss_layer"
+
 bash "$task_script_dir/package_admin_api.sh"
 task_api_zip="$task_infrastructure_dir/admin-api/dist/admin-api.zip"
 task_api_hash="$(shasum -a 256 "$task_api_zip" | awk '{print $1}')"
@@ -80,6 +90,7 @@ task_api_key="project-s/dev/admin-api/${task_api_hash}.zip"
     --parameter-overrides \
         EnvironmentName=dev \
         AdminApiCodeBucket="$task_artifact_bucket" \
+        BossSeasonDomainLayerArn="$task_boss_layer" \
         AdminApiCodeKey="$task_api_key" \
         AdminWebAclArn="$task_web_acl_arn" \
         PlayerStateTableName="$(stack_parameter PlayerStateTableName)" \

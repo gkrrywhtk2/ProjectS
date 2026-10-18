@@ -76,6 +76,13 @@ public class PauseController : MonoBehaviour
         SetPauseRootActive(false);
 
         StageSpawnProfile stageProfile = monsterManager != null ? monsterManager.CurrentSpawnProfile : null;
+        if (stageProfile != null && stageProfile.LocalOnlyResult)
+        {
+            BossRunSession bossRun = FindFirstObjectByType<BossRunSession>(FindObjectsInactive.Include);
+            if (bossRun != null)
+                bossRun.TryFinishRun();
+        }
+
         if (UsesRemoteStageRun(stageProfile))
         {
             _ = ReturnToHomeAfterRemoteAbandonAsync(stageProfile);
