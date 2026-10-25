@@ -240,7 +240,7 @@ public sealed class RewardGrantRoutePlayModeTests
 
     static void SetPrivateField<T>(object target, string fieldName, T value)
     {
-        FieldInfo field = target.GetType().GetField(fieldName, BindingFlags.Instance | BindingFlags.NonPublic);
+        FieldInfo field = target.GetType().GetField(fieldName, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
         Assert.That(field, Is.Not.Null, $"Missing field '{fieldName}' on {target.GetType().Name}");
         field.SetValue(target, value);
     }

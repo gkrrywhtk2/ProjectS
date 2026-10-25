@@ -16,7 +16,8 @@ MonoBehaviour:
     m_Code: en
   m_SharedData: {fileID: 11400000, guid: 2c8fd52b0eb84d7f8a9c23e4b51607ad, type: 2}
   m_Metadata:
-    m_Items: []
+    m_Items:
+    - rid: 7625000000000001
   m_TableData:
   - m_Id: 63000000000001
     m_Localized: Forest of Beginnings
@@ -127,6 +128,23 @@ MonoBehaviour:
     m_Localized: Enter
     m_Metadata:
       m_Items: []
+  - m_Id: 63000000000101
+    m_Localized: "SEASON BOSS · SEASON {0}"
+    m_Metadata:
+      m_Items:
+      - rid: 7625000000000001
+  - m_Id: 63000000000102
+    m_Localized: "CURRENT SCORE  {0}"
+    m_Metadata:
+      m_Items:
+      - rid: 7625000000000001
   references:
     version: 2
-    RefIds: []
+    RefIds:
+    - rid: 7625000000000001
+      type: {class: SmartFormatTag, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_Entries: []
+        m_SharedEntries:
+        - id: 63000000000101
+        - id: 63000000000102

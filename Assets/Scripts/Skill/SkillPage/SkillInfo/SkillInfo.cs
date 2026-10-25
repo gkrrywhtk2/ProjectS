@@ -64,7 +64,8 @@ public class SkillInfo : MonoBehaviour
 
         if (skill_LV != null)
         {
-            skill_LV.text = $"LV.{currentLevel}";
+            skill_LV.text = progressData.isOwned ? $"LV.{currentLevel}"
+                : SkillUnlockText.Locked(skillDefinition.RequiredPlayerLevel);
         }
 
         if (skillIcon != null)
@@ -90,6 +91,8 @@ public class SkillInfo : MonoBehaviour
         if (skill_Desc != null)
         {
             skill_Desc.text = GetLocalizedString(skillDefinition.DetailDescription);
+            if (!progressData.isOwned && (skillDefinition.SkillId == 7 || skillDefinition.SkillId == 8))
+                skill_Desc.text += "\n" + SkillUnlockText.Signature;
         }
 
         if (gold_Value != null)
@@ -103,7 +106,9 @@ public class SkillInfo : MonoBehaviour
         }
 
         RefreshStats(skillDefinition, viewData.StatDisplayProvider);
-        RefreshMilestones(skillDefinition, currentLevel);
+        RefreshMilestones(skillDefinition, progressData.isOwned ? currentLevel : 0);
+        if (upgradeButton != null)
+            upgradeButton.interactable = progressData.isOwned && currentLevel < viewData.MaxLevel;
     }
 
     public void SetUpgradeRequestedHandler(Action<SkillFrameViewData> handler)
@@ -170,7 +175,9 @@ public class SkillInfo : MonoBehaviour
             : 0;
         int requiredExp = Mathf.Max(1, currentViewData.RequiredExp);
         string color = currentExp >= requiredExp ? "green" : "red";
-        exp_Value.text = $"<color={color}>{currentExp}</color> / {requiredExp}";
+        exp_Value.text = currentViewData.ProgressData?.isOwned == true
+            ? $"<color={color}>{currentExp}</color> / {requiredExp}"
+            : SkillUnlockText.StoredPieces(currentExp);
     }
 
     void HandleGoldChanged(int _)

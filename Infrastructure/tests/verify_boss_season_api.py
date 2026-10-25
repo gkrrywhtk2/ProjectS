@@ -5,7 +5,9 @@ The zero-score run verifies writes and replay protection without adding a rank.
 Credentials stay in memory. Test guest/run records are retained for auditability.
 """
 import argparse
+import copy
 import json
+import re
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 from uuid import uuid4
@@ -35,7 +37,7 @@ def verify(args):
     credentials = Credentials(temporary["AccessKeyId"], temporary["SecretKey"],
                               temporary["SessionToken"])
 
-    def call(method, path, payload=None, expected_status=200):
+    def call(method, path, payload=None, expected_status=200, extra_headers=None):
         body = json.dumps(payload).encode() if payload is not None else None
         headers = {"Accept": "application/json", "Content-Type": "application/json",
                    "X-ProjectS-Client-Platform": "macOS",
@@ -44,7 +46,11 @@ def verify(args):
                    "X-ProjectS-Environment": "dev"}
         signed = AWSRequest(method=method, url=endpoint + path, data=body, headers=headers)
         SigV4Auth(credentials, "execute-api", args.region).add_auth(signed)
-        request = Request(signed.url, data=body, headers=dict(signed.headers), method=method)
+        request_headers = dict(signed.headers)
+        # Edge gateways may rewrite these untrusted headers. Keep them out of
+        # the SigV4 signed-header set so the test reaches the application.
+        request_headers.update(extra_headers or {})
+        request = Request(signed.url, data=body, headers=request_headers, method=method)
         try:
             response = urlopen(request, timeout=30)
         except HTTPError as error:
@@ -59,6 +65,20 @@ def verify(args):
     bootstrap = call("GET", "/bootstrap")
     assert bootstrap["created"] is True, "Expected an isolated new guest"
     player_id = bootstrap["state"]["playerId"]
+    country = bootstrap["state"]["profile"]["countryCode"]
+    assert re.fullmatch("[A-Z]{2}", country), "The public test connection must resolve to a country"
+    spoofed = call("GET", "/bootstrap", extra_headers={
+        "CloudFront-Viewer-Country": "ZZ", "X-Forwarded-For": "127.0.0.1"})
+    assert spoofed["state"]["profile"]["countryCode"] == country
+    snapshot = copy.deepcopy(spoofed["economySnapshot"])
+    snapshot["profileState"]["profile"].update(countryCode="ZZ", languageCode="en", equippedProfileIconId="0")
+    saved = call("POST", "/save-all", {"requestId": str(uuid4()), "trigger": "ExplicitlyConfigured",
+        "expectedSnapshotVersion": snapshot.get("snapshotVersion", 0), "snapshot": snapshot})
+    assert saved["snapshot"]["profileState"]["profile"]["countryCode"] == country
+    players = session.resource("dynamodb").Table(outputs["PlayerStateTableName"])
+    stored = players.get_item(Key={"pk": "player#" + player_id, "sk": "state"}, ConsistentRead=True)["Item"]
+    assert stored["profile"]["countryCode"] == country and stored["countrySource"] == "IP"
+    print("PASS: IP country persisted; spoofed headers, language and client snapshots cannot replace it")
     season = call("GET", "/boss-season")
     assert season["status"] == "ACTIVE"
     assert season["startsAt"] <= season["serverNow"] < season["endsAt"]
@@ -72,7 +92,14 @@ def verify(args):
     for key in ("seasonId", "contentId", "startsAt", "endsAt", "version", "rewardTableHash"):
         assert ranking[key] == season[key], f"Ranking season metadata mismatch: {key}"
     assert ranking["myEntry"] is None
+    for entry in ranking["entries"]:
+        profile = players.get_item(Key={"pk": "player#" + entry["playerId"], "sk": "state"},
+            ConsistentRead=True).get("Item", {}).get("profile")
+        if profile is not None:
+            assert entry["countryCode"] == (profile.get("countryCode") or "")
+            assert entry["profileIconId"] == (profile.get("equippedProfileIconId") or "0")
     print("PASS: ranking includes the complete server season metadata")
+    print("PASS: ranking country and equipped box icon match the current player profiles")
 
     start = {"seasonId": season["seasonId"], "contentId": season["contentId"],
              "requestId": str(uuid4())}

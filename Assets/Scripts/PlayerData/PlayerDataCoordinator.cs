@@ -105,6 +105,8 @@ public class PlayerDataCoordinator : MonoBehaviour
 
         if (RemoteEconomyCoordinator.IsDeferredSnapshotSaveEnabled)
         {
+            if ((domains & (PlayerDataDomain.Heroes | PlayerDataDomain.Runes)) != 0)
+                RemoteEconomyCoordinator.GetOrCreate().RequestLoadoutSave();
             return true;
         }
 
@@ -586,6 +588,8 @@ public class PlayerDataCoordinator : MonoBehaviour
                 stageProgressManager,
                 boxProgressManager,
                 cancellationToken);
+        if (Application.isPlaying)
+            await PlayerProgressionClient.GetOrCreate().EnsureInitializedAsync();
     }
 
     static bool Includes(PlayerDataDomain domains, PlayerDataDomain domain)

@@ -143,6 +143,11 @@ public class SkillTraitUpgradeManager : MonoBehaviour
             AddTraitCandidatesForChoice(selectedRank, remainingTraitSlots);
         }
 
+        // Rank preferences must not hide usable acquisition choices when a
+        // small unlocked pool cannot provide enough trait choices.
+        if (currentCandidates.Count < selectionCount)
+            AddRandomCandidates(candidatePool, selectionCount - currentCandidates.Count);
+
         Shuffle(currentCandidates);
 
         return currentCandidates;

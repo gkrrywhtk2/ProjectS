@@ -300,7 +300,7 @@ Resources:
                   - dynamodb:BatchGetItem
                   - dynamodb:Query
                 Resource: !Ref PlayerStateTableArn
-              - Sid: WritePlayerStateForDailyLoginRoute
+              - Sid: WritePlayerStateForAdministrativeAdjustments
                 Effect: Allow
                 Action:
                   - dynamodb:PutItem
@@ -319,6 +319,11 @@ Resources:
                 Resource:
                   - !Ref UserDirectoryTableArn
                   - !Sub ${UserDirectoryTableArn}/index/*
+              - Sid: WriteExistingUserDirectoryProfiles
+                Effect: Allow
+                Action:
+                  - dynamodb:PutItem
+                Resource: !Ref UserDirectoryTableArn
               - Sid: ManageServiceControl
                 Effect: Allow
                 Action:

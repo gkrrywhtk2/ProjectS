@@ -2,6 +2,7 @@
 using System;
 using NUnit.Framework;
 using UnityEditor;
+using UnityEditor.Build;
 
 public sealed class BackendStartupGateTests
 {
@@ -30,6 +31,14 @@ public sealed class BackendStartupGateTests
             blockGameplayEntryForInternalTesters: false);
 
         Assert.That(requiresHandshake, Is.True);
+    }
+
+    [Test]
+    public void LiveBuild_FailsWhileGameplayStillUsesClientSnapshots()
+    {
+        Assert.DoesNotThrow(() => ProjectSBuildIdentityProcessor.EnsureServerAuthoritativeEconomyReady("dev"));
+        Assert.Throws<BuildFailedException>(() =>
+            ProjectSBuildIdentityProcessor.EnsureServerAuthoritativeEconomyReady("live"));
     }
 
     [Test]

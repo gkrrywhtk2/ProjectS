@@ -97,8 +97,9 @@ public class UserProfileUI : MonoBehaviour
       SetText(userName, profileData.userName);
       SetText(UID, profileData.uid);
       SetText(userLevel, profileData.level.ToString());
-      SetText(userExp, $"{profileData.exp}/{requiredExp}");
-      SetSlider(levelSlider, requiredExp > 0 ? Mathf.Clamp01((float)profileData.exp / requiredExp) : 0f);
+      bool isMax = profileData.level >= PlayerLevelRules.MaxLevel;
+      SetText(userExp, isMax ? "MAX" : $"{profileData.exp:N0}/{requiredExp:N0}");
+      SetSlider(levelSlider, isMax ? 1f : requiredExp > 0 ? Mathf.Clamp01((float)profileData.exp / requiredExp) : 0f);
       RefreshProfileIcon(profileData);
    }
 

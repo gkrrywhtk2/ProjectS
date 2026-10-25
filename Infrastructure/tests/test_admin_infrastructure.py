@@ -14,7 +14,7 @@ class AdminInfrastructureTests(unittest.TestCase):
     def test_admin_player_state_statement_is_read_only(self):
         template = ADMIN_TEMPLATE.read_text(encoding="utf-8")
         start = template.index("- Sid: ReadPlayerStateByEnvironment")
-        end = template.index("- Sid: WritePlayerStateForDailyLoginRoute", start)
+        end = template.index("- Sid: WritePlayerStateForAdministrativeAdjustments", start)
         statement = template[start:end]
         self.assertIn("dynamodb:GetItem", statement)
         self.assertIn("dynamodb:BatchGetItem", statement)
@@ -24,9 +24,9 @@ class AdminInfrastructureTests(unittest.TestCase):
         for forbidden in ("PutItem", "UpdateItem", "DeleteItem", "TransactWriteItems"):
             self.assertNotIn(forbidden, statement)
 
-    def test_admin_daily_login_write_statement_has_no_delete_or_generic_update(self):
+    def test_admin_adjustment_write_statement_has_no_delete_or_generic_update(self):
         template = ADMIN_TEMPLATE.read_text(encoding="utf-8")
-        start = template.index("- Sid: WritePlayerStateForDailyLoginRoute")
+        start = template.index("- Sid: WritePlayerStateForAdministrativeAdjustments")
         end = template.index("- Sid: RemoveBossRankingRows", start)
         statement = template[start:end]
         for action in ("dynamodb:PutItem", "dynamodb:ConditionCheckItem"):
@@ -37,7 +37,7 @@ class AdminInfrastructureTests(unittest.TestCase):
         self.assertIn("!Ref LivePlayerStateTableArn", statement)
 
         dev_template = DEV_ADMIN_TEMPLATE.read_text(encoding="utf-8")
-        dev_start = dev_template.index("- Sid: WritePlayerStateForDailyLoginRoute")
+        dev_start = dev_template.index("- Sid: WritePlayerStateForAdministrativeAdjustments")
         dev_end = dev_template.index("- Sid: RemoveBossRankingRows", dev_start)
         dev_statement = dev_template[dev_start:dev_end]
         for action in ("dynamodb:PutItem", "dynamodb:ConditionCheckItem"):
@@ -45,6 +45,21 @@ class AdminInfrastructureTests(unittest.TestCase):
         self.assertIn("Resource: !Ref PlayerStateTableArn", dev_statement)
         self.assertNotIn("dynamodb:DeleteItem", dev_statement)
         self.assertNotIn("dynamodb:UpdateItem", dev_statement)
+
+    def test_directory_profile_writes_are_separate_and_do_not_include_indexes(self):
+        for path, resources in (
+            (ADMIN_TEMPLATE, ("!Ref DevUserDirectoryTableArn", "!Ref LiveUserDirectoryTableArn")),
+            (DEV_ADMIN_TEMPLATE, ("!Ref UserDirectoryTableArn",)),
+        ):
+            template = path.read_text(encoding="utf-8")
+            start = template.index("- Sid: WriteExistingUserDirectoryProfiles")
+            end = template.index("- Sid: ManageServiceControl", start)
+            statement = template[start:end]
+            self.assertIn("dynamodb:PutItem", statement)
+            for resource in resources:
+                self.assertIn(resource, statement)
+            for forbidden in ("UpdateItem", "DeleteItem", "Scan", "index/*", "PlayerStateTableArn"):
+                self.assertNotIn(forbidden, statement)
 
     def test_boss_ranking_delete_has_separate_iam_statement(self):
         for path, next_sid in ((ADMIN_TEMPLATE, "ReadUserDirectoryByEnvironment"),
@@ -86,6 +101,7 @@ class AdminInfrastructureTests(unittest.TestCase):
             self.assertIn("https://${AdminPortalDistribution.DomainName}", cors)
             self.assertNotIn("- '*'", cors)
             self.assertIn("- POST", cors)
+            self.assertIn("- PUT", cors)
 
 
 if __name__ == "__main__":

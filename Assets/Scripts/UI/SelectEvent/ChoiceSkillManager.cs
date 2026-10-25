@@ -6,6 +6,13 @@ using UnityEngine.Localization;
 using UnityEngine.Localization.Settings;
 using UnityEngine.UI;
 
+public enum SkillChoiceResolution
+{
+    Applied,
+    Unavailable,
+    Canceled
+}
+
 public class ChoiceSkillManager : MonoBehaviour
 {
     const string RerollTextTable = "ToastMessage";
@@ -34,8 +41,14 @@ public class ChoiceSkillManager : MonoBehaviour
     int maxSkillChoiceRerollCount;
     int remainingSkillChoiceRerollCount;
     bool hasRerollState;
+    bool choiceEventOpen;
+    bool applyingCandidate;
+    bool keepGamePausedOnClose;
+    bool ownsGamePause;
 
     public event Action ChoiceEventClosed;
+    public event Action<SkillChoiceResolution> ChoiceEventResolved;
+    public bool IsChoiceEventOpen => choiceEventOpen;
 
     void Awake()
     {
@@ -55,6 +68,13 @@ public class ChoiceSkillManager : MonoBehaviour
         LocalizationSettings.SelectedLocaleChanged -= OnSelectedLocaleChanged;
         UnregisterResetButtonListener();
         SetDimmedActive(false);
+        if (choiceEventOpen)
+            CancelChoiceEvent();
+    }
+
+    void OnDestroy()
+    {
+        CancelChoiceEvent();
     }
 
     void CacheReferences()
@@ -127,6 +147,7 @@ public class ChoiceSkillManager : MonoBehaviour
 
     public void GenerateOnlySkillChoiceForTest(int skillId)
     {
+        BeginChoiceEvent(false);
         SetChoiceObjectActive(true);
         SetDimmedActive(true);
         CacheReferences();
@@ -200,6 +221,13 @@ public class ChoiceSkillManager : MonoBehaviour
     [ContextMenu("Generate Choice Frames")]
     public void GenerateChoiceFrames()
     {
+        GenerateChoiceFrames(false);
+    }
+
+    // A sequence keeps the same pause until its owner explicitly releases it.
+    public void GenerateChoiceFrames(bool keepGamePaused)
+    {
+        BeginChoiceEvent(keepGamePaused);
         SetChoiceObjectActive(true);
         SetDimmedActive(true);
         CacheReferences();
@@ -242,24 +270,32 @@ public class ChoiceSkillManager : MonoBehaviour
 
     public bool ApplyCandidate(TraitUpgradeCandidate candidate)
     {
+        if (!choiceEventOpen || applyingCandidate)
+            return false;
+
         if (skillTraitUpgradeManager == null)
         {
             Debug.LogWarning("[ChoiceSkillManager] SkillTraitUpgradeManager reference is missing.", this);
             return false;
         }
 
-        bool applied = skillTraitUpgradeManager.TryApplyUpgrade(candidate);
-        if (applied)
+        applyingCandidate = true;
+        try
         {
-            if (candidate.IsTraitUpgrade)
+            bool applied = skillTraitUpgradeManager.TryApplyUpgrade(candidate);
+            if (applied)
             {
-                SkillDamageRuntimeCache.RecordSkillChoice(candidate.SkillId);
+                if (candidate.IsTraitUpgrade)
+                    SkillDamageRuntimeCache.RecordSkillChoice(candidate.SkillId);
+
+                CloseChoiceEvent(SkillChoiceResolution.Applied);
             }
-
-            ClearFrames();
+            return applied;
         }
-
-        return applied;
+        finally
+        {
+            applyingCandidate = false;
+        }
     }
 
     public void ResetSkillChoiceCandidates()
@@ -319,6 +355,7 @@ public class ChoiceSkillManager : MonoBehaviour
 
     void GenerateRankSkillChoiceForTest(TraitRank rank)
     {
+        BeginChoiceEvent(false);
         SetChoiceObjectActive(true);
         SetDimmedActive(true);
         CacheReferences();
@@ -533,7 +570,7 @@ public class ChoiceSkillManager : MonoBehaviour
     [ContextMenu("Clear Frames")]
     public void ClearFrames()
     {
-        ClearFrames(true);
+        CancelChoiceEvent();
     }
 
     void ClearFrames(bool resumeGame)
@@ -543,7 +580,11 @@ public class ChoiceSkillManager : MonoBehaviour
             RandomSkillFrame frame = spawnedFrames[index];
             if (frame != null)
             {
-                Destroy(frame.gameObject);
+                frame.gameObject.SetActive(false);
+                if (Application.isPlaying)
+                    Destroy(frame.gameObject);
+                else
+                    DestroyImmediate(frame.gameObject);
             }
         }
 
@@ -551,13 +592,43 @@ public class ChoiceSkillManager : MonoBehaviour
 
         if (resumeGame)
         {
-            ResumeGame();
-            CloseChoiceEvent();
+            CloseChoiceEvent(SkillChoiceResolution.Canceled);
         }
     }
 
-    void CloseChoiceEvent()
+    void BeginChoiceEvent(bool keepGamePaused)
     {
+        if (choiceEventOpen)
+            CancelChoiceEvent();
+        choiceEventOpen = true;
+        keepGamePausedOnClose = keepGamePaused;
+    }
+
+    public void CancelChoiceEvent()
+    {
+        if (choiceEventOpen)
+            CloseChoiceEvent(SkillChoiceResolution.Canceled);
+        else
+            ResumeAfterChoiceSequence();
+    }
+
+    public void ResumeAfterChoiceSequence()
+    {
+        if (!ownsGamePause)
+            return;
+        ownsGamePause = false;
+        ResumeGame();
+    }
+
+    void CloseChoiceEvent(SkillChoiceResolution resolution = SkillChoiceResolution.Unavailable)
+    {
+        if (!choiceEventOpen)
+            return;
+
+        choiceEventOpen = false;
+        bool releasePause = !keepGamePausedOnClose || resolution != SkillChoiceResolution.Applied;
+        keepGamePausedOnClose = false;
+        ClearFrames(false);
         SetDimmedActive(false);
 
         if (deactivateWhenClosed)
@@ -565,7 +636,17 @@ public class ChoiceSkillManager : MonoBehaviour
             SetChoiceObjectActive(false);
         }
 
-        ChoiceEventClosed?.Invoke();
+        if (releasePause)
+            ResumeAfterChoiceSequence();
+
+        try
+        {
+            ChoiceEventClosed?.Invoke();
+        }
+        finally
+        {
+            ChoiceEventResolved?.Invoke(resolution);
+        }
     }
 
     void SetChoiceObjectActive(bool isActive)
@@ -589,10 +670,14 @@ public class ChoiceSkillManager : MonoBehaviour
     {
         if (gameStateManager != null)
         {
+            if (!gameStateManager.IsPaused)
+                ownsGamePause = true;
             gameStateManager.PauseGame();
         }
         else
         {
+            if (Time.timeScale > 0f)
+                ownsGamePause = true;
             Time.timeScale = 0f;
         }
     }
@@ -601,7 +686,9 @@ public class ChoiceSkillManager : MonoBehaviour
     {
         if (gameStateManager != null)
         {
-            gameStateManager.ResumeGame();
+            // A result, reset, or lobby transition may already have replaced the pause.
+            if (gameStateManager.IsPaused)
+                gameStateManager.ResumeGame();
         }
         else
         {

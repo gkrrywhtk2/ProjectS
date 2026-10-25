@@ -94,7 +94,7 @@ public class StageProgressManager : MonoBehaviour
 
     public bool IsStageUnlocked(StageSpawnProfile profile)
     {
-        if (profile == null)
+        if (profile == null || !PlayerContentGate.CanAccess(profile))
         {
             return false;
         }

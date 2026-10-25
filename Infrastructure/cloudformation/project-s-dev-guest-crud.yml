@@ -16,6 +16,9 @@ Metadata:
           - UserDirectoryTableArn
 
 Parameters:
+  CountryLookupLayerArn:
+    Type: String
+    AllowedPattern: '^arn:[^:]+:lambda:[^:]+:[0-9]{12}:layer:.+:[0-9]+$'
   BossSeasonDomainLayerArn:
     Type: String
     AllowedPattern: '^arn:[^:]+:lambda:[^:]+:[0-9]{12}:layer:.+:[0-9]+$'
@@ -213,7 +216,7 @@ Resources:
       FunctionName: !Sub project-s-${EnvironmentName}-guest-crud
       Description: ProjectS guest bootstrap, full snapshot save, claim counters, and legacy command endpoint.
       Runtime: python3.12
-      Layers: [!Ref BossSeasonDomainLayerArn]
+      Layers: [!Ref BossSeasonDomainLayerArn, !Ref CountryLookupLayerArn]
       Handler: index.lambda_handler
       Architectures:
         - arm64
@@ -250,6 +253,8 @@ Resources:
           from boto3.dynamodb.types import TypeSerializer, TypeDeserializer
           from botocore.exceptions import ClientError
           from project_s_boss.domain import BossError
+          from project_s_country import country_from_event
+          from project_s_progression import ProgressionGame, protect_snapshot
 
 
           TABLE = boto3.resource("dynamodb").Table(os.environ["TABLE_NAME"])
@@ -324,6 +329,10 @@ Resources:
           SOFT_MAINTENANCE_SETTLEMENT_COMMANDS = {
               "CompleteStage", "ClaimStageReward", "AbandonStageRun",
           }
+          # BEGIN GENERATED PUBLIC PROFILE CATALOG
+          PUBLIC_PROFILE_CONTENT_VERSION = 'sha256:12a367136ca8811bae05d268a8fe9ff07053f307dd7096d209d3be701e033684'
+          PUBLIC_RUNE_CATALOG = json.loads('{"100101":{"effects":[{"effectType":"AttackFlat","skillId":0,"value":5.0}],"grade":1},"100102":{"effects":[{"effectType":"AttackFlat","skillId":0,"value":10.0}],"grade":2},"100103":{"effects":[{"effectType":"AttackFlat","skillId":0,"value":15.0}],"grade":3},"100104":{"effects":[{"effectType":"AttackFlat","skillId":0,"value":20.0}],"grade":4},"100105":{"effects":[{"effectType":"AttackFlat","skillId":0,"value":25.0}],"grade":5},"100106":{"effects":[{"effectType":"AttackFlat","skillId":0,"value":30.0}],"grade":6},"101101":{"effects":[{"effectType":"CriticalChanceFlat","skillId":0,"value":5.0}],"grade":1},"101102":{"effects":[{"effectType":"CriticalChanceFlat","skillId":0,"value":10.0}],"grade":2},"101103":{"effects":[{"effectType":"CriticalChanceFlat","skillId":0,"value":15.0}],"grade":3},"101104":{"effects":[{"effectType":"CriticalChanceFlat","skillId":0,"value":20.0}],"grade":4},"101105":{"effects":[{"effectType":"CriticalChanceFlat","skillId":0,"value":25.0}],"grade":5},"101106":{"effects":[{"effectType":"CriticalChanceFlat","skillId":0,"value":30.0}],"grade":6},"102101":{"effects":[{"effectType":"AttackSpeedPercent","skillId":0,"value":2.0}],"grade":1},"102102":{"effects":[{"effectType":"AttackSpeedPercent","skillId":0,"value":4.0}],"grade":2},"102103":{"effects":[{"effectType":"AttackSpeedPercent","skillId":0,"value":6.0}],"grade":3},"102104":{"effects":[{"effectType":"AttackSpeedPercent","skillId":0,"value":8.0}],"grade":4},"102105":{"effects":[{"effectType":"AttackSpeedPercent","skillId":0,"value":10.0}],"grade":5},"102106":{"effects":[{"effectType":"AttackSpeedPercent","skillId":0,"value":12.0}],"grade":6},"103101":{"effects":[{"effectType":"CriticalDamagePercent","skillId":0,"value":5.0}],"grade":1},"103102":{"effects":[{"effectType":"CriticalDamagePercent","skillId":0,"value":10.0}],"grade":2},"103103":{"effects":[{"effectType":"CriticalDamagePercent","skillId":0,"value":15.0}],"grade":3},"103104":{"effects":[{"effectType":"CriticalDamagePercent","skillId":0,"value":20.0}],"grade":4},"103105":{"effects":[{"effectType":"CriticalDamagePercent","skillId":0,"value":25.0}],"grade":5},"103106":{"effects":[{"effectType":"CriticalDamagePercent","skillId":0,"value":30.0}],"grade":6}}')
+          # END GENERATED PUBLIC PROFILE CATALOG
           RUNE_CATALOG = {
               "100101": {"sellPrice": 100}, "100102": {"sellPrice": 100},
               "100103": {"sellPrice": 100}, "100104": {"sellPrice": 100},
@@ -341,9 +350,9 @@ Resources:
           # Generated from Docs/BackendContent/content.v1.json. This dev
           # snapshot is deliberately server-side: clients submit only IDs,
           # never a price, level cap, duration, or reward value.
-          CONTENT_VERSION = "sha256:771b364d8670dc712e9596b8fe9759d8ded392724faa26cf86bd9675727a44c2"
+          CONTENT_VERSION = "sha256:a2d567f1852c63242204db06fe309696d91b2b047754c40ad12e25774b9186ac"
           HERO_CONTENT_VERSION = "sha256:87beb5e4688d413b0eda80449bafdde2e073b72d2528f041a923e0bf004534e9"
-          SKILL_CONTENT_VERSION = "sha256:991a12053d8f230503f1eced0393434a104fe156dd3a076685563c3942eb898b"
+          SKILL_CONTENT_VERSION = "sha256:67d9a7ab87c9dad41d56104f63b96b7b0c1f3c275a6dd333b3bb460754481cd1"
           STAGE_CONTENT_VERSION = "sha256:5648ce51f13d08627f14a3725bd335f4b4f0ea9e44008fed48eacdc85374eb07"
           # Generated from Docs/BackendContent/content.v1.json. A Box command
           # receives only an ID and optimistic versions; level cost and skin
@@ -379,8 +388,8 @@ Resources:
               "Legend": {"baseGoldCost": 300, "increaseGoldCostPerLevel": 50},
           }
           # Compact generated projections from Docs/BackendContent/content.v1.json:
-          # Skill: skillId -> [maxLevel, ownedOnFirstLaunch]
-          SKILL_CATALOG = json.loads(r'''{"0":[1,true],"1":[1,true],"2":[1,false],"3":[1,true],"4":[1,true],"5":[1,true],"6":[1,true],"7":[1,false],"8":[1,false],"9":[1,false],"10":[1,false]}''')
+          # Skill: skillId -> [maxLevel, ownedOnFirstLaunch, requiredPlayerLevel, released]
+          SKILL_CATALOG = json.loads(r'''{"0":[10,true,1,true],"1":[10,true,1,true],"2":[10,false,2147483647,false],"3":[10,true,1,true],"4":[10,true,1,true],"5":[10,true,1,true],"6":[10,true,1,true],"7":[10,false,5,true],"8":[10,false,7,true],"9":[10,false,3,true],"10":[10,false,10,true]}''')
           # Reward item: itemId -> [itemType, skillId]
           REWARD_ITEM_CATALOG = json.loads(r'''{"dungeon_key":["DungeonKey",-1],"energe":["Energe",-1],"gem":["Gem",-1],"gold":["Gold",-1],"rune_100101":["Rune",-1],"rune_100102":["Rune",-1],"rune_100103":["Rune",-1],"rune_100104":["Rune",-1],"rune_100105":["Rune",-1],"rune_100106":["Rune",-1],"rune_101101":["Rune",-1],"rune_102101":["Rune",-1],"rune_103101":["Rune",-1],"skill_0_piece":["SkillPiece",0],"skill_10_piece":["SkillPiece",10],"skill_1_piece":["SkillPiece",1],"skill_3_piece":["SkillPiece",3],"skill_4_piece":["SkillPiece",4],"skill_5_piece":["SkillPiece",5],"skill_6_piece":["SkillPiece",6],"skill_7_piece":["SkillPiece",7],"skill_8_piece":["SkillPiece",8],"skill_9_piece":["SkillPiece",9]}''')
           MAIL_ITEM_CATALOG = {
@@ -451,7 +460,7 @@ Resources:
               # with a zero value would create needless CloudWatch series for
               # every command/route/status combination.
               route = resource if resource in {
-                  "/bootstrap", "/profile", "/profile/migrations/legacy-v1", "/economy", "/commands", "/save-all", "/daily-login/claim", "/daily-quest/claim-count", "/mail", "/mail/claim", "/mail/dismiss-claimed", "/boss-ranking", "/boss-runs", "/boss-season"} else "Unknown"
+                  "/bootstrap", "/player-progression", "/battle-runs", "/profile", "/profile/migrations/legacy-v1", "/economy", "/commands", "/save-all", "/daily-login/claim", "/daily-quest/claim-count", "/mail", "/mail/claim", "/mail/dismiss-claimed", "/boss-ranking", "/boss-runs", "/boss-season", "/players/{playerId}/public-profile"} else "Unknown"
               request_method = method if method in {"GET", "POST", "PUT"} else "Unknown"
               metric_command = metric_command_name(command_name)
               status_class = str(status_code // 100) + "xx"
@@ -727,7 +736,7 @@ Resources:
               access = projection["access"]
               if access == "ALLOWED":
                   return projection
-              if access == "READ_ONLY" and method == "GET" and resource in {"/profile", "/economy", "/mail", "/boss-ranking", "/boss-season"}:
+              if access == "READ_ONLY" and method == "GET" and resource in {"/profile", "/economy", "/mail", "/boss-ranking", "/boss-season", "/players/{playerId}/public-profile"}:
                   return projection
               if (
                   control["mode"] == "SOFT_MAINTENANCE"
@@ -747,6 +756,10 @@ Resources:
                   grace_ends_at = control.get("settlementGraceEndsAt")
                   if isinstance(grace_ends_at, (int, Decimal)) and int(time.time()) < int(grace_ends_at):
                       return projection
+              if (control["mode"] == "SOFT_MAINTENANCE" and resource == "/battle-runs"
+                      and method == "POST" and command in {"settle", "cancel", "acknowledge"}
+                      and int(time.time()) < int(control.get("settlementGraceEndsAt") or 0)):
+                  return projection
               if access == "UPDATE_REQUIRED":
                   raise CommandError(
                       "CLIENT_UPDATE_REQUIRED", 426, {"serviceControl": projection})
@@ -819,6 +832,137 @@ Resources:
               }
 
 
+          def public_profile_int(value, default=0):
+              try:
+                  return int(value) if not isinstance(value, bool) else default
+              except (ValueError, TypeError, OverflowError):
+                  return default
+
+
+          def public_profile_read(player_id, sort_keys):
+              result = DYNAMODB.transact_get_items(TransactItems=[{"Get": {
+                  "TableName": TABLE.name,
+                  "Key": serialize_map({"pk": "player#" + player_id, "sk": sk}),
+              }} for sk in sort_keys])
+              return [
+                  {key: DESERIALIZER.deserialize(value) for key, value in row.get("Item", {}).items()}
+                  for row in result["Responses"]
+              ]
+
+
+          def public_profile_loadout(heroes, runes, instances, saved_at, snapshot_version):
+              result = {
+                  "status": "UNAVAILABLE", "savedAt": public_profile_int(saved_at),
+                  "snapshotVersion": public_profile_int(snapshot_version),
+                  "contentVersion": PUBLIC_PROFILE_CONTENT_VERSION,
+                  "selectedHero": None, "slots": [],
+              }
+              if not isinstance(heroes, dict) or not isinstance(heroes.get("heroes"), list):
+                  return result
+              selected = heroes.get("selectedHeroId")
+              if not selected:
+                  result["status"] = "NO_SELECTED_HERO"
+                  return result
+              matching = [hero for hero in heroes["heroes"]
+                          if isinstance(hero, dict) and hero.get("heroId") == selected]
+              if len(matching) != 1 or matching[0].get("isOwned") is not True or selected not in HERO_CATALOG:
+                  return result
+              level = public_profile_int(matching[0].get("level"))
+              if not 1 <= level <= 1000:
+                  return result
+              result["selectedHero"] = {"heroId": selected, "heroLevel": level}
+              equipment = runes.get("equipment") if isinstance(runes, dict) else None
+              entries = [entry for entry in equipment if isinstance(entry, dict)
+                         and entry.get("heroId") == selected] if isinstance(equipment, list) else []
+              slots = entries[0].get("slots") if len(entries) == 1 else ([""] * 6 if not entries else None)
+              valid_equipment = isinstance(equipment, list) and isinstance(slots, list) and len(slots) == 6
+              by_id = {}
+              for rune in instances if isinstance(instances, list) else []:
+                  if isinstance(rune, dict) and isinstance(rune.get("ownedRuneId"), str):
+                      by_id.setdefault(rune["ownedRuneId"], []).append(rune)
+              result["status"] = "READY"
+              for index, unlock in enumerate((1, 1, 1, 5, 10, 15)):
+                  slot = {"slotIndex": index, "status": "UNAVAILABLE", "unlockHeroLevel": unlock,
+                          "runeDefinitionId": "", "grade": 0, "effects": []}
+                  owned_id = slots[index] if valid_equipment else None
+                  if not valid_equipment or not isinstance(owned_id, str):
+                      pass
+                  elif level < unlock:
+                      slot["status"] = "UNAVAILABLE" if owned_id else "LOCKED"
+                  elif not owned_id:
+                      slot["status"] = "EMPTY"
+                  elif slots.count(owned_id) == 1 and len(by_id.get(owned_id, [])) == 1:
+                      rune = by_id[owned_id][0]
+                      definition_id = rune.get("runeDefinitionId")
+                      definition = PUBLIC_RUNE_CATALOG.get(definition_id) if isinstance(definition_id, str) else None
+                      if (definition and rune.get("location") == "EQUIPPED"
+                              and rune.get("equippedHeroId") == selected
+                              and public_profile_int(rune.get("equippedSlotIndex"), -1) == index):
+                          slot.update(status="EQUIPPED", runeDefinitionId=definition_id,
+                                      grade=definition["grade"], effects=definition["effects"])
+                  if slot["status"] == "UNAVAILABLE":
+                      result["status"] = "PARTIAL"
+                  result["slots"].append(slot)
+              return result
+
+
+          def load_public_profile(player_id):
+              try:
+                  if not isinstance(player_id, str) or str(uuid.UUID(player_id)) != player_id:
+                      raise ValueError()
+              except (ValueError, AttributeError):
+                  raise CommandError("PLAYER_ID_INVALID", 400)
+              keys = ["state", "player-snapshot", "hero-state", "rune-state"]
+              for attempt in range(2):
+                  state, saved, heroes, runes = public_profile_read(player_id, keys)
+                  if not state:
+                      raise CommandError("PLAYER_NOT_FOUND", 404)
+                  if saved:
+                      snapshot = saved.get("snapshot")
+                      snapshot = snapshot if isinstance(snapshot, dict) else {}
+                      loadout = public_profile_loadout(
+                          snapshot.get("heroes"), snapshot.get("runes"), snapshot.get("runeInstances"),
+                          saved.get("updatedAt"), saved.get("snapshotVersion"))
+                  else:
+                      # Read only the six referenced instances, and re-read the aggregates
+                      # in that same transaction to detect a concurrent legacy/full save.
+                      selected = heroes.get("selectedHeroId")
+                      equipment = runes.get("equipment", [])
+                      owned_ids = []
+                      for entry in equipment if isinstance(equipment, list) else []:
+                          if not isinstance(entry, dict) or entry.get("heroId") != selected:
+                              continue
+                          slots = entry.get("slots", [])
+                          for owned_id in slots[:6] if isinstance(slots, list) else []:
+                              if isinstance(owned_id, str) and 0 < len(owned_id) <= 128 and owned_id not in owned_ids:
+                                  owned_ids.append(owned_id)
+                      if len(owned_ids) > 6:
+                          owned_ids = []
+                      rows = public_profile_read(player_id, keys + ["rune#" + value for value in owned_ids])
+                      next_state, next_saved, next_heroes, next_runes = rows[:4]
+                      if next_saved or next_heroes != heroes or next_runes != runes:
+                          continue
+                      if not next_state:
+                          raise CommandError("PLAYER_NOT_FOUND", 404)
+                      state = next_state
+                      loadout = public_profile_loadout(heroes, runes, rows[4:],
+                          max(public_profile_int(heroes.get("updatedAt")), public_profile_int(runes.get("updatedAt"))), 0)
+                  profile = state.get("profile") or {}
+                  country = profile.get("countryCode")
+                  country = country if isinstance(country, str) and len(country) == 2 and country.isascii() and country.isupper() and country.isalpha() else ""
+                  return {
+                      "schemaVersion": 1, "serverNow": int(time.time()),
+                      "profile": {
+                          "playerId": player_id, "displayName": profile.get("displayName") or "Player",
+                          "countryCode": country, "profileIconId": profile.get("equippedProfileIconId") or "",
+                          "playerLevel": max(1, public_profile_int(profile.get("level"), 1)),
+                          "version": public_profile_int(state.get("version")),
+                      },
+                      "loadout": loadout,
+                  }
+              raise CommandError("PUBLIC_PROFILE_CHANGED", 409)
+
+
           def public_state(item):
               profile = item.get("profile")
               if not isinstance(profile, dict):
@@ -832,10 +976,13 @@ Resources:
                   "profile": {
                       "displayName": profile.get("displayName"),
                       "languageCode": profile.get("languageCode"),
+                      "countryCode": profile.get("countryCode") or "",
                       "equippedProfileIconId": profile.get("equippedProfileIconId"),
                       "tutorialComplete": bool(profile.get("tutorialComplete", False)),
                       "level": int(profile.get("level", 1)),
                       "exp": int(profile.get("exp", 0)),
+                      "progressionVersion": int(profile.get("progressionVersion", 0)),
+                      "unlockedContentIds": profile.get("unlockedContentIds", []),
                       "highestCombatPower": int(profile.get("highestCombatPower", 0)),
                       "unlockedProfileIconIds": profile.get("unlockedProfileIconIds", []),
                   },
@@ -867,6 +1014,7 @@ Resources:
                   "recentSort": f"{last_login_at:020d}#{player_id}",
                   "displayName": display_name,
                   "languageCode": profile.get("languageCode"),
+                  "countryCode": profile.get("countryCode") or "",
                   "displayNameNormalized": display_name.casefold(),
                   "accountStatus": "ACTIVE",
                   "storageMode": state.get("storageMode"),
@@ -1317,6 +1465,38 @@ Resources:
               return result.get("Attributes") or state
 
 
+          def record_login_country(player_id, state, event):
+              country_code = country_from_event(event)
+              if not country_code:
+                  return state
+              for attempt in range(3):
+                  profile = state.get("profile") or {}
+                  if profile.get("countryCode") == country_code:
+                      return state
+                  version = int(state.get("version", 1))
+                  now = int(time.time())
+                  try:
+                      result = TABLE.update_item(
+                          Key=state_key(player_id),
+                          UpdateExpression=("SET #profile = :profile, #version = :nextVersion, "
+                              "#countryUpdatedAt = :now, #countrySource = :source, #updatedAt = :now"),
+                          ConditionExpression="attribute_exists(pk) AND #version = :version",
+                          ExpressionAttributeNames={"#profile": "profile", "#version": "version",
+                              "#countryUpdatedAt": "countryUpdatedAt", "#countrySource": "countrySource",
+                              "#updatedAt": "updatedAt"},
+                          ExpressionAttributeValues={":profile": {**profile, "countryCode": country_code},
+                              ":version": version, ":nextVersion": version + 1, ":now": now, ":source": "IP"},
+                          ReturnValues="ALL_NEW",
+                      )
+                      return result["Attributes"]
+                  except ClientError as error:
+                      if error.response["Error"]["Code"] != "ConditionalCheckFailedException":
+                          raise
+                      state = get_state(player_id) or state
+              # Concurrent profile saves can be retried at the next login.
+              return state
+
+
           def request_id_from(payload):
               request_id = payload.get("requestId")
               if not isinstance(request_id, str):
@@ -1418,11 +1598,16 @@ Resources:
                   "displayName": projection["displayName"],
                   "languageCode": projection.get(
                       "languageCode", current_profile.get("languageCode")),
+                  # Server-owned; ignore country fields uploaded in any client snapshot.
+                  "countryCode": current_profile.get("countryCode") or "",
                   "equippedProfileIconId": projection["equippedProfileIconId"],
                   "tutorialComplete": projection.get(
                       "tutorialComplete", bool(current_profile.get("tutorialComplete", False))),
-                  "level": projection.get("level", int(current_profile.get("level", 1))),
-                  "exp": projection.get("exp", int(current_profile.get("exp", 0))),
+                  # Progression is server-owned, including legacy profile PUT.
+                  "level": int(current_profile.get("level", 1)),
+                  "exp": int(current_profile.get("exp", 0)),
+                  "progressionVersion": int(current_profile.get("progressionVersion", 0)),
+                  "unlockedContentIds": current_profile.get("unlockedContentIds", []),
                   "highestCombatPower": projection.get(
                       "highestCombatPower", int(current_profile.get("highestCombatPower", 0))),
                   "unlockedProfileIconIds": projection.get(
@@ -1934,6 +2119,12 @@ Resources:
                   result["stageContentVersion"] = STAGE_CONTENT_VERSION
                   result["boxContentVersion"] = BOX_CONTENT_VERSION
                   result["profileState"] = public_state(profile_state)
+                  if profile_state.get("profile", {}).get("progressionVersion", 0):
+                      # Combat settlements update canonical aggregates, not the old dev snapshot.
+                      result["wallet"] = public_wallet(get_wallet(player_id))
+                      result["skills"] = public_skill_state(get_skill_state(player_id))
+                      result["stages"] = public_stage_state(get_stage_state(player_id))
+                      result["box"] = public_box_state(get_box_state(player_id))
                   resources = (
                       ensure_resource_state(player_id)
                       if allow_repairs
@@ -2393,7 +2584,8 @@ Resources:
                   current_exp = int(progress.get("exp", 0))
                   if current_exp + quantity > MAX_SKILL_MIGRATION_EXP:
                       raise CommandError("MAIL_REWARD_FULL", 409)
-                  by_id[key] = {**progress, "isOwned": True, "exp": current_exp + quantity}
+                  # Pieces accumulate while the account-level gate stays locked.
+                  by_id[key] = {**progress, "exp": current_exp + quantity}
                   next_item = snapshot_aggregate_item(
                       skill_state_key(player_id), current,
                       {"skills": skill_progress_list(by_id),
@@ -2751,6 +2943,12 @@ Resources:
 
 
           def save_all_snapshot(player_id, state, payload):
+              # A client-supplied snapshot can invent wallet, progress, and
+              # rewards. Keep this compatibility route off the live API until
+              # every gameplay mutation is backed by a server-owned command.
+              if EXPECTED_CLIENT_ENVIRONMENT != "dev":
+                  raise CommandError("CLIENT_SNAPSHOT_WRITE_DISABLED", 403)
+
               request_id = request_id_from(payload)
               command = "SaveAllPlayerSnapshot"
               existing_operation = get_operation(player_id, request_id)
@@ -2787,7 +2985,15 @@ Resources:
                       {"snapshotVersion": current_snapshot_version},
                   )
 
-              snapshot = normalize_player_snapshot(payload.get("snapshot"))
+              progression = progression_game().ensure(player_id)
+              state = get_state(player_id)
+              raw_profile = ((payload.get("snapshot") or {}).get("profileState") or {}).get("profile") or {}
+              if raw_profile.get("progressionVersion") != progression["version"]:
+                  raise CommandError("PROGRESSION_REVISION_CONFLICT", 409,
+                      {"progressionVersion": progression["version"]})
+              snapshot = protect_snapshot(
+                  normalize_player_snapshot(payload.get("snapshot")),
+                  state["profile"], progression, get_stage_state(player_id))
               current_wallet = get_wallet(player_id)
               current_resources = get_resource_state(player_id)
               current_heroes = get_hero_state(player_id)
@@ -4968,7 +5174,7 @@ Resources:
                   exp = integer_value(entry.get("exp"), error_code, 0, MAX_SKILL_MIGRATION_EXP)
                   if key not in SKILL_CATALOG or key in result or not isinstance(is_owned, bool):
                       raise CommandError(error_code, status_code)
-                  max_level, owned_on_first_launch = SKILL_CATALOG[key]
+                  max_level, owned_on_first_launch = SKILL_CATALOG[key][:2]
                   if level > int(max_level) or (owned_on_first_launch and not is_owned):
                       raise CommandError(error_code, status_code)
                   result[key] = {
@@ -5461,7 +5667,7 @@ Resources:
                       if progress is None:
                           raise CommandError("SKILL_STATE_CORRUPT", 500)
                       next_progress = dict(progress)
-                      next_progress["isOwned"] = True
+                      # Ownership is assigned by account progression, never by pieces.
                       next_progress["exp"] = min(
                           MAX_SKILL_MIGRATION_EXP,
                           checked_reward_add(next_progress.get("exp", 0), count))
@@ -6370,13 +6576,54 @@ Resources:
               raise CommandError("COMMAND_NOT_SUPPORTED", 404)
 
 
+          def progression_game():
+              def box_after_clear(player_id, stages, now):
+                  box = get_box_state(player_id)
+                  return box, next_box_state(box, int(box["version"]), int(box["level"]),
+                      normalized_stage_progress_by_id(stages), now)
+
+              def boss_ticket(player_id, payload, now):
+                  from project_s_boss.storage import get
+                  game = boss_game()
+                  season = game.seasons.active(payload.get("seasonId"))
+                  ticket = get(game.table, game.run_key(player_id, payload.get("bossRunId")))
+                  if (not ticket or ticket["seasonId"] != season["seasonId"]
+                          or ticket["status"] not in {"RUNNING", "FINISHED"}):
+                      raise CommandError("BOSS_RUN_INVALID", 409)
+                  return int(season["durationSeconds"])
+
+              def legacy_boss_rights(player_id):
+                  from project_s_boss.storage import query
+                  return bool(query(boss_game().table, "PLAYER#" + player_id, "RUN#", 1).get("Items"))
+
+              return ProgressionGame(TABLE, DYNAMODB, EXPECTED_CLIENT_ENVIRONMENT,
+                  STAGE_CATALOG, materialized_resource_values, apply_reward_grant,
+                  box_after_clear=box_after_clear, boss_ticket=boss_ticket,
+                  legacy_boss_rights=legacy_boss_rights)
+
+
+          def progression_response(player_id, payload=None):
+              game = progression_game()
+              result = game.response(player_id) if payload is None else game.dispatch(player_id, payload)
+              for attempt in range(3):
+                  snapshot = economy_snapshot(player_id, get_state(player_id))
+                  if snapshot["profileState"]["profile"].get("progressionVersion", 0) == result["progression"]["version"]:
+                      result["snapshot"] = snapshot
+                      return result
+                  # Another writer committed between reads. Preserve the stable
+                  # receipt, but pair it with a coherent latest progress/profile.
+                  extras = {key: result[key] for key in ("receipt", "replayed") if key in result}
+                  result = game.response(player_id, **extras)
+              raise CommandError("PROGRESSION_CONFLICT", 503)
+
+
           def boss_game():
               from project_s_boss.seasons import Seasons
               from project_s_boss.game import BossGame
               seasons = Seasons(
                   boto3.resource("dynamodb").Table(os.environ["BOSS_SEASON_TABLE_NAME"]),
                   TABLE, None, DYNAMODB, EXPECTED_CLIENT_ENVIRONMENT)
-              return BossGame(seasons)
+              return BossGame(seasons, hero_ids=HERO_CATALOG, skill_ids=map(int, SKILL_CATALOG))
 
 
           def boss_ranking(player_id):
@@ -6415,6 +6662,7 @@ Resources:
                       player_id, state, state_created = load_or_create_state(identity_id)
                       state = record_client_login_metadata(
                           player_id, state, client_metadata)
+                      state = record_login_country(player_id, state, event)
                       upsert_user_directory(player_id)
                       service_control = public_service_control(control, client_metadata)
                       result = {
@@ -6431,7 +6679,7 @@ Resources:
                       payload = parse_json_body(event)
                       command_name = metric_command_name(payload.get("command"))
                       client_attempt = metric_client_attempt(payload)
-                  elif resource in {"/save-all", "/daily-login/claim", "/daily-quest/claim-count", "/mail/claim", "/mail/dismiss-claimed", "/boss-ranking", "/boss-runs", "/boss-season"} and method == "POST":
+                  elif resource in {"/battle-runs", "/save-all", "/daily-login/claim", "/daily-quest/claim-count", "/mail/claim", "/mail/dismiss-claimed", "/boss-ranking", "/boss-runs", "/boss-season"} and method == "POST":
                       payload = parse_json_body(event)
 
                   enforce_service_access(
@@ -6439,13 +6687,16 @@ Resources:
                       client_metadata,
                       resource,
                       method,
-                      payload.get("command") if isinstance(payload, dict) else None,
+                      (payload.get("action") if resource == "/battle-runs" else payload.get("command")) if isinstance(payload, dict) else None,
                       payload.get("trigger") if isinstance(payload, dict) else None,
                   )
+                  if resource == "/players/{playerId}/public-profile" and method == "GET":
+                      return finish(200, load_public_profile((event.get("pathParameters") or {}).get("playerId")))
+
                   read_only_display = (
                       control["mode"] == "READ_ONLY"
                       and method == "GET"
-                      and resource in {"/profile", "/economy", "/mail", "/boss-ranking", "/boss-season"}
+                      and resource in {"/profile", "/economy", "/mail", "/boss-ranking", "/boss-season", "/players/{playerId}/public-profile"}
                   )
                   player_id, state, state_created = load_or_create_state(
                       identity_id,
@@ -6468,6 +6719,13 @@ Resources:
                       payload = parse_json_body(event)
                       return finish(200, migrate_legacy_profile(player_id, state, payload))
 
+                  if resource == "/player-progression" and method == "GET":
+                      return finish(200, progression_response(player_id))
+
+                  if resource == "/battle-runs" and method == "POST":
+                      result = progression_response(player_id, payload)
+                      return finish(200, result, bool(result.get("replayed", False)))
+
                   if resource == "/economy" and method == "GET":
                       return finish(200, economy_snapshot(
                           player_id,
@@ -6482,6 +6740,8 @@ Resources:
                       return finish(200, boss_game().seasons.game_current())
 
                   if resource == "/boss-runs" and method == "POST":
+                      if "season_boss" not in progression_game().ensure(player_id)["unlockedContentIds"]:
+                          raise CommandError("CONTENT_LEVEL_LOCKED", 403)
                       result = boss_game().start(player_id, payload, client_metadata["build"])
                       return finish(200, result, bool(result.get("replayed", False)))
 
@@ -6644,6 +6904,41 @@ Resources:
       RestApiId: !Ref GuestCrudApi
       ParentId: !Ref MailResource
       PathPart: dismiss-claimed
+
+  PlayersResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ParentId: !GetAtt GuestCrudApi.RootResourceId
+      PathPart: players
+
+  PublicPlayerResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ParentId: !Ref PlayersResource
+      PathPart: '{playerId}'
+
+  PublicProfileResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ParentId: !Ref PublicPlayerResource
+      PathPart: public-profile
+
+  PublicProfileGetMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ResourceId: !Ref PublicProfileResource
+      HttpMethod: GET
+      AuthorizationType: AWS_IAM
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub
+          - arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${FunctionArn}/invocations
+          - FunctionArn: !GetAtt GuestCrudFunction.Arn
 
   BossSeasonResource:
     Type: AWS::ApiGateway::Resource
@@ -6890,6 +7185,48 @@ Resources:
           - arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${FunctionArn}/invocations
           - FunctionArn: !GetAtt GuestCrudFunction.Arn
 
+  PlayerProgressionResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ParentId: !GetAtt GuestCrudApi.RootResourceId
+      PathPart: player-progression
+
+  PlayerProgressionGetMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ResourceId: !Ref PlayerProgressionResource
+      HttpMethod: GET
+      AuthorizationType: AWS_IAM
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub
+          - arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${FunctionArn}/invocations
+          - FunctionArn: !GetAtt GuestCrudFunction.Arn
+
+  BattleRunsResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ParentId: !GetAtt GuestCrudApi.RootResourceId
+      PathPart: battle-runs
+
+  BattleRunsPostMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ResourceId: !Ref BattleRunsResource
+      HttpMethod: POST
+      AuthorizationType: AWS_IAM
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub
+          - arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${FunctionArn}/invocations
+          - FunctionArn: !GetAtt GuestCrudFunction.Arn
+
   GuestCrudApiPermission:
     Type: AWS::Lambda::Permission
     Properties:
@@ -6903,11 +7240,14 @@ Resources:
     DependsOn:
       - BootstrapGetMethod
       - ProfileGetMethod
+      - PublicProfileGetMethod
       - ProfilePutMethod
       - LegacyProfileMigrationPostMethod
       - EconomyGetMethod
       - CommandsPostMethod
       - SaveAllPostMethod
+      - PlayerProgressionGetMethod
+      - BattleRunsPostMethod
       - DailyLoginClaimPostMethod
       - DailyQuestClaimCountPostMethod
       - MailGetMethod
@@ -6921,13 +7261,13 @@ Resources:
       RestApiId: !Ref GuestCrudApi
       StageName: !Ref EnvironmentName
       StageDescription:
-        Description: ProjectS guest profile, economy, full snapshot, daily login, mailbox, and boss ranking environment v16.
+        Description: ProjectS guest profile, economy, full snapshot, daily login, mailbox, and boss ranking environment v17.
         MethodSettings:
           - HttpMethod: '*'
             ResourcePath: '/*'
             ThrottlingBurstLimit: 10
             ThrottlingRateLimit: 5
-      Description: ProjectS guest profile, economy, full snapshot, daily login, mailbox, and boss ranking deployment v16.
+      Description: ProjectS guest profile, economy, full snapshot, daily login, mailbox, and boss ranking deployment v17.
 
 Outputs:
   GuestCrudApiId:

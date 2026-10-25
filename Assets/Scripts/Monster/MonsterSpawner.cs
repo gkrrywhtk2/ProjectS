@@ -72,6 +72,7 @@ public class MonsterSpawner : MonoBehaviour
 
         Transform parent = monsterRoot != null ? monsterRoot : transform;
         GameObject spawnedMonster = GetOrCreateMonsterInstance(parent);
+        spawnedMonster.GetComponent<MonsterColliderOverride>()?.RestoreDefaults();
         spawnedMonster.name = monsterPrefab.name;
         Transform spawnedTransform = spawnedMonster.transform;
         spawnedTransform.SetParent(parent, false);
@@ -80,6 +81,7 @@ public class MonsterSpawner : MonoBehaviour
         ApplyMonsterData(spawnedMonster, runtimeStats);
         spawnedMonster.SetActive(true);
         ArmDamageVisibilityGate(spawnedMonster);
+        BattleWaveProgress.RecordSpawn(spawnedMonster);
         return spawnedMonster;
     }
 

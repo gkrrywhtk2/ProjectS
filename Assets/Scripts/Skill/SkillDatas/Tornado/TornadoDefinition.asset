@@ -37,6 +37,8 @@ MonoBehaviour:
     tableKey: Skill_9
     key: skill.tornado.detail.description
     arguments: []
+  requiredPlayerLevel: 3
+  released: 1
   levelRequirements: []
   statDisplays:
   - statType: 1

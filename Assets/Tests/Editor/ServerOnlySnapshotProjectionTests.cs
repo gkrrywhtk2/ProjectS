@@ -167,9 +167,9 @@ public sealed class ServerOnlySnapshotProjectionTests
         boxProgressManager.SetDataStore(boxStore);
 
         ProjectSBackendSettings settings = CreateScriptableObject<ProjectSBackendSettings>();
-        SetPrivateField(settings, "region", "ap-northeast-2");
-        SetPrivateField(settings, "identityPoolId", "ap-northeast-2:00000000-0000-0000-0000-000000000000");
-        SetPrivateField(settings, "apiEndpoint", "https://example.invalid");
+        SetPrivateField(settings, "developmentRegion", "ap-northeast-2");
+        SetPrivateField(settings, "developmentIdentityPoolId", "ap-northeast-2:00000000-0000-0000-0000-000000000000");
+        SetPrivateField(settings, "developmentApiEndpoint", "https://example.invalid/dev");
 
         RemoteEconomyCoordinator coordinator = CreateComponent<RemoteEconomyCoordinator>();
         SetPrivateField(coordinator, "settings", settings);
@@ -257,6 +257,10 @@ public sealed class ServerOnlySnapshotProjectionTests
 
         RemoteEconomySnapshotResponse snapshot = new()
         {
+            contentVersion = "server-only-test-content-v1",
+            heroContentVersion = "server-only-test-hero-content-v1",
+            skillContentVersion = "server-only-test-skill-content-v1",
+            stageContentVersion = "server-only-test-stage-content-v1",
             boxContentVersion = "server-only-test-box-content-v1",
             profileState = state,
             wallet = new RemoteWalletState

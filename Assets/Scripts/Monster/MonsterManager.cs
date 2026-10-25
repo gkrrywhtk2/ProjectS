@@ -31,6 +31,7 @@ public class MonsterManager : MonoBehaviour
     private float activeBossTimeLimitSeconds;
     private float activeBossRemainingSeconds;
     private GameObject fixedScoreBossObject;
+    private BossRunSession bossRunSession;
 
     public StageSpawnProfile CurrentSpawnProfile => currentSpawnProfile;
     public int CurrentStartedWave => currentStartedWave;
@@ -70,7 +71,7 @@ public class MonsterManager : MonoBehaviour
 
     public GameObject SpawnMonster(MonsterData monsterData, Transform spawnPoint)
     {
-        if (monsterData == null || monsterSpawner == null)
+        if (monsterData == null || monsterSpawner == null || GetActiveSeasonBossSession() != null)
         {
             return null;
         }
@@ -83,6 +84,7 @@ public class MonsterManager : MonoBehaviour
     {
         ClearFixedScoreBoss();
         currentSpawnProfile = profile;
+        BattleWaveProgress.Reset(profile);
         currentProfileElapsedSeconds = 0f;
         currentStartedWave = 0;
         currentProfileClearHandled = false;
@@ -257,7 +259,8 @@ public class MonsterManager : MonoBehaviour
 
     private int SpawnDueTimedEntries(StageSpawnProfile spawnProfile, float elapsedSeconds)
     {
-        if (spawnProfile?.TimedSpawns == null || triggeredTimedSpawnEntries == null
+        if (GetActiveSeasonBossSession() != null
+            || spawnProfile?.TimedSpawns == null || triggeredTimedSpawnEntries == null
             || elapsedSeconds >= spawnProfile.TargetDurationSeconds)
             return 0;
 
@@ -282,7 +285,8 @@ public class MonsterManager : MonoBehaviour
 
     private void SpawnTimedEntry(StageSpawnProfile spawnProfile, StageTimedSpawnEntry entry)
     {
-        if (!entry.HasSpawns || entry.MonsterGroups == null || monsterSpawner == null)
+        if (GetActiveSeasonBossSession() != null || entry == null
+            || !entry.HasSpawns || entry.MonsterGroups == null || monsterSpawner == null)
             return;
 
         foreach (StageMonsterSpawnGroup group in entry.MonsterGroups)
@@ -320,6 +324,7 @@ public class MonsterManager : MonoBehaviour
 
         lastWaveTableSpawnKey = spawnKey;
         SpawnWaveTableSegment(spawnProfile, waveIndex, segmentIndex, segmentCount);
+        if (segmentIndex == segmentCount - 1) BattleWaveProgress.CompleteSpawningWave(waveIndex + 1);
     }
 
     private void SpawnWaveTableSegment(
@@ -367,7 +372,8 @@ public class MonsterManager : MonoBehaviour
         StageMonsterSpawnGroup spawnGroup,
         int waveIndex)
     {
-        if (monsterSpawner == null || spawnGroup?.MonsterData == null)
+        if (monsterSpawner == null || spawnGroup?.MonsterData == null
+            || GetActiveSeasonBossSession() != null)
         {
             return;
         }
@@ -449,7 +455,8 @@ public class MonsterManager : MonoBehaviour
         IStageMonsterSpawnEvent spawnEvent,
         int waveIndex)
     {
-        if (monsterSpawner == null || spawnEvent.MonsterData == null)
+        if (monsterSpawner == null || spawnEvent?.MonsterData == null
+            || GetActiveSeasonBossSession() != null)
         {
             return null;
         }
@@ -561,7 +568,10 @@ public class MonsterManager : MonoBehaviour
 
         activeBossTimeLimitSeconds = Mathf.Max(0.01f, timeLimitSeconds);
         activeBossRemainingSeconds = activeBossTimeLimitSeconds;
-        inGameTopSlider?.ShowBossTimer(activeBossTimeLimitSeconds);
+        if (inGameTopSlider != null)
+        {
+            inGameTopSlider.ShowBossTimer(activeBossTimeLimitSeconds);
+        }
 
         if (bossTimeLimitCoroutine != null)
         {
@@ -582,7 +592,10 @@ public class MonsterManager : MonoBehaviour
             }
 
             activeBossRemainingSeconds = Mathf.Max(0f, activeBossRemainingSeconds - Time.deltaTime);
-            inGameTopSlider?.UpdateBossTimer(activeBossRemainingSeconds, activeBossTimeLimitSeconds);
+            if (inGameTopSlider != null)
+            {
+                inGameTopSlider.UpdateBossTimer(activeBossRemainingSeconds, activeBossTimeLimitSeconds);
+            }
 
             if (activeBossRemainingSeconds <= 0f)
             {
@@ -643,15 +656,34 @@ public class MonsterManager : MonoBehaviour
         activeBossTimerMonsterCount = 0;
         activeBossTimeLimitSeconds = 0f;
         activeBossRemainingSeconds = 0f;
-        inGameTopSlider?.HideBossTimer();
+        // Scene teardown can destroy the HUD before this manager.
+        if (inGameTopSlider != null)
+        {
+            inGameTopSlider.HideBossTimer();
+        }
     }
 
     private bool HasUsableSpawnProfile()
     {
         return currentSpawnProfile != null
             && (currentSpawnProfile.PlayMode == StagePlayMode.TimedSurvival
-                ? currentSpawnProfile.HasTimedSpawns
+                ? currentSpawnProfile.HasTimedSpawns || GetActiveSeasonBossSession() != null
                 : currentSpawnProfile.HasWaveTableSpawns || HasUsableStageWaveEvents());
+    }
+
+    private BossRunSession GetActiveSeasonBossSession()
+    {
+        if (currentSpawnProfile == null)
+            return null;
+
+        if (bossRunSession == null)
+            bossRunSession = FindFirstObjectByType<BossRunSession>(FindObjectsInactive.Include);
+
+        return bossRunSession != null && bossRunSession.Phase == BossRunPhase.Running
+            && bossRunSession.Content != null
+            && bossRunSession.Content.CombatProfile == currentSpawnProfile
+            ? bossRunSession
+            : null;
     }
 
     private bool ShouldClearCurrentProfile(StageSpawnProfile spawnProfile)
@@ -679,6 +711,7 @@ public class MonsterManager : MonoBehaviour
         }
 
         currentStartedWave = waveNumber;
+        BattleWaveProgress.BeginWave(waveNumber);
         NotifyWaveProgressChanged();
         TriggerStageWaveEvents(spawnProfile, currentStartedWave);
     }
@@ -765,7 +798,7 @@ public class MonsterManager : MonoBehaviour
 
     void FinalizeCurrentProfileClear(StageSpawnProfile spawnProfile, bool serverConfirmed)
     {
-        if (!serverConfirmed)
+        if (!serverConfirmed && !PlayerProgressionClient.UsesServerProgression)
         {
             RecordStageClearProgress(spawnProfile);
         }
@@ -872,7 +905,8 @@ public class MonsterManager : MonoBehaviour
 
     static bool UsesRemoteStageCompletion(StageSpawnProfile spawnProfile)
     {
-        return RemoteEconomyCoordinator.IsStageProgressEnabledForCurrentBuild
+        return !PlayerProgressionClient.UsesServerProgression
+            && RemoteEconomyCoordinator.IsStageProgressEnabledForCurrentBuild
             && spawnProfile != null
             && spawnProfile.RecordStageClearProgress;
     }
@@ -925,8 +959,14 @@ public class MonsterManager : MonoBehaviour
 
     private void EnsureGameTimeManager()
     {
-        if (gameTimeManager == null)
-            gameTimeManager = FindFirstObjectByType<GameTimeManager>(FindObjectsInactive.Include);
+        // Completion and the HUD must observe the same clock. Hidden legacy
+        // timer objects may exist in the scene without ever advancing.
+        EnsureInGameTopSlider();
+        GameTimeManager hudClock = inGameTopSlider != null ? inGameTopSlider.GameClock : null;
+        if (hudClock != null)
+            gameTimeManager = hudClock;
+        else if (gameTimeManager == null)
+            gameTimeManager = FindFirstObjectByType<GameTimeManager>();
     }
 
     private void SpawnFixedScoreBossIfNeeded()
@@ -935,11 +975,9 @@ public class MonsterManager : MonoBehaviour
             || !currentSpawnProfile.LocalOnlyResult || monsterSpawner == null)
             return;
 
-        BossRunSession session = FindFirstObjectByType<BossRunSession>(FindObjectsInactive.Include);
+        BossRunSession session = GetActiveSeasonBossSession();
         BossContentConfig content = session != null ? session.Content : null;
-        if (session == null || session.Phase != BossRunPhase.Running
-            || content == null || content.CombatProfile != currentSpawnProfile
-            || content.BossData == null)
+        if (content == null || content.BossData == null)
             return;
 
         Vector3 position = monsterSpawner.GetViewportWorldPosition(0.5f, content.BossViewportY);
@@ -957,6 +995,9 @@ public class MonsterManager : MonoBehaviour
         bossObject.transform.localScale = Vector3.Scale(
             content.BossData.MonsterScale,
             Vector3.one * content.BossScaleMultiplier);
+        if (content.OverrideCollider && !MonsterColliderOverride.TryApply(
+            bossObject, content.ColliderSize, content.ColliderOffset))
+            Debug.LogWarning("[MonsterManager] Season boss Capsule Collider 2D is missing.", bossObject);
         bossHealth.SetFixedBoss(true);
         bossHealth.SetDamageable(true);
         MonsterMovement movement = bossObject.GetComponentInChildren<MonsterMovement>(true);

@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine;
@@ -77,6 +78,15 @@ public sealed class BackendStartupGate : MonoBehaviour
             if (settings == null || !settings.IsConfigured)
             {
                 throw new InvalidOperationException("The backend startup settings are incomplete.");
+            }
+
+            // The live API rejects client-authored full snapshots. Until the
+            // remaining gameplay writes move to server-owned commands, do not
+            // admit a release client that cannot save its progress safely.
+            if (string.Equals(settings.Environment, "live", StringComparison.Ordinal))
+            {
+                throw new InvalidOperationException(
+                    "Live gameplay requires server-authoritative economy commands.");
             }
 
             bootstrapService ??= new RemoteGuestBootstrapService(settings);
@@ -232,7 +242,9 @@ public sealed class BackendStartupGate : MonoBehaviour
 
         GUIStyle titleStyle = CreateLabelStyle(34, FontStyle.Bold, Color.white);
         GUIStyle bodyStyle = CreateLabelStyle(21, FontStyle.Normal, new Color(0.83f, 0.88f, 0.95f));
+        bool snapshotRecoveryFailed = IsSnapshotRecoveryFailure(lastFailure);
         string title = serviceBlocked ? ServiceBlockedTitle()
+            : snapshotRecoveryFailed ? "저장 데이터 확인이 필요합니다"
             : BackendSession.State == BackendSessionState.Ready ? "게임을 준비하는 중입니다"
             : "게임 서버에 연결하는 중입니다";
         GUI.Label(
@@ -251,6 +263,8 @@ public sealed class BackendStartupGate : MonoBehaviour
 
         string failureMessage = serviceBlocked
             ? ServiceBlockedMessage()
+            : snapshotRecoveryFailed
+                ? "저장 데이터 동기화에 실패했습니다.\n앱을 삭제하지 말고 고객 지원에 문의해주세요."
             : "서버에 연결할 수 없습니다.\n인터넷 연결을 확인한 뒤 다시 시도해주세요.";
         GUI.Label(
             new Rect(panelRect.x + 24f, panelRect.y + 118f, panelRect.width - 48f, 70f),
@@ -282,6 +296,13 @@ public sealed class BackendStartupGate : MonoBehaviour
                 RetryHandshake();
             }
         }
+    }
+
+    static bool IsSnapshotRecoveryFailure(Exception failure)
+    {
+        return failure is InvalidDataException
+            || failure is RemotePlayerApiException api
+                && string.Equals(api.ErrorCode, "STATE_REVISION_CONFLICT", StringComparison.Ordinal);
     }
 
     static bool IsServiceBlockedState(BackendSessionState sessionState)

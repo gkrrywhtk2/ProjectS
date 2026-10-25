@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Globalization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Localization.Settings;
@@ -14,10 +15,18 @@ public class InGameTopSlider : MonoBehaviour
 
     [SerializeField] private HeroInGameLevel heroInGameLevel;
     [SerializeField] private GameTimeManager gameTimeManager;
+    [Header("Season Boss Score")]
+    [SerializeField] private GameObject bossScoreRoot;
+    [SerializeField] private TMP_Text bossScoreText;
 
-    [Header("Local Boss Combat HUD")]
-    [SerializeField] private Sprite bossHudBackgroundSprite;
-    [SerializeField] private Sprite bossHudBorderSprite;
+    public GameTimeManager GameClock
+    {
+        get
+        {
+            CacheGameClock();
+            return gameTimeManager;
+        }
+    }
 
     [Header("Boss Timer Presentation")]
     [SerializeField] private Image bossTimeFillImage;
@@ -35,9 +44,10 @@ public class InGameTopSlider : MonoBehaviour
     private StageScript currentStage;
     private StageSpawnProfile currentStageProfile;
     private BossRunSession bossRunSession;
-    private RectTransform bossHudRoot;
-    private TMP_Text bossDamageValue;
-    private TMP_Text bossTimeValue;
+    private BossRankingClient bossRankingClient;
+    private bool seasonBossHudActive;
+    private BossRunPhase lastDisplayedBossPhase;
+    private string lastDisplayedSeasonId;
     private long lastDisplayedBossScore = -1;
     private int lastDisplayedSecond = -1;
     private bool bossTimerActive;
@@ -82,6 +92,8 @@ public class InGameTopSlider : MonoBehaviour
     {
         UnsubscribeHeroLevel();
         LocalizationSettings.SelectedLocaleChanged -= HandleLocaleChanged;
+        if (bossScoreRoot != null)
+            bossScoreRoot.SetActive(false);
     }
 
     private void OnValidate()
@@ -101,8 +113,11 @@ public class InGameTopSlider : MonoBehaviour
     {
         currentStage = stage;
         currentStageProfile = stageProfile;
-        bossRunSession = stageProfile != null && stageProfile.LocalOnlyResult
+        bossRunSession = stageProfile != null
             ? FindFirstObjectByType<BossRunSession>(FindObjectsInactive.Include)
+            : null;
+        bossRankingClient = bossRunSession != null
+            ? FindFirstObjectByType<BossRankingClient>(FindObjectsInactive.Include)
             : null;
         lastDisplayedBossScore = -1;
         lastDisplayedSecond = -1;
@@ -114,17 +129,38 @@ public class InGameTopSlider : MonoBehaviour
 
     private void RefreshBossScoreIfNeeded()
     {
-        if (currentStageProfile == null || !currentStageProfile.LocalOnlyResult
-            || bossRunSession == null || bossDamageValue == null
-            || lastDisplayedBossScore == bossRunSession.CurrentScore)
+        BossRunPhase phase = bossRunSession != null ? bossRunSession.Phase : BossRunPhase.Idle;
+        string seasonId = bossRunSession != null ? bossRunSession.SeasonId : null;
+        if (seasonBossHudActive != IsSeasonBossStage || lastDisplayedBossPhase != phase
+            || lastDisplayedSeasonId != seasonId)
+        {
+            lastDisplayedBossPhase = phase;
+            lastDisplayedSeasonId = seasonId;
+            ConfigureBossHud();
+            RefreshStageName();
+        }
+
+        if (!seasonBossHudActive || bossScoreText == null
+            || lastDisplayedBossScore == DisplayedBossScore)
             return;
 
-        lastDisplayedBossScore = bossRunSession.CurrentScore;
-        RefreshStageName();
+        RefreshBossScore();
     }
+
+    private bool IsSeasonBossStage => currentStageProfile != null && bossRunSession != null
+        && bossRunSession.Content != null && bossRunSession.Content.CombatProfile == currentStageProfile
+        && (bossRunSession.Phase == BossRunPhase.Preview || bossRunSession.Phase == BossRunPhase.Preparing
+            || bossRunSession.Phase == BossRunPhase.Running || bossRunSession.Phase == BossRunPhase.Finished);
+
+    private long DisplayedBossScore => bossRunSession.Phase == BossRunPhase.Preview
+        || bossRunSession.Phase == BossRunPhase.Preparing
+        ? 0 : bossRunSession.CurrentScore;
 
     public void ShowBossTimer(float durationSeconds)
     {
+        if (IsSeasonBossStage)
+            return;
+
         bossTimerDurationSeconds = Mathf.Max(0.01f, durationSeconds);
         bossTimerRemainingSeconds = bossTimerDurationSeconds;
         bossTimerIntroElapsedSeconds = 0f;
@@ -136,6 +172,9 @@ public class InGameTopSlider : MonoBehaviour
 
     public void UpdateBossTimer(float remainingSeconds, float durationSeconds)
     {
+        if (IsSeasonBossStage)
+            return;
+
         bossTimerDurationSeconds = Mathf.Max(0.01f, durationSeconds);
         bossTimerRemainingSeconds = Mathf.Clamp(remainingSeconds, 0f, bossTimerDurationSeconds);
         bossTimerActive = true;
@@ -192,19 +231,14 @@ public class InGameTopSlider : MonoBehaviour
             return;
         }
 
-        if (currentStageProfile != null && currentStageProfile.LocalOnlyResult)
-        {
-            if (bossDamageValue != null)
-                bossDamageValue.text = $"{bossRunSession?.CurrentScore ?? 0:N0}";
-            return;
-        }
-
         if (stage_Name == null)
         {
             return;
         }
 
-        stage_Name.text = GetStageNameText();
+        stage_Name.text = IsSeasonBossStage ? GetSeasonBossTitle() : GetStageNameText();
+        if (IsSeasonBossStage)
+            RefreshBossScore();
     }
 
     private string GetStageNameText()
@@ -284,7 +318,7 @@ public class InGameTopSlider : MonoBehaviour
 
         CacheReferences();
 
-        int totalSeconds = gameTimeManager != null ? gameTimeManager.ElapsedTotalSeconds : 0;
+        int totalSeconds = GetDisplayedTimerSeconds();
         if (totalSeconds == lastDisplayedSecond)
         {
             return;
@@ -301,7 +335,7 @@ public class InGameTopSlider : MonoBehaviour
             return;
         }
 
-        int totalSeconds = gameTimeManager != null ? gameTimeManager.ElapsedTotalSeconds : 0;
+        int totalSeconds = GetDisplayedTimerSeconds();
         if (!force && totalSeconds == lastDisplayedSecond)
         {
             return;
@@ -309,126 +343,93 @@ public class InGameTopSlider : MonoBehaviour
 
         lastDisplayedSecond = totalSeconds;
 
-        if (currentStageProfile != null && currentStageProfile.LocalOnlyResult)
-        {
-            float remaining = Mathf.Max(0f, currentStageProfile.TargetDurationSeconds
-                - (gameTimeManager != null ? gameTimeManager.ElapsedSeconds : 0f));
-            if (bossTimeValue != null)
-            {
-                bossTimeValue.text = GameTimeManager.FormatTime(Mathf.CeilToInt(remaining));
-                bossTimeValue.color = GetBossTimerPresentationColor(
-                    remaining / Mathf.Max(1f, currentStageProfile.TargetDurationSeconds));
-            }
-            return;
-        }
-
         if (game_Timer != null)
             game_Timer.text = GameTimeManager.FormatTime(totalSeconds);
     }
 
+    private int GetDisplayedTimerSeconds()
+    {
+        if (!IsSeasonBossStage)
+            return gameTimeManager != null ? gameTimeManager.ElapsedTotalSeconds : 0;
+
+        float elapsed = gameTimeManager != null ? Mathf.Max(0f, gameTimeManager.ElapsedSeconds) : 0f;
+        return Mathf.CeilToInt(Mathf.Max(0f, bossRunSession.Content.DurationSeconds - elapsed));
+    }
+
     private void ConfigureBossHud()
     {
-        bool isLocalBoss = currentStageProfile != null && currentStageProfile.LocalOnlyResult;
-        if (isLocalBoss)
-            EnsureBossHud();
+        seasonBossHudActive = IsSeasonBossStage;
+        FindBossScoreRow();
 
-        bool showBossHud = isLocalBoss && bossHudRoot != null;
-        if (bossHudRoot != null)
-            bossHudRoot.gameObject.SetActive(showBossHud);
+        if (bossScoreRoot != null)
+            bossScoreRoot.SetActive(seasonBossHudActive);
+        else if (bossScoreText != null)
+            bossScoreText.gameObject.SetActive(seasonBossHudActive);
+        Transform legacyScore = transform.Find("SeasonBossScoreRow");
+        if (bossScoreRoot != null && legacyScore != null && legacyScore.gameObject != bossScoreRoot)
+            legacyScore.gameObject.SetActive(false);
         if (stage_Name != null)
-            stage_Name.gameObject.SetActive(!showBossHud);
+            stage_Name.gameObject.SetActive(true);
         if (game_Timer != null)
-            game_Timer.gameObject.SetActive(!showBossHud && !bossTimerActive);
+            game_Timer.gameObject.SetActive(!bossTimerActive);
     }
 
-    private void EnsureBossHud()
+    private void FindBossScoreRow()
     {
-        if (bossHudRoot != null || stage_Name == null || game_Timer == null)
+        if (bossScoreRoot == null && transform.parent != null)
+            bossScoreRoot = transform.parent.Find("BossScore")?.gameObject;
+        if (bossScoreRoot != null)
+        {
+            if (bossScoreText == null || !bossScoreText.transform.IsChildOf(bossScoreRoot.transform))
+                bossScoreText = bossScoreRoot.GetComponentInChildren<TMP_Text>(true);
+            return;
+        }
+        if (bossScoreText != null)
             return;
 
-        GameObject root = new("BossCombatHUD", typeof(RectTransform));
-        bossHudRoot = root.GetComponent<RectTransform>();
-        bossHudRoot.SetParent(transform, false);
-        bossHudRoot.anchorMin = new Vector2(0.08f, 1f);
-        bossHudRoot.anchorMax = new Vector2(0.92f, 1f);
-        bossHudRoot.pivot = new Vector2(0.5f, 0f);
-        bossHudRoot.anchoredPosition = new Vector2(0f, 12f);
-        bossHudRoot.sizeDelta = new Vector2(0f, 104f);
-        bossHudRoot.SetAsLastSibling();
-
-        RectTransform damagePanel = CreateBossHudPanel("DamagePanel", 0f, 0.64f, 0f, -10f);
-        RectTransform timePanel = CreateBossHudPanel("TimePanel", 0.64f, 1f, 10f, 0f);
-        CreateBossHudText(stage_Name, damagePanel, "DamageLabel", "BOSS DAMAGE", 30f, false, true);
-        bossDamageValue = CreateBossHudText(stage_Name, damagePanel,
-            "DamageValue", "0", 52f, true, false);
-        CreateBossHudText(stage_Name, timePanel, "TimeLabel", "TIME LEFT", 30f, false, true);
-        bossTimeValue = CreateBossHudText(game_Timer, timePanel,
-            "TimeValue", "05:00", 52f, true, false);
+        Transform existing = transform.Find("SeasonBossScoreRow");
+        if (existing != null)
+            bossScoreText = existing.GetComponent<TMP_Text>();
     }
 
-    private RectTransform CreateBossHudPanel(
-        string objectName, float anchorLeft, float anchorRight, float insetLeft, float insetRight)
+    private void RefreshBossScore()
     {
-        GameObject panel = new(objectName, typeof(RectTransform), typeof(Image));
-        RectTransform rect = panel.GetComponent<RectTransform>();
-        rect.SetParent(bossHudRoot, false);
-        rect.anchorMin = new Vector2(anchorLeft, 0f);
-        rect.anchorMax = new Vector2(anchorRight, 1f);
-        rect.offsetMin = new Vector2(insetLeft, 0f);
-        rect.offsetMax = new Vector2(insetRight, 0f);
+        if (bossScoreText == null || !IsSeasonBossStage)
+            return;
 
-        Image background = panel.GetComponent<Image>();
-        background.sprite = bossHudBackgroundSprite;
-        background.type = bossHudBackgroundSprite != null ? Image.Type.Sliced : Image.Type.Simple;
-        background.color = new Color(0.18f, 0.12f, 0.29f, 0.94f);
-        background.raycastTarget = false;
-
-        if (bossHudBorderSprite != null)
-        {
-            GameObject border = new("Border", typeof(RectTransform), typeof(Image));
-            RectTransform borderRect = border.GetComponent<RectTransform>();
-            borderRect.SetParent(rect, false);
-            borderRect.anchorMin = Vector2.zero;
-            borderRect.anchorMax = Vector2.one;
-            borderRect.offsetMin = Vector2.zero;
-            borderRect.offsetMax = Vector2.zero;
-            Image borderImage = border.GetComponent<Image>();
-            borderImage.sprite = bossHudBorderSprite;
-            borderImage.type = Image.Type.Sliced;
-            borderImage.color = new Color(1f, 0.74f, 0.31f, 0.95f);
-            borderImage.raycastTarget = false;
-        }
-
-        return rect;
+        lastDisplayedBossScore = DisplayedBossScore;
+        string formattedScore = lastDisplayedBossScore.ToString("N0", CultureInfo.InvariantCulture);
+        bossScoreText.text = bossScoreRoot != null ? formattedScore
+            : LocalizationSettings.StringDatabase.GetLocalizedString("Stage", "boss.hud.score", new object[] { formattedScore });
     }
 
-    private static TMP_Text CreateBossHudText(
-        TMP_Text template, RectTransform parent, string objectName, string value,
-        float fontSize, bool isValue, bool useGold)
+    private string GetSeasonBossTitle()
     {
-        TMP_Text label = Instantiate(template, parent, false);
-        label.gameObject.name = objectName;
-        label.gameObject.SetActive(true);
-        label.text = value;
-        label.alignment = TextAlignmentOptions.Center;
-        label.fontSize = fontSize;
-        label.enableAutoSizing = isValue;
-        label.fontSizeMin = isValue ? 32f : fontSize;
-        label.fontSizeMax = fontSize;
-        label.textWrappingMode = TextWrappingModes.NoWrap;
-        label.overflowMode = TextOverflowModes.Truncate;
-        label.color = useGold
-            ? new Color(1f, 0.81f, 0.44f, 1f)
-            : Color.white;
-        label.raycastTarget = false;
+        string seasonId = bossRunSession.Phase == BossRunPhase.Preview || bossRunSession.Phase == BossRunPhase.Preparing
+            ? bossRunSession.SeasonId : bossRunSession.RunSeasonId ?? bossRunSession.SeasonId;
+        BossSeasonResponse season = bossRankingClient != null ? bossRankingClient.CurrentSeason : null;
+        int number = 0;
+        if (season != null && season.seasonId == seasonId && season.sequence > 0)
+            number = season.sequence;
+        else if (!TryGetSeasonNumber(seasonId, out number))
+            TryGetSeasonNumber(bossRunSession.Content.SeasonLabel, out number);
+        string formattedNumber = number > 0 ? number.ToString("00", CultureInfo.InvariantCulture) : "--";
+        return LocalizationSettings.StringDatabase.GetLocalizedString("Stage", "boss.hud.title",
+            new object[] { formattedNumber });
+    }
 
-        RectTransform rect = label.rectTransform;
-        rect.anchorMin = isValue ? new Vector2(0f, 0f) : new Vector2(0f, 1f);
-        rect.anchorMax = isValue ? new Vector2(1f, 0f) : new Vector2(1f, 1f);
-        rect.pivot = isValue ? new Vector2(0.5f, 0f) : new Vector2(0.5f, 1f);
-        rect.anchoredPosition = isValue ? new Vector2(0f, 8f) : new Vector2(0f, -7f);
-        rect.sizeDelta = isValue ? new Vector2(-24f, 56f) : new Vector2(-24f, 36f);
-        return label;
+    private static bool TryGetSeasonNumber(string value, out int number)
+    {
+        number = 0;
+        if (string.IsNullOrWhiteSpace(value))
+            return false;
+
+        value = value.TrimEnd();
+        int start = value.Length;
+        while (start > 0 && value[start - 1] >= '0' && value[start - 1] <= '9')
+            start--;
+        return start < value.Length && int.TryParse(value.Substring(start), NumberStyles.None,
+            CultureInfo.InvariantCulture, out number) && number > 0;
     }
 
     private void HandleHeroPresentationChanged()
@@ -666,9 +667,14 @@ public class InGameTopSlider : MonoBehaviour
             SubscribeHeroLevel();
         }
 
+        CacheGameClock();
+    }
+
+    private void CacheGameClock()
+    {
         if (gameTimeManager == null)
-        {
+            gameTimeManager = GetComponent<GameTimeManager>();
+        if (gameTimeManager == null)
             gameTimeManager = FindFirstObjectByType<GameTimeManager>();
-        }
     }
 }

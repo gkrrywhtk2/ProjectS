@@ -61,6 +61,7 @@ public sealed class RemoteGuestBootstrapService : IDisposable
 {
     readonly IRemotePlayerDataStore remotePlayerDataStore;
     readonly IRemoteEconomyDataStore remoteEconomyDataStore;
+    readonly RemoteSnapshotSaveOutbox snapshotSaveOutbox;
     readonly IDisposable ownedPlayerDataStore;
     readonly IDisposable ownedEconomyDataStore;
 
@@ -77,12 +78,14 @@ public sealed class RemoteGuestBootstrapService : IDisposable
 
     public RemoteGuestBootstrapService(
         IRemotePlayerDataStore remotePlayerDataStore,
-        IRemoteEconomyDataStore remoteEconomyDataStore)
+        IRemoteEconomyDataStore remoteEconomyDataStore,
+        RemoteSnapshotSaveOutbox snapshotSaveOutbox = null)
     {
         this.remotePlayerDataStore = remotePlayerDataStore
             ?? throw new ArgumentNullException(nameof(remotePlayerDataStore));
         this.remoteEconomyDataStore = remoteEconomyDataStore
             ?? throw new ArgumentNullException(nameof(remoteEconomyDataStore));
+        this.snapshotSaveOutbox = snapshotSaveOutbox ?? new RemoteSnapshotSaveOutbox();
         ownedPlayerDataStore = remotePlayerDataStore as IDisposable;
         ownedEconomyDataStore = ReferenceEquals(remotePlayerDataStore, remoteEconomyDataStore)
             ? null
@@ -119,6 +122,32 @@ public sealed class RemoteGuestBootstrapService : IDisposable
             throw new InvalidOperationException(validation.FailureReason);
         }
 
+        string playerId = remoteBootstrap.state?.playerId;
+        if (snapshotSaveOutbox.LoadAll(playerId).Count > 0)
+        {
+            if (remoteEconomyDataStore is not IRemotePlayerSnapshotDataStore snapshotStore)
+                throw new InvalidOperationException("A pending snapshot cannot be replayed by the bootstrap store.");
+
+            RemoteSnapshotSaveService snapshotSaveService = new(snapshotStore, snapshotSaveOutbox);
+            try
+            {
+                RemotePlayerSnapshotSaveResponse recovered = await snapshotSaveService.RecoverPendingAsync(
+                    playerId, cancellationToken);
+                economySnapshot = recovered.snapshot;
+            }
+            catch (RemoteSnapshotProgressionConflictException conflict)
+            {
+                // The obsolete upload was rejected, so resume from the fresh
+                // progression snapshot without ever re-uploading local gold.
+                economySnapshot = conflict.Snapshot;
+                remoteBootstrap.state = economySnapshot.profileState;
+            }
+            validation = RemoteBootstrapServerStateValidator.Validate(remoteBootstrap, economySnapshot);
+            if (!validation.IsReady)
+                throw new InvalidOperationException(validation.FailureReason);
+        }
+
+        remoteBootstrap.economySnapshot = economySnapshot;
         return new RemoteGuestBootstrapResult(remoteBootstrap, economySnapshot, validation);
     }
 

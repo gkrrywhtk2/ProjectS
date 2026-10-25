@@ -37,6 +37,8 @@ MonoBehaviour:
     tableKey: Skill_10
     key: skill.enhancement_circle.detail.description
     arguments: []
+  requiredPlayerLevel: 10
+  released: 1
   levelRequirements: []
   statDisplays:
   - statType: 13

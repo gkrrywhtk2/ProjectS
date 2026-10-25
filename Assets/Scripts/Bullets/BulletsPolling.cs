@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -530,665 +531,188 @@ public class BulletsPolling : MonoBehaviour
         }
     }
 
-    Queue<Shuriken> GetOrCreateShurikenPool(GameObject prefab, int initialPoolSize)
+    Queue<Shuriken> GetOrCreateShurikenPool(GameObject prefab, int initialPoolSize) =>
+        GetOrCreatePool(prefab, initialPoolSize, availableShurikens, shurikenPoolRoots,
+            static (item, owner, source) => item.ConfigureRuntimePool(owner, source), nameof(Shuriken));
+
+    Shuriken CreateShurikenInstance(GameObject prefab) =>
+        CreateInstance<Shuriken>(prefab, shurikenPoolRoots[prefab],
+            static (item, owner, source) => item.ConfigureRuntimePool(owner, source), nameof(Shuriken));
+
+    bool IsValidShurikenPrefab(GameObject prefab) => IsValidPrefab(prefab, nameof(Shuriken));
+
+    Queue<DiscoBall> GetOrCreateDiscoBallPool(GameObject prefab, int initialPoolSize) =>
+        GetOrCreatePool(prefab, initialPoolSize, availableDiscoBalls, discoBallPoolRoots,
+            static (item, owner, source) => item.ConfigureRuntimePool(owner, source), nameof(DiscoBall));
+
+    DiscoBall CreateDiscoBallInstance(GameObject prefab) =>
+        CreateInstance<DiscoBall>(prefab, discoBallPoolRoots[prefab],
+            static (item, owner, source) => item.ConfigureRuntimePool(owner, source), nameof(DiscoBall));
+
+    bool IsValidDiscoBallPrefab(GameObject prefab) => IsValidPrefab(prefab, nameof(DiscoBall));
+
+    Queue<FireBall> GetOrCreateFireBallPool(GameObject prefab, int initialPoolSize) =>
+        GetOrCreatePool(prefab, initialPoolSize, availableFireBalls, fireBallPoolRoots,
+            static (item, owner, source) => item.ConfigureRuntimePool(owner, source), nameof(FireBall));
+
+    FireBall CreateFireBallInstance(GameObject prefab) =>
+        CreateInstance<FireBall>(prefab, fireBallPoolRoots[prefab],
+            static (item, owner, source) => item.ConfigureRuntimePool(owner, source), nameof(FireBall));
+
+    bool IsValidFireBallPrefab(GameObject prefab) => IsValidPrefab(prefab, nameof(FireBall));
+
+    Queue<FireBall_Explosion> GetOrCreateFireBallExplosionPool(GameObject prefab, int initialPoolSize) =>
+        GetOrCreatePool(prefab, initialPoolSize, availableFireBallExplosions, fireBallExplosionPoolRoots,
+            static (item, owner, source) => item.ConfigureRuntimePool(owner, source), nameof(FireBall_Explosion), "ExplosionPool");
+
+    FireBall_Explosion CreateFireBallExplosionInstance(GameObject prefab) =>
+        CreateInstance<FireBall_Explosion>(prefab, fireBallExplosionPoolRoots[prefab],
+            static (item, owner, source) => item.ConfigureRuntimePool(owner, source), nameof(FireBall_Explosion));
+
+    bool IsValidFireBallExplosionPrefab(GameObject prefab) => IsValidPrefab(prefab, "FireBall explosion");
+
+    Queue<CorruptionBall> GetOrCreateCorruptionBallPool(GameObject prefab, int initialPoolSize) =>
+        GetOrCreatePool(prefab, initialPoolSize, availableCorruptionBalls, corruptionBallPoolRoots,
+            static (item, owner, source) => item.ConfigureRuntimePool(owner, source), nameof(CorruptionBall));
+
+    CorruptionBall CreateCorruptionBallInstance(GameObject prefab) =>
+        CreateInstance<CorruptionBall>(prefab, corruptionBallPoolRoots[prefab],
+            static (item, owner, source) => item.ConfigureRuntimePool(owner, source), nameof(CorruptionBall));
+
+    bool IsValidCorruptionBallPrefab(GameObject prefab) => IsValidPrefab(prefab, nameof(CorruptionBall));
+
+    Queue<BallLightning> GetOrCreateBallLightningPool(GameObject prefab, int initialPoolSize) =>
+        GetOrCreatePool(prefab, initialPoolSize, availableBallLightnings, ballLightningPoolRoots,
+            static (item, owner, source) => item.ConfigureRuntimePool(owner, source), nameof(BallLightning));
+
+    BallLightning CreateBallLightningInstance(GameObject prefab) =>
+        CreateInstance<BallLightning>(prefab, ballLightningPoolRoots[prefab],
+            static (item, owner, source) => item.ConfigureRuntimePool(owner, source), nameof(BallLightning));
+
+    bool IsValidBallLightningPrefab(GameObject prefab) => IsValidPrefab(prefab, nameof(BallLightning));
+
+    Queue<WaterCannon> GetOrCreateWaterCannonPool(GameObject prefab, int initialPoolSize) =>
+        GetOrCreatePool(prefab, initialPoolSize, availableWaterCannons, waterCannonPoolRoots,
+            static (item, owner, source) => item.ConfigureRuntimePool(owner, source), nameof(WaterCannon));
+
+    WaterCannon CreateWaterCannonInstance(GameObject prefab) =>
+        CreateInstance<WaterCannon>(prefab, waterCannonPoolRoots[prefab],
+            static (item, owner, source) => item.ConfigureRuntimePool(owner, source), nameof(WaterCannon));
+
+    bool IsValidWaterCannonPrefab(GameObject prefab) => IsValidPrefab(prefab, nameof(WaterCannon));
+
+    Queue<FlameBurst> GetOrCreateFlameBurstPool(GameObject prefab, int initialPoolSize) =>
+        GetOrCreatePool(prefab, initialPoolSize, availableFlameBursts, flameBurstPoolRoots,
+            static (item, owner, source) => item.ConfigureRuntimePool(owner, source), nameof(FlameBurst));
+
+    FlameBurst CreateFlameBurstInstance(GameObject prefab) =>
+        CreateInstance<FlameBurst>(prefab, flameBurstPoolRoots[prefab],
+            static (item, owner, source) => item.ConfigureRuntimePool(owner, source), nameof(FlameBurst));
+
+    bool IsValidFlameBurstPrefab(GameObject prefab) => IsValidPrefab(prefab, nameof(FlameBurst));
+
+    Queue<Barrel_Roll> GetOrCreateBarrelRollPool(GameObject prefab, int initialPoolSize) =>
+        GetOrCreatePool(prefab, initialPoolSize, availableBarrelRolls, barrelRollPoolRoots,
+            static (item, owner, source) => item.ConfigureRuntimePool(owner, source), nameof(Barrel_Roll));
+
+    Barrel_Roll CreateBarrelRollInstance(GameObject prefab) =>
+        CreateInstance<Barrel_Roll>(prefab, barrelRollPoolRoots[prefab],
+            static (item, owner, source) => item.ConfigureRuntimePool(owner, source), nameof(Barrel_Roll));
+
+    bool IsValidBarrelRollPrefab(GameObject prefab) => IsValidPrefab(prefab, "Barrel Roll");
+
+    Queue<Barrel_Roll_Explosion> GetOrCreateBarrelRollExplosionPool(GameObject prefab, int initialPoolSize) =>
+        GetOrCreatePool(prefab, initialPoolSize, availableBarrelRollExplosions, barrelRollExplosionPoolRoots,
+            static (item, owner, source) => item.ConfigureRuntimePool(owner, source), nameof(Barrel_Roll_Explosion), "ExplosionPool");
+
+    Barrel_Roll_Explosion CreateBarrelRollExplosionInstance(GameObject prefab) =>
+        CreateInstance<Barrel_Roll_Explosion>(prefab, barrelRollExplosionPoolRoots[prefab],
+            static (item, owner, source) => item.ConfigureRuntimePool(owner, source), nameof(Barrel_Roll_Explosion));
+
+    bool IsValidBarrelRollExplosionPrefab(GameObject prefab) => IsValidPrefab(prefab, "Barrel Roll explosion");
+
+    Queue<Tornado> GetOrCreateTornadoPool(GameObject prefab, int initialPoolSize) =>
+        GetOrCreatePool(prefab, initialPoolSize, availableTornados, tornadoPoolRoots,
+            static (item, owner, source) => item.ConfigureRuntimePool(owner, source), nameof(Tornado));
+
+    Tornado CreateTornadoInstance(GameObject prefab) =>
+        CreateInstance<Tornado>(prefab, tornadoPoolRoots[prefab],
+            static (item, owner, source) => item.ConfigureRuntimePool(owner, source), nameof(Tornado));
+
+    bool IsValidTornadoPrefab(GameObject prefab) => IsValidPrefab(prefab, nameof(Tornado));
+
+    Queue<GuideBullet> GetOrCreateGuideBulletPool(GameObject prefab, int initialPoolSize) =>
+        GetOrCreatePool(prefab, initialPoolSize, availableGuideBullets, guideBulletPoolRoots,
+            null, nameof(GuideBullet));
+
+    GuideBullet CreateGuideBulletInstance(GameObject prefab) =>
+        CreateInstance<GuideBullet>(prefab, guideBulletPoolRoots[prefab],
+            null, nameof(GuideBullet));
+
+    bool IsValidGuideBulletPrefab(GameObject prefab) => IsValidPrefab(prefab, nameof(GuideBullet));
+
+    Queue<T> GetOrCreatePool<T>(
+        GameObject prefab,
+        int initialPoolSize,
+        Dictionary<GameObject, Queue<T>> available,
+        Dictionary<GameObject, Transform> roots,
+        Action<T, BulletsPolling, GameObject> configure,
+        string projectileName,
+        string poolSuffix = "RuntimePool") where T : Component
     {
-        if (availableShurikens.TryGetValue(prefab, out Queue<Shuriken> existingPool))
+        if (available.TryGetValue(prefab, out Queue<T> existingPool))
         {
             return existingPool;
         }
 
-        Queue<Shuriken> newPool = new();
-        availableShurikens.Add(prefab, newPool);
-        shurikenPoolRoots.Add(prefab, CreateShurikenPoolRoot(prefab));
+        Queue<T> pool = new();
+        available.Add(prefab, pool);
+        Transform root = CreatePoolRoot(prefab, poolSuffix);
+        roots.Add(prefab, root);
 
-        int clampedInitialPoolSize = Mathf.Max(0, initialPoolSize);
-        for (int index = 0; index < clampedInitialPoolSize; index++)
+        for (int index = 0; index < Mathf.Max(0, initialPoolSize); index++)
         {
-            Shuriken bullet = CreateShurikenInstance(prefab);
-            if (bullet == null)
+            T projectile = CreateInstance(prefab, root, configure, projectileName);
+            if (projectile == null)
             {
                 break;
             }
 
-            bullet.BulletObject.SetActive(false);
-            newPool.Enqueue(bullet);
+            pool.Enqueue(projectile);
         }
 
-        return newPool;
+        return pool;
     }
 
-    Transform CreateShurikenPoolRoot(GameObject prefab)
+    T CreateInstance<T>(
+        GameObject prefab,
+        Transform root,
+        Action<T, BulletsPolling, GameObject> configure,
+        string projectileName) where T : Component
     {
-        GameObject rootObject = new($"{prefab.name}_RuntimePool");
-        rootObject.transform.SetParent(transform, false);
-        return rootObject.transform;
-    }
-
-    Shuriken CreateShurikenInstance(GameObject prefab)
-    {
-        GameObject bulletObject = Instantiate(prefab, shurikenPoolRoots[prefab]);
-        Shuriken bullet = bulletObject.GetComponent<Shuriken>();
-        if (bullet == null)
+        GameObject instance = Instantiate(prefab, root);
+        T projectile = instance.GetComponent<T>();
+        if (projectile == null)
         {
-            Debug.LogError($"[BulletsPolling] Prefab {prefab.name} is missing a Shuriken component.");
-            Destroy(bulletObject);
+            Debug.LogError($"[BulletsPolling] Prefab {prefab.name} is missing a {projectileName} component.");
+            Destroy(instance);
             return null;
         }
 
-        bullet.ConfigureRuntimePool(this, prefab);
-        bullet.BulletObject.SetActive(false);
-        return bullet;
+        configure?.Invoke(projectile, this, prefab);
+        instance.SetActive(false);
+        return projectile;
     }
 
-    bool IsValidShurikenPrefab(GameObject prefab)
+    static bool IsValidPrefab(GameObject prefab, string projectileName)
     {
-        if (prefab == null)
+        if (prefab != null)
         {
-            Debug.LogError("[BulletsPolling] Shuriken prefab is missing.");
-            return false;
+            return true;
         }
 
-        return true;
-    }
-
-    Queue<DiscoBall> GetOrCreateDiscoBallPool(GameObject prefab, int initialPoolSize)
-    {
-        if (availableDiscoBalls.TryGetValue(prefab, out Queue<DiscoBall> existingPool))
-        {
-            return existingPool;
-        }
-
-        Queue<DiscoBall> newPool = new();
-        availableDiscoBalls.Add(prefab, newPool);
-        discoBallPoolRoots.Add(prefab, CreateDiscoBallPoolRoot(prefab));
-
-        int clampedInitialPoolSize = Mathf.Max(0, initialPoolSize);
-        for (int index = 0; index < clampedInitialPoolSize; index++)
-        {
-            DiscoBall discoBall = CreateDiscoBallInstance(prefab);
-            if (discoBall == null)
-            {
-                break;
-            }
-
-            discoBall.BulletObject.SetActive(false);
-            newPool.Enqueue(discoBall);
-        }
-
-        return newPool;
-    }
-
-    Transform CreateDiscoBallPoolRoot(GameObject prefab)
-    {
-        GameObject rootObject = new($"{prefab.name}_RuntimePool");
-        rootObject.transform.SetParent(transform, false);
-        return rootObject.transform;
-    }
-
-    DiscoBall CreateDiscoBallInstance(GameObject prefab)
-    {
-        GameObject bulletObject = Instantiate(prefab, discoBallPoolRoots[prefab]);
-        DiscoBall discoBall = bulletObject.GetComponent<DiscoBall>();
-        if (discoBall == null)
-        {
-            Debug.LogError($"[BulletsPolling] Prefab {prefab.name} is missing a DiscoBall component.");
-            Destroy(bulletObject);
-            return null;
-        }
-
-        discoBall.ConfigureRuntimePool(this, prefab);
-        discoBall.BulletObject.SetActive(false);
-        return discoBall;
-    }
-
-    bool IsValidDiscoBallPrefab(GameObject prefab)
-    {
-        if (prefab == null)
-        {
-            Debug.LogError("[BulletsPolling] DiscoBall prefab is missing.");
-            return false;
-        }
-
-        return true;
-    }
-
-    Queue<FireBall> GetOrCreateFireBallPool(GameObject prefab, int initialPoolSize)
-    {
-        if (availableFireBalls.TryGetValue(prefab, out Queue<FireBall> existingPool))
-        {
-            return existingPool;
-        }
-
-        Queue<FireBall> newPool = new();
-        availableFireBalls.Add(prefab, newPool);
-        fireBallPoolRoots.Add(prefab, CreatePoolRoot(prefab, "RuntimePool"));
-
-        int clampedInitialPoolSize = Mathf.Max(0, initialPoolSize);
-        for (int index = 0; index < clampedInitialPoolSize; index++)
-        {
-            FireBall fireBall = CreateFireBallInstance(prefab);
-            if (fireBall == null)
-            {
-                break;
-            }
-
-            fireBall.BulletObject.SetActive(false);
-            newPool.Enqueue(fireBall);
-        }
-
-        return newPool;
-    }
-
-    FireBall CreateFireBallInstance(GameObject prefab)
-    {
-        GameObject fireBallObject = Instantiate(prefab, fireBallPoolRoots[prefab]);
-        FireBall fireBall = fireBallObject.GetComponent<FireBall>();
-        if (fireBall == null)
-        {
-            Debug.LogError($"[BulletsPolling] Prefab {prefab.name} is missing a FireBall component.");
-            Destroy(fireBallObject);
-            return null;
-        }
-
-        fireBall.ConfigureRuntimePool(this, prefab);
-        fireBall.BulletObject.SetActive(false);
-        return fireBall;
-    }
-
-    bool IsValidFireBallPrefab(GameObject prefab)
-    {
-        if (prefab == null)
-        {
-            Debug.LogError("[BulletsPolling] FireBall prefab is missing.");
-            return false;
-        }
-
-        return true;
-    }
-
-    Queue<FireBall_Explosion> GetOrCreateFireBallExplosionPool(GameObject prefab, int initialPoolSize)
-    {
-        if (availableFireBallExplosions.TryGetValue(prefab, out Queue<FireBall_Explosion> existingPool))
-        {
-            return existingPool;
-        }
-
-        Queue<FireBall_Explosion> newPool = new();
-        availableFireBallExplosions.Add(prefab, newPool);
-        fireBallExplosionPoolRoots.Add(prefab, CreatePoolRoot(prefab, "ExplosionPool"));
-
-        int clampedInitialPoolSize = Mathf.Max(0, initialPoolSize);
-        for (int index = 0; index < clampedInitialPoolSize; index++)
-        {
-            FireBall_Explosion explosion = CreateFireBallExplosionInstance(prefab);
-            if (explosion == null)
-            {
-                break;
-            }
-
-            explosion.ExplosionObject.SetActive(false);
-            newPool.Enqueue(explosion);
-        }
-
-        return newPool;
-    }
-
-    FireBall_Explosion CreateFireBallExplosionInstance(GameObject prefab)
-    {
-        GameObject explosionObject = Instantiate(prefab, fireBallExplosionPoolRoots[prefab]);
-        FireBall_Explosion explosion = explosionObject.GetComponent<FireBall_Explosion>();
-        if (explosion == null)
-        {
-            Debug.LogError($"[BulletsPolling] Prefab {prefab.name} is missing a FireBall_Explosion component.");
-            Destroy(explosionObject);
-            return null;
-        }
-
-        explosion.ConfigureRuntimePool(this, prefab);
-        explosion.ExplosionObject.SetActive(false);
-        return explosion;
-    }
-
-    bool IsValidFireBallExplosionPrefab(GameObject prefab)
-    {
-        if (prefab == null)
-        {
-            Debug.LogError("[BulletsPolling] FireBall explosion prefab is missing.");
-            return false;
-        }
-
-        return true;
-    }
-
-    Queue<CorruptionBall> GetOrCreateCorruptionBallPool(GameObject prefab, int initialPoolSize)
-    {
-        if (availableCorruptionBalls.TryGetValue(prefab, out Queue<CorruptionBall> existingPool))
-        {
-            return existingPool;
-        }
-
-        Queue<CorruptionBall> newPool = new();
-        availableCorruptionBalls.Add(prefab, newPool);
-        corruptionBallPoolRoots.Add(prefab, CreatePoolRoot(prefab, "RuntimePool"));
-
-        int clampedInitialPoolSize = Mathf.Max(0, initialPoolSize);
-        for (int index = 0; index < clampedInitialPoolSize; index++)
-        {
-            CorruptionBall corruptionBall = CreateCorruptionBallInstance(prefab);
-            if (corruptionBall == null)
-            {
-                break;
-            }
-
-            corruptionBall.BallObject.SetActive(false);
-            newPool.Enqueue(corruptionBall);
-        }
-
-        return newPool;
-    }
-
-    CorruptionBall CreateCorruptionBallInstance(GameObject prefab)
-    {
-        GameObject corruptionBallObject = Instantiate(prefab, corruptionBallPoolRoots[prefab]);
-        CorruptionBall corruptionBall = corruptionBallObject.GetComponent<CorruptionBall>();
-        if (corruptionBall == null)
-        {
-            Debug.LogError($"[BulletsPolling] Prefab {prefab.name} is missing a CorruptionBall component.");
-            Destroy(corruptionBallObject);
-            return null;
-        }
-
-        corruptionBall.ConfigureRuntimePool(this, prefab);
-        corruptionBall.BallObject.SetActive(false);
-        return corruptionBall;
-    }
-
-    bool IsValidCorruptionBallPrefab(GameObject prefab)
-    {
-        if (prefab == null)
-        {
-            Debug.LogError("[BulletsPolling] CorruptionBall prefab is missing.");
-            return false;
-        }
-
-        return true;
-    }
-
-    Queue<BallLightning> GetOrCreateBallLightningPool(GameObject prefab, int initialPoolSize)
-    {
-        if (availableBallLightnings.TryGetValue(prefab, out Queue<BallLightning> existingPool))
-        {
-            return existingPool;
-        }
-
-        Queue<BallLightning> newPool = new();
-        availableBallLightnings.Add(prefab, newPool);
-        ballLightningPoolRoots.Add(prefab, CreatePoolRoot(prefab, "RuntimePool"));
-
-        int clampedInitialPoolSize = Mathf.Max(0, initialPoolSize);
-        for (int index = 0; index < clampedInitialPoolSize; index++)
-        {
-            BallLightning ballLightning = CreateBallLightningInstance(prefab);
-            if (ballLightning == null)
-            {
-                break;
-            }
-
-            ballLightning.BallObject.SetActive(false);
-            newPool.Enqueue(ballLightning);
-        }
-
-        return newPool;
-    }
-
-    BallLightning CreateBallLightningInstance(GameObject prefab)
-    {
-        GameObject ballLightningObject = Instantiate(prefab, ballLightningPoolRoots[prefab]);
-        BallLightning ballLightning = ballLightningObject.GetComponent<BallLightning>();
-        if (ballLightning == null)
-        {
-            Debug.LogError($"[BulletsPolling] Prefab {prefab.name} is missing a BallLightning component.");
-            Destroy(ballLightningObject);
-            return null;
-        }
-
-        ballLightning.ConfigureRuntimePool(this, prefab);
-        ballLightning.BallObject.SetActive(false);
-        return ballLightning;
-    }
-
-    bool IsValidBallLightningPrefab(GameObject prefab)
-    {
-        if (prefab == null)
-        {
-            Debug.LogError("[BulletsPolling] BallLightning prefab is missing.");
-            return false;
-        }
-
-        return true;
-    }
-
-    Queue<WaterCannon> GetOrCreateWaterCannonPool(GameObject prefab, int initialPoolSize)
-    {
-        if (availableWaterCannons.TryGetValue(prefab, out Queue<WaterCannon> existingPool))
-        {
-            return existingPool;
-        }
-
-        Queue<WaterCannon> newPool = new();
-        availableWaterCannons.Add(prefab, newPool);
-        waterCannonPoolRoots.Add(prefab, CreatePoolRoot(prefab, "RuntimePool"));
-
-        int clampedInitialPoolSize = Mathf.Max(0, initialPoolSize);
-        for (int index = 0; index < clampedInitialPoolSize; index++)
-        {
-            WaterCannon waterCannon = CreateWaterCannonInstance(prefab);
-            if (waterCannon == null)
-            {
-                break;
-            }
-
-            waterCannon.CannonObject.SetActive(false);
-            newPool.Enqueue(waterCannon);
-        }
-
-        return newPool;
-    }
-
-    WaterCannon CreateWaterCannonInstance(GameObject prefab)
-    {
-        GameObject waterCannonObject = Instantiate(prefab, waterCannonPoolRoots[prefab]);
-        WaterCannon waterCannon = waterCannonObject.GetComponent<WaterCannon>();
-        if (waterCannon == null)
-        {
-            Debug.LogError($"[BulletsPolling] Prefab {prefab.name} is missing a WaterCannon component.");
-            Destroy(waterCannonObject);
-            return null;
-        }
-
-        waterCannon.ConfigureRuntimePool(this, prefab);
-        waterCannon.CannonObject.SetActive(false);
-        return waterCannon;
-    }
-
-    bool IsValidWaterCannonPrefab(GameObject prefab)
-    {
-        if (prefab == null)
-        {
-            Debug.LogError("[BulletsPolling] WaterCannon prefab is missing.");
-            return false;
-        }
-
-        return true;
-    }
-
-    Queue<FlameBurst> GetOrCreateFlameBurstPool(GameObject prefab, int initialPoolSize)
-    {
-        if (availableFlameBursts.TryGetValue(prefab, out Queue<FlameBurst> existingPool))
-        {
-            return existingPool;
-        }
-
-        Queue<FlameBurst> newPool = new();
-        availableFlameBursts.Add(prefab, newPool);
-        flameBurstPoolRoots.Add(prefab, CreatePoolRoot(prefab, "RuntimePool"));
-
-        int clampedInitialPoolSize = Mathf.Max(0, initialPoolSize);
-        for (int index = 0; index < clampedInitialPoolSize; index++)
-        {
-            FlameBurst flameBurst = CreateFlameBurstInstance(prefab);
-            if (flameBurst == null)
-            {
-                break;
-            }
-
-            flameBurst.BurstObject.SetActive(false);
-            newPool.Enqueue(flameBurst);
-        }
-
-        return newPool;
-    }
-
-    FlameBurst CreateFlameBurstInstance(GameObject prefab)
-    {
-        GameObject flameBurstObject = Instantiate(prefab, flameBurstPoolRoots[prefab]);
-        FlameBurst flameBurst = flameBurstObject.GetComponent<FlameBurst>();
-        if (flameBurst == null)
-        {
-            Debug.LogError($"[BulletsPolling] Prefab {prefab.name} is missing a FlameBurst component.");
-            Destroy(flameBurstObject);
-            return null;
-        }
-
-        flameBurst.ConfigureRuntimePool(this, prefab);
-        flameBurst.BurstObject.SetActive(false);
-        return flameBurst;
-    }
-
-    bool IsValidFlameBurstPrefab(GameObject prefab)
-    {
-        if (prefab == null)
-        {
-            Debug.LogError("[BulletsPolling] FlameBurst prefab is missing.");
-            return false;
-        }
-
-        return true;
-    }
-
-    Queue<Barrel_Roll> GetOrCreateBarrelRollPool(GameObject prefab, int initialPoolSize)
-    {
-        if (availableBarrelRolls.TryGetValue(prefab, out Queue<Barrel_Roll> existingPool))
-        {
-            return existingPool;
-        }
-
-        Queue<Barrel_Roll> newPool = new();
-        availableBarrelRolls.Add(prefab, newPool);
-        barrelRollPoolRoots.Add(prefab, CreatePoolRoot(prefab, "RuntimePool"));
-
-        int clampedInitialPoolSize = Mathf.Max(0, initialPoolSize);
-        for (int index = 0; index < clampedInitialPoolSize; index++)
-        {
-            Barrel_Roll barrelRoll = CreateBarrelRollInstance(prefab);
-            if (barrelRoll == null)
-            {
-                break;
-            }
-
-            barrelRoll.BarrelObject.SetActive(false);
-            newPool.Enqueue(barrelRoll);
-        }
-
-        return newPool;
-    }
-
-    Barrel_Roll CreateBarrelRollInstance(GameObject prefab)
-    {
-        GameObject barrelRollObject = Instantiate(prefab, barrelRollPoolRoots[prefab]);
-        Barrel_Roll barrelRoll = barrelRollObject.GetComponent<Barrel_Roll>();
-        if (barrelRoll == null)
-        {
-            Debug.LogError($"[BulletsPolling] Prefab {prefab.name} is missing a Barrel_Roll component.");
-            Destroy(barrelRollObject);
-            return null;
-        }
-
-        barrelRoll.ConfigureRuntimePool(this, prefab);
-        barrelRoll.BarrelObject.SetActive(false);
-        return barrelRoll;
-    }
-
-    bool IsValidBarrelRollPrefab(GameObject prefab)
-    {
-        if (prefab == null)
-        {
-            Debug.LogError("[BulletsPolling] Barrel Roll prefab is missing.");
-            return false;
-        }
-
-        return true;
-    }
-
-    Queue<Barrel_Roll_Explosion> GetOrCreateBarrelRollExplosionPool(GameObject prefab, int initialPoolSize)
-    {
-        if (availableBarrelRollExplosions.TryGetValue(prefab, out Queue<Barrel_Roll_Explosion> existingPool))
-        {
-            return existingPool;
-        }
-
-        Queue<Barrel_Roll_Explosion> newPool = new();
-        availableBarrelRollExplosions.Add(prefab, newPool);
-        barrelRollExplosionPoolRoots.Add(prefab, CreatePoolRoot(prefab, "ExplosionPool"));
-
-        int clampedInitialPoolSize = Mathf.Max(0, initialPoolSize);
-        for (int index = 0; index < clampedInitialPoolSize; index++)
-        {
-            Barrel_Roll_Explosion explosion = CreateBarrelRollExplosionInstance(prefab);
-            if (explosion == null)
-            {
-                break;
-            }
-
-            explosion.ExplosionObject.SetActive(false);
-            newPool.Enqueue(explosion);
-        }
-
-        return newPool;
-    }
-
-    Barrel_Roll_Explosion CreateBarrelRollExplosionInstance(GameObject prefab)
-    {
-        GameObject explosionObject = Instantiate(prefab, barrelRollExplosionPoolRoots[prefab]);
-        Barrel_Roll_Explosion explosion = explosionObject.GetComponent<Barrel_Roll_Explosion>();
-        if (explosion == null)
-        {
-            Debug.LogError($"[BulletsPolling] Prefab {prefab.name} is missing a Barrel_Roll_Explosion component.");
-            Destroy(explosionObject);
-            return null;
-        }
-
-        explosion.ConfigureRuntimePool(this, prefab);
-        explosion.ExplosionObject.SetActive(false);
-        return explosion;
-    }
-
-    bool IsValidBarrelRollExplosionPrefab(GameObject prefab)
-    {
-        if (prefab == null)
-        {
-            Debug.LogError("[BulletsPolling] Barrel Roll explosion prefab is missing.");
-            return false;
-        }
-
-        return true;
-    }
-
-    Queue<Tornado> GetOrCreateTornadoPool(GameObject prefab, int initialPoolSize)
-    {
-        if (availableTornados.TryGetValue(prefab, out Queue<Tornado> existingPool))
-        {
-            return existingPool;
-        }
-
-        Queue<Tornado> newPool = new();
-        availableTornados.Add(prefab, newPool);
-        tornadoPoolRoots.Add(prefab, CreatePoolRoot(prefab, "RuntimePool"));
-
-        int clampedInitialPoolSize = Mathf.Max(0, initialPoolSize);
-        for (int index = 0; index < clampedInitialPoolSize; index++)
-        {
-            Tornado tornado = CreateTornadoInstance(prefab);
-            if (tornado == null)
-            {
-                break;
-            }
-
-            tornado.BulletObject.SetActive(false);
-            newPool.Enqueue(tornado);
-        }
-
-        return newPool;
-    }
-
-    Tornado CreateTornadoInstance(GameObject prefab)
-    {
-        GameObject tornadoObject = Instantiate(prefab, tornadoPoolRoots[prefab]);
-        Tornado tornado = tornadoObject.GetComponent<Tornado>();
-        if (tornado == null)
-        {
-            Debug.LogError($"[BulletsPolling] Prefab {prefab.name} is missing a Tornado component.");
-            Destroy(tornadoObject);
-            return null;
-        }
-
-        tornado.ConfigureRuntimePool(this, prefab);
-        tornado.BulletObject.SetActive(false);
-        return tornado;
-    }
-
-    bool IsValidTornadoPrefab(GameObject prefab)
-    {
-        if (prefab == null)
-        {
-            Debug.LogError("[BulletsPolling] Tornado prefab is missing.");
-            return false;
-        }
-
-        return true;
-    }
-
-    Queue<GuideBullet> GetOrCreateGuideBulletPool(GameObject prefab, int initialPoolSize)
-    {
-        if (availableGuideBullets.TryGetValue(prefab, out Queue<GuideBullet> existingPool))
-        {
-            return existingPool;
-        }
-
-        Queue<GuideBullet> newPool = new();
-        availableGuideBullets.Add(prefab, newPool);
-        guideBulletPoolRoots.Add(prefab, CreatePoolRoot(prefab, "RuntimePool"));
-
-        int clampedInitialPoolSize = Mathf.Max(0, initialPoolSize);
-        for (int index = 0; index < clampedInitialPoolSize; index++)
-        {
-            GuideBullet guideBullet = CreateGuideBulletInstance(prefab);
-            if (guideBullet == null)
-            {
-                break;
-            }
-
-            guideBullet.BulletObject.SetActive(false);
-            newPool.Enqueue(guideBullet);
-        }
-
-        return newPool;
-    }
-
-    GuideBullet CreateGuideBulletInstance(GameObject prefab)
-    {
-        GameObject guideBulletObject = Instantiate(prefab, guideBulletPoolRoots[prefab]);
-        GuideBullet guideBullet = guideBulletObject.GetComponent<GuideBullet>();
-        if (guideBullet == null)
-        {
-            Debug.LogError($"[BulletsPolling] Prefab {prefab.name} is missing a GuideBullet component.");
-            Destroy(guideBulletObject);
-            return null;
-        }
-
-        guideBullet.BulletObject.SetActive(false);
-        return guideBullet;
-    }
-
-    bool IsValidGuideBulletPrefab(GameObject prefab)
-    {
-        if (prefab == null)
-        {
-            Debug.LogError("[BulletsPolling] GuideBullet prefab is missing.");
-            return false;
-        }
-
-        return true;
+        Debug.LogError($"[BulletsPolling] {projectileName} prefab is missing.");
+        return false;
     }
 
     Transform CreatePoolRoot(GameObject prefab, string suffix)

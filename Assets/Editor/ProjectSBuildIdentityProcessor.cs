@@ -52,6 +52,7 @@ public sealed class ProjectSBuildIdentityProcessor : IPreprocessBuildWithReport
             throw new BuildFailedException(
                 "Live backend builds must be release builds. Development builds are restricted to dev.");
         }
+        EnsureServerAuthoritativeEconomyReady(deploymentEnvironment);
         if (!settings.IsEnvironmentConfigured(deploymentEnvironment))
         {
             throw new BuildFailedException(
@@ -170,5 +171,15 @@ public sealed class ProjectSBuildIdentityProcessor : IPreprocessBuildWithReport
         }
 
         return normalized;
+    }
+
+    public static void EnsureServerAuthoritativeEconomyReady(string deploymentEnvironment)
+    {
+        // /save-all still accepts client-authored currency and rewards in dev.
+        // A live build cannot safely save progress until gameplay uses the
+        // server-owned command contracts. Fail before mutating build identity.
+        if (string.Equals(deploymentEnvironment, "live", StringComparison.Ordinal))
+            throw new BuildFailedException(
+                "Live build blocked: migrate gameplay writes from /save-all to server-authoritative commands.");
     }
 }

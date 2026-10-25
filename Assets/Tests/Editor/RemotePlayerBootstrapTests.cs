@@ -1,6 +1,7 @@
 #if UNITY_INCLUDE_TESTS
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -161,6 +162,126 @@ public sealed class RemotePlayerBootstrapTests
         Assert.That(store.BootstrapLoadCount, Is.EqualTo(1));
         Assert.That(store.EconomyLoadCount, Is.Zero);
         Assert.That(result.ServerStateValidation.IsReady, Is.True);
+    }
+
+    [Test]
+    public void Handshake_ReplaysPendingSnapshotBeforeReturningGameplayState()
+    {
+        string directory = Path.Combine(Path.GetTempPath(), "project-s-bootstrap-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            RemotePlayerBootstrapResponse bootstrap = CreateBootstrap(
+                displayName: "Player", created: false, version: 2,
+                storageMode: RemotePlayerState.ServerOnlyStorageMode,
+                profileMigrationVersion: RemoteUserProfileProjection.LegacyMigrationVersion);
+            RemoteEconomySnapshotResponse before = CreateCompleteEconomySnapshot(bootstrap.state);
+            before.snapshotVersion = 3;
+            RemoteEconomySnapshotResponse after = CreateCompleteEconomySnapshot(bootstrap.state);
+            after.snapshotVersion = 4;
+            after.wallet.gold = 75;
+            RemoteSnapshotSaveOutbox outbox = new(directory);
+            outbox.Enqueue(bootstrap.state.playerId, new RemotePlayerSnapshotSaveRequest
+            {
+                requestId = "pending-bootstrap-save",
+                trigger = RemotePlayerSnapshotSaveTrigger.ItemPurchased.ToString(),
+                expectedSnapshotVersion = 3,
+                snapshot = before
+            });
+            BootstrapStore store = new(bootstrap, before)
+            {
+                NextSnapshotSaveResponse = new RemotePlayerSnapshotSaveResponse
+                {
+                    requestId = "pending-bootstrap-save",
+                    snapshotVersion = 4,
+                    snapshot = after
+                }
+            };
+            using RemoteGuestBootstrapService service = new(store, store, outbox);
+
+            RemoteGuestBootstrapResult result = service.HandshakeAsync().GetAwaiter().GetResult();
+
+            Assert.That(store.LastSnapshotSaveRequestId, Is.EqualTo("pending-bootstrap-save"));
+            Assert.That(result.EconomySnapshot.snapshotVersion, Is.EqualTo(4));
+            Assert.That(result.EconomySnapshot.wallet.gold, Is.EqualTo(75));
+            Assert.That(result.Bootstrap.economySnapshot, Is.SameAs(result.EconomySnapshot));
+            Assert.That(outbox.LoadAll(bootstrap.state.playerId), Is.Empty);
+        }
+        finally { if (Directory.Exists(directory)) Directory.Delete(directory, true); }
+    }
+
+    [Test]
+    public void Handshake_ConflictingPendingSnapshotRetainsFileAndBlocksEntry()
+    {
+        string directory = Path.Combine(Path.GetTempPath(), "project-s-bootstrap-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            RemotePlayerBootstrapResponse bootstrap = CreateBootstrap(
+                displayName: "Player", created: false, version: 2,
+                storageMode: RemotePlayerState.ServerOnlyStorageMode,
+                profileMigrationVersion: RemoteUserProfileProjection.LegacyMigrationVersion);
+            RemoteEconomySnapshotResponse snapshot = CreateCompleteEconomySnapshot(bootstrap.state);
+            snapshot.snapshotVersion = 3;
+            RemoteSnapshotSaveOutbox outbox = new(directory);
+            outbox.Enqueue(bootstrap.state.playerId, new RemotePlayerSnapshotSaveRequest
+            {
+                requestId = "conflicting-save",
+                trigger = RemotePlayerSnapshotSaveTrigger.StageEnded.ToString(),
+                expectedSnapshotVersion = 3,
+                snapshot = snapshot
+            });
+            BootstrapStore store = new(bootstrap, snapshot)
+            {
+                NextSnapshotSaveFailure = new RemotePlayerApiException(409, "STATE_REVISION_CONFLICT", "")
+            };
+            using RemoteGuestBootstrapService service = new(store, store, outbox);
+
+            Assert.ThrowsAsync<RemotePlayerApiException>(async () => await service.HandshakeAsync());
+            Assert.That(outbox.LoadAll(bootstrap.state.playerId), Has.Count.EqualTo(1));
+        }
+        finally { if (Directory.Exists(directory)) Directory.Delete(directory, true); }
+    }
+
+    [Test]
+    public void Handshake_ObsoleteProgressionSnapshotRestoresServerStateWithoutBlockingEntry()
+    {
+        string directory = Path.Combine(Path.GetTempPath(), "project-s-bootstrap-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var bootstrap = CreateBootstrap("Player", false, 2,
+                RemotePlayerState.ServerOnlyStorageMode, RemoteUserProfileProjection.LegacyMigrationVersion);
+            var oldSnapshot = CreateCompleteEconomySnapshot(bootstrap.state);
+            oldSnapshot.snapshotVersion = 3;
+            oldSnapshot.wallet.gold = 99999;
+            var freshState = JsonUtility.FromJson<RemotePlayerState>(JsonUtility.ToJson(bootstrap.state));
+            freshState.profile.level = 5;
+            freshState.profile.exp = 40;
+            freshState.profile.progressionVersion = 8;
+            var fresh = CreateCompleteEconomySnapshot(freshState);
+            fresh.snapshotVersion = 4;
+            fresh.wallet.gold = 75;
+            var outbox = new RemoteSnapshotSaveOutbox(directory);
+            outbox.Enqueue(bootstrap.state.playerId, new RemotePlayerSnapshotSaveRequest
+            {
+                requestId = "obsolete-progression-bootstrap", expectedSnapshotVersion = 3,
+                trigger = RemotePlayerSnapshotSaveTrigger.StageEnded.ToString(), snapshot = oldSnapshot
+            });
+            BootstrapStore store = new(bootstrap, oldSnapshot)
+            {
+                NextSnapshotSaveFailure = new RemotePlayerApiException(409, "PROGRESSION_REVISION_CONFLICT", ""),
+                NextProgressionResponse = new RemotePlayerProgressionResponse
+                {
+                    progression = new RemotePlayerProgressionState { version = 8, level = 5, exp = 40 }, snapshot = fresh
+                }
+            };
+            using var service = new RemoteGuestBootstrapService(store, store, outbox);
+            var result = service.HandshakeAsync().GetAwaiter().GetResult();
+            Assert.That(result.ServerStateValidation.IsReady, Is.True);
+            Assert.That(result.EconomySnapshot.wallet.gold, Is.EqualTo(75));
+            Assert.That(result.Bootstrap.state.profile.level, Is.EqualTo(5));
+            Assert.That(result.Bootstrap.state.profile.progressionVersion, Is.EqualTo(8));
+            Assert.That(outbox.LoadAll(bootstrap.state.playerId), Is.Empty);
+        }
+        finally { if (Directory.Exists(directory)) Directory.Delete(directory, true); }
     }
 
     [Test]
@@ -445,13 +566,24 @@ public sealed class RemotePlayerBootstrapTests
         };
     }
 
-    sealed class BootstrapStore : IRemotePlayerDataStore, IRemoteEconomyDataStore
+    sealed class BootstrapStore : IRemotePlayerDataStore, IRemoteEconomyDataStore, IRemotePlayerSnapshotDataStore,
+        IRemotePlayerProgressionDataStore
     {
         readonly RemotePlayerBootstrapResponse bootstrap;
         readonly RemoteEconomySnapshotResponse economySnapshot;
 
         public int BootstrapLoadCount { get; private set; }
         public int EconomyLoadCount { get; private set; }
+        public string LastSnapshotSaveRequestId { get; private set; }
+        public RemotePlayerSnapshotSaveResponse NextSnapshotSaveResponse { get; set; }
+        public Exception NextSnapshotSaveFailure { get; set; }
+        public RemotePlayerProgressionResponse NextProgressionResponse { get; set; }
+
+        public Task<RemotePlayerProgressionResponse> LoadPlayerProgressionAsync(CancellationToken cancellationToken = default)
+            => Task.FromResult(NextProgressionResponse);
+
+        public Task<RemotePlayerProgressionResponse> ExecuteBattleRunAsync(RemoteBattleRunRequest request,
+            CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
         public BootstrapStore(
             RemotePlayerBootstrapResponse bootstrap,
@@ -494,6 +626,17 @@ public sealed class RemotePlayerBootstrapTests
             PendingRemoteEconomyCommand command,
             int clientAttempt,
             CancellationToken cancellationToken = default) => throw new NotSupportedException();
+
+        public Task<RemotePlayerSnapshotSaveResponse> SaveAllAsync(
+            RemotePlayerSnapshotSaveRequest request,
+            CancellationToken cancellationToken = default)
+        {
+            LastSnapshotSaveRequestId = request.requestId;
+            if (NextSnapshotSaveFailure != null)
+                return Task.FromException<RemotePlayerSnapshotSaveResponse>(NextSnapshotSaveFailure);
+            return Task.FromResult(NextSnapshotSaveResponse
+                ?? throw new NotSupportedException("No snapshot replay is configured."));
+        }
     }
 }
 #endif

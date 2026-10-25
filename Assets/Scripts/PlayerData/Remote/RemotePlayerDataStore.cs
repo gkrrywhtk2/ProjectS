@@ -80,10 +80,11 @@ public sealed class RemotePlayerApiException : Exception
 /// configured full-snapshot save path for connected player sessions. Local
 /// sessions continue to use their existing domain stores.
 /// </summary>
-public sealed class RemotePlayerDataStore : IRemotePlayerDataStore,
+public sealed partial class RemotePlayerDataStore : IRemotePlayerDataStore,
     IRemoteEconomyDataStore,
     IRemotePlayerSnapshotDataStore,
     IRemoteBossRankingReader,
+    IRemotePublicProfileReader,
     IDisposable
 {
     readonly ProjectSBackendSettings settings;
@@ -141,6 +142,15 @@ public sealed class RemotePlayerDataStore : IRemotePlayerDataStore,
         CancellationToken cancellationToken = default)
     {
         return SendAsync<RemotePlayerProfileResponse>("GET", "profile", null, cancellationToken);
+    }
+
+    public Task<PlayerPublicProfileResponse> LoadPublicProfileAsync(
+        string playerId, CancellationToken cancellationToken = default)
+    {
+        if (!Guid.TryParseExact(playerId, "D", out _))
+            throw new ArgumentException("A valid player ID is required.", nameof(playerId));
+        return SendAsync<PlayerPublicProfileResponse>("GET",
+            "players/" + Uri.EscapeDataString(playerId) + "/public-profile", null, cancellationToken);
     }
 
     public Task<RemotePlayerMutationResponse> SaveProfileAsync(
@@ -253,17 +263,27 @@ public sealed class RemotePlayerDataStore : IRemotePlayerDataStore,
     public Task<BossScoreSubmitResponse> SubmitBossScoreAsync(
         string seasonId, string runId, long score, string requestId,
         CancellationToken cancellationToken = default)
+        => SubmitBossScoreAsync(seasonId, runId, score, requestId, null, cancellationToken);
+
+    public Task<BossScoreSubmitResponse> SubmitBossScoreAsync(
+        string seasonId, string runId, long score, string requestId,
+        BossRecordLoadout recordLoadout, CancellationToken cancellationToken = default)
+    {
+        object body = CreateBossScoreSubmitRequest(seasonId, runId, score, requestId, recordLoadout);
+        return SendAsync<BossScoreSubmitResponse>("POST", "boss-ranking", body, cancellationToken);
+    }
+
+    static object CreateBossScoreSubmitRequest(
+        string seasonId, string runId, long score, string requestId, BossRecordLoadout recordLoadout)
     {
         if (string.IsNullOrWhiteSpace(seasonId) || string.IsNullOrWhiteSpace(runId) || score < 0)
             throw new ArgumentException("A season, authorized run and nonnegative score are required.");
-        return SendAsync<BossScoreSubmitResponse>("POST", "boss-ranking",
-            new BossScoreSubmitRequest
-            {
-                seasonId = seasonId,
-                runId = runId,
-                requestId = NormalizeRequestId(requestId),
-                score = score
-            }, cancellationToken);
+        return recordLoadout == null
+            ? new BossScoreSubmitRequest { seasonId = seasonId, runId = runId,
+                requestId = NormalizeRequestId(requestId), score = score }
+            : new BossScoreWithLoadoutSubmitRequest { seasonId = seasonId, runId = runId,
+                requestId = NormalizeRequestId(requestId), score = score,
+                recordLoadout = BossRecordLoadout.CopyOf(recordLoadout) };
     }
 
     public Task<BossSeasonResponse> LoadBossSeasonAsync(CancellationToken cancellationToken = default)

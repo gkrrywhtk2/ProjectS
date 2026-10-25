@@ -7,7 +7,7 @@ using NUnit.Framework;
 public sealed class RemoteUserProfileProjectionTests
 {
     [Test]
-    public void Projection_ContainsOnlyTheFieldsOwnedByThisMigrationSlice()
+    public void Projection_ContainsTheRuntimeProfileWithoutTheLocalUid()
     {
         UserProfileData local = new()
         {
@@ -16,21 +16,30 @@ public sealed class RemoteUserProfileProjectionTests
             level = 42,
             exp = 987,
             highestCombatPower = 123456,
-            equippedProfileIconId = "  7  "
+            equippedProfileIconId = "  7  ",
+            languageCode = "ko",
+            countryCode = "LOCAL-UNTRUSTED",
+            unlockedProfileIconIds = new() { "0", "7" }
         };
 
         RemotePlayerProfile projection = RemoteUserProfileProjection.FromLocal(
             local,
-            new RemotePlayerProfile { tutorialComplete = true });
+            new RemotePlayerProfile { tutorialComplete = true, countryCode = "KR" });
 
         Assert.That(projection.displayName, Is.EqualTo("Internal Tester"));
         Assert.That(projection.equippedProfileIconId, Is.EqualTo("7"));
         Assert.That(projection.tutorialComplete, Is.True);
-        Assert.That(projection.GetType().GetFields(), Has.Length.EqualTo(3));
+        Assert.That(projection.languageCode, Is.EqualTo("ko"));
+        Assert.That(projection.countryCode, Is.EqualTo("KR"));
+        Assert.That(projection.level, Is.EqualTo(42));
+        Assert.That(projection.exp, Is.EqualTo(987));
+        Assert.That(projection.highestCombatPower, Is.EqualTo(123456));
+        Assert.That(projection.unlockedProfileIconIds, Is.EqualTo(new[] { "0", "7" }));
+        Assert.That(Array.Exists(projection.GetType().GetFields(), field => field.Name == "uid"), Is.False);
     }
 
     [Test]
-    public void ApplyToLocalCache_PreservesGameplayProgressAndUnlockedIcons()
+    public void ApplyToLocalCache_UsesTheServerOwnedProgressAndUnlockedIcons()
     {
         UserProfileData local = new()
         {
@@ -49,7 +58,12 @@ public sealed class RemoteUserProfileProjectionTests
             {
                 displayName = "Server Name",
                 equippedProfileIconId = "5",
-                tutorialComplete = false
+                tutorialComplete = false,
+                countryCode = "KR",
+                level = 8,
+                exp = 10,
+                highestCombatPower = 300,
+                unlockedProfileIconIds = new[] { "0", "5" }
             }
         };
 
@@ -58,10 +72,11 @@ public sealed class RemoteUserProfileProjectionTests
         Assert.That(local.uid, Is.EqualTo("server-player-id"));
         Assert.That(local.userName, Is.EqualTo("Server Name"));
         Assert.That(local.equippedProfileIconId, Is.EqualTo("5"));
-        Assert.That(local.level, Is.EqualTo(12));
-        Assert.That(local.exp, Is.EqualTo(34));
-        Assert.That(local.highestCombatPower, Is.EqualTo(5678));
-        Assert.That(local.unlockedProfileIconIds, Is.EquivalentTo(new[] { "0", "1", "5" }));
+        Assert.That(local.countryCode, Is.EqualTo("KR"));
+        Assert.That(local.level, Is.EqualTo(8));
+        Assert.That(local.exp, Is.EqualTo(10));
+        Assert.That(local.highestCombatPower, Is.EqualTo(300));
+        Assert.That(local.unlockedProfileIconIds, Is.EquivalentTo(new[] { "0", "5" }));
     }
 
     [Test]

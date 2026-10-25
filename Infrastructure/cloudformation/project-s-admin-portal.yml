@@ -335,7 +335,7 @@ Resources:
                 Resource:
                   - !Ref DevPlayerStateTableArn
                   - !Ref LivePlayerStateTableArn
-              - Sid: WritePlayerStateForDailyLoginRoute
+              - Sid: WritePlayerStateForAdministrativeAdjustments
                 Effect: Allow
                 Action:
                   - dynamodb:PutItem
@@ -360,6 +360,13 @@ Resources:
                   - !Sub ${DevUserDirectoryTableArn}/index/*
                   - !Ref LiveUserDirectoryTableArn
                   - !Sub ${LiveUserDirectoryTableArn}/index/*
+              - Sid: WriteExistingUserDirectoryProfiles
+                Effect: Allow
+                Action:
+                  - dynamodb:PutItem
+                Resource:
+                  - !Ref DevUserDirectoryTableArn
+                  - !Ref LiveUserDirectoryTableArn
               - Sid: ManageServiceControlByEnvironment
                 Effect: Allow
                 Action:

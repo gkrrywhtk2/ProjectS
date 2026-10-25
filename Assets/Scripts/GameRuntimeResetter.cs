@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 public class GameRuntimeResetter : MonoBehaviour
@@ -22,6 +23,9 @@ public class GameRuntimeResetter : MonoBehaviour
     [SerializeField] private BottomFlushMenuControl bottomFlushMenuControl;
     [SerializeField] private int lobbyTabIndex = 2;
 
+    public int RuntimeResetVersion { get; private set; }
+    public event Action RuntimeResetting;
+
     private void Awake()
     {
         CacheReferences();
@@ -30,6 +34,8 @@ public class GameRuntimeResetter : MonoBehaviour
     public void ResetForNewGame()
     {
         CacheReferences();
+        RuntimeResetVersion++;
+        RuntimeResetting?.Invoke();
         boxHealth?.ResetHealth();
         gameTimeManager?.ResetElapsedTime();
         heroInGameLevel?.ResetRuntimeState();
@@ -46,6 +52,15 @@ public class GameRuntimeResetter : MonoBehaviour
         SetObjectsActive(lobbyRoots, false);
         SetObjectsActive(playRoots, true);
         SetObjectsActive(closeOnLobbyRoots, false);
+    }
+
+    public void ResetForBossPreparation()
+    {
+        CacheReferences();
+        gameStateManager?.ReadyGame();
+        ClearRuntimeObjects();
+        ResetForNewGame();
+        ResetSkillState();
     }
 
     public void ResetToLobby()

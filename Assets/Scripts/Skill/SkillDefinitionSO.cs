@@ -129,6 +129,8 @@ public class SkillDefinitionSO : ScriptableObject
 
     [Header("Permanent Progression")]
     [SerializeField] private bool ownedOnFirstLaunch;
+    [SerializeField, Min(0)] private int requiredPlayerLevel;
+    [SerializeField] private bool released = true;
     [SerializeField] private List<SkillLevelRequirement> levelRequirements = new();
     [SerializeField] private List<SkillStatDisplayData> statDisplays = new();
     [SerializeField] private List<SkillMilestoneDefinition> milestones = new();
@@ -142,6 +144,9 @@ public class SkillDefinitionSO : ScriptableObject
     public TraitLocalizationEntry DetailDescription =>
         HasLocalizationEntry(detailDescription) ? detailDescription : acquirePresentation.Description;
     public bool OwnedOnFirstLaunch => ownedOnFirstLaunch;
+    public int RequiredPlayerLevel => requiredPlayerLevel > 0
+        ? requiredPlayerLevel : PlayerContentAccess.GetSkillRequiredLevel(skillId);
+    public bool IsReleased => released && PlayerContentAccess.IsSkillReleased(skillId);
     public IReadOnlyList<SkillLevelRequirement> LevelRequirements => levelRequirements;
     public IReadOnlyList<SkillStatDisplayData> StatDisplays => statDisplays;
     public IReadOnlyList<SkillMilestoneDefinition> Milestones => milestones;
@@ -150,7 +155,7 @@ public class SkillDefinitionSO : ScriptableObject
     {
         get
         {
-            int maxLevel = 1;
+            int maxLevel = 10;
             foreach (SkillLevelRequirement requirement in levelRequirements)
             {
                 maxLevel = Mathf.Max(maxLevel, requirement.Level);

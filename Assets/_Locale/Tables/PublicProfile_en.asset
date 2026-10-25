@@ -1,0 +1,247 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: PublicProfile_en
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: en
+  m_SharedData: {fileID: 11400000, guid: 7ce8ed5a5fa242d58aa9f58f28e5503f, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 1001001
+    m_Localized: "PLAYER PROFILE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001002
+    m_Localized: "RETRY"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001003
+    m_Localized: "SELECTED HERO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001004
+    m_Localized: "EQUIPPED RUNES"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001005
+    m_Localized: "RUNE BONUSES"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001006
+    m_Localized: "Loading profile…"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001007
+    m_Localized: "Changes pending save"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001008
+    m_Localized: "Previously loaded profile"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001009
+    m_Localized: "Profile unavailable."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001010
+    m_Localized: "Could not load. Please retry."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001011
+    m_Localized: "Player"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001012
+    m_Localized: "Player Lv. {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001013
+    m_Localized: "Hero Lv. {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001014
+    m_Localized: "Latest saved loadout"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001015
+    m_Localized: "No hero selected."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001016
+    m_Localized: "Loadout unavailable."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001017
+    m_Localized: "Unknown hero"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001018
+    m_Localized: "No equipped rune bonuses."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001019
+    m_Localized: "Available rune data only"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001020
+    m_Localized: "Rune"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001021
+    m_Localized: "Lv.{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001022
+    m_Localized: "EMPTY"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001023
+    m_Localized: "Country unavailable"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001024
+    m_Localized: "South Korea"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001025
+    m_Localized: "United States"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001026
+    m_Localized: "Japan"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001027
+    m_Localized: "China"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001028
+    m_Localized: "Taiwan"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001029
+    m_Localized: "United Kingdom"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001030
+    m_Localized: "Germany"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001031
+    m_Localized: "France"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001032
+    m_Localized: "Canada"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001033
+    m_Localized: "Australia"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001034
+    m_Localized: "Brazil"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001035
+    m_Localized: "India"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001036
+    m_Localized: "Effect unavailable"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001037
+    m_Localized: "Attack"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001038
+    m_Localized: "Attack bonus"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001039
+    m_Localized: "Attack speed"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001040
+    m_Localized: "Attack speed bonus"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001041
+    m_Localized: "Critical chance"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001042
+    m_Localized: "Critical chance bonus"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001043
+    m_Localized: "Critical damage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001044
+    m_Localized: "Critical damage bonus"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001045
+    m_Localized: "All skill damage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001046
+    m_Localized: "Skill {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001047
+    m_Localized: "Gold reward"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001048
+    m_Localized: "EXP reward"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001049
+    m_Localized: "HERO & SKILLS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001050
+    m_Localized: "LATEST SAVED RUNES"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001051
+    m_Localized: "At this record · {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001052
+    m_Localized: "Latest saved hero"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001053
+    m_Localized: "Skill data for this record is unavailable."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001054
+    m_Localized: "Unknown skill"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001055
+    m_Localized: "Lv.{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001056
+    m_Localized: "Saved runes · {0}"
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

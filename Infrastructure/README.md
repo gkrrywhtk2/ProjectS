@@ -33,7 +33,7 @@ dev 앱은 base application ID 뒤에 `.dev`, 표시 이름 뒤에 ` Dev`를 붙
 - `cloudformation/project-s-admin-portal.yml`: 단일 ops 관리자 포털, 공용 Cognito User Pool/TOTP,
   환경 선택 API/Lambda, private S3, CloudFront OAC, 보안 헤더와 알람
 - `admin-api/src/`: PlayerState 조회 projection, UserDirectory 목록, ServiceControl 변경,
-  admin 전용 일일 출석 상태 보정, audit/idempotency transaction
+  admin 전용 플레이어 JSON·일일 출석 상태 보정, audit/idempotency transaction
 - `scripts/backfill_user_directory.py`: 기존 state 행의 directory projection. 기본은 dry-run
 - `scripts/deploy_game_environment.sh`: 한 환경의 control-plane/게임 스택 배포, 최초 제어 행 초기화,
   API stage 게시. 기존 live 스택 갱신은 HARD_MAINTENANCE에서만 진행
@@ -44,10 +44,16 @@ dev 앱은 base application ID 뒤에 `.dev`, 표시 이름 뒤에 ` Dev`를 붙
 `/v1/environments/{dev|live}/dashboard`, `service-control`, `users`,
 `users/{playerId}`, `users/{playerId}/runes`, `audit`와
 `PUT /v1/environments/{dev|live}/service-control`,
-`PUT /v1/environments/{dev|live}/users/{playerId}/daily-login`을 제공한다. 환경은 브라우저가 보내는
-테이블 이름이 아니라 서버의 고정 dev/live table mapping으로 선택한다. 일일 출석 보정만
-PlayerState의 `daily-login` 행을 쓸 수 있으며, Wallet/Resource/Hero 경제 데이터는 관리자
-route에서 수정하지 않는다.
+`PUT /v1/environments/{dev|live}/users/{playerId}/daily-login`,
+`PUT /v1/environments/{dev|live}/users/{playerId}/data/{section}`을 제공한다. 환경은 브라우저가
+보내는 테이블 이름이 아니라 서버의 고정 dev/live table mapping으로 선택한다.
+플레이어 상세의 `editableData`에는 프로필·진행도·Wallet·Resource·Hero·Skill·Stage·Box별
+버전과 수정 가능한 원본 값이 포함된다. `admin`은 해당 구역의 JSON 값과 수정 사유를 보내
+보정할 수 있고 `viewer`와 `operator`는 조회만 한다. 임의 DynamoDB 행·키·서버 기록을 쓰는
+API는 아니다. 필드·동시성·감사·snapshot 동기화 계약은 [관리자 API 문서](admin-api/README.md)를 따른다.
+데이터 보정은 state/progression/snapshot revision을 함께 올린다. 게임은 다음 서버 동기화나
+재로그인에서 반영하며, 이전 로컬 저장과 충돌하면 최신 서버 snapshot으로 복원한다. 프로필
+보정은 기존 UserDirectory도 같은 transaction으로 갱신한다.
 
 operator는 OPEN, UPDATE_REQUIRED, SOFT_MAINTENANCE만 변경할 수 있다. 현재 상태가
 HARD_MAINTENANCE 또는 READ_ONLY라면 operator가 이를 해제할 수도 없고 admin이 처리해야 한다.
@@ -108,6 +114,25 @@ PROJECT_S_AWS_PROFILE=easy-calendar-dev \
 PROJECT_S_EXPECTED_ACCOUNT_ID=<12-digit-account-id> \
 PROJECT_S_ADMIN_ARTIFACT_BUCKET=<private-artifact-bucket> \
 bash Infrastructure/scripts/deploy_admin_portal.sh
+```
+
+2026-10-25 개발 서버의 플레이어 진행도 API와 관리자 JSON 편집 API·웹 배포를 완료했다.
+[개발 관리자 유저 목록](https://d36wp6oa3fomki.cloudfront.net/dev/users)에서 사용한다.
+게임 API·관리자 API·보스 작업자는 공통 도메인 Layer v4를 사용하며, 관리자 웹은 `dev-only`
+설정이다. 새 게임 API의 저장 요청에는 `profile.progressionVersion`이 필요하므로 Unity Editor는
+현재 클라이언트 코드로 다시 실행하고, 기존 설치 앱은 새 클라이언트 빌드로 갱신해야 한다.
+배포 코드 해시, 실제 편집 원본 조회·권한 검사·무변경 요청 검증과 IAM 시뮬레이션을 확인했다.
+CloudFront 캐시 무효화와 실제 로그인 화면 렌더링 검증도 완료했다.
+
+다음 배포 확인은 HTTP GET/OPTIONS만 사용해 포털 설정·정적 자산 해시·인증·CORS를 검사한다.
+관리자 Lambda의 실제 JSON 경로와 데이터 검증은 별도 읽기·무변경 호출로 확인한다.
+
+```sh
+python3 Infrastructure/tests/verify_admin_deployment.py \
+  --portal-url https://d36wp6oa3fomki.cloudfront.net \
+  --api-url https://xtmidfpaw4.execute-api.ap-northeast-2.amazonaws.com \
+  --build-dir AdminPortal/dist \
+  --expected-portal-mode dev-only
 ```
 
 배포 후 첫 계정은 UI가 아니라 AWS CLI로 만들고 정확히 하나 이상의 group에 넣는다.
@@ -236,6 +261,8 @@ command outbox를 무한 재시도하지 않는다.
 `GET /economy`는 `PROFILE`, `WALLET`, `RESOURCE_STATE`, `HERO_STATE`, `RUNE_STATE`, `SKILL_STATE`, `STAGE_STATE`, active `STAGE_RUN`, 실제 `RUNE#{ownedRuneId}`를 반환한다. 저장된 전체 snapshot이 있는 player는 `/economy`와 다음 `/bootstrap`에서 그 snapshot을 반환한다. `RESOURCE_STATE`는 key/energy와 서버 기준 회복 시각을 갖는다. 룬의 1,000-slot local JSON 배열은 서버 저장 형식이 아니다.
 
 ### 연결 세션의 전체 snapshot 저장
+
+이 route는 현재 **개발 환경 전용 호환 경계**다. 라이브 서버는 클라이언트가 작성한 재화·보상 값을 신뢰할 수 없어 `CLIENT_SNAPSHOT_WRITE_DISABLED`(403)으로 거절한다. Unity 라이브 빌드도 명령 전환 완료 전까지 빌드 단계에서 차단한다. 전환 작업과 출시 기준은 `Docs/StoreEconomyReleaseReadiness.md`를 참고한다.
 
 `POST /save-all`은 일반 gameplay 변경의 전체 런타임 상태를 저장하는 write 경계다. 출석 수령은 아래의 별도 서버 트랜잭션을 사용한다. 클라이언트는 저장 이벤트에서 현재 cache 전체와 `expectedSnapshotVersion`을 보낸다.
 

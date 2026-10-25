@@ -67,6 +67,13 @@ public class GameStateManager : MonoBehaviour
         SetState(GameState.Playing);
     }
 
+    // Boss preparation already applied permanent progress before its starting
+    // choices. Reapplying it here would clear effects selected during preparation.
+    public void StartPreparedGame()
+    {
+        SetState(GameState.Playing);
+    }
+
     public void GameOver()
     {
         SetState(GameState.GameOver);

@@ -17,18 +17,23 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
     ProjectSBackendSettings settings;
     RemoteEconomySyncService syncService;
     RemotePlayerDataStore snapshotStore;
-    RemotePlayerSnapshotSaveRequest pendingSnapshotSaveRequest;
+    RemoteSnapshotSaveOutbox snapshotSaveOutbox;
+    RemoteSnapshotSaveService snapshotSaveService;
     string pendingDailyLoginRequestId;
     int pendingDailyLoginSnapshotVersion;
     string pendingMailId;
     string pendingMailRequestId;
     int pendingMailSnapshotVersion;
     readonly SemaphoreSlim mailClaimGate = new(1, 1);
-    readonly SemaphoreSlim snapshotSaveGate = new(1, 1);
     Task<RemoteEconomySyncResult> initializationTask;
     Task foregroundSynchronizationTask;
     bool initialized;
     bool wasInBackground;
+    bool loadoutDirty;
+    bool loadoutConflict;
+    int loadoutTransitionDepth;
+    double loadoutSaveAt;
+    Task<bool> loadoutSaveTask;
 
     CurrencyManager currencyManager;
     HeroManager heroManager;
@@ -127,6 +132,19 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
 
     public RemoteStageRun ActiveStageRun => syncService?.CurrentSnapshot?.activeStageRun;
     public RemoteEconomySnapshotResponse CurrentSnapshot => syncService?.CurrentSnapshot;
+
+    public async Task ApplyProgressionSnapshotAsync(RemoteEconomySnapshotResponse snapshot,
+        CancellationToken cancellationToken = default)
+    {
+        if (snapshot == null) throw new ArgumentNullException(nameof(snapshot));
+        CacheReferences();
+        EnsureRequiredManagers();
+        settings ??= ProjectSBackendSettings.LoadFromResources();
+        syncService ??= new RemoteEconomySyncService(settings);
+        syncService.AdoptServerBootstrapSnapshot(snapshot);
+        await ApplySnapshotAndPersistAsync(snapshot, cancellationToken);
+        initialized = true;
+    }
 
     public async Task<RemoteDailyLoginState> LoadDailyLoginStateAsync(
         CancellationToken cancellationToken = default)
@@ -313,14 +331,115 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
         }
     }
 
+    // Only explicit gameplay edits schedule this debounce; authoritative bootstrap
+    // projections do not call TryRequestSave. All uploads still use the one snapshot gate.
+    public void RequestLoadoutSave()
+    {
+        if (!IsDeferredSnapshotSaveEnabled || loadoutConflict) return;
+        loadoutDirty = true;
+        loadoutSaveAt = Time.realtimeSinceStartupAsDouble + 1;
+    }
+
+    void Update()
+    {
+        if (loadoutDirty && loadoutSaveTask == null && !loadoutConflict && loadoutTransitionDepth == 0
+            && IsDeferredSnapshotSaveEnabled && Time.realtimeSinceStartupAsDouble >= loadoutSaveAt
+            && IsLoadoutMenuReady())
+            _ = FlushLoadoutSaveAsync();
+    }
+
+    bool IsLoadoutMenuReady()
+    {
+        var gameState = FindFirstObjectByType<GameStateManager>();
+        return (gameState == null || gameState.IsReady) && string.IsNullOrEmpty(ActiveStageRun?.runId);
+    }
+
+    public static IDisposable BeginLoadoutTransition()
+    {
+        if (!IsDeferredSnapshotSaveEnabled) return null;
+        var owner = GetOrCreate();
+        owner.loadoutTransitionDepth++;
+        return new LoadoutTransition(owner);
+    }
+
+    sealed class LoadoutTransition : IDisposable
+    {
+        RemoteEconomyCoordinator owner;
+        public LoadoutTransition(RemoteEconomyCoordinator value) => owner = value;
+        public void Dispose()
+        {
+            if (owner != null) owner.loadoutTransitionDepth = Mathf.Max(0, owner.loadoutTransitionDepth - 1);
+            owner = null;
+        }
+    }
+
+    public Task<bool> FlushLoadoutSaveAsync()
+    {
+        if (!IsDeferredSnapshotSaveEnabled || loadoutConflict) return Task.FromResult(!loadoutDirty);
+        if (loadoutSaveTask != null) return loadoutSaveTask;
+        if (!loadoutDirty || !IsLoadoutMenuReady()) return Task.FromResult(!loadoutDirty);
+        loadoutSaveTask = SaveLoadoutAsync();
+        return loadoutSaveTask;
+    }
+
+    async Task<bool> SaveLoadoutAsync()
+    {
+        await Task.Yield();
+        try
+        {
+            using (PlayLoading.SuppressBackendRequestOverlay())
+            {
+                // A second edit made during the first save needs one more snapshot.
+                // The menu transition stops new automatic saves while a run starts.
+                for (int attempt = 0; attempt < 2 && loadoutDirty; attempt++)
+                {
+                    CacheReferences();
+                    EnsureRequiredManagers();
+                    var baseline = CurrentSnapshot ?? BackendSession.EconomySnapshot;
+                    var current = CreateRuntimeSnapshot(baseline);
+                    loadoutDirty = false;
+                    if (!HasPendingSnapshotSave()
+                        && SelectedLoadoutSignature(current) == SelectedLoadoutSignature(baseline))
+                        break;
+                    await SaveAllAtTriggerAsync(RemotePlayerSnapshotSaveTrigger.ExplicitlyConfigured);
+                }
+            }
+            return !loadoutDirty;
+        }
+        catch (Exception exception)
+        {
+            loadoutDirty = true;
+            loadoutSaveAt = double.PositiveInfinity; // Retry at the next edit, explicit flush, or foreground sync.
+            loadoutConflict = exception is RemotePlayerApiException api && api.ErrorCode == "STATE_REVISION_CONFLICT";
+            Debug.LogWarning("[PublicProfile] Loadout save pending: " + exception.Message, this);
+            return false;
+        }
+        finally { loadoutSaveTask = null; }
+    }
+
+    public static string SelectedLoadoutSignature(RemoteEconomySnapshotResponse snapshot)
+    {
+        string heroId = snapshot?.heroes?.selectedHeroId ?? string.Empty;
+        var hero = Array.Find(snapshot?.heroes?.heroes ?? Array.Empty<RemoteHeroProgress>(), item => item?.heroId == heroId);
+        var equipment = Array.Find(snapshot?.runes?.equipment ?? Array.Empty<RemoteRuneEquipment>(), item => item?.heroId == heroId);
+        var signature = new System.Text.StringBuilder(heroId).Append(':').Append(hero?.level ?? 0);
+        for (int i = 0; i < RuneManager.MaxRuneSlotCount; i++)
+        {
+            string ownedId = equipment?.slots != null && i < equipment.slots.Length ? equipment.slots[i] : string.Empty;
+            var rune = Array.Find(snapshot?.runeInstances ?? Array.Empty<RemoteRuneInstance>(), item => item?.ownedRuneId == ownedId);
+            signature.Append('|').Append(ownedId).Append('=').Append(rune?.runeDefinitionId);
+        }
+        return signature.ToString();
+    }
+
     public void RequestSaveAllAtTrigger(RemotePlayerSnapshotSaveTrigger trigger)
     {
-        _ = RequestSaveAllAtTriggerAsync(trigger);
+        _ = SaveAllAtTriggerWithLoggingAsync(trigger);
     }
 
     public Task RequestSaveAllAtTriggerAsync(RemotePlayerSnapshotSaveTrigger trigger)
     {
-        return SaveAllAtTriggerWithLoggingAsync(trigger);
+        return SaveAllAtTriggerAsync(trigger);
     }
 
     async Task SaveAllAtTriggerWithLoggingAsync(RemotePlayerSnapshotSaveTrigger trigger)
@@ -348,115 +467,55 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
                 "Full snapshot saving requires a ready backend session with its bootstrap snapshot.");
         }
 
-        await snapshotSaveGate.WaitAsync(cancellationToken);
+        await PlayerProgressionClient.GetOrCreate().EnsureInitializedAsync();
+
+        CacheReferences();
+        EnsureRequiredManagers();
+        settings ??= ProjectSBackendSettings.LoadFromResources();
+        if (settings == null || !settings.IsConfigured)
+            throw new InvalidOperationException("Configured backend settings are required for snapshot saving.");
+
+        string playerId = GetSnapshotPlayerId();
+        snapshotStore ??= new RemotePlayerDataStore(settings);
+        snapshotSaveOutbox ??= new RemoteSnapshotSaveOutbox();
+        snapshotSaveService ??= new RemoteSnapshotSaveService(snapshotStore, snapshotSaveOutbox);
+        syncService ??= new RemoteEconomySyncService(settings);
+
+        RemotePlayerSnapshotSaveResponse response;
         try
         {
-            CacheReferences();
-            EnsureRequiredManagers();
-            RemoteEconomySnapshotResponse previousSnapshot = CurrentSnapshot
-                ?? BackendSession.EconomySnapshot;
-            if (previousSnapshot == null)
-            {
-                throw new InvalidOperationException("The backend bootstrap snapshot is unavailable.");
-            }
-            settings ??= ProjectSBackendSettings.LoadFromResources();
-            if (settings == null || !settings.IsConfigured)
-            {
-                throw new InvalidOperationException("Configured backend settings are required for snapshot saving.");
-            }
-
-            bool retryingPreviousRequest = pendingSnapshotSaveRequest != null;
-            RemotePlayerSnapshotSaveRequest request = pendingSnapshotSaveRequest
-                ?? CreateSnapshotSaveRequest(trigger, previousSnapshot);
-            pendingSnapshotSaveRequest = request;
-            snapshotStore ??= new RemotePlayerDataStore(settings);
-
-            RemotePlayerSnapshotSaveResponse response = await snapshotStore.SaveAllAsync(
-                request,
-                cancellationToken);
-            ValidateSnapshotSaveResponse(response, request.requestId);
-            syncService ??= new RemoteEconomySyncService(settings);
-            syncService.AdoptServerBootstrapSnapshot(response.snapshot);
-            pendingSnapshotSaveRequest = null;
-
-            // If the previous request was uncertain, retrying it may replay an
-            // older captured cache. Persist the current trigger's cache as the
-            // next revision after that replay is acknowledged.
-            if (retryingPreviousRequest)
-            {
-                RemotePlayerSnapshotSaveRequest currentRequest = CreateSnapshotSaveRequest(
-                    trigger,
-                    response.snapshot);
-                pendingSnapshotSaveRequest = currentRequest;
-                response = await snapshotStore.SaveAllAsync(currentRequest, cancellationToken);
-                ValidateSnapshotSaveResponse(response, currentRequest.requestId);
-                syncService.AdoptServerBootstrapSnapshot(response.snapshot);
-                pendingSnapshotSaveRequest = null;
-            }
-
-            initialized = true;
-            Debug.Log(
-                $"[RemoteSnapshot] trigger={trigger}, version={response.snapshotVersion}, " +
-                $"gold={response.snapshot.wallet?.gold}, replayed={response.replayed}.",
-                this);
-            return response;
+            response = await snapshotSaveService.SaveAsync(
+                playerId, trigger, () => CurrentSnapshot ?? BackendSession.EconomySnapshot,
+                CreateRuntimeSnapshot, snapshot => syncService.AdoptServerBootstrapSnapshot(snapshot), cancellationToken);
         }
-        catch (RemotePlayerApiException exception)
-            when (string.Equals(exception.ErrorCode, "STATE_REVISION_CONFLICT", StringComparison.Ordinal))
+        catch (RemoteSnapshotProgressionConflictException exception)
         {
-            // A different device may have saved since this runtime snapshot
-            // was captured. Drop the definitely rejected request and refresh
-            // the version baseline; the live managers remain untouched so
-            // their cache is available for the next configured save event.
-            pendingSnapshotSaveRequest = null;
-            try
-            {
-                RemoteEconomySnapshotResponse latestSnapshot = await snapshotStore.LoadEconomyAsync(
-                    cancellationToken);
-                syncService ??= new RemoteEconomySyncService(settings);
-                syncService.AdoptServerBootstrapSnapshot(latestSnapshot);
-            }
-            catch (Exception refreshException)
-            {
-                Debug.LogWarning(
-                    "[RemoteSnapshot] Revision conflict; the rejected request was cleared, but the latest server " +
-                    $"snapshot could not be loaded. {refreshException.Message}",
-                    this);
-            }
-
+            await ApplyProgressionSnapshotAsync(exception.Snapshot, cancellationToken);
             throw;
         }
-        finally
-        {
-            snapshotSaveGate.Release();
-        }
+
+        loadoutConflict = false;
+        PlayerPublicProfileClient.NotifySaved();
+        initialized = true;
+        Debug.Log(
+            $"[RemoteSnapshot] trigger={trigger}, version={response.snapshotVersion}, " +
+            $"gold={response.snapshot.wallet?.gold}, replayed={response.replayed}.",
+            this);
+        return response;
     }
 
-    RemotePlayerSnapshotSaveRequest CreateSnapshotSaveRequest(
-        RemotePlayerSnapshotSaveTrigger trigger,
-        RemoteEconomySnapshotResponse previousSnapshot)
+    bool HasPendingSnapshotSave()
     {
-        return new RemotePlayerSnapshotSaveRequest
-        {
-            requestId = Guid.NewGuid().ToString("N"),
-            trigger = trigger.ToString(),
-            expectedSnapshotVersion = previousSnapshot?.snapshotVersion ?? 0,
-            snapshot = CreateRuntimeSnapshot(previousSnapshot
-                ?? BackendSession.EconomySnapshot)
-        };
+        snapshotSaveOutbox ??= new RemoteSnapshotSaveOutbox();
+        return snapshotSaveOutbox.LoadAll(GetSnapshotPlayerId()).Count > 0;
     }
 
-    static void ValidateSnapshotSaveResponse(
-        RemotePlayerSnapshotSaveResponse response,
-        string expectedRequestId)
+    static string GetSnapshotPlayerId()
     {
-        if (response == null
-            || response.snapshot == null
-            || !string.Equals(response.requestId, expectedRequestId, StringComparison.Ordinal)
-            || response.snapshotVersion != response.snapshot.snapshotVersion)
-        {
-            throw new InvalidOperationException("The snapshot API returned an invalid acknowledgement.");
-        }
+        string playerId = BackendSession.HandshakeResult?.Bootstrap?.state?.playerId;
+        if (string.IsNullOrWhiteSpace(playerId))
+            throw new InvalidOperationException("The backend session has no player ID for snapshot saving.");
+        return playerId;
     }
 
     RemoteEconomySnapshotResponse CreateRuntimeSnapshot(RemoteEconomySnapshotResponse previous)
@@ -873,6 +932,8 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
         syncService ??= new RemoteEconomySyncService(settings);
         RemoteEconomySyncResult result = syncService.AdoptServerBootstrapSnapshot(serverSnapshot);
         await ApplySnapshotAndPersistAsync(serverSnapshot, cancellationToken);
+        loadoutConflict = false;
+        loadoutDirty = false;
         initialized = true;
 
         Debug.Log(
@@ -1277,6 +1338,8 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
 
     void RequestForegroundSynchronization()
     {
+        if (IsDeferredSnapshotSaveEnabled && loadoutDirty && !loadoutConflict)
+            loadoutSaveAt = Time.realtimeSinceStartupAsDouble + 1;
         if (foregroundSynchronizationTask != null && !foregroundSynchronizationTask.IsCompleted)
         {
             return;

@@ -86,6 +86,11 @@ class SeasonIntegrationTests(unittest.TestCase):
     def score_payload(self, run, score=100):
         return {"seasonId": run["seasonId"], "runId": run["runId"], "requestId": str(uuid.uuid4()), "score": score}
 
+    def duration_migration(self, **changes):
+        return {**self.request(), "expectedContentId": "season-01", "expectedDurationSeconds": 300,
+                "contentId": "season-01-3min-v1", "durationSeconds": 180,
+                "expectedNextVersion": None, **changes}
+
     def close(self):
         self.clock[0] = self.service.season("season-01")["endsAt"]
         self.assertTrue(self.service.advance())
@@ -101,6 +106,142 @@ class SeasonIntegrationTests(unittest.TestCase):
         self.service.bootstrap(self.content, REWARDS, ends_at=self.clock[0] + 9999)
         self.assertEqual(self.service.season("season-01")["endsAt"], self.clock[0] + 1000)
         self.assertEqual(get(self.tables["players"], player_rank_key("season-01", player))["score"], 100)
+
+    def test_three_minute_seed_preserves_an_existing_five_minute_season_and_catalog(self):
+        shorter = {**self.content, "durationSeconds": 180}
+        result = self.service.bootstrap(shorter, REWARDS, ends_at=self.clock[0] + 9999)
+        self.assertEqual(result["current"]["durationSeconds"], 300)
+        self.assertEqual(result["next"]["durationSeconds"], 300)
+        self.assertEqual(self.service.configuration("season-01", "boss-rank-v1")["durationSeconds"], 300)
+        with self.assertRaises(BossError) as immutable:
+            self.service.register_catalog(shorter, None, ACTOR, "기존 전투 시간을 180초로 변경 시도")
+        self.assertEqual(immutable.exception.code, "BOSS_CATALOG_VERSION_EXISTS")
+
+    def test_versioned_three_minute_content_transitions_and_uses_190_second_start_guard(self):
+        shorter = {**self.content, "contentId": "season-boss-180-v1", "durationSeconds": 180}
+        self.service.register_catalog(shorter, None, ACTOR, "다음 시즌 180초 콘텐츠 신규 등록")
+        self.service.mutate("season-02", "configuration", self.request(
+            contentId=shorter["contentId"], rewardTableVersion="boss-rank-v1"), ACTOR)
+        self.assertEqual(self.service.current()["current"]["durationSeconds"], 300)
+        self.close()
+        current = self.service.current()
+        self.assertEqual(current["current"]["durationSeconds"], 180)
+        self.assertEqual(current["next"]["durationSeconds"], 180)
+        player, _ = self.player()
+        payload = {"seasonId": "season-02", "contentId": shorter["contentId"], "requestId": str(uuid.uuid4())}
+        self.clock[0] = current["current"]["endsAt"] - 190
+        self.game.start(player, payload, 10)
+        self.clock[0] += 1
+        with self.assertRaises(BossError) as ending:
+            self.game.start(player, {**payload, "requestId": str(uuid.uuid4())}, 10)
+        self.assertEqual(ending.exception.code, "BOSS_SEASON_ENDING")
+
+    def test_current_duration_migration_dry_run_never_writes(self):
+        before = self.service.current()
+        audit_count = self.tables["audit"].scan()["Count"]
+        result = self.service.migrate_current_duration("season-01", self.duration_migration(), ACTOR)
+        self.assertTrue(result["dryRun"])
+        self.assertFalse(result["applied"])
+        self.assertFalse(result["nextCompatible"])
+        self.assertEqual(result["currentAfter"]["durationSeconds"], 180)
+        self.assertEqual(self.service.current(), before)
+        self.assertEqual(self.tables["audit"].scan()["Count"], audit_count)
+        self.assertIsNone(get(self.tables["seasons"], {"pk": "CATALOG", "sk": "CONTENT#season-01-3min-v1"}))
+
+    def test_current_duration_migration_preserves_rankings_rewards_schedule_and_old_tickets(self):
+        player, state = self.player(score=100)
+        old_ticket = self.start(player)
+        before = self.service.current()
+        payload = self.duration_migration(expectedNextVersion=1)
+        first = self.service.migrate_current_duration("season-01", payload, ACTOR, apply=True)
+        self.assertTrue(first["applied"])
+        self.assertTrue(first["updatesNext"])
+        self.assertTrue(first["nextCompatible"])
+        after = self.service.current()
+        for key in ("current", "next"):
+            unchanged = {field: value for field, value in before[key].items()
+                         if field not in {"version", "contentId", "durationSeconds"}}
+            self.assertEqual({field: value for field, value in after[key].items()
+                              if field not in {"version", "contentId", "durationSeconds"}}, unchanged)
+            self.assertEqual(after[key]["durationSeconds"], 180)
+            self.assertEqual(after[key]["contentId"], "season-01-3min-v1")
+            self.assertEqual(after[key]["version"], 2)
+        self.assertEqual(self.service.pointer()["version"], before["version"])
+        self.assertEqual(self.service.list()["items"][1]["durationSeconds"], 180)
+        self.assertEqual(self.game.ranking(player)["myEntry"]["score"], 100)
+        self.assertEqual(self.game.ranking(player)["durationSeconds"], 180)
+        self.assertEqual(self.service.configuration("season-01", "boss-rank-v1")["durationSeconds"], 300)
+        replayed_start = self.game.start(player, {"seasonId": "season-01", "contentId": "season-01",
+            "requestId": old_ticket["runId"]}, 10)
+        self.assertTrue(replayed_start["replayed"])
+        self.assertEqual(replayed_start["contentId"], "season-01")
+        submitted = self.game.submit(player, state, self.score_payload(old_ticket, 200))
+        self.assertEqual(submitted["bestScore"], 200)
+        self.assertEqual(self.game.ranking(player)["myEntry"]["score"], 200)
+        replayed = self.service.migrate_current_duration("season-01", payload, ACTOR, apply=True)
+        self.assertTrue(replayed["replayed"])
+        self.assertEqual(replayed["currentAfter"], first["currentAfter"])
+        self.assertEqual(len(query(self.tables["audit"], "GLOBAL")["Items"]), 2)
+        with self.assertRaises(BossError) as reused:
+            self.service.migrate_current_duration("season-01", {**payload, "reason": "다른 내용으로 요청 아이디 재사용"}, ACTOR, apply=True)
+        self.assertEqual(reused.exception.code, "REQUEST_ID_REUSE_MISMATCH")
+
+    def test_current_duration_migration_rejects_old_content_for_new_runs_and_uses_shorter_cutoff(self):
+        player, _ = self.player()
+        self.service.migrate_current_duration("season-01", self.duration_migration(), ACTOR, apply=True)
+        with self.assertRaises(BossError) as old_content:
+            self.start(player)
+        self.assertEqual(old_content.exception.code, "BOSS_CONTENT_MISMATCH")
+        end = self.service.season("season-01")["endsAt"]
+        self.clock[0] = end - 190
+        start = {"seasonId": "season-01", "contentId": "season-01-3min-v1", "requestId": str(uuid.uuid4())}
+        self.game.start(player, start, 10)
+        self.clock[0] = end - 189
+        with self.assertRaises(BossError) as ending:
+            self.game.start(player, {**start, "requestId": str(uuid.uuid4())}, 10)
+        self.assertEqual(ending.exception.code, "BOSS_SEASON_ENDING")
+
+    def test_current_duration_migration_strict_identity_version_and_role_guards(self):
+        for change in ({"expectedVersion": 2}, {"expectedContentId": "another-content"},
+                       {"expectedDurationSeconds": 299}, {"expectedNextVersion": 2}):
+            with self.subTest(change=change), self.assertRaises(BossError) as conflict:
+                self.service.migrate_current_duration("season-01", self.duration_migration(**change), ACTOR, apply=True)
+            self.assertEqual(conflict.exception.code, "BOSS_SEASON_VERSION_CONFLICT")
+        with self.assertRaises(BossError):
+            self.service.migrate_current_duration("season-02", self.duration_migration(), ACTOR, apply=True)
+        with self.assertRaises(BossError) as viewer:
+            self.service.migrate_current_duration("season-01", self.duration_migration(), {**ACTOR, "role": "viewer"}, apply=True)
+        self.assertEqual(viewer.exception.code, "ADMIN_ROLE_REQUIRED")
+        self.clock[0] = self.service.season("season-01")["endsAt"]
+        with self.assertRaises(BossError) as ended:
+            self.service.migrate_current_duration("season-01", self.duration_migration(), ACTOR, apply=True)
+        self.assertEqual(ended.exception.code, "BOSS_SEASON_CLOSED")
+        self.assertEqual(self.service.season("season-01")["durationSeconds"], 300)
+
+    def test_current_duration_migration_pointer_race_rolls_back_catalog_meta_and_audit(self):
+        real_write = self.db.transact_write_items
+        def race(**kwargs):
+            pointer = self.service.pointer()
+            self.tables["seasons"].put_item(Item={**pointer, "version": pointer["version"] + 1})
+            return real_write(**kwargs)
+        with patch.object(self.db, "transact_write_items", side_effect=race):
+            with self.assertRaises(BossError) as conflict:
+                self.service.migrate_current_duration("season-01", self.duration_migration(), ACTOR, apply=True)
+        self.assertEqual(conflict.exception.code, "BOSS_SEASON_VERSION_CONFLICT")
+        self.assertEqual(self.service.season("season-01")["durationSeconds"], 300)
+        self.assertIsNone(get(self.tables["seasons"], {"pk": "CATALOG", "sk": "CONTENT#season-01-3min-v1"}))
+        self.assertEqual(len(query(self.tables["audit"], "GLOBAL")["Items"]), 1)
+
+    def test_current_duration_migration_does_not_replace_a_different_planned_boss(self):
+        other = {**self.content, "contentId": "another-boss", "bossId": "Boss05"}
+        self.service.register_catalog(other, None, ACTOR, "다음 시즌에 별도 보스 콘텐츠 준비")
+        self.service.mutate("season-02", "configuration", self.request(
+            contentId=other["contentId"], rewardTableVersion="boss-rank-v1"), ACTOR)
+        with self.assertRaises(BossError):
+            self.service.migrate_current_duration("season-01", self.duration_migration(expectedNextVersion=2), ACTOR, apply=True)
+        current_only = self.service.migrate_current_duration("season-01", self.duration_migration(), ACTOR, apply=True)
+        self.assertFalse(current_only["nextCompatible"])
+        self.assertEqual(self.service.season("season-02")["bossId"], "Boss05")
 
     def test_schedule_updates_next_and_idempotent_audit(self):
         payload = self.request(endMode="CUSTOM_TIME", endsAt=self.clock[0] + 600)
@@ -387,6 +528,32 @@ class SeasonIntegrationTests(unittest.TestCase):
         self.assertEqual(len(calls), 2)
         self.assertEqual(ranking["entries"][0]["displayName"], "Player 1")
         self.assertEqual(ranking["myEntry"]["rank"], 1)
+
+    def test_ranking_uses_latest_country_and_equipped_profile_without_new_score(self):
+        player, state = self.player(score=100)
+        state["profile"].update(countryCode="KR", languageCode="en", equippedProfileIconId="7")
+        self.tables["players"].put_item(Item=state)
+        ranking = self.game.ranking(player)
+        for entry in (ranking["entries"][0], ranking["myEntry"]):
+            self.assertEqual(entry["countryCode"], "KR")
+            self.assertEqual(entry["profileIconId"], "7")
+            self.assertEqual(entry["languageCode"], "en")
+        state["profile"]["equippedProfileIconId"] = ""
+        self.tables["players"].put_item(Item=state)
+        self.assertEqual(self.game.ranking(player)["entries"][0]["profileIconId"], "0")
+
+    def test_score_snapshot_keeps_country_for_temporarily_unavailable_profiles(self):
+        player, state = self.player()
+        state["profile"].update(countryCode="JP", languageCode="ko", equippedProfileIconId="5")
+        self.game.submit(player, state, self.score_payload(self.start(player)))
+        with patch.object(self.game, "profiles", return_value={}):
+            entry = self.game.ranking(player)["myEntry"]
+        self.assertEqual(entry["countryCode"], "JP")
+        self.assertEqual(entry["profileIconId"], "5")
+
+    def test_legacy_ranking_country_never_falls_back_to_language(self):
+        player, _ = self.player(score=100)
+        self.assertEqual(self.game.ranking(player)["myEntry"]["countryCode"], "")
 
     def test_http_roles_environment_routing_and_cursor_scope(self):
         import handler

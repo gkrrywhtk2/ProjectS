@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
 
@@ -7,7 +8,8 @@ public enum BossRunPhase
     Idle,
     Preview,
     Running,
-    Finished
+    Finished,
+    Preparing
 }
 
 /// <summary>
@@ -21,19 +23,26 @@ public sealed class BossRunSession : MonoBehaviour
     [SerializeField] private BossContentConfig content;
     GameStateManager observedGameState;
     Monster_Health activeBoss;
+    HeroInGameLevel heroLevel;
     double totalBossDamage;
     string scoreCacheKey;
     bool hasRunAuthorization;
+    string startingHeroId;
+    int startingHeroLevel;
+    BossRecordLoadout finishedLoadout;
 
     public string SeasonId { get; private set; }
     public string RunSeasonId { get; private set; }
     public string RunId { get; private set; }
+    public bool HasPreparedRunAuthorization => Phase == BossRunPhase.Preparing && hasRunAuthorization;
 
     public BossContentConfig Content => content;
     public BossRunPhase Phase { get; private set; } = BossRunPhase.Idle;
     public long CurrentScore { get; private set; }
+    public int ValidDamageEvents { get; private set; }
     public long BestScore => string.IsNullOrEmpty(scoreCacheKey) ? 0 : ReadBestScore(scoreCacheKey);
     public long PreviousBestScore { get; private set; }
+    public BossRecordLoadout FinishedLoadout => BossRecordLoadout.CopyOf(finishedLoadout);
     public bool IsNewBest => Phase == BossRunPhase.Finished && CurrentScore > PreviousBestScore;
     public event Action<BossRunPhase> PhaseChanged;
     public event Action<long> ScoreChanged;
@@ -50,14 +59,19 @@ public sealed class BossRunSession : MonoBehaviour
     {
         if (Phase == BossRunPhase.Running)
             return;
+        string nextScoreCacheKey = BestScoreKeyPrefix + environment + "." + playerId + "." + seasonId;
+        // A background season refresh can arrive while the player is choosing
+        // starting skills. Only that same account/environment/season may keep its ticket.
+        bool preservePreparedAuthorization = Phase == BossRunPhase.Preparing && hasRunAuthorization
+            && SeasonId == seasonId && RunSeasonId == seasonId && scoreCacheKey == nextScoreCacheKey;
         SeasonId = seasonId;
-        scoreCacheKey = BestScoreKeyPrefix + environment + "." + playerId + "." + seasonId;
-        hasRunAuthorization = false;
+        scoreCacheKey = nextScoreCacheKey;
+        hasRunAuthorization = preservePreparedAuthorization;
     }
 
     public bool AuthorizeRun(BossRunStartResponse ticket)
     {
-        if (ticket == null || Phase != BossRunPhase.Preview || ticket.seasonId != SeasonId
+        if (ticket == null || (Phase != BossRunPhase.Preview && Phase != BossRunPhase.Preparing) || ticket.seasonId != SeasonId
             || ticket.contentId != content?.ContentId || string.IsNullOrEmpty(ticket.runId)
             || ticket.serverNow >= ticket.endsAt)
             return false;
@@ -69,7 +83,7 @@ public sealed class BossRunSession : MonoBehaviour
 
     public void OpenPreview()
     {
-        if (Phase == BossRunPhase.Running)
+        if (Phase == BossRunPhase.Running || Phase == BossRunPhase.Preparing)
             return;
 
         SetPhase(BossRunPhase.Preview);
@@ -85,9 +99,10 @@ public sealed class BossRunSession : MonoBehaviour
     public bool TryBeginRun()
     {
         StageSpawnProfile profile = content != null ? content.CombatProfile : null;
-        if (!hasRunAuthorization || Phase != BossRunPhase.Preview || content == null || content.BossData == null
+        if (!hasRunAuthorization || (Phase != BossRunPhase.Preview && Phase != BossRunPhase.Preparing)
+            || content == null || content.BossData == null
             || profile == null || profile.RecordStageClearProgress || !profile.LocalOnlyResult
-            || profile.PlayMode != StagePlayMode.TimedSurvival || !profile.HasTimedSpawns
+            || profile.PlayMode != StagePlayMode.TimedSurvival
             || !profile.EndImmediatelyAtDuration
             || !Mathf.Approximately(profile.TargetDurationSeconds, content.DurationSeconds))
             return false;
@@ -97,15 +112,43 @@ public sealed class BossRunSession : MonoBehaviour
             return false;
 
         hasRunAuthorization = false;
+        heroLevel = FindFirstObjectByType<HeroInGameLevel>(FindObjectsInactive.Include);
+        CaptureStartingHero();
+        finishedLoadout = null;
 
         observedGameState.StateChanged -= HandleGameStateChanged;
         observedGameState.StateChanged += HandleGameStateChanged;
         UnbindBoss();
         totalBossDamage = 0d;
+        ValidDamageEvents = 0;
         CurrentScore = 0;
         PreviousBestScore = BestScore;
         ScoreChanged?.Invoke(CurrentScore);
         SetPhase(BossRunPhase.Running);
+        return true;
+    }
+
+    public bool TryPrepareRun()
+    {
+        StageSpawnProfile profile = content != null ? content.CombatProfile : null;
+        if (Phase != BossRunPhase.Preview || content == null || content.BossData == null
+            || profile == null || profile.RecordStageClearProgress || !profile.LocalOnlyResult
+            || profile.PlayMode != StagePlayMode.TimedSurvival || !profile.EndImmediatelyAtDuration
+            || !Mathf.Approximately(profile.TargetDurationSeconds, content.DurationSeconds))
+            return false;
+
+        hasRunAuthorization = false;
+        RunSeasonId = null;
+        RunId = null;
+        UnbindBoss();
+        StopObservingGameState();
+        totalBossDamage = 0d;
+        CurrentScore = 0;
+        startingHeroId = null;
+        startingHeroLevel = 0;
+        finishedLoadout = null;
+        ScoreChanged?.Invoke(CurrentScore);
+        SetPhase(BossRunPhase.Preparing);
         return true;
     }
 
@@ -127,6 +170,8 @@ public sealed class BossRunSession : MonoBehaviour
 
         UnbindBoss();
         StopObservingGameState();
+        heroLevel?.ConfigureBossProgression(false);
+        CaptureFinishedLoadout();
         SetPhase(BossRunPhase.Finished);
         return true;
     }
@@ -136,7 +181,14 @@ public sealed class BossRunSession : MonoBehaviour
         hasRunAuthorization = false;
         UnbindBoss();
         StopObservingGameState();
+        heroLevel?.ConfigureBossProgression(false);
+        heroLevel = null;
+        RunSeasonId = null;
+        RunId = null;
         totalBossDamage = 0d;
+        startingHeroId = null;
+        startingHeroLevel = 0;
+        finishedLoadout = null;
         CurrentScore = 0;
         ScoreChanged?.Invoke(CurrentScore);
         SetPhase(BossRunPhase.Idle);
@@ -144,20 +196,78 @@ public sealed class BossRunSession : MonoBehaviour
 
     void HandleBossDamage(Monster_Health boss, float amount)
     {
-        if (Phase != BossRunPhase.Running || boss != activeBoss
+        if (Phase != BossRunPhase.Running || boss != activeBoss || observedGameState == null || !observedGameState.IsPlaying
             || amount <= 0f || float.IsNaN(amount) || float.IsInfinity(amount))
             return;
 
         totalBossDamage += amount;
+        ValidDamageEvents = Math.Min(int.MaxValue - 1, ValidDamageEvents) + 1;
+        // Use the raw applied damage, before integer score rounding/capping.
+        // Level-up choices pause combat, so finish recording this hit first.
         const long maximumScore = 999_999_999_999;
         long nextScore = totalBossDamage >= maximumScore
             ? maximumScore
             : (long)Math.Floor(totalBossDamage);
-        if (nextScore == CurrentScore)
-            return;
+        if (nextScore != CurrentScore)
+        {
+            CurrentScore = nextScore;
+            ScoreChanged?.Invoke(CurrentScore);
+        }
+        double experience = (double)amount * content.ExperiencePerDamage;
+        if (experience > 0d && heroLevel != null)
+            heroLevel.AddBossExperience(experience);
+    }
 
-        CurrentScore = nextScore;
-        ScoreChanged?.Invoke(CurrentScore);
+    void CaptureStartingHero()
+    {
+        HeroManager manager = FindFirstObjectByType<HeroManager>(FindObjectsInactive.Include);
+        HeroData hero = manager != null ? manager.GetSelectedHeroData() : null;
+        startingHeroId = hero != null ? hero.HeroId : null;
+        startingHeroLevel = 0;
+        if (string.IsNullOrEmpty(startingHeroId)) return;
+        HeroProgressManager progress = FindFirstObjectByType<HeroProgressManager>(FindObjectsInactive.Include);
+        HeroProgressData saved = progress != null
+            ? progress.GetProgress(manager.HeroDataSO, startingHeroId) : null;
+        if (saved != null) startingHeroLevel = saved.level;
+    }
+
+    void CaptureFinishedLoadout()
+    {
+        // Legacy/test runs without a selected hero can still submit their score.
+        if (string.IsNullOrEmpty(startingHeroId) || startingHeroLevel < 1 || startingHeroLevel > 1000)
+        {
+            finishedLoadout = null;
+            return;
+        }
+        SkillManager skills = FindFirstObjectByType<SkillManager>(FindObjectsInactive.Include);
+        SkillTraitUpgradeManager traits = FindFirstObjectByType<SkillTraitUpgradeManager>(FindObjectsInactive.Include);
+        if (skills == null || traits == null)
+        {
+            finishedLoadout = null;
+            return;
+        }
+        List<BossRecordSkill> captured = new();
+        HashSet<int> capturedIds = new();
+        foreach (SkillManager.RuntimeSkillSlot slot in skills.RuntimeSkillSlots)
+        {
+            if (slot == null || !slot.IsUnlocked || !slot.IsActive) continue;
+            int upgrades = traits.GetSkillTraitUpgradeCount(slot.SkillId);
+            if (slot.SkillId < 0 || !capturedIds.Add(slot.SkillId) || upgrades < 0 || upgrades > 20)
+            {
+                finishedLoadout = null;
+                return;
+            }
+            captured.Add(new BossRecordSkill { skillId = slot.SkillId,
+                level = upgrades });
+        }
+        if (captured.Count < 1 || captured.Count > 5)
+        {
+            finishedLoadout = null;
+            return;
+        }
+        captured.Sort((left, right) => left.skillId.CompareTo(right.skillId));
+        finishedLoadout = new BossRecordLoadout { heroId = startingHeroId,
+            heroLevel = startingHeroLevel, skills = captured.ToArray() };
     }
 
     void UnbindBoss()

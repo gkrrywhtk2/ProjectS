@@ -37,6 +37,8 @@ MonoBehaviour:
     tableKey: Skill_8
     key: skill.barrel_roll.detail.description
     arguments: []
+  requiredPlayerLevel: 7
+  released: 1
   levelRequirements: []
   statDisplays:
   - statType: 1

@@ -12,7 +12,8 @@ public enum RewardItemType
     DungeonKey,
     NormalKey,
     EpicKey,
-    HeroExp
+    HeroExp,
+    PlayerExp
 }
 
 public enum RewardFrameColorPreset

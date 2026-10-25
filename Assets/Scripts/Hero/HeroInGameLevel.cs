@@ -2,6 +2,8 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Threading;
+using System.Threading.Tasks;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -34,6 +36,18 @@ public class HeroInGameLevel : MonoBehaviour
 
     private bool isWaitingForLevelUpChoice;
     private readonly List<Coroutine> delayedExpCoroutines = new();
+    bool bossProgressionEnabled;
+    bool bossProgressionBlocked;
+    bool bossChoiceConsumesExp;
+    bool resolvingBossChoice;
+    double bossExp;
+    float bossChoiceExpCost;
+    int pendingStartingLevelUps;
+    int bossProgressionVersion;
+    ChoiceSkillManager bossChoiceOwner;
+    TaskCompletionSource<bool> startingLevelUpsCompletion;
+    CancellationToken startingLevelUpsCancellation;
+    CancellationTokenRegistration startingLevelUpsCancellationRegistration;
 
     public event Action<int> LevelUp;
     public event Action PresentationChanged;
@@ -45,6 +59,7 @@ public class HeroInGameLevel : MonoBehaviour
     public float RequiredExpForCurrentLevel => maxExp;
     public float ExpProgress01 => IsMaxLevel() ? 1f : maxExp > 0f ? Mathf.Clamp01(nowExp / maxExp) : 0f;
     public bool IsWaitingForLevelUpChoice => isWaitingForLevelUpChoice;
+    public bool IsBossProgressionEnabled => bossProgressionEnabled;
 
     private void Awake()
     {
@@ -63,6 +78,7 @@ public class HeroInGameLevel : MonoBehaviour
 
     private void OnDestroy()
     {
+        ConfigureBossProgression(false);
         StopDelayedExpRewards();
         UnsubscribeChoiceEvent();
 
@@ -70,6 +86,17 @@ public class HeroInGameLevel : MonoBehaviour
         {
             instance = null;
         }
+    }
+
+    private void OnDisable()
+    {
+        if (bossProgressionEnabled)
+            ConfigureBossProgression(false);
+    }
+
+    private void Update()
+    {
+        ProcessBossProgression();
     }
 
     private void OnValidate()
@@ -96,6 +123,12 @@ public class HeroInGameLevel : MonoBehaviour
 
     public void AddExp(float exp)
     {
+        if (bossProgressionEnabled)
+        {
+            AddBossExperience(exp);
+            return;
+        }
+
         if (exp <= 0f || IsMaxLevel())
         {
             RefreshPresentation();
@@ -138,6 +171,7 @@ public class HeroInGameLevel : MonoBehaviour
 
     public void ResetRuntimeState()
     {
+        ConfigureBossProgression(false);
         StopDelayedExpRewards();
         LoadRequiredExpByLevelCsv();
         nowLevel = MinLevel;
@@ -146,6 +180,227 @@ public class HeroInGameLevel : MonoBehaviour
         isWaitingForLevelUpChoice = false;
         UnsubscribeChoiceEvent();
         RefreshPresentation();
+    }
+
+    public void ConfigureBossProgression(bool enabled)
+    {
+        if (bossProgressionEnabled == enabled && enabled)
+            return;
+
+        bossProgressionVersion++;
+        bool ownedChoice = bossChoiceOwner != null;
+        ChoiceSkillManager owner = bossChoiceOwner;
+        if (owner != null)
+            owner.ChoiceEventResolved -= HandleBossChoiceResolved;
+        bossChoiceOwner = null;
+        bossProgressionEnabled = false;
+        bossProgressionBlocked = false;
+        pendingStartingLevelUps = 0;
+        bossExp = 0d;
+        bossChoiceConsumesExp = false;
+        bossChoiceExpCost = 0f;
+        if (ownedChoice)
+        {
+            isWaitingForLevelUpChoice = false;
+            owner.CancelChoiceEvent();
+        }
+        CompleteStartingLevelUps(false);
+
+        if (enabled)
+        {
+            UnsubscribeChoiceEvent();
+            isWaitingForLevelUpChoice = false;
+            bossProgressionEnabled = true;
+            bossExp = Math.Max(0d, nowExp);
+        }
+    }
+
+    public Task<bool> GrantStartingLevelUpsAsync(int count, CancellationToken cancellationToken)
+    {
+        if (!bossProgressionEnabled || count < 0 || count > MaxInternalLevel - nowLevel
+            || startingLevelUpsCompletion != null || isWaitingForLevelUpChoice
+            || cancellationToken.IsCancellationRequested)
+            return Task.FromResult(false);
+        if (count == 0)
+            return Task.FromResult(true);
+
+        pendingStartingLevelUps = count;
+        bossProgressionBlocked = false;
+        startingLevelUpsCancellation = cancellationToken;
+        startingLevelUpsCompletion = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        Task<bool> result = startingLevelUpsCompletion.Task;
+        int version = ++bossProgressionVersion;
+        int ownerThread = Thread.CurrentThread.ManagedThreadId;
+        SynchronizationContext ownerContext = SynchronizationContext.Current;
+        CancellationTokenRegistration registration = cancellationToken.Register(() =>
+        {
+            // Unity objects must only be touched from the caller's Unity thread.
+            if (Thread.CurrentThread.ManagedThreadId == ownerThread)
+                CancelStartingLevelUps(version);
+            else
+                ownerContext?.Post(_ => CancelStartingLevelUps(version), null);
+        });
+        if (startingLevelUpsCompletion != null && version == bossProgressionVersion)
+            startingLevelUpsCancellationRegistration = registration;
+        else
+            registration.Dispose();
+        // A token canceled from another thread is also observed by Update.
+        ProcessBossProgression();
+        return result;
+    }
+
+    public void AddBossExperience(double exp)
+    {
+        if (!bossProgressionEnabled || exp <= 0d || double.IsNaN(exp) || double.IsInfinity(exp) || IsMaxLevel())
+            return;
+        bossExp += exp;
+        bossProgressionBlocked = false;
+        RefreshBossExp();
+        ProcessBossProgression();
+    }
+
+    void ProcessBossProgression()
+    {
+        if (!bossProgressionEnabled)
+            return;
+        if (startingLevelUpsCompletion != null && startingLevelUpsCancellation.IsCancellationRequested)
+        {
+            CancelStartingLevelUps(bossProgressionVersion);
+            return;
+        }
+        if (isWaitingForLevelUpChoice || bossProgressionBlocked || resolvingBossChoice)
+            return;
+        if (IsMaxLevel())
+        {
+            ReleaseBossChoicePause();
+            return;
+        }
+        if (pendingStartingLevelUps == 0 && bossExp < maxExp)
+        {
+            ReleaseBossChoicePause();
+            return;
+        }
+
+        CacheReferences();
+        if (choiceSkillManager == null)
+        {
+            Debug.LogWarning("[HeroInGameLevel] Boss progression requires a skill choice manager.", this);
+            bossProgressionBlocked = true;
+            pendingStartingLevelUps = 0;
+            CompleteStartingLevelUps(false);
+            return;
+        }
+
+        bossChoiceConsumesExp = pendingStartingLevelUps == 0;
+        bossChoiceExpCost = maxExp;
+        bossChoiceOwner = choiceSkillManager;
+        isWaitingForLevelUpChoice = true;
+        bossChoiceOwner.ChoiceEventResolved -= HandleBossChoiceResolved;
+        bossChoiceOwner.ChoiceEventResolved += HandleBossChoiceResolved;
+        try
+        {
+            bossChoiceOwner.GenerateChoiceFrames(true);
+        }
+        catch (Exception exception)
+        {
+            Debug.LogWarning("[HeroInGameLevel] Boss skill choice failed: " + exception.Message, this);
+            HandleBossChoiceResolved(SkillChoiceResolution.Unavailable);
+        }
+    }
+
+    void HandleBossChoiceResolved(SkillChoiceResolution resolution)
+    {
+        if (!bossProgressionEnabled || !isWaitingForLevelUpChoice)
+            return;
+        resolvingBossChoice = true;
+        try
+        {
+            ResolveBossChoice(resolution);
+        }
+        finally
+        {
+            resolvingBossChoice = false;
+        }
+    }
+
+    void ResolveBossChoice(SkillChoiceResolution resolution)
+    {
+        int version = bossProgressionVersion;
+        if (bossChoiceOwner != null)
+            bossChoiceOwner.ChoiceEventResolved -= HandleBossChoiceResolved;
+        isWaitingForLevelUpChoice = false;
+
+        if (resolution != SkillChoiceResolution.Applied)
+        {
+            bossProgressionBlocked = true;
+            pendingStartingLevelUps = 0;
+            ReleaseBossChoicePause();
+            CompleteStartingLevelUps(false);
+            return;
+        }
+
+        if (bossChoiceConsumesExp)
+            bossExp = Math.Max(0d, bossExp - bossChoiceExpCost);
+        else
+            pendingStartingLevelUps--;
+        nowLevel = Mathf.Min(nowLevel + 1, MaxInternalLevel);
+        maxExp = GetRequiredExpForNextLevel();
+        if (IsMaxLevel())
+            bossExp = 0d;
+        RefreshBossExp();
+
+        if (version != bossProgressionVersion || !bossProgressionEnabled)
+            return;
+        LevelUp?.Invoke(nowLevel);
+        if (version != bossProgressionVersion || !bossProgressionEnabled)
+            return;
+
+        if (pendingStartingLevelUps == 0 && startingLevelUpsCompletion != null)
+        {
+            ReleaseBossChoicePause();
+            CompleteStartingLevelUps(true);
+        }
+        else if (IsMaxLevel() || (pendingStartingLevelUps == 0 && bossExp < maxExp))
+            ReleaseBossChoicePause();
+        // Open the next choice from Update, after the old UI has fully closed.
+    }
+
+    void RefreshBossExp()
+    {
+        nowExp = IsMaxLevel() ? maxExp : (float)bossExp;
+        RefreshPresentation();
+    }
+
+    void ReleaseBossChoicePause()
+    {
+        ChoiceSkillManager owner = bossChoiceOwner;
+        bossChoiceOwner = null;
+        if (owner != null)
+        {
+            owner.ChoiceEventResolved -= HandleBossChoiceResolved;
+            owner.CancelChoiceEvent();
+        }
+    }
+
+    void CancelStartingLevelUps(int version)
+    {
+        if (version != bossProgressionVersion || startingLevelUpsCompletion == null)
+            return;
+        pendingStartingLevelUps = 0;
+        bossProgressionBlocked = true;
+        isWaitingForLevelUpChoice = false;
+        ReleaseBossChoicePause();
+        CompleteStartingLevelUps(false);
+    }
+
+    void CompleteStartingLevelUps(bool success)
+    {
+        TaskCompletionSource<bool> completion = startingLevelUpsCompletion;
+        startingLevelUpsCompletion = null;
+        startingLevelUpsCancellationRegistration.Dispose();
+        startingLevelUpsCancellationRegistration = default;
+        startingLevelUpsCancellation = default;
+        completion?.TrySetResult(success);
     }
 
     private void BeginLevelUpChoice()

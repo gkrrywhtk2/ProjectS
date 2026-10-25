@@ -18,6 +18,7 @@ public class SkillFrame : MonoBehaviour
 
     SkillFrameViewData currentViewData;
     Action<SkillFrameViewData> clicked;
+    TMP_Text newBadge;
 
     void Awake()
     {
@@ -53,7 +54,7 @@ public class SkillFrame : MonoBehaviour
 
         if (lv_Text != null)
         {
-            lv_Text.text = progressData.isOwned ? $"LV.{level}" : "LOCK";
+            lv_Text.text = progressData.isOwned ? $"LV.{level}" : SkillUnlockText.ShortLocked(skillDefinition.RequiredPlayerLevel);
         }
 
         if (icon != null)
@@ -78,7 +79,8 @@ public class SkillFrame : MonoBehaviour
 
         if (slider_Text != null)
         {
-            slider_Text.text = isMaxLevel ? "MAX" : $"{exp}/{requiredExp}";
+            slider_Text.text = !progressData.isOwned ? SkillUnlockText.StoredPieces(exp)
+                : isMaxLevel ? "MAX" : $"{exp}/{requiredExp}";
         }
 
         if (upArrow != null)
@@ -90,6 +92,22 @@ public class SkillFrame : MonoBehaviour
         {
             border.color = skillDefinition.IconColor;
         }
+
+        if (newBadge == null && lv_Text != null)
+        {
+            newBadge = Instantiate(lv_Text, transform);
+            newBadge.name = "NewSkillBadge";
+            newBadge.text = "NEW";
+            newBadge.fontSize = Mathf.Min(lv_Text.fontSize, 22f);
+            newBadge.color = new Color(1f, 0.85f, 0.15f);
+            newBadge.raycastTarget = false;
+            RectTransform rect = newBadge.rectTransform;
+            rect.anchorMin = rect.anchorMax = new Vector2(1f, 1f);
+            rect.pivot = new Vector2(1f, 1f);
+            rect.anchoredPosition = new Vector2(-8f, -8f);
+            rect.sizeDelta = new Vector2(75f, 32f);
+        }
+        RefreshNotification();
     }
 
     void BindButton()
@@ -111,5 +129,12 @@ public class SkillFrame : MonoBehaviour
     void HandleClick()
     {
         clicked?.Invoke(currentViewData);
+    }
+
+    public void RefreshNotification()
+    {
+        if (newBadge != null && currentViewData.SkillDefinition != null)
+            newBadge.gameObject.SetActive(currentViewData.ProgressData?.isOwned == true
+                && SkillUnlockNotifications.IsNew(currentViewData.SkillDefinition.SkillId));
     }
 }

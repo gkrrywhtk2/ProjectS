@@ -123,6 +123,14 @@ MonoBehaviour:
     m_Key: stage.enter
     m_Metadata:
       m_Items: []
+  - m_Id: 63000000000101
+    m_Key: boss.hud.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63000000000102
+    m_Key: boss.hud.score
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -271,6 +271,109 @@ class Seasons:
                 return self.replay(existing, hashed)
             raise BossError("BOSS_SEASON_VERSION_CONFLICT")
 
+    def migrate_current_duration(self, season_id, payload, actor, apply=False):
+        """Audited CLI-only correction; retain the season, ranking, rewards and schedule."""
+        if actor.get("role") != "admin":
+            raise BossError("ADMIN_ROLE_REQUIRED", 403)
+        fields = {"requestId", "expectedVersion", "reason", "expectedContentId",
+                  "expectedDurationSeconds", "contentId", "durationSeconds", "expectedNextVersion"}
+        if not isinstance(payload, dict) or set(payload) != fields:
+            raise BossError("BOSS_REQUEST_INVALID", 422)
+        season_id = identifier(season_id)
+        req = request_id(payload["requestId"])
+        expected = integer(payload["expectedVersion"], 1)
+        old_id, new_id = identifier(payload["expectedContentId"]), identifier(payload["contentId"])
+        old_duration = integer(payload["expectedDurationSeconds"], 1, 3600)
+        duration = integer(payload["durationSeconds"], 1, 3600)
+        next_version = payload["expectedNextVersion"]
+        if next_version is not None:
+            next_version = integer(next_version, 1)
+        reason = payload["reason"]
+        if (old_id == new_id or old_duration == duration or not isinstance(reason, str)
+                or not 10 <= len(reason.strip()) <= 500):
+            raise BossError("BOSS_REQUEST_INVALID", 422)
+        hashed = digest({"action": "boss-season-duration-migration", "environment": self.environment,
+                         "seasonId": season_id, **payload})
+        ledger_key = {"pk": f"OPERATION#{actor['sub']}#{req}", "sk": "RESULT"}
+        previous = get(self.audit, ledger_key)
+        if previous:
+            return self.replay(previous, hashed)
+
+        pointer = self.pointer()
+        if pointer["currentSeasonId"] != season_id:
+            raise BossError("BOSS_SEASON_VERSION_CONFLICT")
+        before = self.season(season_id)
+        self.check_active(before)
+        if (before["version"] != expected or before["contentId"] != old_id
+                or before["durationSeconds"] != old_duration):
+            raise BossError("BOSS_SEASON_VERSION_CONFLICT")
+        self.validate_snapshot(before)
+        content = self.content_configuration({"contentId": new_id, "bossId": before["bossId"],
+            "durationSeconds": duration, "minimumClientBuild": before["minimumClientBuild"]})
+        catalog = {"pk": "CATALOG", "sk": "CONTENT#" + new_id, "kind": "CONTENT", **content}
+        existing_catalog = get(self.table, {"pk": catalog["pk"], "sk": catalog["sk"]})
+        if existing_catalog is not None and existing_catalog != catalog:
+            raise BossError("BOSS_CATALOG_VERSION_EXISTS")
+        after = {**before, **content, "version": expected + 1}
+        following = get(self.table, season_key(pointer["nextSeasonId"]))
+        updated_next = following
+        if next_version is not None:
+            if (following is None or following["status"] != "PLANNED"
+                    or following["version"] != next_version or following["contentId"] != old_id
+                    or following["bossId"] != before["bossId"]
+                    or following["durationSeconds"] != old_duration):
+                raise BossError("BOSS_SEASON_VERSION_CONFLICT")
+            self.validate_snapshot(following)
+            updated_next = {**following, **content, "version": next_version + 1,
+                            "minimumClientBuild": following["minimumClientBuild"]}
+            # The same immutable content ID cannot carry a different minimum build.
+            if following["minimumClientBuild"] != content["minimumClientBuild"]:
+                raise BossError("BOSS_SEASON_CONFIGURATION_INVALID", 422)
+
+        now = self.now()
+        plan = {"environment": self.environment, "requestId": req, "seasonId": season_id,
+                "currentBefore": public(before), "currentAfter": public(after),
+                "nextBefore": public(following), "nextAfter": public(updated_next),
+                "content": public(catalog), "updatesNext": next_version is not None,
+                "nextCompatible": updated_next is not None and updated_next.get("contentId") == new_id
+                    and updated_next.get("durationSeconds") == duration,
+                "serverNow": now, "replayed": False}
+        if not apply:
+            return {**plan, "dryRun": True, "applied": False}
+
+        actions = [action("ConditionCheck", self.table, SERIES_KEY,
+            "#v = :v AND currentSeasonId = :current", {":v": pointer["version"], ":current": season_id}, {"#v": "version"}),
+            action("Put", self.table, after,
+                "#v = :v AND #s = :active AND startsAt <= :now AND endsAt > :now",
+                {":v": expected, ":active": "ACTIVE", ":now": now}, {"#v": "version", "#s": "status"}),
+            put(self.table, season_index(after), expected)]
+        if existing_catalog is None:
+            actions.append(put(self.table, catalog))
+        else:
+            actions.append(action("ConditionCheck", self.table, {"pk": catalog["pk"], "sk": catalog["sk"]},
+                                  "attribute_exists(pk)"))
+        if next_version is not None:
+            actions += [put(self.table, updated_next, next_version),
+                        put(self.table, season_index(updated_next), next_version)]
+        response = {**plan, "dryRun": False, "applied": True}
+        actions += [put(self.audit, event(actor, "BOSS_SEASON_DURATION_MIGRATED",
+                {"type": "BOSS_SEASON", "id": season_id},
+                {"current": public(before), "next": public(following)},
+                {"current": public(after), "next": public(updated_next), "content": public(catalog)},
+                now, reason.strip(), req)),
+            put(self.audit, {**ledger_key, "requestHash": hashed, "response": response,
+                            "createdAt": now, "expiresAt": now + 30 * 86400})]
+        try:
+            self.db.transact_write_items(TransactItems=actions)
+        except Exception as error:
+            if not cancelled(error):
+                raise
+            previous = get(self.audit, ledger_key)
+            if previous:
+                return self.replay(previous, hashed)
+            raise BossError("BOSS_SEASON_VERSION_CONFLICT")
+        return response
+
     @staticmethod
     def replay(ledger, hashed):
         if ledger.get("requestHash") != hashed:

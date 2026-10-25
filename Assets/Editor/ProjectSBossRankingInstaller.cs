@@ -52,6 +52,13 @@ public static class ProjectSBossRankingInstaller
             PrefabUtility.RecordPrefabInstancePropertyModifications(page);
         }
 
+        UserIcon profilePrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/UI/UserIcon.prefab")
+            .GetComponent<UserIcon>();
+        SerializedObject rankingSerialized = new SerializedObject(ranking);
+        rankingSerialized.FindProperty("profileIconPrefab").objectReferenceValue = profilePrefab;
+        rankingSerialized.ApplyModifiedPropertiesWithoutUndo();
+        EditorUtility.SetDirty(ranking);
+
         SerializedObject serialized = new SerializedObject(controller);
         SerializedProperty pageReference = serialized.FindProperty("rankingPage");
         if (pageReference == null)

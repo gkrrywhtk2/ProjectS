@@ -1,6 +1,7 @@
 import time
 
 from daily_login import daily_login_projection
+from player_mutations import editable_data, effective_rows
 from validation import ApiError, decode_cursor, encode_cursor, json_compatible
 
 
@@ -57,7 +58,7 @@ class PlayerReader:
 
     def get_player_detail(self, player_id):
         rows = {}
-        for sort_key in sorted(REQUIRED_AGGREGATES | {"stage-run", "daily-login"}):
+        for sort_key in sorted(REQUIRED_AGGREGATES | {"stage-run", "daily-login", "player-progression"}):
             item = self.player_table.get_item(
                 Key={"pk": f"player#{player_id}", "sk": sort_key},
                 ConsistentRead=True,
@@ -83,7 +84,34 @@ class PlayerReader:
         state = rows["state"]
         profile = state.get("profile") if isinstance(state.get("profile"), dict) else {}
         now = int(time.time())
+        editable = editable_data(rows, now)
+        active_run = self._active_stage_run(rows.get("stage-run"), now)
+        active_run_id = (rows.get("player-progression") or {}).get("activeRunId")
+        if active_run_id:
+            battle = self.player_table.get_item(
+                Key={"pk": f"player#{player_id}", "sk": f"battle-run#{active_run_id}"},
+                ConsistentRead=True,
+            ).get("Item")
+            if isinstance(battle, dict) and battle.get("status") in {"PREPARING", "RUNNING"}:
+                active_run = _allow(battle, (
+                    "runId", "contentId", "stageNumber", "stageLevel", "status",
+                    "durationSeconds", "totalWaves", "costType", "costAmount",
+                    "createdAt", "startedAt", "deadlineAt"))
+
+        def economy_value(section, fields):
+            # Legacy full snapshots and newer command-owned aggregates use
+            # different read paths. Show the same values that the editor and
+            # the game will use, while keeping server metadata read-only.
+            row_key = {
+                "wallet": "wallet", "heroes": "hero-state", "skills": "skill-state",
+                "stages": "stage-state", "box": "box-state",
+            }[section]
+            projected = _allow(rows[row_key], fields) or {}
+            source = editable[section]
+            return {**projected, **source["value"], "version": source["version"]}
+
         return {
+            "editableData": editable,
             "player": {
                 "playerId": state.get("playerId", player_id),
                 "displayName": profile.get("displayName", ""),
@@ -107,19 +135,19 @@ class PlayerReader:
                 },
             },
             "economy": {
-                "wallet": _allow(rows["wallet"], (
+                "wallet": economy_value("wallet", (
                     "version", "gold", "gem", "createdAt", "updatedAt")),
                 "resources": _resource_projection(rows["resource-state"], now),
-                "heroes": _allow(rows["hero-state"], (
+                "heroes": economy_value("heroes", (
                     "version", "selectedHeroId", "heroes", "createdAt", "updatedAt")),
-                "skills": _allow(rows["skill-state"], (
+                "skills": economy_value("skills", (
                     "version", "skills", "createdAt", "updatedAt")),
-                "stages": _allow(rows["stage-state"], (
+                "stages": economy_value("stages", (
                     "version", "stages", "createdAt", "updatedAt")),
-                "activeStageRun": self._active_stage_run(rows.get("stage-run"), now),
-                "box": _allow(rows["box-state"], (
+                "activeStageRun": active_run,
+                "box": economy_value("box", (
                     "version", "level", "selectedSkinId", "skins", "createdAt", "updatedAt")),
-                "runeSummary": _rune_summary(rows["rune-state"]),
+                "runeSummary": _rune_summary(effective_rows(rows)["rune-state"]),
             },
             "dailyLogin": daily_login_projection(rows.get("daily-login"), now),
         }

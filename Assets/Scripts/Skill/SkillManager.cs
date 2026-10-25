@@ -24,11 +24,14 @@ public class SkillManager : MonoBehaviour
         [SerializeField] private MonoBehaviour runtimeManager;
         [SerializeField] private bool isUnlocked;
         [SerializeField] private bool isActive;
+        [NonSerialized] bool isHeroStartingSkill;
 
         public SkillDefinitionSO SkillDefinition => skillDefinition;
         public int SkillId => skillDefinition != null ? skillDefinition.SkillId : skillId;
         public MonoBehaviour RuntimeManagerComponent => runtimeManager;
-        public bool IsUnlocked => isUnlocked;
+        public bool IsUnlocked => isUnlocked || isHeroStartingSkill;
+        public bool IsCommonUnlocked => isUnlocked;
+        public bool IsHeroStartingSkill => isHeroStartingSkill;
         public bool IsActive => isActive;
 
         public bool TryGetRuntimeManager(out ISkillRuntimeManager skillRuntimeManager)
@@ -40,7 +43,7 @@ public class SkillManager : MonoBehaviour
         public void SetUnlocked(bool value)
         {
             isUnlocked = value;
-            if (!isUnlocked)
+            if (!IsUnlocked)
             {
                 isActive = false;
             }
@@ -53,8 +56,15 @@ public class SkillManager : MonoBehaviour
 
         public void SetState(bool unlocked, bool active)
         {
+            isHeroStartingSkill = false;
             isUnlocked = unlocked;
             isActive = unlocked && active;
+        }
+
+        public void SetHeroStartingSkill()
+        {
+            isHeroStartingSkill = true;
+            isActive = true;
         }
     }
 
@@ -104,7 +114,7 @@ public class SkillManager : MonoBehaviour
 
         foreach (RuntimeSkillSlot slot in runtimeSkillSlots)
         {
-            if (slot == null || slot.SkillDefinition == null)
+            if (slot == null || slot.SkillDefinition == null || !slot.SkillDefinition.IsReleased)
             {
                 continue;
             }
@@ -249,6 +259,8 @@ public class SkillManager : MonoBehaviour
         return slot != null && slot.IsUnlocked;
     }
 
+    public bool IsSkillCommonUnlocked(int skillId) => FindSlot(skillId)?.IsCommonUnlocked == true;
+
     public bool IsSkillActive(int skillId)
     {
         RuntimeSkillSlot slot = FindSlot(skillId);
@@ -308,7 +320,7 @@ public class SkillManager : MonoBehaviour
                     continue;
                 }
 
-                slot.SetState(true, true);
+                slot.SetHeroStartingSkill();
             }
         }
 
@@ -417,7 +429,7 @@ public class SkillManager : MonoBehaviour
                 continue;
             }
 
-            initialSlotStates.Add(new InitialRuntimeSkillSlotState(slot.SkillId, slot.IsUnlocked));
+            initialSlotStates.Add(new InitialRuntimeSkillSlotState(slot.SkillId, slot.IsCommonUnlocked));
         }
     }
 

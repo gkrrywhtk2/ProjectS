@@ -120,6 +120,10 @@ public class SkillPage : MonoBehaviour
         }
 
         skillInfoUI.SetActive(true);
+        if (viewData.ProgressData?.isOwned == true)
+            SkillUnlockNotifications.MarkSeen(viewData.SkillDefinition.SkillId);
+        foreach (SkillFrame frame in skillFrames)
+            if (frame != null) frame.RefreshNotification();
         CacheSkillInfo();
         if (skillInfo != null)
         {

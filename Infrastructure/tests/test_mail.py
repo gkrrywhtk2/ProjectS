@@ -380,7 +380,8 @@ class MailClaimTests(unittest.TestCase):
         snapshot = {}
         changes, _ = ns["mail_reward_changes"]("test", "skill_3_piece", 4, snapshot, self.now)
         self.assertEqual(changes[0][0]["skills"][0]["exp"], 6)
-        self.assertTrue(changes[0][0]["skills"][0]["isOwned"])
+        # Pieces accumulate while the player-level unlock remains locked.
+        self.assertFalse(changes[0][0]["skills"][0]["isOwned"])
 
         snapshot = {}
         changes, _ = ns["mail_reward_changes"]("test", "hero_enerzen_exp", 7, snapshot, self.now)

@@ -162,6 +162,12 @@ public class GameTimeManager : MonoBehaviour
 
         lastDisplayedSecond = totalSeconds;
 
+        // A HUD can present elapsed time or a mode-specific countdown. Give
+        // that component sole ownership of its label to avoid Update-order races.
+        InGameTopSlider hud = timeText.GetComponentInParent<InGameTopSlider>(true);
+        if (hud != null && hud.isActiveAndEnabled && hud.game_Timer == timeText)
+            return;
+
         timeText.text = FormatTime(totalSeconds);
     }
 

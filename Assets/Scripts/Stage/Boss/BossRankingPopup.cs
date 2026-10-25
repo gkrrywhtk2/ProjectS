@@ -7,18 +7,19 @@ using UnityEngine.UI;
 /// <summary>Binds the VerticalCasual Ranking_All panel to the current season.</summary>
 public sealed class BossRankingPopup : MonoBehaviour
 {
+    [SerializeField] UserIcon profileIconPrefab;
     BossRankingClient client;
+    PlayerPublicProfilePopup publicProfilePopup;
     BossContentConfig content;
     ProfileIcon iconCatalog;
-    Sprite koreanFlag;
-    Sprite englishFlag;
-    Sprite japaneseFlag;
+    UserProfileData viewerProfile;
     Action close;
     Action showRewards;
     Transform listContent;
     RectTransform focusRow;
     TMP_Text statusLabel;
     TMP_Text seasonTimerLabel;
+    Transform countryAttribution;
     readonly System.Collections.Generic.List<RectTransform> rankRows = new();
     bool showRequested;
     int refreshVersion;
@@ -38,6 +39,7 @@ public sealed class BossRankingPopup : MonoBehaviour
 
     void OnDisable()
     {
+        if (publicProfilePopup != null) publicProfilePopup.Close();
         refreshVersion++;
         isRefreshing = false;
         if (client != null) client.SeasonChanged -= HandleSeasonChanged;
@@ -74,12 +76,12 @@ public sealed class BossRankingPopup : MonoBehaviour
     }
 
     public bool Show(BossRankingClient rankingClient, BossContentConfig bossContent,
-        ProfileIcon profileIcons, Sprite ko, Sprite en, Sprite ja,
+        ProfileIcon profileIcons,
         Action onClose, Action onRewards)
     {
         showRequested = true;
         gameObject.SetActive(true);
-        if (Initialize(rankingClient, bossContent, profileIcons, ko, en, ja,
+        if (Initialize(rankingClient, bossContent, profileIcons,
             onClose, onRewards))
             return true;
         gameObject.SetActive(false);
@@ -87,7 +89,7 @@ public sealed class BossRankingPopup : MonoBehaviour
     }
 
     public bool Initialize(BossRankingClient rankingClient, BossContentConfig bossContent,
-        ProfileIcon profileIcons, Sprite ko, Sprite en, Sprite ja,
+        ProfileIcon profileIcons,
         Action onClose, Action onRewards)
     {
         if (client != null) client.SeasonChanged -= HandleSeasonChanged;
@@ -95,9 +97,8 @@ public sealed class BossRankingPopup : MonoBehaviour
         if (client != null) client.SeasonChanged += HandleSeasonChanged;
         content = bossContent;
         iconCatalog = profileIcons;
-        koreanFlag = ko;
-        englishFlag = en;
-        japaneseFlag = ja;
+        UserProfileManager profileManager = FindFirstObjectByType<UserProfileManager>(FindObjectsInactive.Include);
+        viewerProfile = profileManager != null ? profileManager.EnsureLoaded() : null;
         close = onClose;
         showRewards = onRewards;
         listContent = transform.Find("ScrollRect/Viewport/Content");
@@ -143,6 +144,7 @@ public sealed class BossRankingPopup : MonoBehaviour
         }
         if (statusLabel != null)
             statusLabel.gameObject.SetActive(false);
+        EnsureCountryAttribution();
 
         SetText(transform.Find("Text_Title"), Localized("보스 랭킹", "BOSS RANKING", "ボス順位"));
         seasonTimerLabel = transform.Find("Group_Timer/Text (TMP)")?.GetComponent<TMP_Text>();
@@ -203,6 +205,7 @@ public sealed class BossRankingPopup : MonoBehaviour
             }
             for (int index = response.entries.Length; index < rankRows.Count; index++)
                 rankRows[index].gameObject.SetActive(false);
+            if (countryAttribution != null) countryAttribution.SetAsLastSibling();
             LayoutRebuilder.ForceRebuildLayoutImmediate(listContent as RectTransform);
         }
         catch (Exception exception)
@@ -233,6 +236,29 @@ public sealed class BossRankingPopup : MonoBehaviour
         return rankRows[index];
     }
 
+    void EnsureCountryAttribution()
+    {
+        countryAttribution = listContent.Find("CountryAttribution");
+        if (countryAttribution != null) return;
+        TMP_Text source = rankRows[0].Find("Text_Name")?.GetComponent<TMP_Text>();
+        if (source == null) return;
+        TMP_Text label = Instantiate(source, listContent);
+        label.name = "CountryAttribution";
+        label.text = "IP Geolocation by DB-IP";
+        label.fontSize = 20f;
+        label.enableAutoSizing = false;
+        label.fontStyle = FontStyles.Normal;
+        label.alignment = TextAlignmentOptions.Center;
+        label.color = new Color(1f, 1f, 1f, 0.65f);
+        label.raycastTarget = true;
+        LayoutElement layout = label.gameObject.AddComponent<LayoutElement>();
+        layout.preferredHeight = 44f;
+        Button link = label.gameObject.AddComponent<Button>();
+        link.targetGraphic = label;
+        link.onClick.AddListener(() => Application.OpenURL("https://db-ip.com/"));
+        countryAttribution = label.transform;
+    }
+
     void ShowMessage(string message)
     {
         if (focusRow != null)
@@ -261,45 +287,77 @@ public sealed class BossRankingPopup : MonoBehaviour
         Image flag = row.Find("Icon_Flag")?.GetComponent<Image>();
         if (flag != null)
         {
-            flag.sprite = entry.languageCode switch
-            {
-                "ko" => koreanFlag,
-                "ja" => japaneseFlag,
-                _ => englishFlag
-            };
+            flag.sprite = BossCountryFlags.Get(entry.countryCode);
             flag.enabled = flag.sprite != null;
             flag.preserveAspect = true;
         }
-        BindProfile(row, entry.profileIconId);
+        // The viewer's freshly selected profile can be ahead of the ranking cache/save response.
+        string iconId = viewerProfile != null && !string.IsNullOrEmpty(viewerProfile.uid)
+            && string.Equals(entry.playerId, viewerProfile.uid, StringComparison.Ordinal)
+            ? viewerProfile.equippedProfileIconId : entry.profileIconId;
+        BindProfile(row, iconId);
+        TMP_Text nickname = row.Find("Text_Name")?.GetComponent<TMP_Text>();
+        if (nickname != null) nickname.richText = false;
+        var action = row.GetComponent<BossRankingRowProfileButton>()
+            ?? row.gameObject.AddComponent<BossRankingRowProfileButton>();
+        action.Bind(entry, OpenPublicProfile);
+    }
+
+    void OpenPublicProfile(BossRankingEntry entry)
+    {
+        if (publicProfilePopup == null)
+        {
+            var prefab = Resources.Load<PlayerPublicProfilePopup>(PlayerPublicProfilePopup.ResourcePath);
+            if (prefab == null)
+            {
+                Debug.LogError("[PublicProfile] The public profile prefab is missing.", this);
+                return;
+            }
+            publicProfilePopup = Instantiate(prefab, transform, false);
+        }
+        publicProfilePopup.Show(entry);
     }
 
     void BindProfile(Transform row, string iconId)
     {
-        Transform profile = FindProfile(row);
-        if (profile == null)
+        Transform placeholder = FindProfile(row);
+        if (placeholder == null)
             return;
-        ProfileIconDefinitionSO definition = iconCatalog?.GetDefinitionById(iconId)
-            ?? iconCatalog?.GetDefaultDefinition();
-        if (definition == null)
+        placeholder.gameObject.SetActive(false);
+        Transform existing = row.Find("UserProfileIcon");
+        UserIcon profile = existing != null ? existing.GetComponent<UserIcon>() : null;
+        ProfileIconDefinitionSO definition = iconCatalog != null ? iconCatalog.GetDefinitionById(iconId) : null;
+        if (definition == null && iconCatalog != null)
+            definition = iconCatalog.GetDefaultDefinition();
+        if (definition == null || profileIconPrefab == null)
         {
-            profile.gameObject.SetActive(false);
+            if (profile != null) profile.gameObject.SetActive(false);
             return;
         }
+        if (profile == null)
+        {
+            profile = Instantiate(profileIconPrefab, row, false);
+            profile.name = "UserProfileIcon";
+            RectTransform source = (RectTransform)placeholder;
+            RectTransform target = (RectTransform)profile.transform;
+            target.anchorMin = source.anchorMin;
+            target.anchorMax = source.anchorMax;
+            target.pivot = source.pivot;
+            target.anchoredPosition = source.anchoredPosition;
+            // UserIcon contains fixed-size artwork. Scale the entire prefab so its
+            // box and border keep the same proportions as the lobby profile.
+            float fit = Mathf.Min(source.rect.width / Mathf.Max(1f, target.rect.width),
+                source.rect.height / Mathf.Max(1f, target.rect.height));
+            target.localScale = Vector3.Scale(source.localScale, new Vector3(fit, fit, 1f));
+            target.SetSiblingIndex(placeholder.GetSiblingIndex());
+            foreach (Transform child in profile.GetComponentsInChildren<Transform>(true))
+                child.gameObject.layer = placeholder.gameObject.layer;
+            foreach (Graphic graphic in profile.GetComponentsInChildren<Graphic>(true))
+                graphic.raycastTarget = false;
+        }
         profile.gameObject.SetActive(true);
-        ApplyImage(profile.GetComponent<Image>(), definition.MainColor, definition.MainColorTint);
-        ApplyImage(profile.Find("BgMask")?.GetComponent<Image>(),
-            definition.MainIcon, definition.MainIconTint);
-        ApplyImage(profile.Find("Border")?.GetComponent<Image>(),
-            definition.Border, definition.BorderTint);
-    }
-
-    static void ApplyImage(Image image, Sprite sprite, Color tint)
-    {
-        if (image == null) return;
-        image.sprite = sprite;
-        image.color = tint;
-        image.preserveAspect = true;
-        image.raycastTarget = false;
+        profile.SetDefinition(definition);
+        profile.SetState(true, false, false);
     }
 
     static Transform FindProfile(Transform row)

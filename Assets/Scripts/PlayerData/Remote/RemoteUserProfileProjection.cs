@@ -23,10 +23,13 @@ public static class RemoteUserProfileProjection
             displayName = NormalizeDisplayName(localProfile.userName),
             languageCode = NormalizeLanguageCode(localProfile.languageCode)
                 ?? NormalizeLanguageCode(currentServerProfile?.languageCode),
+            countryCode = currentServerProfile?.countryCode ?? string.Empty,
             equippedProfileIconId = NormalizeIconId(localProfile.equippedProfileIconId),
             tutorialComplete = currentServerProfile != null && currentServerProfile.tutorialComplete,
             level = Math.Max(1, localProfile.level),
             exp = Math.Max(0, localProfile.exp),
+            progressionVersion = localProfile.progressionVersion,
+            unlockedContentIds = localProfile.unlockedContentIds?.ToArray() ?? Array.Empty<string>(),
             highestCombatPower = Math.Max(0, localProfile.highestCombatPower),
             unlockedProfileIconIds = localProfile.unlockedProfileIconIds?.ToArray() ?? Array.Empty<string>()
         };
@@ -64,6 +67,8 @@ public static class RemoteUserProfileProjection
                && (left?.tutorialComplete ?? false) == (right?.tutorialComplete ?? false)
                && Math.Max(1, left?.level ?? 1) == Math.Max(1, right?.level ?? 1)
                && Math.Max(0, left?.exp ?? 0) == Math.Max(0, right?.exp ?? 0)
+               && (left?.progressionVersion ?? 0) == (right?.progressionVersion ?? 0)
+               && StringArrayEquals(left?.unlockedContentIds, right?.unlockedContentIds)
                && Math.Max(0, left?.highestCombatPower ?? 0) == Math.Max(0, right?.highestCombatPower ?? 0)
                && StringArrayEquals(left?.unlockedProfileIconIds, right?.unlockedProfileIconIds);
     }
@@ -99,6 +104,8 @@ public static class RemoteUserProfileProjection
             localProfile.equippedProfileIconId = NormalizeIconId(profile.equippedProfileIconId);
         }
 
+        localProfile.countryCode = profile.countryCode ?? string.Empty;
+
         string languageCode = NormalizeLanguageCode(profile.languageCode);
         if (languageCode != null)
         {
@@ -107,6 +114,10 @@ public static class RemoteUserProfileProjection
 
         localProfile.level = Math.Max(1, profile.level);
         localProfile.exp = Math.Max(0, profile.exp);
+        localProfile.progressionVersion = Math.Max(0, profile.progressionVersion);
+        localProfile.unlockedContentIds = profile.unlockedContentIds != null
+            ? new System.Collections.Generic.List<string>(profile.unlockedContentIds)
+            : new System.Collections.Generic.List<string>();
         localProfile.highestCombatPower = Math.Max(0, profile.highestCombatPower);
         localProfile.unlockedProfileIconIds = profile.unlockedProfileIconIds != null
             ? new System.Collections.Generic.List<string>(profile.unlockedProfileIconIds)

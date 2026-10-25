@@ -31,6 +31,9 @@ public sealed class BossRankingClient : MonoBehaviour
         public string runId;
         public string requestId;
         public long score;
+        public BossRecordLoadout recordLoadout;
+        // Missing in legacy queues: keep those requests on the original wire format.
+        public bool hasRecordLoadout;
     }
 
     [Serializable]
@@ -45,6 +48,7 @@ public sealed class BossRankingClient : MonoBehaviour
     public event Action SeasonChanged;
     public bool IsConnected => BackendSession.State == BackendSessionState.Ready
         && BackendSession.HandshakeResult?.Bootstrap?.state != null;
+    public string ConnectedIdentity => Identity();
     public double ServerNow => CurrentSeason == null ? 0
         : CurrentSeason.serverNow + Time.realtimeSinceStartupAsDouble - synchronizedAt;
     public bool HasSeason => CurrentSeason != null && synchronizedIdentity == Identity()
@@ -56,6 +60,26 @@ public sealed class BossRankingClient : MonoBehaviour
     public bool CanStart => IsConnected && IsCompatible && CurrentSeason.status == "ACTIVE"
         && ServerNow >= CurrentSeason.startsAt
         && CurrentSeason.endsAt - ServerNow >= CurrentSeason.durationSeconds + 10;
+
+    // Preparation already fetched and authorized the ticket. Do not require the
+    // preview's 90-second freshness window or issue another request after choices.
+    public bool CanBeginPreparedRun
+    {
+        get
+        {
+            string identity = Identity();
+            BossContentConfig content = session?.Content;
+            return identity != null && identity == runOwnerIdentity && identity == synchronizedIdentity
+                && session != null && session.HasPreparedRunAuthorization
+                && !string.IsNullOrEmpty(session.RunId) && session.RunSeasonId == session.SeasonId
+                && CurrentSeason != null && !IsSeasonUnavailable && content != null
+                && CurrentSeason.seasonId == session.RunSeasonId && CurrentSeason.contentId == content.ContentId
+                && Mathf.Approximately(CurrentSeason.durationSeconds, content.DurationSeconds)
+                && Settings != null && Settings.ClientBuild >= CurrentSeason.minimumClientBuild
+                && CurrentSeason.status == "ACTIVE" && ServerNow >= CurrentSeason.startsAt
+                && CurrentSeason.endsAt - ServerNow >= CurrentSeason.durationSeconds + 10;
+        }
+    }
 
     ProjectSBackendSettings Settings => settings != null ? settings : settings = Resources.Load<ProjectSBackendSettings>(ProjectSBackendSettings.ResourcesPath);
 
@@ -125,16 +149,17 @@ public sealed class BossRankingClient : MonoBehaviour
         finally { refreshing = false; }
     }
 
-    public async Task<BossSeasonResponse> LoadSeasonAsync()
+    public async Task<BossSeasonResponse> LoadSeasonAsync(CancellationToken cancellationToken = default)
     {
         if (!IsConnected || session?.Content == null) return null;
+        using var request = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token, cancellationToken);
         using IDisposable overlay = PlayLoading.SuppressBackendRequestOverlay();
         string identity = Identity();
         int revision = ++refreshRevision;
         BossSeasonResponse result;
         try
         {
-            result = await GetStore().LoadBossSeasonAsync(lifetime.Token);
+            result = await GetStore().LoadBossSeasonAsync(request.Token);
         }
         catch (RemotePlayerApiException exception) when (IsUnavailableResponse(exception))
         {
@@ -142,6 +167,7 @@ public sealed class BossRankingClient : MonoBehaviour
             throw MarkSeasonUnavailable("GET /boss-season returned "
                 + (exception.ErrorCode ?? $"HTTP {exception.StatusCode}"), exception);
         }
+        request.Token.ThrowIfCancellationRequested();
         if (identity == Identity() && revision == refreshRevision)
             ApplySeason(result, identity);
         return identity == Identity() ? CurrentSeason : null;
@@ -185,12 +211,16 @@ public sealed class BossRankingClient : MonoBehaviour
             + "Deploy the boss-season backend and initialize the current season for this environment.", cause);
     }
 
-    public async Task<bool> PrepareRunAsync()
+    public async Task<bool> PrepareRunAsync(CancellationToken cancellationToken = default)
     {
-        await FlushPendingAsync();
-        await LoadSeasonAsync();
-        if (!CanStart) return false;
+        using var request = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token, cancellationToken);
         string identity = Identity();
+        if (identity == null) return false;
+        await FlushPendingAsync(request.Token);
+        request.Token.ThrowIfCancellationRequested();
+        if (identity != Identity()) return false;
+        await LoadSeasonAsync(request.Token);
+        if (identity != Identity() || !CanStart) return false;
         if (startRequestId == null || startRequestSeason != CurrentSeason.seasonId)
         {
             startRequestId = Guid.NewGuid().ToString("D");
@@ -200,13 +230,14 @@ public sealed class BossRankingClient : MonoBehaviour
         try
         {
             ticket = await GetStore().StartBossRunAsync(
-                CurrentSeason.seasonId, CurrentSeason.contentId, startRequestId, lifetime.Token);
+                CurrentSeason.seasonId, CurrentSeason.contentId, startRequestId, request.Token);
         }
         catch (RemotePlayerApiException exception) when (exception.ErrorCode == "BOSS_RUN_ALREADY_FINISHED")
         {
             startRequestId = null;
             throw;
         }
+        request.Token.ThrowIfCancellationRequested();
         if (identity != Identity() || !HasSeason || ticket.seasonId != CurrentSeason.seasonId
             || ServerNow >= CurrentSeason.endsAt) return false;
         if (!session.AuthorizeRun(ticket)) return false;
@@ -269,13 +300,7 @@ public sealed class BossRankingClient : MonoBehaviour
         {
             BackendSession.BossRankings.Clear();
             string key = PendingPrefix + runOwnerIdentity;
-            PendingQueue queue = ReadQueue(key);
-            if (!queue.items.Exists(item => item.runId == session.RunId))
-            {
-                queue.items.Add(new PendingScore { seasonId = session.RunSeasonId, runId = session.RunId,
-                    requestId = Guid.NewGuid().ToString("D"), score = session.CurrentScore });
-                SaveQueue(key, queue);
-            }
+            EnqueueFinishedScore(key);
             _ = FlushPendingAsync();
         }
         else if (phase == BossRunPhase.Preview)
@@ -285,13 +310,25 @@ public sealed class BossRankingClient : MonoBehaviour
         }
     }
 
-    async Task FlushPendingAsync()
+    void EnqueueFinishedScore(string key)
+    {
+        PendingQueue queue = ReadQueue(key);
+        if (queue.items.Exists(item => item.runId == session.RunId)) return;
+        BossRecordLoadout recordLoadout = session.FinishedLoadout;
+        queue.items.Add(new PendingScore { seasonId = session.RunSeasonId, runId = session.RunId,
+            requestId = Guid.NewGuid().ToString("D"), score = session.CurrentScore,
+            recordLoadout = recordLoadout, hasRecordLoadout = recordLoadout != null });
+        SaveQueue(key, queue);
+    }
+
+    async Task FlushPendingAsync(CancellationToken cancellationToken = default)
     {
         if (!IsConnected || session?.Content == null) return;
+        using var request = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token, cancellationToken);
         using IDisposable overlay = PlayLoading.SuppressBackendRequestOverlay();
         try
         {
-            await sendGate.WaitAsync(lifetime.Token);
+            await sendGate.WaitAsync(request.Token);
             try
             {
                 string identity = Identity();
@@ -304,7 +341,8 @@ public sealed class BossRankingClient : MonoBehaviour
                     try
                     {
                         BossScoreSubmitResponse result = await GetStore().SubmitBossScoreAsync(
-                            pending.seasonId, pending.runId, pending.score, pending.requestId, lifetime.Token);
+                            pending.seasonId, pending.runId, pending.score, pending.requestId,
+                            pending.hasRecordLoadout ? pending.recordLoadout : null, request.Token);
                         if (identity == Identity()) BackendSession.BossRankings.Clear();
                         if (identity == Identity() && result.seasonId == session.SeasonId)
                             session.ObserveServerBest(result.bestScore);
@@ -331,7 +369,8 @@ public sealed class BossRankingClient : MonoBehaviour
     }
 
     static bool IsFinalRejection(string code) => code == "BOSS_RANKING_REMOVED" || code == "BOSS_SEASON_CLOSED"
-        || code == "BOSS_SEASON_NOT_ACTIVE" || code == "BOSS_RUN_INVALID" || code == "REQUEST_ID_REUSE_MISMATCH";
+        || code == "BOSS_SEASON_NOT_ACTIVE" || code == "BOSS_RUN_INVALID" || code == "REQUEST_ID_REUSE_MISMATCH"
+        || code == "BOSS_RECORD_LOADOUT_INVALID";
 
     string Identity() => IsConnected && Settings != null
         ? Settings.Environment + "." + BackendSession.HandshakeResult.Bootstrap.state.playerId : null;

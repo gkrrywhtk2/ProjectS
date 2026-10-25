@@ -22,6 +22,15 @@ public sealed class StageClearEffects : MonoBehaviour
     readonly Image[] confetti = new Image[ConfettiCount];
     Coroutine playRoutine;
 
+    public void Configure(Sprite rays, Sprite glow, Sprite sparkle, Sprite[] confetti, float duration)
+    {
+        raysSprite = rays;
+        glowSprite = glow;
+        sparkleSprite = sparkle;
+        confettiSprites = confetti;
+        durationSeconds = Mathf.Max(0.5f, duration);
+    }
+
     public void Play(RectTransform badge)
     {
         Stop();

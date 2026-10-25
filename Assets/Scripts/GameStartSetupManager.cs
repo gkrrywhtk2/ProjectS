@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine;
 
@@ -14,10 +15,13 @@ public class GameStartSetupManager : MonoBehaviour
     [SerializeField] private InGameTopSlider inGameTopSlider;
     [SerializeField] private WaveSliderUI waveSliderUI;
     [SerializeField] private StageScript stageVisualRoot;
+    [SerializeField] private HeroInGameLevel heroInGameLevel;
     [SerializeField] private bool resetRuntimeBeforeStart = true;
     [SerializeField] private bool enterPlayModeOnStart = true;
 
-    bool remoteStageStartInFlight;
+    CancellationTokenSource stagePreparation;
+    CancellationTokenSource bossPreparation;
+    StageEntryLoading entryLoading;
 
     void Awake()
     {
@@ -29,48 +33,286 @@ public class GameStartSetupManager : MonoBehaviour
         PrepareAndStartStage(stage, stage != null ? stage.SpawnProfile : null);
     }
 
-    public void PrepareAndStartStage(StageScript stage, StageSpawnProfile spawnProfile)
+    public async void PrepareAndStartStage(StageScript stage, StageSpawnProfile spawnProfile)
     {
+        if (stagePreparation != null || bossPreparation != null) return;
+        if (spawnProfile != null && !PlayerContentGate.CanAccess(spawnProfile))
+        {
+            PlayerContentGate.ShowLocked(PlayerContentGate.GetContentId(spawnProfile));
+            return;
+        }
         CacheReferences();
-
         if (!CanPrepare())
         {
             Debug.LogWarning("[GameStartSetupManager] Missing required references for game start setup.", this);
             return;
         }
 
-        if (RequiresRemoteStageRun(spawnProfile))
+        bool stageWasVisible = stage != null && stage.gameObject.activeInHierarchy;
+        GameState expectedState = gameStateManager.CurrentState;
+        GameStateManager stateManager = gameStateManager;
+        GameRuntimeResetter resetter = gameRuntimeResetter;
+        using var preparation = new CancellationTokenSource();
+        stagePreparation = preparation;
+        StageEntryLoading loading = null;
+        bool preparingRuntime = false;
+        bool runtimePrepared = false;
+        bool started = false;
+        bool committingStart = false;
+        PlayerProgressionClient progression = null;
+        int resetVersion = -1;
+        Action cancel = () =>
         {
-            if (remoteStageStartInFlight)
+            if (preparingRuntime || committingStart) return;
+            preparation.Cancel();
+            if (loading != null) loading.Cancel();
+        };
+        Action<GameState> cancelOnStateChange = state =>
+        {
+            if (!started && state != expectedState) cancel();
+        };
+        if (resetter != null) resetter.RuntimeResetting += cancel;
+        stateManager.StateChanged += cancelOnStateChange;
+        try
+        {
+            using var transition = RemoteEconomyCoordinator.BeginLoadoutTransition();
+            if (PlayerProgressionClient.UsesServerProgression)
             {
-                Debug.LogWarning("[GameStartSetupManager] A server stage-start request is already in flight.", this);
-                return;
+                progression = PlayerProgressionClient.GetOrCreate();
+                await progression.EnsureInitializedAsync();
+                await progression.ShowPendingPresentationsAsync();
+            }
+            loading = await StageEntryLoading.BeginAsync(preparation.Token);
+            entryLoading = loading;
+            preparation.Token.ThrowIfCancellationRequested();
+            using (PlayLoading.BeginBackendRequest())
+            {
+                if (RemoteEconomyCoordinator.IsDeferredSnapshotSaveEnabled)
+                    await RemoteEconomyCoordinator.GetOrCreate().FlushLoadoutSaveAsync();
+                preparation.Token.ThrowIfCancellationRequested();
+                if (this == null || stateManager.CurrentState != expectedState
+                    || (stageWasVisible && (stage == null || !stage.gameObject.activeInHierarchy)))
+                    return;
+
+                if (PlayerProgressionClient.UsesServerProgression && spawnProfile != null)
+                {
+                    progression = PlayerProgressionClient.GetOrCreate();
+                    await progression.StartAsync(spawnProfile);
+                    preparation.Token.ThrowIfCancellationRequested();
+                }
+
+                if (RequiresRemoteStageRun(spawnProfile)
+                    && !await AuthorizeRemoteStageAsync(spawnProfile))
+                    return;
+                preparation.Token.ThrowIfCancellationRequested();
+                if (this == null || stateManager.CurrentState != expectedState
+                    || (stageWasVisible && (stage == null || !stage.gameObject.activeInHierarchy)))
+                    return;
+
+                expectedState = GameState.Ready;
+                stateManager.ReadyGame();
+                resetVersion = resetter != null
+                    ? resetter.RuntimeResetVersion + (resetRuntimeBeforeStart ? 1 : 0)
+                    : -1;
+                runtimePrepared = true;
+                preparingRuntime = true;
+                try { PrepareStageRuntime(stage, spawnProfile); }
+                finally { preparingRuntime = false; }
+                if (progression != null)
+                {
+                    preparation.Token.ThrowIfCancellationRequested();
+                    committingStart = true;
+                    await progression.BeginAsync();
+                }
             }
 
-            _ = PrepareAndStartRemoteStageAsync(stage, spawnProfile);
-            return;
-        }
+            await PlayLoading.WaitUntilHiddenAsync(preparation.Token);
+            if (loading != null) await loading.CompleteAsync(preparation.Token);
+            preparation.Token.ThrowIfCancellationRequested();
+            if (this == null || !stateManager.IsReady) return;
+            expectedState = GameState.Playing;
+            stateManager.StartGame();
+            started = true;
+            FindFirstObjectByType<SelectLevel_DailyDungeon>(FindObjectsInactive.Include)?.gameObject.SetActive(false);
 
-        PrepareAndStartStageLocal(stage, spawnProfile);
+            if (stage != null)
+            {
+                string levelText = spawnProfile != null ? $"-{spawnProfile.StageLevel}" : string.Empty;
+                Debug.Log($"[GameStartSetupManager] Prepared and started Stage {stage.StageId}{levelText}", this);
+            }
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception exception) { Debug.LogWarning("[Stage] Start failed: " + exception.Message, this); }
+        finally
+        {
+            if (!started && progression != null)
+            {
+                try { await progression.CancelPreparationAsync(); }
+                catch (Exception exception) { Debug.LogWarning("[Stage] Entry recovery is pending: " + exception.Message); }
+            }
+            if (resetter != null) resetter.RuntimeResetting -= cancel;
+            if (stateManager != null) stateManager.StateChanged -= cancelOnStateChange;
+            if (loading != null) loading.Cancel();
+            if (entryLoading == loading) entryLoading = null;
+            stagePreparation = null;
+            if (!started && runtimePrepared && this != null && resetter != null
+                && resetter.RuntimeResetVersion == resetVersion)
+                resetter.ResetToLobby();
+        }
     }
 
     public bool TryPrepareAndStartLocalStage(StageSpawnProfile spawnProfile)
     {
         CacheReferences();
-        if (spawnProfile == null || RequiresRemoteStageRun(spawnProfile)
+        if (stagePreparation != null || bossPreparation != null
+            || spawnProfile == null || RequiresRemoteStageRun(spawnProfile)
             || !CanPrepare() || gameRuntimeResetter == null || monsterManager == null)
         {
             Debug.LogWarning("[GameStartSetupManager] Local stage cannot start with the current profile or references.", this);
             return false;
         }
 
-        PrepareAndStartStageLocal(null, spawnProfile);
+        // True means entry was accepted; combat starts after loading completes.
+        PrepareAndStartStage(null, spawnProfile);
         return true;
     }
 
-    async Task PrepareAndStartRemoteStageAsync(StageScript stage, StageSpawnProfile spawnProfile)
+    public async Task<bool> PrepareAndStartBossRunAsync(BossRunSession session,
+        Func<CancellationToken, Task<bool>> authorizeRun, CancellationToken cancellationToken = default,
+        Func<bool> canBeginRun = null)
     {
-        remoteStageStartInFlight = true;
+        CacheReferences();
+        if (!PlayerContentGate.CanAccess(PlayerContentAccess.SeasonBoss))
+        {
+            PlayerContentGate.ShowLocked(PlayerContentAccess.SeasonBoss);
+            return false;
+        }
+        if (stagePreparation != null || bossPreparation != null || session == null || authorizeRun == null
+            || !CanPrepare() || gameRuntimeResetter == null || monsterManager == null
+            || heroInGameLevel == null || !session.TryPrepareRun())
+            return false;
+
+        using var preparation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        bossPreparation = preparation;
+        GameRuntimeResetter resetter = gameRuntimeResetter;
+        StageEntryLoading loading = null;
+        int resetVersion = -1;
+        bool started = false;
+        bool preparingRuntime = false;
+        PlayerProgressionClient progression = null;
+        Action cancel = () =>
+        {
+            if (preparingRuntime) return;
+            preparation.Cancel();
+            if (loading != null) loading.Cancel();
+        };
+        Action<GameState> cancelOnTerminalState = state =>
+        {
+            if (state == GameState.Clear || state == GameState.GameOver)
+                cancel();
+        };
+        resetter.RuntimeResetting += cancel;
+        gameStateManager.StateChanged += cancelOnTerminalState;
+        try
+        {
+            if (PlayerProgressionClient.UsesServerProgression)
+            {
+                progression = PlayerProgressionClient.GetOrCreate();
+                await progression.EnsureInitializedAsync();
+                await progression.ShowPendingPresentationsAsync();
+            }
+            loading = await StageEntryLoading.BeginAsync(preparation.Token);
+            entryLoading = loading;
+            // Keep the entire entry preparation under one loading screen.
+            // Complete server work before presenting the first skill choice.
+            using (PlayLoading.BeginBackendRequest())
+            {
+                preparation.Token.ThrowIfCancellationRequested();
+                gameStateManager.ReadyGame();
+                // This enters the play UI and disables the lobby controller.
+                // Obtain the ticket afterwards, because closing that preview
+                // clears any authorization left from the lobby.
+                resetVersion = resetter.RuntimeResetVersion + 1;
+                preparingRuntime = true;
+                try { PrepareStageRuntime(null, session.Content.CombatProfile, true); }
+                finally { preparingRuntime = false; }
+                if (session == null || session.Phase != BossRunPhase.Preparing || !gameStateManager.IsReady)
+                    return false;
+                if (!await authorizeRun(preparation.Token))
+                    return false;
+                if (PlayerProgressionClient.UsesServerProgression)
+                {
+                    progression = PlayerProgressionClient.GetOrCreate();
+                    await progression.StartAsync(session.Content.CombatProfile, session);
+                    preparation.Token.ThrowIfCancellationRequested();
+                    // A start response projects account ownership, not battle
+                    // activity. Restore this hero's signature before choices.
+                    heroManager.ApplySelectedHeroData();
+                    skillProgressManager.ApplyUnlockedMilestoneEffects(skillManager.GetSkillDefinitions(), skillManager);
+                    await progression.BeginAsync();
+                }
+                preparation.Token.ThrowIfCancellationRequested();
+                if (session == null || session.Phase != BossRunPhase.Preparing || !gameStateManager.IsReady)
+                    return false;
+            }
+
+            await PlayLoading.WaitUntilHiddenAsync(preparation.Token);
+            if (session == null || session.Phase != BossRunPhase.Preparing || !gameStateManager.IsReady)
+                return false;
+            if (loading != null) await loading.CompleteAsync(preparation.Token);
+            preparation.Token.ThrowIfCancellationRequested();
+            if (session == null || session.Phase != BossRunPhase.Preparing || !gameStateManager.IsReady)
+                return false;
+            heroInGameLevel.ConfigureBossProgression(true);
+            bool choicesCompleted = await heroInGameLevel.GrantStartingLevelUpsAsync(session.Content.StartingLevelUps, preparation.Token);
+            preparation.Token.ThrowIfCancellationRequested();
+            if (!choicesCompleted)
+                return false;
+
+            // Validate the prepared ticket locally. No request or loading
+            // interrupts the transition from the final choice into combat.
+            if (session == null || session.Phase != BossRunPhase.Preparing || !gameStateManager.IsReady
+                || (canBeginRun != null && !canBeginRun())
+                || !session.TryBeginRun())
+                return false;
+
+            gameStateManager.StartPreparedGame();
+            started = true;
+            return true;
+        }
+        finally
+        {
+            if (resetter != null)
+                resetter.RuntimeResetting -= cancel;
+            if (gameStateManager != null)
+                gameStateManager.StateChanged -= cancelOnTerminalState;
+            if (loading != null) loading.Cancel();
+            if (entryLoading == loading) entryLoading = null;
+            bossPreparation = null;
+            if (!started)
+            {
+                if (progression != null)
+                {
+                    try { await progression.CancelPreparationAsync(); }
+                    catch (Exception exception) { Debug.LogWarning("[Boss] Entry recovery is pending: " + exception.Message); }
+                }
+                if (session != null)
+                    session.ResetToIdle();
+                if (this != null && resetter != null && resetVersion >= 0 && resetter.RuntimeResetVersion == resetVersion)
+                    resetter.ResetToLobby();
+            }
+        }
+    }
+
+    void OnDestroy()
+    {
+        stagePreparation?.Cancel();
+        bossPreparation?.Cancel();
+        if (entryLoading != null) entryLoading.Cancel();
+    }
+
+    async Task<bool> AuthorizeRemoteStageAsync(StageSpawnProfile spawnProfile)
+    {
         try
         {
             RemoteEconomyCommandResult result = await RemoteEconomyCoordinator.GetOrCreate().StartStageRunAsync(
@@ -85,10 +327,10 @@ public class GameStartSetupManager : MonoBehaviour
                     "[GameStartSetupManager] The server did not authorize this stage run. " +
                     $"Stage={spawnProfile.StageNumber}-{spawnProfile.StageLevel}, error={result.ErrorCode ?? "missing_run"}.",
                     this);
-                return;
+                return false;
             }
 
-            PrepareAndStartStageLocal(stage, spawnProfile);
+            return true;
         }
         catch (Exception exception)
         {
@@ -96,17 +338,17 @@ public class GameStartSetupManager : MonoBehaviour
                 "[GameStartSetupManager] The server stage-start request failed. " +
                 $"Stage={spawnProfile.StageNumber}-{spawnProfile.StageLevel}, error={exception.Message}",
                 this);
-        }
-        finally
-        {
-            remoteStageStartInFlight = false;
+            return false;
         }
     }
 
-    void PrepareAndStartStageLocal(StageScript stage, StageSpawnProfile spawnProfile)
+    void PrepareStageRuntime(StageScript stage, StageSpawnProfile spawnProfile, bool prepareBoss = false)
     {
-
-        if (resetRuntimeBeforeStart)
+        if (prepareBoss)
+        {
+            gameRuntimeResetter.ResetForBossPreparation();
+        }
+        else if (resetRuntimeBeforeStart)
         {
             gameRuntimeResetter?.ResetForNewGame();
         }
@@ -127,18 +369,12 @@ public class GameStartSetupManager : MonoBehaviour
 
         RefreshInGameTopSlider(stage, spawnProfile);
         stage?.Hide();
-        gameStateManager.StartGame();
-
-        if (stage != null)
-        {
-            string levelText = spawnProfile != null ? $"-{spawnProfile.StageLevel}" : string.Empty;
-            Debug.Log($"[GameStartSetupManager] Prepared and started Stage {stage.StageId}{levelText}", this);
-        }
     }
 
     static bool RequiresRemoteStageRun(StageSpawnProfile spawnProfile)
     {
-        return RemoteEconomyCoordinator.IsStageProgressEnabledForCurrentBuild
+        return !PlayerProgressionClient.UsesServerProgression
+            && RemoteEconomyCoordinator.IsStageProgressEnabledForCurrentBuild
             && spawnProfile != null
             && spawnProfile.RecordStageClearProgress;
     }
@@ -197,6 +433,9 @@ public class GameStartSetupManager : MonoBehaviour
         {
             stageVisualRoot = FindFirstObjectByType<StageScript>(FindObjectsInactive.Include);
         }
+
+        if (heroInGameLevel == null)
+            heroInGameLevel = FindFirstObjectByType<HeroInGameLevel>(FindObjectsInactive.Include);
     }
 
     void RefreshStageImage(StageScript stage, StageSpawnProfile spawnProfile)

@@ -513,6 +513,11 @@ public class StageManager : MonoBehaviour
 
     public void ShowStageLockedToast(StageSpawnProfile profile)
     {
+        if (profile != null && !PlayerContentGate.CanAccess(profile))
+        {
+            PlayerContentGate.ShowLocked(PlayerContentGate.GetContentId(profile));
+            return;
+        }
         EnsureStageProgressManager();
         if (stageProgressManager == null
             || !stageProgressManager.TryGetFirstMissingUnlockRequirement(profile, out StageUnlockRequirement requirement)

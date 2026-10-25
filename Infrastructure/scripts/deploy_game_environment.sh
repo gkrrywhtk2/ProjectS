@@ -25,6 +25,8 @@ if [[ -z "$task_template_bucket" ]]; then
     printf 'ERROR: PROJECT_S_CLOUDFORMATION_BUCKET is required for the large game template.\n' >&2
     exit 1
 fi
+python3 "$task_script_dir/generate_public_profile_catalog.py" --check
+
 command -v aws >/dev/null 2>&1 || {
     printf 'ERROR: aws CLI is required.\n' >&2
     exit 1
@@ -133,6 +135,14 @@ PROJECT_S_AWS_REGION="$task_region" \
 PROJECT_S_EXPECTED_ACCOUNT_ID="$task_expected_account_id" \
 PROJECT_S_CLOUDFORMATION_BUCKET="$task_template_bucket" \
     bash "$task_script_dir/deploy_boss_season.sh" domain
+
+PROJECT_S_ENVIRONMENT="$task_environment" \
+PROJECT_S_AWS_PROFILE="$task_profile" \
+PROJECT_S_AWS_REGION="$task_region" \
+PROJECT_S_EXPECTED_ACCOUNT_ID="$task_expected_account_id" \
+PROJECT_S_CLOUDFORMATION_BUCKET="$task_template_bucket" \
+    bash "$task_script_dir/deploy_country_lookup.sh"
+task_country_layer="$(stack_output "project-s-$task_environment-country-lookup" CountryLookupLayerArn)"
 task_boss_layer="$(stack_output "project-s-$task_environment-boss-season-domain" BossSeasonDomainLayerArn)"
 
 task_service_table="$(stack_output "$task_control_stack" ServiceControlTableName)"
@@ -155,6 +165,7 @@ fi
     --parameter-overrides \
         EnvironmentName="$task_environment" \
         BossSeasonDomainLayerArn="$task_boss_layer" \
+        CountryLookupLayerArn="$task_country_layer" \
         ServiceControlTableName="$task_service_table" \
         ServiceControlTableArn="$task_service_arn" \
         UserDirectoryTableName="$task_directory_table" \

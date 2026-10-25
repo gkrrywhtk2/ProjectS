@@ -8,11 +8,9 @@ public class UserProfileManager : MonoBehaviour
 {
     public GameObject userProfileRoot;
     const string DefaultExpTableResourcePath = "UserLevelExpTable";
-    const int DefaultRequiredExp = 100;
     const string DefaultProfileIconId = "0";
 
     [SerializeField] private TextAsset userLevelExpTableCsv;
-    [SerializeField, Min(1)] private int fallbackRequiredExp = DefaultRequiredExp;
 
     IUserProfileDataStore dataStore;
     UserProfileData cachedData;
@@ -32,8 +30,9 @@ public class UserProfileManager : MonoBehaviour
     public string UserName => EnsureLoaded().userName;
     public string Uid => EnsureLoaded().uid;
     public string EquippedProfileIconId => EnsureLoaded().equippedProfileIconId;
+    public bool IsMaxLevel => Level >= PlayerLevelRules.MaxLevel;
     public int RequiredExpForCurrentLevel => GetRequiredExpForLevel(Level);
-    public float ExpProgress01 => RequiredExpForCurrentLevel > 0
+    public float ExpProgress01 => IsMaxLevel ? 1f : RequiredExpForCurrentLevel > 0
         ? Mathf.Clamp01((float)Exp / RequiredExpForCurrentLevel)
         : 0f;
 
@@ -314,8 +313,11 @@ public class UserProfileManager : MonoBehaviour
         }
 
         UserProfileData data = EnsureLoaded();
-        data.exp += amount;
-        NormalizeProfileLevelExp(data);
+        PlayerLevelChange change = PlayerLevelRules.Grant(data.level, data.exp, amount, GetRequiredExpForLevel);
+        data.level = change.afterLevel;
+        data.exp = change.afterExp;
+        foreach (string id in PlayerContentAccess.GetNewlyUnlockedContentIds(change.beforeLevel, change.afterLevel, data.unlockedContentIds))
+            data.unlockedContentIds.Add(id);
         MarkDirty();
         if (!EvaluateProfileIconUnlocks(ProfileIconUnlockType.PlayerLevel))
         {
@@ -572,54 +574,27 @@ public class UserProfileManager : MonoBehaviour
         }
     }
 
+    public bool HasContentAccess(string contentId)
+    {
+        UserProfileData data = EnsureLoaded();
+        return PlayerContentAccess.IsUnlocked(contentId, data.level, data.unlockedContentIds);
+    }
+
     public int GetRequiredExpForLevel(int level)
     {
+        if (level >= PlayerLevelRules.MaxLevel) return 0;
         EnsureExpTableLoaded();
-        int safeLevel = Mathf.Max(1, level);
-
-        if (requiredExpByLevel.TryGetValue(safeLevel, out int requiredExp))
-        {
-            return Mathf.Max(1, requiredExp);
-        }
-
-        int highestLevel = 0;
-        int highestRequiredExp = Mathf.Max(1, fallbackRequiredExp);
-        foreach (KeyValuePair<int, int> pair in requiredExpByLevel)
-        {
-            if (pair.Key > highestLevel)
-            {
-                highestLevel = pair.Key;
-                highestRequiredExp = Mathf.Max(1, pair.Value);
-            }
-        }
-
-        if (highestLevel <= 0 || safeLevel <= highestLevel)
-        {
-            return Mathf.Max(1, fallbackRequiredExp);
-        }
-
-        return highestRequiredExp + (safeLevel - highestLevel) * Mathf.Max(1, fallbackRequiredExp);
+        return requiredExpByLevel.TryGetValue(Mathf.Max(1, level), out int value)
+            ? Mathf.Max(1, value) : PlayerLevelRules.GetRequiredExp(level);
     }
 
     void NormalizeProfileLevelExp(UserProfileData data)
     {
-        if (data == null)
-        {
-            return;
-        }
-
-        data.level = Mathf.Max(1, data.level);
-        data.exp = Mathf.Max(0, data.exp);
-
-        int guard = 0;
-        int requiredExp = GetRequiredExpForLevel(data.level);
-        while (data.exp >= requiredExp && guard < 1000)
-        {
-            data.exp -= requiredExp;
-            data.level++;
-            requiredExp = GetRequiredExpForLevel(data.level);
-            guard++;
-        }
+        if (data == null) return;
+        PlayerLevelChange normalized = PlayerLevelRules.Grant(data.level, data.exp, 0, GetRequiredExpForLevel);
+        data.level = normalized.afterLevel;
+        data.exp = normalized.afterExp;
+        data.unlockedContentIds ??= new List<string>();
     }
 
     void EnsureDataStore()

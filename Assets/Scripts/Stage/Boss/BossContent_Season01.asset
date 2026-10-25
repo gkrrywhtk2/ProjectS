@@ -12,11 +12,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c6c503521c4546d7bed67f7858c97f25, type: 3}
   m_Name: BossContent_Season01
   m_EditorClassIdentifier: Assembly-CSharp::BossContentConfig
-  contentId: season-01
+  contentId: season-01-3min-v1
   seasonLabel: SEASON 01
+  seasonEndsAt: 
   bossData: {fileID: 11400000, guid: eee5324b0c664558a3d963d24d5cd899, type: 2}
   combatProfile: {fileID: 11400000, guid: 262fd9b3fe884bdeb6f49ea97e39623c, type: 2}
   rankRewards: {fileID: 11400000, guid: e6e58f61fc9b447fab237f1f388e26f6, type: 2}
-  durationSeconds: 300
-  bossViewportY: 0.75
-  bossScaleMultiplier: 2.25
+  durationSeconds: 180
+  startingLevelUps: 3
+  experiencePerDamage: 0.1
+  bossViewportY: 0.55
+  bossScaleMultiplier: 1.5
+  overrideCollider: 1
+  colliderSize: {x: 1.5, y: 1.5}
+  colliderOffset: {x: 0, y: 0}

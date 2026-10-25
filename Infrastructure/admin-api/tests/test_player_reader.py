@@ -85,11 +85,66 @@ class PlayerReaderTests(unittest.TestCase):
         resources = detail["economy"]["resources"]
         self.assertEqual(resources["energy"], 22)
         self.assertGreater(resources["nextEnergyRecoveryAt"], int(time.time()))
-        self.assertEqual(len(table.get_calls), 11)
+        self.assertEqual(len(table.get_calls), 12)
         self.assertIn({"pk": f"player#{PLAYER_ID}", "sk": "player-snapshot"}, table.get_calls)
         self.assertIn({"pk": f"player#{PLAYER_ID}", "sk": "daily-login"}, table.get_calls)
         self.assertEqual(detail["dailyLogin"]["nextDay"], 1)
         self.assertTrue(detail["dailyLogin"]["claimable"])
+
+    def test_editable_data_contains_business_fields_and_canonical_revision(self):
+        rows = player_rows()
+        rows["state"]["version"] = 7
+        rows["state"]["profile"].update(level=3, exp=22)
+        detail = PlayerReader(FakeTable(rows), FakeTable()).get_player_detail(PLAYER_ID)
+        editable = detail["editableData"]
+        self.assertEqual(editable["wallet"], {"version": 1, "value": {"gold": 10, "gem": 2}})
+        self.assertEqual(editable["profile"]["version"], 7)
+        self.assertEqual(editable["progression"]["value"], {"level": 3, "exp": 22})
+        for section in editable.values():
+            self.assertNotIn("version", section["value"])
+            self.assertNotIn("pk", section["value"])
+            self.assertNotIn("createdAt", section["value"])
+        self.assertEqual(editable["resources"]["value"]["energy"],
+                         detail["economy"]["resources"]["energy"])
+        self.assertNotIn("runeSummary", editable)
+        self.assertNotIn("activeStageRun", editable)
+
+    def test_legacy_snapshot_values_match_game_reads_and_editor(self):
+        rows = player_rows()
+        rows["player-snapshot"] = {"snapshotVersion": 8, "snapshot": {
+            "wallet": {"version": 3, "gold": 99, "gem": 8},
+            "heroes": {"version": 4, "selectedHeroId": "hero-2", "heroes": []},
+        }}
+        detail = PlayerReader(FakeTable(rows), FakeTable()).get_player_detail(PLAYER_ID)
+        self.assertEqual(detail["economy"]["wallet"]["gold"], 99)
+        self.assertEqual(detail["editableData"]["wallet"]["value"]["gold"], 99)
+        self.assertEqual(detail["economy"]["heroes"]["selectedHeroId"], "hero-2")
+
+    def test_progression_accounts_use_canonical_rewards_over_old_snapshot(self):
+        rows = player_rows()
+        rows["state"]["profile"]["progressionVersion"] = 5
+        rows["player-progression"] = {
+            "version": 5, "level": 4, "exp": 12,
+            "unlockedContentIds": ["main_stage", "daily_gold"],
+            "unlockedSkillIds": [0, 1, 3, 4, 5, 6, 9],
+        }
+        rows["player-snapshot"] = {"snapshotVersion": 8, "snapshot": {
+            "wallet": {"version": 3, "gold": 99, "gem": 8},
+        }}
+        detail = PlayerReader(FakeTable(rows), FakeTable()).get_player_detail(PLAYER_ID)
+        self.assertEqual(detail["economy"]["wallet"]["gold"], 10)
+        self.assertEqual(detail["editableData"]["progression"], {
+            "version": 5, "value": {"level": 4, "exp": 12}})
+
+    def test_rune_summary_uses_the_same_snapshot_source_as_rune_instances(self):
+        rows = player_rows()
+        rows["player-snapshot"] = {"snapshotVersion": 8, "snapshot": {"runes": {
+            "totalCount": 5, "inventoryStackCount": 2,
+            "equipment": [{"heroId": "hero-1", "slots": ["rune-1", "", "", "", "", ""]}],
+        }}}
+        detail = PlayerReader(FakeTable(rows), FakeTable()).get_player_detail(PLAYER_ID)
+        self.assertEqual(detail["economy"]["runeSummary"], {
+            "version": 1, "totalCount": 5, "inventoryStackCount": 2, "equippedCount": 1})
 
     def test_detail_includes_existing_daily_login_state(self):
         rows = player_rows()
@@ -103,6 +158,23 @@ class PlayerReaderTests(unittest.TestCase):
         self.assertEqual(daily_login["nextDay"], 5)
         self.assertEqual(daily_login["lastClaimDayKey"], "2026-10-06")
         self.assertTrue(daily_login["hasRecord"])
+
+    def test_active_run_includes_server_owned_progression_battle(self):
+        rows = player_rows()
+        rows["player-progression"] = {"version": 2, "level": 1, "exp": 0,
+                                      "activeRunId": "running-battle"}
+        rows["battle-run#running-battle"] = {
+            "pk": f"player#{PLAYER_ID}", "sk": "battle-run#running-battle",
+            "runId": "running-battle", "status": "RUNNING", "contentId": "main_stage",
+            "stageNumber": 1, "stageLevel": 1, "deadlineAt": int(time.time()) + 60,
+            "startHash": "private-server-hash", "stageDefinition": [123],
+        }
+        detail = PlayerReader(FakeTable(rows), FakeTable()).get_player_detail(PLAYER_ID)
+        run = detail["economy"]["activeStageRun"]
+        self.assertEqual(run["runId"], "running-battle")
+        self.assertEqual(run["status"], "RUNNING")
+        self.assertNotIn("startHash", run)
+        self.assertNotIn("stageDefinition", run)
 
     def test_invalid_cursor_shape_is_rejected_before_query(self):
         import base64

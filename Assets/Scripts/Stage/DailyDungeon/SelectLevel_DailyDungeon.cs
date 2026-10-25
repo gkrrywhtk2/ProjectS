@@ -127,6 +127,12 @@ public class SelectLevel_DailyDungeon : MonoBehaviour
 
     public void OpenDungeon(DailyDungeonType dungeonType)
     {
+        string contentId = dungeonType == DailyDungeonType.Gold ? PlayerContentAccess.DailyGold : PlayerContentAccess.DailyGem;
+        if (!PlayerContentGate.CanAccess(contentId))
+        {
+            PlayerContentGate.ShowLocked(contentId);
+            return;
+        }
         DailyDungeonConfig config = FindConfig(dungeonType);
         if (config == null)
         {
@@ -175,14 +181,15 @@ public class SelectLevel_DailyDungeon : MonoBehaviour
             return;
         }
 
-        if (spendDungeonKeyOnStart && !TrySpendDungeonKey())
+        // Connected sessions consume the key once in the server-issued battle run.
+        if (BackendSession.State != BackendSessionState.Ready && spendDungeonKeyOnStart && !TrySpendDungeonKey())
         {
             ToastMessage.Instance?.ShowNotEnoughCurrency();
             Debug.Log($"[SelectLevel_DailyDungeon] Not enough dungeon key. Required: {GetCurrentDungeonKeyCost()}, Current: {GetCurrentDungeonKeyCount()}", this);
             return;
         }
 
-        HideRootOnStart();
+        if (BackendSession.State != BackendSessionState.Ready) HideRootOnStart();
         gameStartSetupManager.PrepareAndStartStage(null, profile);
     }
 
@@ -370,6 +377,11 @@ public class SelectLevel_DailyDungeon : MonoBehaviour
 
     void ShowDungeonLevelLockedToast(StageSpawnProfile profile)
     {
+        if (profile != null && !PlayerContentGate.CanAccess(profile))
+        {
+            PlayerContentGate.ShowLocked(PlayerContentGate.GetContentId(profile));
+            return;
+        }
         EnsureStageProgressManager();
         if (stageProgressManager == null
             || !stageProgressManager.TryGetFirstMissingUnlockRequirement(profile, out StageUnlockRequirement requirement)

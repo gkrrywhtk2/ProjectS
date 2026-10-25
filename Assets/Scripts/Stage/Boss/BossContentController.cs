@@ -19,9 +19,6 @@ public sealed class BossContentController : MonoBehaviour
     [SerializeField, HideInInspector] private GameObject rankingPopupPrefab;
     [SerializeField] private BossRankingPopup rankingPage;
     [SerializeField] private ProfileIcon profileIconCatalog;
-    [SerializeField] private Sprite koreanFlag;
-    [SerializeField] private Sprite englishFlag;
-    [SerializeField] private Sprite japaneseFlag;
 
     GameObject page;
     GameObject rewardPopup;
@@ -34,6 +31,11 @@ public sealed class BossContentController : MonoBehaviour
 
     public void Open()
     {
+        if (!PlayerContentGate.CanAccess(PlayerContentAccess.SeasonBoss))
+        {
+            PlayerContentGate.ShowLocked(PlayerContentAccess.SeasonBoss);
+            return;
+        }
         if (session == null || session.Content == null || bossStageEntry == null ||
             !bossStageEntry.HasRequiredReferences)
         {
@@ -105,7 +107,8 @@ public sealed class BossContentController : MonoBehaviour
             rankingClient?.ServerNow ?? 0,
             LocalizationSettings.SelectedLocale?.Identifier.Code));
         if (bossStageEntry.StartButton != null)
-            bossStageEntry.StartButton.interactable = !startingRun && rankingClient?.CanStart == true;
+            bossStageEntry.StartButton.interactable = !startingRun && rankingClient?.CanStart == true
+                && PlayerContentGate.CanAccess(PlayerContentAccess.SeasonBoss);
         if (bossStageEntry.RewardsButton != null)
             bossStageEntry.RewardsButton.interactable = rankingClient?.HasSeason == true;
         string locale = LocalizationSettings.SelectedLocale?.Identifier.Code;
@@ -269,7 +272,7 @@ public sealed class BossContentController : MonoBehaviour
         rankingPopup = rankingPage.gameObject;
         rankingPopup.transform.SetAsLastSibling();
         if (!rankingPage.Show(rankingClient, session.Content, profileIconCatalog,
-            koreanFlag, englishFlag, japaneseFlag, CloseRanking, OpenRewards))
+            CloseRanking, OpenRewards))
             CloseRanking();
         else
             FindFirstObjectByType<LocalizedFontManager>()?.ApplyFonts(rankingPopup.transform);
@@ -287,26 +290,56 @@ public sealed class BossContentController : MonoBehaviour
 
     async void StartBossRun()
     {
-        if (startingRun || rankingClient == null) return;
+        if (!PlayerContentGate.CanAccess(PlayerContentAccess.SeasonBoss))
+        {
+            PlayerContentGate.ShowLocked(PlayerContentAccess.SeasonBoss);
+            return;
+        }
+        if (startingRun || rankingClient == null || !rankingClient.CanStart || session?.Phase != BossRunPhase.Preview) return;
         startingRun = true;
         int version = openVersion;
+        string ownerIdentity = rankingClient.ConnectedIdentity;
         UpdateSeasonTimer();
         try
         {
-            if (!await rankingClient.PrepareRunAsync() || this == null || page == null
-                || !page.activeInHierarchy || version != openVersion)
+            using var loadoutTransition = RemoteEconomyCoordinator.BeginLoadoutTransition();
+            if (this == null || page == null || !page.activeInHierarchy || version != openVersion) return;
+            GameStartSetupManager setup = FindStartSetup();
+            if (setup == null)
                 return;
-            BeginAuthorizedRun();
+            CloseRewards();
+            CloseRanking();
+            bool started = await setup.PrepareAndStartBossRunAsync(session, async token =>
+            {
+                if (rankingClient == null || ownerIdentity != rankingClient.ConnectedIdentity) return false;
+                if (RemoteEconomyCoordinator.IsDeferredSnapshotSaveEnabled)
+                    await RemoteEconomyCoordinator.GetOrCreate().FlushLoadoutSaveAsync();
+                token.ThrowIfCancellationRequested();
+                return rankingClient != null && ownerIdentity == rankingClient.ConnectedIdentity
+                    && await rankingClient.PrepareRunAsync(token);
+            }, canBeginRun: () => rankingClient != null && ownerIdentity == rankingClient.ConnectedIdentity
+                && rankingClient.CanBeginPreparedRun);
+            if (!started && this != null && isActiveAndEnabled)
+            {
+                Open();
+                ShowStartFailure();
+            }
         }
-        catch (OperationCanceledException) { }
+        catch (OperationCanceledException)
+        {
+            if (this != null && page != null && page.activeInHierarchy)
+            {
+                session?.OpenPreview();
+                UpdateLabels();
+            }
+        }
         catch (Exception exception)
         {
-            if (this != null && page != null)
+            if (this != null)
             {
-                SetText(bossStageEntry.DamageHint, Localized(LocalizationSettings.SelectedLocale?.Identifier.Code,
-                    "도전을 시작하지 못했습니다. 연결 확인 후 다시 시도해 주세요",
-                    "Could not start. Check your connection and retry",
-                    "開始できませんでした。接続を確認して再試行してください"));
+                if (isActiveAndEnabled && page == null)
+                    Open();
+                ShowStartFailure();
                 Debug.LogWarning($"[BossContentController] Start failed: {exception.Message}", this);
             }
         }
@@ -317,15 +350,17 @@ public sealed class BossContentController : MonoBehaviour
         }
     }
 
-    void BeginAuthorizedRun()
+    void ShowStartFailure()
     {
-        StageSpawnProfile profile = session?.Content?.CombatProfile;
-        if (profile == null)
-        {
-            Debug.LogWarning("[BossContentController] Boss combat profile is missing.", this);
-            return;
-        }
+        if (page == null) return;
+        SetText(bossStageEntry.DamageHint, Localized(LocalizationSettings.SelectedLocale?.Identifier.Code,
+            "도전을 시작하지 못했습니다. 시즌과 연결 상태를 확인한 후 다시 시도해 주세요",
+            "Could not start. Check the season and your connection, then retry",
+            "開始できませんでした。シーズンと接続を確認して再試行してください"));
+    }
 
+    GameStartSetupManager FindStartSetup()
+    {
         GameStartSetupManager setup = FindFirstObjectByType<GameStartSetupManager>();
         if (setup == null)
         {
@@ -333,31 +368,13 @@ public sealed class BossContentController : MonoBehaviour
             if (stageManager == null)
             {
                 Debug.LogWarning("[BossContentController] Stage manager is missing.", this);
-                return;
+                return null;
             }
 
             setup = stageManager.gameObject.AddComponent<GameStartSetupManager>();
         }
 
-        if (!session.TryBeginRun())
-        {
-            Debug.LogWarning("[BossContentController] Boss run could not begin.", this);
-            return;
-        }
-
-        if (page != null)
-            bossStageEntry.Hide();
-
-        CloseRewards();
-        CloseRanking();
-
-        if (!setup.TryPrepareAndStartLocalStage(profile))
-        {
-            session.ResetToIdle();
-            session.OpenPreview();
-            if (page != null)
-                bossStageEntry.Show();
-        }
+        return setup;
     }
 
     static string Localized(string locale, string korean, string english, string japanese)

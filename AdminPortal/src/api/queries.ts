@@ -10,6 +10,7 @@ import {
   BossRankingPageSchema,
   BossRankingEntryResponseSchema,
   PlayerDetailSchema,
+  PlayerDataAdjustmentResponseSchema,
   RunePageSchema,
   MailCatalogSchema,
   SentMailPageSchema,
@@ -18,6 +19,8 @@ import {
   ServiceControlResponseSchema,
   UserListSchema,
   type ServiceControl,
+  type PlayerDataAdjustment,
+  type PlayerDataSection,
 } from "../types/api";
 import { AdminApiError, apiRequest } from "./client";
 
@@ -26,6 +29,7 @@ const UserListTransportSchema = UserListSchema.extend({ dataEnvironment: DataEnv
 const PlayerDetailTransportSchema = PlayerDetailSchema.extend({ dataEnvironment: DataEnvironmentSchema.optional() });
 const RunePageTransportSchema = RunePageSchema.extend({ dataEnvironment: DataEnvironmentSchema.optional() });
 const DailyLoginAdjustmentTransportSchema = DailyLoginAdjustmentResponseSchema.extend({ dataEnvironment: DataEnvironmentSchema.optional() });
+const PlayerDataAdjustmentTransportSchema = PlayerDataAdjustmentResponseSchema.extend({ dataEnvironment: DataEnvironmentSchema.optional() });
 
 function queryString(values: Record<string, string | number | null | undefined>): string {
   const query = new URLSearchParams();
@@ -91,6 +95,11 @@ export const adminApi = {
       { method: remove ? "DELETE" : "PUT", body: JSON.stringify(body) }), environment, config),
   player: (config: RuntimeConfig, environment: AdminEnvironment, playerId: string) =>
     checkedEnvironment(apiRequest(config, environmentPath(config, environment, `/users/${encodeURIComponent(playerId)}`), PlayerDetailTransportSchema), environment, config),
+  updatePlayerData: (config: RuntimeConfig, environment: AdminEnvironment, playerId: string,
+    section: PlayerDataSection, body: PlayerDataAdjustment) => checkedEnvironment(apiRequest(
+      config, environmentPath(config, environment, `/users/${encodeURIComponent(playerId)}/data/${section}`),
+      PlayerDataAdjustmentTransportSchema, { method: "PUT", body: JSON.stringify(body) },
+    ), environment, config),
   adjustDailyLogin: (
     config: RuntimeConfig,
     environment: AdminEnvironment,

@@ -1,0 +1,26 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Offline IP country database and reader for the ProjectS game API.
+Parameters:
+  EnvironmentName:
+    Type: String
+    AllowedValues: [dev, live]
+  CodeBucket:
+    Type: String
+  CodeKey:
+    Type: String
+Resources:
+  CountryLookupLayer:
+    Type: AWS::Lambda::LayerVersion
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      LayerName: !Sub project-s-${EnvironmentName}-country-lookup
+      Description: DB-IP country lookup; no per-player external network requests.
+      CompatibleRuntimes: [python3.12]
+      CompatibleArchitectures: [arm64]
+      Content:
+        S3Bucket: !Ref CodeBucket
+        S3Key: !Ref CodeKey
+Outputs:
+  CountryLookupLayerArn:
+    Value: !Ref CountryLookupLayer

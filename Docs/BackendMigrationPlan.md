@@ -1,5 +1,7 @@
 # 게임 저장 데이터 CRUD 분석 및 백엔드 이식 로드맵
 
+> 스토어 출시 관점의 현재 구현 상태와 차단 작업은 `Docs/StoreEconomyReleaseReadiness.md`에 정리한다. 이 문서의 서버 명령 원칙은 유지되지만, 현재 개발 클라이언트는 아직 전체 snapshot 저장을 사용한다.
+
 ## 조사 범위와 결론
 
 조사 대상은 Docs 루트의 JSON 저장 파일과 이를 읽고 쓰는 Assets/Scripts 코드다.

@@ -37,6 +37,8 @@ MonoBehaviour:
     tableKey: Skill_2
     key: skill.electric_shock.detail.description
     arguments: []
+  requiredPlayerLevel: 2147483647
+  released: 0
   levelRequirements: []
   statDisplays:
   - statType: 1

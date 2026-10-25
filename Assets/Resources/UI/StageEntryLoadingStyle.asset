@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d2054953a0ea4958b006b9909308a875, type: 3}
+  m_Name: StageEntryLoadingStyle
+  m_EditorClassIdentifier: 
+  fallbackHero: {fileID: 21300000, guid: e5336e2e2f1e04c8fbf3d3d66e4fa676, type: 3}
+  silhouetteHero: {fileID: 21300000, guid: e5336e2e2f1e04c8fbf3d3d66e4fa676, type: 3}
+  background: {fileID: 21300000, guid: 7c024e1fa4ff643a982bc861608c9748, type: 3}
+  loadingIndicator: {fileID: 21300000, guid: 6c20af45d295b41bd82b2666117adb3f, type: 3}
+  font: {fileID: 11400000, guid: 88290309780b647ca84c763887eee705, type: 2}
+  koreanFont: {fileID: 11400000, guid: a9a5a512793ea484d842dcee76933555, type: 2}
+  japaneseFont: {fileID: 11400000, guid: 3fd3eb8cdbf7645bfac0484d16783a39, type: 2}
+  backgroundTint: {r: 0.23, g: 0.24, b: 0.3, a: 1}
+  textColor: {r: 0.93, g: 0.94, b: 0.97, a: 1}
+  accentColor: {r: 0.36, g: 0.8, b: 0.9, a: 1}
+  coverSeconds: 0.7
+  revealSeconds: 0.7
+  minimumDisplaySeconds: 1
+  tipIntervalSeconds: 6
+  tips:
+  - korean: "\uC601\uC6C5\uB9C8\uB2E4 \uC2DC\uC791 \uC2A4\uD0AC\uC774 \uB2EC\uB77C\uC694.
+      \uC6D0\uD558\uB294 \uC804\uD22C \uBC29\uC2DD\uC5D0 \uB9DE\uAC8C \uACE8\uB77C\uBCF4\uC138\uC694."
+    english: Each hero has different starting skills. Pick one that suits your play
+      style.
+    japanese: "\u30D2\u30FC\u30ED\u30FC\u3054\u3068\u306B\u521D\u671F\u30B9\u30AD\u30EB\u304C\u7570\u306A\u308A\u307E\u3059\u3002\u81EA\u5206\u306B\u5408\u3046\u30D2\u30FC\u30ED\u30FC\u3092\u9078\u3073\u307E\u3057\u3087\u3046\u3002"
+  - korean: "\uB8EC\uC744 \uC7A5\uCC29\uD558\uBA74 \uC601\uC6C5\uC758 \uB2A5\uB825\uCE58\uB97C
+      \uB192\uC77C \uC218 \uC788\uC5B4\uC694."
+    english: Equip runes to improve your hero's stats.
+    japanese: "\u30EB\u30FC\u30F3\u3092\u88C5\u5099\u3059\u308B\u3068\u3001\u30D2\u30FC\u30ED\u30FC\u306E\u80FD\u529B\u5024\u304C\u4E0A\u304C\u308A\u307E\u3059\u3002"
+  - korean: "\uC2A4\uD0AC\uC744 \uAC15\uD654\uD558\uBA74 \uC601\uAD6C \uAC15\uD654
+      \uD6A8\uACFC\uB97C \uD574\uAE08\uD560 \uC218 \uC788\uC5B4\uC694."
+    english: Upgrade skills to unlock permanent bonuses.
+    japanese: "\u30B9\u30AD\u30EB\u3092\u5F37\u5316\u3059\u308B\u3068\u3001\u6C38\u7D9A\u5F37\u5316\u52B9\u679C\u3092\u89E3\u653E\u3067\u304D\u307E\u3059\u3002"
+  - korean: "\uC804\uD22C \uC911 \uB808\uBCA8\uC774 \uC624\uB974\uBA74 \uC2A4\uD0AC\uC744
+      \uC120\uD0DD\uD560 \uC218 \uC788\uC5B4\uC694."
+    english: Level up during battle to choose a skill.
+    japanese: "\u30D0\u30C8\u30EB\u4E2D\u306B\u30EC\u30D9\u30EB\u304C\u4E0A\u304C\u308B\u3068\u3001\u30B9\u30AD\u30EB\u3092\u9078\u3079\u307E\u3059\u3002"
+  - korean: "\uCD9C\uC804 \uC804\uC5D0 \uC601\uC6C5\uACFC \uC7A5\uCC29\uD55C \uB8EC\uC744
+      \uD655\uC778\uD574 \uBCF4\uC138\uC694."
+    english: Check your hero and equipped runes before battle.
+    japanese: "\u51FA\u6483\u524D\u306B\u30D2\u30FC\u30ED\u30FC\u3068\u88C5\u5099\u4E2D\u306E\u30EB\u30FC\u30F3\u3092\u78BA\u8A8D\u3057\u307E\u3057\u3087\u3046\u3002"

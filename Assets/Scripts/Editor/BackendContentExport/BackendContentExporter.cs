@@ -198,7 +198,9 @@ public static class BackendContentExporter
             {
                 skillId = skill.SkillId,
                 maxLevel = skill.MaxPermanentLevel,
-                ownedOnFirstLaunch = skill.OwnedOnFirstLaunch
+                ownedOnFirstLaunch = skill.OwnedOnFirstLaunch,
+                requiredPlayerLevel = skill.RequiredPlayerLevel,
+                released = skill.IsReleased
             };
 
             for (int currentLevel = 1; currentLevel < exportedSkill.maxLevel; currentLevel++)
@@ -1008,6 +1010,8 @@ public sealed class SkillContentExport
     public int skillId;
     public int maxLevel;
     public bool ownedOnFirstLaunch;
+    public int requiredPlayerLevel;
+    public bool released;
     public List<SkillUpgradeContentExport> upgrades = new();
 }
 

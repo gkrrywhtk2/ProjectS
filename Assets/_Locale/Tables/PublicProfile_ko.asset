@@ -1,0 +1,247 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: PublicProfile_ko
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: ko
+  m_SharedData: {fileID: 11400000, guid: 7ce8ed5a5fa242d58aa9f58f28e5503f, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 1001001
+    m_Localized: "플레이어 정보"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001002
+    m_Localized: "다시 시도"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001003
+    m_Localized: "선택한 영웅"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001004
+    m_Localized: "장착 룬"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001005
+    m_Localized: "룬 효과 합계"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001006
+    m_Localized: "프로필을 불러오는 중…"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001007
+    m_Localized: "변경 사항 저장 대기 중"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001008
+    m_Localized: "최근 확인한 정보"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001009
+    m_Localized: "프로필을 확인할 수 없습니다."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001010
+    m_Localized: "불러오지 못했습니다. 다시 시도해 주세요."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001011
+    m_Localized: "플레이어"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001012
+    m_Localized: "플레이어 Lv. {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001013
+    m_Localized: "영웅 Lv. {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001014
+    m_Localized: "최근 저장된 세팅"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001015
+    m_Localized: "선택한 영웅이 없습니다."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001016
+    m_Localized: "세팅 정보를 확인할 수 없습니다."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001017
+    m_Localized: "알 수 없는 영웅"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001018
+    m_Localized: "장착한 룬 효과가 없습니다."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001019
+    m_Localized: "확인 가능한 룬 기준"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001020
+    m_Localized: "룬"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001021
+    m_Localized: "Lv.{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001022
+    m_Localized: "비어 있음"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001023
+    m_Localized: "국가 정보 없음"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001024
+    m_Localized: "대한민국"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001025
+    m_Localized: "미국"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001026
+    m_Localized: "일본"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001027
+    m_Localized: "중국"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001028
+    m_Localized: "대만"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001029
+    m_Localized: "영국"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001030
+    m_Localized: "독일"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001031
+    m_Localized: "프랑스"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001032
+    m_Localized: "캐나다"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001033
+    m_Localized: "호주"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001034
+    m_Localized: "브라질"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001035
+    m_Localized: "인도"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001036
+    m_Localized: "효과 정보 없음"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001037
+    m_Localized: "공격력"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001038
+    m_Localized: "공격력 증가"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001039
+    m_Localized: "공격 속도"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001040
+    m_Localized: "공격 속도 증가"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001041
+    m_Localized: "치명타 확률"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001042
+    m_Localized: "치명타 확률 증가"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001043
+    m_Localized: "치명타 피해"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001044
+    m_Localized: "치명타 피해 증가"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001045
+    m_Localized: "모든 스킬 피해"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001046
+    m_Localized: "스킬 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001047
+    m_Localized: "골드 보상"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001048
+    m_Localized: "경험치 보상"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001049
+    m_Localized: "사용 영웅 · 스킬"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001050
+    m_Localized: "최근 저장된 룬"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001051
+    m_Localized: "기록 달성 당시 · {0}점"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001052
+    m_Localized: "최근 저장된 영웅"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001053
+    m_Localized: "기록 당시 스킬 정보가 없습니다."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001054
+    m_Localized: "알 수 없는 스킬"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001055
+    m_Localized: "Lv.{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001056
+    m_Localized: "최근 저장된 룬 · {0}"
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

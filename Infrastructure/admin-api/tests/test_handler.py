@@ -58,6 +58,17 @@ class FakeDailyLogin:
         }
 
 
+class FakePlayerData:
+    def __init__(self):
+        self.calls = []
+
+    def adjust(self, actor, player_id, section, payload):
+        self.calls.append((actor, player_id, section, payload))
+        return {"playerId": player_id, "section": section,
+                "version": payload["expectedVersion"] + 1,
+                "auditEventId": "audit-event", "changedAt": 123, "replayed": False}
+
+
 class FakeMail:
     def catalog(self):
         return {"items": [{"itemId": "gold", "itemType": "Gold", "maxQuantity": 1000000}]}
@@ -114,6 +125,7 @@ class HandlerTests(unittest.TestCase):
         handler._CONTEXT.players = FakePlayers()
         handler._CONTEXT.audit = FakeAudit()
         handler._CONTEXT.daily_login = FakeDailyLogin()
+        handler._CONTEXT.player_data = FakePlayerData()
         handler._CONTEXT.mail = FakeMail()
         handler._CONTEXT.boss_ranking = FakeBossRanking()
         live = handler.AppContext.__new__(handler.AppContext)
@@ -121,6 +133,7 @@ class HandlerTests(unittest.TestCase):
         live.players = FakePlayers("live")
         live.audit = FakeAudit()
         live.daily_login = FakeDailyLogin()
+        live.player_data = FakePlayerData()
         live.mail = FakeMail()
         live.boss_ranking = FakeBossRanking()
         handler._CONTEXTS = {"dev": handler._CONTEXT, "live": live}
@@ -187,6 +200,33 @@ class HandlerTests(unittest.TestCase):
         self.assertEqual(cancelled["statusCode"], 200)
         self.assertEqual(json.loads(cancelled["body"])["mailId"], "mail-id")
         self.assertEqual(json.loads(cancelled["body"])["dataEnvironment"], "live")
+
+    def test_json_edit_routes_to_selected_player_and_environment(self):
+        player_id = "c392e8b7-c03e-4374-a0db-c383230e0e5a"
+        for prefix, environment in (("/v1", "dev"), ("/v1/environments/dev", "dev"),
+                                    ("/v1/environments/live", "live")):
+            with self.subTest(prefix=prefix):
+                request = event(f"{prefix}/users/{player_id}/data/wallet")
+                request["requestContext"]["http"]["method"] = "PUT"
+                payload = {"requestId": "d13f6385-5a32-41bf-b40b-ac09c4059518",
+                           "expectedVersion": 4, "reason": "Correct support request balance",
+                           "value": {"gold": 200, "gem": 10}}
+                request["body"] = json.dumps(payload)
+                response = handler.lambda_handler(request, FakeContext())
+                body = json.loads(response["body"])
+                self.assertEqual(response["statusCode"], 200)
+                self.assertEqual(body["dataEnvironment"], environment)
+                self.assertEqual(body["version"], 5)
+                call = handler._CONTEXTS[environment].player_data.calls[-1]
+                self.assertEqual(call[1:], (player_id, "wallet", payload))
+
+    def test_json_edit_validates_player_id_before_writing(self):
+        request = event("/v1/users/invalid-id/data/wallet")
+        request["requestContext"]["http"]["method"] = "PUT"
+        request["body"] = "{}"
+        response = handler.lambda_handler(request, FakeContext())
+        self.assertEqual(response["statusCode"], 422)
+        self.assertEqual(handler._CONTEXT.player_data.calls, [])
 
     def test_boss_ranking_routes_use_selected_environment(self):
         player_id = "c392e8b7-c03e-4374-a0db-c383230e0e5a"

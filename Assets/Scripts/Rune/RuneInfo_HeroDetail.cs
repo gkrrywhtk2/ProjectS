@@ -14,6 +14,9 @@ public class RuneInfo_HeroDetail : MonoBehaviour
     [SerializeField] private RuneManager runeManager;
 
     RuneData currentRuneData;
+    bool readOnlyPreview;
+    RuneGrade previewGrade;
+    string previewName, previewDescription, previewValues;
 
     void Awake()
     {
@@ -33,45 +36,72 @@ public class RuneInfo_HeroDetail : MonoBehaviour
 
     public void Refresh()
     {
-        Refresh(currentRuneData);
+        Render();
     }
 
     public void Refresh(RuneData runeData)
     {
-        EnsureRuneManager();
+        readOnlyPreview = false;
         currentRuneData = runeData;
+        Render();
+    }
 
-        if (runeData == null)
+    // Display a server snapshot without changing the shared RuneData asset or local equipment.
+    public void RefreshReadOnly(RuneData runeData, RuneGrade grade, string name, string description, string values)
+    {
+        currentRuneData = runeData;
+        readOnlyPreview = true;
+        previewGrade = grade;
+        previewName = name;
+        previewDescription = description;
+        previewValues = values;
+        Render();
+    }
+
+    void Render()
+    {
+        EnsureRuneManager();
+        RuneData runeData = currentRuneData;
+
+        if (runeData == null && !readOnlyPreview)
         {
             Clear();
             return;
         }
 
+        RuneGrade grade = readOnlyPreview ? previewGrade : runeData.Grade;
         if (runeName_Text != null)
         {
-            runeName_Text.text = runeData.RuneName;
-            runeName_Text.color = GetGradeColor(runeData.Grade);
+            runeName_Text.text = readOnlyPreview ? previewName : runeData.RuneName;
+            runeName_Text.color = GetGradeColor(grade);
         }
 
         if (runeRankLabel_Text != null)
         {
-            runeRankLabel_Text.text = $"Lv. {GetRomanLevel(runeData.Grade)}";
+            runeRankLabel_Text.text = $"Lv. {GetRomanLevel(grade)}";
             runeRankLabel_Text.color = Color.white;
         }
 
         if (rankLabelImage != null)
         {
-            rankLabelImage.sprite = GetGradeLabelSprite(runeData.Grade);
+            rankLabelImage.sprite = GetGradeLabelSprite(grade);
             rankLabelImage.enabled = rankLabelImage.sprite != null;
         }
 
         if (runeIcon != null)
         {
             runeIcon.sprite = GetRuneIcon(runeData);
+            runeIcon.type = Image.Type.Simple;
+            runeIcon.preserveAspect = true;
             runeIcon.enabled = runeIcon.sprite != null;
         }
 
-        SetEffectTexts(runeData);
+        if (readOnlyPreview)
+        {
+            if (runeEffect_Text != null) runeEffect_Text.text = previewDescription;
+            if (runeEffectValue_Text != null) runeEffectValue_Text.text = previewValues;
+        }
+        else SetEffectTexts(runeData);
     }
 
     void Clear()
@@ -203,7 +233,11 @@ public class RuneInfo_HeroDetail : MonoBehaviour
 
     string GetRomanLevel(RuneGrade grade)
     {
-        return runeManager != null ? runeManager.GetRuneGradeRomanLevel(grade) : "I";
+        return runeManager != null ? runeManager.GetRuneGradeRomanLevel(grade) : grade switch
+        {
+            RuneGrade.Grade1 => "I", RuneGrade.Grade2 => "II", RuneGrade.Grade3 => "III",
+            RuneGrade.Grade4 => "IV", RuneGrade.Grade5 => "V", RuneGrade.Grade6 => "VI", _ => "—"
+        };
     }
 
     void EnsureRuneManager()

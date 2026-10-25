@@ -23,6 +23,12 @@ const bossErrorMessages: Record<string, string> = {
   BOSS_REQUEST_INVALID: "입력한 설정과 변경 사유를 확인해 주세요.",
 };
 
+const playerDataErrorMessages: Record<string, string> = {
+  PLAYER_DATA_VERSION_CONFLICT: "다른 변경이 먼저 저장되었습니다. 최신 원본을 불러온 뒤 다시 수정해 주세요.",
+  PLAYER_DATA_ACTIVE_BATTLE: "진행 중인 전투를 종료하거나 취소한 뒤 수정해 주세요.",
+  PLAYER_DATA_NO_CHANGES: "원본과 같은 값입니다. 변경할 값을 입력해 주세요.",
+};
+
 export class AdminApiError extends Error {
   constructor(
     public readonly status: number,
@@ -65,7 +71,7 @@ export async function apiRequest<T>(
     throw new AdminApiError(
       response.status,
       parsed.success ? parsed.data.error : "ADMIN_API_ERROR",
-      parsed.success ? (parsed.data.message ?? bossErrorMessages[parsed.data.error] ?? parsed.data.error) : `관리자 API 오류 (${response.status})`,
+      parsed.success ? (parsed.data.message ?? playerDataErrorMessages[parsed.data.error] ?? bossErrorMessages[parsed.data.error] ?? parsed.data.error) : `관리자 API 오류 (${response.status})`,
       parsed.success ? parsed.data.correlationId : undefined,
     );
   }

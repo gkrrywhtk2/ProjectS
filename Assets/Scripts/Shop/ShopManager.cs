@@ -258,7 +258,16 @@ public class ShopManager : MonoBehaviour
         CloseDailyDealConfirmation();
         RenderDailyDeals();
 
-        await PlayerDataCoordinator.RequestServerSnapshotSaveAsync(RemotePlayerSnapshotSaveTrigger.ItemPurchased);
+        try
+        {
+            await PlayerDataCoordinator.RequestServerSnapshotSaveAsync(RemotePlayerSnapshotSaveTrigger.ItemPurchased);
+        }
+        catch (Exception exception)
+        {
+            // The payment and reward are already applied. Keep the result visible if saving fails.
+            Debug.LogWarning($"[ShopManager] Snapshot save failed: {exception.Message}", this);
+        }
+
         if (this == null)
         {
             return;

@@ -1,9 +1,9 @@
 {
     "schemaVersion": 1,
     "releaseId": "development",
-    "contentVersion": "sha256:d1faee2398db809812b7f17eb503f899048f722425485f4f5998c8f8d69b1f13",
+    "contentVersion": "sha256:a2d567f1852c63242204db06fe309696d91b2b047754c40ad12e25774b9186ac",
     "heroContentVersion": "sha256:87beb5e4688d413b0eda80449bafdde2e073b72d2528f041a923e0bf004534e9",
-    "skillContentVersion": "sha256:991a12053d8f230503f1eced0393434a104fe156dd3a076685563c3942eb898b",
+    "skillContentVersion": "sha256:67d9a7ab87c9dad41d56104f63b96b7b0c1f3c275a6dd333b3bb460754481cd1",
     "stageContentVersion": "sha256:5648ce51f13d08627f14a3725bd335f4b4f0ea9e44008fed48eacdc85374eb07",
     "boxContentVersion": "sha256:cc966a05fbd7d7690fa23fead233e4637c27dcba0c7ff5fc8f358aa9c5963466",
     "newPlayerBaseline": {
@@ -637,69 +637,597 @@
     "skills": [
         {
             "skillId": 0,
-            "maxLevel": 1,
+            "maxLevel": 10,
             "ownedOnFirstLaunch": true,
-            "upgrades": []
+            "requiredPlayerLevel": 1,
+            "released": true,
+            "upgrades": [
+                {
+                    "currentLevel": 1,
+                    "requiredExp": 100,
+                    "goldCost": 1000
+                },
+                {
+                    "currentLevel": 2,
+                    "requiredExp": 150,
+                    "goldCost": 1500
+                },
+                {
+                    "currentLevel": 3,
+                    "requiredExp": 200,
+                    "goldCost": 2000
+                },
+                {
+                    "currentLevel": 4,
+                    "requiredExp": 250,
+                    "goldCost": 2500
+                },
+                {
+                    "currentLevel": 5,
+                    "requiredExp": 300,
+                    "goldCost": 3000
+                },
+                {
+                    "currentLevel": 6,
+                    "requiredExp": 350,
+                    "goldCost": 3500
+                },
+                {
+                    "currentLevel": 7,
+                    "requiredExp": 400,
+                    "goldCost": 4000
+                },
+                {
+                    "currentLevel": 8,
+                    "requiredExp": 450,
+                    "goldCost": 4500
+                },
+                {
+                    "currentLevel": 9,
+                    "requiredExp": 500,
+                    "goldCost": 5000
+                }
+            ]
         },
         {
             "skillId": 1,
-            "maxLevel": 1,
+            "maxLevel": 10,
             "ownedOnFirstLaunch": true,
-            "upgrades": []
+            "requiredPlayerLevel": 1,
+            "released": true,
+            "upgrades": [
+                {
+                    "currentLevel": 1,
+                    "requiredExp": 100,
+                    "goldCost": 1000
+                },
+                {
+                    "currentLevel": 2,
+                    "requiredExp": 150,
+                    "goldCost": 1500
+                },
+                {
+                    "currentLevel": 3,
+                    "requiredExp": 200,
+                    "goldCost": 2000
+                },
+                {
+                    "currentLevel": 4,
+                    "requiredExp": 250,
+                    "goldCost": 2500
+                },
+                {
+                    "currentLevel": 5,
+                    "requiredExp": 300,
+                    "goldCost": 3000
+                },
+                {
+                    "currentLevel": 6,
+                    "requiredExp": 350,
+                    "goldCost": 3500
+                },
+                {
+                    "currentLevel": 7,
+                    "requiredExp": 400,
+                    "goldCost": 4000
+                },
+                {
+                    "currentLevel": 8,
+                    "requiredExp": 450,
+                    "goldCost": 4500
+                },
+                {
+                    "currentLevel": 9,
+                    "requiredExp": 500,
+                    "goldCost": 5000
+                }
+            ]
         },
         {
             "skillId": 2,
-            "maxLevel": 1,
+            "maxLevel": 10,
             "ownedOnFirstLaunch": false,
-            "upgrades": []
+            "requiredPlayerLevel": 2147483647,
+            "released": false,
+            "upgrades": [
+                {
+                    "currentLevel": 1,
+                    "requiredExp": 100,
+                    "goldCost": 1000
+                },
+                {
+                    "currentLevel": 2,
+                    "requiredExp": 150,
+                    "goldCost": 1500
+                },
+                {
+                    "currentLevel": 3,
+                    "requiredExp": 200,
+                    "goldCost": 2000
+                },
+                {
+                    "currentLevel": 4,
+                    "requiredExp": 250,
+                    "goldCost": 2500
+                },
+                {
+                    "currentLevel": 5,
+                    "requiredExp": 300,
+                    "goldCost": 3000
+                },
+                {
+                    "currentLevel": 6,
+                    "requiredExp": 350,
+                    "goldCost": 3500
+                },
+                {
+                    "currentLevel": 7,
+                    "requiredExp": 400,
+                    "goldCost": 4000
+                },
+                {
+                    "currentLevel": 8,
+                    "requiredExp": 450,
+                    "goldCost": 4500
+                },
+                {
+                    "currentLevel": 9,
+                    "requiredExp": 500,
+                    "goldCost": 5000
+                }
+            ]
         },
         {
             "skillId": 3,
-            "maxLevel": 1,
+            "maxLevel": 10,
             "ownedOnFirstLaunch": true,
-            "upgrades": []
+            "requiredPlayerLevel": 1,
+            "released": true,
+            "upgrades": [
+                {
+                    "currentLevel": 1,
+                    "requiredExp": 100,
+                    "goldCost": 1000
+                },
+                {
+                    "currentLevel": 2,
+                    "requiredExp": 150,
+                    "goldCost": 1500
+                },
+                {
+                    "currentLevel": 3,
+                    "requiredExp": 200,
+                    "goldCost": 2000
+                },
+                {
+                    "currentLevel": 4,
+                    "requiredExp": 250,
+                    "goldCost": 2500
+                },
+                {
+                    "currentLevel": 5,
+                    "requiredExp": 300,
+                    "goldCost": 3000
+                },
+                {
+                    "currentLevel": 6,
+                    "requiredExp": 350,
+                    "goldCost": 3500
+                },
+                {
+                    "currentLevel": 7,
+                    "requiredExp": 400,
+                    "goldCost": 4000
+                },
+                {
+                    "currentLevel": 8,
+                    "requiredExp": 450,
+                    "goldCost": 4500
+                },
+                {
+                    "currentLevel": 9,
+                    "requiredExp": 500,
+                    "goldCost": 5000
+                }
+            ]
         },
         {
             "skillId": 4,
-            "maxLevel": 1,
+            "maxLevel": 10,
             "ownedOnFirstLaunch": true,
-            "upgrades": []
+            "requiredPlayerLevel": 1,
+            "released": true,
+            "upgrades": [
+                {
+                    "currentLevel": 1,
+                    "requiredExp": 100,
+                    "goldCost": 1000
+                },
+                {
+                    "currentLevel": 2,
+                    "requiredExp": 150,
+                    "goldCost": 1500
+                },
+                {
+                    "currentLevel": 3,
+                    "requiredExp": 200,
+                    "goldCost": 2000
+                },
+                {
+                    "currentLevel": 4,
+                    "requiredExp": 250,
+                    "goldCost": 2500
+                },
+                {
+                    "currentLevel": 5,
+                    "requiredExp": 300,
+                    "goldCost": 3000
+                },
+                {
+                    "currentLevel": 6,
+                    "requiredExp": 350,
+                    "goldCost": 3500
+                },
+                {
+                    "currentLevel": 7,
+                    "requiredExp": 400,
+                    "goldCost": 4000
+                },
+                {
+                    "currentLevel": 8,
+                    "requiredExp": 450,
+                    "goldCost": 4500
+                },
+                {
+                    "currentLevel": 9,
+                    "requiredExp": 500,
+                    "goldCost": 5000
+                }
+            ]
         },
         {
             "skillId": 5,
-            "maxLevel": 1,
+            "maxLevel": 10,
             "ownedOnFirstLaunch": true,
-            "upgrades": []
+            "requiredPlayerLevel": 1,
+            "released": true,
+            "upgrades": [
+                {
+                    "currentLevel": 1,
+                    "requiredExp": 100,
+                    "goldCost": 1000
+                },
+                {
+                    "currentLevel": 2,
+                    "requiredExp": 150,
+                    "goldCost": 1500
+                },
+                {
+                    "currentLevel": 3,
+                    "requiredExp": 200,
+                    "goldCost": 2000
+                },
+                {
+                    "currentLevel": 4,
+                    "requiredExp": 250,
+                    "goldCost": 2500
+                },
+                {
+                    "currentLevel": 5,
+                    "requiredExp": 300,
+                    "goldCost": 3000
+                },
+                {
+                    "currentLevel": 6,
+                    "requiredExp": 350,
+                    "goldCost": 3500
+                },
+                {
+                    "currentLevel": 7,
+                    "requiredExp": 400,
+                    "goldCost": 4000
+                },
+                {
+                    "currentLevel": 8,
+                    "requiredExp": 450,
+                    "goldCost": 4500
+                },
+                {
+                    "currentLevel": 9,
+                    "requiredExp": 500,
+                    "goldCost": 5000
+                }
+            ]
         },
         {
             "skillId": 6,
-            "maxLevel": 1,
+            "maxLevel": 10,
             "ownedOnFirstLaunch": true,
-            "upgrades": []
+            "requiredPlayerLevel": 1,
+            "released": true,
+            "upgrades": [
+                {
+                    "currentLevel": 1,
+                    "requiredExp": 100,
+                    "goldCost": 1000
+                },
+                {
+                    "currentLevel": 2,
+                    "requiredExp": 150,
+                    "goldCost": 1500
+                },
+                {
+                    "currentLevel": 3,
+                    "requiredExp": 200,
+                    "goldCost": 2000
+                },
+                {
+                    "currentLevel": 4,
+                    "requiredExp": 250,
+                    "goldCost": 2500
+                },
+                {
+                    "currentLevel": 5,
+                    "requiredExp": 300,
+                    "goldCost": 3000
+                },
+                {
+                    "currentLevel": 6,
+                    "requiredExp": 350,
+                    "goldCost": 3500
+                },
+                {
+                    "currentLevel": 7,
+                    "requiredExp": 400,
+                    "goldCost": 4000
+                },
+                {
+                    "currentLevel": 8,
+                    "requiredExp": 450,
+                    "goldCost": 4500
+                },
+                {
+                    "currentLevel": 9,
+                    "requiredExp": 500,
+                    "goldCost": 5000
+                }
+            ]
         },
         {
             "skillId": 7,
-            "maxLevel": 1,
+            "maxLevel": 10,
             "ownedOnFirstLaunch": false,
-            "upgrades": []
+            "requiredPlayerLevel": 5,
+            "released": true,
+            "upgrades": [
+                {
+                    "currentLevel": 1,
+                    "requiredExp": 100,
+                    "goldCost": 1000
+                },
+                {
+                    "currentLevel": 2,
+                    "requiredExp": 150,
+                    "goldCost": 1500
+                },
+                {
+                    "currentLevel": 3,
+                    "requiredExp": 200,
+                    "goldCost": 2000
+                },
+                {
+                    "currentLevel": 4,
+                    "requiredExp": 250,
+                    "goldCost": 2500
+                },
+                {
+                    "currentLevel": 5,
+                    "requiredExp": 300,
+                    "goldCost": 3000
+                },
+                {
+                    "currentLevel": 6,
+                    "requiredExp": 350,
+                    "goldCost": 3500
+                },
+                {
+                    "currentLevel": 7,
+                    "requiredExp": 400,
+                    "goldCost": 4000
+                },
+                {
+                    "currentLevel": 8,
+                    "requiredExp": 450,
+                    "goldCost": 4500
+                },
+                {
+                    "currentLevel": 9,
+                    "requiredExp": 500,
+                    "goldCost": 5000
+                }
+            ]
         },
         {
             "skillId": 8,
-            "maxLevel": 1,
+            "maxLevel": 10,
             "ownedOnFirstLaunch": false,
-            "upgrades": []
+            "requiredPlayerLevel": 7,
+            "released": true,
+            "upgrades": [
+                {
+                    "currentLevel": 1,
+                    "requiredExp": 100,
+                    "goldCost": 1000
+                },
+                {
+                    "currentLevel": 2,
+                    "requiredExp": 150,
+                    "goldCost": 1500
+                },
+                {
+                    "currentLevel": 3,
+                    "requiredExp": 200,
+                    "goldCost": 2000
+                },
+                {
+                    "currentLevel": 4,
+                    "requiredExp": 250,
+                    "goldCost": 2500
+                },
+                {
+                    "currentLevel": 5,
+                    "requiredExp": 300,
+                    "goldCost": 3000
+                },
+                {
+                    "currentLevel": 6,
+                    "requiredExp": 350,
+                    "goldCost": 3500
+                },
+                {
+                    "currentLevel": 7,
+                    "requiredExp": 400,
+                    "goldCost": 4000
+                },
+                {
+                    "currentLevel": 8,
+                    "requiredExp": 450,
+                    "goldCost": 4500
+                },
+                {
+                    "currentLevel": 9,
+                    "requiredExp": 500,
+                    "goldCost": 5000
+                }
+            ]
         },
         {
             "skillId": 9,
-            "maxLevel": 1,
+            "maxLevel": 10,
             "ownedOnFirstLaunch": false,
-            "upgrades": []
+            "requiredPlayerLevel": 3,
+            "released": true,
+            "upgrades": [
+                {
+                    "currentLevel": 1,
+                    "requiredExp": 100,
+                    "goldCost": 1000
+                },
+                {
+                    "currentLevel": 2,
+                    "requiredExp": 150,
+                    "goldCost": 1500
+                },
+                {
+                    "currentLevel": 3,
+                    "requiredExp": 200,
+                    "goldCost": 2000
+                },
+                {
+                    "currentLevel": 4,
+                    "requiredExp": 250,
+                    "goldCost": 2500
+                },
+                {
+                    "currentLevel": 5,
+                    "requiredExp": 300,
+                    "goldCost": 3000
+                },
+                {
+                    "currentLevel": 6,
+                    "requiredExp": 350,
+                    "goldCost": 3500
+                },
+                {
+                    "currentLevel": 7,
+                    "requiredExp": 400,
+                    "goldCost": 4000
+                },
+                {
+                    "currentLevel": 8,
+                    "requiredExp": 450,
+                    "goldCost": 4500
+                },
+                {
+                    "currentLevel": 9,
+                    "requiredExp": 500,
+                    "goldCost": 5000
+                }
+            ]
         },
         {
             "skillId": 10,
-            "maxLevel": 1,
+            "maxLevel": 10,
             "ownedOnFirstLaunch": false,
-            "upgrades": []
+            "requiredPlayerLevel": 10,
+            "released": true,
+            "upgrades": [
+                {
+                    "currentLevel": 1,
+                    "requiredExp": 100,
+                    "goldCost": 1000
+                },
+                {
+                    "currentLevel": 2,
+                    "requiredExp": 150,
+                    "goldCost": 1500
+                },
+                {
+                    "currentLevel": 3,
+                    "requiredExp": 200,
+                    "goldCost": 2000
+                },
+                {
+                    "currentLevel": 4,
+                    "requiredExp": 250,
+                    "goldCost": 2500
+                },
+                {
+                    "currentLevel": 5,
+                    "requiredExp": 300,
+                    "goldCost": 3000
+                },
+                {
+                    "currentLevel": 6,
+                    "requiredExp": 350,
+                    "goldCost": 3500
+                },
+                {
+                    "currentLevel": 7,
+                    "requiredExp": 400,
+                    "goldCost": 4000
+                },
+                {
+                    "currentLevel": 8,
+                    "requiredExp": 450,
+                    "goldCost": 4500
+                },
+                {
+                    "currentLevel": 9,
+                    "requiredExp": 500,
+                    "goldCost": 5000
+                }
+            ]
         }
     ],
     "rewardItems": [

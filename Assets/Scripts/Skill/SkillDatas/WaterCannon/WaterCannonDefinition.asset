@@ -38,6 +38,8 @@ MonoBehaviour:
     key: skill.water_cannon.detail.description
     arguments: []
   ownedOnFirstLaunch: 1
+  requiredPlayerLevel: 1
+  released: 1
   levelRequirements: []
   statDisplays:
   - statType: 1

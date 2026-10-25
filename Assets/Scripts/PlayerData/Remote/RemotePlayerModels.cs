@@ -78,10 +78,13 @@ public sealed class RemotePlayerProfile
 {
     public string displayName;
     public string languageCode;
+    public string countryCode;
     public string equippedProfileIconId;
     public bool tutorialComplete;
     public int level = 1;
     public int exp;
+    public long progressionVersion;
+    public string[] unlockedContentIds;
     public int highestCombatPower;
     public string[] unlockedProfileIconIds;
 }

@@ -127,10 +127,27 @@ public class SkillProgressService
             return false;
         }
 
-        progressData.exp = Mathf.Max(0, progressData.exp + amount);
-        progressData.isOwned = true;
+        progressData.exp = (int)System.Math.Min(int.MaxValue, (long)Mathf.Max(0, progressData.exp) + amount);
         MarkDirty();
         return true;
+    }
+
+    public int[] ApplyPlayerLevelUnlocks(IEnumerable<SkillDefinitionSO> skillDefinitions, int playerLevel)
+    {
+        UserSkillCollectionData data = LoadAndInitialize(skillDefinitions);
+        List<int> unlocked = new();
+        if (skillDefinitions == null || data?.skills == null) return unlocked.ToArray();
+        foreach (SkillDefinitionSO definition in skillDefinitions)
+        {
+            if (definition == null || !definition.IsReleased || playerLevel < definition.RequiredPlayerLevel) continue;
+            SkillProgressData progress = FindSkillProgress(data, definition.SkillId);
+            if (progress == null || progress.isOwned) continue;
+            progress.isOwned = true;
+            progress.level = Mathf.Max(NewPlayerBaselineV2.MinimumSkillLevel, progress.level);
+            unlocked.Add(definition.SkillId);
+        }
+        if (unlocked.Count > 0) MarkDirty();
+        return unlocked.ToArray();
     }
 
     public bool TrySetOwned(IEnumerable<SkillDefinitionSO> skillDefinitions, int skillId, bool isOwned)

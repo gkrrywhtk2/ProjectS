@@ -8,6 +8,53 @@ public class SkillProgressManager : MonoBehaviour
     ISkillProgressDataStore dataStore;
     SkillProgressService progressService;
     bool isLoaded;
+    bool hasInitializedLevelUnlocks;
+    UserProfileManager profileManager;
+
+    void OnEnable() => BindProfile();
+    void Start() => BindProfile();
+    void OnDisable()
+    {
+        if (profileManager != null) profileManager.ProfileChanged -= HandlePlayerProfileChanged;
+    }
+
+    void BindProfile()
+    {
+        profileManager ??= FindFirstObjectByType<UserProfileManager>(FindObjectsInactive.Include);
+        if (profileManager == null) return;
+        profileManager.ProfileChanged -= HandlePlayerProfileChanged;
+        profileManager.ProfileChanged += HandlePlayerProfileChanged;
+    }
+
+    void HandlePlayerProfileChanged(UserProfileData profile)
+    {
+        if (BackendSession.UsesServerOnlyStorage) return;
+        SkillManager skills = FindFirstObjectByType<SkillManager>(FindObjectsInactive.Include);
+        if (skills == null) return;
+        IReadOnlyList<SkillDefinitionSO> definitions = skills.GetSkillDefinitions();
+        UserSkillCollectionData data = EnsureLoaded(definitions);
+        skills.ApplyUserProgressOwnership(data);
+        ApplyUnlockedMilestoneEffects(definitions, skills);
+    }
+
+    UserSkillCollectionData ApplyLocalLevelUnlocks(UserSkillCollectionData data,
+        IEnumerable<SkillDefinitionSO> definitions)
+    {
+        if (BackendSession.UsesServerOnlyStorage || definitions == null) return data;
+        BindProfile();
+        int level = profileManager != null ? profileManager.Level : 1;
+        int[] unlocked = progressService.ApplyPlayerLevelUnlocks(definitions, level);
+        if (hasInitializedLevelUnlocks) MarkNewlyUnlocked(unlocked);
+        hasInitializedLevelUnlocks = true;
+        return data;
+    }
+
+    public void MarkNewlyUnlocked(IEnumerable<int> skillIds)
+    {
+        if (skillIds == null) return;
+        foreach (int id in skillIds)
+            if (PlayerContentAccess.IsSkillReleased(id)) SkillUnlockNotifications.MarkNew(id);
+    }
 
     public bool HasUnsavedChanges => progressService != null && progressService.HasUnsavedChanges;
 
@@ -29,10 +76,10 @@ public class SkillProgressManager : MonoBehaviour
         {
             UserSkillCollectionData loadedData = progressService.Load(skillDefinitions);
             isLoaded = true;
-            return loadedData;
+            return ApplyLocalLevelUnlocks(loadedData, skillDefinitions);
         }
 
-        return progressService.LoadAndInitialize(skillDefinitions);
+        return ApplyLocalLevelUnlocks(progressService.LoadAndInitialize(skillDefinitions), skillDefinitions);
     }
 
     public async Task<UserSkillCollectionData> EnsureLoadedAsync(
@@ -50,10 +97,10 @@ public class SkillProgressManager : MonoBehaviour
         {
             UserSkillCollectionData loadedData = await progressService.LoadAsync(skillDefinitions, cancellationToken);
             isLoaded = true;
-            return loadedData;
+            return ApplyLocalLevelUnlocks(loadedData, skillDefinitions);
         }
 
-        return progressService.LoadAndInitialize(skillDefinitions);
+        return ApplyLocalLevelUnlocks(progressService.LoadAndInitialize(skillDefinitions), skillDefinitions);
     }
 
     public UserSkillCollectionData Load(IEnumerable<SkillDefinitionSO> skillDefinitions)
@@ -128,6 +175,7 @@ public class SkillProgressManager : MonoBehaviour
 
         progressService = new SkillProgressService(dataStore);
         isLoaded = false;
+        hasInitializedLevelUnlocks = false;
     }
 
     public UserSkillCollectionData ResetToInitialState(IEnumerable<SkillDefinitionSO> skillDefinitions)

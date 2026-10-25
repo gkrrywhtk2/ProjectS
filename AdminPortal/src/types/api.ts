@@ -91,6 +91,34 @@ export const DailyLoginAdjustmentResponseSchema = z.object({
   replayed: z.boolean(),
 });
 
+export const PlayerDataSectionSchema = z.enum([
+  "profile", "progression", "wallet", "resources", "heroes", "skills", "stages", "box",
+]);
+
+export const EditablePlayerDataSectionSchema = z.object({
+  version: z.number().int().nonnegative(),
+  value: z.record(z.unknown()),
+});
+
+export const EditablePlayerDataSchema = z.record(PlayerDataSectionSchema, EditablePlayerDataSectionSchema);
+
+export const PlayerDataAdjustmentResponseSchema = z.object({
+  dataEnvironment: DataEnvironmentSchema,
+  playerId: z.string().uuid(),
+  section: PlayerDataSectionSchema,
+  version: z.number().int().nonnegative(),
+  auditEventId: z.string(),
+  changedAt: z.number().int(),
+  replayed: z.boolean(),
+});
+
+export interface PlayerDataAdjustment {
+  requestId: string;
+  reason: string;
+  expectedVersion: number;
+  value: Record<string, unknown>;
+}
+
 export const BossRankingEntrySchema = z.object({
   rank: z.number().int().positive().optional(),
   playerId: z.string().uuid(),
@@ -121,6 +149,7 @@ export const BossRankingEntryResponseSchema = z.object({
 export const PlayerDetailSchema = z.object({
   dataEnvironment: DataEnvironmentSchema,
   dailyLogin: DailyLoginSchema,
+  editableData: EditablePlayerDataSchema.optional(),
   player: z.object({
     playerId: z.string().uuid(),
     displayName: z.string(),
@@ -214,6 +243,8 @@ export type DailyLogin = z.infer<typeof DailyLoginSchema>;
 export type Permissions = z.infer<typeof PermissionsSchema>;
 export type PlayerListItem = z.infer<typeof PlayerListItemSchema>;
 export type PlayerDetail = z.infer<typeof PlayerDetailSchema>;
+export type PlayerDataSection = z.infer<typeof PlayerDataSectionSchema>;
+export type EditablePlayerDataSection = z.infer<typeof EditablePlayerDataSectionSchema>;
 export type BossRankingEntry = z.infer<typeof BossRankingEntrySchema>;
 export type RunePage = z.infer<typeof RunePageSchema>;
 export type AuditPage = z.infer<typeof AuditPageSchema>;

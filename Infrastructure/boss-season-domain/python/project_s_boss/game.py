@@ -7,9 +7,43 @@ from .storage import action, cancelled, get, put, query, serialize
 
 
 class BossGame:
-    def __init__(self, seasons):
+    MAX_RECORD_SKILLS = 5
+    MAX_RECORD_SKILL_LEVEL = 20
+
+    def __init__(self, seasons, hero_ids=None, skill_ids=None):
         self.seasons = seasons
         self.players, self.table, self.db = seasons.players, seasons.table, seasons.db
+        # The HTTP adapter supplies its existing content catalogues. Reads and
+        # legacy score submissions do not require a record-loadout catalogue.
+        self.hero_ids = frozenset(hero_ids or ())
+        self.skill_ids = frozenset(skill_ids or ())
+
+    def record_loadout(self, value):
+        """Validate the optional public record and copy only its allowed fields."""
+        try:
+            if not isinstance(value, dict) or set(value) != {"schemaVersion", "heroId", "heroLevel", "skills"}:
+                raise ValueError()
+            integer(value["schemaVersion"], 1, 1)
+            hero_id = value["heroId"]
+            if not isinstance(hero_id, str) or hero_id not in self.hero_ids:
+                raise ValueError()
+            hero_level = integer(value["heroLevel"], 1, 1000)
+            skills = value["skills"]
+            if not isinstance(skills, list) or not 1 <= len(skills) <= self.MAX_RECORD_SKILLS:
+                raise ValueError()
+            copied, seen = [], set()
+            for skill in skills:
+                if not isinstance(skill, dict) or set(skill) != {"skillId", "level"}:
+                    raise ValueError()
+                skill_id = integer(skill["skillId"])
+                if skill_id not in self.skill_ids or skill_id in seen:
+                    raise ValueError()
+                seen.add(skill_id)
+                copied.append({"skillId": skill_id,
+                               "level": integer(skill["level"], 0, self.MAX_RECORD_SKILL_LEVEL)})
+            return {"schemaVersion": 1, "heroId": hero_id, "heroLevel": hero_level, "skills": copied}
+        except (BossError, ValueError):
+            raise BossError("BOSS_RECORD_LOADOUT_INVALID", 422) from None
 
     @staticmethod
     def run_key(player_id, run_id):
@@ -65,7 +99,8 @@ class BossGame:
         return response
 
     def submit(self, player_id, state, payload):
-        if not isinstance(payload, dict) or set(payload) != {"seasonId", "runId", "requestId", "score"}:
+        required = {"seasonId", "runId", "requestId", "score"}
+        if not isinstance(payload, dict) or set(payload) not in (required, required | {"recordLoadout"}):
             raise BossError("BOSS_REQUEST_INVALID", 422)
         req, run_id = request_id(payload["requestId"]), request_id(payload["runId"])
         score = integer(payload["score"], 0, MAX_SCORE)
@@ -79,6 +114,7 @@ class BossGame:
             raise BossError("BOSS_RUN_INVALID")
         if run["status"] == "FINISHED":
             return self.replay(run, hashed)
+        record_loadout = self.record_loadout(payload["recordLoadout"]) if "recordLoadout" in payload else None
         season = self.seasons.active(run["seasonId"])
         current = get(self.players, player_rank_key(season["seasonId"], player_id))
         if current and current.get("status") == "REMOVED":
@@ -97,9 +133,12 @@ class BossGame:
             sorted_key = score_key(season["seasonId"], player_id, score)
             row = {**personal_key, "playerId": player_id, "seasonId": season["seasonId"],
                    "score": score, "rankKey": sorted_key["sk"], "status": "ACTIVE",
+                   "recordId": run_id, "recordedAt": now, "recordLoadout": record_loadout,
+                   "recordScore": score,
                    "version": (current or {}).get("version", 0) + 1,
                    "displayName": (profile.get("displayName") or "Player")[:24],
                    "languageCode": profile.get("languageCode") or "en",
+                   "countryCode": profile.get("countryCode") or "",
                    "profileIconId": profile.get("equippedProfileIconId") or "0", "updatedAt": now}
             actions += [put(self.players, row, current["version"] if current else None),
                         put(self.players, {**row, **sorted_key})]
@@ -142,7 +181,7 @@ class BossGame:
         rows = page.get("Items", [])
         personal = get(self.players, player_rank_key(season_id, player_id))
         profiles = self.profiles({row["playerId"] for row in rows} | ({player_id} if personal else set()))
-        entries = [self.entry(row, rank + 1, profiles) for rank, row in enumerate(rows)]
+        entries = [self.entry(row, rank + 1, profiles, season_id) for rank, row in enumerate(rows)]
         mine = None
         if personal and personal.get("status") == "ACTIVE" and personal.get("rankKey"):
             count, start = 0, None
@@ -157,7 +196,7 @@ class BossGame:
                 start = part.get("LastEvaluatedKey")
                 if not start:
                     break
-            mine = self.entry(personal, count + 1, profiles)
+            mine = self.entry(personal, count + 1, profiles, season_id)
         return {**season, "entries": entries, "myEntry": mine, "hasMore": bool(page.get("LastEvaluatedKey"))}
 
     def profiles(self, player_ids):
@@ -182,9 +221,19 @@ class BossGame:
         return profiles
 
     @staticmethod
-    def entry(row, rank, profiles):
+    def entry(row, rank, profiles, season_id=None):
         profile = profiles.get(row["playerId"], {})
+        # Existing moderation may change a personal score while preserving its
+        # other fields, and its sorted rows omit seasonId. Never associate a
+        # recorded build with an administrator-adjusted score.
+        record_matches = row.get("recordScore") == row["score"]
         return {"playerId": row["playerId"], "rank": rank, "score": row["score"],
+                "seasonId": season_id or row.get("seasonId"),
+                "recordId": row.get("recordId") if record_matches else None,
+                "recordedAt": row.get("recordedAt", 0) if record_matches else 0,
+                "recordLoadout": row.get("recordLoadout") if record_matches else None,
                 "displayName": profile.get("displayName") or row.get("displayName", "Player"),
                 "languageCode": profile.get("languageCode") or row.get("languageCode", "en"),
-                "profileIconId": profile.get("equippedProfileIconId") or row.get("profileIconId", "0")}
+                "countryCode": profile.get("countryCode", row.get("countryCode")) or "",
+                "profileIconId": (profile.get("equippedProfileIconId") or "0")
+                    if row["playerId"] in profiles else (row.get("profileIconId") or "0")}

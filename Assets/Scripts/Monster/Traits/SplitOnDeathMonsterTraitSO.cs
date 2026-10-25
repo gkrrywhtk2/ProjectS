@@ -36,6 +36,7 @@ public class SplitOnDeathMonsterTraitSO : MonsterTraitSO
 
         float childMaxHealth = Mathf.Max(1f, context.Monster.MaxHealth * ChildHealthMultiplier);
         int nextSplitDepth = context.SplitDepth + 1;
+        using var wave = BattleWaveProgress.InheritWave(context.Monster);
         for (int index = 0; index < SplitCount; index++)
         {
             Vector2 offset = GetSplitOffset(index, SplitCount);

@@ -37,6 +37,8 @@ MonoBehaviour:
     tableKey: Skill_7
     key: skill.flame_burst.detail.description
     arguments: []
+  requiredPlayerLevel: 5
+  released: 1
   levelRequirements: []
   statDisplays:
   - statType: 1

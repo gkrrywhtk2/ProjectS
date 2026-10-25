@@ -248,6 +248,87 @@ public sealed class BossRunSessionTests
         Assert.That(run.TryBeginRun(), Is.True);
     }
 
+    [Test]
+    public void PreparingSurvivesLobbyClosingAndStartsWithoutNormalSpawnEntries()
+    {
+        BossRunSession run = CreateRun(out GameStateManager state);
+        run.TryFinishRun();
+        state.ReadyGame();
+        Set(run.Content.CombatProfile, "timedSpawns", Array.Empty<StageTimedSpawnEntry>());
+        run.OpenPreview();
+
+        Assert.That(run.TryPrepareRun(), Is.True);
+        Assert.That(run.CurrentScore, Is.Zero);
+        run.ClosePreview(); // EnterPlayMode disables the lobby controller.
+        run.OpenPreview();
+        Assert.That(run.Phase, Is.EqualTo(BossRunPhase.Preparing));
+        Assert.That(run.TryBeginRun(), Is.False, "Preparation does not authorize combat.");
+
+        Authorize(run);
+        Assert.That(run.TryBeginRun(), Is.True);
+        Assert.That(state.IsReady, Is.True, "Only the prepared start enters Playing.");
+        state.StartPreparedGame();
+        Assert.That(state.IsPlaying, Is.True);
+    }
+
+    [Test]
+    public void BossDamageGrantsFractionalExperienceOnlyDuringActiveCombat()
+    {
+        HeroInGameLevel level = CreateComponent<HeroInGameLevel>();
+        Set(level, "requiredExpByLevel", new[] { 10000f });
+        level.ResetRuntimeState();
+        level.ConfigureBossProgression(true);
+        BossRunSession run = CreateRun(out GameStateManager state);
+        Set(run.Content, "experiencePerDamage", 0.25f);
+        Monster_Health boss = CreateMonster(100f, true);
+        Monster_Health normal = CreateMonster(100f, false);
+        run.TryBindBoss(boss);
+
+        Hit(normal, 40);
+        HitRaw(boss, 0.25f);
+        Assert.That(run.CurrentScore, Is.Zero);
+        Assert.That(level.CurrentExp, Is.EqualTo(0.0625f));
+        Hit(boss, 20);
+        Assert.That(level.CurrentExp, Is.EqualTo(5.0625f));
+        Assert.That(run.CurrentScore, Is.EqualTo(20));
+
+        state.PauseGame();
+        Hit(boss, 100);
+        Assert.That(level.CurrentExp, Is.EqualTo(5.0625f));
+        Assert.That(run.CurrentScore, Is.EqualTo(20));
+        state.ResumeGame();
+        Hit(boss, 4);
+        Assert.That(level.CurrentExp, Is.EqualTo(6.0625f));
+        run.TryFinishRun();
+        Hit(boss, 100);
+        Assert.That(level.CurrentExp, Is.EqualTo(6.0625f));
+        Assert.That(level.IsBossProgressionEnabled, Is.False);
+    }
+
+    [Test]
+    public void DamagePartitionAndScoreCapDoNotChangeExperience()
+    {
+        HeroInGameLevel level = CreateComponent<HeroInGameLevel>();
+        Set(level, "requiredExpByLevel", new[] { float.MaxValue });
+        level.ResetRuntimeState();
+        level.ConfigureBossProgression(true);
+        BossRunSession run = CreateRun(out _);
+        Set(run.Content, "experiencePerDamage", 0.125f);
+        Monster_Health boss = CreateMonster(100f, true);
+        run.TryBindBoss(boss);
+        for (int index = 0; index < 8; index++)
+            HitRaw(boss, 0.125f);
+        Assert.That(level.CurrentExp, Is.EqualTo(0.125f));
+        Assert.That(run.CurrentScore, Is.EqualTo(1));
+
+        Set(run, "totalBossDamage", 999_999_999_999d);
+        Hit(boss, 8);
+        float before = level.CurrentExp;
+        Hit(boss, 8);
+        Assert.That(run.CurrentScore, Is.EqualTo(999_999_999_999L));
+        Assert.That(level.CurrentExp - before, Is.EqualTo(1f));
+    }
+
     Monster_Health CreateMonster(float health, bool fixedBoss)
     {
         Monster_Health monster = CreateComponent<Monster_Health>();
@@ -260,6 +341,12 @@ public sealed class BossRunSessionTests
     {
         monster.TakeDamage(new DamageContext(
             0, null, damage, damage, damage, false, false, 0f, 1f, true));
+    }
+
+    static void HitRaw(Monster_Health monster, float damage)
+    {
+        typeof(Monster_Health).GetMethod("ApplyDamage", PrivateInstance)
+            .Invoke(monster, new object[] { damage, false });
     }
 
     static StageTimedSpawnEntry CreateTimedEntry(float timeSeconds)

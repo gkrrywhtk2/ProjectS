@@ -12,6 +12,7 @@ from project_s_boss.domain import BossError
 from project_s_boss.seasons import Seasons
 from daily_login import DailyLoginService
 from mail import MailAdminService
+from player_mutations import PlayerMutationService
 from player_reader import PlayerReader
 from service_control import ServiceControlService
 from validation import (
@@ -29,6 +30,7 @@ LOGGER.setLevel(logging.INFO)
 USER_DETAIL_PATH = re.compile(r"^/v1/users/([^/]+)$")
 USER_RUNES_PATH = re.compile(r"^/v1/users/([^/]+)/runes$")
 USER_DAILY_LOGIN_PATH = re.compile(r"^/v1/users/([^/]+)/daily-login$")
+USER_DATA_PATH = re.compile(r"^/v1/users/([^/]+)/data/([^/]+)$")
 MAIL_CANCEL_PATH = re.compile(r"^/v1/mails/([^/]+)/cancel$")
 ENVIRONMENT_PATH = re.compile(r"^/v1/environments/(dev|live)(?P<path>/.*)?$")
 BOSS_ENTRY_PATH = re.compile(r"^/v1/boss-ranking/([^/]+)/players/([^/]+)$")
@@ -40,6 +42,9 @@ class AppContext:
     def __init__(self, player_table, directory_table, service_table, audit_table, dynamodb_client,
                  season_table, environment):
         self.players = PlayerReader(player_table, directory_table)
+        self.player_data = PlayerMutationService(
+            player_table, audit_table, dynamodb_client,
+            directory_table=directory_table, boss_table=season_table)
         self.daily_login = DailyLoginService(player_table, audit_table, dynamodb_client)
         self.boss_seasons = Seasons(season_table, player_table, audit_table, dynamodb_client, environment)
         self.boss_ranking = BossRankingService(player_table, audit_table, dynamodb_client, seasons=self.boss_seasons)
@@ -149,6 +154,13 @@ def lambda_handler(event, context):
         if method == "PUT" and daily_login_match:
             player_id = validate_player_id(daily_login_match.group(1))
             result = app.daily_login.update(player_id, json_body(event), actor)
+            return _response(200, {**result, "dataEnvironment": environment}, correlation_id)
+
+        user_data_match = USER_DATA_PATH.fullmatch(path)
+        if method == "PUT" and user_data_match:
+            player_id = validate_player_id(user_data_match.group(1))
+            result = app.player_data.adjust(
+                actor, player_id, user_data_match.group(2), json_body(event))
             return _response(200, {**result, "dataEnvironment": environment}, correlation_id)
 
         user_match = USER_DETAIL_PATH.fullmatch(path)
