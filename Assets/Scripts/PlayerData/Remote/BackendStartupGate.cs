@@ -18,6 +18,7 @@ public sealed class BackendStartupGate : MonoBehaviour
 
     [SerializeField] private string gameplaySceneName = DefaultGameplaySceneName;
     [SerializeField] private Font messageFont;
+    [SerializeField] private BackendStartupLoadingView loadingView;
 
     ProjectSBackendSettings settings;
     CancellationTokenSource cancellationTokenSource;
@@ -30,11 +31,17 @@ public sealed class BackendStartupGate : MonoBehaviour
     {
         settings = ProjectSBackendSettings.LoadFromResources();
         cancellationTokenSource = new CancellationTokenSource();
+        if (loadingView == null) loadingView = FindFirstObjectByType<BackendStartupLoadingView>();
         EnsureBootCamera();
     }
 
-    async void Start()
+    async void Start() => await BeginStartupAsync();
+
+    async Task BeginStartupAsync()
     {
+        if (isConnecting || isLoadingGameplayScene) return;
+        loadingView?.BeginAttempt(this, gameplaySceneName);
+        loadingView?.SetProgress(5f, "게임 서버에 연결하고 있습니다");
         if (settings == null)
         {
             if (MustFailClosedWithoutSettings())
@@ -60,7 +67,7 @@ public sealed class BackendStartupGate : MonoBehaviour
 
     public void RetryHandshake()
     {
-        _ = AttemptHandshakeAsync();
+        _ = BeginStartupAsync();
     }
 
     async Task AttemptHandshakeAsync()
@@ -96,7 +103,9 @@ public sealed class BackendStartupGate : MonoBehaviour
             Debug.Log(result.ToLogMessage(), this);
             string languageCode = result.EconomySnapshot?.profileState?.profile?.languageCode
                 ?? result.Bootstrap?.state?.profile?.languageCode;
+            loadingView?.SetProgress(55f, "게임 정보를 확인하고 있습니다");
             await PreloadBossRankingAsync();
+            loadingView?.SetProgress(65f, "화면을 준비하고 있습니다");
             await LoadGameplaySceneAsync(languageCode);
         }
         catch (OperationCanceledException) when (cancellationTokenSource.IsCancellationRequested)
@@ -109,7 +118,7 @@ public sealed class BackendStartupGate : MonoBehaviour
             BackendSession.MarkServiceBlocked(exception.ServiceControl);
             Debug.LogWarning(
                 $"[BackendStartup] Main entry blocked by service control: " +
-                $"{exception.ServiceControl?.access ?? "UNAVAILABLE"}.",
+                $"{exception.ServiceControl?.access ?? "UNAVAILABLE"}. {ClientDiagnostic()}",
                 this);
         }
         catch (RemotePlayerApiException exception)
@@ -128,7 +137,7 @@ public sealed class BackendStartupGate : MonoBehaviour
             lastFailure = exception;
             BackendSession.MarkServiceBlocked(exception.ServiceControl);
             Debug.LogWarning(
-                $"[BackendStartup] Main entry blocked by {exception.ErrorCode}.",
+                $"[BackendStartup] Main entry blocked by {exception.ErrorCode}. {ClientDiagnostic()}",
                 this);
         }
         catch (Exception exception)
@@ -181,10 +190,12 @@ public sealed class BackendStartupGate : MonoBehaviour
         isLoadingGameplayScene = true;
         try
         {
+            loadingView?.SetProgress(65f, "화면을 준비하고 있습니다");
             // Main's active UI receives OnEnable during scene load. Select the
             // user's locale and load its tables before any of that UI can render.
             await LocalizationWarmup.PrepareAsync(languageCode, cancellationTokenSource.Token);
             cancellationTokenSource.Token.ThrowIfCancellationRequested();
+            loadingView?.SetProgress(75f, "게임을 불러오고 있습니다");
 
             AsyncOperation loadOperation = SceneManager.LoadSceneAsync(gameplaySceneName, LoadSceneMode.Single);
             if (loadOperation == null)
@@ -194,6 +205,7 @@ public sealed class BackendStartupGate : MonoBehaviour
 
             while (!loadOperation.isDone)
             {
+                if (loadingView != null) loadingView.ReportSceneProgress(loadOperation.progress);
                 await Task.Yield();
             }
         }
@@ -212,6 +224,7 @@ public sealed class BackendStartupGate : MonoBehaviour
     {
         lastFailure = exception;
         BackendSession.MarkFailed(exception);
+        if (loadingView != null) loadingView.ShowFailure(exception);
         Debug.LogWarning(
             "[BackendStartup] Guest handshake failed. Main will remain blocked until retry succeeds. " +
             exception.Message,
@@ -220,6 +233,7 @@ public sealed class BackendStartupGate : MonoBehaviour
 
     void OnGUI()
     {
+        if (loadingView != null && loadingView.IsVisible) return;
         Color previousColor = GUI.color;
         GUI.color = new Color(0.035f, 0.055f, 0.09f, 1f);
         GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), Texture2D.whiteTexture);
@@ -298,14 +312,18 @@ public sealed class BackendStartupGate : MonoBehaviour
         }
     }
 
-    static bool IsSnapshotRecoveryFailure(Exception failure)
+    internal static bool IsSnapshotRecoveryFailure(Exception failure)
     {
         return failure is InvalidDataException
             || failure is RemotePlayerApiException api
                 && string.Equals(api.ErrorCode, "STATE_REVISION_CONFLICT", StringComparison.Ordinal);
     }
 
-    static bool IsServiceBlockedState(BackendSessionState sessionState)
+    string ClientDiagnostic() =>
+        $"platform={ProjectSClientPlatform.Current}, version={settings?.ClientVersion ?? Application.version}, " +
+        $"build={settings?.ClientBuild ?? 0}, environment={settings?.Environment ?? ProjectSClientPlatform.Unknown}";
+
+    internal static bool IsServiceBlockedState(BackendSessionState sessionState)
     {
         return sessionState == BackendSessionState.UpdateRequired
             || sessionState == BackendSessionState.Maintenance
@@ -320,7 +338,7 @@ public sealed class BackendStartupGate : MonoBehaviour
             || string.Equals(errorCode, "SERVICE_READ_ONLY", StringComparison.Ordinal);
     }
 
-    static string ServiceBlockedTitle()
+    internal static string ServiceBlockedTitle()
     {
         return BackendSession.State switch
         {
@@ -331,7 +349,7 @@ public sealed class BackendStartupGate : MonoBehaviour
         };
     }
 
-    static string ServiceBlockedMessage()
+    internal static string ServiceBlockedMessage()
     {
         string configuredMessage = BackendSession.ServiceControl?.message?.ko;
         if (!string.IsNullOrWhiteSpace(configuredMessage))

@@ -60,6 +60,8 @@ public sealed class BackendServiceControlOverlay : MonoBehaviour
 
     void OnGUI()
     {
+        if (BackendStartupLoadingView.Current != null && BackendStartupLoadingView.Current.IsVisible)
+            return;
         if (!IsBlocked(BackendSession.State)
             || string.Equals(
                 SceneManager.GetActiveScene().name,

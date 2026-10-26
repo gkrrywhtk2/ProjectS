@@ -7,19 +7,54 @@ using UnityEditor.Build;
 public sealed class BackendStartupGateTests
 {
     [Test]
-    public void GeneratedBuildIdentity_IsDeterministicAndStoreSafe()
+    public void GeneratedBuildIdentity_PreservesReleaseVersionAndGeneratesIncreasingBuilds()
     {
         DateTime timestamp = new(2026, 9, 28, 1, 2, 3, DateTimeKind.Utc);
 
         Assert.That(
-            ProjectSBuildIdentityProcessor.ResolveAppVersion(null, timestamp),
-            Is.EqualTo("2026.9.28"));
+            ProjectSBuildIdentityProcessor.ResolveAppVersion(null, "0.1.0"),
+            Is.EqualTo("0.1.0"));
         Assert.That(
             ProjectSBuildIdentityProcessor.ResolveBuildNumber(null, timestamp),
             Is.GreaterThan(1));
         Assert.That(
+            ProjectSBuildIdentityProcessor.ResolveBuildNumber(null, timestamp.AddSeconds(1)),
+            Is.EqualTo(ProjectSBuildIdentityProcessor.ResolveBuildNumber(null, timestamp) + 1));
+        Assert.That(
             ProjectSBuildIdentityProcessor.ResolveDeploymentEnvironment("staging-2", "dev"),
             Is.EqualTo("staging-2"));
+    }
+
+    [TestCase(null, "0.1.0", "0.1.0")]
+    [TestCase("", "1.2.3", "1.2.3")]
+    [TestCase("  ", " 2.0.4 ", "2.0.4")]
+    [TestCase(" 1.3.2 ", "0.1.0", "1.3.2")]
+    [TestCase("1.0.0", null, "1.0.0")]
+    public void ReleaseVersion_UsesCiOverrideOrConfiguredPlayerVersion(
+        string configuredValue,
+        string currentAppVersion,
+        string expectedVersion)
+    {
+        Assert.That(
+            ProjectSBuildIdentityProcessor.ResolveAppVersion(configuredValue, currentAppVersion),
+            Is.EqualTo(expectedVersion));
+    }
+
+    [TestCase(null, null)]
+    [TestCase(null, "")]
+    [TestCase(null, "1.0")]
+    [TestCase(null, "1.0.0.1")]
+    [TestCase("invalid", "0.1.0")]
+    [TestCase("1.0", "0.1.0")]
+    [TestCase("1.0.0.1", "0.1.0")]
+    [TestCase("1.0.0-dev", "0.1.0")]
+    [TestCase("1.-1.0", "0.1.0")]
+    public void ReleaseVersion_RejectsMalformedOverrideOrFallback(
+        string configuredValue,
+        string currentAppVersion)
+    {
+        Assert.Throws<BuildFailedException>(() =>
+            ProjectSBuildIdentityProcessor.ResolveAppVersion(configuredValue, currentAppVersion));
     }
 
     [Test]

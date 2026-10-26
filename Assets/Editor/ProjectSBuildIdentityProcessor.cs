@@ -6,8 +6,8 @@ using UnityEditor.Build.Reporting;
 using UnityEngine;
 
 /// <summary>
-/// Produces one store-safe identity for every player build. CI can pin either
-/// value, while local builds remain unique and require no inspector edits.
+/// Keeps the configured Major.Minor.Patch release version while generating a
+/// unique build number. CI can pin either value for a reproducible build.
 /// </summary>
 public sealed class ProjectSBuildIdentityProcessor : IPreprocessBuildWithReport
 {
@@ -27,7 +27,7 @@ public sealed class ProjectSBuildIdentityProcessor : IPreprocessBuildWithReport
         DateTime utcNow = DateTime.UtcNow;
         string appVersion = ResolveAppVersion(
             Environment.GetEnvironmentVariable(AppVersionEnvironmentVariable),
-            utcNow);
+            PlayerSettings.bundleVersion);
         int buildNumber = ResolveBuildNumber(
             Environment.GetEnvironmentVariable(BuildNumberEnvironmentVariable),
             utcNow);
@@ -115,19 +115,21 @@ public sealed class ProjectSBuildIdentityProcessor : IPreprocessBuildWithReport
             : normalized;
     }
 
-    public static string ResolveAppVersion(string configuredValue, DateTime utcNow)
+    public static string ResolveAppVersion(string configuredValue, string currentAppVersion)
     {
         string candidate = string.IsNullOrWhiteSpace(configuredValue)
-            ? utcNow.ToUniversalTime().ToString("yyyy.M.d", CultureInfo.InvariantCulture)
+            ? currentAppVersion?.Trim()
             : configuredValue.Trim();
-        if (candidate.Split('.').Length != 3
+        if (string.IsNullOrEmpty(candidate)
+            || candidate.Split('.').Length != 3
             || !Version.TryParse(candidate, out Version parsed)
             || parsed.Major < 0
             || parsed.Minor < 0
             || parsed.Build < 0)
         {
             throw new BuildFailedException(
-                $"{AppVersionEnvironmentVariable} must be a three-part numeric version.");
+                $"{AppVersionEnvironmentVariable} or PlayerSettings.bundleVersion must be a " +
+                "three-part numeric Major.Minor.Patch version.");
         }
 
         return $"{parsed.Major}.{parsed.Minor}.{parsed.Build}";

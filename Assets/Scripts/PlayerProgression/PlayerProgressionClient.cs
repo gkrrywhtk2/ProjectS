@@ -85,7 +85,8 @@ public sealed class PlayerProgressionClient : MonoBehaviour
             BindIdentity();
         }
         if (!initialized && initialization == null) _ = InitializeInBackgroundAsync();
-        else if (initialized && pendingPresentation.Count > 0 && !recoveringPresentation && !presentingResult && activeRun == null)
+        else if (initialized && pendingPresentation.Count > 0 && !recoveringPresentation && !presentingResult && activeRun == null
+            && (BackendStartupLoadingView.Current == null || !BackendStartupLoadingView.Current.IsVisible))
             _ = RecoverPresentationAsync();
     }
 
@@ -385,6 +386,13 @@ public sealed class PlayerProgressionClient : MonoBehaviour
         try
         {
             await Task.Yield();
+            // Startup may still be holding/fading its 100% screen. Do not play
+            // or acknowledge recovered rewards underneath that opaque view.
+            while (BackendStartupLoadingView.Current != null && BackendStartupLoadingView.Current.IsVisible)
+            {
+                ValidateScope(expected);
+                await Task.Yield();
+            }
             var receipts = pendingPresentation.ToArray();
             if (receipts.Length > 0)
             {

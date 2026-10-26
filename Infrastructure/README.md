@@ -202,11 +202,27 @@ public `serviceControl` projection을 반환한다. header가 없거나 형식�
 minimum build 정책이 활성화된 동안 `UPDATE_REQUIRED`로 fail closed 된다. 이 값은 클라이언트
 자기 보고 값이므로 인증이나 결제 권한의 근거로 사용하지 않는다.
 
-Player build 직전 `ProjectSBuildIdentityProcessor`가 기본 app version을 UTC 날짜
-(`yyyy.M.d`), build number를 2020-01-01 이후 UTC 초로 생성하고 iOS/Android build
-설정과 서명 header에 동일하게 반영한다. CI에서는 `PROJECTS_APP_VERSION`,
-`PROJECTS_BUILD_NUMBER`, `PROJECTS_ENVIRONMENT`로 값을 고정할 수 있다. 환경 header가
-접속한 stack의 `EnvironmentName`과 다르면 서버는 fail closed 한다.
+앱 버전은 `Major.Minor.Patch` 릴리스 버전을 사용하며 개발 시작 버전은 `0.1.0`이다.
+Major는 호환성이 달라지는 대규모 개편, Minor는 새 콘텐츠·기능, Patch는 오류 수정에 올린다.
+Major를 올리면 Minor·Patch를, Minor를 올리면 Patch를 0으로 초기화한다.
+Player build 직전 `ProjectSBuildIdentityProcessor`는 `PlayerSettings.bundleVersion`을
+유지하고, build number만 2020-01-01 이후 UTC 초로 자동 생성한다. 같은 릴리스 버전으로
+여러 번 빌드할 수 있으며 iOS/Android build 설정과 서명 header에는 같은 build number를 반영한다.
+CI에서는 `PROJECTS_APP_VERSION`, `PROJECTS_BUILD_NUMBER`, `PROJECTS_ENVIRONMENT`로 값을
+고정할 수 있다. 앱 버전 override가 없으면 저장된 릴리스 버전을 사용하고, 숫자 세 요소 형식이
+아닌 버전은 빌드 전에 거부한다. 환경 header가 접속한 stack의 `EnvironmentName`과 다르면
+서버는 fail closed 한다.
+
+기존 날짜 버전(`2026.10.25` 등)에서 `0.1.0`으로 전환할 때는 배포 전에 운영 도구의
+플랫폼별 `minimumClientBuilds.minimumVersion`과 `minimumBuild`를 새 릴리스 기준으로
+함께 조정해야 한다. 서버는 버전 숫자 세 요소를 먼저 비교하고 같은 버전일 때만 build를
+비교하므로, 날짜 최소 버전이 남아 있으면 새 앱의 build가 높아도 `UPDATE_REQUIRED`가 된다.
+버전이 낮아지는 전환에서는 같은 정책으로 기존 날짜 버전 앱을 차단할 수 없으므로,
+기존 배포 앱이 있다면 별도의 이전 앱 지원 종료 정책도 검토한다. 보스 시즌의
+`minimumClientBuild`는 기존과 같은 증가 build 번호를 계속 사용한다.
+새 환경의 `seed_service_control.sh`는 dev 최소 버전을 `0.1.0`, live는 첫 정식 버전인
+`1.0.0`으로 생성한다. 이미 존재하는 정책은 이 스크립트가 덮어쓰지 않으므로 운영 도구에서
+별도로 확인·이전해야 한다.
 
 Unity transport는 연결 실패, timeout, HTTP 408/425/429/5xx만 최대 2회 exponential
 backoff로 재시도한다. 426을 포함한 영구적인 4xx는 재시도하지 않는다. Cognito의 일반

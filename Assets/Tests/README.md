@@ -9,6 +9,14 @@ Unity Test Runner에서 EditMode 테스트를 실행하기 전에 메뉴의 **En
 
 테스트는 `Docs/BackendFixtures/PlayerData/v1`만 읽으며, 현재 에디터 저장 파일인 `Docs/*.json`은 수정하지 않는다.
 
+`PlayMode/BackendStartupLoadingPlayModeTests.cs`는 시작 화면의 회전·진행률 보간, 준비 전 99% 상한,
+실패 후 정지·재시도, Main 초기화 완료 신호 이후 100% 유지와 페이드·입력 해제를 검사한다.
+접속 국가가 KR인 경우의 한국 로고, 그 외·미확인 국가의 영어 로고, 언어와 무관한 국가 우선
+판정 및 재접속 전 로고 초기화도 포함한다.
+비활성 매니저와 가짜 완료 신호를 사용해 실제 인증·저장 요청을 보내지 않는다. 표준 NUnit
+테스트를 Play Mode에서 실행하며 EditMode에서는 건너뛴다. 실제 프레임에서 timeScale 0을
+유지한 채 회전과 페이드가 진행하는지도 별도로 확인한다.
+
 `PlayMode/BossStageEntryViewPlayModeTests.cs`는 Play Mode에서 실행한다. 비활성 보스 화면의 첫 열기·재진입, 편집용 화면의 초기 숨김, 부모 메뉴가 늦게 활성화되는 경우를 실제 `Awake` 호출로 검사한다. EditMode에서는 이 테스트를 건너뛴다.
 
 `PlayMode/BossStageEntryMotionPlayModeTests.cs`는 게임 시간이 정지한 상태의 모션·진입 효과 재생, 진입 도중 닫았을 때 UI와 원본 그림 복원, 재진입 시 레이어 재사용, 반복 경계의 연속성, 파괴 시 소유 Tween 종료를 검사한다. 효과가 메뉴 입력을 가로채지 않는지도 확인한다. 기본 어셈블리의 참조 구조에 맞춰 `[Test]`를 사용하며, 실제 생성된 Tween에 scaled delta 0과 unscaled delta를 전달하는 `ManualUpdate`로 시간을 진행한다. `UnityTest` 코루틴이나 추가 TestRunner 참조가 필요하지 않다. Play Mode에서 실행하고 EditMode에서는 건너뛴다.

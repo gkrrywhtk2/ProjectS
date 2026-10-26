@@ -8,8 +8,10 @@ task_environment="${PROJECT_S_ENVIRONMENT:-dev}"
 task_expected_account_id="${PROJECT_S_EXPECTED_ACCOUNT_ID:-}"
 task_table_name="project-s-${task_environment}-service-control"
 task_initial_mode="OPEN"
+task_minimum_version="0.1.0"
 if [[ "$task_environment" == "live" ]]; then
     task_initial_mode="HARD_MAINTENANCE"
+    task_minimum_version="1.0.0"
 fi
 task_now="$(date +%s)"
 task_tmp_dir="$(mktemp -d "${TMPDIR:-/tmp}/project-s-service-control.XXXXXX")"
@@ -55,6 +57,7 @@ fi
 jq -n \
     --argjson now "$task_now" \
     --arg initialMode "$task_initial_mode" \
+    --arg minimumVersion "$task_minimum_version" \
     '{
       pk: {S: "SERVICE_CONTROL"},
       sk: {S: "CURRENT"},
@@ -63,9 +66,9 @@ jq -n \
       message: {M: {ko: {S: ""}, en: {S: ""}}},
       retryAfterSeconds: {N: "300"},
       minimumClientBuilds: {M: {
-        iOS: {M: {minimumVersion: {S: "1.0.0"}, minimumBuild: {N: "1"}, storeUrl: {S: ""}}},
-        Android: {M: {minimumVersion: {S: "1.0.0"}, minimumBuild: {N: "1"}, storeUrl: {S: ""}}},
-        macOS: {M: {minimumVersion: {S: "1.0.0"}, minimumBuild: {N: "1"}, storeUrl: {S: ""}}}
+        iOS: {M: {minimumVersion: {S: $minimumVersion}, minimumBuild: {N: "1"}, storeUrl: {S: ""}}},
+        Android: {M: {minimumVersion: {S: $minimumVersion}, minimumBuild: {N: "1"}, storeUrl: {S: ""}}},
+        macOS: {M: {minimumVersion: {S: $minimumVersion}, minimumBuild: {N: "1"}, storeUrl: {S: ""}}}
       }},
       settlementGraceEndsAt: {NULL: true},
       updatedAt: {N: ($now | tostring)},
