@@ -117,18 +117,19 @@ public class GameManager : MonoBehaviour
 
     void OnProfileChanged(UserProfileData profile)
     {
-        string code = profile?.languageCode;
-        if (code == "en" || code == "ko" || code == "ja")
+        ProjectSLanguageCatalog catalog = ProjectSLanguageCatalog.Load();
+        string preference = profile?.languageCode;
+        if (!string.IsNullOrWhiteSpace(preference))
         {
-            if (!LocalizationWarmup.IsReadyFor(code))
-                _ = ApplyLanguageAsync(code, false);
+            if (!LocalizationWarmup.IsReadyFor(preference))
+                _ = ApplyLanguageAsync(preference, false);
         }
-        else
+        else if (string.IsNullOrWhiteSpace(preference))
         {
-            // Older profiles have no language yet. Keep their current device locale
-            // and migrate it into the profile so subsequent logins can restore it.
-            string selectedCode = LocalizationSettings.SelectedLocale?.Identifier.Code;
-            if (selectedCode == "en" || selectedCode == "ko" || selectedCode == "ja")
+            // Only genuinely unset preferences are migrated. A value from a newer
+            // client must survive this build's temporary display-language fallback.
+            string selectedCode = catalog?.GetReleasedCode(LocalizationSettings.SelectedLocale?.Identifier.Code);
+            if (selectedCode != null)
                 userProfileManager?.SetLanguageCode(selectedCode);
         }
 
@@ -189,8 +190,8 @@ public class GameManager : MonoBehaviour
 
     void OnLocaleChanged(Locale locale)
     {
-        string code = locale?.Identifier.Code;
-        if ((code == "en" || code == "ko" || code == "ja")
+        string code = ProjectSLanguageCatalog.Load()?.GetReleasedCode(locale?.Identifier.Code);
+        if (code != null
             && PlayerPrefs.GetString(LocalePreferenceKey) != code)
         {
             PlayerPrefs.SetString(LocalePreferenceKey, code);

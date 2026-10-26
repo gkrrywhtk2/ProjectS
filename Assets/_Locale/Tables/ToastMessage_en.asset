@@ -31,7 +31,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000004
-    m_Localized: 'Refreshes left: {0}/{1}'
+    m_Localized: "Rerolls left: {0}/{1}"
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000005
@@ -39,7 +39,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000006
-    m_Localized: Clear LEVEL {0} first.
+    m_Localized: "Clear dungeon stage {0} first."
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000007
@@ -55,7 +55,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000010
-    m_Localized: Claim all
+    m_Localized: "Claim All"
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000011
@@ -115,11 +115,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 66000000400002
-    m_Localized: Basic Wooden Box
+    m_Localized: "Available by default."
     m_Metadata:
       m_Items: []
   - m_Id: 66000000400101
-    m_Localized: None
+    m_Localized: "Dark Wooden Box"
     m_Metadata:
       m_Items: []
   - m_Id: 66000000400102
@@ -127,7 +127,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 66000000400201
-    m_Localized: None
+    m_Localized: "Brick Box"
     m_Metadata:
       m_Items: []
   - m_Id: 66000000400202
@@ -135,7 +135,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 66000000400301
-    m_Localized: None
+    m_Localized: "Purple Box"
     m_Metadata:
       m_Items: []
   - m_Id: 66000000400302
@@ -160,6 +160,14 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 2852998078464
     m_Localized: Select
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000400401
+    m_Localized: "Ice Box"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000400501
+    m_Localized: "Snowflake Box"
     m_Metadata:
       m_Items: []
   references:

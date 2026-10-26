@@ -31,7 +31,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000004
-    m_Localized: "\u6B8B\u308A\u66F4\u65B0 : {0}/{1}"
+    m_Localized: "\u6B8B\u308A\u5F15\u304D\u76F4\u3057\u56DE\u6570: {0}/{1}"
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000005
@@ -39,7 +39,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000006
-    m_Localized: "LEVEL {0}\u3092\u5148\u306B\u30AF\u30EA\u30A2\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
+    m_Localized: "\u30C0\u30F3\u30B8\u30E7\u30F3\u306E\u7B2C{0}\u30B9\u30C6\u30FC\u30B8\u3092\u5148\u306B\u30AF\u30EA\u30A2\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000007
@@ -55,7 +55,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000010
-    m_Localized: すべて受け取る
+    m_Localized: "\u4E00\u62EC\u53D7\u3051\u53D6\u308A"
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000011
@@ -115,11 +115,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 66000000400002
-    m_Localized: "\u57FA\u672C\u306E\u6728\u7BB1"
+    m_Localized: "\u521D\u671F\u72B6\u614B\u3067\u4F7F\u7528\u3067\u304D\u307E\u3059\u3002"
     m_Metadata:
       m_Items: []
   - m_Id: 66000000400101
-    m_Localized: None
+    m_Localized: "\u6FC3\u8272\u306E\u6728\u7BB1"
     m_Metadata:
       m_Items: []
   - m_Id: 66000000400102
@@ -127,7 +127,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 66000000400201
-    m_Localized: None
+    m_Localized: "\u30EC\u30F3\u30AC\u30DC\u30C3\u30AF\u30B9"
     m_Metadata:
       m_Items: []
   - m_Id: 66000000400202
@@ -135,7 +135,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 66000000400301
-    m_Localized: None
+    m_Localized: "\u7D2B\u306E\u30DC\u30C3\u30AF\u30B9"
     m_Metadata:
       m_Items: []
   - m_Id: 66000000400302
@@ -160,6 +160,14 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 2852998078464
     m_Localized: "\u9078\u629E"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000400401
+    m_Localized: "\u6C37\u306E\u30DC\u30C3\u30AF\u30B9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000400501
+    m_Localized: "\u96EA\u306E\u7D50\u6676\u30DC\u30C3\u30AF\u30B9"
     m_Metadata:
       m_Items: []
   references:

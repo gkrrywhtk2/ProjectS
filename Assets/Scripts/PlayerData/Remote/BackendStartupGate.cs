@@ -3,13 +3,14 @@ using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine;
+using UnityEngine.Localization.Settings;
 using UnityEngine.SceneManagement;
 
 /// <summary>
 /// The only production route into Main. It lives in the lightweight
-/// BackendStartup scene, verifies the guest session, then loads Main only after
-/// a successful /bootstrap response. Failure intentionally leaves the player on
-/// this retry UI instead of loading local gameplay state.
+/// BackendStartup scene, verifies the guest session, then activates Main behind
+/// the persistent startup view. The view waits for Main's initialization before
+/// offering the start tap. Failure leaves the player on the retry UI.
 /// </summary>
 public sealed class BackendStartupGate : MonoBehaviour
 {
@@ -26,6 +27,7 @@ public sealed class BackendStartupGate : MonoBehaviour
     Exception lastFailure;
     bool isConnecting;
     bool isLoadingGameplayScene;
+    AsyncOperation gameplayLoadOperation;
 
     void Awake()
     {
@@ -190,22 +192,39 @@ public sealed class BackendStartupGate : MonoBehaviour
         isLoadingGameplayScene = true;
         try
         {
+            if (loadingView == null)
+                throw new InvalidOperationException("The startup loading view is required to cover Main's initialization.");
             loadingView?.SetProgress(65f, "화면을 준비하고 있습니다");
-            // Main's active UI receives OnEnable during scene load. Select the
-            // user's locale and load its tables before any of that UI can render.
-            await LocalizationWarmup.PrepareAsync(languageCode, cancellationTokenSource.Token);
+            // A pending scene blocks other Addressables operations. Warm up before
+            // the first preload; a changed locale on retry is applied by the view
+            // after activation, while its opaque overlay still covers Main.
+            if (gameplayLoadOperation == null)
+                await LocalizationWarmup.PrepareAsync(languageCode, cancellationTokenSource.Token);
             cancellationTokenSource.Token.ThrowIfCancellationRequested();
+            loadingView.SetGameplayLanguage(languageCode ?? LocalizationSettings.SelectedLocale?.Identifier.Code);
             loadingView?.SetProgress(75f, "게임을 불러오고 있습니다");
 
-            AsyncOperation loadOperation = SceneManager.LoadSceneAsync(gameplaySceneName, LoadSceneMode.Single);
-            if (loadOperation == null)
+            if (gameplayLoadOperation == null)
             {
-                throw new InvalidOperationException($"Could not load scene '{gameplaySceneName}'.");
+                gameplayLoadOperation = SceneManager.LoadSceneAsync(gameplaySceneName, LoadSceneMode.Single);
+                if (gameplayLoadOperation == null)
+                    throw new InvalidOperationException($"Could not load scene '{gameplaySceneName}'.");
+                gameplayLoadOperation.allowSceneActivation = false;
             }
-
-            while (!loadOperation.isDone)
+            // Activate under the persistent view so Main can finish Awake/Start
+            // and its data load before the view offers a start tap.
+            while (gameplayLoadOperation.progress < 0.9f)
             {
-                if (loadingView != null) loadingView.ReportSceneProgress(loadOperation.progress);
+                cancellationTokenSource.Token.ThrowIfCancellationRequested();
+                loadingView.ReportSceneProgress(gameplayLoadOperation.progress);
+                await Task.Yield();
+            }
+            cancellationTokenSource.Token.ThrowIfCancellationRequested();
+            if (!BackendSession.CanEnterGameplay)
+                throw new InvalidOperationException("The backend session no longer permits game entry.");
+            gameplayLoadOperation.allowSceneActivation = true;
+            while (!gameplayLoadOperation.isDone)
+            {
                 await Task.Yield();
             }
         }
@@ -216,7 +235,9 @@ public sealed class BackendStartupGate : MonoBehaviour
         catch (Exception exception)
         {
             isLoadingGameplayScene = false;
-            SetFailure(exception);
+            // A service rejection during preloading already has its own
+            // error/action UI. Preserve that state and the pending preload for retry.
+            if (!IsServiceBlockedState(BackendSession.State)) SetFailure(exception);
         }
     }
 

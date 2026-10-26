@@ -23,11 +23,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2075969708032
-    m_Localized: Acquire Electric Shock
+    m_Localized: "Electric Shock"
     m_Metadata:
       m_Items: []
   - m_Id: 2175823503360
-    m_Localized: Pierce enemies in a straight line
+    m_Localized: "Deals damage to all enemies in a straight line."
     m_Metadata:
       m_Items: []
   - m_Id: 2290009235456
@@ -119,7 +119,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 63000000000011
-    m_Localized: 0
+    m_Localized: "Deals damage to all enemies in a straight line."
     m_Metadata:
       m_Items: []
   references:

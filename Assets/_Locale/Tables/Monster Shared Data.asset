@@ -103,6 +103,14 @@ MonoBehaviour:
     m_Key: monster.11.description
     m_Metadata:
       m_Items: []
+  - m_Id: 66000000000005
+    m_Key: monster.99.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000006
+    m_Key: monster.99.description
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -141,7 +141,7 @@ public class MailUI : MonoBehaviour
 
     void RefreshLabels()
     {
-        if (claimAllLabel != null) claimAllLabel.text = Localized("mail.claim_all", "Claim all");
+        if (claimAllLabel != null) claimAllLabel.text = Localized("mail.claim_all", "Claim All");
     }
 
     long ServerNow() => loadedServerNow + (long)Mathf.Max(0, Time.realtimeSinceStartup - loadedAt);

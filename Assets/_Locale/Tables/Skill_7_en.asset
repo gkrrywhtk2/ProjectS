@@ -27,7 +27,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 67000000000003
-    m_Localized: Acquire Flame Burst
+    m_Localized: "Fires flames forward to attack multiple enemies."
     m_Metadata:
       m_Items: []
   - m_Id: 67100000000101
@@ -136,7 +136,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 67200000000003
-    m_Localized: Cooldown -5%
+    m_Localized: "Cooldown reduction +5%"
     m_Metadata:
       m_Items: []
   - m_Id: 67200000000004
@@ -160,7 +160,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 67200000000009
-    m_Localized: Cooldown -5%
+    m_Localized: "Cooldown reduction +5%"
     m_Metadata:
       m_Items: []
   - m_Id: 67200000000010

@@ -155,8 +155,8 @@ public static class ProjectSPlayerProgressionInstaller
                 if (original.IsValid()) SceneManager.SetActiveScene(original);
             }
         }
-        // Copy only the authored profile card to the isolated scene so its tiny level badge
-        // and the new EXP rows can be inspected without entering an account or loading Main.
+        // Copy the authored profile card to the isolated scene so its level badge
+        // can be inspected without entering an account or loading Main.
         Scene sourceScene = SceneManager.GetActiveScene();
         UserProfile_Lobby sourceProfile = null;
         ResultManager sourceResult = null;

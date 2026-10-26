@@ -3581,6 +3581,12 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 6474961205568450240, guid: fcc106cfb619f4f6e9d6d91c161e7b0b, type: 3}
       insertIndex: -1
       addedObject: {fileID: 335262137}
+    - targetCorrespondingSourceObject: {fileID: 7729985723010100587, guid: fcc106cfb619f4f6e9d6d91c161e7b0b, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1115981402}
+    - targetCorrespondingSourceObject: {fileID: 7554861037988820029, guid: fcc106cfb619f4f6e9d6d91c161e7b0b, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 446187930}
   m_SourcePrefab: {fileID: 100100000, guid: fcc106cfb619f4f6e9d6d91c161e7b0b, type: 3}
 --- !u!224 &34875277 stripped
 RectTransform:
@@ -35734,6 +35740,62 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c5eb0d246b1944d0abb9bbda591e96a5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RunePageInvenSlot
+--- !u!1 &446187926 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7554861037988820029, guid: fcc106cfb619f4f6e9d6d91c161e7b0b, type: 3}
+  m_PrefabInstance: {fileID: 34875276}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &446187928 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4325806727529620591, guid: fcc106cfb619f4f6e9d6d91c161e7b0b, type: 3}
+  m_PrefabInstance: {fileID: 34875276}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 446187926}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &446187930
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 446187926}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: GUID:1b45b71592714abfbe3cad741d94f539
+    m_TableEntryReference:
+      m_KeyId: 81985003520
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 446187928}
+        m_TargetAssemblyTypeName: TMPro.TMP_Text, Unity.TextMeshPro
+        m_MethodName: set_text
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 1
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &446474684
 GameObject:
   m_ObjectHideFlags: 0
@@ -85402,6 +85464,62 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1114235998}
   m_CullTransparentMesh: 1
+--- !u!1 &1115981398 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7729985723010100587, guid: fcc106cfb619f4f6e9d6d91c161e7b0b, type: 3}
+  m_PrefabInstance: {fileID: 34875276}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1115981400 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3840444250194132579, guid: fcc106cfb619f4f6e9d6d91c161e7b0b, type: 3}
+  m_PrefabInstance: {fileID: 34875276}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1115981398}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &1115981402
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1115981398}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: GUID:1b45b71592714abfbe3cad741d94f539
+    m_TableEntryReference:
+      m_KeyId: 42562740224
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 1115981400}
+        m_TargetAssemblyTypeName: TMPro.TMP_Text, Unity.TextMeshPro
+        m_MethodName: set_text
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 1
+  references:
+    version: 2
+    RefIds: []
 --- !u!224 &1119297139 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 3929270321770591484, guid: 4d10d9c073af9452694c3eaa0377a952, type: 3}
@@ -100522,9 +100640,6 @@ MonoBehaviour:
   userName: {fileID: 2072021127}
   userlv: {fileID: 1928149388}
   CombatPower: {fileID: 578122279}
-  playerExpFill: {fileID: 0}
-  playerExpLabel: {fileID: 0}
-  nextUnlockLabel: {fileID: 0}
 --- !u!1 &1366969563
 GameObject:
   m_ObjectHideFlags: 0
@@ -109960,9 +110075,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
   m_StringReference:
     m_TableReference:
-      m_TableCollectionName: 
+      m_TableCollectionName: GUID:962ebe2879acf4af19bddaafc75f773c
     m_TableEntryReference:
-      m_KeyId: 0
+      m_KeyId: 559850446848
       m_Key: 
     m_FallbackState: 0
     m_WaitForCompletion: 0
@@ -274654,7 +274769,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: QUIT
+  m_text: CONFIRM
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 1b5c9a7370e424d53a1b8a999cf54a02, type: 2}
   m_sharedMaterial: {fileID: 7512481295523713106, guid: 1b5c9a7370e424d53a1b8a999cf54a02, type: 2}

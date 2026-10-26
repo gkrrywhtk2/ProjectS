@@ -1,11 +1,15 @@
 using System;
+using System.Threading;
 using System.Threading.Tasks;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
+using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-/// <summary>Startup presentation survives Single scene loading until Main has applied its first full data load.</summary>
+/// <summary>Covers Main's full initialization, then reveals the ready lobby on a start tap.</summary>
 [DisallowMultipleComponent]
 public sealed class BackendStartupLoadingView : MonoBehaviour
 {
@@ -14,18 +18,25 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
     [SerializeField] TMP_Text percentageText;
     [SerializeField] TMP_Text versionText;
     [SerializeField] TMP_FontAsset messageFont;
+    [SerializeField] TMP_FontAsset startPromptFont;
+    [SerializeField] TMP_FontAsset japanesePromptFont;
+    [SerializeField, Range(1f, 1.15f)] float promptPulseScale = 1.06f;
+    [SerializeField, Min(0.1f)] float promptPulseSeconds = 1.6f;
     [SerializeField, Min(0f)] float rotationDegreesPerSecond = 240f;
     [SerializeField, Min(1f)] float progressPerSecond = 100f;
     [SerializeField, Min(0f)] float minimumDisplaySeconds = 1f;
     [SerializeField, Min(0f)] float completionHoldSeconds = 0.2f;
-    [SerializeField, Min(0f)] float fadeSeconds = 0.25f;
+    [SerializeField, Min(0f)] float postStartInputBlockSeconds = 0.5f;
     public ImageTitle imageTitle;
 
     public static BackendStartupLoadingView Current { get; private set; }
     public float DisplayedProgress { get; private set; }
     public float TargetProgress { get; private set; }
     public bool IsFailed { get; private set; }
+    public bool IsWaitingForStart { get; private set; }
     public bool IsVisible => !closed && this != null && gameObject.activeInHierarchy;
+    public const string TapToStartTable = "ButtomUI";
+    public const string TapToStartKey = "startup.tapToStart";
 
     Canvas rootCanvas;
     CanvasGroup canvasGroup;
@@ -34,9 +45,18 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
     TMP_Text errorTitle;
     TMP_Text errorBody;
     TMP_Text actionText;
+    TMP_Text tapPrompt;
+    Material tapPromptMaterial;
+    Button tapButton;
+    TaskCompletionSource<bool> startCompletion;
+    int readyFrame;
+    float promptPulseElapsed;
     GameObject errorPanel;
     BackendStartupGate gate;
     string gameplaySceneName;
+    string gameplayLanguageCode;
+    readonly CancellationTokenSource lifetimeCancellation = new();
+    int promptRevision;
     float shownAt;
     int attempt;
     bool mainObserved;
@@ -63,13 +83,19 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
         RenderProgress();
         SceneManager.sceneLoaded += HandleSceneLoaded;
         BackendSession.StateChanged += HandleSessionStateChanged;
+        LocalizationSettings.SelectedLocaleChanged += HandleLocaleChanged;
     }
 
     public void BeginAttempt(BackendStartupGate startupGate, string sceneName)
     {
+        startCompletion?.TrySetCanceled();
+        startCompletion = null;
+        HideTapPrompt();
+        SetLoadingVisible(true);
         attempt++;
         gate = startupGate;
         gameplaySceneName = sceneName;
+        gameplayLanguageCode = null;
         mainObserved = false;
         prepared = false;
         IsFailed = false;
@@ -83,6 +109,152 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
         SetProgress(0f, "게임을 준비하고 있습니다");
         RenderProgress();
     }
+
+    /// <summary>Present the start tap after Main and its lobby have finished preparing.</summary>
+    public async Task WaitForStartAsync(CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        int observedAttempt = attempt;
+        if (!CanContinue(observedAttempt)) throw new OperationCanceledException();
+        if (startCompletion != null) throw new InvalidOperationException("Startup is already waiting for a tap.");
+        var completion = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        startCompletion = completion;
+        using CancellationTokenRegistration registration = cancellationToken.Register(() => completion.TrySetCanceled());
+        try
+        {
+            prepared = true;
+            SetProgress(100f, "준비가 완료되었습니다");
+            while (DisplayedProgress < 100f || Time.realtimeSinceStartup - shownAt < minimumDisplaySeconds)
+            {
+                ThrowIfStartWaitCanceled(observedAttempt, cancellationToken, completion.Task);
+                await Task.Yield();
+            }
+            float completedAt = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - completedAt < completionHoldSeconds)
+            {
+                ThrowIfStartWaitCanceled(observedAttempt, cancellationToken, completion.Task);
+                await Task.Yield();
+            }
+            ThrowIfStartWaitCanceled(observedAttempt, cancellationToken, completion.Task);
+            if (!BackendSession.CanEnterGameplay)
+                throw new InvalidOperationException("The backend session no longer permits game entry.");
+            SetLoadingVisible(false);
+            RefreshTapPrompt();
+            tapPrompt.gameObject.SetActive(true);
+            IsWaitingForStart = true;
+            readyFrame = Time.frameCount;
+            tapButton.gameObject.SetActive(true);
+            await completion.Task;
+        }
+        finally
+        {
+            if (startCompletion == completion)
+            {
+                startCompletion = null;
+                HideTapPrompt();
+            }
+        }
+    }
+
+    public bool TryStartGame()
+    {
+        if (!IsWaitingForStart || IsFailed || closed || Time.frameCount <= readyFrame
+            || !BackendSession.CanEnterGameplay || startCompletion == null || startCompletion.Task.IsCompleted) return false;
+        TaskCompletionSource<bool> completion = startCompletion;
+        // Install the transparent blocker before removing the title so another
+        // touch in this frame cannot reach the hero button underneath it.
+        StartupInputGuard.BlockFor(postStartInputBlockSeconds);
+        completion.TrySetResult(true);
+        // All initialization finished before the prompt appeared. Release the
+        // overlay immediately; there is no second loading state after this tap.
+        Close();
+        return true;
+    }
+
+    void ThrowIfStartWaitCanceled(int observedAttempt, CancellationToken token, Task completion)
+    {
+        token.ThrowIfCancellationRequested();
+        if (!CanContinue(observedAttempt) || completion.IsCanceled) throw new OperationCanceledException();
+    }
+
+    void HideTapPrompt()
+    {
+        IsWaitingForStart = false;
+        promptPulseElapsed = 0f;
+        if (tapButton != null) tapButton.gameObject.SetActive(false);
+        if (tapPrompt != null)
+        {
+            tapPrompt.rectTransform.localScale = Vector3.one;
+            tapPrompt.gameObject.SetActive(false);
+        }
+    }
+
+    void SetLoadingVisible(bool visible)
+    {
+        if (loadingIcon != null) loadingIcon.parent.gameObject.SetActive(visible);
+        if (progressSlider != null) progressSlider.gameObject.SetActive(visible);
+        if (statusText != null) statusText.gameObject.SetActive(visible);
+    }
+
+    void HandleLocaleChanged(Locale locale)
+    {
+        if (IsWaitingForStart)
+        {
+            SetGameplayLanguage(locale?.Identifier.Code);
+            RefreshTapPrompt();
+        }
+    }
+
+    void RefreshTapPrompt()
+    {
+        string code = gameplayLanguageCode ?? LocalizationSettings.SelectedLocale?.Identifier.Code ?? "ko";
+        string text = code.StartsWith("ja", StringComparison.OrdinalIgnoreCase) ? "画面をタップしてゲーム開始"
+            : code.StartsWith("ko", StringComparison.OrdinalIgnoreCase) ? "아무곳이나 탭하여 게임시작"
+            : "Tap anywhere to start";
+        try
+        {
+            // Keep locale changes asynchronous if an older bundle lacks this table.
+            int revision = ++promptRevision;
+            Locale locale = LocalizationSettings.AvailableLocales.GetLocale(code) ?? LocalizationSettings.SelectedLocale;
+            var table = LocalizationSettings.StringDatabase.GetTableAsync(TapToStartTable, locale);
+            if (table.IsDone && table.Status == AsyncOperationStatus.Succeeded)
+            {
+                string value = table.Result?.GetEntry(TapToStartKey)?.LocalizedValue;
+                if (!string.IsNullOrWhiteSpace(value)) text = value;
+            }
+            else if (!table.IsDone)
+            {
+                table.Completed += _ =>
+                {
+                    if (this != null && !closed && IsWaitingForStart && revision == promptRevision)
+                        RefreshTapPrompt();
+                };
+            }
+        }
+        catch (Exception)
+        {
+            // The entry fallback remains usable if an older table bundle is installed.
+        }
+        TMP_FontAsset font = code.StartsWith("ja", StringComparison.OrdinalIgnoreCase) && japanesePromptFont != null
+            ? japanesePromptFont : startPromptFont != null ? startPromptFont
+            : messageFont != null ? messageFont : tapPrompt.font;
+        if (font != null && (tapPrompt.font != font || tapPromptMaterial == null))
+        {
+            tapPrompt.font = font;
+            if (tapPromptMaterial != null) Destroy(tapPromptMaterial);
+            // Keep the outline local to this prompt and its current font atlas.
+            tapPromptMaterial = new Material(font.material);
+            tapPromptMaterial.SetColor(ShaderUtilities.ID_OutlineColor, new Color32(6, 22, 43, 255));
+            tapPromptMaterial.SetFloat(ShaderUtilities.ID_OutlineWidth, 0.16f);
+            tapPrompt.fontSharedMaterial = tapPromptMaterial;
+            tapPrompt.UpdateMeshPadding();
+        }
+        tapPrompt.text = text;
+    }
+
+    public void SetGameplayLanguage(string languageCode) => gameplayLanguageCode =
+        ProjectSLanguageCatalog.Load()?.ResolveDisplayLanguage(string.IsNullOrWhiteSpace(languageCode)
+            ? LocalizationSettings.SelectedLocale?.Identifier.Code : languageCode)?.Code;
 
     public void SetProgress(float percent, string message)
     {
@@ -101,10 +273,13 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
     {
         if (closed) return;
         IsFailed = true;
+        startCompletion?.TrySetCanceled();
+        HideTapPrompt();
+        SetLoadingVisible(true);
         prepared = false;
         DisplayedProgress = TargetProgress = Mathf.Min(DisplayedProgress, 99f);
         RenderProgress();
-        // A failure during the completion hold/fade must restore a fully opaque blocker.
+        // A failure during the completion hold must preserve an opaque blocker.
         canvasGroup.alpha = 1f;
         bool blocked = BackendStartupGate.IsServiceBlockedState(BackendSession.State);
         bool recoveryFailure = BackendStartupGate.IsSnapshotRecoveryFailure(failure);
@@ -123,7 +298,15 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
         if (closed) return;
         ApplySafeArea();
         if (IsFailed) return;
-        if (loadingIcon != null)
+        if (IsWaitingForStart && tapPrompt != null)
+        {
+            float period = Mathf.Max(0.1f, promptPulseSeconds);
+            promptPulseElapsed = Mathf.Repeat(promptPulseElapsed + Time.unscaledDeltaTime, period);
+            float pulse = 0.5f - 0.5f * Mathf.Cos(promptPulseElapsed / period * Mathf.PI * 2f);
+            float scale = Mathf.Lerp(1f, promptPulseScale, pulse);
+            tapPrompt.rectTransform.localScale = Vector3.one * scale;
+        }
+        if (loadingIcon != null && !IsWaitingForStart)
             loadingIcon.Rotate(0f, 0f, -rotationDegreesPerSecond * Time.unscaledDeltaTime);
         DisplayedProgress = Mathf.MoveTowards(DisplayedProgress, TargetProgress,
             Mathf.Max(1f, progressPerSecond) * Time.unscaledDeltaTime);
@@ -182,6 +365,9 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
         try
         {
             SetProgress(95f, "플레이어 정보를 준비하고 있습니다");
+            if (!string.IsNullOrWhiteSpace(gameplayLanguageCode) && !LocalizationWarmup.IsReadyFor(gameplayLanguageCode))
+                await LocalizationWarmup.PrepareAsync(gameplayLanguageCode, lifetimeCancellation.Token);
+            if (!CanContinue(observedAttempt)) return;
             GameDataSaveManager manager = null;
             foreach (GameDataSaveManager candidate in FindObjectsByType<GameDataSaveManager>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                 if (candidate.gameObject.scene == scene) { manager = candidate; break; }
@@ -196,31 +382,25 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
             if (!CanContinue(observedAttempt)) return;
             if (result == null || !result.IsSuccess)
                 throw result?.Exception ?? new InvalidOperationException("The initial player data load failed.");
+            // Profile projection can change the selected locale during the data
+            // load. Wait for Main's own language preparation before adopting its
+            // final locale, so an initial device locale cannot override the profile.
+            await PlayLoading.WaitUntilHiddenAsync(lifetimeCancellation.Token);
             // Allow the refreshed lobby labels and their layout to reach the next frame.
             await Task.Yield();
             if (!CanContinue(observedAttempt)) return;
+            if (!string.IsNullOrWhiteSpace(gameplayLanguageCode))
+            {
+                SetGameplayLanguage(LocalizationSettings.SelectedLocale?.Identifier.Code ?? gameplayLanguageCode);
+                if (!LocalizationWarmup.IsReadyFor(gameplayLanguageCode))
+                {
+                    await LocalizationWarmup.PrepareAsync(gameplayLanguageCode, lifetimeCancellation.Token);
+                    await Task.Yield();
+                }
+            }
+            if (!CanContinue(observedAttempt)) return;
             Canvas.ForceUpdateCanvases();
-            prepared = true;
-            SetProgress(100f, "준비가 완료되었습니다");
-            while (DisplayedProgress < 100f || Time.realtimeSinceStartup - shownAt < minimumDisplaySeconds)
-            {
-                if (!CanContinue(observedAttempt)) return;
-                await Task.Yield();
-            }
-            float completedAt = Time.realtimeSinceStartup;
-            while (Time.realtimeSinceStartup - completedAt < completionHoldSeconds)
-            {
-                if (!CanContinue(observedAttempt)) return;
-                await Task.Yield();
-            }
-            float fadeStartedAt = Time.realtimeSinceStartup;
-            while (Time.realtimeSinceStartup - fadeStartedAt < fadeSeconds)
-            {
-                if (!CanContinue(observedAttempt)) return;
-                canvasGroup.alpha = 1f - Mathf.Clamp01((Time.realtimeSinceStartup - fadeStartedAt) / fadeSeconds);
-                await Task.Yield();
-            }
-            if (CanContinue(observedAttempt)) Close();
+            await WaitForStartAsync(lifetimeCancellation.Token);
         }
         catch (OperationCanceledException) when (closed || this == null) { }
         catch (Exception exception)
@@ -264,6 +444,9 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
     {
         if (closed) return;
         closed = true;
+        lifetimeCancellation.Cancel();
+        startCompletion?.TrySetCanceled();
+        HideTapPrompt();
         if (Current == this) Current = null;
         if (canvasGroup != null) canvasGroup.blocksRaycasts = false;
         if (rootCanvas != null)
@@ -276,9 +459,14 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
     void OnDestroy()
     {
         closed = true;
+        lifetimeCancellation.Cancel();
+        lifetimeCancellation.Dispose();
+        startCompletion?.TrySetCanceled();
+        if (tapPromptMaterial != null) Destroy(tapPromptMaterial);
         if (Current == this) Current = null;
         SceneManager.sceneLoaded -= HandleSceneLoaded;
         BackendSession.StateChanged -= HandleSessionStateChanged;
+        LocalizationSettings.SelectedLocaleChanged -= HandleLocaleChanged;
     }
 
     void BuildAdditionalUI()
@@ -314,6 +502,24 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
         actionText = CreateText("Label", buttonObject.transform, 38f);
         Place(actionText.rectTransform, Vector2.one * 0.5f, new Vector2(620f, 85f), Vector2.zero);
         errorPanel.SetActive(false);
+        tapPrompt = CreateText("Text_TapToStart", safeArea, 42f);
+        tapPrompt.gameObject.AddComponent<LocalizedFontIgnore>();
+        Place(tapPrompt.rectTransform, new Vector2(0.5f, 0f), new Vector2(1050f, 110f), new Vector2(0f, 210f));
+        var tapSurface = new GameObject("TapAnywhereToStart", typeof(RectTransform), typeof(Image), typeof(Button));
+        tapSurface.transform.SetParent(transform, false);
+        var tapRect = (RectTransform)tapSurface.transform;
+        tapRect.anchorMin = Vector2.zero;
+        tapRect.anchorMax = Vector2.one;
+        tapRect.offsetMin = tapRect.offsetMax = Vector2.zero;
+        Image tapImage = tapSurface.GetComponent<Image>();
+        tapImage.color = Color.clear;
+        tapImage.canvasRenderer.cullTransparentMesh = false;
+        tapButton = tapSurface.GetComponent<Button>();
+        tapButton.targetGraphic = tapImage;
+        tapButton.transition = Selectable.Transition.None;
+        tapButton.navigation = new Navigation { mode = Navigation.Mode.None };
+        tapButton.onClick.AddListener(() => TryStartGame());
+        HideTapPrompt();
         ApplySafeArea();
     }
 

@@ -8,6 +8,8 @@ using System.Threading.Tasks;
 using NUnit.Framework;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
@@ -27,6 +29,8 @@ public sealed class BackendStartupLoadingPlayModeTests
     Slider slider;
     TMP_Text percentage;
     CanvasGroup canvasGroup;
+    Locale previousLocale;
+    bool localeChanged;
 
     [SetUp]
     public void SetUp()
@@ -37,6 +41,8 @@ public sealed class BackendStartupLoadingPlayModeTests
         context = new FramePumpContext();
         SynchronizationContext.SetSynchronizationContext(context);
         ResetBackendSession();
+        typeof(BackendSession).GetMethod("MarkBypassed", BindingFlags.Static | BindingFlags.NonPublic)
+            .Invoke(null, null);
     }
 
     [TearDown]
@@ -46,6 +52,7 @@ public sealed class BackendStartupLoadingPlayModeTests
         try
         {
             if (view != null) view.Close();
+            StartupInputGuard.Current?.Release();
             foreach (TaskCompletionSource<PlayerDataOperationResult> completion in initializations)
                 completion.TrySetCanceled();
             context.DrainFrame();
@@ -56,6 +63,7 @@ public sealed class BackendStartupLoadingPlayModeTests
             context.DrainFrame();
             foreach (Scene scene in scenes)
                 if (scene.IsValid() && scene.isLoaded) SceneManager.UnloadSceneAsync(scene);
+            if (localeChanged) LocalizationSettings.SelectedLocale = previousLocale;
             ResetBackendSession();
         }
         finally
@@ -65,6 +73,7 @@ public sealed class BackendStartupLoadingPlayModeTests
             completions.Clear();
             initializations.Clear();
             logos.Clear();
+            localeChanged = false;
             Time.timeScale = previousTimeScale;
             SynchronizationContext.SetSynchronizationContext(previousContext);
             context = null;
@@ -199,28 +208,259 @@ public sealed class BackendStartupLoadingPlayModeTests
     }
 
     [Test]
-    public void MainWaitsForInitializationThenShows100ForTheHoldBeforeFadingAndClosing()
+    public void StartIgnoresEarlyTapsAndClosesImmediatelyAfterOneLaterFrameApproval()
     {
         Time.timeScale = 0f;
-        Scene scene = SceneManager.CreateScene("Startup readiness " + Guid.NewGuid().ToString("N"));
-        scenes.Add(scene);
-        GameObject managerRoot = Own(new GameObject("Inactive startup data manager"));
-        managerRoot.SetActive(false);
-        SceneManager.MoveGameObjectToScene(managerRoot, scene);
-        GameDataSaveManager manager = managerRoot.AddComponent<GameDataSaveManager>();
-        SetPrivate(manager, "loadAllOnStart", false);
-        var initialization = GetPrivate<TaskCompletionSource<PlayerDataOperationResult>>(manager, "initializationCompletion");
-        initializations.Add(initialization);
+        CreateView("Startup start approval main");
+        SetPrivate(view, "minimumDisplaySeconds", 0.16f);
+        Button tapButton = GetPrivate<Button>(view, "tapButton");
+        TMP_Text tapPrompt = GetPrivate<TMP_Text>(view, "tapPrompt");
+        Assert.That(view.TryStartGame(), Is.False);
+        Assert.That(StartupInputGuard.Current, Is.Null, "An early tap must not install the post-start input guard.");
+        Assert.That(tapButton.gameObject.activeSelf, Is.False);
+        Assert.That(tapPrompt.gameObject.activeSelf, Is.False);
+        view.SetProgress(99f, "Still preparing");
+        Assert.That(view.TryStartGame(), Is.False, "Progress milestones alone cannot authorize entry.");
+        Scene activeScene = SceneManager.GetActiveScene();
+        SetPrivate(view, "shownAt", Time.realtimeSinceStartup);
+        var readinessTime = Stopwatch.StartNew();
+
+        Task approval = StartWaiting();
+
+        Assert.That(view.IsWaitingForStart, Is.False);
+        Assert.That(view.TryStartGame(), Is.False, "The target reaching 100 must not make an undisplayed 100 ready.");
+        ShowDisplayedProgress(100f);
+        PumpFor(0.06f);
+        Assert.That(view.IsWaitingForStart, Is.False, "The minimum display and completion hold must finish first.");
+        Assert.That(approval.IsCompleted, Is.False);
+        Assert.That(view.TryStartGame(), Is.False);
+        PumpUntil(() => view.IsWaitingForStart);
+
+        Assert.That(readinessTime.Elapsed.TotalSeconds, Is.GreaterThanOrEqualTo(0.31d),
+            "The configured 0.16-second minimum display and 0.2-second completion hold both apply.");
+        Assert.That(slider.value, Is.EqualTo(100f));
+        Assert.That(percentage.text, Is.EqualTo("100%"));
+        Assert.That(tapButton.gameObject.activeInHierarchy, Is.True);
+        Assert.That(tapPrompt.gameObject.activeInHierarchy, Is.True);
+        Assert.That(tapPrompt.text, Is.Not.Empty);
+        RectTransform tapSurface = (RectTransform)tapButton.transform;
+        Assert.That(tapSurface.anchorMin, Is.EqualTo(Vector2.zero));
+        Assert.That(tapSurface.anchorMax, Is.EqualTo(Vector2.one));
+        Assert.That(tapSurface.offsetMin, Is.EqualTo(Vector2.zero));
+        Assert.That(tapSurface.offsetMax, Is.EqualTo(Vector2.zero));
+        Assert.That(tapButton.targetGraphic.raycastTarget, Is.True);
+        Assert.That(icon.parent.gameObject.activeSelf, Is.False);
+        Assert.That(slider.gameObject.activeSelf, Is.False);
+        Assert.That(GetPrivate<TMP_Text>(view, "statusText").gameObject.activeSelf, Is.False);
+        Assert.That(view.TryStartGame(), Is.False, "Input from the frame that revealed the prompt must be ignored.");
+        Assert.That(StartupInputGuard.Current, Is.Null);
+        PumpFor(0.06f);
+        Assert.That(approval.IsCompleted, Is.False, "A prepared title must wait for approval instead of entering automatically.");
+        Assert.That(SceneManager.GetActiveScene(), Is.EqualTo(activeScene));
+        Assert.That(view.IsVisible, Is.True);
+        Assert.That(canvasGroup.alpha, Is.EqualTo(1f));
+        Assert.That(canvasGroup.blocksRaycasts, Is.True);
+
+        // NUnit's synchronous frame pump does not advance Unity's frame counter.
+        SetPrivate(view, "readyFrame", Time.frameCount - 1);
+        Assert.That(GetPrivate<float>(view, "postStartInputBlockSeconds"), Is.EqualTo(0.5f));
+        double tapAt = Time.realtimeSinceStartupAsDouble;
+        Assert.That(view.TryStartGame(), Is.True);
+        StartupInputGuard guard = StartupInputGuard.Current;
+        Assert.That(guard, Is.Not.Null);
+        Assert.That(guard.gameObject.activeInHierarchy, Is.True);
+        Assert.That(GetPrivate<double>(guard, "releaseAfter"), Is.GreaterThanOrEqualTo(tapAt + 0.49d),
+            "The accepted start tap must block Main input for at least the default half-second interval.");
+        Assert.That(view.IsVisible, Is.False, "The tap must reveal the prepared Main synchronously.");
+        Assert.That(canvasGroup.gameObject.activeSelf, Is.False);
+        Assert.That(guard.gameObject.activeInHierarchy, Is.True,
+            "The transparent input guard must survive closing the visual startup canvas.");
+        Assert.That(canvasGroup.blocksRaycasts, Is.False);
+        Assert.That(canvasGroup.alpha, Is.EqualTo(1f), "Entering Main must not start a second fade/loading phase.");
+        Assert.That(BackendStartupLoadingView.Current, Is.Null);
+        Assert.That(view.TryStartGame(), Is.False, "One prompt must authorize only one transition.");
+        PumpUntil(() => approval.IsCompleted);
+        approval.GetAwaiter().GetResult();
+
+        Assert.That(view.IsWaitingForStart, Is.False);
+        Assert.That(tapButton.gameObject.activeSelf, Is.False);
+        Assert.That(tapPrompt.gameObject.activeSelf, Is.False);
+        Assert.That(icon.parent.gameObject.activeSelf, Is.False, "The spinner must stay hidden after the tap.");
+        Assert.That(slider.gameObject.activeSelf, Is.False);
+        Assert.That(GetPrivate<TMP_Text>(view, "statusText").gameObject.activeSelf, Is.False);
+        Assert.That(SceneManager.GetActiveScene(), Is.EqualTo(activeScene), "The tap must not initiate another scene transition.");
+    }
+
+    [TestCase("ko", "아무곳이나 탭하여 게임시작")]
+    [TestCase("en", "Tap anywhere to start")]
+    [TestCase("ja", "画面をタップしてゲーム開始")]
+    public void ReadyPromptUsesTheSelectedLocaleAndRemainsVisibleWithGameplayPaused(string language, string expectedPrompt)
+    {
+        Time.timeScale = 0f;
+        SelectLocale(language);
+        CreateView("Startup localized start main");
+        SetPrivate(view, "minimumDisplaySeconds", 0f);
+        SetPrivate(view, "completionHoldSeconds", 0f);
+        Task approval = StartWaiting();
+        ShowDisplayedProgress(100f);
+        PumpUntil(() => view.IsWaitingForStart);
+
+        TMP_Text prompt = GetPrivate<TMP_Text>(view, "tapPrompt");
+        Assert.That(prompt.text, Is.EqualTo(expectedPrompt));
+        PumpFor(0.04f);
+        Assert.That(prompt.gameObject.activeInHierarchy, Is.True);
+        Assert.That(view.IsWaitingForStart, Is.True);
+        Assert.That(approval.IsCompleted, Is.False);
+        Assert.That(view.IsVisible, Is.True);
+        Assert.That(Time.timeScale, Is.Zero);
+    }
+
+    [Test]
+    public void ReadyPromptPulsesUpAndDownWithUnscaledTimeWhileGameplayIsPaused()
+    {
+        RequirePositiveFrameDelta();
+        Time.timeScale = 0f;
+        CreateView("Startup pulsing prompt main");
+        SetPrivate(view, "minimumDisplaySeconds", 0f);
+        SetPrivate(view, "completionHoldSeconds", 0f);
+        Assert.That(GetPrivate<float>(view, "promptPulseScale"), Is.EqualTo(1.06f));
+        Assert.That(GetPrivate<float>(view, "promptPulseSeconds"), Is.EqualTo(1.6f));
+        float pulsePeriod = Mathf.Max(0.1f, Time.unscaledDeltaTime * 8f);
+        SetPrivate(view, "promptPulseSeconds", pulsePeriod);
+        Task approval = StartWaiting();
+        ShowDisplayedProgress(100f);
+        PumpUntil(() => view.IsWaitingForStart);
+        TMP_Text prompt = GetPrivate<TMP_Text>(view, "tapPrompt");
+        SetPrivate(view, "promptPulseElapsed", 0f);
+        prompt.transform.localScale = Vector3.one;
+        float previousScale = 1f;
+        float smallestScale = float.MaxValue;
+        float largestScale = float.MinValue;
+        bool grew = false;
+        bool shrank = false;
+
+        int sampleCount = Mathf.CeilToInt(pulsePeriod / Time.unscaledDeltaTime) * 2;
+        for (int frame = 0; frame < sampleCount; frame++)
+        {
+            InvokeUpdate();
+            Vector3 scale = prompt.transform.localScale;
+            grew |= scale.x > previousScale + 0.001f;
+            shrank |= scale.x < previousScale - 0.001f;
+            smallestScale = Mathf.Min(smallestScale, scale.x);
+            largestScale = Mathf.Max(largestScale, scale.x);
+            Assert.That(scale.y, Is.EqualTo(scale.x).Within(0.0001f));
+            Assert.That(scale.z, Is.EqualTo(scale.x).Within(0.0001f));
+            Assert.That(scale.x, Is.InRange(1f - 0.0001f, 1.0601f));
+            previousScale = scale.x;
+        }
+
+        Assert.That(grew, Is.True);
+        Assert.That(shrank, Is.True);
+        Assert.That(largestScale - smallestScale, Is.GreaterThan(0.04f));
+        Assert.That(approval.IsCompleted, Is.False);
+        Assert.That(Time.timeScale, Is.Zero);
+    }
+
+    [TestCase("failure", true)]
+    [TestCase("retry", true)]
+    [TestCase("close", true)]
+    [TestCase("close", false)]
+    [TestCase("token", true)]
+    [TestCase("token", false)]
+    [TestCase("pre-canceled-token", false)]
+    public void EndingAnAttemptCancelsTheApprovalTaskAndClearsItsInput(string ending, bool becomeReady)
+    {
+        Time.timeScale = 0f;
+        CreateView("Startup canceled approval main");
+        SetPrivate(view, "minimumDisplaySeconds", 0f);
+        SetPrivate(view, "completionHoldSeconds", 0f);
+        using var cancellation = new CancellationTokenSource();
+        if (ending == "pre-canceled-token") cancellation.Cancel();
+        Task approval = StartWaiting(cancellation.Token);
+        if (becomeReady)
+        {
+            ShowDisplayedProgress(100f);
+            PumpUntil(() => view.IsWaitingForStart);
+            SetPrivate(view, "readyFrame", Time.frameCount - 1);
+            GetPrivate<TMP_Text>(view, "tapPrompt").transform.localScale = Vector3.one * 1.05f;
+            SetPrivate(view, "promptPulseElapsed", 0.4f);
+        }
+
+        switch (ending)
+        {
+            case "failure": view.ShowFailure(new InvalidOperationException("Canceled approval test")); break;
+            case "retry": view.BeginAttempt(null, "Startup replacement attempt main"); break;
+            case "close": view.Close(); break;
+            case "token": cancellation.Cancel(); break;
+        }
+        PumpUntil(() => approval.IsCompleted);
+        Assert.Catch<OperationCanceledException>(() => approval.GetAwaiter().GetResult());
+        PumpFor(0.03f);
+
+        Assert.That(view.IsWaitingForStart, Is.False);
+        Assert.That(view.TryStartGame(), Is.False);
+        Assert.That(StartupInputGuard.Current, Is.Null, "A canceled or failed start attempt must not block Main input.");
+        Assert.That(GetPrivate<Button>(view, "tapButton").gameObject.activeSelf, Is.False);
+        Assert.That(GetPrivate<TMP_Text>(view, "tapPrompt").gameObject.activeSelf, Is.False);
+        Assert.That(GetPrivate<TMP_Text>(view, "tapPrompt").transform.localScale, Is.EqualTo(Vector3.one));
+        Assert.That(GetPrivate<float>(view, "promptPulseElapsed"), Is.Zero);
+        if (ending == "failure")
+        {
+            Assert.That(view.IsFailed, Is.True);
+            Assert.That(GetPrivate<GameObject>(view, "errorPanel").activeSelf, Is.True);
+            Assert.That(canvasGroup.alpha, Is.EqualTo(1f));
+        }
+        if (ending == "retry")
+        {
+            Assert.That(view.IsFailed, Is.False);
+            Assert.That(view.DisplayedProgress, Is.Zero);
+            Assert.That(view.TargetProgress, Is.Zero);
+            Assert.That(view.IsVisible, Is.True);
+            Assert.That(GetPrivate<GameObject>(view, "errorPanel").activeSelf, Is.False);
+        }
+    }
+
+    [Test]
+    public void APreviousCanceledWaiterCannotHideTheRetryPrompt()
+    {
+        CreateView("Startup replacement prompt main");
+        SetPrivate(view, "minimumDisplaySeconds", 0f);
+        SetPrivate(view, "completionHoldSeconds", 0f);
+        Task previousApproval = StartWaiting();
+        ShowDisplayedProgress(100f);
+        PumpUntil(() => view.IsWaitingForStart);
+
+        view.BeginAttempt(null, "Startup replacement prompt main");
+        Task replacementApproval = StartWaiting();
+        ShowDisplayedProgress(100f);
+        PumpUntil(() => previousApproval.IsCompleted && view.IsWaitingForStart);
+
+        Assert.Catch<OperationCanceledException>(() => previousApproval.GetAwaiter().GetResult());
+        Assert.That(replacementApproval.IsCompleted, Is.False);
+        Assert.That(GetPrivate<Button>(view, "tapButton").gameObject.activeInHierarchy, Is.True);
+        Assert.That(GetPrivate<TMP_Text>(view, "tapPrompt").gameObject.activeInHierarchy, Is.True);
+        SetPrivate(view, "readyFrame", Time.frameCount - 1);
+        GetPrivate<Button>(view, "tapButton").onClick.Invoke();
+        GetPrivate<Button>(view, "tapButton").onClick.Invoke();
+        PumpUntil(() => replacementApproval.IsCompleted);
+        replacementApproval.GetAwaiter().GetResult();
+        Assert.That(view.IsWaitingForStart, Is.False);
+        Assert.That(view.TryStartGame(), Is.False);
+    }
+
+    [Test]
+    public void MainFinishesInitializationAndThe100PercentHoldBeforeShowingThePrompt()
+    {
+        Time.timeScale = 0f;
+        GameDataSaveManager manager = CreateInactiveMainManager(out Scene scene,
+            out TaskCompletionSource<PlayerDataOperationResult> initialization);
         Assert.That(manager.InitializationTask.IsCompleted, Is.False);
         Assert.That(manager.gameObject.activeInHierarchy, Is.False,
             "The fake manager must stay inactive so Awake/Start cannot create a coordinator or load real data.");
         CreateView(scene.name);
         SetPrivate(view, "minimumDisplaySeconds", 0f);
         Assert.That(GetPrivate<float>(view, "completionHoldSeconds"), Is.EqualTo(0.2f));
-        Task complete = (Task)typeof(BackendStartupLoadingView)
-            .GetMethod("CompleteAfterMainAsync", BindingFlags.Instance | BindingFlags.NonPublic)
-            .Invoke(view, new object[] { scene, GetPrivate<int>(view, "attempt") });
-        completions.Add(complete);
+        Task complete = CompleteMain(scene);
 
         PumpFor(0.06f);
 
@@ -231,14 +471,17 @@ public sealed class BackendStartupLoadingPlayModeTests
         Assert.That(percentage.text, Is.Not.EqualTo("100%"));
         Assert.That(canvasGroup.alpha, Is.EqualTo(1f));
         Assert.That(view.IsVisible, Is.True);
+        Assert.That(view.IsWaitingForStart, Is.False);
+        Assert.That(GetPrivate<TMP_Text>(view, "tapPrompt").gameObject.activeSelf, Is.False);
+        Assert.That(view.TryStartGame(), Is.False, "Main's data load must complete before any tap can enter it.");
 
         initialization.SetResult(new PlayerDataOperationResult(PlayerDataOperation.Load, PlayerDataDomain.All, true, 1));
+        Tick();
+        Assert.That(view.IsWaitingForStart, Is.False, "The lobby needs a later layout frame before its prompt.");
         PumpUntil(() => view.TargetProgress == 100f);
-        // Isolate readiness and real-time hold/fade from the current test frame's cached delta.
+        // Isolate readiness and the real-time completion hold from the current test frame's cached delta.
         // The interpolation test above covers the Update-driven display; the fake manager never runs a load.
-        SetPrivate(view, "<DisplayedProgress>k__BackingField", 100f);
-        typeof(BackendStartupLoadingView).GetMethod("RenderProgress", BindingFlags.Instance | BindingFlags.NonPublic)
-            .Invoke(view, null);
+        ShowDisplayedProgress(100f);
         Tick();
         var visibleAt100 = Stopwatch.StartNew();
 
@@ -247,14 +490,25 @@ public sealed class BackendStartupLoadingPlayModeTests
         PumpFor(0.1f);
         Assert.That(view.IsVisible, Is.True);
         Assert.That(complete.IsCompleted, Is.False);
-        Assert.That(canvasGroup.alpha, Is.EqualTo(1f), "The full 100% state must hold before fading.");
+        Assert.That(canvasGroup.alpha, Is.EqualTo(1f));
+        Assert.That(view.IsWaitingForStart, Is.False, "The full 100% state must hold before showing the prompt.");
 
-        PumpUntil(() => canvasGroup.alpha < 1f);
+        PumpUntil(() => view.IsWaitingForStart);
 
         Assert.That(visibleAt100.Elapsed.TotalSeconds, Is.GreaterThanOrEqualTo(0.17d),
             "The completion hold must last 0.2 seconds; allow only a small scheduling tolerance.");
-        Assert.That(canvasGroup.alpha, Is.GreaterThan(0f));
-        Assert.That(view.IsVisible, Is.True, "The input blocker must remain active during the fade.");
+        Assert.That(canvasGroup.alpha, Is.EqualTo(1f));
+        Assert.That(view.IsVisible, Is.True, "The prepared title stays visible until the player taps.");
+        Assert.That(complete.IsCompleted, Is.False);
+        Assert.That(GetPrivate<TMP_Text>(view, "tapPrompt").gameObject.activeInHierarchy, Is.True);
+        Assert.That(icon.parent.gameObject.activeSelf, Is.False);
+        PumpFor(0.06f);
+        Assert.That(complete.IsCompleted, Is.False, "All preparation finishing must not enter automatically.");
+        SetPrivate(view, "readyFrame", Time.frameCount - 1);
+        Assert.That(view.TryStartGame(), Is.True);
+        Assert.That(view.IsVisible, Is.False, "A ready Main must appear on the accepted tap without another frame.");
+        Assert.That(canvasGroup.blocksRaycasts, Is.False);
+        Assert.That(canvasGroup.alpha, Is.EqualTo(1f), "There is no post-tap fade or second loading screen.");
         PumpUntil(() => complete.IsCompleted);
         complete.GetAwaiter().GetResult();
 
@@ -264,6 +518,99 @@ public sealed class BackendStartupLoadingPlayModeTests
         Assert.That(BackendStartupLoadingView.Current, Is.Null);
         Assert.That(manager.gameObject.activeInHierarchy, Is.False);
         Assert.That(Time.timeScale, Is.Zero);
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public void MainInitializationFailureKeepsTheErrorOverlayAndNeverOffersStart(bool faultTask)
+    {
+        CreateInactiveMainManager(out Scene scene, out TaskCompletionSource<PlayerDataOperationResult> initialization);
+        CreateView(scene.name);
+        SetPrivate(view, "minimumDisplaySeconds", 0f);
+        SetPrivate(view, "completionHoldSeconds", 0f);
+        Task complete = CompleteMain(scene);
+        var failure = new InvalidOperationException("Isolated initial player-data failure");
+        if (faultTask) initialization.SetException(failure);
+        else initialization.SetResult(new PlayerDataOperationResult(PlayerDataOperation.Load, PlayerDataDomain.All, false, 1, failure));
+
+        PumpUntil(() => complete.IsCompleted);
+        complete.GetAwaiter().GetResult();
+        PumpFor(0.03f);
+
+        Assert.That(view.IsFailed, Is.True);
+        Assert.That(view.IsVisible, Is.True);
+        Assert.That(view.IsWaitingForStart, Is.False);
+        Assert.That(view.TargetProgress, Is.LessThanOrEqualTo(99f));
+        Assert.That(percentage.text, Is.Not.EqualTo("100%"));
+        Assert.That(GetPrivate<GameObject>(view, "errorPanel").activeInHierarchy, Is.True);
+        Assert.That(GetPrivate<TMP_Text>(view, "tapPrompt").gameObject.activeSelf, Is.False);
+        Assert.That(GetPrivate<Button>(view, "tapButton").gameObject.activeSelf, Is.False);
+        Assert.That(view.TryStartGame(), Is.False);
+        Assert.That(StartupInputGuard.Current, Is.Null, "Initialization failure must not install a post-start input guard.");
+        Assert.That(canvasGroup.alpha, Is.EqualTo(1f));
+        Assert.That(canvasGroup.blocksRaycasts, Is.True);
+    }
+
+    [Test]
+    public void MainKeepsPreparingUntilItsIndependentLoadingOverlayIsHidden()
+    {
+        CreateInactiveMainManager(out Scene scene, out TaskCompletionSource<PlayerDataOperationResult> initialization);
+        GameObject loadingRoot = Own(new GameObject("Isolated Main loading overlay"));
+        loadingRoot.SetActive(false);
+        SceneManager.MoveGameObjectToScene(loadingRoot, scene);
+        PlayLoading loading = loadingRoot.AddComponent<PlayLoading>();
+        loading.enabled = false;
+        SetPrivate(loading, "requiredFlags", Array.Empty<string>());
+        // Disable OnEnable so this overlay never invokes BeginLoading or resets real gameplay.
+        loadingRoot.SetActive(true);
+        CreateView(scene.name);
+        SetPrivate(view, "minimumDisplaySeconds", 0f);
+        SetPrivate(view, "completionHoldSeconds", 0f);
+        Task complete = CompleteMain(scene);
+        initialization.SetResult(new PlayerDataOperationResult(PlayerDataOperation.Load, PlayerDataDomain.All, true, 1));
+
+        PumpFor(0.06f);
+
+        Assert.That(loadingRoot.activeInHierarchy, Is.True);
+        Assert.That(complete.IsCompleted, Is.False);
+        Assert.That(view.TargetProgress, Is.EqualTo(95f));
+        Assert.That(view.IsWaitingForStart, Is.False);
+        Assert.That(GetPrivate<TMP_Text>(view, "tapPrompt").gameObject.activeSelf, Is.False);
+        Assert.That(view.TryStartGame(), Is.False);
+        Assert.That(view.IsVisible, Is.True);
+
+        loadingRoot.SetActive(false);
+        PumpUntil(() => view.TargetProgress == 100f);
+        ShowDisplayedProgress(100f);
+        PumpUntil(() => view.IsWaitingForStart);
+
+        Assert.That(GetPrivate<TMP_Text>(view, "tapPrompt").gameObject.activeInHierarchy, Is.True);
+        Assert.That(complete.IsCompleted, Is.False, "Finishing the final loading overlay still waits for a start tap.");
+        Assert.That(view.IsVisible, Is.True);
+    }
+
+    GameDataSaveManager CreateInactiveMainManager(out Scene scene,
+        out TaskCompletionSource<PlayerDataOperationResult> initialization)
+    {
+        scene = SceneManager.CreateScene("Startup readiness " + Guid.NewGuid().ToString("N"));
+        scenes.Add(scene);
+        GameObject managerRoot = Own(new GameObject("Inactive startup data manager"));
+        managerRoot.SetActive(false);
+        SceneManager.MoveGameObjectToScene(managerRoot, scene);
+        GameDataSaveManager manager = managerRoot.AddComponent<GameDataSaveManager>();
+        SetPrivate(manager, "loadAllOnStart", false);
+        initialization = GetPrivate<TaskCompletionSource<PlayerDataOperationResult>>(manager, "initializationCompletion");
+        initializations.Add(initialization);
+        return manager;
+    }
+
+    Task CompleteMain(Scene scene)
+    {
+        Task complete = (Task)typeof(BackendStartupLoadingView)
+            .GetMethod("CompleteAfterMainAsync", BindingFlags.Instance | BindingFlags.NonPublic)
+            .Invoke(view, new object[] { scene, GetPrivate<int>(view, "attempt") });
+        completions.Add(complete);
+        return complete;
     }
 
     void CreateView(string sceneName)
@@ -292,6 +639,38 @@ public sealed class BackendStartupLoadingPlayModeTests
         view.BeginAttempt(null, sceneName);
         Assert.That(BackendStartupLoadingView.Current, Is.SameAs(view));
         Assert.That(view.IsVisible, Is.True);
+    }
+
+    Task StartWaiting(CancellationToken token = default)
+    {
+        Task approval = view.WaitForStartAsync(token);
+        completions.Add(approval);
+        return approval;
+    }
+
+    void ShowDisplayedProgress(float progress)
+    {
+        SetPrivate(view, "<DisplayedProgress>k__BackingField", progress);
+        typeof(BackendStartupLoadingView).GetMethod("RenderProgress", BindingFlags.Instance | BindingFlags.NonPublic)
+            .Invoke(view, null);
+    }
+
+    void SelectLocale(string language)
+    {
+        if (!localeChanged)
+        {
+            previousLocale = LocalizationSettings.SelectedLocale;
+            localeChanged = true;
+        }
+#if UNITY_EDITOR
+        string name = language == "ko" ? "Korean (ko)" : language == "ja" ? "Japanese (ja)" : "English (en)";
+        Locale locale = UnityEditor.AssetDatabase.LoadAssetAtPath<Locale>("Assets/_Locale/" + name + ".asset");
+#else
+        Locale locale = LocalizationSettings.AvailableLocales.GetLocale(language);
+#endif
+        Assert.That(locale, Is.Not.Null, "The prompt regression requires the project's actual locale asset.");
+        LocalizationSettings.SelectedLocale = locale;
+        LocalizationSettings.InitializationOperation.WaitForCompletion();
     }
 
     static RectTransform CreateRect(string name, Transform parent)

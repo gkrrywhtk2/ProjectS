@@ -20,7 +20,8 @@ public class LanguageList_Button : MonoBehaviour
 
    public void SelectLocale()
    {
-      var locale = LocalizationSettings.AvailableLocales.GetLocale(localeCode);
+      string code = ProjectSLanguageCatalog.Load()?.GetReleasedCode(localeCode);
+      var locale = code == null ? null : LocalizationSettings.AvailableLocales.GetLocale(code);
       if (locale == null)
       {
          Debug.LogWarning($"No locale is configured for '{localeCode}'.", this);
@@ -28,7 +29,7 @@ public class LanguageList_Button : MonoBehaviour
       }
 
       if (LocaleSelected != null)
-         LocaleSelected.Invoke(localeCode);
+         LocaleSelected.Invoke(code);
       else
          LocalizationSettings.SelectedLocale = locale;
    }

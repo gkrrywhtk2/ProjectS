@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: epic_key
   itemType: 7
   itemName: Epic Chest Key
-  description: Opens one epic chest later.
+  description: "Opens one epic chest."
   localizedName:
     tableKey: Reward
     key: reward.epic_key.name

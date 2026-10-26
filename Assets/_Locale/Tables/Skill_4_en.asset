@@ -27,7 +27,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 64000000000003
-    m_Localized: Sticky Corruption Ball Acquired
+    m_Localized: "Rolls an orb that pushes enemies back and slows them."
     m_Metadata:
       m_Items: []
   - m_Id: 64100000000101
@@ -99,7 +99,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 64100000020302
-    m_Localized: Poison duration {0}
+    m_Localized: "Poison duration {0}s"
     m_Metadata:
       m_Items: []
   - m_Id: 64100000030101
@@ -135,7 +135,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 64200000000003
-    m_Localized: Cooldown -5%
+    m_Localized: "Cooldown reduction +5%"
     m_Metadata:
       m_Items: []
   - m_Id: 64200000000004
@@ -143,7 +143,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 64200000000005
-    m_Localized: Global SPD +5
+    m_Localized: "Global Attack Speed +5%"
     m_Metadata:
       m_Items: []
   - m_Id: 64200000000006
@@ -151,7 +151,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 64200000000007
-    m_Localized: Cooldown -5%
+    m_Localized: "Cooldown reduction +5%"
     m_Metadata:
       m_Items: []
   - m_Id: 64200000000008
@@ -163,7 +163,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 64200000000010
-    m_Localized: Global SPD +10
+    m_Localized: "Global Attack Speed +10%"
     m_Metadata:
       m_Items: []
   - m_Id: 64200000000011

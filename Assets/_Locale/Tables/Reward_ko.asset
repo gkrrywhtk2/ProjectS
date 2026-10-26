@@ -19,135 +19,145 @@ MonoBehaviour:
     m_Items: []
   m_TableData:
   - m_Id: 65000000000001
-    m_Localized: 골드
+    m_Localized: "\uACE8\uB4DC"
     m_Metadata:
       m_Items: []
   - m_Id: 65000000000002
-    m_Localized: 강화에 사용하는 재화입니다.
+    m_Localized: "\uB808\uBCA8 \uC5C5\uC5D0 \uC0AC\uC6A9\uD558\uB294 \uC7AC\uD654\uC785\uB2C8\uB2E4."
     m_Metadata:
       m_Items: []
   - m_Id: 65000000000003
-    m_Localized: 에너지
+    m_Localized: "\uC5D0\uB108\uC9C0"
     m_Metadata:
       m_Items: []
   - m_Id: 65000000000004
-    m_Localized: 스테이지 입장에 사용하는 자원입니다.
+    m_Localized: "\uC2A4\uD14C\uC774\uC9C0 \uC785\uC7A5\uC5D0 \uC0AC\uC6A9\uD558\uB294
+      \uC790\uC6D0\uC785\uB2C8\uB2E4."
     m_Metadata:
       m_Items: []
   - m_Id: 65000000000007
-    m_Localized: 젬
+    m_Localized: "\uC82C"
     m_Metadata:
       m_Items: []
   - m_Id: 65000000000008
-    m_Localized: 구매에 사용하는 프리미엄 재화입니다.
+    m_Localized: "\uAD6C\uB9E4\uC5D0 \uC0AC\uC6A9\uD558\uB294 \uD504\uB9AC\uBBF8\uC5C4
+      \uC7AC\uD654\uC785\uB2C8\uB2E4."
     m_Metadata:
       m_Items: []
   - m_Id: 65000000000009
-    m_Localized: 일일 던전 열쇠
+    m_Localized: "\uC77C\uC77C \uB358\uC804 \uC5F4\uC1E0"
     m_Metadata:
       m_Items: []
   - m_Id: 65000000000010
-    m_Localized: 일반 상자 열쇠
+    m_Localized: "\uC77C\uBC18 \uC0C1\uC790 \uC5F4\uC1E0"
     m_Metadata:
       m_Items: []
   - m_Id: 65000000000011
-    m_Localized: 나중에 일반 상자 1개를 열 수 있습니다.
+    m_Localized: "\uC77C\uBC18 \uC0C1\uC790 1\uAC1C\uB97C \uC5F4 \uC218 \uC788\uC2B5\uB2C8\uB2E4."
     m_Metadata:
       m_Items: []
   - m_Id: 65000000000012
-    m_Localized: 고급 상자 열쇠
+    m_Localized: "\uACE0\uAE09 \uC0C1\uC790 \uC5F4\uC1E0"
     m_Metadata:
       m_Items: []
   - m_Id: 65000000000013
-    m_Localized: 나중에 고급 상자 1개를 열 수 있습니다.
+    m_Localized: "\uACE0\uAE09 \uC0C1\uC790 1\uAC1C\uB97C \uC5F4 \uC218 \uC788\uC2B5\uB2C8\uB2E4."
     m_Metadata:
       m_Items: []
   - m_Id: 65000000000014
-    m_Localized: Funky 조각
+    m_Localized: "\uD391\uD0A4 \uC870\uAC01"
     m_Metadata:
       m_Items: []
   - m_Id: 65000000000015
-    m_Localized: Funky의 기존 영웅 EXP에 추가됩니다.
+    m_Localized: "\uD391\uD0A4\uC758 \uC601\uC6C5 \uACBD\uD5D8\uCE58\uB97C \uC99D\uAC00\uC2DC\uD0B5\uB2C8\uB2E4."
     m_Metadata:
       m_Items: []
   - m_Id: 65000000000005
-    m_Localized: 수리검 조각
+    m_Localized: "\uC218\uB9AC\uAC80 \uC870\uAC01"
     m_Metadata:
       m_Items: []
   - m_Id: 65000000000006
-    m_Localized: 수리검 강화에 사용합니다.
+    m_Localized: "\uC218\uB9AC\uAC80\uC758 \uB808\uBCA8\uC744 \uC62C\uB9AC\uB294 \uB370 \uC0AC\uC6A9\uD569\uB2C8\uB2E4."
     m_Metadata:
       m_Items: []
   - m_Id: 65000000000101
-    m_Localized: 디스코볼 조각
+    m_Localized: "\uB514\uC2A4\uCF54\uBCFC \uC870\uAC01"
     m_Metadata:
       m_Items: []
   - m_Id: 65000000000102
-    m_Localized: 디스코볼 강화에 사용합니다.
+    m_Localized: "\uB514\uC2A4\uCF54\uBCFC\uC758 \uB808\uBCA8\uC744 \uC62C\uB9AC\uB294 \uB370 \uC0AC\uC6A9\uD569\uB2C8\uB2E4."
     m_Metadata:
       m_Items: []
   - m_Id: 65000000000301
-    m_Localized: 파이어볼 조각
+    m_Localized: "\uD30C\uC774\uC5B4\uBCFC \uC870\uAC01"
     m_Metadata:
       m_Items: []
   - m_Id: 65000000000302
-    m_Localized: 파이어볼 강화에 사용합니다.
+    m_Localized: "\uD30C\uC774\uC5B4\uBCFC\uC758 \uB808\uBCA8\uC744 \uC62C\uB9AC\uB294 \uB370 \uC0AC\uC6A9\uD569\uB2C8\uB2E4."
     m_Metadata:
       m_Items: []
   - m_Id: 65000000000401
-    m_Localized: 끈적한 오염 구체 조각
+    m_Localized: "\uB048\uC801\uD55C \uC624\uC5FC \uAD6C\uCCB4 \uC870\uAC01"
     m_Metadata:
       m_Items: []
   - m_Id: 65000000000402
-    m_Localized: 끈적한 오염 구체 강화에 사용합니다.
+    m_Localized: "\uB048\uC801\uD55C \uC624\uC5FC \uAD6C\uCCB4\uC758 \uB808\uBCA8\uC744 \uC62C\uB9AC\uB294 \uB370 \uC0AC\uC6A9\uD569\uB2C8\uB2E4."
     m_Metadata:
       m_Items: []
   - m_Id: 65000000000501
-    m_Localized: 볼 라이트닝 조각
+    m_Localized: "\uBCFC \uB77C\uC774\uD2B8\uB2DD \uC870\uAC01"
     m_Metadata:
       m_Items: []
   - m_Id: 65000000000502
-    m_Localized: 볼 라이트닝 강화에 사용합니다.
+    m_Localized: "\uBCFC \uB77C\uC774\uD2B8\uB2DD\uC758 \uB808\uBCA8\uC744 \uC62C\uB9AC\uB294 \uB370 \uC0AC\uC6A9\uD569\uB2C8\uB2E4."
     m_Metadata:
       m_Items: []
   - m_Id: 65000000000601
-    m_Localized: 물대포 조각
+    m_Localized: "\uBB3C\uB300\uD3EC \uC870\uAC01"
     m_Metadata:
       m_Items: []
   - m_Id: 65000000000602
-    m_Localized: 물대포 강화에 사용합니다.
+    m_Localized: "\uBB3C\uB300\uD3EC\uC758 \uB808\uBCA8\uC744 \uC62C\uB9AC\uB294 \uB370 \uC0AC\uC6A9\uD569\uB2C8\uB2E4."
     m_Metadata:
       m_Items: []
   - m_Id: 65000000000701
-    m_Localized: 플레임 버스트 조각
+    m_Localized: "\uD50C\uB808\uC784 \uBC84\uC2A4\uD2B8 \uC870\uAC01"
     m_Metadata:
       m_Items: []
   - m_Id: 65000000000702
-    m_Localized: 플레임 버스트 강화에 사용합니다.
+    m_Localized: "\uD50C\uB808\uC784 \uBC84\uC2A4\uD2B8\uC758 \uB808\uBCA8\uC744 \uC62C\uB9AC\uB294 \uB370 \uC0AC\uC6A9\uD569\uB2C8\uB2E4."
     m_Metadata:
       m_Items: []
   - m_Id: 65000000000801
-    m_Localized: 오크통 투척 조각
+    m_Localized: "\uC624\uD06C\uD1B5 \uD22C\uCC99 \uC870\uAC01"
     m_Metadata:
       m_Items: []
   - m_Id: 65000000000802
-    m_Localized: 오크통 투척 강화에 사용합니다.
+    m_Localized: "\uC624\uD06C\uD1B5 \uD22C\uCC99\uC758 \uB808\uBCA8\uC744 \uC62C\uB9AC\uB294 \uB370 \uC0AC\uC6A9\uD569\uB2C8\uB2E4."
     m_Metadata:
       m_Items: []
   - m_Id: 65000000000901
-    m_Localized: 토네이도 조각
+    m_Localized: "\uD1A0\uB124\uC774\uB3C4 \uC870\uAC01"
     m_Metadata:
       m_Items: []
   - m_Id: 65000000000902
-    m_Localized: 토네이도 강화에 사용합니다.
+    m_Localized: "\uD1A0\uB124\uC774\uB3C4\uC758 \uB808\uBCA8\uC744 \uC62C\uB9AC\uB294 \uB370 \uC0AC\uC6A9\uD569\uB2C8\uB2E4."
     m_Metadata:
       m_Items: []
   - m_Id: 65000000001001
-    m_Localized: 강화 마법진 조각
+    m_Localized: "\uAC15\uD654 \uB9C8\uBC95\uC9C4 \uC870\uAC01"
     m_Metadata:
       m_Items: []
   - m_Id: 65000000001002
-    m_Localized: 강화 마법진 강화에 사용합니다.
+    m_Localized: "\uAC15\uD654 \uB9C8\uBC95\uC9C4\uC758 \uB808\uBCA8\uC744 \uC62C\uB9AC\uB294 \uB370 \uC0AC\uC6A9\uD569\uB2C8\uB2E4."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42562740224
+    m_Localized: "\uBCF4\uC0C1"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81985003520
+    m_Localized: "\uD0ED\uD558\uC5EC \uB2EB\uAE30"
     m_Metadata:
       m_Items: []
   references:

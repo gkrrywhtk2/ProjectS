@@ -23,7 +23,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1124831584256
-    m_Localized: Disco Ball Acquired
+    m_Localized: "Throws a disco ball that bounces and attacks enemies."
     m_Metadata:
       m_Items: []
   - m_Id: 3292347228160
@@ -79,7 +79,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4243372105728
-    m_Localized: Duration {0} sec
+    m_Localized: "Duration {0}s"
     m_Metadata:
       m_Items: []
   - m_Id: 4309554028544
@@ -87,7 +87,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4362901381120
-    m_Localized: Duration {0} sec
+    m_Localized: "Duration {0}s"
     m_Metadata:
       m_Items: []
   - m_Id: 4427141341184
@@ -95,7 +95,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4485173731328
-    m_Localized: Duration {0} sec
+    m_Localized: "Duration {0}s"
     m_Metadata:
       m_Items: []
   - m_Id: 62000000000021
@@ -131,7 +131,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 62000000000002
-    m_Localized: Cooldown -5%
+    m_Localized: "Cooldown reduction +5%"
     m_Metadata:
       m_Items: []
   - m_Id: 62000000000003
@@ -143,7 +143,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 62000000000005
-    m_Localized: Global CRI +3%
+    m_Localized: "Global Critical Chance +3%"
     m_Metadata:
       m_Items: []
   - m_Id: 62000000000006
@@ -163,7 +163,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 62000000000010
-    m_Localized: Global CRI +8%
+    m_Localized: "Global Critical Chance +8%"
     m_Metadata:
       m_Items: []
   - m_Id: 62000000000011

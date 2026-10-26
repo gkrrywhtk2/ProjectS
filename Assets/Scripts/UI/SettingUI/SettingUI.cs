@@ -76,12 +76,8 @@ public class SettingUI : MonoBehaviour
 
       if (selectedLanguageLabel != null)
       {
-         switch (code)
-         {
-            case "ko": selectedLanguageLabel.text = "한국어"; break;
-            case "ja": selectedLanguageLabel.text = "日本語"; break;
-            default: selectedLanguageLabel.text = "English"; break;
-         }
+         selectedLanguageLabel.text = ProjectSLanguageCatalog.Load()?.Find(code)?.NativeName
+            ?? locale?.LocaleName ?? code;
       }
    }
 }

@@ -979,8 +979,12 @@ MonoBehaviour:
   percentageText: {fileID: 7704711785636157537}
   versionText: {fileID: 5181133752611627307}
   messageFont: {fileID: 11400000, guid: a9a5a512793ea484d842dcee76933555, type: 2}
+  startPromptFont: {fileID: 11400000, guid: 3bfb9ad0e39ff4d7d85728896b36fff5, type: 2}
+  japanesePromptFont: {fileID: 11400000, guid: 3fd3eb8cdbf7645bfac0484d16783a39, type: 2}
   rotationDegreesPerSecond: 240
   progressPerSecond: 100
   minimumDisplaySeconds: 1
   completionHoldSeconds: 0.2
-  fadeSeconds: 0.25
+  postStartInputBlockSeconds: 0.5
+  promptPulseScale: 1.06
+  promptPulseSeconds: 1.6

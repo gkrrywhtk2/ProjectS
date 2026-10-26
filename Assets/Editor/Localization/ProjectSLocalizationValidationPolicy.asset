@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 802177b18d364a8c98852b52dc673eac, type: 3}
+  m_Name: ProjectSLocalizationValidationPolicy
+  m_EditorClassIdentifier: Assembly-CSharp-Editor::ProjectSLocalizationValidationPolicy
+  excludedPathPrefixes:
+  - Assets/_Recovery
+  - Assets/AssetDownloads
+  - Assets/Layer Lab
+  - Assets/Plugins
+  - Assets/Spine Examples
+  - Assets/Spine
+  - Assets/TextMesh Pro
+  - Assets/118 sprite effects bundle
+  dynamicReferenceExemptions:
+  - assetGuid: ccf0f8f0c6409472d9d8e0b35edf2d03
+    componentFileId: 5425250461554889283
+    propertyPath: m_StringReference
+    reason: RandomSkillFrame Text_Count is assigned from SkillChoicePresentationData.CountText by Init/BuildCountText; it has no fixed LocalizeStringEvent reference.
+  - assetGuid: ccf0f8f0c6409472d9d8e0b35edf2d03
+    componentFileId: 307669900428685349
+    propertyPath: m_StringReference
+    reason: RandomSkillFrame Text_Info is assigned from the candidate TraitLocalizationEntry by UpdateLocalizedTexts/BuildLocalizedDescription, including highlight arguments, and refreshed on SelectedLocaleChanged.
+  - assetGuid: ccf0f8f0c6409472d9d8e0b35edf2d03
+    componentFileId: 9032381795228264160
+    propertyPath: m_StringReference
+    reason: RandomSkillFrame Text_Title is assigned from the candidate TraitLocalizationEntry by UpdateLocalizedTexts and refreshed on SelectedLocaleChanged; its table/key depend on the runtime candidate.

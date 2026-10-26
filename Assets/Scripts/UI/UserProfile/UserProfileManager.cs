@@ -275,7 +275,8 @@ public class UserProfileManager : MonoBehaviour
 
     public void SetLanguageCode(string code)
     {
-        if (code != "en" && code != "ko" && code != "ja")
+        code = ProjectSLanguageCatalog.Load()?.GetReleasedCode(code);
+        if (code == null)
         {
             throw new ArgumentException("Unsupported language code.", nameof(code));
         }

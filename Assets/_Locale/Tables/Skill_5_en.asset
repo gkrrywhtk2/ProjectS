@@ -27,7 +27,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 65000000000003
-    m_Localized: Acquire Ball Lightning.
+    m_Localized: "Fires an orb that pierces enemies and temporarily paralyzes them."
     m_Metadata:
       m_Items: []
   - m_Id: 65000000000004
@@ -119,7 +119,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 65100000030202
-    m_Localized: Plasma Ball duration {0} sec
+    m_Localized: "Plasma Ball duration {0}s"
     m_Metadata:
       m_Items: []
   - m_Id: 65100000030301
@@ -127,7 +127,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 65100000030302
-    m_Localized: Plasma Ball duration {0} sec
+    m_Localized: "Plasma Ball duration {0}s"
     m_Metadata:
       m_Items: []
   - m_Id: 65200000000001
@@ -135,7 +135,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 65200000000002
-    m_Localized: Cooldown -5%
+    m_Localized: "Cooldown reduction +5%"
     m_Metadata:
       m_Items: []
   - m_Id: 65200000000003
@@ -147,7 +147,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 65200000000005
-    m_Localized: Global CRI +3%
+    m_Localized: "Global Critical Chance +3%"
     m_Metadata:
       m_Items: []
   - m_Id: 65200000000006
@@ -163,11 +163,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 65200000000009
-    m_Localized: Cooldown -5%
+    m_Localized: "Cooldown reduction +5%"
     m_Metadata:
       m_Items: []
   - m_Id: 65200000000010
-    m_Localized: Global CRI +8%
+    m_Localized: "Global Critical Chance +8%"
     m_Metadata:
       m_Items: []
   - m_Id: 65200000000011

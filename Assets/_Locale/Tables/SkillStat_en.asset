@@ -99,15 +99,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31164771108642816
-    m_Localized: Global SPD
+    m_Localized: "Global Attack Speed"
     m_Metadata:
       m_Items: []
   - m_Id: 31164910133043200
-    m_Localized: Global CRI
+    m_Localized: "Global Critical Chance"
     m_Metadata:
       m_Items: []
   - m_Id: 31165059320242176
-    m_Localized: Global CRI DMG
+    m_Localized: "Global Critical Damage"
     m_Metadata:
       m_Items: []
   - m_Id: 31165205042946048
@@ -127,7 +127,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31167229260193792
-    m_Localized: Close
+    m_Localized: "Cancel"
     m_Metadata:
       m_Items: []
   - m_Id: 31167354284007424

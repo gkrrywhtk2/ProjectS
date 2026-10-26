@@ -23,11 +23,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 69000000000002
-    m_Localized: Tornado Acquired
+    m_Localized: "Tornado"
     m_Metadata:
       m_Items: []
   - m_Id: 69000000000003
-    m_Localized: Tornado Acquired
+    m_Localized: "Creates a tornado that damages enemies and pulls them toward its center."
     m_Metadata:
       m_Items: []
   - m_Id: 69000000000004
@@ -87,7 +87,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 69100000020102
-    m_Localized: Duration {0}
+    m_Localized: "Duration {0}s"
     m_Metadata:
       m_Items: []
   - m_Id: 69100000020201
@@ -95,7 +95,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 69100000020202
-    m_Localized: Duration {0}
+    m_Localized: "Duration {0}s"
     m_Metadata:
       m_Items: []
   - m_Id: 69100000020301
@@ -103,7 +103,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 69100000020302
-    m_Localized: Duration {0}
+    m_Localized: "Duration {0}s"
     m_Metadata:
       m_Items: []
   - m_Id: 69100000030101
@@ -135,7 +135,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 69200000000002
-    m_Localized: Cooldown -5%
+    m_Localized: "Cooldown reduction +5%"
     m_Metadata:
       m_Items: []
   - m_Id: 69200000000003
@@ -159,7 +159,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 69200000000008
-    m_Localized: Cooldown -5%
+    m_Localized: "Cooldown reduction +5%"
     m_Metadata:
       m_Items: []
   - m_Id: 69200000000009

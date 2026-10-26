@@ -536,7 +536,7 @@ public class ChoiceSkillManager : MonoBehaviour
 
         if (string.IsNullOrEmpty(localizedText) || localizedText == RerollTextKey)
         {
-            localizedText = "남은 새로 고침 : {0}/{1}";
+            localizedText = "남은 다시 뽑기: {0}/{1}";
         }
 
         return string.Format(localizedText, remainingCount, maxCount);

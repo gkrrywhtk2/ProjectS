@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   itemId: hero_enerzen_exp
   itemType: 8
-  itemName: Funky Pieces
-  description: Adds EXP to Funky. Collect enough to upgrade the hero.
+  itemName: "Funky Fragment"
+  description: "Increases Funky's hero EXP."
   localizedName:
     tableKey: Reward
     key: reward.funky_exp.name

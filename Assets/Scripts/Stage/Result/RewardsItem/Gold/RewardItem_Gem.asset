@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: gem
   itemType: 4
   itemName: Gem
-  description: Currency used for upgrades.
+  description: "Premium currency used for purchases."
   localizedName:
     tableKey: Reward
     key: reward.gem.name

@@ -32,7 +32,7 @@ public static class PublicProfilePresentation
             "AttackSpeedFlat" => "Attack speed", "AttackSpeedPercent" => "Attack speed bonus",
             "CriticalChanceFlat" => "Critical chance", "CriticalChancePercent" => "Critical chance bonus",
             "CriticalDamageFlat" => "Critical damage", "CriticalDamagePercent" => "Critical damage bonus",
-            "AllSkillDamagePercent" => "All skill damage", "SkillDamagePercent" => "Skill {0}",
+            "AllSkillDamagePercent" => "All skill damage", "SkillDamagePercent" => "Skill {0} damage bonus",
             "EndGameGoldRewardMultiplier" => "Gold reward", "EndGameExpRewardMultiplier" => "EXP reward",
             _ => effect.effectType
         };

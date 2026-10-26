@@ -27,7 +27,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000003
-    m_Localized: Acquire Water Cannon
+    m_Localized: "Attacks enemies with rapid water cannon fire."
     m_Metadata:
       m_Items: []
   - m_Id: 66100000000101
@@ -115,7 +115,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 66200000000002
-    m_Localized: Cooldown -5%
+    m_Localized: "Cooldown reduction +5%"
     m_Metadata:
       m_Items: []
   - m_Id: 66200000000003
@@ -127,7 +127,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 66200000000005
-    m_Localized: Global SPD +5
+    m_Localized: "Global Attack Speed +5%"
     m_Metadata:
       m_Items: []
   - m_Id: 66200000000006
@@ -135,7 +135,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 66200000000007
-    m_Localized: Cooldown -5%
+    m_Localized: "Cooldown reduction +5%"
     m_Metadata:
       m_Items: []
   - m_Id: 66200000000008
@@ -147,7 +147,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 66200000000010
-    m_Localized: Global SPD +10
+    m_Localized: "Global Attack Speed +10%"
     m_Metadata:
       m_Items: []
   - m_Id: 66200000000011

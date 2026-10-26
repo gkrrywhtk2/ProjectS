@@ -10,12 +10,23 @@ Unity Test Runner에서 EditMode 테스트를 실행하기 전에 메뉴의 **En
 테스트는 `Docs/BackendFixtures/PlayerData/v1`만 읽으며, 현재 에디터 저장 파일인 `Docs/*.json`은 수정하지 않는다.
 
 `PlayMode/BackendStartupLoadingPlayModeTests.cs`는 시작 화면의 회전·진행률 보간, 준비 전 99% 상한,
-실패 후 정지·재시도, Main 초기화 완료 신호 이후 100% 유지와 페이드·입력 해제를 검사한다.
+실패 후 정지·재시도, Main의 초기 데이터 적용과 화면 준비를 마친 뒤 100% 유지 및 로컬라이즈된
+탭 안내와 사용자 입력 대기를 검사한다.
+준비 전·같은 프레임·중복 탭 차단, 대기의 실패·재시도·닫기·토큰 취소 수명, 한·영·일 문구도
+포함한다. 초기화 지연·실패 및 Main의 별도 로딩 화면 표시 중에는 탭 안내가 나오지 않으며,
+정상 준비 뒤 탭하면 추가 로딩이나 페이드 없이 즉시 시작 화면을 닫고 Main을 보여주는지 검사한다.
+시작 화면을 닫은 뒤에도 별도 투명 가드가 기본 0.5초 동안 Main 입력을 차단하도록 예약되는지와
+준비 전·취소·실패한 탭에는 이 가드를 만들지 않는지도 확인한다. 게임 시간이 정지해도 안내의
+크기 확대·축소가 반복되고 대기 종료 시 크기와 애니메이션 위상이 초기화되는지도 확인한다.
 접속 국가가 KR인 경우의 한국 로고, 그 외·미확인 국가의 영어 로고, 언어와 무관한 국가 우선
 판정 및 재접속 전 로고 초기화도 포함한다.
 비활성 매니저와 가짜 완료 신호를 사용해 실제 인증·저장 요청을 보내지 않는다. 표준 NUnit
 테스트를 Play Mode에서 실행하며 EditMode에서는 건너뛴다. 실제 프레임에서 timeScale 0을
-유지한 채 회전과 페이드가 진행하는지도 별도로 확인한다.
+유지한 채 회전과 안내의 크기 확대·축소가 진행하는지도 별도로 확인한다.
+
+`PlayMode/StartupInputGuardPlayModeTests.cs`는 Input System의 가상 마우스·터치로 투명 입력 가드,
+누른 상태·손을 뗀 프레임·다중 터치·탐색 입력 및 차단 기한을 검사한다.
+Input System 입력 백엔드가 필요하며, 실제 백엔드 요청이나 유저 저장 데이터는 사용하지 않는다.
 
 `PlayMode/BossStageEntryViewPlayModeTests.cs`는 Play Mode에서 실행한다. 비활성 보스 화면의 첫 열기·재진입, 편집용 화면의 초기 숨김, 부모 메뉴가 늦게 활성화되는 경우를 실제 `Awake` 호출로 검사한다. EditMode에서는 이 테스트를 건너뛴다.
 
@@ -58,3 +69,74 @@ Unity Test Runner에서 EditMode 테스트를 실행하기 전에 메뉴의 **En
 - `Editor/RemotePlayerBootstrapTests.cs` verifies the local-cache comparison rules and deterministic SigV4 request metadata without calling AWS.
 - `Editor/BackendStartupGateTests.cs` verifies the fail-closed release policy and that `BackendStartup` is the first build scene before `Main`.
 - `Editor/RemoteUserProfileProjectionTests.cs` verifies the limited legacy profile projection, cache merge boundaries, migration marker, and stable Profile command outbox ID without calling AWS.
+
+## Localization 검증과 언어 계약
+
+프로젝트 언어 정책의 원본은 `Assets/Resources/Localization/ProjectSLanguageCatalog.asset`이다.
+각 항목은 canonical code, native name, Unity Locale GUID, Released/Development 상태,
+명시적 fallback, alias, RTL 여부를 갖는다. 번역 원문은 기존 Unity String Table에 유지한다.
+기본 언어는 Released 항목이어야 하며 alias 충돌·fallback 순환·존재하지 않는 Locale은 설정 오류다.
+Locale을 Resources에 중복 포함하지 않도록 카탈로그는 Locale asset 자체 대신 GUID를 저장한다.
+
+Unity 메뉴는 다음과 같다.
+
+- `Tools/ProjectS/Localization/Validate All`: 현재 카탈로그와 전체 번역·참조를 검증하고 결과 창을 연다.
+- `Tools/ProjectS/Localization/Open Validation Window`: 카탈로그 선택, 재검증, Error/Warning/Info 필터와 결과 위치 이동을 제공한다.
+- `Tools/ProjectS/Localization/Select Language Catalog`: 언어 카탈로그를 선택한다.
+- `Tools/ProjectS/Localization/Export Language Contract`: 지정한 JSON 경로로 공용 언어 계약을 내보낸다.
+- 결과 창의 `Export Report JSON`: 현재 검증 결과를 사용자가 선택한 JSON 경로로 저장한다.
+
+검증과 빌드 차단은 번역·씬·프리팹·Addressables 설정을 자동 보완하거나 저장하지 않는다.
+보고서 저장과 계약 내보내기만 명시한 출력 파일에 쓴다. 결과는 실행 당시의 snapshot이므로
+번역이나 참조를 수정한 뒤에는 다시 검증한다. 기존 번역 텍스트, Shared Data GUID,
+signed 64-bit Entry ID를 재생성하지 않는다. 음수 Entry ID도 유효하며 숫자를 float/double로 변환하면 안 된다.
+
+`ProjectSLocalizationValidator.Validate(catalog, includeReferences: true)`는 다음을 검사한다.
+
+- 등록 컬렉션과 StringTable/SharedData asset을 함께 대조하여 누락·고아·중복 링크와 ID·키 충돌을 확인한다.
+- Released 언어의 테이블·번역 누락이나 공백은 Error다. Development 후보의 번역 완성도 문제는 Warning으로 구분한다.
+  후보도 유효한 카탈로그·Locale·fallback 구조가 필요하며, 다른 구조 오류까지 무시하는 상태가 아니다.
+- Addressables의 Locale/Locale-code label, table address, Shared Data 등록, 빌드 그룹 포함과 lookup 설정을 확인한다.
+- Smart/String.Format 형식과 언어별 인자 계약을 검사한다. 실제 화면의 문장 품질·길이·glyph 렌더링 검사는 별도로 수행한다.
+- 정책이 정한 외부 패키지·보관 폴더를 제외한 `Assets` 아래 `.unity`, `.prefab`, `.asset`의
+  Unity text YAML에서 LocalizedString의 table/entry 구조와 직렬화된 tableKey/key 참조를 읽는다.
+  씬을 열거나 프리팹을 인스턴스화하지 않는다. 비 text asset과 부분 prefab override는 별도 진단으로 남긴다.
+
+참조 범위와 예외는 `Assets/Editor/Localization/ProjectSLocalizationValidationPolicy.asset`에서 관리한다.
+동적으로 값을 채우는 빈 참조는 asset GUID + component file ID + property path 및 실제 런타임 소유자의 사유를
+정확히 지정한 예외만 인정한다. 이미 값이 있는 잘못된 참조를 예외로 숨기지 않는다.
+사용하지 않는 예외도 진단한다. C#에서 조합하는 키, 런타임 할당, 상속된 prefab override의 최종 결합 상태는
+이 정적 스캔만으로 보장할 수 없으므로 기능별 계약 테스트와 실제 Addressables/플레이어 smoke 검사가 필요하다.
+전체 한글·영문·일문 분기나 코드에 포함된 문구를 테이블로 자동 이관하는 도구는 이번 범위에 포함하지 않는다.
+
+플레이어 빌드는 `ProjectSLocalizationBuildProcessor`의 callback order `-1500`에서 같은 전수 검증을 실행하며,
+Error가 있으면 `BuildFailedException`으로 중단한다. Warning만 있는 보고서는 통과한다.
+CI에서는 Unity가 열려 있지 않은 별도 checkout을 사용하여 다음 entry point를 호출한다.
+
+```sh
+"/Applications/Unity/Hub/Editor/6000.3.13f1/Unity.app/Contents/MacOS/Unity" \
+  -batchmode -quit -projectPath "/path/to/ProjectS" \
+  -executeMethod ProjectSLocalizationBuildProcessor.ValidateForCI \
+  -localizationReport "/path/to/artifacts/localization-report.json" \
+  -logFile "/path/to/artifacts/localization.log"
+```
+
+`-localizationReport`를 생략하면 프로젝트의 `Logs/LocalizationValidationReport.json`에 저장한다.
+Unity가 종료할 때 지우는 `Temp` 폴더를 피하여 batch process가 끝난 뒤에도 기본 보고서를 보존한다.
+옵션은 한 번만 사용하며 `.json` 경로를 지정한다. 검증 Error 또는 실행 실패는 batch process를 exit code 1로 끝낸다.
+JSON에는 schema version, locale/collection/table/key/translation/reference 수, Error/Warning 수와
+severity/code/message/assetPath/objectPath/line을 담는다. reference 수는 정적 스캐너가 찾은 참조 수이며
+모든 동적 런타임 참조의 개수를 뜻하지 않는다. CI는 이 검증 뒤 EditMode 계약 테스트, 명시적인 Addressables 콘텐츠
+빌드와 빌드된 카탈로그 로딩 검사를 실행한다. `UNITY_INCLUDE_TESTS`가 켜져 실제 테스트가 검색·실행되었는지도 확인한다.
+
+`Editor/ProjectSLocalizationToolingTests.cs`는 Error 보고서의 빌드 차단과 비차단 진단 허용,
+JSON 보고서 정렬·위치·카운트, CI 출력 경로 검사, 언어 계약의 결정적 출력과 후보/출시 목록 분리를 검사한다.
+기존 PublicProfile·SeasonBossHud·시작 화면 번역 테스트도 함께 유지한다.
+
+공용 언어 계약 JSON은 schemaVersion=1, defaultLanguageCode, releasedLanguageCodes,
+developmentLanguageCodes와 languages 배열을 가진다. 언어별 code/nativeName/localeCode/state/
+fallbackCode/aliases/rightToLeft를 기록하며 언어·alias를 정렬하고 timestamp를 넣지 않는다.
+서버/TypeScript/Python 소비자는 허용 언어를 `releasedLanguageCodes`에서 읽어야 한다.
+Development 항목이 languages에 있다는 이유로 서비스를 열면 안 된다. 계약 내보내기는 전체 번역 검증과
+독립적으로 카탈로그 설정만 검사한다. 실제 서버 enum·API allowlist 이관과 배포는 별도 작업이다.
+이번 도구는 새 언어 생성 마법사·CSV import·번역 테이블 재생성 기능을 제공하지 않는다.

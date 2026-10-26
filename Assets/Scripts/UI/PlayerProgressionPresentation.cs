@@ -78,8 +78,8 @@ public sealed class PlayerProgressionPresentation : MonoBehaviour
         view.effectBadge.gameObject.SetActive(false);
         view.title.text = PlayerContentGate.Name(contentId);
         view.subtitle.text = PlayerContentGate.Requirement(contentId);
-        view.expText.text = PlayerContentGate.L("전투에서 플레이어 EXP를 모아 새로운 콘텐츠를 만나세요.",
-            "Earn Player EXP in battle to unlock new content.", "バトルでプレイヤー EXP を集めて新しいコンテンツを解放しましょう。");
+        view.expText.text = PlayerContentGate.L("전투에서 플레이어 경험치를 모아 새로운 콘텐츠를 만나세요.",
+            "Earn Player EXP in battle to unlock new content.", "バトルでプレイヤー経験値を集めて新しいコンテンツを解放しましょう。");
         view.expFill.transform.parent.gameObject.SetActive(false);
         view.ShowCards(new[] { contentId }, false);
         view.SetContinueLabel(PlayerContentGate.L("확인", "OK", "確認"));
@@ -156,11 +156,12 @@ public sealed class PlayerProgressionPresentation : MonoBehaviour
         shortcutButton.gameObject.SetActive(false);
         continueButton.gameObject.SetActive(false);
         skipButton.gameObject.SetActive(true);
-        title.text = PlayerContentGate.L("플레이어 EXP", "PLAYER EXP", "プレイヤー EXP");
+        title.text = PlayerContentGate.L("플레이어 경험치", "PLAYER EXP", "プレイヤー経験値");
         subtitle.text = receipt.AfterLevel >= PlayerLevelRules.MaxLevel
             ? PlayerContentGate.L("최대 레벨 도달", "MAX LEVEL", "最大レベル到達")
-            : $"Lv.{receipt.BeforeLevel} → Lv.{receipt.AfterLevel}";
-        expText.text = $"+{receipt.AppliedExp:N0} EXP";
+            : $"Lv. {receipt.BeforeLevel} → Lv. {receipt.AfterLevel}";
+        string expLabel = PlayerContentGate.L("경험치", "EXP", "経験値");
+        expText.text = $"+{receipt.AppliedExp:N0} {expLabel}";
         level.text = receipt.BeforeLevel.ToString();
         if (playback != null) StopCoroutine(playback);
         playback = StartCoroutine(PlayRoutine(receipt));
@@ -185,13 +186,14 @@ public sealed class PlayerProgressionPresentation : MonoBehaviour
         }
         expFill.fillAmount = to;
         level.text = receipt.AfterLevel.ToString();
+        string expLabel = PlayerContentGate.L("경험치", "EXP", "経験値");
         expText.text = receipt.AfterLevel >= PlayerLevelRules.MaxLevel
-            ? $"+{receipt.AppliedExp:N0} EXP · MAX"
-            : $"+{receipt.AppliedExp:N0} EXP  ·  {receipt.AfterExp:N0}/{PlayerLevelRules.GetRequiredExp(receipt.AfterLevel):N0}";
+            ? $"+{receipt.AppliedExp:N0} {expLabel} · MAX"
+            : $"+{receipt.AppliedExp:N0} {expLabel} · {receipt.AfterExp:N0}/{PlayerLevelRules.GetRequiredExp(receipt.AfterLevel):N0}";
         if (receipt.HasLevelUp)
         {
             title.text = PlayerContentGate.L("레벨 업!", "LEVEL UP!", "レベルアップ！");
-            subtitle.text = $"{PlayerContentGate.L("플레이어", "PLAYER", "プレイヤー")} Lv.{receipt.BeforeLevel} → Lv.{receipt.AfterLevel}";
+            subtitle.text = $"{PlayerContentGate.L("플레이어", "PLAYER", "プレイヤー")} Lv. {receipt.BeforeLevel} → Lv. {receipt.AfterLevel}";
             levelArtwork?.SetActive(true);
             effectBadge.gameObject.SetActive(true);
             level.text = receipt.AfterLevel.ToString();
@@ -230,7 +232,7 @@ public sealed class PlayerProgressionPresentation : MonoBehaviour
         levelArtwork?.SetActive(false);
         effectBadge.gameObject.SetActive(false);
         effects?.Stop();
-        title.text = PlayerContentGate.L("새 콘텐츠 해금", "NEW CONTENT UNLOCKED", "新コンテンツ解放");
+        title.text = PlayerContentGate.L("새 콘텐츠 잠금 해제", "NEW CONTENT UNLOCKED", "新コンテンツ解放");
         subtitle.text = PlayerContentGate.L("새로운 도전을 만나보세요", "Your next challenge awaits", "新しいチャレンジが待っています");
         ShowCards(OrderedContentIds(current.NewContentIds), true);
         continueButton.gameObject.SetActive(true);

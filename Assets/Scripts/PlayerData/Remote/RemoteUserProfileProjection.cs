@@ -136,7 +136,10 @@ public static class RemoteUserProfileProjection
 
     static string NormalizeLanguageCode(string value)
     {
-        return value == "en" || value == "ko" || value == "ja" ? value : null;
+        // A server can return a preference introduced by a newer client. Preserve
+        // that value; only the display language falls back on this older build.
+        if (string.IsNullOrWhiteSpace(value)) return null;
+        return value.Trim();
     }
 
     static bool StringArrayEquals(string[] left, string[] right)

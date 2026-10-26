@@ -39,9 +39,9 @@ public static class PlayerContentGate
         : L("일반 스테이지", "STAGES", "ステージ");
 
     public static string Requirement(string contentId) => L(
-        $"플레이어 Lv.{PlayerContentAccess.GetRequiredLevel(contentId)}에 해금",
-        $"Unlocks at Player Lv.{PlayerContentAccess.GetRequiredLevel(contentId)}",
-        $"プレイヤー Lv.{PlayerContentAccess.GetRequiredLevel(contentId)} で解放");
+        $"플레이어 Lv. {PlayerContentAccess.GetRequiredLevel(contentId)}에 잠금 해제",
+        $"Unlocks at Player Lv. {PlayerContentAccess.GetRequiredLevel(contentId)}",
+        $"プレイヤー Lv. {PlayerContentAccess.GetRequiredLevel(contentId)} で解放");
 
     public static void ShowLocked(string contentId) => PlayerProgressionPresentation.ShowRequirement(contentId);
 

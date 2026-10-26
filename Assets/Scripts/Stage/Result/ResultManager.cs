@@ -415,7 +415,7 @@ public class ResultManager : MonoBehaviour
             rect.anchoredPosition = new Vector2(0, 45);
             rect.sizeDelta = new Vector2(900, 100);
         }
-        string name = PlayerContentGate.L("플레이어 EXP", "PLAYER EXP", "プレイヤー EXP");
+        string name = PlayerContentGate.L("플레이어 경험치", "PLAYER EXP", "プレイヤー経験値");
         playerExpSummary.text = receipt.beforeLevel >= PlayerLevelRules.MaxLevel ? name + " · MAX"
             : receipt.firstClearExp > 0
                 ? PlayerContentGate.L($"{name} +{receipt.earnedExp:N0} (기본 {receipt.basicExp:N0} + 최초 {receipt.firstClearExp:N0})",

@@ -26,6 +26,7 @@ public static class LocalizationWarmup
 
     public static bool IsReadyFor(string languageCode)
     {
+        if (preparedLocale == null) return false;
         Locale locale = ResolveLocale(languageCode);
         return locale != null
             && locale == LocalizationSettings.SelectedLocale
@@ -85,10 +86,13 @@ public static class LocalizationWarmup
 
     static Locale ResolveLocale(string languageCode)
     {
-        if (languageCode == "en" || languageCode == "ko" || languageCode == "ja")
-            return LocalizationSettings.AvailableLocales.GetLocale(languageCode);
-
-        return LocalizationSettings.SelectedLocale;
+        ProjectSLanguageCatalog catalog = ProjectSLanguageCatalog.Load();
+        if (catalog == null)
+            throw new InvalidOperationException("The language catalog is missing from Resources.");
+        string requested = string.IsNullOrWhiteSpace(languageCode)
+            ? LocalizationSettings.SelectedLocale?.Identifier.Code : languageCode;
+        ProjectSLanguageDefinition language = catalog.ResolveDisplayLanguage(requested);
+        return language == null ? null : LocalizationSettings.AvailableLocales.GetLocale(language.Code);
     }
 
     static void EnsureLocaleListener()

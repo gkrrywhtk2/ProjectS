@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 819390c2f88d40a6b8ba6e599c1e6a44, type: 3}
+  m_Name: ProjectSLanguageCatalog
+  m_EditorClassIdentifier: 
+  defaultLanguageCode: en
+  languages:
+  - code: en
+    nativeName: English
+    localeAssetGuid: 6cd6525ce77cb438e96c40b0560247dc
+    state: 1
+    fallbackCode: 
+    aliases: []
+    rightToLeft: 0
+  - code: ko
+    nativeName: 한국어
+    localeAssetGuid: 7e7f3893e6e0a432397da542a6905a6d
+    state: 1
+    fallbackCode: en
+    aliases: []
+    rightToLeft: 0
+  - code: ja
+    nativeName: 日本語
+    localeAssetGuid: 3620bccb1b07a4f45a6d51de719ecd5d
+    state: 1
+    fallbackCode: en
+    aliases: []
+    rightToLeft: 0

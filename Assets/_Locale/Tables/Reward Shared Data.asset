@@ -147,5 +147,22 @@ MonoBehaviour:
     m_Key: reward.skill.10.piece.description
     m_Metadata:
       m_Items: []
+  - m_Id: 42562740224
+    m_Key: reward.reward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81985003520
+    m_Key: reward.touch
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
+  m_KeyGenerator:
+    rid: 8640026734636564588
+  references:
+    version: 2
+    RefIds:
+    - rid: 8640026734636564588
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1792990050336

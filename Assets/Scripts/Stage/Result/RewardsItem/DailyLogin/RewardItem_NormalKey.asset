@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: normal_key
   itemType: 6
   itemName: Normal Chest Key
-  description: Opens one normal chest later.
+  description: "Opens one normal chest."
   localizedName:
     tableKey: Reward
     key: reward.normal_key.name
