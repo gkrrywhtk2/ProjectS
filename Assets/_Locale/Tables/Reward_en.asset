@@ -23,7 +23,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 65000000000002
-    m_Localized: "Currency used for leveling up."
+    m_Localized: Currency used for leveling up.
     m_Metadata:
       m_Items: []
   - m_Id: 65000000000003
@@ -63,11 +63,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 65000000000014
-    m_Localized: "Funky Fragment"
+    m_Localized: Funky Fragment
     m_Metadata:
       m_Items: []
   - m_Id: 65000000000015
-    m_Localized: "Increases Funky's hero EXP."
+    m_Localized: Increases Funky's hero EXP.
     m_Metadata:
       m_Items: []
   - m_Id: 65000000000005
@@ -75,7 +75,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 65000000000006
-    m_Localized: "Used to level up Shuriken."
+    m_Localized: Used to level up Shuriken.
     m_Metadata:
       m_Items: []
   - m_Id: 65000000000101
@@ -83,7 +83,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 65000000000102
-    m_Localized: "Used to level up Disco Ball."
+    m_Localized: Used to level up Disco Ball.
     m_Metadata:
       m_Items: []
   - m_Id: 65000000000301
@@ -91,7 +91,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 65000000000302
-    m_Localized: "Used to level up Fire Ball."
+    m_Localized: Used to level up Fire Ball.
     m_Metadata:
       m_Items: []
   - m_Id: 65000000000401
@@ -99,7 +99,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 65000000000402
-    m_Localized: "Used to level up Sticky Corruption Ball."
+    m_Localized: Used to level up Sticky Corruption Ball.
     m_Metadata:
       m_Items: []
   - m_Id: 65000000000501
@@ -107,7 +107,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 65000000000502
-    m_Localized: "Used to level up Ball Lightning."
+    m_Localized: Used to level up Ball Lightning.
     m_Metadata:
       m_Items: []
   - m_Id: 65000000000601
@@ -115,7 +115,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 65000000000602
-    m_Localized: "Used to level up Water Cannon."
+    m_Localized: Used to level up Water Cannon.
     m_Metadata:
       m_Items: []
   - m_Id: 65000000000701
@@ -123,7 +123,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 65000000000702
-    m_Localized: "Used to level up Flame Burst."
+    m_Localized: Used to level up Flame Burst.
     m_Metadata:
       m_Items: []
   - m_Id: 65000000000801
@@ -131,7 +131,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 65000000000802
-    m_Localized: "Used to level up Barrel Roll."
+    m_Localized: Used to level up Barrel Roll.
     m_Metadata:
       m_Items: []
   - m_Id: 65000000000901
@@ -139,7 +139,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 65000000000902
-    m_Localized: "Used to level up Tornado."
+    m_Localized: Used to level up Tornado.
     m_Metadata:
       m_Items: []
   - m_Id: 65000000001001
@@ -147,7 +147,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 65000000001002
-    m_Localized: "Used to level up Enhancement Circle."
+    m_Localized: Used to level up Enhancement Circle.
     m_Metadata:
       m_Items: []
   - m_Id: 42562740224
@@ -156,6 +156,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 81985003520
     m_Localized: Tap to close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 335387116429312
+    m_Localized: Login Reward
     m_Metadata:
       m_Items: []
   references:

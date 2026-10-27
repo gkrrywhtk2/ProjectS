@@ -55,6 +55,7 @@ public class HeroDetail : MonoBehaviour
     public TMP_Text heroStat_SPD;
     public TMP_Text heroStat_CRI;
     public TMP_Text heroStat_CRI_DMG;
+    [SerializeField] private ScrollRect statsScrollRect;
     public TMP_Text UpgradeGold_Text;
 
 
@@ -116,7 +117,19 @@ public class HeroDetail : MonoBehaviour
         BindPurchaseButton(onPurchased);
         ClosePurchaseFinalCheck();
         HideRuneInfo();
+        ResetStatsScroll();
         Refresh(viewData);
+    }
+
+    private void ResetStatsScroll()
+    {
+        if (statsScrollRect == null || statsScrollRect.content == null)
+        {
+            return;
+        }
+
+        statsScrollRect.StopMovement();
+        statsScrollRect.content.anchoredPosition = Vector2.zero;
     }
 
     private void OnDestroy()
