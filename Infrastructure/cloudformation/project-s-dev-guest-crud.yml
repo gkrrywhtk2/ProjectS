@@ -186,12 +186,13 @@ Resources:
                   - dynamodb:GetItem
                   - dynamodb:PutItem
                   - dynamodb:UpdateItem
+                  - dynamodb:DeleteItem
                 Resource: !Ref UserDirectoryTableArn
               - Effect: Allow
                 Action: [dynamodb:GetItem, dynamodb:Query, dynamodb:ConditionCheckItem]
                 Resource: !Sub arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/project-s-${EnvironmentName}-boss-season
               - Effect: Allow
-                Action: dynamodb:PutItem
+                Action: [dynamodb:PutItem, dynamodb:DeleteItem]
                 Resource: !Sub arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/project-s-${EnvironmentName}-boss-season
                 Condition:
                   ForAllValues:StringLike:
@@ -255,6 +256,7 @@ Resources:
           from project_s_boss.domain import BossError
           from project_s_country import country_from_event
           from project_s_progression import ProgressionGame, protect_snapshot
+          from project_s_account_reset import AccountReset, GuardedDynamo, GuardedTable, PLAYER
 
 
           TABLE = boto3.resource("dynamodb").Table(os.environ["TABLE_NAME"])
@@ -262,7 +264,10 @@ Resources:
               os.environ["SERVICE_CONTROL_TABLE_NAME"])
           USER_DIRECTORY_TABLE = boto3.resource("dynamodb").Table(
               os.environ["USER_DIRECTORY_TABLE_NAME"])
-          DYNAMODB = boto3.client("dynamodb")
+          RAW_DYNAMODB = boto3.client("dynamodb")
+          DYNAMODB = GuardedDynamo(RAW_DYNAMODB, TABLE.name)
+          TABLE = GuardedTable(TABLE, DYNAMODB)
+          USER_DIRECTORY_TABLE = GuardedTable(USER_DIRECTORY_TABLE, DYNAMODB)
           SERIALIZER = TypeSerializer()
           DESERIALIZER = TypeDeserializer()
           SERVICE_CONTROL_CACHE_SECONDS = 5
@@ -460,7 +465,7 @@ Resources:
               # with a zero value would create needless CloudWatch series for
               # every command/route/status combination.
               route = resource if resource in {
-                  "/bootstrap", "/player-progression", "/battle-runs", "/profile", "/profile/migrations/legacy-v1", "/economy", "/commands", "/save-all", "/daily-login/claim", "/daily-quest/claim-count", "/mail", "/mail/claim", "/mail/dismiss-claimed", "/boss-ranking", "/boss-runs", "/boss-season", "/players/{playerId}/public-profile"} else "Unknown"
+                  "/account-reset", "/bootstrap", "/player-progression", "/battle-runs", "/profile", "/profile/migrations/legacy-v1", "/economy", "/commands", "/save-all", "/daily-login/claim", "/daily-quest/claim-count", "/mail", "/mail/claim", "/mail/dismiss-claimed", "/boss-ranking", "/boss-runs", "/boss-season", "/players/{playerId}/public-profile"} else "Unknown"
               request_method = method if method in {"GET", "POST", "PUT"} else "Unknown"
               metric_command = metric_command_name(command_name)
               status_class = str(status_code // 100) + "xx"
@@ -1363,21 +1368,26 @@ Resources:
                       raise CommandError("PLAYER_STATE_NOT_FOUND", 404)
                   candidate_id = str(uuid.uuid4())
                   try:
-                      TABLE.put_item(
-                          Item={
-                              **mapping_key,
-                              "playerId": candidate_id,
-                              "createdAt": int(time.time()),
-                          },
-                          ConditionExpression="attribute_not_exists(pk)",
-                      )
+                      DYNAMODB.transact_write_items(TransactItems=[
+                          {"Put": {"TableName": TABLE.name, "Item": serialize_map({
+                              **mapping_key, "playerId": candidate_id, "createdAt": int(time.time())}),
+                              "ConditionExpression": "attribute_not_exists(pk)"}},
+                          {"ConditionCheck": {"TableName": TABLE.name,
+                              "Key": serialize_map({"pk": "retired-identity#" + identity_id, "sk": "reset"}),
+                              "ConditionExpression": "attribute_not_exists(pk)"}},
+                      ])
                       mapping = {"playerId": candidate_id}
                   except ClientError as error:
-                      if error.response["Error"]["Code"] != "ConditionalCheckFailedException":
+                      if error.response["Error"]["Code"] != "TransactionCanceledException":
                           raise
                       mapping = TABLE.get_item(Key=mapping_key, ConsistentRead=True).get("Item")
+                      if mapping is None:
+                          if TABLE.get_item(Key={"pk": "retired-identity#" + identity_id, "sk": "reset"}, ConsistentRead=True).get("Item"):
+                              raise CommandError("ACCOUNT_RETIRED", 403)
+                          raise CommandError("RETRY_LATER", 503)
 
               player_id = mapping["playerId"]
+              getattr(DYNAMODB, "bind_player", lambda _: None)(player_id)
               key = state_key(player_id)
               state = TABLE.get_item(Key=key, ConsistentRead=True).get("Item")
               state_created = False
@@ -6634,7 +6644,14 @@ Resources:
               return boss_game().submit(player_id, state, payload)
 
 
+          def account_reset_service():
+              return AccountReset(TABLE.raw,
+                  boto3.resource("dynamodb").Table(os.environ["BOSS_SEASON_TABLE_NAME"]),
+                  USER_DIRECTORY_TABLE.raw, RAW_DYNAMODB)
+
+
           def lambda_handler(event, context):
+              PLAYER.set(None)
               resource = event.get("resource")
               method = event.get("httpMethod")
               command_name = "None"
@@ -6658,6 +6675,12 @@ Resources:
                   control = read_service_control()
                   client_metadata = client_metadata_from_event(event)
 
+                  if resource == "/account-reset" and method == "POST":
+                      enforce_service_access(control, client_metadata, resource, method)
+                      return finish(200, account_reset_service().reset(identity_id, parse_json_body(event)))
+                  if TABLE.get_item(Key={"pk": "retired-identity#" + identity_id, "sk": "reset"}, ConsistentRead=True).get("Item") is not None:
+                      return finish(403, {"error": "ACCOUNT_RETIRED"})
+
                   if resource == "/bootstrap" and method == "GET":
                       player_id, state, state_created = load_or_create_state(identity_id)
                       state = record_client_login_metadata(
@@ -6668,6 +6691,7 @@ Resources:
                       result = {
                           "state": public_state(state),
                           "created": state_created,
+                          "capabilities": {"accountReset": True},
                           "serviceControl": service_control,
                       }
                       if service_control["access"] == "ALLOWED":
@@ -7227,6 +7251,27 @@ Resources:
           - arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${FunctionArn}/invocations
           - FunctionArn: !GetAtt GuestCrudFunction.Arn
 
+  AccountResetResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ParentId: !GetAtt GuestCrudApi.RootResourceId
+      PathPart: account-reset
+
+  AccountResetPostMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ResourceId: !Ref AccountResetResource
+      HttpMethod: POST
+      AuthorizationType: AWS_IAM
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub
+          - arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${FunctionArn}/invocations
+          - FunctionArn: !GetAtt GuestCrudFunction.Arn
+
   GuestCrudApiPermission:
     Type: AWS::Lambda::Permission
     Properties:
@@ -7238,6 +7283,7 @@ Resources:
   GuestCrudDeployment:
     Type: AWS::ApiGateway::Deployment
     DependsOn:
+      - AccountResetPostMethod
       - BootstrapGetMethod
       - ProfileGetMethod
       - PublicProfileGetMethod
@@ -7261,7 +7307,7 @@ Resources:
       RestApiId: !Ref GuestCrudApi
       StageName: !Ref EnvironmentName
       StageDescription:
-        Description: ProjectS guest profile, economy, full snapshot, daily login, mailbox, and boss ranking environment v17.
+        Description: ProjectS guest profile, economy, full snapshot, daily login, mailbox, and boss ranking environment v18 (account reset).
         MethodSettings:
           - HttpMethod: '*'
             ResourcePath: '/*'

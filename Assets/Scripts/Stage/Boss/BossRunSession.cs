@@ -51,6 +51,7 @@ public sealed class BossRunSession : MonoBehaviour
     {
         if (string.IsNullOrEmpty(scoreCacheKey))
             return;
+        if (PlayerAccountReset.IsBlocking) return;
         PlayerPrefs.SetString(scoreCacheKey, Math.Max(0, score).ToString(CultureInfo.InvariantCulture));
         PlayerPrefs.Save();
     }

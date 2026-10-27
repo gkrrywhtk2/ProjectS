@@ -58,6 +58,46 @@ MonoBehaviour:
     m_Localized: "Postbox"
     m_Metadata:
       m_Items: []
+  - m_Id: 573049921542
+    m_Localized: "Reset Data"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049921543
+    m_Localized: "Reset Data"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049921544
+    m_Localized: "Your account and all player data will be deleted.\nThis cannot be undone.\nReset your data?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049921545
+    m_Localized: "Reset Complete"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049921546
+    m_Localized: "Your data has been reset.\nPlease reconnect."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049921547
+    m_Localized: "Reset Pending"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049921548
+    m_Localized: "The reset could not be completed.\nCheck your connection and try again."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049921549
+    m_Localized: "Confirm"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049921550
+    m_Localized: "Cancel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049921551
+    m_Localized: "Retry"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

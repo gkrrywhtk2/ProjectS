@@ -84,6 +84,7 @@ public sealed class BackendStartupGate : MonoBehaviour
         BackendSession.MarkConnecting();
         try
         {
+            await PlayerAccountReset.RecoverBeforeBootstrapAsync(cancellationTokenSource.Token);
             if (settings == null || !settings.IsConfigured)
             {
                 throw new InvalidOperationException("The backend startup settings are incomplete.");

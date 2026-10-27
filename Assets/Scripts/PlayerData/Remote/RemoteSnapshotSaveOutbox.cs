@@ -102,6 +102,7 @@ public sealed class RemoteSnapshotSaveOutbox
 
     public PendingRemoteSnapshotSave Enqueue(string playerId, RemotePlayerSnapshotSaveRequest request)
     {
+        PlayerAccountReset.ThrowIfBlocked();
         if (!IsValid(request))
             throw new ArgumentException("A complete snapshot request is required.", nameof(request));
 
@@ -147,6 +148,12 @@ public sealed class RemoteSnapshotSaveOutbox
             if (string.Equals(pending.RequestId, request.requestId, StringComparison.Ordinal))
                 return pending;
         throw new InvalidDataException("The written snapshot request could not be reloaded.");
+    }
+
+    public void ClearForAccountReset(string playerId)
+    {
+        string directory = PlayerDirectory(playerId);
+        if (Directory.Exists(directory)) Directory.Delete(directory, true);
     }
 
     public void Remove(string playerId, string requestId)

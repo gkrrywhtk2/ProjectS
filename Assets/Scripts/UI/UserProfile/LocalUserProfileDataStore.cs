@@ -68,6 +68,7 @@ public class LocalUserProfileDataStore : IUserProfileDataStore
         }
 
         string json = JsonUtility.ToJson(normalizedData, true);
+        PlayerAccountReset.ThrowIfBlocked();
         File.WriteAllText(FilePath, json);
     }
 

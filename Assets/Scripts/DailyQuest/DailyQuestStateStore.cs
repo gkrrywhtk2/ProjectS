@@ -78,6 +78,7 @@ public sealed class PlayerPrefsDailyQuestStateStore : IDailyQuestStateStore
 
         state.selectedQuestIds ??= Array.Empty<string>();
         state.questProgress ??= Array.Empty<DailyQuestProgressData>();
+        if (PlayerAccountReset.IsBlocking) return;
         PlayerPrefs.SetString(key, JsonUtility.ToJson(state));
         PlayerPrefs.Save();
     }
@@ -182,6 +183,7 @@ public sealed class PlayerPrefsDailyQuestClaimCountOutbox
         {
             requestIds = requestIds != null ? requestIds.ToArray() : Array.Empty<string>()
         };
+        if (PlayerAccountReset.IsBlocking) return;
         PlayerPrefs.SetString(key, JsonUtility.ToJson(data));
         if (saveImmediately)
         {

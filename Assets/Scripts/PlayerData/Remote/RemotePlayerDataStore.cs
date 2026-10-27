@@ -82,6 +82,7 @@ public sealed class RemotePlayerApiException : Exception
 /// </summary>
 public sealed partial class RemotePlayerDataStore : IRemotePlayerDataStore,
     IRemoteEconomyDataStore,
+    IRemoteAccountResetDataStore,
     IRemotePlayerSnapshotDataStore,
     IRemoteBossRankingReader,
     IRemotePublicProfileReader,
@@ -126,6 +127,12 @@ public sealed partial class RemotePlayerDataStore : IRemotePlayerDataStore,
         ownedCredentialProvider = ownsCredentialProvider
             ? credentialProvider as IDisposable
             : null;
+    }
+
+    public Task<AccountResetResponse> ResetAccountAsync(AccountResetRequest request, CancellationToken cancellationToken = default)
+    {
+        if (request == null) throw new ArgumentNullException(nameof(request));
+        return SendAsync<AccountResetResponse>("POST", "account-reset", request, cancellationToken);
     }
 
     public Task<RemotePlayerBootstrapResponse> LoadBootstrapAsync(
@@ -396,6 +403,8 @@ public sealed partial class RemotePlayerDataStore : IRemotePlayerDataStore,
         IReadOnlyDictionary<string, string> additionalSignedHeaders = null)
         where TResponse : class
     {
+        using IDisposable requestScope = PlayerAccountReset.BeginRequest(relativePath, cancellationToken, out CancellationToken requestToken);
+        cancellationToken = requestToken;
         additionalSignedHeaders ??= clientHeaders;
         AwsTemporaryCredentials credentials = await credentialProvider.GetCredentialsAsync(cancellationToken);
         Uri requestUri = new($"{apiEndpoint.AbsoluteUri.TrimEnd('/')}/{relativePath.TrimStart('/')}");

@@ -43,8 +43,14 @@ public sealed class RemoteBattleCommandOutbox
         return envelope.commands;
     }
 
+    public void ClearForAccountReset()
+    {
+        if (File.Exists(path)) File.Delete(path);
+    }
+
     public void Enqueue(RemoteBattleRunRequest request)
     {
+        PlayerAccountReset.ThrowIfBlocked();
         List<RemoteBattleRunRequest> commands = new(Load());
         foreach (var pending in commands)
             if (pending.requestId == request.requestId) return;
@@ -54,6 +60,7 @@ public sealed class RemoteBattleCommandOutbox
 
     public void Remove(string requestId)
     {
+        PlayerAccountReset.ThrowIfBlocked();
         List<RemoteBattleRunRequest> commands = new(Load());
         commands.RemoveAll(x => x.requestId == requestId);
         Save(commands);

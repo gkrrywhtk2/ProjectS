@@ -55,6 +55,46 @@ MonoBehaviour:
     m_Key: lobby.postbox
     m_Metadata:
       m_Items: []
+  - m_Id: 573049921542
+    m_Key: accountReset.button
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049921543
+    m_Key: accountReset.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049921544
+    m_Key: accountReset.warning
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049921545
+    m_Key: accountReset.completeTitle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049921546
+    m_Key: accountReset.complete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049921547
+    m_Key: accountReset.errorTitle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049921548
+    m_Key: accountReset.error
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049921549
+    m_Key: accountReset.confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049921550
+    m_Key: accountReset.cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049921551
+    m_Key: accountReset.retry
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

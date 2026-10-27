@@ -19,6 +19,7 @@ public static class SkillUnlockNotifications
     {
         string key = Key(skillId);
         if (PlayerPrefs.GetInt(key, 0) == 2) return;
+        if (PlayerAccountReset.IsBlocking) return;
         PlayerPrefs.SetInt(key, 1);
         PlayerPrefs.Save();
     }
@@ -27,6 +28,7 @@ public static class SkillUnlockNotifications
 
     public static void MarkSeen(int skillId)
     {
+        if (PlayerAccountReset.IsBlocking) return;
         PlayerPrefs.SetInt(Key(skillId), 2);
         PlayerPrefs.Save();
     }

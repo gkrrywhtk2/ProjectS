@@ -5,8 +5,15 @@ public sealed class RemotePlayerBootstrapResponse
 {
     public RemotePlayerState state;
     public bool created;
+    public RemotePlayerCapabilities capabilities;
     public RemoteServiceControl serviceControl;
     public RemoteEconomySnapshotResponse economySnapshot;
+}
+
+[Serializable]
+public sealed class RemotePlayerCapabilities
+{
+    public bool accountReset;
 }
 
 [Serializable]

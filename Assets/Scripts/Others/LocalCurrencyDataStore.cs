@@ -65,6 +65,7 @@ public class LocalCurrencyDataStore : ICurrencyDataStore
         }
 
         string json = JsonUtility.ToJson(normalizedData, true);
+        PlayerAccountReset.ThrowIfBlocked();
         File.WriteAllText(FilePath, json);
     }
 

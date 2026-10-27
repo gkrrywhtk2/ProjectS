@@ -98,7 +98,7 @@ public class PlayerDataCoordinator : MonoBehaviour
 
     public static bool TryRequestSave(PlayerDataDomain domains = PlayerDataDomain.All)
     {
-        if (domains == PlayerDataDomain.None)
+        if (PlayerAccountReset.IsBlocking || domains == PlayerDataDomain.None)
         {
             return false;
         }
@@ -174,7 +174,7 @@ public class PlayerDataCoordinator : MonoBehaviour
 
     public void RequestSave(PlayerDataDomain domains = PlayerDataDomain.All)
     {
-        if (domains != PlayerDataDomain.None)
+        if (!PlayerAccountReset.IsBlocking && domains != PlayerDataDomain.None)
         {
             _ = SaveAsync(domains);
         }
@@ -197,6 +197,7 @@ public class PlayerDataCoordinator : MonoBehaviour
         PlayerDataDomain domains = PlayerDataDomain.All,
         CancellationToken cancellationToken = default)
     {
+        PlayerAccountReset.ThrowIfBlocked();
         PlayerDataOperationResult result = await ExecuteAsync(
             PlayerDataOperation.Save,
             domains,

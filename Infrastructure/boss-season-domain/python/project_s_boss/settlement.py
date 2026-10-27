@@ -20,6 +20,13 @@ class Settlement:
         self.seasons = seasons
         self.table, self.players, self.db, self.audit = seasons.table, seasons.players, seasons.db, seasons.audit
 
+    def retired(self, player_id):
+        return get(self.players, {"pk": "retired-player#" + player_id, "sk": "reset"}) is not None
+
+    def account_guard(self, player_id):
+        return action("ConditionCheck", self.players,
+                      {"pk": "retired-player#" + player_id, "sk": "reset"}, "attribute_not_exists(pk)")
+
     def claim(self, season_id, owner):
         job = get(self.table, season_key(season_id, "JOB"))
         if job is None or job["phase"] in {"COMPLETED", "FAILED"}:
@@ -72,32 +79,45 @@ class Settlement:
         page = query(self.players, "boss#" + season["seasonId"], "score#", PAGE_SIZE, job["cursor"])
         actions, count = [], job["participantCount"]
         for row in page.get("Items", []):
+            if self.retired(row["playerId"]):
+                continue
             personal = get(self.players, player_rank_key(season["seasonId"], row["playerId"]))
             if (not personal or row.get("status") != "ACTIVE" or personal.get("status") != "ACTIVE"
                     or row.get("score", 0) <= 0 or row["score"] != personal["score"]
                     or row.get("version") != personal.get("version") or personal.get("rankKey") != row["sk"]
                     or score_key(season["seasonId"], row["playerId"], row["score"])["sk"] != row["sk"]):
+                if self.retired(row["playerId"]):
+                    continue
                 raise BossError("BOSS_RANKING_SNAPSHOT_INCONSISTENT")
             count += 1
             record = {**public(row), **season_key(season["seasonId"], f"RANK#{count:012d}"),
                       "seasonId": season["seasonId"], "rank": count, "snapshotHash": digest(public(row))}
-            actions.append(put(self.table, record))
+            actions.extend([put(self.table, record), self.account_guard(row["playerId"])])
         cursor = page.get("LastEvaluatedKey")
-        self.commit(job, {"participantCount": count, "cursor": cursor,
-                          "phase": "SNAPSHOTTING" if cursor else "PLANNING"}, actions)
+        try:
+            self.commit(job, {"participantCount": count, "cursor": cursor,
+                              "phase": "SNAPSHOTTING" if cursor else "PLANNING"}, actions)
+        except Exception as error:
+            if not cancelled(error) or not any(self.retired(row["playerId"]) for row in page.get("Items", [])):
+                raise
+            # Retry from the unchanged cursor after a concurrent account retirement.
+            return
 
     def plan(self, season, job):
         page = query(self.table, "SEASON#" + season["seasonId"], "RANK#", PAGE_SIZE, job["cursor"])
         eligible, mails, totals, actions = job["eligibleCount"], job["expectedMailCount"], job["expectedTotals"], []
         for row in page.get("Items", []):
             tier = reward_for(season["rewardTiers"], row["rank"], job["participantCount"])
-            rewards = tier["rewards"] if tier else []
+            retired = self.retired(row["playerId"])
+            rewards = tier["rewards"] if tier and not retired else []
             plan = {**row, "tierOrder": tier["tierOrder"] if tier else None, "rewards": rewards,
                     "rewardTableHash": season["rewardTableHash"], "participantCount": job["participantCount"]}
             plan["planHash"] = digest(public(plan))
-            actions += [action("Put", self.table, plan,
-                            "attribute_exists(pk) AND attribute_not_exists(planHash)"),
-                        put(self.table, {**plan, **result_key(season["seasonId"], row["playerId"])})]
+            actions.append(action("Put", self.table, plan,
+                                  "attribute_exists(pk) AND attribute_not_exists(planHash)"))
+            if not retired:
+                actions += [put(self.table, {**plan, **result_key(season["seasonId"], row["playerId"])}),
+                            self.account_guard(row["playerId"])]
             if rewards:
                 eligible += 1
                 mails += len(rewards)
@@ -108,7 +128,21 @@ class Settlement:
         if not cursor:
             epoch = self.seasons.now()
             changes.update(deliveryEpoch=epoch, mailExpiresAt=epoch + MAIL_DAYS * 86400)
-        self.commit(job, changes, actions)
+        try:
+            self.commit(job, changes, actions)
+        except Exception as error:
+            if not cancelled(error) or not any(self.retired(row["playerId"]) for row in page.get("Items", [])):
+                raise
+            return
+
+    def skip_retired_award(self, job, row, cursor):
+        totals = dict(job["expectedTotals"])
+        for reward in row["rewards"]:
+            totals[reward["itemId"]] -= reward["quantity"]
+            if totals[reward["itemId"]] == 0:
+                del totals[reward["itemId"]]
+        return self.commit(job, {"cursor": cursor, "eligibleCount": job["eligibleCount"] - 1,
+            "expectedMailCount": job["expectedMailCount"] - len(row["rewards"]), "expectedTotals": totals})
 
     def deliver(self, season, job):
         page = query(self.table, "SEASON#" + season["seasonId"], "RANK#", PAGE_SIZE, job["cursor"])
@@ -120,6 +154,9 @@ class Settlement:
             if self.seasons.now() >= job["mailExpiresAt"]:
                 raise BossError("BOSS_AWARD_WINDOW_EXPIRED")
             player_id = row["playerId"]
+            if self.retired(player_id):
+                job = self.skip_retired_award(job, row, cursor)
+                continue
             award_key = season_key(season["seasonId"], "AWARD#" + player_id)
             existing = get(self.table, award_key)
             if existing:
@@ -133,7 +170,7 @@ class Settlement:
                      "rewards": row["rewards"], "mailExpiresAt": job["mailExpiresAt"],
                      "issuedAt": self.seasons.now()}
             actions = [action("ConditionCheck", self.players, {"pk": "player#" + player_id, "sk": "state"}, "attribute_exists(pk)"),
-                       put(self.table, award)]
+                       put(self.table, award), self.account_guard(player_id)]
             for index, reward in enumerate(row["rewards"]):
                 mail = {"pk": "player#" + player_id, "sk": "mail#" + ids[index],
                         "mailId": ids[index], "scope": "PLAYER", "playerId": player_id, **reward,
@@ -153,9 +190,14 @@ class Settlement:
                         put(self.audit, event(SYSTEM_ACTOR, "BOSS_SEASON_REWARD_SENT",
                             {"type": "BOSS_SEASON_REWARD", "id": player_id, "seasonId": season["seasonId"]},
                             {}, public(award), self.seasons.now(), "Final ranking reward delivery"))]
-            job = self.commit(job, {"cursor": cursor, "deliveredCount": job["deliveredCount"] + 1,
-                "deliveredMailCount": job["deliveredMailCount"] + len(ids),
-                "deliveredTotals": add_totals(job["deliveredTotals"], row["rewards"])}, actions)
+            try:
+                job = self.commit(job, {"cursor": cursor, "deliveredCount": job["deliveredCount"] + 1,
+                    "deliveredMailCount": job["deliveredMailCount"] + len(ids),
+                    "deliveredTotals": add_totals(job["deliveredTotals"], row["rewards"])}, actions)
+            except Exception as error:
+                if not cancelled(error) or not self.retired(player_id):
+                    raise
+                job = self.skip_retired_award(job, row, cursor)
         if not page.get("LastEvaluatedKey"):
             self.commit(job, {"phase": "VERIFYING", "cursor": None,
                               "verifiedCount": 0, "verifiedMailCount": 0, "verifiedTotals": {}})

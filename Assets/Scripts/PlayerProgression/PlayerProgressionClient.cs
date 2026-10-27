@@ -74,6 +74,7 @@ public sealed class PlayerProgressionClient : MonoBehaviour
 
     void Update()
     {
+        if (PlayerAccountReset.IsBlocking) return;
         double now = Time.realtimeSinceStartupAsDouble;
         if (!UsesServerProgression || now < retryAt || now < nextPollAt) return;
         nextPollAt = now + 0.25;

@@ -139,6 +139,7 @@ public static class RemoteEconomyCommandOutbox
             throw new ArgumentException("A complete remote economy command is required.", nameof(command));
         }
 
+        if (PlayerAccountReset.IsBlocking) return;
         PlayerPrefs.SetString(GetStorageKey(playerId), JsonUtility.ToJson(command));
         PlayerPrefs.Save();
     }

@@ -342,6 +342,7 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
 
     void Update()
     {
+        if (PlayerAccountReset.IsBlocking) return;
         if (loadoutDirty && loadoutSaveTask == null && !loadoutConflict && loadoutTransitionDepth == 0
             && IsDeferredSnapshotSaveEnabled && Time.realtimeSinceStartupAsDouble >= loadoutSaveAt
             && IsLoadoutMenuReady())

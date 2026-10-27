@@ -235,7 +235,36 @@ backoff로 재시도한다. 426을 포함한 영구적인 4xx는 재시도하지
 `ALLOWED`가 아니면 `/economy`를 읽지 않고 Main 진입을 차단하며, 실행 중 거절을 받으면
 command outbox를 무한 재시도하지 않는다.
 
-`DELETE /profile`은 제거했다. 플레이어가 자신의 프로필 상태를 지우는 API는 현재 제품 요구가 아니며, 테스트 편의를 위해 공개할 이유가 없다.
+`DELETE /profile`은 제거했다. 전체 계정 초기화는 아래 전용 API로만 수행한다.
+
+## 인게임 전체 계정 초기화
+
+`POST /account-reset`은 AWS IAM으로 인증된 현재 Cognito guest와 연결된 player만 초기화한다.
+요청은 `{ "requestId": "UUID", "playerId": "UUID" }`이며, 응답의 같은 두 ID와
+`completed: true`를 확인할 때까지 같은 요청을 반복한다. 각 호출은 제한된 페이지를
+삭제하므로 Lambda 종료나 연결 중단 뒤에도 이어서 처리할 수 있다.
+
+처음 요청에서 identity 매핑을 끊고 이전 identity/player의 영구 폐기 표식을 원자적으로
+기록한다. 게임 API의 진행 중인 저장과 보스 정산 작업자도 이 표식을 검사한다.
+플레이어 데이터, 재화·진행도·인벤토리, 명령 및 저장 이력, 우편, 보스 개인 기록과
+랭킹 인덱스, 사용자 디렉터리를 삭제한다. 재시도 영수증과 폐기 표식, 공유 시즌 정산의
+과거 감사 기록은 이전 계정의 복원 방지와 정산 일관성을 위해 유지한다. Cognito 서비스의
+identity 레코드 자체를 삭제하는 API는 호출하지 않으며, 해당 identity의 게임 API 접근을
+영구 차단한다. 재접속에서는 새 guest identity와 새 playerId를 발급한다.
+
+Unity는 `Main`에 있던 `ConfirmUI`를 복제한 두 팝업을 로비·전투 설정의 초기화 버튼과
+연결한다. 확인 → 기존 공통 로딩 → 완료/재접속 안내 → 확인 → `BackendStartup` 순서다.
+서버 완료를 디스크 journal에 기록한 뒤 현재 player 캐시·대기 저장과 로컬 PlayerPrefs를
+삭제한다. 실패하면 게임 저장을 중지한 채 같은 요청으로 재시도하고, 앱 재실행에서도
+이 journal을 일반 bootstrap/outbox 복구보다 먼저 처리한다.
+
+배포는 `scripts/deploy_game_environment.sh`로 **공통 도메인 Layer, 게임 API, 보스 정산
+작업자를 함께 갱신**한다. 기존 환경은 정산 작업자 갱신 및 구버전 실행 종료 대기 후
+게임 API를 갱신해 삭제한 우편·개인 결과가 다시 생성되지 않도록 한다.
+bootstrap의 `capabilities.accountReset: true`가 없는 구버전
+서버에서는 Unity 초기화 버튼이 비활성화된다. 배포 후에는 폐기 가능한 dev 계정으로
+초기화 전후 identity/playerId 변경과 서버 기본값 복원을 확인한다. 이 기능의 단위 테스트는
+실제 AWS 계정을 삭제하지 않고 moto 및 임시 로컬 저장소를 사용한다.
 
 ## 신규 guest 서버 baseline
 

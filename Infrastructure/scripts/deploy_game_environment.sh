@@ -136,6 +136,23 @@ PROJECT_S_EXPECTED_ACCOUNT_ID="$task_expected_account_id" \
 PROJECT_S_CLOUDFORMATION_BUCKET="$task_template_bucket" \
     bash "$task_script_dir/deploy_boss_season.sh" domain
 
+deploy_boss_worker() {
+    PROJECT_S_ENVIRONMENT="$task_environment" \
+    PROJECT_S_AWS_PROFILE="$task_profile" \
+    PROJECT_S_AWS_REGION="$task_region" \
+    PROJECT_S_EXPECTED_ACCOUNT_ID="$task_expected_account_id" \
+    PROJECT_S_CLOUDFORMATION_BUCKET="$task_template_bucket" \
+        bash "$task_script_dir/deploy_boss_season.sh" worker
+}
+
+if [[ "$task_game_stack_status" != "None" && -n "$task_game_stack_status" ]]; then
+    # The reset route must never run alongside an older settlement worker that
+    # can recreate retired players' mail/results. Its Lambda timeout is 60 s.
+    deploy_boss_worker
+    printf 'Waiting for previous settlement worker invocations to finish before enabling the game API update.\n'
+    sleep 60
+fi
+
 PROJECT_S_ENVIRONMENT="$task_environment" \
 PROJECT_S_AWS_PROFILE="$task_profile" \
 PROJECT_S_AWS_REGION="$task_region" \
@@ -195,9 +212,7 @@ task_api_id="$(stack_output "$task_game_stack" GuestCrudApiId)"
 printf 'ProjectS %s game backend deployed.\nAPI: %s\nGuest Identity Pool: %s\n' \
     "$task_environment" "$task_api_endpoint" "$task_identity_pool"
 
-PROJECT_S_ENVIRONMENT="$task_environment" \
-PROJECT_S_AWS_PROFILE="$task_profile" \
-PROJECT_S_AWS_REGION="$task_region" \
-PROJECT_S_EXPECTED_ACCOUNT_ID="$task_expected_account_id" \
-PROJECT_S_CLOUDFORMATION_BUCKET="$task_template_bucket" \
-    bash "$task_script_dir/deploy_boss_season.sh" worker
+if [[ "$task_game_stack_status" == "None" || -z "$task_game_stack_status" ]]; then
+    # A new environment has no old players; create the worker after its tables.
+    deploy_boss_worker
+fi

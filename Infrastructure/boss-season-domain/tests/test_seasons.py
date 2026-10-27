@@ -101,6 +101,28 @@ class SeasonIntegrationTests(unittest.TestCase):
                 return
         self.fail("Settlement did not finish")
 
+    def test_retired_account_is_excluded_from_snapshot_and_never_receives_mail(self):
+        player, _ = self.player(score=100)
+        self.tables["players"].put_item(Item={"pk": "retired-player#" + player, "sk": "reset"})
+        self.close()
+        self.complete()
+        self.assertEqual(self.service.settlement("season-01")["participantCount"], 0)
+        self.assertEqual(query(self.tables["players"], "mail#admin")["Items"], [])
+
+    def test_retirement_after_planning_does_not_recreate_data_or_break_settlement(self):
+        player, _ = self.player(score=100)
+        self.close()
+        self.worker.step("season-01", "execution-one")
+        self.worker.step("season-01", "execution-one")
+        self.assertEqual(self.service.settlement("season-01")["phase"], "DELIVERING")
+        self.tables["players"].put_item(Item={"pk": "retired-player#" + player, "sk": "reset"})
+        self.tables["players"].delete_item(Key={"pk": "player#" + player, "sk": "state"})
+        self.complete()
+        job = self.service.settlement("season-01")
+        self.assertEqual(job["phase"], "COMPLETED")
+        self.assertEqual(job["deliveredCount"], 0)
+        self.assertEqual(query(self.tables["players"], "mail#admin")["Items"], [])
+
     def test_seed_does_not_overwrite_or_reset_scores(self):
         player, _ = self.player(score=100)
         self.service.bootstrap(self.content, REWARDS, ends_at=self.clock[0] + 9999)

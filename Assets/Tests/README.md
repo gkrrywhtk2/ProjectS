@@ -9,6 +9,13 @@ Unity Test Runner에서 EditMode 테스트를 실행하기 전에 메뉴의 **En
 
 테스트는 `Docs/BackendFixtures/PlayerData/v1`만 읽으며, 현재 에디터 저장 파일인 `Docs/*.json`은 수정하지 않는다.
 
+`Editor/PlayerAccountResetTests.cs`는 초기화 도중 통신 실패·재실행, 여러 페이지 삭제,
+서버 완료 후 로컬 정리 실패, 잘못된 응답 거부, 현재 player에 한정된 캐시 삭제를 검사한다.
+모든 삭제는 임시 디렉터리에서 실행한다. `PlayerAccountResetUITests.cs`는 취소 시 일시정지
+복원, 확인 연타 방지, 완료 확인 후에만 재접속, 실패 후 재시도를 검사한다.
+`PlayerAccountResetSceneTests.cs`는 실제 Main 씬을 열어 기존 팝업 복제본과 로비·전투 설정의
+두 버튼, 로딩 순서, callback 연결을 검증한다. 실제 초기화 API나 PlayerPrefs 삭제는 실행하지 않는다.
+
 `PlayMode/BackendStartupLoadingPlayModeTests.cs`는 시작 화면의 회전·진행률 보간, 준비 전 99% 상한,
 실패 후 정지·재시도, Main의 초기 데이터 적용과 화면 준비를 마친 뒤 100% 유지 및 로컬라이즈된
 탭 안내와 사용자 입력 대기를 검사한다.

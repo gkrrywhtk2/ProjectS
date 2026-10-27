@@ -71,6 +71,7 @@ public sealed class PlayerPrefsDailyDealsStateStore : IDailyDealsStateStore
         state.purchasedItemIds ??= new string[0];
 
         string json = JsonUtility.ToJson(state);
+        if (PlayerAccountReset.IsBlocking) return;
         PlayerPrefs.SetString(key, json);
         PlayerPrefs.Save();
     }

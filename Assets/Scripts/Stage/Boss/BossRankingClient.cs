@@ -130,6 +130,7 @@ public sealed class BossRankingClient : MonoBehaviour
 
     void Update()
     {
+        if (PlayerAccountReset.IsBlocking) return;
         if (IsConnected && session != null && session.Phase != BossRunPhase.Idle
             && !refreshing && Time.realtimeSinceStartupAsDouble >= nextRefreshAt)
             _ = RefreshVisibleSeasonAsync();
@@ -386,6 +387,7 @@ public sealed class BossRankingClient : MonoBehaviour
 
     static void SaveQueue(string key, PendingQueue queue)
     {
+        if (PlayerAccountReset.IsBlocking) return;
         if (queue.items.Count == 0) PlayerPrefs.DeleteKey(key);
         else PlayerPrefs.SetString(key, JsonUtility.ToJson(queue));
         PlayerPrefs.Save();

@@ -65,6 +65,7 @@ public class LocalRuneEquipDataStore : IRuneEquipDataStore
         }
 
         string json = JsonUtility.ToJson(normalizedData, true);
+        PlayerAccountReset.ThrowIfBlocked();
         File.WriteAllText(FilePath, json);
     }
 

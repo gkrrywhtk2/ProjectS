@@ -54,6 +54,7 @@ public static class RemotePlayerCommandOutbox
             throw new ArgumentException("A complete remote profile command is required.", nameof(command));
         }
 
+        if (PlayerAccountReset.IsBlocking) return;
         PlayerPrefs.SetString(GetStorageKey(playerId), JsonUtility.ToJson(command));
         PlayerPrefs.Save();
     }
