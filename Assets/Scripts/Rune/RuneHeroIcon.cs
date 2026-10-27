@@ -128,15 +128,22 @@ public class RuneHeroIcon : MonoBehaviour, IPointerClickHandler
             return;
         }
 
-        button.interactable = isOwned;
+        // Unowned heroes still accept input so tapping them can explain the lock.
+        button.interactable = !string.IsNullOrWhiteSpace(heroId);
         button.onClick.RemoveListener(HandleClicked);
         button.onClick.AddListener(HandleClicked);
     }
 
     void HandleClicked()
     {
-        if (!isOwned || string.IsNullOrWhiteSpace(heroId))
+        if (!isActiveAndEnabled || string.IsNullOrWhiteSpace(heroId))
         {
+            return;
+        }
+
+        if (!isOwned)
+        {
+            ToastMessage.Instance?.ShowHeroNotOwned();
             return;
         }
 
@@ -145,6 +152,13 @@ public class RuneHeroIcon : MonoBehaviour, IPointerClickHandler
 
     public void OnPointerClick(PointerEventData eventData)
     {
+        // Button already handles pointer clicks and submit events. Use this only
+        // for icons without a Button, otherwise a single tap is handled twice.
+        if (button != null || eventData == null || eventData.button != PointerEventData.InputButton.Left)
+        {
+            return;
+        }
+
         HandleClicked();
     }
 

@@ -8,7 +8,8 @@ public enum ToastMessageMenu
     RuneEquipSlotFull = 3,
     DailyDungeonStageLocked = 4,
     SameName = 5,
-    DailyLoginClaimFailed = 6
+    DailyLoginClaimFailed = 6,
+    HeroNotOwned = 7
 }
 
 public enum ToastMessageColorType
@@ -91,6 +92,11 @@ public class ToastMessage : MonoBehaviour
     public void ShowRuneEquipSlotFull()
     {
         Show(ToastMessageMenu.RuneEquipSlotFull, ToastMessageColorType.Red);
+    }
+
+    public void ShowHeroNotOwned()
+    {
+        Show(ToastMessageMenu.HeroNotOwned, ToastMessageColorType.Blue);
     }
 
     public void ShowStageLocked(int requiredStageNumber, int requiredStageLevel)

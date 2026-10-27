@@ -14,6 +14,7 @@ public class TostMessages : MonoBehaviour
     const string DailyDungeonStageLockedKey = "toast.daily_dungeon_stage_locked";
     const string RuneEquipSlotFullKey = "toast.rune_equip_slot_full";
     const string DailyLoginClaimFailedKey = "toast.daily_login_claim_failed";
+    const string HeroNotOwnedKey = "toast.hero_not_owned";
 
     public ToastMessage parent;
     public Sprite[] colors;
@@ -132,6 +133,7 @@ public class TostMessages : MonoBehaviour
             ToastMessageMenu.DailyDungeonStageLocked => DailyDungeonStageLockedKey,
             ToastMessageMenu.RuneEquipSlotFull => RuneEquipSlotFullKey,
             ToastMessageMenu.DailyLoginClaimFailed => DailyLoginClaimFailedKey,
+            ToastMessageMenu.HeroNotOwned => HeroNotOwnedKey,
             _ => ComingSoonKey
         };
     }
