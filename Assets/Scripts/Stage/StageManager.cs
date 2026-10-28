@@ -215,7 +215,6 @@ public class StageManager : MonoBehaviour
 
         currentStageNumber = currentStageProfile.StageNumber;
         currentStageLevel = currentStageProfile.StageLevel;
-        SetLevelSelectActive(false);
         StageScript stageScript = GetStageScriptByIndex(currentStageIndex);
         stageScript?.ApplyStageIndex(currentStageIndex);
 
@@ -229,7 +228,8 @@ public class StageManager : MonoBehaviour
             gameStartSetupManager = gameObject.AddComponent<GameStartSetupManager>();
         }
 
-        gameStartSetupManager.PrepareAndStartStage(stageScript, currentStageProfile);
+        gameStartSetupManager.PrepareAndStartStage(stageScript, currentStageProfile,
+            () => { if (this != null) SetLevelSelectActive(false); });
     }
 
     public void StartStageById(int stageId)

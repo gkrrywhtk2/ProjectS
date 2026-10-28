@@ -37,7 +37,9 @@ class ProgressionRulesTests(unittest.TestCase):
 
     def test_content_and_skill_boundaries(self):
         self.assertEqual(level_rights(1), (["main_stage"], [0, 1, 3, 4, 5, 6]))
-        self.assertIn("daily_gold", level_rights(3)[0])
+        self.assertEqual(level_rights(2)[0], ["main_stage", "daily_gold", "daily_gem"])
+        self.assertNotIn("season_boss", level_rights(4)[0])
+        self.assertIn("season_boss", level_rights(5)[0])
         self.assertIn(9, level_rights(3)[1])
         self.assertIn(7, level_rights(5)[1])
         self.assertIn(8, level_rights(7)[1])
@@ -99,6 +101,7 @@ class BattleSettlementTests(unittest.TestCase):
         result = self.finish(run)
         receipt = result["receipt"]
         self.assertEqual((receipt["earnedExp"], receipt["afterLevel"], receipt["afterExp"]), (150, 2, 50))
+        self.assertEqual(receipt["newContentIds"], ["daily_gem", "daily_gold"])
         self.assertEqual(self.row("wallet")["gold"], 100)
         self.assertTrue(self.row("stage-state")["stages"][0]["cleared"])
         self.assertEqual(self.row("state")["profile"]["level"], 2)
@@ -109,7 +112,7 @@ class BattleSettlementTests(unittest.TestCase):
         self.assertEqual(self.row("wallet")["gold"], 100)
         second = self.finish(self.start(stage=2))
         self.assertEqual(second["receipt"]["earnedExp"], 180)
-        self.assertEqual(second["receipt"]["newContentIds"], ["daily_gold"])
+        self.assertEqual(second["receipt"]["newContentIds"], [])
         self.assertEqual(second["receipt"]["newSkillIds"], [9])
         self.assertEqual(self.finish(self.start())["receipt"]["earnedExp"], 100)
 
@@ -139,14 +142,59 @@ class BattleSettlementTests(unittest.TestCase):
         self.assertEqual(self.finish(self.start(), "GiveUp", seconds=200, waves=10)["receipt"]["earnedExp"], 0)
         self.assertEqual(self.row("player-progression")["firstClearIds"], [])
 
-    def test_reject_fabricated_time_waves_clear_and_other_account(self):
+    def test_clear_does_not_require_server_wall_clock_to_catch_up(self):
         run = self.start()
         self.request("begin", runId=run["runId"])
-        with self.assertRaisesRegex(ProgressionError, "BATTLE_RUN_TOO_SHORT"):
-            self.request("settle", runId=run["runId"], finishReason="Clear", elapsedSeconds=400, completedWaves=20)
-        self.clock[0] += 30
+        result = self.request("settle", runId=run["runId"], finishReason="Clear",
+            elapsedSeconds=run["durationSeconds"], completedWaves=run["totalWaves"], healthPermille=999)
+        self.assertEqual(result["receipt"]["earnedExp"], 150)
+        self.assertEqual(self.row("wallet")["gold"], 100)
+        replay = self.request("settle", runId=run["runId"], finishReason="Clear",
+            elapsedSeconds=run["durationSeconds"], completedWaves=run["totalWaves"], healthPermille=999)
+        self.assertTrue(replay["replayed"])
+        self.assertEqual(replay["receipt"], result["receipt"])
+        self.assertEqual(self.row("wallet")["gold"], 100)
+
+    def test_short_clear_settles_for_every_content_type(self):
+        for content, region, expected_exp in (("main_stage", 1, 150), ("daily_gold", 101, 60),
+                                              ("daily_gem", 102, 60), ("season_boss", 0, 60)):
+            for seconds in (0, 1):
+                with self.subTest(content=content, seconds=seconds):
+                    self.player = f"short-{content}-{seconds}"
+                    self.seed(self.player, level=10)
+                    extra = {"bossRunId": str(uuid.uuid4()), "seasonId": "current"} if region == 0 else {}
+                    run = self.start(content, region, **extra)
+                    result = self.finish(run, seconds=seconds)
+                    self.assertEqual(result["receipt"]["earnedExp"], expected_exp)
+                    self.assertEqual(self.row("battle-run#" + run["runId"])["status"], "SETTLED")
+                    self.assertIsNone(self.game.response(self.player)["run"])
+
+    def test_short_defeat_and_giveup_accept_completed_waves_without_a_time_gate(self):
+        for reason in ("Defeat", "GiveUp"):
+            with self.subTest(reason=reason):
+                self.player = "short-" + reason
+                self.seed(self.player)
+                result = self.finish(self.start(), reason, seconds=0, waves=10)
+                self.assertEqual(result["receipt"]["finishReason"], reason)
+                self.assertEqual(result["receipt"]["earnedExp"], 0)
+                self.assertIsNone(self.game.response(self.player)["run"])
+
+    def test_reject_invalid_result_fields_incomplete_clear_and_other_account(self):
+        run = self.start()
+        self.request("begin", runId=run["runId"])
+        valid = {"finishReason": "Clear", "elapsedSeconds": 0,
+                 "completedWaves": run["totalWaves"], "healthPermille": 999, "validDamageEvents": 1}
+        for field, value in (("elapsedSeconds", -1), ("elapsedSeconds", 7201), ("elapsedSeconds", True),
+                             ("completedWaves", -1), ("completedWaves", run["totalWaves"] + 1),
+                             ("healthPermille", 1001), ("validDamageEvents", -1)):
+            with self.subTest(field=field, value=value), self.assertRaisesRegex(ProgressionError, "BATTLE_REQUEST_INVALID"):
+                self.request("settle", runId=run["runId"], **{**valid, field: value})
+        with self.assertRaisesRegex(ProgressionError, "BATTLE_RESULT_INVALID"):
+            self.request("settle", runId=run["runId"], **{**valid, "healthPermille": 0})
         with self.assertRaisesRegex(ProgressionError, "BATTLE_WAVES_INVALID"):
-            self.request("settle", runId=run["runId"], finishReason="Defeat", elapsedSeconds=60, completedWaves=20)
+            self.request("settle", runId=run["runId"], **{**valid, "completedWaves": run["totalWaves"] - 1})
+        self.assertEqual(self.row("battle-run#" + run["runId"])["status"], "RUNNING")
+        self.assertEqual(self.row("wallet")["gold"], 0)
         self.seed("other")
         with self.assertRaisesRegex(ProgressionError, "BATTLE_RUN_INVALID"):
             self.game.dispatch("other", {"action": "settle", "requestId": str(uuid.uuid4()), "runId": run["runId"]})
@@ -164,6 +212,67 @@ class BattleSettlementTests(unittest.TestCase):
         self.request("acknowledge", receiptIds=[receipt["receiptId"]])
         self.assertEqual(self.game.response(self.player)["pendingReceipts"], [])
         self.assertTrue(self.request("acknowledge", receiptIds=[receipt["receiptId"]])["replayed"])
+
+    def test_daily_dungeons_open_together_at_two_and_boss_at_five(self):
+        for level in (1, 2, 4, 5):
+            player = f"boundary-{level}"
+            self.seed(player, level=level)
+            for content, region, required in (("daily_gold", 101, 2), ("daily_gem", 102, 2), ("season_boss", 0, 5)):
+                payload = {"action": "start", "requestId": str(uuid.uuid4()), "contentId": content,
+                           "stageNumber": region, "stageLevel": 1 if region else 0}
+                if not region:
+                    payload.update(bossRunId=str(uuid.uuid4()), seasonId="current")
+                before = self.row("resource-state", player)
+                if level < required:
+                    with self.assertRaisesRegex(ProgressionError, "CONTENT_LEVEL_LOCKED"):
+                        self.game.dispatch(player, payload)
+                    self.assertEqual(self.row("resource-state", player), before)
+                else:
+                    run = self.game.dispatch(player, payload)["run"]
+                    self.assertEqual(run["contentId"], content)
+                    self.assertEqual(self.row("resource-state", player)["dungeonKey"],
+                                     before["dungeonKey"] - (1 if region else 0))
+                    self.game.dispatch(player, {"action": "cancel", "requestId": str(uuid.uuid4()), "runId": run["runId"]})
+
+    def test_existing_v1_accounts_refresh_rights_without_changing_progress_or_rewards(self):
+        for level in (2, 5):
+            player = f"legacy-{level}"
+            self.seed(player, level=level, exp=17)
+            old = self.game.ensure(player)
+            old.update(policyVersion="player-level-v1", unlockedContentIds=["main_stage", "legacy_content"],
+                       activeRunId="existing-run", firstClearIds=["1-1"], lastBossBonusDay="2026-10-27")
+            self.table.put_item(Item=old)
+            preserved = {key: self.row(key, player) for key in ("resource-state", "wallet", "skill-state", "stage-state")}
+            updated = self.game.ensure(player)
+            self.assertEqual(set(updated["unlockedContentIds"]), set(level_rights(level)[0]) | {"legacy_content"})
+            self.assertEqual(updated["policyVersion"], "player-level-v2")
+            self.assertEqual(updated["version"], old["version"] + 1)
+            for key in ("level", "exp", "activeRunId", "firstClearIds", "lastBossBonusDay", "unlockedSkillIds"):
+                self.assertEqual(updated[key], old[key])
+            self.assertEqual(self.row("state", player)["profile"]["unlockedContentIds"], updated["unlockedContentIds"])
+            self.assertEqual({key: self.row(key, player) for key in preserved}, preserved)
+            self.assertEqual(self.game.rows(player, "progression-receipt#"), [])
+            self.assertEqual(self.game.ensure(player), updated)
+
+    def test_rights_refresh_retries_using_latest_progression(self):
+        self.seed(self.player, level=2)
+        old = self.game.ensure(self.player)
+        old.update(policyVersion="player-level-v1", unlockedContentIds=["main_stage"])
+        self.table.put_item(Item=old)
+        original = self.game.commit
+        calls = [0]
+        def collide_once(rows):
+            calls[0] += 1
+            if calls[0] == 1:
+                concurrent = {**old, "version": old["version"] + 1, "level": 5, "exp": 9}
+                self.table.put_item(Item=concurrent)
+                raise ClientError({"Error": {"Code": "TransactionCanceledException"}}, "TransactWriteItems")
+            return original(rows)
+        with patch.object(self.game, "commit", side_effect=collide_once):
+            updated = self.game.ensure(self.player)
+        self.assertEqual((updated["level"], updated["exp"]), (5, 9))
+        self.assertIn("season_boss", updated["unlockedContentIds"])
+        self.assertEqual(updated["version"], old["version"] + 2)
 
     def test_existing_rights_and_first_clear_survive_migration_without_exp(self):
         skills = self.ns["get_skill_state"](self.player)

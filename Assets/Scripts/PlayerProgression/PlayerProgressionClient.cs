@@ -8,20 +8,19 @@ using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-/// <summary>Server-owned battle progression, durable command retry, and presentation recovery.</summary>
+/// <summary>Server-owned battle progression, durable command retry, and receipt recovery.</summary>
 public sealed class PlayerProgressionClient : MonoBehaviour
 {
     static PlayerProgressionClient instance;
     readonly SemaphoreSlim commands = new(1, 1);
-    readonly List<PlayerProgressionReceipt> pendingPresentation = new();
+    readonly List<PlayerProgressionReceipt> pendingReceipts = new();
     IRemotePlayerProgressionDataStore store;
     RemoteBattleCommandOutbox outbox;
     RemoteBattleRun activeRun;
     Task initialization;
     string scope;
     bool initialized;
-    bool recoveringPresentation;
-    bool presentingResult;
+    bool recoveringReceipts;
     double retryAt;
     double nextPollAt;
     long appliedVersion = -1;
@@ -86,9 +85,9 @@ public sealed class PlayerProgressionClient : MonoBehaviour
             BindIdentity();
         }
         if (!initialized && initialization == null) _ = InitializeInBackgroundAsync();
-        else if (initialized && pendingPresentation.Count > 0 && !recoveringPresentation && !presentingResult && activeRun == null
+        else if (initialized && pendingReceipts.Count > 0 && !recoveringReceipts && activeRun == null
             && (BackendStartupLoadingView.Current == null || !BackendStartupLoadingView.Current.IsVisible))
-            _ = RecoverPresentationAsync();
+            _ = RecoverReceiptsAsync();
     }
 
     async Task InitializeInBackgroundAsync()
@@ -128,7 +127,7 @@ public sealed class PlayerProgressionClient : MonoBehaviour
         activeRun = null;
         initialized = false;
         appliedVersion = -1;
-        pendingPresentation.Clear();
+        pendingReceipts.Clear();
     }
 
     public async Task EnsureInitializedAsync()
@@ -178,8 +177,8 @@ public sealed class PlayerProgressionClient : MonoBehaviour
     {
         await EnsureInitializedAsync();
         if (profile == null) throw new ArgumentNullException(nameof(profile));
-        if (recoveringPresentation || presentingResult || PlayerProgressionPresentation.IsPlaying)
-            throw new InvalidOperationException("Finish the progression presentation before starting a battle.");
+        if (recoveringReceipts || PlayerProgressionPresentation.IsPlaying)
+            throw new InvalidOperationException("Finish progression synchronization before starting a battle.");
         await commands.WaitAsync();
         try
         {
@@ -255,22 +254,7 @@ public sealed class PlayerProgressionClient : MonoBehaviour
         {
             action = "acknowledge", requestId = RequestId("ack", receipt.receiptId), receiptIds = new[] { receipt.receiptId }
         });
-        pendingPresentation.RemoveAll(x => x.receiptId == receipt.receiptId);
-    }
-
-    public async Task PresentAndAcknowledgeAsync(PlayerProgressionReceipt receipt)
-    {
-        string expected = scope;
-        presentingResult = true;
-        try
-        {
-            ValidateScope(expected);
-            await PlayerProgressionPresentation.PlayAsync(receipt);
-            ValidateScope(expected);
-            pendingPresentation.RemoveAll(x => x.receiptId == receipt.receiptId);
-            await AcknowledgeAsync(receipt);
-        }
-        finally { presentingResult = false; }
+        pendingReceipts.RemoveAll(x => x.receiptId == receipt.receiptId);
     }
 
     async Task<RemotePlayerProgressionResponse> ExecuteAsync(RemoteBattleRunRequest request)
@@ -345,7 +329,7 @@ public sealed class PlayerProgressionClient : MonoBehaviour
     void AddReceipt(PlayerProgressionReceipt receipt)
     {
         if (receipt == null || string.IsNullOrWhiteSpace(receipt.receiptId)) return;
-        if (!pendingPresentation.Exists(x => x.receiptId == receipt.receiptId)) pendingPresentation.Add(receipt);
+        if (!pendingReceipts.Exists(x => x.receiptId == receipt.receiptId)) pendingReceipts.Add(receipt);
         var skills = FindFirstObjectByType<SkillProgressManager>(FindObjectsInactive.Include);
         skills?.MarkNewlyUnlocked(receipt.newSkillIds);
     }
@@ -380,47 +364,40 @@ public sealed class PlayerProgressionClient : MonoBehaviour
         return new Guid(guid).ToString("N");
     }
 
-    async Task RecoverPresentationAsync()
+    async Task RecoverReceiptsAsync()
     {
-        recoveringPresentation = true;
+        recoveringReceipts = true;
         string expected = scope;
         try
         {
             await Task.Yield();
-            // Startup may still be holding/fading its 100% screen. Do not play
-            // or acknowledge recovered rewards underneath that opaque view.
+            // Wait for startup projection, then acknowledge recovered receipts
+            // silently so reconnecting cannot replay a post-battle popup.
             while (BackendStartupLoadingView.Current != null && BackendStartupLoadingView.Current.IsVisible)
             {
                 ValidateScope(expected);
                 await Task.Yield();
             }
-            var receipts = pendingPresentation.ToArray();
-            if (receipts.Length > 0)
+            foreach (var receipt in pendingReceipts.ToArray())
             {
                 ValidateScope(expected);
-                await PlayerProgressionPresentation.PlayAsync(MergeReceipts(receipts));
-                ValidateScope(expected);
-                foreach (var receipt in receipts)
-                {
-                    pendingPresentation.RemoveAll(x => x.receiptId == receipt.receiptId);
-                    await AcknowledgeAsync(receipt);
-                }
+                await AcknowledgeAsync(receipt);
             }
         }
         catch (Exception exception)
         {
             retryAt = Time.realtimeSinceStartupAsDouble + 30;
-            Debug.LogWarning("[PlayerProgression] Presentation recovery will retry: " + exception.Message);
+            Debug.LogWarning("[PlayerProgression] Receipt acknowledgement will retry: " + exception.Message);
         }
-        finally { recoveringPresentation = false; }
+        finally { recoveringReceipts = false; }
     }
 
-    public async Task ShowPendingPresentationsAsync()
+    public async Task AcknowledgePendingReceiptsAsync()
     {
-        if (pendingPresentation.Count > 0 && !recoveringPresentation && !presentingResult)
-            await RecoverPresentationAsync();
-        if (pendingPresentation.Count > 0 || recoveringPresentation || presentingResult)
-            throw new InvalidOperationException("Player progression presentation is still pending.");
+        if (pendingReceipts.Count > 0 && !recoveringReceipts)
+            await RecoverReceiptsAsync();
+        if (pendingReceipts.Count > 0 || recoveringReceipts)
+            throw new InvalidOperationException("Player progression receipt acknowledgement is still pending.");
     }
 
     public static PlayerProgressionReceipt MergeReceipts(PlayerProgressionReceipt[] receipts)

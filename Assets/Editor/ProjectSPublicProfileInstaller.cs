@@ -36,6 +36,7 @@ public static class ProjectSPublicProfileInstaller
         view.title = view.panel.Find("Top/Text_Title").GetComponent<TMP_Text>();
         view.title.text = "PLAYER PROFILE"; view.title.fontSize = 48;
         view.title.enableAutoSizing = true; view.title.fontSizeMin = 32; view.title.fontSizeMax = 48;
+        UiTextStyle.SetRole(view.title, UiTextRole.Title, 48);
         view.title.raycastTarget = false;
         var closeTemplate = profileTheme.GetComponentsInChildren<Button>(true).First(button => button.name == "Button_Close");
         var close = Clone(closeTemplate.transform, view.panel, "Close");
@@ -69,10 +70,10 @@ public static class ProjectSPublicProfileInstaller
         Anchor(view.flag.rectTransform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(260, 40), new Vector2(58, 46));
         view.countryLabel = Text("Country", profile, "South Korea", 32);
         Anchor(view.countryLabel.rectTransform, new Vector2(0, 0), new Vector2(1, 0), new Vector2(150, 40), new Vector2(-380, 48));
-        view.statusLabel = Text("Status", content, "Loading profile…", 36); FlexibleText(view.statusLabel, 100); view.statusLabel.alignment = TextAlignmentOptions.Center;
+        view.statusLabel = Text("Status", content, "Loading profile…", 36, UiTextRole.Body); FlexibleText(view.statusLabel, 100); view.statusLabel.alignment = TextAlignmentOptions.Center;
         var retry = BlueCard("Retry", content); Height(retry, 76);
         view.retryButton = Button(retry.GetComponent<Image>());
-        var retryText = Text("Label", retry, "RETRY", 42); Stretch(retryText.rectTransform); retryText.alignment = TextAlignmentOptions.Center;
+        var retryText = Text("Label", retry, "RETRY", 42, UiTextRole.Action); Stretch(retryText.rectTransform); retryText.alignment = TextAlignmentOptions.Center;
         var body = Rect("Loadout", content); Vertical(body, 20, 0); view.loadoutBody = body.gameObject;
         view.heroTitle = Section("HeroTitle", body, "SELECTED HERO");
         var heroPanel = BlueCard("Hero", body); Height(heroPanel, 270);
@@ -113,7 +114,7 @@ public static class ProjectSPublicProfileInstaller
         }
         view.effectsTitle = Section("EffectsTitle", body, "RUNE BONUSES");
         var effects = BlueCard("EffectsPanel", body); Vertical(effects, 0, 24);
-        view.effectsText = Text("Effects", effects, "Attack +15\nAttack speed +2%", 34); FlexibleText(view.effectsText, 90);
+        view.effectsText = Text("Effects", effects, "Attack +15\nAttack speed +2%", 34, UiTextRole.Body); FlexibleText(view.effectsText, 90);
         view.saveLabel = Text("Saved", view.panel, "Latest saved loadout", 30);
         Anchor(view.saveLabel.rectTransform, Vector2.zero, new Vector2(1, 0), new Vector2(0, 52), new Vector2(-64, 66)); view.saveLabel.alignment = TextAlignmentOptions.Center;
         view.heroes = Assets<HeroData>(); view.runes = Assets<RuneData>(); view.profiles = Assets<ProfileIconDefinitionSO>();
@@ -159,7 +160,7 @@ public static class ProjectSPublicProfileInstaller
         Anchor(view.recordCaption.rectTransform, new Vector2(0, 1), Vector2.one, new Vector2(0, -290), new Vector2(-52, 42));
         view.recordCaption.alignment = TextAlignmentOptions.Center;
         view.recordCaption.enableAutoSizing = true; view.recordCaption.fontSizeMin = 20; view.recordCaption.fontSizeMax = 28;
-        view.recordStatus = Text("RecordUnavailable", hero, "Skill data for this record is unavailable.", 30);
+        view.recordStatus = Text("RecordUnavailable", hero, "Skill data for this record is unavailable.", 30, UiTextRole.Body);
         Anchor(view.recordStatus.rectTransform, new Vector2(0, 1), Vector2.one, new Vector2(0, -405), new Vector2(-72, 130));
         view.recordStatus.alignment = TextAlignmentOptions.Center;
         var row = Rect("RecordSkills", hero);
@@ -186,7 +187,7 @@ public static class ProjectSPublicProfileInstaller
             slot.icon = slot.frame.Find("Bg/SkillIcon").GetComponent<Image>();
             var cooldown = slot.frame.Find("Bg/Skill_CoolTime");
             if (cooldown != null) UnityEngine.Object.DestroyImmediate(cooldown.gameObject);
-            slot.levelLabel = Text("Level", slot.frame, "Lv.0", 28);
+            slot.levelLabel = Text("Level", slot.frame, "Lv.0", 28, UiTextRole.Numeric);
             Anchor(slot.levelLabel.rectTransform, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 20), new Vector2(-8, 44));
             slot.levelLabel.alignment = TextAlignmentOptions.BottomRight;
             slot.levelLabel.textWrappingMode = TextWrappingModes.NoWrap;
@@ -304,15 +305,16 @@ public static class ProjectSPublicProfileInstaller
         var colors = button.colors; colors.pressedColor = new Color(.74f, .78f, .9f); colors.disabledColor = Color.white; button.colors = colors;
         button.navigation = new Navigation { mode = Navigation.Mode.None }; return button;
     }
-    static TMP_Text Text(string name, Transform parent, string value, float size)
+    static TMP_Text Text(string name, Transform parent, string value, float size, UiTextRole role = UiTextRole.Label)
     {
         var text = Rect(name, parent).gameObject.AddComponent<TextMeshProUGUI>();
         text.font = textStyle.font; text.fontSharedMaterial = textStyle.fontSharedMaterial; text.fontSize = size;
         text.text = value; text.color = Color.white; text.raycastTarget = false; text.alignment = TextAlignmentOptions.MidlineLeft;
-        text.textWrappingMode = TextWrappingModes.Normal; text.overflowMode = TextOverflowModes.Ellipsis; return text;
+        text.textWrappingMode = TextWrappingModes.Normal; text.overflowMode = TextOverflowModes.Ellipsis;
+        UiTextStyle.SetRole(text, role); return text;
     }
     static TMP_Text Section(string name, Transform parent, string value)
-    { var text = Text(name, parent, value, 36); Height(text.rectTransform, 55); return text; }
+    { var text = Text(name, parent, value, 36, UiTextRole.SectionTitle); Height(text.rectTransform, 55); return text; }
     static void Height(RectTransform rect, float height)
     { var layout = rect.gameObject.AddComponent<LayoutElement>(); layout.minHeight = height; layout.preferredHeight = height; }
     static void FlexibleText(TMP_Text text, float minimum)

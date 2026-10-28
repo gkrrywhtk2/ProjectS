@@ -130,6 +130,7 @@ public sealed class BossRankingPopup : MonoBehaviour
             {
                 statusLabel = Instantiate(messageStyle, listContent);
                 statusLabel.name = "BossRankingStatus";
+                UiTextStyle.SetRole(statusLabel, UiTextRole.Body);
                 RectTransform rect = statusLabel.rectTransform;
                 rect.anchorMin = new Vector2(0f, 1f);
                 rect.anchorMax = new Vector2(1f, 1f);
@@ -251,6 +252,7 @@ public sealed class BossRankingPopup : MonoBehaviour
         label.alignment = TextAlignmentOptions.Center;
         label.color = new Color(1f, 1f, 1f, 0.65f);
         label.raycastTarget = true;
+        UiTextStyle.SetRole(label, UiTextRole.Body, 20f);
         LayoutElement layout = label.gameObject.AddComponent<LayoutElement>();
         layout.preferredHeight = 44f;
         Button link = label.gameObject.AddComponent<Button>();

@@ -86,6 +86,7 @@ GameObject:
   - component: {fileID: 3199378303998452834}
   - component: {fileID: 3437899687156972025}
   - component: {fileID: 7304800907005488389}
+  - component: {fileID: 7057160281502139340}
   m_Layer: 5
   m_Name: TextChaName
   m_TagString: Untagged
@@ -224,6 +225,7 @@ GameObject:
   - component: {fileID: 5040499947499301981}
   - component: {fileID: 3502919394019070167}
   - component: {fileID: 516905404422944964}
+  - component: {fileID: 7018251466148733292}
   m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
@@ -450,6 +452,7 @@ GameObject:
   - component: {fileID: 2417663638405483647}
   - component: {fileID: 4643451374165768287}
   - component: {fileID: 3321756502976556083}
+  - component: {fileID: 7071402253644633773}
   m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
@@ -1213,6 +1216,7 @@ GameObject:
   - component: {fileID: 4869764643418617942}
   - component: {fileID: 8316783099767170534}
   - component: {fileID: 6584683702881453634}
+  - component: {fileID: 7046746310015962599}
   m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
@@ -2028,3 +2032,71 @@ MonoBehaviour:
   m_FlexibleWidth: 0
   m_FlexibleHeight: 0
   m_LayoutPriority: 1
+--- !u!114 &7057160281502139340
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1413677352634251690}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39444200e7924c51ae2539b98af8a4ab, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UiTextStyle
+  role: 2
+  pointSize: 0
+  minimumSizeRatio: 0
+  overrideColor: 0
+  textColor: {r: 0.047, g: 0.141, b: 0.22, a: 1}
+--- !u!114 &7018251466148733292
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1695741442569956962}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39444200e7924c51ae2539b98af8a4ab, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UiTextStyle
+  role: 6
+  pointSize: 0
+  minimumSizeRatio: 0
+  overrideColor: 0
+  textColor: {r: 0.047, g: 0.141, b: 0.22, a: 1}
+--- !u!114 &7071402253644633773
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2620476072624611571}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39444200e7924c51ae2539b98af8a4ab, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UiTextStyle
+  role: 6
+  pointSize: 0
+  minimumSizeRatio: 0
+  overrideColor: 0
+  textColor: {r: 0.047, g: 0.141, b: 0.22, a: 1}
+--- !u!114 &7046746310015962599
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4822759545689287187}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39444200e7924c51ae2539b98af8a4ab, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UiTextStyle
+  role: 6
+  pointSize: 0
+  minimumSizeRatio: 0
+  overrideColor: 0
+  textColor: {r: 0.047, g: 0.141, b: 0.22, a: 1}

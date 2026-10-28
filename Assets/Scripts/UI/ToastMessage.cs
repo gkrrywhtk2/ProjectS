@@ -9,7 +9,10 @@ public enum ToastMessageMenu
     DailyDungeonStageLocked = 4,
     SameName = 5,
     DailyLoginClaimFailed = 6,
-    HeroNotOwned = 7
+    HeroNotOwned = 7,
+    PlayerLevelLocked = 8,
+    NotEnoughEnergy = 9,
+    NotEnoughDungeonKey = 10
 }
 
 public enum ToastMessageColorType
@@ -44,10 +47,12 @@ public class ToastMessage : MonoBehaviour
     int stageLockedRequiredStageNumber = 1;
     int stageLockedRequiredStageLevel = 1;
     int dailyDungeonStageLockedRequiredLevel = 1;
+    int playerLevelLockedRequiredLevel = 1;
 
     public int StageLockedRequiredStageNumber => stageLockedRequiredStageNumber;
     public int StageLockedRequiredStageLevel => stageLockedRequiredStageLevel;
     public int DailyDungeonStageLockedRequiredLevel => dailyDungeonStageLockedRequiredLevel;
+    public int PlayerLevelLockedRequiredLevel => playerLevelLockedRequiredLevel;
 
     void Awake()
     {
@@ -79,6 +84,16 @@ public class ToastMessage : MonoBehaviour
         Show(ToastMessageMenu.NotEnoughCurrency, ToastMessageColorType.Red);
     }
 
+    public void ShowNotEnoughEnergy()
+    {
+        Show(ToastMessageMenu.NotEnoughEnergy, ToastMessageColorType.Red);
+    }
+
+    public void ShowNotEnoughDungeonKey()
+    {
+        Show(ToastMessageMenu.NotEnoughDungeonKey, ToastMessageColorType.Red);
+    }
+
     public void ShowNotEnoughGem()
     {
         ShowNotEnoughCurrency();
@@ -97,6 +112,12 @@ public class ToastMessage : MonoBehaviour
     public void ShowHeroNotOwned()
     {
         Show(ToastMessageMenu.HeroNotOwned, ToastMessageColorType.Blue);
+    }
+
+    public void ShowPlayerLevelLocked(int requiredLevel)
+    {
+        playerLevelLockedRequiredLevel = Mathf.Max(1, requiredLevel);
+        Show(ToastMessageMenu.PlayerLevelLocked, ToastMessageColorType.Blue);
     }
 
     public void ShowStageLocked(int requiredStageNumber, int requiredStageLevel)

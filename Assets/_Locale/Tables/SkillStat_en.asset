@@ -134,6 +134,10 @@ MonoBehaviour:
     m_Localized: Confirm
     m_Metadata:
       m_Items: []
+  - m_Id: 71000000000020
+    m_Localized: "Unlocks at\nlevel {0}"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

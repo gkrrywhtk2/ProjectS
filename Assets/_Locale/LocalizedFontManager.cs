@@ -144,8 +144,19 @@ public class LocalizedFontManager : MonoBehaviour
 
     private void ApplyMappedFont(TMP_Text text)
     {
-        if (text == null || text.GetComponent<LocalizedFontIgnore>() != null)
+        if (text == null)
             return;
+
+        // Roles are stable even when a localized UI is cloned. They take precedence
+        // over legacy source-font mappings and the old number-only opt-out marker.
+        UiTextStyle style = text.GetComponent<UiTextStyle>();
+        if (style != null && style.Role != UiTextRole.Unassigned)
+        {
+            style.Apply(GetLocaleCode());
+            return;
+        }
+
+        if (text.GetComponent<LocalizedFontIgnore>() != null) return;
 
         RegisterOriginalFont(text);
 

@@ -6,6 +6,10 @@ using UnityEngine;
 
 public class GameStartSetupManager : MonoBehaviour
 {
+    // Match the entry costs in the server battle-start contract.
+    const int StageEntryEnergyCost = 5;
+    const int DailyDungeonEntryKeyCost = 1;
+
     [SerializeField] private HeroManager heroManager;
     [SerializeField] private SkillManager skillManager;
     [SerializeField] private SkillProgressManager skillProgressManager;
@@ -33,7 +37,7 @@ public class GameStartSetupManager : MonoBehaviour
         PrepareAndStartStage(stage, stage != null ? stage.SpawnProfile : null);
     }
 
-    public async void PrepareAndStartStage(StageScript stage, StageSpawnProfile spawnProfile)
+    public async void PrepareAndStartStage(StageScript stage, StageSpawnProfile spawnProfile, Action onEntryAccepted = null)
     {
         if (stagePreparation != null || bossPreparation != null) return;
         if (spawnProfile != null && !PlayerContentGate.CanAccess(spawnProfile))
@@ -41,6 +45,7 @@ public class GameStartSetupManager : MonoBehaviour
             PlayerContentGate.ShowLocked(PlayerContentGate.GetContentId(spawnProfile));
             return;
         }
+        if (!CheckStageEntryResources(spawnProfile)) return;
         CacheReferences();
         if (!CanPrepare())
         {
@@ -59,6 +64,7 @@ public class GameStartSetupManager : MonoBehaviour
         bool runtimePrepared = false;
         bool started = false;
         bool committingStart = false;
+        ToastMessageMenu? entryCostFailure = null;
         PlayerProgressionClient progression = null;
         int resetVersion = -1;
         Action cancel = () =>
@@ -80,7 +86,7 @@ public class GameStartSetupManager : MonoBehaviour
             {
                 progression = PlayerProgressionClient.GetOrCreate();
                 await progression.EnsureInitializedAsync();
-                await progression.ShowPendingPresentationsAsync();
+                await progression.AcknowledgePendingReceiptsAsync();
             }
             loading = await StageEntryLoading.BeginAsync(preparation.Token);
             entryLoading = loading;
@@ -126,6 +132,8 @@ public class GameStartSetupManager : MonoBehaviour
                 }
             }
 
+            // Close the selection only after admission, while the entry cover is still visible.
+            onEntryAccepted?.Invoke();
             await PlayLoading.WaitUntilHiddenAsync(preparation.Token);
             if (loading != null) await loading.CompleteAsync(preparation.Token);
             preparation.Token.ThrowIfCancellationRequested();
@@ -142,6 +150,12 @@ public class GameStartSetupManager : MonoBehaviour
             }
         }
         catch (OperationCanceledException) { }
+        catch (RemotePlayerApiException exception) when (exception.ErrorCode == "NOT_ENOUGH_ENERGY"
+            || exception.ErrorCode == "NOT_ENOUGH_DUNGEONKEY")
+        {
+            entryCostFailure = exception.ErrorCode == "NOT_ENOUGH_ENERGY"
+                ? ToastMessageMenu.NotEnoughEnergy : ToastMessageMenu.NotEnoughDungeonKey;
+        }
         catch (Exception exception) { Debug.LogWarning("[Stage] Start failed: " + exception.Message, this); }
         finally
         {
@@ -158,7 +172,31 @@ public class GameStartSetupManager : MonoBehaviour
             if (!started && runtimePrepared && this != null && resetter != null
                 && resetter.RuntimeResetVersion == resetVersion)
                 resetter.ResetToLobby();
+            if (entryCostFailure.HasValue)
+                ToastMessage.Instance?.Show(entryCostFailure.Value, ToastMessageColorType.Red);
         }
+    }
+
+    static bool CheckStageEntryResources(StageSpawnProfile profile)
+    {
+        if (!PlayerProgressionClient.UsesServerProgression || profile == null) return true;
+
+        CurrencyManager currency = FindFirstObjectByType<CurrencyManager>(FindObjectsInactive.Include);
+        // Without a projected balance, let the server decide. This check never spends resources.
+        if (currency == null) return true;
+        string contentId = PlayerContentGate.GetContentId(profile);
+        if (contentId == PlayerContentAccess.MainStage && currency.NowEnerge < StageEntryEnergyCost)
+        {
+            ToastMessage.Instance?.ShowNotEnoughEnergy();
+            return false;
+        }
+        if ((contentId == PlayerContentAccess.DailyGold || contentId == PlayerContentAccess.DailyGem)
+            && currency.DungeonKey < DailyDungeonEntryKeyCost)
+        {
+            ToastMessage.Instance?.ShowNotEnoughDungeonKey();
+            return false;
+        }
+        return true;
     }
 
     public bool TryPrepareAndStartLocalStage(StageSpawnProfile spawnProfile)
@@ -219,7 +257,7 @@ public class GameStartSetupManager : MonoBehaviour
             {
                 progression = PlayerProgressionClient.GetOrCreate();
                 await progression.EnsureInitializedAsync();
-                await progression.ShowPendingPresentationsAsync();
+                await progression.AcknowledgePendingReceiptsAsync();
             }
             loading = await StageEntryLoading.BeginAsync(preparation.Token);
             entryLoading = loading;

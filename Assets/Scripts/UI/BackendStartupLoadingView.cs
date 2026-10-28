@@ -46,7 +46,6 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
     TMP_Text errorBody;
     TMP_Text actionText;
     TMP_Text tapPrompt;
-    Material tapPromptMaterial;
     Button tapButton;
     TaskCompletionSource<bool> startCompletion;
     int readyFrame;
@@ -235,20 +234,7 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
         {
             // The entry fallback remains usable if an older table bundle is installed.
         }
-        TMP_FontAsset font = code.StartsWith("ja", StringComparison.OrdinalIgnoreCase) && japanesePromptFont != null
-            ? japanesePromptFont : startPromptFont != null ? startPromptFont
-            : messageFont != null ? messageFont : tapPrompt.font;
-        if (font != null && (tapPrompt.font != font || tapPromptMaterial == null))
-        {
-            tapPrompt.font = font;
-            if (tapPromptMaterial != null) Destroy(tapPromptMaterial);
-            // Keep the outline local to this prompt and its current font atlas.
-            tapPromptMaterial = new Material(font.material);
-            tapPromptMaterial.SetColor(ShaderUtilities.ID_OutlineColor, new Color32(6, 22, 43, 255));
-            tapPromptMaterial.SetFloat(ShaderUtilities.ID_OutlineWidth, 0.16f);
-            tapPrompt.fontSharedMaterial = tapPromptMaterial;
-            tapPrompt.UpdateMeshPadding();
-        }
+        UiTextStyle.SetRole(tapPrompt, UiTextRole.Action).Apply(code);
         tapPrompt.text = text;
     }
 
@@ -462,7 +448,6 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
         lifetimeCancellation.Cancel();
         lifetimeCancellation.Dispose();
         startCompletion?.TrySetCanceled();
-        if (tapPromptMaterial != null) Destroy(tapPromptMaterial);
         if (Current == this) Current = null;
         SceneManager.sceneLoaded -= HandleSceneLoaded;
         BackendSession.StateChanged -= HandleSessionStateChanged;
@@ -487,7 +472,7 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
         errorPanel.transform.SetParent(safeArea, false);
         Place((RectTransform)errorPanel.transform, Vector2.one * 0.5f, new Vector2(1020f, 530f), Vector2.zero);
         errorPanel.GetComponent<Image>().color = new Color(0.06f, 0.09f, 0.16f, 0.98f);
-        errorTitle = CreateText("Title", errorPanel.transform, 48f);
+        errorTitle = CreateText("Title", errorPanel.transform, 48f, UiTextRole.Title);
         Place(errorTitle.rectTransform, new Vector2(0.5f, 1f), new Vector2(940f, 90f), new Vector2(0f, -95f));
         errorBody = CreateText("Message", errorPanel.transform, 36f);
         Place(errorBody.rectTransform, Vector2.one * 0.5f, new Vector2(920f, 175f), new Vector2(0f, 0f));
@@ -499,10 +484,10 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
         Button button = buttonObject.GetComponent<Button>();
         button.targetGraphic = buttonImage;
         button.onClick.AddListener(HandleAction);
-        actionText = CreateText("Label", buttonObject.transform, 38f);
+        actionText = CreateText("Label", buttonObject.transform, 38f, UiTextRole.Action);
         Place(actionText.rectTransform, Vector2.one * 0.5f, new Vector2(620f, 85f), Vector2.zero);
         errorPanel.SetActive(false);
-        tapPrompt = CreateText("Text_TapToStart", safeArea, 42f);
+        tapPrompt = CreateText("Text_TapToStart", safeArea, 42f, UiTextRole.Action);
         tapPrompt.gameObject.AddComponent<LocalizedFontIgnore>();
         Place(tapPrompt.rectTransform, new Vector2(0.5f, 0f), new Vector2(1050f, 110f), new Vector2(0f, 210f));
         var tapSurface = new GameObject("TapAnywhereToStart", typeof(RectTransform), typeof(Image), typeof(Button));
@@ -523,7 +508,7 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
         ApplySafeArea();
     }
 
-    TMP_Text CreateText(string name, Transform parent, float size)
+    TMP_Text CreateText(string name, Transform parent, float size, UiTextRole role = UiTextRole.Body)
     {
         var text = new GameObject(name, typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
         text.transform.SetParent(parent, false);
@@ -535,6 +520,7 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
         text.enableAutoSizing = true;
         text.fontSizeMin = size * 0.7f;
         text.fontSizeMax = size;
+        UiTextStyle.SetRole(text, role);
         return text;
     }
 

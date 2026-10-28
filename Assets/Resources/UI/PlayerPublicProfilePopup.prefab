@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 2818436988891423336}
   - component: {fileID: 9111792084256721989}
   - component: {fileID: 2182080763461979623}
+  - component: {fileID: 7030920261930458787}
   m_Layer: 5
   m_Name: Text_Ability_Value
   m_TagString: Untagged
@@ -148,6 +149,7 @@ GameObject:
   - component: {fileID: 1150110774800961344}
   - component: {fileID: 5433994178370891353}
   - component: {fileID: 1622065451192209456}
+  - component: {fileID: 7063377163662719886}
   m_Layer: 5
   m_Name: Level
   m_TagString: Untagged
@@ -324,6 +326,7 @@ GameObject:
   - component: {fileID: 1726378566475442317}
   - component: {fileID: 5034555481195376284}
   - component: {fileID: 1102301040233439248}
+  - component: {fileID: 7014089368005146646}
   m_Layer: 5
   m_Name: HeroTitle
   m_TagString: Untagged
@@ -592,6 +595,7 @@ GameObject:
   - component: {fileID: 1913548786775240937}
   - component: {fileID: 6622441031086324137}
   - component: {fileID: 4317382195497044695}
+  - component: {fileID: 7017460726584263299}
   m_Layer: 5
   m_Name: Name
   m_TagString: Untagged
@@ -1638,6 +1642,7 @@ GameObject:
   - component: {fileID: 7256808453088145145}
   - component: {fileID: 1403888760883833434}
   - component: {fileID: 2213879295777332085}
+  - component: {fileID: 7056130758525377688}
   m_Layer: 5
   m_Name: RunesTitle
   m_TagString: Untagged
@@ -1795,6 +1800,7 @@ GameObject:
   - component: {fileID: 3620618220180255254}
   - component: {fileID: 5412170949731445673}
   - component: {fileID: 50613026685019205}
+  - component: {fileID: 7024420893055378740}
   m_Layer: 5
   m_Name: Text_Ability
   m_TagString: Untagged
@@ -1932,6 +1938,7 @@ GameObject:
   - component: {fileID: 5010635909070786282}
   - component: {fileID: 3095664737941825596}
   - component: {fileID: 8604649111266727583}
+  - component: {fileID: 7020818147437010214}
   m_Layer: 5
   m_Name: Country
   m_TagString: Untagged
@@ -2771,6 +2778,7 @@ GameObject:
   - component: {fileID: 4979815043881486632}
   - component: {fileID: 3762437031390794891}
   - component: {fileID: 2488784320687015895}
+  - component: {fileID: 7052070159639227730}
   m_Layer: 5
   m_Name: Saved
   m_TagString: Untagged
@@ -3308,6 +3316,7 @@ GameObject:
   - component: {fileID: 5197282933157824544}
   - component: {fileID: 6061751652191533621}
   - component: {fileID: 1351869793137923994}
+  - component: {fileID: 7038179479150313025}
   m_Layer: 5
   m_Name: Text_Ability2_Value
   m_TagString: Untagged
@@ -3501,6 +3510,7 @@ GameObject:
   - component: {fileID: 8711017471227189258}
   - component: {fileID: 1863593396479749873}
   - component: {fileID: 7274629186911293359}
+  - component: {fileID: 7036867108316658810}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -3936,6 +3946,7 @@ GameObject:
   - component: {fileID: 3698436190960589729}
   - component: {fileID: 3777504961016103515}
   - component: {fileID: 5926511287564751336}
+  - component: {fileID: 7062610196417041334}
   m_Layer: 5
   m_Name: Name
   m_TagString: Untagged
@@ -4073,6 +4084,7 @@ GameObject:
   - component: {fileID: 8158141669135550637}
   - component: {fileID: 5507067135510493979}
   - component: {fileID: 250709800690427294}
+  - component: {fileID: 7002575752080894076}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -4372,6 +4384,7 @@ GameObject:
   - component: {fileID: 5594503682056192148}
   - component: {fileID: 7446815982715871838}
   - component: {fileID: 4455138135150158857}
+  - component: {fileID: 7041919522239702995}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -5525,6 +5538,7 @@ GameObject:
   - component: {fileID: 3155474518619922347}
   - component: {fileID: 2680325313699867329}
   - component: {fileID: 421617146782247896}
+  - component: {fileID: 7055858276824165382}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -6030,6 +6044,7 @@ GameObject:
   - component: {fileID: 1506225222866138280}
   - component: {fileID: 5066408563784032672}
   - component: {fileID: 5110577156285089945}
+  - component: {fileID: 7060127139434113453}
   m_Layer: 5
   m_Name: Rarity
   m_TagString: Untagged
@@ -6413,6 +6428,7 @@ GameObject:
   - component: {fileID: 2191838767502387700}
   - component: {fileID: 373016068050058967}
   - component: {fileID: 9136781775587618809}
+  - component: {fileID: 7031669029508913957}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -6588,6 +6604,7 @@ GameObject:
   - component: {fileID: 803018184139893389}
   - component: {fileID: 19112039006134252}
   - component: {fileID: 8920068990074027146}
+  - component: {fileID: 7035336350694413979}
   m_Layer: 5
   m_Name: Level
   m_TagString: Untagged
@@ -7002,6 +7019,7 @@ GameObject:
   - component: {fileID: 4134120382826633463}
   - component: {fileID: 5794955947245144968}
   - component: {fileID: 7443856994845907585}
+  - component: {fileID: 7061476990039761148}
   m_Layer: 5
   m_Name: RecordUnavailable
   m_TagString: Untagged
@@ -8020,6 +8038,7 @@ GameObject:
   - component: {fileID: 2660945525870328523}
   - component: {fileID: 3646811146061518330}
   - component: {fileID: 2546117186947017364}
+  - component: {fileID: 7048886820256968366}
   m_Layer: 5
   m_Name: Name
   m_TagString: Untagged
@@ -8157,6 +8176,7 @@ GameObject:
   - component: {fileID: 3952863804952790419}
   - component: {fileID: 2371928078530014416}
   - component: {fileID: 6097180457979434767}
+  - component: {fileID: 7020185644958940276}
   m_Layer: 5
   m_Name: Name
   m_TagString: Untagged
@@ -8369,6 +8389,7 @@ GameObject:
   - component: {fileID: 3171826390474589996}
   - component: {fileID: 2909554634085976766}
   - component: {fileID: 4287151332276420296}
+  - component: {fileID: 7017461188616040848}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -9052,6 +9073,7 @@ GameObject:
   - component: {fileID: 8271490721630610743}
   - component: {fileID: 4451275124616659039}
   - component: {fileID: 8917684124319853284}
+  - component: {fileID: 7047732362516209229}
   m_Layer: 5
   m_Name: Text_Ability2
   m_TagString: Untagged
@@ -9189,6 +9211,7 @@ GameObject:
   - component: {fileID: 2725730559226311951}
   - component: {fileID: 7444343861956998463}
   - component: {fileID: 5605268203393927424}
+  - component: {fileID: 7015829809198885073}
   m_Layer: 5
   m_Name: RecordCaption
   m_TagString: Untagged
@@ -9477,6 +9500,7 @@ GameObject:
   - component: {fileID: 3712867935665656517}
   - component: {fileID: 6483129225322757447}
   - component: {fileID: 7592508237905263063}
+  - component: {fileID: 7047473592714688870}
   m_Layer: 5
   m_Name: EffectsTitle
   m_TagString: Untagged
@@ -9783,6 +9807,7 @@ GameObject:
   - component: {fileID: 189446305837510985}
   - component: {fileID: 7673947256985212841}
   - component: {fileID: 4604745013315340221}
+  - component: {fileID: 7012842162309404543}
   m_Layer: 5
   m_Name: Level
   m_TagString: Untagged
@@ -9920,6 +9945,7 @@ GameObject:
   - component: {fileID: 7400869712325302997}
   - component: {fileID: 7774044163395647779}
   - component: {fileID: 1459697338736004305}
+  - component: {fileID: 7017762347701267441}
   m_Layer: 5
   m_Name: PlayerLevel
   m_TagString: Untagged
@@ -10581,6 +10607,7 @@ GameObject:
   - component: {fileID: 8302314493874392179}
   - component: {fileID: 7973042837765699268}
   - component: {fileID: 395761888692721119}
+  - component: {fileID: 7047993664228241134}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -10793,6 +10820,7 @@ GameObject:
   - component: {fileID: 451886339898124612}
   - component: {fileID: 2818634755660872458}
   - component: {fileID: 5707722993949493241}
+  - component: {fileID: 7044245615535379980}
   m_Layer: 5
   m_Name: Text_Title
   m_TagString: Untagged
@@ -10930,6 +10958,7 @@ GameObject:
   - component: {fileID: 270838568702966675}
   - component: {fileID: 6880473080372938820}
   - component: {fileID: 6964223036851639056}
+  - component: {fileID: 7034361615078063767}
   m_Layer: 5
   m_Name: Level
   m_TagString: Untagged
@@ -11067,6 +11096,7 @@ GameObject:
   - component: {fileID: 1276462642149540326}
   - component: {fileID: 7692270750866683684}
   - component: {fileID: 3700053919669363347}
+  - component: {fileID: 7011030502159442500}
   m_Layer: 5
   m_Name: Name
   m_TagString: Untagged
@@ -11310,6 +11340,7 @@ GameObject:
   - component: {fileID: 1411954614186768764}
   - component: {fileID: 1616307413187165932}
   - component: {fileID: 808933962630769061}
+  - component: {fileID: 7049533188175428174}
   m_Layer: 5
   m_Name: Effects
   m_TagString: Untagged
@@ -11832,6 +11863,7 @@ GameObject:
   - component: {fileID: 4449960587030619372}
   - component: {fileID: 3942871674316915350}
   - component: {fileID: 8077012562889383755}
+  - component: {fileID: 7043643707410773545}
   m_Layer: 5
   m_Name: Status
   m_TagString: Untagged
@@ -12642,6 +12674,7 @@ GameObject:
   - component: {fileID: 46998827300501128}
   - component: {fileID: 2091582579363556696}
   - component: {fileID: 145458095185992931}
+  - component: {fileID: 7007727876101780210}
   m_Layer: 5
   m_Name: Level
   m_TagString: Untagged
@@ -12935,6 +12968,7 @@ GameObject:
   - component: {fileID: 1505563156586503246}
   - component: {fileID: 1761529163974830591}
   - component: {fileID: 2508161027400146001}
+  - component: {fileID: 7022891229132555009}
   m_Layer: 5
   m_Name: Name
   m_TagString: Untagged
@@ -13236,6 +13270,7 @@ GameObject:
   - component: {fileID: 7016819534907970192}
   - component: {fileID: 6605906382008424764}
   - component: {fileID: 3467528376195613870}
+  - component: {fileID: 7053009793913498271}
   m_Layer: 5
   m_Name: Text_Name
   m_TagString: Untagged
@@ -13448,6 +13483,7 @@ GameObject:
   - component: {fileID: 3381818673982883368}
   - component: {fileID: 1986799034671063032}
   - component: {fileID: 6236451483448178282}
+  - component: {fileID: 7004440847445340084}
   m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
@@ -14393,6 +14429,7 @@ GameObject:
   - component: {fileID: 2570270588325815592}
   - component: {fileID: 5437739948937399264}
   - component: {fileID: 3275566667521717284}
+  - component: {fileID: 7057584682912262151}
   m_Layer: 5
   m_Name: Name
   m_TagString: Untagged
@@ -14605,6 +14642,7 @@ GameObject:
   - component: {fileID: 8391243385825616302}
   - component: {fileID: 2987098171194953771}
   - component: {fileID: 3614944350839254337}
+  - component: {fileID: 7038731629012061955}
   m_Layer: 5
   m_Name: Level
   m_TagString: Untagged
@@ -14836,3 +14874,649 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &7030920261930458787
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 15982048870323995}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39444200e7924c51ae2539b98af8a4ab, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UiTextStyle
+  role: 6
+  pointSize: 0
+  minimumSizeRatio: 0
+  overrideColor: 0
+  textColor: {r: 0.047, g: 0.141, b: 0.22, a: 1}
+--- !u!114 &7063377163662719886
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 42329115330156168}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39444200e7924c51ae2539b98af8a4ab, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UiTextStyle
+  role: 5
+  pointSize: 0
+  minimumSizeRatio: 0
+  overrideColor: 0
+  textColor: {r: 0.047, g: 0.141, b: 0.22, a: 1}
+--- !u!114 &7014089368005146646
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 173649730389627720}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39444200e7924c51ae2539b98af8a4ab, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UiTextStyle
+  role: 2
+  pointSize: 0
+  minimumSizeRatio: 0
+  overrideColor: 0
+  textColor: {r: 0.047, g: 0.141, b: 0.22, a: 1}
+--- !u!114 &7017460726584263299
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 409203021297985891}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39444200e7924c51ae2539b98af8a4ab, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UiTextStyle
+  role: 5
+  pointSize: 0
+  minimumSizeRatio: 0
+  overrideColor: 0
+  textColor: {r: 0.047, g: 0.141, b: 0.22, a: 1}
+--- !u!114 &7056130758525377688
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 914480801344544792}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39444200e7924c51ae2539b98af8a4ab, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UiTextStyle
+  role: 2
+  pointSize: 0
+  minimumSizeRatio: 0
+  overrideColor: 0
+  textColor: {r: 0.047, g: 0.141, b: 0.22, a: 1}
+--- !u!114 &7024420893055378740
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 935839884850485877}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39444200e7924c51ae2539b98af8a4ab, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UiTextStyle
+  role: 5
+  pointSize: 0
+  minimumSizeRatio: 0
+  overrideColor: 0
+  textColor: {r: 0.047, g: 0.141, b: 0.22, a: 1}
+--- !u!114 &7020818147437010214
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 985931507556829933}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39444200e7924c51ae2539b98af8a4ab, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UiTextStyle
+  role: 5
+  pointSize: 0
+  minimumSizeRatio: 0
+  overrideColor: 0
+  textColor: {r: 0.047, g: 0.141, b: 0.22, a: 1}
+--- !u!114 &7052070159639227730
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1448535507718012785}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39444200e7924c51ae2539b98af8a4ab, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UiTextStyle
+  role: 5
+  pointSize: 0
+  minimumSizeRatio: 0
+  overrideColor: 0
+  textColor: {r: 0.047, g: 0.141, b: 0.22, a: 1}
+--- !u!114 &7038179479150313025
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2065917323805862638}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39444200e7924c51ae2539b98af8a4ab, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UiTextStyle
+  role: 6
+  pointSize: 0
+  minimumSizeRatio: 0
+  overrideColor: 0
+  textColor: {r: 0.047, g: 0.141, b: 0.22, a: 1}
+--- !u!114 &7036867108316658810
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2199559912317983250}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39444200e7924c51ae2539b98af8a4ab, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UiTextStyle
+  role: 5
+  pointSize: 0
+  minimumSizeRatio: 0
+  overrideColor: 0
+  textColor: {r: 0.047, g: 0.141, b: 0.22, a: 1}
+--- !u!114 &7062610196417041334
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2515710692807581327}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39444200e7924c51ae2539b98af8a4ab, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UiTextStyle
+  role: 5
+  pointSize: 0
+  minimumSizeRatio: 0
+  overrideColor: 0
+  textColor: {r: 0.047, g: 0.141, b: 0.22, a: 1}
+--- !u!114 &7002575752080894076
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2600276321136320870}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39444200e7924c51ae2539b98af8a4ab, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UiTextStyle
+  role: 5
+  pointSize: 0
+  minimumSizeRatio: 0
+  overrideColor: 0
+  textColor: {r: 0.047, g: 0.141, b: 0.22, a: 1}
+--- !u!114 &7041919522239702995
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2832459270181529835}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39444200e7924c51ae2539b98af8a4ab, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UiTextStyle
+  role: 5
+  pointSize: 0
+  minimumSizeRatio: 0
+  overrideColor: 0
+  textColor: {r: 0.047, g: 0.141, b: 0.22, a: 1}
+--- !u!114 &7055858276824165382
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3361924959268952244}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39444200e7924c51ae2539b98af8a4ab, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UiTextStyle
+  role: 4
+  pointSize: 0
+  minimumSizeRatio: 0
+  overrideColor: 0
+  textColor: {r: 0.047, g: 0.141, b: 0.22, a: 1}
+--- !u!114 &7060127139434113453
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3885055131202299051}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39444200e7924c51ae2539b98af8a4ab, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UiTextStyle
+  role: 5
+  pointSize: 0
+  minimumSizeRatio: 0
+  overrideColor: 0
+  textColor: {r: 0.047, g: 0.141, b: 0.22, a: 1}
+--- !u!114 &7031669029508913957
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4028158146880219946}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39444200e7924c51ae2539b98af8a4ab, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UiTextStyle
+  role: 5
+  pointSize: 0
+  minimumSizeRatio: 0
+  overrideColor: 0
+  textColor: {r: 0.047, g: 0.141, b: 0.22, a: 1}
+--- !u!114 &7035336350694413979
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4193679572589335025}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39444200e7924c51ae2539b98af8a4ab, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UiTextStyle
+  role: 6
+  pointSize: 0
+  minimumSizeRatio: 0
+  overrideColor: 0
+  textColor: {r: 0.047, g: 0.141, b: 0.22, a: 1}
+--- !u!114 &7061476990039761148
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4447330407122856564}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39444200e7924c51ae2539b98af8a4ab, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UiTextStyle
+  role: 3
+  pointSize: 0
+  minimumSizeRatio: 0.85
+  overrideColor: 0
+  textColor: {r: 0.047, g: 0.141, b: 0.22, a: 1}
+--- !u!114 &7048886820256968366
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5047991875335945208}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39444200e7924c51ae2539b98af8a4ab, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UiTextStyle
+  role: 5
+  pointSize: 0
+  minimumSizeRatio: 0
+  overrideColor: 0
+  textColor: {r: 0.047, g: 0.141, b: 0.22, a: 1}
+--- !u!114 &7020185644958940276
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5058570382275077509}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39444200e7924c51ae2539b98af8a4ab, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UiTextStyle
+  role: 5
+  pointSize: 0
+  minimumSizeRatio: 0
+  overrideColor: 0
+  textColor: {r: 0.047, g: 0.141, b: 0.22, a: 1}
+--- !u!114 &7017461188616040848
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5151072775839835545}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39444200e7924c51ae2539b98af8a4ab, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UiTextStyle
+  role: 5
+  pointSize: 0
+  minimumSizeRatio: 0
+  overrideColor: 0
+  textColor: {r: 0.047, g: 0.141, b: 0.22, a: 1}
+--- !u!114 &7047732362516209229
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5474390594294479011}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39444200e7924c51ae2539b98af8a4ab, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UiTextStyle
+  role: 5
+  pointSize: 0
+  minimumSizeRatio: 0
+  overrideColor: 0
+  textColor: {r: 0.047, g: 0.141, b: 0.22, a: 1}
+--- !u!114 &7015829809198885073
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5495657114791087471}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39444200e7924c51ae2539b98af8a4ab, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UiTextStyle
+  role: 5
+  pointSize: 0
+  minimumSizeRatio: 0
+  overrideColor: 0
+  textColor: {r: 0.047, g: 0.141, b: 0.22, a: 1}
+--- !u!114 &7047473592714688870
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5847716172768944635}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39444200e7924c51ae2539b98af8a4ab, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UiTextStyle
+  role: 2
+  pointSize: 0
+  minimumSizeRatio: 0
+  overrideColor: 0
+  textColor: {r: 0.047, g: 0.141, b: 0.22, a: 1}
+--- !u!114 &7012842162309404543
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6092710483244532522}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39444200e7924c51ae2539b98af8a4ab, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UiTextStyle
+  role: 6
+  pointSize: 0
+  minimumSizeRatio: 0
+  overrideColor: 0
+  textColor: {r: 0.047, g: 0.141, b: 0.22, a: 1}
+--- !u!114 &7017762347701267441
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6147641346564003989}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39444200e7924c51ae2539b98af8a4ab, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UiTextStyle
+  role: 5
+  pointSize: 0
+  minimumSizeRatio: 0
+  overrideColor: 0
+  textColor: {r: 0.047, g: 0.141, b: 0.22, a: 1}
+--- !u!114 &7047993664228241134
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6596413607198309507}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39444200e7924c51ae2539b98af8a4ab, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UiTextStyle
+  role: 5
+  pointSize: 0
+  minimumSizeRatio: 0
+  overrideColor: 0
+  textColor: {r: 0.047, g: 0.141, b: 0.22, a: 1}
+--- !u!114 &7044245615535379980
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6747325056362393311}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39444200e7924c51ae2539b98af8a4ab, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UiTextStyle
+  role: 1
+  pointSize: 0
+  minimumSizeRatio: 0
+  overrideColor: 0
+  textColor: {r: 0.047, g: 0.141, b: 0.22, a: 1}
+--- !u!114 &7034361615078063767
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6829926475314939771}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39444200e7924c51ae2539b98af8a4ab, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UiTextStyle
+  role: 6
+  pointSize: 0
+  minimumSizeRatio: 0
+  overrideColor: 0
+  textColor: {r: 0.047, g: 0.141, b: 0.22, a: 1}
+--- !u!114 &7011030502159442500
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6860369477199817569}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39444200e7924c51ae2539b98af8a4ab, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UiTextStyle
+  role: 5
+  pointSize: 0
+  minimumSizeRatio: 0
+  overrideColor: 0
+  textColor: {r: 0.047, g: 0.141, b: 0.22, a: 1}
+--- !u!114 &7049533188175428174
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7007522320075996965}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39444200e7924c51ae2539b98af8a4ab, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UiTextStyle
+  role: 3
+  pointSize: 0
+  minimumSizeRatio: 0.85
+  overrideColor: 0
+  textColor: {r: 0.047, g: 0.141, b: 0.22, a: 1}
+--- !u!114 &7043643707410773545
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7428266357811784819}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39444200e7924c51ae2539b98af8a4ab, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UiTextStyle
+  role: 3
+  pointSize: 0
+  minimumSizeRatio: 0.85
+  overrideColor: 0
+  textColor: {r: 0.047, g: 0.141, b: 0.22, a: 1}
+--- !u!114 &7007727876101780210
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7879273774590975785}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39444200e7924c51ae2539b98af8a4ab, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UiTextStyle
+  role: 6
+  pointSize: 0
+  minimumSizeRatio: 0
+  overrideColor: 0
+  textColor: {r: 0.047, g: 0.141, b: 0.22, a: 1}
+--- !u!114 &7022891229132555009
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8179887138361249808}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39444200e7924c51ae2539b98af8a4ab, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UiTextStyle
+  role: 5
+  pointSize: 0
+  minimumSizeRatio: 0
+  overrideColor: 0
+  textColor: {r: 0.047, g: 0.141, b: 0.22, a: 1}
+--- !u!114 &7053009793913498271
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8269671843842441164}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39444200e7924c51ae2539b98af8a4ab, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UiTextStyle
+  role: 2
+  pointSize: 0
+  minimumSizeRatio: 0
+  overrideColor: 0
+  textColor: {r: 0.047, g: 0.141, b: 0.22, a: 1}
+--- !u!114 &7004440847445340084
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8300036720604389343}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39444200e7924c51ae2539b98af8a4ab, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UiTextStyle
+  role: 6
+  pointSize: 0
+  minimumSizeRatio: 0
+  overrideColor: 0
+  textColor: {r: 0.047, g: 0.141, b: 0.22, a: 1}
+--- !u!114 &7057584682912262151
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8842826572291554542}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39444200e7924c51ae2539b98af8a4ab, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UiTextStyle
+  role: 5
+  pointSize: 0
+  minimumSizeRatio: 0
+  overrideColor: 0
+  textColor: {r: 0.047, g: 0.141, b: 0.22, a: 1}
+--- !u!114 &7038731629012061955
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9018726188719336885}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39444200e7924c51ae2539b98af8a4ab, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UiTextStyle
+  role: 6
+  pointSize: 0
+  minimumSizeRatio: 0
+  overrideColor: 0
+  textColor: {r: 0.047, g: 0.141, b: 0.22, a: 1}

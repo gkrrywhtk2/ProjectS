@@ -171,6 +171,18 @@ MonoBehaviour:
     m_Key: box_skin.4005.name
     m_Metadata:
       m_Items: []
+  - m_Id: 66000000000025
+    m_Key: toast.player_level_locked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000026
+    m_Key: toast.not_enough_energy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000027
+    m_Key: toast.not_enough_dungeon_key
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

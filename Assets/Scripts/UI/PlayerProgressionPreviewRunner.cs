@@ -68,12 +68,12 @@ public sealed class PlayerProgressionPreviewRunner : MonoBehaviour
                 "Assets/Scripts/Stage/StageProfile/Stage1/StageSpawnProfile_Stage1_Lv1.asset");
             // This public confirmed-display path never grants rewards or sends a battle command.
             result.ShowServerConfirmedClearResult(profile, 100, 100);
-            typeof(ResultManager).GetMethod("ShowPlayerExpSummary", BindingFlags.Instance | BindingFlags.NonPublic)?.Invoke(result,
+            typeof(ResultManager).GetMethod("AddConfirmedRewards", BindingFlags.Instance | BindingFlags.NonPublic)?.Invoke(result,
                 new object[] { new PlayerProgressionReceipt { beforeLevel = 1, afterLevel = 2, afterExp = 50,
-                    earnedExp = 150, appliedExp = 150, basicExp = 100, firstClearExp = 50 } });
-            PlayerProgressionVisuals visuals = Resources.Load<PlayerProgressionVisuals>(PlayerProgressionVisuals.ResourcePath);
-            foreach (TMP_Text label in result.GetComponentsInChildren<TMP_Text>(true))
-                if (visuals != null && visuals.koreanFont != null) label.font = visuals.koreanFont;
+                    earnedExp = 150, appliedExp = 150, basicExp = 100, firstClearExp = 50 }, profile });
+            typeof(ResultManager).GetMethod("PrepareRewardFrames", BindingFlags.Instance | BindingFlags.NonPublic)?.Invoke(result, null);
+            foreach (UiTextStyle textStyle in result.GetComponentsInChildren<UiTextStyle>(true))
+                textStyle.Apply();
             result.ShowRewardFrames();
             yield return new WaitForSecondsRealtime(2);
             ScreenCapture.CaptureScreenshot(Path.Combine(output, "PlayerBattleResultExp.png"));

@@ -19,9 +19,9 @@ FIELDS = {
     "heroes": ("selectedHeroId", "heroes"), "skills": ("skills",), "stages": ("stages",),
     "box": ("level", "selectedSkinId", "skins"),
 }
-# Kept in parity with the versioned player-level-v1 game contract. This module
+# Kept in parity with the versioned player-level-v2 game contract. This module
 # has no Lambda-layer import so existing admin stacks can load read projections.
-CONTENT_LEVELS = {"main_stage": 1, "daily_gold": 3, "daily_gem": 5, "season_boss": 10}
+CONTENT_LEVELS = {"main_stage": 1, "daily_gold": 2, "daily_gem": 2, "season_boss": 5}
 SKILL_LEVELS = {0: 1, 1: 1, 3: 1, 4: 1, 5: 1, 6: 1, 9: 3, 7: 5, 8: 7, 10: 10}
 MAX_VALUE_BYTES = 100 * 1024
 MAX_ITEM_BYTES = 350 * 1024  # Headroom below DynamoDB's attribute-size 400 KiB limit.
@@ -379,7 +379,7 @@ class PlayerMutationService:
         level, exp = _normalize_level(profile.get("level", 1), profile.get("exp", 0))
         owned = {int(skill["skillId"]) for skill in effective["skill-state"].get("skills", []) if skill.get("isOwned")}
         row = copy.deepcopy(old) if old else {"pk": "player#" + player_id, "sk": "player-progression",
-            "policyVersion": "player-level-v1", "maxLevel": 30, "level": level, "exp": exp,
+            "policyVersion": "player-level-v2", "maxLevel": 30, "level": level, "exp": exp,
             "unlockedContentIds": sorted(set(profile.get("unlockedContentIds", [])) |
                 {key for key, required in CONTENT_LEVELS.items() if level >= required}),
             "unlockedSkillIds": sorted(owned | {key for key, required in SKILL_LEVELS.items() if level >= required}), "firstClearIds": [],
@@ -409,6 +409,7 @@ class PlayerMutationService:
                     ConsistentRead=True, Limit=1).get("Items"):
                 content.add("season_boss")
         row["unlockedContentIds"] = sorted(content)
+        row["policyVersion"] = "player-level-v2"
         row["firstClearIds"] = sorted(set(row.get("firstClearIds", [])) | cleared)
         row["version"] = int((old or {}).get("version", 0)) + 1
         row["updatedAt"] = now

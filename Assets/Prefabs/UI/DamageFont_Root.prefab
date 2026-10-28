@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 3030998807822115876}
   - component: {fileID: 3687909853859453687}
   - component: {fileID: 5925803741072268694}
+  - component: {fileID: 7064230741100829463}
   m_Layer: 0
   m_Name: DamageFont
   m_TagString: Untagged
@@ -265,3 +266,20 @@ Transform:
   - {fileID: 674253543187388743}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7064230741100829463
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2895207963575548887}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39444200e7924c51ae2539b98af8a4ab, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UiTextStyle
+  role: 6
+  pointSize: 0
+  minimumSizeRatio: 0
+  overrideColor: 0
+  textColor: {r: 0.047, g: 0.141, b: 0.22, a: 1}

@@ -12,9 +12,9 @@ from datetime import datetime, timedelta, timezone
 from project_s_boss.domain import BossError, digest
 from project_s_boss.storage import action, cancelled, get, put, query
 
-POLICY_VERSION = "player-level-v1"
+POLICY_VERSION = "player-level-v2"
 MAX_LEVEL = 30
-CONTENT_LEVELS = {"main_stage": 1, "daily_gold": 3, "daily_gem": 5, "season_boss": 10}
+CONTENT_LEVELS = {"main_stage": 1, "daily_gold": 2, "daily_gem": 2, "season_boss": 5}
 SKILL_LEVELS = {0: 1, 1: 1, 3: 1, 4: 1, 5: 1, 6: 1, 9: 3, 7: 5, 8: 7, 10: 10}
 KST = timezone(timedelta(hours=9))
 REQUEST_FIELDS = {"action", "requestId", "runId", "contentId", "stageNumber", "stageLevel",
@@ -133,7 +133,7 @@ class ProgressionGame:
     def ensure(self, player_id):
         current = self.read(player_id, "player-progression")
         if current:
-            return current
+            return self.refresh_content_rights(player_id, current)
         for _ in range(3):
             now = int(self.clock())
             state = self.read(player_id, "state")
@@ -168,7 +168,34 @@ class ProgressionGame:
                     raise
                 current = self.read(player_id, "player-progression")
                 if current:
-                    return current
+                    return self.refresh_content_rights(player_id, current)
+        raise ProgressionError("PROGRESSION_CONFLICT", 503)
+
+    def refresh_content_rights(self, player_id, current):
+        """Apply earlier content thresholds to existing accounts without replaying rewards."""
+        for _ in range(3):
+            eligible, _ = level_rights(int(current["level"]))
+            contents = sorted(set(current.get("unlockedContentIds", [])) | set(eligible))
+            if (contents == sorted(current.get("unlockedContentIds", []))
+                    and current.get("policyVersion") == POLICY_VERSION):
+                return current
+            state = self.read(player_id, "state")
+            if not state:
+                raise ProgressionError("PLAYER_STATE_INCOMPLETE")
+            now = int(self.clock())
+            updated = copy.deepcopy(current)
+            updated.update(unlockedContentIds=contents, policyVersion=POLICY_VERSION,
+                           version=int(current["version"]) + 1, updatedAt=now)
+            try:
+                # Keep granted legacy rights, EXP, skills, active runs and receipts.
+                self.commit([(current, updated), (state, self.state_projection(state, updated, now))])
+                return updated
+            except Exception as error:
+                if not cancelled(error):
+                    raise
+                current = self.read(player_id, "player-progression")
+                if not current:
+                    raise ProgressionError("PROGRESSION_CONFLICT", 503)
         raise ProgressionError("PROGRESSION_CONFLICT", 503)
 
     @staticmethod
@@ -305,7 +332,7 @@ class ProgressionGame:
         self.commit([(run, updated)])
         return self.response(player_id, run=self.public_run(updated), replayed=False)
 
-    def validate_result(self, run, payload, now):
+    def validate_result(self, run, payload):
         reason = payload.get("finishReason")
         if reason not in ("Clear", "Defeat", "GiveUp"):
             raise ProgressionError("BATTLE_RESULT_INVALID", 422)
@@ -313,15 +340,10 @@ class ProgressionGame:
         waves = integer(payload.get("completedWaves", 0), 0, run["totalWaves"])
         health = integer(payload.get("healthPermille", 0), 0, 1000)
         hits = integer(payload.get("validDamageEvents", 0))
-        # The shipped combat clock supports 1x / 1.5x / 2x game speed.
-        if elapsed > max(0, now - run["startedAt"]) * 2 + 2:
-            raise ProgressionError("BATTLE_RUN_TOO_SHORT")
-        if reason == "Clear" and elapsed < run["durationSeconds"]:
-            raise ProgressionError("BATTLE_RUN_TOO_SHORT")
+        # Combat duration and speed are client-owned. Keep bounded telemetry
+        # for reward calculation, but never use time to reject a battle result.
         if reason == "Clear" and health == 0:
             raise ProgressionError("BATTLE_RESULT_INVALID", 422)
-        if run["totalWaves"] and waves > elapsed // (run["durationSeconds"] // run["totalWaves"]):
-            raise ProgressionError("BATTLE_WAVES_INVALID")
         if reason == "Clear" and run["totalWaves"] and waves != run["totalWaves"]:
             raise ProgressionError("BATTLE_WAVES_INVALID")
         return reason, elapsed, waves, health, hits
@@ -333,7 +355,7 @@ class ProgressionGame:
         now = int(self.clock())
         if run["status"] != "RUNNING" or (run["deadlineAt"] <= now and payload.get("finishReason") != "GiveUp"):
             raise ProgressionError("BATTLE_RUN_NOT_ACTIVE")
-        reason, elapsed, waves, health, hits = self.validate_result(run, payload, now)
+        reason, elapsed, waves, health, hits = self.validate_result(run, payload)
         progression = self.ensure(player_id)
         state = self.read(player_id, "state")
         skills = self.read(player_id, "skill-state")

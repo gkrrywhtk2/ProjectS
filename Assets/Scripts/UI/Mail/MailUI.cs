@@ -209,6 +209,7 @@ public class MailUI : MonoBehaviour
             statusText = Instantiate(mailList.itemName, mailListRoot);
             statusText.gameObject.name = "Mailbox_Status";
             statusText.richText = false;
+            UiTextStyle.SetRole(statusText, UiTextRole.Body);
             statusText.alignment = TextAlignmentOptions.Center;
             LayoutElement layout = statusText.gameObject.AddComponent<LayoutElement>();
             layout.preferredHeight = 120;

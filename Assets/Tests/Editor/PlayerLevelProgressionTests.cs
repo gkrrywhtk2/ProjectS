@@ -48,13 +48,21 @@ public sealed class PlayerLevelProgressionTests
     [Test]
     public void ContentBoundaryAndGrandfatheredRightsAreIndependentOfNotifications()
     {
-        Assert.That(PlayerContentAccess.IsUnlocked(PlayerContentAccess.DailyGem, 4), Is.False);
-        Assert.That(PlayerContentAccess.IsUnlocked(PlayerContentAccess.DailyGem, 5), Is.True);
+        Assert.That(PlayerContentAccess.IsUnlocked(PlayerContentAccess.DailyGold, 1), Is.False);
+        Assert.That(PlayerContentAccess.IsUnlocked(PlayerContentAccess.DailyGem, 1), Is.False);
+        Assert.That(PlayerContentAccess.IsUnlocked(PlayerContentAccess.DailyGold, 2), Is.True);
+        Assert.That(PlayerContentAccess.IsUnlocked(PlayerContentAccess.DailyGem, 2), Is.True);
+        Assert.That(PlayerContentAccess.IsUnlocked(PlayerContentAccess.SeasonBoss, 4), Is.False);
+        Assert.That(PlayerContentAccess.IsUnlocked(PlayerContentAccess.SeasonBoss, 5), Is.True);
         Assert.That(PlayerContentAccess.IsUnlocked(PlayerContentAccess.DailyGem, 1,
             new[] { PlayerContentAccess.DailyGem }), Is.True);
         Assert.That(PlayerContentAccess.IsUnlocked("unknown", int.MaxValue, new[] { "unknown" }), Is.False);
-        Assert.That(PlayerContentAccess.GetNewlyUnlockedContentIds(2, 10),
+        Assert.That(PlayerContentAccess.GetNewlyUnlockedContentIds(1, 5),
             Is.EqualTo(new[] { PlayerContentAccess.DailyGold, PlayerContentAccess.DailyGem, PlayerContentAccess.SeasonBoss }));
+        Assert.That(PlayerContentAccess.GetNewlyUnlockedContentIds(1, 2),
+            Is.EqualTo(new[] { PlayerContentAccess.DailyGold, PlayerContentAccess.DailyGem }));
+        Assert.That(PlayerContentAccess.GetNewlyUnlockedContentIds(4, 5),
+            Is.EqualTo(new[] { PlayerContentAccess.SeasonBoss }));
     }
 
     [Test]

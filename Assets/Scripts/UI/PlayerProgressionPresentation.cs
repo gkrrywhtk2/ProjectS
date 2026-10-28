@@ -223,7 +223,8 @@ public sealed class PlayerProgressionPresentation : MonoBehaviour
 
     public static string[] OrderedContentIds(IEnumerable<string> ids) => (ids ?? Array.Empty<string>())
         .Where(id => id == PlayerContentAccess.DailyGold || id == PlayerContentAccess.DailyGem || id == PlayerContentAccess.SeasonBoss)
-        .Distinct().OrderBy(PlayerContentAccess.GetRequiredLevel).ThenBy(id => id, StringComparer.Ordinal).ToArray();
+        .Distinct().OrderBy(PlayerContentAccess.GetRequiredLevel)
+        .ThenBy(id => id == PlayerContentAccess.DailyGold ? 0 : 1).ToArray();
 
     void ShowUnlocks()
     {
@@ -260,7 +261,7 @@ public sealed class PlayerProgressionPresentation : MonoBehaviour
             Image artwork = Image(card.transform, "Artwork", Artwork(id), Color.white);
             artwork.preserveAspect = true;
             SetRect(artwork.rectTransform, 0, 0.5f, 115, 0, 180, 190);
-            TMP_Text cardTitle = PlayerContentGate.Text(card.transform, "Name", PlayerContentGate.Name(id), 35, TextAlignmentOptions.MidlineLeft);
+            TMP_Text cardTitle = PlayerContentGate.Text(card.transform, "Name", PlayerContentGate.Name(id), 35, TextAlignmentOptions.MidlineLeft, UiTextRole.SectionTitle);
             SetRect(cardTitle.rectTransform, 0, 1, 235, -18, 600, 52); cardTitle.rectTransform.pivot = new Vector2(0, 1);
             TMP_Text description = PlayerContentGate.Text(card.transform, "Description", Description(id), 28, TextAlignmentOptions.TopLeft);
             SetRect(description.rectTransform, 0, 1, 235, -78, 600, 78); description.rectTransform.pivot = new Vector2(0, 1);
@@ -360,7 +361,7 @@ public sealed class PlayerProgressionPresentation : MonoBehaviour
             foreach (string name in new[] { "ItemFrame01_Divided", "Title_Line01", "Text_TapToContinue", "Title_Ribbon01", "Text_Info", "LevelMark" })
                 levelArtwork.transform.Find(name)?.gameObject.SetActive(false);
         }
-        title = PlayerContentGate.Text(safeArea, "Title", "", 60, TextAlignmentOptions.Center);
+        title = PlayerContentGate.Text(safeArea, "Title", "", 60, TextAlignmentOptions.Center, UiTextRole.Title);
         SetRect(title.rectTransform, 0.5f, 0.83f, 0, 0, 940, 120);
         subtitle = PlayerContentGate.Text(safeArea, "Subtitle", "", 35, TextAlignmentOptions.Center);
         SetRect(subtitle.rectTransform, 0.5f, 0.76f, 0, 0, 920, 100);
@@ -370,7 +371,7 @@ public sealed class PlayerProgressionPresentation : MonoBehaviour
         if (visuals != null && visuals.levelUpPrefab != null) shield = visuals.levelUpPrefab.transform.Find("LevelMark")?.GetComponent<Image>()?.sprite;
         Image badge = Image(effectBadge, "Shield", shield, new Color(0.3f, 0.7f, 1f));
         badge.preserveAspect = true; PlayerContentGate.Stretch(badge.rectTransform);
-        level = PlayerContentGate.Text(effectBadge, "PlayerLevel", "1", 150, TextAlignmentOptions.Center);
+        level = PlayerContentGate.Text(effectBadge, "PlayerLevel", "1", 150, TextAlignmentOptions.Center, UiTextRole.Numeric);
         PlayerContentGate.Stretch(level.rectTransform, 25, 25, 25, 25);
         effects = gameObject.AddComponent<StageClearEffects>();
         ConfigureEffects();
@@ -380,7 +381,7 @@ public sealed class PlayerProgressionPresentation : MonoBehaviour
         PlayerContentGate.Stretch(expFill.rectTransform, 3, 3, 3, 3);
         expFill.sprite = Sprite.Create(Texture2D.whiteTexture, new Rect(0, 0, 1, 1), Vector2.one * 0.5f);
         expFill.type = UnityEngine.UI.Image.Type.Filled; expFill.fillMethod = UnityEngine.UI.Image.FillMethod.Horizontal;
-        expText = PlayerContentGate.Text(safeArea, "ExpValue", "", 31, TextAlignmentOptions.Center);
+        expText = PlayerContentGate.Text(safeArea, "ExpValue", "", 31, TextAlignmentOptions.Center, UiTextRole.Label);
         SetRect(expText.rectTransform, 0.5f, 0.25f, 0, 0, 920, 120);
         cardRoot = Rect(safeArea, "ContentCards"); SetRect(cardRoot, 0.5f, 0.7f, 0, 0, 900, 735); cardRoot.pivot = new Vector2(0.5f, 1);
         continueButton = Button(safeArea, "Continue", 0.12f, new Color(0.12f, 0.3f, 0.55f), Continue);
@@ -462,7 +463,7 @@ public sealed class PlayerProgressionPresentation : MonoBehaviour
         Image image = Image(parent, name, null, color); image.raycastTarget = true;
         SetRect(image.rectTransform, 0.5f, y, 0, 0, 860, 110);
         Button button = image.gameObject.AddComponent<Button>(); button.targetGraphic = image; button.onClick.AddListener(action);
-        TMP_Text label = PlayerContentGate.Text(image.transform, "Label", "", 33, TextAlignmentOptions.Center); PlayerContentGate.Stretch(label.rectTransform, 15, 15, 10, 10);
+        TMP_Text label = PlayerContentGate.Text(image.transform, "Label", "", 33, TextAlignmentOptions.Center, UiTextRole.Action); PlayerContentGate.Stretch(label.rectTransform, 15, 15, 10, 10);
         return button;
     }
 }

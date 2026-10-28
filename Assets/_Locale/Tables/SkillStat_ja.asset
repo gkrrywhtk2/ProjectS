@@ -134,6 +134,10 @@ MonoBehaviour:
     m_Localized: "\u78BA\u8A8D"
     m_Metadata:
       m_Items: []
+  - m_Id: 71000000000020
+    m_Localized: "レベル{0}で\n解放"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

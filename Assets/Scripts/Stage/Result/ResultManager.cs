@@ -39,6 +39,7 @@ public class ResultManager : MonoBehaviour
     [SerializeField] private string itemFrameShowTrigger = "Play";
     [SerializeField, Min(0f)] private float itemFrameRevealIntervalSeconds = 0.5f;
     [SerializeField] private bool useUnscaledAnimatorTime = true;
+    [SerializeField, Min(0f)] private float minimumResultLoadingSeconds = 0.3f;
 
     readonly List<ItemFrameData> rewardFrames = new();
     readonly List<RewardItemStack> pendingRewards = new();
@@ -53,7 +54,6 @@ public class ResultManager : MonoBehaviour
     GameObject settlementStatus;
     TMP_Text settlementMessage;
     Button settlementRetry;
-    TMP_Text playerExpSummary;
     PlayerProgressionReceipt progressionReceipt;
 
     public IReadOnlyList<RewardItemStack> PendingRewards => pendingRewards;
@@ -356,35 +356,41 @@ public class ResultManager : MonoBehaviour
     async Task<bool> SettleThenPresentAsync(StageSpawnProfile profile, ResultFinishReason finish,
         int elapsed, int waves, int health, int damageEvents, float currentHealth, float maxHealth)
     {
-        ShowSettlementStatus(false, null);
+        HideSettlementStatus();
         try
         {
             PlayerProgressionClient client = PlayerProgressionClient.GetOrCreate();
-            progressionReceipt = await client.SettleAsync(profile, finish, elapsed, waves, health, damageEvents);
-            if (this == null) return false;
-            HideSettlementStatus();
-            AddConfirmedRewards(progressionReceipt, profile);
-            if (finish == ResultFinishReason.Clear && !profile.LocalOnlyResult)
+            using (PlayLoading.BeginBackendRequest())
             {
-                DailyQuest_Root.ReportProgress(DailyQuestObjectiveType.StageClears);
-                ProfileIconUnlockProgressNotifier.Notify(ProfileIconUnlockType.HighestStage);
+                // Run the short minimum display time alongside settlement, including at timeScale 0.
+                Task minimumDisplay = Task.Delay(TimeSpan.FromSeconds(Mathf.Max(0f, minimumResultLoadingSeconds)));
+                progressionReceipt = await client.SettleAsync(profile, finish, elapsed, waves, health, damageEvents);
+                if (this == null) return false;
+                AddConfirmedRewards(progressionReceipt, profile);
+                if (finish == ResultFinishReason.Clear && !profile.LocalOnlyResult)
+                {
+                    DailyQuest_Root.ReportProgress(DailyQuestObjectiveType.StageClears);
+                    ProfileIconUnlockProgressNotifier.Notify(ProfileIconUnlockType.HighestStage);
+                }
+                await minimumDisplay;
             }
-            CanvasGroup navigation = GetComponent<CanvasGroup>();
-            if (navigation == null) navigation = gameObject.AddComponent<CanvasGroup>();
-            navigation.interactable = false;
+
+            await PlayLoading.WaitUntilHiddenAsync();
+            if (this == null) return false;
             PresentPreparedResult();
-            ShowPlayerExpSummary(progressionReceipt);
-            // Preserve the existing result badge/reward entrance before growth.
-            await Task.Delay(1200);
-            if (this == null || gameStateManager != null && gameStateManager.IsReady) return true;
-            try { await client.PresentAndAcknowledgeAsync(progressionReceipt); }
+            // The rewards are committed. Acknowledgement must not cover or delay Victory.
+            try
+            {
+                using (PlayLoading.SuppressBackendRequestOverlay())
+                    await client.AcknowledgeAsync(progressionReceipt);
+            }
             catch (Exception exception) { Debug.LogWarning("[PlayerProgression] Receipt acknowledgement is pending: " + exception.Message); }
             return true;
         }
         catch (Exception exception)
         {
             if (this != null && !hasPresentedResult)
-                ShowSettlementStatus(true, () =>
+                ShowSettlementFailure(() =>
                 {
                     if (isResultSaveInProgress) return;
                     isResultSaveInProgress = true;
@@ -398,33 +404,8 @@ public class ResultManager : MonoBehaviour
             if (this != null)
             {
                 isResultSaveInProgress = false;
-                CanvasGroup navigation = GetComponent<CanvasGroup>();
-                if (navigation != null) navigation.interactable = true;
             }
         }
-    }
-
-    void ShowPlayerExpSummary(PlayerProgressionReceipt receipt)
-    {
-        if (receipt == null) return;
-        if (playerExpSummary == null)
-        {
-            playerExpSummary = PlayerContentGate.Text(transform, "PlayerExpSummary", "", 32, TextAlignmentOptions.Center);
-            RectTransform rect = playerExpSummary.rectTransform;
-            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.25f);
-            rect.anchoredPosition = new Vector2(0, 45);
-            rect.sizeDelta = new Vector2(900, 100);
-        }
-        string name = PlayerContentGate.L("플레이어 경험치", "PLAYER EXP", "プレイヤー経験値");
-        playerExpSummary.text = receipt.beforeLevel >= PlayerLevelRules.MaxLevel ? name + " · MAX"
-            : receipt.firstClearExp > 0
-                ? PlayerContentGate.L($"{name} +{receipt.earnedExp:N0} (기본 {receipt.basicExp:N0} + 최초 {receipt.firstClearExp:N0})",
-                    $"{name} +{receipt.earnedExp:N0} (Base {receipt.basicExp:N0} + First clear {receipt.firstClearExp:N0})",
-                    $"{name} +{receipt.earnedExp:N0} (基本 {receipt.basicExp:N0} + 初回 {receipt.firstClearExp:N0})")
-                : $"{name} +{receipt.earnedExp:N0}";
-        if (receipt.beforeLevel < PlayerLevelRules.MaxLevel && receipt.afterLevel >= PlayerLevelRules.MaxLevel)
-            playerExpSummary.text += " · MAX";
-        playerExpSummary.gameObject.SetActive(true);
     }
 
     void AddConfirmedRewards(PlayerProgressionReceipt receipt, StageSpawnProfile profile)
@@ -447,9 +428,18 @@ public class ResultManager : MonoBehaviour
             if (item != null) AddOrMergeReward(new RewardItemStack(item, granted.count));
             else Debug.LogWarning("[ResultManager] No display asset for confirmed reward " + granted.itemId);
         }
+
+        if (receipt.earnedExp > 0)
+        {
+            RewardItemData playerExp = Resources.Load<RewardItemData>("RewardItem_PlayerExp");
+            if (playerExp != null)
+                AddOrMergeReward(new RewardItemStack(playerExp, receipt.earnedExp));
+            else
+                Debug.LogWarning("[ResultManager] No display asset for confirmed player EXP.");
+        }
     }
 
-    void ShowSettlementStatus(bool failed, Action retry)
+    void ShowSettlementFailure(Action retry)
     {
         if (settlementStatus == null)
         {
@@ -473,15 +463,12 @@ public class ResultManager : MonoBehaviour
             rect.sizeDelta = new Vector2(420, 100);
             button.GetComponent<Image>().color = new Color(0.12f, 0.45f, 0.8f);
             settlementRetry = button.GetComponent<Button>();
-            TMP_Text label = PlayerContentGate.Text(button.transform, "Label", PlayerContentGate.L("다시 확인", "RETRY", "再確認"), 36, TextAlignmentOptions.Center);
+            TMP_Text label = PlayerContentGate.Text(button.transform, "Label", PlayerContentGate.L("다시 확인", "RETRY", "再確認"), 36, TextAlignmentOptions.Center, UiTextRole.Action);
             PlayerContentGate.Stretch(label.rectTransform);
         }
         settlementStatus.SetActive(true);
-        settlementMessage.text = failed
-            ? PlayerContentGate.L("보상을 확인하지 못했습니다.\n연결을 확인하고 다시 시도해 주세요.",
-                "Could not confirm rewards.\nCheck your connection and retry.", "報酬を確認できませんでした。\n接続を確認して再試行してください。")
-            : PlayerContentGate.L("전투 보상을 확인하는 중입니다…", "Confirming battle rewards…", "バトル報酬を確認しています…");
-        settlementRetry.gameObject.SetActive(failed);
+        settlementMessage.text = PlayerContentGate.L("보상을 확인하지 못했습니다.\n연결을 확인하고 다시 시도해 주세요.",
+            "Could not confirm rewards.\nCheck your connection and retry.", "報酬を確認できませんでした。\n接続を確認して再試行してください。");
         settlementRetry.onClick.RemoveAllListeners();
         if (retry != null) settlementRetry.onClick.AddListener(() => retry());
     }
@@ -666,7 +653,6 @@ public class ResultManager : MonoBehaviour
         isResultSaveInProgress = false;
         resultSaveTask = null;
         progressionReceipt = null;
-        if (playerExpSummary != null) playerExpSummary.gameObject.SetActive(false);
         HideSettlementStatus();
     }
 
@@ -695,7 +681,8 @@ public class ResultManager : MonoBehaviour
             frame.Bind(pendingRewards[i]);
             rewardFrames.Add(frame);
         }
-          rewardTextOjbect.gameObject.SetActive(false);
+        if (rewardTextOjbect != null)
+            rewardTextOjbect.SetActive(false);
     }
 
     private void ShowBossScoreIfNeeded()
@@ -752,6 +739,7 @@ public class ResultManager : MonoBehaviour
         label.enableAutoSizing = true;
         label.fontSizeMin = 25f;
         label.fontSizeMax = 55f;
+        UiTextStyle.SetRole(label, UiTextRole.Label, 55f);
         label.alignment = TextAlignmentOptions.Center;
         label.raycastTarget = false;
 

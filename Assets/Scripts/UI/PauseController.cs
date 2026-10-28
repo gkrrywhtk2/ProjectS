@@ -70,6 +70,22 @@ public class PauseController : MonoBehaviour
         SetPauseRootActive(false);
     }
 
+    /// <summary>Button callback that settles the current stage through the normal clear flow.</summary>
+    public void ClearCurrentStageFromButton()
+    {
+        CacheReferences();
+
+        if (gameStateManager == null || !gameStateManager.IsPaused || monsterManager == null)
+        {
+            return;
+        }
+
+        if (monsterManager.TryClearCurrentStageImmediately())
+        {
+            SetPauseRootActive(false);
+        }
+    }
+
     public void ReturnToHomeFromConfirm()
     {
         CacheReferences();

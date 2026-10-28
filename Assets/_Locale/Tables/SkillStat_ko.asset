@@ -134,6 +134,10 @@ MonoBehaviour:
     m_Localized: "\uD655\uC778"
     m_Metadata:
       m_Items: []
+  - m_Id: 71000000000020
+    m_Localized: "레벨 {0}에서\n잠금 해제"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

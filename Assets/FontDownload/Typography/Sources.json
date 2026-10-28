@@ -1,0 +1,65 @@
+[
+  {
+    "file": "NotoSansKR-Medium.otf",
+    "url": "https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Sans/SubsetOTF/KR/NotoSansKR-Medium.otf",
+    "bytes": 4669816,
+    "sha256": "b46988ef13e8bac08f3933af686eaf770972994f9b6d335be0184d60169b5431"
+  },
+  {
+    "file": "NotoSansKR-Bold.otf",
+    "url": "https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Sans/SubsetOTF/KR/NotoSansKR-Bold.otf",
+    "bytes": 4816044,
+    "sha256": "5a6ceb287ed2fc6cfc6213144ebea68cbd94b20fc9eb873d8486493bf02d9bda"
+  },
+  {
+    "file": "NotoSansJP-Medium.otf",
+    "url": "https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Sans/SubsetOTF/JP/NotoSansJP-Medium.otf",
+    "bytes": 4549132,
+    "sha256": "f396a3b57256e4515be9cb41f7aac54766d654890082a9f1b5c2451b5c093d8a"
+  },
+  {
+    "file": "Noto-OFL.txt",
+    "url": "https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Sans/LICENSE",
+    "bytes": 4301,
+    "sha256": "6a73f9541c2de74158c0e7cf6b0a58ef774f5a780bf191f2d7ec9cc53efe2bf2"
+  },
+  {
+    "file": "Sen-Variable.ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/9b59ea9f333c5b8a99fa44e2a698496d6cde5b8e/ofl/sen/Sen%5Bwght%5D.ttf",
+    "bytes": 50824,
+    "sha256": "5a2d5777100be28024b4f28505d678c006bc52e9d9fa78f554a1252b5f254c77"
+  },
+  {
+    "file": "Sen-OFL.txt",
+    "url": "https://raw.githubusercontent.com/google/fonts/9b59ea9f333c5b8a99fa44e2a698496d6cde5b8e/ofl/sen/OFL.txt",
+    "bytes": 4379,
+    "sha256": "1d37e58d4bc1383c5141211bbd5bf123d80aa1d26d5b09dfcbac2bfc2fffb826"
+  },
+  {
+    "file": "Sen-Medium.ttf",
+    "derivedFrom": "Sen-Variable.ttf",
+    "method": "fontTools.varLib.instancer.instantiateVariableFont; wght=500",
+    "weight": 500,
+    "bytes": 34696,
+    "sha256": "65bd4800df972a89b7512c41b574db11c4fd41fac046b36c29654722025041d0",
+    "license": "Sen-OFL.txt"
+  },
+  {
+    "file": "Sen-Bold.ttf",
+    "derivedFrom": "Sen-Variable.ttf",
+    "method": "fontTools.varLib.instancer.instantiateVariableFont; wght=700",
+    "weight": 700,
+    "bytes": 34628,
+    "sha256": "9889e60ff43e96afe5450ef945c700bf87f1bb1e1b2a4822b21a350877a372b2",
+    "license": "Sen-OFL.txt"
+  },
+  {
+    "file": "Sen-ExtraBold.ttf",
+    "derivedFrom": "Sen-Variable.ttf",
+    "method": "fontTools.varLib.instancer.instantiateVariableFont; wght=800",
+    "weight": 800,
+    "bytes": 34556,
+    "sha256": "7b1d04ef65e83ef38a9a1be01f0fbdc54d96001b63a3967214f681970cedf2f9",
+    "license": "Sen-OFL.txt"
+  }
+]

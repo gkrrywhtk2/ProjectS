@@ -1,17 +1,14 @@
-using System;
-using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-/// <summary>Readable lock overlays on existing entry buttons; does not replace their listeners.</summary>
+/// <summary>Uses the authored boss button's lock artwork. Its existing click handler enforces access.</summary>
 public sealed class PlayerContentLockView : MonoBehaviour
 {
     [SerializeField] string contentId;
     UserProfileManager profile;
-    GameObject overlay;
-    TMP_Text requirement;
-    float nextRefresh;
+    GameObject lockIcon;
+    GameObject caption;
 
     public string ContentId => contentId;
     public bool IsLocked => !PlayerContentGate.CanAccess(contentId);
@@ -19,7 +16,7 @@ public sealed class PlayerContentLockView : MonoBehaviour
     public void Initialize(string id)
     {
         contentId = id;
-        EnsureOverlay();
+        CacheVisuals();
         Refresh();
     }
 
@@ -27,40 +24,28 @@ public sealed class PlayerContentLockView : MonoBehaviour
     {
         profile = FindFirstObjectByType<UserProfileManager>(FindObjectsInactive.Include);
         if (profile != null) profile.ProfileChanged += ProfileChanged;
-        if (!string.IsNullOrEmpty(contentId)) { EnsureOverlay(); Refresh(); }
+        if (!string.IsNullOrEmpty(contentId)) { CacheVisuals(); Refresh(); }
     }
 
     void OnDisable() { if (profile != null) profile.ProfileChanged -= ProfileChanged; }
     void ProfileChanged(UserProfileData _) => Refresh();
-    void Update()
-    {
-        if (Time.unscaledTime < nextRefresh) return;
-        nextRefresh = Time.unscaledTime + 0.5f;
-        Refresh();
-    }
-
     public void Refresh()
     {
-        if (overlay == null) return;
-        overlay.SetActive(IsLocked);
-        if (requirement != null) requirement.text = PlayerContentGate.Requirement(contentId);
+        if (string.IsNullOrEmpty(contentId)) return;
+        bool locked = IsLocked;
+        if (lockIcon != null) lockIcon.SetActive(locked);
+        if (caption != null) caption.SetActive(!locked);
     }
 
-    void EnsureOverlay()
+    void CacheVisuals()
     {
-        if (overlay != null || !(transform is RectTransform)) return;
-        overlay = new GameObject("PlayerLevelLock", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
-        overlay.layer = gameObject.layer;
-        overlay.transform.SetParent(transform, false);
-        PlayerContentGate.Stretch((RectTransform)overlay.transform);
-        Image image = overlay.GetComponent<Image>();
-        image.color = new Color(0.035f, 0.055f, 0.12f, 0.88f);
-        Button button = overlay.GetComponent<Button>();
-        button.targetGraphic = image;
-        button.onClick.AddListener(() => PlayerContentGate.ShowLocked(contentId));
-        requirement = PlayerContentGate.Text(overlay.transform, "Requirement", PlayerContentGate.Requirement(contentId), 30f, TextAlignmentOptions.Center);
-        PlayerContentGate.Stretch(requirement.rectTransform, 12, 12, 8, 8);
-        overlay.transform.SetAsLastSibling();
+        if (lockIcon == null) lockIcon = transform.Find("Lock")?.gameObject;
+        if (caption == null) caption = transform.Find("Text")?.gameObject;
+        if (lockIcon != null && lockIcon.TryGetComponent<Image>(out Image image))
+        {
+            image.preserveAspect = true;
+            image.raycastTarget = false;
+        }
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -81,13 +66,12 @@ public sealed class PlayerContentLockView : MonoBehaviour
             for (int index = 0; index < button.onClick.GetPersistentEventCount(); index++)
             {
                 string method = button.onClick.GetPersistentMethodName(index);
-                string id = method == "OpenGoldDungeon" ? PlayerContentAccess.DailyGold
-                    : method == "OpenGemDungeon" || method == "OpenDiamondDungeon" ? PlayerContentAccess.DailyGem
-                    : method == "OpenBossPage" ? PlayerContentAccess.SeasonBoss : null;
-                if (id == null) continue;
+                // Daily dungeon entry buttons stay unchanged; their common
+                // player-level gate is now on the bottom Contents tab.
+                if (method != "OpenBossPage") continue;
                 PlayerContentLockView view = button.GetComponent<PlayerContentLockView>();
                 if (view == null) view = button.gameObject.AddComponent<PlayerContentLockView>();
-                view.Initialize(id);
+                view.Initialize(PlayerContentAccess.SeasonBoss);
                 break;
             }
         }

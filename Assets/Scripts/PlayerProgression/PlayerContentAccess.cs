@@ -7,11 +7,12 @@ public static class PlayerContentAccess
     public const string DailyGold = "daily_gold";
     public const string DailyGem = "daily_gem";
     public const string SeasonBoss = "season_boss";
+    public const int ContentsRequiredLevel = 2;
     static readonly string[] contentIds = { MainStage, DailyGold, DailyGem, SeasonBoss };
 
     public static int GetRequiredLevel(string contentId) => contentId switch
     {
-        MainStage => 1, DailyGold => 3, DailyGem => 5, SeasonBoss => 10,
+        MainStage => 1, DailyGold or DailyGem => ContentsRequiredLevel, SeasonBoss => 5,
         _ => int.MaxValue
     };
 

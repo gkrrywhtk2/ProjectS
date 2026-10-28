@@ -184,7 +184,7 @@ public class SelectLevel_DailyDungeon : MonoBehaviour
         // Connected sessions consume the key once in the server-issued battle run.
         if (BackendSession.State != BackendSessionState.Ready && spendDungeonKeyOnStart && !TrySpendDungeonKey())
         {
-            ToastMessage.Instance?.ShowNotEnoughCurrency();
+            ToastMessage.Instance?.ShowNotEnoughDungeonKey();
             Debug.Log($"[SelectLevel_DailyDungeon] Not enough dungeon key. Required: {GetCurrentDungeonKeyCost()}, Current: {GetCurrentDungeonKeyCount()}", this);
             return;
         }

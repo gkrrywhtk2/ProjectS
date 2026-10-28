@@ -127,10 +127,20 @@ public class GameOverUIController : MonoBehaviour
         textRect.offsetMax = Vector2.zero;
 
         TMP_Text text = textObject.AddComponent<TextMeshProUGUI>();
-        text.text = "GAME OVER\nTouch to return to lobby";
+        text.text = PlayerContentGate.L("게임 종료", "GAME OVER", "ゲームオーバー");
         text.alignment = TextAlignmentOptions.Center;
         text.fontSize = 54f;
         text.color = Color.white;
+        textRect.anchorMin = new Vector2(0f, 0.5f);
+        textRect.anchorMax = new Vector2(1f, 0.7f);
+        UiTextStyle.SetRole(text, UiTextRole.Title);
+
+        TMP_Text description = PlayerContentGate.Text(canvasObject.transform, "Description",
+            PlayerContentGate.L("탭하면 로비로 돌아갑니다", "Touch to return to lobby", "タップしてロビーに戻る"),
+            36f, TextAlignmentOptions.Center);
+        description.rectTransform.anchorMin = new Vector2(0f, 0.3f);
+        description.rectTransform.anchorMax = new Vector2(1f, 0.5f);
+        description.rectTransform.offsetMin = description.rectTransform.offsetMax = Vector2.zero;
 
         gameOverRoot = canvasObject;
     }

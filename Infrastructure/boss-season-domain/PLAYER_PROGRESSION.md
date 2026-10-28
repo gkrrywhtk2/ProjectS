@@ -22,6 +22,14 @@ required fields. Unknown fields are rejected.
 | `cancel` | `runId` | Refund a PREPARING run once; RUNNING runs cannot refund |
 | `acknowledge` | `receiptIds` (1–90 UUIDs) | Mark presentation receipts acknowledged; no reward mutation |
 
+Policy `player-level-v2` opens both daily dungeons at player Lv.2 and the season
+boss at Lv.5; main stages remain available at Lv.1. Existing progression rows
+receive any newly eligible content rights on the next progression read/request.
+This transaction also updates the profile projection, preserves prior rights,
+EXP, skills, active runs and receipts, and does not replay rewards or level-ups.
+The admin API uses the same thresholds. Deploy the updated domain layer and
+admin API with the client; changing Unity alone does not change server entry gates.
+
 Feature IDs are `main_stage`, `daily_gold`, `daily_gem`, `season_boss`. Main
 stageNumber is 1–5; gold and gem use 101 and 102. Stage levels are 1–9. Boss stage
 coordinates are ignored and returned as 0. Finish reasons are case-sensitive
@@ -51,13 +59,17 @@ pieces accumulate without granting ownership. Legacy reward-box claims in dev
 remain monotonic, but cannot create a clear or unlock a locked box. Live
 client snapshot writes remain disabled.
 
-Combat telemetry is **not a server combat simulation**. The server bounds the
-reported game clock against the elapsed server wall clock at the maximum shipped
-2x speed (plus 2 seconds), requires the configured duration for a clear, bounds
-completed waves by their spawn schedule, and requires a nonzero boss damage-event
-report to award the daily EXP bonus. A zero-damage completion still settles and
-shows its result with 0 EXP, preserving the first eligible completion bonus for
-a later run. It cannot prove kills or damage using those client reports alone. Stronger
-anti-cheat must replace that validation before treating telemetry as authoritative.
+Combat duration and speed are client-owned. Settlement does not compare reported
+time with the server wall clock, require a minimum clear duration, or infer how
+many waves can finish from elapsed time. Even a 0-second clear can settle. The
+server still validates telemetry types/ranges (`elapsedSeconds` 0–7200, waves
+0–`totalWaves`, health 0–1000, nonnegative damage events), requires all waves and
+positive health for a clear, and enforces run ownership, lifecycle, expiry and
+idempotent rewards. Reward calculations are unchanged: main-stage defeat EXP
+requires at least 60 reported seconds and one completed wave; the daily boss EXP
+bonus requires a nonzero damage-event report. A zero-damage boss completion still
+settles with 0 EXP and preserves the bonus for a later eligible run. Telemetry
+remains a client report, not authoritative combat simulation. Deploy the updated
+domain layer to apply this settlement policy to the game API.
 
 Tests: `python -m unittest discover -s Infrastructure/tests -p test_player_progression.py`.

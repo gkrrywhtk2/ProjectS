@@ -164,7 +164,8 @@ public sealed class BossCombatPreparationTests
     [Test]
     public void UnderLevelAccountIsRejectedBeforeAuthorizationOrInitialChoices()
     {
-        playerProfile.SetDataStore(new MemoryProfileStore(9));
+        playerProfile.SetDataStore(new MemoryProfileStore(
+            PlayerContentAccess.GetRequiredLevel(PlayerContentAccess.SeasonBoss) - 1));
         playerProfile.EnsureLoaded();
         int authorizationCalls = 0;
         Task<bool> preparation = Begin(token =>

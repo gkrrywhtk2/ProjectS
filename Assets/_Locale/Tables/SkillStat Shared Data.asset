@@ -131,6 +131,10 @@ MonoBehaviour:
     m_Key: skill.confirm
     m_Metadata:
       m_Items: []
+  - m_Id: 71000000000020
+    m_Key: skill.locked.unlock_at_level
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

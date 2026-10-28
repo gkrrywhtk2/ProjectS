@@ -17,6 +17,14 @@ public static class PlayerContentGate
 
     public static bool CanAccess(StageSpawnProfile profile) => profile != null && CanAccess(GetContentId(profile));
 
+    public static bool CanAccessContents()
+    {
+        UserProfileManager profile = UnityEngine.Object.FindFirstObjectByType<UserProfileManager>(FindObjectsInactive.Include);
+        if (profile == null) return false;
+        try { return profile.Level >= PlayerContentAccess.ContentsRequiredLevel; }
+        catch (InvalidOperationException) { return false; }
+    }
+
     public static bool CanAccess(string contentId)
     {
         UserProfileManager profile = UnityEngine.Object.FindFirstObjectByType<UserProfileManager>(FindObjectsInactive.Include);
@@ -43,7 +51,8 @@ public static class PlayerContentGate
         $"Unlocks at Player Lv. {PlayerContentAccess.GetRequiredLevel(contentId)}",
         $"プレイヤー Lv. {PlayerContentAccess.GetRequiredLevel(contentId)} で解放");
 
-    public static void ShowLocked(string contentId) => PlayerProgressionPresentation.ShowRequirement(contentId);
+    public static void ShowLocked(string contentId) =>
+        ToastMessage.Instance?.ShowPlayerLevelLocked(PlayerContentAccess.GetRequiredLevel(contentId));
 
     public static void OpenContent(string contentId)
     {
@@ -60,7 +69,8 @@ public static class PlayerContentGate
         else if (contentId == PlayerContentAccess.DailyGem) dungeon?.OpenGemDungeon();
     }
 
-    internal static TMP_Text Text(Transform parent, string name, string value, float size, TextAlignmentOptions alignment)
+    internal static TMP_Text Text(Transform parent, string name, string value, float size, TextAlignmentOptions alignment,
+        UiTextRole role = UiTextRole.Body)
     {
         GameObject obj = new(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
         obj.transform.SetParent(parent, false);
@@ -82,6 +92,7 @@ public static class PlayerContentGate
         text.color = Color.white;
         text.raycastTarget = false;
         text.richText = false;
+        UiTextStyle.SetRole(text, role);
         UnityEngine.Object.FindFirstObjectByType<LocalizedFontManager>()?.ApplyFonts(obj.transform);
         return text;
     }

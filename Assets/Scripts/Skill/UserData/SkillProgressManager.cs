@@ -56,6 +56,25 @@ public class SkillProgressManager : MonoBehaviour
             if (PlayerContentAccess.IsSkillReleased(id)) SkillUnlockNotifications.MarkNew(id);
     }
 
+    internal void ApplyPlayerLevelUnlocksForTest(int playerLevel)
+    {
+        if (!Application.isPlaying || (!Application.isEditor && !Debug.isDebugBuild))
+            return;
+
+        SkillManager skills = FindFirstObjectByType<SkillManager>(FindObjectsInactive.Include);
+        if (skills == null)
+            return;
+
+        IReadOnlyList<SkillDefinitionSO> definitions = skills.GetSkillDefinitions();
+        UserSkillCollectionData data = EnsureLoaded(definitions);
+        // Preview level-based unlocks in the live cache even in a server-owned session.
+        // Authoritative server snapshots can replace these test changes later.
+        int[] unlocked = progressService.ApplyPlayerLevelUnlocks(definitions, playerLevel);
+        MarkNewlyUnlocked(unlocked);
+        skills.ApplyUserProgressOwnership(data);
+        ApplyUnlockedMilestoneEffects(definitions, skills);
+    }
+
     public bool HasUnsavedChanges => progressService != null && progressService.HasUnsavedChanges;
 
     void Awake()

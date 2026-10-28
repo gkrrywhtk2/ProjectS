@@ -40,6 +40,26 @@ public sealed class StageEntryLoadingPlayModeTests
     }
 
     [Test]
+    public void TipKeepsItsBodyFontAndAutosizingAcrossLanguageRefreshes()
+    {
+        Task<StageEntryLoading> begin = StageEntryLoading.BeginAsync();
+        PumpUntil(() => begin.IsCompleted);
+        StageEntryLoading loading = begin.GetAwaiter().GetResult();
+        var tip = GetPrivate<TMPro.TMP_Text>(loading, "tipText");
+        foreach (string code in new[] { "ko", "en", "ja" })
+        {
+            typeof(StageEntryLoading).GetMethod("RefreshText", BindingFlags.Instance | BindingFlags.NonPublic)
+                .Invoke(loading, new object[] { code });
+            Assert.That(tip.font, Is.SameAs(UiTypographyTheme.Current.GetFont(UiTextRole.Body, code)));
+            Assert.That(tip.enableAutoSizing, Is.True);
+            Assert.That(tip.fontSizeMin, Is.EqualTo(30));
+            Assert.That(tip.fontSizeMax, Is.EqualTo(42));
+            Assert.That(tip.text, Is.Not.Empty);
+        }
+        loading.Cancel();
+    }
+
+    [Test]
     public void CoverAndRevealFinishWhileGameplayTimeIsPausedAndReleaseInput()
     {
         Time.timeScale = 0f;

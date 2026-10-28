@@ -92,11 +92,12 @@ public sealed class PlayerPublicProfileLocalizationTests
     };
 
     [Test]
-    public void OpenProfileUsesStringTablesAndExistingFontMappingAcrossLanguageChanges()
+    public void OpenProfileUsesStringTablesAndSemanticFontsAcrossLanguageChanges()
     {
         view.Render(Data());
         typeof(PlayerPublicProfilePopup).GetMethod("ShowRune", BindingFlags.Instance | BindingFlags.NonPublic)
             .Invoke(view, new object[] { Data().loadout.slots[0] });
+        TMP_FontAsset numericFont = view.runeInfo.runeEffectValue_Text.font;
         foreach (string code in new[] { "en", "ko", "ja", "en" })
         {
             Select(code);
@@ -105,15 +106,14 @@ public sealed class PlayerPublicProfileLocalizationTests
             Assert.That(view.runeSlots[1].label.text, Is.EqualTo(code == "ko" ? "비어 있음" : code == "ja" ? "空き" : "EMPTY"));
             Assert.That(view.effectsText.text, Does.Contain(code == "ko" ? "공격력" : code == "ja" ? "攻撃力" : "Attack"));
             Assert.That(view.heroRarity.text, Is.EqualTo(LocalizationSettings.StringDatabase.GetLocalizedString("Stage", "select.normal")));
-            var expected = Font(code == "ko" ? KoreanFont : code == "ja" ? JapaneseFont : EnglishFont);
             foreach (var label in new[] { view.title, view.nameLabel, view.countryLabel, view.heroName, view.effectsText, view.runeSlots[1].label })
-                Assert.That(label.font, Is.SameAs(expected), label.name + ": " + code);
+                Assert.That(label.font, Is.SameAs(UiTypographyTheme.Current.GetFont(label.GetComponent<UiTextStyle>().Role, code)), label.name + ": " + code);
             Assert.That(view.runeInfo.runeName_Text.text, Is.EqualTo(view.runes.First(rune => rune.RuneId == "100101").RuneName));
             Assert.That(view.runeInfo.runeEffect_Text.text, Is.EqualTo(code == "ko" ? "공격력" : code == "ja" ? "攻撃力" : "Attack"));
             Assert.That(view.runeInfo.runeEffectValue_Text.text, Is.EqualTo("+15"));
-            var runeFont = code == "en" ? Font(RuneInfoEnglishFont) : expected;
-            foreach (var label in new[] { view.runeInfo.runeName_Text, view.runeInfo.runeEffect_Text, view.runeInfo.runeEffectValue_Text })
-                Assert.That(label.font, Is.SameAs(runeFont), "Rune info: " + code);
+            foreach (var label in new[] { view.runeInfo.runeName_Text, view.runeInfo.runeEffect_Text })
+                Assert.That(label.font, Is.SameAs(UiTypographyTheme.Current.GetFont(label.GetComponent<UiTextStyle>().Role, code)), "Rune info: " + code);
+            Assert.That(view.runeInfo.runeEffectValue_Text.font, Is.SameAs(numericFont), "Numeric rune value: " + code);
         }
     }
 

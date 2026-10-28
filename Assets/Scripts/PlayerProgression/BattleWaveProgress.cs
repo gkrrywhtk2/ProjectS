@@ -29,6 +29,18 @@ public static class BattleWaveProgress
     public static void BeginWave(int wave) => currentWave = Math.Max(1, wave);
     public static void CompleteSpawningWave(int wave) => spawnedWaves.Add(wave);
 
+    /// <summary>Explicit stage-skip shortcut; ordinary combat still requires actual wave kills.</summary>
+    public static void CompleteAllWavesForImmediateClear(StageSpawnProfile stageProfile)
+    {
+        // Detach living monsters before despawning so late death/split events
+        // cannot alter the completed-wave report sent by the normal result flow.
+        Reset(stageProfile);
+        if (profile == null || profile.PlayMode != StagePlayMode.WaveSurvival) return;
+        currentWave = profile.TargetWaveCount;
+        for (int wave = 1; wave <= profile.TargetWaveCount; wave++)
+            spawnedWaves.Add(wave);
+    }
+
     public static void RecordSpawn(GameObject instance)
     {
         if (profile == null || profile.LocalOnlyResult || profile.PlayMode != StagePlayMode.WaveSurvival || instance == null)

@@ -37,6 +37,7 @@ public class CurrencyManager : MonoBehaviour
     float lastNotifiedEnergeRecoveryTime = float.MinValue;
     bool hasUnsavedCurrencyChanges;
     bool isLoaded;
+    bool isRefillingEnergy;
     ICurrencyDataStore dataStore;
 
     public event Action<int> GoldChanged;
@@ -408,6 +409,37 @@ public class CurrencyManager : MonoBehaviour
         }
 
         SetEnerge(nowEnerge + amount);
+    }
+
+    public async void RefillEnergyToMax()
+    {
+        if (isRefillingEnergy) return;
+        isRefillingEnergy = true;
+        try
+        {
+            if (PlayerProgressionClient.UsesServerProgression)
+            {
+                // The full-snapshot write used by this test button is supported only in dev.
+                if (ProjectSBackendSettings.LoadFromResources()?.Environment != "dev")
+                    throw new InvalidOperationException("Energy refill requires the development server.");
+                await PlayerProgressionClient.GetOrCreate().EnsureInitializedAsync();
+            }
+
+            await EnsureLoadedAsync();
+            if (this == null) return;
+            SetEnerge(MaxEnerge);
+            RefreshTopbar();
+
+            if (RemoteEconomyCoordinator.IsDeferredSnapshotSaveEnabled)
+                await PlayerDataCoordinator.RequestServerSnapshotSaveAsync(RemotePlayerSnapshotSaveTrigger.ExplicitlyConfigured);
+            else
+                await SaveAsync();
+        }
+        catch (Exception exception)
+        {
+            Debug.LogWarning("[CurrencyManager] Energy refill failed: " + exception.Message, this);
+        }
+        finally { isRefillingEnergy = false; }
     }
 
     public bool TrySpendEnerge(int amount)

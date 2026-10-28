@@ -162,6 +162,14 @@ MonoBehaviour:
     m_Localized: "\u30ED\u30B0\u30A4\u30F3\u5831\u916C"
     m_Metadata:
       m_Items: []
+  - m_Id: 65000000000016
+    m_Localized: "プレイヤー経験値"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000017
+    m_Localized: "バトルで獲得する、プレイヤーレベルを上げるための経験値です。"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

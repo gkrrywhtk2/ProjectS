@@ -137,6 +137,37 @@ public sealed class CoreManagerRuleTests
         Assert.That(wallet.Gold, Is.EqualTo(BoxProgressManager.BaseUpgradeCost));
     }
 
+    [TestCase(0, 30)]
+    [TestCase(8, 30)]
+    [TestCase(30, 30)]
+    [TestCase(10, 45)]
+    public async Task EnergyRefillPersistsTheCurrentMaximumAndClearsRecoveryTime(int energy, int maximum)
+    {
+        GameObject root = new("Energy refill test");
+        createdObjects.Add(root);
+        root.SetActive(false);
+        CurrencyManager wallet = root.AddComponent<CurrencyManager>();
+        InMemoryCurrencyDataStore store = new();
+        await store.SaveAsync(new CurrencyData
+        {
+            nowEnerge = energy, energeRecoveryTimeRemained = 120,
+            gold = 123, gem = 45, dungeonKey = 2
+        });
+        wallet.SetDataStore(store);
+        SetPrivateField(wallet, "maxEnerge", maximum);
+
+        wallet.RefillEnergyToMax();
+
+        Assert.That(wallet.NowEnerge, Is.EqualTo(maximum));
+        Assert.That(wallet.EnergeRecoveryTimeRemained, Is.Zero);
+        CurrencyData saved = await store.LoadAsync();
+        Assert.That(saved.nowEnerge, Is.EqualTo(maximum));
+        Assert.That(saved.energeRecoveryTimeRemained, Is.Zero);
+        Assert.That(saved.gold, Is.EqualTo(123));
+        Assert.That(saved.gem, Is.EqualTo(45));
+        Assert.That(saved.dungeonKey, Is.EqualTo(2));
+    }
+
     [TearDown]
     public void TearDown()
     {

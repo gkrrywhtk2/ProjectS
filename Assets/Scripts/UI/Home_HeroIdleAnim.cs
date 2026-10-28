@@ -72,6 +72,13 @@ public class Home_HeroIdleAnim : MonoBehaviour
                 continue;
             }
 
+            // Toasts use a full-screen layout root but only display a brief
+            // notification strip. Keep the home hero visible behind them.
+            if (sibling.TryGetComponent<ToastMessage>(out _))
+            {
+                continue;
+            }
+
             // Tabs and the top bar are visible with Home_Basic. Full-screen
             // pages and popups above it own the central view instead.
             if (overlayRect.rect.width < minimumWidth

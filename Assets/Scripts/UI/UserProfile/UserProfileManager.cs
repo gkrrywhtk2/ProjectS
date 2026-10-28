@@ -306,6 +306,24 @@ public class UserProfileManager : MonoBehaviour
         NotifyProfileChanged();
     }
 
+    [ContextMenu("Cheats/Add 10 Player EXP")]
+    public void AddExp10ForTest()
+    {
+        if (!Application.isPlaying || (!Application.isEditor && !Debug.isDebugBuild))
+        {
+            Debug.LogWarning("[UserProfileManager] EXP cheat requires Play Mode or a development build.", this);
+            return;
+        }
+
+        AddExp(10);
+
+        SkillProgressManager skillProgress = FindFirstObjectByType<SkillProgressManager>(FindObjectsInactive.Include);
+        skillProgress?.ApplyPlayerLevelUnlocksForTest(Level);
+        FindFirstObjectByType<SkillPage>(FindObjectsInactive.Include)?.Refresh();
+
+        Debug.Log($"[UserProfileManager] Player EXP +10. Level: {Level}, EXP: {Exp}/{RequiredExpForCurrentLevel}", this);
+    }
+
     public void AddExp(int amount)
     {
         if (amount <= 0)

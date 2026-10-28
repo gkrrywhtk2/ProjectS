@@ -721,6 +721,47 @@ public class MonsterManager : MonoBehaviour
         WaveProgressChanged?.Invoke(currentStartedWave, TargetWaveCount, WaveProgress01);
     }
 
+    /// <summary>Skips the remaining combat, preserving the normal clear and server settlement path.</summary>
+    public bool TryClearCurrentStageImmediately()
+    {
+        StageSpawnProfile profile = currentSpawnProfile;
+        if (currentProfileClearHandled || profile == null || !profile.HasClearCondition
+            || gameStateManager == null || (!gameStateManager.IsPlaying && !gameStateManager.IsPaused))
+        {
+            return false;
+        }
+
+        EnsureHeroHealth();
+        if (resultManager == null)
+            resultManager = FindFirstObjectByType<ResultManager>(FindObjectsInactive.Include);
+        if (heroHealth == null || heroHealth.IsDead || heroHealth.CurrentHealth <= 0f || resultManager == null)
+            return false;
+
+        if (PlayerProgressionClient.UsesServerProgression)
+        {
+            RemoteBattleRun run = PlayerProgressionClient.Existing?.ActiveRun;
+            if (run == null || run.status != "RUNNING"
+                || run.contentId != PlayerContentGate.GetContentId(profile)
+                || (profile.LocalOnlyResult
+                    ? run.stageNumber != 0 || run.stageLevel != 0
+                    : run.stageNumber != profile.StageNumber || run.stageLevel != profile.StageLevel))
+            {
+                Debug.LogWarning("[MonsterManager] Immediate clear requires the current stage's running server battle.", this);
+                return false;
+            }
+        }
+
+        StopAutoSpawn();
+        StopBossTimeLimit();
+        currentProfileElapsedSeconds = Mathf.Max(currentProfileElapsedSeconds, profile.TargetDurationSeconds);
+        currentStartedWave = TargetWaveCount;
+        BattleWaveProgress.CompleteAllWavesForImmediateClear(profile);
+        monsterSpawner?.DespawnAllSpawnedMonsters();
+        NotifyWaveProgressChanged();
+        CompleteCurrentProfileClear(profile);
+        return true;
+    }
+
     private void CompleteCurrentProfileClear(StageSpawnProfile spawnProfile)
     {
         if (currentProfileClearHandled || spawnProfile == null || !spawnProfile.HasClearCondition)

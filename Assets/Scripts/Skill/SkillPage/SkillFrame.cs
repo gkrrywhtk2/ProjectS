@@ -1,6 +1,8 @@
 using System;
+using System.Collections;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Localization;
 using UnityEngine.UI;
 
 public class SkillFrame : MonoBehaviour
@@ -16,23 +18,65 @@ public class SkillFrame : MonoBehaviour
     public TMP_Text slider_Text;
     public Image upArrow;
 
+    [Header("Locked")]
+    public Image locked_Icon;
+    public TMP_Text locked_Text;
+    [SerializeField] private Image background;
+    [SerializeField] private Color lockedBorderColor = new Color32(104, 112, 128, 255);
+    [SerializeField] private Color lockedBackgroundColor = new Color32(48, 53, 65, 255);
+    [SerializeField] private Color lockedForegroundColor = new Color32(213, 218, 227, 255);
+
+    readonly LocalizedString lockedLabel = new("SkillStat", "skill.locked.unlock_at_level");
     SkillFrameViewData currentViewData;
     Action<SkillFrameViewData> clicked;
-    TMP_Text newBadge;
+    LocalizedFontManager localizedFontManager;
+    Color unlockedBackgroundColor;
+    Vector3 lockedIconScale = Vector3.one;
+    Coroutine lockedFeedback;
+    bool visualDefaultsCached;
 
     void Awake()
     {
+        CacheVisualDefaults();
         BindButton();
+    }
+
+    void CacheVisualDefaults()
+    {
+        if (visualDefaultsCached)
+            return;
+
+        // The page can refresh under an inactive parent before Awake runs.
+        // Capture the prefab colors before applying either visual state.
+        if (background != null)
+            unlockedBackgroundColor = background.color;
+        if (locked_Icon != null)
+            lockedIconScale = locked_Icon.rectTransform.localScale;
+        visualDefaultsCached = true;
+    }
+
+    void OnEnable()
+    {
+        RefreshLockedLabel();
+    }
+
+    void OnDisable()
+    {
+        lockedLabel.StringChanged -= ApplyLockedLabel;
+        StopLockedFeedback();
     }
 
     public void Initialize(Action<SkillFrameViewData> clickedCallback)
     {
+        CacheVisualDefaults();
         clicked = clickedCallback;
         BindButton();
     }
 
     public void Refresh(SkillFrameViewData viewData)
     {
+        CacheVisualDefaults();
+        StopLockedFeedback();
         currentViewData = viewData;
         SkillDefinitionSO skillDefinition = viewData.SkillDefinition;
         SkillProgressData progressData = viewData.ProgressData;
@@ -48,23 +92,40 @@ public class SkillFrame : MonoBehaviour
         int level = Mathf.Max(0, progressData.level);
         int requiredExp = Mathf.Max(1, viewData.RequiredExp);
         int exp = Mathf.Max(0, progressData.exp);
+        bool isLocked = !progressData.isOwned;
         bool isMaxLevel = level >= Mathf.Max(1, viewData.MaxLevel);
         bool canUpgrade = progressData.isOwned && !isMaxLevel && exp >= requiredExp;
         float sliderValue = isMaxLevel ? 1f : Mathf.Clamp01((float)exp / requiredExp);
 
         if (lv_Text != null)
         {
-            lv_Text.text = progressData.isOwned ? $"LV.{level}" : SkillUnlockText.ShortLocked(skillDefinition.RequiredPlayerLevel);
+            lv_Text.gameObject.SetActive(!isLocked);
+            lv_Text.text = isLocked ? string.Empty : $"LV.{level}";
         }
+
+        if (locked_Icon != null)
+        {
+            locked_Icon.gameObject.SetActive(isLocked);
+            locked_Icon.color = lockedForegroundColor;
+        }
+
+        if (locked_Text != null)
+        {
+            locked_Text.gameObject.SetActive(isLocked);
+            locked_Text.color = lockedForegroundColor;
+            locked_Text.text = string.Empty;
+        }
+        RefreshLockedLabel();
 
         if (icon != null)
         {
             icon.sprite = skillDefinition.Icon;
-            icon.color = progressData.isOwned ? Color.white : new Color(1f, 1f, 1f, 0.35f);
+            icon.color = isLocked ? new Color(1f, 1f, 1f, 0f) : Color.white;
         }
 
         if (slider != null)
         {
+            slider.gameObject.SetActive(!isLocked);
             slider.minValue = 0f;
             slider.maxValue = 1f;
             slider.value = sliderValue;
@@ -79,8 +140,8 @@ public class SkillFrame : MonoBehaviour
 
         if (slider_Text != null)
         {
-            slider_Text.text = !progressData.isOwned ? SkillUnlockText.StoredPieces(exp)
-                : isMaxLevel ? "MAX" : $"{exp}/{requiredExp}";
+            slider_Text.gameObject.SetActive(!isLocked);
+            slider_Text.text = isLocked ? string.Empty : isMaxLevel ? "MAX" : $"{exp}/{requiredExp}";
         }
 
         if (upArrow != null)
@@ -90,24 +151,42 @@ public class SkillFrame : MonoBehaviour
 
         if (border != null)
         {
-            border.color = skillDefinition.IconColor;
+            border.color = isLocked ? lockedBorderColor : skillDefinition.IconColor;
         }
 
-        if (newBadge == null && lv_Text != null)
+        if (background != null)
         {
-            newBadge = Instantiate(lv_Text, transform);
-            newBadge.name = "NewSkillBadge";
-            newBadge.text = "NEW";
-            newBadge.fontSize = Mathf.Min(lv_Text.fontSize, 22f);
-            newBadge.color = new Color(1f, 0.85f, 0.15f);
-            newBadge.raycastTarget = false;
-            RectTransform rect = newBadge.rectTransform;
-            rect.anchorMin = rect.anchorMax = new Vector2(1f, 1f);
-            rect.pivot = new Vector2(1f, 1f);
-            rect.anchoredPosition = new Vector2(-8f, -8f);
-            rect.sizeDelta = new Vector2(75f, 32f);
+            background.color = isLocked ? lockedBackgroundColor : unlockedBackgroundColor;
         }
-        RefreshNotification();
+    }
+
+    void RefreshLockedLabel()
+    {
+        if (!isActiveAndEnabled || locked_Text == null || currentViewData.SkillDefinition == null
+            || currentViewData.ProgressData?.isOwned != false)
+        {
+            lockedLabel.StringChanged -= ApplyLockedLabel;
+            return;
+        }
+
+        lockedLabel.Arguments = new object[] { currentViewData.SkillDefinition.RequiredPlayerLevel };
+        if (lockedLabel.HasChangeHandler)
+            lockedLabel.RefreshString();
+        else
+            lockedLabel.StringChanged += ApplyLockedLabel;
+    }
+
+    void ApplyLockedLabel(string value)
+    {
+        if (locked_Text == null || currentViewData.ProgressData?.isOwned != false)
+            return;
+
+        locked_Text.text = value;
+        if (localizedFontManager == null)
+            localizedFontManager = GetComponentInParent<LocalizedFontManager>();
+        if (localizedFontManager == null)
+            localizedFontManager = FindFirstObjectByType<LocalizedFontManager>();
+        localizedFontManager?.ApplyFonts(locked_Text.transform);
     }
 
     void BindButton()
@@ -128,13 +207,54 @@ public class SkillFrame : MonoBehaviour
 
     void HandleClick()
     {
+        if (currentViewData.SkillDefinition == null || currentViewData.ProgressData == null)
+            return;
+
+        if (!currentViewData.ProgressData.isOwned)
+        {
+            StopLockedFeedback();
+            if (isActiveAndEnabled)
+                lockedFeedback = StartCoroutine(PlayLockedFeedback());
+            return;
+        }
+
         clicked?.Invoke(currentViewData);
     }
 
-    public void RefreshNotification()
+    IEnumerator PlayLockedFeedback()
     {
-        if (newBadge != null && currentViewData.SkillDefinition != null)
-            newBadge.gameObject.SetActive(currentViewData.ProgressData?.isOwned == true
-                && SkillUnlockNotifications.IsNew(currentViewData.SkillDefinition.SkillId));
+        const float duration = 0.18f;
+        float elapsed = 0f;
+        while (elapsed < duration)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            float pulse = Mathf.Sin(Mathf.Clamp01(elapsed / duration) * Mathf.PI);
+            if (locked_Icon != null)
+                locked_Icon.rectTransform.localScale = lockedIconScale * (1f + 0.06f * pulse);
+            if (locked_Text != null)
+                locked_Text.color = Color.Lerp(lockedForegroundColor, Color.white, pulse);
+            yield return null;
+        }
+
+        RestoreLockedFeedbackVisuals();
+        lockedFeedback = null;
+    }
+
+    void StopLockedFeedback()
+    {
+        if (lockedFeedback == null)
+            return;
+
+        StopCoroutine(lockedFeedback);
+        lockedFeedback = null;
+        RestoreLockedFeedbackVisuals();
+    }
+
+    void RestoreLockedFeedbackVisuals()
+    {
+        if (locked_Icon != null)
+            locked_Icon.rectTransform.localScale = lockedIconScale;
+        if (locked_Text != null)
+            locked_Text.color = lockedForegroundColor;
     }
 }

@@ -171,6 +171,30 @@ public sealed class PlayerProgressionClientTests
         Assert.That(Outbox().Load(), Is.Empty);
     }
 
+    [Test]
+    public async Task RecoveredLevelUpIsAcknowledgedWithoutCreatingAProgressionPresentation()
+    {
+        var server = new FakeBattleServer();
+        var first = Client(server);
+        await first.StartAsync(profile);
+        await first.BeginAsync();
+        var receipt = await first.SettleAsync(profile, ResultFinishReason.Clear, 400, 20, 1000, 0);
+        Assert.That(receipt.HasLevelUp, Is.True);
+        UnityEngine.Object.DestroyImmediate(first.gameObject);
+
+        var recovered = Client(server, initialized: false);
+        await recovered.EnsureInitializedAsync();
+        await recovered.AcknowledgePendingReceiptsAsync();
+
+        Assert.That((await server.LoadPlayerProgressionAsync()).pendingReceipts, Is.Empty);
+        Assert.That(server.SettleMutationCount, Is.EqualTo(1));
+        Assert.That(server.TotalAwardedExp, Is.EqualTo(150));
+        Assert.That(server.Requests.Count(request => request.action == "acknowledge"), Is.EqualTo(1));
+        Assert.That(UnityEngine.Object.FindObjectsByType<PlayerProgressionPresentation>(FindObjectsInactive.Include,
+            FindObjectsSortMode.None), Is.Empty);
+        Assert.That(PlayerProgressionPresentation.IsPlaying, Is.False);
+    }
+
     sealed class FakeBattleServer : IRemotePlayerProgressionDataStore
     {
         readonly Dictionary<string, RemoteBattleRun> runs = new();

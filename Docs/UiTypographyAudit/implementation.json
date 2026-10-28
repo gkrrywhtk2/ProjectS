@@ -1,0 +1,73 @@
+{
+  "date": "2026-10-28",
+  "unity": "6000.3.13f1",
+  "sourceAssets": 73,
+  "directTextDefinitions": 862,
+  "roles": {
+    "Numeric": 353,
+    "Label": 242,
+    "Action": 130,
+    "Body": 30,
+    "SectionTitle": 57,
+    "Title": 50
+  },
+  "numericPropertiesPreserved": 353,
+  "tests": {
+    "failed": 0,
+    "fixtures": [
+      "BackendStartupGateTests",
+      "DamageCheckTests",
+      "ImmediateStageClearTests",
+      "PlayerLevelProgressionTests",
+      "PlayerPublicProfileLocalizationTests",
+      "PlayerPublicProfileRecordSkillsTests",
+      "SeasonBossHudTests",
+      "StageEntryResourceTests",
+      "UiTypographyTests"
+    ],
+    "editModePassed": 87,
+    "playModePassed": 34,
+    "playModeFailed": 0,
+    "playModeFixtures": [
+      "PlayerProgressionPresentationPlayModeTests",
+      "BackendStartupLoadingPlayModeTests",
+      "StageEntryLoadingPlayModeTests"
+    ]
+  },
+  "visualChecks": {
+    "confirmAndSkillPrefabs": [
+      "ko",
+      "en",
+      "ja"
+    ],
+    "mainSceneSubtrees": [
+      "PauseSafeArea",
+      "Play_Result",
+      "Hero_HomeAndRune",
+      "Home_Basic",
+      "Shop",
+      "Popup_Mailbox_List"
+    ],
+    "method": "Isolated Unity editor camera rendering of actual prefab/scene subtrees; representative text. Not a device gameplay test."
+  },
+  "notes": [
+    "Compact navigation uses Label fonts to keep Inventory on one line.",
+    "Main scene previews use serialized sample data; empty dynamic lists were not populated.",
+    "No gameplay, reward, server or UI sprite changes are part of typography styling."
+  ],
+  "numericUnitFallback": {
+    "fonts": [
+      "NotoSansKR-Bold SDF",
+      "NotoSansJP-Bold SDF"
+    ],
+    "scope": "TMP global fallbacks; existing Sen digits and material retained",
+    "regressionTestsPassed": 20,
+    "renderedSamples": [
+      "143",
+      "3회",
+      "4.0초",
+      "100%"
+    ],
+    "overflow": false
+  }
+}

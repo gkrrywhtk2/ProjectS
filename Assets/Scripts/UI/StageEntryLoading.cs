@@ -202,13 +202,14 @@ public sealed class StageEntryLoading : MonoBehaviour
         Image emblem = CreateImage("SelectedHero", safeArea, hero, Color.white);
         Place(emblem.rectTransform, new Vector2(0.5f, 0.6f), new Vector2(300f, 320f), Vector2.zero);
         emblem.preserveAspect = true;
-        TMP_Text heading = CreateText("TipHeading", "TIP", 30f, style.accentColor);
+        TMP_Text heading = CreateText("TipHeading", "TIP", 30f, style.accentColor, UiTextRole.SectionTitle);
         Place(heading.rectTransform, new Vector2(0.5f, 0.45f), new Vector2(800f, 48f), Vector2.zero);
         heading.characterSpacing = 8f;
         tipText = CreateText("Tip", "", 42f, style.textColor);
         tipText.enableAutoSizing = true;
         tipText.fontSizeMin = 30f;
         tipText.fontSizeMax = 42f;
+        UiTextStyle.SetRole(tipText, UiTextRole.Body);
         Place(tipText.rectTransform, new Vector2(0.5f, 0.39f), new Vector2(850f, 180f), Vector2.zero);
         indicator = CreateImage("LoadingIndicator", safeArea, style.loadingIndicator, style.accentColor);
         indicator.preserveAspect = true;
@@ -239,9 +240,7 @@ public sealed class StageEntryLoading : MonoBehaviour
             : (locale.StartsWith("ko", StringComparison.OrdinalIgnoreCase) ? "출전 전에 영웅과 룬을 확인해 보세요." : "Check your hero and runes before battle.");
         statusText.text = locale.StartsWith("ko", StringComparison.OrdinalIgnoreCase) ? "전투 준비 중…"
             : locale.StartsWith("ja", StringComparison.OrdinalIgnoreCase) ? "戦闘準備中…" : "Preparing battle…";
-        TMP_FontAsset font = style.GetFont(locale);
-        if (font != null)
-            foreach (TMP_Text label in GetComponentsInChildren<TMP_Text>(true)) label.font = font;
+        foreach (UiTextStyle textStyle in GetComponentsInChildren<UiTextStyle>(true)) textStyle.Apply(locale);
     }
 
     void ApplySafeArea()
@@ -257,7 +256,7 @@ public sealed class StageEntryLoading : MonoBehaviour
         safeArea.offsetMin = safeArea.offsetMax = Vector2.zero;
     }
 
-    TMP_Text CreateText(string objectName, string text, float size, Color color)
+    TMP_Text CreateText(string objectName, string text, float size, Color color, UiTextRole role = UiTextRole.Body)
     {
         var root = new GameObject(objectName, typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
         root.transform.SetParent(safeArea, false);
@@ -270,6 +269,7 @@ public sealed class StageEntryLoading : MonoBehaviour
         label.textWrappingMode = TextWrappingModes.Normal;
         label.raycastTarget = false;
         label.richText = false;
+        UiTextStyle.SetRole(label, role);
         return label;
     }
 

@@ -9,12 +9,15 @@ public class TostMessages : MonoBehaviour
     const string ToastTable = "ToastMessage";
     const string ComingSoonKey = "toast.coming_soon";
     const string NotEnoughCurrencyKey = "toast.not_enough_currency";
+    const string NotEnoughEnergyKey = "toast.not_enough_energy";
+    const string NotEnoughDungeonKeyKey = "toast.not_enough_dungeon_key";
     const string SameNameKey = "toast.same_name";
     const string StageLockedKey = "toast.stage_locked";
     const string DailyDungeonStageLockedKey = "toast.daily_dungeon_stage_locked";
     const string RuneEquipSlotFullKey = "toast.rune_equip_slot_full";
     const string DailyLoginClaimFailedKey = "toast.daily_login_claim_failed";
     const string HeroNotOwnedKey = "toast.hero_not_owned";
+    const string PlayerLevelLockedKey = "toast.player_level_locked";
 
     public ToastMessage parent;
     public Sprite[] colors;
@@ -114,12 +117,19 @@ public class TostMessages : MonoBehaviour
             int requiredLevel = toastParent != null ? toastParent.DailyDungeonStageLockedRequiredLevel : 1;
             message.text = string.Format(localizedMessage, requiredLevel);
         }
+        else if (menu == ToastMessageMenu.PlayerLevelLocked)
+        {
+            ToastMessage toastParent = parent != null ? parent : ToastMessage.Instance;
+            int requiredLevel = toastParent != null ? toastParent.PlayerLevelLockedRequiredLevel : 1;
+            message.text = string.Format(localizedMessage, requiredLevel);
+        }
         else
         {
             message.text = localizedMessage;
         }
 
         message.color = defaultMessageColor;
+        UiTextStyle.SetRole(message, UiTextRole.Body);
         localizedFontManager?.ApplyFonts(transform);
     }
 
@@ -128,12 +138,15 @@ public class TostMessages : MonoBehaviour
         return menu switch
         {
             ToastMessageMenu.NotEnoughCurrency => NotEnoughCurrencyKey,
+            ToastMessageMenu.NotEnoughEnergy => NotEnoughEnergyKey,
+            ToastMessageMenu.NotEnoughDungeonKey => NotEnoughDungeonKeyKey,
             ToastMessageMenu.SameName => SameNameKey,
             ToastMessageMenu.StageLocked => StageLockedKey,
             ToastMessageMenu.DailyDungeonStageLocked => DailyDungeonStageLockedKey,
             ToastMessageMenu.RuneEquipSlotFull => RuneEquipSlotFullKey,
             ToastMessageMenu.DailyLoginClaimFailed => DailyLoginClaimFailedKey,
             ToastMessageMenu.HeroNotOwned => HeroNotOwnedKey,
+            ToastMessageMenu.PlayerLevelLocked => PlayerLevelLockedKey,
             _ => ComingSoonKey
         };
     }

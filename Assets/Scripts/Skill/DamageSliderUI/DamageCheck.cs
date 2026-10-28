@@ -8,7 +8,7 @@ public class DamageCheck : MonoBehaviour
 
     public SkillDamageBlock[] skillDamageBlocks;
 
-    readonly List<SkillManager.RuntimeSkillSlot> activeSlots = new();
+    readonly List<SkillManager.RuntimeSkillSlot> battleSlots = new();
 
     public void Refresh()
     {
@@ -20,22 +20,22 @@ public class DamageCheck : MonoBehaviour
             return;
         }
 
-        BuildActiveSlotList();
+        BuildBattleSlotList();
 
-        if (activeSlots.Count == 0)
+        if (battleSlots.Count == 0)
         {
             return;
         }
 
-        activeSlots.Sort(CompareByDamageDescending);
+        battleSlots.Sort(CompareByDamageDescending);
 
         float totalDamage = damageRuntimeCache != null ? damageRuntimeCache.TotalDamage : 0f;
-        int blockCount = Mathf.Min(skillDamageBlocks.Length, activeSlots.Count);
+        int blockCount = Mathf.Min(skillDamageBlocks.Length, battleSlots.Count);
 
         for (int index = 0; index < blockCount; index++)
         {
             SkillDamageBlock block = skillDamageBlocks[index];
-            SkillManager.RuntimeSkillSlot slot = activeSlots[index];
+            SkillManager.RuntimeSkillSlot slot = battleSlots[index];
             if (block == null || slot == null)
             {
                 continue;
@@ -53,18 +53,27 @@ public class DamageCheck : MonoBehaviour
         }
     }
 
-    void BuildActiveSlotList()
+    void BuildBattleSlotList()
     {
-        activeSlots.Clear();
+        battleSlots.Clear();
 
         foreach (SkillManager.RuntimeSkillSlot slot in skillManager.RuntimeSkillSlots)
         {
-            if (slot == null || !slot.IsUnlocked || !slot.IsActive)
+            if (slot == null)
             {
                 continue;
             }
 
-            activeSlots.Add(slot);
+            // Settlement reapplies account ownership and deactivates runtime slots.
+            // Battle records survive until the next run, including hero starting skills
+            // that the account does not own and selected skills that have not hit yet.
+            bool hasBattleRecord = damageRuntimeCache != null
+                && (damageRuntimeCache.GetDamage(slot.SkillId) > 0f
+                    || damageRuntimeCache.GetChoiceCount(slot.SkillId) > 0);
+            if (hasBattleRecord || (slot.IsUnlocked && slot.IsActive))
+            {
+                battleSlots.Add(slot);
+            }
         }
     }
 
