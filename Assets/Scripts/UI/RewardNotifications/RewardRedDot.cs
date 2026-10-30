@@ -168,7 +168,7 @@ public sealed class RewardRedDot : MonoBehaviour
         bool appeared = initialized && next && !visible;
         initialized = true;
         visible = next;
-        if (visual != null) visual.gameObject.SetActive(next);
+        UpdateRendering();
         if (!next || !allowEmphasis) StopEmphasis();
         return appeared && isActiveAndEnabled;
     }

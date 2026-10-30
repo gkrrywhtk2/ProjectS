@@ -39,7 +39,7 @@ public sealed class RewardNotificationService : MonoBehaviour
     BottomFlushMenuControl tabs;
     RemoteEconomyCoordinator coordinator;
     Transform canvas;
-    Transform loading, rewardModal, homeScreen;
+    Transform loading, rewardModal;
     RewardPageColorSet rewardPage;
     readonly List<StageRewardBoxRewardEntry> stageRewards = new();
     readonly Dictionary<string, string> blockedMails = new(StringComparer.Ordinal);
@@ -118,7 +118,6 @@ public sealed class RewardNotificationService : MonoBehaviour
         coordinator = RemoteEconomyCoordinator.GetOrCreate();
         canvas = tabs != null ? tabs.GetComponentInParent<Canvas>(true)?.transform : null;
         mailCatalog = Resources.Load<MailRewardCatalog>("MailRewardCatalog");
-        homeScreen = canvas?.Find("Home_Basic");
         loading = canvas?.Find("Common_Loading");
         rewardModal = canvas?.Find("Reward_Open");
         BindMainUI();
@@ -225,24 +224,10 @@ public sealed class RewardNotificationService : MonoBehaviour
         && (rewardModal == null || !rewardModal.gameObject.activeInHierarchy)
         && (rewardPage == null || !rewardPage.gameObject.activeInHierarchy);
 
-    Transform ForegroundScreen()
-    {
-        if (!CanEmphasize) return null;
-        if (mailbox != null && mailbox.isActiveAndEnabled) return mailbox.transform;
-        if (attendance != null && attendance.isActiveAndEnabled) return attendance.transform;
-        if (quests != null && quests.isActiveAndEnabled) return quests.transform;
-        if (stages != null && stages.LevelSelection != null && stages.LevelSelection.isActiveAndEnabled) return stages.LevelSelection.transform;
-        if (stages != null && stages.StageOverview != null && stages.StageOverview.isActiveAndEnabled) return stages.StageOverview.transform;
-        if (shop != null && shop.isActiveAndEnabled) return shop.transform;
-        return homeScreen != null && homeScreen.gameObject.activeInHierarchy ? homeScreen : tabs != null ? tabs.transform : null;
-    }
-
     public bool CanEmphasizeView(Transform view)
     {
-        Transform foreground = ForegroundScreen();
-        if (foreground == null) return false;
-        bool mainPage = foreground == homeScreen || foreground == tabs?.transform || foreground == shop?.transform;
-        return view.IsChildOf(foreground) || (mainPage && tabs != null && view.IsChildOf(tabs.transform));
+        return CanEmphasize && view != null
+            && RewardNotificationVisibility.IsUnoccluded(view.parent as RectTransform);
     }
 
     void Update()

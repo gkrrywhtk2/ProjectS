@@ -10,6 +10,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 public sealed class RewardNotificationTests
@@ -89,6 +90,103 @@ public sealed class RewardNotificationTests
         Assert.That(dot.IsVisible, Is.True);
         Assert.That(dot.transform.GetChild(0).localScale, Is.EqualTo(size));
         claimable = false; dot.Refresh(true); Assert.That(dot.IsVisible, Is.False);
+    }
+
+    [TestCase("HeroDetail")] [TestCase("BossStageEntry")]
+    [TestCase("UnregisteredWindow")] [TestCase("UnregisteredWindowSeparateCanvas")]
+    public void CoveringWindowsHideBadgesWithoutScreenRegistration(string windowName)
+    {
+        var instance = typeof(RewardNotificationService).GetField("<Instance>k__BackingField", BindingFlags.Static | BindingFlags.NonPublic);
+        object previousService = instance.GetValue(null);
+        EventSystem previousEvents = EventSystem.current;
+        var service = Component<RewardNotificationService>();
+        var canvas = Component<Canvas>(); canvas.renderMode = RenderMode.WorldSpace;
+        var camera = Component<Camera>(); camera.orthographic = true;
+        camera.orthographicSize = Screen.height / 2f; camera.transform.position = new Vector3(0, 0, -10);
+        var targetTexture = new RenderTexture(Screen.width, Screen.height, 24); created.Add(targetTexture);
+        camera.targetTexture = targetTexture; camera.gameObject.SetActive(true); canvas.worldCamera = camera;
+        ((RectTransform)canvas.transform).sizeDelta = new Vector2(Screen.width, Screen.height);
+        canvas.sortingLayerName = "UI"; canvas.sortingOrder = 30000;
+        var raycaster = canvas.gameObject.AddComponent<GraphicRaycaster>(); canvas.gameObject.SetActive(true);
+        var registeredRaycasters = new List<BaseRaycaster>();
+        if (!RaycasterManager.GetRaycasters().Contains(raycaster)) { RaycasterManager.GetRaycasters().Add(raycaster); registeredRaycasters.Add(raycaster); }
+        var events = Component<EventSystem>(); events.gameObject.SetActive(true);
+        // EditMode does not run EventSystem's Play Mode lifecycle.
+        var eventSystems = (List<EventSystem>)typeof(EventSystem).GetField("m_EventSystems", BindingFlags.Static | BindingFlags.NonPublic).GetValue(null);
+        bool registeredEvents = !eventSystems.Contains(events);
+        if (registeredEvents) eventSystems.Add(events);
+        EventSystem.current = events;
+        try
+        {
+            instance.SetValue(null, service);
+            var button = Component<Image>(); button.transform.SetParent(canvas.transform, false);
+            var buttonRect = button.rectTransform;
+            buttonRect.anchorMin = buttonRect.anchorMax = new Vector2(.5f, 0);
+            buttonRect.anchoredPosition = new Vector2(0, 90); buttonRect.sizeDelta = new Vector2(200, 100);
+            button.gameObject.SetActive(true);
+            RewardRedDot dot = Component<RewardRedDot>(); dot.transform.SetParent(button.transform, false);
+            Call(dot, "Build", Resources.Load<RewardNotificationSettings>("RewardNotificationSettings").dotPrefab);
+            bool claimable = true; Set(dot, "condition", (Func<bool>)(() => claimable));
+            dot.gameObject.SetActive(true); Canvas.ForceUpdateCanvases(); camera.Render(); dot.Refresh(false);
+            GameObject artwork = dot.transform.GetChild(0).gameObject;
+            Assert.That(artwork.activeSelf, Is.True, "The unobscured button must show its reward. depth=" + button.depth + "; events=" + (EventSystem.current == events));
+
+            GameObject window;
+            if (windowName == "HeroDetail" || windowName == "BossStageEntry")
+            {
+                Scene main = SceneManager.GetSceneByPath("Assets/Scenes/Main.unity"); bool opened = !main.isLoaded;
+                if (opened) main = EditorSceneManager.OpenScene("Assets/Scenes/Main.unity", OpenSceneMode.Additive);
+                try
+                {
+                    Transform source = main.GetRootGameObjects().SelectMany(x => windowName == "HeroDetail"
+                        ? x.GetComponentsInChildren<HeroDetail>(true).Select(c => c.transform)
+                        : x.GetComponentsInChildren<BossStageEntryView>(true).Select(c => c.transform)).Single();
+                    window = UnityEngine.Object.Instantiate(source.gameObject, canvas.transform, false); created.Add(window);
+                    foreach (Canvas nested in window.GetComponentsInChildren<Canvas>(true))
+                        if (nested.overrideSorting) nested.sortingOrder += canvas.sortingOrder;
+                }
+                finally { if (opened) EditorSceneManager.CloseScene(main, true); }
+            }
+            else
+            {
+                var cover = Component<Image>(); cover.transform.SetParent(canvas.transform, false); window = cover.gameObject;
+                cover.rectTransform.anchorMin = Vector2.zero; cover.rectTransform.anchorMax = Vector2.one;
+                cover.rectTransform.sizeDelta = Vector2.zero;
+                if (windowName.EndsWith("SeparateCanvas"))
+                {
+                    var modalCanvas = window.AddComponent<Canvas>(); modalCanvas.overrideSorting = true;
+                    modalCanvas.sortingLayerName = "UI"; modalCanvas.sortingOrder = canvas.sortingOrder + 1;
+                    var modalRaycaster = window.AddComponent<GraphicRaycaster>();
+                    if (!RaycasterManager.GetRaycasters().Contains(modalRaycaster))
+                    { RaycasterManager.GetRaycasters().Add(modalRaycaster); registeredRaycasters.Add(modalRaycaster); }
+                }
+            }
+            window.SetActive(true); Canvas.ForceUpdateCanvases(); camera.Render(); dot.UpdateGeometry();
+            Assert.That(artwork.activeSelf, Is.False, windowName + " must hide the background badge.");
+            Assert.That(dot.IsVisible, Is.True, "Covering the button must preserve the claimable reward.");
+            dot.Refresh(true);
+            Assert.That(artwork.activeSelf, Is.False, "Reward refresh must not reveal a background badge.");
+
+            window.SetActive(false); Canvas.ForceUpdateCanvases(); camera.Render(); dot.UpdateGeometry();
+            Assert.That(artwork.activeSelf, Is.True, "Closing the window must restore an available reward.");
+            var neighbour = Component<Image>(); neighbour.transform.SetParent(canvas.transform, false);
+            neighbour.rectTransform.anchorMin = neighbour.rectTransform.anchorMax = new Vector2(.5f, 0);
+            neighbour.rectTransform.anchoredPosition = new Vector2(100, 90);
+            neighbour.rectTransform.sizeDelta = new Vector2(40, 100); neighbour.gameObject.SetActive(true);
+            Canvas.ForceUpdateCanvases(); camera.Render(); dot.UpdateGeometry();
+            Assert.That(artwork.activeSelf, Is.True, "A neighbouring tab overlapping the dot must not hide its owner's reward.");
+            window.SetActive(true); Canvas.ForceUpdateCanvases(); camera.Render(); claimable = false; dot.Refresh(false);
+            window.SetActive(false); Canvas.ForceUpdateCanvases(); camera.Render(); dot.UpdateGeometry();
+            Assert.That(artwork.activeSelf, Is.False, "An unavailable reward must remain hidden after closing.");
+        }
+        finally
+        {
+            camera.targetTexture = null;
+            instance.SetValue(null, previousService);
+            foreach (BaseRaycaster registered in registeredRaycasters) RaycasterManager.GetRaycasters().Remove(registered);
+            if (registeredEvents) eventSystems.Remove(events);
+            if (previousEvents != null) EventSystem.current = previousEvents;
+        }
     }
 
     [Test] public void BounceInflatesReboundsThenSettlesWithoutLeavingResidualScale()
