@@ -126,8 +126,9 @@ public sealed class ServerOnlySnapshotProjectionTests
         Assert.That(exception.Message, Does.Contain("server-only"));
     }
 
-    [Test]
-    public async Task ServerBootstrapCoordinator_ProjectsSnapshotWithoutWritingLocalStores()
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task ServerBootstrapCoordinator_ProjectsSnapshotWithoutWritingLocalStores(bool previousSceneUnloaded)
     {
         HeroData shuri = CreateHero(NewPlayerBaselineV1.DefaultSelectedHeroId);
         HeroData funky = CreateHero("hero_funky");
@@ -173,6 +174,26 @@ public sealed class ServerOnlySnapshotProjectionTests
 
         RemoteEconomyCoordinator coordinator = CreateComponent<RemoteEconomyCoordinator>();
         SetPrivateField(coordinator, "settings", settings);
+
+        if (previousSceneUnloaded)
+        {
+            // Direct Main entry can create the persistent coordinator before the
+            // startup gate unloads Main. Its old Unity objects compare equal to
+            // null, but are still non-null CLR references when Main is reloaded.
+            GameObject previousManagers = new("Previous Main managers");
+            previousManagers.SetActive(false);
+            createdObjects.Add(previousManagers);
+            foreach (Component manager in new Component[] { currencyManager, heroManager,
+                heroProgressManager, runeManager, profileManager, skillManager,
+                skillProgressManager, stageProgressManager, boxProgressManager })
+            {
+                FieldInfo field = typeof(RemoteEconomyCoordinator).GetField(
+                    char.ToLowerInvariant(manager.GetType().Name[0]) + manager.GetType().Name.Substring(1),
+                    BindingFlags.Instance | BindingFlags.NonPublic);
+                field.SetValue(coordinator, previousManagers.AddComponent(manager.GetType()));
+            }
+            UnityEngine.Object.DestroyImmediate(previousManagers);
+        }
 
         RemoteEconomySyncResult result = await coordinator.InitializeFromServerBootstrapAsync(
             BackendSession.GetServerOnlyEconomySnapshotOrThrow(),

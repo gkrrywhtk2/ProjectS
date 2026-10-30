@@ -40,7 +40,8 @@ internal static class ProjectSHttpTransport
         IReadOnlyDictionary<string, string> headers,
         int timeoutSeconds,
         int retryCount,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        bool showLoading = true)
     {
         byte[] bodyBytes = string.IsNullOrEmpty(jsonBody)
             ? Array.Empty<byte>()
@@ -52,7 +53,8 @@ internal static class ProjectSHttpTransport
             headers,
             timeoutSeconds,
             retryCount,
-            cancellationToken);
+            cancellationToken,
+            showLoading);
     }
 
     static async Task<ProjectSHttpResponse> SendWithRetryAsync(
@@ -62,9 +64,10 @@ internal static class ProjectSHttpTransport
         IReadOnlyDictionary<string, string> headers,
         int timeoutSeconds,
         int retryCount,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        bool showLoading)
     {
-        using (PlayLoading.BeginBackendRequest())
+        using (showLoading ? PlayLoading.BeginBackendRequest() : null)
         {
             int maximumAttempts = 1 + Mathf.Clamp(retryCount, 0, 4);
             for (int attempt = 1; ; attempt++)

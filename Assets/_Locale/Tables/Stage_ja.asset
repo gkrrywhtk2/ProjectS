@@ -128,22 +128,53 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 63000000000101
-    m_Localized: "シーズンボス · シーズン {0}"
+    m_Localized: "\u30B7\u30FC\u30BA\u30F3\u30DC\u30B9 \xB7 \u30B7\u30FC\u30BA\u30F3
+      {0}"
     m_Metadata:
       m_Items:
       - rid: 7625000000000001
   - m_Id: 63000000000102
-    m_Localized: "現在スコア  {0}"
+    m_Localized: "\u73FE\u5728\u30B9\u30B3\u30A2  {0}"
     m_Metadata:
       m_Items:
       - rid: 7625000000000001
+  - m_Id: 36554768938688512
+    m_Localized: "\u30B9\u30C6\u30FC\u30B8"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 36554768947077120
+    m_Localized: "\u30B9\u30BF\u30FC\u30C8"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 36554768947077121
+    m_Localized: "\u30D7\u30EC\u30A4"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 36554768947077122
+    m_Localized: "\u30EC\u30D9\u30EB {0}"
+    m_Metadata:
+      m_Items:
+      - rid: 7625000000000001
+  - m_Id: 36554768980631552
+    m_Localized: "\u30CE\u30FC\u30DE\u30EB"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 36554768980631553
+    m_Localized: "\u30CF\u30FC\u30C9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 36554768980631554
+    m_Localized: "\u30D9\u30EA\u30FC\u30CF\u30FC\u30C9"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:
     - rid: 7625000000000001
       type: {class: SmartFormatTag, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:
-        m_Entries: []
+        m_Entries: 
         m_SharedEntries:
         - id: 63000000000101
         - id: 63000000000102
+        - id: 36554768947077122

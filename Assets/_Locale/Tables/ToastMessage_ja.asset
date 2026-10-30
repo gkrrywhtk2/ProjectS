@@ -47,11 +47,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000008
-    m_Localized: デイリー報酬を受け取れませんでした。しばらくしてからもう一度お試しください。
+    m_Localized: "\u30C7\u30A4\u30EA\u30FC\u5831\u916C\u3092\u53D7\u3051\u53D6\u308C\u307E\u305B\u3093\u3067\u3057\u305F\u3002\u3057\u3070\u3089\u304F\u3057\u3066\u304B\u3089\u3082\u3046\u4E00\u5EA6\u304A\u8A66\u3057\u304F\u3060\u3055\u3044\u3002"
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000009
-    m_Localized: 受け取る
+    m_Localized: "\u53D7\u3051\u53D6\u308B"
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000010
@@ -59,59 +59,59 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000011
-    m_Localized: 受取済み
+    m_Localized: "\u53D7\u53D6\u6E08\u307F"
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000012
-    m_Localized: '残り{0}日'
+    m_Localized: "\u6B8B\u308A{0}\u65E5"
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000013
-    m_Localized: '残り{0}時間'
+    m_Localized: "\u6B8B\u308A{0}\u6642\u9593"
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000014
-    m_Localized: メールはありません。
+    m_Localized: "\u30E1\u30FC\u30EB\u306F\u3042\u308A\u307E\u305B\u3093\u3002"
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000015
-    m_Localized: メールを読み込み中…
+    m_Localized: "\u30E1\u30FC\u30EB\u3092\u8AAD\u307F\u8FBC\u307F\u4E2D\u2026"
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000016
-    m_Localized: メールを読み込めませんでした。メールボックスを開き直してください。
+    m_Localized: "\u30E1\u30FC\u30EB\u3092\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\u3067\u3057\u305F\u3002\u30E1\u30FC\u30EB\u30DC\u30C3\u30AF\u30B9\u3092\u958B\u304D\u76F4\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000017
-    m_Localized: 閉じる
+    m_Localized: "\u9589\u3058\u308B"
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000018
-    m_Localized: メールを受け取れませんでした。もう一度お試しください。
+    m_Localized: "\u30E1\u30FC\u30EB\u3092\u53D7\u3051\u53D6\u308C\u307E\u305B\u3093\u3067\u3057\u305F\u3002\u3082\u3046\u4E00\u5EA6\u304A\u8A66\u3057\u304F\u3060\u3055\u3044\u3002"
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000019
-    m_Localized: サーバーに接続するとメールを確認できます。
+    m_Localized: "\u30B5\u30FC\u30D0\u30FC\u306B\u63A5\u7D9A\u3059\u308B\u3068\u30E1\u30FC\u30EB\u3092\u78BA\u8A8D\u3067\u304D\u307E\u3059\u3002"
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000020
-    m_Localized: 更新が必要
+    m_Localized: "\u66F4\u65B0\u304C\u5FC5\u8981"
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000021
-    m_Localized: 報酬を受け取りました
+    m_Localized: "\u5831\u916C\u3092\u53D7\u3051\u53D6\u308A\u307E\u3057\u305F"
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000022
-    m_Localized: 受取済みメールを削除できませんでした。もう一度お試しください。
+    m_Localized: "\u53D7\u53D6\u6E08\u307F\u30E1\u30FC\u30EB\u3092\u524A\u9664\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F\u3002\u3082\u3046\u4E00\u5EA6\u304A\u8A66\u3057\u304F\u3060\u3055\u3044\u3002"
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000023
-    m_Localized: '残り{0}時間{1}分'
+    m_Localized: "\u6B8B\u308A{0}\u6642\u9593{1}\u5206"
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000024
-    m_Localized: 未獲得のヒーロー
+    m_Localized: "\u672A\u7372\u5F97\u306E\u30D2\u30FC\u30ED\u30FC"
     m_Metadata:
       m_Items: []
   - m_Id: 66000000400001
@@ -175,15 +175,59 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000025
-    m_Localized: "Lv.{0}で解放されます！"
+    m_Localized: "Lv.{0}\u3067\u89E3\u653E\u3055\u308C\u307E\u3059\uFF01"
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000026
-    m_Localized: "エネルギーが足りません。"
+    m_Localized: "\u30A8\u30CD\u30EB\u30AE\u30FC\u304C\u8DB3\u308A\u307E\u305B\u3093\u3002"
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000027
-    m_Localized: "ダンジョンの鍵が足りません。"
+    m_Localized: "\u30C0\u30F3\u30B8\u30E7\u30F3\u306E\u9375\u304C\u8DB3\u308A\u307E\u305B\u3093\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26834929303150592
+    m_Localized: "\u5E83\u544A\u6A5F\u80FD\u306F\u958B\u767A\u4E2D\u3067\u3059\uFF01"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26834929307344896
+    m_Localized: "\u672C\u65E5\u306E\u8CFC\u5165\u56DE\u6570\u3092\u4F7F\u3044\u5207\u308A\u307E\u3057\u305F\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26834929307344897
+    m_Localized: "\u8CFC\u5165\u306E\u4FDD\u5B58\u3092\u5B8C\u4E86\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F\u3002\u3082\u3046\u4E00\u5EA6\u304A\u8A66\u3057\u304F\u3060\u3055\u3044\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26834929307344898
+    m_Localized: "\u8CFC\u5165\u3092\u5B8C\u4E86\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F\u3002\u3057\u3070\u3089\u304F\u3057\u3066\u304B\u3089\u304A\u8A66\u3057\u304F\u3060\u3055\u3044\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67103000000003
+    m_Localized: "\u53d7\u53d6\u53ef\u80fd {0}\u4ef6"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67103000000004
+    m_Localized: "\u4fdd\u7ba1\u4e2d {0}\u4ef6"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67103000000005
+    m_Localized: "\u7a7a\u304d\u3092\u78ba\u4fdd\u3057\u3066\u304f\u3060\u3055\u3044"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67103000000006
+    m_Localized: "\u30a8\u30cd\u30eb\u30ae\u30fc\u6d88\u8cbb\u5f8c\u306b\u53d7\u53d6"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67103000000007
+    m_Localized: "\u53d7\u53d6"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67103000000008
+    m_Localized: "\u79fb\u52d5"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67103000000009
+    m_Localized: "\u671f\u9650\u5207\u308c"
     m_Metadata:
       m_Items: []
   references:

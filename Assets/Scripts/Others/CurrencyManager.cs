@@ -7,6 +7,12 @@ using UnityEngine.UI;
 
 public class CurrencyManager : MonoBehaviour
 {
+    // MaxEnerge is the natural recovery cap, not a limit on purchased energy.
+    public const int MaxStoredEnergy = 1_000_000_000;
+    string energyPurchaseDayKey = string.Empty;
+    int energyPurchasesToday;
+    long resourceServerTime;
+    double resourceServerTimeReceivedAt;
     public int gold;
     public int gem;
     public int normalKey;
@@ -47,13 +53,67 @@ public class CurrencyManager : MonoBehaviour
     public event Action<int> DungeonKeyChanged;
     public event Action<int, int> EnergeChanged;
     public event Action<float> EnergeRecoveryTimeChanged;
+    public event Action EnergyPurchaseStateChanged;
+    public event Action<CurrencyKind> InsufficientCurrency;
+
+    public void NotifyInsufficientCurrency(CurrencyKind kind)
+    {
+        CurrencyAmountFeedback.Bind(topbar_Gold, this, CurrencyKind.Gold);
+        CurrencyAmountFeedback.Bind(topbar_Gem, this, CurrencyKind.Gem);
+        InsufficientCurrency?.Invoke(kind);
+    }
 
     public int Gold => Mathf.Max(0, gold);
     public int Gem => Mathf.Max(0, gem);
     public int NormalKey => Mathf.Max(0, normalKey);
     public int EpicKey => Mathf.Max(0, epicKey);
     public int DungeonKey => Mathf.Max(0, dungeonKey);
-    public int NowEnerge => Mathf.Clamp(nowEnerge, 0, maxEnerge);
+    public int NowEnerge => Mathf.Clamp(nowEnerge, 0, MaxStoredEnergy);
+    public DateTimeOffset ResourceUtcNow => resourceServerTime > 0
+        ? DateTimeOffset.FromUnixTimeSeconds(resourceServerTime).AddSeconds(
+            Math.Max(0, Time.realtimeSinceStartupAsDouble - resourceServerTimeReceivedAt))
+        : DateTimeOffset.UtcNow;
+
+    public int GetEnergyPurchasesRemaining(string dayKey, int dailyLimit)
+    {
+        int used = string.CompareOrdinal(dayKey, energyPurchaseDayKey) > 0 ? 0 : energyPurchasesToday;
+        return Mathf.Max(0, dailyLimit - used);
+    }
+
+    public EnergyPurchaseResult TryPurchaseEnergy(int gemCost, int amount, int dailyLimit, string dayKey)
+    {
+        if (gemCost <= 0 || amount <= 0 || dailyLimit <= 0
+            || !DateTime.TryParseExact(dayKey, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture,
+                System.Globalization.DateTimeStyles.None, out _)
+            || RejectLocalMutation(nameof(TryPurchaseEnergy)))
+            return EnergyPurchaseResult.Unavailable;
+        if (GetEnergyPurchasesRemaining(dayKey, dailyLimit) == 0)
+            return EnergyPurchaseResult.DailyLimitReached;
+        if (Gem < gemCost)
+        {
+            NotifyInsufficientCurrency(CurrencyKind.Gem);
+            return EnergyPurchaseResult.InsufficientGems;
+        }
+        if (NowEnerge > MaxStoredEnergy - amount) return EnergyPurchaseResult.StorageLimitReached;
+
+        if (string.CompareOrdinal(dayKey, energyPurchaseDayKey) > 0)
+        {
+            energyPurchaseDayKey = dayKey;
+            energyPurchasesToday = 0;
+        }
+        // Mutate all three values before notifying any UI or save subscriber.
+        gem = Gem - gemCost;
+        nowEnerge = NowEnerge + amount;
+        energyPurchasesToday++;
+        EnsureEnergeRecoveryTimerState();
+        lastNotifiedGem = gem;
+        lastNotifiedEnerge = nowEnerge;
+        MarkCurrencyDirty();
+        GemChanged?.Invoke(Gem);
+        EnergeChanged?.Invoke(NowEnerge, MaxEnerge);
+        EnergyPurchaseStateChanged?.Invoke();
+        return EnergyPurchaseResult.Success;
+    }
     public int MaxEnerge => maxEnerge;
     public float EnergeRecoveryTimeRemained => Mathf.Max(0f, energerecoveryTime_remained);
     public bool HasUnsavedChanges => hasUnsavedCurrencyChanges;
@@ -160,6 +220,7 @@ public class CurrencyManager : MonoBehaviour
 
         if (Gold < amount)
         {
+            NotifyInsufficientCurrency(CurrencyKind.Gold);
             return false;
         }
 
@@ -223,6 +284,7 @@ public class CurrencyManager : MonoBehaviour
 
         if (Gem < amount)
         {
+            NotifyInsufficientCurrency(CurrencyKind.Gem);
             return false;
         }
 
@@ -273,6 +335,7 @@ public class CurrencyManager : MonoBehaviour
 
         if (NormalKey < amount)
         {
+            NotifyInsufficientCurrency(CurrencyKind.NormalKey);
             return false;
         }
 
@@ -323,6 +386,7 @@ public class CurrencyManager : MonoBehaviour
 
         if (EpicKey < amount)
         {
+            NotifyInsufficientCurrency(CurrencyKind.EpicKey);
             return false;
         }
 
@@ -387,7 +451,7 @@ public class CurrencyManager : MonoBehaviour
             return;
         }
 
-        int nextEnerge = Mathf.Clamp(value, 0, maxEnerge);
+        int nextEnerge = Mathf.Clamp(value, 0, MaxStoredEnergy);
         if (nowEnerge == nextEnerge)
         {
             EnsureEnergeRecoveryTimerState();
@@ -408,7 +472,7 @@ public class CurrencyManager : MonoBehaviour
             return;
         }
 
-        SetEnerge(nowEnerge + amount);
+        SetEnerge((int)Math.Clamp((long)NowEnerge + amount, 0L, MaxStoredEnergy));
     }
 
     public async void RefillEnergyToMax()
@@ -608,7 +672,11 @@ public class CurrencyManager : MonoBehaviour
         normalKey = Mathf.Max(0, resources.normalKey);
         epicKey = Mathf.Max(0, resources.epicKey);
         dungeonKey = Mathf.Max(0, resources.dungeonKey);
-        nowEnerge = Mathf.Clamp(resources.energy, 0, maxEnerge);
+        nowEnerge = Mathf.Clamp(resources.energy, 0, MaxStoredEnergy);
+        energyPurchaseDayKey = resources.energyPurchaseDayKey ?? string.Empty;
+        energyPurchasesToday = Mathf.Max(0, resources.energyPurchasesToday);
+        resourceServerTime = resources.serverNow;
+        resourceServerTimeReceivedAt = Time.realtimeSinceStartupAsDouble;
         energerecoveryTime_remained = nowEnerge >= maxEnerge
             ? 0f
             : Mathf.Max(0f, resources.nextEnergyRecoveryAt - resources.serverNow);
@@ -728,6 +796,7 @@ public class CurrencyManager : MonoBehaviour
         DungeonKeyChanged?.Invoke(DungeonKey);
         EnergeChanged?.Invoke(NowEnerge, MaxEnerge);
         EnergeRecoveryTimeChanged?.Invoke(EnergeRecoveryTimeRemained);
+        EnergyPurchaseStateChanged?.Invoke();
     }
 
     private void NotifyChangedValues()
@@ -798,6 +867,8 @@ public class CurrencyManager : MonoBehaviour
         epicKey = data.epicKey;
         dungeonKey = data.dungeonKey;
         nowEnerge = data.nowEnerge;
+        energyPurchaseDayKey = data.energyPurchaseDayKey ?? string.Empty;
+        energyPurchasesToday = Mathf.Max(0, data.energyPurchasesToday);
         energerecoveryTime_remained = data.energeRecoveryTimeRemained;
         ApplyOfflineEnergeRecovery(data.lastUpdatedUnixTime);
         hasUnsavedCurrencyChanges = false;
@@ -815,6 +886,8 @@ public class CurrencyManager : MonoBehaviour
             epicKey = EpicKey,
             dungeonKey = DungeonKey,
             nowEnerge = NowEnerge,
+            energyPurchaseDayKey = energyPurchaseDayKey,
+            energyPurchasesToday = energyPurchasesToday,
             energeRecoveryTimeRemained = EnergeRecoveryTimeRemained,
             lastUpdatedUnixTime = GetUnixTime()
         };
@@ -899,7 +972,7 @@ public class CurrencyManager : MonoBehaviour
         normalKey = Mathf.Max(0, normalKey);
         epicKey = Mathf.Max(0, epicKey);
         dungeonKey = Mathf.Max(0, dungeonKey);
-        nowEnerge = Mathf.Clamp(nowEnerge, 0, maxEnerge);
+        nowEnerge = Mathf.Clamp(nowEnerge, 0, MaxStoredEnergy);
         energerecoveryTime_remained = Mathf.Max(0f, energerecoveryTime_remained);
     }
 

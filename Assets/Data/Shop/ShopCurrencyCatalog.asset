@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 610d636f7f414419f8b7f88dddd74dc7, type: 3}
+  m_Name: ShopCurrencyCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::ShopCurrencyCatalog
+  products:
+  - {fileID: 11400000, guid: 046cfcb0131d74b7abf00e1d14d33772, type: 2}
+  - {fileID: 11400000, guid: 69b49fb5d780644a8b93c55407b51645, type: 2}
+  - {fileID: 11400000, guid: da002e6ae40064a7bb1629feb03a125e, type: 2}
+  - {fileID: 11400000, guid: ca6a5d6397bc24aa3a2421a23a4bdfbc, type: 2}
+  - {fileID: 11400000, guid: d5f1cdf0cc5a348c2b5930b6e2367cd4, type: 2}
+  - {fileID: 11400000, guid: 6bd6107463bd64170a320eee90fab45b, type: 2}
+  - {fileID: 11400000, guid: d6fc62e76141c4e249c3794ec6ff1f00, type: 2}
+  - {fileID: 11400000, guid: c08d91d58912d47e79cb313373580b3e, type: 2}
+  - {fileID: 11400000, guid: d1ae5755ae9e24828817d7c625a9e858, type: 2}
+  previewPlannedPrices: 1
+  previewCountryCode: KR

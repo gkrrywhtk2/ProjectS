@@ -105,7 +105,7 @@ def _resource_values(row, now):
     row = row or {}
     stored = int(row.get("energy", 0))
     updated = int(row.get("energyUpdatedAt", now))
-    energy = min(30, stored + max(0, now - updated) // 300)
+    energy = stored if stored >= 30 else min(30, stored + max(0, now - updated) // 300)
     return {"normalKey": int(row.get("normalKey", 0)), "epicKey": int(row.get("epicKey", 0)),
             "dungeonKey": int(row.get("dungeonKey", 0)), "energy": energy}
 
@@ -162,7 +162,7 @@ def _validate_value(section, value, rows, now):
         result["level"], result["exp"] = _normalize_level(level, exp)
     elif section in ("wallet", "resources"):
         for field, item in value.items():
-            _number(item, field, 30 if field == "energy" else 1_000_000_000)
+            _number(item, field, 1_000_000_000)
     elif section in ("heroes", "skills"):
         key, identity = ("heroes", "heroId") if section == "heroes" else ("skills", "skillId")
         source = value[key]
@@ -476,6 +476,8 @@ class PlayerMutationService:
         remaining = max(0, now - int(resource.get("energyUpdatedAt", now))) % 300
         snapshot["resources"] = {"version": resource["version"], "migrationVersion": resource.get("migrationVersion"),
             **values, "maxEnergy": 30, "energyRecoverySeconds": 300, "serverNow": now,
+            "energyPurchaseVersion": 1, "energyPurchaseDayKey": resource.get("energyPurchaseDayKey", ""),
+            "energyPurchasesToday": int(resource.get("energyPurchasesToday", 0)),
             "nextEnergyRecoveryAt": 0 if values["energy"] >= 30 else now + 300 - remaining}
         for section in ("hero", "skill", "stage", "box"):
             snapshot[section + "ContentVersion"] = updated[{"hero": "hero-state", "skill": "skill-state", "stage": "stage-state", "box": "box-state"}[section]].get("contentVersion", snapshot.get(section + "ContentVersion"))

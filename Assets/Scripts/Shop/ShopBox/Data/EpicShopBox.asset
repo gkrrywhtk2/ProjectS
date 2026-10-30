@@ -16,6 +16,14 @@ MonoBehaviour:
   grade: 1
   displayName: Epic Box
   description: Epic shop box.
+  localizedName:
+    tableKey: Shop
+    key: shop.item_box.epic.name
+    arguments: []
+  localizedDescription:
+    tableKey: Shop
+    key: shop.item_box.epic.description
+    arguments: []
   icon: {fileID: 0}
   gemPrice: 300
   dropPool: {fileID: 11400000, guid: 552b351b277c439686ad686636426ad9, type: 2}

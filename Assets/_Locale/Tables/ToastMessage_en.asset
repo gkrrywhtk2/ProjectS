@@ -31,7 +31,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000004
-    m_Localized: "Rerolls left: {0}/{1}"
+    m_Localized: 'Rerolls left: {0}/{1}'
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000005
@@ -39,7 +39,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000006
-    m_Localized: "Clear dungeon stage {0} first."
+    m_Localized: Clear dungeon stage {0} first.
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000007
@@ -55,7 +55,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000010
-    m_Localized: "Claim All"
+    m_Localized: Claim All
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000011
@@ -75,7 +75,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000015
-    m_Localized: Loading mail…
+    m_Localized: "Loading mail\u2026"
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000016
@@ -119,11 +119,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 66000000400002
-    m_Localized: "Available by default."
+    m_Localized: Available by default.
     m_Metadata:
       m_Items: []
   - m_Id: 66000000400101
-    m_Localized: "Dark Wooden Box"
+    m_Localized: Dark Wooden Box
     m_Metadata:
       m_Items: []
   - m_Id: 66000000400102
@@ -131,7 +131,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 66000000400201
-    m_Localized: "Brick Box"
+    m_Localized: Brick Box
     m_Metadata:
       m_Items: []
   - m_Id: 66000000400202
@@ -139,7 +139,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 66000000400301
-    m_Localized: "Purple Box"
+    m_Localized: Purple Box
     m_Metadata:
       m_Items: []
   - m_Id: 66000000400302
@@ -167,23 +167,67 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 66000000400401
-    m_Localized: "Ice Box"
+    m_Localized: Ice Box
     m_Metadata:
       m_Items: []
   - m_Id: 66000000400501
-    m_Localized: "Snowflake Box"
+    m_Localized: Snowflake Box
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000025
-    m_Localized: "Unlocks at Lv.{0}!"
+    m_Localized: Unlocks at Lv.{0}!
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000026
-    m_Localized: "Not enough energy."
+    m_Localized: Not enough energy.
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000027
-    m_Localized: "Not enough dungeon keys."
+    m_Localized: Not enough dungeon keys.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26834929303150592
+    m_Localized: Ads are in development!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26834929307344896
+    m_Localized: You have reached today's purchase limit.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26834929307344897
+    m_Localized: Could not finish saving. Retry to confirm your purchase.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26834929307344898
+    m_Localized: Could not complete the purchase. Please try again shortly.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67103000000003
+    m_Localized: "{0} available"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67103000000004
+    m_Localized: "{0} stored"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67103000000005
+    m_Localized: "Free up space"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67103000000006
+    m_Localized: "Use energy first"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67103000000007
+    m_Localized: "Claim"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67103000000008
+    m_Localized: "Go"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67103000000009
+    m_Localized: "Expired"
     m_Metadata:
       m_Items: []
   references:

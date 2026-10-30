@@ -272,11 +272,11 @@ def _resource_projection(item, now):
     except (KeyError, TypeError, ValueError):
         raise ApiError(409, "PLAYER_STATE_INCOMPLETE", "Resource state is incomplete.")
 
-    if stored_energy < 0 or stored_energy > RESOURCE_MAX_ENERGY or energy_updated_at < 1:
+    if stored_energy < 0 or stored_energy > 1_000_000_000 or energy_updated_at < 1:
         raise ApiError(409, "PLAYER_STATE_INCOMPLETE", "Resource state is invalid.")
 
     if stored_energy >= RESOURCE_MAX_ENERGY:
-        energy = RESOURCE_MAX_ENERGY
+        energy = stored_energy
         next_recovery_at = 0
     else:
         elapsed = max(0, now - energy_updated_at)

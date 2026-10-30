@@ -91,6 +91,14 @@ class PlayerReaderTests(unittest.TestCase):
         self.assertEqual(detail["dailyLogin"]["nextDay"], 1)
         self.assertTrue(detail["dailyLogin"]["claimable"])
 
+    def test_purchased_energy_above_recovery_cap_remains_visible(self):
+        rows = player_rows()
+        rows["resource-state"].update(energy=50, energyUpdatedAt=int(time.time()) - 3600)
+        detail = PlayerReader(FakeTable(rows), FakeTable()).get_player_detail(PLAYER_ID)
+        self.assertEqual(detail["economy"]["resources"]["energy"], 50)
+        self.assertEqual(detail["economy"]["resources"]["nextEnergyRecoveryAt"], 0)
+        self.assertEqual(detail["editableData"]["resources"]["value"]["energy"], 50)
+
     def test_editable_data_contains_business_fields_and_canonical_revision(self):
         rows = player_rows()
         rows["state"]["version"] = 7

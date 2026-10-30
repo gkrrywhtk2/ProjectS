@@ -136,6 +136,7 @@ public sealed class UserProfileNameEditPopup : MonoBehaviour
 
             if (string.Equals(result.ErrorCode, "INSUFFICIENT_CURRENCY", System.StringComparison.Ordinal))
             {
+                currencyManager?.NotifyInsufficientCurrency(CurrencyKind.Gem);
                 ToastMessage.Instance?.ShowNotEnoughCurrency();
             }
             else
@@ -275,6 +276,7 @@ public sealed class UserProfileNameEditPopup : MonoBehaviour
         if (gemAmountText != null)
         {
             gemAmountText.text = currencyManager != null ? currencyManager.Gem.ToString() : "0";
+            CurrencyAmountFeedback.Bind(gemAmountText, currencyManager, CurrencyKind.Gem);
         }
     }
 

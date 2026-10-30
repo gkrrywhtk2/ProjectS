@@ -515,6 +515,14 @@ public class HeroHomeController : MonoBehaviour
 
             if (!result.IsSuccess)
             {
+                if (string.Equals(result.ErrorCode, "INSUFFICIENT_CURRENCY", System.StringComparison.Ordinal)
+                    && (command == RemoteHeroCommand.Purchase || command == RemoteHeroCommand.Upgrade))
+                {
+                    if (currencyManager == null) currencyManager = FindFirstObjectByType<CurrencyManager>();
+                    currencyManager?.NotifyInsufficientCurrency(command == RemoteHeroCommand.Purchase
+                        ? CurrencyKind.Gem : CurrencyKind.Gold);
+                    ToastMessage.Instance?.ShowNotEnoughCurrency();
+                }
                 Debug.LogWarning(
                     $"[RemoteEconomy] {command} hero command was not accepted: " +
                     $"{result.ErrorCode ?? "unknown_error"}.",

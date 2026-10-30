@@ -12,7 +12,11 @@ public enum ToastMessageMenu
     HeroNotOwned = 7,
     PlayerLevelLocked = 8,
     NotEnoughEnergy = 9,
-    NotEnoughDungeonKey = 10
+    NotEnoughDungeonKey = 10,
+    AdInDevelopment = 11,
+    EnergyPurchaseLimit = 12,
+    EnergyPurchaseSaveFailed = 13,
+    EnergyPurchaseUnavailable = 14
 }
 
 public enum ToastMessageColorType
@@ -188,6 +192,7 @@ public class ToastMessage : MonoBehaviour
 
     void ShowToastObject()
     {
+        transform.SetAsLastSibling();
         if (toastMessage == null)
         {
             return;

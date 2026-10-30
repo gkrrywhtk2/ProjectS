@@ -10,6 +10,8 @@ public class CurrencyData
     public int epicKey;
     public int dungeonKey;
     public int nowEnerge;
+    public string energyPurchaseDayKey = string.Empty;
+    public int energyPurchasesToday;
     public float energeRecoveryTimeRemained;
     public long lastUpdatedUnixTime;
 }

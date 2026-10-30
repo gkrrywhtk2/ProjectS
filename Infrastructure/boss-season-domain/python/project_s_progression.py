@@ -454,7 +454,7 @@ class ProgressionGame:
         next_resources.update({k: v for k, v in values.items() if k != "nextEnergyRecoveryAt"})
         if run["costAmount"]:
             field = run["costType"]
-            next_resources[field] = min(30 if field == "energy" else 1_000_000_000,
+            next_resources[field] = min(1_000_000_000,
                 next_resources[field] + run["costAmount"])
         next_resources.update(version=resources["version"] + 1, updatedAt=now)
         progression = self.ensure(player_id)

@@ -35,7 +35,7 @@ public static class ProjectSTypographyFontBuilder
         theme.korean = new UiTypographyTheme.FontSet
         {
             title = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/FontDownload/KR/Cafe24Ssurround-v2.asset"),
-            body = Font("NotoSansKR-Medium", Sources + "NotoSansKR-Medium.otf", "ko"),
+            body = Font("NotoSansKR-Bold", Sources + "NotoSansKR-Bold.otf", "ko"),
             label = Font("NotoSansKR-Bold", Sources + "NotoSansKR-Bold.otf", "ko")
         };
         theme.japanese = new UiTypographyTheme.FontSet
@@ -44,7 +44,7 @@ public static class ProjectSTypographyFontBuilder
             body = Font("NotoSansJP-Medium", Sources + "NotoSansJP-Medium.otf", "ja"),
             label = Font("NotoSansJP-Bold", "Assets/FontDownload/JA/NotoSansJP-Bold.ttf", "ja")
         };
-        // User names can mix scripts. Keep fallback in the same semantic weight.
+        // User names can mix scripts. Use each locale's chosen font for the corresponding role.
         theme.english.body.fallbackFontAssetTable = new List<TMP_FontAsset> { theme.korean.body, theme.japanese.body };
         theme.english.label.fallbackFontAssetTable = new List<TMP_FontAsset> { theme.korean.label, theme.japanese.label };
         theme.english.title.fallbackFontAssetTable = new List<TMP_FontAsset> { theme.korean.title, theme.japanese.title };

@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
 using UnityEngine.Serialization;
 using UnityEngine.UI;
 
@@ -45,6 +47,8 @@ public class SelectLEVEL : MonoBehaviour
     public TMP_Text defficultyLevel;
     public PlayButtonVisual playbuttonvisual;
     public Image energyRoot;
+    public StageRewardBoxTable RewardBoxTable => rewardBoxTable;
+    public bool ShowsRewardBoxes => showRewardBoxes;
     public Button StartButton => startButton;
     public Button LeftButton => leftButton;
     public Button RightButton => rightButton;
@@ -90,12 +94,24 @@ public class SelectLEVEL : MonoBehaviour
 
     private void OnEnable()
     {
+        LocalizationSettings.SelectedLocaleChanged += HandleLocaleChanged;
         if (bindButtonsAutomatically)
         {
             BindSelectButton();
         }
 
         Refresh();
+    }
+
+    private void OnDisable()
+    {
+        LocalizationSettings.SelectedLocaleChanged -= HandleLocaleChanged;
+    }
+
+    private void HandleLocaleChanged(Locale locale)
+    {
+        RefreshLevelName(profile);
+        RefreshDifficultyLabel(profile);
     }
 
     public void Initialize(StageManager manager, StageSpawnProfile stageProfile)
@@ -199,7 +215,7 @@ public class SelectLEVEL : MonoBehaviour
         }
 
         int stageLevel = stageProfile != null ? stageProfile.StageLevel : 1;
-        levelName.text = $"LEVEL {stageLevel}";
+        levelName.text = GetLocalizedStageText("stage.level.title", $"LEVEL {stageLevel}", stageLevel);
     }
 
     void RefreshArrowButtons(StageSpawnProfile stageProfile)
@@ -212,12 +228,17 @@ public class SelectLEVEL : MonoBehaviour
     void RefreshDifficulty(StageSpawnProfile stageProfile)
     {
         StageDifficultyLevel difficulty = GetDifficultyLevel(stageProfile);
-        if (defficultyLevel != null)
-        {
-            defficultyLevel.text = GetDifficultyLabel(difficulty);
-        }
+        RefreshDifficultyLabel(stageProfile);
 
         ApplyDifficultyColorPreset(GetDifficultyColorPreset(difficulty));
+    }
+
+    void RefreshDifficultyLabel(StageSpawnProfile stageProfile)
+    {
+        if (defficultyLevel != null)
+        {
+            defficultyLevel.text = GetDifficultyLabel(GetDifficultyLevel(stageProfile));
+        }
     }
 
     void RefreshMonsterFrames(StageSpawnProfile stageProfile)
@@ -351,10 +372,26 @@ public class SelectLEVEL : MonoBehaviour
     {
         return difficulty switch
         {
-            StageDifficultyLevel.Hard => "HARD",
-            StageDifficultyLevel.VeryHard => "VERY HARD",
-            _ => "NORMAL"
+            StageDifficultyLevel.Hard => GetLocalizedStageText("stage.difficulty.hard", "HARD"),
+            StageDifficultyLevel.VeryHard => GetLocalizedStageText("stage.difficulty.very_hard", "VERY HARD"),
+            _ => GetLocalizedStageText("stage.difficulty.normal", "NORMAL")
         };
+    }
+
+    static string GetLocalizedStageText(string key, string fallback, params object[] arguments)
+    {
+        try
+        {
+            if (LocalizationSettings.SelectedLocale == null) return fallback;
+            var entry = LocalizationSettings.StringDatabase.GetTableEntry("Stage", key);
+            if (entry.Entry == null || string.IsNullOrWhiteSpace(entry.Entry.LocalizedValue)) return fallback;
+            return entry.Entry.GetLocalizedString(arguments);
+        }
+        catch (System.Exception)
+        {
+            // Keep the selection dialog usable while localization is initializing.
+            return fallback;
+        }
     }
 
     StageDifficultyColorPreset GetDifficultyColorPreset(StageDifficultyLevel difficulty)

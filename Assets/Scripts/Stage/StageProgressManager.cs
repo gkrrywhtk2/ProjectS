@@ -7,6 +7,25 @@ public class StageProgressManager : MonoBehaviour
 {
     public const int RewardBoxCount = 3;
 
+    public StageLevelProgressData PeekProgress(int stageNumber, int stageLevel) =>
+        FindStage(cachedData, stageNumber, stageLevel);
+
+    // A failed grant leaves the claim intact for retry. Nothing is saved before success.
+    public bool TryGrantAndClaimRewardBox(int stageNumber, int stageLevel, int boxIndex,
+        System.Func<bool> grant, out StageRewardBoxProgressData result)
+    {
+        result = FindRewardBox(GetProgress(stageNumber, stageLevel), boxIndex);
+        if (result == null || !result.unlocked || result.claimed || grant == null) return false;
+        result.claimed = true; // Guard synchronous callbacks against re-entry.
+        bool granted = false;
+        try { granted = grant(); }
+        finally { if (!granted) result.claimed = false; }
+        if (!granted) return false;
+        RewardNotificationService.Invalidate();
+        RequestSave();
+        return true;
+    }
+
     IStageProgressDataStore dataStore;
     UserStageProgressData cachedData;
 
@@ -71,6 +90,7 @@ public class StageProgressManager : MonoBehaviour
         }
 
         cachedData = RemoteEconomyProjection.CreateAuthoritativeStageCollection(remoteStages);
+        RewardNotificationService.Invalidate();
     }
 
     public StageLevelProgressData GetProgress(int stageNumber, int stageLevel)
@@ -82,6 +102,7 @@ public class StageProgressManager : MonoBehaviour
     public StageLevelProgressData GetOrCreateProgress(int stageNumber, int stageLevel)
     {
         StageLevelProgressData stageProgress = GetOrCreateStage(stageNumber, stageLevel);
+        RewardNotificationService.Invalidate();
         RequestSave();
         return stageProgress;
     }
@@ -177,6 +198,7 @@ public class StageProgressManager : MonoBehaviour
         UnlockRewardBox(stageProgress, 2, maxHealth > 0f && healthRate >= 0.5f);
         UnlockRewardBox(stageProgress, 3, maxHealth > 0f && currentHealth == maxHealth);
 
+        RewardNotificationService.Invalidate();
         RequestSave();
         if (!wasCleared)
         {
@@ -236,6 +258,7 @@ public class StageProgressManager : MonoBehaviour
         }
 
         boxProgress.claimed = true;
+        RewardNotificationService.Invalidate();
         RequestSave();
         Debug.Log($"[StageProgressManager] Reward box claimed. Stage {stageNumber}-{stageLevel} Box {boxIndex}", this);
         return true;

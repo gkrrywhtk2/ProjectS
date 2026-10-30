@@ -183,6 +183,50 @@ MonoBehaviour:
     m_Key: toast.not_enough_dungeon_key
     m_Metadata:
       m_Items: []
+  - m_Id: 26834929303150592
+    m_Key: toast.ad_in_development
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26834929307344896
+    m_Key: toast.energy_purchase_limit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26834929307344897
+    m_Key: toast.energy_purchase_save_failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26834929307344898
+    m_Key: toast.energy_purchase_unavailable
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67103000000003
+    m_Key: reward_notice.available
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67103000000004
+    m_Key: reward_notice.stored
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67103000000005
+    m_Key: reward_notice.space
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67103000000006
+    m_Key: reward_notice.energy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67103000000007
+    m_Key: reward_notice.claim
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67103000000008
+    m_Key: reward_notice.go
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67103000000009
+    m_Key: "reward_notice.expired"
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

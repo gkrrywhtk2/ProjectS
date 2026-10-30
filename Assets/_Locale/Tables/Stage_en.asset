@@ -36,11 +36,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 72413601792
-    m_Localized: "Clear with at least 50% HP"
+    m_Localized: Clear with at least 50% HP
     m_Metadata:
       m_Items: []
   - m_Id: 95343861760
-    m_Localized: "Clear with full HP"
+    m_Localized: Clear with full HP
     m_Metadata:
       m_Items: []
   - m_Id: 7934076618006528
@@ -129,22 +129,52 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 63000000000101
-    m_Localized: "SEASON BOSS · SEASON {0}"
+    m_Localized: "SEASON BOSS \xB7 SEASON {0}"
     m_Metadata:
       m_Items:
       - rid: 7625000000000001
   - m_Id: 63000000000102
-    m_Localized: "CURRENT SCORE  {0}"
+    m_Localized: CURRENT SCORE  {0}
     m_Metadata:
       m_Items:
       - rid: 7625000000000001
+  - m_Id: 36554768938688512
+    m_Localized: STAGE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 36554768947077120
+    m_Localized: START
+    m_Metadata:
+      m_Items: []
+  - m_Id: 36554768947077121
+    m_Localized: PLAY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 36554768947077122
+    m_Localized: LEVEL {0}
+    m_Metadata:
+      m_Items:
+      - rid: 7625000000000001
+  - m_Id: 36554768980631552
+    m_Localized: NORMAL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 36554768980631553
+    m_Localized: HARD
+    m_Metadata:
+      m_Items: []
+  - m_Id: 36554768980631554
+    m_Localized: VERY HARD
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:
     - rid: 7625000000000001
       type: {class: SmartFormatTag, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:
-        m_Entries: []
+        m_Entries: 
         m_SharedEntries:
         - id: 63000000000101
         - id: 63000000000102
+        - id: 36554768947077122

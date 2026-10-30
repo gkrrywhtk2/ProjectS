@@ -21,6 +21,9 @@ public class StageScript : MonoBehaviour
     private StageSpawnProfile activeStageImageProfile;
     public PlayButtonVisual playButtonVisual;
 
+    public Button RewardEntryButton => startButton;
+    public Button PreviousButton => leftButton;
+    public Button NextButton => rightButton;
     public int StageId => GetStageId();
     public int StageListIndex => stageListIndex;
     public string StageName => stageName;

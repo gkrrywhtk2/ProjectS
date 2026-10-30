@@ -91,7 +91,7 @@ public class MailList : MonoBehaviour
             itemName.text = Mail.title?.Get(language) ?? Mail.itemId;
         }
         RefreshRemaining(serverNow, true);
-        if (claimLabel != null) claimLabel.text = Mail.claimed
+        if (claimLabel != null && (Mail.claimed || RewardItem == null)) claimLabel.text = Mail.claimed
             ? MailUI.Localized("mail.claimed", "Claimed")
             : RewardItem == null
                 ? MailUI.Localized("mail.update_required", "Update needed")
@@ -122,7 +122,11 @@ public class MailList : MonoBehaviour
             lastRemainingDisplay = display;
         }
 
-        if (claim != null) claim.interactable = !busy && !Mail.claimed
-            && Mail.expiresAt > serverNow && RewardItem != null;
+        bool canClaim = RewardAvailability.CanClaimMail(Mail, RewardItem, serverNow);
+        if (claim != null) claim.interactable = !busy && BackendSession.State == BackendSessionState.Ready && canClaim;
+        if (claimLabel != null && !Mail.claimed && RewardItem != null)
+            claimLabel.text = Mail.expiresAt <= serverNow ? RewardNotificationText.Get("expired")
+                : canClaim ? MailUI.Localized("mail.claim", "Claim")
+                : RewardNotificationText.Get(RewardItem.ItemType == RewardItemType.Energe ? "energy" : "space");
     }
 }

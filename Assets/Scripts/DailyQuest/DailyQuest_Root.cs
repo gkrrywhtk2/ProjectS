@@ -39,6 +39,47 @@ public class DailyQuest_Root : MonoBehaviour
 
     public static DailyQuest_Root Instance => instance;
 
+    public void PrepareRewardNotifications()
+    {
+        EnsureInfrastructure();
+        EnsureStateForToday();
+    }
+
+    public int AvailableRewardCount
+    {
+        get
+        {
+            if (currentState?.selectedQuestIds == null || questCatalog == null) return 0;
+            int count = 0;
+            foreach (string id in currentState.selectedQuestIds)
+            {
+                var quest = questCatalog.FindById(id);
+                var progress = FindProgress(currentState, id);
+                if (quest != null && progress != null && !progress.claimed && quest.HasReward
+                    && progress.progress >= quest.TargetCount
+                    && RewardAvailability.CanReceive(quest.RewardItem, quest.RewardCount)) count++;
+            }
+            return count + (CanClaimCompletionReward ? 1 : 0);
+        }
+    }
+
+    public bool CanClaimCompletionReward
+    {
+        get
+        {
+            if (currentState?.selectedQuestIds == null || questCatalog == null
+                || currentState.allQuestsRewardClaimed || !questCatalog.HasAllQuestsReward
+                || currentState.selectedQuestIds.Length != Mathf.Max(1, questsPerDay)) return false;
+            foreach (string id in currentState.selectedQuestIds)
+            {
+                var quest = questCatalog.FindById(id);
+                var progress = FindProgress(currentState, id);
+                if (quest == null || progress == null || progress.progress < quest.TargetCount) return false;
+            }
+            return RewardAvailability.CanReceive(questCatalog.AllQuestsRewardItem, questCatalog.AllQuestsRewardCount);
+        }
+    }
+
     public static void ReportProgress(DailyQuestObjectiveType objectiveType, float amount = 1f)
     {
         if (instance == null)
@@ -76,9 +117,23 @@ public class DailyQuest_Root : MonoBehaviour
         CacheQuestListContent();
         EnsureStateForToday();
         RenderCurrentState();
+        RevealFirstReward();
         RefreshResetTime();
         TryFlushClaimCountOutbox();
         nextRefreshTime = Time.unscaledTime + 1f;
+    }
+
+    void RevealFirstReward()
+    {
+        ScrollRect scroll = GetComponentInChildren<ScrollRect>();
+        foreach (DailyQuest_ListFrame row in rowFrames)
+            if (row != null && row.CanClaimReward)
+            {
+                RewardScrollFocus.Reveal(scroll, row.transform as RectTransform);
+                return;
+            }
+        if (CanClaimCompletionReward && allQuestsRewardButton != null)
+            RewardScrollFocus.Reveal(scroll, allQuestsRewardButton.transform as RectTransform);
     }
 
     private void Update()
@@ -196,6 +251,7 @@ public class DailyQuest_Root : MonoBehaviour
             SaveCurrentState();
         }
 
+        if (completedQuest) RewardNotificationService.Invalidate();
         if (isActiveAndEnabled && shouldRender)
         {
             RenderCurrentState();
@@ -230,6 +286,7 @@ public class DailyQuest_Root : MonoBehaviour
         }
 
         currentState = CreateNewState(todayKey);
+        RewardNotificationService.Invalidate();
         SaveCurrentState();
     }
 
@@ -469,6 +526,7 @@ public class DailyQuest_Root : MonoBehaviour
         }
 
         progress.claimed = true;
+        RewardNotificationService.Invalidate();
         claimCountOutbox?.Enqueue(false);
         SaveCurrentState();
         RenderCurrentState();
@@ -540,6 +598,7 @@ public class DailyQuest_Root : MonoBehaviour
 
         allQuestsRewardButton.onClick.RemoveListener(HandleAllQuestsRewardClaim);
         allQuestsRewardButton.onClick.AddListener(HandleAllQuestsRewardClaim);
+        RewardRedDot.Bind(allQuestsRewardButton.transform, () => CanClaimCompletionReward, 10);
     }
 
     private void RefreshTotalProgress()
@@ -622,6 +681,7 @@ public class DailyQuest_Root : MonoBehaviour
         }
 
         currentState.allQuestsRewardClaimed = true;
+        RewardNotificationService.Invalidate();
         claimCountOutbox?.Enqueue(false);
         SaveCurrentState();
         RefreshTotalProgress();

@@ -5,6 +5,7 @@ using UnityEngine.Localization;
 using UnityEngine.Localization.Settings;
 using UnityEngine.UI;
 
+// Presentation only: mail and energy purchases share Reward_Open. Never grants items.
 public sealed class MailRewardOpenView : MonoBehaviour
 {
     const float CardWidth = 200f;

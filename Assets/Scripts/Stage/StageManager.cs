@@ -58,6 +58,10 @@ public class StageManager : MonoBehaviour
     private int currentStageLevel = 1;
     private StageSpawnProfile currentStageProfile;
 
+    public StageScript StageOverview => stageRoot;
+    public SelectLEVEL LevelSelection => levelSelectUI;
+    public System.Collections.Generic.IReadOnlyList<StageProfileGroup> ProfileGroups => stageProfileGroups;
+
     public int CurrentStageNumber => currentStageNumber;
     public int CurrentStageLevel => currentStageLevel;
     public StageSpawnProfile CurrentStageProfile => currentStageProfile;

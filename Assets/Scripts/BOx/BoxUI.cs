@@ -77,6 +77,8 @@ public class BoxUI : MonoBehaviour
 
         if (currencyManager == null || !boxProgressManager.CanUpgradeWithGold(currencyManager))
         {
+            if (currencyManager != null && currencyManager.Gold < boxProgressManager.NextUpgradeCost)
+                currencyManager.NotifyInsufficientCurrency(CurrencyKind.Gold);
             ToastMessage.Instance?.ShowNotEnoughCurrency();
             Refresh();
             return;

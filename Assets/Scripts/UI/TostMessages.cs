@@ -137,6 +137,10 @@ public class TostMessages : MonoBehaviour
     {
         return menu switch
         {
+            ToastMessageMenu.AdInDevelopment => "toast.ad_in_development",
+            ToastMessageMenu.EnergyPurchaseLimit => "toast.energy_purchase_limit",
+            ToastMessageMenu.EnergyPurchaseSaveFailed => "toast.energy_purchase_save_failed",
+            ToastMessageMenu.EnergyPurchaseUnavailable => "toast.energy_purchase_unavailable",
             ToastMessageMenu.NotEnoughCurrency => NotEnoughCurrencyKey,
             ToastMessageMenu.NotEnoughEnergy => NotEnoughEnergyKey,
             ToastMessageMenu.NotEnoughDungeonKey => NotEnoughDungeonKeyKey,

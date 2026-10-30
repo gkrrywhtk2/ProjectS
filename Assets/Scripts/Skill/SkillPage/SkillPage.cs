@@ -191,6 +191,8 @@ public class SkillPage : MonoBehaviour
 
         if (IsUpgradeResourceInsufficient(viewData))
         {
+            if (currencyManager != null && currencyManager.Gold < Mathf.Max(0, viewData.UpgradeGoldCost))
+                currencyManager.NotifyInsufficientCurrency(CurrencyKind.Gold);
             ToastMessage.Instance?.ShowNotEnoughCurrency();
             return;
         }

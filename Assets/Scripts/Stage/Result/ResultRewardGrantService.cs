@@ -10,7 +10,7 @@ public class ResultRewardGrantService : MonoBehaviour
     [SerializeField] private HeroManager heroManager;
     [SerializeField] private HeroProgressManager heroProgressManager;
 
-    public bool CanGrant(IReadOnlyList<RewardItemStack> rewards)
+    public bool CanGrant(IReadOnlyList<RewardItemStack> rewards, bool logWarnings = true)
     {
         CacheReferences();
 
@@ -26,7 +26,7 @@ public class ResultRewardGrantService : MonoBehaviour
             RewardItemStack stack = rewards[i];
             if (!stack.IsValid)
             {
-                Debug.LogWarning("[ResultRewardGrantService] Reward list contains an invalid stack.", this);
+                if (logWarnings) Debug.LogWarning("[ResultRewardGrantService] Reward list contains an invalid stack.", this);
                 return false;
             }
 
@@ -41,7 +41,7 @@ public class ResultRewardGrantService : MonoBehaviour
                 case RewardItemType.EpicKey:
                     if (currencyManager == null)
                     {
-                        Debug.LogWarning("[ResultRewardGrantService] CurrencyManager reference is missing.", this);
+                        if (logWarnings) Debug.LogWarning("[ResultRewardGrantService] CurrencyManager reference is missing.", this);
                         return false;
                     }
 
@@ -49,7 +49,7 @@ public class ResultRewardGrantService : MonoBehaviour
                 case RewardItemType.SkillPiece:
                     if (stack.Item.SkillDefinition == null || skillProgressManager == null)
                     {
-                        Debug.LogWarning("[ResultRewardGrantService] SkillPiece reward cannot be granted because its definition or progress manager is missing.", this);
+                        if (logWarnings) Debug.LogWarning("[ResultRewardGrantService] SkillPiece reward cannot be granted because its definition or progress manager is missing.", this);
                         return false;
                     }
 
@@ -57,7 +57,7 @@ public class ResultRewardGrantService : MonoBehaviour
                 case RewardItemType.Rune:
                     if (stack.Item.RuneData == null || runeManager == null)
                     {
-                        Debug.LogWarning("[ResultRewardGrantService] Rune reward cannot be granted because its definition or inventory manager is missing.", this);
+                        if (logWarnings) Debug.LogWarning("[ResultRewardGrantService] Rune reward cannot be granted because its definition or inventory manager is missing.", this);
                         return false;
                     }
 
@@ -70,7 +70,7 @@ public class ResultRewardGrantService : MonoBehaviour
                 case RewardItemType.HeroExp:
                     if (stack.Item.HeroData == null || heroManager == null || heroProgressManager == null)
                     {
-                        Debug.LogWarning("[ResultRewardGrantService] Hero EXP reward is missing its hero or progress manager.", this);
+                        if (logWarnings) Debug.LogWarning("[ResultRewardGrantService] Hero EXP reward is missing its hero or progress manager.", this);
                         return false;
                     }
 
@@ -90,13 +90,13 @@ public class ResultRewardGrantService : MonoBehaviour
                     if (!heroExists || heroProgressManager.GetProgress(
                             heroes, stack.Item.HeroData.HeroId) == null)
                     {
-                        Debug.LogWarning("[ResultRewardGrantService] Hero EXP reward target is not in the player hero collection.", this);
+                        if (logWarnings) Debug.LogWarning("[ResultRewardGrantService] Hero EXP reward target is not in the player hero collection.", this);
                         return false;
                     }
 
                     break;
                 default:
-                    Debug.LogWarning($"[ResultRewardGrantService] Unsupported reward type: {stack.Item.ItemType}", this);
+                    if (logWarnings) Debug.LogWarning($"[ResultRewardGrantService] Unsupported reward type: {stack.Item.ItemType}", this);
                     return false;
             }
         }

@@ -54,6 +54,57 @@ public class DailyLoginBonus : MonoBehaviour
     bool refreshInProgress;
     string refreshedDayKey;
     float nextRefreshAttemptAt;
+    double receivedAt = double.NegativeInfinity;
+    int stateRevision;
+
+    public bool HasAvailableReward
+    {
+        get
+        {
+            if (!HasValidServerState(state) || !state.claimable || rewards == null
+                || state.nextDay > rewards.Length) return false;
+            if (BackendSession.State == BackendSessionState.Ready
+                && (Time.realtimeSinceStartupAsDouble - receivedAt > 300
+                    || refreshedDayKey != DailyDealsCalendar.GetDayKey(DateTimeOffset.UtcNow))) return false;
+            DailyReward reward = rewards[state.nextDay - 1];
+            return RewardAvailability.CanReceive(reward.item, reward.count);
+        }
+    }
+
+    // Called by the always-active notification owner, including while this popup is closed.
+    public void PrepareRewardNotifications(CancellationToken token)
+    {
+        if (claimInProgress) return;
+        string today = DailyDealsCalendar.GetDayKey(DateTimeOffset.UtcNow);
+        if (BackendSession.State == BackendSessionState.Bypassed)
+        {
+            state = LoadLocalState();
+            return;
+        }
+        if (BackendSession.State == BackendSessionState.Ready && !refreshInProgress
+            && (!HasValidServerState(state) || refreshedDayKey != today || Time.realtimeSinceStartupAsDouble - receivedAt >= 60)
+            && Time.unscaledTime >= nextRefreshAttemptAt)
+            _ = RefreshServerStateAsync(token);
+    }
+
+    public void ResetRewardNotificationState()
+    {
+        stateRevision++;
+        state = null;
+        refreshedDayKey = null;
+        receivedAt = double.NegativeInfinity;
+        nextRefreshAttemptAt = 0;
+    }
+
+    public void AdoptRewardNotificationState(RemoteDailyLoginState value)
+    {
+        stateRevision++;
+        state = HasValidServerState(value) ? value : null;
+        receivedAt = Time.realtimeSinceStartupAsDouble;
+        refreshedDayKey = DailyDealsCalendar.GetDayKey(DateTimeOffset.UtcNow);
+        if (isActiveAndEnabled) RefreshView();
+        RewardNotificationService.Invalidate();
+    }
 
     void Awake()
     {
@@ -134,13 +185,12 @@ public class DailyLoginBonus : MonoBehaviour
             return;
         }
 
-        refreshedDayKey = null;
         nextRefreshAttemptAt = 0f;
         if (sessionState == BackendSessionState.Ready)
         {
             RemoteDailyLoginState snapshotState = RemoteEconomyCoordinator.GetOrCreate().CurrentSnapshot?.dailyLogin
                 ?? BackendSession.EconomySnapshot?.dailyLogin;
-            state = HasValidServerState(snapshotState) ? snapshotState : null;
+            if (state == null) AdoptRewardNotificationState(snapshotState);
             RefreshView();
             _ = RefreshServerStateAsync(lifetime.Token);
         }
@@ -193,12 +243,14 @@ public class DailyLoginBonus : MonoBehaviour
         }
 
         refreshInProgress = true;
+        int revision = stateRevision;
         string requestedDayKey = DailyDealsCalendar.GetDayKey(DateTimeOffset.UtcNow);
         try
         {
-            RemoteDailyLoginState latest = await RemoteEconomyCoordinator.GetOrCreate()
-                .LoadDailyLoginStateAsync(token);
-            if (token.IsCancellationRequested || this == null)
+            RemoteDailyLoginState latest;
+            using (PlayLoading.SuppressBackendRequestOverlay())
+                latest = await RemoteEconomyCoordinator.GetOrCreate().LoadDailyLoginStateAsync(token);
+            if (token.IsCancellationRequested || this == null || revision != stateRevision)
             {
                 return;
             }
@@ -212,6 +264,8 @@ public class DailyLoginBonus : MonoBehaviour
             }
 
             state = latest;
+            receivedAt = Time.realtimeSinceStartupAsDouble;
+            RewardNotificationService.Invalidate();
             // Use the requested client day to avoid a retry every frame when
             // this device's clock differs from the server clock.
             refreshedDayKey = requestedDayKey;
@@ -260,6 +314,7 @@ public class DailyLoginBonus : MonoBehaviour
         }
 
         claimInProgress = true;
+        stateRevision++;
         try
         {
             if (BackendSession.State == BackendSessionState.Ready)
@@ -299,6 +354,7 @@ public class DailyLoginBonus : MonoBehaviour
                 return;
             }
 
+            AdoptRewardNotificationState(state);
             RefreshView();
             shopBoxManager?.ShowStageRewardBoxRewards(
                 new[] { new RewardItemStack(reward.item, reward.count) });

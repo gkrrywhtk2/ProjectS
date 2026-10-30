@@ -27,6 +27,206 @@ MonoBehaviour:
     m_Key: shop.check
     m_Metadata:
       m_Items: []
+  - m_Id: 18878857909100544
+    m_Key: shop.energypurchase
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965627654144
+    m_Key: energy_purchase.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965631848448
+    m_Key: energy_purchase.remaining
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965631848449
+    m_Key: energy_purchase.free
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965631848450
+    m_Key: energy_purchase.processing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965631848451
+    m_Key: energy_purchase.retry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965631848452
+    m_Key: energy_purchase.view_reward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965631848453
+    m_Key: energy_purchase.sold_out
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850131746816
+    m_Key: shop.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135424
+    m_Key: shop.category.daily_deals
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135425
+    m_Key: shop.category.item_box
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135426
+    m_Key: shop.category.gem_pack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135427
+    m_Key: shop.category.gold_pack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135428
+    m_Key: shop.category.offers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135429
+    m_Key: shop.tab.daily
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135430
+    m_Key: shop.tab.resources
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135431
+    m_Key: shop.tab.offers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135432
+    m_Key: shop.daily.free
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135433
+    m_Key: shop.daily.purchased
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135434
+    m_Key: shop.daily.reset_remaining
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135435
+    m_Key: shop.item_box.normal.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135436
+    m_Key: shop.item_box.normal.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135437
+    m_Key: shop.item_box.epic.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135438
+    m_Key: shop.item_box.epic.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135439
+    m_Key: shop.item_box.tap_to_open
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135440
+    m_Key: shop.item_box.skip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135441
+    m_Key: shop.purchase.cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135442
+    m_Key: shop.pack.gem.tiny.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135443
+    m_Key: shop.pack.gem.fistful.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135444
+    m_Key: shop.pack.gem.pouch.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135445
+    m_Key: shop.pack.gem.basket.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135446
+    m_Key: shop.pack.gem.chest.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135447
+    m_Key: shop.pack.gem.vault.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135448
+    m_Key: shop.pack.gold.pouch.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135449
+    m_Key: shop.pack.gold.basket.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135450
+    m_Key: shop.pack.gold.vault.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135451
+    m_Key: shop.badge.best
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135452
+    m_Key: shop.badge.limited
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135453
+    m_Key: shop.badge.value
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135454
+    m_Key: shop.offers.super_pass.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135455
+    m_Key: shop.offers.super_pass.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135456
+    m_Key: shop.offers.chest.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135457
+    m_Key: shop.offers.remaining
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18957399183319040
+    m_Key: shop.drop_info.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18957399200096256
+    m_Key: shop.drop_info.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18957399200096257
+    m_Key: shop.drop_info.item
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18957399200096258
+    m_Key: shop.drop_info.probability
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18957399200096259
+    m_Key: shop.drop_info.note
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18957399200096260
+    m_Key: shop.drop_info.empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18972640621355008
+    m_Key: shop.currency.unavailable
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

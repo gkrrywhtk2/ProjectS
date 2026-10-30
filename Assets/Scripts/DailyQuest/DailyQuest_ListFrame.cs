@@ -24,6 +24,7 @@ public class DailyQuest_ListFrame : MonoBehaviour
     private string boundQuestId;
     private RewardItemData boundRewardItem;
     private ItemReward_Popup itemRewardPopup;
+    public bool CanClaimReward => canClaimReward;
     private bool canClaimReward;
     private bool hasClaimListener;
     private bool hasItemButtonListener;
@@ -48,7 +49,9 @@ public class DailyQuest_ListFrame : MonoBehaviour
 
         float clampedProgress = Mathf.Clamp(progress, 0f, quest.TargetCount);
         bool isCompleted = clampedProgress >= quest.TargetCount;
-        canClaimReward = isCompleted && !claimed && quest.HasReward;
+        canClaimReward = isCompleted && !claimed && quest.HasReward
+            && RewardAvailability.CanReceive(quest.RewardItem, quest.RewardCount);
+        RewardRedDot.Bind(claim_Go != null ? claim_Go.transform : null, () => canClaimReward, 10);
 
         if (item_Icon != null)
         {
@@ -99,7 +102,7 @@ public class DailyQuest_ListFrame : MonoBehaviour
 
         if (claim_Go_Text != null)
         {
-            claim_Go_Text.text = canClaimReward ? "받기" : "이동";
+            claim_Go_Text.text = canClaimReward ? RewardNotificationText.Get("claim") : RewardNotificationText.Get("go");
         }
 
         if (dim != null)

@@ -50,6 +50,7 @@ public class HeroDetail : MonoBehaviour
     bool hasUpgradeGoldTextDefaultColor;
     bool hasPurchasePriceTextDefaultColor;
     RuneManager runeManager;
+    CurrencyManager currencyManager;
 
     public TMP_Text heroStat_ATK;
     public TMP_Text heroStat_SPD;
@@ -434,12 +435,17 @@ public class HeroDetail : MonoBehaviour
         {
             upgradeButton.gameObject.SetActive(isOwned);
             upgradeButton.interactable = canUpgrade;
+            DisabledButtonFeedback.Bind(upgradeButton.gameObject, upgradeButton, ShowUpgradeCurrencyFeedback);
+            DisabledButtonFeedback.Bind(Button_Lock, upgradeButton, ShowUpgradeCurrencyFeedback);
         }
 
         if (purchaseButton != null)
         {
             purchaseButton.gameObject.SetActive(!isOwned);
             purchaseButton.interactable = viewData.hasEnoughPurchaseGem;
+            DisabledButtonFeedback.Bind(purchaseButton.gameObject, purchaseButton, ShowPurchaseCurrencyFeedback);
+            if (purchaseButton_Lock != null)
+                DisabledButtonFeedback.Bind(purchaseButton_Lock.gameObject, purchaseButton, ShowPurchaseCurrencyFeedback);
         }
 
         if (purchaseButton_Lock != null)
@@ -523,13 +529,39 @@ public class HeroDetail : MonoBehaviour
             return;
         }
 
+        if (currentViewData.isOwned && !currentViewData.isMaxLevel && !currentViewData.hasEnoughUpgradeGold)
+        {
+            ShowUpgradeCurrencyFeedback();
+            return;
+        }
         upgraded?.Invoke(currentViewData.heroId);
+    }
+
+    void ShowUpgradeCurrencyFeedback()
+    {
+        if (currentViewData == null || !currentViewData.isOwned || currentViewData.isMaxLevel
+            || currentViewData.hasEnoughUpgradeGold) return;
+        ShowCurrencyFeedback(CurrencyKind.Gold);
+    }
+
+    void ShowPurchaseCurrencyFeedback()
+    {
+        if (currentViewData == null || currentViewData.isOwned || currentViewData.hasEnoughPurchaseGem) return;
+        ShowCurrencyFeedback(CurrencyKind.Gem);
+    }
+
+    void ShowCurrencyFeedback(CurrencyKind kind)
+    {
+        if (currencyManager == null) currencyManager = FindFirstObjectByType<CurrencyManager>();
+        currencyManager?.NotifyInsufficientCurrency(kind);
+        ToastMessage.Instance?.ShowNotEnoughCurrency();
     }
 
     public void OpenPurchaseFinalCheck()
     {
         if (currentViewData == null || currentViewData.isOwned || !currentViewData.hasEnoughPurchaseGem)
         {
+            ShowPurchaseCurrencyFeedback();
             return;
         }
 

@@ -130,6 +130,8 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
         }
     }
 
+    public bool IsApplyingSnapshot { get; private set; }
+
     public RemoteStageRun ActiveStageRun => syncService?.CurrentSnapshot?.activeStageRun;
     public RemoteEconomySnapshotResponse CurrentSnapshot => syncService?.CurrentSnapshot;
 
@@ -562,9 +564,13 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
                 epicKey = Math.Max(0, currency.epicKey),
                 dungeonKey = Math.Max(0, currency.dungeonKey),
                 energy = Math.Max(0, currency.nowEnerge),
+                energyPurchaseVersion = previous.resources?.energyPurchaseVersion ?? 0,
+                energyPurchaseDayKey = currency.energyPurchaseDayKey,
+                energyPurchasesToday = currency.energyPurchasesToday,
                 maxEnergy = Math.Max(1, previous.resources?.maxEnergy ?? 30),
                 energyRecoverySeconds = Math.Max(1, previous.resources?.energyRecoverySeconds ?? 300),
-                nextEnergyRecoveryAt = serverNow + Math.Max(0, (long)Math.Ceiling(currency.energeRecoveryTimeRemained)),
+                nextEnergyRecoveryAt = currency.nowEnerge >= currencyManager.MaxEnerge ? 0
+                    : serverNow + Math.Max(0, (long)Math.Ceiling(currency.energeRecoveryTimeRemained)),
                 serverNow = serverNow
             },
             heroes = new RemoteHeroState
@@ -1484,112 +1490,121 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
             throw new ArgumentNullException(nameof(snapshot));
         }
 
-        // SERVER_ONLY_V1 intentionally has no local player-data cache. Startup
-        // data is projected into the live managers; configured /save-all
-        // events are the only write boundary for this mode.
-        bool shouldPersistLegacyLocalCache = !BackendSession.UsesServerOnlyStorage;
-
-        if (snapshot.profileState != null)
+        IsApplyingSnapshot = true;
+        try
         {
-            userProfileManager.ApplyAuthoritativeProfile(snapshot.profileState);
-            if (shouldPersistLegacyLocalCache)
+            // SERVER_ONLY_V1 intentionally has no local player-data cache. Startup
+            // data is projected into the live managers; configured /save-all
+            // events are the only write boundary for this mode.
+            bool shouldPersistLegacyLocalCache = !BackendSession.UsesServerOnlyStorage;
+
+            if (snapshot.profileState != null)
             {
-                await userProfileManager.SaveAsync(cancellationToken);
+                userProfileManager.ApplyAuthoritativeProfile(snapshot.profileState);
+                if (shouldPersistLegacyLocalCache)
+                {
+                    await userProfileManager.SaveAsync(cancellationToken);
+                }
+            }
+
+            if (snapshot.wallet != null)
+            {
+                currencyManager.ApplyAuthoritativeWallet(snapshot.wallet);
+                if (shouldPersistLegacyLocalCache)
+                {
+                    await currencyManager.SaveAsync(cancellationToken);
+                }
+            }
+
+            // RESOURCE_STATE has no legacy migration source. New server-only
+            // players therefore project it immediately, while pre-existing
+            // internal-test accounts keep their local key/energy cache until a
+            // dedicated resource rollout switch is introduced.
+            if ((BackendSession.UsesServerOnlyStorage
+                    || !string.IsNullOrEmpty(snapshot.dailyLogin?.lastClaimDayKey))
+                && snapshot.resources != null)
+            {
+                currencyManager.ApplyAuthoritativeResources(snapshot.resources);
+            }
+
+            if ((BackendSession.UsesServerOnlyStorage
+                    || RemoteEconomyProjection.IsHeroMigrationComplete(snapshot.heroes))
+                && snapshot.heroes != null)
+            {
+                heroProgressManager.ApplyAuthoritativeHeroSnapshot(snapshot.heroes, heroManager.HeroDataSO);
+                heroManager.TrySetSelectedHeroId(snapshot.heroes.selectedHeroId, applyNow: false);
+                heroManager.ApplySelectedHeroData();
+                if (shouldPersistLegacyLocalCache)
+                {
+                    await heroProgressManager.SaveAsync(heroManager.HeroDataSO, cancellationToken);
+                }
+            }
+
+            if ((BackendSession.UsesServerOnlyStorage
+                    || RemoteEconomyProjection.IsRuneMigrationComplete(snapshot.runes))
+                && snapshot.runes != null)
+            {
+                runeManager.ApplyAuthoritativeRuneSnapshot(
+                    snapshot.runes,
+                    snapshot.runeInstances ?? Array.Empty<RemoteRuneInstance>());
+                if (shouldPersistLegacyLocalCache)
+                {
+                    await runeManager.SaveAsync(cancellationToken);
+                }
+            }
+
+            if ((BackendSession.UsesServerOnlyStorage
+                    || IsSkillProgressEnabledForCurrentBuild)
+                && (BackendSession.UsesServerOnlyStorage
+                    || RemoteEconomyProjection.IsSkillMigrationComplete(snapshot.skills))
+                && snapshot.skills != null)
+            {
+                skillProgressManager.ApplyAuthoritativeSkillSnapshot(
+                    snapshot.skills,
+                    skillManager.GetSkillDefinitions());
+                skillManager.ApplyUserProgressOwnership(
+                    skillProgressManager.EnsureLoaded(skillManager.GetSkillDefinitions()));
+                if (shouldPersistLegacyLocalCache)
+                {
+                    await skillProgressManager.SaveAsync(skillManager.GetSkillDefinitions(), cancellationToken);
+                }
+                skillProgressManager.ApplyUnlockedMilestoneEffects(
+                    skillManager.GetSkillDefinitions(),
+                    skillManager);
+            }
+
+            if ((BackendSession.UsesServerOnlyStorage
+                    || IsStageProgressEnabledForCurrentBuild)
+                && (BackendSession.UsesServerOnlyStorage
+                    || RemoteEconomyProjection.IsStageMigrationComplete(snapshot.stages))
+                && snapshot.stages != null)
+            {
+                stageProgressManager.ApplyAuthoritativeStageSnapshot(snapshot.stages);
+                if (shouldPersistLegacyLocalCache)
+                {
+                    await stageProgressManager.SaveAsync(cancellationToken);
+                }
+            }
+
+            if ((BackendSession.UsesServerOnlyStorage || IsBoxProgressEnabledForCurrentBuild)
+                && snapshot.box != null)
+            {
+                boxProgressManager.ApplyAuthoritativeBoxSnapshot(snapshot.box);
+                // The Box aggregate is already durable on the backend. Even for a
+                // legacy internal tester that has opted into this slice, do not
+                // re-create a competing box_progress.json source of truth.
+            }
+
+            if (IsDeferredSnapshotSaveEnabled && snapshot.dailyDeals != null)
+            {
+                FindFirstObjectByType<ShopManager>(FindObjectsInactive.Include)
+                    ?.ApplyRemoteDailyDealsSnapshot(snapshot.dailyDeals);
             }
         }
-
-        if (snapshot.wallet != null)
+        finally
         {
-            currencyManager.ApplyAuthoritativeWallet(snapshot.wallet);
-            if (shouldPersistLegacyLocalCache)
-            {
-                await currencyManager.SaveAsync(cancellationToken);
-            }
-        }
-
-        // RESOURCE_STATE has no legacy migration source. New server-only
-        // players therefore project it immediately, while pre-existing
-        // internal-test accounts keep their local key/energy cache until a
-        // dedicated resource rollout switch is introduced.
-        if ((BackendSession.UsesServerOnlyStorage
-                || !string.IsNullOrEmpty(snapshot.dailyLogin?.lastClaimDayKey))
-            && snapshot.resources != null)
-        {
-            currencyManager.ApplyAuthoritativeResources(snapshot.resources);
-        }
-
-        if ((BackendSession.UsesServerOnlyStorage
-                || RemoteEconomyProjection.IsHeroMigrationComplete(snapshot.heroes))
-            && snapshot.heroes != null)
-        {
-            heroProgressManager.ApplyAuthoritativeHeroSnapshot(snapshot.heroes, heroManager.HeroDataSO);
-            heroManager.TrySetSelectedHeroId(snapshot.heroes.selectedHeroId, applyNow: false);
-            heroManager.ApplySelectedHeroData();
-            if (shouldPersistLegacyLocalCache)
-            {
-                await heroProgressManager.SaveAsync(heroManager.HeroDataSO, cancellationToken);
-            }
-        }
-
-        if ((BackendSession.UsesServerOnlyStorage
-                || RemoteEconomyProjection.IsRuneMigrationComplete(snapshot.runes))
-            && snapshot.runes != null)
-        {
-            runeManager.ApplyAuthoritativeRuneSnapshot(
-                snapshot.runes,
-                snapshot.runeInstances ?? Array.Empty<RemoteRuneInstance>());
-            if (shouldPersistLegacyLocalCache)
-            {
-                await runeManager.SaveAsync(cancellationToken);
-            }
-        }
-
-        if ((BackendSession.UsesServerOnlyStorage
-                || IsSkillProgressEnabledForCurrentBuild)
-            && (BackendSession.UsesServerOnlyStorage
-                || RemoteEconomyProjection.IsSkillMigrationComplete(snapshot.skills))
-            && snapshot.skills != null)
-        {
-            skillProgressManager.ApplyAuthoritativeSkillSnapshot(
-                snapshot.skills,
-                skillManager.GetSkillDefinitions());
-            skillManager.ApplyUserProgressOwnership(
-                skillProgressManager.EnsureLoaded(skillManager.GetSkillDefinitions()));
-            if (shouldPersistLegacyLocalCache)
-            {
-                await skillProgressManager.SaveAsync(skillManager.GetSkillDefinitions(), cancellationToken);
-            }
-            skillProgressManager.ApplyUnlockedMilestoneEffects(
-                skillManager.GetSkillDefinitions(),
-                skillManager);
-        }
-
-        if ((BackendSession.UsesServerOnlyStorage
-                || IsStageProgressEnabledForCurrentBuild)
-            && (BackendSession.UsesServerOnlyStorage
-                || RemoteEconomyProjection.IsStageMigrationComplete(snapshot.stages))
-            && snapshot.stages != null)
-        {
-            stageProgressManager.ApplyAuthoritativeStageSnapshot(snapshot.stages);
-            if (shouldPersistLegacyLocalCache)
-            {
-                await stageProgressManager.SaveAsync(cancellationToken);
-            }
-        }
-
-        if ((BackendSession.UsesServerOnlyStorage || IsBoxProgressEnabledForCurrentBuild)
-            && snapshot.box != null)
-        {
-            boxProgressManager.ApplyAuthoritativeBoxSnapshot(snapshot.box);
-            // The Box aggregate is already durable on the backend. Even for a
-            // legacy internal tester that has opted into this slice, do not
-            // re-create a competing box_progress.json source of truth.
-        }
-
-        if (IsDeferredSnapshotSaveEnabled && snapshot.dailyDeals != null)
-        {
-            FindFirstObjectByType<ShopManager>(FindObjectsInactive.Include)
-                ?.ApplyRemoteDailyDealsSnapshot(snapshot.dailyDeals);
+            IsApplyingSnapshot = false;
+            RewardNotificationService.Invalidate();
         }
     }
 
@@ -1604,29 +1619,31 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
         StageProgressManager targetStageProgressManager,
         BoxProgressManager targetBoxProgressManager)
     {
-        currencyManager ??= targetCurrencyManager;
-        heroManager ??= targetHeroManager;
-        heroProgressManager ??= targetHeroProgressManager;
-        runeManager ??= targetRuneManager;
-        userProfileManager ??= targetUserProfileManager;
-        skillManager ??= targetSkillManager;
-        skillProgressManager ??= targetSkillProgressManager;
-        stageProgressManager ??= targetStageProgressManager;
-        boxProgressManager ??= targetBoxProgressManager;
+        if (targetCurrencyManager != null) currencyManager = targetCurrencyManager;
+        if (targetHeroManager != null) heroManager = targetHeroManager;
+        if (targetHeroProgressManager != null) heroProgressManager = targetHeroProgressManager;
+        if (targetRuneManager != null) runeManager = targetRuneManager;
+        if (targetUserProfileManager != null) userProfileManager = targetUserProfileManager;
+        if (targetSkillManager != null) skillManager = targetSkillManager;
+        if (targetSkillProgressManager != null) skillProgressManager = targetSkillProgressManager;
+        if (targetStageProgressManager != null) stageProgressManager = targetStageProgressManager;
+        if (targetBoxProgressManager != null) boxProgressManager = targetBoxProgressManager;
         CacheReferences();
     }
 
     void CacheReferences()
     {
-        currencyManager ??= FindFirstObjectByType<CurrencyManager>(FindObjectsInactive.Include);
-        heroManager ??= FindFirstObjectByType<HeroManager>(FindObjectsInactive.Include);
-        heroProgressManager ??= FindFirstObjectByType<HeroProgressManager>(FindObjectsInactive.Include);
-        runeManager ??= FindFirstObjectByType<RuneManager>(FindObjectsInactive.Include);
-        userProfileManager ??= FindFirstObjectByType<UserProfileManager>(FindObjectsInactive.Include);
-        skillManager ??= FindFirstObjectByType<SkillManager>(FindObjectsInactive.Include);
-        skillProgressManager ??= FindFirstObjectByType<SkillProgressManager>(FindObjectsInactive.Include);
-        stageProgressManager ??= FindFirstObjectByType<StageProgressManager>(FindObjectsInactive.Include);
-        boxProgressManager ??= FindFirstObjectByType<BoxProgressManager>(FindObjectsInactive.Include);
+        // The coordinator survives Main -> BackendStartup -> Main. Destroyed
+        // Unity objects are CLR-non-null, so ??= would retain the unloaded scene.
+        if (currencyManager == null) currencyManager = FindFirstObjectByType<CurrencyManager>(FindObjectsInactive.Include);
+        if (heroManager == null) heroManager = FindFirstObjectByType<HeroManager>(FindObjectsInactive.Include);
+        if (heroProgressManager == null) heroProgressManager = FindFirstObjectByType<HeroProgressManager>(FindObjectsInactive.Include);
+        if (runeManager == null) runeManager = FindFirstObjectByType<RuneManager>(FindObjectsInactive.Include);
+        if (userProfileManager == null) userProfileManager = FindFirstObjectByType<UserProfileManager>(FindObjectsInactive.Include);
+        if (skillManager == null) skillManager = FindFirstObjectByType<SkillManager>(FindObjectsInactive.Include);
+        if (skillProgressManager == null) skillProgressManager = FindFirstObjectByType<SkillProgressManager>(FindObjectsInactive.Include);
+        if (stageProgressManager == null) stageProgressManager = FindFirstObjectByType<StageProgressManager>(FindObjectsInactive.Include);
+        if (boxProgressManager == null) boxProgressManager = FindFirstObjectByType<BoxProgressManager>(FindObjectsInactive.Include);
     }
 
     void EnsureRequiredManagers()

@@ -1905,6 +1905,9 @@ Resources:
                   "epicKey": values["epicKey"],
                   "dungeonKey": values["dungeonKey"],
                   "energy": values["energy"],
+                  "energyPurchaseVersion": 1,
+                  "energyPurchaseDayKey": item.get("energyPurchaseDayKey", ""),
+                  "energyPurchasesToday": int(item.get("energyPurchasesToday", 0)),
                   "maxEnergy": RESOURCE_MAX_ENERGY,
                   "energyRecoverySeconds": RESOURCE_ENERGY_RECOVERY_SECONDS,
                   "nextEnergyRecoveryAt": values["nextEnergyRecoveryAt"],
@@ -2225,6 +2228,14 @@ Resources:
 
               wallet = snapshot_record(source.get("wallet"), "wallet")
               resources = snapshot_record(source.get("resources"), "resources")
+              purchase_day = snapshot_text(resources, "energyPurchaseDayKey", 10)
+              if purchase_day:
+                  try:
+                      if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", purchase_day):
+                          raise ValueError("Invalid purchase day")
+                      datetime.strptime(purchase_day, "%Y-%m-%d")
+                  except ValueError:
+                      raise CommandError("SNAPSHOT_INVALID", 400, {"field": "energyPurchaseDayKey"})
               heroes = snapshot_record(source.get("heroes"), "heroes")
               skills = snapshot_record(source.get("skills"), "skills")
               stages = snapshot_record(source.get("stages"), "stages")
@@ -2350,7 +2361,10 @@ Resources:
                       "normalKey": snapshot_integer(resources, "normalKey"),
                       "epicKey": snapshot_integer(resources, "epicKey"),
                       "dungeonKey": snapshot_integer(resources, "dungeonKey"),
-                      "energy": snapshot_integer(resources, "energy", 0, RESOURCE_MAX_ENERGY),
+                      "energy": snapshot_integer(resources, "energy", 0, MAX_RESOURCE_COUNT),
+                      "energyPurchaseVersion": 1,
+                      "energyPurchaseDayKey": purchase_day,
+                      "energyPurchasesToday": snapshot_integer(resources, "energyPurchasesToday", 0, MAX_RESOURCE_COUNT),
                       "maxEnergy": snapshot_integer(resources, "maxEnergy", 1, RESOURCE_MAX_ENERGY, RESOURCE_MAX_ENERGY),
                       "energyRecoverySeconds": snapshot_integer(resources, "energyRecoverySeconds", 1, 86400, RESOURCE_ENERGY_RECOVERY_SECONDS),
                       "nextEnergyRecoveryAt": snapshot_integer(resources, "nextEnergyRecoveryAt", 0, 9_999_999_999),
@@ -3031,7 +3045,7 @@ Resources:
 
               resource_values = snapshot["resources"]
               max_energy = min(RESOURCE_MAX_ENERGY, resource_values["maxEnergy"])
-              energy = min(max_energy, resource_values["energy"])
+              energy = resource_values["energy"]
               remaining = max(
                   0,
                   min(
@@ -3048,6 +3062,8 @@ Resources:
                       "epicKey": resource_values["epicKey"],
                       "dungeonKey": resource_values["dungeonKey"],
                       "energy": energy,
+                      "energyPurchaseDayKey": resource_values["energyPurchaseDayKey"],
+                      "energyPurchasesToday": resource_values["energyPurchasesToday"],
                       "energyUpdatedAt": energy_updated_at,
                       "stateOrigin": "FULL_PLAYER_SNAPSHOT",
                   },
@@ -5559,7 +5575,7 @@ Resources:
               integer_value(resources.get("version"), "RESOURCE_STATE_CORRUPT", 1, MAX_RESOURCE_COUNT)
               for field in ("normalKey", "epicKey", "dungeonKey"):
                   integer_value(resources.get(field), "RESOURCE_STATE_CORRUPT", 0, MAX_RESOURCE_COUNT)
-              integer_value(resources.get("energy"), "RESOURCE_STATE_CORRUPT", 0, RESOURCE_MAX_ENERGY)
+              integer_value(resources.get("energy"), "RESOURCE_STATE_CORRUPT", 0, MAX_RESOURCE_COUNT)
               integer_value(resources.get("energyUpdatedAt"), "RESOURCE_STATE_CORRUPT", 1)
 
 
@@ -5568,14 +5584,14 @@ Resources:
               normal_key = integer_value(resources.get("normalKey"), "RESOURCE_STATE_CORRUPT", 0, MAX_RESOURCE_COUNT)
               epic_key = integer_value(resources.get("epicKey"), "RESOURCE_STATE_CORRUPT", 0, MAX_RESOURCE_COUNT)
               dungeon_key = integer_value(resources.get("dungeonKey"), "RESOURCE_STATE_CORRUPT", 0, MAX_RESOURCE_COUNT)
-              stored_energy = integer_value(resources.get("energy"), "RESOURCE_STATE_CORRUPT", 0, RESOURCE_MAX_ENERGY)
+              stored_energy = integer_value(resources.get("energy"), "RESOURCE_STATE_CORRUPT", 0, MAX_RESOURCE_COUNT)
               energy_updated_at = integer_value(resources.get("energyUpdatedAt"), "RESOURCE_STATE_CORRUPT", 1)
               if stored_energy >= RESOURCE_MAX_ENERGY:
                   return {
                       "normalKey": normal_key,
                       "epicKey": epic_key,
                       "dungeonKey": dungeon_key,
-                      "energy": RESOURCE_MAX_ENERGY,
+                      "energy": stored_energy,
                       "energyUpdatedAt": now,
                       "nextEnergyRecoveryAt": 0,
                   }
@@ -5619,10 +5635,8 @@ Resources:
                           if deltas["epicKey"] else values["epicKey"])
               dungeon_key = (checked_reward_add(values["dungeonKey"], deltas["dungeonKey"])
                              if deltas["dungeonKey"] else values["dungeonKey"])
-              energy = min(
-                  RESOURCE_MAX_ENERGY,
-                  checked_reward_add(values["energy"], deltas["energy"])
-                  if deltas["energy"] else values["energy"])
+              energy = (checked_reward_add(values["energy"], deltas["energy"])
+                        if deltas["energy"] else values["energy"])
               next_resources = dict(resources)
               next_resources["version"] = expected_resource_version + 1
               next_resources["normalKey"] = normal_key

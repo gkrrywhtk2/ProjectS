@@ -798,7 +798,8 @@ public class ShopBoxManager : MonoBehaviour
 
     private void ShowNotEnoughGemMessage()
     {
-        Debug.Log("보석이 부족합니다.", this);
+        currencyManager?.NotifyInsufficientCurrency(CurrencyKind.Gem);
+        ToastMessage.Instance?.ShowNotEnoughGem();
     }
 
     private Transform GetItemFrameRoot()

@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e2e620ba81d2481f9b52e2aba6bc1dae, type: 3}
+  m_Name: RewardNotificationSettings
+  m_EditorClassIdentifier: 
+  dotPrefab: {fileID: 2537842841320784796, guid: 0a47321b8c23d404982e873a3d1344d2, type: 3}
+  reduceMotion: 0
+  positionOffset: {x: 20, y: 20}

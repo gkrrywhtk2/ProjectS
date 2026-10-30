@@ -131,6 +131,9 @@ public sealed class RemoteResourceState
     public int epicKey;
     public int dungeonKey;
     public int energy;
+    public int energyPurchaseVersion;
+    public string energyPurchaseDayKey;
+    public int energyPurchasesToday;
     public int maxEnergy;
     public int energyRecoverySeconds;
     public long nextEnergyRecoveryAt;

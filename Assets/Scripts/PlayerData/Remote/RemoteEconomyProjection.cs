@@ -445,7 +445,8 @@ public static class RemoteEconomyProjection
             && resources.dungeonKey >= 0
             && resources.energy >= 0
             && resources.maxEnergy > 0
-            && resources.energy <= resources.maxEnergy
+            && resources.energy <= CurrencyManager.MaxStoredEnergy
+            && resources.energyPurchasesToday >= 0
             && resources.energyRecoverySeconds > 0
             && resources.serverNow > 0;
     }

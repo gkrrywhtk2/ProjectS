@@ -27,7 +27,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000003
-    m_Localized: "{0}-{1} \uC2A4\uD14C\uC774\uC9C0\uB97C \uD074\uB9AC\uC5B4\uD574\uC57C \uD569\uB2C8\uB2E4."
+    m_Localized: "{0}-{1} \uC2A4\uD14C\uC774\uC9C0\uB97C \uD074\uB9AC\uC5B4\uD574\uC57C
+      \uD569\uB2C8\uB2E4."
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000004
@@ -39,79 +40,86 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000006
-    m_Localized: "\uB358\uC804 {0}\uB2E8\uACC4\uB97C \uBA3C\uC800 \uD074\uB9AC\uC5B4\uD574 \uC8FC\uC138\uC694."
+    m_Localized: "\uB358\uC804 {0}\uB2E8\uACC4\uB97C \uBA3C\uC800 \uD074\uB9AC\uC5B4\uD574
+      \uC8FC\uC138\uC694."
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000007
-    m_Localized: "\uB3D9\uC77C\uD55C \uC774\uB984\uC744 \uC0AC\uC6A9\uD558\uB824\uACE0 \uD569\uB2C8\uB2E4."
+    m_Localized: "\uB3D9\uC77C\uD55C \uC774\uB984\uC744 \uC0AC\uC6A9\uD558\uB824\uACE0
+      \uD569\uB2C8\uB2E4."
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000008
-    m_Localized: 출석 보상을 받을 수 없습니다. 잠시 후 다시 시도해 주세요.
+    m_Localized: "\uCD9C\uC11D \uBCF4\uC0C1\uC744 \uBC1B\uC744 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.
+      \uC7A0\uC2DC \uD6C4 \uB2E4\uC2DC \uC2DC\uB3C4\uD574 \uC8FC\uC138\uC694."
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000009
-    m_Localized: 받기
+    m_Localized: "\uBC1B\uAE30"
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000010
-    m_Localized: 모두 받기
+    m_Localized: "\uBAA8\uB450 \uBC1B\uAE30"
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000011
-    m_Localized: 받음
+    m_Localized: "\uBC1B\uC74C"
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000012
-    m_Localized: '{0}일 남음'
+    m_Localized: "{0}\uC77C \uB0A8\uC74C"
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000013
-    m_Localized: '{0}시간 남음'
+    m_Localized: "{0}\uC2DC\uAC04 \uB0A8\uC74C"
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000014
-    m_Localized: 우편이 없습니다.
+    m_Localized: "\uC6B0\uD3B8\uC774 \uC5C6\uC2B5\uB2C8\uB2E4."
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000015
-    m_Localized: 우편을 불러오는 중…
+    m_Localized: "\uC6B0\uD3B8\uC744 \uBD88\uB7EC\uC624\uB294 \uC911\u2026"
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000016
-    m_Localized: "\uC6B0\uD3B8\uC744 \uBD88\uB7EC\uC624\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4. \uC6B0\uD3B8\uD568\uC744 \uB2E4\uC2DC \uC5F4\uC5B4 \uC8FC\uC138\uC694."
+    m_Localized: "\uC6B0\uD3B8\uC744 \uBD88\uB7EC\uC624\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4.
+      \uC6B0\uD3B8\uD568\uC744 \uB2E4\uC2DC \uC5F4\uC5B4 \uC8FC\uC138\uC694."
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000017
-    m_Localized: 닫기
+    m_Localized: "\uB2EB\uAE30"
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000018
-    m_Localized: "\uC6B0\uD3B8 \uBCF4\uC0C1\uC744 \uBC1B\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4. \uB2E4\uC2DC \uC2DC\uB3C4\uD574 \uC8FC\uC138\uC694."
+    m_Localized: "\uC6B0\uD3B8 \uBCF4\uC0C1\uC744 \uBC1B\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4.
+      \uB2E4\uC2DC \uC2DC\uB3C4\uD574 \uC8FC\uC138\uC694."
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000019
-    m_Localized: 서버에 연결하면 우편을 볼 수 있습니다.
+    m_Localized: "\uC11C\uBC84\uC5D0 \uC5F0\uACB0\uD558\uBA74 \uC6B0\uD3B8\uC744
+      \uBCFC \uC218 \uC788\uC2B5\uB2C8\uB2E4."
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000020
-    m_Localized: 업데이트 필요
+    m_Localized: "\uC5C5\uB370\uC774\uD2B8 \uD544\uC694"
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000021
-    m_Localized: 보상 획득
+    m_Localized: "\uBCF4\uC0C1 \uD68D\uB4DD"
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000022
-    m_Localized: "\uBCF4\uC0C1 \uBC1B\uC740 \uC6B0\uD3B8\uC744 \uC0AD\uC81C\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4. \uB2E4\uC2DC \uC2DC\uB3C4\uD574 \uC8FC\uC138\uC694."
+    m_Localized: "\uBCF4\uC0C1 \uBC1B\uC740 \uC6B0\uD3B8\uC744 \uC0AD\uC81C\uD558\uC9C0
+      \uBABB\uD588\uC2B5\uB2C8\uB2E4. \uB2E4\uC2DC \uC2DC\uB3C4\uD574 \uC8FC\uC138\uC694."
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000023
-    m_Localized: '{0}시간 {1}분 남음'
+    m_Localized: "{0}\uC2DC\uAC04 {1}\uBD84 \uB0A8\uC74C"
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000024
-    m_Localized: 미획득 영웅
+    m_Localized: "\uBBF8\uD68D\uB4DD \uC601\uC6C5"
     m_Metadata:
       m_Items: []
   - m_Id: 66000000400001
@@ -127,7 +135,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 66000000400102
-    m_Localized: "1-5 \uC2A4\uD14C\uC774\uC9C0\uB97C \uD074\uB9AC\uC5B4\uD558\uBA74 \uC7A0\uAE08\uC774 \uD574\uC81C\uB429\uB2C8\uB2E4."
+    m_Localized: "1-5 \uC2A4\uD14C\uC774\uC9C0\uB97C \uD074\uB9AC\uC5B4\uD558\uBA74
+      \uC7A0\uAE08\uC774 \uD574\uC81C\uB429\uB2C8\uB2E4."
     m_Metadata:
       m_Items: []
   - m_Id: 66000000400201
@@ -135,7 +144,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 66000000400202
-    m_Localized: "1-9 \uC2A4\uD14C\uC774\uC9C0\uB97C \uD074\uB9AC\uC5B4\uD558\uBA74 \uC7A0\uAE08\uC774 \uD574\uC81C\uB429\uB2C8\uB2E4."
+    m_Localized: "1-9 \uC2A4\uD14C\uC774\uC9C0\uB97C \uD074\uB9AC\uC5B4\uD558\uBA74
+      \uC7A0\uAE08\uC774 \uD574\uC81C\uB429\uB2C8\uB2E4."
     m_Metadata:
       m_Items: []
   - m_Id: 66000000400301
@@ -143,15 +153,18 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 66000000400302
-    m_Localized: "\uBC15\uC2A4 \uB808\uBCA8 10\uC744 \uB2EC\uC131\uD558\uBA74 \uC7A0\uAE08\uC774 \uD574\uC81C\uB429\uB2C8\uB2E4."
+    m_Localized: "\uBC15\uC2A4 \uB808\uBCA8 10\uC744 \uB2EC\uC131\uD558\uBA74 \uC7A0\uAE08\uC774
+      \uD574\uC81C\uB429\uB2C8\uB2E4."
     m_Metadata:
       m_Items: []
   - m_Id: 26007822336
-    m_Localized: "\uBC15\uC2A4 \uB808\uBCA8 20\uC744 \uB2EC\uC131\uD558\uBA74 \uC7A0\uAE08\uC774 \uD574\uC81C\uB429\uB2C8\uB2E4."
+    m_Localized: "\uBC15\uC2A4 \uB808\uBCA8 20\uC744 \uB2EC\uC131\uD558\uBA74 \uC7A0\uAE08\uC774
+      \uD574\uC81C\uB429\uB2C8\uB2E4."
     m_Metadata:
       m_Items: []
   - m_Id: 1359813271552
-    m_Localized: "\uBC15\uC2A4 \uB808\uBCA8 30\uC744 \uB2EC\uC131\uD558\uBA74 \uC7A0\uAE08\uC774 \uD574\uC81C\uB429\uB2C8\uB2E4."
+    m_Localized: "\uBC15\uC2A4 \uB808\uBCA8 30\uC744 \uB2EC\uC131\uD558\uBA74 \uC7A0\uAE08\uC774
+      \uD574\uC81C\uB429\uB2C8\uB2E4."
     m_Metadata:
       m_Items: []
   - m_Id: 2614606422016
@@ -175,15 +188,62 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000025
-    m_Localized: "Lv.{0} 때 해금됩니다!"
+    m_Localized: "Lv.{0} \uB54C \uD574\uAE08\uB429\uB2C8\uB2E4!"
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000026
-    m_Localized: "에너지가 부족합니다."
+    m_Localized: "\uC5D0\uB108\uC9C0\uAC00 \uBD80\uC871\uD569\uB2C8\uB2E4."
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000027
-    m_Localized: "던전 열쇠가 부족합니다."
+    m_Localized: "\uB358\uC804 \uC5F4\uC1E0\uAC00 \uBD80\uC871\uD569\uB2C8\uB2E4."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26834929303150592
+    m_Localized: "\uAD11\uACE0 \uC81C\uC791\uC911!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26834929307344896
+    m_Localized: "\uC624\uB298 \uAD6C\uB9E4 \uAC00\uB2A5\uD55C \uD69F\uC218\uB97C
+      \uBAA8\uB450 \uC0AC\uC6A9\uD588\uC2B5\uB2C8\uB2E4."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26834929307344897
+    m_Localized: "\uAD6C\uB9E4 \uC800\uC7A5\uC744 \uC644\uB8CC\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4.
+      \uB2E4\uC2DC \uC2DC\uB3C4\uD574 \uC8FC\uC138\uC694."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26834929307344898
+    m_Localized: "\uAD6C\uB9E4\uB97C \uC644\uB8CC\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4.
+      \uC7A0\uC2DC \uD6C4 \uB2E4\uC2DC \uC2DC\uB3C4\uD574 \uC8FC\uC138\uC694."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67103000000003
+    m_Localized: "\uc218\ub839 \uac00\ub2a5 {0}\uac1c"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67103000000004
+    m_Localized: "\ubcf4\uad00 \uc911 {0}\uac1c"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67103000000005
+    m_Localized: "\uacf5\uac04 \ud655\ubcf4 \ud544\uc694"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67103000000006
+    m_Localized: "\uc5d0\ub108\uc9c0 \uc0ac\uc6a9 \ud6c4 \uc218\ub839"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67103000000007
+    m_Localized: "\ubc1b\uae30"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67103000000008
+    m_Localized: "\uc774\ub3d9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67103000000009
+    m_Localized: "\ub9cc\ub8cc\ub428"
     m_Metadata:
       m_Items: []
   references:

@@ -14,6 +14,10 @@ public class MailUI : MonoBehaviour
     public MailList mailList;
     public Transform mailListRoot;
 
+    // Also notify the lobby badge when a claim succeeds, before a subsequent
+    // list refresh (which can fail or be cancelled when the popup closes).
+    public event Action<RemoteMailListResponse> MailsChanged;
+
     MailRewardCatalog rewardCatalog;
     RemoteMail[] mails = Array.Empty<RemoteMail>();
     MailList[] rows = Array.Empty<MailList>();
@@ -22,6 +26,8 @@ public class MailUI : MonoBehaviour
     string statusFallback;
     Button claimAllButton;
     TMP_Text claimAllLabel;
+    TMP_Text rewardSummary;
+    int loadRevision;
     CancellationTokenSource lifetime;
     bool claiming;
     bool deleting;
@@ -90,6 +96,7 @@ public class MailUI : MonoBehaviour
     void OnEnable()
     {
         lifetime = new CancellationTokenSource();
+        RewardNotificationService.Instance?.MailboxOpened();
         LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
         BackendSession.StateChanged += OnSessionChanged;
         RefreshLabels();
@@ -100,9 +107,11 @@ public class MailUI : MonoBehaviour
     {
         LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
         BackendSession.StateChanged -= OnSessionChanged;
+        loadRevision++;
         lifetime?.Cancel();
         lifetime?.Dispose();
         lifetime = null;
+        if (rewardSummary != null) rewardSummary.gameObject.SetActive(false);
     }
 
     void Update()
@@ -119,6 +128,7 @@ public class MailUI : MonoBehaviour
     void OnSessionChanged(BackendSessionState state)
     {
         if (!isActiveAndEnabled) return;
+        loadRevision++;
         if (state == BackendSessionState.Ready)
         {
             _ = RefreshAsync(lifetime.Token);
@@ -149,14 +159,17 @@ public class MailUI : MonoBehaviour
     async Task RefreshAsync(CancellationToken token)
     {
         if (BackendSession.State != BackendSessionState.Ready) return;
+        int revision = ++loadRevision;
         ShowStatus("mail.loading", "Loading mail…");
         try
         {
             RemoteMailListResponse response = await RemoteEconomyCoordinator.GetOrCreate().LoadMailAsync(token);
-            if (token.IsCancellationRequested || !isActiveAndEnabled) return;
+            if (token.IsCancellationRequested || !isActiveAndEnabled || revision != loadRevision
+                || BackendSession.State != BackendSessionState.Ready) return;
             mails = response?.items ?? Array.Empty<RemoteMail>();
             loadedServerNow = response?.serverNow ?? DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             loadedAt = Time.realtimeSinceStartup;
+            NotifyMailsChanged();
             RenderRows();
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
@@ -176,6 +189,15 @@ public class MailUI : MonoBehaviour
                 row.gameObject.SetActive(false);
                 Destroy(row.gameObject);
             }
+        var ordered = new List<RemoteMail>();
+        foreach (RemoteMail mail in mails) if (mail != null) ordered.Add(mail);
+        ordered.Sort((a, b) =>
+        {
+            int groupA = MailSortGroup(a), groupB = MailSortGroup(b);
+            int result = groupA != groupB ? groupA.CompareTo(groupB) : a.expiresAt.CompareTo(b.expiresAt);
+            return result != 0 ? result : string.CompareOrdinal(a.mailId, b.mailId);
+        });
+        mails = ordered.ToArray();
         rows = new MailList[mails.Length];
         if (mailList == null || mailListRoot == null)
         {
@@ -225,28 +247,54 @@ public class MailUI : MonoBehaviour
         localizedFontManager?.ApplyFonts(root);
     }
 
+    int MailSortGroup(RemoteMail mail) => CanClaim(mail) ? 0 : !mail.claimed ? 1 : 2;
+    bool CanClaim(RemoteMail mail) => RewardAvailability.CanClaimMail(mail,
+        rewardCatalog?.Find(mail?.itemId), ServerNow());
+
     void RefreshClaimAll()
     {
         if (claimAllButton == null) return;
-        bool hasAvailable = false;
+        int available = 0, stored = 0;
         foreach (RemoteMail mail in mails)
         {
-            if (mail != null && !mail.claimed && mail.expiresAt > ServerNow()
-                && rewardCatalog != null && rewardCatalog.Find(mail.itemId) != null)
-            {
-                hasAvailable = true;
-                break;
-            }
+            if (CanClaim(mail)) available++;
+            else if (RewardAvailability.IsUnclaimedMail(mail, ServerNow())) stored++;
         }
         claimAllButton.interactable = BackendSession.State == BackendSessionState.Ready
-            && !claiming && !deleting && hasAvailable;
+            && !claiming && !deleting && available > 0;
+        RewardRedDot.Bind(claimAllButton.transform, () =>
+        {
+            foreach (RemoteMail mail in mails) if (CanClaim(mail)) return true;
+            return false;
+        }, 5);
+        if (rewardSummary == null && claimAllLabel != null)
+        {
+            rewardSummary = Instantiate(claimAllLabel, claimAllButton.transform.parent);
+            rewardSummary.name = "RewardAvailability";
+            rewardSummary.raycastTarget = false;
+            RectTransform source = (RectTransform)claimAllButton.transform;
+            RectTransform rect = rewardSummary.rectTransform;
+            rect.anchorMin = rect.anchorMax = source.anchorMin;
+            rect.pivot = new Vector2(.5f, .5f);
+            rect.anchoredPosition = source.anchoredPosition + new Vector2(0, source.rect.height * .5f + 40);
+            rect.sizeDelta = new Vector2(820, 60);
+            rewardSummary.alignment = TextAlignmentOptions.Center;
+            UiTextStyle.SetRole(rewardSummary, UiTextRole.Label);
+            ApplyMailboxFonts(rewardSummary.transform);
+        }
+        if (rewardSummary != null)
+        {
+            rewardSummary.gameObject.SetActive(mails.Length > 0 && isActiveAndEnabled);
+            rewardSummary.text = RewardNotificationText.Get("available", available)
+                + (stored > 0 ? " · " + RewardNotificationText.Get("stored", stored) : "");
+        }
     }
 
     void OnClaimClicked(RemoteMail mail) => _ = ClaimAsync(mail);
 
     async Task ClaimAsync(RemoteMail mail)
     {
-        if (claiming || deleting || mail == null || mail.claimed) return;
+        if (claiming || deleting || !CanClaim(mail)) return;
         CancellationToken token = lifetime?.Token ?? CancellationToken.None;
         claiming = true;
         RefreshClaimAll();
@@ -288,10 +336,17 @@ public class MailUI : MonoBehaviour
         {
             foreach (RemoteMail mail in mails)
             {
-                if (mail == null || mail.claimed || mail.expiresAt <= ServerNow()
-                    || rewardCatalog?.Find(mail.itemId) == null) continue;
-                RewardItemStack reward = await ClaimOneAsync(mail, token);
-                if (reward.IsValid) claimedRewards.Add(reward);
+                // Re-evaluate after each grant: an earlier mail can fill energy or rune storage.
+                if (!CanClaim(mail)) continue;
+                try
+                {
+                    RewardItemStack reward = await ClaimOneAsync(mail, token);
+                    if (reward.IsValid) claimedRewards.Add(reward);
+                }
+                catch (RemotePlayerApiException exception) when (RewardNotificationService.IsCapacityError(exception.ErrorCode))
+                {
+                    // This mail remains stored; independent rewards can still be claimed.
+                }
             }
             await RefreshAsync(token);
         }
@@ -324,8 +379,14 @@ public class MailUI : MonoBehaviour
         RewardItemData reward = rewardCatalog?.Find(mail.itemId);
         foreach (MailList row in rows)
             if (row != null && row.Mail == mail) row.SetBusy(true, ServerNow());
-        await RemoteEconomyCoordinator.GetOrCreate().ClaimMailAsync(mail.mailId, token);
+        try { await RemoteEconomyCoordinator.GetOrCreate().ClaimMailAsync(mail.mailId, token); }
+        catch (RemotePlayerApiException exception)
+        {
+            RewardNotificationService.Instance?.RecordMailFailure(mail.mailId, exception.ErrorCode);
+            throw;
+        }
         mail.claimed = true;
+        NotifyMailsChanged();
         foreach (MailList row in rows)
             if (row != null && row.Mail == mail) row.SetBusy(false, ServerNow());
         return new RewardItemStack(reward, mail.quantity);
@@ -379,6 +440,7 @@ public class MailUI : MonoBehaviour
             foreach (RemoteMail mail in mails)
                 if (mail != null && !dismissed.Contains(mail.mailId)) remaining.Add(mail);
             mails = remaining.ToArray();
+            NotifyMailsChanged();
             RenderRows();
             await RefreshAsync(token);
         }
@@ -395,6 +457,12 @@ public class MailUI : MonoBehaviour
             if (isActiveAndEnabled) RefreshClaimAll();
         }
     }
+
+    void NotifyMailsChanged() => MailsChanged?.Invoke(new RemoteMailListResponse
+    {
+        items = mails,
+        serverNow = ServerNow()
+    });
 
     void OpenRewardInfo(RewardItemData reward)
     {

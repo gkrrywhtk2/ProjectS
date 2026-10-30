@@ -33,6 +33,7 @@ public class BottomFlushMenuControl : MonoBehaviour
 
     private int currentFocusedIndex = -1;
 
+    public bool IsShopCurrencyShortcut { get; private set; }
     public int CurrentFocusedIndex => currentFocusedIndex;
     public event System.Action<int> FocusedIndexChanged;
 
@@ -135,12 +136,15 @@ public class BottomFlushMenuControl : MonoBehaviour
             return;
         }
 
+        IsShopCurrencyShortcut = false;
         RefreshIconState(index);
     }
 
     public void OpenShopAndScrollToBottom()
     {
         FocusIcon(ShopTabIndex);
+        IsShopCurrencyShortcut = true;
+        shopScrollRect?.GetComponent<RewardScrollFocus>()?.Cancel();
         CancelShopScroll();
         if (currentFocusedIndex != ShopTabIndex || !isActiveAndEnabled
             || shopScrollRect == null || !shopScrollRect.isActiveAndEnabled

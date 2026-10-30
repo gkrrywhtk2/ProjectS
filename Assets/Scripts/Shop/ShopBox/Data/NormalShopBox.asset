@@ -16,6 +16,14 @@ MonoBehaviour:
   grade: 0
   displayName: Normal Box
   description: Normal shop box.
+  localizedName:
+    tableKey: Shop
+    key: shop.item_box.normal.name
+    arguments: []
+  localizedDescription:
+    tableKey: Shop
+    key: shop.item_box.normal.description
+    arguments: []
   icon: {fileID: 0}
   gemPrice: 80
   dropPool: {fileID: 11400000, guid: 8cc9f484eef2440381425607d44d9855, type: 2}

@@ -161,6 +161,7 @@ public class SkillInfo : MonoBehaviour
         int requiredGold = Mathf.Max(0, currentViewData.UpgradeGoldCost);
         string color = currentGold >= requiredGold ? "green" : "red";
         gold_Value.text = $"<color={color}>{currentGold}</color> / {requiredGold}";
+        CurrencyAmountFeedback.Bind(gold_Value, currencyManager, CurrencyKind.Gold, true);
     }
 
     void RefreshExpValue()

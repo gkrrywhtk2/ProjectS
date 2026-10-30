@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
 
 public class ShopManager : MonoBehaviour
 {
@@ -40,6 +42,25 @@ public class ShopManager : MonoBehaviour
     private string currentDayKey;
     private float nextDayKeyCheckTime;
     private bool hasAppliedRemoteDailyDealsSnapshot;
+
+    public void PrepareRewardNotifications() => RefreshDailyDealsIfNeeded(false);
+
+    public IEnumerable<DailyDealItemDefinition> DisplayedRewardOffers()
+    {
+        if (dailyDealsState == null || dailydealsDefinition == null) yield break;
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        foreach (DailyDealItemDefinition item in dailydealsDefinition.GuaranteedItems)
+            if (item != null && seen.Add(item.ItemId)) yield return item;
+        if (dailyDealsState.randomItemIds == null) yield break;
+        foreach (string id in dailyDealsState.randomItemIds)
+            if (seen.Add(id) && dailydealsDefinition.TryGetItem(id, out DailyDealItemDefinition item)) yield return item;
+    }
+
+    public bool CanClaimFreeOffer(DailyDealItemDefinition item) =>
+        RewardAvailability.IsFreeDeal(item, dailyDealsState)
+        && string.Equals(dailyDealsState.dayKey, DailyDealsCalendar.GetDayKey(
+            (timeProvider ??= new SystemDailyDealsTimeProvider()).UtcNow), StringComparison.Ordinal)
+        && RewardAvailability.CanReceive(item.RewardItem, item.RewardCount);
 
     public string CurrentDayKey => currentDayKey;
     public DailyDealsStateData CurrentDailyDealsState => dailyDealsState;
@@ -100,10 +121,27 @@ public class ShopManager : MonoBehaviour
 
     private void OnEnable()
     {
+        LocalizationSettings.SelectedLocaleChanged += HandleLocaleChanged;
         CacheReferences();
         SubscribeConfirmationButtons();
         RefreshDailyDealsIfNeeded(false);
+        RenderDailyDeals();
+        StartCoroutine(RevealFreeOffer());
         RefreshDailyDealsResetTime();
+    }
+
+    System.Collections.IEnumerator RevealFreeOffer()
+    {
+        yield return null;
+        var menu = FindFirstObjectByType<BottomFlushMenuControl>(FindObjectsInactive.Include);
+        if (menu != null && menu.IsShopCurrencyShortcut) yield break;
+        ScrollRect scroll = GetComponentInChildren<ScrollRect>();
+        foreach (Dailydeals card in GetComponentsInChildren<Dailydeals>())
+            if (card != null && CanClaimFreeOffer(card.Definition))
+            {
+                RewardScrollFocus.Reveal(scroll, card.transform as RectTransform);
+                yield break;
+            }
     }
 
     private void Start()
@@ -128,8 +166,11 @@ public class ShopManager : MonoBehaviour
 
     private void OnDisable()
     {
+        LocalizationSettings.SelectedLocaleChanged -= HandleLocaleChanged;
         UnsubscribeConfirmationButtons();
     }
+
+    private void HandleLocaleChanged(Locale _) => RefreshDailyDealsResetTime();
 
     private void OnDestroy()
     {
@@ -242,6 +283,7 @@ public class ShopManager : MonoBehaviour
 
         if (!TrySpendPayment(item))
         {
+            ToastMessage.Instance?.ShowNotEnoughCurrency();
             Debug.Log($"[ShopManager] Not enough currency for daily deal: {item.ItemId}", this);
             return;
         }
@@ -254,6 +296,7 @@ public class ShopManager : MonoBehaviour
         }
 
         MarkPurchased(item.ItemId);
+        RewardNotificationService.Invalidate();
         SaveDailyDealsState();
         CloseDailyDealConfirmation();
         RenderDailyDeals();
@@ -329,7 +372,8 @@ public class ShopManager : MonoBehaviour
         }
 
         currentDayKey = dayKey;
-        if (shouldRender)
+        if (shouldRender) RewardNotificationService.Invalidate();
+        if (shouldRender && isActiveAndEnabled)
         {
             RenderDailyDeals();
         }
@@ -348,12 +392,7 @@ public class ShopManager : MonoBehaviour
         }
 
         TimeSpan remaining = DailyDealsCalendar.GetTimeUntilNextReset(timeProvider.UtcNow);
-        int totalSeconds = Math.Max(0, (int)remaining.TotalSeconds);
-        int hours = totalSeconds / 3600;
-        int minutes = totalSeconds % 3600 / 60;
-        int seconds = totalSeconds % 60;
-
-        time.text = $"{hours}h {minutes}m {seconds}s";
+        time.text = ShopLocalization.ResetRemaining(remaining);
     }
 
     private DailyDealsStateData CreateNewState(string dayKey)

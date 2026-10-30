@@ -447,5 +447,59 @@ class BattleSettlementTests(unittest.TestCase):
         self.assertEqual(self.row("wallet")["gold"], 0)
 
 
+    def test_energy_purchase_snapshot_and_replay_preserve_overflow_and_daily_count(self):
+        self.game.ensure(self.player)
+        state = self.row("state")
+        snapshot = self.ns["economy_snapshot"](self.player, state)
+        self.assertEqual(snapshot["resources"]["energyPurchaseVersion"], 1)
+        snapshot["wallet"]["gem"] = 900
+        snapshot["resources"].update(energy=50, energyPurchaseDayKey="2026-10-29", energyPurchasesToday=1)
+        payload = {"requestId": uuid.uuid4().hex, "expectedSnapshotVersion": 0,
+                   "trigger": "ItemPurchased", "snapshot": snapshot}
+        saved = self.ns["save_all_snapshot"](self.player, state, payload)
+        replay = self.ns["save_all_snapshot"](self.player, self.row("state"), payload)
+        self.assertTrue(replay["replayed"])
+        self.assertEqual(replay["snapshotVersion"], saved["snapshotVersion"])
+        self.assertEqual(self.row("wallet")["gem"], 900)
+        row = self.row("resource-state")
+        self.assertEqual((row["energy"], row["energyPurchaseDayKey"], row["energyPurchasesToday"]),
+                         (50, "2026-10-29", 1))
+        self.clock[0] += 3600
+        restored = self.ns["economy_snapshot"](self.player)["resources"]
+        self.assertEqual((restored["energy"], restored["nextEnergyRecoveryAt"], restored["energyPurchasesToday"]), (50, 0, 1))
+
+    def test_energy_above_recovery_cap_survives_battle_start_and_refund(self):
+        row = self.row("resource-state")
+        row.update(energy=50, energyPurchaseDayKey="2026-10-29", energyPurchasesToday=1)
+        self.table.put_item(Item=row)
+        run = self.start()
+        self.assertEqual(self.row("resource-state")["energy"], 45)
+        self.request("cancel", runId=run["runId"])
+        self.request("cancel", runId=run["runId"])
+        row = self.row("resource-state")
+        self.assertEqual((row["energy"], row["energyPurchasesToday"]), (50, 1))
+
+    def test_non_energy_reward_does_not_trim_purchased_energy(self):
+        row = self.row("resource-state")
+        row.update(energy=50, energyPurchasesToday=1)
+        result = self.ns["next_resource_state_after_grant"](row, row["version"], self.clock[0],
+            {"energy": 0, "normalKey": 1, "epicKey": 0, "dungeonKey": 0})
+        self.assertEqual((result["energy"], result["normalKey"], result["energyPurchasesToday"]), (50, 1, 1))
+
+    def test_natural_recovery_still_caps_at_thirty(self):
+        row = self.row("resource-state")
+        row.update(energy=29, energyUpdatedAt=self.clock[0] - 3600)
+        result = self.ns["materialized_resource_values"](row, self.clock[0])
+        self.assertEqual((result["energy"], result["nextEnergyRecoveryAt"]), (30, 0))
+
+    def test_energy_purchase_metadata_rejects_malformed_day_and_negative_count(self):
+        self.game.ensure(self.player)
+        for fields in ({"energyPurchaseDayKey": "2026-99-29"}, {"energyPurchasesToday": -1}):
+            snapshot = self.ns["economy_snapshot"](self.player)
+            snapshot["resources"].update(fields)
+            with self.assertRaises(self.ns["CommandError"]):
+                self.ns["normalize_player_snapshot"](snapshot)
+
+
 if __name__ == "__main__":
     unittest.main()

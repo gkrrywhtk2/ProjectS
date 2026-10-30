@@ -56,7 +56,9 @@ public class BoxFrame : MonoBehaviour
         }
 
         SetActive(check, claimed);
-        SetActive(redDot, unlocked && !claimed);
+        SetActive(redDot, false);
+        RewardRedDot.Bind(transform, () => IsUnlocked && !IsClaimed
+            && RewardAvailability.CanReceive(this.rewards), 50);
         Debug.Log($"[BoxFrame] Stage {this.stageNumber}-{this.stageLevel} Box {this.boxIndex}: {(unlocked ? "Unlocked" : "Locked")}, Claimed: {claimed}, RewardCount: {this.rewards.Length}", this);
     }
 
@@ -120,13 +122,9 @@ public class BoxFrame : MonoBehaviour
             return;
         }
 
-        if (stageProgressManager.TryClaimRewardBox(stageNumber, stageLevel, boxIndex, out StageRewardBoxProgressData claimedProgress))
+        if (stageProgressManager.TryGrantAndClaimRewardBox(stageNumber, stageLevel, boxIndex,
+            () => rewardGrantService.TryGrant(rewards), out StageRewardBoxProgressData claimedProgress))
         {
-            if (!rewardGrantService.TryGrant(rewards))
-            {
-                Debug.LogError($"[BoxFrame] Reward grant failed after claim. Stage {stageNumber}-{stageLevel} Box {boxIndex}", this);
-                return;
-            }
 
             ShowRewardPage();
             Refresh(stageNumber, stageLevel, boxIndex, claimedProgress, rewards, stageProgressManager);
@@ -175,8 +173,18 @@ public class BoxFrame : MonoBehaviour
         }
     }
 
-    bool IsUnlocked => boxProgress != null && boxProgress.unlocked;
-    bool IsClaimed => boxProgress != null && boxProgress.claimed;
+    StageRewardBoxProgressData CurrentProgress
+    {
+        get
+        {
+            var latest = stageProgressManager != null ? stageProgressManager.PeekProgress(stageNumber, stageLevel) : null;
+            if (latest?.rewardBoxes != null)
+                foreach (var box in latest.rewardBoxes) if (box != null && box.boxIndex == boxIndex) return box;
+            return boxProgress;
+        }
+    }
+    bool IsUnlocked => CurrentProgress != null && CurrentProgress.unlocked;
+    bool IsClaimed => CurrentProgress != null && CurrentProgress.claimed;
 
     static void SetActive(Image image, bool isActive)
     {

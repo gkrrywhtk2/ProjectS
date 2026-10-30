@@ -9,6 +9,7 @@ public class Dailydeals : MonoBehaviour, IPointerClickHandler
     public Image bg;
     public Image innerBg;
     public Image itemIcon;
+    [SerializeField] private Mask skillIconMask;
     public TMP_Text itemName;
     public TMP_Text itemCount;
     public TMP_Text itemPrice;
@@ -19,6 +20,8 @@ public class Dailydeals : MonoBehaviour, IPointerClickHandler
     private ShopManager shopManager;
     private Sprite resolvedPriceIcon;
     private bool isPurchased;
+    private TMP_FontAsset numericPriceFont;
+    private Material numericPriceMaterial;
 
     public DailyDealItemDefinition Definition => definition;
     public bool IsPurchased => isPurchased;
@@ -27,6 +30,7 @@ public class Dailydeals : MonoBehaviour, IPointerClickHandler
     {
         LocalizationSettings.SelectedLocaleChanged += HandleLocaleChanged;
         RefreshItemName();
+        RefreshPurchaseState();
     }
 
     private void OnDisable()
@@ -55,9 +59,18 @@ public class Dailydeals : MonoBehaviour, IPointerClickHandler
         if (itemIcon != null)
         {
             itemIcon.sprite = definition.DisplayIcon;
-            Vector3 currentScale = itemIcon.transform.localScale;
+            // Scale the mask with its icon so every skill piece keeps the same corner radius.
+            Transform iconRoot = skillIconMask != null ? skillIconMask.transform : itemIcon.transform;
+            Vector3 currentScale = iconRoot.localScale;
             Vector2 definitionScale = definition.ItemIconScale;
-            itemIcon.transform.localScale = new Vector3(definitionScale.x, definitionScale.y, currentScale.z);
+            iconRoot.localScale = new Vector3(definitionScale.x, definitionScale.y, currentScale.z);
+            if (skillIconMask != null)
+            {
+                bool isSkillPiece = definition.RewardItem != null
+                    && definition.RewardItem.ItemType == RewardItemType.SkillPiece;
+                skillIconMask.enabled = isSkillPiece;
+                skillIconMask.graphic.enabled = isSkillPiece;
+            }
             itemIcon.gameObject.SetActive(definition.DisplayIcon != null);
         }
 
@@ -77,6 +90,8 @@ public class Dailydeals : MonoBehaviour, IPointerClickHandler
         }
 
         RefreshPurchaseState();
+        RewardRedDot.Bind(transform, () => shopManager != null && !isPurchased
+            && shopManager.CanClaimFreeOffer(definition), 40);
     }
 
     private void ApplyPaymentColors(DailyDealsColorPalette colorPalette)
@@ -102,6 +117,7 @@ public class Dailydeals : MonoBehaviour, IPointerClickHandler
     private void HandleLocaleChanged(UnityEngine.Localization.Locale _)
     {
         RefreshItemName();
+        RefreshPurchaseState();
     }
 
     private void RefreshItemName()
@@ -142,9 +158,21 @@ public class Dailydeals : MonoBehaviour, IPointerClickHandler
 
         if (itemPrice != null)
         {
+            if (numericPriceFont == null)
+            {
+                numericPriceFont = itemPrice.font;
+                numericPriceMaterial = itemPrice.fontSharedMaterial;
+            }
             itemPrice.text = isPurchased
-                ? "SOLD OUT"
+                ? ShopLocalization.Get("shop.daily.purchased", "Purchased")
                 : definition != null ? definition.GetPriceLabel() : string.Empty;
+            bool numeric = !isPurchased && (definition == null || !definition.IsFree);
+            if (numeric)
+            {
+                itemPrice.font = numericPriceFont;
+                itemPrice.fontSharedMaterial = numericPriceMaterial;
+            }
+            UiTextStyle.SetRole(itemPrice, numeric ? UiTextRole.Numeric : UiTextRole.Action);
         }
 
         if (priceIcon != null)

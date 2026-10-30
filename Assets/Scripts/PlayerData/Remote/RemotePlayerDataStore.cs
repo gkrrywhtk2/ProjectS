@@ -256,9 +256,9 @@ public sealed partial class RemotePlayerDataStore : IRemotePlayerDataStore,
     }
 
     public Task<RemoteMailListResponse> LoadMailAsync(
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default, bool showLoading = true)
     {
-        return SendAsync<RemoteMailListResponse>("GET", "mail", null, cancellationToken);
+        return SendAsync<RemoteMailListResponse>("GET", "mail", null, cancellationToken, showLoading: showLoading);
     }
 
     public Task<BossRankingResponse> LoadBossRankingAsync(
@@ -400,7 +400,8 @@ public sealed partial class RemotePlayerDataStore : IRemotePlayerDataStore,
         string relativePath,
         object body,
         CancellationToken cancellationToken,
-        IReadOnlyDictionary<string, string> additionalSignedHeaders = null)
+        IReadOnlyDictionary<string, string> additionalSignedHeaders = null,
+        bool showLoading = true)
         where TResponse : class
     {
         using IDisposable requestScope = PlayerAccountReset.BeginRequest(relativePath, cancellationToken, out CancellationToken requestToken);
@@ -451,7 +452,8 @@ public sealed partial class RemotePlayerDataStore : IRemotePlayerDataStore,
                 headers,
                 settings.RequestTimeoutSeconds,
                 settings.RequestRetryCount,
-                cancellationToken);
+                cancellationToken,
+                showLoading);
         }
         catch (ProjectSHttpRequestException exception)
         {

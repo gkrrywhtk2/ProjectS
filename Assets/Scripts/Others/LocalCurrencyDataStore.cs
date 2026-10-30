@@ -66,7 +66,10 @@ public class LocalCurrencyDataStore : ICurrencyDataStore
 
         string json = JsonUtility.ToJson(normalizedData, true);
         PlayerAccountReset.ThrowIfBlocked();
-        File.WriteAllText(FilePath, json);
+        string temporary = FilePath + ".tmp";
+        File.WriteAllText(temporary, json);
+        if (File.Exists(FilePath)) File.Replace(temporary, FilePath, null);
+        else File.Move(temporary, FilePath);
     }
 
     static CurrencyData Normalize(CurrencyData data)
@@ -87,6 +90,8 @@ public class LocalCurrencyDataStore : ICurrencyDataStore
         data.epicKey = Mathf.Max(0, data.epicKey);
         data.dungeonKey = Mathf.Max(0, data.dungeonKey);
         data.nowEnerge = Mathf.Max(0, data.nowEnerge);
+        data.energyPurchaseDayKey ??= string.Empty;
+        data.energyPurchasesToday = Mathf.Max(0, data.energyPurchasesToday);
         data.energeRecoveryTimeRemained = Mathf.Max(0f, data.energeRecoveryTimeRemained);
         data.lastUpdatedUnixTime = Math.Max(0, data.lastUpdatedUnixTime);
         return data;

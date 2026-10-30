@@ -131,6 +131,34 @@ MonoBehaviour:
     m_Key: boss.hud.score
     m_Metadata:
       m_Items: []
+  - m_Id: 36554768938688512
+    m_Key: stage.menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 36554768947077120
+    m_Key: stage.start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 36554768947077121
+    m_Key: stage.play
+    m_Metadata:
+      m_Items: []
+  - m_Id: 36554768947077122
+    m_Key: stage.level.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 36554768980631552
+    m_Key: stage.difficulty.normal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 36554768980631553
+    m_Key: stage.difficulty.hard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 36554768980631554
+    m_Key: stage.difficulty.very_hard
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

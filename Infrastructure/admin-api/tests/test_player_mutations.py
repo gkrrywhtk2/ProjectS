@@ -305,6 +305,17 @@ class PlayerMutationTests(unittest.TestCase):
         self.adjust("resources", energy=10)
         self.assertEqual(self.row("resource-state")["energyUpdatedAt"], NOW)
 
+    def test_resource_correction_preserves_purchased_energy_and_purchase_counter(self):
+        self.write("resource-state", energy=50, energyUpdatedAt=NOW - 620,
+                   energyPurchaseDayKey="2026-10-29", energyPurchasesToday=1)
+        self.adjust("resources", normalKey=20)
+        row = self.row("resource-state")
+        self.assertEqual((row["energy"], row["energyPurchasesToday"]), (50, 1))
+        snapshot = self.row("player-snapshot")["snapshot"]["resources"]
+        self.assertEqual((snapshot["energy"], snapshot["energyPurchaseDayKey"], snapshot["energyPurchasesToday"]),
+                         (50, "2026-10-29", 1))
+        self.assertEqual(snapshot["nextEnergyRecoveryAt"], 0)
+
     def test_hero_correction_syncs_rune_eligibility_without_touching_instances(self):
         heroes = self.row("hero-state")["heroes"]
         owned = next(hero for hero in heroes if hero["isOwned"])

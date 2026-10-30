@@ -41,7 +41,7 @@ public sealed class DailyDealItemDefinition
     public int Price => paymentType == DailyDealPaymentType.Free ? 0 : Mathf.Max(0, price);
     public int Weight => Mathf.Max(1, weight);
     public bool IsEnabled => enabled;
-    public bool IsFree => paymentType == DailyDealPaymentType.Free;
+    public bool IsFree => Price == 0;
     public bool IsValid => enabled && rewardItem != null && !string.IsNullOrWhiteSpace(ItemId);
     public string DisplayName => rewardItem != null ? rewardItem.ItemName : string.Empty;
 
@@ -80,7 +80,7 @@ public sealed class DailyDealItemDefinition
 
     public string GetPriceLabel()
     {
-        return IsFree ? "FREE" : Price.ToString();
+        return IsFree ? ShopLocalization.Get("shop.daily.free", "Free") : Price.ToString();
     }
 
     private static Sprite GetRuneIcon(RuneData runeData)

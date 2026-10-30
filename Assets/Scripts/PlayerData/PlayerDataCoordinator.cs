@@ -209,16 +209,17 @@ public class PlayerDataCoordinator : MonoBehaviour
 
     public void CacheReferences()
     {
-        currencyManager ??= FindFirstObjectByType<CurrencyManager>(FindObjectsInactive.Include);
-        heroManager ??= FindFirstObjectByType<HeroManager>(FindObjectsInactive.Include);
-        heroProgressManager ??= FindFirstObjectByType<HeroProgressManager>(FindObjectsInactive.Include);
-        runeManager ??= FindFirstObjectByType<RuneManager>(FindObjectsInactive.Include);
-        skillManager ??= FindFirstObjectByType<SkillManager>(FindObjectsInactive.Include);
-        skillProgressManager ??= FindFirstObjectByType<SkillProgressManager>(FindObjectsInactive.Include);
-        boxProgressManager ??= FindFirstObjectByType<BoxProgressManager>(FindObjectsInactive.Include);
-        userProfileManager ??= FindFirstObjectByType<UserProfileManager>(FindObjectsInactive.Include);
-        stageProgressManager ??= FindFirstObjectByType<StageProgressManager>(FindObjectsInactive.Include);
-        boxSkinUnlockService ??= FindFirstObjectByType<BoxSkinUnlockService>(FindObjectsInactive.Include);
+        // Also replace Unity references whose native scene objects were destroyed.
+        if (currencyManager == null) currencyManager = FindFirstObjectByType<CurrencyManager>(FindObjectsInactive.Include);
+        if (heroManager == null) heroManager = FindFirstObjectByType<HeroManager>(FindObjectsInactive.Include);
+        if (heroProgressManager == null) heroProgressManager = FindFirstObjectByType<HeroProgressManager>(FindObjectsInactive.Include);
+        if (runeManager == null) runeManager = FindFirstObjectByType<RuneManager>(FindObjectsInactive.Include);
+        if (skillManager == null) skillManager = FindFirstObjectByType<SkillManager>(FindObjectsInactive.Include);
+        if (skillProgressManager == null) skillProgressManager = FindFirstObjectByType<SkillProgressManager>(FindObjectsInactive.Include);
+        if (boxProgressManager == null) boxProgressManager = FindFirstObjectByType<BoxProgressManager>(FindObjectsInactive.Include);
+        if (userProfileManager == null) userProfileManager = FindFirstObjectByType<UserProfileManager>(FindObjectsInactive.Include);
+        if (stageProgressManager == null) stageProgressManager = FindFirstObjectByType<StageProgressManager>(FindObjectsInactive.Include);
+        if (boxSkinUnlockService == null) boxSkinUnlockService = FindFirstObjectByType<BoxSkinUnlockService>(FindObjectsInactive.Include);
     }
 
     void EnsureManagersFor(PlayerDataDomain domains)

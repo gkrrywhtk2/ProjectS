@@ -16,7 +16,8 @@ MonoBehaviour:
     m_Code: en
   m_SharedData: {fileID: 11400000, guid: 962ebe2879acf4af19bddaafc75f773c, type: 2}
   m_Metadata:
-    m_Items: []
+    m_Items:
+    - rid: 8640026805558575215
   m_TableData:
   - m_Id: 6810492928
     m_Localized: Would you like to purchase?
@@ -30,6 +31,214 @@ MonoBehaviour:
     m_Localized: Confirm
     m_Metadata:
       m_Items: []
+  - m_Id: 18878857909100544
+    m_Localized: Energy Purchase
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965627654144
+    m_Localized: Energy Purchase
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965631848448
+    m_Localized: 'Remaining: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965631848449
+    m_Localized: Free
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965631848450
+    m_Localized: "Processing\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965631848451
+    m_Localized: Retry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965631848452
+    m_Localized: View reward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965631848453
+    m_Localized: Daily limit reached
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850131746816
+    m_Localized: SHOP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135424
+    m_Localized: DAILY DEALS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135425
+    m_Localized: ITEM BOX
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135426
+    m_Localized: GEM PACK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135427
+    m_Localized: GOLD PACK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135428
+    m_Localized: OFFERS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135429
+    m_Localized: Daily
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135430
+    m_Localized: Resources
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135431
+    m_Localized: Offers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135432
+    m_Localized: Free
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135433
+    m_Localized: Purchased
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135434
+    m_Localized: Resets in {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135435
+    m_Localized: Normal Box
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135436
+    m_Localized: Open a normal box to receive rewards.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135437
+    m_Localized: Epic Box
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135438
+    m_Localized: Open an epic box to receive rewards.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135439
+    m_Localized: Tap to open!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135440
+    m_Localized: Skip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135441
+    m_Localized: Cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135442
+    m_Localized: A Few Gems
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135443
+    m_Localized: Handful of Gems
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135444
+    m_Localized: Pouch of Gems
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135445
+    m_Localized: Basket of Gems
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135446
+    m_Localized: Chest of Gems
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135447
+    m_Localized: Vault of Gems
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135448
+    m_Localized: Pouch of Gold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135449
+    m_Localized: Basket of Gold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135450
+    m_Localized: Vault of Gold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135451
+    m_Localized: BEST
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135452
+    m_Localized: LIMITED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135453
+    m_Localized: Value
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135454
+    m_Localized: SUPER PASS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135455
+    m_Localized: Unlock season-exclusive rewards!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135456
+    m_Localized: Special Chest Pack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135457
+    m_Localized: '{days}d {hours}h'
+    m_Metadata:
+      m_Items:
+      - rid: 8640026805558575215
+  - m_Id: 18957399183319040
+    m_Localized: Possible Rewards
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18957399200096256
+    m_Localized: Each box grants one reward from this list.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18957399200096257
+    m_Localized: Item / Quantity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18957399200096258
+    m_Localized: Drop Rate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18957399200096259
+    m_Localized: "Per box \xB7 Each box is drawn independently.\nRounded percentages
+      may not add up to 100%."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18957399200096260
+    m_Localized: No rewards are currently available.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18972640621355008
+    m_Localized: Unavailable
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
-    RefIds: []
+    RefIds:
+    - rid: 8640026805558575215
+      type: {class: SmartFormatTag, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_Entries: 
+        m_SharedEntries:
+        - id: 18894850140135457
