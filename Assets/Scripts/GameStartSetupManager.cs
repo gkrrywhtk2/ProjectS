@@ -66,6 +66,9 @@ public class GameStartSetupManager : MonoBehaviour
         bool committingStart = false;
         ToastMessageMenu? entryCostFailure = null;
         PlayerProgressionClient progression = null;
+        bool energyEntry = PlayerProgressionClient.UsesServerProgression && spawnProfile != null
+            && PlayerContentGate.GetContentId(spawnProfile) == PlayerContentAccess.MainStage;
+        int energyCost = 0;
         int resetVersion = -1;
         Action cancel = () =>
         {
@@ -82,39 +85,65 @@ public class GameStartSetupManager : MonoBehaviour
         try
         {
             using var transition = RemoteEconomyCoordinator.BeginLoadoutTransition();
-            if (PlayerProgressionClient.UsesServerProgression)
+            if (energyEntry)
             {
-                progression = PlayerProgressionClient.GetOrCreate();
-                await progression.EnsureInitializedAsync();
-                await progression.AcknowledgePendingReceiptsAsync();
+                loading = StageEntryLoading.Create(preparation.Token);
+                entryLoading = loading;
             }
-            loading = await StageEntryLoading.BeginAsync(preparation.Token);
-            entryLoading = loading;
-            preparation.Token.ThrowIfCancellationRequested();
-            using (PlayLoading.BeginBackendRequest())
+            // The transparent entry overlay owns input until the confirmed cost has evaporated.
+            using (energyEntry && loading != null ? PlayLoading.SuppressBackendRequestOverlay() : null)
             {
-                if (RemoteEconomyCoordinator.IsDeferredSnapshotSaveEnabled)
-                    await RemoteEconomyCoordinator.GetOrCreate().FlushLoadoutSaveAsync();
-                preparation.Token.ThrowIfCancellationRequested();
-                if (this == null || stateManager.CurrentState != expectedState
-                    || (stageWasVisible && (stage == null || !stage.gameObject.activeInHierarchy)))
-                    return;
-
-                if (PlayerProgressionClient.UsesServerProgression && spawnProfile != null)
+                if (PlayerProgressionClient.UsesServerProgression)
                 {
                     progression = PlayerProgressionClient.GetOrCreate();
-                    await progression.StartAsync(spawnProfile);
-                    preparation.Token.ThrowIfCancellationRequested();
+                    await progression.EnsureInitializedAsync();
+                    await progression.AcknowledgePendingReceiptsAsync();
                 }
-
-                if (RequiresRemoteStageRun(spawnProfile)
-                    && !await AuthorizeRemoteStageAsync(spawnProfile))
-                    return;
+                if (!energyEntry)
+                {
+                    loading = await StageEntryLoading.BeginAsync(preparation.Token);
+                    entryLoading = loading;
+                }
                 preparation.Token.ThrowIfCancellationRequested();
-                if (this == null || stateManager.CurrentState != expectedState
-                    || (stageWasVisible && (stage == null || !stage.gameObject.activeInHierarchy)))
-                    return;
+                using (PlayLoading.BeginBackendRequest())
+                {
+                    if (RemoteEconomyCoordinator.IsDeferredSnapshotSaveEnabled)
+                        await RemoteEconomyCoordinator.GetOrCreate().FlushLoadoutSaveAsync();
+                    preparation.Token.ThrowIfCancellationRequested();
+                    if (this == null || stateManager.CurrentState != expectedState
+                        || (stageWasVisible && (stage == null || !stage.gameObject.activeInHierarchy)))
+                        return;
 
+                    if (PlayerProgressionClient.UsesServerProgression && spawnProfile != null)
+                    {
+                        progression = PlayerProgressionClient.GetOrCreate();
+                        RemoteBattleRun run = await progression.StartAsync(spawnProfile);
+                        if (energyEntry && run.costType == "energy") energyCost = run.costAmount;
+                        preparation.Token.ThrowIfCancellationRequested();
+                    }
+
+                    if (RequiresRemoteStageRun(spawnProfile)
+                        && !await AuthorizeRemoteStageAsync(spawnProfile))
+                        return;
+                    preparation.Token.ThrowIfCancellationRequested();
+                    if (this == null || stateManager.CurrentState != expectedState
+                        || (stageWasVisible && (stage == null || !stage.gameObject.activeInHierarchy)))
+                        return;
+                }
+            }
+
+            if (energyEntry && loading != null)
+            {
+                CurrencyManager currency = FindFirstObjectByType<CurrencyManager>(FindObjectsInactive.Include);
+                await loading.CoverAsync(currency != null ? currency.topbar_Energe : null, energyCost);
+            }
+            preparation.Token.ThrowIfCancellationRequested();
+            if (this == null || stateManager.CurrentState != expectedState
+                || (stageWasVisible && (stage == null || !stage.gameObject.activeInHierarchy)))
+                return;
+
+            using (PlayLoading.BeginBackendRequest())
+            {
                 expectedState = GameState.Ready;
                 stateManager.ReadyGame();
                 resetVersion = resetter != null

@@ -167,6 +167,14 @@ MonoBehaviour:
     m_Localized: VERY HARD
     m_Metadata:
       m_Items: []
+  - m_Id: 63000000000201
+    m_Localized: "VICTORY"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63000000000202
+    m_Localized: "DEFEAT"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

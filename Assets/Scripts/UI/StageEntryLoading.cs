@@ -33,6 +33,14 @@ public sealed class StageEntryLoading : MonoBehaviour
 
     public static async Task<StageEntryLoading> BeginAsync(CancellationToken cancellationToken = default)
     {
+        StageEntryLoading loading = Create(cancellationToken);
+        if (loading != null) await loading.CoverAsync();
+        return loading;
+    }
+
+    // Block menu input while admission is checked, keeping the energy amount visible.
+    public static StageEntryLoading Create(CancellationToken cancellationToken = default)
+    {
         cancellationToken.ThrowIfCancellationRequested();
         // Edit Mode preparation tests have no frame loop or display to animate.
         if (!Application.isPlaying) return null;
@@ -54,17 +62,84 @@ public sealed class StageEntryLoading : MonoBehaviour
             loading.lifetime = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
             loading.lifetimeToken = loading.lifetime.Token;
             loading.BuildView();
-            await loading.AnimateAsync(settings.coverSeconds, loading.RenderCover, loading.lifetimeToken);
-            loading.silhouette.gameObject.SetActive(false);
-            loading.blackout.color = Color.black;
-            loading.loadingGroup.alpha = 1f;
-            loading.loadingShownAt = Time.realtimeSinceStartup;
             return loading;
         }
         catch
         {
             loading.Cancel();
             throw;
+        }
+    }
+
+    public async Task CoverAsync(TMP_Text energySource = null, int energyCost = 0)
+    {
+        try
+        {
+            ThrowIfClosed(lifetimeToken);
+            if (energySource != null && energySource.isActiveAndEnabled && energyCost > 0)
+                await AnimateEnergySpendAsync(energySource, energyCost);
+            await AnimateAsync(style.coverSeconds, RenderCover, lifetimeToken);
+            silhouette.gameObject.SetActive(false);
+            blackout.color = Color.black;
+            loadingGroup.alpha = 1f;
+            loadingShownAt = Time.realtimeSinceStartup;
+        }
+        catch
+        {
+            Cancel();
+            throw;
+        }
+    }
+
+    async Task AnimateEnergySpendAsync(TMP_Text source, int amount)
+    {
+        Canvas.ForceUpdateCanvases();
+        source.ForceMeshUpdate();
+        RectTransform sourceRect = source.rectTransform;
+        Canvas sourceCanvas = source.canvas;
+        Camera sourceCamera = sourceCanvas != null && sourceCanvas.renderMode != RenderMode.ScreenSpaceOverlay
+            ? sourceCanvas.worldCamera : null;
+        Vector3 center = source.textInfo.characterCount > 0 ? source.textBounds.center : (Vector3)sourceRect.rect.center;
+        RectTransform overlayRect = (RectTransform)transform;
+        Vector2 ToOverlayPoint(Vector3 localPoint)
+        {
+            Vector2 screenPoint = RectTransformUtility.WorldToScreenPoint(sourceCamera, sourceRect.TransformPoint(localPoint));
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(overlayRect, screenPoint, null, out Vector2 point);
+            return point;
+        }
+        Vector2 origin = ToOverlayPoint(center);
+        float fontSize = Vector2.Distance(origin, ToOverlayPoint(center + Vector3.up * source.fontSize));
+        var root = new GameObject("EnergySpend", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+        root.transform.SetParent(transform, false);
+        TMP_Text label = root.GetComponent<TMP_Text>();
+        label.font = source.font;
+        label.fontSharedMaterial = source.fontSharedMaterial;
+        label.fontSize = fontSize * 1.15f;
+        label.fontStyle = source.fontStyle;
+        label.fontWeight = source.fontWeight;
+        label.alignment = TextAlignmentOptions.Center;
+        label.textWrappingMode = TextWrappingModes.NoWrap;
+        label.overflowMode = TextOverflowModes.Overflow;
+        label.raycastTarget = false;
+        label.text = "-" + amount;
+        label.color = style.energySpendColor;
+        Place(label.rectTransform, Vector2.one * 0.5f, new Vector2(fontSize * 4f, fontSize * 2f), origin);
+        try
+        {
+            await AnimateAsync(style.energySpendSeconds, t =>
+            {
+                float rise = 1f - (1f - t) * (1f - t);
+                label.rectTransform.anchoredPosition = origin + Vector2.up * (style.energySpendRise * rise);
+                label.alpha = style.energySpendColor.a * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.15f, 1f, t)));
+            }, lifetimeToken);
+        }
+        finally
+        {
+            if (root != null)
+            {
+                root.SetActive(false);
+                Destroy(root);
+            }
         }
     }
 

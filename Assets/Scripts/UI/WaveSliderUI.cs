@@ -63,7 +63,7 @@ public class WaveSliderUI : MonoBehaviour
         {
             slider.minValue = 0f;
             slider.maxValue = 1f;
-            slider.value = hasWaveProgress ? Mathf.Clamp01(progress01) : 0f;
+            slider.value = hasWaveProgress ? Mathf.Clamp(progress01, 0f, 0.99f) : 0f;
         }
 
         if (count != null)

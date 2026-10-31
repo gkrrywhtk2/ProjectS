@@ -85435,8 +85435,8 @@ MonoBehaviour:
   heroRuneEquipData:
   - heroId: hero_shuri
     equippedRunes:
-    - ownedRuneId: 
-      runeData: {fileID: 0}
+    - ownedRuneId: 2053d9f39513416aa2c2dc0acb9467a0
+      runeData: {fileID: 11400000, guid: 4a13b64a2259e45cb948bab1e6f6b778, type: 2}
     - ownedRuneId: 
       runeData: {fileID: 0}
     - ownedRuneId: 
@@ -85462,8 +85462,8 @@ MonoBehaviour:
     - ownedRuneId: 
       runeData: {fileID: 0}
   inventoryRunes:
-  - ownedRuneId: 2053d9f39513416aa2c2dc0acb9467a0
-    runeData: {fileID: 11400000, guid: 4a13b64a2259e45cb948bab1e6f6b778, type: 2}
+  - ownedRuneId: 
+    runeData: {fileID: 0}
   - ownedRuneId: 
     runeData: {fileID: 0}
   - ownedRuneId: 
@@ -101195,8 +101195,20 @@ PrefabInstance:
       value: 58
       objectReference: {fileID: 0}
     - target: {fileID: 3144026252490151789, guid: 339cd90d87a324d538a3381f0443f5ae, type: 3}
+      propertyPath: m_fontColor.b
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3144026252490151789, guid: 339cd90d87a324d538a3381f0443f5ae, type: 3}
+      propertyPath: m_fontColor.g
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3144026252490151789, guid: 339cd90d87a324d538a3381f0443f5ae, type: 3}
+      propertyPath: m_fontColor.r
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3144026252490151789, guid: 339cd90d87a324d538a3381f0443f5ae, type: 3}
       propertyPath: m_fontSizeMax
-      value: 58
+      value: 48
       objectReference: {fileID: 0}
     - target: {fileID: 3144026252490151789, guid: 339cd90d87a324d538a3381f0443f5ae, type: 3}
       propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
@@ -187994,7 +188006,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 39.75
+  m_fontSize: 36.6
   m_fontSizeBase: 36
   m_fontWeight: 400
   m_enableAutoSizing: 1

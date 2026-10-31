@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Localization;
 using UnityEngine.UI;
 
 [RequireComponent(typeof(ResultRewardGrantService))]
@@ -43,6 +44,7 @@ public class ResultManager : MonoBehaviour
 
     readonly List<ItemFrameData> rewardFrames = new();
     readonly List<RewardItemStack> pendingRewards = new();
+    readonly LocalizedString localizedResultTitle = new("Stage", "result.defeat");
     ResultFinishReason pendingFinishReason = ResultFinishReason.Defeat;
     Coroutine rewardRevealRoutine;
     RectTransform bossScoreResultRoot;
@@ -74,10 +76,14 @@ public class ResultManager : MonoBehaviour
         {
             ResetResultState();
         }
+
+        RefreshResultTitle();
+        localizedResultTitle.StringChanged += ApplyResultTitle;
     }
 
     private void OnDisable()
     {
+        localizedResultTitle.StringChanged -= ApplyResultTitle;
         stageClearEffects?.Stop();
         stageDefeatEffects?.Stop();
         StopRewardRevealRoutine();
@@ -814,10 +820,29 @@ public class ResultManager : MonoBehaviour
             resultRibbonImage.sprite = ribbonSprite;
         }
 
-        if (resultTitleText != null)
-        {
-            resultTitleText.text = isClear ? "VICTORY" : "DEFEAT";
-        }
+        RefreshResultTitle();
+    }
+
+    void RefreshResultTitle()
+    {
+        if (resultTitleText == null) return;
+        bool isClear = pendingFinishReason == ResultFinishReason.Clear;
+        // Keep the selected language visible while its String Table is loading.
+        ApplyResultTitle(isClear
+            ? PlayerContentGate.L("승리", "VICTORY", "勝利")
+            : PlayerContentGate.L("패배", "DEFEAT", "敗北"));
+        localizedResultTitle.TableEntryReference = isClear ? "result.victory" : "result.defeat";
+        if (isActiveAndEnabled) localizedResultTitle.RefreshString();
+    }
+
+    void ApplyResultTitle(string title)
+    {
+        if (resultTitleText == null || string.IsNullOrWhiteSpace(title)) return;
+        resultTitleText.text = title;
+        resultTitleText.textWrappingMode = TextWrappingModes.NoWrap;
+        resultTitleText.raycastTarget = false;
+        // Match the lobby and stage titles, including their locale-specific outline material.
+        UiTextStyle.SetRole(resultTitleText, UiTextRole.Title);
     }
 
     private void PlayResultIconAnimation()

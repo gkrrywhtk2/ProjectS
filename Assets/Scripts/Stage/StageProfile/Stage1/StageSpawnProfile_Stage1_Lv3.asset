@@ -21,18 +21,23 @@ MonoBehaviour:
   unlockRequirements:
   - requiredStageNumber: 1
     requiredStageLevel: 2
-  stageSprite: {fileID: -6470460504253458178, guid: 1ca5a5c84582b41f78b512d71cae7abb, type: 3}
+  recordStageClearProgress: 1
+  localOnlyResult: 0
+  stageSprite: {fileID: -855298285791758126, guid: 718a0893ef75d4f29977977416e9a581, type: 3}
   stageImageTop: 0
   stageImageBottom: 0
   stageImageScale: {x: 1.4, y: 1.4, z: 1.4}
   playMode: 1
   targetWaveCount: 20
   waveDurationSeconds: 20
+  targetDurationSeconds: 300
+  endImmediatelyAtDuration: 0
   skillChoiceRerollCount: 1
   stageDifficultyMultiplier: 1.1
   baseMonsterHealthMultiplier: 1
   baseMonsterHealthPlus: 200
   monsterHealthIncreasePercentPerWave: 20
+  timedMonsterHealthIncreasePercentPerMinute: 36
   resultReward:
     perfectClearRewards:
     - item: {fileID: 11400000, guid: d268708b0e9b454da98be67a4607a83e, type: 2}
@@ -43,6 +48,7 @@ MonoBehaviour:
     giveUpRewards: []
   waveEvents: []
   waveSpawnsCsv: {fileID: 4900000, guid: 81d8da9d7bc74e3eab8c55f340b2c573, type: 3}
+  waveSpawnSegmentCountOverride: 0
   waveSpawns:
   - monsterGroups:
     - monsterData: {fileID: 11400000, guid: 31c457c5809cf46ee92100f461f1c42d, type: 2}
@@ -160,3 +166,5 @@ MonoBehaviour:
     - monsterData: {fileID: 11400000, guid: 600b913d5776f47309f5da0fde83f357, type: 2}
       spawnCount: 10
       additionalHealthPlus: 0
+  timedSpawnsCsv: {fileID: 0}
+  timedSpawns: []

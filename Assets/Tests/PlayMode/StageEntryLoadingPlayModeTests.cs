@@ -40,6 +40,70 @@ public sealed class StageEntryLoadingPlayModeTests
     }
 
     [Test]
+    public void EnergySpendFloatsFromTheAmountAndFinishesBeforeCoverWhilePaused()
+    {
+        Time.timeScale = 0f;
+        TMPro.TMP_Text source = CreateEnergyAmount();
+        StageEntryLoading loading = StageEntryLoading.Create();
+        Image blackout = GetPrivate<Image>(loading, "blackout");
+        Image silhouette = GetPrivate<Image>(loading, "silhouette");
+        Assert.That(blackout.color.a, Is.Zero, "Admission must keep the menu visible.");
+        Assert.That(blackout.raycastTarget, Is.True, "Admission must block repeat entry and menu navigation.");
+        var sourceColor = source.color;
+        var sourceMaterial = source.fontSharedMaterial;
+
+        Task cover = loading.CoverAsync(source, 5);
+        var spend = loading.transform.Find("EnergySpend").GetComponent<TMPro.TMP_Text>();
+        Assert.That(spend.text, Is.EqualTo("-5"));
+        Assert.That(spend.color.b, Is.GreaterThan(spend.color.r));
+        Assert.That(spend.raycastTarget, Is.False);
+        Vector2 sourcePosition = RectTransformUtility.WorldToScreenPoint(null,
+            source.rectTransform.TransformPoint(source.textBounds.center));
+        Vector2 effectPosition = RectTransformUtility.WorldToScreenPoint(null, spend.rectTransform.position);
+        Assert.That(Vector2.Distance(sourcePosition, effectPosition), Is.LessThan(1f),
+            "Different canvas scales must still place the cost over the owned amount.");
+        float originY = spend.rectTransform.anchoredPosition.y;
+        PumpUntil(() => spend.alpha < 0.6f);
+        Assert.That(spend.alpha, Is.GreaterThan(0f));
+        Assert.That(spend.rectTransform.anchoredPosition.y, Is.GreaterThan(originY));
+        Assert.That(silhouette.rectTransform.localScale, Is.EqualTo(Vector3.zero));
+        Assert.That(blackout.color.a, Is.Zero, "The cover must wait for the complete evaporation.");
+        PumpUntil(() => !spend.gameObject.activeSelf);
+        Assert.That(spend.alpha, Is.Zero);
+        Assert.That(cover.IsCompleted, Is.False, "The existing cover follows the cost animation.");
+        PumpUntil(() => cover.IsCompleted);
+        cover.GetAwaiter().GetResult();
+        Assert.That(blackout.color, Is.EqualTo(Color.black));
+        Assert.That(source.text, Is.EqualTo("0/30"));
+        Assert.That(source.color, Is.EqualTo(sourceColor));
+        Assert.That(source.fontSharedMaterial, Is.SameAs(sourceMaterial));
+        Assert.That(Time.timeScale, Is.Zero);
+        loading.Cancel();
+    }
+
+    [Test]
+    public void CancelingDuringEnergySpendReleasesInputAndRemovesTheFloatingText()
+    {
+        TMPro.TMP_Text source = CreateEnergyAmount();
+        using var cancellation = new CancellationTokenSource();
+        StageEntryLoading loading = StageEntryLoading.Create(cancellation.Token);
+        Task cover = loading.CoverAsync(source, 5);
+        GameObject spend = loading.transform.Find("EnergySpend").gameObject;
+
+        cancellation.Cancel();
+        PumpUntil(() => cover.IsCompleted);
+
+        Assert.Catch<OperationCanceledException>(() => cover.GetAwaiter().GetResult());
+        Assert.That(spend == null || !spend.activeInHierarchy, Is.True);
+        AssertNoActiveOverlay();
+        Assert.That(source.text, Is.EqualTo("0/30"));
+        StageEntryLoading retry = StageEntryLoading.Create();
+        Assert.That(retry.gameObject.activeInHierarchy, Is.True);
+        Assert.That(retry.transform.Find("EnergySpend"), Is.Null);
+        retry.Cancel();
+    }
+
+    [Test]
     public void TipKeepsItsBodyFontAndAutosizingAcrossLanguageRefreshes()
     {
         Task<StageEntryLoading> begin = StageEntryLoading.BeginAsync();
@@ -285,6 +349,26 @@ public sealed class StageEntryLoadingPlayModeTests
         }
     }
 #endif
+
+    TMPro.TMP_Text CreateEnergyAmount()
+    {
+        var canvasRoot = new GameObject("Energy amount canvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
+        owned.Add(canvasRoot);
+        canvasRoot.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
+        CanvasScaler scaler = canvasRoot.GetComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(600f, 1300f);
+        var root = new GameObject("Owned energy", typeof(RectTransform), typeof(TMPro.TextMeshProUGUI));
+        root.transform.SetParent(canvasRoot.transform, false);
+        var source = root.GetComponent<TMPro.TMP_Text>();
+        source.font = Resources.Load<StageEntryLoadingStyle>(StageEntryLoadingStyle.ResourcePath).font;
+        source.fontSize = 25f;
+        source.text = "0/30";
+        source.alignment = TMPro.TextAlignmentOptions.Center;
+        source.rectTransform.anchoredPosition = new Vector2(125f, 200f);
+        source.rectTransform.sizeDelta = new Vector2(100f, 40f);
+        return source;
+    }
 
     static T GetPrivate<T>(object target, string field) =>
         (T)target.GetType().GetField(field, BindingFlags.Instance | BindingFlags.NonPublic).GetValue(target);

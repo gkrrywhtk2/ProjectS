@@ -39,6 +39,11 @@ public sealed class StageEntryLoadingStyle : ScriptableObject
     public Color textColor = new(0.93f, 0.94f, 0.97f, 1f);
     public Color accentColor = new(0.36f, 0.8f, 0.9f, 1f);
 
+    [Header("Energy spend before cover")]
+    public Color energySpendColor = new(0.2f, 0.7f, 1f, 1f);
+    [Min(0f)] public float energySpendSeconds = 0.65f;
+    [Min(0f)] public float energySpendRise = 64f;
+
     [Header("Transition")]
     [Min(0f)] public float coverSeconds = 0.4f;
     [Min(0f)] public float revealSeconds = 0.4f;

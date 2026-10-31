@@ -26,13 +26,13 @@ public static class MonsterStatValueTable
         switch (grade)
         {
             case MonsterData.AttackPowerGrade.Low:
-                return 5f;
+                return 10f;
 
             case MonsterData.AttackPowerGrade.High:
-                return 20f;
+                return 40f;
 
             default:
-                return 10f;
+                return 20f;
         }
     }
 

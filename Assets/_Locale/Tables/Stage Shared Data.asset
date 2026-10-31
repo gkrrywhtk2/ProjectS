@@ -159,6 +159,14 @@ MonoBehaviour:
     m_Key: stage.difficulty.very_hard
     m_Metadata:
       m_Items: []
+  - m_Id: 63000000000201
+    m_Key: result.victory
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63000000000202
+    m_Key: result.defeat
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
