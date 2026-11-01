@@ -49,15 +49,16 @@ public sealed class UiTypographyTests
             Select(code);
             manager.ApplyFonts(root.transform);
             Assert.That(clone.font, Is.SameAs(UiTypographyTheme.Current.GetFont(UiTextRole.Title, code)));
-            Assert.That(clone.fontSharedMaterial.GetTexture(ShaderUtilities.ID_MainTex), Is.SameAs(clone.font.atlasTexture));
+            Assert.That(clone.fontSharedMaterial.GetTexture(ShaderUtilities.ID_MainTex).GetInstanceID(), Is.EqualTo(clone.font.atlasTexture.GetInstanceID()));
             Assert.That(clone.fontSharedMaterial, Is.SameAs(text.fontSharedMaterial));
-            Assert.That(clone.fontSize, Is.EqualTo(54));
+            Assert.That(clone.fontSize, Is.EqualTo(code == "ko" ? 56 : code == "ja" ? 60 : 64));
         }
     }
 
     [Test]
-    public void NumericRewardsKeepTheirAuthoredFontMaterialAndLayout()
+    public void NumericRewardsUseEachLocalePolicyAndKeepTheirCardRegion()
     {
+        Select("en");
         var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Scripts/Stage/Result/ItemFrame02_Basic_OffWhite.prefab");
         var frame = Object.Instantiate(prefab, root.transform).GetComponent<ItemFrameData>();
         TMP_Text text = frame.count;
@@ -65,6 +66,8 @@ public sealed class UiTypographyTests
         var material = text.fontSharedMaterial;
         var spacing = text.characterSpacing;
         var size = text.fontSize;
+        var minimum = text.fontSizeMin;
+        var maximum = text.fontSizeMax;
         var position = text.rectTransform.anchoredPosition;
         Assert.That(text.GetComponent<UiTextStyle>().Role, Is.EqualTo(UiTextRole.Numeric));
         var manager = root.AddComponent<LocalizedFontManager>();
@@ -72,11 +75,11 @@ public sealed class UiTypographyTests
         {
             Select(code);
             manager.ApplyFonts(root.transform);
-            Assert.That(text.font, Is.SameAs(font));
-            Assert.That(text.fontSharedMaterial, Is.SameAs(material));
-            Assert.That(text.characterSpacing, Is.EqualTo(spacing));
-            Assert.That(text.fontSize, Is.EqualTo(size));
-            Assert.That(text.rectTransform.anchoredPosition, Is.EqualTo(position));
+            Assert.That(text.font, Is.SameAs(UiTypographyTheme.Current.GetFont(UiTextRole.Numeric, code)));
+            Assert.That(text.fontSharedMaterial.GetFloat(ShaderUtilities.ID_OutlineWidth), Is.GreaterThan(0));
+            Assert.That(text.characterSpacing, Is.Zero);
+            Assert.That(text.rectTransform.anchorMin, Is.EqualTo(Vector2.zero));
+            Assert.That(text.rectTransform.anchorMax, Is.EqualTo(new Vector2(1, .25f)));
         }
     }
 
@@ -99,20 +102,20 @@ public sealed class UiTypographyTests
     [TestCase("ja", "3回")]
     [TestCase("ja", "4.0秒")]
     [TestCase("en", "4.0s")]
-    public void NumericSkillStatsRenderLocalizedUnitsWithoutReplacingSenDigits(string code, string value)
+    public void NumericSkillStatsUseTheirLocaleFaceIncludingUnits(string code, string value)
     {
-        Select(code);
+        Select("en");
         var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Scripts/Skill/SkillPage/SkillInfo/SkillStat.prefab");
         var stat = Object.Instantiate(prefab, root.transform).GetComponent<SkillStat>();
         var font = stat.statValue.font;
         var material = stat.statValue.fontSharedMaterial;
+        Select(code);
         stat.Refresh("Stat", value, "+" + value);
         foreach (var style in stat.GetComponentsInChildren<UiTextStyle>(true)) style.Apply(code);
         Canvas.ForceUpdateCanvases();
 
-        Assert.That(font.name, Is.EqualTo("Sen_Line_s_Black SDF"));
-        Assert.That(stat.statValue.font, Is.SameAs(font));
-        Assert.That(stat.statValue.fontSharedMaterial, Is.SameAs(material));
+        var expectedFont = UiTypographyTheme.Current.GetFont(UiTextRole.Numeric, code);
+        Assert.That(stat.statValue.font, Is.SameAs(expectedFont));
         foreach (TMP_Text text in new[] { stat.statValue, stat.statValue_Next })
         {
             text.ForceMeshUpdate(true, true);
@@ -122,14 +125,10 @@ public sealed class UiTypographyTests
                 var character = text.textInfo.characterInfo[i];
                 char expected = text.text[i];
                 Assert.That(character.character, Is.EqualTo(expected), "Missing glyph: " + expected);
-                if (expected < 128)
-                    Assert.That(character.fontAsset, Is.SameAs(font), "Keep the authored numeric typeface.");
-                else
-                    Assert.That(character.fontAsset, Is.SameAs(UiTypographyTheme.Current.korean.label)
-                        .Or.SameAs(UiTypographyTheme.Current.japanese.label));
+                Assert.That(character.fontAsset, Is.SameAs(expectedFont), "Numbers and native units must use one locale face.");
                 var renderedMaterial = text.textInfo.meshInfo[character.materialReferenceIndex].material;
-                Assert.That(renderedMaterial.GetTexture(ShaderUtilities.ID_MainTex),
-                    Is.SameAs(character.fontAsset.atlasTextures[character.textElement.glyph.atlasIndex]));
+                Assert.That(renderedMaterial.GetTexture(ShaderUtilities.ID_MainTex).GetInstanceID(),
+                    Is.EqualTo(character.fontAsset.atlasTextures[character.textElement.glyph.atlasIndex].GetInstanceID()));
             }
             Assert.That(text.isTextTruncated, Is.False);
         }
@@ -159,7 +158,12 @@ public sealed class UiTypographyTests
         var view = Object.Instantiate(prefab, root.transform).GetComponent<RandomSkillFrame>();
         Check(view.title, title, UiTextRole.SectionTitle, code);
         Check(view.desc, description, UiTextRole.Body, code);
-        Assert.That(view.title.font, Is.Not.SameAs(view.desc.font));
+        if (code == "ko")
+        {
+            Assert.That(view.title.font, Is.SameAs(view.desc.font));
+            Assert.That(view.title.fontSharedMaterial, Is.Not.SameAs(view.desc.fontSharedMaterial));
+        }
+        else Assert.That(view.title.font, Is.Not.SameAs(view.desc.font));
         Assert.That(view.count_text.GetComponent<UiTextStyle>().Role, Is.EqualTo(UiTextRole.Numeric));
     }
 

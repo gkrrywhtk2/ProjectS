@@ -231,9 +231,16 @@ public class MailUI : MonoBehaviour
             statusText = Instantiate(mailList.itemName, mailListRoot);
             statusText.gameObject.name = "Mailbox_Status";
             statusText.richText = false;
-            UiTextStyle.SetRole(statusText, UiTextRole.Body);
             statusText.alignment = TextAlignmentOptions.Center;
+            var rect = statusText.rectTransform;
+            rect.anchorMin = new Vector2(0, 1);
+            rect.anchorMax = new Vector2(1, 1);
+            rect.pivot = new Vector2(.5f, .5f);
+            rect.sizeDelta = new Vector2(0, 120);
+            rect.anchoredPosition = new Vector2(0, -72);
+            UiTextStyle.SetRole(statusText, UiTextRole.Body).SetAlignment(TextAlignmentOptions.Midline);
             LayoutElement layout = statusText.gameObject.AddComponent<LayoutElement>();
+            layout.ignoreLayout = true;
             layout.preferredHeight = 120;
             ApplyMailboxFonts(statusText.transform);
         }

@@ -97,7 +97,7 @@ public sealed class PlayerPublicProfileLocalizationTests
         view.Render(Data());
         typeof(PlayerPublicProfilePopup).GetMethod("ShowRune", BindingFlags.Instance | BindingFlags.NonPublic)
             .Invoke(view, new object[] { Data().loadout.slots[0] });
-        TMP_FontAsset numericFont = view.runeInfo.runeEffectValue_Text.font;
+
         foreach (string code in new[] { "en", "ko", "ja", "en" })
         {
             Select(code);
@@ -113,7 +113,8 @@ public sealed class PlayerPublicProfileLocalizationTests
             Assert.That(view.runeInfo.runeEffectValue_Text.text, Is.EqualTo("+15"));
             foreach (var label in new[] { view.runeInfo.runeName_Text, view.runeInfo.runeEffect_Text })
                 Assert.That(label.font, Is.SameAs(UiTypographyTheme.Current.GetFont(label.GetComponent<UiTextStyle>().Role, code)), "Rune info: " + code);
-            Assert.That(view.runeInfo.runeEffectValue_Text.font, Is.SameAs(numericFont), "Numeric rune value: " + code);
+            Assert.That(view.runeInfo.runeEffectValue_Text.font,
+                Is.SameAs(UiTypographyTheme.Current.GetFont(UiTextRole.Numeric, code)), "Numeric rune value: " + code);
         }
     }
 

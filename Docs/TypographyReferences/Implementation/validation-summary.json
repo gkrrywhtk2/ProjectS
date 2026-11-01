@@ -1,0 +1,297 @@
+{
+  "date": "2026-10-31",
+  "language": "ko",
+  "unity": "6000.3.13f1",
+  "sourceDefinitions": 881,
+  "sourceAssets": 73,
+  "dependencyAssetsScanned": 571,
+  "roles": {
+    "Action": 139,
+    "Body": 32,
+    "Title": 48,
+    "Label": 243,
+    "Numeric": 350,
+    "SectionTitle": 62,
+    "Display": 2,
+    "CombatNumeric": 2,
+    "Caption": 2,
+    "Timer": 1
+  },
+  "resolvedMain": {
+    "instances": 1302,
+    "styles": 1302,
+    "missingRoles": 0,
+    "wrongFonts": 0,
+    "errors": []
+  },
+  "tests": {
+    "EditMode": {
+      "total": "109",
+      "passed": "109",
+      "failed": "0",
+      "skipped": "0",
+      "start-time": "2026-10-31 08:10:31Z",
+      "end-time": "2026-10-31 08:10:33Z"
+    },
+    "PlayMode": {
+      "total": "43",
+      "passed": "43",
+      "failed": "0",
+      "skipped": "0",
+      "start-time": "2026-10-31 08:04:20Z",
+      "end-time": "2026-10-31 08:04:38Z"
+    }
+  },
+  "captures": {
+    "after": {
+      "frames": 41,
+      "visibleTextSamples": 512,
+      "overflow": 0,
+      "truncated": 0,
+      "boundsOverflow": 0,
+      "sceneFrames": 31,
+      "prefabFrames": 10,
+      "sceneCanvas": [
+        1170,
+        2532
+      ]
+    },
+    "compact": {
+      "frames": 41,
+      "visibleTextSamples": 512,
+      "overflow": 0,
+      "truncated": 0,
+      "boundsOverflow": 0,
+      "sceneFrames": 31,
+      "prefabFrames": 10,
+      "sceneCanvas": [
+        1170,
+        2080
+      ]
+    },
+    "polish-after": {
+      "frames": 6,
+      "visibleTextSamples": 100,
+      "overflow": 0,
+      "truncated": 0,
+      "boundsOverflow": 0
+    },
+    "polish-compact": {
+      "frames": 6,
+      "visibleTextSamples": 100,
+      "overflow": 0,
+      "truncated": 0,
+      "boundsOverflow": 0
+    },
+    "polish2-after": {
+      "frames": 6,
+      "visibleTextSamples": 32,
+      "overflow": 0,
+      "truncated": 0,
+      "boundsOverflow": 0,
+      "sceneCanvas": [
+        1170,
+        2532
+      ]
+    },
+    "polish2-compact": {
+      "frames": 6,
+      "visibleTextSamples": 32,
+      "overflow": 0,
+      "truncated": 0,
+      "boundsOverflow": 0,
+      "sceneCanvas": [
+        1170,
+        2080
+      ]
+    },
+    "dungeon-entry": {
+      "frames": 3,
+      "visibleTextSamples": 21,
+      "overflow": 0,
+      "truncated": 0,
+      "boundsOverflow": 1
+    },
+    "dungeon-entry-compact": {
+      "frames": 1,
+      "visibleTextSamples": 7,
+      "overflow": 0,
+      "truncated": 0,
+      "boundsOverflow": 0
+    },
+    "sweep": {
+      "frames": 43,
+      "visibleTextSamples": 516,
+      "overflow": 0,
+      "truncated": 0,
+      "boundsOverflow": 0,
+      "sceneCanvas": [
+        1170,
+        2532
+      ],
+      "inferredTranslations": false
+    },
+    "sweep-compact": {
+      "frames": 43,
+      "visibleTextSamples": 516,
+      "overflow": 0,
+      "truncated": 0,
+      "boundsOverflow": 0,
+      "sceneCanvas": [
+        1170,
+        2080
+      ],
+      "inferredTranslations": false
+    }
+  },
+  "limits": [
+    "Physical iOS/Android devices and OS scaling were not tested.",
+    "End-to-end server-backed account/gameplay flows and dense live combat were not exercised.",
+    "Scene/prefab captures isolate real view hierarchies with existing table translations and representative sample values.",
+    "No separate first-party tutorial view was found; the tutorialComplete data flag is present."
+  ],
+  "alignmentRevision": {
+    "policy": "Center standalone prompts explicitly; skill-choice card names and descriptions use left alignment. Preserve long descriptions, inputs and structured name/value rows.",
+    "explicitSourceTexts": 18,
+    "sourceAssets": 6,
+    "editModeRerun": true,
+    "playModeRerun": false,
+    "skillChoiceRevision": "Removed six source centering overrides (four scene labels and two runtime prefab labels); verified by Unity captures.",
+    "skillChoiceEditModeRerun": false,
+    "skillChoiceVerified": "Unity rendered runtime prefab at both capture layouts; title and description are Left, overflow/truncation/boundsOverflow are false."
+  },
+  "layoutPolish": {
+    "reportedScreens": 5,
+    "scenariosPerLayout": 6,
+    "editModeTestsPassed": 102,
+    "playModeTestsPassed": 42,
+    "comparison": "PolishedScreens.png",
+    "koreanOnly": true,
+    "fontFilesUnchangedSinceRevisionStart": true,
+    "notes": "Five reported screenshots were inspected in conversation. Their temporary source files were unavailable when creating the gallery. After images render real scene/prefab copies with sample data; no pixel-matched before/after claim.",
+    "geometryChecks": {
+      "polish-after": {
+        "dungeonTitleCenterDifferenceCanvasUnits": 0.0,
+        "hudTitleTimerInkCenterDifferenceCanvasUnits": 0.5041656494140625,
+        "toleranceCanvasUnits": 1
+      },
+      "polish-compact": {
+        "dungeonTitleCenterDifferenceCanvasUnits": 0.0,
+        "hudTitleTimerInkCenterDifferenceCanvasUnits": 0.5041656494140625,
+        "toleranceCanvasUnits": 1
+      }
+    }
+  },
+  "secondLayoutPolish": {
+    "reportedScreens": 5,
+    "scenariosPerLayout": 6,
+    "editModeTestsPassed": 104,
+    "playModeTestsPassed": 42,
+    "gallery": "TypographyCorrections.png",
+    "koreanOnly": true,
+    "fontFilesUnchangedSinceRevisionStart": true,
+    "runtimeMailbox": "MailUI.ShowStatus creates the actual empty status; center alignment survives font reapplication.",
+    "questTimerSamples": [
+      "7h 48m 44s",
+      "23h 59m 59s"
+    ],
+    "rewardCreation": "MailRewardOpenView.Show -> ItemFrameData.Bind before Grid sizing. Captures do not reapply item styles after layout.",
+    "rewardStressAmounts": [
+      1000,
+      50,
+      9999999
+    ],
+    "notes": "After-only Unity captures of real views with sample data. Physical devices and server-backed end-to-end gameplay were not exercised."
+  },
+  "speedBadgeRevision": {
+    "date": "2026-10-31",
+    "reference": "PlaySpeedReference.png",
+    "result": "PlaySpeedBadge.png",
+    "placement": "Overlap the lower-right corner of the play button, matching the user reference.",
+    "pointSize": 42,
+    "column": [
+      0.57,
+      1.37
+    ],
+    "row": [
+      -0.17,
+      0.33
+    ],
+    "verifiedLayouts": [
+      [
+        1170,
+        2532
+      ],
+      [
+        1170,
+        2080
+      ]
+    ],
+    "overflow": 0,
+    "truncated": 0,
+    "boundsOverflow": 0,
+    "scope": "Only Main game-speed Korean typography overrides changed. No production code changed; existing tests were not rerun for this anchor adjustment."
+  },
+  "dungeonEntryRevision": {
+    "date": "2026-10-31",
+    "captionBinding": "Stage/stage.enter",
+    "captions": {
+      "ko": "입장",
+      "en": "Enter",
+      "ja": "入場"
+    },
+    "sharedViews": [
+      "Gold daily dungeon",
+      "Gem daily dungeon"
+    ],
+    "caption": "Centered in the upper half of the yellow button in Korean.",
+    "costBadge": "Key icon and count aligned horizontally inside the existing badge; button centered in popup.",
+    "gallery": "DungeonEntryButton.png",
+    "koreanLayouts": [
+      [
+        1170,
+        2532
+      ],
+      [
+        1170,
+        2080
+      ]
+    ],
+    "koreanOverflow": 0,
+    "koreanTruncated": 0,
+    "koreanBoundsOverflow": 0,
+    "editModeTestsPassed": 104,
+    "playModeTestsRerun": false,
+    "fontFilesUnchangedSinceRevisionStart": true,
+    "captureMethod": "Actual LocalizeStringEvent persistent callbacks enabled only on isolated editor copies; reward generation uses the actual dungeon method.",
+    "limits": [
+      "No physical device test.",
+      "Japanese difficulty label has a bounds warning; its source was unchanged by this revision."
+    ]
+  },
+  "localizationSweep": {
+    "sourceDefinitions": 881,
+    "sourceAssets": 73,
+    "dependencyAssetsScanned": 571,
+    "resolvedMainTexts": 1302,
+    "staticLabelsRepaired": 46,
+    "dataAssetsRepaired": 4,
+    "runtimeDailyDayLabels": 7,
+    "newTranslationKeys": 25,
+    "localeSwitchTest": "Real Play Mode callbacks: ko -> en -> ja -> ko, close/reopen popup.",
+    "resolvedTextBindingsBefore": 138,
+    "resolvedTextBindingsAfter": 184,
+    "validatorErrors": 0,
+    "validatorWarnings": 24,
+    "validatorWarningCode": "REFERENCE_LEGACY_FALLBACK",
+    "validatorStringReferences": 869,
+    "gallery": "LocalizationSweep.png",
+    "report": "KoreanLocalizationFollowup.md",
+    "fontFilesUnchangedSinceRevisionStart": true,
+    "limits": [
+      "Physical devices and server-backed end-to-end navigation were not exercised.",
+      "Unwired/inactive vendor demo layouts and runtime-owned placeholder copy are separately reviewed, not counted as fixed production labels.",
+      "Legacy optional-field warnings remain explicit; rune rewards use RuneData localization, and remaining monster fallback text is Korean or empty."
+    ]
+  }
+}

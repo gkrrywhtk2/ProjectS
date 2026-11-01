@@ -25,6 +25,30 @@ public static class ProjectSStageLocalizationInstaller
         ("stage.difficulty.very_hard", "VERY HARD", "매우 어려움", "ベリーハード")
     };
 
+    [MenuItem("Tools/ProjectS/Localization/Install Shield Egg Copy")]
+    public static void InstallShieldEggCopy()
+    {
+        var monster = AssetDatabase.LoadAssetAtPath<MonsterData>("Assets/Scripts/Monster/SO/Boss_SD.asset");
+        var data = new SerializedObject(monster);
+        var collection = LocalizationEditorSettings.GetStringTableCollection("Monster");
+        foreach (StringTable table in collection.StringTables)
+        {
+            string code = table.LocaleIdentifier.Code;
+            string name = code == "ko" ? data.FindProperty("monsterName").stringValue : code == "ja" ? "シールドエッグ" : "Shield Egg";
+            string description = code == "ko" ? data.FindProperty("description").stringValue
+                : code == "ja" ? "手に持った盾で攻撃を[5]回まで防ぎます。" : "Blocks up to [5] attacks with its shield.";
+            if (table.GetEntry("monster.shield_egg.name") == null) table.AddEntry("monster.shield_egg.name", name);
+            if (table.GetEntry("monster.shield_egg.description") == null) table.AddEntry("monster.shield_egg.description", description);
+            EditorUtility.SetDirty(table); AssetDatabase.SaveAssetIfDirty(table);
+        }
+        data.FindProperty("localizedName.tableKey").stringValue = "Monster";
+        data.FindProperty("localizedName.key").stringValue = "monster.shield_egg.name";
+        data.FindProperty("localizedDescription.tableKey").stringValue = "Monster";
+        data.FindProperty("localizedDescription.key").stringValue = "monster.shield_egg.description";
+        data.ApplyModifiedPropertiesWithoutUndo(); AssetDatabase.SaveAssetIfDirty(monster);
+        EditorUtility.SetDirty(collection.SharedData); AssetDatabase.SaveAssetIfDirty(collection.SharedData);
+    }
+
     [MenuItem("Tools/ProjectS/Localization/Install Stage Selection Localization")]
     public static void Install()
     {

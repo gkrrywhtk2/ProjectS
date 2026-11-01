@@ -1,0 +1,524 @@
+{
+  "rawWarnings": 62,
+  "categoryCounts": {
+    "remaining-rerolls-above-control": 3,
+    "level-corner-badge": 9,
+    "reward-condition-below-box": 30,
+    "authored-offer-reward-badge": 1,
+    "approved-speed-corner-badge": 3,
+    "cost-caption-above-action": 3,
+    "caption-beside-icon-control": 6,
+    "unbound-row-template-requires-owner-binding": 1,
+    "vendor-tooltip-template-not-runtime-proof": 3,
+    "piece-count-below-card": 3
+  },
+  "unresolvedControls": [
+    "Assets/Scenes/Main.unity::UIRoot/Canvas/Home_Basic/MiddleLayout",
+    "Assets/Scenes/Main.unity::UIRoot/Canvas/Home_Basic/PlayerInfo/User_Name/Dimmed",
+    "Assets/Scenes/Main.unity::UIRoot/Canvas/Reward_NormalBox",
+    "Assets/Scenes/Main.unity::UIRoot/Canvas/Reward_Chest_Special",
+    "Assets/Scenes/Main.unity::UIRoot/Canvas/Reward_Open",
+    "Assets/Scripts/Hero/CardUI/List_Blue(Clone).prefab::List_Blue(Clone)",
+    "Assets/Scripts/Hero/CardUI/List_Blue.prefab::List_Blue",
+    "Assets/Scripts/Rune/List.prefab::List",
+    "Assets/Scripts/Stage/Result/ItemFrame02_Basic_OffWhite.prefab::ItemFrame02_Basic_OffWhite"
+  ],
+  "items": [
+    {
+      "source": "Assets/Scenes/Main.unity::UIRoot/Canvases/SkillChoiceCanvans/Play_UI_ChoiceSkill/Title_Line02/FrameGroup/Button01_s_BtnIconText",
+      "locale": "ko",
+      "text": "Reset : 1/1",
+      "role": "Action",
+      "category": "remaining-rerolls-above-control",
+      "disposition": "Keep the named external badge/caption contract. Unbound authoring templates remain diagnostics, not live runtime pass evidence."
+    },
+    {
+      "source": "Assets/Scenes/Main.unity::UIRoot/Canvases/SkillChoiceCanvans/Play_UI_ChoiceSkill/Title_Line02/FrameGroup/Button01_s_BtnIconText",
+      "locale": "en",
+      "text": "Reset : 1/1",
+      "role": "Action",
+      "category": "remaining-rerolls-above-control",
+      "disposition": "Keep the named external badge/caption contract. Unbound authoring templates remain diagnostics, not live runtime pass evidence."
+    },
+    {
+      "source": "Assets/Scenes/Main.unity::UIRoot/Canvases/SkillChoiceCanvans/Play_UI_ChoiceSkill/Title_Line02/FrameGroup/Button01_s_BtnIconText",
+      "locale": "ja",
+      "text": "Reset : 1/1",
+      "role": "Action",
+      "category": "remaining-rerolls-above-control",
+      "disposition": "Keep the named external badge/caption contract. Unbound authoring templates remain diagnostics, not live runtime pass evidence."
+    },
+    {
+      "source": "Assets/Scenes/Main.unity::UIRoot/Canvas/ContentsPage/Bottom/MenuBar/HeroStatusFrame_Root (1)/Inside/Layout_Hero/List_Blue(Clone)",
+      "locale": "ko",
+      "text": "10",
+      "role": "Numeric",
+      "category": "level-corner-badge",
+      "disposition": "Keep the named external badge/caption contract. Unbound authoring templates remain diagnostics, not live runtime pass evidence."
+    },
+    {
+      "source": "Assets/Scenes/Main.unity::UIRoot/Canvas/ContentsPage/Bottom/MenuBar/HeroStatusFrame_Root (1)/Inside/Layout_Hero/List_Blue(Clone)",
+      "locale": "en",
+      "text": "10",
+      "role": "Numeric",
+      "category": "level-corner-badge",
+      "disposition": "Keep the named external badge/caption contract. Unbound authoring templates remain diagnostics, not live runtime pass evidence."
+    },
+    {
+      "source": "Assets/Scenes/Main.unity::UIRoot/Canvas/ContentsPage/Bottom/MenuBar/HeroStatusFrame_Root (1)/Inside/Layout_Hero/List_Blue(Clone)",
+      "locale": "ja",
+      "text": "10",
+      "role": "Numeric",
+      "category": "level-corner-badge",
+      "disposition": "Keep the named external badge/caption contract. Unbound authoring templates remain diagnostics, not live runtime pass evidence."
+    },
+    {
+      "source": "Assets/Scenes/Main.unity::UIRoot/Canvas/ContentsPage/SELECT LEVEL_DunGeon/Popup09_Topbar_Divided_Label_Sky/Buttom/BoxFrameGroup/BoxFrame",
+      "locale": "ko",
+      "text": "최초 클리어",
+      "role": "Label",
+      "category": "reward-condition-below-box",
+      "disposition": "Keep the named external badge/caption contract. Unbound authoring templates remain diagnostics, not live runtime pass evidence."
+    },
+    {
+      "source": "Assets/Scenes/Main.unity::UIRoot/Canvas/ContentsPage/SELECT LEVEL_DunGeon/Popup09_Topbar_Divided_Label_Sky/Buttom/BoxFrameGroup/BoxFrame",
+      "locale": "en",
+      "text": "First Clear",
+      "role": "Label",
+      "category": "reward-condition-below-box",
+      "disposition": "Keep the named external badge/caption contract. Unbound authoring templates remain diagnostics, not live runtime pass evidence."
+    },
+    {
+      "source": "Assets/Scenes/Main.unity::UIRoot/Canvas/ContentsPage/SELECT LEVEL_DunGeon/Popup09_Topbar_Divided_Label_Sky/Buttom/BoxFrameGroup/BoxFrame",
+      "locale": "ja",
+      "text": "初回クリア",
+      "role": "Label",
+      "category": "reward-condition-below-box",
+      "disposition": "Keep the named external badge/caption contract. Unbound authoring templates remain diagnostics, not live runtime pass evidence."
+    },
+    {
+      "source": "Assets/Scenes/Main.unity::UIRoot/Canvas/ContentsPage/SELECT LEVEL_DunGeon/Popup09_Topbar_Divided_Label_Sky/Buttom/BoxFrameGroup/BoxFrame (1)",
+      "locale": "ko",
+      "text": "남은 체력 50% 이상으로 클리어",
+      "role": "Label",
+      "category": "reward-condition-below-box",
+      "disposition": "Keep the named external badge/caption contract. Unbound authoring templates remain diagnostics, not live runtime pass evidence."
+    },
+    {
+      "source": "Assets/Scenes/Main.unity::UIRoot/Canvas/ContentsPage/SELECT LEVEL_DunGeon/Popup09_Topbar_Divided_Label_Sky/Buttom/BoxFrameGroup/BoxFrame (1)",
+      "locale": "en",
+      "text": "Clear with at least 50% HP",
+      "role": "Label",
+      "category": "reward-condition-below-box",
+      "disposition": "Keep the named external badge/caption contract. Unbound authoring templates remain diagnostics, not live runtime pass evidence."
+    },
+    {
+      "source": "Assets/Scenes/Main.unity::UIRoot/Canvas/ContentsPage/SELECT LEVEL_DunGeon/Popup09_Topbar_Divided_Label_Sky/Buttom/BoxFrameGroup/BoxFrame (1)",
+      "locale": "ja",
+      "text": "残りHP50%以上でクリア",
+      "role": "Label",
+      "category": "reward-condition-below-box",
+      "disposition": "Keep the named external badge/caption contract. Unbound authoring templates remain diagnostics, not live runtime pass evidence."
+    },
+    {
+      "source": "Assets/Scenes/Main.unity::UIRoot/Canvas/ContentsPage/SELECT LEVEL_DunGeon/Popup09_Topbar_Divided_Label_Sky/Buttom/BoxFrameGroup/BoxFrame (2)",
+      "locale": "ko",
+      "text": "남은 체력 100%로 클리어",
+      "role": "Label",
+      "category": "reward-condition-below-box",
+      "disposition": "Keep the named external badge/caption contract. Unbound authoring templates remain diagnostics, not live runtime pass evidence."
+    },
+    {
+      "source": "Assets/Scenes/Main.unity::UIRoot/Canvas/ContentsPage/SELECT LEVEL_DunGeon/Popup09_Topbar_Divided_Label_Sky/Buttom/BoxFrameGroup/BoxFrame (2)",
+      "locale": "en",
+      "text": "Clear with full HP",
+      "role": "Label",
+      "category": "reward-condition-below-box",
+      "disposition": "Keep the named external badge/caption contract. Unbound authoring templates remain diagnostics, not live runtime pass evidence."
+    },
+    {
+      "source": "Assets/Scenes/Main.unity::UIRoot/Canvas/ContentsPage/SELECT LEVEL_DunGeon/Popup09_Topbar_Divided_Label_Sky/Buttom/BoxFrameGroup/BoxFrame (2)",
+      "locale": "ja",
+      "text": "残りHP100%でクリア",
+      "role": "Label",
+      "category": "reward-condition-below-box",
+      "disposition": "Keep the named external badge/caption contract. Unbound authoring templates remain diagnostics, not live runtime pass evidence."
+    },
+    {
+      "source": "Assets/Scenes/Main.unity::UIRoot/Canvas/Shop/Scroll View/Viewport/Content/Offers/BannerFrame01_Yellow",
+      "locale": "ko",
+      "text": "x15",
+      "role": "Numeric",
+      "category": "authored-offer-reward-badge",
+      "disposition": "Keep the named external badge/caption contract. Unbound authoring templates remain diagnostics, not live runtime pass evidence."
+    },
+    {
+      "source": "Assets/Scenes/Main.unity::UIRoot/Canvas/InGameCanvas/TOP_Slider/Button_GameSpeed",
+      "locale": "ko",
+      "text": "x 1.0",
+      "role": "Numeric",
+      "category": "approved-speed-corner-badge",
+      "disposition": "Keep the named external badge/caption contract. Unbound authoring templates remain diagnostics, not live runtime pass evidence."
+    },
+    {
+      "source": "Assets/Scenes/Main.unity::UIRoot/Canvas/InGameCanvas/TOP_Slider/Button_GameSpeed",
+      "locale": "en",
+      "text": "x 1.0",
+      "role": "Numeric",
+      "category": "approved-speed-corner-badge",
+      "disposition": "Keep the named external badge/caption contract. Unbound authoring templates remain diagnostics, not live runtime pass evidence."
+    },
+    {
+      "source": "Assets/Scenes/Main.unity::UIRoot/Canvas/InGameCanvas/TOP_Slider/Button_GameSpeed",
+      "locale": "ja",
+      "text": "x 1.0",
+      "role": "Numeric",
+      "category": "approved-speed-corner-badge",
+      "disposition": "Keep the named external badge/caption contract. Unbound authoring templates remain diagnostics, not live runtime pass evidence."
+    },
+    {
+      "source": "Assets/Scenes/Main.unity::UIRoot/Canvas/Stages/HeroStatusFrame_Root/Inside/Layout_Hero/List_Blue(Clone)",
+      "locale": "ko",
+      "text": "10",
+      "role": "Numeric",
+      "category": "level-corner-badge",
+      "disposition": "Keep the named external badge/caption contract. Unbound authoring templates remain diagnostics, not live runtime pass evidence."
+    },
+    {
+      "source": "Assets/Scenes/Main.unity::UIRoot/Canvas/Stages/HeroStatusFrame_Root/Inside/Layout_Hero/List_Blue(Clone)",
+      "locale": "en",
+      "text": "10",
+      "role": "Numeric",
+      "category": "level-corner-badge",
+      "disposition": "Keep the named external badge/caption contract. Unbound authoring templates remain diagnostics, not live runtime pass evidence."
+    },
+    {
+      "source": "Assets/Scenes/Main.unity::UIRoot/Canvas/Stages/HeroStatusFrame_Root/Inside/Layout_Hero/List_Blue(Clone)",
+      "locale": "ja",
+      "text": "10",
+      "role": "Numeric",
+      "category": "level-corner-badge",
+      "disposition": "Keep the named external badge/caption contract. Unbound authoring templates remain diagnostics, not live runtime pass evidence."
+    },
+    {
+      "source": "Assets/Scenes/Main.unity::UIRoot/Canvas/Stages/SELECT LEVEL/Popup09_Topbar_Divided_Label_Sky/Buttom/BoxFrameGroup/BoxFrame",
+      "locale": "ko",
+      "text": "최초 클리어",
+      "role": "Label",
+      "category": "reward-condition-below-box",
+      "disposition": "Keep the named external badge/caption contract. Unbound authoring templates remain diagnostics, not live runtime pass evidence."
+    },
+    {
+      "source": "Assets/Scenes/Main.unity::UIRoot/Canvas/Stages/SELECT LEVEL/Popup09_Topbar_Divided_Label_Sky/Buttom/BoxFrameGroup/BoxFrame",
+      "locale": "en",
+      "text": "First Clear",
+      "role": "Label",
+      "category": "reward-condition-below-box",
+      "disposition": "Keep the named external badge/caption contract. Unbound authoring templates remain diagnostics, not live runtime pass evidence."
+    },
+    {
+      "source": "Assets/Scenes/Main.unity::UIRoot/Canvas/Stages/SELECT LEVEL/Popup09_Topbar_Divided_Label_Sky/Buttom/BoxFrameGroup/BoxFrame",
+      "locale": "ja",
+      "text": "初回クリア",
+      "role": "Label",
+      "category": "reward-condition-below-box",
+      "disposition": "Keep the named external badge/caption contract. Unbound authoring templates remain diagnostics, not live runtime pass evidence."
+    },
+    {
+      "source": "Assets/Scenes/Main.unity::UIRoot/Canvas/Stages/SELECT LEVEL/Popup09_Topbar_Divided_Label_Sky/Buttom/BoxFrameGroup/BoxFrame (1)",
+      "locale": "ko",
+      "text": "남은 체력 50% 이상으로 클리어",
+      "role": "Label",
+      "category": "reward-condition-below-box",
+      "disposition": "Keep the named external badge/caption contract. Unbound authoring templates remain diagnostics, not live runtime pass evidence."
+    },
+    {
+      "source": "Assets/Scenes/Main.unity::UIRoot/Canvas/Stages/SELECT LEVEL/Popup09_Topbar_Divided_Label_Sky/Buttom/BoxFrameGroup/BoxFrame (1)",
+      "locale": "en",
+      "text": "Clear with at least 50% HP",
+      "role": "Label",
+      "category": "reward-condition-below-box",
+      "disposition": "Keep the named external badge/caption contract. Unbound authoring templates remain diagnostics, not live runtime pass evidence."
+    },
+    {
+      "source": "Assets/Scenes/Main.unity::UIRoot/Canvas/Stages/SELECT LEVEL/Popup09_Topbar_Divided_Label_Sky/Buttom/BoxFrameGroup/BoxFrame (1)",
+      "locale": "ja",
+      "text": "残りHP50%以上でクリア",
+      "role": "Label",
+      "category": "reward-condition-below-box",
+      "disposition": "Keep the named external badge/caption contract. Unbound authoring templates remain diagnostics, not live runtime pass evidence."
+    },
+    {
+      "source": "Assets/Scenes/Main.unity::UIRoot/Canvas/Stages/SELECT LEVEL/Popup09_Topbar_Divided_Label_Sky/Buttom/BoxFrameGroup/BoxFrame (2)",
+      "locale": "ko",
+      "text": "남은 체력 100%로 클리어",
+      "role": "Label",
+      "category": "reward-condition-below-box",
+      "disposition": "Keep the named external badge/caption contract. Unbound authoring templates remain diagnostics, not live runtime pass evidence."
+    },
+    {
+      "source": "Assets/Scenes/Main.unity::UIRoot/Canvas/Stages/SELECT LEVEL/Popup09_Topbar_Divided_Label_Sky/Buttom/BoxFrameGroup/BoxFrame (2)",
+      "locale": "en",
+      "text": "Clear with full HP",
+      "role": "Label",
+      "category": "reward-condition-below-box",
+      "disposition": "Keep the named external badge/caption contract. Unbound authoring templates remain diagnostics, not live runtime pass evidence."
+    },
+    {
+      "source": "Assets/Scenes/Main.unity::UIRoot/Canvas/Stages/SELECT LEVEL/Popup09_Topbar_Divided_Label_Sky/Buttom/BoxFrameGroup/BoxFrame (2)",
+      "locale": "ja",
+      "text": "残りHP100%でクリア",
+      "role": "Label",
+      "category": "reward-condition-below-box",
+      "disposition": "Keep the named external badge/caption contract. Unbound authoring templates remain diagnostics, not live runtime pass evidence."
+    },
+    {
+      "source": "Assets/Scenes/Main.unity::UIRoot/Canvas/Inventory_Fusion/Mid/Button_Fusion",
+      "locale": "ko",
+      "text": "룬 합성 비용",
+      "role": "Action",
+      "category": "cost-caption-above-action",
+      "disposition": "Keep the named external badge/caption contract. Unbound authoring templates remain diagnostics, not live runtime pass evidence."
+    },
+    {
+      "source": "Assets/Scenes/Main.unity::UIRoot/Canvas/Inventory_Fusion/Mid/Button_Fusion",
+      "locale": "en",
+      "text": "Fusion Cost",
+      "role": "Action",
+      "category": "cost-caption-above-action",
+      "disposition": "Keep the named external badge/caption contract. Unbound authoring templates remain diagnostics, not live runtime pass evidence."
+    },
+    {
+      "source": "Assets/Scenes/Main.unity::UIRoot/Canvas/Inventory_Fusion/Mid/Button_Fusion",
+      "locale": "ja",
+      "text": "合成費用",
+      "role": "Action",
+      "category": "cost-caption-above-action",
+      "disposition": "Keep the named external badge/caption contract. Unbound authoring templates remain diagnostics, not live runtime pass evidence."
+    },
+    {
+      "source": "Assets/Scenes/Main.unity::UIRoot/Canvas/VideoParent/BoxAnim_Normal/Button_Skip",
+      "locale": "ko",
+      "text": "건너뛰기",
+      "role": "Action",
+      "category": "caption-beside-icon-control",
+      "disposition": "Keep the named external badge/caption contract. Unbound authoring templates remain diagnostics, not live runtime pass evidence."
+    },
+    {
+      "source": "Assets/Scenes/Main.unity::UIRoot/Canvas/VideoParent/BoxAnim_Normal/Button_Skip",
+      "locale": "en",
+      "text": "Skip",
+      "role": "Action",
+      "category": "caption-beside-icon-control",
+      "disposition": "Keep the named external badge/caption contract. Unbound authoring templates remain diagnostics, not live runtime pass evidence."
+    },
+    {
+      "source": "Assets/Scenes/Main.unity::UIRoot/Canvas/VideoParent/BoxAnim_Normal/Button_Skip",
+      "locale": "ja",
+      "text": "スキップ",
+      "role": "Action",
+      "category": "caption-beside-icon-control",
+      "disposition": "Keep the named external badge/caption contract. Unbound authoring templates remain diagnostics, not live runtime pass evidence."
+    },
+    {
+      "source": "Assets/Scenes/Main.unity::UIRoot/Canvas/VideoParent/BoxAnim_Epic/Button_Skip",
+      "locale": "ko",
+      "text": "건너뛰기",
+      "role": "Action",
+      "category": "caption-beside-icon-control",
+      "disposition": "Keep the named external badge/caption contract. Unbound authoring templates remain diagnostics, not live runtime pass evidence."
+    },
+    {
+      "source": "Assets/Scenes/Main.unity::UIRoot/Canvas/VideoParent/BoxAnim_Epic/Button_Skip",
+      "locale": "en",
+      "text": "Skip",
+      "role": "Action",
+      "category": "caption-beside-icon-control",
+      "disposition": "Keep the named external badge/caption contract. Unbound authoring templates remain diagnostics, not live runtime pass evidence."
+    },
+    {
+      "source": "Assets/Scenes/Main.unity::UIRoot/Canvas/VideoParent/BoxAnim_Epic/Button_Skip",
+      "locale": "ja",
+      "text": "スキップ",
+      "role": "Action",
+      "category": "caption-beside-icon-control",
+      "disposition": "Keep the named external badge/caption contract. Unbound authoring templates remain diagnostics, not live runtime pass evidence."
+    },
+    {
+      "source": "Assets/Scenes/Main.unity::UIRoot/Canvas/BossStageEntry/HeroStatusFrame_Root/Inside/Layout_Hero/List_Blue(Clone)",
+      "locale": "ko",
+      "text": "10",
+      "role": "Numeric",
+      "category": "level-corner-badge",
+      "disposition": "Keep the named external badge/caption contract. Unbound authoring templates remain diagnostics, not live runtime pass evidence."
+    },
+    {
+      "source": "Assets/Scenes/Main.unity::UIRoot/Canvas/BossStageEntry/HeroStatusFrame_Root/Inside/Layout_Hero/List_Blue(Clone)",
+      "locale": "en",
+      "text": "10",
+      "role": "Numeric",
+      "category": "level-corner-badge",
+      "disposition": "Keep the named external badge/caption contract. Unbound authoring templates remain diagnostics, not live runtime pass evidence."
+    },
+    {
+      "source": "Assets/Scenes/Main.unity::UIRoot/Canvas/BossStageEntry/HeroStatusFrame_Root/Inside/Layout_Hero/List_Blue(Clone)",
+      "locale": "ja",
+      "text": "10",
+      "role": "Numeric",
+      "category": "level-corner-badge",
+      "disposition": "Keep the named external badge/caption contract. Unbound authoring templates remain diagnostics, not live runtime pass evidence."
+    },
+    {
+      "source": "Assets/Scenes/Main.unity::UIRoot/Canvas/BossStageEntry/SELECT LEVEL/Popup09_Topbar_Divided_Label_Sky/Buttom/BoxFrameGroup/BoxFrame",
+      "locale": "ko",
+      "text": "최초 클리어",
+      "role": "Label",
+      "category": "reward-condition-below-box",
+      "disposition": "Keep the named external badge/caption contract. Unbound authoring templates remain diagnostics, not live runtime pass evidence."
+    },
+    {
+      "source": "Assets/Scenes/Main.unity::UIRoot/Canvas/BossStageEntry/SELECT LEVEL/Popup09_Topbar_Divided_Label_Sky/Buttom/BoxFrameGroup/BoxFrame",
+      "locale": "en",
+      "text": "First Clear",
+      "role": "Label",
+      "category": "reward-condition-below-box",
+      "disposition": "Keep the named external badge/caption contract. Unbound authoring templates remain diagnostics, not live runtime pass evidence."
+    },
+    {
+      "source": "Assets/Scenes/Main.unity::UIRoot/Canvas/BossStageEntry/SELECT LEVEL/Popup09_Topbar_Divided_Label_Sky/Buttom/BoxFrameGroup/BoxFrame",
+      "locale": "ja",
+      "text": "初回クリア",
+      "role": "Label",
+      "category": "reward-condition-below-box",
+      "disposition": "Keep the named external badge/caption contract. Unbound authoring templates remain diagnostics, not live runtime pass evidence."
+    },
+    {
+      "source": "Assets/Scenes/Main.unity::UIRoot/Canvas/BossStageEntry/SELECT LEVEL/Popup09_Topbar_Divided_Label_Sky/Buttom/BoxFrameGroup/BoxFrame (1)",
+      "locale": "ko",
+      "text": "남은 체력 50% 이상으로 클리어",
+      "role": "Label",
+      "category": "reward-condition-below-box",
+      "disposition": "Keep the named external badge/caption contract. Unbound authoring templates remain diagnostics, not live runtime pass evidence."
+    },
+    {
+      "source": "Assets/Scenes/Main.unity::UIRoot/Canvas/BossStageEntry/SELECT LEVEL/Popup09_Topbar_Divided_Label_Sky/Buttom/BoxFrameGroup/BoxFrame (1)",
+      "locale": "en",
+      "text": "Clear with at least 50% HP",
+      "role": "Label",
+      "category": "reward-condition-below-box",
+      "disposition": "Keep the named external badge/caption contract. Unbound authoring templates remain diagnostics, not live runtime pass evidence."
+    },
+    {
+      "source": "Assets/Scenes/Main.unity::UIRoot/Canvas/BossStageEntry/SELECT LEVEL/Popup09_Topbar_Divided_Label_Sky/Buttom/BoxFrameGroup/BoxFrame (1)",
+      "locale": "ja",
+      "text": "残りHP50%以上でクリア",
+      "role": "Label",
+      "category": "reward-condition-below-box",
+      "disposition": "Keep the named external badge/caption contract. Unbound authoring templates remain diagnostics, not live runtime pass evidence."
+    },
+    {
+      "source": "Assets/Scenes/Main.unity::UIRoot/Canvas/BossStageEntry/SELECT LEVEL/Popup09_Topbar_Divided_Label_Sky/Buttom/BoxFrameGroup/BoxFrame (2)",
+      "locale": "ko",
+      "text": "남은 체력 100%로 클리어",
+      "role": "Label",
+      "category": "reward-condition-below-box",
+      "disposition": "Keep the named external badge/caption contract. Unbound authoring templates remain diagnostics, not live runtime pass evidence."
+    },
+    {
+      "source": "Assets/Scenes/Main.unity::UIRoot/Canvas/BossStageEntry/SELECT LEVEL/Popup09_Topbar_Divided_Label_Sky/Buttom/BoxFrameGroup/BoxFrame (2)",
+      "locale": "en",
+      "text": "Clear with full HP",
+      "role": "Label",
+      "category": "reward-condition-below-box",
+      "disposition": "Keep the named external badge/caption contract. Unbound authoring templates remain diagnostics, not live runtime pass evidence."
+    },
+    {
+      "source": "Assets/Scenes/Main.unity::UIRoot/Canvas/BossStageEntry/SELECT LEVEL/Popup09_Topbar_Divided_Label_Sky/Buttom/BoxFrameGroup/BoxFrame (2)",
+      "locale": "ja",
+      "text": "残りHP100%でクリア",
+      "role": "Label",
+      "category": "reward-condition-below-box",
+      "disposition": "Keep the named external badge/caption contract. Unbound authoring templates remain diagnostics, not live runtime pass evidence."
+    },
+    {
+      "source": "Assets/Scenes/Main.unity::UIRoot/Canvas/Popup_ShopBoxDropInfo/Panel/Scroll View/Viewport/Content/RowTemplate/ItemFrame",
+      "locale": "ja",
+      "text": "1000",
+      "role": "Numeric",
+      "category": "unbound-row-template-requires-owner-binding",
+      "disposition": "Keep the named external badge/caption contract. Unbound authoring templates remain diagnostics, not live runtime pass evidence."
+    },
+    {
+      "source": "Assets/AssetDownloads/VerticalUI/GUI-VerticalCasual/Prefabs/Prefabs_DemoScene_Panels/Ranking_All.prefab::Ranking_All/Button_Info",
+      "locale": "ko",
+      "text": "The overall ranking is the combined\nscore of all heroes.",
+      "role": "Action",
+      "category": "vendor-tooltip-template-not-runtime-proof",
+      "disposition": "Keep the named external badge/caption contract. Unbound authoring templates remain diagnostics, not live runtime pass evidence."
+    },
+    {
+      "source": "Assets/AssetDownloads/VerticalUI/GUI-VerticalCasual/Prefabs/Prefabs_DemoScene_Panels/Ranking_All.prefab::Ranking_All/Button_Info",
+      "locale": "en",
+      "text": "The overall ranking is the combined\nscore of all heroes.",
+      "role": "Action",
+      "category": "vendor-tooltip-template-not-runtime-proof",
+      "disposition": "Keep the named external badge/caption contract. Unbound authoring templates remain diagnostics, not live runtime pass evidence."
+    },
+    {
+      "source": "Assets/AssetDownloads/VerticalUI/GUI-VerticalCasual/Prefabs/Prefabs_DemoScene_Panels/Ranking_All.prefab::Ranking_All/Button_Info",
+      "locale": "ja",
+      "text": "The overall ranking is the combined\nscore of all heroes.",
+      "role": "Action",
+      "category": "vendor-tooltip-template-not-runtime-proof",
+      "disposition": "Keep the named external badge/caption contract. Unbound authoring templates remain diagnostics, not live runtime pass evidence."
+    },
+    {
+      "source": "Assets/Scripts/Skill/SkillPage/SkillFrame.prefab::SkillFrame",
+      "locale": "ko",
+      "text": "99/99",
+      "role": "Numeric",
+      "category": "piece-count-below-card",
+      "disposition": "Keep the named external badge/caption contract. Unbound authoring templates remain diagnostics, not live runtime pass evidence."
+    },
+    {
+      "source": "Assets/Scripts/Skill/SkillPage/SkillFrame.prefab::SkillFrame",
+      "locale": "en",
+      "text": "99/99",
+      "role": "Numeric",
+      "category": "piece-count-below-card",
+      "disposition": "Keep the named external badge/caption contract. Unbound authoring templates remain diagnostics, not live runtime pass evidence."
+    },
+    {
+      "source": "Assets/Scripts/Skill/SkillPage/SkillFrame.prefab::SkillFrame",
+      "locale": "ja",
+      "text": "99/99",
+      "role": "Numeric",
+      "category": "piece-count-below-card",
+      "disposition": "Keep the named external badge/caption contract. Unbound authoring templates remain diagnostics, not live runtime pass evidence."
+    },
+    {
+      "source": "Assets/Scripts/Stage/BoxFrame.prefab::BoxFrame",
+      "locale": "ko",
+      "text": "Clear",
+      "role": "Label",
+      "category": "reward-condition-below-box",
+      "disposition": "Keep the named external badge/caption contract. Unbound authoring templates remain diagnostics, not live runtime pass evidence."
+    },
+    {
+      "source": "Assets/Scripts/Stage/BoxFrame.prefab::BoxFrame",
+      "locale": "en",
+      "text": "Clear",
+      "role": "Label",
+      "category": "reward-condition-below-box",
+      "disposition": "Keep the named external badge/caption contract. Unbound authoring templates remain diagnostics, not live runtime pass evidence."
+    },
+    {
+      "source": "Assets/Scripts/Stage/BoxFrame.prefab::BoxFrame",
+      "locale": "ja",
+      "text": "Clear",
+      "role": "Label",
+      "category": "reward-condition-below-box",
+      "disposition": "Keep the named external badge/caption contract. Unbound authoring templates remain diagnostics, not live runtime pass evidence."
+    }
+  ]
+}

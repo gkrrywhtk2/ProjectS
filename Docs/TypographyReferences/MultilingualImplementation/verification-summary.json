@@ -1,0 +1,1811 @@
+{
+  "generatedAt": "2026-10-31T14:25:08.463447+00:00",
+  "project": "/Users/kimseungki/Unity/ProjectS",
+  "unity": "6000.3.13f1",
+  "languages": [
+    "ko",
+    "en",
+    "ja"
+  ],
+  "status": "Applied and verified in original Unity Editor/PlayMode; player build/device/online checks pending",
+  "tests": {
+    "EditModeTests.xml": {
+      "result": "Passed",
+      "total": "130",
+      "passed": "130",
+      "failed": "0",
+      "skipped": "0",
+      "start-time": "2026-10-31 14:21:16Z",
+      "end-time": "2026-10-31 14:21:23Z"
+    },
+    "PlayModeTests.xml": {
+      "result": "Passed",
+      "total": "50",
+      "passed": "50",
+      "failed": "0",
+      "skipped": "0",
+      "start-time": "2026-10-31 14:22:07Z",
+      "end-time": "2026-10-31 14:22:26Z"
+    },
+    "frameExecution": "Three frame scenarios run in the dedicated ProjectS.Typography.FrameTests Play Mode test assembly; no UnityTest reference in game assemblies."
+  },
+  "captures": {
+    "final": {
+      "frames": 186,
+      "resolution": [
+        1170,
+        2532
+      ],
+      "perLocale": {
+        "ko": {
+          "frames": 62,
+          "visibleTexts": 1036,
+          "overflow": 0,
+          "truncated": 0,
+          "boundsOverflow": 5
+        },
+        "en": {
+          "frames": 62,
+          "visibleTexts": 1034,
+          "overflow": 0,
+          "truncated": 0,
+          "boundsOverflow": 0
+        },
+        "ja": {
+          "frames": 62,
+          "visibleTexts": 1033,
+          "overflow": 0,
+          "truncated": 0,
+          "boundsOverflow": 0
+        }
+      },
+      "acceptedKoreanBoundsExceptions": [
+        {
+          "frame": "Shop",
+          "path": "Typography canvas/Shop(Clone)/Scroll View/Viewport/Content/GemPack/Group_CardFrame03/CardFrame03_Purple/Group_Price/Text_Price",
+          "text": "₩3,000",
+          "reason": "Accepted Korean baseline content-sized shop price rect overhang, within the unmasked price container; pixels unchanged. No text overflow/truncation."
+        },
+        {
+          "frame": "Shop",
+          "path": "Typography canvas/Shop(Clone)/Scroll View/Viewport/Content/GemPack/Group_CardFrame03/CardFrame03_Purple (1)/Group_Price/Text_Price",
+          "text": "₩7,500",
+          "reason": "Accepted Korean baseline content-sized shop price rect overhang, within the unmasked price container; pixels unchanged. No text overflow/truncation."
+        },
+        {
+          "frame": "Shop",
+          "path": "Typography canvas/Shop(Clone)/Scroll View/Viewport/Content/GemPack/Group_CardFrame03 (1)/CardFrame03_Purple (2)/Group_Price/Text_Price",
+          "text": "₩15,000",
+          "reason": "Accepted Korean baseline content-sized shop price rect overhang, within the unmasked price container; pixels unchanged. No text overflow/truncation."
+        },
+        {
+          "frame": "Shop",
+          "path": "Typography canvas/Shop(Clone)/Scroll View/Viewport/Content/GemPack/Group_CardFrame03 (1)/CardFrame03_Purple (3)/Group_Price/Text_Price",
+          "text": "₩30,000",
+          "reason": "Accepted Korean baseline content-sized shop price rect overhang, within the unmasked price container; pixels unchanged. No text overflow/truncation."
+        },
+        {
+          "frame": "Shop",
+          "path": "Typography canvas/Shop(Clone)/Scroll View/Viewport/Content/GemPack/Group_CardFrame03 (1)/CardFrame03_Purple (4)/Group_Price/Text_Price",
+          "text": "₩75,000",
+          "reason": "Accepted Korean baseline content-sized shop price rect overhang, within the unmasked price container; pixels unchanged. No text overflow/truncation."
+        }
+      ],
+      "actualImageDimensions": {
+        "Home_Basic-ko.png": [
+          1170,
+          2532
+        ],
+        "Shop-ko.png": [
+          1170,
+          2532
+        ],
+        "PauseSafeArea-ko.png": [
+          1170,
+          2532
+        ],
+        "Play_Result-ko.png": [
+          1170,
+          2532
+        ],
+        "Hero_HomeAndRune-ko.png": [
+          1170,
+          2532
+        ],
+        "Popup_Mailbox_List-ko.png": [
+          1170,
+          2532
+        ],
+        "TOP_Slider-ko.png": [
+          1170,
+          2532
+        ],
+        "BossStageEntry-ko.png": [
+          1170,
+          2532
+        ],
+        "Settings-ko.png": [
+          1170,
+          2532
+        ],
+        "Daily_Bonus_7Day-ko.png": [
+          1170,
+          2532
+        ],
+        "Mission_List-ko.png": [
+          1170,
+          2532
+        ],
+        "Popup_EnergyPurchase-ko.png": [
+          1170,
+          2532
+        ],
+        "Popup_ShopBoxDropInfo-ko.png": [
+          1170,
+          2532
+        ],
+        "AbilityPage-ko.png": [
+          1170,
+          2532
+        ],
+        "Hero_Detail-ko.png": [
+          1170,
+          2532
+        ],
+        "Inventory_Fusion-ko.png": [
+          1170,
+          2532
+        ],
+        "Equipment-ko.png": [
+          1170,
+          2532
+        ],
+        "World_Dungeon_List-ko.png": [
+          1170,
+          2532
+        ],
+        "Stages-ko.png": [
+          1170,
+          2532
+        ],
+        "ContentsPage-ko.png": [
+          1170,
+          2532
+        ],
+        "BossRanking-ko.png": [
+          1170,
+          2532
+        ],
+        "Reward_Open-ko.png": [
+          1170,
+          2532
+        ],
+        "Reward_NormalBox-ko.png": [
+          1170,
+          2532
+        ],
+        "Reward_Chest_Special-ko.png": [
+          1170,
+          2532
+        ],
+        "DataResetConfirmUI-ko.png": [
+          1170,
+          2532
+        ],
+        "DataResetCompleteUI-ko.png": [
+          1170,
+          2532
+        ],
+        "SellUI-ko.png": [
+          1170,
+          2532
+        ],
+        "GlobalStat_PopUp-ko.png": [
+          1170,
+          2532
+        ],
+        "Popup_Toast-ko.png": [
+          1170,
+          2532
+        ],
+        "Character_Skill-ko.png": [
+          1170,
+          2532
+        ],
+        "SkillInfoUI-ko.png": [
+          1170,
+          2532
+        ],
+        "confirm-ko.png": [
+          1170,
+          1500
+        ],
+        "skill-choice-ko.png": [
+          1170,
+          900
+        ],
+        "profile-ko.png": [
+          1170,
+          2532
+        ],
+        "hero-card-stress-ko.png": [
+          1170,
+          700
+        ],
+        "mail-row-stress-ko.png": [
+          1170,
+          600
+        ],
+        "rune-detail-ko.png": [
+          1170,
+          1600
+        ],
+        "skill-stat-stress-ko.png": [
+          1170,
+          400
+        ],
+        "reward-stress-ko.png": [
+          500,
+          500
+        ],
+        "combat-world-ko.png": [
+          800,
+          400
+        ],
+        "combat-hud-ko.png": [
+          600,
+          400
+        ],
+        "reward-key-info-ko.png": [
+          1170,
+          2532
+        ],
+        "boss-name-info-ko.png": [
+          1170,
+          2532
+        ],
+        "shield-monster-info-ko.png": [
+          1170,
+          2532
+        ],
+        "skill-actual-5-ko.png": [
+          1170,
+          2532
+        ],
+        "skill-actual-8-ko.png": [
+          1170,
+          2532
+        ],
+        "skill-actual-1-ko.png": [
+          1170,
+          2532
+        ],
+        "skill-actual-2-ko.png": [
+          1170,
+          2532
+        ],
+        "skill-actual-10-ko.png": [
+          1170,
+          2532
+        ],
+        "skill-actual-3-ko.png": [
+          1170,
+          2532
+        ],
+        "skill-actual-7-ko.png": [
+          1170,
+          2532
+        ],
+        "skill-actual-0-ko.png": [
+          1170,
+          2532
+        ],
+        "skill-actual-4-ko.png": [
+          1170,
+          2532
+        ],
+        "skill-actual-9-ko.png": [
+          1170,
+          2532
+        ],
+        "skill-actual-6-ko.png": [
+          1170,
+          2532
+        ],
+        "dungeon-entry-ko.png": [
+          1170,
+          2532
+        ],
+        "rune-inventory-ko.png": [
+          1170,
+          2532
+        ],
+        "rune-fusion-result-ko.png": [
+          1170,
+          2532
+        ],
+        "reward-page-ko.png": [
+          1170,
+          2532
+        ],
+        "quest-remaining-long-ko.png": [
+          1170,
+          2532
+        ],
+        "mailbox-empty-ko.png": [
+          1170,
+          2532
+        ],
+        "battle-hud-ko.png": [
+          1170,
+          2532
+        ],
+        "Home_Basic-en.png": [
+          1170,
+          2532
+        ],
+        "Shop-en.png": [
+          1170,
+          2532
+        ],
+        "PauseSafeArea-en.png": [
+          1170,
+          2532
+        ],
+        "Play_Result-en.png": [
+          1170,
+          2532
+        ],
+        "Hero_HomeAndRune-en.png": [
+          1170,
+          2532
+        ],
+        "Popup_Mailbox_List-en.png": [
+          1170,
+          2532
+        ],
+        "TOP_Slider-en.png": [
+          1170,
+          2532
+        ],
+        "BossStageEntry-en.png": [
+          1170,
+          2532
+        ],
+        "Settings-en.png": [
+          1170,
+          2532
+        ],
+        "Daily_Bonus_7Day-en.png": [
+          1170,
+          2532
+        ],
+        "Mission_List-en.png": [
+          1170,
+          2532
+        ],
+        "Popup_EnergyPurchase-en.png": [
+          1170,
+          2532
+        ],
+        "Popup_ShopBoxDropInfo-en.png": [
+          1170,
+          2532
+        ],
+        "AbilityPage-en.png": [
+          1170,
+          2532
+        ],
+        "Hero_Detail-en.png": [
+          1170,
+          2532
+        ],
+        "Inventory_Fusion-en.png": [
+          1170,
+          2532
+        ],
+        "Equipment-en.png": [
+          1170,
+          2532
+        ],
+        "World_Dungeon_List-en.png": [
+          1170,
+          2532
+        ],
+        "Stages-en.png": [
+          1170,
+          2532
+        ],
+        "ContentsPage-en.png": [
+          1170,
+          2532
+        ],
+        "BossRanking-en.png": [
+          1170,
+          2532
+        ],
+        "Reward_Open-en.png": [
+          1170,
+          2532
+        ],
+        "Reward_NormalBox-en.png": [
+          1170,
+          2532
+        ],
+        "Reward_Chest_Special-en.png": [
+          1170,
+          2532
+        ],
+        "DataResetConfirmUI-en.png": [
+          1170,
+          2532
+        ],
+        "DataResetCompleteUI-en.png": [
+          1170,
+          2532
+        ],
+        "SellUI-en.png": [
+          1170,
+          2532
+        ],
+        "GlobalStat_PopUp-en.png": [
+          1170,
+          2532
+        ],
+        "Popup_Toast-en.png": [
+          1170,
+          2532
+        ],
+        "Character_Skill-en.png": [
+          1170,
+          2532
+        ],
+        "SkillInfoUI-en.png": [
+          1170,
+          2532
+        ],
+        "confirm-en.png": [
+          1170,
+          1500
+        ],
+        "skill-choice-en.png": [
+          1170,
+          900
+        ],
+        "profile-en.png": [
+          1170,
+          2532
+        ],
+        "hero-card-stress-en.png": [
+          1170,
+          700
+        ],
+        "mail-row-stress-en.png": [
+          1170,
+          600
+        ],
+        "rune-detail-en.png": [
+          1170,
+          1600
+        ],
+        "skill-stat-stress-en.png": [
+          1170,
+          400
+        ],
+        "reward-stress-en.png": [
+          500,
+          500
+        ],
+        "combat-world-en.png": [
+          800,
+          400
+        ],
+        "combat-hud-en.png": [
+          600,
+          400
+        ],
+        "reward-key-info-en.png": [
+          1170,
+          2532
+        ],
+        "boss-name-info-en.png": [
+          1170,
+          2532
+        ],
+        "shield-monster-info-en.png": [
+          1170,
+          2532
+        ],
+        "skill-actual-5-en.png": [
+          1170,
+          2532
+        ],
+        "skill-actual-8-en.png": [
+          1170,
+          2532
+        ],
+        "skill-actual-1-en.png": [
+          1170,
+          2532
+        ],
+        "skill-actual-2-en.png": [
+          1170,
+          2532
+        ],
+        "skill-actual-10-en.png": [
+          1170,
+          2532
+        ],
+        "skill-actual-3-en.png": [
+          1170,
+          2532
+        ],
+        "skill-actual-7-en.png": [
+          1170,
+          2532
+        ],
+        "skill-actual-0-en.png": [
+          1170,
+          2532
+        ],
+        "skill-actual-4-en.png": [
+          1170,
+          2532
+        ],
+        "skill-actual-9-en.png": [
+          1170,
+          2532
+        ],
+        "skill-actual-6-en.png": [
+          1170,
+          2532
+        ],
+        "dungeon-entry-en.png": [
+          1170,
+          2532
+        ],
+        "rune-inventory-en.png": [
+          1170,
+          2532
+        ],
+        "rune-fusion-result-en.png": [
+          1170,
+          2532
+        ],
+        "reward-page-en.png": [
+          1170,
+          2532
+        ],
+        "quest-remaining-long-en.png": [
+          1170,
+          2532
+        ],
+        "mailbox-empty-en.png": [
+          1170,
+          2532
+        ],
+        "battle-hud-en.png": [
+          1170,
+          2532
+        ],
+        "Home_Basic-ja.png": [
+          1170,
+          2532
+        ],
+        "Shop-ja.png": [
+          1170,
+          2532
+        ],
+        "PauseSafeArea-ja.png": [
+          1170,
+          2532
+        ],
+        "Play_Result-ja.png": [
+          1170,
+          2532
+        ],
+        "Hero_HomeAndRune-ja.png": [
+          1170,
+          2532
+        ],
+        "Popup_Mailbox_List-ja.png": [
+          1170,
+          2532
+        ],
+        "TOP_Slider-ja.png": [
+          1170,
+          2532
+        ],
+        "BossStageEntry-ja.png": [
+          1170,
+          2532
+        ],
+        "Settings-ja.png": [
+          1170,
+          2532
+        ],
+        "Daily_Bonus_7Day-ja.png": [
+          1170,
+          2532
+        ],
+        "Mission_List-ja.png": [
+          1170,
+          2532
+        ],
+        "Popup_EnergyPurchase-ja.png": [
+          1170,
+          2532
+        ],
+        "Popup_ShopBoxDropInfo-ja.png": [
+          1170,
+          2532
+        ],
+        "AbilityPage-ja.png": [
+          1170,
+          2532
+        ],
+        "Hero_Detail-ja.png": [
+          1170,
+          2532
+        ],
+        "Inventory_Fusion-ja.png": [
+          1170,
+          2532
+        ],
+        "Equipment-ja.png": [
+          1170,
+          2532
+        ],
+        "World_Dungeon_List-ja.png": [
+          1170,
+          2532
+        ],
+        "Stages-ja.png": [
+          1170,
+          2532
+        ],
+        "ContentsPage-ja.png": [
+          1170,
+          2532
+        ],
+        "BossRanking-ja.png": [
+          1170,
+          2532
+        ],
+        "Reward_Open-ja.png": [
+          1170,
+          2532
+        ],
+        "Reward_NormalBox-ja.png": [
+          1170,
+          2532
+        ],
+        "Reward_Chest_Special-ja.png": [
+          1170,
+          2532
+        ],
+        "DataResetConfirmUI-ja.png": [
+          1170,
+          2532
+        ],
+        "DataResetCompleteUI-ja.png": [
+          1170,
+          2532
+        ],
+        "SellUI-ja.png": [
+          1170,
+          2532
+        ],
+        "GlobalStat_PopUp-ja.png": [
+          1170,
+          2532
+        ],
+        "Popup_Toast-ja.png": [
+          1170,
+          2532
+        ],
+        "Character_Skill-ja.png": [
+          1170,
+          2532
+        ],
+        "SkillInfoUI-ja.png": [
+          1170,
+          2532
+        ],
+        "confirm-ja.png": [
+          1170,
+          1500
+        ],
+        "skill-choice-ja.png": [
+          1170,
+          900
+        ],
+        "profile-ja.png": [
+          1170,
+          2532
+        ],
+        "hero-card-stress-ja.png": [
+          1170,
+          700
+        ],
+        "mail-row-stress-ja.png": [
+          1170,
+          600
+        ],
+        "rune-detail-ja.png": [
+          1170,
+          1600
+        ],
+        "skill-stat-stress-ja.png": [
+          1170,
+          400
+        ],
+        "reward-stress-ja.png": [
+          500,
+          500
+        ],
+        "combat-world-ja.png": [
+          800,
+          400
+        ],
+        "combat-hud-ja.png": [
+          600,
+          400
+        ],
+        "reward-key-info-ja.png": [
+          1170,
+          2532
+        ],
+        "boss-name-info-ja.png": [
+          1170,
+          2532
+        ],
+        "shield-monster-info-ja.png": [
+          1170,
+          2532
+        ],
+        "skill-actual-5-ja.png": [
+          1170,
+          2532
+        ],
+        "skill-actual-8-ja.png": [
+          1170,
+          2532
+        ],
+        "skill-actual-1-ja.png": [
+          1170,
+          2532
+        ],
+        "skill-actual-2-ja.png": [
+          1170,
+          2532
+        ],
+        "skill-actual-10-ja.png": [
+          1170,
+          2532
+        ],
+        "skill-actual-3-ja.png": [
+          1170,
+          2532
+        ],
+        "skill-actual-7-ja.png": [
+          1170,
+          2532
+        ],
+        "skill-actual-0-ja.png": [
+          1170,
+          2532
+        ],
+        "skill-actual-4-ja.png": [
+          1170,
+          2532
+        ],
+        "skill-actual-9-ja.png": [
+          1170,
+          2532
+        ],
+        "skill-actual-6-ja.png": [
+          1170,
+          2532
+        ],
+        "dungeon-entry-ja.png": [
+          1170,
+          2532
+        ],
+        "rune-inventory-ja.png": [
+          1170,
+          2532
+        ],
+        "rune-fusion-result-ja.png": [
+          1170,
+          2532
+        ],
+        "reward-page-ja.png": [
+          1170,
+          2532
+        ],
+        "quest-remaining-long-ja.png": [
+          1170,
+          2532
+        ],
+        "mailbox-empty-ja.png": [
+          1170,
+          2532
+        ],
+        "battle-hud-ja.png": [
+          1170,
+          2532
+        ]
+      },
+      "resolutionCounts": {
+        "1170x2532": 159,
+        "1170x1500": 3,
+        "1170x900": 3,
+        "1170x700": 3,
+        "1170x600": 3,
+        "1170x1600": 3,
+        "1170x400": 3,
+        "500x500": 3,
+        "800x400": 3,
+        "600x400": 3
+      }
+    },
+    "final-compact": {
+      "frames": 186,
+      "resolution": [
+        1170,
+        2080
+      ],
+      "perLocale": {
+        "ko": {
+          "frames": 62,
+          "visibleTexts": 1034,
+          "overflow": 0,
+          "truncated": 0,
+          "boundsOverflow": 5
+        },
+        "en": {
+          "frames": 62,
+          "visibleTexts": 1032,
+          "overflow": 0,
+          "truncated": 0,
+          "boundsOverflow": 0
+        },
+        "ja": {
+          "frames": 62,
+          "visibleTexts": 1031,
+          "overflow": 0,
+          "truncated": 0,
+          "boundsOverflow": 0
+        }
+      },
+      "acceptedKoreanBoundsExceptions": [
+        {
+          "frame": "Shop",
+          "path": "Typography canvas/Shop(Clone)/Scroll View/Viewport/Content/GemPack/Group_CardFrame03/CardFrame03_Purple/Group_Price/Text_Price",
+          "text": "₩3,000",
+          "reason": "Accepted Korean baseline content-sized shop price rect overhang, within the unmasked price container; pixels unchanged. No text overflow/truncation."
+        },
+        {
+          "frame": "Shop",
+          "path": "Typography canvas/Shop(Clone)/Scroll View/Viewport/Content/GemPack/Group_CardFrame03/CardFrame03_Purple (1)/Group_Price/Text_Price",
+          "text": "₩7,500",
+          "reason": "Accepted Korean baseline content-sized shop price rect overhang, within the unmasked price container; pixels unchanged. No text overflow/truncation."
+        },
+        {
+          "frame": "Shop",
+          "path": "Typography canvas/Shop(Clone)/Scroll View/Viewport/Content/GemPack/Group_CardFrame03 (1)/CardFrame03_Purple (2)/Group_Price/Text_Price",
+          "text": "₩15,000",
+          "reason": "Accepted Korean baseline content-sized shop price rect overhang, within the unmasked price container; pixels unchanged. No text overflow/truncation."
+        },
+        {
+          "frame": "Shop",
+          "path": "Typography canvas/Shop(Clone)/Scroll View/Viewport/Content/GemPack/Group_CardFrame03 (1)/CardFrame03_Purple (3)/Group_Price/Text_Price",
+          "text": "₩30,000",
+          "reason": "Accepted Korean baseline content-sized shop price rect overhang, within the unmasked price container; pixels unchanged. No text overflow/truncation."
+        },
+        {
+          "frame": "Shop",
+          "path": "Typography canvas/Shop(Clone)/Scroll View/Viewport/Content/GemPack/Group_CardFrame03 (1)/CardFrame03_Purple (4)/Group_Price/Text_Price",
+          "text": "₩75,000",
+          "reason": "Accepted Korean baseline content-sized shop price rect overhang, within the unmasked price container; pixels unchanged. No text overflow/truncation."
+        }
+      ],
+      "actualImageDimensions": {
+        "Home_Basic-ko.png": [
+          1170,
+          2080
+        ],
+        "Shop-ko.png": [
+          1170,
+          2080
+        ],
+        "PauseSafeArea-ko.png": [
+          1170,
+          2080
+        ],
+        "Play_Result-ko.png": [
+          1170,
+          2080
+        ],
+        "Hero_HomeAndRune-ko.png": [
+          1170,
+          2080
+        ],
+        "Popup_Mailbox_List-ko.png": [
+          1170,
+          2080
+        ],
+        "TOP_Slider-ko.png": [
+          1170,
+          2080
+        ],
+        "BossStageEntry-ko.png": [
+          1170,
+          2080
+        ],
+        "Settings-ko.png": [
+          1170,
+          2080
+        ],
+        "Daily_Bonus_7Day-ko.png": [
+          1170,
+          2080
+        ],
+        "Mission_List-ko.png": [
+          1170,
+          2080
+        ],
+        "Popup_EnergyPurchase-ko.png": [
+          1170,
+          2080
+        ],
+        "Popup_ShopBoxDropInfo-ko.png": [
+          1170,
+          2080
+        ],
+        "AbilityPage-ko.png": [
+          1170,
+          2080
+        ],
+        "Hero_Detail-ko.png": [
+          1170,
+          2080
+        ],
+        "Inventory_Fusion-ko.png": [
+          1170,
+          2080
+        ],
+        "Equipment-ko.png": [
+          1170,
+          2080
+        ],
+        "World_Dungeon_List-ko.png": [
+          1170,
+          2080
+        ],
+        "Stages-ko.png": [
+          1170,
+          2080
+        ],
+        "ContentsPage-ko.png": [
+          1170,
+          2080
+        ],
+        "BossRanking-ko.png": [
+          1170,
+          2080
+        ],
+        "Reward_Open-ko.png": [
+          1170,
+          2080
+        ],
+        "Reward_NormalBox-ko.png": [
+          1170,
+          2080
+        ],
+        "Reward_Chest_Special-ko.png": [
+          1170,
+          2080
+        ],
+        "DataResetConfirmUI-ko.png": [
+          1170,
+          2080
+        ],
+        "DataResetCompleteUI-ko.png": [
+          1170,
+          2080
+        ],
+        "SellUI-ko.png": [
+          1170,
+          2080
+        ],
+        "GlobalStat_PopUp-ko.png": [
+          1170,
+          2080
+        ],
+        "Popup_Toast-ko.png": [
+          1170,
+          2080
+        ],
+        "Character_Skill-ko.png": [
+          1170,
+          2080
+        ],
+        "SkillInfoUI-ko.png": [
+          1170,
+          2080
+        ],
+        "confirm-ko.png": [
+          1170,
+          1500
+        ],
+        "skill-choice-ko.png": [
+          1170,
+          900
+        ],
+        "profile-ko.png": [
+          1170,
+          2532
+        ],
+        "hero-card-stress-ko.png": [
+          1170,
+          700
+        ],
+        "mail-row-stress-ko.png": [
+          1170,
+          600
+        ],
+        "rune-detail-ko.png": [
+          1170,
+          1600
+        ],
+        "skill-stat-stress-ko.png": [
+          1170,
+          400
+        ],
+        "reward-stress-ko.png": [
+          500,
+          500
+        ],
+        "combat-world-ko.png": [
+          800,
+          400
+        ],
+        "combat-hud-ko.png": [
+          600,
+          400
+        ],
+        "reward-key-info-ko.png": [
+          1170,
+          2080
+        ],
+        "boss-name-info-ko.png": [
+          1170,
+          2080
+        ],
+        "shield-monster-info-ko.png": [
+          1170,
+          2080
+        ],
+        "skill-actual-5-ko.png": [
+          1170,
+          2080
+        ],
+        "skill-actual-8-ko.png": [
+          1170,
+          2080
+        ],
+        "skill-actual-1-ko.png": [
+          1170,
+          2080
+        ],
+        "skill-actual-2-ko.png": [
+          1170,
+          2080
+        ],
+        "skill-actual-10-ko.png": [
+          1170,
+          2080
+        ],
+        "skill-actual-3-ko.png": [
+          1170,
+          2080
+        ],
+        "skill-actual-7-ko.png": [
+          1170,
+          2080
+        ],
+        "skill-actual-0-ko.png": [
+          1170,
+          2080
+        ],
+        "skill-actual-4-ko.png": [
+          1170,
+          2080
+        ],
+        "skill-actual-9-ko.png": [
+          1170,
+          2080
+        ],
+        "skill-actual-6-ko.png": [
+          1170,
+          2080
+        ],
+        "dungeon-entry-ko.png": [
+          1170,
+          2080
+        ],
+        "rune-inventory-ko.png": [
+          1170,
+          2080
+        ],
+        "rune-fusion-result-ko.png": [
+          1170,
+          2080
+        ],
+        "reward-page-ko.png": [
+          1170,
+          2080
+        ],
+        "quest-remaining-long-ko.png": [
+          1170,
+          2080
+        ],
+        "mailbox-empty-ko.png": [
+          1170,
+          2080
+        ],
+        "battle-hud-ko.png": [
+          1170,
+          2080
+        ],
+        "Home_Basic-en.png": [
+          1170,
+          2080
+        ],
+        "Shop-en.png": [
+          1170,
+          2080
+        ],
+        "PauseSafeArea-en.png": [
+          1170,
+          2080
+        ],
+        "Play_Result-en.png": [
+          1170,
+          2080
+        ],
+        "Hero_HomeAndRune-en.png": [
+          1170,
+          2080
+        ],
+        "Popup_Mailbox_List-en.png": [
+          1170,
+          2080
+        ],
+        "TOP_Slider-en.png": [
+          1170,
+          2080
+        ],
+        "BossStageEntry-en.png": [
+          1170,
+          2080
+        ],
+        "Settings-en.png": [
+          1170,
+          2080
+        ],
+        "Daily_Bonus_7Day-en.png": [
+          1170,
+          2080
+        ],
+        "Mission_List-en.png": [
+          1170,
+          2080
+        ],
+        "Popup_EnergyPurchase-en.png": [
+          1170,
+          2080
+        ],
+        "Popup_ShopBoxDropInfo-en.png": [
+          1170,
+          2080
+        ],
+        "AbilityPage-en.png": [
+          1170,
+          2080
+        ],
+        "Hero_Detail-en.png": [
+          1170,
+          2080
+        ],
+        "Inventory_Fusion-en.png": [
+          1170,
+          2080
+        ],
+        "Equipment-en.png": [
+          1170,
+          2080
+        ],
+        "World_Dungeon_List-en.png": [
+          1170,
+          2080
+        ],
+        "Stages-en.png": [
+          1170,
+          2080
+        ],
+        "ContentsPage-en.png": [
+          1170,
+          2080
+        ],
+        "BossRanking-en.png": [
+          1170,
+          2080
+        ],
+        "Reward_Open-en.png": [
+          1170,
+          2080
+        ],
+        "Reward_NormalBox-en.png": [
+          1170,
+          2080
+        ],
+        "Reward_Chest_Special-en.png": [
+          1170,
+          2080
+        ],
+        "DataResetConfirmUI-en.png": [
+          1170,
+          2080
+        ],
+        "DataResetCompleteUI-en.png": [
+          1170,
+          2080
+        ],
+        "SellUI-en.png": [
+          1170,
+          2080
+        ],
+        "GlobalStat_PopUp-en.png": [
+          1170,
+          2080
+        ],
+        "Popup_Toast-en.png": [
+          1170,
+          2080
+        ],
+        "Character_Skill-en.png": [
+          1170,
+          2080
+        ],
+        "SkillInfoUI-en.png": [
+          1170,
+          2080
+        ],
+        "confirm-en.png": [
+          1170,
+          1500
+        ],
+        "skill-choice-en.png": [
+          1170,
+          900
+        ],
+        "profile-en.png": [
+          1170,
+          2532
+        ],
+        "hero-card-stress-en.png": [
+          1170,
+          700
+        ],
+        "mail-row-stress-en.png": [
+          1170,
+          600
+        ],
+        "rune-detail-en.png": [
+          1170,
+          1600
+        ],
+        "skill-stat-stress-en.png": [
+          1170,
+          400
+        ],
+        "reward-stress-en.png": [
+          500,
+          500
+        ],
+        "combat-world-en.png": [
+          800,
+          400
+        ],
+        "combat-hud-en.png": [
+          600,
+          400
+        ],
+        "reward-key-info-en.png": [
+          1170,
+          2080
+        ],
+        "boss-name-info-en.png": [
+          1170,
+          2080
+        ],
+        "shield-monster-info-en.png": [
+          1170,
+          2080
+        ],
+        "skill-actual-5-en.png": [
+          1170,
+          2080
+        ],
+        "skill-actual-8-en.png": [
+          1170,
+          2080
+        ],
+        "skill-actual-1-en.png": [
+          1170,
+          2080
+        ],
+        "skill-actual-2-en.png": [
+          1170,
+          2080
+        ],
+        "skill-actual-10-en.png": [
+          1170,
+          2080
+        ],
+        "skill-actual-3-en.png": [
+          1170,
+          2080
+        ],
+        "skill-actual-7-en.png": [
+          1170,
+          2080
+        ],
+        "skill-actual-0-en.png": [
+          1170,
+          2080
+        ],
+        "skill-actual-4-en.png": [
+          1170,
+          2080
+        ],
+        "skill-actual-9-en.png": [
+          1170,
+          2080
+        ],
+        "skill-actual-6-en.png": [
+          1170,
+          2080
+        ],
+        "dungeon-entry-en.png": [
+          1170,
+          2080
+        ],
+        "rune-inventory-en.png": [
+          1170,
+          2080
+        ],
+        "rune-fusion-result-en.png": [
+          1170,
+          2080
+        ],
+        "reward-page-en.png": [
+          1170,
+          2080
+        ],
+        "quest-remaining-long-en.png": [
+          1170,
+          2080
+        ],
+        "mailbox-empty-en.png": [
+          1170,
+          2080
+        ],
+        "battle-hud-en.png": [
+          1170,
+          2080
+        ],
+        "Home_Basic-ja.png": [
+          1170,
+          2080
+        ],
+        "Shop-ja.png": [
+          1170,
+          2080
+        ],
+        "PauseSafeArea-ja.png": [
+          1170,
+          2080
+        ],
+        "Play_Result-ja.png": [
+          1170,
+          2080
+        ],
+        "Hero_HomeAndRune-ja.png": [
+          1170,
+          2080
+        ],
+        "Popup_Mailbox_List-ja.png": [
+          1170,
+          2080
+        ],
+        "TOP_Slider-ja.png": [
+          1170,
+          2080
+        ],
+        "BossStageEntry-ja.png": [
+          1170,
+          2080
+        ],
+        "Settings-ja.png": [
+          1170,
+          2080
+        ],
+        "Daily_Bonus_7Day-ja.png": [
+          1170,
+          2080
+        ],
+        "Mission_List-ja.png": [
+          1170,
+          2080
+        ],
+        "Popup_EnergyPurchase-ja.png": [
+          1170,
+          2080
+        ],
+        "Popup_ShopBoxDropInfo-ja.png": [
+          1170,
+          2080
+        ],
+        "AbilityPage-ja.png": [
+          1170,
+          2080
+        ],
+        "Hero_Detail-ja.png": [
+          1170,
+          2080
+        ],
+        "Inventory_Fusion-ja.png": [
+          1170,
+          2080
+        ],
+        "Equipment-ja.png": [
+          1170,
+          2080
+        ],
+        "World_Dungeon_List-ja.png": [
+          1170,
+          2080
+        ],
+        "Stages-ja.png": [
+          1170,
+          2080
+        ],
+        "ContentsPage-ja.png": [
+          1170,
+          2080
+        ],
+        "BossRanking-ja.png": [
+          1170,
+          2080
+        ],
+        "Reward_Open-ja.png": [
+          1170,
+          2080
+        ],
+        "Reward_NormalBox-ja.png": [
+          1170,
+          2080
+        ],
+        "Reward_Chest_Special-ja.png": [
+          1170,
+          2080
+        ],
+        "DataResetConfirmUI-ja.png": [
+          1170,
+          2080
+        ],
+        "DataResetCompleteUI-ja.png": [
+          1170,
+          2080
+        ],
+        "SellUI-ja.png": [
+          1170,
+          2080
+        ],
+        "GlobalStat_PopUp-ja.png": [
+          1170,
+          2080
+        ],
+        "Popup_Toast-ja.png": [
+          1170,
+          2080
+        ],
+        "Character_Skill-ja.png": [
+          1170,
+          2080
+        ],
+        "SkillInfoUI-ja.png": [
+          1170,
+          2080
+        ],
+        "confirm-ja.png": [
+          1170,
+          1500
+        ],
+        "skill-choice-ja.png": [
+          1170,
+          900
+        ],
+        "profile-ja.png": [
+          1170,
+          2532
+        ],
+        "hero-card-stress-ja.png": [
+          1170,
+          700
+        ],
+        "mail-row-stress-ja.png": [
+          1170,
+          600
+        ],
+        "rune-detail-ja.png": [
+          1170,
+          1600
+        ],
+        "skill-stat-stress-ja.png": [
+          1170,
+          400
+        ],
+        "reward-stress-ja.png": [
+          500,
+          500
+        ],
+        "combat-world-ja.png": [
+          800,
+          400
+        ],
+        "combat-hud-ja.png": [
+          600,
+          400
+        ],
+        "reward-key-info-ja.png": [
+          1170,
+          2080
+        ],
+        "boss-name-info-ja.png": [
+          1170,
+          2080
+        ],
+        "shield-monster-info-ja.png": [
+          1170,
+          2080
+        ],
+        "skill-actual-5-ja.png": [
+          1170,
+          2080
+        ],
+        "skill-actual-8-ja.png": [
+          1170,
+          2080
+        ],
+        "skill-actual-1-ja.png": [
+          1170,
+          2080
+        ],
+        "skill-actual-2-ja.png": [
+          1170,
+          2080
+        ],
+        "skill-actual-10-ja.png": [
+          1170,
+          2080
+        ],
+        "skill-actual-3-ja.png": [
+          1170,
+          2080
+        ],
+        "skill-actual-7-ja.png": [
+          1170,
+          2080
+        ],
+        "skill-actual-0-ja.png": [
+          1170,
+          2080
+        ],
+        "skill-actual-4-ja.png": [
+          1170,
+          2080
+        ],
+        "skill-actual-9-ja.png": [
+          1170,
+          2080
+        ],
+        "skill-actual-6-ja.png": [
+          1170,
+          2080
+        ],
+        "dungeon-entry-ja.png": [
+          1170,
+          2080
+        ],
+        "rune-inventory-ja.png": [
+          1170,
+          2080
+        ],
+        "rune-fusion-result-ja.png": [
+          1170,
+          2080
+        ],
+        "reward-page-ja.png": [
+          1170,
+          2080
+        ],
+        "quest-remaining-long-ja.png": [
+          1170,
+          2080
+        ],
+        "mailbox-empty-ja.png": [
+          1170,
+          2080
+        ],
+        "battle-hud-ja.png": [
+          1170,
+          2080
+        ]
+      },
+      "resolutionCounts": {
+        "1170x2080": 156,
+        "1170x1500": 3,
+        "1170x900": 3,
+        "1170x2532": 3,
+        "1170x700": 3,
+        "1170x600": 3,
+        "1170x1600": 3,
+        "1170x400": 3,
+        "500x500": 3,
+        "800x400": 3,
+        "600x400": 3
+      }
+    }
+  },
+  "resolved": {
+    "ko": {
+      "instances": 1302,
+      "styles": 1302,
+      "missingRoles": 0,
+      "wrongFonts": 0,
+      "errors": []
+    },
+    "en": {
+      "instances": 1302,
+      "styles": 1302,
+      "missingRoles": 0,
+      "wrongFonts": 0,
+      "errors": []
+    },
+    "ja": {
+      "instances": 1302,
+      "styles": 1302,
+      "missingRoles": 0,
+      "wrongFonts": 0,
+      "errors": []
+    }
+  },
+  "localization": {
+    "localeCount": 3,
+    "collectionCount": 25,
+    "tableCount": 75,
+    "keyCount": 828,
+    "translationCount": 2484,
+    "referenceCount": 869,
+    "errors": 0,
+    "warnings": 22,
+    "classifiedWarnings": "localization-warning-classification.json"
+  },
+  "native": {
+    "fonts": 8,
+    "errors": [],
+    "shaderVariants": 8,
+    "uniqueAtlasEditorBytes": 65021345,
+    "simulator": {
+      "frames": [
+        {
+          "locale": "ko",
+          "width": 1284,
+          "height": 2778,
+          "safeArea": {
+            "serializedVersion": "2",
+            "x": 0.0,
+            "y": 102.0,
+            "width": 1284.0,
+            "height": 2535.0
+          },
+          "anchorMin": {
+            "x": 0.0,
+            "y": 0.03671706095337868
+          },
+          "anchorMax": {
+            "x": 1.0,
+            "y": 0.9492440819740295
+          }
+        },
+        {
+          "locale": "en",
+          "width": 1284,
+          "height": 2778,
+          "safeArea": {
+            "serializedVersion": "2",
+            "x": 0.0,
+            "y": 102.0,
+            "width": 1284.0,
+            "height": 2535.0
+          },
+          "anchorMin": {
+            "x": 0.0,
+            "y": 0.03671706095337868
+          },
+          "anchorMax": {
+            "x": 1.0,
+            "y": 0.9492440819740295
+          }
+        },
+        {
+          "locale": "ja",
+          "width": 1284,
+          "height": 2778,
+          "safeArea": {
+            "serializedVersion": "2",
+            "x": 0.0,
+            "y": 102.0,
+            "width": 1284.0,
+            "height": 2535.0
+          },
+          "anchorMin": {
+            "x": 0.0,
+            "y": 0.03671706095337868
+          },
+          "anchorMax": {
+            "x": 1.0,
+            "y": 0.9492440819740295
+          }
+        }
+      ]
+    },
+    "pseudoFrames": 4
+  },
+  "koreanRegression": {
+    "compared": 41,
+    "pixelIdentical": 34,
+    "classifiedDifferent": 7,
+    "details": "korean-regression-pixels.json",
+    "settings": "korean-font-preservation.json"
+  },
+  "unverified": [
+    "iOS/Android player build and physical GPU/driver/memory/first-launch performance",
+    "Live purchase/reward/mail/server mutations and every tutorial route",
+    "Additional scripts/RTL/shaping/combined emoji beyond current ko/en/ja scope"
+  ],
+  "sourceInputState": {
+    "manifest": "final-inputs.json",
+    "sha256": "e707fb68944bfbe05735084a8dec06848a02d9e93d7c6c1fcedcb5e5f578663e",
+    "files": 162
+  },
+  "buttonContainment": {
+    "report": "ButtonContainment/README.md",
+    "controlFixtures": 1278,
+    "resolvedSourceButtons": 426,
+    "unresolvedSources": 9,
+    "classifiedExternalWarnings": 62,
+    "unintendedRuneButtonOverflowAfter": 0,
+    "koreanPixelComparison": {
+      "compared": 62,
+      "identical": 61,
+      "intentionalResultFix": 1
+    },
+    "nativeSimulatorScreenshots": 3
+  }
+}

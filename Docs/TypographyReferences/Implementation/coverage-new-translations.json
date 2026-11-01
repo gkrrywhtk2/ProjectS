@@ -1,0 +1,177 @@
+[
+  {
+    "table": "ButtomUI",
+    "key": "settings.title",
+    "en": "SETTINGS",
+    "ko": "설정",
+    "ja": "設定"
+  },
+  {
+    "table": "ButtomUI",
+    "key": "settings.music",
+    "en": "Music",
+    "ko": "배경음악",
+    "ja": "BGM"
+  },
+  {
+    "table": "ButtomUI",
+    "key": "settings.sfx",
+    "en": "SFX",
+    "ko": "효과음",
+    "ja": "効果音"
+  },
+  {
+    "table": "ButtomUI",
+    "key": "settings.language",
+    "en": "Language",
+    "ko": "언어",
+    "ja": "言語"
+  },
+  {
+    "table": "ButtomUI",
+    "key": "settings.currentLanguage",
+    "en": "English",
+    "ko": "한국어",
+    "ja": "日本語"
+  },
+  {
+    "table": "ButtomUI",
+    "key": "settings.notifications",
+    "en": "Notification",
+    "ko": "알림",
+    "ja": "通知"
+  },
+  {
+    "table": "ButtomUI",
+    "key": "settings.shake",
+    "en": "Screenshake",
+    "ko": "화면 흔들림",
+    "ja": "画面の揺れ"
+  },
+  {
+    "table": "ButtomUI",
+    "key": "settings.help",
+    "en": "Help & Support",
+    "ko": "도움말",
+    "ja": "ヘルプ"
+  },
+  {
+    "table": "ButtomUI",
+    "key": "settings.privacy",
+    "en": "Privacy",
+    "ko": "개인정보 처리방침",
+    "ja": "プライバシー"
+  },
+  {
+    "table": "ButtomUI",
+    "key": "settings.terms",
+    "en": "Terms of Service",
+    "ko": "이용약관",
+    "ja": "利用規約"
+  },
+  {
+    "table": "ButtomUI",
+    "key": "settings.autoAim",
+    "en": "AUTO Aim",
+    "ko": "자동 조준",
+    "ja": "自動照準"
+  },
+  {
+    "table": "ButtomUI",
+    "key": "common.on",
+    "en": "ON",
+    "ko": "켬",
+    "ja": "オン"
+  },
+  {
+    "table": "ButtomUI",
+    "key": "common.off",
+    "en": "OFF",
+    "ko": "끔",
+    "ja": "オフ"
+  },
+  {
+    "table": "ButtomUI",
+    "key": "result.rewards",
+    "en": "REWARDS",
+    "ko": "보상",
+    "ja": "報酬"
+  },
+  {
+    "table": "ButtomUI",
+    "key": "result.continue",
+    "en": "Continue",
+    "ko": "계속",
+    "ja": "続ける"
+  },
+  {
+    "table": "ButtomUI",
+    "key": "hero.inventory",
+    "en": "Inventory",
+    "ko": "인벤토리",
+    "ja": "所持品"
+  },
+  {
+    "table": "ButtomUI",
+    "key": "hero.mastery",
+    "en": "Mastery",
+    "ko": "특성",
+    "ja": "特性"
+  },
+  {
+    "table": "ButtomUI",
+    "key": "ability.box",
+    "en": "BOX",
+    "ko": "상자",
+    "ja": "ボックス"
+  },
+  {
+    "table": "ButtomUI",
+    "key": "contents.boss",
+    "en": "BOSS",
+    "ko": "보스",
+    "ja": "ボス"
+  },
+  {
+    "table": "ButtomUI",
+    "key": "daily.day",
+    "en": "DAY {0}",
+    "ko": "{0}일차",
+    "ja": "{0}日目"
+  },
+  {
+    "table": "ButtomUI",
+    "key": "common.complete",
+    "en": "Complete",
+    "ko": "완료",
+    "ja": "完了"
+  },
+  {
+    "table": "Reward",
+    "key": "reward.dungeon_key.description",
+    "en": "Key used to enter the Daily Dungeon.",
+    "ko": "일일 던전에 입장할 때 사용하는 열쇠입니다.",
+    "ja": "デイリーダンジョンの入場に使うカギです。"
+  },
+  {
+    "table": "Monster",
+    "key": "monster.boss_01.name",
+    "en": "Boss01",
+    "ko": "보스 01",
+    "ja": "ボス01"
+  },
+  {
+    "table": "Monster",
+    "key": "monster.boss_05.name",
+    "en": "Boss05",
+    "ko": "보스 05",
+    "ja": "ボス05"
+  },
+  {
+    "table": "Monster",
+    "key": "monster.season_boss_04.name",
+    "en": "Boss04",
+    "ko": "보스 04",
+    "ja": "ボス04"
+  }
+]

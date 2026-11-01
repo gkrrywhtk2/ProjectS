@@ -17,12 +17,12 @@ MonoBehaviour:
   description: "\uC190\uC5D0 \uB4E0 \uBC29\uD328\uB85C \uACF5\uACA9\uC744 [5]\uBC88
     \uAE4C\uC9C0 \uBC29\uC5B4\uD55C\uB2E4."
   localizedName:
-    tableKey: 
-    key: 
+    tableKey: Monster
+    key: monster.shield_egg.name
     arguments: []
   localizedDescription:
-    tableKey: 
-    key: 
+    tableKey: Monster
+    key: monster.shield_egg.description
     arguments: []
   profileImage: {fileID: 21300000, guid: 1fd8de2cadd5e428795401371dc1f0f5, type: 3}
   baseHealth: 1000

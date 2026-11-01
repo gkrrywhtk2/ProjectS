@@ -4,6 +4,8 @@ using System.Threading.Tasks;
 using DG.Tweening;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
 using UnityEngine.UI;
 
 public class DailyLoginBonus : MonoBehaviour
@@ -119,6 +121,7 @@ public class DailyLoginBonus : MonoBehaviour
         lifetime = new CancellationTokenSource();
         CacheReferences();
         BackendSession.StateChanged += HandleSessionStateChanged;
+        LocalizationSettings.SelectedLocaleChanged += HandleLocaleChanged;
         HandleSessionStateChanged(BackendSession.State);
     }
 
@@ -126,6 +129,7 @@ public class DailyLoginBonus : MonoBehaviour
     {
         StopOpenAnimation();
         BackendSession.StateChanged -= HandleSessionStateChanged;
+        LocalizationSettings.SelectedLocaleChanged -= HandleLocaleChanged;
         lifetime?.Cancel();
         lifetime?.Dispose();
         lifetime = null;
@@ -382,6 +386,20 @@ public class DailyLoginBonus : MonoBehaviour
         }
     }
 
+    void HandleLocaleChanged(Locale locale) => RefreshView();
+
+    internal static string GetDayLabel(int day)
+    {
+        string format = "DAY {0}";
+        try
+        {
+            var entry = LocalizationSettings.StringDatabase.GetTableEntry("ButtomUI", "daily.day");
+            if (!string.IsNullOrWhiteSpace(entry.Entry?.LocalizedValue)) format = entry.Entry.LocalizedValue;
+        }
+        catch (Exception) { }
+        return string.Format(System.Globalization.CultureInfo.InvariantCulture, format, day);
+    }
+
     void RefreshView()
     {
         int nextDay = Mathf.Clamp(state?.nextDay ?? 1, 1, 7);
@@ -410,7 +428,7 @@ public class DailyLoginBonus : MonoBehaviour
             TMP_Text dayLabel = list.transform.Find("Text_Day")?.GetComponent<TMP_Text>();
             if (dayLabel != null)
             {
-                dayLabel.text = $"DAY {day}";
+                dayLabel.text = GetDayLabel(day);
                 dayLabel.color = claimed ? ClaimedDayTextColor : UnclaimedDayTextColor;
             }
             Color statusColor = claimed ? list.checkedColor : list.unCheckedColor;
@@ -461,6 +479,7 @@ public class DailyLoginBonus : MonoBehaviour
         TMP_Text seventhDayLabel = lastDayBonus_Root?.Find("Text_Day")?.GetComponent<TMP_Text>();
         if (seventhDayLabel != null)
         {
+            seventhDayLabel.text = GetDayLabel(7);
             seventhDayLabel.color = seventhClaimed ? ClaimedDayTextColor : UnclaimedDayTextColor;
         }
         if (lastDayBonus_Icon != null && rewards[6].item != null)

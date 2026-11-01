@@ -1,3 +1,4 @@
+using Screen = UnityEngine.Device.Screen;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -372,6 +373,7 @@ public sealed class PlayerProgressionPresentation : MonoBehaviour
         Image badge = Image(effectBadge, "Shield", shield, new Color(0.3f, 0.7f, 1f));
         badge.preserveAspect = true; PlayerContentGate.Stretch(badge.rectTransform);
         level = PlayerContentGate.Text(effectBadge, "PlayerLevel", "1", 150, TextAlignmentOptions.Center, UiTextRole.Numeric);
+        UiTextStyle.SetKoreanRole(level, UiTextRole.Display);
         PlayerContentGate.Stretch(level.rectTransform, 25, 25, 25, 25);
         effects = gameObject.AddComponent<StageClearEffects>();
         ConfigureEffects();

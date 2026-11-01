@@ -160,8 +160,9 @@ public class Dailydeals : MonoBehaviour, IPointerClickHandler
         {
             if (numericPriceFont == null)
             {
-                numericPriceFont = itemPrice.font;
-                numericPriceMaterial = itemPrice.fontSharedMaterial;
+                var authoredStyle = itemPrice.GetComponent<UiTextStyle>();
+                numericPriceFont = authoredStyle != null ? authoredStyle.AuthoredFont : itemPrice.font;
+                numericPriceMaterial = authoredStyle != null ? authoredStyle.AuthoredMaterial : itemPrice.fontSharedMaterial;
             }
             itemPrice.text = isPurchased
                 ? ShopLocalization.Get("shop.daily.purchased", "Purchased")

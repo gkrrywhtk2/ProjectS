@@ -1,0 +1,6 @@
+Initialize=Success
+Sen-ExtraBold SDF source=Assets/FontDownload/Typography/Sen-ExtraBold.ttf mode=Dynamic point=40 dynamic=True include=True obj=Success path=Success
+Sen-Bold SDF source=Assets/FontDownload/Typography/Sen-Bold.ttf mode=Dynamic point=40 dynamic=True include=True obj=Success path=Success
+NotoSansJP-Bold SDF source=Assets/FontDownload/JA/NotoSansJP-Bold.ttf mode=Dynamic point=40 dynamic=True include=True obj=Success path=Success
+Sen-ExtraBold SDF internalLoad=Success tryAdd=False missing=ABC
+NotoSansJP-Bold SDF internalLoad=Success tryAdd=False missing=ABC

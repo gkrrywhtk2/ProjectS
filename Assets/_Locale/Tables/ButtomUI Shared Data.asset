@@ -95,6 +95,198 @@ MonoBehaviour:
     m_Key: accountReset.retry
     m_Metadata:
       m_Items: []
+  - m_Id: 71000000004001
+    m_Key: settings.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004002
+    m_Key: settings.music
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004003
+    m_Key: settings.sfx
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004004
+    m_Key: settings.language
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004005
+    m_Key: settings.currentLanguage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004006
+    m_Key: settings.notifications
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004007
+    m_Key: settings.shake
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004008
+    m_Key: settings.help
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004009
+    m_Key: settings.privacy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004010
+    m_Key: settings.terms
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004011
+    m_Key: settings.autoAim
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004012
+    m_Key: common.on
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004013
+    m_Key: common.off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004014
+    m_Key: result.rewards
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004015
+    m_Key: result.continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004016
+    m_Key: hero.inventory
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004017
+    m_Key: hero.mastery
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004018
+    m_Key: ability.box
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004019
+    m_Key: contents.boss
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004020
+    m_Key: daily.day
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004021
+    m_Key: common.complete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922000
+    m_Key: system.loading.prepare
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922001
+    m_Key: system.loading.ready
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922002
+    m_Key: system.loading.server
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922003
+    m_Key: system.loading.info
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922004
+    m_Key: system.loading.screen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922005
+    m_Key: system.loading.scene
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922006
+    m_Key: system.loading.player
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922007
+    m_Key: system.title.recovery
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922008
+    m_Key: system.title.preparing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922009
+    m_Key: system.title.connecting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922010
+    m_Key: system.title.failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922011
+    m_Key: system.please_wait
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922012
+    m_Key: system.error.recovery
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922013
+    m_Key: system.error.connection
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922014
+    m_Key: system.error.retry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922015
+    m_Key: system.action.update
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922016
+    m_Key: system.action.retry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922017
+    m_Key: system.action.reconnect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922018
+    m_Key: system.service.update.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922019
+    m_Key: system.service.read_only.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922020
+    m_Key: system.service.maintenance.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922021
+    m_Key: system.service.unavailable.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922022
+    m_Key: system.service.update.message
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922023
+    m_Key: system.service.read_only.message
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922024
+    m_Key: system.service.maintenance.message
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922025
+    m_Key: system.service.unavailable.message
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922026
+    m_Key: system.service.paused
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

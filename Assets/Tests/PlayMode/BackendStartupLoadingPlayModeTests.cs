@@ -170,6 +170,39 @@ public sealed class BackendStartupLoadingPlayModeTests
         Assert.That(view.IsFailed, Is.False);
     }
 
+    public System.Collections.IEnumerator KnownProgressAndFailureFollowLocaleWithoutRestartingTheAttempt()
+    {
+        SelectLocale("ko"); CreateView("Startup localization main");
+        view.BeginAttempt(null, "Startup localization main");
+        view.SetProgressKey(40, "system.loading.server");
+        int attempt = GetPrivate<int>(view, "attempt");
+        foreach (string code in new[] { "en", "ja", "ko" })
+        {
+            SelectLocale(code);
+            for (int frame = 0; frame < 30 && GetPrivate<TMP_Text>(view, "statusText").text != SystemUiCopy.Get("system.loading.server"); frame++)
+            { context.DrainFrame(); yield return null; }
+            Assert.That(GetPrivate<TMP_Text>(view, "statusText").text, Is.EqualTo(SystemUiCopy.Get("system.loading.server")));
+            Assert.That(GetPrivate<TMP_Text>(view, "statusText").alignment, Is.EqualTo(TextAlignmentOptions.Center));
+        }
+        view.ShowFailure(new InvalidOperationException("Isolated localization failure"));
+        float frozen = view.DisplayedProgress;
+        foreach (string code in new[] { "en", "ja", "ko" })
+        {
+            SelectLocale(code);
+            context.DrainFrame(); yield return null; context.DrainFrame(); yield return null;
+            foreach (string field in new[] { "errorTitle", "errorBody", "actionText" })
+            {
+                var text = GetPrivate<TMP_Text>(view, field); text.ForceMeshUpdate(true, true);
+                Assert.That(text.font, Is.SameAs(UiTypographyTheme.Current.GetFont(text.GetComponent<UiTextStyle>().Role, code)));
+                Assert.That(text.isTextOverflowing, Is.False, code + ": " + text.text);
+                Assert.That(text.alignment, Is.EqualTo(TextAlignmentOptions.Center));
+            }
+            Assert.That(GetPrivate<int>(view, "attempt"), Is.EqualTo(attempt));
+            Assert.That(view.DisplayedProgress, Is.EqualTo(frozen));
+            Assert.That(view.IsFailed, Is.True);
+        }
+    }
+
     [Test]
     public void FailureFreezesExistingMotionAndProgressUntilANewAttemptResetsTheView()
     {

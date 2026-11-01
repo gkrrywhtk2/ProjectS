@@ -4,7 +4,7 @@
     "id": "2696269339836885618",
     "path": "/BoxDamageText",
     "text": "1",
-    "role": "Numeric",
+    "role": "CombatNumeric",
     "pointSize": 0,
     "baseSize": 60.0,
     "bindings": [
@@ -1132,7 +1132,7 @@
     "id": "2857266193252961264",
     "path": "/PopupFull_LevelUp/Title_Ribbon01/Text_Title",
     "text": "LEVEL UP!",
-    "role": "Title",
+    "role": "Display",
     "pointSize": 0,
     "baseSize": 67.0,
     "bindings": []
@@ -1390,7 +1390,7 @@
     "id": "7443856994845907585",
     "path": "/PlayerPublicProfilePopup/SafeArea/Panel/Scroll/Viewport/Content/Loadout/Hero/RecordUnavailable",
     "text": "Skill data for this record is unavailable.",
-    "role": "Body",
+    "role": "Caption",
     "pointSize": 0,
     "baseSize": 30.0,
     "bindings": [
@@ -1724,7 +1724,7 @@
     "id": "2754080549577896330",
     "path": "/DamageFont_Root/DamageFont",
     "text": "123",
-    "role": "Numeric",
+    "role": "CombatNumeric",
     "pointSize": 0,
     "baseSize": 3.0,
     "bindings": [
@@ -2056,7 +2056,7 @@
     "id": "155739707",
     "path": "/UIRoot/Canvas/Shop/Scroll View/Viewport/Content/DailyDeals (1)/Group_CardFrame03/CardFrame03_Green/Text_Free",
     "text": "FREE",
-    "role": "Label",
+    "role": "Action",
     "pointSize": 0,
     "baseSize": 48.0,
     "bindings": []
@@ -2212,7 +2212,7 @@
     "id": "334704780",
     "path": "/UIRoot/Canvas/ContentsPage/Bottom/Scroll View_Skill/Viewport/Content/ContentList_Gold (1)/Content/Text (TMP) (1)",
     "text": "GOLD Dungeon",
-    "role": "Label",
+    "role": "SectionTitle",
     "pointSize": 0,
     "baseSize": 70.0,
     "bindings": []
@@ -3292,7 +3292,7 @@
     "id": "1577326852",
     "path": "/UIRoot/Canvas/ContentsPage/Bottom/Scroll View_Skill/Viewport/Content/ContentList_Gold/Content/Text (TMP) (1)",
     "text": "GOLD Dungeon",
-    "role": "Label",
+    "role": "SectionTitle",
     "pointSize": 0,
     "baseSize": 70.0,
     "bindings": []
@@ -3808,7 +3808,7 @@
     "id": "2085044193",
     "path": "/UIRoot/Canvas/Shop/Scroll View/Viewport/Content/DailyDeals (1)/BorderFrame_Oval46_Timer/Text (TMP)",
     "text": "12h 6m 59s",
-    "role": "Numeric",
+    "role": "Label",
     "pointSize": 0,
     "baseSize": 32.0,
     "bindings": [
@@ -4424,7 +4424,7 @@
     "id": "1415824020107508683",
     "path": "/UIRoot/Canvas/InGameCanvas/Play_Result/MainIcon/Title_Ribbon04/Text_Title",
     "text": "DEFEAT",
-    "role": "Title",
+    "role": "Display",
     "pointSize": 0,
     "baseSize": 67.0,
     "bindings": [
@@ -4526,7 +4526,7 @@
     "id": "2226100073396196377",
     "path": "/UIRoot/Canvas/Reward_NormalBox/Text_Tap",
     "text": "Tap it now!",
-    "role": "Label",
+    "role": "Action",
     "pointSize": 0,
     "baseSize": 58.0,
     "bindings": []
@@ -4982,7 +4982,7 @@
     "id": "4362540540549212359",
     "path": "/UIRoot/Canvas/Shop/Scroll View/Viewport/Content/GemPack/Group_CardFrame03/CardFrame03_Purple/Group_Price/Text_Price",
     "text": "$2.99",
-    "role": "Label",
+    "role": "Action",
     "pointSize": 0,
     "baseSize": 48.0,
     "bindings": []
@@ -4992,7 +4992,7 @@
     "id": "4362540540563364590",
     "path": "/UIRoot/Canvas/Shop/Scroll View/Viewport/Content/GoldPack/Group_CardFrame03/CardFrame03_Yellow (1)/Group_Price/Text_Price",
     "text": "600",
-    "role": "Numeric",
+    "role": "Action",
     "pointSize": 0,
     "baseSize": 48.0,
     "bindings": []
@@ -5012,7 +5012,7 @@
     "id": "4362540540680370336",
     "path": "/UIRoot/Canvas/Shop/Scroll View/Viewport/Content/GemPack/Group_CardFrame03/CardFrame03_Purple (1)/Group_Price/Text_Price",
     "text": "$8.99",
-    "role": "Label",
+    "role": "Action",
     "pointSize": 0,
     "baseSize": 48.0,
     "bindings": []
@@ -5052,7 +5052,7 @@
     "id": "4362540540907704205",
     "path": "/UIRoot/Canvas/Shop/Scroll View/Viewport/Content/GemPack/Group_CardFrame03/CardFrame03_Green/Text_Free",
     "text": "FREE",
-    "role": "Label",
+    "role": "Action",
     "pointSize": 0,
     "baseSize": 48.0,
     "bindings": []
@@ -5072,7 +5072,7 @@
     "id": "4362540540961142370",
     "path": "/UIRoot/Canvas/Shop/Scroll View/Viewport/Content/GoldPack/Group_CardFrame03/CardFrame03_Yellow/Group_Price/Text_Price",
     "text": "30",
-    "role": "Numeric",
+    "role": "Action",
     "pointSize": 0,
     "baseSize": 48.0,
     "bindings": []
@@ -5092,7 +5092,7 @@
     "id": "4362540540992530311",
     "path": "/UIRoot/Canvas/Shop/Scroll View/Viewport/Content/GemPack/Group_CardFrame03 (1)/CardFrame03_Purple (3)/Group_Price/Text_Price",
     "text": "$39.99",
-    "role": "Label",
+    "role": "Action",
     "pointSize": 0,
     "baseSize": 48.0,
     "bindings": []
@@ -5102,7 +5102,7 @@
     "id": "4362540541032578650",
     "path": "/UIRoot/Canvas/Shop/Scroll View/Viewport/Content/GemPack/Group_CardFrame03 (1)/CardFrame03_Purple (2)/Group_Price/Text_Price",
     "text": "$19.99",
-    "role": "Label",
+    "role": "Action",
     "pointSize": 0,
     "baseSize": 48.0,
     "bindings": []
@@ -5112,7 +5112,7 @@
     "id": "4362540541094114807",
     "path": "/UIRoot/Canvas/Shop/Scroll View/Viewport/Content/Offers/BannerFrame02_Blue/BorderFrame_Oval46_Timer/Text (TMP)",
     "text": "14d 23h",
-    "role": "Numeric",
+    "role": "Label",
     "pointSize": 0,
     "baseSize": 32.0,
     "bindings": []
@@ -5122,7 +5122,7 @@
     "id": "4362540541116633188",
     "path": "/UIRoot/Canvas/Shop/Scroll View/Viewport/Content/Offers/BannerFrame01_Yellow/BorderFrame_Oval46_Timer/Text (TMP)",
     "text": "14d 23h",
-    "role": "Numeric",
+    "role": "Label",
     "pointSize": 0,
     "baseSize": 32.0,
     "bindings": []
@@ -5142,7 +5142,7 @@
     "id": "4362540541271765210",
     "path": "/UIRoot/Canvas/Shop/Bottom/TabButton/Text (TMP) (1)",
     "text": "Resources",
-    "role": "Action",
+    "role": "Label",
     "pointSize": 0,
     "baseSize": 36.0,
     "bindings": []
@@ -5182,7 +5182,7 @@
     "id": "4362540541319865467",
     "path": "/UIRoot/Canvas/Shop/Scroll View/Viewport/Content/Offers/BannerFrame01_Yellow/Text_Title",
     "text": "SUPER PASS",
-    "role": "Title",
+    "role": "SectionTitle",
     "pointSize": 0,
     "baseSize": 60.0,
     "bindings": []
@@ -5192,7 +5192,7 @@
     "id": "4362540541337277963",
     "path": "/UIRoot/Canvas/Shop/Bottom/TabButton_Focus/Text (TMP)",
     "text": "Offers",
-    "role": "Action",
+    "role": "Label",
     "pointSize": 0,
     "baseSize": 36.0,
     "bindings": []
@@ -5272,7 +5272,7 @@
     "id": "4362540541674312348",
     "path": "/UIRoot/Canvas/Shop/Scroll View/Viewport/Content/Offers/BannerFrame02_Blue/Title_Ribbon03/Text (TMP)",
     "text": "Special Chest Pack",
-    "role": "Title",
+    "role": "SectionTitle",
     "pointSize": 0,
     "baseSize": 36.0,
     "bindings": []
@@ -5342,7 +5342,7 @@
     "id": "4362540541887564571",
     "path": "/UIRoot/Canvas/Shop/Scroll View/Viewport/Content/Offers/BannerFrame01_Yellow/Text_Info",
     "text": "Unlock Season Exclusive Reward!",
-    "role": "Label",
+    "role": "Body",
     "pointSize": 0,
     "baseSize": 36.0,
     "bindings": []
@@ -5402,7 +5402,7 @@
     "id": "4362540542297745381",
     "path": "/UIRoot/Canvas/Shop/Scroll View/Viewport/Content/GemPack/Group_CardFrame03 (1)/CardFrame03_Purple (4)/Group_Price/Text_Price",
     "text": "$99.99",
-    "role": "Label",
+    "role": "Action",
     "pointSize": 0,
     "baseSize": 48.0,
     "bindings": []
@@ -5412,7 +5412,7 @@
     "id": "4362540542356463546",
     "path": "/UIRoot/Canvas/Shop/Bottom/TabButton/Text (TMP)",
     "text": "Daily",
-    "role": "Action",
+    "role": "Label",
     "pointSize": 0,
     "baseSize": 36.0,
     "bindings": []
@@ -5462,7 +5462,7 @@
     "id": "4362540542411486076",
     "path": "/UIRoot/Canvas/Shop/Scroll View/Viewport/Content/GoldPack/Group_CardFrame03/CardFrame03_Yellow (2)/Group_Price/Text_Price",
     "text": "1500",
-    "role": "Numeric",
+    "role": "Action",
     "pointSize": 0,
     "baseSize": 48.0,
     "bindings": []
@@ -5732,7 +5732,7 @@
     "id": "5167202478626921933",
     "path": "/UIRoot/Canvas/InGameCanvas/TOP_Slider/Text_Time",
     "text": "0:36",
-    "role": "Numeric",
+    "role": "Timer",
     "pointSize": 0,
     "baseSize": 48.0,
     "bindings": [
@@ -9017,5 +9017,195 @@
     "bindings": [
       "versionText"
     ]
+  },
+  {
+    "asset": "Assets/Scenes/Main.unity",
+    "id": "2085179123",
+    "path": "/UIRoot/Canvas/Popup_EnergyPurchase/Panel/Offers/AdPurchase/Button_WatchAd/Text_Label",
+    "text": "무료",
+    "role": "Action",
+    "pointSize": 0,
+    "baseSize": 57.0,
+    "bindings": []
+  },
+  {
+    "asset": "Assets/Scenes/Main.unity",
+    "id": "928053537",
+    "path": "/UIRoot/Canvas/Popup_EnergyPurchase/Panel/Offers/AdPurchase/Card/Text_Amount",
+    "text": "x15",
+    "role": "Numeric",
+    "pointSize": 0,
+    "baseSize": 82.0,
+    "bindings": []
+  },
+  {
+    "asset": "Assets/Scenes/Main.unity",
+    "id": "22606323",
+    "path": "/UIRoot/Canvas/Popup_EnergyPurchase/Panel/Offers/AdPurchase/Text_Remaining",
+    "text": "남은 시도 횟수: 5",
+    "role": "Label",
+    "pointSize": 0,
+    "baseSize": 32.0,
+    "bindings": []
+  },
+  {
+    "asset": "Assets/Scenes/Main.unity",
+    "id": "1792544564",
+    "path": "/UIRoot/Canvas/Popup_EnergyPurchase/Panel/Offers/GemPurchase/Button_Purchase/Text_Label",
+    "text": "x100",
+    "role": "Numeric",
+    "pointSize": 0,
+    "baseSize": 57.0,
+    "bindings": []
+  },
+  {
+    "asset": "Assets/Scenes/Main.unity",
+    "id": "1077031566",
+    "path": "/UIRoot/Canvas/Popup_EnergyPurchase/Panel/Offers/GemPurchase/Card/Text_Amount",
+    "text": "x20",
+    "role": "Numeric",
+    "pointSize": 0,
+    "baseSize": 82.0,
+    "bindings": []
+  },
+  {
+    "asset": "Assets/Scenes/Main.unity",
+    "id": "816050917",
+    "path": "/UIRoot/Canvas/Popup_EnergyPurchase/Panel/Offers/GemPurchase/Text_Remaining",
+    "text": "남은 시도 횟수: 5",
+    "role": "Label",
+    "pointSize": 0,
+    "baseSize": 32.0,
+    "bindings": []
+  },
+  {
+    "asset": "Assets/Scenes/Main.unity",
+    "id": "1933923466",
+    "path": "/UIRoot/Canvas/Popup_EnergyPurchase/Panel/Top/Text_Title",
+    "text": "에너지 구매",
+    "role": "Title",
+    "pointSize": 0,
+    "baseSize": 60.0,
+    "bindings": []
+  },
+  {
+    "asset": "Assets/Scenes/Main.unity",
+    "id": "1062238521",
+    "path": "/UIRoot/Canvas/Popup_ShopBoxDropInfo/Panel/BoxName",
+    "text": "일반 상자",
+    "role": "SectionTitle",
+    "pointSize": 0,
+    "baseSize": 50.0,
+    "bindings": []
+  },
+  {
+    "asset": "Assets/Scenes/Main.unity",
+    "id": "817861583",
+    "path": "/UIRoot/Canvas/Popup_ShopBoxDropInfo/Panel/Description",
+    "text": "상자 1개당 보상 1종을 획득합니다.",
+    "role": "Body",
+    "pointSize": 0,
+    "baseSize": 31.0,
+    "bindings": []
+  },
+  {
+    "asset": "Assets/Scenes/Main.unity",
+    "id": "704868298",
+    "path": "/UIRoot/Canvas/Popup_ShopBoxDropInfo/Panel/EmptyMessage",
+    "text": "\"\\uD604\\uC7AC \\uD68D\\uB4DD \\uAC00\\uB2A5\\uD55C \\uC544\\uC774\\uD15C\\uC774",
+    "role": "Body",
+    "pointSize": 0,
+    "baseSize": 34.0,
+    "bindings": []
+  },
+  {
+    "asset": "Assets/Scenes/Main.unity",
+    "id": "32758047",
+    "path": "/UIRoot/Canvas/Popup_ShopBoxDropInfo/Panel/ItemHeading",
+    "text": "아이템 / 획득 수량",
+    "role": "Label",
+    "pointSize": 0,
+    "baseSize": 29.0,
+    "bindings": []
+  },
+  {
+    "asset": "Assets/Scenes/Main.unity",
+    "id": "810022142",
+    "path": "/UIRoot/Canvas/Popup_ShopBoxDropInfo/Panel/Note",
+    "text": "\"\\uC0C1\\uC790 1\\uAC1C \\uAE30\\uC900 \\xB7 \\uAC01 \\uC0C1\\uC790\\uB294 \\uB3C5\\uB9BD",
+    "role": "Caption",
+    "pointSize": 0,
+    "baseSize": 28.0,
+    "bindings": []
+  },
+  {
+    "asset": "Assets/Scenes/Main.unity",
+    "id": "262872821",
+    "path": "/UIRoot/Canvas/Popup_ShopBoxDropInfo/Panel/ProbabilityHeading",
+    "text": "획득 확률",
+    "role": "Label",
+    "pointSize": 0,
+    "baseSize": 29.0,
+    "bindings": []
+  },
+  {
+    "asset": "Assets/Scenes/Main.unity",
+    "id": "997397420",
+    "path": "/UIRoot/Canvas/Popup_ShopBoxDropInfo/Panel/Scroll View/Viewport/Content/RowTemplate/ItemFrame/Label_Tail_Red/Text (TMP)",
+    "text": "BONUS",
+    "role": "Label",
+    "pointSize": 0,
+    "baseSize": 29.0,
+    "bindings": []
+  },
+  {
+    "asset": "Assets/Scenes/Main.unity",
+    "id": "166667823",
+    "path": "/UIRoot/Canvas/Popup_ShopBoxDropInfo/Panel/Scroll View/Viewport/Content/RowTemplate/ItemFrame/Text (TMP)",
+    "text": "1000",
+    "role": "Numeric",
+    "pointSize": 0,
+    "baseSize": 18.0,
+    "bindings": []
+  },
+  {
+    "asset": "Assets/Scenes/Main.unity",
+    "id": "2105382858",
+    "path": "/UIRoot/Canvas/Popup_ShopBoxDropInfo/Panel/Scroll View/Viewport/Content/RowTemplate/ItemName",
+    "text": "아이템",
+    "role": "Label",
+    "pointSize": 0,
+    "baseSize": 36.0,
+    "bindings": []
+  },
+  {
+    "asset": "Assets/Scenes/Main.unity",
+    "id": "1483605090",
+    "path": "/UIRoot/Canvas/Popup_ShopBoxDropInfo/Panel/Scroll View/Viewport/Content/RowTemplate/Probability",
+    "text": "15.63%",
+    "role": "Numeric",
+    "pointSize": 0,
+    "baseSize": 42.0,
+    "bindings": []
+  },
+  {
+    "asset": "Assets/Scenes/Main.unity",
+    "id": "1109280388",
+    "path": "/UIRoot/Canvas/Popup_ShopBoxDropInfo/Panel/Scroll View/Viewport/Content/RowTemplate/Quantity",
+    "text": "x100",
+    "role": "Numeric",
+    "pointSize": 0,
+    "baseSize": 30.0,
+    "bindings": []
+  },
+  {
+    "asset": "Assets/Scenes/Main.unity",
+    "id": "1759218841",
+    "path": "/UIRoot/Canvas/Popup_ShopBoxDropInfo/Panel/Top/Text_Title",
+    "text": "획득 아이템 정보",
+    "role": "Title",
+    "pointSize": 0,
+    "baseSize": 56.0,
+    "bindings": []
   }
 ]

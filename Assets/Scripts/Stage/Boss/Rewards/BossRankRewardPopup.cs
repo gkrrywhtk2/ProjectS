@@ -33,6 +33,7 @@ public sealed class BossRankRewardPopup : MonoBehaviour
         };
         title.enableAutoSizing = true;
         title.fontSizeMin = 32f;
+        UiTextStyle.SetRole(title, UiTextRole.Title);
 
         int existingRowCount = rows.childCount;
         for (int index = 0; index < table.Tiers.Count; index++)
@@ -66,6 +67,7 @@ public sealed class BossRankRewardPopup : MonoBehaviour
         label.text = RankLabel(tier, locale);
         label.enableAutoSizing = true;
         label.fontSizeMin = 22f;
+        UiTextStyle.SetRole(label, UiTextRole.Label);
 
         if (tier.Rewards.Count == 2)
         {
@@ -106,6 +108,7 @@ public sealed class BossRankRewardPopup : MonoBehaviour
             quantity.text = reward.Count.ToString("N0");
             quantity.enableAutoSizing = true;
             quantity.fontSizeMin = 18f;
+            UiTextStyle.SetRole(quantity, UiTextRole.Numeric);
         }
     }
 

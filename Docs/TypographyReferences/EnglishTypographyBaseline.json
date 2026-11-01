@@ -1,0 +1,190 @@
+{
+  "date": "2026-10-31",
+  "stage": "English planning only; source inspection, not a Unity render or TMP glyph audit",
+  "corpus": {
+    "tables": 25,
+    "entries": 797,
+    "distinctVisibleCodepoints": 81,
+    "longestExamples": [
+      {
+        "table": "Skill_8",
+        "id": "68200000000011",
+        "text": "Rolls a barrel that knocks back enemies. It explodes at random, dealing heavy damage to nearby enemies."
+      },
+      {
+        "table": "Skill_6",
+        "id": "66200000000011",
+        "text": "Fires a Water Cannon at the target. Its rapid attack speed deals heavy damage to a single enemy."
+      },
+      {
+        "table": "ButtomUI",
+        "id": "573049921544",
+        "text": "Your account and all player data will be deleted.\nThis cannot be undone.\nReset your data?"
+      },
+      {
+        "table": "Skill_7",
+        "id": "67100000030102",
+        "text": "{0} Chance to Execute Normal Monsters with <color=red>[Burn]</color> when Dealing Damage"
+      },
+      {
+        "table": "Shop",
+        "id": "18957399200096259",
+        "text": "Per box · Each box is drawn independently.\nRounded percentages may not add up to 100%."
+      },
+      {
+        "table": "Skill_8",
+        "id": "68000000000003",
+        "text": "Rolls a barrel that pushes enemies back and explodes to damage nearby enemies."
+      },
+      {
+        "table": "Monster",
+        "id": "6074158021599232",
+        "text": "A monster that moves in a zigzag pattern. Watch out for its high attack power"
+      },
+      {
+        "table": "Stage",
+        "id": "7938569950715904",
+        "text": "ou will not receive any rewards from this game. Return to the lobby anyway?"
+      }
+    ]
+  },
+  "fonts": [
+    {
+      "path": "Assets/FontDownload/Typography/Sen-ExtraBold.ttf",
+      "sha256": "7b1d04ef65e83ef38a9a1be01f0fbdc54d96001b63a3967214f681970cedf2f9",
+      "weight": 800,
+      "unitsPerEm": 1024,
+      "digitAdvanceWidths": {
+        "0": 600,
+        "1": 600,
+        "2": 600,
+        "3": 600,
+        "4": 600,
+        "5": 600,
+        "6": 600,
+        "7": 600,
+        "8": 600,
+        "9": 600
+      },
+      "equalDigitAdvances": true,
+      "unicodeCoverageCount": 358,
+      "xHeight": 510,
+      "capHeight": 670,
+      "tmpPath": "Assets/Resources/UI/Typography/Sen-ExtraBold SDF.asset",
+      "tmpGuid": "4f2e61aa058994b56ac549e269b63037",
+      "tmpSettings": {
+        "m_PointSize": 40.0,
+        "m_AtlasWidth": 1024.0,
+        "m_AtlasHeight": 1024.0,
+        "m_AtlasPadding": 5.0,
+        "m_IsMultiAtlasTexturesEnabled": 1.0,
+        "boldStyle": 0.75,
+        "boldSpacing": 7.0
+      },
+      "sourceMissingCorpusCharacters": []
+    },
+    {
+      "path": "Assets/FontDownload/Typography/Sen-Bold.ttf",
+      "sha256": "9889e60ff43e96afe5450ef945c700bf87f1bb1e1b2a4822b21a350877a372b2",
+      "weight": 700,
+      "unitsPerEm": 1024,
+      "digitAdvanceWidths": {
+        "0": 575,
+        "1": 575,
+        "2": 575,
+        "3": 575,
+        "4": 575,
+        "5": 575,
+        "6": 575,
+        "7": 575,
+        "8": 575,
+        "9": 575
+      },
+      "equalDigitAdvances": true,
+      "unicodeCoverageCount": 358,
+      "xHeight": 505,
+      "capHeight": 670,
+      "tmpPath": "Assets/Resources/UI/Typography/Sen-Bold SDF.asset",
+      "tmpGuid": "1453309481f474182843212741ed06c1",
+      "tmpSettings": {
+        "m_PointSize": 40.0,
+        "m_AtlasWidth": 1024.0,
+        "m_AtlasHeight": 1024.0,
+        "m_AtlasPadding": 5.0,
+        "m_IsMultiAtlasTexturesEnabled": 1.0,
+        "boldStyle": 0.75,
+        "boldSpacing": 7.0
+      },
+      "sourceMissingCorpusCharacters": []
+    },
+    {
+      "path": "Assets/FontDownload/Typography/Sen-Medium.ttf",
+      "sha256": "65bd4800df972a89b7512c41b574db11c4fd41fac046b36c29654722025041d0",
+      "weight": 500,
+      "unitsPerEm": 1024,
+      "digitAdvanceWidths": {
+        "0": 560,
+        "1": 560,
+        "2": 560,
+        "3": 560,
+        "4": 560,
+        "5": 560,
+        "6": 560,
+        "7": 560,
+        "8": 560,
+        "9": 560
+      },
+      "equalDigitAdvances": true,
+      "unicodeCoverageCount": 358,
+      "xHeight": 502,
+      "capHeight": 670,
+      "tmpPath": "Assets/Resources/UI/Typography/Sen-Medium SDF.asset",
+      "tmpGuid": "9b3d938a5e0874c9d8434cefcb37a6ec",
+      "tmpSettings": {
+        "m_PointSize": 40.0,
+        "m_AtlasWidth": 1024.0,
+        "m_AtlasHeight": 1024.0,
+        "m_AtlasPadding": 5.0,
+        "m_IsMultiAtlasTexturesEnabled": 1.0,
+        "boldStyle": 0.75,
+        "boldSpacing": 7.0
+      },
+      "sourceMissingCorpusCharacters": []
+    }
+  ],
+  "layoutSamples": [
+    {
+      "table": "Stage",
+      "id": "63000000000001",
+      "korean": "시작의 숲",
+      "english": "Forest of Beginnings",
+      "atNominal40FreeType": {
+        "koreanAdvance": 163.0,
+        "englishAdvance": 405.0
+      },
+      "note": "Illustrative TTF advances; not TMP preferred width or final size guidance"
+    },
+    {
+      "table": "Stat",
+      "id": "13809141729452032",
+      "korean": "추천 전투력",
+      "english": "Recommended Combat Power",
+      "atNominal40FreeType": {
+        "koreanAdvance": 201.0,
+        "englishAdvance": 585.0
+      },
+      "note": "Illustrative TTF advances; not TMP preferred width or final size guidance"
+    },
+    {
+      "table": "SkillStat",
+      "id": "71000000000019",
+      "korean": "치명타 피해 증가",
+      "english": "Critical Damage Increase",
+      "atNominal40FreeType": {
+        "koreanAdvance": 288.0,
+        "englishAdvance": 498.0
+      },
+      "note": "Illustrative TTF advances; not TMP preferred width or final size guidance"
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+[
+  {
+    "font": "Assets/TextMesh Pro/Fonts/GmarketSansTTFBold SDF.asset",
+    "settingsPreserved": {
+      "m_SourceFontFileGUID": true,
+      "m_SourceFontFile": true,
+      "m_AtlasPopulationMode": true,
+      "m_IsMultiAtlasTexturesEnabled": true,
+      "m_ClearDynamicDataOnBuild": true,
+      "m_AtlasWidth": true,
+      "m_AtlasHeight": true,
+      "m_AtlasPadding": true,
+      "m_AtlasRenderMode": true,
+      "normalStyle": true,
+      "normalSpacingOffset": true,
+      "boldStyle": true,
+      "boldSpacing": true,
+      "faceInfo": true
+    },
+    "charactersBefore": 486,
+    "charactersAfter": 493,
+    "addedCodepoints": [
+      "U+AC1D",
+      "U+B05D",
+      "U+B09C",
+      "U+B137",
+      "U+B4A4",
+      "U+C77D",
+      "U+D398"
+    ],
+    "removedCodepoints": [],
+    "purpose": "Only current fixed UI/bootstrap glyphs; existing font/atlas identity and configuration preserved."
+  },
+  {
+    "font": "Assets/TextMesh Pro/Fonts/GmarketSansTTFMedium SDF.asset",
+    "settingsPreserved": {
+      "m_SourceFontFileGUID": true,
+      "m_SourceFontFile": true,
+      "m_AtlasPopulationMode": true,
+      "m_IsMultiAtlasTexturesEnabled": true,
+      "m_ClearDynamicDataOnBuild": true,
+      "m_AtlasWidth": true,
+      "m_AtlasHeight": true,
+      "m_AtlasPadding": true,
+      "m_AtlasRenderMode": true,
+      "normalStyle": true,
+      "normalSpacingOffset": true,
+      "boldStyle": true,
+      "boldSpacing": true,
+      "faceInfo": true
+    },
+    "charactersBefore": 469,
+    "charactersAfter": 488,
+    "addedCodepoints": [
+      "U+AC1D",
+      "U+B054",
+      "U+B05D",
+      "U+B09C",
+      "U+B137",
+      "U+B4A4",
+      "U+B4E4",
+      "U+BCA4",
+      "U+C2E4",
+      "U+C545",
+      "U+C548",
+      "U+C571",
+      "U+C5B8",
+      "U+C77D",
+      "U+CC28",
+      "U+CE68",
+      "U+CF2C",
+      "U+D398",
+      "U+D589"
+    ],
+    "removedCodepoints": [],
+    "purpose": "Only current fixed UI/bootstrap glyphs; existing font/atlas identity and configuration preserved."
+  }
+]

@@ -109,11 +109,31 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000005
-    m_Localized: "Money Egg"
+    m_Localized: Money Egg
     m_Metadata:
       m_Items: []
   - m_Id: 66000000000006
-    m_Localized: "A strange monster that instinctively collects gold."
+    m_Localized: A strange monster that instinctively collects gold.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000006001
+    m_Localized: Boss01
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000006002
+    m_Localized: Boss05
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000006003
+    m_Localized: Boss04
+    m_Metadata:
+      m_Items: []
+  - m_Id: 32613661313851392
+    m_Localized: Shield Egg
+    m_Metadata:
+      m_Items: []
+  - m_Id: 32613661326434304
+    m_Localized: Blocks up to [5] attacks with its shield.
     m_Metadata:
       m_Items: []
   references:

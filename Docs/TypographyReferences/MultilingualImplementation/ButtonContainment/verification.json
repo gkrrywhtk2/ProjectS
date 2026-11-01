@@ -1,0 +1,94 @@
+{
+  "tests": {
+    "EditModeTests.xml": {
+      "result": "Passed",
+      "total": "130",
+      "passed": "130",
+      "failed": "0",
+      "skipped": "0",
+      "start-time": "2026-10-31 14:21:16Z",
+      "end-time": "2026-10-31 14:21:23Z"
+    },
+    "PlayModeTests.xml": {
+      "result": "Passed",
+      "total": "50",
+      "passed": "50",
+      "failed": "0",
+      "skipped": "0",
+      "start-time": "2026-10-31 14:22:07Z",
+      "end-time": "2026-10-31 14:22:26Z"
+    },
+    "frameExecution": "Three frame scenarios run in the dedicated ProjectS.Typography.FrameTests Play Mode test assembly; no UnityTest reference in game assemblies."
+  },
+  "captureSets": {
+    "final": {
+      "frames": 186,
+      "perLocale": {
+        "ko": {
+          "frames": 62,
+          "visibleTexts": 1036,
+          "overflow": 0,
+          "truncated": 0,
+          "boundsOverflow": 5
+        },
+        "en": {
+          "frames": 62,
+          "visibleTexts": 1034,
+          "overflow": 0,
+          "truncated": 0,
+          "boundsOverflow": 0
+        },
+        "ja": {
+          "frames": 62,
+          "visibleTexts": 1033,
+          "overflow": 0,
+          "truncated": 0,
+          "boundsOverflow": 0
+        }
+      }
+    },
+    "final-compact": {
+      "frames": 186,
+      "perLocale": {
+        "ko": {
+          "frames": 62,
+          "visibleTexts": 1034,
+          "overflow": 0,
+          "truncated": 0,
+          "boundsOverflow": 5
+        },
+        "en": {
+          "frames": 62,
+          "visibleTexts": 1032,
+          "overflow": 0,
+          "truncated": 0,
+          "boundsOverflow": 0
+        },
+        "ja": {
+          "frames": 62,
+          "visibleTexts": 1031,
+          "overflow": 0,
+          "truncated": 0,
+          "boundsOverflow": 0
+        }
+      }
+    }
+  },
+  "report": "ButtonContainment/README.md",
+  "controlFixtures": 1278,
+  "resolvedSourceButtons": 426,
+  "unresolvedSources": 9,
+  "classifiedExternalWarnings": 62,
+  "unintendedRuneButtonOverflowAfter": 0,
+  "koreanPixelComparison": {
+    "compared": 62,
+    "identical": 61,
+    "intentionalResultFix": 1
+  },
+  "nativeSimulatorScreenshots": 3,
+  "simulatorFiles": [
+    "rune-inventory-simulator-en.png",
+    "rune-inventory-simulator-ja.png",
+    "rune-inventory-simulator-ko.png"
+  ]
+}

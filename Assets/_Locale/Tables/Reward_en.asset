@@ -170,6 +170,10 @@ MonoBehaviour:
     m_Localized: "Experience earned in battle that increases your player level."
     m_Metadata:
       m_Items: []
+  - m_Id: 71000000005001
+    m_Localized: "Key used to enter the Daily Dungeon."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

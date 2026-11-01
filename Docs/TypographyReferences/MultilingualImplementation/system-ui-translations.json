@@ -1,0 +1,191 @@
+[
+  {
+    "id": 573049922000,
+    "key": "system.loading.prepare",
+    "ko": "게임을 준비하고 있습니다",
+    "en": "Preparing the game",
+    "ja": "ゲームを準備しています"
+  },
+  {
+    "id": 573049922001,
+    "key": "system.loading.ready",
+    "ko": "준비가 완료되었습니다",
+    "en": "Ready to play",
+    "ja": "準備が完了しました"
+  },
+  {
+    "id": 573049922002,
+    "key": "system.loading.server",
+    "ko": "게임 서버에 연결하고 있습니다",
+    "en": "Connecting to the game server",
+    "ja": "ゲームサーバーに接続しています"
+  },
+  {
+    "id": 573049922003,
+    "key": "system.loading.info",
+    "ko": "게임 정보를 확인하고 있습니다",
+    "en": "Checking game data",
+    "ja": "ゲーム情報を確認しています"
+  },
+  {
+    "id": 573049922004,
+    "key": "system.loading.screen",
+    "ko": "화면을 준비하고 있습니다",
+    "en": "Preparing the screen",
+    "ja": "画面を準備しています"
+  },
+  {
+    "id": 573049922005,
+    "key": "system.loading.scene",
+    "ko": "게임을 불러오고 있습니다",
+    "en": "Loading the game",
+    "ja": "ゲームを読み込んでいます"
+  },
+  {
+    "id": 573049922006,
+    "key": "system.loading.player",
+    "ko": "플레이어 정보를 준비하고 있습니다",
+    "en": "Preparing player data",
+    "ja": "プレイヤー情報を準備しています"
+  },
+  {
+    "id": 573049922007,
+    "key": "system.title.recovery",
+    "ko": "저장 데이터 확인이 필요합니다",
+    "en": "Checking Saved Data",
+    "ja": "保存データの確認が必要です"
+  },
+  {
+    "id": 573049922008,
+    "key": "system.title.preparing",
+    "ko": "게임을 준비하는 중입니다",
+    "en": "Preparing Game",
+    "ja": "ゲームを準備しています"
+  },
+  {
+    "id": 573049922009,
+    "key": "system.title.connecting",
+    "ko": "게임 서버에 연결하는 중입니다",
+    "en": "Connecting to Server",
+    "ja": "ゲームサーバーに接続しています"
+  },
+  {
+    "id": 573049922010,
+    "key": "system.title.failed",
+    "ko": "게임을 준비할 수 없습니다",
+    "en": "Game Unavailable",
+    "ja": "ゲームを準備できません"
+  },
+  {
+    "id": 573049922011,
+    "key": "system.please_wait",
+    "ko": "잠시만 기다려주세요.",
+    "en": "Please wait.",
+    "ja": "しばらくお待ちください。"
+  },
+  {
+    "id": 573049922012,
+    "key": "system.error.recovery",
+    "ko": "저장 데이터 동기화에 실패했습니다.\n앱을 삭제하지 말고 고객 지원에 문의해주세요.",
+    "en": "Could not sync your saved data.\nPlease keep the app installed and contact support.",
+    "ja": "保存データを同期できませんでした。\nアプリを削除せずサポートにご連絡ください。"
+  },
+  {
+    "id": 573049922013,
+    "key": "system.error.connection",
+    "ko": "서버에 연결할 수 없습니다.\n인터넷 연결을 확인한 뒤 다시 시도해주세요.",
+    "en": "Could not connect to the server.\nCheck your connection and try again.",
+    "ja": "サーバーに接続できません。\n接続を確認してもう一度お試しください。"
+  },
+  {
+    "id": 573049922014,
+    "key": "system.error.retry",
+    "ko": "인터넷 연결을 확인한 뒤 다시 시도해주세요.",
+    "en": "Check your connection and try again.",
+    "ja": "接続を確認してもう一度お試しください。"
+  },
+  {
+    "id": 573049922015,
+    "key": "system.action.update",
+    "ko": "업데이트 페이지 열기",
+    "en": "Open Update Page",
+    "ja": "アップデートページを開く"
+  },
+  {
+    "id": 573049922016,
+    "key": "system.action.retry",
+    "ko": "다시 시도",
+    "en": "Retry",
+    "ja": "再試行"
+  },
+  {
+    "id": 573049922017,
+    "key": "system.action.reconnect",
+    "ko": "다시 연결",
+    "en": "Reconnect",
+    "ja": "再接続"
+  },
+  {
+    "id": 573049922018,
+    "key": "system.service.update.title",
+    "ko": "업데이트가 필요합니다",
+    "en": "Update Required",
+    "ja": "アップデートが必要です"
+  },
+  {
+    "id": 573049922019,
+    "key": "system.service.read_only.title",
+    "ko": "현재 읽기 전용 상태입니다",
+    "en": "Read-only Mode",
+    "ja": "現在は読み取り専用です"
+  },
+  {
+    "id": 573049922020,
+    "key": "system.service.maintenance.title",
+    "ko": "서버 점검 중입니다",
+    "en": "Server Maintenance",
+    "ja": "サーバーメンテナンス中です"
+  },
+  {
+    "id": 573049922021,
+    "key": "system.service.unavailable.title",
+    "ko": "서버 상태를 확인할 수 없습니다",
+    "en": "Server Status Unavailable",
+    "ja": "サーバー状態を確認できません"
+  },
+  {
+    "id": 573049922022,
+    "key": "system.service.update.message",
+    "ko": "최신 버전으로 업데이트한 뒤 다시 실행해주세요.",
+    "en": "Update to the latest version and restart.",
+    "ja": "最新版に更新して再起動してください。"
+  },
+  {
+    "id": 573049922023,
+    "key": "system.service.read_only.message",
+    "ko": "현재 게임에 입장할 수 없습니다. 잠시 후 다시 시도해주세요.",
+    "en": "The game is temporarily unavailable. Please try again later.",
+    "ja": "現在ゲームに入れません。しばらくしてからお試しください。"
+  },
+  {
+    "id": 573049922024,
+    "key": "system.service.maintenance.message",
+    "ko": "점검이 끝난 뒤 다시 시도해주세요.",
+    "en": "Please try again after maintenance.",
+    "ja": "メンテナンス終了後にお試しください。"
+  },
+  {
+    "id": 573049922025,
+    "key": "system.service.unavailable.message",
+    "ko": "안전을 위해 게임 진입을 중단했습니다. 잠시 후 다시 시도해주세요.",
+    "en": "Game entry is paused for safety. Please try again later.",
+    "ja": "安全のためゲームへの入場を停止しました。後でもう一度お試しください。"
+  },
+  {
+    "id": 573049922026,
+    "key": "system.service.paused",
+    "ko": "안전을 위해 현재 작업을 중단했습니다. 잠시 후 다시 시도해주세요.",
+    "en": "The current action is paused for safety. Please try again later.",
+    "ja": "安全のため操作を停止しました。後でもう一度お試しください。"
+  }
+]

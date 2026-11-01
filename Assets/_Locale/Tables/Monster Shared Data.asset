@@ -111,6 +111,26 @@ MonoBehaviour:
     m_Key: monster.99.description
     m_Metadata:
       m_Items: []
+  - m_Id: 71000000006001
+    m_Key: monster.boss_01.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000006002
+    m_Key: monster.boss_05.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000006003
+    m_Key: monster.season_boss_04.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 32613661313851392
+    m_Key: monster.shield_egg.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 32613661326434304
+    m_Key: monster.shield_egg.description
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -1486,6 +1486,24 @@ MonoBehaviour:
   minimumSizeRatio: 0
   overrideColor: 0
   textColor: {r: 0.047, g: 0.141, b: 0.22, a: 1}
+  koreanSurface: 1
+  presentation:
+    surface: 1
+    emphasis: 0
+    referenceScale: 1
+    compact: 0
+    keepAlignment: 0
+    centerAlignment: 0
+    symmetricPadding: 0
+    alignment: 0
+    inlineIconSize: 0
+    minimumHeight: 0
+    minimumWidth: 0
+    column: {x: 0, y: 0}
+    row: {x: 0, y: 0}
+    size: {x: 0, y: 0}
+    positionOffset: {x: 0, y: 0}
+  localeOverrides: []
 --- !u!114 &7030204036592305861
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1503,6 +1521,23 @@ MonoBehaviour:
   minimumSizeRatio: 0
   overrideColor: 0
   textColor: {r: 0.047, g: 0.141, b: 0.22, a: 1}
+  presentation:
+    surface: 0
+    emphasis: 0
+    referenceScale: 1
+    compact: 0
+    keepAlignment: 0
+    centerAlignment: 0
+    symmetricPadding: 0
+    alignment: 0
+    inlineIconSize: 0
+    minimumHeight: 0
+    minimumWidth: 0
+    column: {x: 0, y: 0}
+    row: {x: 0, y: 0}
+    size: {x: 0, y: 0}
+    positionOffset: {x: 0, y: 0}
+  localeOverrides: []
 --- !u!114 &7014906669010944118
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1520,6 +1555,23 @@ MonoBehaviour:
   minimumSizeRatio: 0
   overrideColor: 0
   textColor: {r: 0.047, g: 0.141, b: 0.22, a: 1}
+  presentation:
+    surface: 0
+    emphasis: 0
+    referenceScale: 1
+    compact: 0
+    keepAlignment: 0
+    centerAlignment: 0
+    symmetricPadding: 0
+    alignment: 0
+    inlineIconSize: 0
+    minimumHeight: 0
+    minimumWidth: 0
+    column: {x: 0, y: 0}
+    row: {x: 0, y: 0}
+    size: {x: 0, y: 0}
+    positionOffset: {x: 0, y: 0}
+  localeOverrides: []
 --- !u!114 &7020052285401001628
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1537,6 +1589,23 @@ MonoBehaviour:
   minimumSizeRatio: 0
   overrideColor: 0
   textColor: {r: 0.047, g: 0.141, b: 0.22, a: 1}
+  presentation:
+    surface: 0
+    emphasis: 0
+    referenceScale: 1
+    compact: 0
+    keepAlignment: 0
+    centerAlignment: 0
+    symmetricPadding: 0
+    alignment: 0
+    inlineIconSize: 0
+    minimumHeight: 0
+    minimumWidth: 0
+    column: {x: 0, y: 0}
+    row: {x: 0, y: 0}
+    size: {x: 0, y: 0}
+    positionOffset: {x: 0, y: 0}
+  localeOverrides: []
 --- !u!114 &7068225076778055993
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1554,3 +1623,42 @@ MonoBehaviour:
   minimumSizeRatio: 0
   overrideColor: 0
   textColor: {r: 0.047, g: 0.141, b: 0.22, a: 1}
+  koreanMinimumWidth: 175
+  koreanPositionOffset: {x: -8, y: -8}
+  koreanSurface: 1
+  koreanPointSize: 32
+  presentation:
+    surface: 1
+    emphasis: 0
+    referenceScale: 1
+    compact: 0
+    keepAlignment: 0
+    centerAlignment: 0
+    symmetricPadding: 0
+    alignment: 0
+    inlineIconSize: 0
+    minimumHeight: 0
+    minimumWidth: 175
+    column: {x: 0, y: 0}
+    row: {x: 0, y: 0}
+    size: {x: 0, y: 0}
+    positionOffset: {x: -8, y: -8}
+  localeOverrides:
+  - locale: en
+    pointSize: 32
+    size: {x: 0, y: 0}
+    positionOffset: {x: 0, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 0
+    maximumLines: 0
+  - locale: ja
+    pointSize: 32
+    size: {x: 0, y: 0}
+    positionOffset: {x: 0, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 0
+    maximumLines: 0

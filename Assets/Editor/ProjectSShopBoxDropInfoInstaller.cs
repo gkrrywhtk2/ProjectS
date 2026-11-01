@@ -245,8 +245,8 @@ public static class ProjectSShopBoxDropInfoInstaller
 
     static void CleanText(TMP_Text text, float size, bool bold)
     {
-        var sharedStyle = text.GetComponent<UiTextStyle>();
-        if (sharedStyle != null) UnityEngine.Object.DestroyImmediate(sharedStyle);
+        var sharedStyle = text.GetComponent<UiTextStyle>() ?? UiTextStyle.SetRole(text, UiTextRole.Label);
+        sharedStyle.ConfigureKorean(UiTextSurface.Light, true, true);
         var style = text.GetComponent<ShopBoxDropInfoTypography>() ?? text.gameObject.AddComponent<ShopBoxDropInfoTypography>();
         string weight = bold ? "Bold" : "Medium";
         const string fonts = "Assets/Resources/UI/Typography/";

@@ -1,0 +1,326 @@
+{
+  "bindings": [
+    {
+      "path": "UIRoot/Canvas/AbilityPage/Bottom/MenuBar/Box_b/Text",
+      "table": "ButtomUI",
+      "key": "ability.box",
+      "authoredText": "BOX",
+      "componentId": "708867530910000001"
+    },
+    {
+      "path": "UIRoot/Canvas/ContentsPage/Bottom/MenuBar (1)/Box_b/Text",
+      "table": "ButtomUI",
+      "key": "contents.boss",
+      "authoredText": "BOSS",
+      "componentId": "708867530910000004"
+    },
+    {
+      "path": "UIRoot/Canvas/Hero_Detail/Top/Button_Back/Text_Title",
+      "table": "ButtomUI",
+      "key": "buttom.hero",
+      "authoredText": "Heroes",
+      "componentId": "708867530910000007"
+    },
+    {
+      "path": "UIRoot/Canvas/Hero_Detail/Top/Group/Group_Info/PassiveIcons/Label/Text_Unlock",
+      "table": "ButtomUI",
+      "key": "buttom.ability",
+      "authoredText": "Skill",
+      "componentId": "708867530910000008"
+    },
+    {
+      "path": "UIRoot/Canvas/Hero_HomeAndRune/BottomMenu/Heroes/Text_Heroes",
+      "table": "ButtomUI",
+      "key": "buttom.hero",
+      "authoredText": "Heroes",
+      "componentId": "708867530910000009"
+    },
+    {
+      "path": "UIRoot/Canvas/Hero_HomeAndRune/BottomMenu/Inventory/Text_Inventory",
+      "table": "ButtomUI",
+      "key": "hero.inventory",
+      "authoredText": "Inventory",
+      "componentId": "708867530910000010"
+    },
+    {
+      "path": "UIRoot/Canvas/Hero_HomeAndRune/BottomMenu/Mastery/Text_Mastery",
+      "table": "ButtomUI",
+      "key": "hero.mastery",
+      "authoredText": "Mastery",
+      "componentId": "708867530910000011"
+    },
+    {
+      "path": "UIRoot/Canvas/Hero_HomeAndRune/BottomMenu/Shop/Text_Shop",
+      "table": "ButtomUI",
+      "key": "buttom.shop",
+      "authoredText": "Shop",
+      "componentId": "708867530910000012"
+    },
+    {
+      "path": "UIRoot/Canvas/InGameCanvas/PauseSafeArea/PauseLayoutRoot/TopLayout/BorderFrame_Round24_Dark (1)/Notification/Switch_On/HandleOff/Text (TMP)",
+      "table": "ButtomUI",
+      "key": "common.off",
+      "authoredText": "Off\n",
+      "componentId": "708867530910000013"
+    },
+    {
+      "path": "UIRoot/Canvas/InGameCanvas/PauseSafeArea/PauseLayoutRoot/TopLayout/BorderFrame_Round24_Dark (1)/Notification/Switch_On/HandleOn/Text (TMP)",
+      "table": "ButtomUI",
+      "key": "common.on",
+      "authoredText": "ON",
+      "componentId": "708867530910000016"
+    },
+    {
+      "path": "UIRoot/Canvas/InGameCanvas/PauseSafeArea/PauseLayoutRoot/TopLayout/BorderFrame_Round24_Dark (1)/Notification/Text (TMP)",
+      "table": "ButtomUI",
+      "key": "settings.sfx",
+      "authoredText": "SFX :",
+      "componentId": "708867530910000019"
+    },
+    {
+      "path": "UIRoot/Canvas/InGameCanvas/PauseSafeArea/PauseLayoutRoot/TopLayout/BorderFrame_Round24_Dark (2)/Notification/Switch_On/HandleOff/Text (TMP)",
+      "table": "ButtomUI",
+      "key": "common.off",
+      "authoredText": "Off\n",
+      "componentId": "708867530910000022"
+    },
+    {
+      "path": "UIRoot/Canvas/InGameCanvas/PauseSafeArea/PauseLayoutRoot/TopLayout/BorderFrame_Round24_Dark (2)/Notification/Switch_On/HandleOn/Text (TMP)",
+      "table": "ButtomUI",
+      "key": "common.on",
+      "authoredText": "ON",
+      "componentId": "708867530910000025"
+    },
+    {
+      "path": "UIRoot/Canvas/InGameCanvas/PauseSafeArea/PauseLayoutRoot/TopLayout/BorderFrame_Round24_Dark (2)/Notification/Text (TMP)",
+      "table": "ButtomUI",
+      "key": "settings.autoAim",
+      "authoredText": "AUTO Aim :",
+      "componentId": "708867530910000028"
+    },
+    {
+      "path": "UIRoot/Canvas/InGameCanvas/PauseSafeArea/PauseLayoutRoot/TopLayout/BorderFrame_Round24_Dark/Notification/Switch_On/HandleOff/Text (TMP)",
+      "table": "ButtomUI",
+      "key": "common.off",
+      "authoredText": "Off\n",
+      "componentId": "708867530910000031"
+    },
+    {
+      "path": "UIRoot/Canvas/InGameCanvas/PauseSafeArea/PauseLayoutRoot/TopLayout/BorderFrame_Round24_Dark/Notification/Switch_On/HandleOn/Text (TMP)",
+      "table": "ButtomUI",
+      "key": "common.on",
+      "authoredText": "ON",
+      "componentId": "708867530910000034"
+    },
+    {
+      "path": "UIRoot/Canvas/InGameCanvas/PauseSafeArea/PauseLayoutRoot/TopLayout/BorderFrame_Round24_Dark/Notification/Text (TMP)",
+      "table": "ButtomUI",
+      "key": "settings.sfx",
+      "authoredText": "SFX :",
+      "componentId": "708867530910000037"
+    },
+    {
+      "path": "UIRoot/Canvas/InGameCanvas/PauseSafeArea/Settings/Popup08_Topbar_Divided/Button_DeleteAccount/Text (TMP)",
+      "table": "ButtomUI",
+      "key": "accountReset.button",
+      "authoredText": "데이터 초기화",
+      "componentId": "708867530910000040"
+    },
+    {
+      "path": "UIRoot/Canvas/InGameCanvas/PauseSafeArea/Settings/Popup08_Topbar_Divided/Button_Help/Text (TMP)",
+      "table": "ButtomUI",
+      "key": "settings.help",
+      "authoredText": "Help & Support",
+      "componentId": "708867530910000041"
+    },
+    {
+      "path": "UIRoot/Canvas/InGameCanvas/PauseSafeArea/Settings/Popup08_Topbar_Divided/Button_Privacy/Text (TMP)",
+      "table": "ButtomUI",
+      "key": "settings.privacy",
+      "authoredText": "Privacy",
+      "componentId": "708867530910000042"
+    },
+    {
+      "path": "UIRoot/Canvas/InGameCanvas/PauseSafeArea/Settings/Popup08_Topbar_Divided/Button_TermsOfService/Text (TMP)",
+      "table": "ButtomUI",
+      "key": "settings.terms",
+      "authoredText": "Terms of Service",
+      "componentId": "708867530910000043"
+    },
+    {
+      "path": "UIRoot/Canvas/InGameCanvas/PauseSafeArea/Settings/Popup08_Topbar_Divided/Middle/Group_List/Language/Button_Language/Text (TMP)",
+      "table": "ButtomUI",
+      "key": "settings.currentLanguage",
+      "authoredText": "English",
+      "componentId": "708867530910000044"
+    },
+    {
+      "path": "UIRoot/Canvas/InGameCanvas/PauseSafeArea/Settings/Popup08_Topbar_Divided/Middle/Group_List/Language/Text (TMP)",
+      "table": "ButtomUI",
+      "key": "settings.language",
+      "authoredText": "Language :",
+      "componentId": "708867530910000045"
+    },
+    {
+      "path": "UIRoot/Canvas/InGameCanvas/PauseSafeArea/Settings/Popup08_Topbar_Divided/Middle/Group_List/Music/Text (TMP)",
+      "table": "ButtomUI",
+      "key": "settings.music",
+      "authoredText": "Music :",
+      "componentId": "708867530910000046"
+    },
+    {
+      "path": "UIRoot/Canvas/InGameCanvas/PauseSafeArea/Settings/Popup08_Topbar_Divided/Middle/Group_List/Notification/Switch_On/Handle/Text (TMP)",
+      "table": "ButtomUI",
+      "key": "common.on",
+      "authoredText": "ON",
+      "componentId": "708867530910000047"
+    },
+    {
+      "path": "UIRoot/Canvas/InGameCanvas/PauseSafeArea/Settings/Popup08_Topbar_Divided/Middle/Group_List/Notification/Text (TMP)",
+      "table": "ButtomUI",
+      "key": "settings.notifications",
+      "authoredText": "Notification :",
+      "componentId": "708867530910000050"
+    },
+    {
+      "path": "UIRoot/Canvas/InGameCanvas/PauseSafeArea/Settings/Popup08_Topbar_Divided/Middle/Group_List/Screenshake/Switch_Off/Handle/Text (TMP)",
+      "table": "ButtomUI",
+      "key": "common.off",
+      "authoredText": "OFF",
+      "componentId": "708867530910000053"
+    },
+    {
+      "path": "UIRoot/Canvas/InGameCanvas/PauseSafeArea/Settings/Popup08_Topbar_Divided/Middle/Group_List/Screenshake/Text (TMP)",
+      "table": "ButtomUI",
+      "key": "settings.shake",
+      "authoredText": "Screenshake :",
+      "componentId": "708867530910000054"
+    },
+    {
+      "path": "UIRoot/Canvas/InGameCanvas/PauseSafeArea/Settings/Popup08_Topbar_Divided/Middle/Group_List/SFX/Text (TMP)",
+      "table": "ButtomUI",
+      "key": "settings.sfx",
+      "authoredText": "SFX :",
+      "componentId": "708867530910000055"
+    },
+    {
+      "path": "UIRoot/Canvas/InGameCanvas/PauseSafeArea/Settings/Popup08_Topbar_Divided/Top/Group_Setting/Text_Title",
+      "table": "ButtomUI",
+      "key": "settings.title",
+      "authoredText": "SETTINGS",
+      "componentId": "708867530910000056"
+    },
+    {
+      "path": "UIRoot/Canvas/InGameCanvas/Play_Result/Button_124_Blue/Text (TMP)",
+      "table": "ButtomUI",
+      "key": "result.continue",
+      "authoredText": "Continue",
+      "componentId": "708867530910000057"
+    },
+    {
+      "path": "UIRoot/Canvas/InGameCanvas/Play_Result/Title_Line01/Text_Title",
+      "table": "ButtomUI",
+      "key": "result.rewards",
+      "authoredText": "REWARDS",
+      "componentId": "708867530910000058"
+    },
+    {
+      "path": "UIRoot/Canvas/Mission_List/Top/Topbar/Bg_Oblique/Text_Complete",
+      "table": "ButtomUI",
+      "key": "common.complete",
+      "authoredText": "Complete",
+      "componentId": "708867530910000059"
+    },
+    {
+      "path": "UIRoot/Canvas/Settings/Popup08_Topbar_Divided/Button_DeleteAccount/Text (TMP)",
+      "table": "ButtomUI",
+      "key": "accountReset.button",
+      "authoredText": "데이터 초기화",
+      "componentId": "708867530910000060"
+    },
+    {
+      "path": "UIRoot/Canvas/Settings/Popup08_Topbar_Divided/Button_Help/Text (TMP)",
+      "table": "ButtomUI",
+      "key": "settings.help",
+      "authoredText": "Help & Support",
+      "componentId": "708867530910000062"
+    },
+    {
+      "path": "UIRoot/Canvas/Settings/Popup08_Topbar_Divided/Button_Privacy/Text (TMP)",
+      "table": "ButtomUI",
+      "key": "settings.privacy",
+      "authoredText": "Privacy",
+      "componentId": "708867530910000065"
+    },
+    {
+      "path": "UIRoot/Canvas/Settings/Popup08_Topbar_Divided/Button_TermsOfService/Text (TMP)",
+      "table": "ButtomUI",
+      "key": "settings.terms",
+      "authoredText": "Terms of Service",
+      "componentId": "708867530910000068"
+    },
+    {
+      "path": "UIRoot/Canvas/Settings/Popup08_Topbar_Divided/Middle/Group_List/Language/Button_Language/Text (TMP)",
+      "table": "ButtomUI",
+      "key": "settings.currentLanguage",
+      "authoredText": "English",
+      "componentId": "708867530910000071"
+    },
+    {
+      "path": "UIRoot/Canvas/Settings/Popup08_Topbar_Divided/Middle/Group_List/Language/Text (TMP)",
+      "table": "ButtomUI",
+      "key": "settings.language",
+      "authoredText": "Language :",
+      "componentId": "708867530910000073"
+    },
+    {
+      "path": "UIRoot/Canvas/Settings/Popup08_Topbar_Divided/Middle/Group_List/Music/Text (TMP)",
+      "table": "ButtomUI",
+      "key": "settings.music",
+      "authoredText": "Music :",
+      "componentId": "708867530910000076"
+    },
+    {
+      "path": "UIRoot/Canvas/Settings/Popup08_Topbar_Divided/Middle/Group_List/Notification/Switch_On/Handle/Text (TMP)",
+      "table": "ButtomUI",
+      "key": "common.on",
+      "authoredText": "ON",
+      "componentId": "708867530910000079"
+    },
+    {
+      "path": "UIRoot/Canvas/Settings/Popup08_Topbar_Divided/Middle/Group_List/Notification/Text (TMP)",
+      "table": "ButtomUI",
+      "key": "settings.notifications",
+      "authoredText": "Notification :",
+      "componentId": "708867530910000082"
+    },
+    {
+      "path": "UIRoot/Canvas/Settings/Popup08_Topbar_Divided/Middle/Group_List/Screenshake/Switch_Off/Handle/Text (TMP)",
+      "table": "ButtomUI",
+      "key": "common.off",
+      "authoredText": "OFF",
+      "componentId": "708867530910000085"
+    },
+    {
+      "path": "UIRoot/Canvas/Settings/Popup08_Topbar_Divided/Middle/Group_List/Screenshake/Text (TMP)",
+      "table": "ButtomUI",
+      "key": "settings.shake",
+      "authoredText": "Screenshake :",
+      "componentId": "708867530910000088"
+    },
+    {
+      "path": "UIRoot/Canvas/Settings/Popup08_Topbar_Divided/Middle/Group_List/SFX/Text (TMP)",
+      "table": "ButtomUI",
+      "key": "settings.sfx",
+      "authoredText": "SFX :",
+      "componentId": "708867530910000091"
+    },
+    {
+      "path": "UIRoot/Canvas/Settings/Popup08_Topbar_Divided/Top/Group_Setting/Text_Title",
+      "table": "ButtomUI",
+      "key": "settings.title",
+      "authoredText": "SETTINGS",
+      "componentId": "708867530910000094"
+    }
+  ]
+}

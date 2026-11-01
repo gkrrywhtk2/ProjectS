@@ -1,3 +1,4 @@
+using Screen = UnityEngine.Device.Screen;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
@@ -61,6 +62,7 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
     bool mainObserved;
     bool prepared;
     bool closed;
+    Exception visibleFailure;
     Rect lastSafeArea;
     Vector2Int lastScreenSize;
 
@@ -105,7 +107,7 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
         // Each connection attempt starts without a confirmed login country.
         RefreshTitle(null);
         RefreshVersion();
-        SetProgress(0f, "게임을 준비하고 있습니다");
+        SetProgressKey(0f, "system.loading.prepare");
         RenderProgress();
     }
 
@@ -122,7 +124,7 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
         try
         {
             prepared = true;
-            SetProgress(100f, "준비가 완료되었습니다");
+            SetProgressKey(100f, "system.loading.ready");
             while (DisplayedProgress < 100f || Time.realtimeSinceStartup - shownAt < minimumDisplaySeconds)
             {
                 ThrowIfStartWaitCanceled(observedAttempt, cancellationToken, completion.Task);
@@ -197,6 +199,7 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
 
     void HandleLocaleChanged(Locale locale)
     {
+        if (IsFailed) ShowFailure(visibleFailure);
         if (IsWaitingForStart)
         {
             SetGameplayLanguage(locale?.Identifier.Code);
@@ -246,18 +249,26 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
     {
         if (closed || IsFailed) return;
         TargetProgress = Mathf.Max(TargetProgress, Mathf.Clamp(percent, 0f, prepared ? 100f : 99f));
-        if (!string.IsNullOrWhiteSpace(message)) statusText.text = message;
+        if (!string.IsNullOrWhiteSpace(message)) SystemUiLocalizedLabel.SetRaw(statusText, message);
+    }
+
+    public void SetProgressKey(float percent, string key)
+    {
+        if (closed || IsFailed) return;
+        SetProgress(percent, null);
+        SystemUiLocalizedLabel.Bind(statusText, key);
     }
 
     public void ReportSceneProgress(float sceneProgress)
     {
         if (!mainObserved)
-            SetProgress(75f + 20f * Mathf.Clamp01(sceneProgress / 0.9f), "게임을 불러오고 있습니다");
+            SetProgressKey(75f + 20f * Mathf.Clamp01(sceneProgress / 0.9f), "system.loading.scene");
     }
 
     public void ShowFailure(Exception failure)
     {
         if (closed) return;
+        visibleFailure = failure;
         IsFailed = true;
         startCompletion?.TrySetCanceled();
         HideTapPrompt();
@@ -269,13 +280,13 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
         canvasGroup.alpha = 1f;
         bool blocked = BackendStartupGate.IsServiceBlockedState(BackendSession.State);
         bool recoveryFailure = BackendStartupGate.IsSnapshotRecoveryFailure(failure);
-        errorTitle.text = blocked ? BackendStartupGate.ServiceBlockedTitle()
-            : recoveryFailure ? "저장 데이터 확인이 필요합니다" : "게임을 준비할 수 없습니다";
-        errorBody.text = blocked ? BackendStartupGate.ServiceBlockedMessage()
-            : recoveryFailure ? "저장 데이터 동기화에 실패했습니다.\n앱을 삭제하지 말고 고객 지원에 문의해주세요."
-            : "인터넷 연결을 확인한 뒤 다시 시도해주세요.";
-        actionText.text = CanOpenStore() ? "업데이트 페이지 열기" : "다시 시도";
-        statusText.text = errorTitle.text;
+        string titleKey = blocked ? BackendStartupGate.ServiceBlockedTitleKey()
+            : recoveryFailure ? "system.title.recovery" : "system.title.failed";
+        SystemUiLocalizedLabel.Bind(errorTitle, titleKey);
+        if (blocked) SystemUiLocalizedLabel.SetRaw(errorBody, BackendStartupGate.ServiceBlockedMessage());
+        else SystemUiLocalizedLabel.Bind(errorBody, recoveryFailure ? "system.error.recovery" : "system.error.retry");
+        SystemUiLocalizedLabel.Bind(actionText, CanOpenStore() ? "system.action.update" : "system.action.retry");
+        SystemUiLocalizedLabel.Bind(statusText, titleKey);
         errorPanel.SetActive(true);
     }
 
@@ -350,7 +361,7 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
     {
         try
         {
-            SetProgress(95f, "플레이어 정보를 준비하고 있습니다");
+            SetProgressKey(95f, "system.loading.player");
             if (!string.IsNullOrWhiteSpace(gameplayLanguageCode) && !LocalizationWarmup.IsReadyFor(gameplayLanguageCode))
                 await LocalizationWarmup.PrepareAsync(gameplayLanguageCode, lifetimeCancellation.Token);
             if (!CanContinue(observedAttempt)) return;
@@ -467,6 +478,7 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
             versionText.rectTransform.anchoredPosition = new Vector2(0f, 65f);
         }
         statusText = CreateText("Text_Status", safeArea, 34f);
+        UiTextStyle.SetKoreanRole(statusText, UiTextRole.Label);
         Place(statusText.rectTransform, new Vector2(0.5f, 0f), new Vector2(1000f, 76f), new Vector2(0f, 295f));
         errorPanel = new GameObject("StartupError", typeof(RectTransform), typeof(Image));
         errorPanel.transform.SetParent(safeArea, false);
@@ -520,7 +532,7 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
         text.enableAutoSizing = true;
         text.fontSizeMin = size * 0.7f;
         text.fontSizeMax = size;
-        UiTextStyle.SetRole(text, role);
+        UiTextStyle.SetRole(text, role).SetAlignment(TextAlignmentOptions.Center);
         return text;
     }
 

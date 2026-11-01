@@ -1306,6 +1306,23 @@ MonoBehaviour:
   minimumSizeRatio: 0
   overrideColor: 0
   textColor: {r: 0.047, g: 0.141, b: 0.22, a: 1}
+  presentation:
+    surface: 0
+    emphasis: 0
+    referenceScale: 1
+    compact: 0
+    keepAlignment: 0
+    centerAlignment: 0
+    symmetricPadding: 0
+    alignment: 0
+    inlineIconSize: 0
+    minimumHeight: 0
+    minimumWidth: 0
+    column: {x: 0, y: 0}
+    row: {x: 0, y: 0}
+    size: {x: 0, y: 0}
+    positionOffset: {x: 0, y: 0}
+  localeOverrides: []
 --- !u!114 &7030701768110448641
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1323,6 +1340,23 @@ MonoBehaviour:
   minimumSizeRatio: 0.85
   overrideColor: 0
   textColor: {r: 0.047, g: 0.141, b: 0.22, a: 1}
+  presentation:
+    surface: 0
+    emphasis: 0
+    referenceScale: 1
+    compact: 0
+    keepAlignment: 0
+    centerAlignment: 0
+    symmetricPadding: 0
+    alignment: 0
+    inlineIconSize: 0
+    minimumHeight: 0
+    minimumWidth: 0
+    column: {x: 0, y: 0}
+    row: {x: 0, y: 0}
+    size: {x: 0, y: 0}
+    positionOffset: {x: 0, y: 0}
+  localeOverrides: []
 --- !u!114 &7015177961008413184
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1340,6 +1374,24 @@ MonoBehaviour:
   minimumSizeRatio: 0.85
   overrideColor: 1
   textColor: {r: 0.8509804, g: 0.85490197, b: 0.92156863, a: 1}
+  koreanCenterAlignment: 1
+  presentation:
+    surface: 0
+    emphasis: 0
+    referenceScale: 1
+    compact: 0
+    keepAlignment: 0
+    centerAlignment: 1
+    symmetricPadding: 0
+    alignment: 0
+    inlineIconSize: 0
+    minimumHeight: 0
+    minimumWidth: 0
+    column: {x: 0, y: 0}
+    row: {x: 0, y: 0}
+    size: {x: 0, y: 0}
+    positionOffset: {x: 0, y: 0}
+  localeOverrides: []
 --- !u!114 &7017509833842658243
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1357,3 +1409,20 @@ MonoBehaviour:
   minimumSizeRatio: 0
   overrideColor: 0
   textColor: {r: 0.047, g: 0.141, b: 0.22, a: 1}
+  presentation:
+    surface: 0
+    emphasis: 0
+    referenceScale: 1
+    compact: 0
+    keepAlignment: 0
+    centerAlignment: 0
+    symmetricPadding: 0
+    alignment: 0
+    inlineIconSize: 0
+    minimumHeight: 0
+    minimumWidth: 0
+    column: {x: 0, y: 0}
+    row: {x: 0, y: 0}
+    size: {x: 0, y: 0}
+    positionOffset: {x: 0, y: 0}
+  localeOverrides: []

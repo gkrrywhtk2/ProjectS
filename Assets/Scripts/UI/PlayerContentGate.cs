@@ -92,7 +92,7 @@ public static class PlayerContentGate
         text.color = Color.white;
         text.raycastTarget = false;
         text.richText = false;
-        UiTextStyle.SetRole(text, role);
+        UiTextStyle.SetRole(text, role).SetAlignment(alignment);
         UnityEngine.Object.FindFirstObjectByType<LocalizedFontManager>()?.ApplyFonts(obj.transform);
         return text;
     }

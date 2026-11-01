@@ -1,0 +1,230 @@
+{
+  "warnings": 22,
+  "classificationCounts": {
+    "intentionally-empty-description": 3,
+    "split-child-developer-metadata": 2,
+    "derived-from-localized-rune": 17
+  },
+  "items": [
+    {
+      "assetPath": "Assets/Scripts/Monster/SO/BossSeason01_Bos04.asset",
+      "field": "localizedDescription",
+      "category": "intentionally-empty-description",
+      "reason": "Both optional localized description and legacy description are empty; no untranslated player text is emitted.",
+      "evidence": [
+        "Assets/Scripts/Monster/SO/BossSeason01_Bos04.asset"
+      ]
+    },
+    {
+      "assetPath": "Assets/Scripts/Monster/SO/Boss_01.asset",
+      "field": "localizedDescription",
+      "category": "intentionally-empty-description",
+      "reason": "Both optional localized description and legacy description are empty; no untranslated player text is emitted.",
+      "evidence": [
+        "Assets/Scripts/Monster/SO/Boss_01.asset"
+      ]
+    },
+    {
+      "assetPath": "Assets/Scripts/Monster/SO/Boss_05.asset",
+      "field": "localizedDescription",
+      "category": "intentionally-empty-description",
+      "reason": "Both optional localized description and legacy description are empty; no untranslated player text is emitted.",
+      "evidence": [
+        "Assets/Scripts/Monster/SO/Boss_05.asset"
+      ]
+    },
+    {
+      "assetPath": "Assets/Scripts/Monster/SO/MonsterData_4444.asset",
+      "field": "localizedName",
+      "category": "split-child-developer-metadata",
+      "reason": "Only referenced by SplitOnDeathMonsterTrait. Current SelectLEVEL list uses direct wave groups; this child is absent. The source description explicitly says it is not a monster-description UI entry. Recheck if a new bestiary/direct wave reference is added.",
+      "evidence": [
+        "Assets/AssetDownloads/MergeShot/Png/Monster/Monster04/SplitOnDeathMonsterTrait.asset",
+        "Assets/Scripts/Stage/SelectLEVEL.cs:272"
+      ]
+    },
+    {
+      "assetPath": "Assets/Scripts/Monster/SO/MonsterData_4444.asset",
+      "field": "localizedDescription",
+      "category": "split-child-developer-metadata",
+      "reason": "Only referenced by SplitOnDeathMonsterTrait. Current SelectLEVEL list uses direct wave groups; this child is absent. The source description explicitly says it is not a monster-description UI entry. Recheck if a new bestiary/direct wave reference is added.",
+      "evidence": [
+        "Assets/AssetDownloads/MergeShot/Png/Monster/Monster04/SplitOnDeathMonsterTrait.asset",
+        "Assets/Scripts/Stage/SelectLEVEL.cs:272"
+      ]
+    },
+    {
+      "assetPath": "Assets/Scripts/Stage/Result/RewardsItem/Rune/RewardItem_Rune_ATK_Lv1.asset",
+      "field": "localizedDescription",
+      "category": "derived-from-localized-rune",
+      "reason": "RewardItemData.GetDisplayName/GetDescription return localized RuneData before reading these optional legacy fields.",
+      "evidence": [
+        "Assets/Scripts/Stage/Result/RewardItemData.cs:176",
+        "Assets/Scripts/Stage/Result/RewardItemData.cs:186"
+      ]
+    },
+    {
+      "assetPath": "Assets/Scripts/Stage/Result/RewardsItem/Rune/RewardItem_Rune_ATK_Lv2.asset",
+      "field": "localizedName",
+      "category": "derived-from-localized-rune",
+      "reason": "RewardItemData.GetDisplayName/GetDescription return localized RuneData before reading these optional legacy fields.",
+      "evidence": [
+        "Assets/Scripts/Stage/Result/RewardItemData.cs:176",
+        "Assets/Scripts/Stage/Result/RewardItemData.cs:186"
+      ]
+    },
+    {
+      "assetPath": "Assets/Scripts/Stage/Result/RewardsItem/Rune/RewardItem_Rune_ATK_Lv2.asset",
+      "field": "localizedDescription",
+      "category": "derived-from-localized-rune",
+      "reason": "RewardItemData.GetDisplayName/GetDescription return localized RuneData before reading these optional legacy fields.",
+      "evidence": [
+        "Assets/Scripts/Stage/Result/RewardItemData.cs:176",
+        "Assets/Scripts/Stage/Result/RewardItemData.cs:186"
+      ]
+    },
+    {
+      "assetPath": "Assets/Scripts/Stage/Result/RewardsItem/Rune/RewardItem_Rune_ATK_Lv3.asset",
+      "field": "localizedName",
+      "category": "derived-from-localized-rune",
+      "reason": "RewardItemData.GetDisplayName/GetDescription return localized RuneData before reading these optional legacy fields.",
+      "evidence": [
+        "Assets/Scripts/Stage/Result/RewardItemData.cs:176",
+        "Assets/Scripts/Stage/Result/RewardItemData.cs:186"
+      ]
+    },
+    {
+      "assetPath": "Assets/Scripts/Stage/Result/RewardsItem/Rune/RewardItem_Rune_ATK_Lv3.asset",
+      "field": "localizedDescription",
+      "category": "derived-from-localized-rune",
+      "reason": "RewardItemData.GetDisplayName/GetDescription return localized RuneData before reading these optional legacy fields.",
+      "evidence": [
+        "Assets/Scripts/Stage/Result/RewardItemData.cs:176",
+        "Assets/Scripts/Stage/Result/RewardItemData.cs:186"
+      ]
+    },
+    {
+      "assetPath": "Assets/Scripts/Stage/Result/RewardsItem/Rune/RewardItem_Rune_ATK_Lv4.asset",
+      "field": "localizedName",
+      "category": "derived-from-localized-rune",
+      "reason": "RewardItemData.GetDisplayName/GetDescription return localized RuneData before reading these optional legacy fields.",
+      "evidence": [
+        "Assets/Scripts/Stage/Result/RewardItemData.cs:176",
+        "Assets/Scripts/Stage/Result/RewardItemData.cs:186"
+      ]
+    },
+    {
+      "assetPath": "Assets/Scripts/Stage/Result/RewardsItem/Rune/RewardItem_Rune_ATK_Lv4.asset",
+      "field": "localizedDescription",
+      "category": "derived-from-localized-rune",
+      "reason": "RewardItemData.GetDisplayName/GetDescription return localized RuneData before reading these optional legacy fields.",
+      "evidence": [
+        "Assets/Scripts/Stage/Result/RewardItemData.cs:176",
+        "Assets/Scripts/Stage/Result/RewardItemData.cs:186"
+      ]
+    },
+    {
+      "assetPath": "Assets/Scripts/Stage/Result/RewardsItem/Rune/RewardItem_Rune_ATK_Lv5.asset",
+      "field": "localizedName",
+      "category": "derived-from-localized-rune",
+      "reason": "RewardItemData.GetDisplayName/GetDescription return localized RuneData before reading these optional legacy fields.",
+      "evidence": [
+        "Assets/Scripts/Stage/Result/RewardItemData.cs:176",
+        "Assets/Scripts/Stage/Result/RewardItemData.cs:186"
+      ]
+    },
+    {
+      "assetPath": "Assets/Scripts/Stage/Result/RewardsItem/Rune/RewardItem_Rune_ATK_Lv5.asset",
+      "field": "localizedDescription",
+      "category": "derived-from-localized-rune",
+      "reason": "RewardItemData.GetDisplayName/GetDescription return localized RuneData before reading these optional legacy fields.",
+      "evidence": [
+        "Assets/Scripts/Stage/Result/RewardItemData.cs:176",
+        "Assets/Scripts/Stage/Result/RewardItemData.cs:186"
+      ]
+    },
+    {
+      "assetPath": "Assets/Scripts/Stage/Result/RewardsItem/Rune/RewardItem_Rune_ATK_Lv6.asset",
+      "field": "localizedName",
+      "category": "derived-from-localized-rune",
+      "reason": "RewardItemData.GetDisplayName/GetDescription return localized RuneData before reading these optional legacy fields.",
+      "evidence": [
+        "Assets/Scripts/Stage/Result/RewardItemData.cs:176",
+        "Assets/Scripts/Stage/Result/RewardItemData.cs:186"
+      ]
+    },
+    {
+      "assetPath": "Assets/Scripts/Stage/Result/RewardsItem/Rune/RewardItem_Rune_ATK_Lv6.asset",
+      "field": "localizedDescription",
+      "category": "derived-from-localized-rune",
+      "reason": "RewardItemData.GetDisplayName/GetDescription return localized RuneData before reading these optional legacy fields.",
+      "evidence": [
+        "Assets/Scripts/Stage/Result/RewardItemData.cs:176",
+        "Assets/Scripts/Stage/Result/RewardItemData.cs:186"
+      ]
+    },
+    {
+      "assetPath": "Assets/Scripts/Stage/Result/RewardsItem/Rune/RewardItem_Rune_AttackSpeed_Lv1.asset",
+      "field": "localizedName",
+      "category": "derived-from-localized-rune",
+      "reason": "RewardItemData.GetDisplayName/GetDescription return localized RuneData before reading these optional legacy fields.",
+      "evidence": [
+        "Assets/Scripts/Stage/Result/RewardItemData.cs:176",
+        "Assets/Scripts/Stage/Result/RewardItemData.cs:186"
+      ]
+    },
+    {
+      "assetPath": "Assets/Scripts/Stage/Result/RewardsItem/Rune/RewardItem_Rune_AttackSpeed_Lv1.asset",
+      "field": "localizedDescription",
+      "category": "derived-from-localized-rune",
+      "reason": "RewardItemData.GetDisplayName/GetDescription return localized RuneData before reading these optional legacy fields.",
+      "evidence": [
+        "Assets/Scripts/Stage/Result/RewardItemData.cs:176",
+        "Assets/Scripts/Stage/Result/RewardItemData.cs:186"
+      ]
+    },
+    {
+      "assetPath": "Assets/Scripts/Stage/Result/RewardsItem/Rune/RewardItem_Rune_CriChance_Lv1.asset",
+      "field": "localizedName",
+      "category": "derived-from-localized-rune",
+      "reason": "RewardItemData.GetDisplayName/GetDescription return localized RuneData before reading these optional legacy fields.",
+      "evidence": [
+        "Assets/Scripts/Stage/Result/RewardItemData.cs:176",
+        "Assets/Scripts/Stage/Result/RewardItemData.cs:186"
+      ]
+    },
+    {
+      "assetPath": "Assets/Scripts/Stage/Result/RewardsItem/Rune/RewardItem_Rune_CriChance_Lv1.asset",
+      "field": "localizedDescription",
+      "category": "derived-from-localized-rune",
+      "reason": "RewardItemData.GetDisplayName/GetDescription return localized RuneData before reading these optional legacy fields.",
+      "evidence": [
+        "Assets/Scripts/Stage/Result/RewardItemData.cs:176",
+        "Assets/Scripts/Stage/Result/RewardItemData.cs:186"
+      ]
+    },
+    {
+      "assetPath": "Assets/Scripts/Stage/Result/RewardsItem/Rune/RewardItem_Rune_CriticalDamage_Lv1.asset",
+      "field": "localizedName",
+      "category": "derived-from-localized-rune",
+      "reason": "RewardItemData.GetDisplayName/GetDescription return localized RuneData before reading these optional legacy fields.",
+      "evidence": [
+        "Assets/Scripts/Stage/Result/RewardItemData.cs:176",
+        "Assets/Scripts/Stage/Result/RewardItemData.cs:186"
+      ]
+    },
+    {
+      "assetPath": "Assets/Scripts/Stage/Result/RewardsItem/Rune/RewardItem_Rune_CriticalDamage_Lv1.asset",
+      "field": "localizedDescription",
+      "category": "derived-from-localized-rune",
+      "reason": "RewardItemData.GetDisplayName/GetDescription return localized RuneData before reading these optional legacy fields.",
+      "evidence": [
+        "Assets/Scripts/Stage/Result/RewardItemData.cs:176",
+        "Assets/Scripts/Stage/Result/RewardItemData.cs:186"
+      ]
+    }
+  ],
+  "resolvedVisibleOmissions": [
+    "Boss_SD name and description: Monster/monster.shield_egg.name and .description; native installer, actual popup captures and locale/reopen PlayMode test."
+  ]
+}

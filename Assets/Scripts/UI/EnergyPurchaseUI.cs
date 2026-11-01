@@ -185,8 +185,9 @@ public sealed class EnergyPurchaseUI : MonoBehaviour
     {
         if (numericPriceFont == null && priceText != null)
         {
-            numericPriceFont = priceText.font;
-            numericPriceMaterial = priceText.fontSharedMaterial;
+            var authoredStyle = priceText.GetComponent<UiTextStyle>();
+            numericPriceFont = authoredStyle != null ? authoredStyle.AuthoredFont : priceText.font;
+            numericPriceMaterial = authoredStyle != null ? authoredStyle.AuthoredMaterial : priceText.fontSharedMaterial;
         }
         string dayKey = DailyDealsCalendar.GetDayKey(currency != null ? currency.ResourceUtcNow : DateTimeOffset.UtcNow);
         int remaining = currency != null ? currency.GetEnergyPurchasesRemaining(dayKey, dailyPurchaseLimit) : dailyPurchaseLimit;

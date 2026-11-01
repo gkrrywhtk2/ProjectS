@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.Localization.Settings;
 using UnityEngine.SceneManagement;
 
 /// <summary>
@@ -90,6 +91,13 @@ public sealed class BackendServiceControlOverlay : MonoBehaviour
         };
         titleStyle.normal.textColor = Color.white;
         GUIStyle bodyStyle = new(titleStyle) { fontSize = 20, fontStyle = FontStyle.Normal };
+        string code = LocalizationSettings.SelectedLocale?.Identifier.Code;
+        if (UiTypographyTheme.Current != null)
+        {
+            titleStyle.font = UiTypographyTheme.Current.GetUnityFont(code, GUI.skin.font, UiTextRole.Title);
+            bodyStyle.font = UiTypographyTheme.Current.GetUnityFont(code, GUI.skin.font);
+            titleStyle.fontStyle = FontStyle.Normal;
+        }
 
         GUI.Label(new Rect(panel.x + 24f, panel.y + 35f, panel.width - 48f, 55f), Title(), titleStyle);
         GUI.Label(new Rect(panel.x + 24f, panel.y + 105f, panel.width - 48f, 80f), Message(), bodyStyle);
@@ -97,10 +105,13 @@ public sealed class BackendServiceControlOverlay : MonoBehaviour
         string storeUrl = BackendSession.ServiceControl?.storeUrl;
         bool canOpenStore = BackendSession.State == BackendSessionState.UpdateRequired
             && !string.IsNullOrWhiteSpace(storeUrl);
-        string buttonLabel = canOpenStore ? "업데이트 페이지 열기" : "다시 연결";
+        string buttonLabel = SystemUiCopy.Get(canOpenStore ? "system.action.update" : "system.action.reconnect");
+        var buttonStyle = new GUIStyle(GUI.skin.button);
+        if (UiTypographyTheme.Current != null)
+        { buttonStyle.font = UiTypographyTheme.Current.GetUnityFont(code, GUI.skin.font, UiTextRole.Action); buttonStyle.fontStyle = FontStyle.Normal; }
         if (GUI.Button(
             new Rect(panel.x + (panel.width - 220f) * 0.5f, panel.y + 220f, 220f, 54f),
-            buttonLabel))
+            buttonLabel, buttonStyle))
         {
             if (canOpenStore)
             {
@@ -124,22 +135,16 @@ public sealed class BackendServiceControlOverlay : MonoBehaviour
 
     static string Title()
     {
-        return BackendSession.State switch
-        {
-            BackendSessionState.UpdateRequired => "업데이트가 필요합니다",
-            BackendSessionState.Maintenance => "서버 점검 중입니다",
-            BackendSessionState.ReadOnly => "현재 읽기 전용 상태입니다",
-            _ => "서버 상태를 확인할 수 없습니다"
-        };
+        return BackendStartupGate.ServiceBlockedTitle();
     }
 
     static string Message()
     {
-        string configuredMessage = BackendSession.ServiceControl?.message?.ko;
+        string configuredMessage = BackendStartupGate.ConfiguredServiceMessage();
         if (!string.IsNullOrWhiteSpace(configuredMessage))
         {
             return configuredMessage;
         }
-        return "안전을 위해 현재 작업을 중단했습니다. 잠시 후 다시 시도해주세요.";
+        return SystemUiCopy.Get("system.service.paused");
     }
 }

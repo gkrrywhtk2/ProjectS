@@ -1,0 +1,57 @@
+[
+  {
+    "asset": "Assets/Scenes/Main.unity",
+    "styleId": "7058096218081413498",
+    "path": "UIRoot/Canvas/Hero_HomeAndRune/RunePage/Bottom/Topbar/Button_Fusion/Text_Fusion",
+    "reason": "Contain real English/Japanese label ink inside the 152.33×85 fusion button; keep Korean unchanged. English wraps at the word boundary, Japanese retains one line and its 40.5 Canvas-unit size.",
+    "en": {
+      "size": [
+        140,
+        75
+      ],
+      "multiline": true,
+      "maximumLines": 2
+    },
+    "ja": {
+      "size": [
+        140,
+        75
+      ],
+      "pointSize": 27
+    },
+    "positionOffset": [
+      -0.6999817,
+      -2.7000108
+    ]
+  },
+  {
+    "asset": "Assets/AssetDownloads/VerticalUI/GUI-VerticalCasual/Prefabs/Prefabs_DemoScene_Panels/Inventory_Fuse_Rune.prefab",
+    "styleId": "result-layout",
+    "title": [
+      900,
+      110
+    ],
+    "rankBadge": [
+      110,
+      50
+    ],
+    "rankText": [
+      102,
+      50
+    ],
+    "nameColumn": [
+      0,
+      0.6
+    ],
+    "valueColumn": [
+      0.6,
+      1
+    ],
+    "nameHeight": 125,
+    "alignment": [
+      "MidlineLeft",
+      "MidlineRight"
+    ],
+    "reason": "All authored rune/grade data verified in three languages. Shared correction also fixes the previously unverified Korean result title and long-grade layout. Main rank-width override follows the source prefab."
+  }
+]

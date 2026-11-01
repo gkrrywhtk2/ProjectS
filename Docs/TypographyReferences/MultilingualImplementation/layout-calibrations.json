@@ -1,0 +1,521 @@
+[
+  {
+    "reason": "multilingual-stat-value-column",
+    "asset": "Assets/Scripts/Skill/SkillPage/SkillInfo/SkillStat.prefab",
+    "styleId": "7009994955824570955",
+    "path": "/SkillStat/Text (PlusValue)",
+    "locales": {
+      "ja": {
+        "overrideColumn": "1",
+        "column": "{x: 0.48, y: 1}"
+      },
+      "en": {
+        "overrideColumn": "1",
+        "column": "{x: 0.48, y: 1}"
+      }
+    }
+  },
+  {
+    "reason": "multilingual-stat-value-column",
+    "asset": "Assets/Scripts/Skill/SkillPage/SkillInfo/SkillStat.prefab",
+    "styleId": "7056320337693195527",
+    "path": "/SkillStat/Text (Value)",
+    "locales": {
+      "ja": {
+        "overrideColumn": "1",
+        "column": "{x: 0.48, y: 1}"
+      },
+      "en": {
+        "overrideColumn": "1",
+        "column": "{x: 0.48, y: 1}"
+      }
+    }
+  },
+  {
+    "reason": "hero-xp-large-fraction",
+    "asset": "Assets/Scripts/Hero/CardUI/List_Blue(Clone).prefab",
+    "styleId": "7071402253644633773",
+    "path": "/List_Blue(Clone)/Slider_Yellow/Bg/Text",
+    "locales": {
+      "en": {
+        "size": "{x: 174, y: 0}"
+      },
+      "ja": {
+        "size": "{x: 174, y: 0}"
+      }
+    }
+  },
+  {
+    "reason": "hero-xp-large-fraction",
+    "asset": "Assets/Scripts/Hero/CardUI/List_Blue.prefab",
+    "styleId": "7033355793772711437",
+    "path": "/List_Blue/Slider_Yellow/Bg/Text",
+    "locales": {
+      "en": {
+        "size": "{x: 174, y: 0}"
+      },
+      "ja": {
+        "size": "{x: 174, y: 0}"
+      }
+    }
+  },
+  {
+    "reason": "reward-page-title",
+    "asset": "Assets/AssetDownloads/VerticalUI/GUI-VerticalCasual/Prefabs/Prefabs_DemoScene_Panels/Reward_Open.prefab",
+    "styleId": "7049663266276556586",
+    "path": "/Reward_Open/Text_Title",
+    "locales": {
+      "en": {
+        "size": "{x: 900, y: 0}"
+      },
+      "ja": {
+        "size": "{x: 900, y: 0}"
+      }
+    }
+  },
+  {
+    "reason": "english-hud-stage",
+    "asset": "Assets/Scenes/Main.unity",
+    "styleId": "7020754874731586787",
+    "path": "/UIRoot/Canvas/InGameCanvas/TOP_Slider/Text_StageName",
+    "locales": {
+      "en": {
+        "pointSize": "40",
+        "overrideColumn": "1",
+        "column": "{x: 0.28, y: 0.8}"
+      }
+    }
+  },
+  {
+    "reason": "long-skill-title",
+    "asset": "Assets/Scenes/Main.unity",
+    "styleId": "7017076166502688361",
+    "path": "/UIRoot/Canvas/AbilityPage/SkillInfoUI/Popup_EquipmentItemInfo02_Blue/Popup03_Basic_Divided_Gradient_Blue/ContentRoot/Top/Text_Title",
+    "locales": {
+      "en": {
+        "pointSize": "44",
+        "size": "{x: 700, y: 92}"
+      }
+    }
+  },
+  {
+    "reason": "long-skill-title",
+    "asset": "Assets/Scripts/Skill/SkillPage/SkillInfoUI.prefab",
+    "styleId": "7004041830682406674",
+    "path": "/SkillInfoUI/Popup_EquipmentItemInfo02_Blue/Popup03_Basic_Divided_Gradient_Blue/ContentRoot/Top/Text_Title",
+    "locales": {
+      "en": {
+        "pointSize": "44",
+        "size": "{x: 700, y: 92}"
+      }
+    }
+  },
+  {
+    "reason": "fusion-cost-value",
+    "asset": "Assets/Scenes/Main.unity",
+    "styleId": "7006734189007258053",
+    "path": "/UIRoot/Canvas/Inventory_Fusion/Mid/Button_Fusion/Group_Cost/Text_Cost",
+    "locales": {
+      "ja": {
+        "minimumWidth": "82"
+      }
+    }
+  },
+  {
+    "reason": "dense-stat-label",
+    "asset": "Assets/Scripts/Skill/SkillPage/SkillInfo/SkillStat.prefab",
+    "styleId": "7014532288866426150",
+    "path": "/SkillStat/Text (Title)",
+    "locales": {
+      "en": {
+        "pointSize": "28",
+        "overrideColumn": "1",
+        "column": "{x: 0, y: 0.48}"
+      },
+      "ja": {
+        "pointSize": "26",
+        "overrideColumn": "1",
+        "column": "{x: 0, y: 0.48}"
+      }
+    }
+  },
+  {
+    "reason": "small-lobby-actions",
+    "asset": "Assets/Scenes/Main.unity",
+    "styleId": "7052492113670050586",
+    "path": "/UIRoot/Canvas/Home_Basic/Group_LeftMenu/Button_DailyBonus/Text_News",
+    "locales": {
+      "en": {
+        "pointSize": "21",
+        "size": "{x: 117, y: 0}"
+      },
+      "ja": {
+        "pointSize": "18",
+        "size": "{x: 117, y: 0}"
+      }
+    }
+  },
+  {
+    "reason": "small-lobby-actions",
+    "asset": "Assets/Scenes/Main.unity",
+    "styleId": "7015508881639219353",
+    "path": "/UIRoot/Canvas/Home_Basic/Group_LeftMenu/Button_DailyQuest/Text_News",
+    "locales": {
+      "en": {
+        "pointSize": "21",
+        "size": "{x: 117, y: 0}"
+      },
+      "ja": {
+        "pointSize": "18",
+        "size": "{x: 117, y: 0}"
+      }
+    }
+  },
+  {
+    "reason": "notification-badges",
+    "asset": "Assets/AssetDownloads/VerticalUI/GUI-VerticalCasual/Prefabs/Prefabs_DemoScene_Panels/Hero_Home.prefab",
+    "styleId": "7009508869829338297",
+    "path": "/Hero_Home/BottomMenu/Heroes/Alert_Num/Text",
+    "locales": {
+      "en": {
+        "pointSize": "26"
+      },
+      "ja": {
+        "pointSize": "26"
+      }
+    }
+  },
+  {
+    "reason": "notification-badges",
+    "asset": "Assets/AssetDownloads/VerticalUI/GUI-VerticalCasual/Prefabs/Prefabs_DemoScene_Panels/Hero_Home.prefab",
+    "styleId": "7014082341225037526",
+    "path": "/Hero_Home/BottomMenu/Inventory/Alert_Num/Text",
+    "locales": {
+      "en": {
+        "pointSize": "26"
+      },
+      "ja": {
+        "pointSize": "26"
+      }
+    }
+  },
+  {
+    "reason": "notification-badges",
+    "asset": "Assets/Scenes/Main.unity",
+    "styleId": "7058904260828121247",
+    "path": "/UIRoot/Canvas/BottomMenu/Heroes/Alert_Num/Text",
+    "locales": {
+      "en": {
+        "pointSize": "26"
+      },
+      "ja": {
+        "pointSize": "26"
+      }
+    }
+  },
+  {
+    "reason": "notification-badges",
+    "asset": "Assets/Scenes/Main.unity",
+    "styleId": "7036119394617762194",
+    "path": "/UIRoot/Canvas/BottomMenu/Inventory/Alert_Num/Text",
+    "locales": {
+      "en": {
+        "pointSize": "26"
+      },
+      "ja": {
+        "pointSize": "26"
+      }
+    }
+  },
+  {
+    "reason": "notification-badges",
+    "asset": "Assets/Scenes/Main.unity",
+    "styleId": "7039261116248156119",
+    "path": "/UIRoot/Canvas/Hero_HomeAndRune/BottomMenu/Heroes/Alert_Num/Text",
+    "locales": {
+      "en": {
+        "pointSize": "26"
+      },
+      "ja": {
+        "pointSize": "26"
+      }
+    }
+  },
+  {
+    "reason": "notification-badges",
+    "asset": "Assets/Scenes/Main.unity",
+    "styleId": "7014621766405056853",
+    "path": "/UIRoot/Canvas/Hero_HomeAndRune/BottomMenu/Inventory/Alert_Num/Text",
+    "locales": {
+      "en": {
+        "pointSize": "26"
+      },
+      "ja": {
+        "pointSize": "26"
+      }
+    }
+  },
+  {
+    "reason": "notification-badges",
+    "asset": "Assets/Scenes/Main.unity",
+    "styleId": "7034507499041601936",
+    "path": "/UIRoot/Canvas/Home_Basic/Group_LeftMenu/Button_DailyBonus/Alert_Num/Text",
+    "locales": {
+      "en": {
+        "pointSize": "26"
+      },
+      "ja": {
+        "pointSize": "26"
+      }
+    }
+  },
+  {
+    "reason": "notification-badges",
+    "asset": "Assets/Scenes/Main.unity",
+    "styleId": "7016318624718664244",
+    "path": "/UIRoot/Canvas/Home_Basic/Group_LeftMenu/Button_DailyQuest/Alert_Num/Text",
+    "locales": {
+      "en": {
+        "pointSize": "26"
+      },
+      "ja": {
+        "pointSize": "26"
+      }
+    }
+  },
+  {
+    "reason": "notification-badges",
+    "asset": "Assets/Scenes/Main.unity",
+    "styleId": "7014575821990294890",
+    "path": "/UIRoot/Canvas/Home_Basic/Group_RightMenu/Button_Notice/Alert_Num/Text",
+    "locales": {
+      "en": {
+        "pointSize": "26"
+      },
+      "ja": {
+        "pointSize": "26"
+      }
+    }
+  },
+  {
+    "reason": "notification-badges",
+    "asset": "Assets/Scenes/Main.unity",
+    "styleId": "7009800977340249973",
+    "path": "/UIRoot/Canvas/Home_Basic/Group_RightMenu/Button_Postbox/Alert_Num/Text",
+    "locales": {
+      "en": {
+        "pointSize": "26"
+      },
+      "ja": {
+        "pointSize": "26"
+      }
+    }
+  },
+  {
+    "reason": "damage-summary-header",
+    "asset": "Assets/AssetDownloads/CasualUI0/GUI Pro-SuperCasual/Prefabs/Prefabs_Component_Labels/Title_LIne02_Divider.prefab",
+    "styleId": "7059452171926121243",
+    "path": "/Title_LIne02_Divider/Text_Title",
+    "locales": {
+      "en": {
+        "size": "{x: 480, y: 0}"
+      },
+      "ja": {
+        "size": "{x: 480, y: 0}"
+      }
+    }
+  },
+  {
+    "reason": "shop-product-names",
+    "asset": "Assets/Scenes/Main.unity",
+    "styleId": "7015512410598002113",
+    "path": "/UIRoot/Canvas/Shop/Scroll View/Viewport/Content/DailyDeals (1)/Group_CardFrame03 (1)/CardFrame03_Sky (3)/Text_Name",
+    "locales": {
+      "en": {
+        "size": "{x: 300, y: 0}"
+      }
+    }
+  },
+  {
+    "reason": "shop-product-names",
+    "asset": "Assets/Scenes/Main.unity",
+    "styleId": "7006019903140687088",
+    "path": "/UIRoot/Canvas/Shop/Scroll View/Viewport/Content/DailyDeals (1)/Group_CardFrame03/CardFrame03_Green/Text_Name",
+    "locales": {
+      "en": {
+        "size": "{x: 300, y: 0}"
+      }
+    }
+  },
+  {
+    "reason": "shop-product-names",
+    "asset": "Assets/Scenes/Main.unity",
+    "styleId": "7029094399869186168",
+    "path": "/UIRoot/Canvas/Shop/Scroll View/Viewport/Content/DailyDeals (1)/Group_CardFrame03/CardFrame03_Sky (1)/Text_Name",
+    "locales": {
+      "en": {
+        "size": "{x: 300, y: 0}"
+      }
+    }
+  },
+  {
+    "reason": "shop-product-names",
+    "asset": "Assets/Scenes/Main.unity",
+    "styleId": "7067947985148093042",
+    "path": "/UIRoot/Canvas/Shop/Scroll View/Viewport/Content/DailyDeals (1)/Group_CardFrame03/CardFrame03_Sky/Text_Name",
+    "locales": {
+      "en": {
+        "size": "{x: 300, y: 0}"
+      }
+    }
+  },
+  {
+    "reason": "shop-product-names",
+    "asset": "Assets/Scenes/Main.unity",
+    "styleId": "7016709525713197047",
+    "path": "/UIRoot/Canvas/Shop/Scroll View/Viewport/Content/GemPack/Group_CardFrame03 (1)/CardFrame03_Purple (2)/Text_Name",
+    "locales": {
+      "en": {
+        "size": "{x: 300, y: 0}"
+      }
+    }
+  },
+  {
+    "reason": "shop-product-names",
+    "asset": "Assets/Scenes/Main.unity",
+    "styleId": "7055650004938131918",
+    "path": "/UIRoot/Canvas/Shop/Scroll View/Viewport/Content/GemPack/Group_CardFrame03 (1)/CardFrame03_Purple (3)/Text_Name",
+    "locales": {
+      "en": {
+        "size": "{x: 300, y: 0}"
+      }
+    }
+  },
+  {
+    "reason": "shop-product-names",
+    "asset": "Assets/Scenes/Main.unity",
+    "styleId": "7012112053367181540",
+    "path": "/UIRoot/Canvas/Shop/Scroll View/Viewport/Content/GemPack/Group_CardFrame03 (1)/CardFrame03_Purple (4)/Text_Name",
+    "locales": {
+      "en": {
+        "size": "{x: 300, y: 0}"
+      }
+    }
+  },
+  {
+    "reason": "shop-product-names",
+    "asset": "Assets/Scenes/Main.unity",
+    "styleId": "7046769967725174520",
+    "path": "/UIRoot/Canvas/Shop/Scroll View/Viewport/Content/GemPack/Group_CardFrame03/CardFrame03_Green/Text_Name",
+    "locales": {
+      "en": {
+        "size": "{x: 300, y: 0}"
+      }
+    }
+  },
+  {
+    "reason": "shop-product-names",
+    "asset": "Assets/Scenes/Main.unity",
+    "styleId": "7045539998213240922",
+    "path": "/UIRoot/Canvas/Shop/Scroll View/Viewport/Content/GemPack/Group_CardFrame03/CardFrame03_Purple (1)/Text_Name",
+    "locales": {
+      "en": {
+        "size": "{x: 300, y: 0}"
+      }
+    }
+  },
+  {
+    "reason": "shop-product-names",
+    "asset": "Assets/Scenes/Main.unity",
+    "styleId": "7056638067268317475",
+    "path": "/UIRoot/Canvas/Shop/Scroll View/Viewport/Content/GemPack/Group_CardFrame03/CardFrame03_Purple/Text_Name",
+    "locales": {
+      "en": {
+        "size": "{x: 300, y: 0}"
+      }
+    }
+  },
+  {
+    "reason": "shop-product-names",
+    "asset": "Assets/Scenes/Main.unity",
+    "styleId": "7049860494327519143",
+    "path": "/UIRoot/Canvas/Shop/Scroll View/Viewport/Content/GoldPack/Group_CardFrame03/CardFrame03_Yellow (1)/Text_Name",
+    "locales": {
+      "en": {
+        "size": "{x: 300, y: 0}"
+      }
+    }
+  },
+  {
+    "reason": "shop-product-names",
+    "asset": "Assets/Scenes/Main.unity",
+    "styleId": "7007619785577460905",
+    "path": "/UIRoot/Canvas/Shop/Scroll View/Viewport/Content/GoldPack/Group_CardFrame03/CardFrame03_Yellow (2)/Text_Name",
+    "locales": {
+      "en": {
+        "size": "{x: 300, y: 0}"
+      }
+    }
+  },
+  {
+    "reason": "shop-product-names",
+    "asset": "Assets/Scenes/Main.unity",
+    "styleId": "7040099399411187068",
+    "path": "/UIRoot/Canvas/Shop/Scroll View/Viewport/Content/GoldPack/Group_CardFrame03/CardFrame03_Yellow/Text_Name",
+    "locales": {
+      "en": {
+        "size": "{x: 300, y: 0}"
+      }
+    }
+  },
+  {
+    "reason": "dungeon-description",
+    "asset": "Assets/Scenes/Main.unity",
+    "styleId": "7028418848423835175",
+    "path": "/UIRoot/Canvas/ContentsPage/Bottom/Scroll View_Skill/Viewport/Content/ContentList_Gold (1)/Content/Text (TMP) (2)",
+    "locales": {
+      "en": {
+        "size": "{x: 560, y: 160}"
+      }
+    }
+  },
+  {
+    "reason": "dungeon-description",
+    "asset": "Assets/Scenes/Main.unity",
+    "styleId": "7036912364984366353",
+    "path": "/UIRoot/Canvas/ContentsPage/Bottom/Scroll View_Skill/Viewport/Content/ContentList_Gold/Content/Text (TMP) (2)",
+    "locales": {
+      "en": {
+        "size": "{x: 560, y: 160}"
+      }
+    }
+  },
+  {
+    "reason": "mail-delete-action",
+    "asset": "Assets/Scenes/Main.unity",
+    "styleId": "7001466690668497658",
+    "path": "/UIRoot/Canvas/Popup_Mailbox_List/Popup07_Topbar_Divided_Scroll/Button_Delete/Text (TMP)",
+    "locales": {
+      "ja": {
+        "multiline": "1",
+        "maximumLines": "2"
+      }
+    }
+  },
+  {
+    "reason": "rune-lock-badges",
+    "asset": "Assets/Scripts/Rune/RuneSlot_HeroDetail.prefab",
+    "styleId": "7042822036219286411",
+    "path": "/RuneSlot_HeroDetail/Lock/Text (TMP)",
+    "locales": {
+      "en": {
+        "pointSize": "30",
+        "size": "{x: 94, y: 0}"
+      },
+      "ja": {
+        "pointSize": "30",
+        "size": "{x: 94, y: 0}"
+      }
+    }
+  }
+]

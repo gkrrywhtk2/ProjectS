@@ -1,0 +1,290 @@
+[
+  {
+    "frame": "AbilityPage-ko.png",
+    "changedPixels": 0,
+    "pixels": 2962440,
+    "differentBounds": null
+  },
+  {
+    "frame": "BossRanking-ko.png",
+    "changedPixels": 0,
+    "pixels": 2962440,
+    "differentBounds": null
+  },
+  {
+    "frame": "BossStageEntry-ko.png",
+    "changedPixels": 0,
+    "pixels": 2962440,
+    "differentBounds": null
+  },
+  {
+    "frame": "Character_Skill-ko.png",
+    "changedPixels": 0,
+    "pixels": 2962440,
+    "differentBounds": null
+  },
+  {
+    "frame": "ContentsPage-ko.png",
+    "changedPixels": 0,
+    "pixels": 2962440,
+    "differentBounds": null
+  },
+  {
+    "frame": "Daily_Bonus_7Day-ko.png",
+    "changedPixels": 16887,
+    "pixels": 2962440,
+    "differentBounds": [
+      231,
+      705,
+      944,
+      1637
+    ],
+    "classification": "Actual DailyBonus data/localization owner now binds 1일차…7일차 instead of static DAY 1…7 placeholders."
+  },
+  {
+    "frame": "DataResetCompleteUI-ko.png",
+    "changedPixels": 0,
+    "pixels": 2962440,
+    "differentBounds": null
+  },
+  {
+    "frame": "DataResetConfirmUI-ko.png",
+    "changedPixels": 0,
+    "pixels": 2962440,
+    "differentBounds": null
+  },
+  {
+    "frame": "Equipment-ko.png",
+    "changedPixels": 0,
+    "pixels": 2962440,
+    "differentBounds": null
+  },
+  {
+    "frame": "GlobalStat_PopUp-ko.png",
+    "changedPixels": 0,
+    "pixels": 2962440,
+    "differentBounds": null
+  },
+  {
+    "frame": "Hero_Detail-ko.png",
+    "changedPixels": 0,
+    "pixels": 2962440,
+    "differentBounds": null
+  },
+  {
+    "frame": "Hero_HomeAndRune-ko.png",
+    "changedPixels": 0,
+    "pixels": 2962440,
+    "differentBounds": null
+  },
+  {
+    "frame": "Home_Basic-ko.png",
+    "changedPixels": 124690,
+    "pixels": 2962440,
+    "differentBounds": [
+      0,
+      39,
+      1170,
+      2483
+    ],
+    "classification": "Preview root now resolves the explicit viewport instead of an unresolved stretch root; raster/gradient sampling differs. All eight text contents, fonts, sizes, minimums, alignment and rect dimensions are unchanged."
+  },
+  {
+    "frame": "Inventory_Fusion-ko.png",
+    "changedPixels": 34552,
+    "pixels": 2962440,
+    "differentBounds": [
+      517,
+      161,
+      1018,
+      367
+    ],
+    "classification": "Actual RuneFusion_Popup.RefreshIngredients binds the localized rune/effect and +5/+10 instead of ATK/Crichace/123123 placeholder data."
+  },
+  {
+    "frame": "Mission_List-ko.png",
+    "changedPixels": 0,
+    "pixels": 2962440,
+    "differentBounds": null
+  },
+  {
+    "frame": "PauseSafeArea-ko.png",
+    "changedPixels": 0,
+    "pixels": 2962440,
+    "differentBounds": null
+  },
+  {
+    "frame": "Play_Result-ko.png",
+    "changedPixels": 0,
+    "pixels": 2962440,
+    "differentBounds": null
+  },
+  {
+    "frame": "Popup_EnergyPurchase-ko.png",
+    "changedPixels": 0,
+    "pixels": 2962440,
+    "differentBounds": null
+  },
+  {
+    "frame": "Popup_Mailbox_List-ko.png",
+    "changedPixels": 0,
+    "pixels": 2962440,
+    "differentBounds": null
+  },
+  {
+    "frame": "Popup_ShopBoxDropInfo-ko.png",
+    "changedPixels": 428516,
+    "pixels": 2962440,
+    "differentBounds": [
+      150,
+      1094,
+      1020,
+      1638
+    ],
+    "classification": "Actual shop drop-info owner fills the table instead of an empty placeholder panel."
+  },
+  {
+    "frame": "Popup_Toast-ko.png",
+    "changedPixels": 0,
+    "pixels": 2962440,
+    "differentBounds": null
+  },
+  {
+    "frame": "Reward_Chest_Special-ko.png",
+    "changedPixels": 0,
+    "pixels": 2962440,
+    "differentBounds": null
+  },
+  {
+    "frame": "Reward_NormalBox-ko.png",
+    "changedPixels": 0,
+    "pixels": 2962440,
+    "differentBounds": null
+  },
+  {
+    "frame": "Reward_Open-ko.png",
+    "changedPixels": 0,
+    "pixels": 2962440,
+    "differentBounds": null
+  },
+  {
+    "frame": "SellUI-ko.png",
+    "changedPixels": 0,
+    "pixels": 2962440,
+    "differentBounds": null
+  },
+  {
+    "frame": "Settings-ko.png",
+    "changedPixels": 8631,
+    "pixels": 2962440,
+    "differentBounds": [
+      650,
+      1092,
+      918,
+      1164
+    ],
+    "classification": "Actual selected-language owner now binds 한국어 and its flag instead of static/unbound display."
+  },
+  {
+    "frame": "Shop-ko.png",
+    "changedPixels": 0,
+    "pixels": 2962440,
+    "differentBounds": null
+  },
+  {
+    "frame": "SkillInfoUI-ko.png",
+    "changedPixels": 0,
+    "pixels": 2962440,
+    "differentBounds": null
+  },
+  {
+    "frame": "Stages-ko.png",
+    "changedPixels": 0,
+    "pixels": 2962440,
+    "differentBounds": null
+  },
+  {
+    "frame": "TOP_Slider-ko.png",
+    "changedPixels": 0,
+    "pixels": 2962440,
+    "differentBounds": null
+  },
+  {
+    "frame": "World_Dungeon_List-ko.png",
+    "changedPixels": 0,
+    "pixels": 2962440,
+    "differentBounds": null
+  },
+  {
+    "frame": "combat-hud-ko.png",
+    "changedPixels": 0,
+    "pixels": 240000,
+    "differentBounds": null
+  },
+  {
+    "frame": "combat-world-ko.png",
+    "changedPixels": 0,
+    "pixels": 320000,
+    "differentBounds": null
+  },
+  {
+    "frame": "confirm-ko.png",
+    "changedPixels": 942473,
+    "pixels": 1755000,
+    "differentBounds": [
+      0,
+      0,
+      1170,
+      1500
+    ],
+    "classification": "Same text/font/layout; dimmed preview backdrop differs (maximum channel delta 16). Not a same-background pixel regression fixture."
+  },
+  {
+    "frame": "hero-card-stress-ko.png",
+    "changedPixels": 0,
+    "pixels": 819000,
+    "differentBounds": null
+  },
+  {
+    "frame": "mail-row-stress-ko.png",
+    "changedPixels": 0,
+    "pixels": 702000,
+    "differentBounds": null
+  },
+  {
+    "frame": "profile-ko.png",
+    "changedPixels": 1077631,
+    "pixels": 2962440,
+    "differentBounds": [
+      0,
+      0,
+      1170,
+      2532
+    ],
+    "classification": "Same text/font/layout; actual owner binds the panel/dim state and simulated Safe Area path. Dimmed preview backdrop differs (maximum channel delta 16)."
+  },
+  {
+    "frame": "reward-stress-ko.png",
+    "changedPixels": 0,
+    "pixels": 250000,
+    "differentBounds": null
+  },
+  {
+    "frame": "rune-detail-ko.png",
+    "changedPixels": 0,
+    "pixels": 1872000,
+    "differentBounds": null
+  },
+  {
+    "frame": "skill-choice-ko.png",
+    "changedPixels": 0,
+    "pixels": 1053000,
+    "differentBounds": null
+  },
+  {
+    "frame": "skill-stat-stress-ko.png",
+    "changedPixels": 0,
+    "pixels": 468000,
+    "differentBounds": null
+  }
+]

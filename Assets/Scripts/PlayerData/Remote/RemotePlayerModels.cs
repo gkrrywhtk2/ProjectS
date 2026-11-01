@@ -37,6 +37,7 @@ public sealed class RemoteServiceControlMessage
 {
     public string ko;
     public string en;
+    public string ja;
 }
 
 [Serializable]

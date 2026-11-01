@@ -1,12 +1,19 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
 
 public class MonsterPopupUI : MonoBehaviour
 {
    public TMP_Text monsterName;
    public Image monsterIcon;
    public TMP_Text monsterDesc;
+
+   MonsterData currentMonster;
+   void OnEnable() => LocalizationSettings.SelectedLocaleChanged += HandleLocaleChanged;
+   void OnDisable() => LocalizationSettings.SelectedLocaleChanged -= HandleLocaleChanged;
+   void HandleLocaleChanged(Locale _) => Refresh(currentMonster);
 
    public void Open(MonsterData monsterData)
     {
@@ -16,6 +23,7 @@ public class MonsterPopupUI : MonoBehaviour
 
     public void Refresh(MonsterData monsterData)
     {
+        currentMonster = monsterData;
         if (monsterName != null)
         {
             monsterName.text = monsterData != null ? monsterData.MonsterName : string.Empty;

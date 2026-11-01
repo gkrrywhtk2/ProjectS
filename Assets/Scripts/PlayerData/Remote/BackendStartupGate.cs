@@ -43,7 +43,7 @@ public sealed class BackendStartupGate : MonoBehaviour
     {
         if (isConnecting || isLoadingGameplayScene) return;
         loadingView?.BeginAttempt(this, gameplaySceneName);
-        loadingView?.SetProgress(5f, "게임 서버에 연결하고 있습니다");
+        loadingView?.SetProgressKey(5f, "system.loading.server");
         if (settings == null)
         {
             if (MustFailClosedWithoutSettings())
@@ -106,9 +106,9 @@ public sealed class BackendStartupGate : MonoBehaviour
             Debug.Log(result.ToLogMessage(), this);
             string languageCode = result.EconomySnapshot?.profileState?.profile?.languageCode
                 ?? result.Bootstrap?.state?.profile?.languageCode;
-            loadingView?.SetProgress(55f, "게임 정보를 확인하고 있습니다");
+            loadingView?.SetProgressKey(55f, "system.loading.info");
             await PreloadBossRankingAsync();
-            loadingView?.SetProgress(65f, "화면을 준비하고 있습니다");
+            loadingView?.SetProgressKey(65f, "system.loading.screen");
             await LoadGameplaySceneAsync(languageCode);
         }
         catch (OperationCanceledException) when (cancellationTokenSource.IsCancellationRequested)
@@ -195,7 +195,7 @@ public sealed class BackendStartupGate : MonoBehaviour
         {
             if (loadingView == null)
                 throw new InvalidOperationException("The startup loading view is required to cover Main's initialization.");
-            loadingView?.SetProgress(65f, "화면을 준비하고 있습니다");
+            loadingView?.SetProgressKey(65f, "system.loading.screen");
             // A pending scene blocks other Addressables operations. Warm up before
             // the first preload; a changed locale on retry is applied by the view
             // after activation, while its opaque overlay still covers Main.
@@ -203,7 +203,7 @@ public sealed class BackendStartupGate : MonoBehaviour
                 await LocalizationWarmup.PrepareAsync(languageCode, cancellationTokenSource.Token);
             cancellationTokenSource.Token.ThrowIfCancellationRequested();
             loadingView.SetGameplayLanguage(languageCode ?? LocalizationSettings.SelectedLocale?.Identifier.Code);
-            loadingView?.SetProgress(75f, "게임을 불러오고 있습니다");
+            loadingView?.SetProgressKey(75f, "system.loading.scene");
 
             if (gameplayLoadOperation == null)
             {
@@ -280,9 +280,9 @@ public sealed class BackendStartupGate : MonoBehaviour
         GUIStyle bodyStyle = CreateLabelStyle(21, FontStyle.Normal, new Color(0.83f, 0.88f, 0.95f));
         bool snapshotRecoveryFailed = IsSnapshotRecoveryFailure(lastFailure);
         string title = serviceBlocked ? ServiceBlockedTitle()
-            : snapshotRecoveryFailed ? "저장 데이터 확인이 필요합니다"
-            : BackendSession.State == BackendSessionState.Ready ? "게임을 준비하는 중입니다"
-            : "게임 서버에 연결하는 중입니다";
+            : snapshotRecoveryFailed ? SystemUiCopy.Get("system.title.recovery")
+            : BackendSession.State == BackendSessionState.Ready ? SystemUiCopy.Get("system.title.preparing")
+            : SystemUiCopy.Get("system.title.connecting");
         GUI.Label(
             new Rect(panelRect.x + 24f, panelRect.y + 42f, panelRect.width - 48f, 50f),
             title,
@@ -292,7 +292,7 @@ public sealed class BackendStartupGate : MonoBehaviour
         {
             GUI.Label(
                 new Rect(panelRect.x + 24f, panelRect.y + 118f, panelRect.width - 48f, 42f),
-                "잠시만 기다려주세요.",
+                SystemUiCopy.Get("system.please_wait"),
                 bodyStyle);
             return;
         }
@@ -300,8 +300,8 @@ public sealed class BackendStartupGate : MonoBehaviour
         string failureMessage = serviceBlocked
             ? ServiceBlockedMessage()
             : snapshotRecoveryFailed
-                ? "저장 데이터 동기화에 실패했습니다.\n앱을 삭제하지 말고 고객 지원에 문의해주세요."
-            : "서버에 연결할 수 없습니다.\n인터넷 연결을 확인한 뒤 다시 시도해주세요.";
+                ? SystemUiCopy.Get("system.error.recovery")
+            : SystemUiCopy.Get("system.error.connection");
         GUI.Label(
             new Rect(panelRect.x + 24f, panelRect.y + 118f, panelRect.width - 48f, 70f),
             failureMessage,
@@ -310,20 +310,21 @@ public sealed class BackendStartupGate : MonoBehaviour
         GUIStyle buttonStyle = new(GUI.skin.button)
         {
             alignment = TextAnchor.MiddleCenter,
-            font = messageFont != null ? messageFont : GUI.skin.font,
+            font = UiTypographyTheme.Current != null
+                ? UiTypographyTheme.Current.GetUnityFont(LocalizationSettings.SelectedLocale?.Identifier.Code, messageFont != null ? messageFont : GUI.skin.font, UiTextRole.Action)
+                : messageFont != null ? messageFont : GUI.skin.font,
             fontSize = 22,
-            fontStyle = FontStyle.Bold
+            fontStyle = UiTypographyTheme.Current != null ? FontStyle.Normal : FontStyle.Bold
         };
-        string actionLabel = BackendSession.State == BackendSessionState.UpdateRequired
-            && !string.IsNullOrWhiteSpace(BackendSession.ServiceControl?.storeUrl)
-            ? "업데이트 페이지 열기"
-            : "다시 시도";
+        bool canOpenStore = BackendSession.State == BackendSessionState.UpdateRequired
+            && !string.IsNullOrWhiteSpace(BackendSession.ServiceControl?.storeUrl);
+        string actionLabel = SystemUiCopy.Get(canOpenStore ? "system.action.update" : "system.action.retry");
         if (GUI.Button(
                 new Rect(panelRect.x + (panelRect.width - 200f) * 0.5f, panelRect.y + 235f, 200f, 52f),
                 actionLabel,
                 buttonStyle))
         {
-            if (actionLabel == "업데이트 페이지 열기")
+            if (canOpenStore)
             {
                 Application.OpenURL(BackendSession.ServiceControl.storeUrl);
             }
@@ -360,20 +361,22 @@ public sealed class BackendStartupGate : MonoBehaviour
             || string.Equals(errorCode, "SERVICE_READ_ONLY", StringComparison.Ordinal);
     }
 
-    internal static string ServiceBlockedTitle()
+    internal static string ServiceBlockedTitleKey()
     {
         return BackendSession.State switch
         {
-            BackendSessionState.UpdateRequired => "업데이트가 필요합니다",
-            BackendSessionState.ReadOnly => "현재 읽기 전용 상태입니다",
-            BackendSessionState.Maintenance => "서버 점검 중입니다",
-            _ => "서버 상태를 확인할 수 없습니다"
+            BackendSessionState.UpdateRequired => "system.service.update.title",
+            BackendSessionState.ReadOnly => "system.service.read_only.title",
+            BackendSessionState.Maintenance => "system.service.maintenance.title",
+            _ => "system.service.unavailable.title"
         };
     }
 
+    internal static string ServiceBlockedTitle() => SystemUiCopy.Get(ServiceBlockedTitleKey());
+
     internal static string ServiceBlockedMessage()
     {
-        string configuredMessage = BackendSession.ServiceControl?.message?.ko;
+        string configuredMessage = ConfiguredServiceMessage();
         if (!string.IsNullOrWhiteSpace(configuredMessage))
         {
             return configuredMessage;
@@ -381,11 +384,19 @@ public sealed class BackendStartupGate : MonoBehaviour
 
         return BackendSession.State switch
         {
-            BackendSessionState.UpdateRequired => "최신 버전으로 업데이트한 뒤 다시 실행해주세요.",
-            BackendSessionState.ReadOnly => "현재 게임에 입장할 수 없습니다. 잠시 후 다시 시도해주세요.",
-            BackendSessionState.Maintenance => "점검이 끝난 뒤 다시 시도해주세요.",
-            _ => "안전을 위해 게임 진입을 중단했습니다. 잠시 후 다시 시도해주세요."
+            BackendSessionState.UpdateRequired => SystemUiCopy.Get("system.service.update.message"),
+            BackendSessionState.ReadOnly => SystemUiCopy.Get("system.service.read_only.message"),
+            BackendSessionState.Maintenance => SystemUiCopy.Get("system.service.maintenance.message"),
+            _ => SystemUiCopy.Get("system.service.unavailable.message")
         };
+    }
+
+    internal static string ConfiguredServiceMessage()
+    {
+        var message = BackendSession.ServiceControl?.message;
+        string code = LocalizationSettings.SelectedLocale?.Identifier.Code ?? "ko";
+        return code.StartsWith("ko", StringComparison.OrdinalIgnoreCase) ? message?.ko
+            : code.StartsWith("ja", StringComparison.OrdinalIgnoreCase) ? message?.ja : message?.en;
     }
 
     GUIStyle CreateLabelStyle(int fontSize, FontStyle fontStyle, Color color)
@@ -393,9 +404,12 @@ public sealed class BackendStartupGate : MonoBehaviour
         GUIStyle style = new(GUI.skin.label)
         {
             alignment = TextAnchor.MiddleCenter,
-            font = messageFont != null ? messageFont : GUI.skin.font,
+            font = UiTypographyTheme.Current != null
+                ? UiTypographyTheme.Current.GetUnityFont(LocalizationSettings.SelectedLocale?.Identifier.Code, messageFont != null ? messageFont : GUI.skin.font,
+                    fontStyle == FontStyle.Bold ? UiTextRole.Title : UiTextRole.Body)
+                : messageFont != null ? messageFont : GUI.skin.font,
             fontSize = fontSize,
-            fontStyle = fontStyle,
+            fontStyle = UiTypographyTheme.Current != null ? FontStyle.Normal : fontStyle,
             wordWrap = true
         };
         style.normal.textColor = color;

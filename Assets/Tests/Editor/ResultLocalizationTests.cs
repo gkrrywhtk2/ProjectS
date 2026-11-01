@@ -115,10 +115,10 @@ public sealed class ResultLocalizationTests
         Canvas.ForceUpdateCanvases();
         title.ForceMeshUpdate();
         Assert.That(title.text, Is.EqualTo(expected));
-        Assert.That(title.GetComponent<UiTextStyle>().Role, Is.EqualTo(UiTextRole.Title));
-        TMP_FontAsset font = UiTypographyTheme.Current.GetFont(UiTextRole.Title, code);
+        Assert.That(title.GetComponent<UiTextStyle>().Role, Is.EqualTo(UiTextRole.Display));
+        TMP_FontAsset font = UiTypographyTheme.Current.GetFont(UiTextRole.Display, code);
         Assert.That(title.font, Is.SameAs(font));
-        Assert.That(title.fontSharedMaterial, Is.SameAs(UiTypographyTheme.Current.GetMaterial(font, UiTextRole.Title)));
+        Assert.That(title.fontSharedMaterial, Is.SameAs(UiTypographyTheme.Current.GetMaterial(font, UiTextRole.Display, code)));
         Assert.That(title.color, Is.EqualTo(Color.white));
         Assert.That(title.isTextOverflowing, Is.False);
         Assert.That(title.textInfo.lineCount, Is.EqualTo(1));

@@ -16,8 +16,8 @@ MonoBehaviour:
   monsterName: Boss01
   description: 
   localizedName:
-    tableKey: 
-    key: 
+    tableKey: Monster
+    key: monster.boss_01.name
     arguments: []
   localizedDescription:
     tableKey: 

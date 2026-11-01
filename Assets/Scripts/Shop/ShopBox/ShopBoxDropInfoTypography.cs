@@ -23,6 +23,14 @@ public sealed class ShopBoxDropInfoTypography : MonoBehaviour
     public void Apply()
     {
         string locale = LocalizationSettings.SelectedLocale?.Identifier.Code ?? "en";
+        if (UiTypographyTheme.Current != null)
+        {
+            var shared = GetComponent<UiTextStyle>();
+            if (shared == null) shared = UiTextStyle.SetRole(GetComponent<TMP_Text>(), UiTextRole.Body);
+            shared.Configure(UiTextSurface.Light, true);
+            shared.Apply(locale);
+            return;
+        }
         TMP_FontAsset font = locale.StartsWith("ko") ? korean : locale.StartsWith("ja") ? japanese : english;
         if (font == null) return;
         var text = GetComponent<TMP_Text>();

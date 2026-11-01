@@ -21,8 +21,8 @@ MonoBehaviour:
     key: reward.dungeon_key.name
     arguments: []
   localizedDescription:
-    tableKey: 
-    key: 
+    tableKey: Reward
+    key: reward.dungeon_key.description
     arguments: []
   frameColorPreset: 4
   bg: {r: 0, g: 0.7529412, b: 1, a: 1}

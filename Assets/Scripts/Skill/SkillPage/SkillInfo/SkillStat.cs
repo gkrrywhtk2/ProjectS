@@ -23,12 +23,16 @@ public class SkillStat : MonoBehaviour
             statValue.text = localizedValue;
         }
 
+        bool hasNextValue = statValue_Next != null && !string.IsNullOrEmpty(localizedNextValue);
         if (statValue_Next != null)
         {
-            bool hasNextValue = !string.IsNullOrEmpty(localizedNextValue);
             statValue_Next.gameObject.SetActive(hasNextValue);
             statValue_Next.text = hasNextValue ? localizedNextValue : string.Empty;
         }
+        // With no upgrade delta, the current value shares the name's vertical center.
+        if (statValue != null)
+            statValue.GetComponent<UiTextStyle>()?.SetValueRow(
+                new Vector2(hasNextValue ? .5f : 0f, 1f));
     }
 
    public void Hide()

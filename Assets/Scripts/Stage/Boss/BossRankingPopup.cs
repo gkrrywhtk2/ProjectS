@@ -252,7 +252,7 @@ public sealed class BossRankingPopup : MonoBehaviour
         label.alignment = TextAlignmentOptions.Center;
         label.color = new Color(1f, 1f, 1f, 0.65f);
         label.raycastTarget = true;
-        UiTextStyle.SetRole(label, UiTextRole.Body, 20f);
+        UiTextStyle.SetRole(label, UiTextRole.Caption, 20f);
         LayoutElement layout = label.gameObject.AddComponent<LayoutElement>();
         layout.preferredHeight = 44f;
         Button link = label.gameObject.AddComponent<Button>();

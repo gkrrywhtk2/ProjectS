@@ -1,3 +1,4 @@
+using Screen = UnityEngine.Device.Screen;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
@@ -124,6 +125,9 @@ public sealed class StageEntryLoading : MonoBehaviour
         label.text = "-" + amount;
         label.color = style.energySpendColor;
         Place(label.rectTransform, Vector2.one * 0.5f, new Vector2(fontSize * 4f, fontSize * 2f), origin);
+        var typography = UiTextStyle.SetRole(label, UiTextRole.Numeric);
+        typography.InheritTypeface(source);
+        typography.Apply();
         try
         {
             await AnimateAsync(style.energySpendSeconds, t =>
@@ -290,6 +294,7 @@ public sealed class StageEntryLoading : MonoBehaviour
         indicator.preserveAspect = true;
         Place(indicator.rectTransform, new Vector2(0.5f, 0.2f), new Vector2(56f, 56f), Vector2.zero);
         statusText = CreateText("LoadingLabel", "", 30f, new Color(0.64f, 0.67f, 0.75f, 1f));
+        UiTextStyle.SetKoreanRole(statusText, UiTextRole.Label);
         Place(statusText.rectTransform, new Vector2(0.5f, 0.2f), new Vector2(700f, 60f), new Vector2(0f, -76f));
 
         Sprite transitionHero = style.silhouetteHero != null ? style.silhouetteHero : style.fallbackHero;
@@ -344,7 +349,7 @@ public sealed class StageEntryLoading : MonoBehaviour
         label.textWrappingMode = TextWrappingModes.Normal;
         label.raycastTarget = false;
         label.richText = false;
-        UiTextStyle.SetRole(label, role);
+        UiTextStyle.SetRole(label, role).SetAlignment(TextAlignmentOptions.Center);
         return label;
     }
 

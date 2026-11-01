@@ -1,0 +1,82 @@
+[
+  {
+    "path": "Assets/_Locale/UiTextStyle.cs",
+    "sha256": "a7649330a0296e6455e002b3092b697d0677646c4d4a9422c63cb78995ebebeb"
+  },
+  {
+    "path": "Assets/_Locale/UiTypographyTheme.cs",
+    "sha256": "82f69d83a59a232d90f075eb0f4125a68a05202d1fa0677841fec3b366f3ddd4"
+  },
+  {
+    "path": "Assets/_Locale/LocalizedFontManager.cs",
+    "sha256": "1ca992e90881d324367b9f0702a5089dd789646f7efe45b6b13927eb82a4d648"
+  },
+  {
+    "path": "Assets/Resources/UI/UiTypographyTheme.asset",
+    "sha256": "23521c44cbd930ade58f665f96ddb3c9adfd532c80a2736fb65e2ac610e270d5"
+  },
+  {
+    "path": "Assets/Editor/ProjectSTypographyFontBuilder.cs",
+    "sha256": "91705e6ea4a9e2437b172d3964283d4bfbf46152e76fe84609b03ced58480787"
+  },
+  {
+    "path": "Assets/Editor/ProjectSKoreanTypographyValidation.cs",
+    "sha256": "b4c54be0a400c2448ae6f06364e794d27f9b022f04390cfbc7b948d91ac6c828"
+  },
+  {
+    "path": "Assets/Tests/Editor/UiTypographyTests.cs",
+    "sha256": "3bc434d54189ecd58c85f7eaacf25dff1848ee717b79040db732ae6baae4c211"
+  },
+  {
+    "path": "Assets/Tests/Editor/KoreanTypographyTests.cs",
+    "sha256": "56565c06f83615d145c75e4c83d389a21671f531c073ea8dc28acecfcb3916e9"
+  },
+  {
+    "path": "Assets/Tests/PlayMode/KoreanTypographyLifecyclePlayModeTests.cs",
+    "sha256": "117715f83edb6a1ee1835f0ed66eacfd2d615ab5fd7c10b8841e4773fa0b5734"
+  },
+  {
+    "path": "Assets/Scenes/Main.unity",
+    "sha256": "2902e9f3f6e85ef29bc32c199534a053f7a8bbb14c515ae99920905eae1f7608"
+  },
+  {
+    "path": "Assets/Resources/UI/Typography/Sen-ExtraBold SDF.asset",
+    "sha256": "213baf1da8bb6398c42ae31fafd171491bbe173ec7d92dd708f9db0333b42499"
+  },
+  {
+    "path": "Assets/Resources/UI/Typography/Sen-Medium SDF.asset",
+    "sha256": "48a330ea1076ce9e88144f87f3b46666b1ca45059b8251c35c69fdf1d07bd359"
+  },
+  {
+    "path": "Assets/Resources/UI/Typography/NotoSansJP-ExtraBold SDF.asset",
+    "sha256": "5f7083197b62efcb8c9fe3a22373ff5f3e973772395967df6ecc3307cc373929"
+  },
+  {
+    "path": "Assets/Resources/UI/Typography/Sen-Bold SDF.asset",
+    "sha256": "2432b0a9518a2731062d0704fa8ec5b9c0cd21057c1fb9abb9186a958e64d1d5"
+  },
+  {
+    "path": "Assets/Resources/UI/Typography/NotoSansKR-Medium SDF.asset",
+    "sha256": "6e9953260f9fd3e6fbf9256a4ddb176a146d5babd4eae86865d258e8dbbc937c"
+  },
+  {
+    "path": "Assets/Resources/UI/Typography/NotoSansKR-Bold SDF.asset",
+    "sha256": "675f1788cd0a259658171d6f6ea9b5ac93714caaa883a674e532a598e65c921a"
+  },
+  {
+    "path": "Assets/Resources/UI/Typography/NotoSansJP-Bold SDF.asset",
+    "sha256": "254c8c95f37d50aebca17d1bc7b8000ba926f623544b0d502645a062bff6c6ae"
+  },
+  {
+    "path": "Assets/Resources/UI/Typography/NotoSansJP-Medium SDF.asset",
+    "sha256": "50a707feeaad4ac566cf4887a09904573f41d132911d623bbb96a0ea1006d2b6"
+  },
+  {
+    "path": "Assets/TextMesh Pro/Fonts/GmarketSansTTFBold SDF.asset",
+    "sha256": "cef2c6d4fbc2d923c893555bc6d247a63c9e563a0b7f857a7d54b431971151ac"
+  },
+  {
+    "path": "Assets/TextMesh Pro/Fonts/GmarketSansTTFMedium SDF.asset",
+    "sha256": "2e6f8133a8eee06e81b1e3aacd7fa850bc5697a467cd83883f15183acecb599f"
+  }
+]

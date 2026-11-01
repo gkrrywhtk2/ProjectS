@@ -1,0 +1,312 @@
+{
+    "unityVersion": "6000.3.13f1",
+    "matchMaterialPresets": true,
+    "missingGlyphWarnings": true,
+    "cjkRulesConnected": true,
+    "uniqueAtlasEditorBytes": 65021345,
+    "preservedShaderVariants": 8,
+    "fonts": [
+        {
+            "locale": "ko",
+            "name": "GmarketSansTTFBold SDF",
+            "guid": "6ef3c00a8e0184751bbfe553e8b1dcdc",
+            "source": "Assets/TextMesh Pro/Fonts/GmarketSansTTFBold.ttf",
+            "mode": "Dynamic",
+            "characters": 494,
+            "atlasCount": 2,
+            "sampling": 90,
+            "padding": 9,
+            "multiAtlas": true,
+            "clearOnBuild": false,
+            "sourceDataIncluded": true,
+            "atlasEditorBytes": 16779136,
+            "fallbackFonts": [
+                "NotoSansJP-Bold SDF",
+                "NotoSansKR-Bold SDF"
+            ]
+        },
+        {
+            "locale": "ko",
+            "name": "GmarketSansTTFMedium SDF",
+            "guid": "f1c55bfa199ab43e688e814f6d2fefd2",
+            "source": "Assets/TextMesh Pro/Fonts/GmarketSansTTFMedium.ttf",
+            "mode": "Dynamic",
+            "characters": 488,
+            "atlasCount": 2,
+            "sampling": 90,
+            "padding": 9,
+            "multiAtlas": true,
+            "clearOnBuild": false,
+            "sourceDataIncluded": true,
+            "atlasEditorBytes": 16779169,
+            "fallbackFonts": [
+                "NotoSansJP-Medium SDF",
+                "NotoSansKR-Medium SDF"
+            ]
+        },
+        {
+            "locale": "en",
+            "name": "Sen-ExtraBold SDF",
+            "guid": "4f2e61aa058994b56ac549e269b63037",
+            "source": "Assets/FontDownload/Typography/Sen-ExtraBold.ttf",
+            "mode": "Dynamic",
+            "characters": 97,
+            "atlasCount": 1,
+            "sampling": 40,
+            "padding": 5,
+            "multiAtlas": true,
+            "clearOnBuild": false,
+            "sourceDataIncluded": true,
+            "atlasEditorBytes": 2098112,
+            "fallbackFonts": [
+                "NotoSansJP-Bold SDF",
+                "NotoSansKR-Bold SDF"
+            ]
+        },
+        {
+            "locale": "en",
+            "name": "Sen-Bold SDF",
+            "guid": "1453309481f474182843212741ed06c1",
+            "source": "Assets/FontDownload/Typography/Sen-Bold.ttf",
+            "mode": "Dynamic",
+            "characters": 98,
+            "atlasCount": 1,
+            "sampling": 40,
+            "padding": 5,
+            "multiAtlas": true,
+            "clearOnBuild": false,
+            "sourceDataIncluded": true,
+            "atlasEditorBytes": 2098112,
+            "fallbackFonts": [
+                "NotoSansJP-Bold SDF",
+                "NotoSansKR-Bold SDF"
+            ]
+        },
+        {
+            "locale": "en",
+            "name": "Sen-Medium SDF",
+            "guid": "9b3d938a5e0874c9d8434cefcb37a6ec",
+            "source": "Assets/FontDownload/Typography/Sen-Medium.ttf",
+            "mode": "Dynamic",
+            "characters": 97,
+            "atlasCount": 1,
+            "sampling": 40,
+            "padding": 5,
+            "multiAtlas": true,
+            "clearOnBuild": false,
+            "sourceDataIncluded": true,
+            "atlasEditorBytes": 2098112,
+            "fallbackFonts": [
+                "NotoSansJP-Medium SDF",
+                "NotoSansKR-Medium SDF"
+            ]
+        },
+        {
+            "locale": "ja",
+            "name": "NotoSansJP-ExtraBold SDF",
+            "guid": "80033f40d7769405681e7579e33c9fee",
+            "source": "Assets/FontDownload/JA/NotoSansJP-ExtraBold.ttf",
+            "mode": "Dynamic",
+            "characters": 572,
+            "atlasCount": 1,
+            "sampling": 40,
+            "padding": 5,
+            "multiAtlas": true,
+            "clearOnBuild": false,
+            "sourceDataIncluded": true,
+            "atlasEditorBytes": 8389568,
+            "fallbackFonts": [
+                "NotoSansKR-Bold SDF"
+            ]
+        },
+        {
+            "locale": "ja",
+            "name": "NotoSansJP-Bold SDF",
+            "guid": "dbd41d79bc2fa453bb9b5764abd1d310",
+            "source": "Assets/FontDownload/JA/NotoSansJP-Bold.ttf",
+            "mode": "Dynamic",
+            "characters": 586,
+            "atlasCount": 1,
+            "sampling": 40,
+            "padding": 5,
+            "multiAtlas": true,
+            "clearOnBuild": false,
+            "sourceDataIncluded": true,
+            "atlasEditorBytes": 8389568,
+            "fallbackFonts": [
+                "NotoSansKR-Bold SDF"
+            ]
+        },
+        {
+            "locale": "ja",
+            "name": "NotoSansJP-Medium SDF",
+            "guid": "9aeefdb85a644412e8cc56b52cec7940",
+            "source": "Assets/FontDownload/Typography/NotoSansJP-Medium.otf",
+            "mode": "Dynamic",
+            "characters": 573,
+            "atlasCount": 1,
+            "sampling": 40,
+            "padding": 5,
+            "multiAtlas": true,
+            "clearOnBuild": false,
+            "sourceDataIncluded": true,
+            "atlasEditorBytes": 8389568,
+            "fallbackFonts": [
+                "NotoSansKR-Medium SDF"
+            ]
+        }
+    ],
+    "pseudoSamples": [
+        {
+            "key": "ButtomUI/buttom.hero",
+            "source": "Hero",
+            "expanded": "[ĤéŕöƑ⁺⁎ĴýṼš(]"
+        },
+        {
+            "key": "ButtomUI/buttom.ability",
+            "source": "Skill",
+            "expanded": "[Šķîļļ⓪,⁄②⁺éñ⁅ŵö]"
+        },
+        {
+            "key": "ButtomUI/buttom.lobby",
+            "source": "Lobby",
+            "expanded": "[Ļöƀƀý¿≥ŵ♯Ƒţ·Ŵ⑧ŕ]"
+        },
+        {
+            "key": "ButtomUI/buttom.content",
+            "source": "Content",
+            "expanded": "[Çöñţéñţṽ€ñ⁺ŢŽ≥ƒ⁄ö€Ñ≂ç]"
+        },
+        {
+            "key": "ButtomUI/buttom.shop",
+            "source": "Shop",
+            "expanded": "[ŠĥöþÎẋṀ⁆ŵ¡⓪{]"
+        },
+        {
+            "key": "ButtomUI/startup.tapToStart",
+            "source": "Tap anywhere to start",
+            "expanded": "[Ţåþ åñýŵĥéŕé ţö šţåŕţƁƁ∶Å⁏⁄ÎĻ≤‵ǪṽñĜé{Š]"
+        },
+        {
+            "key": "ButtomUI/lobby.dailyBonus",
+            "source": "Daily Bonus",
+            "expanded": "[Ðåîļý ƁöñûšķÝṀÉǪ①ÅƒÑṼ¦]"
+        },
+        {
+            "key": "ButtomUI/lobby.dailyQuest",
+            "source": "Daily Quest",
+            "expanded": "[Ðåîļý ǪûéšţŕŽ¡ǫ€Þ⁄″Ĥ⁎Ñ]"
+        },
+        {
+            "key": "ButtomUI/lobby.settings",
+            "source": "Settings",
+            "expanded": "[ŠéţţîñĝšŠî¿˄Ñ‰⁄Ɓ⁆⑧Ţ⁅é≂Ƒĝ]"
+        },
+        {
+            "key": "ButtomUI/lobby.postbox",
+            "source": "Postbox",
+            "expanded": "[Þöšţƀöẋ⑧¡ƒÅÞÅ②⑦ṽ}{③Žö]"
+        },
+        {
+            "key": "Stage/stage.1.name",
+            "source": "Forest of Beginnings",
+            "expanded": "[Ƒöŕéšţ öƒ Ɓéĝîññîñĝš⁺Ẋ⑨″ŕ⁏ŽƑŔå″}‿(åẋ]"
+        },
+        {
+            "key": "Stage/stage.2.name",
+            "source": "Tranquil Sea",
+            "expanded": "[Ţŕåñǫûîļ Šéå②Ð⁅ƀĴé⁎‿Ķɱ¿Ñ]"
+        },
+        {
+            "key": "Stage/stage.3.name",
+            "source": "Scorching Desert",
+            "expanded": "[Šçöŕçĥîñĝ Ðéšéŕţ(Ǫ♯∶Ɓå″Ĥ⁅ÇṼ⓪{Ǫŕƀ]"
+        },
+        {
+            "key": "Stage/box.1.desc",
+            "source": "First Clear",
+            "expanded": "[Ƒîŕšţ Çļéåŕ≥ţ⁅ṽö①⁆Ṽðžé]"
+        },
+        {
+            "key": "Stage/box.2.desc",
+            "source": "Clear with at least 50% HP",
+            "expanded": "[Çļéåŕ ŵîţĥ åţ ļéåšţ ⑤⓪‰ ĤÞŕ¿é≥⁺ǫŔĜš˄Ɓç⑨⑨ðĤ€ǫðŽ⓪]"
+        },
+        {
+            "key": "Stage/box.3.desc",
+            "source": "Clear with full HP",
+            "expanded": "[Çļéåŕ ŵîţĥ ƒûļļ ĤÞç″ǫ´Ĥ·⁎ẋĻ∖⁄⅋∶ŕ⑥çÛ∖]"
+        },
+        {
+            "key": "Stage/pause.pause",
+            "source": "Pause",
+            "expanded": "[Þåûšé♯ǪĜ⅋éļ⁅Š˄④]"
+        },
+        {
+            "key": "Stage/pause.total",
+            "source": "DMG overall",
+            "expanded": "[ÐṀĜ öṽéŕåļļƀĻĻ‐≥③Çǫļ″″]"
+        },
+        {
+            "key": "Stage/pause.resume",
+            "source": "Resume",
+            "expanded": "[Ŕéšûɱé⁺⁎å}(≥ṽ{ţɱŵ‿]"
+        },
+        {
+            "key": "Stage/pause.quit",
+            "source": "Quit",
+            "expanded": "[Ǫûîţ⁺Ýṽ‿´Ƒ⁄≥]"
+        },
+        {
+            "key": "Rune/rune.1001.name",
+            "source": "Rune of Attack",
+            "expanded": "[Ŕûñé öƒ Åţţåçķ④šƑĴ‐¿ð{⁎éÖŔ⁄③]"
+        },
+        {
+            "key": "Rune/rune.1001.description",
+            "source": "Increases ATK",
+            "expanded": "[Îñçŕéåšéš ÅŢĶ{⁏Ĥ≤Å‿ṀĜû①ɱ˄ý]"
+        },
+        {
+            "key": "Rune/rune.1011.name",
+            "source": "Rune of Precision",
+            "expanded": "[Ŕûñé öƒ ÞŕéçîšîöñÇẊŴ⑥ŵ⑥ĵ⁺ẋǫ③ṽîɱî⁏‿]"
+        },
+        {
+            "key": "Rune/rune.1011.description",
+            "source": "Increases critical chance",
+            "expanded": "[Îñçŕéåšéš çŕîţîçåļ çĥåñçé˄≥þ}ĜýÅ⑥îþǫļẋǪ⁺ýĵþçÛ]"
+        },
+        {
+            "key": "Rune/rune.1021.name",
+            "source": "Rune of Gale",
+            "expanded": "[Ŕûñé öƒ ĜåļéŠÛ≤Þ՞ĥ€Ĵ՞Ƒ⓪Û]"
+        },
+        {
+            "key": "Rune/rune.1021.description",
+            "source": "Increases attack speed",
+            "expanded": "[Îñçŕéåšéš åţţåçķ šþééðǪ♯⑨⓪‿≂Ð≤}ñķ①ÝÇŴƁ①‰]"
+        },
+        {
+            "key": "Rune/rune.1031.name",
+            "source": "Rune of Impact",
+            "expanded": "[Ŕûñé öƒ ÎɱþåçţÎǪĤ⑥⑨}⑦Ṁ(⑥ṀĴçÞ]"
+        },
+        {
+            "key": "Rune/rune.1031.description",
+            "source": "Increases critical damage",
+            "expanded": "[Îñçŕéåšéš çŕîţîçåļ ðåɱåĝéö‵î①Ç‵öĶṽŽ¿ÝûÛ(´Ö③ŵž]"
+        },
+        {
+            "key": "Rune/rune.fusion",
+            "source": "Rune Fusion",
+            "expanded": "[Ŕûñé Ƒûšîöñṽ‐{´šǪ⁎Î⁺ţÉ]"
+        },
+        {
+            "key": "Rune/rune.all",
+            "source": "All Runes",
+            "expanded": "[Åļļ ŔûñéšĶðŽ‿çÅ¦Ñéý‵ûƀķĤƒĝš]"
+        }
+    ],
+    "errors": []
+}

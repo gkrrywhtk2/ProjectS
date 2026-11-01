@@ -1,0 +1,31 @@
+{
+  "fonts": {
+    "Bold": {
+      "guid": "6ef3c00a8e0184751bbfe553e8b1dcdc",
+      "characters": 475,
+      "current465Covered": true,
+      "settings": {
+        "m_AtlasPopulationMode": "1",
+        "m_IsMultiAtlasTexturesEnabled": "1",
+        "m_AtlasWidth": "2048",
+        "m_AtlasHeight": "2048"
+      }
+    },
+    "Medium": {
+      "guid": "f1c55bfa199ab43e688e814f6d2fefd2",
+      "characters": 469,
+      "current465Covered": true,
+      "settings": {
+        "m_AtlasPopulationMode": "1",
+        "m_IsMultiAtlasTexturesEnabled": "1",
+        "m_AtlasWidth": "2048",
+        "m_AtlasHeight": "2048"
+      }
+    }
+  },
+  "otherLanguagePrimaryFontsUnchanged": {
+    "english": true,
+    "japanese": true
+  },
+  "legacyFontAssetFilesUnchanged": true
+}

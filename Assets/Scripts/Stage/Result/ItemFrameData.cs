@@ -74,6 +74,7 @@ public class ItemFrameData : MonoBehaviour
         {
             count.text = Mathf.Max(0, rewardCount).ToString();
             count.gameObject.SetActive(true);
+            count.GetComponent<UiTextStyle>()?.Apply();
         }
     }
 

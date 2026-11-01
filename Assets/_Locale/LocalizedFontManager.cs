@@ -107,13 +107,7 @@ public class LocalizedFontManager : MonoBehaviour
 
     public void ApplyFonts()
     {
-        if (applyMappedFontsByOriginalFont)
-        {
-            foreach (var text in textComponents)
-            {
-                ApplyMappedFont(text);
-            }
-        }
+        foreach (var text in textComponents) ApplyMappedFont(text);
     }
 
     public void ApplyFonts(Transform root)
@@ -121,16 +115,10 @@ public class LocalizedFontManager : MonoBehaviour
         if (root == null)
             return;
 
-        if (applyMappedFontsByOriginalFont)
-        {
-            var texts = root.GetComponentsInChildren<TMP_Text>(includeInactive);
-            RegisterOriginalFonts(texts);
+        var texts = root.GetComponentsInChildren<TMP_Text>(includeInactive);
+        RegisterOriginalFonts(texts);
 
-            foreach (var text in texts)
-            {
-                ApplyMappedFont(text);
-            }
-        }
+        foreach (var text in texts) ApplyMappedFont(text);
     }
 
     private void OnTransformChildrenChanged()
@@ -156,7 +144,7 @@ public class LocalizedFontManager : MonoBehaviour
             return;
         }
 
-        if (text.GetComponent<LocalizedFontIgnore>() != null) return;
+        if (!applyMappedFontsByOriginalFont || text.GetComponent<LocalizedFontIgnore>() != null) return;
 
         RegisterOriginalFont(text);
 

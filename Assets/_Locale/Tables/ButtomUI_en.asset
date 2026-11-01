@@ -98,6 +98,198 @@ MonoBehaviour:
     m_Localized: "Retry"
     m_Metadata:
       m_Items: []
+  - m_Id: 71000000004001
+    m_Localized: "SETTINGS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004002
+    m_Localized: "Music"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004003
+    m_Localized: "SFX"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004004
+    m_Localized: "Language"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004005
+    m_Localized: "English"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004006
+    m_Localized: "Notification"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004007
+    m_Localized: "Screenshake"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004008
+    m_Localized: "Help & Support"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004009
+    m_Localized: "Privacy"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004010
+    m_Localized: "Terms of Service"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004011
+    m_Localized: "AUTO Aim"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004012
+    m_Localized: "ON"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004013
+    m_Localized: "OFF"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004014
+    m_Localized: "REWARDS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004015
+    m_Localized: "Continue"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004016
+    m_Localized: "Inventory"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004017
+    m_Localized: "Mastery"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004018
+    m_Localized: "BOX"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004019
+    m_Localized: "BOSS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004020
+    m_Localized: "DAY {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004021
+    m_Localized: "Complete"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922000
+    m_Localized: "Preparing the game"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922001
+    m_Localized: "Ready to play"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922002
+    m_Localized: "Connecting to the game server"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922003
+    m_Localized: "Checking game data"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922004
+    m_Localized: "Preparing the screen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922005
+    m_Localized: "Loading the game"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922006
+    m_Localized: "Preparing player data"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922007
+    m_Localized: "Checking Saved Data"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922008
+    m_Localized: "Preparing Game"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922009
+    m_Localized: "Connecting to Server"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922010
+    m_Localized: "Game Unavailable"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922011
+    m_Localized: "Please wait."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922012
+    m_Localized: "Could not sync your saved data.\nPlease keep the app installed and contact support."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922013
+    m_Localized: "Could not connect to the server.\nCheck your connection and try again."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922014
+    m_Localized: "Check your connection and try again."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922015
+    m_Localized: "Open Update Page"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922016
+    m_Localized: "Retry"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922017
+    m_Localized: "Reconnect"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922018
+    m_Localized: "Update Required"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922019
+    m_Localized: "Read-only Mode"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922020
+    m_Localized: "Server Maintenance"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922021
+    m_Localized: "Server Status Unavailable"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922022
+    m_Localized: "Update to the latest version and restart."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922023
+    m_Localized: "The game is temporarily unavailable. Please try again later."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922024
+    m_Localized: "Please try again after maintenance."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922025
+    m_Localized: "Game entry is paused for safety. Please try again later."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922026
+    m_Localized: "The current action is paused for safety. Please try again later."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

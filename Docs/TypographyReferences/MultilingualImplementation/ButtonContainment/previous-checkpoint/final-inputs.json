@@ -1,0 +1,636 @@
+{
+  "generatedAt": "2026-10-31T13:30:55.516307+00:00",
+  "gitHead": "3f7d6347822d4c170e237b6aa03e018478e3e647",
+  "dirtyInputStateSha256": "9c9f51f0937d4da5851d0ae7760b009687f36183ae578a86cd5509e68a3a83e6",
+  "scope": "Modified/new production and test inputs plus typography policies; preserves the starting dirty work. Static font-source identities are checked separately. Documentation/captures are not source input assets.",
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "73632a7d08c894ed2f05b6fedcbc7c446517d51348b3677bc2f0f35add94e666"
+    },
+    {
+      "path": "Assets/AssetDownloads/CasualUI0/FinalCheck.prefab",
+      "sha256": "f0fe69a552b1ed52546e1f512c6d1815c95ef2c67991796e06311b5cfff76eec"
+    },
+    {
+      "path": "Assets/AssetDownloads/CasualUI0/GUI Pro-SuperCasual/Prefabs/Prefabs_Component_Buttons/Button01_s_BtnIconText.prefab",
+      "sha256": "e231ed5709256f09b1f21a52b338066db81e1a05c12b97fbd824230585fb70d0"
+    },
+    {
+      "path": "Assets/AssetDownloads/CasualUI0/GUI Pro-SuperCasual/Prefabs/Prefabs_Component_Buttons/Button01_s_BtnText_DarkGray.prefab",
+      "sha256": "407e695afc9b5e5dbeea7a456a45f56fe361811c5be37fec80306e4ecc0cf8f8"
+    },
+    {
+      "path": "Assets/AssetDownloads/CasualUI0/GUI Pro-SuperCasual/Prefabs/Prefabs_Component_Buttons/Button01_s_BtnText_Gray.prefab",
+      "sha256": "a4a51e787f5fba73fa43ee8f30ae3b0dc0025d07f3cf2da562f114c099acefd7"
+    },
+    {
+      "path": "Assets/AssetDownloads/CasualUI0/GUI Pro-SuperCasual/Prefabs/Prefabs_Component_Buttons/Button01_s_BtnText_Sky.prefab",
+      "sha256": "479097a3da38bb161431b448e6646f2dcae4d96e221fd6df409d1fff91061208"
+    },
+    {
+      "path": "Assets/AssetDownloads/CasualUI0/GUI Pro-SuperCasual/Prefabs/Prefabs_Component_Buttons/Button_Round01_BtnText_Yellow.prefab",
+      "sha256": "7d2304c3b8c09d3dabf4df80b771efebee7045eab60c7fcb98343bc993a293d8"
+    },
+    {
+      "path": "Assets/AssetDownloads/CasualUI0/GUI Pro-SuperCasual/Prefabs/Prefabs_Component_Frames/BorderFrame_Oval58_Dark.prefab",
+      "sha256": "973952ca4fec027d6025077918e0b2f7d3b25efc9b63574f69c45623b4ed842c"
+    },
+    {
+      "path": "Assets/AssetDownloads/CasualUI0/GUI Pro-SuperCasual/Prefabs/Prefabs_Component_Labels/Title_LIne02_Divider.prefab",
+      "sha256": "b6802f17289c26026bb114ed576d9828bb83521c0de95ba17983c9cb225f78f5"
+    },
+    {
+      "path": "Assets/AssetDownloads/CasualUI0/GUI Pro-SuperCasual/Prefabs/Prefabs_Component_Labels/Title_Ribbon01_Yellow.prefab",
+      "sha256": "06a507315683752129d9f34ccabfb704ee3ebef90537911949eca67a7250d5ab"
+    },
+    {
+      "path": "Assets/AssetDownloads/CasualUI0/GUI Pro-SuperCasual/Prefabs/Prefabs_Component_Labels/Title_Ribbon02_Red.prefab",
+      "sha256": "fe24c037a517f2475223260cbac657dc109db1a6114410791c10696f7e454b26"
+    },
+    {
+      "path": "Assets/AssetDownloads/CasualUI0/GUI Pro-SuperCasual/Prefabs/Prefabs_DemoScene_Panels/Play_Stage_Select_1.prefab",
+      "sha256": "fd533eab96cd6cbb496c213efaf1ae54bc504d622f755adac5fa53ee4fc54846"
+    },
+    {
+      "path": "Assets/AssetDownloads/CasualUI0/GUI Pro-SuperCasual/Prefabs/Prefabs_DemoScene_Panels/Play_Stage_Select_2.prefab",
+      "sha256": "149e92bf0e1b363502f7c44b214400e12ced58a219d652b8e1c0062911399082"
+    },
+    {
+      "path": "Assets/AssetDownloads/CasualUI0/GUI Pro-SuperCasual/Prefabs/Prefabs_DemoScene_Panels/Play_Stage_Select_3.prefab",
+      "sha256": "ac55328688d52b1d279209a06da59929f9d11247bfb3517e7740e7908f06e4dc"
+    },
+    {
+      "path": "Assets/AssetDownloads/CasualUI0/GUI Pro-SuperCasual/Prefabs/Prefabs_DemoScene_Panels/Play_Stage_Select_4.prefab",
+      "sha256": "0a29260283d923e2635b6cb2890dcf19a4274acb33c64f00d1013341e831647e"
+    },
+    {
+      "path": "Assets/AssetDownloads/CasualUI0/GUI Pro-SuperCasual/Prefabs/Prefabs_DemoScene_Panels/Play_Stage_Select_5.prefab",
+      "sha256": "598943aa289d026fe76e4fb69b3fa48ab19d0f825f5b62073671e665066b2d11"
+    },
+    {
+      "path": "Assets/AssetDownloads/CasualUI0/GUI Pro-SuperCasual/Prefabs/Prefabs_DemoScene_Panels/PopupFull_LevelUp.prefab",
+      "sha256": "6f9ad2d2ca5ed60311cb0d73a931379a9501c4d858ba7a5c509b57421ba6f202"
+    },
+    {
+      "path": "Assets/AssetDownloads/CasualUI0/GUI Pro-SuperCasual/Prefabs/Prefabs_DemoScene_Panels/Popup_Leaderboard_Reward.prefab",
+      "sha256": "c3538f797a5e7f871123558a7d60a56db12657d328ad9ca50e846569dabcae7d"
+    },
+    {
+      "path": "Assets/AssetDownloads/CasualUI0/GUI Pro-SuperCasual/Prefabs/Prefabs_DemoScene_Panels/Popup_Toast.prefab",
+      "sha256": "22ad95d2cdcec61544a0b286002dbad0f43287d8209f5ea228210588ae23a0de"
+    },
+    {
+      "path": "Assets/AssetDownloads/CasualUI0/GUI Pro-SuperCasual/Prefabs/Prefabs_DemoScene_Panels/Settings.prefab",
+      "sha256": "b5bf48edbc44e6ba2adfe7a343bafb18e932d2b86f0b425cf314e5d7081f6271"
+    },
+    {
+      "path": "Assets/AssetDownloads/CasualUI0/Notification.prefab",
+      "sha256": "e2712833319ce17f1369126f8ac7c7e68e71a3eb0e7e9e760f37db558b07e97b"
+    },
+    {
+      "path": "Assets/AssetDownloads/GUI Pro-MinimalGame/Shared/Prefabs_CommonBase/Base_Slider/Slider_01_BasePrefab.prefab",
+      "sha256": "711aba1a4a9c34d0659bd33d2a644449d305609c3dcf0b025a2853d6a39f1f93"
+    },
+    {
+      "path": "Assets/AssetDownloads/GUI Pro-MinimalGame/Theme_Light/Prefabs/Prefabs~DemoLayout/UserInfo_04_Blue.prefab",
+      "sha256": "f46149565e637943b159b1a4837f844845248194b0d6f40b511f78d604039b6b"
+    },
+    {
+      "path": "Assets/AssetDownloads/VerticalUI/GUI-VerticalCasual/Prefabs/Prefabs_Component_Buttons/Button01_109_BtnText_Blue.prefab",
+      "sha256": "eea17308c510196aaa4f196eccdb14b445d4395a4102547c32617c6bc6293078"
+    },
+    {
+      "path": "Assets/AssetDownloads/VerticalUI/GUI-VerticalCasual/Prefabs/Prefabs_Component_Buttons/Button01_85_BtnIconText_Blue.prefab",
+      "sha256": "276aff4be16de01e9a9e445bcc848a8e9117e1a0de763d7d09725aec6b6197bb"
+    },
+    {
+      "path": "Assets/AssetDownloads/VerticalUI/GUI-VerticalCasual/Prefabs/Prefabs_Component_Buttons/Button01_85_BtnText_Blue.prefab",
+      "sha256": "160702e4f228d07bcc62751af83ccb3b8706614a02564e5a2b6d5591f5961d25"
+    },
+    {
+      "path": "Assets/AssetDownloads/VerticalUI/GUI-VerticalCasual/Prefabs/Prefabs_Component_Buttons/Button01_85_BtnText_Yellow.prefab",
+      "sha256": "c53c08443dabda62d5202f258d9c8ddde506e5d0816fdf7382d7cc8eabdec1d4"
+    },
+    {
+      "path": "Assets/AssetDownloads/VerticalUI/GUI-VerticalCasual/Prefabs/Prefabs_Component_Buttons/Button01_97_BtnIconText_Blue.prefab",
+      "sha256": "36447769d63320ab8de52a17ca451d0625785deb5cb4ad30d8d93bfffb041873"
+    },
+    {
+      "path": "Assets/AssetDownloads/VerticalUI/GUI-VerticalCasual/Prefabs/Prefabs_Component_Frames/BorderFrame_Round_12_Navy.prefab",
+      "sha256": "da1005053c3da868626a6eabcf24e84d45d3f420dc3e78e99c292c1f1767ec0b"
+    },
+    {
+      "path": "Assets/AssetDownloads/VerticalUI/GUI-VerticalCasual/Prefabs/Prefabs_Component_Labels/Label_Trapezoid_41_Blue.prefab",
+      "sha256": "68a6b4f94422e12c10314cdcd8b2e7630ac06dcb453047801cad4c15dedca207"
+    },
+    {
+      "path": "Assets/AssetDownloads/VerticalUI/GUI-VerticalCasual/Prefabs/Prefabs_DemoScene_Panels/Hero_Home.prefab",
+      "sha256": "53bc2d716dfa49a552fec52918e503c21908bdd4f93536a32a292a872b6df033"
+    },
+    {
+      "path": "Assets/AssetDownloads/VerticalUI/GUI-VerticalCasual/Prefabs/Prefabs_DemoScene_Panels/Inventory_Fuse_Rune.prefab",
+      "sha256": "0fc2fca6b4d1d6cdec82615e124576844349f37d435521e74d1963544ee25404"
+    },
+    {
+      "path": "Assets/AssetDownloads/VerticalUI/GUI-VerticalCasual/Prefabs/Prefabs_DemoScene_Panels/Ranking_All.prefab",
+      "sha256": "77ed38958b1e1dcac22cca9024580fbd1bc521541e4d27e74fe0ee408d0828a1"
+    },
+    {
+      "path": "Assets/AssetDownloads/VerticalUI/GUI-VerticalCasual/Prefabs/Prefabs_DemoScene_Panels/Reward_Chest_Special.prefab",
+      "sha256": "6624ea886115ab15e5d9b0bd6eb9e9610d69ea9c8b152bde38c31bdbfdd6d94c"
+    },
+    {
+      "path": "Assets/AssetDownloads/VerticalUI/GUI-VerticalCasual/Prefabs/Prefabs_DemoScene_Panels/Reward_Open.prefab",
+      "sha256": "b14915fddb0182188d0935e35c85e8b75bfd2e3df4229e2c72b4e0ef271f0d81"
+    },
+    {
+      "path": "Assets/AssetDownloads/VerticalUI/GUI-VerticalCasual/Prefabs/Prefabs_DemoScene_Panels/Stage_Reward.prefab",
+      "sha256": "123f8e9630d154ee4f700725c337af6f03adff761c84fade308db62d37c0cc40"
+    },
+    {
+      "path": "Assets/Editor/ProjectSGlobalTypographyAudit.cs",
+      "sha256": "730b217da5d4ac502f6472211b2794e9e9f79340a02a67afa8a9f57432c593be"
+    },
+    {
+      "path": "Assets/Editor/ProjectSGlobalTypographyAudit.cs.meta",
+      "sha256": "810bcb4f9394e2590e4d8047851bda5aa6551f588aa43cba3dd99eea3f149e2d"
+    },
+    {
+      "path": "Assets/Editor/ProjectSKoreanTypographyTestRunner.cs",
+      "sha256": "81874ae47914da863e9487f3b443aed6fa3ebec88fb4bcb55282372924d52631"
+    },
+    {
+      "path": "Assets/Editor/ProjectSKoreanTypographyTestRunner.cs.meta",
+      "sha256": "b3e8662d8fad01f7b36cbe28556f94d62bad3db272e36b43bbb761f07132afb4"
+    },
+    {
+      "path": "Assets/Editor/ProjectSKoreanTypographyValidation.cs",
+      "sha256": "eac95a5c695853b0e1a646e34553e5ae4cffe5309458a2ee3df19e1e8b14ab1f"
+    },
+    {
+      "path": "Assets/Editor/ProjectSKoreanTypographyValidation.cs.meta",
+      "sha256": "b02c9aa646d0862eb02f99737322a68a1a52eaa71bae5dc66a041b1c78c3f6fd"
+    },
+    {
+      "path": "Assets/Editor/ProjectSShopBoxDropInfoInstaller.cs",
+      "sha256": "3a23dfe80ed76234aee49f513e78be2d21119295d5160d7deac6b0398e73c473"
+    },
+    {
+      "path": "Assets/Editor/ProjectSStageLocalizationInstaller.cs",
+      "sha256": "af14076c5b23deb0af8a5604c5aaf7a7466c12a10078cf5d67ed0e073c2b3ab4"
+    },
+    {
+      "path": "Assets/Editor/ProjectSTypographyFontBuilder.cs",
+      "sha256": "f8af0694546be7e173d1d3966423c157fc95a79f2263794f8240c3b77e0357ba"
+    },
+    {
+      "path": "Assets/Prefabs/ConfirmUI.prefab",
+      "sha256": "c816a3c01c668f5c7e69fa708bcb6fd44f972672f13af5568af05767a70f8be6"
+    },
+    {
+      "path": "Assets/Prefabs/SettingFrame.prefab",
+      "sha256": "2fc9e0987470929cc07398d8c9955f2ad7bb945653b3b801a8dd45e6f923f094"
+    },
+    {
+      "path": "Assets/Prefabs/SkinDesc.prefab",
+      "sha256": "7c73fa9fbac4ea49122af501314050eeb2cf35be392cd10dc20d0ac5b85fa2dd"
+    },
+    {
+      "path": "Assets/Prefabs/Tab_01_BottomFlushMenu.prefab",
+      "sha256": "0e642a2bb2512b6cc83c5179456ccb83d29ded173fc624cbead713b9d04965fb"
+    },
+    {
+      "path": "Assets/Prefabs/UI/DamageFont_Root.prefab",
+      "sha256": "74db59b40932fce31705ba56fc92388cdf4e41ba8af6beb2b9364eaf11c1b14c"
+    },
+    {
+      "path": "Assets/Prefabs/UI/Equipment/Stat_Attack.prefab",
+      "sha256": "0ef5c7a9a2c70830a0b6c1b3d0609fa9bd2cb0d3bc2b58b32674eb689416dc40"
+    },
+    {
+      "path": "Assets/Prefabs/UI/HeroDetail/List.prefab",
+      "sha256": "4094407ffb9db4df116d4589b9d9f1e256afb3c731d0959415cd4c5308dc1615"
+    },
+    {
+      "path": "Assets/Prefabs/UI/Ingame/Timer_01.prefab",
+      "sha256": "b1f03e310571c2a1868b64564060ad90049b8c6a4d0b4d5e05e0a06841f9b148"
+    },
+    {
+      "path": "Assets/Prefabs/UI/Slider/Slider_Basic03_Blue.prefab",
+      "sha256": "7e453d7138e8ed25ffd5ed11a8d9af1665b24c232f1e4d9073406a4a38306014"
+    },
+    {
+      "path": "Assets/Prefabs/UI/Slider/Slider_Basic04_Blue.prefab",
+      "sha256": "0d5f86e19489b48685c127d7e8f9c792d61a71e29dd5d46793697943f979cdae"
+    },
+    {
+      "path": "Assets/Prefabs/UI/Slider/Title_LIne04_Under_White.prefab",
+      "sha256": "8036b764f0224696cc16e8111600a684d6e86833d20cd239aa5a9c350102ce9c"
+    },
+    {
+      "path": "Assets/Resources/UI/PlayerPublicProfilePopup.prefab",
+      "sha256": "d87dd2979cbd34eea8fac2b0b15ae64521092b6b6489b7ecd70ea4f00d44b78c"
+    },
+    {
+      "path": "Assets/Resources/UI/Typography/NotoSansJP-Bold SDF.asset",
+      "sha256": "ae023e96af304f1ef22da669b69a75dffc4a41a04488c8b96aca423cd06f8aec"
+    },
+    {
+      "path": "Assets/Resources/UI/Typography/NotoSansJP-ExtraBold SDF.asset",
+      "sha256": "a1d486c185a7bd91b46c52baebcc411b2f46f8ca90406333354ab7f81310b355"
+    },
+    {
+      "path": "Assets/Resources/UI/Typography/NotoSansJP-Medium SDF.asset",
+      "sha256": "f9120b175f0088d07debb9b031ce0968f56949d89e34007355e705c55fadc2bc"
+    },
+    {
+      "path": "Assets/Resources/UI/Typography/NotoSansKR-Bold SDF.asset",
+      "sha256": "675f1788cd0a259658171d6f6ea9b5ac93714caaa883a674e532a598e65c921a"
+    },
+    {
+      "path": "Assets/Resources/UI/Typography/NotoSansKR-Medium SDF.asset",
+      "sha256": "5fb7d90bfe1d4f7635d9a8a242c0dd9dbfe5da2c8872c269313e687f7fb53b12"
+    },
+    {
+      "path": "Assets/Resources/UI/Typography/ProjectSFontShaderVariants.shadervariants",
+      "sha256": "89e32326a9257fdcfc8d06056388d80f1ec22e318a6c99baa8c2512a5fe95ab2"
+    },
+    {
+      "path": "Assets/Resources/UI/Typography/ProjectSFontShaderVariants.shadervariants.meta",
+      "sha256": "856e3f916bc9e8a0f841f6e296601110f4f3770728ad85289d469b4a7e0a71c6"
+    },
+    {
+      "path": "Assets/Resources/UI/Typography/Sen-Bold SDF.asset",
+      "sha256": "b69ed7dc72df83efb1db7b158d119e891a6f35cb741ae4cc9c69a75897d58919"
+    },
+    {
+      "path": "Assets/Resources/UI/Typography/Sen-ExtraBold SDF.asset",
+      "sha256": "bf6d2959f55aea27996a00777dad72a645bb72f6646a85a15e172afdff06774a"
+    },
+    {
+      "path": "Assets/Resources/UI/Typography/Sen-Medium SDF.asset",
+      "sha256": "8dd728845578459ac9facbbc3d7ef7a3ef75352996100e5f68a3c8b32f63e61c"
+    },
+    {
+      "path": "Assets/Resources/UI/UiTypographyTheme.asset",
+      "sha256": "fed7735907fc74425f5ab8399c2030205f93547ac5db2bf7b30051db32c36046"
+    },
+    {
+      "path": "Assets/Scenes/Main.unity",
+      "sha256": "510cf6ca51517518b14fe6feca80ae211f7d4f0aeb465a8648b7b81d10f68e33"
+    },
+    {
+      "path": "Assets/Scenes/Title_Loading.prefab",
+      "sha256": "1f0f1c1648c3ec3e71f42f02e16251954c191632344e59c5c84952bce1fcddea"
+    },
+    {
+      "path": "Assets/Scripts/DailyQuest/ListFrame04_n.prefab",
+      "sha256": "8d213e74a6d1d768261e3b273c0bb2e13a9ecd5e6959bddeee07b55232fc2b3b"
+    },
+    {
+      "path": "Assets/Scripts/Hero/CardUI/List_Blue(Clone).prefab",
+      "sha256": "2186bfe5b664cdbe07882feea2ce40b823a886d43e00213aa9898dcb6a0f5711"
+    },
+    {
+      "path": "Assets/Scripts/Hero/CardUI/List_Blue.prefab",
+      "sha256": "c5887681a6fae751954cc0fff8809ea56c2a1a61659e4a37917fbff195d7e69b"
+    },
+    {
+      "path": "Assets/Scripts/Monster/MonsterPopupUI.cs",
+      "sha256": "574824227d217b820335583cae5138a70fb684dff69948034d6b509aa426d06b"
+    },
+    {
+      "path": "Assets/Scripts/Monster/SO/BossSeason01_Bos04.asset",
+      "sha256": "f5626272a2e50c2dad32acd5610c705f9ab2b0428536addd98e0acc296ac1b9f"
+    },
+    {
+      "path": "Assets/Scripts/Monster/SO/Boss_01.asset",
+      "sha256": "1836171761e48a2dfb0d408f701b4a81b6379de364b3062a76b12ef0150c7f96"
+    },
+    {
+      "path": "Assets/Scripts/Monster/SO/Boss_05.asset",
+      "sha256": "e6ce59503b4ff929f8c563a097d8634b408c59cf2c0ad55f7d9497e45f5b991d"
+    },
+    {
+      "path": "Assets/Scripts/Monster/SO/Boss_SD.asset",
+      "sha256": "53126ebaa17e836390ace6193f90c5a79c6eb7cb3279888a76d6a9920906d327"
+    },
+    {
+      "path": "Assets/Scripts/PlayerData/Remote/BackendServiceControlOverlay.cs",
+      "sha256": "3422218ede3ba4680e356560300a1159a8cb35c1c985559dd64d79df476a6758"
+    },
+    {
+      "path": "Assets/Scripts/PlayerData/Remote/BackendStartupGate.cs",
+      "sha256": "595155da4a4be3ab088d0f06b333ac8f1a394d9eab7e5a2be9539c94977111ea"
+    },
+    {
+      "path": "Assets/Scripts/PlayerData/Remote/RemotePlayerModels.cs",
+      "sha256": "934688b0fafe3c20e89fa460bdbad3bd24b0888e61b342532fea3ec81c2456f5"
+    },
+    {
+      "path": "Assets/Scripts/Rune/List.prefab",
+      "sha256": "ab99b98608a10518cd8df98d70bf3a303363edece0d76150a259c921883722b7"
+    },
+    {
+      "path": "Assets/Scripts/Rune/RuneInfo_Inven.prefab",
+      "sha256": "8303d27969251459f9f2219a8b2ef539471f3b14cd826baad87a2d87943d2e8c"
+    },
+    {
+      "path": "Assets/Scripts/Rune/RuneSlot_HeroDetail.prefab",
+      "sha256": "70d841ae8f04fa6e03eaed476c488a3c429e1408eefae1e91f4b0b273ad99acb"
+    },
+    {
+      "path": "Assets/Scripts/Rune/Slot.prefab",
+      "sha256": "bc5e78cc879094463012eeda48efafbe1686223a08e46de62a3bc4ed8fb0157a"
+    },
+    {
+      "path": "Assets/Scripts/Rune/Slot_Dim.prefab",
+      "sha256": "78f49614234deaf10a52da0ea19d7b6d9979320b14cf5f2c7106568042876355"
+    },
+    {
+      "path": "Assets/Scripts/Shop/DailyDeals.prefab",
+      "sha256": "5cd252da99a8c019f9a86430a0e00dc46448eb0af3385c574a0bf6de4cf553e5"
+    },
+    {
+      "path": "Assets/Scripts/Shop/Dailydeals.cs",
+      "sha256": "4086b30959402118368ead4763bb912114e97de58ca66b517e6b9c425055bd98"
+    },
+    {
+      "path": "Assets/Scripts/Shop/ShopBox/ShopBoxDropInfoTypography.cs",
+      "sha256": "d14328a7009f9c881386c83fcc36c2800f7938ae0d02870b912532577086d60e"
+    },
+    {
+      "path": "Assets/Scripts/Skill/DamageSliderUI/SkillDamageBlock.prefab",
+      "sha256": "c8c7168e3731f186d6c6211e2c2fed3cd72a10f4e327e647e0adea11489ace11"
+    },
+    {
+      "path": "Assets/Scripts/Skill/SkillPage/SkillFrame.prefab",
+      "sha256": "45e029bdf31405be7d03eaa4d902ee0a4d3eafab8d0e104443af757b1acce62c"
+    },
+    {
+      "path": "Assets/Scripts/Skill/SkillPage/SkillInfo/MILESTONE.prefab",
+      "sha256": "364e7f421c6e1480457a4264a2b9fa4113b517149219e1533b892847056c7f4c"
+    },
+    {
+      "path": "Assets/Scripts/Skill/SkillPage/SkillInfo/SkillStat.cs",
+      "sha256": "d7017a141b1eda43a26ad3c44bf779f8915c26e389dff1c7b32515dcc44eb3c2"
+    },
+    {
+      "path": "Assets/Scripts/Skill/SkillPage/SkillInfo/SkillStat.prefab",
+      "sha256": "ea71f648b4b594043ab134896dc2042d7ed59d6edd144bdab4de078ad1407e80"
+    },
+    {
+      "path": "Assets/Scripts/Skill/SkillPage/SkillInfoUI.prefab",
+      "sha256": "eae0b69d13d2c97c3a8e421cbcf3107241bb514d7ee02b3c148901bd6d1c39f6"
+    },
+    {
+      "path": "Assets/Scripts/Stage/Boss/BossRankingPopup.cs",
+      "sha256": "ddcfcf4d76351b4304ee2fed2a9a6d24626202a428052c4ed6590fed8a6b8d75"
+    },
+    {
+      "path": "Assets/Scripts/Stage/Boss/Rewards/BossRankRewardPopup.cs",
+      "sha256": "c9cc9a219c19131249edb0e7fc2f712de5147c37d46f1b24213c92849437cd4d"
+    },
+    {
+      "path": "Assets/Scripts/Stage/BoxFrame.prefab",
+      "sha256": "865c67efb80c3924858784d6e5ab0f7b9740ebfa3bcc7fd6c88d4427c59c9656"
+    },
+    {
+      "path": "Assets/Scripts/Stage/Panel_Warning.prefab",
+      "sha256": "cddc757438b32c4fe95ecc903f999244c97e912ad60387ed780b04c55c69b941"
+    },
+    {
+      "path": "Assets/Scripts/Stage/Result/ItemFrame02_Basic_OffWhite.prefab",
+      "sha256": "c70364de62b0ebd7105ed383d8f957d5c081246d5ccc77085816d486c0b7efe7"
+    },
+    {
+      "path": "Assets/Scripts/Stage/Result/ItemFrameData.cs",
+      "sha256": "0dbd2af03ff94daa92e90857b0d06f7720bafb3842c2e496d477b46c8a192e47"
+    },
+    {
+      "path": "Assets/Scripts/Stage/Result/Popup_SkillInfo.prefab",
+      "sha256": "00945e61c84b0331bd4f2d9fdd808a8d583b1652baefa6a544373e6ef984b2a6"
+    },
+    {
+      "path": "Assets/Scripts/Stage/Result/ResultManager.cs",
+      "sha256": "17d05a924bec09bc7123e6e4ed374e09aab8295f2a7b0cc0f8983eb628c0385f"
+    },
+    {
+      "path": "Assets/Scripts/Stage/Result/RewardsItem/Gold/RewardItem_DungeonKey.asset",
+      "sha256": "36eaa76473eba913fdbfc754de85cad97ef5a234386724df94b34985789d9e4e"
+    },
+    {
+      "path": "Assets/Scripts/UI/BackendStartupLoadingView.cs",
+      "sha256": "c9121b1e4b03305dba67e283a22c12cd4d0bbf19b074bdd189ce64e51e0e212d"
+    },
+    {
+      "path": "Assets/Scripts/UI/BoxDamage/BoxDamageText.prefab",
+      "sha256": "16f3aaa98bd38547c621c11e117a807a538cfc2b66e05a0e407ed7dc5929e4c6"
+    },
+    {
+      "path": "Assets/Scripts/UI/DailyLoginBonus/DailyLoginBonus.cs",
+      "sha256": "ccdc493475c4918200043cc3d7d81f43bd2e7a03aa4f6e259db1733e4256c95f"
+    },
+    {
+      "path": "Assets/Scripts/UI/DailyLoginBonus/Ex/List.prefab",
+      "sha256": "e65cfe5573f48645c9f2a02c72fae50e3c4cb5e163271f0a41b1a2d37d7f7a76"
+    },
+    {
+      "path": "Assets/Scripts/UI/DailyLoginBonus/Ex/List_Dim.prefab",
+      "sha256": "5dc8654a928c1211cf9622abf379298c8a3f05c6c7d8e702bb9bcec6c1519d73"
+    },
+    {
+      "path": "Assets/Scripts/UI/DailyLoginBonus/Ex/List_Focus.prefab",
+      "sha256": "8f20cea7c6fd19fac4339b90096551b48af38177cafd3fed5979bca094ea9c32"
+    },
+    {
+      "path": "Assets/Scripts/UI/EnergyPurchaseUI.cs",
+      "sha256": "49c62e7dac9760df022fea4218dc38278b42e6bccd7c64ae9c96432a03449363"
+    },
+    {
+      "path": "Assets/Scripts/UI/Mail/ListFrame03_Yellow.prefab",
+      "sha256": "c7c35980ac364ee7c5cd818fb8efd49c36599bcaf1e28a23e0ff2d5e19ca1a49"
+    },
+    {
+      "path": "Assets/Scripts/UI/Mail/MailUI.cs",
+      "sha256": "6a9316aa33513ef7f1fc9e8a463bdcda674307355ff54aa08f6f2c58e7215a09"
+    },
+    {
+      "path": "Assets/Scripts/UI/PlayerContentGate.cs",
+      "sha256": "6b06b0cd5d2cf6939a29a11a8cbc98d3d63afef8f095816bf699622332423039"
+    },
+    {
+      "path": "Assets/Scripts/UI/PlayerProgressionPresentation.cs",
+      "sha256": "63ec762b1c2b2362a15ae8e41d065c3b5d49acc72204bbf186a80f37fc0cfe3f"
+    },
+    {
+      "path": "Assets/Scripts/UI/PublicProfile/PlayerPublicProfilePopup.cs",
+      "sha256": "8758646561b0a07317ac029ebfc5f48672efbb9ff0b417ad5d31acd9d0253096"
+    },
+    {
+      "path": "Assets/Scripts/UI/SelectEvent/RandomSkillFrame.prefab",
+      "sha256": "c476358f4c61754bea1d0159cf5b1191d95b85d3e480eea9bdc9aef7ebad0791"
+    },
+    {
+      "path": "Assets/Scripts/UI/StageEntryLoading.cs",
+      "sha256": "9bc7296745e359e4cf716a80772e5531c003a3df9d2058d2e3dc9768927a7902"
+    },
+    {
+      "path": "Assets/Scripts/UI/SystemUiLocalizedLabel.cs",
+      "sha256": "26202d7e13ec13ed80b97b9d2090200d3bdf7f1da365560c2bef99179169713f"
+    },
+    {
+      "path": "Assets/Scripts/UI/SystemUiLocalizedLabel.cs.meta",
+      "sha256": "e1487184a71d60817d00674015ecc70b8e50e0d9b1b084bc530bb8183c82020d"
+    },
+    {
+      "path": "Assets/Tests/Editor/KoreanTypographyTests.cs",
+      "sha256": "0abd10abccca12626d586520f98bc83bc9680059f49513ce254033e6a3e2c3d4"
+    },
+    {
+      "path": "Assets/Tests/Editor/KoreanTypographyTests.cs.meta",
+      "sha256": "aba7f57f6f0b69d664902989e0e8aae81d8db82e51a2aec6aeb2a3ea7484379f"
+    },
+    {
+      "path": "Assets/Tests/Editor/MultilingualTypographyTests.cs",
+      "sha256": "86910f22f98ea60f8dfa5caedef89080542f6947027319470ef4746472a80eb1"
+    },
+    {
+      "path": "Assets/Tests/Editor/MultilingualTypographyTests.cs.meta",
+      "sha256": "be977447afbd0625b3fdc6e72b36c4bba08188ad207af8c96af9169da5839ae5"
+    },
+    {
+      "path": "Assets/Tests/Editor/PlayerPublicProfileLocalizationTests.cs",
+      "sha256": "2fcdfe4ede406a989173c84ff7a4b41c8091b2776434ea31a4c043b7cbb6b9d7"
+    },
+    {
+      "path": "Assets/Tests/Editor/ResultLocalizationTests.cs",
+      "sha256": "7fee3c33793b1f76dec2486fa07d99bc5dbd7bb9e85fea65f5228b5827af8229"
+    },
+    {
+      "path": "Assets/Tests/Editor/UiTypographyTests.cs",
+      "sha256": "63418cba2744fd515db263f4e7a316fd4890f4fd300d736b4c174d20b8b715c2"
+    },
+    {
+      "path": "Assets/Tests/PlayMode/BackendStartupLoadingPlayModeTests.cs",
+      "sha256": "22fb4f0e8b313c2eb6a98dae6a9ecd53e96f7d939ef2b3646fd1ba29ea559c2f"
+    },
+    {
+      "path": "Assets/Tests/PlayMode/KoreanTypographyLifecyclePlayModeTests.cs",
+      "sha256": "93181f6cc2d8bc8b00c3367f033c422318668910c38b204b0a59254698f97fc0"
+    },
+    {
+      "path": "Assets/Tests/PlayMode/KoreanTypographyLifecyclePlayModeTests.cs.meta",
+      "sha256": "dbfe62a41916c0d369ce6685c61dd63914d2ca8cc42b66fde893fee6a8c93771"
+    },
+    {
+      "path": "Assets/Tests/PlayMode/StageEntryLoadingPlayModeTests.cs",
+      "sha256": "4e6a6f3652b2dad45a6f41e1cc55196d13adfd0d47ca1bd3028bab1d25d25bfd"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Fonts/GmarketSansTTFBold SDF.asset",
+      "sha256": "156bb1ac5305bb913e9b74ad09e47cc3605f87e0ac2fb0a28d89393d6587f94e"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Fonts/GmarketSansTTFMedium SDF.asset",
+      "sha256": "0686a45cbfa9e7801bbe05d5aaabd6d0f33ba92d09ca767b0fc781d78418b521"
+    },
+    {
+      "path": "Assets/_Locale/FontManagerGuide.md",
+      "sha256": "5b030e1aca00a1babb800b2b574154a4c08450c321af8f7e502bd35099a7d6bc"
+    },
+    {
+      "path": "Assets/_Locale/LocalizedFontManager.cs",
+      "sha256": "1ca992e90881d324367b9f0702a5089dd789646f7efe45b6b13927eb82a4d648"
+    },
+    {
+      "path": "Assets/_Locale/Tables/ButtomUI Shared Data.asset",
+      "sha256": "94f1531d88138bf70a5d130c533bf993e52cd94dc112052efbfcc5c4c3e75b0e"
+    },
+    {
+      "path": "Assets/_Locale/Tables/ButtomUI_en.asset",
+      "sha256": "69a23f2c8e1dcc6ef06fd3515afc347c518454163745d86b9c97474aa145be3c"
+    },
+    {
+      "path": "Assets/_Locale/Tables/ButtomUI_ja.asset",
+      "sha256": "aa4c384d237092aba6d1d3469e4c3c17527fcd4e68f39d87580a00b69a754cef"
+    },
+    {
+      "path": "Assets/_Locale/Tables/ButtomUI_ko.asset",
+      "sha256": "db1d89617f6e83795e3a243e7fa5fe11f4ffd6666978a0b1b94407d1cf651959"
+    },
+    {
+      "path": "Assets/_Locale/Tables/Monster Shared Data.asset",
+      "sha256": "78204e0d3689105463298e436aa6421fd29be77f98aef01c5240e95c6689f258"
+    },
+    {
+      "path": "Assets/_Locale/Tables/Monster_en.asset",
+      "sha256": "f1623448fe92e3a4fdddfb8b4d01a8ead05ffc16cb3b343f993da385dad160d9"
+    },
+    {
+      "path": "Assets/_Locale/Tables/Monster_ja.asset",
+      "sha256": "69a4ccc2e23bad2aeeda848102965f972c4a342c1ae4525739f6f145bc3a4f81"
+    },
+    {
+      "path": "Assets/_Locale/Tables/Monster_ko.asset",
+      "sha256": "77eedcc19a6bd3235b27c9e2a0045fc25eac578c14796c349d050c6854347b01"
+    },
+    {
+      "path": "Assets/_Locale/Tables/Reward Shared Data.asset",
+      "sha256": "e753f42a0414a22542d67899c400f8c4fbaa5202340d5f61c08667b23eaf42da"
+    },
+    {
+      "path": "Assets/_Locale/Tables/Reward_en.asset",
+      "sha256": "484a37a85d6bb5b3ff868f55107f3ceb5c654c1c58f487b3f94ed812817133cc"
+    },
+    {
+      "path": "Assets/_Locale/Tables/Reward_ja.asset",
+      "sha256": "1efa0f8629b4823c3761b341c6351c8fe2be1fcf6a1332a47fe155860ac57094"
+    },
+    {
+      "path": "Assets/_Locale/Tables/Reward_ko.asset",
+      "sha256": "3967f06b44e8fe342b2cbd29ec143296456e41efffd7e1c86e92d5d065a12a73"
+    },
+    {
+      "path": "Assets/_Locale/Tables/Rune_en.asset",
+      "sha256": "49edc5fd0e0d18afcf1467bfd388fd77d5f1fd9f04bb0f8fcfe0340093dedc32"
+    },
+    {
+      "path": "Assets/_Locale/Tables/Rune_ja.asset",
+      "sha256": "c06b7cb43f22c323c2a41b1124f674b3d6367e953b6a7306cb68b28dc44400dd"
+    },
+    {
+      "path": "Assets/_Locale/Tables/Stage_en.asset",
+      "sha256": "053e7c4651975b585f1ae5d13861d76b973e073a97023d8ffe93a4584d1aa6f3"
+    },
+    {
+      "path": "Assets/_Locale/UiTextStyle.cs",
+      "sha256": "99c8e728c5dc585a3c14f7590ffc554a39f8ff5e41d554f3ef5be712bc2907b1"
+    },
+    {
+      "path": "Assets/_Locale/UiTypographyTheme.cs",
+      "sha256": "15e560e258305e2a067bca1fd85f1ee6a451d1e7ca7f0aaefc8a1a24d2c5b5c7"
+    },
+    {
+      "path": "Docs/TypographyReferences/EnglishTypographyPlan.md",
+      "sha256": "72302dfa3c2e4ab7cb031d7940e587b266a84abe287bb2466c796ac72937cd45"
+    },
+    {
+      "path": "Docs/TypographyReferences/JapaneseTypographyPlan.md",
+      "sha256": "8a65169e88189fa32d54f11a52b8be6613f52d12afad126a13ca3079c0241609"
+    },
+    {
+      "path": "Docs/TypographyReferences/KoreanTypographyPolicy.md",
+      "sha256": "45ec02e2b1711e363380fa0a12c8d423fa17bd905c59b554c76f1f96191a7e5b"
+    },
+    {
+      "path": "Docs/TypographyReferences/MultilingualTypographyPolicy.md",
+      "sha256": "11b512032c68863d7d38994e46604562fa03ea6e93a982d8d843e56b1b062c24"
+    },
+    {
+      "path": "ProjectSettings/GraphicsSettings.asset",
+      "sha256": "b1f80293f35372e6b97e3692ca51295f1cbb6fdab31fc8811ffcff6942e9dd5d"
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+System.InvalidOperationException: Sen-ExtraBold SDF is missing translation characters:  !"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`abcdefghijklmnopqrstuvwxyz{|}~·…
+  at ProjectSTypographyFontBuilder.PrepareInternational (UiTypographyTheme theme) [0x00232] in /Users/kimseungki/Unity/ProjectS/Assets/Editor/ProjectSTypographyFontBuilder.cs:105 
+  at ProjectSKoreanTypographyValidation.Poll () [0x00091] in /Users/kimseungki/Unity/ProjectS/Assets/Editor/ProjectSKoreanTypographyValidation.cs:50 

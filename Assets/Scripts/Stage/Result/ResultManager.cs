@@ -843,6 +843,7 @@ public class ResultManager : MonoBehaviour
         resultTitleText.raycastTarget = false;
         // Match the lobby and stage titles, including their locale-specific outline material.
         UiTextStyle.SetRole(resultTitleText, UiTextRole.Title);
+        UiTextStyle.SetKoreanRole(resultTitleText, UiTextRole.Display);
     }
 
     private void PlayResultIconAnimation()

@@ -1,0 +1,176 @@
+{
+  "date": "2026-10-31",
+  "stage": "Japanese planning only; read-only source inspection, not Unity rendering or TMP glyph validation",
+  "corpus": {
+    "tables": 25,
+    "entries": 797,
+    "distinctVisibleCodepoints": 515,
+    "longestExamples": [
+      {
+        "table": "Skill_7",
+        "id": "67100000030102",
+        "text": "<color=red>[火傷]</color>状態の通常モンスターにダメージを与えると、{0}の確率で処刑"
+      },
+      {
+        "table": "Skill_8",
+        "id": "68200000000011",
+        "text": "バレルを転がして敵を吹き飛ばします。バレルはランダムなタイミングで爆発し、周囲の敵に大ダメージを与えます。"
+      },
+      {
+        "table": "ButtomUI",
+        "id": "573049921544",
+        "text": "アカウントとすべてのプレイヤーデータを削除します。\n初期化したデータは復元できません。\n初期化しますか？"
+      },
+      {
+        "table": "Shop",
+        "id": "18957399200096259",
+        "text": "ボックス1個あたり・各抽選は独立しています。\n四捨五入により合計が100%にならない場合があります。"
+      },
+      {
+        "table": "Skill_6",
+        "id": "66200000000011",
+        "text": "ウォーターキャノンで対象を攻撃します。素早い攻撃速度で単体の敵に大ダメージを与えます。"
+      },
+      {
+        "table": "ToastMessage",
+        "id": "66000000000008",
+        "text": "デイリー報酬を受け取れませんでした。しばらくしてからもう一度お試しください。"
+      },
+      {
+        "table": "ButtomUI",
+        "id": "573049921548",
+        "text": "初期化を完了できませんでした。\n接続を確認して、もう一度お試しください。"
+      },
+      {
+        "table": "Skill_3",
+        "id": "63100000030102",
+        "text": "<color=#FF0000>[火傷]</color>付与、継続ダメージ"
+      }
+    ]
+  },
+  "fonts": [
+    {
+      "path": "Assets/FontDownload/JA/NotoSansJP-ExtraBold.ttf",
+      "sha256": "768a00140878f65faacfa66f8eedb6f3e0854850b6bc9c02b0376b6b1849cf87",
+      "weight": 800,
+      "unitsPerEm": 1000,
+      "digitAdvanceWidths": {
+        "0": 599,
+        "1": 599,
+        "2": 599,
+        "3": 599,
+        "4": 599,
+        "5": 599,
+        "6": 599,
+        "7": 599,
+        "8": 599,
+        "9": 599
+      },
+      "equalDigitAdvances": true,
+      "unicodeCoverageCount": 16732,
+      "xHeight": 543,
+      "capHeight": 733,
+      "nameTable": {
+        "1": "Noto Sans JP ExtraBold",
+        "2": "Regular",
+        "5": "Version 2.004-H2;hotconv 1.0.118;makeotfexe 2.5.65603",
+        "6": "NotoSansJP-ExtraBold"
+      },
+      "tmpPath": "Assets/Resources/UI/Typography/NotoSansJP-ExtraBold SDF.asset",
+      "tmpGuid": "80033f40d7769405681e7579e33c9fee",
+      "tmpSettings": {
+        "m_PointSize": 40.0,
+        "m_AtlasPopulationMode": 1.0,
+        "m_AtlasWidth": 2048.0,
+        "m_AtlasHeight": 2048.0,
+        "m_AtlasPadding": 5.0,
+        "m_IsMultiAtlasTexturesEnabled": 1.0,
+        "boldStyle": 0.75,
+        "boldSpacing": 7.0
+      },
+      "sourceMissingCorpusCharacters": []
+    },
+    {
+      "path": "Assets/FontDownload/JA/NotoSansJP-Bold.ttf",
+      "sha256": "c5b7b9d6a6eb682b0d4e6bbb38509575fd2759a28f147daa74714d1359a7909e",
+      "weight": 700,
+      "unitsPerEm": 1000,
+      "digitAdvanceWidths": {
+        "0": 590,
+        "1": 590,
+        "2": 590,
+        "3": 590,
+        "4": 590,
+        "5": 590,
+        "6": 590,
+        "7": 590,
+        "8": 590,
+        "9": 590
+      },
+      "equalDigitAdvances": true,
+      "unicodeCoverageCount": 16732,
+      "xHeight": 543,
+      "capHeight": 733,
+      "nameTable": {
+        "1": "Noto Sans JP",
+        "2": "Bold",
+        "5": "Version 2.004-H2;hotconv 1.0.118;makeotfexe 2.5.65603",
+        "6": "NotoSansJP-Bold"
+      },
+      "tmpPath": "Assets/Resources/UI/Typography/NotoSansJP-Bold SDF.asset",
+      "tmpGuid": "dbd41d79bc2fa453bb9b5764abd1d310",
+      "tmpSettings": {
+        "m_PointSize": 40.0,
+        "m_AtlasPopulationMode": 1.0,
+        "m_AtlasWidth": 2048.0,
+        "m_AtlasHeight": 2048.0,
+        "m_AtlasPadding": 5.0,
+        "m_IsMultiAtlasTexturesEnabled": 1.0,
+        "boldStyle": 0.75,
+        "boldSpacing": 7.0
+      },
+      "sourceMissingCorpusCharacters": []
+    },
+    {
+      "path": "Assets/FontDownload/Typography/NotoSansJP-Medium.otf",
+      "sha256": "f396a3b57256e4515be9cb41f7aac54766d654890082a9f1b5c2451b5c093d8a",
+      "weight": 500,
+      "unitsPerEm": 1000,
+      "digitAdvanceWidths": {
+        "0": 570,
+        "1": 570,
+        "2": 570,
+        "3": 570,
+        "4": 570,
+        "5": 570,
+        "6": 570,
+        "7": 570,
+        "8": 570,
+        "9": 570
+      },
+      "equalDigitAdvances": true,
+      "unicodeCoverageCount": 16732,
+      "xHeight": 543,
+      "capHeight": 733,
+      "nameTable": {
+        "1": "Noto Sans JP Medium",
+        "2": "Regular",
+        "5": "Version 2.004;hotconv 1.0.118;makeotfexe 2.5.65603",
+        "6": "NotoSansJP-Medium"
+      },
+      "tmpPath": "Assets/Resources/UI/Typography/NotoSansJP-Medium SDF.asset",
+      "tmpGuid": "9aeefdb85a644412e8cc56b52cec7940",
+      "tmpSettings": {
+        "m_PointSize": 40.0,
+        "m_AtlasPopulationMode": 1.0,
+        "m_AtlasWidth": 2048.0,
+        "m_AtlasHeight": 2048.0,
+        "m_AtlasPadding": 5.0,
+        "m_IsMultiAtlasTexturesEnabled": 1.0,
+        "boldStyle": 0.75,
+        "boldSpacing": 7.0
+      },
+      "sourceMissingCorpusCharacters": []
+    }
+  ]
+}

@@ -116,8 +116,8 @@ public sealed class StageEntryLoadingPlayModeTests
                 .Invoke(loading, new object[] { code });
             Assert.That(tip.font, Is.SameAs(UiTypographyTheme.Current.GetFont(UiTextRole.Body, code)));
             Assert.That(tip.enableAutoSizing, Is.True);
-            Assert.That(tip.fontSizeMin, Is.EqualTo(30));
-            Assert.That(tip.fontSizeMax, Is.EqualTo(42));
+            Assert.That(tip.fontSizeMin, Is.EqualTo(code == "ko" ? 36f : code == "en" ? 34.2f : 34f).Within(.01f));
+            Assert.That(tip.fontSizeMax, Is.EqualTo(code == "ko" ? 40 : code == "en" ? 38 : 36));
             Assert.That(tip.text, Is.Not.Empty);
         }
         loading.Cancel();
