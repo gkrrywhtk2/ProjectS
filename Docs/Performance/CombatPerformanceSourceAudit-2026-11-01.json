@@ -1,0 +1,469 @@
+{
+  "kind": "static_source_investigation_not_runtime_benchmark",
+  "date_kst": "2026-11-01",
+  "head": "e3eff621a4ea679b3fcf1cd2001af67c28fe3eff",
+  "previous_commit": "3f7d6347822d4c170e237b6aa03e018478e3e647",
+  "reported_reproduction_environments": [
+    "Unity Editor Play Mode",
+    "iOS runtime"
+  ],
+  "unknown_reproduction_details": [
+    "stage and wave",
+    "hero and skill traits",
+    "iOS model and OS",
+    "build configuration",
+    "resolution",
+    "language",
+    "game speed"
+  ],
+  "runtime_measurements": {
+    "captured": false,
+    "fps": null,
+    "cpu_ms": null,
+    "gpu_ms": null,
+    "gc_bytes_per_frame": null
+  },
+  "recent_change": {
+    "previous_damage_text_role": 6,
+    "current_damage_text_role": 10,
+    "previous_apply_skipped_numeric": true,
+    "current_apply_allocates_text_state": true,
+    "current_korean_apply_allocates_presentation": true,
+    "measured_fps_impact": null,
+    "previous_apply_excerpt": {
+      "path": "Assets/_Locale/UiTextStyle.cs",
+      "revision": "3f7d6347822d4c170e237b6aa03e018478e3e647",
+      "line": 51,
+      "code": "    {\n        // Numeric labels retain their authored font, material, spacing and sizing.\n        if (role is UiTextRole.Unassigned or UiTextRole.Numeric) return;\n        label ??= GetComponent<TMP_Text>();",
+      "file_sha256": "d8056461991885c47ff040655ce92914130d81bd79af1928275b296d73c170a8"
+    },
+    "previous_prefab_excerpt": "  m_EditorClassIdentifier: Assembly-CSharp::UiTextStyle\n  role: 6"
+  },
+  "illustrative_call_count": {
+    "measured": false,
+    "assumed_active_monsters": 100,
+    "assumed_valid_following_effects": 100,
+    "new_effects_in_frame": 0,
+    "global_sort_calls_per_frame_from_this_path": 101,
+    "fps_gain": null
+  },
+  "physics_matrix": {
+    "hex_length": 256,
+    "all_pairs_enabled_in_project_settings": true,
+    "actual_contact_count": null
+  },
+  "particle_system_definition_counts_not_runtime_counts": {
+    "Assets/Scripts/Skill/SkillDatas/Tornado/Tornado.prefab": 16,
+    "Assets/Scripts/Skill/SkillDatas/Ball Lightning/Plazma_Ball_Prefab.prefab": 4
+  },
+  "main_scene_wiring": [
+    {
+      "script": "Assets/Scripts/Monster/MonsterSpawner.cs",
+      "script_guid": "78b1e621d1ac2465ea1facb158427036",
+      "scene": "Assets/Scenes/Main.unity",
+      "component_yaml": [
+        "--- !u!114 &1917481489\nMonoBehaviour:\n  m_ObjectHideFlags: 0\n  m_CorrespondingSourceObject: {fileID: 0}\n  m_PrefabInstance: {fileID: 0}\n  m_PrefabAsset: {fileID: 0}\n  m_GameObject: {fileID: 1917481488}\n  m_Enabled: 1\n  m_EditorHideFlags: 0\n  m_Script: {fileID: 11500000, guid: 78b1e621d1ac2465ea1facb158427036, type: 3}\n  m_Name: \n  m_EditorClassIdentifier: Assembly-CSharp::MonsterSpawner\n  monsterPrefab: {fileID: 3381105491245955506, guid: 09b1940c0e1f44e6a8740db3f6bf2d27, type: 3}\n  monsterRoot: {fileID: 2115533967}\n  spawnCamera: {fileID: 0}\n  runtimeBalanceSettings: {fileID: 11400000, guid: 4422bd39b83de435096088185a546a28, type: 2}\n  spawnZ: 0\n  spawnTopOffset: 0.5\n  horizontalViewportPadding: 0.1\n"
+      ]
+    },
+    {
+      "script": "Assets/Scripts/Others/DamageTextPooling.cs",
+      "script_guid": "3edab96f0136a423ab647dd6c851ae81",
+      "scene": "Assets/Scenes/Main.unity",
+      "component_yaml": [
+        "--- !u!114 &112760990\nMonoBehaviour:\n  m_ObjectHideFlags: 0\n  m_CorrespondingSourceObject: {fileID: 0}\n  m_PrefabInstance: {fileID: 0}\n  m_PrefabAsset: {fileID: 0}\n  m_GameObject: {fileID: 112760988}\n  m_Enabled: 1\n  m_EditorHideFlags: 0\n  m_Script: {fileID: 11500000, guid: 3edab96f0136a423ab647dd6c851ae81, type: 3}\n  m_Name: \n  m_EditorClassIdentifier: Assembly-CSharp::DamageTextPooling\n  prefabs:\n  - {fileID: 8458624996754654666, guid: d01826ec4f5d44d5994793cba500c115, type: 3}\n"
+      ]
+    },
+    {
+      "script": "Assets/Scripts/Bullets/BulletEffectPooling.cs",
+      "script_guid": "204f9b2b1e36a45d28bdef6fe6b54d4c",
+      "scene": "Assets/Scenes/Main.unity",
+      "component_yaml": [
+        "--- !u!114 &264669718\nMonoBehaviour:\n  m_ObjectHideFlags: 0\n  m_CorrespondingSourceObject: {fileID: 0}\n  m_PrefabInstance: {fileID: 0}\n  m_PrefabAsset: {fileID: 0}\n  m_GameObject: {fileID: 264669716}\n  m_Enabled: 1\n  m_EditorHideFlags: 0\n  m_Script: {fileID: 11500000, guid: 204f9b2b1e36a45d28bdef6fe6b54d4c, type: 3}\n  m_Name: \n  m_EditorClassIdentifier: Assembly-CSharp::BulletEffectPooling\n  rootObject: {fileID: 0}\n"
+      ]
+    }
+  ],
+  "files": [
+    {
+      "path": "Assets/Prefabs/Monster/Monster.prefab",
+      "sha256": "8032d1dc9c021eb37ed9ca37e0804e96c15cc2859702f9a0e8d3956c1762fa58",
+      "line_count": 5622,
+      "report_evidence": []
+    },
+    {
+      "path": "Assets/Prefabs/UI/DamageFont_Root.prefab",
+      "sha256": "74db59b40932fce31705ba56fc92388cdf4e41ba8af6beb2b9364eaf11c1b14c",
+      "line_count": 303,
+      "report_evidence": [
+        {
+          "line": 278,
+          "snippet": "  m_EditorHideFlags: 0\n  m_Script: {fileID: 11500000, guid: 39444200e7924c51ae2539b98af8a4ab, type: 3}\n  m_Name:\n  m_EditorClassIdentifier: Assembly-CSharp::UiTextStyle\n  role: 10\n  pointSize: 0\n  minimumSizeRatio: 0\n  overrideColor: 0\n  textColor: {r: 0.047, g: 0.141, b: 0.22, a: 1}"
+        }
+      ]
+    },
+    {
+      "path": "Assets/Scenes/Main.unity",
+      "sha256": "d8ed45ad5914dbe253251880880e9180c811a4e6c0e4f0aae43fa1620f7aa1a1",
+      "line_count": 368360,
+      "report_evidence": []
+    },
+    {
+      "path": "Assets/Scripts/Bullets/BulletEffectPooling.cs",
+      "sha256": "dbd0f5554e233e4348c665758706124397b9473d0b3297aa1703bf7dc2bfef0f",
+      "line_count": 91,
+      "report_evidence": [
+        {
+          "line": 16,
+          "snippet": "        if (effectPrefab == null)\n        {\n            return null;\n        }\n\n        Queue<PooledParticleEffect> pool = GetOrCreatePool(effectPrefab);\n        PooledParticleEffect effectInstance = pool.Count > 0 ? pool.Dequeue() : CreateInstance(effectPrefab);\n        if (effectInstance == null)\n        {"
+        }
+      ]
+    },
+    {
+      "path": "Assets/Scripts/Bullets/ImpactEffectUtility.cs",
+      "sha256": "727ca73975535ea25e00f32cce1b2bab994193703e0324553cac619a4ce38f76",
+      "line_count": 158,
+      "report_evidence": [
+        {
+          "line": 128,
+          "snippet": "        if (monsterSortingOrder != null)\n        {\n            monsterSortingOrder.RefreshSortingOrder();\n        }\n\n        MonsterVisual monsterVisual = targetRoot.GetComponentInParent<MonsterVisual>();\n        if (monsterVisual != null && monsterVisual.TryGetTargetSortingInfo(out sortingLayerId, out sortingOrder))\n        {\n            return true;"
+        }
+      ]
+    },
+    {
+      "path": "Assets/Scripts/Bullets/PooledParticleEffect.cs",
+      "sha256": "b6cd97c414108e15862996d69e61941375cb8af9ff895730762b4901b3c85b2e",
+      "line_count": 189,
+      "report_evidence": [
+        {
+          "line": 48,
+          "snippet": "\n    void LateUpdate()\n    {\n        if (!isPlaying || sortingTarget == null)\n        {\n            return;\n        }\n\n        ImpactEffectUtility.ApplySortingAboveTarget(this, sortingTarget, sortingOrderOffset);"
+        }
+      ]
+    },
+    {
+      "path": "Assets/Scripts/DailyQuest/DailyQuestStateStore.cs",
+      "sha256": "95bc3c46e3d539387e6e88240d188ac1cd3706d0a2fd3fcce6bb2bbd3eb606e2",
+      "line_count": 193,
+      "report_evidence": [
+        {
+          "line": 72,
+          "snippet": "\n    public void Save(DailyQuestStateData state)\n    {\n        if (state == null)\n        {\n            return;\n        }\n\n        state.selectedQuestIds ??= Array.Empty<string>();"
+        }
+      ]
+    },
+    {
+      "path": "Assets/Scripts/DailyQuest/DailyQuest_Root.cs",
+      "sha256": "ce5e918bdf77f41fd0c5631087cde090399b016507422ea0fb13e3782a97ebc0",
+      "line_count": 777,
+      "report_evidence": [
+        {
+          "line": 240,
+          "snippet": "        }\n\n        if (objectiveType == DailyQuestObjectiveType.PlayTimeSeconds)\n        {\n            pendingPlayTimeSaveSeconds += amount;\n            if (pendingPlayTimeSaveSeconds >= PlayTimeSaveIntervalSeconds || completedQuest)\n            {\n                SaveCurrentState();\n            }"
+        }
+      ]
+    },
+    {
+      "path": "Assets/Scripts/GameManager.cs",
+      "sha256": "545922740652098817ed89122a04b5d0b23337a4f86876f3cae28b9800f2b3f5",
+      "line_count": 229,
+      "report_evidence": [
+        {
+          "line": 22,
+          "snippet": "\n    async void Start()\n    {\n        QualitySettings.vSyncCount = 0;\n        Application.targetFrameRate = TargetFrameRate;\n\n        if (settingUI == null)\n            return;\n"
+        }
+      ]
+    },
+    {
+      "path": "Assets/Scripts/Monster/MonsterAttack.cs",
+      "sha256": "be1c6f6ecaf740d9b4e20cfc621017bd1158dcd1201af468008e3730c614b057",
+      "line_count": 249,
+      "report_evidence": [
+        {
+          "line": 115,
+          "snippet": "\n    private void FireMonsterBullet()\n    {\n        if (monsterBulletPrefab == null)\n        {\n            Debug.LogWarning($\"[MonsterAttack] Ranged monster is missing a MonsterBullet prefab: {name}\", this);\n            return;\n        }\n"
+        }
+      ]
+    },
+    {
+      "path": "Assets/Scripts/Monster/MonsterBullet.cs",
+      "sha256": "bcdb5a21252ccf087b3ebb2374478a6e33ac2e6bf417e9859d14eb013ccd22a7",
+      "line_count": 145,
+      "report_evidence": []
+    },
+    {
+      "path": "Assets/Scripts/Monster/MonsterSortingOrder.cs",
+      "sha256": "b5d713f8a2f00408a5b6ba8714f480288cb1411e48528d5fd9a2215ca02356f5",
+      "line_count": 201,
+      "report_evidence": [
+        {
+          "line": 39,
+          "snippet": "\n    public void RefreshSortingOrder()\n    {\n        NormalizeSettings();\n        CacheSpriteRenderers();\n        MonsterSortingOrderManager.ApplyNow();\n    }\n\n    private void OnValidate()"
+        }
+      ]
+    },
+    {
+      "path": "Assets/Scripts/Monster/MonsterSortingOrderManager.cs",
+      "sha256": "75ba738f8bd5a7f711c5130ff43204e6885f3279314f51b0b222bb6c249a5258",
+      "line_count": 119,
+      "report_evidence": [
+        {
+          "line": 60,
+          "snippet": "\n    private static void SortAndApply(bool force)\n    {\n        for (int index = activeSorters.Count - 1; index >= 0; index--)\n        {\n            if (activeSorters[index] == null || !activeSorters[index].isActiveAndEnabled)\n            {\n                activeSorters.RemoveAt(index);\n            }"
+        }
+      ]
+    },
+    {
+      "path": "Assets/Scripts/Monster/MonsterSpawner.cs",
+      "sha256": "62e77e286e8c84faded62f7651603f772bf1998dbf30d6c51d11035921616353",
+      "line_count": 413,
+      "report_evidence": []
+    },
+    {
+      "path": "Assets/Scripts/Monster/MonsterStatusEffectController.cs",
+      "sha256": "d23c106b30fa6268b76cd466df1da53fa66e7b07bdef921a73ae00941e34c2e6",
+      "line_count": 688,
+      "report_evidence": []
+    },
+    {
+      "path": "Assets/Scripts/Monster/MonsterVisual.cs",
+      "sha256": "8a72bad73f9cbea2ac8700c7fa6ce39b94c5b9230d984fb755b0dace017dcff6",
+      "line_count": 218,
+      "report_evidence": []
+    },
+    {
+      "path": "Assets/Scripts/Monster/Monster_Health.cs",
+      "sha256": "166c07744ab7b70daeb596a68df0f7a1ec93d3f1be30d39eb19a2ba609970871",
+      "line_count": 732,
+      "report_evidence": [
+        {
+          "line": 456,
+          "snippet": "\n    private void Die()\n    {\n        if (isDead)\n        {\n            return;\n        }\n\n        isDead = true;"
+        },
+        {
+          "line": 587,
+          "snippet": "\n    private void SpawnDeathEffect()\n    {\n        GameObject effectPrefab = GetDeathEffectPrefab();\n        if (effectPrefab == null)\n        {\n            return;\n        }\n"
+        }
+      ]
+    },
+    {
+      "path": "Assets/Scripts/Others/DamageText.cs",
+      "sha256": "6d56c2911e097550f1f7faab5f0c300dbf21368f6253f82d58fb0ae5ac19d1b9",
+      "line_count": 84,
+      "report_evidence": [
+        {
+          "line": 19,
+          "snippet": "\n    public void InitText(float value, bool isCritical = false)\n    {\n        CacheComponents();\n        ResetAnimationState();\n        RandomAnim();\n        if (value_Text != null)\n        {\n            value_Text.text = Mathf.RoundToInt(value).ToString();"
+        },
+        {
+          "line": 43,
+          "snippet": "\n    void OnEnable()\n    {\n        CacheComponents();\n        ResetAnimationState();\n\n        if (value_Text != null)\n        {\n            value_Text.text = string.Empty;"
+        },
+        {
+          "line": 72,
+          "snippet": "\n    void ResetAnimationState()\n    {\n        if (anim == null)\n        {\n            return;\n        }\n\n        anim.Rebind();"
+        }
+      ]
+    },
+    {
+      "path": "Assets/Scripts/Others/DamageTextPooling.cs",
+      "sha256": "53661c808a576444308a6e37269e9c172f1562f3239ba100e1c62ee54c6d358e",
+      "line_count": 55,
+      "report_evidence": [
+        {
+          "line": 31,
+          "snippet": "\n    public GameObject Get(int index)\n    {\n        GameObject select = null;\n\n        //....선택한 풀의 비활성화 되어있는 게임오브잭트에 접근한다.\n        foreach (GameObject item in pools[index])\n        {\n            if (!item.activeSelf)"
+        }
+      ]
+    },
+    {
+      "path": "Assets/Scripts/Skill/SkillDatas/Ball Lightning/BallLightning.cs",
+      "sha256": "0f58f207090a3742be84ff49f7d4bf30b31e202664b799c98fd59421800df260",
+      "line_count": 418,
+      "report_evidence": [
+        {
+          "line": 154,
+          "snippet": "    void TrySpawnPlazmaBall(Monster_Health monsterHealth, bool wasDead, Vector3 position)\n    {\n        if (!runtimeData.PlazmaBallEnabled ||\n            runtimeData.PlazmaBallPrefab == null ||\n            monsterHealth == null ||\n            wasDead ||\n            !monsterHealth.IsDead)\n        {\n            return;"
+        }
+      ]
+    },
+    {
+      "path": "Assets/Scripts/Skill/SkillDatas/Ball Lightning/PlazmaBall.cs",
+      "sha256": "3204aa9dd632d84af8f1ad14cdf8f3f2e09e79621bcd3d585c4ba09bd075ef2b",
+      "line_count": 194,
+      "report_evidence": [
+        {
+          "line": 32,
+          "snippet": "\n    void Update()\n    {\n        if (!isInitialized)\n        {\n            return;\n        }\n\n        remainingLifeTime -= Time.deltaTime;"
+        },
+        {
+          "line": 141,
+          "snippet": "\n    void TickDamageTimers(float deltaTime)\n    {\n        if (tickTimers.Count == 0)\n        {\n            return;\n        }\n\n        List<IDamageable> keys = new List<IDamageable>(tickTimers.Keys);"
+        }
+      ]
+    },
+    {
+      "path": "Assets/Scripts/Skill/SkillDatas/Sticky Corruption Ball/CorruptionBall.cs",
+      "sha256": "b9299b5baf81227ccffa7c6bced7d295dd7e26f3a37b384a90b329758f1d32d2",
+      "line_count": 394,
+      "report_evidence": [
+        {
+          "line": 227,
+          "snippet": "\n        Debug.Log(\n            $\"[CorruptionBall] NerveToxin damage bonus applied. BaseDamageWithoutNerveToxin: {damageContext.FinalDamage}, CurrentDamage: {nerveToxinDamageContext.FinalDamage}, BonusPercent: {runtimeData.NerveToxinDamageBonusPercent}%\",\n            this);\n\n        return nerveToxinDamageContext;\n    }\n\n    void TryApplyInitialEffects(Collider2D other, IDamageable damageable)"
+        }
+      ]
+    },
+    {
+      "path": "Assets/Scripts/UI/GameTimeManager.cs",
+      "sha256": "ff5b64c02a91c7bc97339e1029c3d71e94a4e927aeb3c4ab197e985e93b2b027",
+      "line_count": 255,
+      "report_evidence": []
+    },
+    {
+      "path": "Assets/Settings/UniversalRP.asset",
+      "sha256": "167d20e3285f9071dc9bcb0a4fee7cdf8bb335dd849ec96e4b3fa39bd401f266",
+      "line_count": 143,
+      "report_evidence": []
+    },
+    {
+      "path": "Assets/_Locale/UiTextStyle.cs",
+      "sha256": "99c8e728c5dc585a3c14f7590ffc554a39f8ff5e41d554f3ef5be712bc2907b1",
+      "line_count": 485,
+      "report_evidence": [
+        {
+          "line": 237,
+          "snippet": "\n    void OnEnable()\n    {\n        LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;\n        Apply();\n    }\n    void OnDisable() => LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;\n    void OnLocaleChanged(Locale locale) => Apply(locale != null ? locale.Identifier.Code : \"en\");\n"
+        },
+        {
+          "line": 266,
+          "snippet": "    public void Apply() => Apply(LocalizationSettings.SelectedLocale?.Identifier.Code ?? \"en\");\n    public void Apply(string locale)\n    {\n        if (role == UiTextRole.Unassigned) return;\n        if (label == null) label = GetComponent<TMP_Text>();\n        UiTypographyTheme theme = UiTypographyTheme.Current;\n        if (label == null || theme == null) return;\n        if (authored == null) authored = TextState.Read(label);\n        else authored.Absorb(label, applied);"
+        }
+      ]
+    },
+    {
+      "path": "Assets/_Locale/UiTypographyTheme.cs",
+      "sha256": "15e560e258305e2a067bca1fd85f1ee6a451d1e7ca7f0aaefc8a1a24d2c5b5c7",
+      "line_count": 185,
+      "report_evidence": []
+    },
+    {
+      "path": "ProjectSettings/Physics2DSettings.asset",
+      "sha256": "50e61d70bc38c632cb0e6efe364a9c5bcfd9a8dbcf4e7b5ecfb06a2030c4518f",
+      "line_count": 56,
+      "report_evidence": [
+        {
+          "line": 56,
+          "snippet": "  m_ColliderAABBColor: {r: 1, g: 1, b: 0, a: 0.2509804}\n  m_LayerCollisionMatrix: ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        }
+      ]
+    },
+    {
+      "path": "ProjectSettings/TagManager.asset",
+      "sha256": "e70f64770a8e8d24b2951a4959682dc60cd6f4ae47d3b4c5ef28716ffcb9ea03",
+      "line_count": 55,
+      "report_evidence": []
+    },
+    {
+      "path": "ProjectSettings/TimeManager.asset",
+      "sha256": "3396f52fdc16d445024e01d7a2d99db6f0a37569d1d73c0302e9ffb857d90287",
+      "line_count": 14,
+      "report_evidence": []
+    }
+  ],
+  "report_source_line_references_checked": 23,
+  "pre_existing_modified_paths": [
+    "Assets/AddressableAssetsData/link.xml.meta",
+    "Assets/Resources/ProjectSBackendSettings.asset",
+    "ProjectSettings/ProjectSettings.asset"
+  ],
+  "game_code_or_asset_changes_by_this_task": false,
+  "verified_code_patterns": [
+    {
+      "name": "effect_follows_sort_each_late_update",
+      "path": "Assets/Scripts/Bullets/PooledParticleEffect.cs",
+      "line": 55,
+      "code": "ImpactEffectUtility.ApplySortingAboveTarget(this, sortingTarget, sortingOrderOffset);"
+    },
+    {
+      "name": "target_sort_query_forces_refresh",
+      "path": "Assets/Scripts/Bullets/ImpactEffectUtility.cs",
+      "line": 129,
+      "code": "monsterSortingOrder.RefreshSortingOrder();"
+    },
+    {
+      "name": "refresh_calls_global_sort",
+      "path": "Assets/Scripts/Monster/MonsterSortingOrder.cs",
+      "line": 43,
+      "code": "MonsterSortingOrderManager.ApplyNow();"
+    },
+    {
+      "name": "global_sort_forces_all_renderers",
+      "path": "Assets/Scripts/Monster/MonsterSortingOrderManager.cs",
+      "line": 41,
+      "code": "SortAndApply(force: true);"
+    },
+    {
+      "name": "renderer_cache_allocates_array_each_refresh",
+      "path": "Assets/Scripts/Monster/MonsterSortingOrder.cs",
+      "line": 59,
+      "code": "SpriteRenderer[] cachedRenderers = GetComponentsInChildren<SpriteRenderer>(true);"
+    },
+    {
+      "name": "text_apply_allocates_snapshot",
+      "path": "Assets/_Locale/UiTextStyle.cs",
+      "line": 305,
+      "code": "applied = TextState.Read(label);"
+    },
+    {
+      "name": "korean_apply_allocates_presentation",
+      "path": "Assets/_Locale/UiTextStyle.cs",
+      "line": 283,
+      "code": "Presentation intent = korean ? ReadLegacyPresentation() : presentation;"
+    },
+    {
+      "name": "damage_text_rebinds_animator",
+      "path": "Assets/Scripts/Others/DamageText.cs",
+      "line": 79,
+      "code": "anim.Rebind();"
+    },
+    {
+      "name": "death_reports_quest",
+      "path": "Assets/Scripts/Monster/Monster_Health.cs",
+      "line": 469,
+      "code": "DailyQuest_Root.ReportProgress(dailyQuestKillObjectiveType);"
+    },
+    {
+      "name": "quest_store_calls_save",
+      "path": "Assets/Scripts/DailyQuest/DailyQuestStateStore.cs",
+      "line": 83,
+      "code": "PlayerPrefs.Save();"
+    },
+    {
+      "name": "plasma_allocates_overlap_result",
+      "path": "Assets/Scripts/Skill/SkillDatas/Ball Lightning/PlazmaBall.cs",
+      "line": 68,
+      "code": "Collider2D[] overlaps = Physics2D.OverlapAreaAll("
+    },
+    {
+      "name": "plasma_copies_damage_keys",
+      "path": "Assets/Scripts/Skill/SkillDatas/Ball Lightning/PlazmaBall.cs",
+      "line": 148,
+      "code": "List<IDamageable> keys = new List<IDamageable>(tickTimers.Keys);"
+    },
+    {
+      "name": "plasma_copies_slow_keys",
+      "path": "Assets/Scripts/Skill/SkillDatas/Ball Lightning/PlazmaBall.cs",
+      "line": 162,
+      "code": "List<MonsterStatusEffectController> keys = new List<MonsterStatusEffectController>(slowRequestTimers.Keys);"
+    },
+    {
+      "name": "toxin_tick_logs",
+      "path": "Assets/Scripts/Skill/SkillDatas/Sticky Corruption Ball/CorruptionBall.cs",
+      "line": 227,
+      "code": "Debug.Log("
+    }
+  ],
+  "external_references": [
+    "https://docs.unity.com/en-us/engine/6000.3/script-reference/unityengine/physics2d/overlapareaall",
+    "https://docs.unity.com/en-us/engine/6000.3/manual/analysis/profiler/visualizing-data/cpu/introduction",
+    "https://unity.com/how-to/best-practices-for-profiling-game-performance"
+  ]
+}

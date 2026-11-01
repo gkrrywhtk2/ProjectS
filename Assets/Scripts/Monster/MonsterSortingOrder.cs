@@ -105,7 +105,9 @@ public class MonsterSortingOrder : MonoBehaviour
     internal int BaseSortingOrder => baseSortingOrder;
     internal int OrderStep => Mathf.Max(1, orderStep);
     internal int StableSortIndex { get; set; } = -1;
-    internal float SortDepth => GetSortDepth();
+    internal float SortDepth { get; private set; }
+
+    internal void SampleSortDepth() => SortDepth = GetSortDepth();
 
     internal void ApplySortingOrder(int sortingOrder, bool force)
     {

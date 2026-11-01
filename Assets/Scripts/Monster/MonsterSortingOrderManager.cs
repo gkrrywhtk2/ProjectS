@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unity.Profiling;
 using UnityEngine;
 
 [DefaultExecutionOrder(10000)]
@@ -7,6 +8,8 @@ public class MonsterSortingOrderManager : MonoBehaviour
     private static readonly List<MonsterSortingOrder> activeSorters = new();
     private static MonsterSortingOrderManager instance;
     private static int nextStableSortIndex;
+    private static readonly ProfilerMarker SortMarker = new("ProjectS.MonsterSorting.SortAndApply");
+    private static readonly System.Comparison<MonsterSortingOrder> SortComparison = CompareSorters;
 
     public static void Register(MonsterSortingOrder sorter)
     {
@@ -59,6 +62,7 @@ public class MonsterSortingOrderManager : MonoBehaviour
 
     private static void SortAndApply(bool force)
     {
+        using var scope = SortMarker.Auto();
         for (int index = activeSorters.Count - 1; index >= 0; index--)
         {
             if (activeSorters[index] == null || !activeSorters[index].isActiveAndEnabled)
@@ -72,7 +76,13 @@ public class MonsterSortingOrderManager : MonoBehaviour
             return;
         }
 
-        activeSorters.Sort(CompareSorters);
+        // Sample native bounds/camera data once per monster, rather than once per comparison.
+        for (int index = 0; index < activeSorters.Count; index++)
+        {
+            activeSorters[index].SampleSortDepth();
+        }
+
+        activeSorters.Sort(SortComparison);
 
         int nextSortingOrder = activeSorters[0].BaseSortingOrder;
         for (int index = 0; index < activeSorters.Count; index++)

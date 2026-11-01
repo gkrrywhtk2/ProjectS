@@ -1,0 +1,26 @@
+{
+  "EditModeTests": {
+    "total": 106,
+    "passed": 106,
+    "failed": 0,
+    "skipped": 0
+  },
+  "PlayModeTests": {
+    "total": 23,
+    "passed": 23,
+    "failed": 0,
+    "skipped": 0
+  },
+  "actualCombatNativeTraceConfirmed": true,
+  "fullCombatBeforeAfterFpsMeasured": false,
+  "iosMeasured": false,
+  "sourceSha256": {
+    "Assets/Scripts/UI/StageEntryLoading.cs": "c1f29fbde4427a2a07ed27e6f366931568dfbdaf86828fd7eba22c454c49caa7",
+    "Assets/Scripts/UI/PlayerContentGate.cs": "cb819a33b18aa53ee540ac71841925589e003902e5b1e9a2e3b2513ea5ede304",
+    "Assets/Scripts/UI/RewardNotifications/RewardNotificationService.cs": "ce9c3df887f413f6661603b78060c33e884d6a57059e3fe393fc5903b2764ffe",
+    "Assets/Scripts/GameStartSetupManager.cs": "fd9ddb515a9a0b468ba89d277603e9c524139e6c067af18ea73da60edfc1bdef",
+    "Assets/Prefabs/UI/StageEntryLoading.prefab": "e7d706760882c66621933fcd0061e9ba57dabbe11b2b75cffd3912ea005ffada",
+    "Assets/Scenes/Main.unity": "feba8ceb964b5a4b0b26d9e3b29bfacdcb497bf7e83af2103b207a40996d1ab1"
+  },
+  "preexistingWorkingChangesModified": []
+}

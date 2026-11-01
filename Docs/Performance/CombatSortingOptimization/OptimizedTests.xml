@@ -1,0 +1,339 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="48" result="Passed" total="48" passed="48" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-01 04:20:51Z" end-time="2026-11-01 04:20:53Z" duration="1.9910957">
+  <test-suite type="TestSuite" id="1000" name="Project_S Dev" fullname="Project_S Dev" runstate="Runnable" testcasecount="643" result="Passed" start-time="2026-11-01 04:20:51Z" end-time="2026-11-01 04:20:53Z" duration="1.991096" total="48" passed="48" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1782" name="Assembly-CSharp-Editor.dll" fullname="/Users/kimseungki/Unity/ProjectS/Library/ScriptAssemblies/Assembly-CSharp-Editor.dll" runstate="Runnable" testcasecount="642" result="Passed" start-time="2026-11-01 04:20:51Z" end-time="2026-11-01 04:20:53Z" duration="1.896241" total="48" passed="48" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="33991" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestFixture" id="1154" name="CombatSortingBehaviorTests" fullname="CombatSortingBehaviorTests" classname="CombatSortingBehaviorTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-11-01 04:20:51Z" end-time="2026-11-01 04:20:51Z" duration="0.137769" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1155" name="CrossingMonstersReordersOnceAndEffectsReadTheNewOrder" fullname="CombatSortingBehaviorTests.CrossingMonstersReordersOnceAndEffectsReadTheNewOrder" methodname="CrossingMonstersReordersOnceAndEffectsReadTheNewOrder" classname="CombatSortingBehaviorTests" runstate="Runnable" seed="635723700" result="Passed" start-time="2026-11-01 04:20:51Z" end-time="2026-11-01 04:20:51Z" duration="0.025875" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1156" name="EffectUpdatesCannotRefreshTheGlobalMonsterSort" fullname="CombatSortingBehaviorTests.EffectUpdatesCannotRefreshTheGlobalMonsterSort" methodname="EffectUpdatesCannotRefreshTheGlobalMonsterSort" classname="CombatSortingBehaviorTests" runstate="Runnable" seed="1322764977" result="Passed" start-time="2026-11-01 04:20:51Z" end-time="2026-11-01 04:20:51Z" duration="0.001350" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1159" name="MissingAndDestroyedTargetsAreSafe" fullname="CombatSortingBehaviorTests.MissingAndDestroyedTargetsAreSafe" methodname="MissingAndDestroyedTargetsAreSafe" classname="CombatSortingBehaviorTests" runstate="Runnable" seed="930498282" result="Passed" start-time="2026-11-01 04:20:51Z" end-time="2026-11-01 04:20:51Z" duration="0.000993" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1158" name="ReusedEffectKeepsOffsetsAndCanFollowAnotherTarget" fullname="CombatSortingBehaviorTests.ReusedEffectKeepsOffsetsAndCanFollowAnotherTarget" methodname="ReusedEffectKeepsOffsetsAndCanFollowAnotherTarget" classname="CombatSortingBehaviorTests" runstate="Runnable" seed="1216235490" result="Passed" start-time="2026-11-01 04:20:51Z" end-time="2026-11-01 04:20:51Z" duration="0.000456" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1157" name="StableTiesBaseGroupsAndStepsRemainIntact" fullname="CombatSortingBehaviorTests.StableTiesBaseGroupsAndStepsRemainIntact" methodname="StableTiesBaseGroupsAndStepsRemainIntact" classname="CombatSortingBehaviorTests" runstate="Runnable" seed="1592461275" result="Passed" start-time="2026-11-01 04:20:51Z" end-time="2026-11-01 04:20:51Z" duration="0.000480" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1160" name="SteadySortingAndFollowingDoNotAllocateManagedMemory" fullname="CombatSortingBehaviorTests.SteadySortingAndFollowingDoNotAllocateManagedMemory" methodname="SteadySortingAndFollowingDoNotAllocateManagedMemory" classname="CombatSortingBehaviorTests" runstate="Runnable" seed="2137568821" result="Passed" start-time="2026-11-01 04:20:51Z" end-time="2026-11-01 04:20:51Z" duration="0.002132" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1161" name="CombatSortingPerformanceTests" fullname="CombatSortingPerformanceTests" classname="CombatSortingPerformanceTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-11-01 04:20:51Z" end-time="2026-11-01 04:20:51Z" duration="0.095584" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1162" name="RecordFixedCombatSortingWorkload" fullname="CombatSortingPerformanceTests.RecordFixedCombatSortingWorkload" methodname="RecordFixedCombatSortingWorkload" classname="CombatSortingPerformanceTests" runstate="Runnable" seed="1584876421" result="Passed" start-time="2026-11-01 04:20:51Z" end-time="2026-11-01 04:20:51Z" duration="0.034986" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1189" name="DailyQuestProgressPersistenceTests" fullname="DailyQuestProgressPersistenceTests" classname="DailyQuestProgressPersistenceTests" runstate="Runnable" testcasecount="16" result="Passed" start-time="2026-11-01 04:20:51Z" end-time="2026-11-01 04:20:52Z" duration="0.471801" total="16" passed="16" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1199" name="ApplicationPauseFlushesInactivePanelWithoutDuplicateLifecycleSaves" fullname="DailyQuestProgressPersistenceTests.ApplicationPauseFlushesInactivePanelWithoutDuplicateLifecycleSaves" methodname="ApplicationPauseFlushesInactivePanelWithoutDuplicateLifecycleSaves" classname="DailyQuestProgressPersistenceTests" runstate="Runnable" seed="730463540" result="Passed" start-time="2026-11-01 04:20:52Z" end-time="2026-11-01 04:20:52Z" duration="0.007006" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1204" name="CompletingPlayTimeQuestStillSavesBeforeItsFiveSecondInterval" fullname="DailyQuestProgressPersistenceTests.CompletingPlayTimeQuestStillSavesBeforeItsFiveSecondInterval" methodname="CompletingPlayTimeQuestStillSavesBeforeItsFiveSecondInterval" classname="DailyQuestProgressPersistenceTests" runstate="Runnable" seed="179747544" result="Passed" start-time="2026-11-01 04:20:52Z" end-time="2026-11-01 04:20:52Z" duration="0.000461" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1207" name="DailyResetReplacesOldPendingProgressAndNewKillsRemainDeferred" fullname="DailyQuestProgressPersistenceTests.DailyResetReplacesOldPendingProgressAndNewKillsRemainDeferred" methodname="DailyResetReplacesOldPendingProgressAndNewKillsRemainDeferred" classname="DailyQuestProgressPersistenceTests" runstate="Runnable" seed="2057969604" result="Passed" start-time="2026-11-01 04:20:52Z" end-time="2026-11-01 04:20:52Z" duration="0.001188" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1202" name="ExistingPlayTimeSaveIncludesPendingKillsAndPreventsDuplicateExitSave" fullname="DailyQuestProgressPersistenceTests.ExistingPlayTimeSaveIncludesPendingKillsAndPreventsDuplicateExitSave" methodname="ExistingPlayTimeSaveIncludesPendingKillsAndPreventsDuplicateExitSave" classname="DailyQuestProgressPersistenceTests" runstate="Runnable" seed="368659665" result="Passed" start-time="2026-11-01 04:20:52Z" end-time="2026-11-01 04:20:52Z" duration="0.000439" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1206" name="FailedSaveKeepsProgressPendingForRetry" fullname="DailyQuestProgressPersistenceTests.FailedSaveKeepsProgressPendingForRetry" methodname="FailedSaveKeepsProgressPendingForRetry" classname="DailyQuestProgressPersistenceTests" runstate="Runnable" seed="339264558" result="Passed" start-time="2026-11-01 04:20:52Z" end-time="2026-11-01 04:20:52Z" duration="0.001270" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1198" name="GameplayPauseAndResumeKeepKillsPending" fullname="DailyQuestProgressPersistenceTests.GameplayPauseAndResumeKeepKillsPending" methodname="GameplayPauseAndResumeKeepKillsPending" classname="DailyQuestProgressPersistenceTests" runstate="Runnable" seed="9370329" result="Passed" start-time="2026-11-01 04:20:52Z" end-time="2026-11-01 04:20:52Z" duration="0.000301" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1201" name="NewKillsAfterAnEarlierFlushAreSavedAtTheNextExit" fullname="DailyQuestProgressPersistenceTests.NewKillsAfterAnEarlierFlushAreSavedAtTheNextExit" methodname="NewKillsAfterAnEarlierFlushAreSavedAtTheNextExit" classname="DailyQuestProgressPersistenceTests" runstate="Runnable" seed="503403445" result="Passed" start-time="2026-11-01 04:20:52Z" end-time="2026-11-01 04:20:52Z" duration="0.000333" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1203" name="StageClearProgressStillSavesImmediatelyWithPendingKills" fullname="DailyQuestProgressPersistenceTests.StageClearProgressStillSavesImmediatelyWithPendingKills" methodname="StageClearProgressStillSavesImmediatelyWithPendingKills" classname="DailyQuestProgressPersistenceTests" runstate="Runnable" seed="1300224286" result="Passed" start-time="2026-11-01 04:20:52Z" end-time="2026-11-01 04:20:52Z" duration="0.000284" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-suite type="ParameterizedMethod" id="1197" name="StageExitFlushesOnceEvenWhenQuestPanelIsInactive" fullname="DailyQuestProgressPersistenceTests.StageExitFlushesOnceEvenWhenQuestPanelIsInactive" classname="DailyQuestProgressPersistenceTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-01 04:20:52Z" end-time="2026-11-01 04:20:52Z" duration="0.191371" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1194" name="StageExitFlushesOnceEvenWhenQuestPanelIsInactive(Clear)" fullname="DailyQuestProgressPersistenceTests.StageExitFlushesOnceEvenWhenQuestPanelIsInactive(Clear)" methodname="StageExitFlushesOnceEvenWhenQuestPanelIsInactive" classname="DailyQuestProgressPersistenceTests" runstate="Runnable" seed="2116491313" result="Passed" start-time="2026-11-01 04:20:52Z" end-time="2026-11-01 04:20:52Z" duration="0.002816" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1195" name="StageExitFlushesOnceEvenWhenQuestPanelIsInactive(GameOver)" fullname="DailyQuestProgressPersistenceTests.StageExitFlushesOnceEvenWhenQuestPanelIsInactive(GameOver)" methodname="StageExitFlushesOnceEvenWhenQuestPanelIsInactive" classname="DailyQuestProgressPersistenceTests" runstate="Runnable" seed="1807047627" result="Passed" start-time="2026-11-01 04:20:52Z" end-time="2026-11-01 04:20:52Z" duration="0.000634" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1196" name="StageExitFlushesOnceEvenWhenQuestPanelIsInactive(Ready)" fullname="DailyQuestProgressPersistenceTests.StageExitFlushesOnceEvenWhenQuestPanelIsInactive(Ready)" methodname="StageExitFlushesOnceEvenWhenQuestPanelIsInactive" classname="DailyQuestProgressPersistenceTests" runstate="Runnable" seed="799523420" result="Passed" start-time="2026-11-01 04:20:52Z" end-time="2026-11-01 04:20:52Z" duration="0.000335" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-case id="1200" name="StateManagerDestructionFlushesPendingKills" fullname="DailyQuestProgressPersistenceTests.StateManagerDestructionFlushesPendingKills" methodname="StateManagerDestructionFlushesPendingKills" classname="DailyQuestProgressPersistenceTests" runstate="Runnable" seed="1055488986" result="Passed" start-time="2026-11-01 04:20:52Z" end-time="2026-11-01 04:20:52Z" duration="0.000517" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-suite type="ParameterizedMethod" id="1193" name="ThousandKillsIncludingCompletionStayInMemoryUntilFlushed" fullname="DailyQuestProgressPersistenceTests.ThousandKillsIncludingCompletionStayInMemoryUntilFlushed" classname="DailyQuestProgressPersistenceTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-01 04:20:52Z" end-time="2026-11-01 04:20:52Z" duration="0.102231" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1190" name="ThousandKillsIncludingCompletionStayInMemoryUntilFlushed(NormalMonsterKills)" fullname="DailyQuestProgressPersistenceTests.ThousandKillsIncludingCompletionStayInMemoryUntilFlushed(NormalMonsterKills)" methodname="ThousandKillsIncludingCompletionStayInMemoryUntilFlushed" classname="DailyQuestProgressPersistenceTests" runstate="Runnable" seed="347770169" result="Passed" start-time="2026-11-01 04:20:52Z" end-time="2026-11-01 04:20:52Z" duration="0.002549" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1191" name="ThousandKillsIncludingCompletionStayInMemoryUntilFlushed(EliteKills)" fullname="DailyQuestProgressPersistenceTests.ThousandKillsIncludingCompletionStayInMemoryUntilFlushed(EliteKills)" methodname="ThousandKillsIncludingCompletionStayInMemoryUntilFlushed" classname="DailyQuestProgressPersistenceTests" runstate="Runnable" seed="588812621" result="Passed" start-time="2026-11-01 04:20:52Z" end-time="2026-11-01 04:20:52Z" duration="0.001763" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1192" name="ThousandKillsIncludingCompletionStayInMemoryUntilFlushed(BossKills)" fullname="DailyQuestProgressPersistenceTests.ThousandKillsIncludingCompletionStayInMemoryUntilFlushed(BossKills)" methodname="ThousandKillsIncludingCompletionStayInMemoryUntilFlushed" classname="DailyQuestProgressPersistenceTests" runstate="Runnable" seed="513490503" result="Passed" start-time="2026-11-01 04:20:52Z" end-time="2026-11-01 04:20:52Z" duration="0.001776" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-case id="1205" name="UnchangedOrInvalidProgressDoesNotScheduleASave" fullname="DailyQuestProgressPersistenceTests.UnchangedOrInvalidProgressDoesNotScheduleASave" methodname="UnchangedOrInvalidProgressDoesNotScheduleASave" classname="DailyQuestProgressPersistenceTests" runstate="Runnable" seed="1531466397" result="Passed" start-time="2026-11-01 04:20:52Z" end-time="2026-11-01 04:20:52Z" duration="0.000379" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1212" name="DamageTextRefactorTests" fullname="DamageTextRefactorTests" classname="DamageTextRefactorTests" runstate="Runnable" testcasecount="25" result="Passed" start-time="2026-11-01 04:20:52Z" end-time="2026-11-01 04:20:53Z" duration="0.998242" total="25" passed="25" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="ParameterizedMethod" id="1225" name="DamageDigitsDoNotDependOnCurrentCulture" fullname="DamageTextRefactorTests.DamageDigitsDoNotDependOnCurrentCulture" classname="DamageTextRefactorTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-11-01 04:20:52Z" end-time="2026-11-01 04:20:52Z" duration="0.336608" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1221" name="DamageDigitsDoNotDependOnCurrentCulture(&quot;ko-KR&quot;)" fullname="DamageTextRefactorTests.DamageDigitsDoNotDependOnCurrentCulture(&quot;ko-KR&quot;)" methodname="DamageDigitsDoNotDependOnCurrentCulture" classname="DamageTextRefactorTests" runstate="Runnable" seed="323673889" result="Passed" start-time="2026-11-01 04:20:52Z" end-time="2026-11-01 04:20:52Z" duration="0.137196" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1222" name="DamageDigitsDoNotDependOnCurrentCulture(&quot;en-US&quot;)" fullname="DamageTextRefactorTests.DamageDigitsDoNotDependOnCurrentCulture(&quot;en-US&quot;)" methodname="DamageDigitsDoNotDependOnCurrentCulture" classname="DamageTextRefactorTests" runstate="Runnable" seed="1258005472" result="Passed" start-time="2026-11-01 04:20:52Z" end-time="2026-11-01 04:20:52Z" duration="0.000185" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1223" name="DamageDigitsDoNotDependOnCurrentCulture(&quot;ja-JP&quot;)" fullname="DamageTextRefactorTests.DamageDigitsDoNotDependOnCurrentCulture(&quot;ja-JP&quot;)" methodname="DamageDigitsDoNotDependOnCurrentCulture" classname="DamageTextRefactorTests" runstate="Runnable" seed="1006624819" result="Passed" start-time="2026-11-01 04:20:52Z" end-time="2026-11-01 04:20:52Z" duration="0.000143" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1224" name="DamageDigitsDoNotDependOnCurrentCulture(&quot;ar-SA&quot;)" fullname="DamageTextRefactorTests.DamageDigitsDoNotDependOnCurrentCulture(&quot;ar-SA&quot;)" methodname="DamageDigitsDoNotDependOnCurrentCulture" classname="DamageTextRefactorTests" runstate="Runnable" seed="1778205175" result="Passed" start-time="2026-11-01 04:20:52Z" end-time="2026-11-01 04:20:52Z" duration="0.000060" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-suite type="ParameterizedMethod" id="1220" name="IntegerFormattingKeepsExactDigitsAndHpLossPrefix" fullname="DamageTextRefactorTests.IntegerFormattingKeepsExactDigitsAndHpLossPrefix" classname="DamageTextRefactorTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-11-01 04:20:52Z" end-time="2026-11-01 04:20:52Z" duration="0.062520" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1213" name="IntegerFormattingKeepsExactDigitsAndHpLossPrefix(0,False,&quot;0&quot;)" fullname="DamageTextRefactorTests.IntegerFormattingKeepsExactDigitsAndHpLossPrefix(0,False,&quot;0&quot;)" methodname="IntegerFormattingKeepsExactDigitsAndHpLossPrefix" classname="DamageTextRefactorTests" runstate="Runnable" seed="417523954" result="Passed" start-time="2026-11-01 04:20:52Z" end-time="2026-11-01 04:20:52Z" duration="0.000268" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1214" name="IntegerFormattingKeepsExactDigitsAndHpLossPrefix(1,False,&quot;1&quot;)" fullname="DamageTextRefactorTests.IntegerFormattingKeepsExactDigitsAndHpLossPrefix(1,False,&quot;1&quot;)" methodname="IntegerFormattingKeepsExactDigitsAndHpLossPrefix" classname="DamageTextRefactorTests" runstate="Runnable" seed="1720505753" result="Passed" start-time="2026-11-01 04:20:52Z" end-time="2026-11-01 04:20:52Z" duration="0.000078" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1215" name="IntegerFormattingKeepsExactDigitsAndHpLossPrefix(123456789,False,&quot;123456789&quot;)" fullname="DamageTextRefactorTests.IntegerFormattingKeepsExactDigitsAndHpLossPrefix(123456789,False,&quot;123456789&quot;)" methodname="IntegerFormattingKeepsExactDigitsAndHpLossPrefix" classname="DamageTextRefactorTests" runstate="Runnable" seed="633628847" result="Passed" start-time="2026-11-01 04:20:52Z" end-time="2026-11-01 04:20:52Z" duration="0.000069" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1216" name="IntegerFormattingKeepsExactDigitsAndHpLossPrefix(int.MaxValue,False,&quot;2147483647&quot;)" fullname="DamageTextRefactorTests.IntegerFormattingKeepsExactDigitsAndHpLossPrefix(int.MaxValue,False,&quot;2147483647&quot;)" methodname="IntegerFormattingKeepsExactDigitsAndHpLossPrefix" classname="DamageTextRefactorTests" runstate="Runnable" seed="1499681442" result="Passed" start-time="2026-11-01 04:20:52Z" end-time="2026-11-01 04:20:52Z" duration="0.000065" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1217" name="IntegerFormattingKeepsExactDigitsAndHpLossPrefix(int.MinValue,False,&quot;-2147483648&quot;)" fullname="DamageTextRefactorTests.IntegerFormattingKeepsExactDigitsAndHpLossPrefix(int.MinValue,False,&quot;-2147483648&quot;)" methodname="IntegerFormattingKeepsExactDigitsAndHpLossPrefix" classname="DamageTextRefactorTests" runstate="Runnable" seed="1205417776" result="Passed" start-time="2026-11-01 04:20:52Z" end-time="2026-11-01 04:20:52Z" duration="0.000064" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1218" name="IntegerFormattingKeepsExactDigitsAndHpLossPrefix(0,True,&quot;-0&quot;)" fullname="DamageTextRefactorTests.IntegerFormattingKeepsExactDigitsAndHpLossPrefix(0,True,&quot;-0&quot;)" methodname="IntegerFormattingKeepsExactDigitsAndHpLossPrefix" classname="DamageTextRefactorTests" runstate="Runnable" seed="1984430938" result="Passed" start-time="2026-11-01 04:20:52Z" end-time="2026-11-01 04:20:52Z" duration="0.000062" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1219" name="IntegerFormattingKeepsExactDigitsAndHpLossPrefix(123456789,True,&quot;-123456789&quot;)" fullname="DamageTextRefactorTests.IntegerFormattingKeepsExactDigitsAndHpLossPrefix(123456789,True,&quot;-123456789&quot;)" methodname="IntegerFormattingKeepsExactDigitsAndHpLossPrefix" classname="DamageTextRefactorTests" runstate="Runnable" seed="1747534346" result="Passed" start-time="2026-11-01 04:20:52Z" end-time="2026-11-01 04:20:52Z" duration="0.000082" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-suite type="ParameterizedMethod" id="1236" name="LegacyFontMappingCannotChangeDamagePresentation" fullname="DamageTextRefactorTests.LegacyFontMappingCannotChangeDamagePresentation" classname="DamageTextRefactorTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-11-01 04:20:52Z" end-time="2026-11-01 04:20:53Z" duration="0.246882" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1230" name="LegacyFontMappingCannotChangeDamagePresentation(&quot;Assets/Prefabs/UI/DamageFont_Root.prefab&quot;,&quot;ko&quot;)" fullname="DamageTextRefactorTests.LegacyFontMappingCannotChangeDamagePresentation(&quot;Assets/Prefabs/UI/DamageFont_Root.prefab&quot;,&quot;ko&quot;)" methodname="LegacyFontMappingCannotChangeDamagePresentation" classname="DamageTextRefactorTests" runstate="Runnable" seed="627633257" result="Passed" start-time="2026-11-01 04:20:53Z" end-time="2026-11-01 04:20:53Z" duration="0.140867" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1231" name="LegacyFontMappingCannotChangeDamagePresentation(&quot;Assets/Prefabs/UI/DamageFont_Root.prefab&quot;,&quot;en&quot;)" fullname="DamageTextRefactorTests.LegacyFontMappingCannotChangeDamagePresentation(&quot;Assets/Prefabs/UI/DamageFont_Root.prefab&quot;,&quot;en&quot;)" methodname="LegacyFontMappingCannotChangeDamagePresentation" classname="DamageTextRefactorTests" runstate="Runnable" seed="1801899721" result="Passed" start-time="2026-11-01 04:20:53Z" end-time="2026-11-01 04:20:53Z" duration="0.000172" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1232" name="LegacyFontMappingCannotChangeDamagePresentation(&quot;Assets/Prefabs/UI/DamageFont_Root.prefab&quot;,&quot;ja&quot;)" fullname="DamageTextRefactorTests.LegacyFontMappingCannotChangeDamagePresentation(&quot;Assets/Prefabs/UI/DamageFont_Root.prefab&quot;,&quot;ja&quot;)" methodname="LegacyFontMappingCannotChangeDamagePresentation" classname="DamageTextRefactorTests" runstate="Runnable" seed="436057563" result="Passed" start-time="2026-11-01 04:20:53Z" end-time="2026-11-01 04:20:53Z" duration="0.000105" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1233" name="LegacyFontMappingCannotChangeDamagePresentation(&quot;Assets/Scripts/UI/BoxDamage/BoxDamageText.prefab&quot;,&quot;ko&quot;)" fullname="DamageTextRefactorTests.LegacyFontMappingCannotChangeDamagePresentation(&quot;Assets/Scripts/UI/BoxDamage/BoxDamageText.prefab&quot;,&quot;ko&quot;)" methodname="LegacyFontMappingCannotChangeDamagePresentation" classname="DamageTextRefactorTests" runstate="Runnable" seed="1185993114" result="Passed" start-time="2026-11-01 04:20:53Z" end-time="2026-11-01 04:20:53Z" duration="0.006409" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1234" name="LegacyFontMappingCannotChangeDamagePresentation(&quot;Assets/Scripts/UI/BoxDamage/BoxDamageText.prefab&quot;,&quot;en&quot;)" fullname="DamageTextRefactorTests.LegacyFontMappingCannotChangeDamagePresentation(&quot;Assets/Scripts/UI/BoxDamage/BoxDamageText.prefab&quot;,&quot;en&quot;)" methodname="LegacyFontMappingCannotChangeDamagePresentation" classname="DamageTextRefactorTests" runstate="Runnable" seed="739017794" result="Passed" start-time="2026-11-01 04:20:53Z" end-time="2026-11-01 04:20:53Z" duration="0.000083" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1235" name="LegacyFontMappingCannotChangeDamagePresentation(&quot;Assets/Scripts/UI/BoxDamage/BoxDamageText.prefab&quot;,&quot;ja&quot;)" fullname="DamageTextRefactorTests.LegacyFontMappingCannotChangeDamagePresentation(&quot;Assets/Scripts/UI/BoxDamage/BoxDamageText.prefab&quot;,&quot;ja&quot;)" methodname="LegacyFontMappingCannotChangeDamagePresentation" classname="DamageTextRefactorTests" runstate="Runnable" seed="1884969590" result="Passed" start-time="2026-11-01 04:20:53Z" end-time="2026-11-01 04:20:53Z" duration="0.000102" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-suite type="ParameterizedMethod" id="1242" name="MonsterDamageRetainsItsExistingRounding" fullname="DamageTextRefactorTests.MonsterDamageRetainsItsExistingRounding" classname="DamageTextRefactorTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-11-01 04:20:53Z" end-time="2026-11-01 04:20:53Z" duration="0.053165" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1237" name="MonsterDamageRetainsItsExistingRounding(0.49f,&quot;0&quot;)" fullname="DamageTextRefactorTests.MonsterDamageRetainsItsExistingRounding(0.49f,&quot;0&quot;)" methodname="MonsterDamageRetainsItsExistingRounding" classname="DamageTextRefactorTests" runstate="Runnable" seed="1396951477" result="Passed" start-time="2026-11-01 04:20:53Z" end-time="2026-11-01 04:20:53Z" duration="0.000536" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1238" name="MonsterDamageRetainsItsExistingRounding(0.5f,&quot;0&quot;)" fullname="DamageTextRefactorTests.MonsterDamageRetainsItsExistingRounding(0.5f,&quot;0&quot;)" methodname="MonsterDamageRetainsItsExistingRounding" classname="DamageTextRefactorTests" runstate="Runnable" seed="1706816826" result="Passed" start-time="2026-11-01 04:20:53Z" end-time="2026-11-01 04:20:53Z" duration="0.000105" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1239" name="MonsterDamageRetainsItsExistingRounding(1.5f,&quot;2&quot;)" fullname="DamageTextRefactorTests.MonsterDamageRetainsItsExistingRounding(1.5f,&quot;2&quot;)" methodname="MonsterDamageRetainsItsExistingRounding" classname="DamageTextRefactorTests" runstate="Runnable" seed="1782569618" result="Passed" start-time="2026-11-01 04:20:53Z" end-time="2026-11-01 04:20:53Z" duration="0.000076" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1240" name="MonsterDamageRetainsItsExistingRounding(2.5f,&quot;2&quot;)" fullname="DamageTextRefactorTests.MonsterDamageRetainsItsExistingRounding(2.5f,&quot;2&quot;)" methodname="MonsterDamageRetainsItsExistingRounding" classname="DamageTextRefactorTests" runstate="Runnable" seed="891293164" result="Passed" start-time="2026-11-01 04:20:53Z" end-time="2026-11-01 04:20:53Z" duration="0.000075" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1241" name="MonsterDamageRetainsItsExistingRounding(9999999.0f,&quot;9999999&quot;)" fullname="DamageTextRefactorTests.MonsterDamageRetainsItsExistingRounding(9999999.0f,&quot;9999999&quot;)" methodname="MonsterDamageRetainsItsExistingRounding" classname="DamageTextRefactorTests" runstate="Runnable" seed="1178315918" result="Passed" start-time="2026-11-01 04:20:53Z" end-time="2026-11-01 04:20:53Z" duration="0.000072" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-suite type="ParameterizedMethod" id="1229" name="RealDamagePrefabsDeclareTheFixedPresentationWithoutLocaleListeners" fullname="DamageTextRefactorTests.RealDamagePrefabsDeclareTheFixedPresentationWithoutLocaleListeners" classname="DamageTextRefactorTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-01 04:20:53Z" end-time="2026-11-01 04:20:53Z" duration="0.204259" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1227" name="RealDamagePrefabsDeclareTheFixedPresentationWithoutLocaleListeners(&quot;Assets/Prefabs/UI/DamageFont_Root.prefab&quot;)" fullname="DamageTextRefactorTests.RealDamagePrefabsDeclareTheFixedPresentationWithoutLocaleListeners(&quot;Assets/Prefabs/UI/DamageFont_Root.prefab&quot;)" methodname="RealDamagePrefabsDeclareTheFixedPresentationWithoutLocaleListeners" classname="DamageTextRefactorTests" runstate="Runnable" seed="2140843875" result="Passed" start-time="2026-11-01 04:20:53Z" end-time="2026-11-01 04:20:53Z" duration="0.003762" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1228" name="RealDamagePrefabsDeclareTheFixedPresentationWithoutLocaleListeners(&quot;Assets/Scripts/UI/BoxDamage/BoxDamageText.prefab&quot;)" fullname="DamageTextRefactorTests.RealDamagePrefabsDeclareTheFixedPresentationWithoutLocaleListeners(&quot;Assets/Scripts/UI/BoxDamage/BoxDamageText.prefab&quot;)" methodname="RealDamagePrefabsDeclareTheFixedPresentationWithoutLocaleListeners" classname="DamageTextRefactorTests" runstate="Runnable" seed="1809449613" result="Passed" start-time="2026-11-01 04:20:53Z" end-time="2026-11-01 04:20:53Z" duration="0.000151" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-case id="1226" name="ReusedDigitBufferHasNoManagedAllocationsWithAWorkingAllocationRecorder" fullname="DamageTextRefactorTests.ReusedDigitBufferHasNoManagedAllocationsWithAWorkingAllocationRecorder" methodname="ReusedDigitBufferHasNoManagedAllocationsWithAWorkingAllocationRecorder" classname="DamageTextRefactorTests" runstate="Runnable" seed="451637554" result="Passed" start-time="2026-11-01 04:20:53Z" end-time="2026-11-01 04:20:53Z" duration="0.000871" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Saving results to: Library/CombatSorting/OptimizedTests.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

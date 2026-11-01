@@ -7,6 +7,21 @@ using UnityEngine.UI;
 /// <summary>Shared UI gate. Authority and permanent grants remain in the profile.</summary>
 public static class PlayerContentGate
 {
+    static UserProfileManager cachedProfile;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetProfileCache() => cachedProfile = null;
+
+    static UserProfileManager Profile
+    {
+        get
+        {
+            // Cache the scene owner, not its account data. Account switches still read the current profile.
+            if (cachedProfile == null)
+                cachedProfile = UnityEngine.Object.FindFirstObjectByType<UserProfileManager>(FindObjectsInactive.Include);
+            return cachedProfile;
+        }
+    }
     public static string GetContentId(StageSpawnProfile profile)
     {
         if (profile == null) return PlayerContentAccess.MainStage;
@@ -19,7 +34,7 @@ public static class PlayerContentGate
 
     public static bool CanAccessContents()
     {
-        UserProfileManager profile = UnityEngine.Object.FindFirstObjectByType<UserProfileManager>(FindObjectsInactive.Include);
+        UserProfileManager profile = Profile;
         if (profile == null) return false;
         try { return profile.Level >= PlayerContentAccess.ContentsRequiredLevel; }
         catch (InvalidOperationException) { return false; }
@@ -27,7 +42,7 @@ public static class PlayerContentGate
 
     public static bool CanAccess(string contentId)
     {
-        UserProfileManager profile = UnityEngine.Object.FindFirstObjectByType<UserProfileManager>(FindObjectsInactive.Include);
+        UserProfileManager profile = Profile;
         if (profile == null) return PlayerContentAccess.GetRequiredLevel(contentId) <= 1;
         try { return profile.HasContentAccess(contentId); }
         catch (InvalidOperationException) { return false; } // Startup has not projected this account yet.

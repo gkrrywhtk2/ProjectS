@@ -1,0 +1,124 @@
+{
+  "date_kst": "2026-11-01",
+  "head": "e3eff621a4ea679b3fcf1cd2001af67c28fe3eff",
+  "scope": "Batch daily quest kill-progress persistence; other combat optimization items unchanged.",
+  "behavior": {
+    "per_kill_state_store_saves": 0,
+    "explicit_flush_after_1000_kills": 1,
+    "test_store": "Recording IDailyQuestStateStore with serialized snapshots",
+    "play_time_five_second_save_preserved": true,
+    "reward_claim_save_preserved": true,
+    "stage_exit_flush": [
+      "Ready",
+      "GameOver",
+      "Clear"
+    ],
+    "app_boundaries": [
+      "pause true",
+      "quit",
+      "GameStateManager destruction"
+    ],
+    "inactive_quest_panel_supported": true,
+    "unchanged_state_skips_duplicate_save": true
+  },
+  "validation": {
+    "optimized": {
+      "mode": "Unity EditMode",
+      "total": 85,
+      "passed": 84,
+      "failed": 1,
+      "ended_at_utc": "2026-11-01 03:58:41Z",
+      "failures": [
+        {
+          "name": "ImmediateStageClearTests.ConfirmedPlayerExpUsesTheExistingRewardFrame(150)",
+          "message": "  Expected: same as <Cairo_Line_Black SDF (TMPro.TMP_FontAsset)>\n  But was:  <Sen-Bold SDF (TMPro.TMP_FontAsset)>\n",
+          "stack_trace": "at ImmediateStageClearTests.ConfirmedPlayerExpUsesTheExistingRewardFrame (System.Int32 earnedExp) [0x001b9] in /Users/kimseungki/Unity/ProjectS/Assets/Tests/Editor/ImmediateStageClearTests.cs:171\n"
+        }
+      ],
+      "fixtures": [
+        {
+          "name": "BossRunSessionTests",
+          "total": 11,
+          "passed": 11,
+          "failed": 0
+        },
+        {
+          "name": "CoreManagerRuleTests",
+          "total": 8,
+          "passed": 8,
+          "failed": 0
+        },
+        {
+          "name": "DailyQuestProgressPersistenceTests",
+          "total": 16,
+          "passed": 16,
+          "failed": 0
+        },
+        {
+          "name": "ImmediateStageClearTests",
+          "total": 16,
+          "passed": 15,
+          "failed": 1
+        },
+        {
+          "name": "RewardNotificationTests",
+          "total": 34,
+          "passed": 34,
+          "failed": 0
+        }
+      ]
+    },
+    "baseline": {
+      "mode": "Unity EditMode",
+      "total": 69,
+      "passed": 68,
+      "failed": 1,
+      "ended_at_utc": "2026-11-01 03:57:49Z",
+      "failures": [
+        {
+          "name": "ImmediateStageClearTests.ConfirmedPlayerExpUsesTheExistingRewardFrame(150)",
+          "message": "  Expected: same as <Cairo_Line_Black SDF (TMPro.TMP_FontAsset)>\n  But was:  <Sen-Bold SDF (TMPro.TMP_FontAsset)>\n",
+          "stack_trace": "at ImmediateStageClearTests.ConfirmedPlayerExpUsesTheExistingRewardFrame (System.Int32 earnedExp) [0x001b9] in /Users/kimseungki/Unity/ProjectS/Assets/Tests/Editor/ImmediateStageClearTests.cs:171\n"
+        }
+      ],
+      "fixtures": [
+        {
+          "name": "BossRunSessionTests",
+          "total": 11,
+          "passed": 11,
+          "failed": 0
+        },
+        {
+          "name": "CoreManagerRuleTests",
+          "total": 8,
+          "passed": 8,
+          "failed": 0
+        },
+        {
+          "name": "ImmediateStageClearTests",
+          "total": 16,
+          "passed": 15,
+          "failed": 1
+        },
+        {
+          "name": "RewardNotificationTests",
+          "total": 34,
+          "passed": 34,
+          "failed": 0
+        }
+      ]
+    }
+  },
+  "modified_runtime_source_hashes": {
+    "Assets/Scripts/DailyQuest/DailyQuest_Root.cs": "72f1752b0f1e098a168da9429d3771e28fd18edc6a8a26039843bda43c3728de",
+    "Assets/Scripts/GameStateManager.cs": "27a4e950682b531befb4ebb22de0ef430fcae44461aedc58eb32d8e5b7b99a25"
+  },
+  "test_source_hash": "25d33ff039c1e2032a72e924d3873398a5f4a563d397ce088557c0b6ae21deb3",
+  "ios_device_validation": false,
+  "fps_measurement": null,
+  "pre_existing_modifications_preserved": [
+    "Assets/AddressableAssetsData/link.xml.meta",
+    "Assets/Resources/ProjectSBackendSettings.asset",
+    "ProjectSettings/ProjectSettings.asset"
+  ]
+}

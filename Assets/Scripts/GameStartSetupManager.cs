@@ -3,9 +3,14 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine;
+using Unity.Profiling;
 
 public class GameStartSetupManager : MonoBehaviour
 {
+    static readonly ProfilerMarker PreparationMarker = new("ProjectS.StageEntry.PrepareRuntime");
+    static readonly ProfilerMarker ResetMarker = new("ProjectS.StageEntry.ResetRuntime");
+    static readonly ProfilerMarker OwnershipMarker = new("ProjectS.StageEntry.ApplyLoadout");
+    static readonly ProfilerMarker PlayUiMarker = new("ProjectS.StageEntry.ActivatePlayUI");
     // Match the entry costs in the server battle-start contract.
     const int StageEntryEnergyCost = 5;
     const int DailyDungeonEntryKeyCost = 1;
@@ -411,27 +416,28 @@ public class GameStartSetupManager : MonoBehaviour
 
     void PrepareStageRuntime(StageScript stage, StageSpawnProfile spawnProfile, bool prepareBoss = false)
     {
-        if (prepareBoss)
+        using var scope = PreparationMarker.Auto();
+        using (ResetMarker.Auto())
         {
-            gameRuntimeResetter.ResetForBossPreparation();
-        }
-        else if (resetRuntimeBeforeStart)
-        {
-            gameRuntimeResetter?.ResetForNewGame();
+            if (prepareBoss) gameRuntimeResetter.ResetForBossPreparation();
+            else if (resetRuntimeBeforeStart) gameRuntimeResetter?.ResetForNewGame();
         }
 
-        IReadOnlyList<SkillDefinitionSO> skillDefinitions = skillManager.GetSkillDefinitions();
-        UserSkillCollectionData userSkillData = skillProgressManager.EnsureLoaded(skillDefinitions);
-        skillManager.ApplyUserProgressOwnership(userSkillData);
-        heroManager.ApplySelectedHeroData();
-        skillProgressManager.ApplyUnlockedMilestoneEffects(skillDefinitions, skillManager);
+        using (OwnershipMarker.Auto())
+        {
+            IReadOnlyList<SkillDefinitionSO> skillDefinitions = skillManager.GetSkillDefinitions();
+            UserSkillCollectionData userSkillData = skillProgressManager.EnsureLoaded(skillDefinitions);
+            skillManager.ApplyUserProgressOwnership(userSkillData);
+            heroManager.ApplySelectedHeroData();
+            skillProgressManager.ApplyUnlockedMilestoneEffects(skillDefinitions, skillManager);
+        }
         monsterManager?.ApplyStageSpawnProfile(spawnProfile);
         RefreshStageImage(stage, spawnProfile);
         RefreshWaveSliderUI(spawnProfile);
 
         if (enterPlayModeOnStart)
         {
-            gameRuntimeResetter?.EnterPlayMode();
+            using (PlayUiMarker.Auto()) gameRuntimeResetter?.EnterPlayMode();
         }
 
         RefreshInGameTopSlider(stage, spawnProfile);

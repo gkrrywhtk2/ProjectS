@@ -12,17 +12,22 @@ using UnityEngine.UI;
 public sealed class StageEntryLoading : MonoBehaviour
 {
     static StageEntryLoading current;
+    static StageEntryLoading sceneView;
     static int lastTipIndex = -1;
-    StageEntryLoadingStyle style;
+    public static bool IsVisible => current != null && !current.closed && current.gameObject.activeInHierarchy;
+    [SerializeField] StageEntryLoadingStyle style;
     CancellationTokenSource lifetime;
     CancellationToken lifetimeToken;
-    RectTransform safeArea;
-    Image blackout;
-    Image silhouette;
-    Image indicator;
-    CanvasGroup loadingGroup;
-    TMP_Text tipText;
-    TMP_Text statusText;
+    [SerializeField] RectTransform safeArea;
+    [SerializeField] Image blackout;
+    [SerializeField] Image silhouette;
+    [SerializeField] Image indicator;
+    [SerializeField] Image selectedHero;
+    [SerializeField] CanvasGroup loadingGroup;
+    [SerializeField] TMP_Text tipText;
+    [SerializeField] TMP_Text statusText;
+    [SerializeField] TMP_Text energySpend;
+    [SerializeField] UiTextStyle[] textStyles;
     float coverScale;
     float tipElapsed;
     float loadingShownAt;
@@ -31,6 +36,10 @@ public sealed class StageEntryLoading : MonoBehaviour
     Rect lastSafeArea;
     Vector2Int lastScreenSize;
     bool closed;
+    int generation;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetStatics() { current = null; sceneView = null; lastTipIndex = -1; }
 
     public static async Task<StageEntryLoading> BeginAsync(CancellationToken cancellationToken = default)
     {
@@ -45,24 +54,28 @@ public sealed class StageEntryLoading : MonoBehaviour
         cancellationToken.ThrowIfCancellationRequested();
         // Edit Mode preparation tests have no frame loop or display to animate.
         if (!Application.isPlaying) return null;
-        StageEntryLoadingStyle settings = Resources.Load<StageEntryLoadingStyle>(StageEntryLoadingStyle.ResourcePath);
-        if (settings == null)
+        if (sceneView == null)
+            sceneView = FindFirstObjectByType<StageEntryLoading>(FindObjectsInactive.Include);
+        if (sceneView == null || !sceneView.HasAuthoredView)
         {
-            Debug.LogWarning("[StageEntryLoading] Missing loading style at Resources/" + StageEntryLoadingStyle.ResourcePath);
+            Debug.LogWarning("[StageEntryLoading] Place the authored StageEntryLoading prefab in this scene before entering a stage.");
             return null;
         }
 
         if (current != null) current.Cancel();
-        var root = new GameObject("StageEntryLoading", typeof(RectTransform), typeof(Canvas),
-            typeof(CanvasScaler), typeof(GraphicRaycaster));
-        StageEntryLoading loading = root.AddComponent<StageEntryLoading>();
+        StageEntryLoading loading = sceneView;
         current = loading;
         try
         {
-            loading.style = settings;
+            loading.lifetime?.Dispose();
             loading.lifetime = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
             loading.lifetimeToken = loading.lifetime.Token;
-            loading.BuildView();
+            loading.generation++;
+            loading.closed = false;
+            loading.PrepareView();
+            loading.gameObject.SetActive(true);
+            ((RectTransform)loading.transform).ForceUpdateRectTransforms();
+            loading.UpdateCoverScale();
             return loading;
         }
         catch
@@ -74,12 +87,14 @@ public sealed class StageEntryLoading : MonoBehaviour
 
     public async Task CoverAsync(TMP_Text energySource = null, int energyCost = 0)
     {
+        int version = generation;
+        CancellationToken token = lifetimeToken;
         try
         {
-            ThrowIfClosed(lifetimeToken);
+            ThrowIfClosed(token);
             if (energySource != null && energySource.isActiveAndEnabled && energyCost > 0)
-                await AnimateEnergySpendAsync(energySource, energyCost);
-            await AnimateAsync(style.coverSeconds, RenderCover, lifetimeToken);
+                await AnimateEnergySpendAsync(energySource, energyCost, token, version);
+            await AnimateAsync(style.coverSeconds, RenderCover, token);
             silhouette.gameObject.SetActive(false);
             blackout.color = Color.black;
             loadingGroup.alpha = 1f;
@@ -87,14 +102,13 @@ public sealed class StageEntryLoading : MonoBehaviour
         }
         catch
         {
-            Cancel();
+            Cancel(version);
             throw;
         }
     }
 
-    async Task AnimateEnergySpendAsync(TMP_Text source, int amount)
+    async Task AnimateEnergySpendAsync(TMP_Text source, int amount, CancellationToken token, int version)
     {
-        Canvas.ForceUpdateCanvases();
         source.ForceMeshUpdate();
         RectTransform sourceRect = source.rectTransform;
         Canvas sourceCanvas = source.canvas;
@@ -110,9 +124,7 @@ public sealed class StageEntryLoading : MonoBehaviour
         }
         Vector2 origin = ToOverlayPoint(center);
         float fontSize = Vector2.Distance(origin, ToOverlayPoint(center + Vector3.up * source.fontSize));
-        var root = new GameObject("EnergySpend", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
-        root.transform.SetParent(transform, false);
-        TMP_Text label = root.GetComponent<TMP_Text>();
+        TMP_Text label = energySpend;
         label.font = source.font;
         label.fontSharedMaterial = source.fontSharedMaterial;
         label.fontSize = fontSize * 1.15f;
@@ -128,6 +140,7 @@ public sealed class StageEntryLoading : MonoBehaviour
         var typography = UiTextStyle.SetRole(label, UiTextRole.Numeric);
         typography.InheritTypeface(source);
         typography.Apply();
+        label.gameObject.SetActive(true);
         try
         {
             await AnimateAsync(style.energySpendSeconds, t =>
@@ -135,20 +148,17 @@ public sealed class StageEntryLoading : MonoBehaviour
                 float rise = 1f - (1f - t) * (1f - t);
                 label.rectTransform.anchoredPosition = origin + Vector2.up * (style.energySpendRise * rise);
                 label.alpha = style.energySpendColor.a * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.15f, 1f, t)));
-            }, lifetimeToken);
+            }, token);
         }
         finally
         {
-            if (root != null)
-            {
-                root.SetActive(false);
-                Destroy(root);
-            }
+            if (version == generation && label != null) label.gameObject.SetActive(false);
         }
     }
 
     public async Task CompleteAsync(CancellationToken cancellationToken = default)
     {
+        int version = generation;
         using var completion = CancellationTokenSource.CreateLinkedTokenSource(lifetimeToken, cancellationToken);
         try
         {
@@ -166,7 +176,7 @@ public sealed class StageEntryLoading : MonoBehaviour
             silhouette.gameObject.SetActive(true);
             await AnimateAsync(seconds * 0.8f, RenderReveal, completion.Token);
         }
-        finally { Cancel(); }
+        finally { Cancel(version); }
     }
 
     public void Cancel()
@@ -177,15 +187,25 @@ public sealed class StageEntryLoading : MonoBehaviour
         if (current == this) current = null;
         if (this != null)
         {
+            if (energySpend != null) energySpend.gameObject.SetActive(false);
             gameObject.SetActive(false); // Release the raycast blocker immediately.
-            Destroy(gameObject);
         }
+    }
+
+    void Cancel(int version) { if (version == generation) Cancel(); }
+
+    void OnDisable()
+    {
+        closed = true;
+        lifetime?.Cancel();
+        if (current == this) current = null;
     }
 
     void OnDestroy()
     {
         closed = true;
         if (current == this) current = null;
+        if (sceneView == this) sceneView = null;
         lifetime?.Cancel();
         lifetime?.Dispose();
     }
@@ -247,8 +267,42 @@ public sealed class StageEntryLoading : MonoBehaviour
         silhouette.rectTransform.localScale = Vector3.one * scale;
     }
 
-    void BuildView()
+    bool HasAuthoredView => style != null && safeArea != null && blackout != null && silhouette != null
+        && indicator != null && selectedHero != null && loadingGroup != null && tipText != null
+        && statusText != null && energySpend != null && textStyles != null;
+
+    void PrepareView()
     {
+        tipElapsed = 0f;
+        lastSafeArea = default;
+        lastScreenSize = default;
+        ApplySafeArea();
+        blackout.color = Color.clear;
+        loadingGroup.alpha = 0f;
+        silhouette.gameObject.SetActive(true);
+        indicator.rectTransform.localRotation = Quaternion.identity;
+        energySpend.gameObject.SetActive(false);
+        HeroManager heroManager = FindFirstObjectByType<HeroManager>();
+        selectedHero.sprite = heroManager != null ? heroManager.GetSelectedHeroData()?.CardImage : null;
+        if (selectedHero.sprite == null) selectedHero.sprite = style.fallbackHero;
+        tipIndex = style.tips is { Length: > 0 } ? (lastTipIndex + 1) % style.tips.Length : 0;
+        lastTipIndex = tipIndex;
+        RefreshText(LocalizationSettings.SelectedLocale?.Identifier.Code ?? "ko");
+        SetSilhouetteScale(0f);
+    }
+
+    void UpdateCoverScale()
+    {
+        Vector2 viewport = ((RectTransform)transform).rect.size;
+        Vector2 fitted = silhouette.rectTransform.sizeDelta;
+        coverScale = Mathf.Max(40f, Mathf.Max(viewport.x, viewport.y) / Mathf.Max(1f, Mathf.Min(fitted.x, fitted.y)) * 12f);
+    }
+
+#if UNITY_EDITOR
+    // Editor installation only: players exclusively activate the saved scene hierarchy.
+    public void BuildAuthoredView(StageEntryLoadingStyle settings)
+    {
+        style = settings;
         Canvas canvas = GetComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
         canvas.sortingOrder = 32760;
@@ -274,11 +328,8 @@ public sealed class StageEntryLoading : MonoBehaviour
         safeArea = (RectTransform)new GameObject("SafeArea", typeof(RectTransform)).transform;
         safeArea.SetParent(body.transform, false);
         ApplySafeArea();
-        HeroManager heroManager = FindFirstObjectByType<HeroManager>();
-        Sprite hero = heroManager != null ? heroManager.GetSelectedHeroData()?.CardImage : null;
-        if (hero == null) hero = style.fallbackHero;
-
-        Image emblem = CreateImage("SelectedHero", safeArea, hero, Color.white);
+        Image emblem = CreateImage("SelectedHero", safeArea, style.fallbackHero, Color.white);
+        selectedHero = emblem;
         Place(emblem.rectTransform, new Vector2(0.5f, 0.6f), new Vector2(300f, 320f), Vector2.zero);
         emblem.preserveAspect = true;
         TMP_Text heading = CreateText("TipHeading", "TIP", 30f, style.accentColor, UiTextRole.SectionTitle);
@@ -303,14 +354,19 @@ public sealed class StageEntryLoading : MonoBehaviour
         Vector2 fitted = heroSize * (340f / Mathf.Max(heroSize.x, heroSize.y));
         Place(silhouette.rectTransform, Vector2.one * 0.5f, fitted, Vector2.zero);
         silhouette.preserveAspect = true;
-        Canvas.ForceUpdateCanvases();
-        Vector2 viewport = ((RectTransform)transform).rect.size;
-        coverScale = Mathf.Max(40f, Mathf.Max(viewport.x, viewport.y) / Mathf.Max(1f, Mathf.Min(fitted.x, fitted.y)) * 12f);
-        tipIndex = style.tips is { Length: > 0 } ? (lastTipIndex + 1) % style.tips.Length : 0;
-        lastTipIndex = tipIndex;
-        RefreshText(LocalizationSettings.SelectedLocale?.Identifier.Code ?? "ko");
+        var energyRoot = new GameObject("EnergySpend", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+        energyRoot.transform.SetParent(transform, false);
+        energySpend = energyRoot.GetComponent<TMP_Text>();
+        energySpend.font = style.font;
+        energySpend.fontSize = 42;
+        energySpend.raycastTarget = false;
+        UiTextStyle.SetRole(energySpend, UiTextRole.Numeric);
+        energyRoot.SetActive(false);
+        textStyles = GetComponentsInChildren<UiTextStyle>(true);
+        UpdateCoverScale();
         SetSilhouetteScale(0f);
     }
+#endif
 
     void RefreshText(string selectedLocale)
     {
@@ -320,7 +376,7 @@ public sealed class StageEntryLoading : MonoBehaviour
             : (locale.StartsWith("ko", StringComparison.OrdinalIgnoreCase) ? "출전 전에 영웅과 룬을 확인해 보세요." : "Check your hero and runes before battle.");
         statusText.text = locale.StartsWith("ko", StringComparison.OrdinalIgnoreCase) ? "전투 준비 중…"
             : locale.StartsWith("ja", StringComparison.OrdinalIgnoreCase) ? "戦闘準備中…" : "Preparing battle…";
-        foreach (UiTextStyle textStyle in GetComponentsInChildren<UiTextStyle>(true)) textStyle.Apply(locale);
+        foreach (UiTextStyle textStyle in textStyles) if (textStyle != null && textStyle.gameObject != energySpend.gameObject) textStyle.Apply(locale);
     }
 
     void ApplySafeArea()
@@ -336,6 +392,7 @@ public sealed class StageEntryLoading : MonoBehaviour
         safeArea.offsetMin = safeArea.offsetMax = Vector2.zero;
     }
 
+#if UNITY_EDITOR
     TMP_Text CreateText(string objectName, string text, float size, Color color, UiTextRole role = UiTextRole.Body)
     {
         var root = new GameObject(objectName, typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
@@ -370,6 +427,7 @@ public sealed class StageEntryLoading : MonoBehaviour
         rect.anchorMax = Vector2.one;
         rect.offsetMin = rect.offsetMax = Vector2.zero;
     }
+#endif
 
     static void Place(RectTransform rect, Vector2 anchor, Vector2 size, Vector2 offset)
     {

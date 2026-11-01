@@ -1,0 +1,45 @@
+{
+  "independentDamage": [
+    {
+      "asset": "Assets/Prefabs/UI/DamageFont_Root.prefab",
+      "id": "2754080549577896330",
+      "go": "2895207963575548887",
+      "path": "/DamageFont_Root/DamageFont",
+      "role": "Unassigned",
+      "style_id": null,
+      "damageOwner": true,
+      "languageIndependentDamage": true,
+      "referenceScale": 1.0,
+      "size": "3",
+      "maximum": "72",
+      "minimum": "18",
+      "auto": "0",
+      "text": "123",
+      "rect": "{x: 20, y: 5}",
+      "scale": "{x: 1, y: 1, z: 1}",
+      "color": "{r: 1, g: 1, b: 1, a: 1}"
+    },
+    {
+      "asset": "Assets/Scripts/UI/BoxDamage/BoxDamageText.prefab",
+      "id": "2696269339836885618",
+      "go": "5237276426269720137",
+      "path": "/BoxDamageText",
+      "role": "Unassigned",
+      "style_id": null,
+      "damageOwner": true,
+      "languageIndependentDamage": true,
+      "referenceScale": 1.0,
+      "size": "60",
+      "maximum": "60",
+      "minimum": "18",
+      "auto": "1",
+      "text": "1",
+      "rect": "{x: 180.33002, y: 113.30005}",
+      "scale": "{x: 1, y: 1, z: 1}",
+      "color": "{r: 0.8490566, g: 0, b: 0, a: 1}"
+    }
+  ],
+  "uncovered": [],
+  "totalTmpDefinitions": 881,
+  "scannedDependencies": 570
+}

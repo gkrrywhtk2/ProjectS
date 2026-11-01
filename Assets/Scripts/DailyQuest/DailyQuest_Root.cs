@@ -36,6 +36,7 @@ public class DailyQuest_Root : MonoBehaviour
     private float nextClaimCountRetryTime;
     private bool isFlushingClaimCountOutbox;
     private bool hasWarnedMissingRows;
+    private bool hasUnsavedChanges;
 
     public static DailyQuest_Root Instance => instance;
 
@@ -91,6 +92,16 @@ public class DailyQuest_Root : MonoBehaviour
         {
             instance.EnsureInfrastructure();
             instance.AddProgress(objectiveType, amount);
+        }
+    }
+
+    // The quest panel can stay inactive throughout combat. Stage/app lifecycle
+    // owners flush the existing receiver without activating or searching for UI.
+    public static void FlushPendingProgress()
+    {
+        if (instance != null)
+        {
+            instance.SaveCurrentState();
         }
     }
 
@@ -238,6 +249,7 @@ public class DailyQuest_Root : MonoBehaviour
             return;
         }
 
+        hasUnsavedChanges = true;
         if (objectiveType == DailyQuestObjectiveType.PlayTimeSeconds)
         {
             pendingPlayTimeSaveSeconds += amount;
@@ -246,10 +258,15 @@ public class DailyQuest_Root : MonoBehaviour
                 SaveCurrentState();
             }
         }
-        else
+        else if (objectiveType != DailyQuestObjectiveType.NormalMonsterKills
+            && objectiveType != DailyQuestObjectiveType.EliteKills
+            && objectiveType != DailyQuestObjectiveType.BossKills)
         {
             SaveCurrentState();
         }
+
+        // Kill progress, including completion, stays in memory until a stage/app
+        // boundary or an existing play-time/reward save flushes the shared state.
 
         if (completedQuest) RewardNotificationService.Invalidate();
         if (isActiveAndEnabled && shouldRender)
@@ -282,10 +299,12 @@ public class DailyQuest_Root : MonoBehaviour
         {
             currentState = savedState;
             EnsureProgressEntries(currentState);
+            hasUnsavedChanges = true;
             return;
         }
 
         currentState = CreateNewState(todayKey);
+        hasUnsavedChanges = true;
         RewardNotificationService.Invalidate();
         SaveCurrentState();
     }
@@ -382,12 +401,14 @@ public class DailyQuest_Root : MonoBehaviour
 
     private void SaveCurrentState()
     {
-        if (stateStore == null || currentState == null)
+        if (!hasUnsavedChanges || stateStore == null || currentState == null
+            || PlayerAccountReset.IsBlocking)
         {
             return;
         }
 
         stateStore.Save(currentState);
+        hasUnsavedChanges = false;
         pendingPlayTimeSaveSeconds = 0f;
     }
 
@@ -526,6 +547,7 @@ public class DailyQuest_Root : MonoBehaviour
         }
 
         progress.claimed = true;
+        hasUnsavedChanges = true;
         RewardNotificationService.Invalidate();
         claimCountOutbox?.Enqueue(false);
         SaveCurrentState();
@@ -681,6 +703,7 @@ public class DailyQuest_Root : MonoBehaviour
         }
 
         currentState.allQuestsRewardClaimed = true;
+        hasUnsavedChanges = true;
         RewardNotificationService.Invalidate();
         claimCountOutbox?.Enqueue(false);
         SaveCurrentState();

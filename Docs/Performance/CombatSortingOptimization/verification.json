@@ -1,0 +1,59 @@
+{
+  "environment": "Unity 6000.3.13f1, macOS Editor, isolated Edit Mode source-path benchmark",
+  "baseline": {
+    "monsterCount": 100,
+    "effectCount": 30,
+    "framesPerSample": 120,
+    "millisecondsPerFrame": [
+      4.892704166666666,
+      4.895575833333334,
+      4.907086666666667,
+      4.912813333333333,
+      4.913858333333334
+    ],
+    "medianMillisecondsPerFrame": 4.907086666666667
+  },
+  "optimized": {
+    "monsterCount": 100,
+    "effectCount": 30,
+    "framesPerSample": 120,
+    "millisecondsPerFrame": [
+      0.033549166666666665,
+      0.03493166666666667,
+      0.036719166666666664,
+      0.039163333333333335,
+      0.048587500000000006
+    ],
+    "medianMillisecondsPerFrame": 0.036719166666666664
+  },
+  "medianReductionPercent": 99.25171147034968,
+  "fullCombatFpsMeasured": false,
+  "iosMeasured": false,
+  "editModeTests": {
+    "passed": 48,
+    "failed": 0
+  },
+  "sources": {
+    "Assets/Scripts/Monster/MonsterSortingOrder.cs": {
+      "before_sha256": "b5d713f8a2f00408a5b6ba8714f480288cb1411e48528d5fd9a2215ca02356f5",
+      "after_sha256": "68b4d976dc28524d78389994d1659923f62d3e141871f05b3ca90b7701a9b2d2"
+    },
+    "Assets/Scripts/Monster/MonsterSortingOrderManager.cs": {
+      "before_sha256": "75ba738f8bd5a7f711c5130ff43204e6885f3279314f51b0b222bb6c249a5258",
+      "after_sha256": "1d1f95ad9fdffac06d8a5ba2ea814643f93c80b959c9b1dea5310a0486e8b35b"
+    },
+    "Assets/Scripts/Bullets/ImpactEffectUtility.cs": {
+      "before_sha256": "727ca73975535ea25e00f32cce1b2bab994193703e0324553cac619a4ce38f76",
+      "after_sha256": "bab0f8e4c8caffa927e5f55f08313f2051dc4788c6aaf2d31f49293f30cda3f8"
+    },
+    "Assets/Scripts/Bullets/PooledParticleEffect.cs": {
+      "before_sha256": "b6cd97c414108e15862996d69e61941375cb8af9ff895730762b4901b3c85b2e",
+      "after_sha256": "bcde44496f9abf10f76bf1ff35ec0bef76b43526f40f9a5253f0235863f92abf"
+    }
+  },
+  "playModeTests": {
+    "passed": 1,
+    "failed": 0,
+    "total": 1
+  }
+}

@@ -14,6 +14,7 @@ public class HpDamageText : MonoBehaviour
     Vector2 moveDirection = Vector2.down;
     float elapsedTime;
     bool isPlaying;
+    readonly char[] numberBuffer = new char[DamageNumberFormatter.BufferSize];
 
     private void Awake()
     {
@@ -23,6 +24,11 @@ public class HpDamageText : MonoBehaviour
     private void OnEnable()
     {
         elapsedTime = 0f;
+    }
+
+    private void OnDisable()
+    {
+        isPlaying = false;
     }
 
     private void Update()
@@ -58,7 +64,7 @@ public class HpDamageText : MonoBehaviour
 
         if (valueText != null)
         {
-            valueText.text = $"-{Mathf.CeilToInt(damage)}";
+            DamageNumberFormatter.SetValue(valueText, Mathf.CeilToInt(damage), numberBuffer, lossPrefix: true);
         }
 
         RestartAnimator();

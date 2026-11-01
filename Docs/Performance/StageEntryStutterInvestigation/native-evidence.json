@@ -1,0 +1,46 @@
+{
+  "capturedAt": "2026-11-01 13:36:38 KST",
+  "unityPid": 33991,
+  "samplingSeconds": 3,
+  "mainThreadSamples": 1742,
+  "rewardNotificationLateUpdateSamples": 202,
+  "twoFindObjectsBranches": [
+    105,
+    95
+  ],
+  "symbols": [
+    {
+      "address": "0x50d0e31f8",
+      "method": "RewardNotificationService.LateUpdate",
+      "source": "Assets/Scripts/UI/RewardNotifications/RewardNotificationService.cs",
+      "beforeLine": 265
+    },
+    {
+      "address": "0x50d0e38c4",
+      "method": "RewardNotificationService.Recalculate",
+      "source": "Assets/Scripts/UI/RewardNotifications/RewardNotificationService.cs",
+      "beforeLine": 288
+    },
+    {
+      "address": "0x50d0ea624",
+      "method": "PlayerContentGate.CanAccess(StageSpawnProfile)",
+      "source": "Assets/Scripts/UI/PlayerContentGate.cs",
+      "beforeLine": 18
+    },
+    {
+      "address": "0x50cb5e258",
+      "method": "PlayerContentGate.CanAccess(string)",
+      "source": "Assets/Scripts/UI/PlayerContentGate.cs",
+      "beforeLine": 30
+    },
+    {
+      "address": "0x50c9f84c0",
+      "method": "UnityEngine.Object.FindFirstObjectByType<T>(FindObjectsInactive)",
+      "source": "UnityEngineObject.bindings.cs",
+      "beforeLine": 821
+    }
+  ],
+  "symbolResolution": "Attached LLDB to the sampled Unity process and resolved sampled JIT addresses using the loaded Mono runtime mono_pmip symbol. Detached after lookup.",
+  "unityCpuFrameDataAvailable": false,
+  "iosMeasured": false
+}

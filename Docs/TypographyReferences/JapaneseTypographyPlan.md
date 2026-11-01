@@ -13,6 +13,9 @@
 Numeric/Timer/CombatNumeric도 같은 정책을 적용한다. 공통 presentation과 언어별 localeOverrides로
 한국어에서 확정한 정렬·열·보상 수량·배속 배지·아이콘+비용 버튼 관계를 유지한다.
 
+2026-11-01 후속 사용자 지시: 몬스터 피격·박스 HP 피해 두 연출은 언어 독립 프리팹 표현으로 분리한다.
+이 두 프리팹에는 CombatNumeric 언어 프로필을 적용하지 않는다. 가격·타이머·스탯 정책은 유지한다.
+
 보정은 `MultilingualImplementation/layout-calibrations.json`에 기록했다. 좁은 로비 버튼, 알림 배지,
 큰 경험치 분수, 보상 제목, 던전 설명, 스탯 열 등을 포함한다. 작은 컨트롤의 최소값과 Auto Size 90% 하한을 지키며
 영역·여백·줄 수부터 조정한다. Title/Action의 중앙과 설명/스킬 선택/던전 제목의 왼쪽 시작선을 문맥별로 유지한다.

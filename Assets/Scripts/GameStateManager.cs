@@ -35,6 +35,11 @@ public class GameStateManager : MonoBehaviour
 
     public void SetState(GameState state)
     {
+        if (state == GameState.Ready || state == GameState.GameOver || state == GameState.Clear)
+        {
+            DailyQuest_Root.FlushPendingProgress();
+        }
+
         if (currentState == state)
         {
             ApplyTimeScale(currentState);
@@ -91,10 +96,24 @@ public class GameStateManager : MonoBehaviour
 
     void OnDestroy()
     {
+        DailyQuest_Root.FlushPendingProgress();
         if (currentState == GameState.Paused || currentState == GameState.GameOver || currentState == GameState.Clear)
         {
             Time.timeScale = 1f;
         }
+    }
+
+    void OnApplicationPause(bool paused)
+    {
+        if (paused)
+        {
+            DailyQuest_Root.FlushPendingProgress();
+        }
+    }
+
+    void OnApplicationQuit()
+    {
+        DailyQuest_Root.FlushPendingProgress();
     }
 
     static void ApplyTimeScale(GameState state)

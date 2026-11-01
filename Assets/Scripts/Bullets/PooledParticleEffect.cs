@@ -1,5 +1,7 @@
 using UnityEngine;
+using Unity.Profiling;
 
+[DefaultExecutionOrder(11000)] // Read the current frame's monster orders after the sorting manager (10000).
 public class PooledParticleEffect : MonoBehaviour
 {
     [SerializeField] bool forceDisableLoopingOnPlay = true;
@@ -10,6 +12,13 @@ public class PooledParticleEffect : MonoBehaviour
     bool isPlaying;
     Transform sortingTarget;
     int sortingOrderOffset = 1;
+    Renderer[] sortingRenderers;
+    int[] relativeSortingOrders;
+    readonly ImpactEffectUtility.TargetSortingBinding sortingBinding = new();
+    int lastSortingLayer;
+    int lastSortingOrder;
+    bool hasAppliedSorting;
+    static readonly ProfilerMarker SortingMarker = new("ProjectS.ImpactEffect.FollowSorting");
 
     public GameObject SourcePrefab { get; private set; }
 
@@ -18,6 +27,7 @@ public class PooledParticleEffect : MonoBehaviour
         CacheParticleSystems();
         CacheOriginalLoopStates();
         ResetParticles();
+        CacheSortingRenderers();
     }
 
     void OnEnable()
@@ -52,7 +62,7 @@ public class PooledParticleEffect : MonoBehaviour
             return;
         }
 
-        ImpactEffectUtility.ApplySortingAboveTarget(this, sortingTarget, sortingOrderOffset);
+        ApplyTargetSorting(sortingTarget, sortingOrderOffset);
     }
 
     void OnDisable()
@@ -106,7 +116,7 @@ public class PooledParticleEffect : MonoBehaviour
 
         if (isPlaying && sortingTarget != null)
         {
-            ImpactEffectUtility.ApplySortingAboveTarget(this, sortingTarget, sortingOrderOffset);
+            ApplyTargetSorting(sortingTarget, sortingOrderOffset);
         }
     }
 
@@ -114,6 +124,40 @@ public class PooledParticleEffect : MonoBehaviour
     {
         sortingTarget = null;
         sortingOrderOffset = 1;
+        sortingBinding.Clear();
+        hasAppliedSorting = false;
+    }
+
+    internal void ApplyTargetSorting(Transform target, int orderOffset)
+    {
+        using var scope = SortingMarker.Auto();
+        sortingBinding.Bind(target);
+        if (!sortingBinding.TryRead(out int layer, out int targetOrder)) return;
+        CacheSortingRenderers();
+        int order = targetOrder + orderOffset;
+        if (hasAppliedSorting && layer == lastSortingLayer && order == lastSortingOrder) return;
+        for (int index = 0; index < sortingRenderers.Length; index++)
+        {
+            Renderer renderer = sortingRenderers[index];
+            if (renderer == null) continue;
+            renderer.sortingLayerID = layer;
+            renderer.sortingOrder = order + relativeSortingOrders[index];
+        }
+        lastSortingLayer = layer;
+        lastSortingOrder = order;
+        hasAppliedSorting = true;
+    }
+
+    void CacheSortingRenderers()
+    {
+        if (sortingRenderers != null) return;
+        sortingRenderers = GetComponentsInChildren<Renderer>(true);
+        relativeSortingOrders = new int[sortingRenderers.Length];
+        int lowest = int.MaxValue;
+        foreach (Renderer renderer in sortingRenderers)
+            if (renderer != null) lowest = Mathf.Min(lowest, renderer.sortingOrder);
+        for (int index = 0; index < sortingRenderers.Length; index++)
+            if (sortingRenderers[index] != null) relativeSortingOrders[index] = sortingRenderers[index].sortingOrder - lowest;
     }
 
     void ReturnToPool()

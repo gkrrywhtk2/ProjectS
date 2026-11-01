@@ -5,11 +5,13 @@ using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using Unity.Profiling;
 
 /// <summary>Scene-lifetime reward state. Does not depend on any popup being enabled.</summary>
 [DefaultExecutionOrder(1000)]
 public sealed class RewardNotificationService : MonoBehaviour
 {
+    static readonly ProfilerMarker RecalculateMarker = new("ProjectS.RewardNotifications.Recalculate");
     public static RewardNotificationService Instance { get; private set; }
     public int AttendanceCount { get; private set; }
     public int QuestCount { get; private set; }
@@ -220,7 +222,8 @@ public sealed class RewardNotificationService : MonoBehaviour
     }
 
     bool InCombat => gameState != null && !gameState.IsReady;
-    bool CanEmphasize => !InCombat && !paused && (loading == null || !loading.gameObject.activeInHierarchy)
+    bool DeferLobbyWork => InCombat || StageEntryLoading.IsVisible;
+    bool CanEmphasize => !DeferLobbyWork && !paused && (loading == null || !loading.gameObject.activeInHierarchy)
         && (rewardModal == null || !rewardModal.gameObject.activeInHierarchy)
         && (rewardPage == null || !rewardPage.gameObject.activeInHierarchy);
 
@@ -232,7 +235,7 @@ public sealed class RewardNotificationService : MonoBehaviour
 
     void Update()
     {
-        if (!installed || paused) return;
+        if (!installed || paused || DeferLobbyWork) return;
         double now = Time.realtimeSinceStartupAsDouble;
         if (stages != null && (lastStageNumber != stages.CurrentStageNumber || lastStageLevel != stages.CurrentStageLevel))
         {
@@ -259,7 +262,7 @@ public sealed class RewardNotificationService : MonoBehaviour
 
     void LateUpdate()
     {
-        if (!dirty || !installed || paused || (coordinator != null && coordinator.IsApplyingSnapshot)) return;
+        if (!dirty || !installed || paused || DeferLobbyWork || (coordinator != null && coordinator.IsApplyingSnapshot)) return;
         dirty = false;
         Recalculate();
         RewardRedDot.RefreshAll(CanEmphasize);
@@ -268,6 +271,7 @@ public sealed class RewardNotificationService : MonoBehaviour
 
     void Recalculate()
     {
+        using var scope = RecalculateMarker.Auto();
         AttendanceCount = QuestCount = ShopCount = MailCount = StoredMailCount = 0;
         stageRewards.Clear();
         if (!BackendSession.CanEnterGameplay || PlayerAccountReset.IsBlocking) return;

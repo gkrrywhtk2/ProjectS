@@ -24,6 +24,10 @@ public sealed class StageEntryLoadingPlayModeTests
         previousContext = SynchronizationContext.Current;
         context = new FramePumpContext();
         SynchronizationContext.SetSynchronizationContext(context);
+#if UNITY_EDITOR
+        var view = Object.Instantiate(UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/UI/StageEntryLoading.prefab"));
+        owned.Add(view);
+#endif
     }
 
     [TearDown]
@@ -99,7 +103,7 @@ public sealed class StageEntryLoadingPlayModeTests
         Assert.That(source.text, Is.EqualTo("0/30"));
         StageEntryLoading retry = StageEntryLoading.Create();
         Assert.That(retry.gameObject.activeInHierarchy, Is.True);
-        Assert.That(retry.transform.Find("EnergySpend"), Is.Null);
+        Assert.That(retry.transform.Find("EnergySpend").gameObject.activeSelf, Is.False);
         retry.Cancel();
     }
 
@@ -313,6 +317,23 @@ public sealed class StageEntryLoadingPlayModeTests
         Assert.That(active, Is.EqualTo(1));
         replacement.Cancel();
         AssertNoActiveOverlay();
+    }
+
+    [Test]
+    public void RepeatedEntrancesReuseTheSceneHierarchyAndEnergyLabel()
+    {
+        StageEntryLoading first = StageEntryLoading.Create();
+        int rootId = first.GetInstanceID();
+        var ids = Array.ConvertAll(first.GetComponentsInChildren<Transform>(true), t => t.GetInstanceID());
+        for (int i = 0; i < 20; i++)
+        {
+            first.Cancel();
+            StageEntryLoading next = StageEntryLoading.Create();
+            Assert.That(next.GetInstanceID(), Is.EqualTo(rootId));
+            Assert.That(Array.ConvertAll(next.GetComponentsInChildren<Transform>(true), t => t.GetInstanceID()), Is.EqualTo(ids));
+            Assert.That(next.transform.Find("EnergySpend").gameObject.activeSelf, Is.False);
+        }
+        first.Cancel();
     }
 
     [Test]

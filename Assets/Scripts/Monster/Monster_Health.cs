@@ -342,22 +342,8 @@ public class Monster_Health : MonoBehaviour, IDamageable
             return;
         }
 
-        GameObject damageTextObject = DamageTextPooling.instance.Get(damageTextPoolIndex);
-        if (damageTextObject == null)
-        {
-            return;
-        }
-
         Transform pivot = damageTextPivot != null ? damageTextPivot : transform;
-        damageTextObject.transform.position = pivot.position;
-
-        DamageText damageText = damageTextObject.GetComponentInChildren<DamageText>(true);
-        if (damageText == null)
-        {
-            return;
-        }
-
-        damageText.InitText(damage, isCritical);
+        DamageTextPooling.instance.Spawn(damageTextPoolIndex, pivot.position, damage, isCritical);
     }
 
     private System.Collections.IEnumerator BurnRoutine(int damagePerTick, float duration, float tickInterval)

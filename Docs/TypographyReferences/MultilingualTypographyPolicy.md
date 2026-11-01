@@ -2,6 +2,8 @@
 
 작성: 2026-10-31 · 적용 대상: 기존 및 앞으로 추가하는 모든 게임 UI 언어.
 
+2026-11-01 사용자 지시로 몬스터 피격 숫자와 박스 HP 피해 숫자는 언어 독립 전투 연출로 분리한다. `DamageFont_Root.prefab`과 `BoxDamageText.prefab`의 기존 폰트·공유 머티리얼·연출 단위를 모든 언어에서 유지한다. 두 프리팹에는 `UiTextStyle`을 연결하지 않고 `LocalizedFontIgnore` 및 `DamageText`/`HpDamageText` 소유자로 예외를 명시한다. 이후의 전투 수치 언어별 적용 규칙은 이 두 피해 연출을 제외한 일반 계약이다. 가격·타이머·스탯과 다른 Numeric은 계속 언어별 정책을 적용한다.
+
 이 문서는 작업자가 무엇을 수정하고 무엇을 검증해야 하는지 정한다. 현재 구현 API는 `Assets/_Locale/FontManagerGuide.md`, 검증 증거는 `MultilingualImplementation/`에서 관리한다. 현재 작업 범위는 영어·일본어이며, 언어별 작업 기록은 [영어 작업 계획](EnglishTypographyPlan.md)과 [일본어 작업 계획](JapaneseTypographyPlan.md)에 기록한다. 한국어의 승인된 설정은 [한국어 정책](KoreanTypographyPolicy.md)과 실제 에셋을 기준으로 보존한다.
 
 ## 1. 작업 단위와 책임 경계

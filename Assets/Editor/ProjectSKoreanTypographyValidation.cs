@@ -783,7 +783,19 @@ public static class ProjectSKoreanTypographyValidation
     { foreach (TMP_Text text in root.GetComponentsInChildren<TMP_Text>(true)) if (PathOf(text.transform).EndsWith("/" + suffix, StringComparison.Ordinal)) text.text = value; }
     public static string PathOf(Transform t) => t.parent == null ? t.name : PathOf(t.parent) + "/" + t.name;
 
-    [Serializable] public sealed class ResolvedAudit { public int instances, styles, missingRoles, wrongFonts; public List<string> errors = new(); }
+    [Serializable] public sealed class ResolvedAudit
+    {
+        public int instances, styles, missingRoles, wrongFonts;
+        public List<string> languageIndependentDamage = new();
+        public List<string> errors = new();
+    }
+
+    public static bool IsLanguageIndependentDamage(TMP_Text text)
+    {
+        return text.GetComponent<LocalizedFontIgnore>() != null
+            && text.GetComponent<UiTextStyle>() == null
+            && (text.GetComponent<DamageText>() != null || text.GetComponent<HpDamageText>() != null);
+    }
     [Serializable] public sealed class LocalizationCoverage { public int texts; public List<LocalizationText> entries = new(); }
     [Serializable] public sealed class LocalizationText
     {
@@ -848,6 +860,8 @@ public static class ProjectSKoreanTypographyValidation
                     foreach (var text in copy.GetComponentsInChildren<TMP_Text>(true))
                     {
                         report.instances++;
+                        if (IsLanguageIndependentDamage(text))
+                        { report.languageIndependentDamage.Add(PathOf(text.transform)); continue; }
                         var style = text.GetComponent<UiTextStyle>();
                         if (style == null || style.Role == UiTextRole.Unassigned)
                         { report.missingRoles++; report.errors.Add("Missing role: " + PathOf(text.transform)); continue; }
@@ -879,6 +893,8 @@ public static class ProjectSKoreanTypographyValidation
                 foreach (TMP_Text text in copy.GetComponentsInChildren<TMP_Text>(true))
                 {
                     report.instances++;
+                    if (IsLanguageIndependentDamage(text))
+                    { report.languageIndependentDamage.Add(PathOf(text.transform)); continue; }
                     var style = text.GetComponent<UiTextStyle>();
                     if (style == null || style.Role == UiTextRole.Unassigned)
                     { report.missingRoles++; report.errors.Add("Missing role: " + PathOf(text.transform)); continue; }

@@ -1,55 +1,90 @@
-using UnityEngine;
 using System.Collections.Generic;
+using UnityEngine;
 
 public class DamageTextPooling : MonoBehaviour
 {
     public static DamageTextPooling instance { get; private set; }
 
     public GameObject[] prefabs;
-    List<GameObject>[] pools;
+    Queue<DamageText>[] available;
+    Transform inactiveRoot;
 
-    private void Awake()
+    void Awake()
     {
-        if (instance == null)
-        {
-            instance = this;
-        }
-        else if (instance != this)
+        if (instance != null && instance != this)
         {
             Destroy(gameObject);
             return;
         }
-
-        pools = new List<GameObject>[prefabs.Length];
-
-        for (int index = 0; index < pools.Length; index++)
-        {
-            pools[index] = new List<GameObject>();
-        }
+        instance = this;
+        int count = prefabs != null ? prefabs.Length : 0;
+        available = new Queue<DamageText>[count];
+        for (int i = 0; i < count; i++) available[i] = new Queue<DamageText>();
     }
 
+    // Retained for callers that bind their own value after acquiring an object.
     public GameObject Get(int index)
     {
-        GameObject select = null;
+        DamageText text = Rent(index);
+        if (text == null) return null;
+        text.PoolRoot.SetActive(true);
+        return text.PoolRoot;
+    }
 
-        //....선택한 풀의 비활성화 되어있는 게임오브잭트에 접근한다.
-        foreach (GameObject item in pools[index])
+    public DamageText Spawn(int index, Vector3 position, float value, bool isCritical = false)
+    {
+        DamageText text = Rent(index);
+        if (text == null) return null;
+        text.PoolRoot.transform.position = position;
+        text.PoolRoot.SetActive(true);
+        text.InitText(value, isCritical);
+        return text;
+    }
+
+    internal void Release(DamageText text)
+    {
+        if (text == null || text.OwnerPool != this || text.IsAvailable || available == null || text.PoolRoot == null) return;
+        text.IsAvailable = true;
+        text.PoolRoot.SetActive(false);
+        available[text.PoolIndex].Enqueue(text);
+    }
+
+    DamageText Rent(int index)
+    {
+        if (available == null || index < 0 || index >= available.Length || prefabs[index] == null) return null;
+        DamageText text = null;
+        while (available[index].Count > 0 && text == null) text = available[index].Dequeue();
+        if (text == null) text = Create(index);
+        if (text != null) text.IsAvailable = false;
+        return text;
+    }
+
+    DamageText Create(int index)
+    {
+        if (inactiveRoot == null)
         {
-            if (!item.activeSelf)
-            {
-                select = item;
-                select.SetActive(true);
-                break;
-            }
+            var storage = new GameObject("Inactive Damage Text Creation");
+            storage.SetActive(false);
+            storage.transform.SetParent(transform, false);
+            inactiveRoot = storage.transform;
         }
-
-        //못찾았으면?
-        if (select == null)
+        // Bind pool ownership before the first activation, including active prefabs.
+        GameObject root = Instantiate(prefabs[index], inactiveRoot);
+        root.SetActive(false);
+        DamageText text = root.GetComponentInChildren<DamageText>(true);
+        if (text == null)
         {
-
-            select = Instantiate(prefabs[index], transform);
-            pools[index].Add(select);
+            Debug.LogError("[DamageTextPooling] Damage prefab is missing DamageText.", this);
+            Destroy(root);
+            return null;
         }
-        return select;
+        text.ConfigurePool(this, index, root);
+        root.transform.SetParent(transform, false);
+        return text;
+    }
+
+    void OnDestroy()
+    {
+        if (instance == this) instance = null;
     }
 }

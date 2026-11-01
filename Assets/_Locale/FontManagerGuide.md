@@ -15,9 +15,16 @@
 | Timer / CombatNumeric | Gmarket Sans Bold | Sen ExtraBold 800 | Noto Sans JP ExtraBold 800 |
 | Caption | Gmarket Sans Medium | Sen Medium 500 | Noto Sans JP Medium 500 |
 
-숫자·가격·타이머·전투 피해도 프로필 전체를 적용한다. Numeric 전체를 원본 폰트로 복원하는
+숫자·가격·타이머도 프로필 전체를 적용한다. Numeric 전체를 원본 폰트로 복원하는
 예외는 없다. `ko-*`, `ja-*`, `en-*`는 해당 기본 프로필로 연결하고 미등록 코드는 영어를 사용한다.
 원본 TTF와 기존 TMP GUID를 유지한다. 같은 굵기의 역할별 아틀라스를 추가하지 않는다.
+
+2026-11-01 사용자 지시: 몬스터 피격과 박스 HP 피해 숫자는 언어 독립이다.
+`Assets/Prefabs/UI/DamageFont_Root.prefab`과 `Assets/Scripts/UI/BoxDamage/BoxDamageText.prefab`은
+기존 폰트·공유 머티리얼과 연출 크기를 그대로 사용한다. 두 프리팹에서 `UiTextStyle`을 제거하고
+`LocalizedFontIgnore`와 `DamageText`/`HpDamageText`로 소유권을 명시한다. 언어 변경 이벤트를 구독하지
+않으며 문자열 변환 대신 재사용 문자 버퍼에 정수를 기록한다. CombatNumeric 열은 일반 역할 계약이며
+이 두 프리팹에 재적용하지 않는다. 검사 도구는 이 예외를 별도 집계하고 누락 역할을 대신 생성하지 않는다.
 
 한국어의 승인된 크기·정렬·레이아웃은 기존 `korean*` 직렬화 필드에서 읽어 호환성을 유지한다.
 영어·일본어는 독립된 `englishStyles` / `japaneseStyles`의 크기·최소/최대·외곽선·행 높이를 사용한다.

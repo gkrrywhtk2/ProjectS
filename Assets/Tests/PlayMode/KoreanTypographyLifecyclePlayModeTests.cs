@@ -81,6 +81,13 @@ public sealed class KoreanTypographyLifecyclePlayModeTests
     }
     static void Select(string code) => LocalizationSettings.SelectedLocale = LocalizationSettings.AvailableLocales.GetLocale(code);
 
+    void AddAuthoredLoadingView()
+    {
+#if UNITY_EDITOR
+        Object.Instantiate(UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/UI/StageEntryLoading.prefab"), root.transform);
+#endif
+    }
+
     [Test] public void BootstrapStatusUpdatesWhileOpenAndCanReturnToRawServerMessages()
     {
         var text = new GameObject("Bootstrap status", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TMP_Text>();
@@ -228,6 +235,7 @@ public sealed class KoreanTypographyLifecyclePlayModeTests
     [TestCase("ko"), TestCase("en"), TestCase("ja")] public void AllLocaleLoadingTipsFitTheRealRuntimeView(string code)
     {
         Select(code);
+        AddAuthoredLoadingView();
         var loading = StageEntryLoading.Create();
         try
         {
@@ -250,6 +258,7 @@ public sealed class KoreanTypographyLifecyclePlayModeTests
 
     public System.Collections.IEnumerator DeviceSimulatorKeepsLoadingInsideItsSafeAreaAcrossLocales()
     {
+        AddAuthoredLoadingView();
         var loading = StageEntryLoading.Create();
         var measurements = new DeviceMeasurements();
         try

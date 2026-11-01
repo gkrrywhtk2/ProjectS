@@ -49,50 +49,12 @@ public static class ImpactEffectUtility
             return;
         }
 
-        ApplySortingAboveTarget(effect, targetRoot, orderOffset);
         effect?.FollowSortingTarget(targetRoot, orderOffset);
     }
 
     public static void ApplySortingAboveTarget(PooledParticleEffect effect, Transform targetRoot, int orderOffset = 1)
     {
-        if (effect == null || !TryGetHighestTargetSortingOrder(targetRoot, out int sortingLayerId, out int targetSortingOrder))
-        {
-            return;
-        }
-
-        Renderer[] effectRenderers = effect.GetComponentsInChildren<Renderer>(true);
-        if (effectRenderers == null || effectRenderers.Length == 0)
-        {
-            return;
-        }
-
-        int lowestEffectOrder = int.MaxValue;
-        for (int index = 0; index < effectRenderers.Length; index++)
-        {
-            Renderer effectRenderer = effectRenderers[index];
-            if (effectRenderer != null)
-            {
-                lowestEffectOrder = Mathf.Min(lowestEffectOrder, effectRenderer.sortingOrder);
-            }
-        }
-
-        if (lowestEffectOrder == int.MaxValue)
-        {
-            return;
-        }
-
-        int orderDelta = targetSortingOrder + orderOffset - lowestEffectOrder;
-        for (int index = 0; index < effectRenderers.Length; index++)
-        {
-            Renderer effectRenderer = effectRenderers[index];
-            if (effectRenderer == null)
-            {
-                continue;
-            }
-
-            effectRenderer.sortingLayerID = sortingLayerId;
-            effectRenderer.sortingOrder += orderDelta;
-        }
+        effect?.ApplyTargetSorting(targetRoot, orderOffset);
     }
 
     private static Transform GetSortingTargetRoot(IDamageable damageable, Collider2D targetCollider)
@@ -110,49 +72,44 @@ public static class ImpactEffectUtility
         return null;
     }
 
-    private static bool TryGetHighestTargetSortingOrder(
-        Transform targetRoot,
-        out int sortingLayerId,
-        out int sortingOrder)
+    // Reused by an effect for its lifetime. Binding may inspect the hierarchy; frame updates only read cached renderers.
+    internal sealed class TargetSortingBinding
     {
-        sortingLayerId = 0;
-        sortingOrder = int.MinValue;
+        private Transform target;
+        private MonsterVisual visual;
+        private Renderer[] renderers;
 
-        if (targetRoot == null)
+        internal void Bind(Transform root)
         {
-            return false;
+            if (target == root) return;
+            target = root;
+            visual = root != null ? root.GetComponentInParent<MonsterVisual>() : null;
+            renderers = root != null ? root.GetComponentsInChildren<Renderer>(true) : null;
         }
 
-        MonsterSortingOrder monsterSortingOrder = targetRoot.GetComponentInParent<MonsterSortingOrder>();
-        if (monsterSortingOrder != null)
+        internal void Clear()
         {
-            monsterSortingOrder.RefreshSortingOrder();
+            target = null;
+            visual = null;
+            renderers = null;
         }
 
-        MonsterVisual monsterVisual = targetRoot.GetComponentInParent<MonsterVisual>();
-        if (monsterVisual != null && monsterVisual.TryGetTargetSortingInfo(out sortingLayerId, out sortingOrder))
+        internal bool TryRead(out int sortingLayerId, out int sortingOrder)
         {
-            return true;
-        }
-
-        Renderer[] targetRenderers = targetRoot.GetComponentsInChildren<Renderer>(true);
-        if (targetRenderers == null || targetRenderers.Length == 0)
-        {
-            return false;
-        }
-
-        for (int index = 0; index < targetRenderers.Length; index++)
-        {
-            Renderer targetRenderer = targetRenderers[index];
-            if (targetRenderer == null || targetRenderer.sortingOrder < sortingOrder)
+            sortingLayerId = 0;
+            sortingOrder = int.MinValue;
+            if (target == null) return false;
+            if (visual != null && visual.TryGetTargetSortingInfo(out sortingLayerId, out sortingOrder)) return true;
+            sortingOrder = int.MinValue;
+            if (renderers == null) return false;
+            for (int index = 0; index < renderers.Length; index++)
             {
-                continue;
+                Renderer renderer = renderers[index];
+                if (renderer == null || renderer.sortingOrder < sortingOrder) continue;
+                sortingOrder = renderer.sortingOrder;
+                sortingLayerId = renderer.sortingLayerID;
             }
-
-            sortingOrder = targetRenderer.sortingOrder;
-            sortingLayerId = targetRenderer.sortingLayerID;
+            return sortingOrder != int.MinValue;
         }
-
-        return sortingOrder != int.MinValue;
     }
 }

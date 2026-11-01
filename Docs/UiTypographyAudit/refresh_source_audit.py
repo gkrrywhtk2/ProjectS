@@ -11,6 +11,8 @@ for p in (ROOT/'Assets').rglob('*.meta'):
   if m:GUID[m[1]]=str(p.relative_to(ROOT))[:-5]
  except:pass
 STYLE='39444200e7924c51ae2539b98af8a4ab'
+IGNORE='8e5e30a89aef49719794c8e87da65140'
+DAMAGE_OWNERS={'1c2e4388f92594558ba82fb9b12f6901','3fd5bf52d64804d7abac8e4e3cf01bbe'}
 UGUI='f4688fdb7df04437aeb418b961361dc5';WORLD='9541d86e2fd84c1d9990edf0852d74ab';LEGACY='5f7201a12d95ffc409449d95f23cf332'
 roles=['Unassigned','Title','SectionTitle','Body','Action','Label','Numeric','Caption','Display','Timer','CombatNumeric']
 roots=set(re.findall(r'path: (Assets/.*\.unity)',(ROOT/'ProjectSettings/EditorBuildSettings.asset').read_text()))
@@ -32,7 +34,7 @@ while queue:
  blocks={m[2]:(m[1],m[3]) for m in re.finditer(r'^--- !u!(\d+) &(-?\d+)(?: stripped)?\n(.*?)(?=^--- !u!|\Z)',s,re.M|re.S)}
  canvases={re.search(r'^  m_GameObject: \{fileID: (-?\d+)\}',b,re.M)[1] for i,(c,b) in blocks.items() if c=='223' and re.search(r'^  m_GameObject:',b,re.M)}
  names={i:field(b,'m_Name') for i,(c,b) in blocks.items() if c=='1'}
- trans={};go_trans={};style_go={}
+ trans={};go_trans={};style_go={};ignored_go=set();damage_go=set()
  for i,(c,b) in blocks.items():
   gm=re.search(r'^  m_GameObject: \{fileID: (-?\d+)\}',b,re.M)
   go=gm[1] if gm else ''
@@ -40,6 +42,8 @@ while queue:
    parent=re.search(r'^  m_Father: \{fileID: (-?\d+)\}',b,re.M)
    trans[i]=(go,parent[1] if parent else '0',b);go_trans[go]=i
   if f'guid: {STYLE}' in b:style_go[go]=(i,b)
+  if f'guid: {IGNORE}' in b:ignored_go.add(go)
+  if any(f'guid: {g}' in b for g in DAMAGE_OWNERS):damage_go.add(go)
  def pathof(go,visited=None):
   visited=set() if visited is None else visited
   if go in visited:return names.get(go,'?')
@@ -65,6 +69,7 @@ while queue:
   role=roles[int(role)] if role.isdigit() and int(role)<len(roles) else role
   tr=trans.get(go_trans.get(go,''),('','',''))[2]
   entry=dict(asset=path,id=i,go=go,path=pathof(go),role=role,style_id=st[0] if st else None,
+   damageOwner=go in damage_go,languageIndependentDamage=go in damage_go and go in ignored_go and st is None,
    referenceScale=scaleof(go),size=field(b,'m_fontSize'),maximum=field(b,'m_fontSizeMax'),minimum=field(b,'m_fontSizeMin'),auto=field(b,'m_enableAutoSizing'),
    text=field(b,'m_text')[:150],rect=field(tr,'m_SizeDelta'),scale=field(tr,'m_LocalScale'),color=field(b,'m_fontColor'))
   if native or legacy_script:legacy.append(entry)
@@ -95,4 +100,4 @@ if __name__=='__main__':
    entry['role']=current['role'];entry['settings']=settings
   manifest_path.write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n')
  print('Scanned',len(seen),'dependencies;',len(assets),'assets;',len(texts),'TMP definitions; roles:',dict(collections.Counter(x['role'] for x in texts)))
- if legacy or any(x['role']=='Unassigned' for x in texts):raise SystemExit('Uncovered text definitions; inspect source-audit-after.json')
+ if legacy or any((x['role']=='Unassigned' and not x['languageIndependentDamage']) or (x['damageOwner'] and not x['languageIndependentDamage']) for x in texts):raise SystemExit('Uncovered text definitions or a localized damage owner; inspect source-audit-after.json')

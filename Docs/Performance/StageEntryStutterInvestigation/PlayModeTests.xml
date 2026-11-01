@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="23" result="Passed" total="23" passed="23" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-01 04:47:41Z" end-time="2026-11-01 04:48:03Z" duration="21.8357321">
+  <test-suite type="TestSuite" id="1097" name="Project_S Dev" fullname="Project_S Dev" runstate="Runnable" testcasecount="72" result="Passed" start-time="2026-11-01 04:47:41Z" end-time="2026-11-01 04:48:03Z" duration="21.835732" total="23" passed="23" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <test-suite type="Assembly" id="1082" name="Assembly-CSharp.dll" fullname="/Users/kimseungki/Unity/ProjectS/Library/ScriptAssemblies/Assembly-CSharp.dll" runstate="Runnable" testcasecount="66" result="Passed" start-time="2026-11-01 04:47:41Z" end-time="2026-11-01 04:47:55Z" duration="14.426970" total="22" passed="22" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="33991" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestFixture" id="1037" name="KoreanTypographyLifecyclePlayModeTests" fullname="KoreanTypographyLifecyclePlayModeTests" classname="KoreanTypographyLifecyclePlayModeTests" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-11-01 04:47:41Z" end-time="2026-11-01 04:47:42Z" duration="0.765885" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="ParameterizedMethod" id="1046" name="AllLocaleLoadingTipsFitTheRealRuntimeView" fullname="KoreanTypographyLifecyclePlayModeTests.AllLocaleLoadingTipsFitTheRealRuntimeView" classname="KoreanTypographyLifecyclePlayModeTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-01 04:47:41Z" end-time="2026-11-01 04:47:41Z" duration="0.500795" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1043" name="AllLocaleLoadingTipsFitTheRealRuntimeView(&quot;ko&quot;)" fullname="KoreanTypographyLifecyclePlayModeTests.AllLocaleLoadingTipsFitTheRealRuntimeView(&quot;ko&quot;)" methodname="AllLocaleLoadingTipsFitTheRealRuntimeView" classname="KoreanTypographyLifecyclePlayModeTests" runstate="Runnable" seed="479055779" result="Passed" start-time="2026-11-01 04:47:41Z" end-time="2026-11-01 04:47:41Z" duration="0.475849" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1044" name="AllLocaleLoadingTipsFitTheRealRuntimeView(&quot;en&quot;)" fullname="KoreanTypographyLifecyclePlayModeTests.AllLocaleLoadingTipsFitTheRealRuntimeView(&quot;en&quot;)" methodname="AllLocaleLoadingTipsFitTheRealRuntimeView" classname="KoreanTypographyLifecyclePlayModeTests" runstate="Runnable" seed="434800246" result="Passed" start-time="2026-11-01 04:47:41Z" end-time="2026-11-01 04:47:41Z" duration="0.010035" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1045" name="AllLocaleLoadingTipsFitTheRealRuntimeView(&quot;ja&quot;)" fullname="KoreanTypographyLifecyclePlayModeTests.AllLocaleLoadingTipsFitTheRealRuntimeView(&quot;ja&quot;)" methodname="AllLocaleLoadingTipsFitTheRealRuntimeView" classname="KoreanTypographyLifecyclePlayModeTests" runstate="Runnable" seed="1982381249" result="Passed" start-time="2026-11-01 04:47:41Z" end-time="2026-11-01 04:47:41Z" duration="0.011656" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-case id="1038" name="BootstrapStatusUpdatesWhileOpenAndCanReturnToRawServerMessages" fullname="KoreanTypographyLifecyclePlayModeTests.BootstrapStatusUpdatesWhileOpenAndCanReturnToRawServerMessages" methodname="BootstrapStatusUpdatesWhileOpenAndCanReturnToRawServerMessages" classname="KoreanTypographyLifecyclePlayModeTests" runstate="Runnable" seed="869757625" result="Passed" start-time="2026-11-01 04:47:41Z" end-time="2026-11-01 04:47:41Z" duration="0.009576" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1040" name="OpenDailyLoginPopupUpdatesAllSevenDaysWhenLocaleChanges" fullname="KoreanTypographyLifecyclePlayModeTests.OpenDailyLoginPopupUpdatesAllSevenDaysWhenLocaleChanges" methodname="OpenDailyLoginPopupUpdatesAllSevenDaysWhenLocaleChanges" classname="KoreanTypographyLifecyclePlayModeTests" runstate="Runnable" seed="2118011730" result="Passed" start-time="2026-11-01 04:47:41Z" end-time="2026-11-01 04:47:41Z" duration="0.012498" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1039" name="OpenShieldMonsterInfoFollowsLocaleChangesAndReopening" fullname="KoreanTypographyLifecyclePlayModeTests.OpenShieldMonsterInfoFollowsLocaleChangesAndReopening" methodname="OpenShieldMonsterInfoFollowsLocaleChangesAndReopening" classname="KoreanTypographyLifecyclePlayModeTests" runstate="Runnable" seed="650523508" result="Passed" start-time="2026-11-01 04:47:41Z" end-time="2026-11-01 04:47:41Z" duration="0.007717" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1041" name="RepeatedRealProfilePopupsAndSceneEntryKeepKoreanRoles" fullname="KoreanTypographyLifecyclePlayModeTests.RepeatedRealProfilePopupsAndSceneEntryKeepKoreanRoles" methodname="RepeatedRealProfilePopupsAndSceneEntryKeepKoreanRoles" classname="KoreanTypographyLifecyclePlayModeTests" runstate="Runnable" seed="1063237861" result="Passed" start-time="2026-11-01 04:47:41Z" end-time="2026-11-01 04:47:42Z" duration="0.227665" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1042" name="RuntimeNumericClonesRestoreAndShareMaterialsAcrossLanguageChanges" fullname="KoreanTypographyLifecyclePlayModeTests.RuntimeNumericClonesRestoreAndShareMaterialsAcrossLanguageChanges" methodname="RuntimeNumericClonesRestoreAndShareMaterialsAcrossLanguageChanges" classname="KoreanTypographyLifecyclePlayModeTests" runstate="Runnable" seed="154830888" result="Passed" start-time="2026-11-01 04:47:42Z" end-time="2026-11-01 04:47:42Z" duration="0.003016" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1059" name="StageEntryLoadingPlayModeTests" fullname="StageEntryLoadingPlayModeTests" classname="StageEntryLoadingPlayModeTests" runstate="Runnable" testcasecount="14" result="Passed" start-time="2026-11-01 04:47:42Z" end-time="2026-11-01 04:47:55Z" duration="13.658984" total="14" passed="14" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1070" name="AnotherEntranceCancelsTheOldCoverAndLeavesOneInputBlocker" fullname="StageEntryLoadingPlayModeTests.AnotherEntranceCancelsTheOldCoverAndLeavesOneInputBlocker" methodname="AnotherEntranceCancelsTheOldCoverAndLeavesOneInputBlocker" classname="StageEntryLoadingPlayModeTests" runstate="Runnable" seed="739491498" result="Passed" start-time="2026-11-01 04:47:42Z" end-time="2026-11-01 04:47:42Z" duration="0.706506" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1072" name="CanceledTokenDoesNotCreateAnEntrance" fullname="StageEntryLoadingPlayModeTests.CanceledTokenDoesNotCreateAnEntrance" methodname="CanceledTokenDoesNotCreateAnEntrance" classname="StageEntryLoadingPlayModeTests" runstate="Runnable" seed="1298478833" result="Passed" start-time="2026-11-01 04:47:42Z" end-time="2026-11-01 04:47:42Z" duration="0.000644" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1067" name="CancelingDuringCoverRemovesTheBlockingOverlay" fullname="StageEntryLoadingPlayModeTests.CancelingDuringCoverRemovesTheBlockingOverlay" methodname="CancelingDuringCoverRemovesTheBlockingOverlay" classname="StageEntryLoadingPlayModeTests" runstate="Runnable" seed="869555368" result="Passed" start-time="2026-11-01 04:47:42Z" end-time="2026-11-01 04:47:42Z" duration="0.002295" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1061" name="CancelingDuringEnergySpendReleasesInputAndRemovesTheFloatingText" fullname="StageEntryLoadingPlayModeTests.CancelingDuringEnergySpendReleasesInputAndRemovesTheFloatingText" methodname="CancelingDuringEnergySpendReleasesInputAndRemovesTheFloatingText" classname="StageEntryLoadingPlayModeTests" runstate="Runnable" seed="1559383487" result="Passed" start-time="2026-11-01 04:47:42Z" end-time="2026-11-01 04:47:42Z" duration="0.004497" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1066" name="CancelingDuringTheMinimumReadingTimeImmediatelyReleasesInput" fullname="StageEntryLoadingPlayModeTests.CancelingDuringTheMinimumReadingTimeImmediatelyReleasesInput" methodname="CancelingDuringTheMinimumReadingTimeImmediatelyReleasesInput" classname="StageEntryLoadingPlayModeTests" runstate="Runnable" seed="714764993" result="Passed" start-time="2026-11-01 04:47:42Z" end-time="2026-11-01 04:47:43Z" duration="0.812012" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1069" name="CancelingWhileWaitingForBackendLoadingAllowsANewEntrance" fullname="StageEntryLoadingPlayModeTests.CancelingWhileWaitingForBackendLoadingAllowsANewEntrance" methodname="CancelingWhileWaitingForBackendLoadingAllowsANewEntrance" classname="StageEntryLoadingPlayModeTests" runstate="Runnable" seed="1098954337" result="Passed" start-time="2026-11-01 04:47:43Z" end-time="2026-11-01 04:47:45Z" duration="1.410909" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1068" name="CompleteKeepsTheCoverUntilBackendLoadingFinishes" fullname="StageEntryLoadingPlayModeTests.CompleteKeepsTheCoverUntilBackendLoadingFinishes" methodname="CompleteKeepsTheCoverUntilBackendLoadingFinishes" classname="StageEntryLoadingPlayModeTests" runstate="Runnable" seed="1361736564" result="Passed" start-time="2026-11-01 04:47:45Z" end-time="2026-11-01 04:47:47Z" duration="2.407781" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1063" name="CoverAndRevealFinishWhileGameplayTimeIsPausedAndReleaseInput" fullname="StageEntryLoadingPlayModeTests.CoverAndRevealFinishWhileGameplayTimeIsPausedAndReleaseInput" methodname="CoverAndRevealFinishWhileGameplayTimeIsPausedAndReleaseInput" classname="StageEntryLoadingPlayModeTests" runstate="Runnable" seed="1734543062" result="Passed" start-time="2026-11-01 04:47:47Z" end-time="2026-11-01 04:47:49Z" duration="2.406595" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1060" name="EnergySpendFloatsFromTheAmountAndFinishesBeforeCoverWhilePaused" fullname="StageEntryLoadingPlayModeTests.EnergySpendFloatsFromTheAmountAndFinishesBeforeCoverWhilePaused" methodname="EnergySpendFloatsFromTheAmountAndFinishesBeforeCoverWhilePaused" classname="StageEntryLoadingPlayModeTests" runstate="Runnable" seed="922470878" result="Passed" start-time="2026-11-01 04:47:49Z" end-time="2026-11-01 04:47:51Z" duration="1.357520" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1064" name="FastPreparationKeepsTheFullyVisibleTipForOneSecondBeforeRevealing" fullname="StageEntryLoadingPlayModeTests.FastPreparationKeepsTheFullyVisibleTipForOneSecondBeforeRevealing" methodname="FastPreparationKeepsTheFullyVisibleTipForOneSecondBeforeRevealing" classname="StageEntryLoadingPlayModeTests" runstate="Runnable" seed="1718752934" result="Passed" start-time="2026-11-01 04:47:51Z" end-time="2026-11-01 04:47:53Z" duration="2.406919" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1071" name="RepeatedEntrancesReuseTheSceneHierarchyAndEnergyLabel" fullname="StageEntryLoadingPlayModeTests.RepeatedEntrancesReuseTheSceneHierarchyAndEnergyLabel" methodname="RepeatedEntrancesReuseTheSceneHierarchyAndEnergyLabel" classname="StageEntryLoadingPlayModeTests" runstate="Runnable" seed="962974166" result="Passed" start-time="2026-11-01 04:47:53Z" end-time="2026-11-01 04:47:53Z" duration="0.010120" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1065" name="SlowPreparationStartsRevealingImmediatelyAfterItsReadingTimeAlreadyElapsed" fullname="StageEntryLoadingPlayModeTests.SlowPreparationStartsRevealingImmediatelyAfterItsReadingTimeAlreadyElapsed" methodname="SlowPreparationStartsRevealingImmediatelyAfterItsReadingTimeAlreadyElapsed" classname="StageEntryLoadingPlayModeTests" runstate="Runnable" seed="82517057" result="Passed" start-time="2026-11-01 04:47:53Z" end-time="2026-11-01 04:47:55Z" duration="1.409412" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1073" name="StyleUsesExistingDownloadedArtworkAndHasTipsForAllThreeLanguages" fullname="StageEntryLoadingPlayModeTests.StyleUsesExistingDownloadedArtworkAndHasTipsForAllThreeLanguages" methodname="StyleUsesExistingDownloadedArtworkAndHasTipsForAllThreeLanguages" classname="StageEntryLoadingPlayModeTests" runstate="Runnable" seed="1213298397" result="Passed" start-time="2026-11-01 04:47:55Z" end-time="2026-11-01 04:47:55Z" duration="0.005087" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1062" name="TipKeepsItsBodyFontAndAutosizingAcrossLanguageRefreshes" fullname="StageEntryLoadingPlayModeTests.TipKeepsItsBodyFontAndAutosizingAcrossLanguageRefreshes" methodname="TipKeepsItsBodyFontAndAutosizingAcrossLanguageRefreshes" classname="StageEntryLoadingPlayModeTests" runstate="Runnable" seed="1100970338" result="Passed" start-time="2026-11-01 04:47:55Z" end-time="2026-11-01 04:47:55Z" duration="0.707048" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+    </test-suite>
+    <test-suite type="Assembly" id="1093" name="ProjectS.Typography.FrameTests.dll" fullname="/Users/kimseungki/Unity/ProjectS/Library/ScriptAssemblies/ProjectS.Typography.FrameTests.dll" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-11-01 04:47:55Z" end-time="2026-11-01 04:48:03Z" duration="7.402751" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="33991" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestFixture" id="1091" name="StageEntryFramePlayModeTests" fullname="StageEntryFramePlayModeTests" classname="StageEntryFramePlayModeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-11-01 04:47:55Z" end-time="2026-11-01 04:48:03Z" duration="7.354190" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1092" name="LoadingScreenReuseAndDeferredLobbyWorkAcrossActualFrames" fullname="StageEntryFramePlayModeTests.LoadingScreenReuseAndDeferredLobbyWorkAcrossActualFrames" methodname="LoadingScreenReuseAndDeferredLobbyWorkAcrossActualFrames" classname="StageEntryFramePlayModeTests" runstate="Runnable" seed="501654068" result="Passed" start-time="2026-11-01 04:47:55Z" end-time="2026-11-01 04:48:03Z" duration="7.347171" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Saving results to: Library/StageEntryInvestigation/FinalPlayModeTests.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>
