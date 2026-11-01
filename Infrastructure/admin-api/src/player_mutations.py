@@ -5,7 +5,7 @@ import time
 import uuid
 
 from service_control import LEDGER_TTL_SECONDS, _aws_error_code, _ddb_map, _request_hash
-from validation import ApiError, _integer, _plain_text, _uuid_field, json_compatible, validate_player_id
+from validation import ApiError, _integer, _plain_text, _uuid_field, json_compatible, validate_player_id, optional_reason
 
 
 SECTIONS = {"profile": "state", "progression": "player-progression", "wallet": "wallet",
@@ -275,11 +275,11 @@ class PlayerMutationService:
         player_id = validate_player_id(player_id)
         if section not in SECTIONS:
             raise ApiError(404, "PLAYER_DATA_SECTION_NOT_FOUND")
+        if isinstance(payload, dict):
+            payload = {"reason": "", **payload}
         _object(payload, ("requestId", "reason", "expectedVersion", "value"), "request")
         request = _uuid_field(payload, "requestId")
-        reason = _plain_text(payload["reason"], "reason", 500, required=True)
-        if len(reason) < 10:
-            _invalid("reason must contain at least 10 characters.")
+        reason = optional_reason(payload.get("reason"))
         expected = _number(payload["expectedVersion"], "expectedVersion")
         _size(payload["value"], MAX_VALUE_BYTES, "value")
         mutation_hash = _request_hash({"playerId": player_id, "section": section, **payload, "requestId": request, "reason": reason})

@@ -172,9 +172,7 @@ def validate_service_control_request(payload, now):
             "settlementGraceEndsAt is allowed only for SOFT_MAINTENANCE.",
         )
 
-    reason = _plain_text(payload.get("reason"), "reason", 500, required=True)
-    if len(reason) < 10:
-        raise ApiError(422, "INVALID_REQUEST", "reason must contain at least 10 characters.")
+    reason = optional_reason(payload.get("reason"))
 
     return {
         "requestId": request_id,
@@ -192,7 +190,7 @@ def validate_service_control_request(payload, now):
 
 def validate_daily_login_adjustment(payload, today):
     allowed = {"requestId", "expectedVersion", "nextDay", "lastClaimDayKey", "reason"}
-    if set(payload) != allowed:
+    if set(payload) - {"reason"} != allowed - {"reason"}:
         raise ApiError(422, "INVALID_REQUEST", "Daily login adjustment fields are invalid.")
     request_id = _uuid_field(payload, "requestId")
     expected_version = _integer(payload.get("expectedVersion"), "expectedVersion", minimum=0)
@@ -209,9 +207,7 @@ def validate_daily_login_adjustment(payload, today):
             raise ApiError(422, "INVALID_REQUEST", "lastClaimDayKey is not a valid date.")
         if last_claim_day_key > today:
             raise ApiError(422, "INVALID_REQUEST", "lastClaimDayKey cannot be in the future.")
-    reason = _plain_text(payload.get("reason"), "reason", 500, required=True)
-    if len(reason) < 10:
-        raise ApiError(422, "INVALID_REQUEST", "reason must contain at least 10 characters.")
+    reason = optional_reason(payload.get("reason"))
     return {
         "requestId": request_id,
         "expectedVersion": expected_version,
@@ -275,3 +271,8 @@ def _store_url(value, platform):
     if parsed.scheme != "https" or not parsed.netloc:
         raise ApiError(422, "INVALID_REQUEST", f"{platform}.storeUrl must use HTTPS.")
     return value
+
+
+def optional_reason(value):
+    """Audit notes are optional; actor, action and before/after remain recorded."""
+    return "" if value is None else _plain_text(value, "reason", 500, required=False)

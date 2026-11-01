@@ -84,7 +84,7 @@ function BossRankingContent() {
   const validLookup = z.string().uuid().safeParse(lookup.trim()).success;
   const parsedScore = Number(score);
   const validScore = Number.isSafeInteger(parsedScore) && parsedScore >= 1 && parsedScore <= maxScore;
-  const validReason = reason.trim().length >= 10;
+  const validReason = reason.trim().length <= 500;
   const pending = mutation.isPending;
 
   return <div className="page">
@@ -144,7 +144,7 @@ function BossRankingContent() {
           <div className="form-grid compact">
             <div className="field"><label htmlFor="boss-score">변경할 점수</label><input id="boss-score" type="number"
               min="1" max={maxScore} step="1" value={score} onChange={(event) => setScore(event.target.value)} /></div>
-            <div className="field"><label htmlFor="boss-reason">변경 사유 (10자 이상)</label><input id="boss-reason"
+            <div className="field"><label htmlFor="boss-reason">변경 사유 (선택)</label><input id="boss-reason"
               value={reason} onChange={(event) => setReason(event.target.value)}
               placeholder="예: 비정상 점수 확인 후 조정" maxLength={500} /></div>
           </div>

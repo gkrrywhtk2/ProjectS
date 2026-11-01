@@ -32,7 +32,7 @@
 }
 ```
 
-`requestId`는 UUID, `reason`은 공백 제거 후 10~500자다. `expectedVersion`은 조회한 section의 원본 version이다. 성공 응답에는 `dataEnvironment`, `playerId`, `section`, 새 `version`, `auditEventId`, `changedAt`, `replayed`가 포함된다. UI는 성공 후 상세와 룬 목록을 다시 조회한다.
+`requestId`는 UUID다. `reason`은 선택 입력이며 생략·빈 문자열·짧은 메모를 허용한다(입력 시 최대 500자). `expectedVersion`은 조회한 section의 원본 version이다. 성공 응답에는 `dataEnvironment`, `playerId`, `section`, 새 `version`, `auditEventId`, `changedAt`, `replayed`가 포함된다. UI는 성공 후 상세와 룬 목록을 다시 조회한다.
 
 같은 운영자의 동일 `requestId`·내용 재시도는 이미 저장한 결과를 반환하며 감사 이벤트를 추가하지 않는다. 같은 requestId로 내용을 바꾸면 `REQUEST_ID_REUSE_MISMATCH`다. 응답 유실 시 새 requestId를 만들어 중복 저장하지 말고 동일 요청을 재시도한다.
 
@@ -79,3 +79,13 @@ npm run build
 ```
 
 브라우저 E2E는 Cognito와 API를 더미 응답으로 대체해 admin 저장 payload·원본 재조회·조회 역할 제한·버전 충돌·환경 전환을 검증한다. 실제 AWS 권한 및 배포된 서버의 데이터 수정 성공은 별도 배포 검증이 필요하다.
+
+
+## 선택 입력과 우편 기본 문구
+
+모든 관리자 변경의 `reason`은 생략할 수 있으며 빈 메모로 정규화된다. 사유 유무와 관계없이
+기존 운영자·변경 전후·요청 ID 감사 이벤트와 리비전 검증을 유지한다.
+
+우편 `title`/`body`는 생략, 단일 문자열 또는 기존 ko/en/ja 맵을 받는다. 누락/공백 언어는
+ko→en→ja 순서의 첫 유효 문구를 재사용한다. 입력 자체가 없으면 기본 제목과 안내를 언어별로
+채운다. 저장/게임 응답은 기존처럼 세 언어가 모두 있는 맵이므로 클라이언트 계약을 바꾸지 않는다.

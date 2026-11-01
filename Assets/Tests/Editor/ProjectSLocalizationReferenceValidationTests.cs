@@ -94,6 +94,44 @@ public sealed class ProjectSLocalizationReferenceValidationTests
         Assert.That(issue.line, Is.GreaterThan(0));
     }
 
+    static string AppleAppInfoReference(string field, string table = "", string key = "",
+        string type = "AppInfo", string metadataId = "123") =>
+        "%YAML 1.1\n--- !u!114 &11400000\nMonoBehaviour:\n" +
+        "  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Settings.LocalizationSettings\n" +
+        "  m_Metadata:\n    m_Items:\n    - rid: " + metadataId + "\n" +
+        "  references:\n    version: 2\n    RefIds:\n    - rid: 123\n" +
+        "      type: {class: " + type + ", ns: UnityEngine.Localization.Platform.iOS, asm: Unity.Localization}\n" +
+        "      data:\n        " + field + ":\n          m_TableReference:\n            m_TableCollectionName: " + table +
+        "\n          m_TableEntryReference:\n            m_KeyId: 0\n            m_Key: " + key + "\n";
+
+    [TestCase("m_ShortName")]
+    [TestCase("m_DisplayName")]
+    [TestCase("m_CameraUsageDescription")]
+    [TestCase("m_MicrophoneUsageDescription")]
+    [TestCase("m_LocationUsageDescription")]
+    [TestCase("m_UserTrackingUsageDescription")]
+    public void RegisteredAppleAppInfoAllowsEmptyOptionalValuesButStillValidatesBindings(string field)
+    {
+        var blank = ValidateFixture(AppleAppInfoReference(field));
+        Assert.That(blank.ErrorCount, Is.Zero);
+        Assert.That(blank.issues.Single().code, Is.EqualTo("REFERENCE_OPTIONAL_APP_INFO"));
+        Assert.That(ValidateFixture(AppleAppInfoReference(field, "Fixture", "valid.key")).ErrorCount, Is.Zero);
+        Assert.That(ValidateFixture(AppleAppInfoReference(field, "Fixture")).issues.Single().code, Is.EqualTo("REFERENCE_EMPTY"));
+        Assert.That(ValidateFixture(AppleAppInfoReference(field, key: "valid.key")).issues.Single().code, Is.EqualTo("REFERENCE_EMPTY"));
+        Assert.That(ValidateFixture(AppleAppInfoReference(field, "Missing", "valid.key")).issues.Single().code, Is.EqualTo("REFERENCE_TABLE_MISSING"));
+        Assert.That(ValidateFixture(AppleAppInfoReference(field, "Fixture", "missing.key")).issues.Single().code, Is.EqualTo("REFERENCE_KEY_MISSING"));
+    }
+
+    [Test]
+    public void AppleMetadataRuleDoesNotExemptUiBindingsUnknownTypesFieldsOrUnregisteredMetadata()
+    {
+        foreach (string yaml in new[] { StringReference(""), AppleAppInfoReference("m_OtherField"),
+            AppleAppInfoReference("m_DisplayName", type: "OtherInfo"),
+            AppleAppInfoReference("m_DisplayName", metadataId: "999"),
+            AppleAppInfoReference("m_DisplayName").Replace("UnityEngine.Localization.Settings.LocalizationSettings", "OtherSettings") })
+            Assert.That(ValidateFixture(yaml).issues.Single().code, Is.EqualTo("REFERENCE_EMPTY"));
+    }
+
     [Test]
     public void TraitSiblingPairsStayWithinTheirOwnSequenceItemsAndOptionalBlanksAreWarnings()
     {

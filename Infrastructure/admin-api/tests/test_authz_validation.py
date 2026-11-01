@@ -78,11 +78,14 @@ class AuthzValidationTests(unittest.TestCase):
         self.assertEqual(result["control"]["mode"], "OPEN")
         self.assertEqual(result["control"]["minimumClientBuilds"]["iOS"]["minimumBuild"], 1)
 
-    def test_short_reason_and_non_soft_grace_are_rejected(self):
-        invalid = payload()
-        invalid["reason"] = "short"
-        with self.assertRaises(ApiError):
-            validate_service_control_request(invalid, int(time.time()))
+    def test_optional_reason_and_non_soft_grace_validation(self):
+        for reason in (None, "", "복구"):
+            request = payload()
+            if reason is None:
+                request.pop("reason")
+            else:
+                request["reason"] = reason
+            self.assertEqual(validate_service_control_request(request, int(time.time()))["reason"], reason or "")
 
         invalid = payload(grace=int(time.time()) + 60)
         with self.assertRaises(ApiError):

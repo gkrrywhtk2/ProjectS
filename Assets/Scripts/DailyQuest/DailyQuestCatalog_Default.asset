@@ -15,6 +15,10 @@ MonoBehaviour:
   quests:
   - questId: normal_kill_100
     title: 일반 몬스터 처치
+    localizedTitle:
+      tableKey: dailyquest
+      key: daily.objective.normal_monsters
+      arguments: []
     objectiveType: 0
     difficulty: 0
     targetCount: 100
@@ -26,6 +30,10 @@ MonoBehaviour:
     enabled: 1
   - questId: normal_kill_300
     title: 일반 몬스터 처치
+    localizedTitle:
+      tableKey: dailyquest
+      key: daily.objective.normal_monsters
+      arguments: []
     objectiveType: 0
     difficulty: 1
     targetCount: 300
@@ -37,6 +45,10 @@ MonoBehaviour:
     enabled: 1
   - questId: stage_clear_1
     title: 스테이지 클리어
+    localizedTitle:
+      tableKey: dailyquest
+      key: daily.objective.stages
+      arguments: []
     objectiveType: 1
     difficulty: 1
     targetCount: 1
@@ -48,6 +60,10 @@ MonoBehaviour:
     enabled: 1
   - questId: stage_clear_2
     title: 스테이지 클리어
+    localizedTitle:
+      tableKey: dailyquest
+      key: daily.objective.stages
+      arguments: []
     objectiveType: 1
     difficulty: 2
     targetCount: 2
@@ -59,6 +75,10 @@ MonoBehaviour:
     enabled: 1
   - questId: play_time_15_minutes
     title: 앱 실행 시간
+    localizedTitle:
+      tableKey: dailyquest
+      key: daily.objective.play_time
+      arguments: []
     objectiveType: 2
     difficulty: 2
     targetCount: 900
@@ -70,6 +90,10 @@ MonoBehaviour:
     enabled: 1
   - questId: boss_kill_1
     title: 보스 처치
+    localizedTitle:
+      tableKey: dailyquest
+      key: daily.objective.bosses
+      arguments: []
     objectiveType: 3
     difficulty: 1
     targetCount: 1
@@ -81,6 +105,10 @@ MonoBehaviour:
     enabled: 1
   - questId: elite_kill_3
     title: 엘리트 몬스터 처치
+    localizedTitle:
+      tableKey: dailyquest
+      key: daily.objective.elite_monsters
+      arguments: []
     objectiveType: 4
     difficulty: 1
     targetCount: 3

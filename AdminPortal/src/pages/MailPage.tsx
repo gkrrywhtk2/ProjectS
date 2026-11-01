@@ -15,7 +15,7 @@ type SendRequest = Parameters<typeof adminApi.sendMail>[2];
 type CancelRequest = { target: AdminEnvironment; mailId: string; requestId: string; reason: string };
 type Draft = {
   scope: "ALL" | "PLAYER"; playerId: string; itemId: string; quantity: string;
-  title: Record<Language, string>; body: Record<Language, string>;
+  title: string; body: string;
   expiresLocal: string; reason: string;
 };
 
@@ -27,15 +27,15 @@ function localDateTime(daysFromNow: number): string {
   return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
 }
 
-function emptyDraft(playerId = ""): Draft {
+export function emptyDraft(playerId = ""): Draft {
   return {
     scope: playerId ? "PLAYER" : "ALL", playerId, itemId: "", quantity: "1",
-    title: { ko: "", en: "", ja: "" }, body: { ko: "", en: "", ja: "" },
+    title: "", body: "",
     expiresLocal: localDateTime(7), reason: "",
   };
 }
 
-function requestFromDraft(draft: Draft, catalog: Set<string>): SendRequest {
+export function requestFromDraft(draft: Draft, catalog: Set<string>): SendRequest {
   const itemId = draft.itemId.trim();
   if (!catalog.has(itemId)) throw new Error("현재 클라이언트가 지원하는 아이템 ID를 입력해 주세요.");
   const quantity = Number(draft.quantity);
@@ -46,15 +46,14 @@ function requestFromDraft(draft: Draft, catalog: Set<string>): SendRequest {
   if (!Number.isFinite(expiresAt) || expiresAt < Date.now() / 1000 + 60 || expiresAt > Date.now() / 1000 + 90 * 86400) {
     throw new Error("만료 시각은 현재부터 1분~90일 사이여야 합니다.");
   }
-  const title = { ...draft.title };
-  const body = { ...draft.body };
-  for (const [language] of LANGUAGES) {
-    title[language] = title[language].trim();
-    body[language] = body[language].trim();
-    if (!title[language] || title[language].length > 100) throw new Error(`${language} 제목은 1~100자여야 합니다.`);
-    if (!body[language] || body[language].length > 1000) throw new Error(`${language} 본문은 1~1000자여야 합니다.`);
-  }
-  if (draft.reason.trim().length < 10 || draft.reason.trim().length > 500) throw new Error("감사 사유는 10~500자여야 합니다.");
+  if (draft.title.trim().length > 100 || draft.body.trim().length > 1000) throw new Error("제목은 100자, 본문은 1000자 이하여야 합니다.");
+  const title = draft.title.trim()
+    ? { ko: draft.title.trim(), en: draft.title.trim(), ja: draft.title.trim() }
+    : { ko: "보상 지급", en: "Reward", ja: "報酬" };
+  const body = draft.body.trim()
+    ? { ko: draft.body.trim(), en: draft.body.trim(), ja: draft.body.trim() }
+    : { ko: "보상이 도착했습니다.", en: "You have received a reward.", ja: "報酬が届きました。" };
+  if (draft.reason.trim().length > 500) throw new Error("감사 사유는 500자 이하여야 합니다.");
   return { requestId: crypto.randomUUID(), scope: draft.scope, playerId, itemId,
     quantity, title, body, expiresAt, reason: draft.reason.trim() };
 }
@@ -165,8 +164,8 @@ export function MailPage() {
     event.preventDefault();
     if (!cancelSelection || cancelSelection.target !== environment || !canSend) return;
     const reason = cancelReason.trim();
-    if (reason.length < 10 || reason.length > 500) {
-      setCancelValidationError("취소 사유는 10~500자여야 합니다.");
+    if (reason.length > 500) {
+      setCancelValidationError("취소 사유는 500자 이하여야 합니다.");
       return;
     }
     const request = cancelRequest ?? {
@@ -195,13 +194,10 @@ export function MailPage() {
           <div className="field"><label htmlFor="mail-item">아이템 ID</label><input id="mail-item" list="mail-items" className="mono" value={draft.itemId} onChange={(event) => update({ ...draft, itemId: event.target.value })} placeholder="gold" /><datalist id="mail-items">{catalog.data?.items.map((item) => <option key={item.itemId} value={item.itemId}>{item.itemType}</option>)}</datalist><small>서버가 제공하는 ID를 입력합니다. 새 아이템은 서버 카탈로그에 등록되면 자동 표시됩니다.</small></div>
           <div className="field"><label htmlFor="mail-quantity">수량</label><input id="mail-quantity" type="number" min="1" step="1" value={draft.quantity} onChange={(event) => update({ ...draft, quantity: event.target.value })} /></div>
         </div>
-        <div className="mail-language-grid">{LANGUAGES.map(([language, label]) => <div className="mail-language" key={language}>
-          <h3>{label}</h3>
-          <div className="field"><label htmlFor={`mail-title-${language}`}>제목</label><input id={`mail-title-${language}`} maxLength={100} value={draft.title[language]} onChange={(event) => update({ ...draft, title: { ...draft.title, [language]: event.target.value } })} /></div>
-          <div className="field"><label htmlFor={`mail-body-${language}`}>본문</label><textarea id={`mail-body-${language}`} maxLength={1000} value={draft.body[language]} onChange={(event) => update({ ...draft, body: { ...draft.body, [language]: event.target.value } })} /></div>
-        </div>)}</div>
+        <div className="field"><label htmlFor="mail-title">제목 (선택)</label><input id="mail-title" maxLength={100} value={draft.title} onChange={(event) => update({ ...draft, title: event.target.value })} placeholder="미입력 시 기본 보상 제목" /></div>
+        <div className="field"><label htmlFor="mail-body">본문 (선택)</label><textarea id="mail-body" maxLength={1000} value={draft.body} onChange={(event) => update({ ...draft, body: event.target.value })} placeholder="미입력 시 기본 보상 안내" /><small>문구는 한 번만 입력합니다. 입력한 문구는 모든 언어에 공통 표시되며, 비우면 기본 안내가 자동 적용됩니다.</small></div>
         <div className="field"><label htmlFor="mail-expiry">만료 시각</label><input id="mail-expiry" type="datetime-local" value={draft.expiresLocal} onChange={(event) => update({ ...draft, expiresLocal: event.target.value })} /></div>
-        <div className="field"><label htmlFor="mail-reason">발송 사유 (감사 기록, 10자 이상)</label><textarea id="mail-reason" minLength={10} maxLength={500} value={draft.reason} onChange={(event) => update({ ...draft, reason: event.target.value })} /></div>
+        <div className="field"><label htmlFor="mail-reason">발송 사유 (선택)</label><textarea id="mail-reason" maxLength={500} value={draft.reason} onChange={(event) => update({ ...draft, reason: event.target.value })} /></div>
         <div className="form-actions"><span>실제 발송 전에 내용을 확인합니다.</span><button className="button primary" type="submit">내용 확인</button></div>
       </fieldset>
       {error && <div className="notice error-text" role="alert">{error}</div>}
@@ -234,7 +230,7 @@ export function MailPage() {
         <p className="muted">{cancelSelection.mail.scope === "ALL"
           ? "전체 우편은 아직 수령하지 않은 유저에게만 취소됩니다. 이미 지급된 보상은 유지됩니다."
           : "대상 유저가 보상을 수령하기 전까지만 취소할 수 있습니다."}</p>
-        <div className="field"><label htmlFor="mail-cancel-reason">취소 사유 (감사 기록, 10자 이상)</label><textarea id="mail-cancel-reason" minLength={10} maxLength={500} required disabled={cancelMutation.isPending} value={cancelReason} onChange={(event) => { setCancelReason(event.target.value); setCancelRequest(null); setCancelValidationError(null); cancelMutation.reset(); }} /></div>
+        <div className="field"><label htmlFor="mail-cancel-reason">취소 사유 (선택)</label><textarea id="mail-cancel-reason" maxLength={500} disabled={cancelMutation.isPending} value={cancelReason} onChange={(event) => { setCancelReason(event.target.value); setCancelRequest(null); setCancelValidationError(null); cancelMutation.reset(); }} /></div>
         {cancelValidationError && <div className="notice error-text" role="alert">{cancelValidationError}</div>}
         {cancelMutation.error && <div className="notice error-text" role="alert">{cancelErrorMessage(cancelMutation.error)}</div>}
         <div className="mail-cancel-actions"><button className="button secondary" type="button" disabled={cancelMutation.isPending} onClick={() => { setCancelSelection(null); cancelMutation.reset(); }}>닫기</button><button className="button danger" type="submit" disabled={!canSend || cancelMutation.isPending}>{cancelMutation.isPending ? "취소 중…" : "우편 취소 확정"}</button></div>

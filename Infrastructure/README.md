@@ -57,7 +57,7 @@ API는 아니다. 필드·동시성·감사·snapshot 동기화 계약은 [관�
 
 operator는 OPEN, UPDATE_REQUIRED, SOFT_MAINTENANCE만 변경할 수 있다. 현재 상태가
 HARD_MAINTENANCE 또는 READ_ONLY라면 operator가 이를 해제할 수도 없고 admin이 처리해야 한다.
-모든 변경은 expectedVersion, requestId, 10자 이상 사유를 검증하고 상태 변경, 감사 이벤트,
+모든 변경은 expectedVersion, requestId, 선택 입력 사유를 검증하고 상태 변경, 감사 이벤트,
 멱등 ledger를 하나의 DynamoDB transaction으로 확정한다. 일일 출석 보정은 `admin` 역할만
 실행하며, 다음 수령 일차(1~7)와 마지막 한국 날짜의 수령일만 받는다. 수령일은 오늘 이후로 설정할
 수 없다. 수정한 다음 수령 가능 보상은 유저가 게임에서 직접 수령하며, 관리자가 보상을 즉시 지급하지
@@ -187,7 +187,7 @@ outbox에 보존하고 다음 보스 화면에서 재시도한다. 시즌 식별
 
 관리자 API의 `GET /v1/environments/{dev|live}/boss-ranking?seasonId=season-01`과
 `GET/PUT/DELETE /v1/environments/{dev|live}/boss-ranking/season-01/players/{playerId}`는
-동일한 PlayerState를 읽고 관리한다. `admin`만 10자 이상 사유와 expectedVersion·requestId로
+동일한 PlayerState를 읽고 관리한다. `admin`만 선택 입력 사유와 expectedVersion·requestId로
 점수를 수정하거나 해당 시즌 랭킹에서 유저를 제외할 수 있다. 제외 시 유저 계정은 유지되고 게임의
 재제출은 거부된다. 점수 PUT은 제외 기록을 복구한다. 모든 변경은 감사 로그와 멱등 ledger를 함께
 확정한다.

@@ -2,10 +2,23 @@
 using UnityEditor;
 using UnityEditor.TestTools.TestRunner.Api;
 using UnityEngine;
+using System.IO;
 
+[InitializeOnLoad]
 public static class ProjectSShopBoxDropInfoTestRunner
 {
     static TestRunnerApi api;
+    const string Request = "Library/ShopBoxDropInfoTests.request";
+    static ProjectSShopBoxDropInfoTestRunner() => EditorApplication.update += Poll;
+    static void Poll()
+    {
+        if (EditorApplication.isCompiling || EditorApplication.isUpdating || EditorApplication.isPlayingOrWillChangePlaymode
+            || !File.Exists(Request)) return;
+        string mode = File.ReadAllText(Request).Trim();
+        File.Delete(Request);
+        if (mode == "export") BackendContentExporter.ExportContent();
+        else Run();
+    }
     [MenuItem("Tools/ProjectS/UI/Run Shop Box Drop Info Tests")]
     public static void Run()
     {
@@ -17,7 +30,7 @@ public static class ProjectSShopBoxDropInfoTestRunner
         api.Execute(new ExecutionSettings(new Filter
         {
             testMode = TestMode.EditMode,
-            testNames = new[] { "ShopBoxDropInfoTests", "ShopBoxPresentationTests" }
+            testNames = new[] { "ShopBoxDropInfoTests", "ShopBoxPresentationTests", "ShopBoxTierTests" }
         }));
     }
     sealed class Results : ICallbacks

@@ -1,0 +1,301 @@
+{
+  "capturedAt": "2026-11-01T12:32:52.886574+00:00",
+  "scope": "dev deployed game/admin sources and read-only system configuration; no player mutations or endpoint invocation",
+  "game": {
+    "environment": "dev",
+    "account": "820697997074",
+    "function": "project-s-dev-guest-crud",
+    "lastModified": "2026-11-01T12:28:15.000+0000",
+    "functionCodeSha256": "phj8euwDPwM8v5NsU/84JagZcoqXWAiyZzF5qCp1/rE=",
+    "layers": [
+      "arn:aws:lambda:ap-northeast-2:820697997074:layer:project-s-dev-boss-season-domain:8",
+      "arn:aws:lambda:ap-northeast-2:820697997074:layer:project-s-dev-country-lookup:1"
+    ],
+    "files": {
+      "game/index.py": "8ff802989464013cf6a023b583e5af826896dbef7aa30f5485623eb0bf088677",
+      "domain/python/project_s_account_reset.py": "b7113c55c89db4f7baf28d3fe733c33731d1409294ec8b78fff614a9bddd7875",
+      "domain/python/project_s_progression.py": "1d243e374720a21e0644f8169298084f76412683e86b7137392fd7d73b033e02",
+      "domain/python/project_s_boss/domain.py": "d26b47148a8e29725858d3a7a5d24626e59e53afd0b56a8df97d1f6c907b4e66",
+      "domain/python/project_s_boss/seasons.py": "f6cdd68f83e68a02da613bc41b8057e5e764db07674c4761b5a747a7df446a12",
+      "domain/python/project_s_boss/game.py": "41aec07598d86e98c4d8f5cfe7d3f20596509443dab603069b2526c6d41baab3",
+      "domain/python/project_s_boss/settlement.py": "16261223d49a0354f31669974dfc4c1f5a13e8b1dd17f173b54dfeb53f80a211",
+      "domain/python/project_s_boss/__init__.py": "568c4f27fb6e1ff989a989ce59b121af83a989fbe8d91efe501c304e08e14749",
+      "domain/python/project_s_boss/storage.py": "5569d9186583ea1089fa37ecc6b97e4e8f01ac53ffc76363329d93893c4b8935"
+    }
+  },
+  "admin": {
+    "function": "project-s-dev-admin-api",
+    "lastModified": "2026-10-29T07:02:29.000+0000",
+    "codeSha256": "ZPhU125NYACu2y+djy+4PgRJP8NOekGrtb9MPM2gVhQ=",
+    "layers": [
+      "arn:aws:lambda:ap-northeast-2:820697997074:layer:project-s-dev-boss-season-domain:4"
+    ],
+    "files": {
+      "admin/mail.py": "7d81cb0a2a9da422005a03e184fd1a9af4f595c5cb931d11353f93c69f5f25d9",
+      "admin/handler.py": "f6d967e61470cb84393f359476c25441aa2daed601298010ccc3f2e09eb7dbd7",
+      "admin/audit.py": "f4c52c23e8887ccf778567bc096f436c4d0c684064bfa994c5eb392026c8bc82",
+      "admin/boss_seasons.py": "50f3b7eb3f39bccdae9d2a456aaa10bba02f1865258eb552914e5b709743d973",
+      "admin/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "admin/player_mutations.py": "d1825f7d4df7b9b1498f5362934518a66674233531cdb9929bd6d6c6728d4f64",
+      "admin/daily_login.py": "853f8b42956364abc5de33d73d3e68d166153d4f39ce8b85956e9c6c92fe420f",
+      "admin/mail_catalog.py": "4279aa288bdde717fbc4c0db65f246f0b11431c2d8d964b014405b88d2a6a71f",
+      "admin/boss_ranking.py": "c16b36460cecccc364d60c69d5e7673be3e298737a97dbe27f4fe926879d7da2",
+      "admin/player_reader.py": "c98bed554e7b8f71cbf5750ddfeec2e4f7256fae1fe76dc2a7e0da6d641d10f6",
+      "admin/authz.py": "b771b9198d054b67990970299bda11bf469458ed1e0371b9a11538c16f04a744",
+      "admin/service_control.py": "f6f24fec96e5e3b020d4ba06260f84153ad788aca2e4f2946e22d7a0a7864ffe",
+      "admin/validation.py": "ff925b9cba2792ffe90285413e2bc7d4219d4a771ab95895b0145cd37cf64763"
+    }
+  },
+  "serviceControl": {
+    "version": 3,
+    "mode": "OPEN",
+    "minimumClientBuilds": {
+      "Android": {
+        "minimumBuild": 1,
+        "minimumVersion": "0.1.0",
+        "storeUrl": ""
+      },
+      "iOS": {
+        "minimumBuild": 1,
+        "minimumVersion": "0.1.0",
+        "storeUrl": ""
+      },
+      "macOS": {
+        "minimumBuild": 1,
+        "minimumVersion": "0.1.0",
+        "storeUrl": ""
+      }
+    },
+    "settlementGraceEndsAt": null,
+    "retryAfterSeconds": 300
+  },
+  "bossSeasons": {
+    "current": {
+      "seasonId": "season-02",
+      "contentId": "season-01-3min-v1",
+      "status": "ACTIVE",
+      "durationSeconds": 180,
+      "minimumClientBuild": 213341510,
+      "startsAt": 1793458800,
+      "endsAt": 1796050800,
+      "startsAtKst": "2026-11-01T00:00:00+09:00",
+      "endsAtKst": "2026-12-01T00:00:00+09:00",
+      "rewardTiers": [
+        {
+          "rankMax": 1,
+          "rankMin": 1,
+          "rewards": [
+            {
+              "itemId": "epic_key",
+              "quantity": 5
+            },
+            {
+              "itemId": "gem",
+              "quantity": 1000
+            }
+          ],
+          "tierOrder": 1,
+          "topPercent": 0
+        },
+        {
+          "rankMax": 2,
+          "rankMin": 2,
+          "rewards": [
+            {
+              "itemId": "epic_key",
+              "quantity": 3
+            },
+            {
+              "itemId": "gem",
+              "quantity": 500
+            }
+          ],
+          "tierOrder": 2,
+          "topPercent": 0
+        },
+        {
+          "rankMax": 3,
+          "rankMin": 3,
+          "rewards": [
+            {
+              "itemId": "epic_key",
+              "quantity": 1
+            },
+            {
+              "itemId": "gem",
+              "quantity": 300
+            }
+          ],
+          "tierOrder": 3,
+          "topPercent": 0
+        },
+        {
+          "rankMax": 10,
+          "rankMin": 4,
+          "rewards": [
+            {
+              "itemId": "gem",
+              "quantity": 200
+            }
+          ],
+          "tierOrder": 4,
+          "topPercent": 0
+        },
+        {
+          "rankMax": 100,
+          "rankMin": 11,
+          "rewards": [
+            {
+              "itemId": "gem",
+              "quantity": 100
+            }
+          ],
+          "tierOrder": 5,
+          "topPercent": 0
+        },
+        {
+          "rankMax": 0,
+          "rankMin": 0,
+          "rewards": [
+            {
+              "itemId": "gem",
+              "quantity": 70
+            }
+          ],
+          "tierOrder": 6,
+          "topPercent": 10
+        },
+        {
+          "rankMax": 0,
+          "rankMin": 0,
+          "rewards": [
+            {
+              "itemId": "gem",
+              "quantity": 50
+            }
+          ],
+          "tierOrder": 7,
+          "topPercent": 20
+        },
+        {
+          "rankMax": 0,
+          "rankMin": 0,
+          "rewards": [
+            {
+              "itemId": "gem",
+              "quantity": 30
+            }
+          ],
+          "tierOrder": 8,
+          "topPercent": 30
+        },
+        {
+          "rankMax": 0,
+          "rankMin": 0,
+          "rewards": [
+            {
+              "itemId": "gem",
+              "quantity": 20
+            }
+          ],
+          "tierOrder": 9,
+          "topPercent": 50
+        }
+      ]
+    },
+    "next": {
+      "seasonId": "season-03",
+      "contentId": "season-01-3min-v1",
+      "status": "PLANNED",
+      "durationSeconds": 180,
+      "minimumClientBuild": 213341510,
+      "startsAt": 1796050800,
+      "endsAt": 1798729200,
+      "startsAtKst": "2026-12-01T00:00:00+09:00",
+      "endsAtKst": "2027-01-01T00:00:00+09:00"
+    }
+  },
+  "policies": {
+    "deployedContentLevels": {
+      "main_stage": 1,
+      "daily_gold": 2,
+      "daily_gem": 2,
+      "season_boss": 5
+    },
+    "deployedSkillLevels": {
+      "0": 1,
+      "1": 1,
+      "3": 1,
+      "4": 1,
+      "5": 1,
+      "6": 1,
+      "9": 3,
+      "7": 5,
+      "8": 7,
+      "10": 10
+    },
+    "deployedAdminContentLevels": {
+      "main_stage": 1,
+      "daily_gold": 3,
+      "daily_gem": 5,
+      "season_boss": 10
+    },
+    "localAdminContentLevels": {
+      "main_stage": 1,
+      "daily_gold": 2,
+      "daily_gem": 2,
+      "season_boss": 5
+    },
+    "heroMaxLevel": 10,
+    "runeSlotUnlockHeroLevels": [
+      1,
+      1,
+      1,
+      5,
+      10,
+      15
+    ],
+    "runeSlot6UnreachableForValidServerHeroLevels": true,
+    "stageCatalogEntries": 63,
+    "stageRewardBoxEntries": 27,
+    "stageRewardBoxRegions": [
+      "1"
+    ]
+  },
+  "verification": {
+    "deployedGameInlineMatchesLocalCloudFormation": true,
+    "deployedGameDomainModulesMatchLocal": true,
+    "deployedAdminMutationModuleMatchesLocal": false,
+    "isolatedRuneSlotCheck": "Unmodified deployed slot_is_unlocked(level, 5) returned false for every level 1..10. No AWS writes."
+  },
+  "adminDomainLayerFiles": {
+    "python/project_s_progression.py": {
+      "sha256": "2c8f40ee1e5f9df0ac0be0be6f5ec46a9844600c91aa8ce3b2580bc161b65370",
+      "sameAsGameLayer8": false
+    },
+    "python/project_s_boss/domain.py": {
+      "sha256": "d26b47148a8e29725858d3a7a5d24626e59e53afd0b56a8df97d1f6c907b4e66",
+      "sameAsGameLayer8": true
+    },
+    "python/project_s_boss/seasons.py": {
+      "sha256": "f6cdd68f83e68a02da613bc41b8057e5e764db07674c4761b5a747a7df446a12",
+      "sameAsGameLayer8": true
+    },
+    "python/project_s_boss/game.py": {
+      "sha256": "41aec07598d86e98c4d8f5cfe7d3f20596509443dab603069b2526c6d41baab3",
+      "sameAsGameLayer8": true
+    },
+    "python/project_s_boss/settlement.py": {
+      "sha256": "9d0504a71d0bc16a12a52c069c483cfe8325b9f504413ed01773e993116fef7e",
+      "sameAsGameLayer8": false
+    },
+    "python/project_s_boss/__init__.py": {
+      "sha256": "568c4f27fb6e1ff989a989ce59b121af83a989fbe8d91efe501c304e08e14749",
+      "sameAsGameLayer8": true
+    },
+    "python/project_s_boss/storage.py": {
+      "sha256": "5569d9186583ea1089fa37ecc6b97e4e8f01ac53ffc76363329d93893c4b8935",
+      "sameAsGameLayer8": true
+    }
+  }
+}

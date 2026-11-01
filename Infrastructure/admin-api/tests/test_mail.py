@@ -86,6 +86,19 @@ class MailAdminTests(unittest.TestCase):
             self.service.send(payload("PLAYER"), ACTOR)
         self.assertEqual(missing.exception.code, "PLAYER_NOT_FOUND")
 
+    def test_optional_notes_and_single_language_mail_preserve_full_game_contract(self):
+        request = payload()
+        for field in ("title", "body", "reason"):
+            request.pop(field)
+        normalized = validate_mail_request(request, NOW)
+        self.assertEqual(normalized["reason"], "")
+        self.assertEqual(normalized["title"], {"ko": "보상 지급", "en": "Reward", "ja": "報酬"})
+        for value in ("한 번 입력", {"en": "One message"}, {"ko": "제목", "en": ""}):
+            normalized = validate_mail_request({**request, "title": value, "reason": "복구"}, NOW)
+            self.assertEqual(len(set(normalized["title"].values())), 1)
+            self.assertEqual(normalized["reason"], "복구")
+        self.assertEqual(validate_cancel_request(MAIL_ID, {"requestId": REQUEST_ID})["reason"], "")
+
     def test_permissions_catalog_and_validation(self):
         with self.assertRaises(ApiError) as forbidden:
             self.service.send(payload(), {**ACTOR, "role": "operator"})
@@ -95,7 +108,7 @@ class MailAdminTests(unittest.TestCase):
         self.assertEqual(next(row for row in public_catalog() if row["itemId"] == "energe")["maxQuantity"], 30)
         for invalid in (
             {**payload(), "scope": []},
-            {**payload(), "title": {"ko": "제목", "en": "Title"}},
+            {**payload(), "title": {"fr": "Title"}},
             payload(item_id="not_registered"),
             payload(item_id="energe", quantity=31),
             {**payload(), "playerId": PLAYER_ID},
@@ -171,7 +184,7 @@ class MailAdminTests(unittest.TestCase):
         self.assertEqual(forbidden.exception.status_code, 403)
         for mail_id, body in (
             ("bad-id", {"requestId": REQUEST_ID, "reason": "Incorrect reward quantity"}),
-            (MAIL_ID, {"requestId": REQUEST_ID, "reason": "short"}),
+            (MAIL_ID, {"requestId": REQUEST_ID, "reason": "x" * 501}),
             (MAIL_ID, {"requestId": "bad", "reason": "Incorrect reward quantity"}),
         ):
             with self.subTest(mail_id=mail_id, body=body), self.assertRaises(ApiError):

@@ -14,16 +14,167 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   drawCount: 1
   mergeDuplicateItems: 1
+  useTiers: 1
+  minTier: 2
+  maxTier: 3
   entries:
   - item: {fileID: 11400000, guid: d268708b0e9b454da98be67a4607a83e, type: 2}
+    tier: 2
+    minCount: 5000
+    maxCount: 5000
+    weight: 1
+  - item: {fileID: 11400000, guid: ab2b030d571b43ee8167e6269ef0486a, type: 2}
+    tier: 2
+    minCount: 15
+    maxCount: 15
+    weight: 1
+  - item: {fileID: 11400000, guid: f0c46821f5b842d59365d130fb857e63, type: 2}
+    tier: 2
+    minCount: 50
+    maxCount: 50
+    weight: 1
+  - item: {fileID: 11400000, guid: 072f4a74af504f70b46410d8be7a7c18, type: 2}
+    tier: 2
+    minCount: 50
+    maxCount: 50
+    weight: 1
+  - item: {fileID: 11400000, guid: 2d02d21982ed4830b02790f4cb5cf6d9, type: 2}
+    tier: 2
+    minCount: 50
+    maxCount: 50
+    weight: 1
+  - item: {fileID: 11400000, guid: 70f32b7784ad464187100561cbfbd982, type: 2}
+    tier: 2
+    minCount: 50
+    maxCount: 50
+    weight: 1
+  - item: {fileID: 11400000, guid: 876dba9ed9ea49a9b1faf183da67b403, type: 2}
+    tier: 2
+    minCount: 50
+    maxCount: 50
+    weight: 1
+  - item: {fileID: 11400000, guid: f82e5bcbc3f54fbb8e61fccb82951e41, type: 2}
+    tier: 2
+    minCount: 50
+    maxCount: 50
+    weight: 1
+  - item: {fileID: 11400000, guid: dc39e8f3f7e94e3ab598e6e02d9db6cf, type: 2}
+    tier: 2
+    minCount: 50
+    maxCount: 50
+    weight: 1
+  - item: {fileID: 11400000, guid: 3c28831768914384953f2a729bdec94e, type: 2}
+    tier: 2
+    minCount: 50
+    maxCount: 50
+    weight: 1
+  - item: {fileID: 11400000, guid: 72dd6871490349b49cdf9c926747acff, type: 2}
+    tier: 2
+    minCount: 50
+    maxCount: 50
+    weight: 1
+  - item: {fileID: 11400000, guid: f7441359839f4ed4a3f0966fb54960c1, type: 2}
+    tier: 2
+    minCount: 50
+    maxCount: 50
+    weight: 1
+  - item: {fileID: 11400000, guid: aa0fa1d207fe4fa18cf42099c73aa57c, type: 2}
+    tier: 2
+    minCount: 1
+    maxCount: 1
+    weight: 1
+  - item: {fileID: 11400000, guid: accf938788e74e0faf698671dd61e640, type: 2}
+    tier: 2
+    minCount: 1
+    maxCount: 1
+    weight: 1
+  - item: {fileID: 11400000, guid: f07d39cab3d04bccb9dd81ad20f12873, type: 2}
+    tier: 2
+    minCount: 1
+    maxCount: 1
+    weight: 1
+  - item: {fileID: 11400000, guid: c960b2d5ffb342778e9720780bab124d, type: 2}
+    tier: 2
+    minCount: 1
+    maxCount: 1
+    weight: 1
+  - item: {fileID: 11400000, guid: d268708b0e9b454da98be67a4607a83e, type: 2}
+    tier: 3
+    minCount: 10000
+    maxCount: 10000
+    weight: 1
+  - item: {fileID: 11400000, guid: ab2b030d571b43ee8167e6269ef0486a, type: 2}
+    tier: 3
+    minCount: 30
+    maxCount: 30
+    weight: 1
+  - item: {fileID: 11400000, guid: f0c46821f5b842d59365d130fb857e63, type: 2}
+    tier: 3
     minCount: 100
     maxCount: 100
-    weight: 500
-  - item: {fileID: 11400000, guid: ab2b030d571b43ee8167e6269ef0486a, type: 2}
-    minCount: 5
-    maxCount: 5
-    weight: 300
-  - item: {fileID: 11400000, guid: f0c46821f5b842d59365d130fb857e63, type: 2}
-    minCount: 10
-    maxCount: 10
-    weight: 200
+    weight: 1
+  - item: {fileID: 11400000, guid: 072f4a74af504f70b46410d8be7a7c18, type: 2}
+    tier: 3
+    minCount: 100
+    maxCount: 100
+    weight: 1
+  - item: {fileID: 11400000, guid: 2d02d21982ed4830b02790f4cb5cf6d9, type: 2}
+    tier: 3
+    minCount: 100
+    maxCount: 100
+    weight: 1
+  - item: {fileID: 11400000, guid: 70f32b7784ad464187100561cbfbd982, type: 2}
+    tier: 3
+    minCount: 100
+    maxCount: 100
+    weight: 1
+  - item: {fileID: 11400000, guid: 876dba9ed9ea49a9b1faf183da67b403, type: 2}
+    tier: 3
+    minCount: 100
+    maxCount: 100
+    weight: 1
+  - item: {fileID: 11400000, guid: f82e5bcbc3f54fbb8e61fccb82951e41, type: 2}
+    tier: 3
+    minCount: 100
+    maxCount: 100
+    weight: 1
+  - item: {fileID: 11400000, guid: dc39e8f3f7e94e3ab598e6e02d9db6cf, type: 2}
+    tier: 3
+    minCount: 100
+    maxCount: 100
+    weight: 1
+  - item: {fileID: 11400000, guid: 3c28831768914384953f2a729bdec94e, type: 2}
+    tier: 3
+    minCount: 100
+    maxCount: 100
+    weight: 1
+  - item: {fileID: 11400000, guid: 72dd6871490349b49cdf9c926747acff, type: 2}
+    tier: 3
+    minCount: 100
+    maxCount: 100
+    weight: 1
+  - item: {fileID: 11400000, guid: f7441359839f4ed4a3f0966fb54960c1, type: 2}
+    tier: 3
+    minCount: 100
+    maxCount: 100
+    weight: 1
+  - item: {fileID: 11400000, guid: 656e872a853a4719aa9a0378f1d56876, type: 2}
+    tier: 3
+    minCount: 1
+    maxCount: 1
+    weight: 1
+  - item: {fileID: 11400000, guid: d9672b781b7348dbbd47536cd874e87b, type: 2}
+    tier: 3
+    minCount: 1
+    maxCount: 1
+    weight: 1
+  - item: {fileID: 11400000, guid: d577056663514f2c831a59403188b75f, type: 2}
+    tier: 3
+    minCount: 1
+    maxCount: 1
+    weight: 1
+  - item: {fileID: 11400000, guid: 0a3ba15250104969a4f3b04c931180ae, type: 2}
+    tier: 3
+    minCount: 1
+    maxCount: 1
+    weight: 1

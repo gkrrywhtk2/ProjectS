@@ -77,10 +77,6 @@ export function PlayerDataCard({ title, value, playerId, section, editable }: Pr
       setClientError("JSON 최상위 값은 객체({})여야 합니다.");
       return;
     }
-    if (reason.trim().length < 10) {
-      setClientError("수정 사유를 10자 이상 입력해 주세요.");
-      return;
-    }
     const fields = { expectedVersion: base.version, reason: reason.trim(), value: parsed as Record<string, unknown> };
     const signature = JSON.stringify(fields);
     // A response may be lost after the server commits. Explicit retries of the
@@ -111,8 +107,8 @@ export function PlayerDataCard({ title, value, playerId, section, editable }: Pr
       <div className="field"><label htmlFor={`player-data-${section}-json`}>{title} JSON</label>
         <textarea id={`player-data-${section}-json`} className="json-editor" value={json} spellCheck={false} aria-describedby={`player-data-${section}-help`}
           disabled={busy} onChange={(event) => setJson(event.target.value)} /></div>
-      <div className="field"><label htmlFor={`player-data-${section}-reason`}>{title} 수정 사유 (10자 이상)</label>
-        <textarea id={`player-data-${section}-reason`} value={reason} minLength={10} maxLength={500}
+      <div className="field"><label htmlFor={`player-data-${section}-reason`}>{title} 수정 사유 (선택)</label>
+        <textarea id={`player-data-${section}-reason`} value={reason} maxLength={500}
           disabled={busy} onChange={(event) => setReason(event.target.value)} /></div>
       {error && <div className="notice error-text" role="alert">{error}
         {conflict && <p className="player-data-help">입력한 JSON은 유지됩니다. 최신 원본을 불러오면 현재 입력을 새 원본으로 바꿉니다.</p>}

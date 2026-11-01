@@ -115,7 +115,7 @@ test("admin edits versioned JSON and sees the fresh server value", async ({ page
   await page.getByRole("button", { name: "Wallet JSON 수정", exact: true }).click();
   const form = page.getByRole("form", { name: "Wallet 데이터 수정", exact: true });
   await form.getByLabel("Wallet JSON", { exact: true }).fill(JSON.stringify({ gold: 250, gem: 2 }, null, 2));
-  await form.getByLabel("Wallet 수정 사유 (10자 이상)", { exact: true }).fill(reason);
+  await form.getByLabel("Wallet 수정 사유 (선택)", { exact: true }).fill(reason);
   await expect(form).toContainText("수정 원본 v4");
   await page.getByRole("article", { name: "Wallet 데이터", exact: true }).scrollIntoViewIfNeeded();
   await page.screenshot({ path: resolve("../Docs/Previews/AdminPlayerDataEditor.png") });
@@ -159,7 +159,7 @@ test("invalid JSON stays local and a version conflict preserves the draft until 
   const form = page.getByRole("form", { name: "Wallet 데이터 수정", exact: true });
   const json = form.getByLabel("Wallet JSON", { exact: true });
   await json.fill('{"gold":');
-  await form.getByLabel("Wallet 수정 사유 (10자 이상)", { exact: true }).fill(reason);
+  await form.getByLabel("Wallet 수정 사유 (선택)", { exact: true }).fill(reason);
   await form.getByRole("button", { name: "Wallet 저장", exact: true }).click();
   await expect(form.getByRole("alert")).toContainText("JSON 형식이 올바르지 않습니다");
   expect(state.writes).toHaveLength(0);
@@ -170,7 +170,7 @@ test("invalid JSON stays local and a version conflict preserves the draft until 
   await form.getByRole("button", { name: "최신 원본 불러오기", exact: true }).click();
   await expect(json).toHaveValue(/"gold": 77/);
   await expect(form).toContainText("수정 원본 v5");
-  await expect(form.getByLabel("Wallet 수정 사유 (10자 이상)", { exact: true })).toHaveValue("");
+  await expect(form.getByLabel("Wallet 수정 사유 (선택)", { exact: true })).toHaveValue("");
   expect(state.writes).toHaveLength(1);
 });
 
@@ -179,7 +179,7 @@ test("switching server discards unsaved JSON and opens that server's own version
   await page.goto(`/dev/users/${playerId}`);
   await page.getByRole("button", { name: "Wallet JSON 수정", exact: true }).click();
   await page.getByLabel("Wallet JSON", { exact: true }).fill('{"gold":999,"gem":2}');
-  await page.getByLabel("Wallet 수정 사유 (10자 이상)", { exact: true }).fill(reason);
+  await page.getByLabel("Wallet 수정 사유 (선택)", { exact: true }).fill(reason);
   await page.getByRole("navigation", { name: "데이터 서버 선택", exact: true })
     .getByRole("link", { name: "라이브 LIVE", exact: true }).click();
   await page.getByRole("navigation", { name: "관리자 메뉴", exact: true })
@@ -189,7 +189,46 @@ test("switching server discards unsaved JSON and opens that server's own version
   await expect(page.getByRole("form", { name: "Wallet 데이터 수정", exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: "Wallet JSON 수정", exact: true }).click();
   await expect(page.getByLabel("Wallet JSON", { exact: true })).toHaveValue(/"gold": 20/);
-  await expect(page.getByLabel("Wallet 수정 사유 (10자 이상)", { exact: true })).toHaveValue("");
+  await expect(page.getByLabel("Wallet 수정 사유 (선택)", { exact: true })).toHaveValue("");
   await expect(page.getByRole("form", { name: "Wallet 데이터 수정", exact: true })).toContainText("수정 원본 v8");
   expect(state.writes).toHaveLength(0);
+});
+
+test("admin can save without entering an audit note", async ({ page }) => {
+  const state = await mockPortal(page);
+  await page.goto(`/dev/users/${playerId}`);
+  await page.getByRole("button", { name: "Wallet JSON 수정", exact: true }).click();
+  const form = page.getByRole("form", { name: "Wallet 데이터 수정", exact: true });
+  await form.getByLabel("Wallet JSON", { exact: true }).fill('{"gold":123,"gem":2}');
+  await expect(form.getByLabel("Wallet 수정 사유 (선택)")).toHaveValue("");
+  await form.getByRole("button", { name: "Wallet 저장", exact: true }).click();
+  await expect(page.getByText("Wallet 저장 완료.")).toBeVisible();
+  expect(state.writes[0]).toMatchObject({ body: { reason: "", value: { gold: 123, gem: 2 } } });
+});
+
+test("admin sends mail using default messages and no audit note", async ({ page }) => {
+  await mockPortal(page);
+  let payload: Record<string, unknown> | undefined;
+  await page.route("http://localhost:3000/v1/environments/dev/mails**", async route => {
+    const request = route.request();
+    if (request.method() === "OPTIONS") {
+      await route.fulfill({ status: 204, headers: { ...cors, "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Authorization, Content-Type" } });
+      return;
+    }
+    let body: unknown;
+    if (request.method() === "POST") {
+      payload = request.postDataJSON();
+      body = { dataEnvironment: "dev", mail: { ...payload, playerId, mailId: "1793538000-0123456789abcdef0123456789abcdef", sentAt: Math.floor(Date.now() / 1000) }, replayed: false };
+    } else if (request.url().includes("/catalog")) {
+      body = { items: [{ itemId: "gold", itemType: "Gold", maxQuantity: 1000000 }] };
+    } else body = { dataEnvironment: "dev", items: [], nextCursor: null };
+    await route.fulfill({ status: 200, contentType: "application/json", headers: cors, body: JSON.stringify(body) });
+  });
+  await page.goto(`/dev/mails?playerId=${playerId}`);
+  await page.getByLabel("아이템 ID", { exact: true }).fill("gold");
+  await expect(page.getByLabel("제목 (선택)", { exact: true })).toHaveValue("");
+  await page.getByRole("button", { name: "내용 확인", exact: true }).click();
+  await page.getByRole("button", { name: "우편 발송 확정", exact: true }).click();
+  await expect(page.getByText(/발송 완료\./)).toBeVisible();
+  expect(payload).toMatchObject({ reason: "", title: { ko: "보상 지급", en: "Reward", ja: "報酬" } });
 });

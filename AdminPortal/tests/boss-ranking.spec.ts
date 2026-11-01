@@ -53,14 +53,14 @@ test("admin can inspect, correct, and remove a season score", async ({ page }) =
   await expect(page.getByText("1,727").first()).toBeVisible();
   await page.getByRole("button", { name: "Boss Hunter" }).click();
   await page.getByLabel("변경할 점수").fill("1600");
-  await page.getByLabel("변경 사유 (10자 이상)", { exact: true }).fill("비정상 점수 수동 검토 후 수정");
+  await page.getByLabel("변경 사유 (선택)", { exact: true }).fill("비정상 점수 수동 검토 후 수정");
   await page.getByRole("button", { name: "점수 수정" }).click();
   await expect(page.getByText("점수를 저장했습니다. 새 순위가 반영됩니다.")).toBeVisible();
   expect(mutations[0].method).toBe("PUT");
   expect(mutations[0].body.score).toBe(1600);
   expect(mutations[0].body.expectedVersion).toBe(1);
 
-  await page.getByLabel("변경 사유 (10자 이상)", { exact: true }).fill("비정상 기록 랭킹에서 제외 처리");
+  await page.getByLabel("변경 사유 (선택)", { exact: true }).fill("비정상 기록 랭킹에서 제외 처리");
   page.once("dialog", (dialog) => dialog.accept());
   await page.getByRole("button", { name: "랭킹에서 제외" }).click();
   await expect(page.getByText("랭킹에서 제외했습니다. 이 시즌의 재등록도 차단됩니다.")).toBeVisible();

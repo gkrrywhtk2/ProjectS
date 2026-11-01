@@ -5,7 +5,7 @@ import re
 from authz import require_daily_login_write
 from mail_catalog import MAIL_ITEMS, public_catalog
 from service_control import _aws_error_code, _ddb_map, _request_hash
-from validation import ApiError, decode_cursor, encode_cursor, json_compatible, validate_player_id
+from validation import ApiError, decode_cursor, encode_cursor, json_compatible, validate_player_id, optional_reason
 
 
 LANGUAGES = ("ko", "en", "ja")
@@ -14,22 +14,31 @@ LEDGER_LIFETIME = 30 * 24 * 60 * 60
 MAIL_ID_PATTERN = re.compile(r"^[0-9]{10}-[0-9a-f]{32}$")
 
 
-def _localized(value, field, maximum):
-    if not isinstance(value, dict) or set(value) != set(LANGUAGES):
-        raise ApiError(422, "INVALID_REQUEST", f"{field} requires ko, en, and ja.")
-    result = {}
-    for language in LANGUAGES:
-        text = value[language]
-        if not isinstance(text, str) or not text.strip() or len(text.strip()) > maximum:
+DEFAULT_TITLE = {"ko": "보상 지급", "en": "Reward", "ja": "報酬"}
+DEFAULT_BODY = {"ko": "보상이 도착했습니다.", "en": "You have received a reward.", "ja": "報酬が届きました。"}
+
+
+def _localized(value, field, maximum, defaults):
+    if value is None:
+        return dict(defaults)
+    if isinstance(value, str):
+        value = {"ko": value}
+    if not isinstance(value, dict) or set(value) - set(LANGUAGES):
+        raise ApiError(422, "INVALID_REQUEST", f"{field} must be text or a language map.")
+    texts = {}
+    for language, text in value.items():
+        if not isinstance(text, str) or len(text.strip()) > maximum:
             raise ApiError(422, "INVALID_REQUEST", f"{field}.{language} is invalid.")
-        result[language] = text.strip()
-    return result
+        texts[language] = text.strip()
+    fallback = next((texts.get(language) for language in LANGUAGES if texts.get(language)), None)
+    return {language: texts.get(language) or fallback or defaults[language] for language in LANGUAGES}
 
 
 def validate_mail_request(payload, now):
     expected = {"requestId", "scope", "playerId", "itemId", "quantity",
                 "title", "body", "expiresAt", "reason"}
-    if not isinstance(payload, dict) or set(payload) != expected:
+    optional = {"reason", "title", "body"}
+    if not isinstance(payload, dict) or set(payload) - optional != expected - optional:
         raise ApiError(422, "INVALID_REQUEST", "Unexpected mail fields.")
     try:
         request_id = str(uuid.UUID(payload["requestId"]))
@@ -55,28 +64,24 @@ def validate_mail_request(payload, now):
     expires_at = payload["expiresAt"]
     if isinstance(expires_at, bool) or not isinstance(expires_at, int) or not now + 60 <= expires_at <= now + MAIL_LIFETIME_MAX:
         raise ApiError(422, "INVALID_REQUEST", "expiresAt must be within 90 days.")
-    reason = payload["reason"]
-    if not isinstance(reason, str) or not 10 <= len(reason.strip()) <= 500:
-        raise ApiError(422, "INVALID_REQUEST", "reason must contain 10–500 characters.")
+    reason = optional_reason(payload.get("reason"))
     return {"requestId": request_id, "scope": scope, "playerId": player_id,
             "itemId": item_id, "quantity": quantity,
-            "title": _localized(payload["title"], "title", 100),
-            "body": _localized(payload["body"], "body", 1000),
+            "title": _localized(payload.get("title"), "title", 100, DEFAULT_TITLE),
+            "body": _localized(payload.get("body"), "body", 1000, DEFAULT_BODY),
             "expiresAt": expires_at, "reason": reason.strip()}
 
 
 def validate_cancel_request(mail_id, payload):
     if not isinstance(mail_id, str) or not MAIL_ID_PATTERN.fullmatch(mail_id):
         raise ApiError(404, "MAIL_NOT_FOUND")
-    if not isinstance(payload, dict) or set(payload) != {"requestId", "reason"}:
+    if not isinstance(payload, dict) or set(payload) - {"reason"} != {"requestId"}:
         raise ApiError(422, "INVALID_REQUEST", "Unexpected cancellation fields.")
     try:
         request_id = str(uuid.UUID(payload["requestId"]))
     except (ValueError, TypeError, AttributeError, KeyError):
         raise ApiError(422, "INVALID_REQUEST", "requestId must be a UUID.")
-    reason = payload["reason"]
-    if not isinstance(reason, str) or not 10 <= len(reason.strip()) <= 500:
-        raise ApiError(422, "INVALID_REQUEST", "reason must contain 10–500 characters.")
+    reason = optional_reason(payload.get("reason"))
     return {"mailId": mail_id, "requestId": request_id, "reason": reason.strip()}
 
 

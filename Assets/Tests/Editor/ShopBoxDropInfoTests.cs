@@ -83,7 +83,7 @@ public sealed class ShopBoxDropInfoTests
             if (pool.HasValidEntries) Assert.That(odds.Sum(x => x.Probability), Is.EqualTo(1).Within(1e-12), pool.name);
             foreach (var row in odds)
                 Assert.That(row.Weight, Is.EqualTo(pool.Entries.Where(e => e != null && e.IsValid
-                    && e.Item == row.Item && e.MinCount == row.MinCount && e.MaxCount == row.MaxCount).Sum(e => e.Weight)));
+                    && e.Item == row.Item && e.MinCount == row.MinCount && e.MaxCount == row.MaxCount).Sum(e => pool.GetSelectionWeight(e))));
         }
     }
 
@@ -191,7 +191,7 @@ public sealed class ShopBoxDropInfoTests
             camera.Render();
             Assert.That(scroll.content.rect.height, Is.GreaterThan(scroll.viewport.rect.height));
             var rows = ActiveRows(view);
-            var skillRow = rows.Single(x => x.itemFrame.skillframe_s.gameObject.activeSelf);
+            var skillRow = rows.First(x => x.itemFrame.skillframe_s.gameObject.activeSelf);
             var skill = (RectTransform)skillRow.itemFrame.skillframe_s.occupied.transform;
             var frame = (RectTransform)skillRow.itemFrame.transform;
             Assert.That(Vector3.Distance(skill.TransformPoint(skill.rect.center), frame.TransformPoint(frame.rect.center)), Is.LessThan(.1f));

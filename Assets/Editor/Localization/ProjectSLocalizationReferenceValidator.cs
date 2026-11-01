@@ -19,7 +19,7 @@ public static class ProjectSLocalizationReferenceValidator
     {
         public string componentFileId, propertyPath, objectPath, table, key, keyId, structureError;
         public int line;
-        public bool isOptionalTrait;
+        public bool isOptionalTrait, isOptionalAppleAppInfo;
     }
 
     sealed class Node
@@ -149,6 +149,13 @@ public static class ProjectSLocalizationReferenceValidator
             bool emptyTable = string.IsNullOrWhiteSpace(reference.table);
             bool emptyKey = string.IsNullOrWhiteSpace(reference.key) &&
                 (string.IsNullOrWhiteSpace(reference.keyId) || reference.keyId == "0");
+            if (emptyTable && emptyKey && reference.isOptionalAppleAppInfo)
+            {
+                report.Add(ProjectSLocalizationValidationSeverity.Info, "REFERENCE_OPTIONAL_APP_INFO",
+                    "Apple App Info permits an empty localized value: retain the existing PlayerSettings value or leave the unused permission description unset.",
+                    path, reference.objectPath, reference.line);
+                continue;
+            }
             if (emptyTable && emptyKey && !reference.isOptionalTrait)
             {
                 var exemption = FindExemption(policy, guid, reference);
@@ -285,6 +292,7 @@ public static class ProjectSLocalizationReferenceValidator
                         componentFileId = document.id, propertyPath = path, objectPath = owner + "/" + path,
                         table = node.Scalar("m_TableCollectionName"), key = entry?.Scalar("m_Key") ?? "",
                         keyId = entry?.Scalar("m_KeyId") ?? "", line = node.line,
+                        isOptionalAppleAppInfo = IsOptionalAppleAppInfo(document, node.parent),
                         structureError = entry == null ? "m_TableReference has no sibling m_TableEntryReference." : null
                     });
                 }
@@ -313,6 +321,23 @@ public static class ProjectSLocalizationReferenceValidator
             });
         }
         return result;
+    }
+
+    static bool IsOptionalAppleAppInfo(Document document, Node field)
+    {
+        // These six optional LocalizedStrings belong to the registered Apple metadata,
+        // not to a UI binding. Localization's iOS exporter explicitly skips IsEmpty.
+        if (document.Body?.Scalar("m_EditorClassIdentifier") !=
+            "Unity.Localization::UnityEngine.Localization.Settings.LocalizationSettings") return false;
+        if (field == null || !new[] { "m_ShortName", "m_DisplayName", "m_CameraUsageDescription",
+            "m_MicrophoneUsageDescription", "m_LocationUsageDescription", "m_UserTrackingUsageDescription" }.Contains(field.name)) return false;
+        var data = field.parent;
+        var item = data?.parent;
+        if (data?.name != "data" || item?.parent?.name != "RefIds" || item.parent.parent?.name != "references") return false;
+        if (item.Scalar("type") != "{class: AppInfo, ns: UnityEngine.Localization.Platform.iOS, asm: Unity.Localization}") return false;
+        string rid = item.Scalar("rid");
+        return !string.IsNullOrEmpty(rid) && document.Body.Child("m_Metadata")?.Child("m_Items")?.children
+            .Any(metadata => metadata.Scalar("rid") == rid) == true;
     }
 
     static List<Document> ParseDocuments(string text)

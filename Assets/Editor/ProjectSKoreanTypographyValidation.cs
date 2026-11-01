@@ -787,6 +787,9 @@ public static class ProjectSKoreanTypographyValidation
     {
         public int instances, styles, missingRoles, wrongFonts;
         public List<string> languageIndependentDamage = new();
+        public List<string> languageIndependentRuntimeLevel = new();
+        public List<string> languageIndependentRewardCount = new();
+        public List<string> languageIndependentResourceBar = new();
         public List<string> errors = new();
     }
 
@@ -795,6 +798,29 @@ public static class ProjectSKoreanTypographyValidation
         return text.GetComponent<LocalizedFontIgnore>() != null
             && text.GetComponent<UiTextStyle>() == null
             && (text.GetComponent<DamageText>() != null || text.GetComponent<HpDamageText>() != null);
+    }
+    public static bool IsLanguageIndependentRuntimeLevel(TMP_Text text)
+    {
+        var owner = text.GetComponentInParent<InGameTopSlider>(true);
+        return owner != null && owner.lv == text
+            && text.GetComponent<LocalizedFontIgnore>() != null
+            && text.GetComponent<UiTextStyle>() == null;
+    }
+    public static bool IsLanguageIndependentRewardCount(TMP_Text text)
+    {
+        var owner = text.GetComponentInParent<ItemFrameData>(true);
+        return owner != null && owner.count == text
+            && text.GetComponent<LocalizedFontIgnore>() != null
+            && text.GetComponent<UiTextStyle>() == null;
+    }
+    public static bool IsLanguageIndependentResourceBar(TMP_Text text)
+    {
+        if (text.GetComponent<LocalizedFontIgnore>() == null || text.GetComponent<UiTextStyle>() != null)
+            return false;
+        // User-requested hierarchy scope; no inferred Numeric/Timer-wide exclusion.
+        for (var parent = text.transform.parent; parent != null; parent = parent.parent)
+            if (parent.name == "Group_ResourceBar") return true;
+        return false;
     }
     [Serializable] public sealed class LocalizationCoverage { public int texts; public List<LocalizationText> entries = new(); }
     [Serializable] public sealed class LocalizationText
@@ -862,6 +888,12 @@ public static class ProjectSKoreanTypographyValidation
                         report.instances++;
                         if (IsLanguageIndependentDamage(text))
                         { report.languageIndependentDamage.Add(PathOf(text.transform)); continue; }
+                        if (IsLanguageIndependentRuntimeLevel(text))
+                        { report.languageIndependentRuntimeLevel.Add(PathOf(text.transform)); continue; }
+                        if (IsLanguageIndependentRewardCount(text))
+                        { report.languageIndependentRewardCount.Add(PathOf(text.transform)); continue; }
+                        if (IsLanguageIndependentResourceBar(text))
+                        { report.languageIndependentResourceBar.Add(PathOf(text.transform)); continue; }
                         var style = text.GetComponent<UiTextStyle>();
                         if (style == null || style.Role == UiTextRole.Unassigned)
                         { report.missingRoles++; report.errors.Add("Missing role: " + PathOf(text.transform)); continue; }
@@ -895,6 +927,12 @@ public static class ProjectSKoreanTypographyValidation
                     report.instances++;
                     if (IsLanguageIndependentDamage(text))
                     { report.languageIndependentDamage.Add(PathOf(text.transform)); continue; }
+                    if (IsLanguageIndependentRuntimeLevel(text))
+                    { report.languageIndependentRuntimeLevel.Add(PathOf(text.transform)); continue; }
+                    if (IsLanguageIndependentRewardCount(text))
+                    { report.languageIndependentRewardCount.Add(PathOf(text.transform)); continue; }
+                    if (IsLanguageIndependentResourceBar(text))
+                    { report.languageIndependentResourceBar.Add(PathOf(text.transform)); continue; }
                     var style = text.GetComponent<UiTextStyle>();
                     if (style == null || style.Role == UiTextRole.Unassigned)
                     { report.missingRoles++; report.errors.Add("Missing role: " + PathOf(text.transform)); continue; }

@@ -2,6 +2,8 @@ using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
 
 public class DailyQuest_ListFrame : MonoBehaviour
 {
@@ -22,12 +24,37 @@ public class DailyQuest_ListFrame : MonoBehaviour
     public event Action<string> NavigateRequested;
 
     private string boundQuestId;
+    private DailyQuestDefinition boundQuest;
     private RewardItemData boundRewardItem;
     private ItemReward_Popup itemRewardPopup;
     public bool CanClaimReward => canClaimReward;
     private bool canClaimReward;
     private bool hasClaimListener;
     private bool hasItemButtonListener;
+
+    private void OnEnable()
+    {
+        LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
+        RefreshLocalizedText();
+    }
+
+    private void OnDisable() => LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
+    private void OnLocaleChanged(Locale _) => RefreshLocalizedText();
+
+    private void RefreshLocalizedText()
+    {
+        if (boundQuest == null) return;
+        if (item_Title != null)
+        {
+            item_Title.text = boundQuest.Title;
+            item_Title.GetComponent<UiTextStyle>()?.Apply();
+        }
+        if (claim_Go_Text != null)
+        {
+            claim_Go_Text.text = canClaimReward ? RewardNotificationText.Get("claim") : RewardNotificationText.Get("go");
+            claim_Go_Text.GetComponent<UiTextStyle>()?.Apply();
+        }
+    }
 
     public void Bind(DailyQuestDefinition quest, float progress, bool claimed)
     {
@@ -37,6 +64,7 @@ public class DailyQuest_ListFrame : MonoBehaviour
             return;
         }
 
+        boundQuest = quest;
         boundQuestId = quest.QuestId;
         boundRewardItem = quest.RewardItem;
         EnsureClaimListener();
@@ -64,11 +92,6 @@ public class DailyQuest_ListFrame : MonoBehaviour
         if (item_Count != null)
         {
             item_Count.text = quest.HasReward ? quest.RewardCount.ToString() : string.Empty;
-        }
-
-        if (item_Title != null)
-        {
-            item_Title.text = quest.Title;
         }
 
         if (quest_slider != null)
@@ -100,10 +123,7 @@ public class DailyQuest_ListFrame : MonoBehaviour
             claim_Go.interactable = true;
         }
 
-        if (claim_Go_Text != null)
-        {
-            claim_Go_Text.text = canClaimReward ? RewardNotificationText.Get("claim") : RewardNotificationText.Get("go");
-        }
+        RefreshLocalizedText();
 
         if (dim != null)
         {

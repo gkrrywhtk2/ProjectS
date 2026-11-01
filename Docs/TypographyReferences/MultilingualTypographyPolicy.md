@@ -1,5 +1,11 @@
 # ProjectS 다국어 타이포그래피 실무 정책
 
+2026-11-01 후속 사용자 지시: Main의 `Group_ResourceBar` 내부 재화 수량·에너지 회복 시간은 씬 원본 폰트·공유 머티리얼·크기·배치를 언어와 관계없이 유지한다. 해당 5개 그룹의 텍스트 14개에만 `UiTextStyle` 대신 `LocalizedFontIgnore`를 사용하며 실제 값 갱신은 유지한다. 다른 가격·타이머·Numeric에는 확대하지 않는다.
+
+2026-11-01 후속 사용자 지시: 보상 획득 카드의 수령 수량(`ItemFrameData.count`)은 원본 씬·프리팹의 폰트·공유 머티리얼·자동 크기·배치를 모든 언어에서 유지한다. 수량 값은 Bind에서 계속 갱신한다. 해당 텍스트만 `UiTextStyle` 대신 `LocalizedFontIgnore`로 명시하며 제목·안내·상점 확률 행·다른 Numeric에 확대하지 않는다.
+
+2026-11-01 후속 사용자 지시: 전투 HUD 런타임 레벨 `InGameTopSlider.lv`(Main의 `Text_LV`, 예: `20/20`)은 씬에서 작성한 폰트·공유 머티리얼·배치를 모든 언어에서 유지한다. 이 텍스트에만 `LocalizedFontIgnore`를 사용하고 `UiTextStyle`을 연결하지 않는다. 다른 Numeric과 타이머에는 확대하지 않는다.
+
 작성: 2026-10-31 · 적용 대상: 기존 및 앞으로 추가하는 모든 게임 UI 언어.
 
 2026-11-01 사용자 지시로 몬스터 피격 숫자와 박스 HP 피해 숫자는 언어 독립 전투 연출로 분리한다. `DamageFont_Root.prefab`과 `BoxDamageText.prefab`의 기존 폰트·공유 머티리얼·연출 단위를 모든 언어에서 유지한다. 두 프리팹에는 `UiTextStyle`을 연결하지 않고 `LocalizedFontIgnore` 및 `DamageText`/`HpDamageText` 소유자로 예외를 명시한다. 이후의 전투 수치 언어별 적용 규칙은 이 두 피해 연출을 제외한 일반 계약이다. 가격·타이머·스탯과 다른 Numeric은 계속 언어별 정책을 적용한다.

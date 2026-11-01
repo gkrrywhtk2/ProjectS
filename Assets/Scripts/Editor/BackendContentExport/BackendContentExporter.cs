@@ -275,7 +275,8 @@ public static class BackendContentExporter
                     for (int index = 0; index < entries.Count; index++)
                     {
                         WeightedRewardEntry entry = entries[index];
-                        if (entry == null)
+                        int selectionWeight = dropPool.GetSelectionWeight(entry);
+                        if (selectionWeight <= 0)
                         {
                             continue;
                         }
@@ -285,7 +286,8 @@ public static class BackendContentExporter
                             itemId = entry.Item != null ? entry.Item.ItemId : string.Empty,
                             minCount = entry.MinCount,
                             maxCount = entry.MaxCount,
-                            weight = entry.Weight
+                            // Flatten internal tiers into equivalent v1 weights, keeping server odds identical.
+                            weight = selectionWeight
                         });
                     }
                 }

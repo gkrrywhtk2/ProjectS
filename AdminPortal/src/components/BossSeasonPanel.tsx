@@ -85,7 +85,7 @@ export function BossSeasonPanel({ onSeason }: { onSeason: (value: { season: Boss
     if (current.data.next) listed.set(current.data.next.seasonId, current.data.next);
   }
   const catalogItems = catalog.data?.pages.flatMap((page) => page.items) ?? [];
-  const validReason = reason.trim().length >= 10;
+  const validReason = reason.trim().length <= 500;
 
   return <section className="panel boss-season-panel">
     <div className="section-header"><div><span className="eyebrow">SEASON OPERATIONS</span><h2>시즌 일정·정산</h2></div>
@@ -134,7 +134,7 @@ export function BossSeasonPanel({ onSeason }: { onSeason: (value: { season: Boss
         {job.data.settlement.error && <p className="error-text" role="alert">{job.data.settlement.error}</p>}
       </div>}
       {canWrite && <div className="boss-season-controls">
-        <label htmlFor="boss-operation-reason">자동화 변경·정산 재개 사유 (10자 이상)</label>
+        <label htmlFor="boss-operation-reason">자동화 변경·정산 재개 사유 (선택)</label>
         <input id="boss-operation-reason" maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} />
         <div className="ranking-actions">
           <button className="button secondary" disabled={!validReason || mutation.isPending} onClick={() => {
@@ -177,11 +177,11 @@ function ScheduleForm({ season, now, pending, save }: { season: BossSeason; now:
         <option value="MONTH_END">월말 기본값</option><option value="CUSTOM_TIME">이번 시즌 종료일 지정</option></select></div>
       <div className="field"><label htmlFor="boss-season-end">종료 날짜·시각 (KST)</label><input id="boss-season-end" type="datetime-local" step="1"
         value={date} disabled={mode !== "CUSTOM_TIME"} onChange={(e) => setDate(e.target.value)} /></div>
-      <div className="field"><label htmlFor="boss-schedule-reason">일정 변경 사유 (10자 이상)</label><input id="boss-schedule-reason" required minLength={10} maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} /></div>
+      <div className="field"><label htmlFor="boss-schedule-reason">일정 변경 사유 (선택)</label><input id="boss-schedule-reason" maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} /></div>
     </div>
     {valid ? <p>현재 종료: {formatKst(season.endsAt)}<br />변경 후: {formatKst(end)}<br />다음 시즌: {formatKst(end)} ~ {formatKst(nextMonthEnd(end))}</p>
       : <p className="error-text">새 종료 시각은 서버 현재 시각보다 최소 5분 뒤여야 합니다.</p>}
-    <button className="button primary" disabled={pending || !valid || reason.trim().length < 10}>종료일 저장</button>
+    <button className="button primary" disabled={pending || !valid || reason.trim().length > 500}>종료일 저장</button>
   </form>;
 }
 
@@ -196,7 +196,7 @@ function ConfigurationForm({ season, items, pending, save }: { season: BossSeaso
         {items.filter((item) => item.kind === "CONTENT").map((item) => <option key={item.contentId} value={item.contentId}>{item.bossId} · {item.contentId}</option>)}</select></div>
       <div className="field"><label htmlFor="boss-next-rewards">보상표 버전</label><select id="boss-next-rewards" value={rewards} onChange={(e) => setRewards(e.target.value)}>
         {items.filter((item) => item.kind === "REWARD_TABLE").map((item) => <option key={item.rewardTableVersion}>{item.rewardTableVersion}</option>)}</select></div>
-      <div className="field"><label htmlFor="boss-config-reason">준비 설정 변경 사유 (10자 이상)</label><input id="boss-config-reason" required minLength={10} maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} /></div>
-    </div><button className="button primary" disabled={pending || !content || !rewards || reason.trim().length < 10}>다음 시즌 설정 저장</button>
+      <div className="field"><label htmlFor="boss-config-reason">준비 설정 변경 사유 (선택)</label><input id="boss-config-reason" maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} /></div>
+    </div><button className="button primary" disabled={pending || !content || !rewards || reason.trim().length > 500}>다음 시즌 설정 저장</button>
   </form>;
 }

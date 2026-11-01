@@ -26,6 +26,26 @@ MonoBehaviour:
     m_Localized: "\uBAA8\uB4E0 \uC77C\uC77C \uD018\uC2A4\uD2B8\uB97C \uC644\uB8CC\uD558\uC138\uC694."
     m_Metadata:
       m_Items: []
+  - m_Id: 573049923101
+    m_Localized: "일반 몬스터 처치"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049923102
+    m_Localized: "스테이지 클리어"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049923103
+    m_Localized: "앱 실행 시간"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049923104
+    m_Localized: "보스 처치"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049923105
+    m_Localized: "엘리트 몬스터 처치"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

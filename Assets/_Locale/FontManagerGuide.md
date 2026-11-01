@@ -1,5 +1,11 @@
 # ProjectS UI Typography
 
+2026-11-01 후속 사용자 지시: Main의 `Group_ResourceBar` 내부 재화 수량·에너지 회복 시간은 씬 원본 폰트·공유 머티리얼·크기·배치를 언어와 관계없이 유지한다. 해당 5개 그룹의 텍스트 14개에만 `UiTextStyle` 대신 `LocalizedFontIgnore`를 사용하며 실제 값 갱신은 유지한다. 다른 가격·타이머·Numeric에는 확대하지 않는다.
+
+2026-11-01 후속 사용자 지시: 보상 획득 카드의 수령 수량(`ItemFrameData.count`)은 원본 씬·프리팹의 폰트·공유 머티리얼·자동 크기·배치를 모든 언어에서 유지한다. 수량 값은 Bind에서 계속 갱신한다. 해당 텍스트만 `UiTextStyle` 대신 `LocalizedFontIgnore`로 명시하며 제목·안내·상점 확률 행·다른 Numeric에 확대하지 않는다.
+
+2026-11-01 후속 사용자 지시: 전투 HUD 런타임 레벨 `InGameTopSlider.lv`(Main의 `Text_LV`, 예: `20/20`)은 씬에서 작성한 폰트·공유 머티리얼·배치를 모든 언어에서 유지한다. 이 텍스트에만 `LocalizedFontIgnore`를 사용하고 `UiTextStyle`을 연결하지 않는다. 다른 Numeric과 타이머에는 확대하지 않는다.
+
 공통 작업 규칙은 `Docs/TypographyReferences/MultilingualTypographyPolicy.md`를 따른다.
 실제 프로필은 `Assets/Resources/UI/UiTypographyTheme.asset`, 화면 의미와 언어별 보정은
 각 TMP의 `UiTextStyle`에 저장한다. 번역 문구는 Localization 테이블과 해당 UI 소유 코드가 관리한다.
@@ -134,3 +140,33 @@ Grid/화면 부모가 크기를 제공하는 0 Rect 프리팹은 unresolvedContr
 - IPreprocessBuildWithReport는 준비 누락 시 명시적으로 실패한다. 새 폰트/TMP를 임의 생성하지 않는다.
 - Simulator 대응 런타임 Safe Area는 UnityEngine.Device.Screen을 사용한다. 현재 설정과 실제 기기 동작이 같은 경로를 쓰며,
   실기기 성능·메모리·온라인 동선의 통과 여부는 별도 기록한다.
+
+
+2026-11-01 스킬 선택의 등급 범례는 화면 폭을 따르는 `LabelLayer`가 좌우 64 단위 여백과
+라벨/화살표의 배치를 소유한다. 해당 네 배지는 씬에서만 ContentSizeFitter를 제거하고 부모
+HorizontalLayoutGroup이 배율을 반영해 폭·높이를 배분한다. 각 언어의 UiTextStyle은 기존 서체와
+크기를 유지하며 이 화면의 ko/en/ja override는 배지 내부 줄바꿈을 허용한다. 이 설정을 공용
+라벨 프리팹 전체에 확대하지 않는다. 이번 배치 변경의 실제 Unity 화면 검증은 아직 미완료다.
+
+
+스킬 선택 범례의 화살표는 등급 간 순서를 연결하는 보조 기호다. 아이콘은 30×50, 슬롯은
+46×50 Canvas 단위로 통일하고 배지와 같은 Middle Center 기준을 따른다. 아이콘의 세로 오프셋은
+0이며 비율을 보존한다. 언어별 배지 높이가 바뀌어도 별도 위치 덮어쓰기 없이 부모 레이아웃이
+공통 중심선을 유지한다. 해당 변경의 실제 Unity 렌더 검증은 아직 미완료다.
+
+
+번역에 새 글자가 추가되면 기존 TMP의 아틀라스도 준비해야 한다. `Typography preflight`에
+`unprepared codepoints`가 나오면 `Tools > ProjectS > Typography > Create Missing Font Assets`를
+실행하고 `Audit Global Font Readiness`로 확인한다. 기존 에셋에 빠진 글리프만 추가하며 검사를
+비활성화하거나 새 GUID로 교체하지 않는다. 2026-11-01에는 일일퀘스트의 U+C5D8을 두 한국어
+폰트에 준비한 뒤 실제 iOS 내보내기로 확인했다. Apple App Info의 빈 선택 항목은 기존
+PlayerSettings를 유지하는 정상적인 값이며, 등록된 해당 메타데이터의 정확한 6개 필드에 한해
+참조 검증기가 이를 구분한다. 근거·남은 검증 범위는 `Logs/TypographyBuildFix/verification.json`이다.
+
+
+iOS 내보내기는 생성된 Xcode 프로젝트에 `xcodebuild -list -json`도 실행해 프로젝트 읽기를
+검증한다. Unity 6000.3.13f1의 Apple App Info 내보내기가 테스트용 InfoPlist.strings 그룹을 앱과
+공유하는 문제는 `ProjectSIosLocalizationProjectPostprocessor`에서 앱/테스트 그룹을 분리해
+보정한다. Localization 다음에 실행하며 기존 타깃·상대 경로 테스트 파일을 유지한다. 예상 밖의
+그룹 중복이나 언어 중복은 빌드 오류로 보고한다. 회귀·기존 출력 복구·신규 출력 검증 기록은
+`Logs/IosLocalizationGroupFix/verification.json`에 있다.

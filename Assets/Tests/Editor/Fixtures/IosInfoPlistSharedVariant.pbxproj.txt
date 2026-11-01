@@ -1,0 +1,92 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	objectVersion = 56;
+	objects = {
+/* Begin PBXBuildFile section */
+		000000000000000000000001 = {isa = PBXBuildFile; fileRef = 00000000000000000000000A /* InfoPlist.strings */; };
+		000000000000000000000002 = {isa = PBXBuildFile; fileRef = 00000000000000000000000A /* InfoPlist.strings */; };
+/* End PBXBuildFile section */
+/* Begin PBXFileReference section */
+		00000000000000000000000B = {isa = PBXFileReference; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		00000000000000000000000C = {isa = PBXFileReference; name = en; path = en.lproj/InfoPlist.strings; sourceTree = SOURCE_ROOT; };
+		00000000000000000000000D = {isa = PBXFileReference; name = ja; path = ja.lproj/InfoPlist.strings; sourceTree = SOURCE_ROOT; };
+		00000000000000000000000E = {isa = PBXFileReference; name = ko; path = ko.lproj/InfoPlist.strings; sourceTree = SOURCE_ROOT; };
+/* End PBXFileReference section */
+/* Begin PBXGroup section */
+		000000000000000000000014 = {
+			isa = PBXGroup;
+			children = (
+				000000000000000000000015,
+				00000000000000000000000A,
+			);
+			name = CustomTemplate;
+			sourceTree = "<group>";
+		};
+		000000000000000000000015 = {
+			isa = PBXGroup;
+			children = (
+				00000000000000000000000A,
+			);
+			name = "Supporting Files";
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+/* Begin PBXNativeTarget section */
+		00000000000000000000001E = {
+			isa = PBXNativeTarget;
+			buildPhases = (
+				000000000000000000000028,
+			);
+			name = Unity-iPhone;
+			productType = "com.apple.product-type.application";
+		};
+		00000000000000000000001F = {
+			isa = PBXNativeTarget;
+			buildPhases = (
+				000000000000000000000029,
+			);
+			name = "Unity-iPhone Tests";
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+/* Begin PBXProject section */
+		000000000000000000000032 = {
+			isa = PBXProject;
+			mainGroup = 000000000000000000000014;
+			targets = (
+				00000000000000000000001E,
+				00000000000000000000001F,
+			);
+		};
+/* End PBXProject section */
+/* Begin PBXResourcesBuildPhase section */
+		000000000000000000000028 = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+				000000000000000000000001,
+			);
+		};
+		000000000000000000000029 = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+				000000000000000000000002,
+			);
+		};
+/* End PBXResourcesBuildPhase section */
+/* Begin PBXVariantGroup section */
+		00000000000000000000000A = {
+			isa = PBXVariantGroup;
+			children = (
+				00000000000000000000000B,
+				00000000000000000000000C,
+				00000000000000000000000D,
+				00000000000000000000000E,
+			);
+			name = InfoPlist.strings;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
+	};
+	rootObject = 000000000000000000000032;
+}

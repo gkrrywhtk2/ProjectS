@@ -23,7 +23,7 @@ public readonly struct ShopBoxDropProbability
         : Probability >= 1 ? "100%"
         : Probability * 100 < 0.01 ? "<0.01%"
         : Probability * 100 > 99.99 ? ">99.99%"
-        : (Probability * 100).ToString("0.##", CultureInfo.InvariantCulture) + "%";
+        : (Probability * 100).ToString("0.###", CultureInfo.InvariantCulture) + "%";
 
     public static void Collect(ShopBoxDropPool pool, List<ShopBoxDropProbability> results)
     {
@@ -33,11 +33,12 @@ public readonly struct ShopBoxDropProbability
         int total = pool.TotalWeight;
         foreach (WeightedRewardEntry entry in pool.Entries)
         {
-            if (entry == null || !entry.IsValid) continue;
+            int selectionWeight = pool.GetSelectionWeight(entry);
+            if (selectionWeight <= 0) continue;
             int match = results.FindIndex(row => row.Item == entry.Item
                 && row.MinCount == entry.MinCount && row.MaxCount == entry.MaxCount);
             // Different quantity ranges remain distinct outcomes; identical outcomes add their weights.
-            int weight = entry.Weight + (match >= 0 ? results[match].Weight : 0);
+            int weight = selectionWeight + (match >= 0 ? results[match].Weight : 0);
             var result = new ShopBoxDropProbability(entry.Item, entry.MinCount, entry.MaxCount, weight, total);
             if (match < 0) results.Add(result);
             else results[match] = result;

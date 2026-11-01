@@ -4,7 +4,7 @@ import uuid
 from authz import require_boss_season_write
 from project_s_boss.domain import BossError
 from service_control import LEDGER_TTL_SECONDS, _aws_error_code, _ddb_map, _request_hash
-from validation import ApiError, decode_cursor, encode_cursor, json_compatible, _integer, _plain_text, _uuid_field
+from validation import optional_reason, ApiError, decode_cursor, encode_cursor, json_compatible, _integer, _plain_text, _uuid_field
 
 
 MAX_SCORE = 999_999_999_999
@@ -104,13 +104,11 @@ class BossRankingService:
         allowed = {"requestId", "expectedVersion", "reason"}
         if not remove:
             allowed.add("score")
-        if set(payload) != allowed:
+        if set(payload) - {"reason"} != allowed - {"reason"}:
             raise ApiError(422, "INVALID_REQUEST", "Ranking mutation fields are invalid.")
         request_id = _uuid_field(payload, "requestId")
         expected = _integer(payload.get("expectedVersion"), "expectedVersion", minimum=1)
-        reason = _plain_text(payload.get("reason"), "reason", 500, required=True)
-        if len(reason) < 10:
-            raise ApiError(422, "INVALID_REQUEST", "reason must contain at least 10 characters.")
+        reason = optional_reason(payload.get("reason"))
         score = None if remove else _integer(payload.get("score"), "score", minimum=1, maximum=MAX_SCORE)
         mutation = {"seasonId": season_id, "playerId": player_id,
                     "expectedVersion": expected, "requestId": request_id,

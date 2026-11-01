@@ -54,7 +54,7 @@ function mount(role: AdminRole = "admin") {
 async function editWallet(json = '{"gold":30,"gem":2}', reason = changeReason) {
   fireEvent.click(await screen.findByRole("button", { name: "Wallet JSON 수정" }));
   fireEvent.change(screen.getByLabelText("Wallet JSON"), { target: { value: json } });
-  fireEvent.change(screen.getByLabelText("Wallet 수정 사유 (10자 이상)"), { target: { value: reason } });
+  fireEvent.change(screen.getByLabelText("Wallet 수정 사유 (선택)"), { target: { value: reason } });
 }
 
 beforeEach(() => {
@@ -91,7 +91,6 @@ it.each([
   ["{", changeReason, "JSON 형식이 올바르지 않습니다"],
   ["[]", changeReason, "JSON 최상위 값은 객체"],
   ["null", changeReason, "JSON 최상위 값은 객체"],
-  ['{"gold":30}', "short", "수정 사유를 10자 이상"],
 ])("rejects invalid editor input without contacting the mutation API (%s)", async (json, reason, error) => {
   const mutation = vi.spyOn(adminApi, "updatePlayerData");
   mount();
@@ -150,7 +149,20 @@ it("preserves a rejected draft and exposes the exact server reason, then loads t
   fireEvent.click(screen.getByRole("button", { name: "최신 원본 불러오기" }));
   await waitFor(() => expect(screen.getByText(/수정 원본 v6/)).toBeInTheDocument());
   expect(JSON.parse((screen.getByLabelText("Wallet JSON") as HTMLTextAreaElement).value)).toEqual({ gold: 90, gem: 2 });
-  expect(screen.getByLabelText("Wallet 수정 사유 (10자 이상)")).toHaveValue("");
+  expect(screen.getByLabelText("Wallet 수정 사유 (선택)")).toHaveValue("");
   expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   expect(mutation).toHaveBeenCalledTimes(1);
+});
+
+
+it.each(["", "복구"])("saves wallet changes with an optional short audit note (%s)", async (reason) => {
+  const mutation = vi.spyOn(adminApi, "updatePlayerData").mockResolvedValue({
+    dataEnvironment: "dev", playerId, section: "wallet", version: 5,
+    auditEventId: "audit-optional", changedAt: 1, replayed: false,
+  });
+  mount();
+  await editWallet(undefined, reason);
+  fireEvent.click(screen.getByRole("button", { name: "Wallet 저장" }));
+  await waitFor(() => expect(mutation).toHaveBeenCalledWith(config, "dev", playerId, "wallet",
+    expect.objectContaining({ reason, value: { gold: 30, gem: 2 } })));
 });

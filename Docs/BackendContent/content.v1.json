@@ -1,10 +1,10 @@
 {
     "schemaVersion": 1,
     "releaseId": "development",
-    "contentVersion": "sha256:a2d567f1852c63242204db06fe309696d91b2b047754c40ad12e25774b9186ac",
+    "contentVersion": "sha256:50c57601dcc4a84d09420fa2ca1ed73738467c5f4d4ab541144eb5a965c9eba8",
     "heroContentVersion": "sha256:87beb5e4688d413b0eda80449bafdde2e073b72d2528f041a923e0bf004534e9",
     "skillContentVersion": "sha256:67d9a7ab87c9dad41d56104f63b96b7b0c1f3c275a6dd333b3bb460754481cd1",
-    "stageContentVersion": "sha256:5648ce51f13d08627f14a3725bd335f4b4f0ea9e44008fed48eacdc85374eb07",
+    "stageContentVersion": "sha256:e60bed661da08bf82786d599a758c96081322c57cd9e2bad67449ebc7fa6e3da",
     "boxContentVersion": "sha256:cc966a05fbd7d7690fa23fead233e4637c27dcba0c7ff5fc8f358aa9c5963466",
     "newPlayerBaseline": {
         "version": 2,
@@ -1244,6 +1244,12 @@
             "runeId": ""
         },
         {
+            "itemId": "epic_key",
+            "itemType": "EpicKey",
+            "skillId": -1,
+            "runeId": ""
+        },
+        {
             "itemId": "gem",
             "itemType": "Gem",
             "skillId": -1,
@@ -1252,6 +1258,24 @@
         {
             "itemId": "gold",
             "itemType": "Gold",
+            "skillId": -1,
+            "runeId": ""
+        },
+        {
+            "itemId": "hero_enerzen_exp",
+            "itemType": "HeroExp",
+            "skillId": -1,
+            "runeId": ""
+        },
+        {
+            "itemId": "normal_key",
+            "itemType": "NormalKey",
+            "skillId": -1,
+            "runeId": ""
+        },
+        {
+            "itemId": "player_exp",
+            "itemType": "PlayerExp",
             "skillId": -1,
             "runeId": ""
         },
@@ -1298,16 +1322,52 @@
             "runeId": "101101"
         },
         {
+            "itemId": "rune_101102",
+            "itemType": "Rune",
+            "skillId": -1,
+            "runeId": "101102"
+        },
+        {
+            "itemId": "rune_101103",
+            "itemType": "Rune",
+            "skillId": -1,
+            "runeId": "101103"
+        },
+        {
             "itemId": "rune_102101",
             "itemType": "Rune",
             "skillId": -1,
             "runeId": "102101"
         },
         {
+            "itemId": "rune_102102",
+            "itemType": "Rune",
+            "skillId": -1,
+            "runeId": "102102"
+        },
+        {
+            "itemId": "rune_102103",
+            "itemType": "Rune",
+            "skillId": -1,
+            "runeId": "102103"
+        },
+        {
             "itemId": "rune_103101",
             "itemType": "Rune",
             "skillId": -1,
             "runeId": "103101"
+        },
+        {
+            "itemId": "rune_103102",
+            "itemType": "Rune",
+            "skillId": -1,
+            "runeId": "103102"
+        },
+        {
+            "itemId": "rune_103103",
+            "itemType": "Rune",
+            "skillId": -1,
+            "runeId": "103103"
         },
         {
             "itemId": "skill_0_piece",
@@ -1380,21 +1440,195 @@
             "dropEntries": [
                 {
                     "itemId": "gold",
-                    "minCount": 100,
-                    "maxCount": 100,
-                    "weight": 500
+                    "minCount": 5000,
+                    "maxCount": 5000,
+                    "weight": 1
                 },
                 {
                     "itemId": "energe",
-                    "minCount": 5,
-                    "maxCount": 5,
-                    "weight": 300
+                    "minCount": 15,
+                    "maxCount": 15,
+                    "weight": 1
                 },
                 {
                     "itemId": "skill_0_piece",
-                    "minCount": 10,
-                    "maxCount": 10,
-                    "weight": 200
+                    "minCount": 50,
+                    "maxCount": 50,
+                    "weight": 1
+                },
+                {
+                    "itemId": "skill_1_piece",
+                    "minCount": 50,
+                    "maxCount": 50,
+                    "weight": 1
+                },
+                {
+                    "itemId": "skill_3_piece",
+                    "minCount": 50,
+                    "maxCount": 50,
+                    "weight": 1
+                },
+                {
+                    "itemId": "skill_4_piece",
+                    "minCount": 50,
+                    "maxCount": 50,
+                    "weight": 1
+                },
+                {
+                    "itemId": "skill_5_piece",
+                    "minCount": 50,
+                    "maxCount": 50,
+                    "weight": 1
+                },
+                {
+                    "itemId": "skill_6_piece",
+                    "minCount": 50,
+                    "maxCount": 50,
+                    "weight": 1
+                },
+                {
+                    "itemId": "skill_7_piece",
+                    "minCount": 50,
+                    "maxCount": 50,
+                    "weight": 1
+                },
+                {
+                    "itemId": "skill_8_piece",
+                    "minCount": 50,
+                    "maxCount": 50,
+                    "weight": 1
+                },
+                {
+                    "itemId": "skill_9_piece",
+                    "minCount": 50,
+                    "maxCount": 50,
+                    "weight": 1
+                },
+                {
+                    "itemId": "skill_10_piece",
+                    "minCount": 50,
+                    "maxCount": 50,
+                    "weight": 1
+                },
+                {
+                    "itemId": "rune_100102",
+                    "minCount": 1,
+                    "maxCount": 1,
+                    "weight": 1
+                },
+                {
+                    "itemId": "rune_101102",
+                    "minCount": 1,
+                    "maxCount": 1,
+                    "weight": 1
+                },
+                {
+                    "itemId": "rune_102102",
+                    "minCount": 1,
+                    "maxCount": 1,
+                    "weight": 1
+                },
+                {
+                    "itemId": "rune_103102",
+                    "minCount": 1,
+                    "maxCount": 1,
+                    "weight": 1
+                },
+                {
+                    "itemId": "gold",
+                    "minCount": 10000,
+                    "maxCount": 10000,
+                    "weight": 1
+                },
+                {
+                    "itemId": "energe",
+                    "minCount": 30,
+                    "maxCount": 30,
+                    "weight": 1
+                },
+                {
+                    "itemId": "skill_0_piece",
+                    "minCount": 100,
+                    "maxCount": 100,
+                    "weight": 1
+                },
+                {
+                    "itemId": "skill_1_piece",
+                    "minCount": 100,
+                    "maxCount": 100,
+                    "weight": 1
+                },
+                {
+                    "itemId": "skill_3_piece",
+                    "minCount": 100,
+                    "maxCount": 100,
+                    "weight": 1
+                },
+                {
+                    "itemId": "skill_4_piece",
+                    "minCount": 100,
+                    "maxCount": 100,
+                    "weight": 1
+                },
+                {
+                    "itemId": "skill_5_piece",
+                    "minCount": 100,
+                    "maxCount": 100,
+                    "weight": 1
+                },
+                {
+                    "itemId": "skill_6_piece",
+                    "minCount": 100,
+                    "maxCount": 100,
+                    "weight": 1
+                },
+                {
+                    "itemId": "skill_7_piece",
+                    "minCount": 100,
+                    "maxCount": 100,
+                    "weight": 1
+                },
+                {
+                    "itemId": "skill_8_piece",
+                    "minCount": 100,
+                    "maxCount": 100,
+                    "weight": 1
+                },
+                {
+                    "itemId": "skill_9_piece",
+                    "minCount": 100,
+                    "maxCount": 100,
+                    "weight": 1
+                },
+                {
+                    "itemId": "skill_10_piece",
+                    "minCount": 100,
+                    "maxCount": 100,
+                    "weight": 1
+                },
+                {
+                    "itemId": "rune_100103",
+                    "minCount": 1,
+                    "maxCount": 1,
+                    "weight": 1
+                },
+                {
+                    "itemId": "rune_101103",
+                    "minCount": 1,
+                    "maxCount": 1,
+                    "weight": 1
+                },
+                {
+                    "itemId": "rune_102103",
+                    "minCount": 1,
+                    "maxCount": 1,
+                    "weight": 1
+                },
+                {
+                    "itemId": "rune_103103",
+                    "minCount": 1,
+                    "maxCount": 1,
+                    "weight": 1
                 }
             ]
         },
@@ -1407,33 +1641,195 @@
             "dropEntries": [
                 {
                     "itemId": "gold",
-                    "minCount": 100,
-                    "maxCount": 100,
-                    "weight": 500
+                    "minCount": 1000,
+                    "maxCount": 1000,
+                    "weight": 1
                 },
                 {
                     "itemId": "energe",
                     "minCount": 5,
                     "maxCount": 5,
-                    "weight": 300
+                    "weight": 1
                 },
                 {
                     "itemId": "skill_0_piece",
                     "minCount": 10,
                     "maxCount": 10,
-                    "weight": 200
+                    "weight": 1
                 },
                 {
-                    "itemId": "skill_0_piece",
+                    "itemId": "skill_1_piece",
                     "minCount": 10,
                     "maxCount": 10,
-                    "weight": 200
+                    "weight": 1
+                },
+                {
+                    "itemId": "skill_3_piece",
+                    "minCount": 10,
+                    "maxCount": 10,
+                    "weight": 1
+                },
+                {
+                    "itemId": "skill_4_piece",
+                    "minCount": 10,
+                    "maxCount": 10,
+                    "weight": 1
+                },
+                {
+                    "itemId": "skill_5_piece",
+                    "minCount": 10,
+                    "maxCount": 10,
+                    "weight": 1
+                },
+                {
+                    "itemId": "skill_6_piece",
+                    "minCount": 10,
+                    "maxCount": 10,
+                    "weight": 1
+                },
+                {
+                    "itemId": "skill_7_piece",
+                    "minCount": 10,
+                    "maxCount": 10,
+                    "weight": 1
+                },
+                {
+                    "itemId": "skill_8_piece",
+                    "minCount": 10,
+                    "maxCount": 10,
+                    "weight": 1
+                },
+                {
+                    "itemId": "skill_9_piece",
+                    "minCount": 10,
+                    "maxCount": 10,
+                    "weight": 1
+                },
+                {
+                    "itemId": "skill_10_piece",
+                    "minCount": 10,
+                    "maxCount": 10,
+                    "weight": 1
                 },
                 {
                     "itemId": "rune_100101",
                     "minCount": 1,
                     "maxCount": 1,
-                    "weight": 2000
+                    "weight": 1
+                },
+                {
+                    "itemId": "rune_101101",
+                    "minCount": 1,
+                    "maxCount": 1,
+                    "weight": 1
+                },
+                {
+                    "itemId": "rune_102101",
+                    "minCount": 1,
+                    "maxCount": 1,
+                    "weight": 1
+                },
+                {
+                    "itemId": "rune_103101",
+                    "minCount": 1,
+                    "maxCount": 1,
+                    "weight": 1
+                },
+                {
+                    "itemId": "gold",
+                    "minCount": 5000,
+                    "maxCount": 5000,
+                    "weight": 1
+                },
+                {
+                    "itemId": "energe",
+                    "minCount": 15,
+                    "maxCount": 15,
+                    "weight": 1
+                },
+                {
+                    "itemId": "skill_0_piece",
+                    "minCount": 50,
+                    "maxCount": 50,
+                    "weight": 1
+                },
+                {
+                    "itemId": "skill_1_piece",
+                    "minCount": 50,
+                    "maxCount": 50,
+                    "weight": 1
+                },
+                {
+                    "itemId": "skill_3_piece",
+                    "minCount": 50,
+                    "maxCount": 50,
+                    "weight": 1
+                },
+                {
+                    "itemId": "skill_4_piece",
+                    "minCount": 50,
+                    "maxCount": 50,
+                    "weight": 1
+                },
+                {
+                    "itemId": "skill_5_piece",
+                    "minCount": 50,
+                    "maxCount": 50,
+                    "weight": 1
+                },
+                {
+                    "itemId": "skill_6_piece",
+                    "minCount": 50,
+                    "maxCount": 50,
+                    "weight": 1
+                },
+                {
+                    "itemId": "skill_7_piece",
+                    "minCount": 50,
+                    "maxCount": 50,
+                    "weight": 1
+                },
+                {
+                    "itemId": "skill_8_piece",
+                    "minCount": 50,
+                    "maxCount": 50,
+                    "weight": 1
+                },
+                {
+                    "itemId": "skill_9_piece",
+                    "minCount": 50,
+                    "maxCount": 50,
+                    "weight": 1
+                },
+                {
+                    "itemId": "skill_10_piece",
+                    "minCount": 50,
+                    "maxCount": 50,
+                    "weight": 1
+                },
+                {
+                    "itemId": "rune_100102",
+                    "minCount": 1,
+                    "maxCount": 1,
+                    "weight": 1
+                },
+                {
+                    "itemId": "rune_101102",
+                    "minCount": 1,
+                    "maxCount": 1,
+                    "weight": 1
+                },
+                {
+                    "itemId": "rune_102102",
+                    "minCount": 1,
+                    "maxCount": 1,
+                    "weight": 1
+                },
+                {
+                    "itemId": "rune_103102",
+                    "minCount": 1,
+                    "maxCount": 1,
+                    "weight": 1
                 }
             ]
         }

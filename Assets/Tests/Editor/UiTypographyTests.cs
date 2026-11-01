@@ -56,30 +56,40 @@ public sealed class UiTypographyTests
     }
 
     [Test]
-    public void NumericRewardsUseEachLocalePolicyAndKeepTheirCardRegion()
+    public void RewardCountsKeepAuthoredStyleAcrossBindingCloningAndLocaleChanges()
     {
         Select("en");
         var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Scripts/Stage/Result/ItemFrame02_Basic_OffWhite.prefab");
+        var authored = prefab.GetComponent<ItemFrameData>().count;
         var frame = Object.Instantiate(prefab, root.transform).GetComponent<ItemFrameData>();
-        TMP_Text text = frame.count;
-        var font = text.font;
-        var material = text.fontSharedMaterial;
-        var spacing = text.characterSpacing;
-        var size = text.fontSize;
-        var minimum = text.fontSizeMin;
-        var maximum = text.fontSizeMax;
-        var position = text.rectTransform.anchoredPosition;
-        Assert.That(text.GetComponent<UiTextStyle>().Role, Is.EqualTo(UiTextRole.Numeric));
+        var reward = AssetDatabase.LoadAssetAtPath<RewardItemData>("Assets/Scripts/Stage/Result/RewardsItem/Gold/RewardItem_Gold.asset");
+        Assert.That(reward, Is.Not.Null);
         var manager = root.AddComponent<LocalizedFontManager>();
-        foreach (string code in new[] { "ko", "ja", "en" })
+        foreach (string code in new[] { "en", "ja", "ko", "en" })
         {
             Select(code);
+            frame.Bind(reward, 9999);
+            frame.gameObject.SetActive(false); frame.gameObject.SetActive(true);
+            var clone = Object.Instantiate(frame, root.transform);
+            clone.Bind(reward, 50);
             manager.ApplyFonts(root.transform);
-            Assert.That(text.font, Is.SameAs(UiTypographyTheme.Current.GetFont(UiTextRole.Numeric, code)));
-            Assert.That(text.fontSharedMaterial.GetFloat(ShaderUtilities.ID_OutlineWidth), Is.GreaterThan(0));
-            Assert.That(text.characterSpacing, Is.Zero);
-            Assert.That(text.rectTransform.anchorMin, Is.EqualTo(Vector2.zero));
-            Assert.That(text.rectTransform.anchorMax, Is.EqualTo(new Vector2(1, .25f)));
+            foreach (var card in new[] { frame, clone })
+            {
+                TMP_Text text = card.count;
+                Assert.That(ProjectSKoreanTypographyValidation.IsLanguageIndependentRewardCount(text), Is.True);
+                Assert.That(text.font, Is.SameAs(authored.font));
+                Assert.That(text.fontSharedMaterial, Is.SameAs(authored.fontSharedMaterial));
+                Assert.That(text.characterSpacing, Is.EqualTo(authored.characterSpacing));
+                Assert.That(text.enableAutoSizing, Is.EqualTo(authored.enableAutoSizing));
+                Assert.That(text.fontSizeMin, Is.EqualTo(authored.fontSizeMin));
+                Assert.That(text.fontSizeMax, Is.EqualTo(authored.fontSizeMax));
+                Assert.That(text.rectTransform.anchorMin, Is.EqualTo(authored.rectTransform.anchorMin));
+                Assert.That(text.rectTransform.anchorMax, Is.EqualTo(authored.rectTransform.anchorMax));
+                Assert.That(text.rectTransform.anchoredPosition, Is.EqualTo(authored.rectTransform.anchoredPosition));
+            }
+            Assert.That(frame.count.text, Is.EqualTo("9999"));
+            Assert.That(clone.count.text, Is.EqualTo("50"));
+            Object.DestroyImmediate(clone.gameObject);
         }
     }
 

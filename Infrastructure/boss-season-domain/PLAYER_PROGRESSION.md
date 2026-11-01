@@ -1,8 +1,15 @@
 # Player progression API
 
 `project_s_progression.py` ships in the existing boss domain Lambda layer. Update
-that layer together with the game API before enabling the new client. This work
-does not deploy either component.
+that layer together with the game API before enabling the new client.
+
+Deployment record, 2026-11-01: dev game API now references domain layer v8
+(`player-level-v2`). The update replaced only `project_s_progression.py` in the
+previously deployed v7 archive and preserved the API function body and all other
+layer modules. The existing Lv2 account's dungeon rights refresh was verified
+through the deployed progression GET handler, with no battle start or resource
+charge. Live was not updated. See
+[the incident and verification record](../../Docs/BugReports/BUG-2026-11-01-002-DailyDungeonContentLevelLocked.md).
 
 The game API exposes IAM-authenticated `GET /player-progression` and
 `POST /battle-runs`. Both return `progression`, `pendingReceipts`, the active

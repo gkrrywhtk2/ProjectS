@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Localization.Settings;
 
 public enum DailyQuestObjectiveType
 {
@@ -28,6 +29,7 @@ public sealed class DailyQuestDefinition
 {
     [SerializeField] private string questId;
     [SerializeField] private string title;
+    [SerializeField] private TraitLocalizationEntry localizedTitle;
     [SerializeField] private DailyQuestObjectiveType objectiveType;
     [SerializeField] private DailyQuestDifficulty difficulty;
     [SerializeField, Min(1)] private int targetCount = 1;
@@ -39,7 +41,25 @@ public sealed class DailyQuestDefinition
     [SerializeField] private bool enabled = true;
 
     public string QuestId => questId;
-    public string Title => title;
+    public TraitLocalizationEntry LocalizedTitle => localizedTitle;
+    public string Title
+    {
+        get
+        {
+            if (string.IsNullOrWhiteSpace(localizedTitle.TableKey) || string.IsNullOrWhiteSpace(localizedTitle.Key))
+                return title;
+            try
+            {
+                if (LocalizationSettings.SelectedLocale != null)
+                {
+                    var entry = LocalizationSettings.StringDatabase.GetTableEntry(localizedTitle.TableKey, localizedTitle.Key);
+                    if (!string.IsNullOrWhiteSpace(entry.Entry?.LocalizedValue)) return entry.Entry.LocalizedValue;
+                }
+            }
+            catch (Exception) { /* The authored title remains available before localization initializes. */ }
+            return title;
+        }
+    }
     public DailyQuestObjectiveType ObjectiveType => objectiveType;
     public DailyQuestDifficulty Difficulty => difficulty;
     public int TargetCount => Mathf.Max(1, targetCount);

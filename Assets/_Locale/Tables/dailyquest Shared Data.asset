@@ -23,6 +23,26 @@ MonoBehaviour:
     m_Key: daily.complete
     m_Metadata:
       m_Items: []
+  - m_Id: 573049923101
+    m_Key: daily.objective.normal_monsters
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049923102
+    m_Key: daily.objective.stages
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049923103
+    m_Key: daily.objective.play_time
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049923104
+    m_Key: daily.objective.bosses
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049923105
+    m_Key: daily.objective.elite_monsters
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

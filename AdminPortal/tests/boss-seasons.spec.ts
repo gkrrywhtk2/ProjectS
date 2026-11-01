@@ -22,7 +22,7 @@ test("deadline editing uses KST and preserves the request ID on a failed network
   await expect(page.getByRole("heading", { name: "시즌 일정·정산" })).toBeVisible();
   const end = fixture.now + 1200;
   await page.getByLabel("종료 날짜·시각 (KST)").fill(new Date((end + 9 * 3600) * 1000).toISOString().slice(0, 19));
-  await page.getByLabel("일정 변경 사유 (10자 이상)").fill("운영 일정 검토 후 종료 시각 변경");
+  await page.getByLabel("일정 변경 사유 (선택)").fill("운영 일정 검토 후 종료 시각 변경");
   page.on("dialog", (dialog) => dialog.accept());
   await page.getByRole("button", { name: "종료일 저장" }).click();
   await expect(page.getByRole("alert")).toBeVisible();
@@ -52,7 +52,7 @@ test("closed season has immutable ranking and resumes only its failed settlement
   await page.goto("/dev/boss-ranking");
   await expect(page.getByRole("heading", { name: "처리 실패" })).toBeVisible();
   await expect(page.getByRole("button", { name: "종료일 저장" })).toHaveCount(0);
-  await page.getByLabel("자동화 변경·정산 재개 사유 (10자 이상)").fill("계정 데이터 복구 후 정산 재개");
+  await page.getByLabel("자동화 변경·정산 재개 사유 (선택)").fill("계정 데이터 복구 후 정산 재개");
   await page.getByRole("button", { name: "실패 지점부터 재개" }).click();
   await expect(page.getByRole("heading", { name: "보상 우편 발행" })).toBeVisible();
   expect(fixture.requests[0].path).toBe("/season-01/settlement/retry");

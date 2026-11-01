@@ -26,6 +26,26 @@ MonoBehaviour:
     m_Localized: "\u3059\u3079\u3066\u306E\u30C7\u30A4\u30EA\u30FC\u30AF\u30A8\u30B9\u30C8\u3092\u9054\u6210\u3057\u3088\u3046\u3002"
     m_Metadata:
       m_Items: []
+  - m_Id: 573049923101
+    m_Localized: "通常モンスターを倒す"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049923102
+    m_Localized: "ステージをクリア"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049923103
+    m_Localized: "プレイ時間"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049923104
+    m_Localized: "ボスを倒す"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049923105
+    m_Localized: "エリートモンスターを倒す"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

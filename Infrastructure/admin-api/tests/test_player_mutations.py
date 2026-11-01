@@ -83,6 +83,16 @@ class PlayerMutationTests(unittest.TestCase):
         self.service = PlayerMutationService(self.players, self.audit, self.db, directory_table=self.directory,
             boss_table=self.boss, clock=lambda: NOW)
 
+    def test_edit_without_reason_retains_transaction_and_audit(self):
+        request = self.edit("wallet", gold=123)
+        request.pop("reason")
+        self.service.adjust(ACTOR, PLAYER, "wallet", request)
+        self.assertEqual(self.row("wallet")["gold"], 123)
+        events = [item for item in self.records() if item.get("eventType") == "PLAYER_DATA_ADJUSTED"]
+        self.assertEqual(len(events), 1)
+        self.assertEqual(events[0]["reason"], "")
+        self.assertEqual(events[0]["actorSub"], ACTOR["sub"])
+
     def row(self, sk):
         return self.players.get_item(Key={"pk": "player#" + PLAYER, "sk": sk}, ConsistentRead=True).get("Item")
 

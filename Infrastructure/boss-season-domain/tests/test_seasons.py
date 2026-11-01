@@ -66,6 +66,23 @@ class SeasonIntegrationTests(unittest.TestCase):
     def request(self, version=1, **fields):
         return {"expectedVersion": version, "requestId": str(uuid.uuid4()), "reason": "시즌 운영 테스트 일정 변경", **fields}
 
+    def test_season_change_without_reason_still_has_audit_and_replay(self):
+        request = self.request(enabled=False)
+        request.pop("reason")
+        result = self.service.mutate(None, "automation", request, ACTOR)
+        self.assertFalse(self.service.current()["automationEnabled"])
+        replay = self.service.mutate(None, "automation", request, ACTOR)
+        self.assertTrue(replay["replayed"])
+        events = self.tables["audit"].scan()["Items"]
+        self.assertTrue(any(item.get("reason") == "" and item.get("actorSub") == ACTOR["sub"] for item in events))
+
+    def test_existing_note_hash_is_preserved_for_pre_upgrade_retries(self):
+        request = self.request(enabled=False, reason="  support correction  ")
+        self.service.mutate(None, "automation", request, ACTOR)
+        from project_s_boss.domain import digest
+        row = self.tables["audit"].get_item(Key={"pk": "OPERATION#" + ACTOR["sub"] + "#" + request["requestId"], "sk": "RESULT"})["Item"]
+        self.assertEqual(row["requestHash"], digest({"action": "boss-season-automation", "seasonId": None, **request}))
+
     def player(self, index=1, score=None, padding=""):
         player_id = str(uuid.UUID(int=index))
         state = {"pk": "player#" + player_id, "sk": "state", "playerId": player_id,

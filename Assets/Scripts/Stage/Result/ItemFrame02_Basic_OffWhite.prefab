@@ -1342,52 +1342,6 @@ MonoBehaviour:
   m_GameObject: {fileID: 4922236016748026734}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 39444200e7924c51ae2539b98af8a4ab, type: 3}
+  m_Script: {fileID: 11500000, guid: 8e5e30a89aef49719794c8e87da65140, type: 3}
   m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::UiTextStyle
-  role: 6
-  pointSize: 0
-  minimumSizeRatio: 0
-  overrideColor: 0
-  textColor: {r: 0.047, g: 0.141, b: 0.22, a: 1}
-  koreanCompact: 1
-  koreanMinimumWidth: 0
-  koreanPointSize: 32
-  koreanColumn: {x: 0, y: 1}
-  koreanRow: {x: 0, y: 0.25}
-  koreanAlignment: 4098
-  presentation:
-    surface: 0
-    emphasis: 0
-    referenceScale: 1
-    compact: 1
-    keepAlignment: 0
-    centerAlignment: 0
-    symmetricPadding: 0
-    alignment: 4098
-    inlineIconSize: 0
-    minimumHeight: 0
-    minimumWidth: 0
-    column: {x: 0, y: 1}
-    row: {x: 0, y: 0.25}
-    size: {x: 0, y: 0}
-    positionOffset: {x: 0, y: 0}
-  localeOverrides:
-  - locale: en
-    pointSize: 32
-    size: {x: 0, y: 0}
-    positionOffset: {x: 0, y: 0}
-    overrideColumn: 0
-    column: {x: 0, y: 0}
-    alignment: 0
-    multiline: 0
-    maximumLines: 0
-  - locale: ja
-    pointSize: 32
-    size: {x: 0, y: 0}
-    positionOffset: {x: 0, y: 0}
-    overrideColumn: 0
-    column: {x: 0, y: 0}
-    alignment: 0
-    multiline: 0
-    maximumLines: 0
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedFontIgnore

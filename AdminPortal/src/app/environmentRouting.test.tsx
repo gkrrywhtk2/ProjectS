@@ -184,7 +184,7 @@ it("lets an admin restore a player's claimable day with a reason", async () => {
   await screen.findByRole("heading", { name: "Rescue player" });
   fireEvent.change(screen.getByLabelText("다음 수령 일차"), { target: { value: "2" } });
   fireEvent.click(screen.getByRole("button", { name: "오늘 다시 수령 가능하게" }));
-  fireEvent.change(screen.getByLabelText("수정 사유 (10자 이상)"), {
+  fireEvent.change(screen.getByLabelText("수정 사유 (선택)"), {
     target: { value: "Client bug prevented the player from claiming" },
   });
   fireEvent.click(screen.getByRole("button", { name: "출석 상태 적용" }));

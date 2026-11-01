@@ -20,7 +20,7 @@ const bossErrorMessages: Record<string, string> = {
   BOSS_SETTLEMENT_NOT_STARTED: "아직 정산이 시작되지 않은 시즌입니다.",
   BOSS_SEASON_MAIL_CANNOT_CANCEL: "시즌 랭킹 보상 우편은 취소할 수 없습니다.",
   BOSS_CURSOR_INVALID: "조회 범위가 변경되었습니다. 처음부터 다시 조회해 주세요.",
-  BOSS_REQUEST_INVALID: "입력한 설정과 변경 사유를 확인해 주세요.",
+  BOSS_REQUEST_INVALID: "입력한 설정을 확인해 주세요.",
 };
 
 const playerDataErrorMessages: Record<string, string> = {

@@ -1,5 +1,11 @@
 # ProjectS 한국어 폰트 정책
 
+2026-11-01 후속 사용자 지시: Main의 `Group_ResourceBar` 내부 재화 수량·에너지 회복 시간은 씬 원본 폰트·공유 머티리얼·크기·배치를 언어와 관계없이 유지한다. 해당 5개 그룹의 텍스트 14개에만 `UiTextStyle` 대신 `LocalizedFontIgnore`를 사용하며 실제 값 갱신은 유지한다. 다른 가격·타이머·Numeric에는 확대하지 않는다.
+
+2026-11-01 후속 사용자 지시: 보상 획득 카드의 수령 수량(`ItemFrameData.count`)은 원본 씬·프리팹의 폰트·공유 머티리얼·자동 크기·배치를 모든 언어에서 유지한다. 수량 값은 Bind에서 계속 갱신한다. 해당 텍스트만 `UiTextStyle` 대신 `LocalizedFontIgnore`로 명시하며 제목·안내·상점 확률 행·다른 Numeric에 확대하지 않는다.
+
+2026-11-01 사용자 후속 예외: 전투 HUD 런타임 레벨 `InGameTopSlider.lv`(`Text_LV`)는 한국어에서도 씬 원본 폰트·공유 머티리얼·배치를 유지한다. 이 필드만 `LocalizedFontIgnore`로 명시하고 `UiTextStyle`을 연결하지 않는다. 한국어 복원·격리 HUD 렌더 검사는 `Logs/RuntimeLevelFont/`에 기록했으며 실제 전투·실기기는 미검증이다.
+
 작성일: 2026-10-31 · 상태: 한국어 UI 정책 적용 및 Unity 검증 완료
 
 한국어 UI는 **꽉 찬 고딕 계열의 굵은 글자, 흰색을 기본으로 한 글자 면, 검정에 가까운 외곽선**을 공통 언어로 삼는다. 제목·버튼·일반 설명에 Gmarket Sans Bold를 사용하고, 긴 보조 설명과 약관에만 같은 계열의 Medium을 사용한다. 크기, 강조색, 정렬과 외곽선 강도로 정보의 위계를 만든다.
@@ -211,3 +217,33 @@ Gmarket과 LINE Seed 공식 TTF, 프로젝트에 있는 Paperlogy Black·Pretend
 - 프로젝트 설치본: `Library/PackageCache/com.unity.ugui@8ccc29d23a79/Editor/TMP/TMP_FontAsset_CreationMenu.cs`
 - 프로젝트 설치본: `Library/PackageCache/com.unity.ugui@8ccc29d23a79/Documentation~/TextMeshPro/FontAssetsDynamicFonts.md`
 - 기존 구조: `Assets/_Locale/UiTypographyTheme.cs`, `Assets/_Locale/UiTextStyle.cs`, `Assets/_Locale/LocalizedFontManager.cs`
+
+
+2026-11-01 iOS 빌드 사전 검사 수정: 일일퀘스트 한국어 문구 `엘리트 몬스터 처치`의
+U+C5D8(엘)이 미준비 상태였으므로 기존 Font Builder를 원본 Unity Editor에서 실행해 Gmarket
+Bold/Medium 두 TMP에 해당 글리프만 추가했다. 새 폰트/TMP를 생성하지 않았고 GUID·원본 폰트·
+아틀라스 설정·다국어 테마와 나머지 폰트 에셋을 작업 전 상태와 대조해 보존했다.
+Localization Settings에는 Apple App Info를 등록해 iOS의 en/ja/ko 지역 정보를 생성한다. 앱 이름과
+미사용 권한 설명은 기존 PlayerSettings 값을 유지한다. 참조 검증기는 등록된 Apple AppInfo의
+정확한 6개 선택 필드가 모두 빈 경우만 허용한다. 부분 바인딩·없는 테이블/키·일반 UI의 빈 참조는
+계속 오류다. 원본 Editor의 참조/포맷 회귀 검사 29/29, 전체 번역 2499개·참조 894개의 오류 0건,
+ko/en/ja 실제 폰트 preflight 통과 및 iOS 내보내기 성공(48.67초·오류 0건)을 확인했다.
+생성 Xcode Info.plist의 en/ja/ko와 `Project_S Dev` 이름을 검사했다. 별도 Addressables의
+`ProfileValueReference: GetValue called with empty id` 경고 1건은 남아 있다. 이번 검증은 Unity의
+Xcode 프로젝트 내보내기까지이며 Xcode 컴파일·서명·실기기·UI 화면/언어 왕복 검증은 포함하지 않는다.
+기존 Xcode 출력 `ios41`은 보존하고 검증 출력은 `Temp/TypographyBuildFix-iOS`에 생성했다.
+근거는 `Logs/TypographyBuildFix/verification.json`, `native-preflight.txt`, `player-build.txt`,
+`ReferenceValidationTests.xml`, `localization-validation.json`, `asset-preservation.json`에 있다.
+
+
+2026-11-01 Xcode 열기 후속 수정: Apple App Info 내보내기가 Unity 템플릿의 테스트용
+`InfoPlist.strings` PBXVariantGroup을 앱에서도 재사용하면서 루트와 테스트 Supporting Files에
+중복 소속시키고 en 참조도 중복 생성했다. Unity 내보내기 성공 후 Xcode 27.2가 프로젝트를 거부한
+실제 원인이다. `ProjectSIosLocalizationProjectPostprocessor`가 Localization 후처리 뒤(order 1000)
+앱용 SOURCE_ROOT의 en/ja/ko 파일과 기존 테스트용 상대 경로 en 파일을 별도 variant group으로
+분리하고 앱 resources 참조만 갱신한다. 서명·타깃·테스트 리소스 설정은 보존하며 반복 적용은 동일한
+결과를 유지한다. 현재 ios41을 백업 후 복구했고 재빌드(25.00초·오류 0건)에도 자동 적용을 확인했다.
+기존·신규 프로젝트 모두 `xcodebuild -list -json`이 통과했으며 중복 부모 연결 0건, 관련 회귀 3/3이다.
+Xcode 컴파일·서명·실기기와 언어별 게임 UI 화면은 이번 검증에 포함하지 않는다. 이전 기록의
+Unity 내보내기 성공은 Xcode 프로젝트 읽기 검증을 포함하지 않았으며 이 후속 검사로 보완했다.
+근거와 원본 백업은 `Logs/IosLocalizationGroupFix/`에 있다.

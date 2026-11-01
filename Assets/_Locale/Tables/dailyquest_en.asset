@@ -26,6 +26,26 @@ MonoBehaviour:
     m_Localized: Complete all of the daily quests.
     m_Metadata:
       m_Items: []
+  - m_Id: 573049923101
+    m_Localized: "Defeat normal monsters"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049923102
+    m_Localized: "Clear stages"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049923103
+    m_Localized: "Time in game"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049923104
+    m_Localized: "Defeat bosses"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049923105
+    m_Localized: "Defeat elite monsters"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

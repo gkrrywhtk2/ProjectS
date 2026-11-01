@@ -65,10 +65,6 @@ export function DailyLoginCard({ playerId, status, onRefresh }: { playerId: stri
       setClientError("마지막 수령일은 오늘 이후로 설정할 수 없습니다.");
       return;
     }
-    if (draft.reason.trim().length < 10) {
-      setClientError("수정 사유를 10자 이상 입력해 주세요.");
-      return;
-    }
     setClientError(null);
     mutation.mutate({
       requestId: crypto.randomUUID(),
@@ -106,7 +102,7 @@ export function DailyLoginCard({ playerId, status, onRefresh }: { playerId: stri
         </div>
         <div className="daily-login-preview"><span>변경 후 오늘 상태: <strong>{previewClaimable ? `${draft.nextDay}일차 수령 가능` : "수령 완료"}</strong></span><button className="button secondary" type="button" disabled={mutation.isPending} onClick={() => setDraft({ ...draft, lastClaimDayKey: previousDay(status.serverDayKey) })}>오늘 다시 수령 가능하게</button></div>
         <p className="muted daily-login-help">아래 Wallet·Resource·Hero 상태를 확인해 중복 지급을 피하세요. 이 수정은 보상을 즉시 지급하지 않습니다. 유저가 출석창을 다시 열고 해당 일차를 터치하면 서버가 보상을 지급합니다.</p>
-        <div className="field"><label htmlFor="daily-reason">수정 사유 (10자 이상)</label><textarea id="daily-reason" required minLength={10} maxLength={500} value={draft.reason} disabled={mutation.isPending} onChange={(event) => setDraft({ ...draft, reason: event.target.value })} /></div>
+        <div className="field"><label htmlFor="daily-reason">수정 사유 (선택)</label><textarea id="daily-reason" maxLength={500} value={draft.reason} disabled={mutation.isPending} onChange={(event) => setDraft({ ...draft, reason: event.target.value })} /></div>
         {(clientError || mutation.error) && <div className="notice error-text" role="alert">{clientError ?? (mutation.error instanceof AdminApiError && mutation.error.status === 409 ? "출석 상태가 변경되었습니다. 최신 정보를 다시 확인해 주세요." : mutation.error instanceof Error ? mutation.error.message : "출석 상태 수정에 실패했습니다.")}</div>}
         {mutation.isSuccess && <div className="notice success">출석 상태 수정 완료. <Link to={`/${environment}/audit`}>감사 로그 보기 →</Link></div>}
         <div className="form-actions"><span>expectedVersion: <strong>{status.version}</strong></span><button className="button danger" type="submit" disabled={mutation.isPending || !changed}>{mutation.isPending ? "적용 중…" : "출석 상태 적용"}</button></div>

@@ -6,6 +6,14 @@ from .domain import (BossError, SERIES_KEY, SYSTEM_ACTOR, digest, encode_cursor,
 from .storage import action, cancelled, get, put, query
 
 
+def _audit_reason(value):
+    if value is None:
+        return ""
+    if not isinstance(value, str) or len(value.strip()) > 500:
+        raise BossError("BOSS_REQUEST_INVALID", 422)
+    return value.strip()
+
+
 class Seasons:
     def __init__(self, table, players, audit, dynamodb, environment, clock=None):
         if environment not in {"dev", "live"}:
@@ -98,7 +106,8 @@ class Seasons:
         """Publish immutable versions; an identical rerun is safe after a lost response."""
         if actor.get("role") != "admin":
             raise BossError("ADMIN_ROLE_REQUIRED", 403)
-        if (content is None and rewards is None) or not isinstance(reason, str) or not 10 <= len(reason.strip()) <= 500:
+        reason = _audit_reason(reason)
+        if content is None and rewards is None:
             raise BossError("BOSS_REQUEST_INVALID", 422)
         rows = []
         if content is not None:
@@ -197,13 +206,12 @@ class Seasons:
         fields = {"schedule": {"endMode", "endsAt"},
                   "configuration": {"contentId", "rewardTableVersion"},
                   "retry": set(), "automation": {"enabled"}}
-        if operation not in fields or not isinstance(payload, dict) or set(payload) != fields[operation] | {"requestId", "expectedVersion", "reason"}:
+        if operation not in fields or not isinstance(payload, dict) or set(payload) - {"reason"} != fields[operation] | {"requestId", "expectedVersion"}:
             raise BossError("BOSS_REQUEST_INVALID", 422)
         req = request_id(payload["requestId"])
         expected = integer(payload["expectedVersion"], 1)
-        reason = payload["reason"]
-        if not isinstance(reason, str) or not 10 <= len(reason.strip()) <= 500:
-            raise BossError("BOSS_REQUEST_INVALID", 422)
+        reason = _audit_reason(payload.get("reason"))
+        payload = {"reason": "", **payload}
         hashed = digest({"action": "boss-season-" + operation, "seasonId": season_id, **payload})
         ledger_key = {"pk": f"OPERATION#{actor['sub']}#{req}", "sk": "RESULT"}
         existing = get(self.audit, ledger_key)
@@ -277,7 +285,7 @@ class Seasons:
             raise BossError("ADMIN_ROLE_REQUIRED", 403)
         fields = {"requestId", "expectedVersion", "reason", "expectedContentId",
                   "expectedDurationSeconds", "contentId", "durationSeconds", "expectedNextVersion"}
-        if not isinstance(payload, dict) or set(payload) != fields:
+        if not isinstance(payload, dict) or set(payload) - {"reason"} != fields - {"reason"}:
             raise BossError("BOSS_REQUEST_INVALID", 422)
         season_id = identifier(season_id)
         req = request_id(payload["requestId"])
@@ -288,9 +296,9 @@ class Seasons:
         next_version = payload["expectedNextVersion"]
         if next_version is not None:
             next_version = integer(next_version, 1)
-        reason = payload["reason"]
-        if (old_id == new_id or old_duration == duration or not isinstance(reason, str)
-                or not 10 <= len(reason.strip()) <= 500):
+        reason = _audit_reason(payload.get("reason"))
+        payload = {"reason": "", **payload}
+        if old_id == new_id or old_duration == duration:
             raise BossError("BOSS_REQUEST_INVALID", 422)
         hashed = digest({"action": "boss-season-duration-migration", "environment": self.environment,
                          "seasonId": season_id, **payload})
