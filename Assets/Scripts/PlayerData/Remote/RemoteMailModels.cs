@@ -60,6 +60,13 @@ public sealed class RemoteMailClaimResponse
 }
 
 [Serializable]
+public sealed class RemoteMailClaimFailure
+{
+    public string mailId;
+    public string error;
+}
+
+[Serializable]
 public sealed class RemoteMailDismissRequest
 {
     public string[] mailIds;

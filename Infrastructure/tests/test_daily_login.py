@@ -99,6 +99,9 @@ class DailyLoginClaimTests(unittest.TestCase):
                                     ("epic_key", 1), ("gold", 3000), ("gem", 300),
                                     ("hero_enerzen_exp", 50)),
             "HERO_CONTENT_VERSION": "test", "LEGACY_WALLET_MIGRATION_VERSION": "test",
+            "MAX_HERO_MIGRATION_EXP": 1_000_000,
+            "MAIL_ITEM_CATALOG": {"hero_enerzen_exp": ("HeroExp", "hero_enerzen"),
+                                  "hero_hook_exp": ("HeroExp", "hero_hook")},
             "RESOURCE_STATE_MIGRATION_VERSION": "test",
             "LEGACY_HERO_PROGRESS_MIGRATION_VERSION": "test",
             "request_id_from": lambda payload: payload["requestId"],
@@ -133,6 +136,30 @@ class DailyLoginClaimTests(unittest.TestCase):
         return self.ns["claim_daily_login"](
             "test", {"storageMode": "SERVER_ONLY_V1"},
             {"requestId": request, "expectedSnapshotVersion": version})
+
+    def test_seventh_day_resolves_other_hero_from_catalog_without_unlocking(self):
+        self.rows[("player#test", "daily-login")] = {
+            "pk": "player#test", "sk": "daily-login", "version": 1, "nextDay": 7}
+        self.rows[("player#test", "hero-state")]["heroes"].append(
+            {"heroId": "hero_hook", "exp": 3, "isOwned": False, "level": 1})
+        rewards = list(self.ns["DAILY_LOGIN_REWARDS"])
+        rewards[6] = ("hero_hook_exp", 50)
+        self.ns["DAILY_LOGIN_REWARDS"] = rewards
+        result = self.claim("other-hero")
+        target = next(h for h in result["snapshot"]["heroes"]["heroes"] if h["heroId"] == "hero_hook")
+        self.assertEqual(target, {"heroId": "hero_hook", "exp": 53, "isOwned": False, "level": 1})
+        self.assertTrue(self.claim("other-hero")["replayed"])
+
+    def test_hero_overflow_keeps_seventh_day_claimable_without_partial_write(self):
+        self.rows[("player#test", "daily-login")] = {
+            "pk": "player#test", "sk": "daily-login", "version": 1, "nextDay": 7}
+        self.rows[("player#test", "hero-state")]["heroes"][0]["exp"] = 999999
+        with self.assertRaises(ClaimError) as error:
+            self.claim("overflow")
+        self.assertEqual(error.exception.code, "REWARD_OVERFLOW")
+        self.assertEqual(self.rows[("player#test", "daily-login")]["nextDay"], 7)
+        self.assertEqual(self.rows[("player#test", "hero-state")]["heroes"][0]["exp"], 999999)
+        self.assertNotIn(("player#test", "operation#overflow"), self.rows)
 
     def test_korean_midnight_and_missed_days_keep_next_reward(self):
         first = self.claim("first")

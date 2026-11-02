@@ -176,6 +176,8 @@ public sealed class PlayerProgressionClient : MonoBehaviour
     public async Task<RemoteBattleRun> StartAsync(StageSpawnProfile profile, BossRunSession boss = null)
     {
         await EnsureInitializedAsync();
+        if (RemoteEconomyCoordinator.Existing != null)
+            await RemoteEconomyCoordinator.Existing.FlushPendingDevProgressionAsync();
         if (profile == null) throw new ArgumentNullException(nameof(profile));
         if (recoveringReceipts || PlayerProgressionPresentation.IsPlaying)
             throw new InvalidOperationException("Finish progression synchronization before starting a battle.");
@@ -197,6 +199,28 @@ public sealed class PlayerProgressionClient : MonoBehaviour
             return activeRun;
         }
         finally { commands.Release(); }
+    }
+
+    public async Task AddExp10ForTestAsync()
+    {
+        // Keep the production API and release builds closed to this DEV tool.
+        if ((!Application.isEditor && !Debug.isDebugBuild)
+            || !CurrentScope().StartsWith("dev:", StringComparison.Ordinal))
+            throw new InvalidOperationException("The online EXP test button is available only in DEV development sessions.");
+        await EnsureInitializedAsync();
+        if (activeRun != null)
+            throw new InvalidOperationException("Return to the lobby before adding test EXP.");
+#if UNITY_INCLUDE_TESTS
+        if (testIdentity == null)
+#endif
+            // Preserve unsaved wallet, loadout and inventory before projecting
+            // the authoritative progression response into all runtime managers.
+            await RemoteEconomyCoordinator.GetOrCreate().SaveAllAtTriggerAsync(
+                RemotePlayerSnapshotSaveTrigger.ExplicitlyConfigured);
+        await ExecuteAsync(new RemoteBattleRunRequest
+        {
+            action = "dev-add-exp10", requestId = Guid.NewGuid().ToString("N")
+        });
     }
 
     public async Task BeginAsync()

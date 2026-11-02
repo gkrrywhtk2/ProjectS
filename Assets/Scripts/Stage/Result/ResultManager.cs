@@ -20,7 +20,6 @@ public class ResultManager : MonoBehaviour
     [SerializeField] private Sprite victoryRibbonSprite;
     [SerializeField] private Sprite defeatRibbonSprite;
     [SerializeField] private TMP_Text resultTitleText;
-    [SerializeField] private Sprite bossScorePanelSprite;
     [SerializeField] private StageClearEffects stageClearEffects;
     [SerializeField] private StageDefeatEffects stageDefeatEffects;
 
@@ -47,7 +46,8 @@ public class ResultManager : MonoBehaviour
     readonly LocalizedString localizedResultTitle = new("Stage", "result.defeat");
     ResultFinishReason pendingFinishReason = ResultFinishReason.Defeat;
     Coroutine rewardRevealRoutine;
-    RectTransform bossScoreResultRoot;
+    SeasonBossResultScoreView bossScoreView;
+    StageSpawnProfile pendingStageProfile;
     bool pendingRewardsGranted;
     bool hasPreparedPendingResult;
     bool hasPresentedResult;
@@ -145,6 +145,7 @@ public class ResultManager : MonoBehaviour
     {
         CacheReferences();
 
+        pendingStageProfile = stageProfile;
         pendingRewards.Clear();
         AddRewardStacks(GetStageRewards(
             ResultFinishReason.Clear,
@@ -167,6 +168,7 @@ public class ResultManager : MonoBehaviour
     {
         CacheReferences();
 
+        pendingStageProfile = stageProfile;
         pendingRewards.Clear();
         pendingRewardsGranted = true;
         hasPreparedPendingResult = true;
@@ -197,6 +199,7 @@ public class ResultManager : MonoBehaviour
 
         CacheReferences();
         StageSpawnProfile activeProfile = stageProfile != null ? stageProfile : FindCurrentStageProfile();
+        pendingStageProfile = activeProfile;
         if (PlayerProgressionClient.UsesServerProgression && activeProfile != null)
         {
             pendingFinishReason = finishReason;
@@ -416,6 +419,8 @@ public class ResultManager : MonoBehaviour
 
     void AddConfirmedRewards(PlayerProgressionReceipt receipt, StageSpawnProfile profile)
     {
+        if (profile != null && profile.LocalOnlyResult)
+            return;
         MailRewardCatalog catalog = Resources.Load<MailRewardCatalog>("MailRewardCatalog");
         foreach (RemoteGrantedBattleReward granted in receipt.grantedRewards ?? Array.Empty<RemoteGrantedBattleReward>())
         {
@@ -534,7 +539,8 @@ public class ResultManager : MonoBehaviour
     public void ShowRewardFrames()
     {
         StopRewardRevealRoutine();
-        rewardRevealRoutine = StartCoroutine(ShowRewardFramesRoutine());
+        if (rewardFrames.Count > 0)
+            rewardRevealRoutine = StartCoroutine(ShowRewardFramesRoutine());
     }
 
     public void GrantPendingRewards()
@@ -574,6 +580,8 @@ public class ResultManager : MonoBehaviour
         float currentHealth,
         float maxHealth)
     {
+        if (stageProfile != null && stageProfile.LocalOnlyResult)
+            return Array.Empty<RewardItemStack>();
         StageResultReward resultReward = stageProfile != null ? stageProfile.ResultReward : null;
         if (resultReward == null)
         {
@@ -643,11 +651,9 @@ public class ResultManager : MonoBehaviour
 
     void ResetResultState()
     {
-        if (bossScoreResultRoot != null)
-        {
-            Destroy(bossScoreResultRoot.gameObject);
-            bossScoreResultRoot = null;
-        }
+        if (bossScoreView != null)
+            bossScoreView.gameObject.SetActive(false);
+        pendingStageProfile = null;
         stageClearEffects?.Stop();
         stageDefeatEffects?.Stop();
         StopRewardRevealRoutine();
@@ -667,6 +673,15 @@ public class ResultManager : MonoBehaviour
         StopRewardRevealRoutine();
         ClearRewardFrameChildren();
         rewardFrames.Clear();
+        bool scoreOnly = pendingStageProfile != null && pendingStageProfile.LocalOnlyResult;
+        if (itemFrameRoot != null)
+            itemFrameRoot.gameObject.SetActive(!scoreOnly);
+        if (scoreOnly)
+        {
+            pendingRewards.Clear();
+            if (rewardTextOjbect != null) rewardTextOjbect.SetActive(false);
+            return;
+        }
 
         if (pendingRewards.Count <= 0 || itemFramePrefab == null)
         {
@@ -693,8 +708,10 @@ public class ResultManager : MonoBehaviour
 
     private void ShowBossScoreIfNeeded()
     {
-        StageSpawnProfile profile = FindCurrentStageProfile();
-        if (profile == null || !profile.LocalOnlyResult || resultTitleText == null)
+        if (bossScoreView != null)
+            bossScoreView.gameObject.SetActive(false);
+        StageSpawnProfile profile = pendingStageProfile != null ? pendingStageProfile : FindCurrentStageProfile();
+        if (profile == null || !profile.LocalOnlyResult)
             return;
 
         RectTransform rewardArea = GetItemFrameRoot() as RectTransform;
@@ -705,59 +722,23 @@ public class ResultManager : MonoBehaviour
 
         if (rewardTextOjbect != null)
             rewardTextOjbect.SetActive(false);
-        if (bossScoreResultRoot != null)
-            Destroy(bossScoreResultRoot.gameObject);
-
-        GameObject comparison = new("BossScoreComparison", typeof(RectTransform));
-        bossScoreResultRoot = comparison.GetComponent<RectTransform>();
-        bossScoreResultRoot.SetParent(rewardArea.parent, false);
-        bossScoreResultRoot.anchorMin = bossScoreResultRoot.anchorMax = new Vector2(0.5f, 0.5f);
-        bossScoreResultRoot.pivot = new Vector2(0.5f, 0.5f);
-        bossScoreResultRoot.anchoredPosition = rewardArea.anchoredPosition;
-        bossScoreResultRoot.sizeDelta = new Vector2(860f, 190f);
-
-        CreateBossResultValue("ThisRunScore", -215f,
-            $"<size=30>THIS RUN</size>\n{session.CurrentScore:N0}"
-            + (session.IsNewBest ? "\n<size=25><color=#FFD84A>NEW BEST!</color></size>" : ""));
-        CreateBossResultValue("BestScore", 215f,
-            $"<size=30>BEST</size>\n{session.BestScore:N0}");
-    }
-
-    private void CreateBossResultValue(string objectName, float x, string value)
-    {
-        GameObject panel = new(objectName + "Panel", typeof(RectTransform), typeof(Image));
-        RectTransform panelRect = panel.GetComponent<RectTransform>();
-        panelRect.SetParent(bossScoreResultRoot, false);
-        panelRect.anchorMin = panelRect.anchorMax = new Vector2(0.5f, 0.5f);
-        panelRect.pivot = new Vector2(0.5f, 0.5f);
-        panelRect.anchoredPosition = new Vector2(x, 0f);
-        panelRect.sizeDelta = new Vector2(410f, 180f);
-
-        Image panelImage = panel.GetComponent<Image>();
-        panelImage.sprite = bossScorePanelSprite;
-        panelImage.type = bossScorePanelSprite != null ? Image.Type.Sliced : Image.Type.Simple;
-        panelImage.color = new Color(0.12f, 0.18f, 0.43f, 0.95f);
-        panelImage.raycastTarget = false;
-
-        TMP_Text label = Instantiate(resultTitleText, panelRect, false);
-        label.gameObject.name = objectName;
-        label.text = value;
-        label.enableAutoSizing = true;
-        label.fontSizeMin = 25f;
-        label.fontSizeMax = 55f;
-        UiTextStyle.SetRole(label, UiTextRole.Label, 55f);
-        label.alignment = TextAlignmentOptions.Center;
-        label.raycastTarget = false;
-
-        RectTransform rect = label.rectTransform;
-        rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
-        rect.pivot = new Vector2(0.5f, 0.5f);
-        rect.anchoredPosition = Vector2.zero;
-        rect.sizeDelta = new Vector2(390f, 170f);
+        if (bossScoreView == null)
+        {
+            var prefab = Resources.Load<SeasonBossResultScoreView>(SeasonBossResultScoreView.ResourcePath);
+            if (prefab == null)
+            {
+                Debug.LogError("[ResultManager] Season boss result score prefab is missing.", this);
+                return;
+            }
+            bossScoreView = Instantiate(prefab, rewardArea.parent, false);
+        }
+        bossScoreView.PositionAt(rewardArea);
+        bossScoreView.Bind(session.CurrentScore, Math.Max(session.CurrentScore, session.BestScore), session.IsNewBest);
+        bossScoreView.gameObject.SetActive(true);
     }
     public void ShowRewardText()
     {
-        StageSpawnProfile profile = FindCurrentStageProfile();
+        StageSpawnProfile profile = pendingStageProfile != null ? pendingStageProfile : FindCurrentStageProfile();
         if (rewardTextOjbect != null && (profile == null || !profile.LocalOnlyResult))
             rewardTextOjbect.SetActive(true);
     }

@@ -466,6 +466,99 @@ public sealed class SeasonBossHudTests
         return (panel, score, icon);
     }
 
+    [Test]
+    public void ScoreIncreasePopsOnlyTheNumberAndRestoresItsAuthoredScale()
+    {
+        var panel = BindDedicatedScorePanel();
+        Vector3 baseline = new(0.8f, 0.9f, 1f);
+        panel.score.transform.localScale = baseline;
+        SetAutoProperty(session, "Phase", BossRunPhase.Running);
+        hud.ApplyStage(null, seasonProfile);
+        Assert.That(Get<float>(hud, "bossScorePopElapsed"), Is.LessThan(0f), "Initial binding is quiet.");
+        SetAutoProperty(session, "CurrentScore", 14989L);
+        Invoke(hud, "RefreshBossScoreIfNeeded");
+        Invoke(hud, "AdvanceBossScorePop", 0.044f);
+        Assert.That(panel.score.text, Is.EqualTo("14,989"));
+        Assert.That(Vector3.Distance(panel.score.transform.localScale, baseline * 1.2f), Is.LessThan(0.001f));
+        Assert.That(panel.root.transform.localScale, Is.EqualTo(Vector3.one));
+        Invoke(hud, "AdvanceBossScorePop", 0.18f);
+        Assert.That(panel.score.transform.localScale, Is.EqualTo(baseline));
+    }
+
+    [Test]
+    public void RapidHitsUpdateTheNumberWithoutRestartingOrStackingThePulse()
+    {
+        var panel = BindDedicatedScorePanel();
+        SetAutoProperty(session, "Phase", BossRunPhase.Running);
+        hud.ApplyStage(null, seasonProfile);
+        for (int hit = 1; hit <= 11; hit++)
+        {
+            SetAutoProperty(session, "CurrentScore", (long)hit);
+            Invoke(hud, "RefreshBossScoreIfNeeded");
+            Invoke(hud, "AdvanceBossScorePop", 0.021f);
+            Assert.That(panel.score.transform.localScale.x, Is.InRange(1f, 1.2001f));
+        }
+        Assert.That(panel.score.text, Is.EqualTo("11"));
+        Assert.That(panel.score.transform.localScale, Is.EqualTo(Vector3.one), "A rapid stream must still complete each pulse.");
+        SetAutoProperty(session, "CurrentScore", 12L);
+        Invoke(hud, "RefreshBossScoreIfNeeded");
+        Time.timeScale = 0f;
+        Invoke(hud, "AdvanceBossScorePop", 0.044f);
+        Assert.That(panel.score.transform.localScale.x, Is.GreaterThan(1f));
+        Invoke(hud, "AdvanceBossScorePop", 0.3f);
+        Assert.That(panel.score.transform.localScale, Is.EqualTo(Vector3.one), "Level-up pauses can finish the UI pulse.");
+    }
+
+    [Test]
+    public void RebindDisableAndLeavingBossRestoreTheScoreScale()
+    {
+        var panel = BindDedicatedScorePanel();
+        panel.score.transform.localScale = Vector3.one * 0.75f;
+        foreach (string exit in new[] { "disable", "rebind", "finish", "idle" })
+        {
+            SetAutoProperty(session, "Phase", BossRunPhase.Running);
+            SetAutoProperty(session, "CurrentScore", 0L);
+            hud.ApplyStage(null, seasonProfile);
+            SetAutoProperty(session, "CurrentScore", 100L);
+            Invoke(hud, "RefreshBossScoreIfNeeded");
+            Invoke(hud, "AdvanceBossScorePop", 0.044f);
+            Assert.That(panel.score.transform.localScale.x, Is.GreaterThan(0.75f));
+            if (exit == "disable") Invoke(hud, "OnDisable");
+            else if (exit == "rebind") hud.ApplyStage(null, seasonProfile);
+            else
+            {
+                SetAutoProperty(session, "Phase", exit == "finish" ? BossRunPhase.Finished : BossRunPhase.Idle);
+                Invoke(hud, "RefreshBossScoreIfNeeded");
+            }
+            Assert.That(panel.score.transform.localScale, Is.EqualTo(Vector3.one * 0.75f), exit);
+        }
+    }
+
+    [Test]
+    public void LocaleRefreshUnchangedAndResetScoresDoNotPop()
+    {
+        var panel = BindDedicatedScorePanel();
+        SetAutoProperty(session, "Phase", BossRunPhase.Running);
+        SetAutoProperty(session, "CurrentScore", 100L);
+        hud.ApplyStage(null, seasonProfile);
+        foreach (string locale in new[] { "en", "ja", "ko", "en" })
+        {
+            SelectLocale(locale);
+            Invoke(hud, "HandleLocaleChanged", LocalizationSettings.SelectedLocale);
+            Invoke(hud, "RefreshBossScoreIfNeeded");
+            Assert.That(Get<float>(hud, "bossScorePopElapsed"), Is.LessThan(0f));
+            Assert.That(panel.score.text, Is.EqualTo("100"));
+        }
+        SetAutoProperty(session, "CurrentScore", 101L);
+        Invoke(hud, "RefreshBossScoreIfNeeded");
+        Invoke(hud, "AdvanceBossScorePop", 0.044f);
+        Invoke(hud, "HandleLocaleChanged", LocalizationSettings.SelectedLocale);
+        Assert.That(panel.score.transform.localScale, Is.EqualTo(Vector3.one));
+        SetAutoProperty(session, "CurrentScore", 0L);
+        Invoke(hud, "RefreshBossScoreIfNeeded");
+        Assert.That(Get<float>(hud, "bossScorePopElapsed"), Is.LessThan(0f));
+    }
+
     TMP_Text ScoreRow => root.transform.Find("SeasonBossScoreRow").GetComponent<TMP_Text>();
 
     TMP_Text Label(string name)

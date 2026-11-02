@@ -168,11 +168,23 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 63000000000201
-    m_Localized: "VICTORY"
+    m_Localized: VICTORY
     m_Metadata:
       m_Items: []
   - m_Id: 63000000000202
-    m_Localized: "DEFEAT"
+    m_Localized: DEFEAT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 37661513572409344
+    m_Localized: THIS RUN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 37661513584992256
+    m_Localized: BEST SCORE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 37661513584992257
+    m_Localized: NEW BEST!
     m_Metadata:
       m_Items: []
   references:

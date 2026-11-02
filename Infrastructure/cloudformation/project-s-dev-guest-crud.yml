@@ -222,7 +222,7 @@ Resources:
       Architectures:
         - arm64
       MemorySize: 256
-      Timeout: 10
+      Timeout: 28
       Role: !GetAtt GuestCrudFunctionRole.Arn
       Environment:
         Variables:
@@ -241,6 +241,7 @@ Resources:
       Code:
         ZipFile: |
           import base64
+          import hashlib
           import json
           import os
           import re
@@ -355,10 +356,16 @@ Resources:
           # Generated from Docs/BackendContent/content.v1.json. This dev
           # snapshot is deliberately server-side: clients submit only IDs,
           # never a price, level cap, duration, or reward value.
-          CONTENT_VERSION = "sha256:a2d567f1852c63242204db06fe309696d91b2b047754c40ad12e25774b9186ac"
+          CONTENT_VERSION = "sha256:e7ee3dfd22bf35f0b3730e86b7fb293b3a2096c8e859f386518765076451b002"
           HERO_CONTENT_VERSION = "sha256:87beb5e4688d413b0eda80449bafdde2e073b72d2528f041a923e0bf004534e9"
           SKILL_CONTENT_VERSION = "sha256:67d9a7ab87c9dad41d56104f63b96b7b0c1f3c275a6dd333b3bb460754481cd1"
-          STAGE_CONTENT_VERSION = "sha256:5648ce51f13d08627f14a3725bd335f4b4f0ea9e44008fed48eacdc85374eb07"
+          STAGE_CONTENT_VERSION = "sha256:51c933bf9c7550903d00699180748c1ae4f94d9fccfb415e7b96f1ba653b7bec"
+          # Adding hero reward metadata did not change stage progress/claim semantics.
+          # Accept persisted records from the previous export without resetting progress.
+          LEGACY_STAGE_CONTENT_VERSIONS = {
+              "sha256:5648ce51f13d08627f14a3725bd335f4b4f0ea9e44008fed48eacdc85374eb07",
+              "sha256:6ff10b7d2b7b7cecd3973bbbf7a07cafa85aaaa1b5e5ed4445f3616a9b46dc94"
+          }
           # Generated from Docs/BackendContent/content.v1.json. A Box command
           # receives only an ID and optimistic versions; level cost and skin
           # unlock conditions remain server-owned.
@@ -395,20 +402,58 @@ Resources:
           # Compact generated projections from Docs/BackendContent/content.v1.json:
           # Skill: skillId -> [maxLevel, ownedOnFirstLaunch, requiredPlayerLevel, released]
           SKILL_CATALOG = json.loads(r'''{"0":[10,true,1,true],"1":[10,true,1,true],"2":[10,false,2147483647,false],"3":[10,true,1,true],"4":[10,true,1,true],"5":[10,true,1,true],"6":[10,true,1,true],"7":[10,false,5,true],"8":[10,false,7,true],"9":[10,false,3,true],"10":[10,false,10,true]}''')
-          # Reward item: itemId -> [itemType, skillId]
-          REWARD_ITEM_CATALOG = json.loads(r'''{"dungeon_key":["DungeonKey",-1],"energe":["Energe",-1],"gem":["Gem",-1],"gold":["Gold",-1],"rune_100101":["Rune",-1],"rune_100102":["Rune",-1],"rune_100103":["Rune",-1],"rune_100104":["Rune",-1],"rune_100105":["Rune",-1],"rune_100106":["Rune",-1],"rune_101101":["Rune",-1],"rune_102101":["Rune",-1],"rune_103101":["Rune",-1],"skill_0_piece":["SkillPiece",0],"skill_10_piece":["SkillPiece",10],"skill_1_piece":["SkillPiece",1],"skill_3_piece":["SkillPiece",3],"skill_4_piece":["SkillPiece",4],"skill_5_piece":["SkillPiece",5],"skill_6_piece":["SkillPiece",6],"skill_7_piece":["SkillPiece",7],"skill_8_piece":["SkillPiece",8],"skill_9_piece":["SkillPiece",9]}''')
+          # Reward item: itemId -> [itemType, target (skillId or heroId)]
+          REWARD_ITEM_CATALOG = json.loads(r'''{"dungeon_key":["DungeonKey",-1],"energe":["Energe",-1],"epic_key":["EpicKey",-1],"gem":["Gem",-1],"gold":["Gold",-1],"hero_cozic_exp":["HeroExp","hero_cozic"],"hero_dunk_exp":["HeroExp","hero_dunk"],"hero_enerzen_exp":["HeroExp","hero_enerzen"],"hero_firero_exp":["HeroExp","hero_firero"],"hero_hook_exp":["HeroExp","hero_hook"],"hero_opti_exp":["HeroExp","hero_opti"],"hero_shuri_exp":["HeroExp","hero_shuri"],"hero_soni_exp":["HeroExp","hero_soni"],"normal_key":["NormalKey",-1],"player_exp":["PlayerExp",-1],"rune_100101":["Rune",-1],"rune_100102":["Rune",-1],"rune_100103":["Rune",-1],"rune_100104":["Rune",-1],"rune_100105":["Rune",-1],"rune_100106":["Rune",-1],"rune_101101":["Rune",-1],"rune_101102":["Rune",-1],"rune_101103":["Rune",-1],"rune_101104":["Rune",-1],"rune_101105":["Rune",-1],"rune_101106":["Rune",-1],"rune_102101":["Rune",-1],"rune_102102":["Rune",-1],"rune_102103":["Rune",-1],"rune_102104":["Rune",-1],"rune_102105":["Rune",-1],"rune_102106":["Rune",-1],"rune_103101":["Rune",-1],"rune_103102":["Rune",-1],"rune_103103":["Rune",-1],"rune_103104":["Rune",-1],"rune_103105":["Rune",-1],"rune_103106":["Rune",-1],"skill_0_piece":["SkillPiece",0],"skill_10_piece":["SkillPiece",10],"skill_1_piece":["SkillPiece",1],"skill_3_piece":["SkillPiece",3],"skill_4_piece":["SkillPiece",4],"skill_5_piece":["SkillPiece",5],"skill_6_piece":["SkillPiece",6],"skill_7_piece":["SkillPiece",7],"skill_8_piece":["SkillPiece",8],"skill_9_piece":["SkillPiece",9]}''')
           MAIL_ITEM_CATALOG = {
-              "gold": ("Gold", None), "gem": ("Gem", None),
-              "energe": ("Energe", None),
-              "normal_key": ("NormalKey", None),
-              "epic_key": ("EpicKey", None),
               "dungeon_key": ("DungeonKey", None),
+              "energe": ("Energe", None),
+              "epic_key": ("EpicKey", None),
+              "gem": ("Gem", None),
+              "gold": ("Gold", None),
+              "hero_cozic_exp": ("HeroExp", "hero_cozic"),
+              "hero_dunk_exp": ("HeroExp", "hero_dunk"),
               "hero_enerzen_exp": ("HeroExp", "hero_enerzen"),
-              **{f"skill_{skill_id}_piece": ("SkillPiece", skill_id)
-                 for skill_id in (0, 1, 3, 4, 5, 6, 7, 8, 9, 10)},
-              **{f"rune_{rune_id}": ("Rune", rune_id)
-                 for rune_id in ("100101", "100102", "100103", "100104",
-                                 "100105", "100106", "101101", "102101", "103101")},
+              "hero_firero_exp": ("HeroExp", "hero_firero"),
+              "hero_hook_exp": ("HeroExp", "hero_hook"),
+              "hero_opti_exp": ("HeroExp", "hero_opti"),
+              "hero_shuri_exp": ("HeroExp", "hero_shuri"),
+              "hero_soni_exp": ("HeroExp", "hero_soni"),
+              "normal_key": ("NormalKey", None),
+              "player_exp": ("PlayerExp", None),
+              "rune_100101": ("Rune", "100101"),
+              "rune_100102": ("Rune", "100102"),
+              "rune_100103": ("Rune", "100103"),
+              "rune_100104": ("Rune", "100104"),
+              "rune_100105": ("Rune", "100105"),
+              "rune_100106": ("Rune", "100106"),
+              "rune_101101": ("Rune", "101101"),
+              "rune_101102": ("Rune", "101102"),
+              "rune_101103": ("Rune", "101103"),
+              "rune_101104": ("Rune", "101104"),
+              "rune_101105": ("Rune", "101105"),
+              "rune_101106": ("Rune", "101106"),
+              "rune_102101": ("Rune", "102101"),
+              "rune_102102": ("Rune", "102102"),
+              "rune_102103": ("Rune", "102103"),
+              "rune_102104": ("Rune", "102104"),
+              "rune_102105": ("Rune", "102105"),
+              "rune_102106": ("Rune", "102106"),
+              "rune_103101": ("Rune", "103101"),
+              "rune_103102": ("Rune", "103102"),
+              "rune_103103": ("Rune", "103103"),
+              "rune_103104": ("Rune", "103104"),
+              "rune_103105": ("Rune", "103105"),
+              "rune_103106": ("Rune", "103106"),
+              "skill_0_piece": ("SkillPiece", 0),
+              "skill_10_piece": ("SkillPiece", 10),
+              "skill_1_piece": ("SkillPiece", 1),
+              "skill_3_piece": ("SkillPiece", 3),
+              "skill_4_piece": ("SkillPiece", 4),
+              "skill_5_piece": ("SkillPiece", 5),
+              "skill_6_piece": ("SkillPiece", 6),
+              "skill_7_piece": ("SkillPiece", 7),
+              "skill_8_piece": ("SkillPiece", 8),
+              "skill_9_piece": ("SkillPiece", 9),
           }
           # Stage: stageId -> [minimumSeconds, recordProgress, unlocks,
           #                    perfectClearRewards, clearRewards]
@@ -465,7 +510,7 @@ Resources:
               # with a zero value would create needless CloudWatch series for
               # every command/route/status combination.
               route = resource if resource in {
-                  "/account-reset", "/bootstrap", "/player-progression", "/battle-runs", "/profile", "/profile/migrations/legacy-v1", "/economy", "/commands", "/save-all", "/daily-login/claim", "/daily-quest/claim-count", "/mail", "/mail/claim", "/mail/dismiss-claimed", "/boss-ranking", "/boss-runs", "/boss-season", "/players/{playerId}/public-profile"} else "Unknown"
+                  "/account-reset", "/bootstrap", "/player-progression", "/battle-runs", "/profile", "/profile/migrations/legacy-v1", "/economy", "/commands", "/save-all", "/daily-login/claim", "/daily-quest/claim-count", "/mail", "/mail/claim", "/mail/claim-all", "/mail/dismiss-claimed", "/boss-ranking", "/boss-runs", "/boss-season", "/players/{playerId}/public-profile"} else "Unknown"
               request_method = method if method in {"GET", "POST", "PUT"} else "Unknown"
               metric_command = metric_command_name(command_name)
               status_class = str(status_code // 100) + "xx"
@@ -1285,7 +1330,7 @@ Resources:
               if (
                   stages is not None
                   and stages.get("migrationVersion") == LEGACY_STAGE_PROGRESS_MIGRATION_VERSION
-                  and stages.get("contentVersion") == STAGE_CONTENT_VERSION
+                  and is_compatible_stage_content_version(stages.get("contentVersion"))
               ):
                   candidate = next_box_state(
                       candidate,
@@ -2638,6 +2683,11 @@ Resources:
                       {"heroes": updated, "contentVersion": HERO_CONTENT_VERSION},
                       LEGACY_HERO_PROGRESS_MIGRATION_VERSION, now)
                   snapshot["heroes"] = public_hero_state(next_item)
+              elif reward_type == "PlayerExp":
+                  changes = progression_game().prepare_external_exp(player_id, quantity, now)
+                  snapshot["profileState"] = public_state(changes[1][0])
+                  snapshot["skills"] = public_skill_state(changes[2][0])
+                  return changes, rune_rows
               elif reward_type == "Rune":
                   if quantity > 10 or target not in RUNE_CATALOG:
                       raise CommandError("MAIL_ITEM_UNSUPPORTED", 409)
@@ -2676,7 +2726,17 @@ Resources:
               return changes, rune_rows
 
 
-          def claim_mail(player_id, state, payload):
+          def claim_mail(player_id, state, payload, include_snapshot=True):
+              committed_state = state
+              def result(replayed, version=None):
+                  value = {"mailId": mail_id, "requestId": request_id, "replayed": replayed}
+                  if include_snapshot:
+                      value["snapshot"] = economy_snapshot(player_id, committed_state)
+                  else:
+                      value["snapshotVersion"] = (version if version is not None else
+                          int((get_player_snapshot(player_id) or {}).get("snapshotVersion", 0)))
+                  return value
+
               if not isinstance(payload, dict) or set(payload) != {"mailId", "requestId", "expectedSnapshotVersion"}:
                   raise CommandError("MAIL_REQUEST_INVALID", 400)
               mail_id = payload["mailId"]
@@ -2687,8 +2747,7 @@ Resources:
               previous_receipt = TABLE.get_item(
                   Key=receipt_key, ConsistentRead=True).get("Item")
               if previous_receipt is not None:
-                  return {"mailId": mail_id, "requestId": request_id,
-                          "replayed": True, "snapshot": economy_snapshot(player_id, state)}
+                  return result(True)
               mail = find_mail(player_id, state, mail_id)
               now = int(time.time())
               if int(mail.get("expiresAt", 0)) <= now:
@@ -2741,7 +2800,8 @@ Resources:
                            "ConditionExpression": "attribute_not_exists(pk)"}},
                   snapshot_put,
               ]
-              if mail["scope"] == "ALL":
+              state_changed = any(item["sk"] == "state" for item, _ in changes)
+              if mail["scope"] == "ALL" and not state_changed:
                   transaction.append({"ConditionCheck": {
                       "TableName": TABLE.name,
                       "Key": serialize_map(state_key(player_id)),
@@ -2749,8 +2809,14 @@ Resources:
                       "ExpressionAttributeValues": serialize_map({
                           ":sentAt": int(mail["sentAt"])}),
                   }})
-              transaction.extend(snapshot_conditional_put(next_item, original)
-                                 for next_item, original in changes)
+              for next_item, original in changes:
+                  write = snapshot_conditional_put(next_item, original)
+                  if mail["scope"] == "ALL" and next_item["sk"] == "state":
+                      # DynamoDB cannot both ConditionCheck and Put the same row.
+                      # Keep the original-account eligibility guard on the state write.
+                      write["Put"]["ConditionExpression"] += " AND createdAt <= :sentAt"
+                      write["Put"]["ExpressionAttributeValues"].update(serialize_map({":sentAt": int(mail["sentAt"])}))
+                  transaction.append(write)
               transaction.extend({"Put": {
                   "TableName": TABLE.name, "Item": serialize_map(row),
                   "ConditionExpression": "attribute_not_exists(pk)"}}
@@ -2761,8 +2827,7 @@ Resources:
                   if error.response["Error"]["Code"] != "TransactionCanceledException":
                       raise
                   if TABLE.get_item(Key=receipt_key, ConsistentRead=True).get("Item") is not None:
-                      return {"mailId": mail_id, "requestId": request_id,
-                              "replayed": True, "snapshot": economy_snapshot(player_id, state)}
+                      return result(True)
                   latest_mail = TABLE.get_item(
                       Key={"pk": mail["pk"], "sk": mail["sk"]},
                       ConsistentRead=True).get("Item")
@@ -2773,8 +2838,84 @@ Resources:
                       raise CommandError("STATE_REVISION_CONFLICT", 409,
                                          {"snapshotVersion": int((latest or {}).get("snapshotVersion", 0))})
                   raise CommandError("RETRY_LATER", 503)
-              return {"mailId": mail_id, "requestId": request_id,
-                      "replayed": False, "snapshot": economy_snapshot(player_id, state)}
+              committed_state = next((item for item, _ in changes if item["sk"] == "state"), state)
+              return result(False, next_version)
+
+
+          def claim_all_mail(player_id, state, payload):
+              # One client request saves its runtime once, then uses the same
+              # atomic receipt/grant transaction as individual mail. A timeout
+              # can resume safely; no committed reward is uploaded over again.
+              if EXPECTED_CLIENT_ENVIRONMENT != "dev":
+                  raise CommandError("CLIENT_SNAPSHOT_WRITE_DISABLED", 403)
+              if (not isinstance(payload, dict)
+                      or set(payload) - {"requestId", "trigger", "expectedSnapshotVersion", "snapshot", "mailIds", "devProgression"}
+                      or not {"requestId", "trigger", "expectedSnapshotVersion", "snapshot", "mailIds"}.issubset(payload)
+                      or payload.get("trigger") != "ExplicitlyConfigured"):
+                  raise CommandError("MAIL_REQUEST_INVALID", 400)
+              mail_ids = payload["mailIds"]
+              if (not isinstance(mail_ids, list) or not 1 <= len(mail_ids) <= 100
+                      or any(not isinstance(value, str) or not MAIL_ID_PATTERN.fullmatch(value) for value in mail_ids)
+                      or len(set(mail_ids)) != len(mail_ids)):
+                  raise CommandError("MAIL_REQUEST_INVALID", 400)
+              request_id = request_id_from(payload)
+              request_hash = hashlib.sha256(json.dumps(
+                  payload, sort_keys=True, separators=(",", ":"), default=int).encode("utf-8")).hexdigest()
+              batch_key = {"pk": "player#" + player_id, "sk": "mail-batch#" + request_id}
+              batch = TABLE.get_item(Key=batch_key, ConsistentRead=True).get("Item")
+              if batch is None:
+                  batch = {**batch_key, "requestHash": request_hash,
+                           "expiresAt": int(time.time()) + MAIL_RECEIPT_RETENTION_SECONDS}
+                  try:
+                      TABLE.put_item(Item=batch, ConditionExpression="attribute_not_exists(pk)")
+                  except ClientError as error:
+                      if error.response["Error"]["Code"] != "ConditionalCheckFailedException":
+                          raise
+                      batch = TABLE.get_item(Key=batch_key, ConsistentRead=True).get("Item")
+              if batch is None or batch.get("requestHash") != request_hash:
+                  raise CommandError("REQUEST_ID_REUSED", 409)
+              replayed = "completedSnapshotVersion" in batch
+              if not replayed:
+                  saved = save_all_snapshot(player_id, state, payload)
+                  version = saved["snapshotVersion"]
+                  claimed, skipped = [], []
+                  for mail_id in mail_ids:
+                      try:
+                          receipt = claim_mail(player_id, state, {
+                              "mailId": mail_id, "requestId": request_id,
+                              "expectedSnapshotVersion": version}, include_snapshot=False)
+                          version = receipt["snapshotVersion"]
+                          claimed.append(mail_id)
+                      except CommandError as error:
+                          if error.code in {"MAIL_REWARD_FULL", "INVENTORY_FULL", "REWARD_OVERFLOW",
+                                  "MAIL_EXPIRED", "MAIL_CANCELLED", "MAIL_NOT_FOUND",
+                                  "MAIL_ITEM_UNSUPPORTED", "MAIL_REWARD_INVALID", "RUNE_STATE_REQUIRED",
+                                  "SNAPSHOT_TOO_LARGE"}:
+                              skipped.append({"mailId": mail_id, "error": error.code})
+                          elif error.code == "STATE_REVISION_CONFLICT":
+                              # A save has already committed. Keep the durable
+                              # client envelope for replay, rather than treating
+                              # this as a rejected initial snapshot upload.
+                              raise CommandError("RETRY_LATER", 503)
+                          else:
+                              raise
+                  completed = {**batch, "completedSnapshotVersion": version,
+                               "claimedMailIds": claimed, "skippedMails": skipped}
+                  try:
+                      TABLE.put_item(Item=completed,
+                          ConditionExpression="attribute_not_exists(completedSnapshotVersion)")
+                      batch = completed
+                  except ClientError as error:
+                      if error.response["Error"]["Code"] != "ConditionalCheckFailedException":
+                          raise
+                      batch = TABLE.get_item(Key=batch_key, ConsistentRead=True)["Item"]
+              snapshot = economy_snapshot(player_id, get_state(player_id) or state)
+              return {"requestId": request_id, "replayed": replayed,
+                      "snapshotVersion": snapshot["snapshotVersion"], "snapshot": snapshot,
+                      "committedSnapshotVersion": int(batch["completedSnapshotVersion"]),
+                      "devProgression": bool(payload.get("devProgression", False)),
+                      "claimedMailIds": batch["claimedMailIds"], "skippedMails": batch["skippedMails"],
+                      "serverNow": int(time.time())}
 
 
           def claim_daily_login(player_id, state, payload):
@@ -2827,14 +2968,16 @@ Resources:
                       resource_state_key(player_id), resources,
                       {field: checked_reward_add(resources.get(field, 0), amount)},
                       RESOURCE_STATE_MIGRATION_VERSION, now)
-              elif item_id == "hero_enerzen_exp":
+              elif (MAIL_ITEM_CATALOG.get(item_id) or (None,))[0] == "HeroExp":
                   original_item = heroes
                   progress = []
                   found = False
                   for hero in heroes.get("heroes", []):
                       entry = dict(hero)
-                      if entry.get("heroId") == "hero_enerzen":
+                      if entry.get("heroId") == MAIL_ITEM_CATALOG[item_id][1]:
                           entry["exp"] = checked_reward_add(entry.get("exp", 0), amount)
+                          if entry["exp"] > MAX_HERO_MIGRATION_EXP:
+                              raise CommandError("REWARD_OVERFLOW", 409)
                           found = True
                       progress.append(entry)
                   if not found:
@@ -2974,10 +3117,23 @@ Resources:
                   raise CommandError("CLIENT_SNAPSHOT_WRITE_DISABLED", 403)
 
               request_id = request_id_from(payload)
+              dev_progression = payload.get("devProgression", False)
+              if not isinstance(dev_progression, bool):
+                  raise CommandError("SNAPSHOT_INVALID", 422)
+              dev_hash = ""
+              if dev_progression:
+                  raw_snapshot = payload.get("snapshot")
+                  if not isinstance(raw_snapshot, dict) or not isinstance(raw_snapshot.get("profileState"), dict):
+                      raise CommandError("SNAPSHOT_INVALID", 422)
+                  dev_hash = hashlib.sha256(json.dumps(raw_snapshot["profileState"].get("profile"),
+                      sort_keys=True, separators=(",", ":"), default=int).encode()).hexdigest()
               command = "SaveAllPlayerSnapshot"
               existing_operation = get_operation(player_id, request_id)
               if existing_operation is not None:
                   if existing_operation.get("command") != command:
+                      raise CommandError("REQUEST_ID_REUSED", 409)
+                  if (bool(existing_operation.get("devProgression", False)) != dev_progression
+                          or existing_operation.get("devProfileHash", "") != dev_hash):
                       raise CommandError("REQUEST_ID_REUSED", 409)
                   saved_snapshot = get_player_snapshot(player_id)
                   if saved_snapshot is None:
@@ -2986,6 +3142,7 @@ Resources:
                   return {
                       "requestId": request_id,
                       "replayed": True,
+                      "devProgression": dev_progression,
                       "snapshotVersion": int(saved_snapshot.get("snapshotVersion", 0)),
                       "snapshot": economy_snapshot(player_id, latest_state),
                   }
@@ -3015,9 +3172,13 @@ Resources:
               if raw_profile.get("progressionVersion") != progression["version"]:
                   raise CommandError("PROGRESSION_REVISION_CONFLICT", 409,
                       {"progressionVersion": progression["version"]})
+              now = int(time.time())
+              dev_changes = progression_game().prepare_dev_snapshot(player_id, raw_profile, now, progression) if dev_progression else None
+              protected_profile = dev_changes[1][0]["profile"] if dev_changes else state["profile"]
+              protected_progression = dev_changes[0][0] if dev_changes else progression
               snapshot = protect_snapshot(
                   normalize_player_snapshot(payload.get("snapshot")),
-                  state["profile"], progression, get_stage_state(player_id))
+                  protected_profile, protected_progression, get_stage_state(player_id))
               current_wallet = get_wallet(player_id)
               current_resources = get_resource_state(player_id)
               current_heroes = get_hero_state(player_id)
@@ -3032,6 +3193,9 @@ Resources:
               })
               next_state = dict(state)
               next_state["profile"] = profile_with_projection(state, profile_projection)
+              if dev_changes:
+                  for field in ("level", "exp", "progressionVersion", "unlockedContentIds"):
+                      next_state["profile"][field] = protected_profile[field]
               next_state["version"] = int(state.get("version", 1)) + 1
               next_state["updatedAt"] = now
 
@@ -3167,6 +3331,7 @@ Resources:
                   **operation_key(player_id, request_id),
                   "command": command,
                   "response": {"snapshotVersion": current_snapshot_version + 1},
+                  "devProgression": dev_progression, "devProfileHash": dev_hash,
                   "createdAt": now,
                   "expiresAt": now + OPERATION_TTL_SECONDS,
               }
@@ -3226,6 +3391,9 @@ Resources:
                       }
                   })
 
+              if dev_changes:
+                  transaction_items.append(snapshot_conditional_put(dev_changes[0][0], dev_changes[0][1]))
+
               try:
                   DYNAMODB.transact_write_items(TransactItems=transaction_items)
               except ClientError as error:
@@ -3247,6 +3415,7 @@ Resources:
               return {
                   "requestId": request_id,
                   "replayed": False,
+                  "devProgression": dev_progression,
                   "snapshotVersion": current_snapshot_version + 1,
                   "snapshot": economy_snapshot(player_id, next_state),
               }
@@ -5236,11 +5405,15 @@ Resources:
               normalized_skill_progress_by_id(skills)
 
 
+          def is_compatible_stage_content_version(content_version):
+              return content_version == STAGE_CONTENT_VERSION or content_version in LEGACY_STAGE_CONTENT_VERSIONS
+
+
           def require_stage_progress_migration(stages):
               if (
                   stages is None
                   or stages.get("migrationVersion") != LEGACY_STAGE_PROGRESS_MIGRATION_VERSION
-                  or stages.get("contentVersion") != STAGE_CONTENT_VERSION
+                  or not is_compatible_stage_content_version(stages.get("contentVersion"))
               ):
                   raise CommandError("STAGE_MIGRATION_REQUIRED", 409)
               normalized_stage_progress_by_id(stages)
@@ -5649,7 +5822,7 @@ Resources:
               return next_resources
 
 
-          def apply_reward_grant(wallet, resources, skills, reward_pairs, now):
+          def apply_reward_grant(wallet, resources, skills, reward_pairs, now, heroes=None):
               # Clone every aggregate first. Unsupported content therefore
               # fails before a transaction can commit a partial reward.
               require_resource_state(resources)
@@ -5663,6 +5836,8 @@ Resources:
               }
               wallet_changed = False
               skill_changed = False
+              heroes_by_id = None
+              hero_changed = False
 
               for reward in reward_pairs:
                   item_id, count = reward
@@ -5670,7 +5845,7 @@ Resources:
                   if reward_metadata is None:
                       raise CommandError("CONTENT_NOT_FOUND", 409)
                   count = integer_value(count, "CONTENT_NOT_FOUND", 1, MAX_RESOURCE_COUNT)
-                  reward_type, skill_id = reward_metadata
+                  reward_type, target = reward_metadata
                   if reward_type == "Gold":
                       next_wallet["gold"] = checked_reward_add(next_wallet.get("gold", 0), count)
                       wallet_changed = True
@@ -5686,7 +5861,7 @@ Resources:
                   elif reward_type == "Energe":
                       resource_deltas["energy"] = checked_reward_add(resource_deltas["energy"], count)
                   elif reward_type == "SkillPiece":
-                      skill_key = str(int(skill_id))
+                      skill_key = str(int(target))
                       progress = skills_by_id.get(skill_key)
                       if progress is None:
                           raise CommandError("SKILL_STATE_CORRUPT", 500)
@@ -5697,6 +5872,22 @@ Resources:
                           checked_reward_add(next_progress.get("exp", 0), count))
                       skills_by_id[skill_key] = next_progress
                       skill_changed = skill_changed or next_progress != progress
+                  elif reward_type == "HeroExp":
+                      if target not in HERO_CATALOG:
+                          raise CommandError("CONTENT_NOT_FOUND", 409)
+                      if heroes_by_id is None:
+                          if heroes is None:
+                              raise CommandError("PLAYER_STATE_INCOMPLETE", 409)
+                          heroes_by_id = normalized_hero_progress_by_id(heroes)
+                      progress = heroes_by_id.get(target)
+                      if progress is None:
+                          raise CommandError("HERO_STATE_CORRUPT", 409)
+                      next_exp = checked_reward_add(progress["exp"], count)
+                      if next_exp > MAX_HERO_MIGRATION_EXP:
+                          raise CommandError("REWARD_OVERFLOW", 409)
+                      # Fragments never change ownership, level, or equipped hero.
+                      heroes_by_id[target] = {**progress, "exp": next_exp}
+                      hero_changed = True
                   elif reward_type == "Rune":
                       # Rune rewards require the forthcoming instance/mailer
                       # transaction. Do not mark a source claim before it can
@@ -5716,6 +5907,12 @@ Resources:
                   else dict(resources))
               next_skills = dict(skills)
               next_skills["skills"] = skill_progress_list(skills_by_id)
+              next_heroes = None if heroes is None else dict(heroes)
+              if hero_changed:
+                  next_heroes.update(
+                      heroes=hero_progress_list(heroes_by_id),
+                      version=int(heroes.get("version", 0)) + 1,
+                      contentVersion=HERO_CONTENT_VERSION, updatedAt=now)
               return (
                   next_wallet,
                   next_resources,
@@ -5723,6 +5920,8 @@ Resources:
                   wallet_changed,
                   resource_changed,
                   skill_changed,
+                  next_heroes,
+                  hero_changed,
               )
 
 
@@ -5838,7 +6037,7 @@ Resources:
               if stages is not None:
                   if (
                       stages.get("migrationVersion") == LEGACY_STAGE_PROGRESS_MIGRATION_VERSION
-                      and stages.get("contentVersion") == STAGE_CONTENT_VERSION
+                      and is_compatible_stage_content_version(stages.get("contentVersion"))
                   ):
                       return put_noop_operation(
                           player_id,
@@ -5986,7 +6185,7 @@ Resources:
                                       ":version": next_stages["version"], ":updatedAt": now,
                                       ":expectedVersion": expected_stage_version,
                                       ":migrationVersion": LEGACY_STAGE_PROGRESS_MIGRATION_VERSION,
-                                      ":contentVersion": STAGE_CONTENT_VERSION}),
+                                      ":contentVersion": stages["contentVersion"]}),
                               }
                           },
                           {"Put": {"TableName": TABLE.name, "Item": serialize_map(next_run)}},
@@ -6083,7 +6282,9 @@ Resources:
                   wallet_changed,
                   resource_changed,
                   skill_changed,
-              ) = apply_reward_grant(wallet, resources, skills, reward_pairs, now)
+                  next_heroes,
+                  hero_changed,
+              ) = apply_reward_grant(wallet, resources, skills, reward_pairs, now, heroes)
               if wallet_changed:
                   next_wallet["version"] = expected_wallet_version + 1
               next_wallet["updatedAt"] = now
@@ -6104,7 +6305,7 @@ Resources:
                   now)
               result = economy_command_response(
                   request_id, command, profile_state, next_wallet, runes,
-                  resources=next_resources, heroes=heroes, skills=next_skills, stages=next_stages, box=next_box,
+                  resources=next_resources, heroes=next_heroes, skills=next_skills, stages=next_stages, box=next_box,
                   granted_rewards=granted_rewards)
               operation = operation_item(player_id, request_id, command, result, now)
               try:
@@ -6188,7 +6389,7 @@ Resources:
                                       ":version": next_stages["version"], ":stages": next_stages["stages"],
                                       ":updatedAt": now, ":expectedVersion": expected_stage_version,
                                       ":migrationVersion": LEGACY_STAGE_PROGRESS_MIGRATION_VERSION,
-                                      ":contentVersion": STAGE_CONTENT_VERSION}),
+                                      ":contentVersion": stages["contentVersion"]}),
                               }
                           },
                           {
@@ -6230,7 +6431,7 @@ Resources:
                                   "TableName": TABLE.name, "Item": serialize_map(operation),
                                   "ConditionExpression": "attribute_not_exists(pk)"}
                           },
-                      ]
+                      ] + ([snapshot_conditional_put(next_heroes, heroes)] if hero_changed else [])
                   )
                   return result
               except ClientError as error:
@@ -6313,7 +6514,7 @@ Resources:
                                   "ExpressionAttributeValues": serialize_map({
                                       ":expectedVersion": expected_stage_version,
                                       ":migrationVersion": LEGACY_STAGE_PROGRESS_MIGRATION_VERSION,
-                                      ":contentVersion": STAGE_CONTENT_VERSION}),
+                                      ":contentVersion": stages["contentVersion"]}),
                               }
                           },
                           {
@@ -6409,7 +6610,9 @@ Resources:
                   wallet_changed,
                   resource_changed,
                   skill_changed,
-              ) = apply_reward_grant(wallet, resources, skills, reward_pairs, now)
+                  next_heroes,
+                  hero_changed,
+              ) = apply_reward_grant(wallet, resources, skills, reward_pairs, now, heroes)
               if wallet_changed:
                   next_wallet["version"] = expected_wallet_version + 1
               next_wallet["updatedAt"] = now
@@ -6424,7 +6627,7 @@ Resources:
                   next_resources["updatedAt"] = now
               result = economy_command_response(
                   request_id, command, profile_state, next_wallet, runes,
-                  resources=next_resources, heroes=heroes, skills=next_skills, stages=next_stages,
+                  resources=next_resources, heroes=next_heroes, skills=next_skills, stages=next_stages,
                   granted_rewards=granted_rewards)
               operation = operation_item(player_id, request_id, command, result, now)
               try:
@@ -6508,7 +6711,7 @@ Resources:
                                       ":version": next_stages["version"], ":stages": next_stages["stages"],
                                       ":updatedAt": now, ":expectedVersion": expected_stage_version,
                                       ":migrationVersion": LEGACY_STAGE_PROGRESS_MIGRATION_VERSION,
-                                      ":contentVersion": STAGE_CONTENT_VERSION}),
+                                      ":contentVersion": stages["contentVersion"]}),
                               }
                           },
                           {
@@ -6516,7 +6719,7 @@ Resources:
                                   "TableName": TABLE.name, "Item": serialize_map(operation),
                                   "ConditionExpression": "attribute_not_exists(pk)"}
                           },
-                      ]
+                      ] + ([snapshot_conditional_put(next_heroes, heroes)] if hero_changed else [])
                   )
                   return result
               except ClientError as error:
@@ -6717,7 +6920,7 @@ Resources:
                       payload = parse_json_body(event)
                       command_name = metric_command_name(payload.get("command"))
                       client_attempt = metric_client_attempt(payload)
-                  elif resource in {"/battle-runs", "/save-all", "/daily-login/claim", "/daily-quest/claim-count", "/mail/claim", "/mail/dismiss-claimed", "/boss-ranking", "/boss-runs", "/boss-season"} and method == "POST":
+                  elif resource in {"/battle-runs", "/save-all", "/daily-login/claim", "/daily-quest/claim-count", "/mail/claim", "/mail/claim-all", "/mail/dismiss-claimed", "/boss-ranking", "/boss-runs", "/boss-season"} and method == "POST":
                       payload = parse_json_body(event)
 
                   enforce_service_access(
@@ -6792,6 +6995,10 @@ Resources:
 
                   if resource == "/mail/claim" and method == "POST":
                       result = claim_mail(player_id, state, payload)
+                      return finish(200, result, bool(result.get("replayed", False)))
+
+                  if resource == "/mail/claim-all" and method == "POST":
+                      result = claim_all_mail(player_id, state, payload)
                       return finish(200, result, bool(result.get("replayed", False)))
 
                   if resource == "/mail/dismiss-claimed" and method == "POST":
@@ -6935,6 +7142,13 @@ Resources:
       RestApiId: !Ref GuestCrudApi
       ParentId: !Ref MailResource
       PathPart: claim
+
+  MailClaimAllResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ParentId: !Ref MailResource
+      PathPart: claim-all
 
   MailDismissClaimedResource:
     Type: AWS::ApiGateway::Resource
@@ -7181,6 +7395,20 @@ Resources:
           - arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${FunctionArn}/invocations
           - FunctionArn: !GetAtt GuestCrudFunction.Arn
 
+  MailClaimAllPostMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ResourceId: !Ref MailClaimAllResource
+      HttpMethod: POST
+      AuthorizationType: AWS_IAM
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub
+          - arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${FunctionArn}/invocations
+          - FunctionArn: !GetAtt GuestCrudFunction.Arn
+
   MailDismissClaimedPostMethod:
     Type: AWS::ApiGateway::Method
     Properties:
@@ -7312,6 +7540,7 @@ Resources:
       - DailyQuestClaimCountPostMethod
       - MailGetMethod
       - MailClaimPostMethod
+      - MailClaimAllPostMethod
       - MailDismissClaimedPostMethod
       - BossRankingGetMethod
       - BossRankingPostMethod

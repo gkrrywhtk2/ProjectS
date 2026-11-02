@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { resolve } from "node:path";
+import { readFileSync } from "node:fs";
 
 const playerId = "c392e8b7-c03e-4374-a0db-c383230e0e5a";
 const reason = "고객 문의 확인 후 누락된 골드 보상 복구";
@@ -220,14 +221,23 @@ test("admin sends mail using default messages and no audit note", async ({ page 
       payload = request.postDataJSON();
       body = { dataEnvironment: "dev", mail: { ...payload, playerId, mailId: "1793538000-0123456789abcdef0123456789abcdef", sentAt: Math.floor(Date.now() / 1000) }, replayed: false };
     } else if (request.url().includes("/catalog")) {
-      body = { items: [{ itemId: "gold", itemType: "Gold", maxQuantity: 1000000 }] };
+      const exported = JSON.parse(readFileSync(resolve("../Docs/BackendContent/mail-rewards.v1.json"), "utf8"));
+      body = { items: exported.items.map((item: { names: { ko: string } }) => ({ ...item, displayName: item.names.ko })) };
     } else body = { dataEnvironment: "dev", items: [], nextCursor: null };
     await route.fulfill({ status: 200, contentType: "application/json", headers: cors, body: JSON.stringify(body) });
   });
   await page.goto(`/dev/mails?playerId=${playerId}`);
-  await page.getByLabel("아이템 ID", { exact: true }).fill("gold");
+  const exported = JSON.parse(readFileSync(resolve("../Docs/BackendContent/mail-rewards.v1.json"), "utf8"));
+  const rewards = page.getByLabel("보상 아이템", { exact: true });
+  await expect(rewards.locator("option")).toHaveCount(exported.items.length + 1);
+  for (const item of exported.items) {
+    await expect(rewards.locator(`option[value="${item.itemId}"]`)).toHaveText(item.names.ko);
+  }
+  await page.getByLabel("보상 아이템", { exact: true }).selectOption({ label: "골드" });
   await expect(page.getByLabel("제목 (선택)", { exact: true })).toHaveValue("");
   await page.getByRole("button", { name: "내용 확인", exact: true }).click();
+  await expect(page.getByText("골드 × 1", { exact: true })).toBeVisible();
+  await page.screenshot({ path: resolve("../Logs/MailCatalog/admin-mail.png"), fullPage: true });
   await page.getByRole("button", { name: "우편 발송 확정", exact: true }).click();
   await expect(page.getByText(/발송 완료\./)).toBeVisible();
   expect(payload).toMatchObject({ reason: "", title: { ko: "보상 지급", en: "Reward", ja: "報酬" } });

@@ -195,11 +195,54 @@ public sealed class PlayerProgressionClientTests
         Assert.That(PlayerProgressionPresentation.IsPlaying, Is.False);
     }
 
+    [Test]
+    public async Task OnlineDevExpUsesAuthoritativeResponseAndNeverGrantsLocallyBeforeAcknowledgement()
+    {
+        var server = new FakeBattleServer { LoseNextAction = "dev-add-exp10" };
+        int projectedExp = 0;
+        var client = Client(server, projection: response =>
+        { projectedExp = response.progression.exp; return Task.CompletedTask; });
+        Assert.ThrowsAsync<IOException>(async () => await client.AddExp10ForTestAsync());
+        Assert.That(projectedExp, Is.Zero);
+        Assert.That(server.TotalAwardedExp, Is.EqualTo(10));
+        Assert.That(Outbox().Load(), Has.Count.EqualTo(1));
+        string request = Outbox().Load()[0].requestId;
+        await client.EnsureInitializedAsync();
+        Assert.That(projectedExp, Is.EqualTo(10));
+        Assert.That(server.TotalAwardedExp, Is.EqualTo(10));
+        Assert.That(server.Requests.Where(x => x.action == "dev-add-exp10").Select(x => x.requestId),
+            Is.EqualTo(new[] { request, request }));
+        Assert.That(Outbox().Load(), Is.Empty);
+    }
+
+    [Test]
+    public void OnlineExpTestRejectsLiveBeforeAnyRequest()
+    {
+        var server = new FakeBattleServer();
+        var client = Client(server);
+        client.ConfigureForTesting(server, "live", server.PlayerId, directory,
+            () => "live:" + server.PlayerId);
+        Assert.ThrowsAsync<InvalidOperationException>(async () => await client.AddExp10ForTestAsync());
+        Assert.That(server.Requests, Is.Empty);
+    }
+
+    [Test]
+    public async Task OnlineExpTestRejectsActiveBattleWithoutChangingProgression()
+    {
+        var server = new FakeBattleServer();
+        var client = Client(server);
+        await client.StartAsync(profile);
+        Assert.ThrowsAsync<InvalidOperationException>(async () => await client.AddExp10ForTestAsync());
+        Assert.That(server.Requests.Count, Is.EqualTo(1));
+        Assert.That(server.TotalAwardedExp, Is.Zero);
+    }
+
     sealed class FakeBattleServer : IRemotePlayerProgressionDataStore
     {
         readonly Dictionary<string, RemoteBattleRun> runs = new();
         readonly Dictionary<string, PlayerProgressionReceipt> receipts = new();
         readonly HashSet<string> acknowledged = new();
+        readonly HashSet<string> devExpRequests = new();
         string activeId;
         int version = 1;
         public string PlayerId = "player-a";
@@ -244,6 +287,11 @@ public sealed class PlayerProgressionClientTests
                     version++;
                 }
                 else replayed = true;
+            }
+            else if (request.action == "dev-add-exp10")
+            {
+                replayed = !devExpRequests.Add(request.requestId);
+                if (!replayed) { TotalAwardedExp += 10; version++; }
             }
             else if (request.action == "acknowledge")
             {

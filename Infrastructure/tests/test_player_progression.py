@@ -157,7 +157,7 @@ class BattleSettlementTests(unittest.TestCase):
 
     def test_short_clear_settles_for_every_content_type(self):
         for content, region, expected_exp in (("main_stage", 1, 150), ("daily_gold", 101, 60),
-                                              ("daily_gem", 102, 60), ("season_boss", 0, 60)):
+                                              ("daily_gem", 102, 60), ("season_boss", 0, 0)):
             for seconds in (0, 1):
                 with self.subTest(content=content, seconds=seconds):
                     self.player = f"short-{content}-{seconds}"
@@ -289,37 +289,45 @@ class BattleSettlementTests(unittest.TestCase):
         self.assertEqual(row["exp"], 0)
         self.assertIn("101-1", row["firstClearIds"])
 
-    def test_boss_bonus_account_day_not_season_and_ticket_cannot_be_rebound(self):
-        self.seed(self.player, level=10)
+    def test_boss_never_grants_rewards_across_days_seasons_or_finish_reasons(self):
+        self.seed(self.player, level=10, exp=123)
+        self.game.ensure(self.player)  # Canonicalize existing level rights before the reward comparison.
         def boss(season):
             return self.start("season_boss", 0, 0, bossRunId=str(uuid.uuid4()), seasonId=season)
-        first = boss("season-a")
-        self.assertEqual(self.finish(first)["receipt"]["earnedExp"], 60)
-        self.assertEqual(self.finish(boss("season-b"))["receipt"]["earnedExp"], 0)
-        self.clock[0] += 86400
-        self.assertEqual(self.finish(boss("season-b"))["receipt"]["earnedExp"], 60)
+        economy_before = {key: copy.deepcopy(self.row(key)) for key in
+                          ("wallet", "resource-state", "hero-state", "skill-state", "stage-state")}
+        first = None
+        for day in range(2):
+            for season in ("season-a", "season-b"):
+                for reason in ("Clear", "Defeat", "GiveUp"):
+                    for hits in (0, 10):
+                        run = boss(season)
+                        first = first or run
+                        result = self.finish(run, reason, hits=hits)
+                        receipt = result["receipt"]
+                        for field in ("earnedExp", "awardedExp", "basicExp", "firstClearExp", "appliedExp"):
+                            self.assertEqual(receipt[field], 0, (day, season, reason, hits, field))
+                        self.assertEqual(receipt["grantedRewards"], [])
+                        self.assertEqual(receipt["bonusDayKey"], "")
+                        self.assertEqual((receipt["afterLevel"], receipt["afterExp"]), (10, 123))
+                        replay = self.request("settle", runId=run["runId"], finishReason=reason,
+                            elapsedSeconds=180, completedWaves=0, healthPermille=999, validDamageEvents=hits)
+                        self.assertTrue(replay["replayed"])
+                        self.assertEqual(replay["receipt"], receipt)
+                        self.assertIsNone(self.game.response(self.player)["run"])
+            self.clock[0] += 86400
+        for key, before in economy_before.items():
+            after = self.row(key)
+            # Starting a run can materialize resource recovery and version metadata.
+            if key == "resource-state":
+                for field in ("energy", "dungeonKey", "normalKey", "epicKey"):
+                    self.assertEqual(after[field], before[field])
+            else:
+                self.assertEqual({k: v for k, v in after.items() if k not in ("version", "updatedAt")},
+                                 {k: v for k, v in before.items() if k not in ("version", "updatedAt")})
+        self.assertEqual(self.row("player-progression")["lastBossBonusDay"], "")
         with self.assertRaisesRegex(ProgressionError, "BOSS_RUN_ALREADY_BOUND"):
             self.start("season_boss", 0, 0, bossRunId=self.row("battle-run#" + first["runId"])["bossRunId"], seasonId="season-a")
-
-    def test_boss_zero_damage_cannot_consume_bonus(self):
-        self.seed(self.player, level=10)
-        run = self.start("season_boss", 0, 0, bossRunId=str(uuid.uuid4()), seasonId="current")
-        result = self.finish(run, hits=0)
-        self.assertEqual(result["receipt"]["earnedExp"], 0)
-        self.assertEqual(self.row("battle-run#" + run["runId"])["status"], "SETTLED")
-        self.assertIsNone(result["run"])
-        self.assertEqual(self.row("player-progression")["lastBossBonusDay"], "")
-        # Replaying this completed run cannot fabricate a hit or consume the
-        # account's first eligible completion, even with another request ID.
-        replay = self.request("settle", runId=run["runId"], finishReason="Clear", elapsedSeconds=180,
-                              completedWaves=0, healthPermille=999, validDamageEvents=1)
-        self.assertTrue(replay["replayed"])
-        self.assertEqual(replay["receipt"], result["receipt"])
-        self.assertEqual(self.row("player-progression")["lastBossBonusDay"], "")
-        valid_run = self.start("season_boss", 0, 0, bossRunId=str(uuid.uuid4()), seasonId="current")
-        eligible = self.finish(valid_run, hits=1)
-        self.assertEqual(eligible["receipt"]["earnedExp"], 60)
-        self.assertEqual(self.row("player-progression")["lastBossBonusDay"], eligible["receipt"]["bonusDayKey"])
 
     def test_conflict_retries_without_partial_grant(self):
         run = self.start()
@@ -383,6 +391,143 @@ class BattleSettlementTests(unittest.TestCase):
         target = next(s for s in snapshot["skills"]["skills"] if s["skillId"] == 8)
         self.assertFalse(target["isOwned"])
         self.assertEqual(target["exp"], 5)
+
+    def test_hero_fragments_settle_atomically_preserve_ownership_and_replay_once(self):
+        stage = self.game.stages["1-1"]
+        stage[4] = [["gold", 100], ["hero_hook_exp", 7], ["hero_hook_exp", 3], ["hero_shuri_exp", 5]]
+        before = self.row("hero-state")
+        run = self.start()
+        result = self.finish(run)
+        after = self.row("hero-state")
+        by_id = {hero["heroId"]: hero for hero in after["heroes"]}
+        self.assertEqual(by_id["hero_hook"]["exp"], 10)
+        self.assertFalse(by_id["hero_hook"]["isOwned"])
+        self.assertEqual(by_id["hero_hook"]["level"], 1)
+        self.assertEqual(by_id["hero_shuri"]["exp"], 5)
+        self.assertEqual(after["selectedHeroId"], before["selectedHeroId"])
+        self.assertEqual(after["version"], before["version"] + 1)
+        self.assertEqual(result["receipt"]["grantedRewards"],
+                         [{"itemId": item, "count": count} for item, count in stage[4]])
+        self.assertTrue(self.request("settle", runId=run["runId"], finishReason="Clear")["replayed"])
+        self.assertEqual(self.row("hero-state"), after)
+        refreshed = self.ns["economy_snapshot"](self.player, self.row("state"))
+        self.assertEqual(next(h for h in refreshed["heroes"]["heroes"] if h["heroId"] == "hero_hook")["exp"], 10)
+
+    def test_hero_overflow_rolls_back_wallet_clear_and_receipt(self):
+        self.game.stages["1-1"][4] = [["gold", 100], ["hero_hook_exp", 2]]
+        heroes = self.row("hero-state")
+        next(h for h in heroes["heroes"] if h["heroId"] == "hero_hook")["exp"] = 999999
+        self.table.put_item(Item=heroes)
+        run = self.start()
+        self.request("begin", runId=run["runId"])
+        with self.assertRaisesRegex(self.ns["CommandError"], "REWARD_OVERFLOW"):
+            self.request("settle", runId=run["runId"], finishReason="Clear", elapsedSeconds=0,
+                         completedWaves=run["totalWaves"], healthPermille=999)
+        self.assertEqual(self.row("wallet")["gold"], 0)
+        self.assertEqual(self.row("hero-state"), heroes)
+        self.assertEqual(self.row("stage-state")["stages"], [])
+        self.assertEqual(self.row("battle-run#" + run["runId"])["status"], "RUNNING")
+        self.assertIsNone(self.row("progression-receipt#" + run["runId"]))
+
+    def test_hero_conflict_retries_from_latest_exp_without_lost_update(self):
+        self.game.stages["1-1"][4] = [["hero_hook_exp", 7]]
+        run = self.start()
+        self.request("begin", runId=run["runId"])
+        original = self.game.commit
+        collided = [False]
+        def collide_once(rows):
+            if not collided[0]:
+                collided[0] = True
+                heroes = self.row("hero-state")
+                next(h for h in heroes["heroes"] if h["heroId"] == "hero_hook")["exp"] = 20
+                heroes["version"] += 1
+                self.table.put_item(Item=heroes)
+            return original(rows)
+        with patch.object(self.game, "commit", side_effect=collide_once):
+            self.request("settle", runId=run["runId"], finishReason="Clear", elapsedSeconds=0,
+                         completedWaves=run["totalWaves"], healthPermille=999)
+        self.assertEqual(next(h for h in self.row("hero-state")["heroes"] if h["heroId"] == "hero_hook")["exp"], 27)
+
+    def test_one_time_stage_box_grants_hero_fragments_once(self):
+        self.finish(self.start())
+        state = self.row("state")
+        state["profileMigrationVersion"] = self.ns["LEGACY_PROFILE_MIGRATION_VERSION"]
+        self.table.put_item(Item=state)
+        stages = self.row("stage-state")
+        stages["contentVersion"] = next(iter(self.ns["LEGACY_STAGE_CONTENT_VERSIONS"]))
+        self.table.put_item(Item=stages)
+        self.ns["STAGE_REWARD_BOX_CATALOG"]["1-1-1"] = [["hero_hook_exp", 9]]
+        payload = {"requestId": str(uuid.uuid4()), "contentVersion": self.ns["STAGE_CONTENT_VERSION"],
+                   "stageNumber": 1, "stageLevel": 1, "boxIndex": 1,
+                   **{"expected" + name + "Version": int(self.row(key)["version"])
+                      for name, key in (("Wallet", "wallet"), ("Skill", "skill-state"),
+                                        ("Stage", "stage-state"), ("Resource", "resource-state"))}}
+        result = self.ns["claim_stage_reward"](self.player, self.row("state"), payload)
+        heroes = self.row("hero-state")
+        target = next(h for h in heroes["heroes"] if h["heroId"] == "hero_hook")
+        self.assertEqual(target["exp"], 9)
+        self.assertFalse(target["isOwned"])
+        self.assertTrue(self.row("stage-state")["stages"][0]["rewardBoxes"][0]["claimed"])
+        self.assertTrue(self.ns["claim_stage_reward"](self.player, self.row("state"), payload)["replayed"])
+        self.assertEqual(self.row("hero-state"), heroes)
+        payload.update(requestId=str(uuid.uuid4()), expectedStageVersion=int(self.row("stage-state")["version"]))
+        with self.assertRaisesRegex(self.ns["CommandError"], "REWARD_BOX_ALREADY_CLAIMED"):
+            self.ns["claim_stage_reward"](self.player, self.row("state"), payload)
+
+    def test_hero_reward_registration_preserves_legacy_stage_progress(self):
+        self.finish(self.start())
+        stages = self.row("stage-state")
+        stages["contentVersion"] = next(iter(self.ns["LEGACY_STAGE_CONTENT_VERSIONS"]))
+        self.table.put_item(Item=stages)
+        self.ns["require_stage_progress_migration"](self.row("stage-state"))
+        self.assertEqual(self.row("stage-state"), stages)
+        self.assertTrue(self.row("stage-state")["stages"][0]["cleared"])
+
+    def test_every_hero_fragment_targets_its_declared_hero_without_mutating_input(self):
+        heroes = self.row("hero-state")
+        wallet, resources, skills = (self.row(key) for key in ("wallet", "resource-state", "skill-state"))
+        for hero_id in self.ns["HERO_CATALOG"]:
+            rewards = [[hero_id + "_exp", 7]]
+            result = self.ns["apply_reward_grant"](wallet, resources, skills, rewards, self.clock[0], heroes)
+            next_heroes = result[6]
+            for hero in next_heroes["heroes"]:
+                original = next(h for h in heroes["heroes"] if h["heroId"] == hero["heroId"])
+                self.assertEqual(hero, {**original, "exp": original["exp"] + (7 if hero["heroId"] == hero_id else 0)})
+            self.assertEqual(self.row("hero-state"), heroes)
+
+    def test_player_exp_mail_personal_and_all_level_up_atomically_and_replay_once(self):
+        for scope in ("PLAYER", "ALL"):
+            with self.subTest(scope=scope):
+                self.player = "exp-mail-" + scope.lower()
+                self.seed(self.player)
+                state = self.row("state")
+                state["createdAt"] = self.clock[0] - 100
+                self.table.put_item(Item=state)
+                self.game.ensure(self.player)
+                mail_id = str(self.clock[0]) + "-" + uuid.uuid4().hex
+                mail = {"pk": "mail#all" if scope == "ALL" else "player#" + self.player,
+                        "sk": "mail#" + mail_id, "mailId": mail_id, "scope": scope,
+                        "itemId": "player_exp", "quantity": 330, "sentAt": self.clock[0],
+                        "expiresAt": self.clock[0] + 86400, "title": {"ko": "경험치"}, "body": {"ko": "보상"}}
+                self.table.put_item(Item=mail)
+                payload = {"mailId": mail_id, "requestId": uuid.uuid4().hex, "expectedSnapshotVersion": 0}
+                result = self.ns["claim_mail"](self.player, self.row("state"), payload)
+                self.assertFalse(result["replayed"])
+                progression = self.row("player-progression")
+                self.assertEqual((progression["level"], progression["exp"]), (3, 90))
+                self.assertEqual(result["snapshot"]["profileState"]["profile"]["level"], 3)
+                self.assertTrue(next(s for s in self.row("skill-state")["skills"] if s["skillId"] == 9)["isOwned"])
+                self.assertTrue(self.ns["claim_mail"](self.player, self.row("state"), payload)["replayed"])
+                self.assertEqual(self.row("player-progression"), progression)
+
+    def test_every_rune_grade_can_be_prepared_as_mail_reward(self):
+        snapshot = self.ns["economy_snapshot"](self.player, self.row("state"))
+        for rune_id in self.ns["RUNE_CATALOG"]:
+            updated = copy.deepcopy(snapshot)
+            changes, rows = self.ns["mail_reward_changes"](self.player, "rune_" + rune_id, 2, updated, self.clock[0])
+            self.assertEqual(len(rows), 2)
+            self.assertEqual({row["runeDefinitionId"] for row in rows}, {rune_id})
+            self.assertEqual(changes[0][0]["totalCount"], 2)
 
     def test_progression_endpoint_returns_latest_canonical_snapshot_and_receipt(self):
         self.game.ensure(self.player)
@@ -491,6 +636,112 @@ class BattleSettlementTests(unittest.TestCase):
         row.update(energy=29, energyUpdatedAt=self.clock[0] - 3600)
         result = self.ns["materialized_resource_values"](row, self.clock[0])
         self.assertEqual((result["energy"], result["nextEnergyRecoveryAt"]), (30, 0))
+
+    def test_dev_exp_button_unlocks_boss_and_skill_on_server_at_exact_boundary(self):
+        self.seed(self.player, level=4, exp=241)
+        with self.assertRaisesRegex(ProgressionError, "CONTENT_LEVEL_LOCKED"):
+            self.start("season_boss", 0, 0, bossRunId=str(uuid.uuid4()), seasonId="current")
+        result = self.ns["progression_response"](self.player,
+            {"action": "dev-add-exp10", "requestId": uuid.uuid4().hex})
+        self.assertEqual((result["progression"]["level"], result["progression"]["exp"]), (5, 1))
+        self.assertIn("season_boss", result["progression"]["unlockedContentIds"])
+        self.assertIn(7, result["progression"]["unlockedSkillIds"])
+        self.assertEqual(result["snapshot"]["profileState"]["profile"]["level"], 5)
+        skill = next(row for row in result["snapshot"]["skills"]["skills"] if row["skillId"] == 7)
+        self.assertTrue(skill["isOwned"])
+        self.assertEqual(self.start("season_boss", 0, 0,
+            bossRunId=str(uuid.uuid4()), seasonId="current")["contentId"], "season_boss")
+
+    def dev_snapshot(self, level=5, exp=1):
+        self.game.ensure(self.player)
+        snapshot = self.ns["economy_snapshot"](self.player)
+        snapshot.setdefault("snapshotVersion", 0)
+        snapshot["profileState"]["profile"].update(level=level, exp=exp, unlockedContentIds=["invented_content"])
+        snapshot["wallet"]["gold"] = 73
+        return {"requestId": uuid.uuid4().hex, "trigger": "ExplicitlyConfigured", "devProgression": True,
+                "expectedSnapshotVersion": snapshot["snapshotVersion"], "snapshot": snapshot}
+
+    def test_dev_level_up_single_save_commits_profile_wallet_rights_and_snapshot_once(self):
+        self.seed(self.player, level=4, exp=241)
+        payload = self.dev_snapshot()
+        result = self.ns["save_all_snapshot"](self.player, self.row("state"), payload)
+        self.assertTrue(result["devProgression"])
+        self.assertEqual(result["snapshotVersion"], 1)
+        self.assertEqual((self.row("player-progression")["level"], self.row("player-progression")["exp"]), (5, 1))
+        self.assertEqual(self.row("wallet")["gold"], 73)
+        self.assertIn("season_boss", self.row("state")["profile"]["unlockedContentIds"])
+        self.assertNotIn("invented_content", self.row("state")["profile"]["unlockedContentIds"])
+        self.assertTrue(next(s for s in result["snapshot"]["skills"]["skills"] if s["skillId"] == 7)["isOwned"])
+        version = self.row("player-progression")["version"]
+        replay = self.ns["save_all_snapshot"](self.player, self.row("state"), payload)
+        self.assertTrue(replay["replayed"])
+        self.assertEqual(self.row("player-progression")["version"], version)
+        self.assertEqual(replay["snapshotVersion"], 1)
+        self.start("season_boss", 0, 0, bossRunId=str(uuid.uuid4()), seasonId="current")
+
+    def test_regular_save_still_rejects_local_level_upload_without_dev_flag(self):
+        self.seed(self.player, level=4, exp=241)
+        payload = self.dev_snapshot()
+        payload["devProgression"] = False
+        self.ns["save_all_snapshot"](self.player, self.row("state"), payload)
+        self.assertEqual(self.row("state")["profile"]["level"], 4)
+        self.assertEqual(self.row("player-progression")["exp"], 241)
+        self.assertNotIn("season_boss", self.row("player-progression")["unlockedContentIds"])
+
+    def test_dev_level_snapshot_cannot_rewind_or_reuse_an_id_for_other_progress(self):
+        self.seed(self.player, level=4, exp=241)
+        payload = self.dev_snapshot(level=4, exp=200)
+        with self.assertRaisesRegex(ProgressionError, "DEV_PROGRESSION_STALE"):
+            self.ns["save_all_snapshot"](self.player, self.row("state"), payload)
+        self.assertEqual(self.row("wallet")["gold"], 0)
+        payload = self.dev_snapshot()
+        self.ns["save_all_snapshot"](self.player, self.row("state"), payload)
+        payload["snapshot"]["profileState"]["profile"]["level"] = 6
+        with self.assertRaises(self.ns["CommandError"]) as failure:
+            self.ns["save_all_snapshot"](self.player, self.row("state"), payload)
+        self.assertEqual(failure.exception.code, "REQUEST_ID_REUSED")
+
+    def test_dev_level_snapshot_keeps_live_and_active_battle_closed(self):
+        payload = self.dev_snapshot()
+        self.ns["EXPECTED_CLIENT_ENVIRONMENT"] = "live"
+        with self.assertRaises(self.ns["CommandError"]) as failure:
+            self.ns["save_all_snapshot"](self.player, self.row("state"), payload)
+        self.assertEqual(failure.exception.code, "CLIENT_SNAPSHOT_WRITE_DISABLED")
+        self.ns["EXPECTED_CLIENT_ENVIRONMENT"] = "dev"
+        self.start()
+        payload = self.dev_snapshot()
+        with self.assertRaisesRegex(ProgressionError, "BATTLE_ALREADY_ACTIVE"):
+            self.ns["save_all_snapshot"](self.player, self.row("state"), payload)
+
+    def test_dev_exp_retry_grants_once_and_binds_exact_payload(self):
+        payload = {"action": "dev-add-exp10", "requestId": uuid.uuid4().hex}
+        self.assertFalse(self.game.dispatch(self.player, payload)["replayed"])
+        self.assertTrue(self.game.dispatch(self.player, payload)["replayed"])
+        self.assertEqual(self.row("player-progression")["exp"], 10)
+        ledger = self.row("dev-exp#" + str(uuid.UUID(payload["requestId"])))
+        self.assertNotIn("expiresAt", ledger)
+        with self.assertRaisesRegex(ProgressionError, "REQUEST_ID_REUSE_MISMATCH"):
+            self.game.dispatch(self.player, {**payload, "contentId": "season_boss"})
+        self.assertEqual(self.row("player-progression")["exp"], 10)
+
+    def test_dev_exp_is_rejected_on_live_before_progression_is_created(self):
+        self.game.environment = "live"
+        with self.assertRaisesRegex(ProgressionError, "DEV_TOOLS_DISABLED"):
+            self.request("dev-add-exp10")
+        self.assertIsNone(self.row("player-progression"))
+
+    def test_dev_exp_cannot_change_an_active_battle_and_obeys_level_cap(self):
+        run = self.start()
+        before = self.row("player-progression")
+        with self.assertRaisesRegex(ProgressionError, "BATTLE_ALREADY_ACTIVE"):
+            self.request("dev-add-exp10")
+        self.assertEqual(self.row("player-progression"), before)
+        self.request("cancel", runId=run["runId"])
+        progression = self.row("player-progression")
+        progression.update(level=30, exp=0)
+        self.table.put_item(Item=progression)
+        result = self.request("dev-add-exp10")
+        self.assertEqual((result["progression"]["level"], result["progression"]["exp"]), (30, 0))
 
     def test_energy_purchase_metadata_rejects_malformed_day_and_negative_count(self):
         self.game.ensure(self.player)

@@ -13,7 +13,8 @@ public sealed class StageEntryLoading : MonoBehaviour
 {
     static StageEntryLoading current;
     static StageEntryLoading sceneView;
-    static int lastTipIndex = -1;
+    static readonly StageEntryRotation tipRotation = new();
+    static readonly StageEntryRotation heroRotation = new();
     public static bool IsVisible => current != null && !current.closed && current.gameObject.activeInHierarchy;
     [SerializeField] StageEntryLoadingStyle style;
     CancellationTokenSource lifetime;
@@ -39,7 +40,13 @@ public sealed class StageEntryLoading : MonoBehaviour
     int generation;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void ResetStatics() { current = null; sceneView = null; lastTipIndex = -1; }
+    static void ResetStatics()
+    {
+        current = null;
+        sceneView = null;
+        tipRotation.Reset();
+        heroRotation.Reset();
+    }
 
     public static async Task<StageEntryLoading> BeginAsync(CancellationToken cancellationToken = default)
     {
@@ -223,9 +230,7 @@ public sealed class StageEntryLoading : MonoBehaviour
         if (tipElapsed >= Mathf.Max(1f, style.tipIntervalSeconds) && style.tips is { Length: > 1 })
         {
             tipElapsed = 0f;
-            tipIndex = (tipIndex + 1) % style.tips.Length;
-            lastTipIndex = tipIndex;
-            RefreshText(locale);
+            AdvanceTip();
         }
     }
 
@@ -282,13 +287,17 @@ public sealed class StageEntryLoading : MonoBehaviour
         silhouette.gameObject.SetActive(true);
         indicator.rectTransform.localRotation = Quaternion.identity;
         energySpend.gameObject.SetActive(false);
-        HeroManager heroManager = FindFirstObjectByType<HeroManager>();
-        selectedHero.sprite = heroManager != null ? heroManager.GetSelectedHeroData()?.CardImage : null;
-        if (selectedHero.sprite == null) selectedHero.sprite = style.fallbackHero;
-        tipIndex = style.tips is { Length: > 0 } ? (lastTipIndex + 1) % style.tips.Length : 0;
-        lastTipIndex = tipIndex;
-        RefreshText(LocalizationSettings.SelectedLocale?.Identifier.Code ?? "ko");
+        AdvanceTip();
         SetSilhouetteScale(0f);
+    }
+
+    void AdvanceTip()
+    {
+        tipIndex = Mathf.Max(0, tipRotation.Next(style.tips?.Length ?? 0));
+        int heroIndex = heroRotation.Next(style.tipHeroes?.Length ?? 0);
+        Sprite artwork = heroIndex >= 0 ? style.tipHeroes[heroIndex] : null;
+        selectedHero.sprite = artwork != null ? artwork : style.fallbackHero;
+        RefreshText(LocalizationSettings.SelectedLocale?.Identifier.Code ?? "ko");
     }
 
     void UpdateCoverScale()

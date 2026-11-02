@@ -95,6 +95,9 @@ public sealed class RemotePlayerSnapshotSaveRequest
     public string trigger;
     public int expectedSnapshotVersion;
     public RemoteEconomySnapshotResponse snapshot;
+    // Present only for the combined runtime-save and mailbox batch claim.
+    public string[] mailIds;
+    public bool devProgression;
 }
 
 [Serializable]
@@ -104,6 +107,11 @@ public sealed class RemotePlayerSnapshotSaveResponse
     public bool replayed;
     public int snapshotVersion;
     public RemoteEconomySnapshotResponse snapshot;
+    public int committedSnapshotVersion;
+    public string[] claimedMailIds;
+    public RemoteMailClaimFailure[] skippedMails;
+    public long serverNow;
+    public bool devProgression;
 }
 
 [Serializable]

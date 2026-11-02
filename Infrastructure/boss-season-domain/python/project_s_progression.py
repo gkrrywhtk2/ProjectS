@@ -7,7 +7,6 @@ anti-cheat may replace validate_result without changing the reward contract.
 import copy
 import time
 import uuid
-from datetime import datetime, timedelta, timezone
 
 from project_s_boss.domain import BossError, digest
 from project_s_boss.storage import action, cancelled, get, put, query
@@ -16,7 +15,6 @@ POLICY_VERSION = "player-level-v2"
 MAX_LEVEL = 30
 CONTENT_LEVELS = {"main_stage": 1, "daily_gold": 2, "daily_gem": 2, "season_boss": 5}
 SKILL_LEVELS = {0: 1, 1: 1, 3: 1, 4: 1, 5: 1, 6: 1, 9: 3, 7: 5, 8: 7, 10: 10}
-KST = timezone(timedelta(hours=9))
 REQUEST_FIELDS = {"action", "requestId", "runId", "contentId", "stageNumber", "stageLevel",
                   "bossRunId", "seasonId", "finishReason", "elapsedSeconds", "completedWaves",
                   "healthPermille", "validDamageEvents", "receiptIds"}
@@ -216,12 +214,51 @@ class ProgressionGame:
         active = self.public_run(active) if active and active["status"] in ("PREPARING", "RUNNING") else None
         return {"progression": public_progression(progression), "pendingReceipts": receipts, "run": active, **fields}
 
+    def prepare_external_exp(self, player_id, amount, now, progression=None):
+        """Prepare an EXP grant for an enclosing atomic source transaction (e.g. mail).
+
+        Does not commit or create a battle receipt. The caller commits these rows
+        together with its own unique claim so retries cannot award EXP twice.
+        """
+        progression = progression or self.ensure(player_id)
+        state = self.read(player_id, "state")
+        skills = self.read(player_id, "skill-state")
+        if state is None or skills is None:
+            raise ProgressionError("PLAYER_STATE_INCOMPLETE")
+        level, exp, _ = grant(progression["level"], progression["exp"], amount)
+        contents, skill_ids = level_rights(level)
+        updated = copy.deepcopy(progression)
+        updated.update(level=level, exp=exp, version=progression["version"] + 1, updatedAt=now,
+            unlockedContentIds=sorted(set(progression["unlockedContentIds"]) | set(contents)),
+            unlockedSkillIds=sorted(set(progression["unlockedSkillIds"]) | set(skill_ids)))
+        next_state = self.state_projection(state, updated, now)
+        next_skills = self.unlock_skills(skills, updated, now)
+        return [(updated, progression), (next_state, state), (next_skills, skills)]
+
+    def prepare_dev_snapshot(self, player_id, profile, now, progression):
+        """DEV test EXP is uploaded at a level/save boundary, with server-derived rights."""
+        if self.environment != "dev":
+            raise ProgressionError("DEV_TOOLS_DISABLED", 403)
+        if progression.get("activeRunId"):
+            raise ProgressionError("BATTLE_ALREADY_ACTIVE", 409)
+        level = integer(profile.get("level"), 1, max(MAX_LEVEL, int(progression["level"])))
+        exp = integer(profile.get("exp"))
+        level, exp, _ = grant(level, exp, 0)
+        current_total = sum(required_exp(value) for value in range(1, int(progression["level"]))) + int(progression["exp"])
+        target_total = sum(required_exp(value) for value in range(1, level)) + exp
+        if target_total < current_total:
+            raise ProgressionError("DEV_PROGRESSION_STALE", 409)
+        return self.prepare_external_exp(player_id, target_total - current_total, now, progression)
+
     def dispatch(self, player_id, payload):
         if not isinstance(payload, dict) or set(payload) - REQUEST_FIELDS:
             raise ProgressionError("BATTLE_REQUEST_INVALID", 422)
         identifier(payload.get("requestId"))
+        if payload.get("action") == "dev-add-exp10" and self.environment != "dev":
+            raise ProgressionError("DEV_TOOLS_DISABLED", 403)
         method = {"start": self.start, "begin": self.begin, "settle": self.settle,
-                  "cancel": self.cancel, "acknowledge": self.acknowledge}.get(payload.get("action"))
+                  "cancel": self.cancel, "acknowledge": self.acknowledge,
+                  "dev-add-exp10": self.dev_add_exp10}.get(payload.get("action"))
         if method is None:
             raise ProgressionError("BATTLE_ACTION_INVALID", 422)
         self.ensure(player_id)
@@ -232,6 +269,29 @@ class ProgressionGame:
                 if not cancelled(error):
                     raise
         raise ProgressionError("PROGRESSION_CONFLICT", 503)
+
+    def dev_add_exp10(self, player_id, payload):
+        """DEV test button: a fixed server-owned grant, never a client level upload."""
+        if self.environment != "dev":
+            raise ProgressionError("DEV_TOOLS_DISABLED", 403)
+        request = identifier(payload["requestId"])
+        key = "dev-exp#" + request
+        existing = self.read(player_id, key)
+        request_hash = digest(payload)
+        if existing:
+            if existing["requestHash"] != request_hash:
+                raise ProgressionError("REQUEST_ID_REUSE_MISMATCH")
+            return self.response(player_id, replayed=True)
+        if self.ensure(player_id).get("activeRunId"):
+            raise ProgressionError("BATTLE_ALREADY_ACTIVE", 409)
+        now = int(self.clock())
+        changes = self.prepare_external_exp(player_id, 10, now)
+        ledger = {**self.key(player_id, key), "version": 1, "requestHash": request_hash,
+                  "awardedExp": 10, "progressionVersion": changes[0][0]["version"], "createdAt": now}
+        # Permanent request tombstone: an uncertain response or app restart can
+        # replay this exact command without granting its ten EXP again.
+        self.commit([(before, after) for after, before in changes] + [(None, ledger)])
+        return self.response(player_id, replayed=False)
 
     def start(self, player_id, payload):
         request = identifier(payload["requestId"])
@@ -362,6 +422,7 @@ class ProgressionGame:
         stages = self.read(player_id, "stage-state")
         wallet = self.read(player_id, "wallet")
         resources = self.read(player_id, "resource-state")
+        heroes = self.read(player_id, "hero-state")
         next_progression = copy.deepcopy(progression)
         contents_before, skills_before = set(progression["unlockedContentIds"]), set(progression["unlockedSkillIds"])
         base = first_bonus = 0
@@ -378,14 +439,8 @@ class ProgressionGame:
                 base = value * min(waves, run["totalWaves"] - 1) // (2 * run["totalWaves"])
         elif run["contentId"] in ("daily_gold", "daily_gem") and clear:
             base = 60 + 10 * (run["stageLevel"] - 1)
-        elif run["contentId"] == "season_boss" and clear:
-            day = datetime.fromtimestamp(now, KST).date().isoformat()
-            # Account/environment scope, intentionally independent of seasonId.
-            # A zero-damage completion still needs a normal result screen.
-            # Damage qualifies the EXP bonus, not settlement or presentation.
-            if hits > 0 and progression.get("lastBossBonusDay", "") < day:
-                base = 60
-                next_progression["lastBossBonusDay"] = day
+        # Season boss attempts record scores only, including the first clear of a day.
+        # Do not award player EXP, items, or update the retired daily bonus marker.
         if clear and run["contentId"] != "season_boss":
             next_progression["firstClearIds"] = sorted(set(progression["firstClearIds"]) | {stage_key})
         earned = base + first_bonus
@@ -414,8 +469,10 @@ class ProgressionGame:
                 (state, self.state_projection(state, next_progression, now)), (None, receipt_row)]
         if clear and run["contentId"] != "season_boss":
             reward_pairs = run["stageDefinition"][3 if health == 1000 else 4]
-            next_wallet, next_resources, next_skills, wc, rc, sc = self.reward_grant(
-                wallet, resources, next_skills, reward_pairs, now)
+            next_wallet, next_resources, next_skills, wc, rc, sc, next_heroes, hc = self.reward_grant(
+                wallet, resources, next_skills, reward_pairs, now, heroes)
+            if hc:
+                rows.append((heroes, next_heroes))
             receipt["grantedRewards"] = [{"itemId": item, "count": count} for item, count in reward_pairs]
             if wc:
                 next_wallet.update(version=wallet["version"] + 1, updatedAt=now)

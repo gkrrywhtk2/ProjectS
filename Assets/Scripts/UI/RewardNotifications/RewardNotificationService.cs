@@ -382,6 +382,22 @@ public sealed class RewardNotificationService : MonoBehaviour
                 if (!RewardAvailability.Fits(total, stack.Count, RuneManager.MaxOwnedRuneInventoryCount)) return false;
             }
         }
+        if (mail)
+        {
+            // Player EXP is committed by the server progression transaction;
+            // the local grant service must never manufacture account EXP.
+            List<RewardItemStack> localRewards = null;
+            for (int index = 0; index < rewards.Count; index++)
+                if (rewards[index].Item.ItemType == RewardItemType.PlayerExp)
+                { localRewards = new List<RewardItemStack>(); break; }
+            if (localRewards != null)
+            {
+                foreach (var reward in rewards)
+                    if (reward.Item.ItemType != RewardItemType.PlayerExp) localRewards.Add(reward);
+                return BackendSession.State == BackendSessionState.Ready
+                    && (localRewards.Count == 0 || grant.CanGrant(localRewards, logWarnings: false));
+            }
+        }
         return grant.CanGrant(rewards, logWarnings: false);
     }
 

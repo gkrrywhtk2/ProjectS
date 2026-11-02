@@ -25,7 +25,7 @@ required fields. Unknown fields are rejected.
 | `start` | `contentId`, `stageNumber`, `stageLevel` | Validate feature and stage gates, reserve one run and charge energy 5 / dungeon key 1 once |
 | `start` for boss | `contentId=season_boss`, `seasonId`, `bossRunId` | Bind an existing server boss ticket to one progression run; no resource cost |
 | `begin` | `runId` | Change PREPARING to RUNNING; start the server wall clock |
-| `settle` | `runId`, `finishReason`, `elapsedSeconds`, `completedWaves`, `healthPermille`, `validDamageEvents` | Atomically settle rewards, EXP, first clear / daily bonus, stage records, skills and profile |
+| `settle` | `runId`, `finishReason`, `elapsedSeconds`, `completedWaves`, `healthPermille`, `validDamageEvents` | Atomically settle rewards, EXP, first clear, stage records, skills and profile |
 | `cancel` | `runId` | Refund a PREPARING run once; RUNNING runs cannot refund |
 | `acknowledge` | `receiptIds` (1–90 UUIDs) | Mark presentation receipts acknowledged; no reward mutation |
 
@@ -51,10 +51,12 @@ The receipt contains `earnedExp` and its compatibility alias `awardedExp`,
 
 Only one unexpired PREPARING/RUNNING run may be active per account. GET returns
 that run for recovery: cancel a preparation failure, settle an interrupted
-RUNNING battle as GiveUp. A second boss season on the same KST date cannot award
-a second bonus: the player/environment progression row owns `lastBossBonusDay`.
-The first successful settlement fixes the day; replay across midnight preserves
-it. Boss score submission remains separately retryable.
+RUNNING battle as GiveUp. As of 2026-11-02, season boss settlement grants no
+player EXP or items for any finish reason, damage count, date, or season. The
+retired `lastBossBonusDay` remains for legacy compatibility but is not read or
+updated by new settlements. Previously settled receipts replay unchanged and
+never grant again. Boss score submission and season-ranking rewards remain
+separate from this score-only battle result.
 
 Level, residual EXP, feature rights, skill ownership and stage clear rights are
 server-owned. Legacy profile writes cannot replace them. Dev `/save-all` remains

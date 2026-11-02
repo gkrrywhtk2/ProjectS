@@ -550,7 +550,8 @@ public static class BackendContentExporter
             itemId = item != null ? item.ItemId : string.Empty,
             itemType = item != null ? item.ItemType.ToString() : string.Empty,
             skillId = item != null && item.SkillDefinition != null ? item.SkillDefinition.SkillId : -1,
-            runeId = item != null && item.RuneData != null ? item.RuneData.RuneId : string.Empty
+            runeId = item != null && item.RuneData != null ? item.RuneData.RuneId : string.Empty,
+            heroId = item != null && item.HeroData != null ? item.HeroData.HeroId : string.Empty
         };
     }
 
@@ -558,7 +559,8 @@ public static class BackendContentExporter
     {
         return string.Equals(left.itemType, right.itemType, StringComparison.Ordinal)
             && left.skillId == right.skillId
-            && string.Equals(left.runeId, right.runeId, StringComparison.Ordinal);
+            && string.Equals(left.runeId, right.runeId, StringComparison.Ordinal)
+            && string.Equals(left.heroId, right.heroId, StringComparison.Ordinal);
     }
 
     static bool IsIncludedStageProfile(StageSpawnProfile stage, IReadOnlyList<string> includedPathPrefixes)
@@ -640,7 +642,7 @@ public static class BackendContentExporter
         return settings.Count > 0 ? settings[0] : null;
     }
 
-    static List<string> Validate(BackendContentExportDocument document)
+    public static List<string> Validate(BackendContentExportDocument document)
     {
         List<string> errors = new();
         ValidateUniqueIds(document.heroes, value => value.heroId, "heroId", errors);
@@ -652,6 +654,15 @@ public static class BackendContentExporter
         ValidateUniqueStageIds(document.stages, errors);
         ValidateUniqueStageRewardBoxIds(document.stageRewardBoxes, errors);
         ValidateNewPlayerBaseline(document, errors);
+
+        HashSet<string> heroIds = new(StringComparer.Ordinal);
+        foreach (HeroContentExport hero in document.heroes) heroIds.Add(hero.heroId);
+        foreach (RewardItemContentExport item in document.rewardItems)
+        {
+            if (item.itemType == nameof(RewardItemType.HeroExp)
+                && (string.IsNullOrWhiteSpace(item.heroId) || !heroIds.Contains(item.heroId)))
+                errors.Add($"Hero EXP reward '{item.itemId}' references missing hero '{item.heroId}'.");
+        }
 
         for (int stageIndex = 0; stageIndex < document.stages.Count; stageIndex++)
         {
@@ -1032,6 +1043,7 @@ public sealed class RewardItemContentExport
     public string itemType;
     public int skillId;
     public string runeId;
+    public string heroId;
 }
 
 [Serializable]

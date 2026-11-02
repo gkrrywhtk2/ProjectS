@@ -171,6 +171,62 @@ MonoBehaviour:
     m_Key: reward.dungeon_key.description
     m_Metadata:
       m_Items: []
+  - m_Id: 65000000002000
+    m_Key: reward.hero_cozic_exp.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000002001
+    m_Key: reward.hero_cozic_exp.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000002002
+    m_Key: reward.hero_dunk_exp.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000002003
+    m_Key: reward.hero_dunk_exp.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000002006
+    m_Key: reward.hero_firero_exp.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000002007
+    m_Key: reward.hero_firero_exp.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000002008
+    m_Key: reward.hero_hook_exp.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000002009
+    m_Key: reward.hero_hook_exp.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000002010
+    m_Key: reward.hero_opti_exp.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000002011
+    m_Key: reward.hero_opti_exp.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000002012
+    m_Key: reward.hero_shuri_exp.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000002013
+    m_Key: reward.hero_shuri_exp.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000002014
+    m_Key: reward.hero_soni_exp.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000002015
+    m_Key: reward.hero_soni_exp.description
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

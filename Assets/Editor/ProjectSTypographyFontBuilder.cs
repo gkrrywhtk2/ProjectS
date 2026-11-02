@@ -152,6 +152,13 @@ public static class ProjectSTypographyFontBuilder
             foreach (char character in text)
                 if (!char.IsControl(character) && !char.IsSurrogate(character)) characters.Add(character);
         }
+        // Stage-entry tips are authored in this catalog rather than String Tables.
+        var stageTips = AssetDatabase.LoadAssetAtPath<StageEntryLoadingStyle>("Assets/Resources/UI/StageEntryLoadingStyle.asset");
+        if (stageTips != null && stageTips.tips != null)
+            foreach (var tip in stageTips.tips)
+                if (tip != null)
+                    foreach (char character in tip.GetText(locale))
+                        if (!char.IsControl(character) && !char.IsSurrogate(character)) characters.Add(character);
         return new string(characters.OrderBy(value => value).ToArray());
     }
 }

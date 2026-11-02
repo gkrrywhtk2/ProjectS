@@ -354,7 +354,7 @@ public sealed partial class RemotePlayerDataStore : IRemotePlayerDataStore,
 
         return SendAsync<RemotePlayerSnapshotSaveResponse>(
             "POST",
-            "save-all",
+            request.mailIds != null && request.mailIds.Length > 0 ? "mail/claim-all" : "save-all",
             request,
             cancellationToken);
     }
@@ -450,7 +450,7 @@ public sealed partial class RemotePlayerDataStore : IRemotePlayerDataStore,
                 requestUri.AbsoluteUri,
                 jsonBody,
                 headers,
-                settings.RequestTimeoutSeconds,
+                relativePath == "mail/claim-all" ? Math.Max(30, settings.RequestTimeoutSeconds) : settings.RequestTimeoutSeconds,
                 settings.RequestRetryCount,
                 cancellationToken,
                 showLoading);

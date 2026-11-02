@@ -19,6 +19,10 @@ public class ShopBoxDropPool : ScriptableObject
     [SerializeField] private bool useTiers;
     [SerializeField] private ShopBoxRewardTier minTier = ShopBoxRewardTier.Tier1;
     [SerializeField] private ShopBoxRewardTier maxTier = ShopBoxRewardTier.Tier2;
+    [Tooltip("Relative tier weights within minTier..maxTier. Entries inside each tier remain equally likely.")]
+    [SerializeField, Min(1)] private int tier1Weight = 1;
+    [SerializeField, Min(1)] private int tier2Weight = 1;
+    [SerializeField, Min(1)] private int tier3Weight = 1;
     [SerializeField] private WeightedRewardEntry[] entries;
 
     public int DrawCount => Mathf.Max(1, drawCount);
@@ -28,18 +32,41 @@ public class ShopBoxDropPool : ScriptableObject
     public ShopBoxRewardTier MaxTier => (ShopBoxRewardTier)Mathf.Clamp((int)maxTier, (int)MinTier, 3);
     public int TierCount => (int)MaxTier - (int)MinTier + 1;
     public IReadOnlyList<WeightedRewardEntry> Entries => entries;
-    public int TotalWeight => useTiers ? CalculateTierUnitWeight() * TierCount : CalculateTotalWeight();
+    public int TotalWeight => useTiers ? CalculateTierUnitWeight() * TierWeightTotal : CalculateTotalWeight();
     public bool HasValidEntries => TotalWeight > 0;
 
     // Integer weights equivalent to the two-step draw, shared by odds UI and server export.
-    // Tiered pools choose tiers uniformly, then valid entries uniformly (raw weights only disable at 0).
+    // Tiered pools choose a weighted tier, then valid entries uniformly (raw weights only disable at 0).
     public int GetSelectionWeight(WeightedRewardEntry entry)
     {
         if (entry == null || !entry.IsValid) return 0;
         if (!useTiers) return entry.Weight;
         if ((int)entry.Tier < (int)MinTier || (int)entry.Tier > (int)MaxTier) return 0;
         int count = CountTierEntries(entry.Tier);
-        return count > 0 ? CalculateTierUnitWeight() / count : 0;
+        return count > 0 ? CalculateTierUnitWeight() / count * GetTierWeight(entry.Tier) : 0;
+    }
+
+    public int GetTierWeight(ShopBoxRewardTier tier)
+    {
+        if ((int)tier < (int)MinTier || (int)tier > (int)MaxTier) return 0;
+        return tier switch
+        {
+            ShopBoxRewardTier.Tier1 => Mathf.Max(1, tier1Weight),
+            ShopBoxRewardTier.Tier2 => Mathf.Max(1, tier2Weight),
+            ShopBoxRewardTier.Tier3 => Mathf.Max(1, tier3Weight),
+            _ => 0
+        };
+    }
+
+    int TierWeightTotal
+    {
+        get
+        {
+            long total = 0;
+            for (int tier = (int)MinTier; tier <= (int)MaxTier; tier++)
+                total += GetTierWeight((ShopBoxRewardTier)tier);
+            return total <= int.MaxValue ? (int)total : 0;
+        }
     }
 
     int CountTierEntries(ShopBoxRewardTier tier)
@@ -53,6 +80,8 @@ public class ShopBoxDropPool : ScriptableObject
 
     int CalculateTierUnitWeight()
     {
+        int tierWeightTotal = TierWeightTotal;
+        if (tierWeightTotal <= 0) return 0;
         long common = 1;
         for (int tier = (int)MinTier; tier <= (int)MaxTier; tier++)
         {
@@ -62,7 +91,7 @@ public class ShopBoxDropPool : ScriptableObject
             long a = common, b = count;
             while (b != 0) { long remainder = a % b; a = b; b = remainder; }
             common = common / a * count;
-            if (common > int.MaxValue / TierCount) return 0;
+            if (common > int.MaxValue / tierWeightTotal) return 0;
         }
         return (int)common;
     }
@@ -114,7 +143,14 @@ public class ShopBoxDropPool : ScriptableObject
 
         if (useTiers)
         {
-            var tier = (ShopBoxRewardTier)UnityEngine.Random.Range((int)MinTier, (int)MaxTier + 1);
+            int tierRoll = UnityEngine.Random.Range(0, TierWeightTotal);
+            var tier = MinTier;
+            for (int candidate = (int)MinTier; candidate <= (int)MaxTier; candidate++)
+            {
+                tier = (ShopBoxRewardTier)candidate;
+                tierRoll -= GetTierWeight(tier);
+                if (tierRoll < 0) break;
+            }
             int index = UnityEngine.Random.Range(0, CountTierEntries(tier));
             foreach (var entry in entries)
             {
@@ -192,6 +228,9 @@ public class ShopBoxDropPool : ScriptableObject
     private void OnValidate()
     {
         drawCount = Mathf.Max(1, drawCount);
+        tier1Weight = Mathf.Max(1, tier1Weight);
+        tier2Weight = Mathf.Max(1, tier2Weight);
+        tier3Weight = Mathf.Max(1, tier3Weight);
 
         if (entries == null)
         {
@@ -212,7 +251,7 @@ public class WeightedRewardEntry
     [SerializeField] private ShopBoxRewardTier tier = ShopBoxRewardTier.Tier1;
     [SerializeField, Min(1)] private int minCount = 1;
     [SerializeField, Min(1)] private int maxCount = 1;
-    [Tooltip("Legacy pools: relative weight. Tiered pools: 0 disables; positive entries have equal probability.")]
+    [Tooltip("Legacy pools: relative weight. Tiered pools: 0 disables; positive entries within the same tier have equal probability.")]
     [SerializeField, Min(0)] private int weight = 1;
 
     public RewardItemData Item => item;

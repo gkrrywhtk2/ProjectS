@@ -19,6 +19,15 @@ public class UserProfileManager : MonoBehaviour
     bool hasLoadedExpTable;
     bool hasUnsavedChanges;
     bool hasInitializedProfileIconState;
+    bool addingTestExp;
+    bool pendingDevProgression;
+    int devProgressionSaveDepth;
+#if UNITY_INCLUDE_TESTS
+    internal Func<Task> testDevProgressionSave;
+#endif
+    public bool HasPendingDevProgression => pendingDevProgression;
+    internal void BeginDevProgressionSave() => devProgressionSaveDepth++;
+    internal void EndDevProgressionSave() => devProgressionSaveDepth = Mathf.Max(0, devProgressionSaveDepth - 1);
     RemoteUserProfileSyncService remoteProfileSyncService;
 
     public event Action<UserProfileData> ProfileChanged;
@@ -233,6 +242,7 @@ public class UserProfileManager : MonoBehaviour
         {
             throw new ArgumentNullException(nameof(state));
         }
+        pendingDevProgression = false;
 
         UserProfileData data;
         if (cachedData == null)
@@ -315,6 +325,12 @@ public class UserProfileManager : MonoBehaviour
             return;
         }
 
+        if (PlayerProgressionClient.UsesServerProgression)
+        {
+            if (!addingTestExp && devProgressionSaveDepth == 0) _ = AddOnlineTestExpAsync();
+            return;
+        }
+
         AddExp(10);
 
         SkillProgressManager skillProgress = FindFirstObjectByType<SkillProgressManager>(FindObjectsInactive.Include);
@@ -322,6 +338,59 @@ public class UserProfileManager : MonoBehaviour
         FindFirstObjectByType<SkillPage>(FindObjectsInactive.Include)?.Refresh();
 
         Debug.Log($"[UserProfileManager] Player EXP +10. Level: {Level}, EXP: {Exp}/{RequiredExpForCurrentLevel}", this);
+    }
+
+    async Task AddOnlineTestExpAsync()
+    {
+        addingTestExp = true;
+        try
+        {
+            await AddOnlineTestExpCoreAsync();
+            if (this != null)
+                Debug.Log($"[UserProfileManager] Player EXP +10. Level: {Level}, EXP: {Exp}/{RequiredExpForCurrentLevel}, pendingDevSync={pendingDevProgression}", this);
+        }
+        catch (Exception exception)
+        {
+            if (this != null) Debug.LogWarning("[UserProfileManager] DEV level synchronization pending: " + exception.Message, this);
+        }
+        finally { addingTestExp = false; }
+    }
+
+    internal async Task AddOnlineTestExpCoreAsync()
+    {
+#if UNITY_INCLUDE_TESTS
+        if (testDevProgressionSave == null)
+#endif
+        {
+            if ((!Application.isEditor && !Debug.isDebugBuild)
+                || ProjectSBackendSettings.LoadFromResources()?.Environment != "dev")
+                throw new InvalidOperationException("Online EXP tests require a DEV development session.");
+            var progression = PlayerProgressionClient.GetOrCreate();
+            await progression.EnsureInitializedAsync();
+            if (PlayerProgressionClient.HasActiveRun)
+                throw new InvalidOperationException("Return to the lobby before adding test EXP.");
+            var coordinator = RemoteEconomyCoordinator.GetOrCreate();
+            if (pendingDevProgression && coordinator.HasUnacknowledgedSnapshot)
+                await coordinator.FlushPendingDevProgressionAsync();
+        }
+        int before = Level;
+        int beforeExp = Exp;
+        AddExp(10);
+        if (Level == before && Exp == beforeExp) return;
+        pendingDevProgression = true;
+#if UNITY_INCLUDE_TESTS
+        if (testDevProgressionSave == null)
+#endif
+        {
+            SkillProgressManager skillProgress = FindFirstObjectByType<SkillProgressManager>(FindObjectsInactive.Include);
+            skillProgress?.ApplyPlayerLevelUnlocksForTest(Level);
+            FindFirstObjectByType<SkillPage>(FindObjectsInactive.Include)?.Refresh();
+        }
+        if (Level <= before) return;
+#if UNITY_INCLUDE_TESTS
+        if (testDevProgressionSave != null) { await testDevProgressionSave(); return; }
+#endif
+        await RemoteEconomyCoordinator.GetOrCreate().FlushPendingDevProgressionAsync();
     }
 
     public void AddExp(int amount)

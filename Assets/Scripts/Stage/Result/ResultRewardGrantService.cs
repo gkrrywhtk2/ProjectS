@@ -21,6 +21,7 @@ public class ResultRewardGrantService : MonoBehaviour
 
         bool hasValidReward = false;
         List<RuneData> runesToGrant = new();
+        Dictionary<string, long> heroExpToGrant = new();
         for (int i = 0; i < rewards.Count; i++)
         {
             RewardItemStack stack = rewards[i];
@@ -87,12 +88,22 @@ public class ResultRewardGrantService : MonoBehaviour
                             }
                         }
                     }
-                    if (!heroExists || heroProgressManager.GetProgress(
-                            heroes, stack.Item.HeroData.HeroId) == null)
+                    string heroId = stack.Item.HeroData.HeroId;
+                    HeroProgressData progress = heroExists ? heroProgressManager.GetProgress(heroes, heroId) : null;
+                    if (progress == null)
                     {
                         if (logWarnings) Debug.LogWarning("[ResultRewardGrantService] Hero EXP reward target is not in the player hero collection.", this);
                         return false;
                     }
+
+                    heroExpToGrant.TryGetValue(heroId, out long pendingExp);
+                    pendingExp += stack.Count;
+                    if (progress.exp < 0 || progress.exp + pendingExp > HeroProgressService.MaxStoredExp)
+                    {
+                        if (logWarnings) Debug.LogWarning("[ResultRewardGrantService] Hero EXP reward exceeds the storage limit.", this);
+                        return false;
+                    }
+                    heroExpToGrant[heroId] = pendingExp;
 
                     break;
                 default:
@@ -106,7 +117,7 @@ public class ResultRewardGrantService : MonoBehaviour
             return false;
         }
 
-        return runeManager == null || runeManager.CanAddRunesToInventory(runesToGrant);
+        return runesToGrant.Count == 0 || runeManager.CanAddRunesToInventory(runesToGrant);
     }
 
     public bool TryGrant(IReadOnlyList<RewardItemStack> rewards)

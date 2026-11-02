@@ -341,21 +341,32 @@ public class MailUI : MonoBehaviour
         List<RewardItemStack> claimedRewards = new();
         try
         {
+            List<string> ids = new();
             foreach (RemoteMail mail in mails)
-            {
-                // Re-evaluate after each grant: an earlier mail can fill energy or rune storage.
-                if (!CanClaim(mail)) continue;
-                try
+                if (CanClaim(mail)) ids.Add(mail.mailId);
+            if (ids.Count == 0) return;
+            loadRevision++;
+            foreach (MailList row in rows)
+                if (row != null) row.SetBusy(true, ServerNow());
+            RemotePlayerSnapshotSaveResponse response = await RemoteEconomyCoordinator.GetOrCreate()
+                .ClaimAllMailAsync(ids.ToArray(), token);
+            if (token.IsCancellationRequested || !isActiveAndEnabled) return;
+            loadedServerNow = response.serverNow;
+            loadedAt = Time.realtimeSinceStartup;
+            HashSet<string> claimed = new(response.claimedMailIds, StringComparer.Ordinal);
+            foreach (RemoteMail mail in mails)
+                if (mail != null && !mail.claimed && claimed.Contains(mail.mailId))
                 {
-                    RewardItemStack reward = await ClaimOneAsync(mail, token);
+                    mail.claimed = true;
+                    RewardItemStack reward = new(rewardCatalog?.Find(mail.itemId), mail.quantity);
                     if (reward.IsValid) claimedRewards.Add(reward);
                 }
-                catch (RemotePlayerApiException exception) when (RewardNotificationService.IsCapacityError(exception.ErrorCode))
-                {
-                    // This mail remains stored; independent rewards can still be claimed.
-                }
-            }
-            await RefreshAsync(token);
+            foreach (RemoteMailClaimFailure failure in response.skippedMails)
+                RewardNotificationService.Instance?.RecordMailFailure(failure.mailId, failure.error);
+            NotifyMailsChanged();
+            // The batch response already contains all outcomes and the final
+            // economy. Update the existing list without another GET /mail.
+            RenderRows();
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
         catch (Exception exception)
@@ -363,7 +374,6 @@ public class MailUI : MonoBehaviour
             Debug.LogWarning($"[Mailbox] Claim all stopped: {exception}", this);
             if (isActiveAndEnabled)
             {
-                await RefreshAsync(token);
                 ShowStatus("mail.claim_failed", "Could not claim this mail. Please try again.");
             }
         }

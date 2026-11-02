@@ -347,6 +347,147 @@ public sealed class RemoteSnapshotSaveServiceTests
         };
     }
 
+    [Test]
+    public async Task ClaimAllSendsOneCombinedRequestAndProjectsOneFinalSnapshot()
+    {
+        FakeSnapshotStore store = new();
+        int projections = 0;
+        var service = new RemoteSnapshotSaveService(store, outbox, (snapshot, _) =>
+        {
+            projections++;
+            Assert.That(snapshot.wallet.gold, Is.EqualTo(44));
+            return Task.CompletedTask;
+        });
+        string[] ids = { "mail-a", "mail-b", "mail-c" };
+        var response = await service.SaveAsync(PlayerId, RemotePlayerSnapshotSaveTrigger.ExplicitlyConfigured,
+            () => Snapshot(0, 0), _ => Snapshot(0, 41), _ => { }, mailIds: ids);
+        Assert.That(store.RequestIds, Has.Count.EqualTo(1));
+        Assert.That(response.claimedMailIds, Is.EqualTo(ids));
+        Assert.That(projections, Is.EqualTo(1));
+        Assert.That(outbox.LoadAll(PlayerId), Is.Empty);
+    }
+
+    [Test]
+    public async Task LostBatchResponseReplaysExactEnvelopeWithoutAnotherUpload()
+    {
+        FakeSnapshotStore store = new() { LoseNextAcknowledgement = true };
+        string[] ids = { "mail-a", "mail-b" };
+        var service = new RemoteSnapshotSaveService(store, outbox, (_, _) => Task.CompletedTask);
+        Assert.ThrowsAsync<IOException>(async () => await service.SaveAsync(PlayerId,
+            RemotePlayerSnapshotSaveTrigger.ExplicitlyConfigured, () => Snapshot(0, 0),
+            _ => Snapshot(0, 10), _ => { }, mailIds: ids));
+        var envelope = new RemoteSnapshotSaveOutbox(directory).LoadAll(PlayerId)[0];
+        Assert.That(envelope.Request.mailIds, Is.EqualTo(ids));
+        var result = await service.SaveAsync(PlayerId, RemotePlayerSnapshotSaveTrigger.ExplicitlyConfigured,
+            () => Snapshot(0, 0), _ => throw new Exception("Must not capture stale runtime"), _ => { }, mailIds: ids);
+        Assert.That(result.replayed, Is.True);
+        Assert.That(result.snapshot.wallet.gold, Is.EqualTo(12));
+        Assert.That(store.RequestIds.Distinct().Count(), Is.EqualTo(1));
+        Assert.That(outbox.LoadAll(PlayerId), Is.Empty);
+    }
+
+    [Test]
+    public async Task FailedBatchProjectionRetainsReceiptUntilProjectionCanFinish()
+    {
+        FakeSnapshotStore store = new();
+        string[] ids = { "mail-a" };
+        var service = new RemoteSnapshotSaveService(store, outbox, (_, _) => throw new IOException("projection failed"));
+        Assert.ThrowsAsync<IOException>(async () => await service.SaveAsync(PlayerId,
+            RemotePlayerSnapshotSaveTrigger.ExplicitlyConfigured, () => Snapshot(0, 0), _ => Snapshot(0, 5),
+            _ => { }, mailIds: ids));
+        Assert.That(outbox.LoadAll(PlayerId), Has.Count.EqualTo(1));
+        var retry = new RemoteSnapshotSaveService(store, outbox, (_, _) => Task.CompletedTask);
+        var result = await retry.SaveAsync(PlayerId, RemotePlayerSnapshotSaveTrigger.ExplicitlyConfigured,
+            () => Snapshot(0, 0), _ => throw new Exception("Must replay"), _ => { }, mailIds: ids);
+        Assert.That(result.snapshot.wallet.gold, Is.EqualTo(6));
+        Assert.That(store.RequestIds.Distinct().Count(), Is.EqualTo(1));
+        Assert.That(outbox.LoadAll(PlayerId), Is.Empty);
+    }
+
+    [Test]
+    public async Task OrdinarySaveProjectsPendingBatchBeforeCapturingRuntime()
+    {
+        FakeSnapshotStore store = new() { LoseNextAcknowledgement = true };
+        int runtimeGold = 9;
+        var service = new RemoteSnapshotSaveService(store, outbox, (snapshot, _) =>
+        { runtimeGold = snapshot.wallet.gold; return Task.CompletedTask; });
+        Assert.ThrowsAsync<IOException>(async () => await service.SaveAsync(PlayerId,
+            RemotePlayerSnapshotSaveTrigger.ExplicitlyConfigured, () => Snapshot(0, 0), _ => Snapshot(0, runtimeGold),
+            _ => { }, mailIds: new[] { "mail-a", "mail-b" }));
+        var result = await service.SaveAsync(PlayerId, RemotePlayerSnapshotSaveTrigger.ItemPurchased,
+            () => Snapshot(0, 0), baseline => Snapshot(baseline.snapshotVersion, runtimeGold), _ => { });
+        Assert.That(result.snapshot.wallet.gold, Is.EqualTo(11));
+        Assert.That(outbox.LoadAll(PlayerId), Is.Empty);
+    }
+
+    [Test]
+    public async Task StartupRecoveryReplaysPendingMailboxBatchAfterAppRestart()
+    {
+        FakeSnapshotStore store = new() { LoseNextAcknowledgement = true };
+        var service = new RemoteSnapshotSaveService(store, outbox, (_, _) => Task.CompletedTask);
+        Assert.ThrowsAsync<IOException>(async () => await service.SaveAsync(PlayerId,
+            RemotePlayerSnapshotSaveTrigger.ExplicitlyConfigured, () => Snapshot(0, 0), _ => Snapshot(0, 8),
+            _ => { }, mailIds: new[] { "mail-a" }));
+        var restarted = new RemoteSnapshotSaveService(store, new RemoteSnapshotSaveOutbox(directory));
+        var response = await restarted.RecoverPendingAsync(PlayerId);
+        Assert.That(response.snapshot.wallet.gold, Is.EqualTo(9));
+        Assert.That(response.claimedMailIds, Is.EqualTo(new[] { "mail-a" }));
+        Assert.That(outbox.LoadAll(PlayerId), Is.Empty);
+    }
+
+    [Test]
+    public async Task CrashBetweenBatchAndFollowingSaveProjectsLatestEnvelopeBeforeAnotherCapture()
+    {
+        FakeSnapshotStore store = new() { LoseNextAcknowledgement = true };
+        int runtimeGold = 8;
+        var service = new RemoteSnapshotSaveService(store, outbox, (snapshot, _) =>
+        { runtimeGold = snapshot.wallet.gold; return Task.CompletedTask; });
+        Assert.ThrowsAsync<IOException>(async () => await service.SaveAsync(PlayerId,
+            RemotePlayerSnapshotSaveTrigger.ExplicitlyConfigured, () => Snapshot(0, 0), _ => Snapshot(0, 8),
+            _ => { }, mailIds: new[] { "mail-a" }));
+        // The next envelope was written, but the process stopped before removing
+        // the previous acknowledged batch. Preserve this newer runtime as well.
+        outbox.Enqueue(PlayerId, Request("following-save", 2, 27));
+        var response = await service.SaveAsync(PlayerId, RemotePlayerSnapshotSaveTrigger.ItemPurchased,
+            () => Snapshot(0, 0), baseline => Snapshot(baseline.snapshotVersion, runtimeGold), _ => { });
+        Assert.That(response.snapshot.wallet.gold, Is.EqualTo(27));
+        Assert.That(outbox.LoadAll(PlayerId), Is.Empty);
+    }
+
+    [Test]
+    public void BatchReplayAfterAnotherWriterKeepsEnvelopeAndRejectsStaleRuntime()
+    {
+        FakeSnapshotStore store = new() { LoseNextAcknowledgement = true };
+        var service = new RemoteSnapshotSaveService(store, outbox, (_, _) => Task.CompletedTask);
+        var ids = new[] { "mail-a" };
+        Assert.ThrowsAsync<IOException>(async () => await service.SaveAsync(PlayerId,
+            RemotePlayerSnapshotSaveTrigger.ExplicitlyConfigured, () => Snapshot(0, 0), _ => Snapshot(0, 8),
+            _ => { }, mailIds: ids));
+        store.ReplayOverride = Snapshot(15, 100);
+        Assert.ThrowsAsync<InvalidOperationException>(async () => await service.SaveAsync(PlayerId,
+            RemotePlayerSnapshotSaveTrigger.ExplicitlyConfigured, () => Snapshot(0, 0),
+            _ => throw new Exception("Must not capture stale runtime"), _ => { }, mailIds: ids));
+        Assert.That(outbox.LoadAll(PlayerId), Has.Count.EqualTo(1));
+    }
+
+    [Test]
+    public async Task DevProgressionUsesOneSaveAndReplaysWithoutRecapturingUnconfirmedRuntime()
+    {
+        var store = new FakeSnapshotStore { LoseNextAcknowledgement = true };
+        int projected = 0;
+        var service = new RemoteSnapshotSaveService(store, outbox, (_, _) => { projected++; return Task.CompletedTask; });
+        Assert.ThrowsAsync<IOException>(async () => await service.SaveAsync(PlayerId,
+            RemotePlayerSnapshotSaveTrigger.ExplicitlyConfigured, () => Snapshot(0, 0), _ => Snapshot(0, 71),
+            _ => { }, devProgression: true));
+        Assert.That(outbox.LoadAll(PlayerId)[0].Request.devProgression, Is.True);
+        var response = await service.SaveAsync(PlayerId, RemotePlayerSnapshotSaveTrigger.ExplicitlyConfigured,
+            () => Snapshot(0, 0), _ => throw new Exception("Must replay the one level-up save"), _ => { }, devProgression: true);
+        Assert.That(response.devProgression, Is.True);
+        Assert.That(projected, Is.EqualTo(1));
+        Assert.That(store.RequestIds.Distinct().Count(), Is.EqualTo(1));
+        Assert.That(outbox.LoadAll(PlayerId), Is.Empty);
+    }
+
     static RemotePlayerSnapshotSaveRequest Request(string id, int version, int gold) => new()
     {
         requestId = id,
@@ -403,17 +544,26 @@ public sealed class RemoteSnapshotSaveServiceTests
                     requestId = request.requestId,
                     replayed = true,
                     snapshotVersion = ReplayOverride?.snapshotVersion ?? saved.snapshotVersion,
-                    snapshot = ReplayOverride ?? saved.snapshot
+                    snapshot = ReplayOverride ?? saved.snapshot,
+                    committedSnapshotVersion = saved.committedSnapshotVersion,
+                    claimedMailIds = saved.claimedMailIds,
+                    skippedMails = saved.skippedMails,
+                    devProgression = saved.devProgression
                 };
             if (request.expectedSnapshotVersion != CurrentVersion)
                 throw new RemotePlayerApiException(409, "STATE_REVISION_CONFLICT", "");
 
-            CurrentVersion++;
+            int rewards = request.mailIds?.Length ?? 0;
+            CurrentVersion += 1 + rewards;
             RemotePlayerSnapshotSaveResponse response = new()
             {
                 requestId = request.requestId,
                 snapshotVersion = CurrentVersion,
-                snapshot = Snapshot(CurrentVersion, request.snapshot.wallet.gold)
+                snapshot = Snapshot(CurrentVersion, request.snapshot.wallet.gold + rewards),
+                committedSnapshotVersion = rewards > 0 ? CurrentVersion : 0,
+                claimedMailIds = request.mailIds,
+                skippedMails = rewards > 0 ? Array.Empty<RemoteMailClaimFailure>() : null,
+                devProgression = request.devProgression
             };
             ledger.Add(request.requestId, response);
             if (LoseNextAcknowledgement)

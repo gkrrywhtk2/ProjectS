@@ -26,6 +26,8 @@ public sealed class StageEntryLoadingStyle : ScriptableObject
 
     [Header("Existing artwork")]
     public Sprite fallbackHero;
+    [Tooltip("Existing hero artwork rotated independently from the selected battle hero.")]
+    public Sprite[] tipHeroes = Array.Empty<Sprite>();
     [Tooltip("Fixed character silhouette used for both covering and revealing the screen.")]
     public Sprite silhouetteHero;
     public Sprite background;
@@ -56,5 +58,44 @@ public sealed class StageEntryLoadingStyle : ScriptableObject
         if (locale.StartsWith("ko", StringComparison.OrdinalIgnoreCase) && koreanFont != null) return koreanFont;
         if (locale.StartsWith("ja", StringComparison.OrdinalIgnoreCase) && japaneseFont != null) return japaneseFont;
         return font;
+    }
+}
+
+/// <summary>Presentation-only shuffle bag; no per-entry allocation after its size is established.</summary>
+public sealed class StageEntryRotation
+{
+    readonly System.Random random = new();
+    int[] order = Array.Empty<int>();
+    int cursor;
+    int previous = -1;
+
+    public void Reset() { cursor = order.Length; previous = -1; }
+
+    public int Next(int count)
+    {
+        if (count <= 0) return -1;
+        if (order.Length != count)
+        {
+            order = new int[count];
+            cursor = count;
+            previous = -1;
+        }
+        if (cursor >= count)
+        {
+            for (int i = 0; i < count; i++) order[i] = i;
+            for (int i = count - 1; i > 0; i--)
+            {
+                int swap = random.Next(0, i + 1);
+                (order[i], order[swap]) = (order[swap], order[i]);
+            }
+            if (count > 1 && order[0] == previous)
+            {
+                int swap = random.Next(1, count);
+                (order[0], order[swap]) = (order[swap], order[0]);
+            }
+            cursor = 0;
+        }
+        previous = order[cursor++];
+        return previous;
     }
 }

@@ -18,6 +18,8 @@ public class InGameTopSlider : MonoBehaviour
     [Header("Season Boss Score")]
     [SerializeField] private GameObject bossScoreRoot;
     [SerializeField] private TMP_Text bossScoreText;
+    [SerializeField, Range(1f, 1.4f)] private float bossScorePopScale = 1.2f;
+    [SerializeField, Min(0.01f)] private float bossScorePopDuration = 0.22f;
 
     public GameTimeManager GameClock
     {
@@ -49,6 +51,9 @@ public class InGameTopSlider : MonoBehaviour
     private BossRunPhase lastDisplayedBossPhase;
     private string lastDisplayedSeasonId;
     private long lastDisplayedBossScore = -1;
+    private Transform bossScorePopTarget;
+    private Vector3 bossScoreRestScale;
+    private float bossScorePopElapsed = -1f;
     private int lastDisplayedSecond = -1;
     private bool bossTimerActive;
     private float bossTimerDurationSeconds = 1f;
@@ -79,6 +84,7 @@ public class InGameTopSlider : MonoBehaviour
     private void Update()
     {
         RefreshBossScoreIfNeeded();
+        AdvanceBossScorePop(Time.unscaledDeltaTime);
         if (bossTimerActive)
         {
             RefreshBossTimer();
@@ -90,6 +96,7 @@ public class InGameTopSlider : MonoBehaviour
 
     private void OnDisable()
     {
+        ResetBossScorePop();
         UnsubscribeHeroLevel();
         LocalizationSettings.SelectedLocaleChanged -= HandleLocaleChanged;
         if (bossScoreRoot != null)
@@ -111,6 +118,7 @@ public class InGameTopSlider : MonoBehaviour
 
     public void ApplyStage(StageScript stage, StageSpawnProfile stageProfile)
     {
+        ResetBossScorePop();
         currentStage = stage;
         currentStageProfile = stageProfile;
         bossRunSession = stageProfile != null
@@ -134,17 +142,15 @@ public class InGameTopSlider : MonoBehaviour
         if (seasonBossHudActive != IsSeasonBossStage || lastDisplayedBossPhase != phase
             || lastDisplayedSeasonId != seasonId)
         {
-            lastDisplayedBossPhase = phase;
-            lastDisplayedSeasonId = seasonId;
             ConfigureBossHud();
-            RefreshStageName();
+            RefreshStageName(true);
         }
 
         if (!seasonBossHudActive || bossScoreText == null
             || lastDisplayedBossScore == DisplayedBossScore)
             return;
 
-        RefreshBossScore();
+        RefreshBossScore(true);
     }
 
     private bool IsSeasonBossStage => currentStageProfile != null && bossRunSession != null
@@ -223,7 +229,7 @@ public class InGameTopSlider : MonoBehaviour
         RefreshTimer(true);
     }
 
-    private void RefreshStageName()
+    private void RefreshStageName(bool animateScoreIncrease = false)
     {
         if (bossTimerActive)
         {
@@ -238,7 +244,7 @@ public class InGameTopSlider : MonoBehaviour
 
         stage_Name.text = IsSeasonBossStage ? GetSeasonBossTitle() : GetStageNameText();
         if (IsSeasonBossStage)
-            RefreshBossScore();
+            RefreshBossScore(animateScoreIncrease);
     }
 
     private string GetStageNameText()
@@ -359,6 +365,10 @@ public class InGameTopSlider : MonoBehaviour
     private void ConfigureBossHud()
     {
         seasonBossHudActive = IsSeasonBossStage;
+        lastDisplayedBossPhase = bossRunSession != null ? bossRunSession.Phase : BossRunPhase.Idle;
+        lastDisplayedSeasonId = bossRunSession != null ? bossRunSession.SeasonId : null;
+        if (!seasonBossHudActive || bossRunSession.Phase != BossRunPhase.Running)
+            ResetBossScorePop();
         FindBossScoreRow();
 
         if (bossScoreRoot != null)
@@ -392,15 +402,67 @@ public class InGameTopSlider : MonoBehaviour
             bossScoreText = existing.GetComponent<TMP_Text>();
     }
 
-    private void RefreshBossScore()
+    private void RefreshBossScore(bool animateIncrease = false)
     {
         if (bossScoreText == null || !IsSeasonBossStage)
             return;
 
-        lastDisplayedBossScore = DisplayedBossScore;
+        long score = DisplayedBossScore;
+        bool increased = lastDisplayedBossScore >= 0 && score > lastDisplayedBossScore;
+        if (score < lastDisplayedBossScore)
+            ResetBossScorePop();
+        lastDisplayedBossScore = score;
         string formattedScore = lastDisplayedBossScore.ToString("N0", CultureInfo.InvariantCulture);
         bossScoreText.text = bossScoreRoot != null ? formattedScore
             : LocalizationSettings.StringDatabase.GetLocalizedString("Stage", "boss.hud.score", new object[] { formattedScore });
+        if (animateIncrease && increased && bossRunSession.Phase == BossRunPhase.Running)
+            PlayBossScorePop();
+    }
+
+    private void PlayBossScorePop()
+    {
+        // Coalesce rapid hits into the current pulse; the score still updates every frame.
+        // Never capture an animated scale as the next pulse's baseline.
+        if (bossScorePopElapsed >= 0f || bossScoreText == null)
+            return;
+        bossScorePopTarget = bossScoreText.transform;
+        bossScoreRestScale = bossScorePopTarget.localScale;
+        bossScorePopElapsed = 0f;
+    }
+
+    private void AdvanceBossScorePop(float deltaSeconds)
+    {
+        if (bossScorePopElapsed < 0f)
+            return;
+        if (bossScorePopTarget == null || !seasonBossHudActive)
+        {
+            ResetBossScorePop();
+            return;
+        }
+
+        // Unscaled time lets the text settle even when a hit opens the level-up pause.
+        float duration = Mathf.Max(0.01f, bossScorePopDuration);
+        bossScorePopElapsed += Mathf.Max(0f, deltaSeconds);
+        float progress = bossScorePopElapsed / duration;
+        if (progress >= 1f)
+        {
+            ResetBossScorePop();
+            return;
+        }
+        const float peakAt = 0.2f;
+        float pulse = progress < peakAt
+            ? 1f - Mathf.Pow(1f - progress / peakAt, 3f)
+            : Mathf.Pow(1f - (progress - peakAt) / (1f - peakAt), 3f);
+        bossScorePopTarget.localScale = bossScoreRestScale
+            * Mathf.Lerp(1f, Mathf.Clamp(bossScorePopScale, 1f, 1.4f), pulse);
+    }
+
+    private void ResetBossScorePop()
+    {
+        if (bossScorePopElapsed >= 0f && bossScorePopTarget != null)
+            bossScorePopTarget.localScale = bossScoreRestScale;
+        bossScorePopTarget = null;
+        bossScorePopElapsed = -1f;
     }
 
     private string GetSeasonBossTitle()
@@ -439,6 +501,7 @@ public class InGameTopSlider : MonoBehaviour
 
     private void HandleLocaleChanged(UnityEngine.Localization.Locale locale)
     {
+        ResetBossScorePop();
         if (bossTimerActive)
         {
             return;

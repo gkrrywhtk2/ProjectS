@@ -217,6 +217,8 @@ public sealed class BossRankingClient : MonoBehaviour
         using var request = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token, cancellationToken);
         string identity = Identity();
         if (identity == null) return false;
+        if (RemoteEconomyCoordinator.Existing != null)
+            await RemoteEconomyCoordinator.Existing.FlushPendingDevProgressionAsync(request.Token);
         await FlushPendingAsync(request.Token);
         request.Token.ThrowIfCancellationRequested();
         if (identity != Identity()) return false;

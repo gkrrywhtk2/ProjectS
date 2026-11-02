@@ -176,7 +176,18 @@ public sealed class RemoteSnapshotSaveOutbox
             && string.Equals(trigger.ToString(), request.trigger, StringComparison.Ordinal)
             && request.expectedSnapshotVersion >= 0
             && request.snapshot != null
-            && request.snapshot.snapshotVersion == request.expectedSnapshotVersion;
+            && request.snapshot.snapshotVersion == request.expectedSnapshotVersion
+            && ValidMailIds(request.mailIds);
+    }
+
+    static bool ValidMailIds(string[] ids)
+    {
+        if (ids == null || ids.Length == 0) return true;
+        if (ids.Length > 100) return false;
+        HashSet<string> unique = new(StringComparer.Ordinal);
+        foreach (string id in ids)
+            if (string.IsNullOrWhiteSpace(id) || !unique.Add(id)) return false;
+        return true;
     }
 
     static long ParseSequence(string path)

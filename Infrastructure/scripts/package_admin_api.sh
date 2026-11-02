@@ -8,6 +8,8 @@ task_source_dir="$task_infrastructure_dir/admin-api/src"
 task_output_dir="${PROJECT_S_ADMIN_API_OUTPUT_DIR:-$task_infrastructure_dir/admin-api/dist}"
 task_output_file="$task_output_dir/admin-api.zip"
 
+python3 "$task_script_dir/sync_mail_reward_catalog.py" --check
+
 command -v zip >/dev/null 2>&1 || {
     printf 'ERROR: zip is required.\n' >&2
     exit 1

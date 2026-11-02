@@ -62,26 +62,29 @@ public sealed class ShopBoxTierTests
             var authoredRunes = AssetDatabase.FindAssets("t:RuneData").Select(g =>
                 AssetDatabase.LoadAssetAtPath<RuneData>(AssetDatabase.GUIDToAssetPath(g))).Where(r => (int)r.Grade == tier);
             Assert.That(runes.Select(e => e.Item.RuneData), Is.EquivalentTo(authoredRunes));
-            Assert.That(entries.Sum(e => pool.GetSelectionWeight(e)), Is.EqualTo(pool.TotalWeight / 2));
+            Assert.That((double)entries.Sum(e => pool.GetSelectionWeight(e)) / pool.TotalWeight,
+                Is.EqualTo(tier == min ? .8 : .2));
         }
         var odds = new List<ShopBoxDropProbability>();
         ShopBoxDropProbability.Collect(pool, odds);
         Assert.That(odds.Count, Is.EqualTo(32), "Different quantities of the same item must stay separate.");
-        Assert.That(odds.All(o => o.Probability == 1d / 32 && o.PercentageText == "3.125%"), Is.True);
+        Assert.That(odds.Take(16).All(o => o.Probability == .05 && o.PercentageText == "5%"), Is.True);
+        Assert.That(odds.Skip(16).All(o => o.Probability == .0125 && o.PercentageText == "1.25%"), Is.True);
         Assert.That(pool.RollRewards(10, false).Count, Is.EqualTo(10));
     }
 
     [Test]
-    public void UnevenTierSizesAndRawWeightsStillGiveEachTierHalfOfDraws()
+    public void WeightedTiersIgnoreTierSizesAndRawEntryWeights()
     {
         var a = Create<RewardItemData>(); var b = Create<RewardItemData>(); var c = Create<RewardItemData>();
         var pool = Pool(Entry(a, 1, 1), Entry(b, 1, 900), Entry(c, 2, 7),
             Entry(a, 3, 999), Entry(b, 1, 0), Entry(null, 2, 500), null);
+        Set(pool, "tier1Weight", 4);
         var odds = new List<ShopBoxDropProbability>();
         var before = Random.state;
         ShopBoxDropProbability.Collect(pool, odds);
         Assert.That(Random.state, Is.EqualTo(before));
-        Assert.That(odds.Select(o => o.Probability), Is.EqualTo(new[] { .25, .25, .5 }));
+        Assert.That(odds.Select(o => o.Probability), Is.EqualTo(new[] { .4, .4, .2 }));
         Random.InitState(271828);
         int countA = 0, countB = 0, countC = 0;
         for (int i = 0; i < 12000; i++)
@@ -92,9 +95,9 @@ public sealed class ShopBoxTierTests
             else if (stack.Item == c) countC++;
             else Assert.Fail("An excluded reward was drawn.");
         }
-        Assert.That(countA / 12000d, Is.EqualTo(.25).Within(.02));
-        Assert.That(countB / 12000d, Is.EqualTo(.25).Within(.02));
-        Assert.That(countC / 12000d, Is.EqualTo(.5).Within(.02));
+        Assert.That(countA / 12000d, Is.EqualTo(.4).Within(.02));
+        Assert.That(countB / 12000d, Is.EqualTo(.4).Within(.02));
+        Assert.That(countC / 12000d, Is.EqualTo(.2).Within(.02));
     }
 
     [Test]
@@ -112,9 +115,53 @@ public sealed class ShopBoxTierTests
         Assert.That(pool.HasValidEntries, Is.True);
         ShopBoxDropProbability.Collect(pool, odds);
         Assert.That(odds.Select(o => o.Probability), Is.EqualTo(new[] { .5, .5 }));
+        Set(pool, "tier1Weight", 4);
+        ShopBoxDropProbability.Collect(pool, odds);
+        Assert.That(odds.Select(o => o.Probability), Is.EqualTo(new[] { .8, .2 }));
+        Set(pool, "tier2Weight", 4);
+        ShopBoxDropProbability.Collect(pool, odds);
+        Assert.That(odds.Select(o => o.Probability), Is.EqualTo(new[] { .5, .5 }));
         Set(pool, "minTier", ShopBoxRewardTier.Tier2);
         Set(pool, "maxTier", ShopBoxRewardTier.Tier3);
         Assert.That(pool.HasValidEntries, Is.False);
+    }
+
+    [Test]
+    public void ThreeWeightedTiersAndDuplicateOutcomesHaveExactCombinedOdds()
+    {
+        var a = Create<RewardItemData>(); var b = Create<RewardItemData>(); var c = Create<RewardItemData>();
+        var pool = Pool(Entry(a, 1), Entry(b, 1), Entry(a, 2), Entry(c, 3));
+        Set(pool, "maxTier", ShopBoxRewardTier.Tier3);
+        Set(pool, "tier1Weight", 6); Set(pool, "tier2Weight", 3);
+        var odds = new List<ShopBoxDropProbability>();
+        ShopBoxDropProbability.Collect(pool, odds);
+        Assert.That(odds.Select(o => o.Probability), Is.EqualTo(new[] { .6, .3, .1 }));
+        Assert.That(pool.Entries.Sum(pool.GetSelectionWeight), Is.EqualTo(pool.TotalWeight));
+        Random.InitState(12345);
+        var rewards = pool.RollRewards(12000, false);
+        Assert.That(rewards.Count, Is.EqualTo(12000));
+        Assert.That(rewards.Count(r => r.Item == a) / 12000d, Is.EqualTo(.6).Within(.02));
+        Assert.That(rewards.Count(r => r.Item == b) / 12000d, Is.EqualTo(.3).Within(.02));
+        Assert.That(rewards.Count(r => r.Item == c) / 12000d, Is.EqualTo(.1).Within(.02));
+    }
+
+    [TestCase(1)]
+    [TestCase(2)]
+    public void UnrepresentableTierWeightsFailWithoutDrawingOrPublishingOdds(int firstTierCount)
+    {
+        var a = Create<RewardItemData>(); var b = Create<RewardItemData>();
+        var entries = Enumerable.Range(0, firstTierCount).Select(_ => Entry(a, 1)).Append(Entry(b, 2)).ToArray();
+        var pool = Pool(entries);
+        Set(pool, "tier1Weight", int.MaxValue);
+        var before = Random.state;
+        Assert.That(pool.TotalWeight, Is.Zero);
+        Assert.That(pool.TryRoll(out _), Is.False);
+        var odds = new List<ShopBoxDropProbability>();
+        ShopBoxDropProbability.Collect(pool, odds);
+        Assert.That(odds, Is.Empty);
+        Assert.That(Random.state, Is.EqualTo(before));
+        Set(pool, "tier1Weight", int.MaxValue / 2);
+        Assert.That(pool.HasValidEntries, Is.EqualTo(firstTierCount == 1));
     }
 
     [Test]
@@ -125,9 +172,16 @@ public sealed class ShopBoxTierTests
         var document = BackendContentExporter.BuildDocument(settings);
         foreach (var box in document.shopBoxes)
         {
+            var pool = AssetDatabase.LoadAssetAtPath<ShopBoxDropPool>(
+                $"Assets/Scripts/Shop/ShopBox/Data/DropPools/DropPool_{box.grade}ShopBox.asset");
             Assert.That(box.dropEntries.Count, Is.EqualTo(32));
             int total = box.dropEntries.Sum(e => e.weight);
-            Assert.That(box.dropEntries.All(e => (double)e.weight / total == 1d / 32), Is.True);
+            Assert.That(total, Is.EqualTo(pool.TotalWeight));
+            for (int i = 0; i < box.dropEntries.Count; i++)
+            {
+                Assert.That(box.dropEntries[i].weight, Is.EqualTo(pool.GetSelectionWeight(pool.Entries[i])));
+                Assert.That((double)box.dropEntries[i].weight / total, Is.EqualTo(i < 16 ? .05 : .0125));
+            }
             Assert.That(box.dropEntries.All(e => document.rewardItems.Any(r => r.itemId == e.itemId)), Is.True);
         }
     }
@@ -184,7 +238,8 @@ public sealed class ShopBoxTierTests
                     var rows = view.scrollRect.content.GetComponentsInChildren<ShopBoxDropInfoRow>(true)
                         .Where(r => r != view.rowTemplate && r.gameObject.activeSelf).ToArray();
                     Assert.That(rows.Length, Is.EqualTo(32));
-                    Assert.That(rows.All(r => r.probability.text == "3.125%"), Is.True);
+                    Assert.That(rows.Take(16).All(r => r.probability.text == "5%"), Is.True);
+                    Assert.That(rows.Skip(16).All(r => r.probability.text == "1.25%"), Is.True);
                     Assert.That(rows[0].quantity.text, Is.EqualTo(grade == ShopBoxGrade.Normal ? "x1,000" : "x5,000"));
                     Assert.That(rows[16].quantity.text, Is.EqualTo(grade == ShopBoxGrade.Normal ? "x5,000" : "x10,000"));
                     Assert.That(rows.All(r => !r.itemName.text.Contains("Tier") && !r.itemName.text.Contains("티어")), Is.True);

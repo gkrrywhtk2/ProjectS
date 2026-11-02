@@ -17,12 +17,29 @@
 - 영웅 강화 최대 레벨/경험치 규칙/등급별 gold 비용
 - 룬 ID, 등급, 판매 gold, 효과
 - 스킬 최대 레벨과 레벨별 exp/gold 비용
-- 보상 item ID와 대상 스킬/룬 ID
+- 보상 item ID와 대상 스킬/룬/영웅 ID
 - ShopBox 가격, draw count, weight, min/max 지급량
 - 스테이지 보상 상자 테이블과 출시용 스테이지 해금 조건
 - 일일 특가 가격, 결제 수단, 보상, weight
 - Box 강화 레벨별 가격/체력
 
-동일한 `itemId`를 가진 RewardItemData가 여러 개여도 서버 의미(item type, skill ID, rune ID)가 같으면 하나로 정규화한다. 의미가 다르면 export가 실패한다. 빈 ID, 중복 hero/rune/box/daily-deal ID, 없는 보상 참조도 export를 막는다.
+동일한 `itemId`를 가진 RewardItemData가 여러 개여도 서버 의미(item type, skill ID, rune ID, hero ID)가 같으면 하나로 정규화한다. 의미가 다르면 export가 실패한다. 빈 ID, 중복 hero/rune/box/daily-deal ID, 없는 보상 참조도 export를 막는다.
 
 이 export는 배포 파일이지 런타임 클라이언트 저장본이 아니다. 백엔드는 이 파일을 버전별로 보관하고, 명령 요청의 `contentVersion`과 대조해야 한다.
+
+
+## 영웅 조각 보상
+
+`HeroExp` 보상은 `heroId`를 명시한다. 존재하지 않는 HeroData 대상과 동일 ItemId의 서로 다른 영웅 대상은 export 검증에서 거부한다. 기존 펑키의 `hero_enerzen_exp` ID는 유지한다.
+
+Unity의 `ProjectS > Hero Fragments > Rebuild Catalog and Export` 실행 후 `python3 Infrastructure/scripts/sync_hero_reward_catalog.py`로 게임/관리 API 영웅 보상 목록과 콘텐츠 버전을 갱신한다. `--check`는 읽기 전용이며 배포 사전 검사에 포함한다. 이 명령은 실제 스테이지 보상표·상자 확률·원격 서버를 변경하지 않는다. 지급 경로·기존 진행 호환·검증/미검증 범위는 [영웅 조각 보상 문서](HeroFragmentRewards.md)를 따른다.
+
+
+## 관리자 우편 전체 보상과 표시명
+
+`MailRewardCatalogBuilder`는 Resources의 플레이어 경험치를 포함한 모든 RewardItemData와 모든 등급의 RuneData를 반영한다. `Docs/BackendContent/mail-rewards.v1.json`에는 실제 게임의 ko/en/ja 이름과 지급 대상을 export한다. 그다음 `python3 Infrastructure/scripts/sync_mail_reward_catalog.py`로 게임/관리 우편 목록과 이름을 갱신한다. `--check`는 누락·번역·대상을 검사하며 관리자 API 패키징에도 연결돼 있다. 상세와 DEV 배포 검증은 [관리자 우편 전체 보상](MailRewardCatalog.md)을 참고한다.
+
+
+## 상자 티어 확률
+
+2026-11-02 확정: 노말은 1티어 80%·2티어 20%, 에픽은 2티어 80%·3티어 20%다. 두 DropPool 에셋의 해당 티어 가중치는 4:1이다. 티어 내부는 균등하며 현재 각 16종이므로 개별 최종 확률은 5%·1.25%다. `GetSelectionWeight()`가 티어 가중치와 항목 수를 정수 가중치로 환산하므로 실제 추첨·정보 팝업·v1 export가 같은 최종 확률을 사용한다. 티어별 항목 수가 달라도 티어 확률은 유지하며 빈 티어 또는 정수 범위를 넘는 설정은 유효한 풀로 취급하지 않는다. JSON 스키마와 지급 수량은 그대로다. 영웅 조각의 상자 편입은 별도 보류 상태다.

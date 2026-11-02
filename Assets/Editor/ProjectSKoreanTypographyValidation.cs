@@ -388,14 +388,15 @@ public static class ProjectSKoreanTypographyValidation
         Debug.Log("[KoreanTypography] Captured " + report.frames.Count + " real UI copies: " + phase);
     }
 
-    static Frame Render(GameObject source, string name, string locale, string phase, int width, int height, bool saveImage = true)
+    internal static Frame Render(GameObject source, string name, string locale, string phase, int width, int height,
+        bool saveImage = true, Action<GameObject> bind = null, string imageDirectory = null)
     {
         Scene preview = EditorSceneManager.NewPreviewScene();
         var previousLocale = LocalizationSettings.SelectedLocale;
         var pseudo = phase == "pseudo-en" ? ProjectSGlobalTypographyAudit.CreateLayoutPseudoLocale() : null;
         LocalizationSettings.SelectedLocale = pseudo != null ? pseudo : LocalizationSettings.AvailableLocales.GetLocale(locale);
         RenderTexture target = null; Texture2D image = null; var previous = RenderTexture.active;
-        var result = new Frame { name = name, locale = locale, image = Output + "/" + phase + "/" + name + "-" + locale + ".png" };
+        var result = new Frame { name = name, locale = locale, image = (imageDirectory ?? Output + "/" + phase) + "/" + name + "-" + locale + ".png" };
         try
         {
             var cameraObject = new GameObject("Typography camera", typeof(Camera));
@@ -437,6 +438,7 @@ public static class ProjectSKoreanTypographyValidation
             foreach (var cg in copy.GetComponents<CanvasGroup>()) cg.alpha = 1f;
             Localize(copy, locale);
             Samples(copy, name, locale);
+            bind?.Invoke(copy);
             foreach (var style in copy.GetComponentsInChildren<UiTextStyle>(true))
             {
                 // Preserve the actual OnEnable -> grid sizing order for newly generated reward cards.

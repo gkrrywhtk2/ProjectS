@@ -311,12 +311,9 @@ class MailClaimTests(unittest.TestCase):
 
     def test_admin_game_and_unity_catalogs_agree(self):
         self.assertEqual(game_mail_catalog(), MAIL_ITEMS)
-        assets = ROOT / "Assets/Scripts/Stage/Result/RewardsItem"
-        ids = set()
-        for asset in assets.rglob("*.asset"):
-            match = re.search(r"^  itemId: (.+)$", asset.read_text(), re.MULTILINE)
-            if match:
-                ids.add(match.group(1))
+        # Includes Resources/RewardItem_PlayerExp as well as every rune grade.
+        content = json.loads((ROOT / "Docs/BackendContent/content.v1.json").read_text())
+        ids = {item["itemId"] for item in content["rewardItems"]}
         self.assertEqual(ids, set(MAIL_ITEMS))
 
     def test_mail_reward_builder_updates_each_economy_domain(self):

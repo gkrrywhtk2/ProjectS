@@ -17,6 +17,9 @@ MonoBehaviour:
   useTiers: 1
   minTier: 2
   maxTier: 3
+  tier1Weight: 1
+  tier2Weight: 4
+  tier3Weight: 1
   entries:
   - item: {fileID: 11400000, guid: d268708b0e9b454da98be67a4607a83e, type: 2}
     tier: 2

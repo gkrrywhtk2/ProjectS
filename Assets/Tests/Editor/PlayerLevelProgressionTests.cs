@@ -9,6 +9,71 @@ using UnityEngine;
 
 public sealed class PlayerLevelProgressionTests
 {
+    [Test]
+    public async Task DevExpClicksStayLocalUntilLevelUpThenUseOneSave()
+    {
+        GameObject root = new("DEV level boundary test");
+        root.SetActive(false);
+        var manager = root.AddComponent<UserProfileManager>();
+        try
+        {
+            typeof(UserProfileManager).GetField("cachedData", BindingFlags.Instance | BindingFlags.NonPublic)
+                .SetValue(manager, new UserProfileData { level = 1, exp = 0 });
+            typeof(UserProfileManager).GetField("isLoaded", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(manager, true);
+            int requests = 0;
+            SetDevSave(manager, () =>
+            {
+                requests++;
+                manager.ApplyAuthoritativeProfile(new RemotePlayerState { profile = new RemotePlayerProfile
+                { level = manager.Level, exp = manager.Exp, progressionVersion = requests } });
+                return Task.CompletedTask;
+            });
+            for (int i = 0; i < 9; i++) await AddDevExp(manager);
+            Assert.That(manager.Exp, Is.EqualTo(90));
+            Assert.That(requests, Is.Zero);
+            Assert.That(manager.HasPendingDevProgression, Is.True);
+            await AddDevExp(manager);
+            Assert.That(manager.Level, Is.EqualTo(2));
+            Assert.That(manager.Exp, Is.Zero);
+            Assert.That(requests, Is.EqualTo(1));
+            Assert.That(manager.HasPendingDevProgression, Is.False);
+            for (int i = 0; i < 13; i++) await AddDevExp(manager);
+            Assert.That(requests, Is.EqualTo(1));
+            await AddDevExp(manager);
+            Assert.That(manager.Level, Is.EqualTo(3));
+            Assert.That(requests, Is.EqualTo(2));
+        }
+        finally { Object.DestroyImmediate(root); }
+    }
+
+    [Test]
+    public async Task DevExpLevelBoundaryFailureRetainsPendingProgressAndCapDoesNotKeepSending()
+    {
+        GameObject root = new("DEV level sync failure test"); root.SetActive(false);
+        var manager = root.AddComponent<UserProfileManager>();
+        try
+        {
+            var data = new UserProfileData { level = 4, exp = 241 };
+            typeof(UserProfileManager).GetField("cachedData", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(manager, data);
+            typeof(UserProfileManager).GetField("isLoaded", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(manager, true);
+            SetDevSave(manager, () => throw new System.IO.IOException("offline"));
+            Assert.ThrowsAsync<System.IO.IOException>(async () => await AddDevExp(manager));
+            Assert.That(manager.Level, Is.EqualTo(5)); Assert.That(manager.Exp, Is.EqualTo(1));
+            Assert.That(manager.HasPendingDevProgression, Is.True);
+            int saves = 0;
+            manager.ApplyAuthoritativeProfile(new RemotePlayerState { profile = new RemotePlayerProfile { level = 30, exp = 0 } });
+            SetDevSave(manager, () => { saves++; return Task.CompletedTask; });
+            for (int i = 0; i < 20; i++) await AddDevExp(manager);
+            Assert.That(saves, Is.Zero); Assert.That(manager.HasPendingDevProgression, Is.False);
+        }
+        finally { Object.DestroyImmediate(root); }
+    }
+
+    static Task AddDevExp(UserProfileManager manager) => (Task)typeof(UserProfileManager)
+        .GetMethod("AddOnlineTestExpCoreAsync", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(manager, null);
+    static void SetDevSave(UserProfileManager manager, System.Func<Task> save) => typeof(UserProfileManager)
+        .GetField("testDevProgressionSave", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(manager, save);
+
     [TestCase(99, 1, 99)]
     [TestCase(100, 2, 0)]
     [TestCase(330, 3, 90)]

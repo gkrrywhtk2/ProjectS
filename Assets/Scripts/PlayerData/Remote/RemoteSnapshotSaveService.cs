@@ -29,13 +29,16 @@ public sealed class RemoteSnapshotSaveService
     readonly IRemotePlayerSnapshotDataStore store;
     readonly RemoteSnapshotSaveOutbox outbox;
     readonly SemaphoreSlim gate = new(1, 1);
+    readonly Func<RemoteEconomySnapshotResponse, CancellationToken, Task> projectGrantedSnapshot;
 
     public RemoteSnapshotSaveService(
         IRemotePlayerSnapshotDataStore store,
-        RemoteSnapshotSaveOutbox outbox)
+        RemoteSnapshotSaveOutbox outbox,
+        Func<RemoteEconomySnapshotResponse, CancellationToken, Task> projectGrantedSnapshot = null)
     {
         this.store = store ?? throw new ArgumentNullException(nameof(store));
         this.outbox = outbox ?? throw new ArgumentNullException(nameof(outbox));
+        this.projectGrantedSnapshot = projectGrantedSnapshot;
     }
 
     public async Task<RemotePlayerSnapshotSaveResponse> RecoverPendingAsync(
@@ -75,7 +78,9 @@ public sealed class RemoteSnapshotSaveService
         Func<RemoteEconomySnapshotResponse> readBaseline,
         Func<RemoteEconomySnapshotResponse, RemoteEconomySnapshotResponse> captureRuntime,
         Action<RemoteEconomySnapshotResponse> adoptAcknowledgement,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        string[] mailIds = null,
+        bool devProgression = false)
     {
         if (readBaseline == null) throw new ArgumentNullException(nameof(readBaseline));
         if (captureRuntime == null) throw new ArgumentNullException(nameof(captureRuntime));
@@ -88,6 +93,7 @@ public sealed class RemoteSnapshotSaveService
             RemoteEconomySnapshotResponse latest = readBaseline();
             if (latest == null)
                 throw new InvalidOperationException("The backend bootstrap snapshot is unavailable.");
+            bool recoveredGrant = false;
             for (int index = 0; index < pending.Count; index++)
             {
                 PendingRemoteSnapshotSave entry = pending[index];
@@ -95,6 +101,20 @@ public sealed class RemoteSnapshotSaveService
                     playerId, entry.Request, cancellationToken);
                 RequireExclusiveRevision(replay, entry.Request);
                 adoptAcknowledgement(replay.snapshot);
+                if (IsServerGrant(entry.Request))
+                {
+                    // The receipt may contain rewards that have never reached the
+                    // runtime. Project them before capturing another upload.
+                    recoveredGrant = true;
+                    if (index == pending.Count - 1 && (IsMailClaim(entry.Request)
+                        ? SameMailIds(entry.Request.mailIds, mailIds)
+                        : devProgression && (mailIds == null || mailIds.Length == 0)))
+                    {
+                        await ProjectGrantedSnapshotAsync(replay.snapshot, cancellationToken);
+                        outbox.Remove(playerId, entry.RequestId);
+                        return replay;
+                    }
+                }
                 latest = replay.snapshot;
 
                 if (index < pending.Count - 1)
@@ -103,12 +123,17 @@ public sealed class RemoteSnapshotSaveService
                 // durably written. A crash between the two leaves a safe replay.
             }
 
+            if (recoveredGrant)
+                await ProjectGrantedSnapshotAsync(latest, cancellationToken);
+
             RemotePlayerSnapshotSaveRequest current = new()
             {
                 requestId = Guid.NewGuid().ToString("N"),
                 trigger = trigger.ToString(),
                 expectedSnapshotVersion = latest.snapshotVersion,
-                snapshot = captureRuntime(latest)
+                snapshot = captureRuntime(latest),
+                mailIds = mailIds == null ? null : (string[])mailIds.Clone(),
+                devProgression = devProgression
             };
             current = outbox.Enqueue(playerId, current).Request;
             if (pending.Count > 0)
@@ -117,6 +142,8 @@ public sealed class RemoteSnapshotSaveService
             RemotePlayerSnapshotSaveResponse saved = await SendAndValidateAsync(playerId, current, cancellationToken);
             RequireExclusiveRevision(saved, current);
             adoptAcknowledgement(saved.snapshot);
+            if (IsServerGrant(current))
+                await ProjectGrantedSnapshotAsync(saved.snapshot, cancellationToken);
             outbox.Remove(playerId, current.requestId);
             return saved;
         }
@@ -160,7 +187,34 @@ public sealed class RemoteSnapshotSaveService
             || response.snapshotVersion != response.snapshot.snapshotVersion
             || response.snapshotVersion <= request.expectedSnapshotVersion)
             throw new InvalidOperationException("The snapshot API returned an invalid acknowledgement.");
+        if (IsMailClaim(request)) ValidateMailAcknowledgement(response, request);
+        if (request.devProgression && !response.devProgression)
+            throw new InvalidOperationException("The server did not acknowledge DEV progression synchronization.");
         return response;
+    }
+
+    Task ProjectGrantedSnapshotAsync(RemoteEconomySnapshotResponse snapshot, CancellationToken token)
+        => (projectGrantedSnapshot ?? throw new InvalidOperationException(
+            "Authoritative projection is required before acknowledging this save."))(snapshot, token);
+
+    static bool IsMailClaim(RemotePlayerSnapshotSaveRequest request) => request.mailIds?.Length > 0;
+    static bool IsServerGrant(RemotePlayerSnapshotSaveRequest request) => IsMailClaim(request) || request.devProgression;
+
+    static bool SameMailIds(string[] first, string[] second) => second?.Length > 0
+        && first.Length == second.Length && new HashSet<string>(first, StringComparer.Ordinal).SetEquals(second);
+
+    static void ValidateMailAcknowledgement(RemotePlayerSnapshotSaveResponse response, RemotePlayerSnapshotSaveRequest request)
+    {
+        if (response.claimedMailIds == null || response.skippedMails == null
+            || response.committedSnapshotVersion <= request.expectedSnapshotVersion)
+            throw new InvalidOperationException("The mailbox batch acknowledgement is incomplete.");
+        HashSet<string> remaining = new(request.mailIds, StringComparer.Ordinal);
+        foreach (string id in response.claimedMailIds)
+            if (!remaining.Remove(id)) throw new InvalidOperationException("Unexpected claimed mail ID.");
+        foreach (RemoteMailClaimFailure failure in response.skippedMails)
+            if (failure == null || string.IsNullOrWhiteSpace(failure.error) || !remaining.Remove(failure.mailId))
+                throw new InvalidOperationException("Unexpected skipped mail ID.");
+        if (remaining.Count != 0) throw new InvalidOperationException("The mailbox batch acknowledgement is incomplete.");
     }
 
     static void RequireExclusiveRevision(
@@ -172,7 +226,8 @@ public sealed class RemoteSnapshotSaveService
         // managers may be older. Uploading them against that newer revision
         // would silently overwrite the other writer's progress. Startup
         // recovery can safely project the current server snapshot instead.
-        if ((long)response.snapshotVersion != (long)request.expectedSnapshotVersion + 1)
+        long expected = IsMailClaim(request) ? response.committedSnapshotVersion : (long)request.expectedSnapshotVersion + 1;
+        if (response.snapshotVersion != expected)
             throw new InvalidOperationException(
                 "The server snapshot advanced after this save. Restart to restore the latest server state.");
     }

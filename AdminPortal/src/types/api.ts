@@ -211,8 +211,10 @@ export const AuditPageSchema = z.object({
 
 export const LocalizedMailTextSchema = z.object({ ko: z.string(), en: z.string(), ja: z.string() });
 export const MailCatalogSchema = z.object({
-  items: z.array(z.object({ itemId: z.string(), itemType: z.string(), maxQuantity: z.number().int() })),
+  items: z.array(z.object({ itemId: z.string(), itemType: z.string(), displayName: z.string().min(1),
+    names: LocalizedMailTextSchema, maxQuantity: z.number().int() })),
 });
+export type MailCatalogItem = z.infer<typeof MailCatalogSchema>["items"][number];
 export const SentMailSchema = z.object({
   sourceType: z.string().optional(),
   seasonId: z.string().optional(),

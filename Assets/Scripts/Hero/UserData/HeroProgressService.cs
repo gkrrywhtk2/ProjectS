@@ -5,6 +5,8 @@ using UnityEngine;
 
 public class HeroProgressService
 {
+    // Matches the server's stored hero EXP limit, including fragments for unowned heroes.
+    public const int MaxStoredExp = 1_000_000;
     readonly IHeroProgressDataStore dataStore;
     UserHeroCollectionData cachedData;
     bool hasUnsavedChanges;
@@ -128,12 +130,13 @@ public class HeroProgressService
 
         UserHeroCollectionData data = LoadAndInitialize(heroDataCollection);
         HeroProgressData progressData = FindHeroProgress(data, heroId);
-        if (progressData == null)
+        if (progressData == null || progressData.exp < 0
+            || (long)progressData.exp + amount > MaxStoredExp)
         {
             return false;
         }
 
-        progressData.exp = Mathf.Max(0, progressData.exp + amount);
+        progressData.exp += amount;
         MarkDirty();
         return true;
     }

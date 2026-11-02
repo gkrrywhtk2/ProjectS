@@ -167,6 +167,18 @@ MonoBehaviour:
     m_Key: result.defeat
     m_Metadata:
       m_Items: []
+  - m_Id: 37661513572409344
+    m_Key: boss.result.current
+    m_Metadata:
+      m_Items: []
+  - m_Id: 37661513584992256
+    m_Key: boss.result.best
+    m_Metadata:
+      m_Items: []
+  - m_Id: 37661513584992257
+    m_Key: boss.result.newBest
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

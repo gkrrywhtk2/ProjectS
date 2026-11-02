@@ -134,6 +134,12 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
 
     public RemoteStageRun ActiveStageRun => syncService?.CurrentSnapshot?.activeStageRun;
     public RemoteEconomySnapshotResponse CurrentSnapshot => syncService?.CurrentSnapshot;
+    public static RemoteEconomyCoordinator Existing => instance;
+    public bool HasPendingDevProgression => userProfileManager != null && userProfileManager.HasPendingDevProgression;
+    public bool HasUnacknowledgedSnapshot => HasPendingSnapshotSave();
+
+    public Task FlushPendingDevProgressionAsync(CancellationToken token = default) => HasPendingDevProgression
+        ? SaveAllAtTriggerAsync(RemotePlayerSnapshotSaveTrigger.ExplicitlyConfigured, token) : Task.CompletedTask;
 
     public async Task ApplyProgressionSnapshotAsync(RemoteEconomySnapshotResponse snapshot,
         CancellationToken cancellationToken = default)
@@ -243,6 +249,13 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
             // after the server committed the grant. Settle that receipt first.
             await ClaimMailAsync(pendingMailId, cancellationToken);
         }
+        snapshotSaveOutbox ??= new RemoteSnapshotSaveOutbox();
+        foreach (PendingRemoteSnapshotSave pending in snapshotSaveOutbox.LoadAll(GetSnapshotPlayerId()))
+            if (pending.Request.mailIds?.Length > 0)
+            {
+                await ClaimAllMailAsync(pending.Request.mailIds, cancellationToken);
+                break;
+            }
         settings ??= ProjectSBackendSettings.LoadFromResources();
         snapshotStore ??= new RemotePlayerDataStore(settings);
         return await snapshotStore.LoadMailAsync(cancellationToken);
@@ -331,6 +344,24 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
         {
             mailClaimGate.Release();
         }
+    }
+
+    public async Task<RemotePlayerSnapshotSaveResponse> ClaimAllMailAsync(
+        string[] mailIds, CancellationToken cancellationToken = default)
+    {
+        if (mailIds == null || mailIds.Length == 0 || mailIds.Length > 100)
+            throw new ArgumentException("Between 1 and 100 mail IDs are required.", nameof(mailIds));
+        await mailClaimGate.WaitAsync(cancellationToken);
+        try
+        {
+            if (pendingMailRequestId != null)
+                throw new InvalidOperationException("Retry the pending individual mail claim first.");
+            // Save the runtime and grant all selected mail in the same HTTP request.
+            // The snapshot outbox retains the exact body until projection succeeds.
+            return await SaveAllAtTriggerAsync(RemotePlayerSnapshotSaveTrigger.ExplicitlyConfigured,
+                cancellationToken, mailIds);
+        }
+        finally { mailClaimGate.Release(); }
     }
 
     // Only explicit gameplay edits schedule this debounce; authoritative bootstrap
@@ -462,7 +493,8 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
 
     public async Task<RemotePlayerSnapshotSaveResponse> SaveAllAtTriggerAsync(
         RemotePlayerSnapshotSaveTrigger trigger,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        string[] mailIds = null)
     {
         if (!IsDeferredSnapshotSaveEnabled)
         {
@@ -481,20 +513,27 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
         string playerId = GetSnapshotPlayerId();
         snapshotStore ??= new RemotePlayerDataStore(settings);
         snapshotSaveOutbox ??= new RemoteSnapshotSaveOutbox();
-        snapshotSaveService ??= new RemoteSnapshotSaveService(snapshotStore, snapshotSaveOutbox);
+        snapshotSaveService ??= new RemoteSnapshotSaveService(snapshotStore, snapshotSaveOutbox,
+            ApplySnapshotAndPersistAsync);
         syncService ??= new RemoteEconomySyncService(settings);
 
         RemotePlayerSnapshotSaveResponse response;
+        bool devProgression = userProfileManager.HasPendingDevProgression;
+        if (devProgression) userProfileManager.BeginDevProgressionSave();
         try
         {
             response = await snapshotSaveService.SaveAsync(
                 playerId, trigger, () => CurrentSnapshot ?? BackendSession.EconomySnapshot,
-                CreateRuntimeSnapshot, snapshot => syncService.AdoptServerBootstrapSnapshot(snapshot), cancellationToken);
+                CreateRuntimeSnapshot, snapshot => syncService.AdoptServerBootstrapSnapshot(snapshot), cancellationToken, mailIds, devProgression);
         }
         catch (RemoteSnapshotProgressionConflictException exception)
         {
             await ApplyProgressionSnapshotAsync(exception.Snapshot, cancellationToken);
             throw;
+        }
+        finally
+        {
+            if (devProgression && userProfileManager != null) userProfileManager.EndDevProgressionSave();
         }
 
         loadoutConflict = false;
