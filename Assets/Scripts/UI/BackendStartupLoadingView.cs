@@ -169,6 +169,7 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
         // All initialization finished before the prompt appeared. Release the
         // overlay immediately; there is no second loading state after this tap.
         Close();
+        MainEntryRouter.Current?.RevealPreparedEntry();
         return true;
     }
 
@@ -395,6 +396,9 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
                     await Task.Yield();
                 }
             }
+            if (!CanContinue(observedAttempt)) return;
+            if (MainEntryRouter.Current != null)
+                await MainEntryRouter.Current.PrepareEntryAsync(lifetimeCancellation.Token);
             if (!CanContinue(observedAttempt)) return;
             Canvas.ForceUpdateCanvases();
             await WaitForStartAsync(lifetimeCancellation.Token);

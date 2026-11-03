@@ -1,0 +1,45 @@
+{
+  "environment": "dev",
+  "region": "ap-northeast-2",
+  "stack": "project-s-dev-guest-crud",
+  "stackStatus": "UPDATE_COMPLETE",
+  "deployedAt": "2026-11-02T13:26:29.562872+00:00",
+  "apiEndpoint": "https://f9rkt66j08.execute-api.ap-northeast-2.amazonaws.com/dev",
+  "apiDeploymentId": "d477qu",
+  "lambdaFunction": "project-s-dev-guest-crud",
+  "lambdaCodeSha256": "FIrmP/W5Nb75OGymeLoFNbeHXBox8Am4S8k53o+W/Po=",
+  "domainLayerVersion": 15,
+  "inlineSourceMatches": true,
+  "tutorialRoutes": {
+    "/tutorial": {
+      "GET": {
+        "authorizationType": "AWS_IAM",
+        "apiKeyRequired": false
+      }
+    },
+    "/tutorial/checkpoint": {
+      "POST": {
+        "authorizationType": "AWS_IAM",
+        "apiKeyRequired": false
+      }
+    },
+    "/tutorial/complete": {
+      "POST": {
+        "authorizationType": "AWS_IAM",
+        "apiKeyRequired": false
+      }
+    },
+    "/tutorial/start": {
+      "POST": {
+        "authorizationType": "AWS_IAM",
+        "apiKeyRequired": false
+      }
+    }
+  },
+  "templateSha256": "53512168bc6c9002721e197285a8d273937882ae8cc9b246c832dcba7fb45ccb",
+  "domainZipSha256": "cb70503e5723d5a9bd5f89591f425d858c2a72379b5a10e4e594094a8f24c749",
+  "finalCheckedAt": "2026-11-02T13:30:07.251148+00:00",
+  "serviceMode": "OPEN",
+  "lambdaErrorsDatapoints": 2,
+  "lambdaErrorsSum": 0.0
+}

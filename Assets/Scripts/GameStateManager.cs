@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 public enum GameState
@@ -17,6 +18,37 @@ public class GameStateManager : MonoBehaviour
     [SerializeField] private SkillProgressManager skillProgressManager;
 
     GameState stateBeforePause = GameState.Ready;
+    readonly HashSet<int> pauseOwners = new HashSet<int>();
+    int nextPauseId;
+    IDisposable legacyPause, backgroundPause;
+
+    sealed class PauseLease : IDisposable
+    {
+        GameStateManager owner;
+        readonly int id;
+        public PauseLease(GameStateManager owner, int id) { this.owner = owner; this.id = id; }
+        public void Dispose() { var target = owner; owner = null; if (target != null) target.ReleasePause(id); }
+    }
+
+    public IDisposable AcquirePause()
+    {
+        int id = ++nextPauseId;
+        if (IsGameOver || IsClear) return new PauseLease(this, id);
+        if (!IsPaused) stateBeforePause = currentState;
+        pauseOwners.Add(id);
+        SetState(GameState.Paused);
+        return new PauseLease(this, id);
+    }
+
+    void ReleasePause(int id)
+    {
+        if (!pauseOwners.Remove(id)) return;
+        if (pauseOwners.Count == 0 && IsPaused) SetState(stateBeforePause);
+    }
+
+    public float ResolveTimeScale(float playingSpeed) => IsPlaying
+        ? playingSpeed
+        : IsPaused || IsGameOver || IsClear || IsReady && CombatSessionContext.IsTutorial ? 0f : 1f;
 
     public GameState CurrentState => currentState;
     public bool IsReady => currentState == GameState.Ready;
@@ -37,8 +69,12 @@ public class GameStateManager : MonoBehaviour
     {
         if (state == GameState.Ready || state == GameState.GameOver || state == GameState.Clear)
         {
+            pauseOwners.Clear();
+            legacyPause = backgroundPause = null;
             DailyQuest_Root.FlushPendingProgress();
         }
+        if (state == GameState.Playing && pauseOwners.Count > 0)
+        { stateBeforePause = state; state = GameState.Paused; }
 
         if (currentState == state)
         {
@@ -53,12 +89,7 @@ public class GameStateManager : MonoBehaviour
 
     public void PauseGame()
     {
-        if (currentState != GameState.Paused)
-        {
-            stateBeforePause = currentState;
-        }
-
-        SetState(GameState.Paused);
+        if (legacyPause == null) legacyPause = AcquirePause();
     }
 
     public void ReadyGame()
@@ -91,6 +122,9 @@ public class GameStateManager : MonoBehaviour
 
     public void ResumeGame()
     {
+        if (legacyPause != null)
+        { var pause = legacyPause; legacyPause = null; pause.Dispose(); return; }
+        if (pauseOwners.Count > 0 || IsGameOver || IsClear) return;
         SetState(currentState == GameState.Paused ? stateBeforePause : GameState.Playing);
     }
 
@@ -109,6 +143,8 @@ public class GameStateManager : MonoBehaviour
         {
             DailyQuest_Root.FlushPendingProgress();
         }
+        if (paused && CombatSessionContext.IsTutorial && backgroundPause == null) backgroundPause = AcquirePause();
+        else if (!paused) { backgroundPause?.Dispose(); backgroundPause = null; }
     }
 
     void OnApplicationQuit()
@@ -116,9 +152,9 @@ public class GameStateManager : MonoBehaviour
         DailyQuest_Root.FlushPendingProgress();
     }
 
-    static void ApplyTimeScale(GameState state)
+    void ApplyTimeScale(GameState state)
     {
-        Time.timeScale = state == GameState.Paused || state == GameState.GameOver || state == GameState.Clear ? 0f : 1f;
+        Time.timeScale = ResolveTimeScale(GameTimeManager.DefaultGameSpeed);
     }
 
     void ApplySkillMilestonesForStageStart()

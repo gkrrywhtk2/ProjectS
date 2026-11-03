@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 public class Monster_Health : MonoBehaviour, IDamageable
@@ -123,8 +124,10 @@ public class Monster_Health : MonoBehaviour, IDamageable
         MonsterData data,
         float resolvedMaxHealth,
         bool resetHealth = true,
-        int runtimeSplitDepth = 0)
+        int runtimeSplitDepth = 0,
+        TutorialMonsterContext trainingContext = null)
     {
+        TrainingContext = trainingContext;
         monsterData = data;
         isFixedBoss = false;
         dailyQuestKillObjectiveType = DailyQuestObjectiveType.NormalMonsterKills;
@@ -178,7 +181,7 @@ public class Monster_Health : MonoBehaviour, IDamageable
         blockRuntime?.ClearBlockedIncomingDamage();
 
         int finalDamage = ApplyIncomingDamageTraits(resolvedDamageContext);
-        float appliedDamage = ApplyDamage(finalDamage, resolvedDamageContext.IsCritical);
+        float appliedDamage = ApplyDamage(finalDamage, resolvedDamageContext.IsCritical, resolvedDamageContext.SkillId);
         if (finalDamage <= 0 && blockRuntime != null && blockRuntime.ConsumeBlockedIncomingDamage())
         {
             ShowDamageText(0f, resolvedDamageContext.IsCritical);
@@ -279,7 +282,11 @@ public class Monster_Health : MonoBehaviour, IDamageable
         SetPoisonVisualActive(active);
     }
 
-    private float ApplyDamage(float damage, bool isCritical = false)
+    public TutorialMonsterContext TrainingContext { get; private set; }
+    public event Action<Monster_Health, int, float> DamageResolved;
+    public event Action<Monster_Health> DeathResolved;
+
+    private float ApplyDamage(float damage, bool isCritical = false, int skillId = -1)
     {
         if (!CanTakeDamage || damage <= 0f)
         {
@@ -293,6 +300,7 @@ public class Monster_Health : MonoBehaviour, IDamageable
             PlayHitFlash();
             ShowDamageText(damage, isCritical);
             DamageApplied?.Invoke(this, damage);
+            DamageResolved?.Invoke(this, skillId, damage);
             return damage;
         }
 
@@ -303,6 +311,12 @@ public class Monster_Health : MonoBehaviour, IDamageable
 
         PlayHitFlash();
         ShowDamageText(damage, isCritical);
+        if (appliedDamage > 0f)
+        {
+            // Notify before Die, including lethal hits. Death may return this object to its pool.
+            DamageResolved?.Invoke(this, skillId, appliedDamage);
+            TrainingContext?.Sink.OnTrainingDamage(TrainingContext, skillId, appliedDamage);
+        }
         if (nowHealth <= 0f)
         {
             Die();
@@ -317,7 +331,7 @@ public class Monster_Health : MonoBehaviour, IDamageable
     private int ApplyIncomingDamageTraits(DamageContext damageContext)
     {
         int finalDamage = damageContext.FinalDamage;
-        if (monsterData == null)
+        if (monsterData == null || TrainingContext != null)
         {
             return finalDamage;
         }
@@ -447,17 +461,19 @@ public class Monster_Health : MonoBehaviour, IDamageable
         }
 
         isDead = true;
-        if (cachedMonsterManager == null)
+        if (TrainingContext == null && cachedMonsterManager == null)
             cachedMonsterManager = FindFirstObjectByType<MonsterManager>();
-        if (cachedMonsterManager == null
+        if (TrainingContext == null && (cachedMonsterManager == null
             || cachedMonsterManager.CurrentSpawnProfile == null
-            || !cachedMonsterManager.CurrentSpawnProfile.LocalOnlyResult)
+            || !cachedMonsterManager.CurrentSpawnProfile.LocalOnlyResult))
             DailyQuest_Root.ReportProgress(dailyQuestKillObjectiveType);
         ApplyDeathTraits();
         Died?.Invoke(this);
         StopBurn();
         StopPoison();
         GiveExpReward();
+        TrainingContext?.Sink.OnTrainingDeath(TrainingContext);
+        DeathResolved?.Invoke(this);
         SpawnDeathEffect();
 
         if (deactivateOnDeath)
@@ -518,7 +534,7 @@ public class Monster_Health : MonoBehaviour, IDamageable
 
     private void ApplyDeathTraits()
     {
-        if (monsterData == null || monsterData.Traits == null)
+        if (monsterData == null || monsterData.Traits == null || TrainingContext != null)
         {
             return;
         }
@@ -562,7 +578,7 @@ public class Monster_Health : MonoBehaviour, IDamageable
 
     private void GiveExpReward()
     {
-        if (monsterData == null || monsterData.ExpReward <= 0f)
+        if (TrainingContext != null || monsterData == null || monsterData.ExpReward <= 0f)
         {
             return;
         }

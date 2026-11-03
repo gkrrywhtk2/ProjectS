@@ -227,6 +227,7 @@ public static class AccountResetLocalFiles
         if (Directory.Exists(cache)) Directory.Delete(cache, true);
         new RemoteSnapshotSaveOutbox(environment, Path.Combine(persistentDirectory, "ProjectS", "snapshot-outbox")).ClearForAccountReset(playerId);
         new RemoteBattleCommandOutbox(Path.Combine(persistentDirectory, "ProjectS", "battle-outbox"), environment, playerId).ClearForAccountReset();
+        new TutorialCommandOutbox(Path.Combine(persistentDirectory, "ProjectS", "tutorial-outbox"), environment, playerId).Clear();
         foreach (string file in LegacyFiles)
         {
             string path = Path.Combine(legacyDirectory, file);

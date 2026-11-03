@@ -393,7 +393,7 @@ public class FireBallRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkil
             direction,
             fireOwnerRoot);
 
-        bulletsPolling.SpawnFireBall(initialPoolSize, spawnContext);
+        if (bulletsPolling.SpawnFireBall(initialPoolSize, spawnContext) != null) TutorialAttackEvents.Report(skillId);
     }
 
     bool CanRun()

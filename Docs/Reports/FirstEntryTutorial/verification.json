@@ -1,0 +1,52 @@
+{
+  "unity": "6000.3.13f1",
+  "backend_tests_passed": 143,
+  "backend_environment": "boto3/moto plus actual dev deployment and Cognito-signed API verification",
+  "unity_existing_regressions": {
+    "passed": 131,
+    "failed": 0,
+    "skipped": 0
+  },
+  "main_scene": {
+    "baseline_blocks": 14647,
+    "current_blocks": 14730,
+    "added": 83,
+    "removed": 0,
+    "modified_existing_ids": [
+      "750315293",
+      "986022636",
+      "1056329739",
+      "1314957909",
+      "1918992158",
+      "1963059222",
+      "9223372036854775807"
+    ],
+    "unrelated_serialization_restored": true
+  },
+  "tutorial_prefab_sha256": {
+    "Tutorial_1": "968e460fe608a20b5698ce3b65cda2d30365b85eef63d3047f678fd5933fceb3",
+    "Tutorial_2": "d6499cb0b8fc8c200bf5ad63d51abcb2dbab4cfb0ec4bc01c06d9b5a12e82632"
+  },
+  "domain_zip_sha256": "cb70503e5723d5a9bd5f89591f425d858c2a72379b5a10e4e594094a8f24c749",
+  "font_assets_restored_to_initial_state": [
+    "Assets/Resources/UI/Typography/NotoSansJP-Bold SDF.asset",
+    "Assets/Resources/UI/Typography/NotoSansKR-Bold SDF.asset",
+    "Assets/TextMesh Pro/Fonts/GmarketSansTTFBold SDF.asset"
+  ],
+  "verified_screenshot_dimensions": [
+    "750x1334",
+    "1284x2778"
+  ],
+  "unverified": [
+    "Online Unity startup-to-tutorial UI flow",
+    "iOS build/device",
+    "live two-device/network/account retirement end-to-end",
+    "live environment deployment"
+  ],
+  "deployment": {
+    "environment": "dev",
+    "domainLayerVersion": 15,
+    "apiDeploymentId": "d477qu",
+    "apiChecksPassed": 9
+  }
+}

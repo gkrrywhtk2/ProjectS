@@ -1,0 +1,19 @@
+{
+  "testCompletedUtc": "2026-11-03T04:26:06.6629730Z",
+  "environment": "Unity 6000.3.13f1 Editor Device Simulator 1284x2778",
+  "locales": [
+    "ko",
+    "en",
+    "ja"
+  ],
+  "mainSceneUnchangedFromTurnBaseline": true,
+  "sourceSha256": {
+    "Assets/Scripts/Tutorial/Presentation/TutorialOverlayView.cs": "275db5763a2fd0802452fd1871c3f304a3a2d69318b0c405e55d5097cef47fa6",
+    "Assets/Scripts/Tutorial/Integration/MainTutorialHost.cs": "2d34116e0365d498272f41b7a25ff1aca9ee69dda62ce9ff323c2297f6ca6e3f",
+    "Assets/Editor/ProjectSTutorialValidation.cs": "aca912740a75b2474968cb89ab1a87bb0367d216da9aaf6673c7aecab585131d"
+  },
+  "limitations": [
+    "No physical iOS device verification",
+    "No new online API run; client presentation change only"
+  ]
+}

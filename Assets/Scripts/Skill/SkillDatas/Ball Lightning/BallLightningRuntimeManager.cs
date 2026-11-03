@@ -328,7 +328,7 @@ public class BallLightningRuntimeManager : MonoBehaviour, ISkillRuntimeManager, 
             fireTransform.up,
             bulletOwnerRoot);
 
-        bulletsPolling.SpawnBallLightning(initialPoolSize, spawnContext);
+        if (bulletsPolling.SpawnBallLightning(initialPoolSize, spawnContext) != null) TutorialAttackEvents.Report(skillId);
     }
 
     bool CanRun()

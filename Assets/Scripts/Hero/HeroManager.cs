@@ -148,6 +148,12 @@ public class HeroManager : MonoBehaviour
         ApplySelectedHeroData(null);
     }
 
+    public void RestoreAccountHero()
+    {
+        ApplySavedSelectedHeroIndex();
+        ApplySelectedHeroData();
+    }
+
     public void ApplySelectedHeroData(HeroProgressData selectedHeroProgress)
     {
         if (baseHeroStatus == null)

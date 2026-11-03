@@ -51,6 +51,25 @@ public class HeroInGameLevel : MonoBehaviour
 
     public event Action<int> LevelUp;
     public event Action PresentationChanged;
+    Func<bool> tutorialChoiceOpener;
+
+    public void ConfigureTutorialChoices(Func<bool> opener)
+    {
+        UnsubscribeChoiceEvent();
+        isWaitingForLevelUpChoice = false;
+        tutorialChoiceOpener = opener;
+    }
+
+    public void RestoreTutorialProgress(int level, int experience)
+    {
+        if (level < 1 || level > 4 || experience < 0 || isWaitingForLevelUpChoice)
+            throw new ArgumentOutOfRangeException(nameof(level));
+        nowLevel = level;
+        maxExp = GetRequiredExpForNextLevel();
+        if (experience >= maxExp) throw new ArgumentOutOfRangeException(nameof(experience));
+        nowExp = experience;
+        RefreshPresentation();
+    }
 
     public int CurrentLevel => nowLevel;
     public int CurrentDisplayLevel => Mathf.Clamp(nowLevel - MinLevel, 0, MaxDisplayLevel);
@@ -171,6 +190,7 @@ public class HeroInGameLevel : MonoBehaviour
 
     public void ResetRuntimeState()
     {
+        tutorialChoiceOpener = null;
         ConfigureBossProgression(false);
         StopDelayedExpRewards();
         LoadRequiredExpByLevelCsv();
@@ -458,6 +478,19 @@ public class HeroInGameLevel : MonoBehaviour
             return;
         }
 
+        if (tutorialChoiceOpener != null)
+        {
+            choiceSkillManager.ChoiceEventResolved -= HandleTutorialChoiceResolved;
+            choiceSkillManager.ChoiceEventResolved += HandleTutorialChoiceResolved;
+            if (!tutorialChoiceOpener())
+            {
+                UnsubscribeChoiceEvent();
+                isWaitingForLevelUpChoice = false;
+                throw new InvalidOperationException("Tutorial candidates are unavailable.");
+            }
+            return;
+        }
+
         choiceSkillManager.ChoiceEventClosed -= CompletePendingLevelUp;
         choiceSkillManager.ChoiceEventClosed += CompletePendingLevelUp;
         choiceSkillManager.GenerateChoiceFrames();
@@ -468,7 +501,14 @@ public class HeroInGameLevel : MonoBehaviour
         if (choiceSkillManager != null)
         {
             choiceSkillManager.ChoiceEventClosed -= CompletePendingLevelUp;
+            choiceSkillManager.ChoiceEventResolved -= HandleTutorialChoiceResolved;
         }
+    }
+
+    void HandleTutorialChoiceResolved(SkillChoiceResolution resolution)
+    {
+        if (resolution == SkillChoiceResolution.Applied) CompletePendingLevelUp();
+        else { UnsubscribeChoiceEvent(); isWaitingForLevelUpChoice = false; }
     }
 
     private IEnumerator AddExpAfterDelay(float exp, float delaySeconds, Action completed)

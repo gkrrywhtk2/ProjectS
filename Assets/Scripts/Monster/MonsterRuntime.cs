@@ -32,7 +32,7 @@ public class MonsterRuntime : MonoBehaviour
 
         if (monsterHealth != null)
         {
-            monsterHealth.Initialize(monsterData, runtimeStats.MaxHealth, true, runtimeStats.SplitDepth);
+            monsterHealth.Initialize(monsterData, runtimeStats.MaxHealth, true, runtimeStats.SplitDepth, runtimeStats.Training);
         }
 
         if (statusEffectProfile != null)
@@ -48,11 +48,13 @@ public class MonsterRuntime : MonoBehaviour
         if (monsterMovement != null)
         {
             monsterMovement.SetMonsterData(monsterData);
+            if (runtimeStats.Training != null) monsterMovement.SetRuntimeMoveSpeed(runtimeStats.Training.Speed);
         }
 
         if (monsterAttack != null)
         {
             monsterAttack.SetMonsterData(monsterData);
+            if (runtimeStats.Training != null) monsterAttack.SetRuntimeAttackPower(runtimeStats.Training.Attack);
         }
 
         InitializeHealthBar(monsterData);
@@ -115,7 +117,7 @@ public class MonsterRuntime : MonoBehaviour
     private void ApplySpawnTraits(MonsterSpawnRuntimeStats runtimeStats)
     {
         MonsterData monsterData = runtimeStats.MonsterData;
-        if (monsterData?.Traits == null)
+        if (monsterData?.Traits == null || runtimeStats.Training != null)
         {
             return;
         }

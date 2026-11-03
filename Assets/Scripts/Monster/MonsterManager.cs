@@ -142,6 +142,7 @@ public class MonsterManager : MonoBehaviour
 
     private void StartAutoSpawn()
     {
+        if (CombatSessionContext.IsTutorial) return;
         if (autoSpawnCoroutine != null
             || (gameStateManager != null && !gameStateManager.IsPlaying)
             || !HasUsableSpawnProfile())
@@ -724,6 +725,7 @@ public class MonsterManager : MonoBehaviour
     /// <summary>Skips the remaining combat, preserving the normal clear and server settlement path.</summary>
     public bool TryClearCurrentStageImmediately()
     {
+        if (CombatSessionContext.IsTutorial) return false;
         StageSpawnProfile profile = currentSpawnProfile;
         if (currentProfileClearHandled || profile == null || !profile.HasClearCondition
             || gameStateManager == null || (!gameStateManager.IsPlaying && !gameStateManager.IsPaused))
@@ -1118,6 +1120,7 @@ public class MonsterManager : MonoBehaviour
 
     private void HandleGameStateChanged(GameState state)
     {
+        if (CombatSessionContext.IsTutorial) { StopAutoSpawn(); StopBossTimeLimit(); return; }
         if (state == GameState.Playing)
         {
             SpawnFixedScoreBossIfNeeded();

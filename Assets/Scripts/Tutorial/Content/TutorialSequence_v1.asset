@@ -1,0 +1,324 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 85c085f142cf9461cab84f04f02054f2, type: 3}
+  m_Name: TutorialSequence_v1
+  m_EditorClassIdentifier: Assembly-CSharp::TutorialSequence
+  tutorialId: first-battle
+  contentVersion: 1
+  background: {fileID: -855298285791758126, guid: 718a0893ef75d4f29977977416e9a581, type: 3}
+  backgroundScale: {x: 1.4, y: 1.4, z: 1}
+  trainingHeroId: hero_shuri
+  attackPower: 10
+  attackSpeed: 100
+  boxHealth: 100
+  practiceMonster: {fileID: 11400000, guid: 31c457c5809cf46ee92100f461f1c42d, type: 2}
+  waves:
+  - stepId: wave.1
+    spawns:
+    - monster: {fileID: 11400000, guid: 31c457c5809cf46ee92100f461f1c42d, type: 2}
+      atSeconds: 0
+      viewport: {x: 0.5, y: 0.72}
+      health: 20
+      speed: 0.1
+      attack: 2
+      experience: 5
+      targetSide: 0
+      waitForPreviousDefeated: 0
+    - monster: {fileID: 11400000, guid: 31c457c5809cf46ee92100f461f1c42d, type: 2}
+      atSeconds: 0
+      viewport: {x: 0.25, y: 0.72}
+      health: 20
+      speed: 0.1
+      attack: 2
+      experience: 5
+      targetSide: -1
+      waitForPreviousDefeated: 0
+    - monster: {fileID: 11400000, guid: 31c457c5809cf46ee92100f461f1c42d, type: 2}
+      atSeconds: 0
+      viewport: {x: 0.75, y: 0.72}
+      health: 20
+      speed: 0.1
+      attack: 2
+      experience: 5
+      targetSide: 1
+      waitForPreviousDefeated: 0
+  - stepId: wave.2
+    spawns:
+    - monster: {fileID: 11400000, guid: 31c457c5809cf46ee92100f461f1c42d, type: 2}
+      atSeconds: 0
+      viewport: {x: 0.22, y: 0.86}
+      health: 25
+      speed: 0.25
+      attack: 2
+      experience: 15
+      targetSide: 0
+      waitForPreviousDefeated: 0
+    - monster: {fileID: 11400000, guid: 31c457c5809cf46ee92100f461f1c42d, type: 2}
+      atSeconds: 1.5
+      viewport: {x: 0.36, y: 0.86}
+      health: 25
+      speed: 0.25
+      attack: 2
+      experience: 2
+      targetSide: 0
+      waitForPreviousDefeated: 0
+    - monster: {fileID: 11400000, guid: 31c457c5809cf46ee92100f461f1c42d, type: 2}
+      atSeconds: 3
+      viewport: {x: 0.5, y: 0.86}
+      health: 25
+      speed: 0.25
+      attack: 2
+      experience: 2
+      targetSide: 0
+      waitForPreviousDefeated: 0
+    - monster: {fileID: 11400000, guid: 31c457c5809cf46ee92100f461f1c42d, type: 2}
+      atSeconds: 4.5
+      viewport: {x: 0.64, y: 0.86}
+      health: 25
+      speed: 0.25
+      attack: 2
+      experience: 1
+      targetSide: 0
+      waitForPreviousDefeated: 0
+  - stepId: wave.3
+    spawns:
+    - monster: {fileID: 11400000, guid: 31c457c5809cf46ee92100f461f1c42d, type: 2}
+      atSeconds: 0
+      viewport: {x: 0.22, y: 0.86}
+      health: 30
+      speed: 0.25
+      attack: 2
+      experience: 55
+      targetSide: 0
+      waitForPreviousDefeated: 0
+    - monster: {fileID: 11400000, guid: 31c457c5809cf46ee92100f461f1c42d, type: 2}
+      atSeconds: 1.2
+      viewport: {x: 0.36, y: 0.86}
+      health: 30
+      speed: 0.25
+      attack: 2
+      experience: 1
+      targetSide: 0
+      waitForPreviousDefeated: 0
+    - monster: {fileID: 11400000, guid: 31c457c5809cf46ee92100f461f1c42d, type: 2}
+      atSeconds: 2.4
+      viewport: {x: 0.5, y: 0.86}
+      health: 30
+      speed: 0.25
+      attack: 2
+      experience: 1
+      targetSide: 0
+      waitForPreviousDefeated: 0
+    - monster: {fileID: 11400000, guid: 31c457c5809cf46ee92100f461f1c42d, type: 2}
+      atSeconds: 3.6
+      viewport: {x: 0.64, y: 0.86}
+      health: 30
+      speed: 0.25
+      attack: 2
+      experience: 1
+      targetSide: 0
+      waitForPreviousDefeated: 0
+    - monster: {fileID: 11400000, guid: 31c457c5809cf46ee92100f461f1c42d, type: 2}
+      atSeconds: 4.8
+      viewport: {x: 0.78, y: 0.86}
+      health: 30
+      speed: 0.25
+      attack: 2
+      experience: 1
+      targetSide: 0
+      waitForPreviousDefeated: 0
+    - monster: {fileID: 11400000, guid: 31c457c5809cf46ee92100f461f1c42d, type: 2}
+      atSeconds: 6
+      viewport: {x: 0.22, y: 0.86}
+      health: 30
+      speed: 0.25
+      attack: 2
+      experience: 1
+      targetSide: 0
+      waitForPreviousDefeated: 0
+  - stepId: wave.4
+    spawns:
+    - monster: {fileID: 11400000, guid: 31c457c5809cf46ee92100f461f1c42d, type: 2}
+      atSeconds: 0
+      viewport: {x: 0.22, y: 0.86}
+      health: 35
+      speed: 0.25
+      attack: 2
+      experience: 75
+      targetSide: 0
+      waitForPreviousDefeated: 0
+    - monster: {fileID: 11400000, guid: 31c457c5809cf46ee92100f461f1c42d, type: 2}
+      atSeconds: 1
+      viewport: {x: 0.36, y: 0.86}
+      health: 35
+      speed: 0.25
+      attack: 2
+      experience: 1
+      targetSide: 0
+      waitForPreviousDefeated: 0
+    - monster: {fileID: 11400000, guid: 31c457c5809cf46ee92100f461f1c42d, type: 2}
+      atSeconds: 2
+      viewport: {x: 0.5, y: 0.86}
+      health: 35
+      speed: 0.25
+      attack: 2
+      experience: 1
+      targetSide: 0
+      waitForPreviousDefeated: 0
+    - monster: {fileID: 11400000, guid: 31c457c5809cf46ee92100f461f1c42d, type: 2}
+      atSeconds: 3
+      viewport: {x: 0.64, y: 0.86}
+      health: 35
+      speed: 0.25
+      attack: 2
+      experience: 1
+      targetSide: 0
+      waitForPreviousDefeated: 0
+    - monster: {fileID: 11400000, guid: 31c457c5809cf46ee92100f461f1c42d, type: 2}
+      atSeconds: 4
+      viewport: {x: 0.78, y: 0.86}
+      health: 35
+      speed: 0.25
+      attack: 2
+      experience: 1
+      targetSide: 0
+      waitForPreviousDefeated: 0
+    - monster: {fileID: 11400000, guid: 31c457c5809cf46ee92100f461f1c42d, type: 2}
+      atSeconds: 5
+      viewport: {x: 0.22, y: 0.86}
+      health: 35
+      speed: 0.25
+      attack: 2
+      experience: 1
+      targetSide: 0
+      waitForPreviousDefeated: 0
+    - monster: {fileID: 11400000, guid: d0548dc1d2da44b388f1e8255699a658, type: 2}
+      atSeconds: 6
+      viewport: {x: 0.36, y: 0.86}
+      health: 35
+      speed: 0.8
+      attack: 2
+      experience: 0
+      targetSide: 0
+      waitForPreviousDefeated: 0
+      explainBoxDefense: 1
+    - monster: {fileID: 11400000, guid: d0548dc1d2da44b388f1e8255699a658, type: 2}
+      atSeconds: 7
+      viewport: {x: 0.5, y: 0.86}
+      health: 35
+      speed: 0.8
+      attack: 2
+      experience: 0
+      targetSide: 0
+      waitForPreviousDefeated: 0
+  - stepId: wave.5
+    spawns:
+    - monster: {fileID: 11400000, guid: 31c457c5809cf46ee92100f461f1c42d, type: 2}
+      atSeconds: 0
+      viewport: {x: 0.22, y: 0.86}
+      health: 40
+      speed: 0.25
+      attack: 2
+      experience: 5
+      targetSide: 0
+      waitForPreviousDefeated: 0
+    - monster: {fileID: 11400000, guid: 31c457c5809cf46ee92100f461f1c42d, type: 2}
+      atSeconds: 1.2
+      viewport: {x: 0.36, y: 0.86}
+      health: 40
+      speed: 0.25
+      attack: 2
+      experience: 5
+      targetSide: 0
+      waitForPreviousDefeated: 0
+    - monster: {fileID: 11400000, guid: 31c457c5809cf46ee92100f461f1c42d, type: 2}
+      atSeconds: 2.4
+      viewport: {x: 0.5, y: 0.86}
+      health: 40
+      speed: 0.25
+      attack: 2
+      experience: 5
+      targetSide: 0
+      waitForPreviousDefeated: 0
+    - monster: {fileID: 11400000, guid: 31c457c5809cf46ee92100f461f1c42d, type: 2}
+      atSeconds: 3.6000001
+      viewport: {x: 0.64, y: 0.86}
+      health: 40
+      speed: 0.25
+      attack: 2
+      experience: 5
+      targetSide: 0
+      waitForPreviousDefeated: 0
+    - monster: {fileID: 11400000, guid: 31c457c5809cf46ee92100f461f1c42d, type: 2}
+      atSeconds: 4.8
+      viewport: {x: 0.78, y: 0.86}
+      health: 40
+      speed: 0.25
+      attack: 2
+      experience: 5
+      targetSide: 0
+      waitForPreviousDefeated: 0
+    - monster: {fileID: 11400000, guid: 31c457c5809cf46ee92100f461f1c42d, type: 2}
+      atSeconds: 6
+      viewport: {x: 0.22, y: 0.86}
+      health: 40
+      speed: 0.25
+      attack: 2
+      experience: 5
+      targetSide: 0
+      waitForPreviousDefeated: 0
+    - monster: {fileID: 11400000, guid: 31c457c5809cf46ee92100f461f1c42d, type: 2}
+      atSeconds: 7.2000003
+      viewport: {x: 0.36, y: 0.86}
+      health: 40
+      speed: 0.25
+      attack: 2
+      experience: 5
+      targetSide: 0
+      waitForPreviousDefeated: 0
+    - monster: {fileID: 11400000, guid: 31c457c5809cf46ee92100f461f1c42d, type: 2}
+      atSeconds: 8.400001
+      viewport: {x: 0.5, y: 0.86}
+      health: 40
+      speed: 0.25
+      attack: 2
+      experience: 5
+      targetSide: 0
+      waitForPreviousDefeated: 0
+    - monster: {fileID: 11400000, guid: 31c457c5809cf46ee92100f461f1c42d, type: 2}
+      atSeconds: 9.6
+      viewport: {x: 0.64, y: 0.86}
+      health: 40
+      speed: 0.25
+      attack: 2
+      experience: 5
+      targetSide: 0
+      waitForPreviousDefeated: 0
+    - monster: {fileID: 11400000, guid: 31c457c5809cf46ee92100f461f1c42d, type: 2}
+      atSeconds: 10.8
+      viewport: {x: 0.78, y: 0.86}
+      health: 40
+      speed: 0.25
+      attack: 2
+      experience: 5
+      targetSide: 0
+      waitForPreviousDefeated: 0
+    - monster: {fileID: 11400000, guid: a32396bb65d684d4ba846e2b59348f8e, type: 2}
+      atSeconds: 12
+      viewport: {x: 0.5, y: 0.86}
+      health: 300
+      speed: 0.25
+      attack: 3
+      experience: 5
+      targetSide: 0
+      waitForPreviousDefeated: 1
+      explainBossBeforeSpawn: 1

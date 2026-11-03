@@ -15,12 +15,16 @@ public sealed class StageClearEffects : MonoBehaviour
     const int ConfettiCount = 28;
     const float BurstDelay = 0.35f;
 
-    RectTransform effectRoot;
-    Image rays;
-    Image glow;
-    readonly Image[] sparkles = new Image[SparkleCount];
-    readonly Image[] confetti = new Image[ConfettiCount];
+    [SerializeField] RectTransform effectRoot;
+    [SerializeField] Image rays;
+    [SerializeField] Image glow;
+    [SerializeField] Image[] sparkles = new Image[SparkleCount];
+    [SerializeField] Image[] confetti = new Image[ConfettiCount];
     Coroutine playRoutine;
+    bool createdAtRuntime;
+
+    // Fixed tutorial visuals are prepared in the scene and reused on every entry.
+    public void PrepareVisuals(RectTransform badge) => EnsureVisuals(badge);
 
     public void Configure(Sprite rays, Sprite glow, Sprite sparkle, Sprite[] confetti, float duration)
     {
@@ -66,7 +70,7 @@ public sealed class StageClearEffects : MonoBehaviour
 
     void OnDestroy()
     {
-        if (effectRoot != null)
+        if (createdAtRuntime && effectRoot != null)
         {
             Destroy(effectRoot.gameObject);
         }
@@ -79,6 +83,7 @@ public sealed class StageClearEffects : MonoBehaviour
             return;
         }
 
+        createdAtRuntime = Application.isPlaying;
         GameObject root = new("StageClearEffects", typeof(RectTransform), typeof(CanvasGroup));
         root.layer = badge.gameObject.layer;
         effectRoot = (RectTransform)root.transform;

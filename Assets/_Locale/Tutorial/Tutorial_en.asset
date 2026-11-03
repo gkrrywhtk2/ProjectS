@@ -1,0 +1,135 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Tutorial_en
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: en
+  m_SharedData: {fileID: 11400000, guid: be32a703fb200412f9db5954c05a1440, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 607117312
+    m_Localized: Training
+    m_Metadata:
+      m_Items: []
+  - m_Id: 611311616
+    m_Localized: Drag to aim at enemies on both sides.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 611311617
+    m_Localized: Defeat enemies and upgrade your Shuriken.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 611311618
+    m_Localized: Choose a new skill and try it in battle.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505920
+    m_Localized: Stop the enemies closest to your Box first.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505921
+    m_Localized: 'You''ve learned the basics!
+
+      Now defeat the boss!'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505922
+    m_Localized: Move your finger to change your aim.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505923
+    m_Localized: Hit an enemy with your upgraded Shuriken.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505924
+    m_Localized: Your new skill attacks automatically.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505925
+    m_Localized: Stop nearby enemies to protect your Box.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505926
+    m_Localized: Choose one of the three Shuriken upgrades.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505927
+    m_Localized: Choose one new skill to add to your attacks.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505928
+    m_Localized: Choose the upgrade you prefer.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505929
+    m_Localized: Help
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505930
+    m_Localized: Try again
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505931
+    m_Localized: Try again from the start of this wave.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505932
+    m_Localized: "Saving your progress\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505933
+    m_Localized: Check your connection
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505934
+    m_Localized: Reconnect to save and continue.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505935
+    m_Localized: Reconnect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505936
+    m_Localized: Training complete! Your adventure awaits.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505937
+    m_Localized: Practice complete. Come back any time!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505938
+    m_Localized: Go to lobby
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505939
+    m_Localized: Back to menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505940
+    m_Localized: Back to title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505941
+    m_Localized: Tap the stage to start your first adventure.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328892672892928
+    m_Localized: 'TRAINING
+
+      COMPLETE'
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

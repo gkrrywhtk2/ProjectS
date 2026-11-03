@@ -15,13 +15,6 @@ MonoBehaviour:
   m_GroupName: Localization-String-Tables-Korean (ko)
   m_GUID: f9a2fec279ecf44f384465315b3ca9e4
   m_SerializeEntries:
-  - m_GUID: 73985cd8e7744b25b7b3418b9e746509
-    m_Address: PublicProfile_ko
-    m_ReadOnly: 1
-    m_SerializedLabels:
-    - Locale-ko
-    - Preload
-    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 246e7d7c2411a45aa83558e2d88c2bb1
     m_Address: Skill_1_ko
     m_ReadOnly: 1
@@ -70,6 +63,13 @@ MonoBehaviour:
     m_SerializedLabels:
     - Locale-ko
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 73985cd8e7744b25b7b3418b9e746509
+    m_Address: PublicProfile_ko
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-ko
+    - Preload
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 76cfc145e37224f989537f8bf1be9f2d
     m_Address: Skill_0_ko
     m_ReadOnly: 1
@@ -102,6 +102,12 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: b98584c34034c4d8284bd8dda7d4a47d
     m_Address: Shop_ko
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-ko
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: bec31e748d7b0441ca868c663ac094c9
+    m_Address: Tutorial_ko
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-ko

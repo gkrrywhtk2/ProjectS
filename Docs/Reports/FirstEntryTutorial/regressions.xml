@@ -1,0 +1,890 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="131" result="Passed" total="131" passed="131" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-02 12:22:54Z" end-time="2026-11-02 12:22:57Z" duration="2.7589251">
+  <test-suite type="TestSuite" id="1000" name="Project_S Dev" fullname="Project_S Dev" runstate="Runnable" testcasecount="728" result="Passed" start-time="2026-11-02 12:22:54Z" end-time="2026-11-02 12:22:57Z" duration="2.758925" total="131" passed="131" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1887" name="Assembly-CSharp-Editor.dll" fullname="/Users/kimseungki/Unity/ProjectS/Library/ScriptAssemblies/Assembly-CSharp-Editor.dll" runstate="Runnable" testcasecount="727" result="Passed" start-time="2026-11-02 12:22:54Z" end-time="2026-11-02 12:22:57Z" duration="2.749564" total="131" passed="131" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="67584" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestFixture" id="1006" name="BackendStartupGateTests" fullname="BackendStartupGateTests" classname="BackendStartupGateTests" runstate="Runnable" testcasecount="20" result="Passed" start-time="2026-11-02 12:22:54Z" end-time="2026-11-02 12:22:54Z" duration="0.019082" total="20" passed="20" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1028" name="BackendStartupScene_ExistsAndHasExpectedName" fullname="BackendStartupGateTests.BackendStartupScene_ExistsAndHasExpectedName" methodname="BackendStartupScene_ExistsAndHasExpectedName" classname="BackendStartupGateTests" runstate="Runnable" seed="870597950" result="Passed" start-time="2026-11-02 12:22:54Z" end-time="2026-11-02 12:22:54Z" duration="0.009274" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1027" name="BuildSettings_StartWithBackendStartupBeforeMain" fullname="BackendStartupGateTests.BuildSettings_StartWithBackendStartupBeforeMain" methodname="BuildSettings_StartWithBackendStartupBeforeMain" classname="BackendStartupGateTests" runstate="Runnable" seed="876344432" result="Passed" start-time="2026-11-02 12:22:54Z" end-time="2026-11-02 12:22:54Z" duration="0.000661" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1026" name="EntryGatePolicy_DevelopmentRequiresBothInternalFlags" fullname="BackendStartupGateTests.EntryGatePolicy_DevelopmentRequiresBothInternalFlags" methodname="EntryGatePolicy_DevelopmentRequiresBothInternalFlags" classname="BackendStartupGateTests" runstate="Runnable" seed="217952396" result="Passed" start-time="2026-11-02 12:22:54Z" end-time="2026-11-02 12:22:54Z" duration="0.000115" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1024" name="EntryGatePolicy_ProductionAlwaysRequiresHandshake" fullname="BackendStartupGateTests.EntryGatePolicy_ProductionAlwaysRequiresHandshake" methodname="EntryGatePolicy_ProductionAlwaysRequiresHandshake" classname="BackendStartupGateTests" runstate="Runnable" seed="394856158" result="Passed" start-time="2026-11-02 12:22:54Z" end-time="2026-11-02 12:22:54Z" duration="0.000035" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1007" name="GeneratedBuildIdentity_PreservesReleaseVersionAndGeneratesIncreasingBuilds" fullname="BackendStartupGateTests.GeneratedBuildIdentity_PreservesReleaseVersionAndGeneratesIncreasingBuilds" methodname="GeneratedBuildIdentity_PreservesReleaseVersionAndGeneratesIncreasingBuilds" classname="BackendStartupGateTests" runstate="Runnable" seed="12633312" result="Passed" start-time="2026-11-02 12:22:54Z" end-time="2026-11-02 12:22:54Z" duration="0.001453" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1025" name="LiveBuild_FailsWhileGameplayStillUsesClientSnapshots" fullname="BackendStartupGateTests.LiveBuild_FailsWhileGameplayStillUsesClientSnapshots" methodname="LiveBuild_FailsWhileGameplayStillUsesClientSnapshots" classname="BackendStartupGateTests" runstate="Runnable" seed="607013086" result="Passed" start-time="2026-11-02 12:22:54Z" end-time="2026-11-02 12:22:54Z" duration="0.000490" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-suite type="ParameterizedMethod" id="1023" name="ReleaseVersion_RejectsMalformedOverrideOrFallback" fullname="BackendStartupGateTests.ReleaseVersion_RejectsMalformedOverrideOrFallback" classname="BackendStartupGateTests" runstate="Runnable" testcasecount="9" result="Passed" start-time="2026-11-02 12:22:54Z" end-time="2026-11-02 12:22:54Z" duration="0.001433" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1014" name="ReleaseVersion_RejectsMalformedOverrideOrFallback(null,null)" fullname="BackendStartupGateTests.ReleaseVersion_RejectsMalformedOverrideOrFallback(null,null)" methodname="ReleaseVersion_RejectsMalformedOverrideOrFallback" classname="BackendStartupGateTests" runstate="Runnable" seed="814527478" result="Passed" start-time="2026-11-02 12:22:54Z" end-time="2026-11-02 12:22:54Z" duration="0.000103" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1015" name="ReleaseVersion_RejectsMalformedOverrideOrFallback(null,&quot;&quot;)" fullname="BackendStartupGateTests.ReleaseVersion_RejectsMalformedOverrideOrFallback(null,&quot;&quot;)" methodname="ReleaseVersion_RejectsMalformedOverrideOrFallback" classname="BackendStartupGateTests" runstate="Runnable" seed="1639412181" result="Passed" start-time="2026-11-02 12:22:54Z" end-time="2026-11-02 12:22:54Z" duration="0.000025" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1016" name="ReleaseVersion_RejectsMalformedOverrideOrFallback(null,&quot;1.0&quot;)" fullname="BackendStartupGateTests.ReleaseVersion_RejectsMalformedOverrideOrFallback(null,&quot;1.0&quot;)" methodname="ReleaseVersion_RejectsMalformedOverrideOrFallback" classname="BackendStartupGateTests" runstate="Runnable" seed="517185340" result="Passed" start-time="2026-11-02 12:22:54Z" end-time="2026-11-02 12:22:54Z" duration="0.000023" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1017" name="ReleaseVersion_RejectsMalformedOverrideOrFallback(null,&quot;1.0.0.1&quot;)" fullname="BackendStartupGateTests.ReleaseVersion_RejectsMalformedOverrideOrFallback(null,&quot;1.0.0.1&quot;)" methodname="ReleaseVersion_RejectsMalformedOverrideOrFallback" classname="BackendStartupGateTests" runstate="Runnable" seed="1921928261" result="Passed" start-time="2026-11-02 12:22:54Z" end-time="2026-11-02 12:22:54Z" duration="0.000024" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1018" name="ReleaseVersion_RejectsMalformedOverrideOrFallback(&quot;invalid&quot;,&quot;0.1.0&quot;)" fullname="BackendStartupGateTests.ReleaseVersion_RejectsMalformedOverrideOrFallback(&quot;invalid&quot;,&quot;0.1.0&quot;)" methodname="ReleaseVersion_RejectsMalformedOverrideOrFallback" classname="BackendStartupGateTests" runstate="Runnable" seed="1261254606" result="Passed" start-time="2026-11-02 12:22:54Z" end-time="2026-11-02 12:22:54Z" duration="0.000026" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1019" name="ReleaseVersion_RejectsMalformedOverrideOrFallback(&quot;1.0&quot;,&quot;0.1.0&quot;)" fullname="BackendStartupGateTests.ReleaseVersion_RejectsMalformedOverrideOrFallback(&quot;1.0&quot;,&quot;0.1.0&quot;)" methodname="ReleaseVersion_RejectsMalformedOverrideOrFallback" classname="BackendStartupGateTests" runstate="Runnable" seed="113778031" result="Passed" start-time="2026-11-02 12:22:54Z" end-time="2026-11-02 12:22:54Z" duration="0.000021" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1020" name="ReleaseVersion_RejectsMalformedOverrideOrFallback(&quot;1.0.0.1&quot;,&quot;0.1.0&quot;)" fullname="BackendStartupGateTests.ReleaseVersion_RejectsMalformedOverrideOrFallback(&quot;1.0.0.1&quot;,&quot;0.1.0&quot;)" methodname="ReleaseVersion_RejectsMalformedOverrideOrFallback" classname="BackendStartupGateTests" runstate="Runnable" seed="322986466" result="Passed" start-time="2026-11-02 12:22:54Z" end-time="2026-11-02 12:22:54Z" duration="0.000021" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1021" name="ReleaseVersion_RejectsMalformedOverrideOrFallback(&quot;1.0.0-dev&quot;,&quot;0.1.0&quot;)" fullname="BackendStartupGateTests.ReleaseVersion_RejectsMalformedOverrideOrFallback(&quot;1.0.0-dev&quot;,&quot;0.1.0&quot;)" methodname="ReleaseVersion_RejectsMalformedOverrideOrFallback" classname="BackendStartupGateTests" runstate="Runnable" seed="1449923353" result="Passed" start-time="2026-11-02 12:22:54Z" end-time="2026-11-02 12:22:54Z" duration="0.000046" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1022" name="ReleaseVersion_RejectsMalformedOverrideOrFallback(&quot;1.-1.0&quot;,&quot;0.1.0&quot;)" fullname="BackendStartupGateTests.ReleaseVersion_RejectsMalformedOverrideOrFallback(&quot;1.-1.0&quot;,&quot;0.1.0&quot;)" methodname="ReleaseVersion_RejectsMalformedOverrideOrFallback" classname="BackendStartupGateTests" runstate="Runnable" seed="945497946" result="Passed" start-time="2026-11-02 12:22:54Z" end-time="2026-11-02 12:22:54Z" duration="0.000027" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-suite type="ParameterizedMethod" id="1013" name="ReleaseVersion_UsesCiOverrideOrConfiguredPlayerVersion" fullname="BackendStartupGateTests.ReleaseVersion_UsesCiOverrideOrConfiguredPlayerVersion" classname="BackendStartupGateTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-11-02 12:22:54Z" end-time="2026-11-02 12:22:54Z" duration="0.000562" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1008" name="ReleaseVersion_UsesCiOverrideOrConfiguredPlayerVersion(null,&quot;0.1.0&quot;,&quot;0.1.0&quot;)" fullname="BackendStartupGateTests.ReleaseVersion_UsesCiOverrideOrConfiguredPlayerVersion(null,&quot;0.1.0&quot;,&quot;0.1.0&quot;)" methodname="ReleaseVersion_UsesCiOverrideOrConfiguredPlayerVersion" classname="BackendStartupGateTests" runstate="Runnable" seed="1072831874" result="Passed" start-time="2026-11-02 12:22:54Z" end-time="2026-11-02 12:22:54Z" duration="0.000066" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1009" name="ReleaseVersion_UsesCiOverrideOrConfiguredPlayerVersion(&quot;&quot;,&quot;1.2.3&quot;,&quot;1.2.3&quot;)" fullname="BackendStartupGateTests.ReleaseVersion_UsesCiOverrideOrConfiguredPlayerVersion(&quot;&quot;,&quot;1.2.3&quot;,&quot;1.2.3&quot;)" methodname="ReleaseVersion_UsesCiOverrideOrConfiguredPlayerVersion" classname="BackendStartupGateTests" runstate="Runnable" seed="1304639608" result="Passed" start-time="2026-11-02 12:22:54Z" end-time="2026-11-02 12:22:54Z" duration="0.000018" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1010" name="ReleaseVersion_UsesCiOverrideOrConfiguredPlayerVersion(&quot;  &quot;,&quot; 2.0.4 &quot;,&quot;2.0.4&quot;)" fullname="BackendStartupGateTests.ReleaseVersion_UsesCiOverrideOrConfiguredPlayerVersion(&quot;  &quot;,&quot; 2.0.4 &quot;,&quot;2.0.4&quot;)" methodname="ReleaseVersion_UsesCiOverrideOrConfiguredPlayerVersion" classname="BackendStartupGateTests" runstate="Runnable" seed="519017334" result="Passed" start-time="2026-11-02 12:22:54Z" end-time="2026-11-02 12:22:54Z" duration="0.000018" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1011" name="ReleaseVersion_UsesCiOverrideOrConfiguredPlayerVersion(&quot; 1.3.2 &quot;,&quot;0.1.0&quot;,&quot;1.3.2&quot;)" fullname="BackendStartupGateTests.ReleaseVersion_UsesCiOverrideOrConfiguredPlayerVersion(&quot; 1.3.2 &quot;,&quot;0.1.0&quot;,&quot;1.3.2&quot;)" methodname="ReleaseVersion_UsesCiOverrideOrConfiguredPlayerVersion" classname="BackendStartupGateTests" runstate="Runnable" seed="2036283518" result="Passed" start-time="2026-11-02 12:22:54Z" end-time="2026-11-02 12:22:54Z" duration="0.000021" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1012" name="ReleaseVersion_UsesCiOverrideOrConfiguredPlayerVersion(&quot;1.0.0&quot;,null,&quot;1.0.0&quot;)" fullname="BackendStartupGateTests.ReleaseVersion_UsesCiOverrideOrConfiguredPlayerVersion(&quot;1.0.0&quot;,null,&quot;1.0.0&quot;)" methodname="ReleaseVersion_UsesCiOverrideOrConfiguredPlayerVersion" classname="BackendStartupGateTests" runstate="Runnable" seed="1855793900" result="Passed" start-time="2026-11-02 12:22:54Z" end-time="2026-11-02 12:22:54Z" duration="0.000019" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+      </test-suite>
+      <test-suite type="TestFixture" id="1029" name="BossColliderOverrideTests" fullname="BossColliderOverrideTests" classname="BossColliderOverrideTests" runstate="Runnable" testcasecount="10" result="Passed" start-time="2026-11-02 12:22:54Z" end-time="2026-11-02 12:22:54Z" duration="0.015075" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="ParameterizedMethod" id="1032" name="ActualSeasonBossSpawnAppliesOnlyEnabledOverrideAndPreservesArtworkScale" fullname="BossColliderOverrideTests.ActualSeasonBossSpawnAppliesOnlyEnabledOverrideAndPreservesArtworkScale" classname="BossColliderOverrideTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-02 12:22:54Z" end-time="2026-11-02 12:22:54Z" duration="0.007476" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1030" name="ActualSeasonBossSpawnAppliesOnlyEnabledOverrideAndPreservesArtworkScale(True)" fullname="BossColliderOverrideTests.ActualSeasonBossSpawnAppliesOnlyEnabledOverrideAndPreservesArtworkScale(True)" methodname="ActualSeasonBossSpawnAppliesOnlyEnabledOverrideAndPreservesArtworkScale" classname="BossColliderOverrideTests" runstate="Runnable" seed="505090362" result="Passed" start-time="2026-11-02 12:22:54Z" end-time="2026-11-02 12:22:54Z" duration="0.006959" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1031" name="ActualSeasonBossSpawnAppliesOnlyEnabledOverrideAndPreservesArtworkScale(False)" fullname="BossColliderOverrideTests.ActualSeasonBossSpawnAppliesOnlyEnabledOverrideAndPreservesArtworkScale(False)" methodname="ActualSeasonBossSpawnAppliesOnlyEnabledOverrideAndPreservesArtworkScale" classname="BossColliderOverrideTests" runstate="Runnable" seed="303335948" result="Passed" start-time="2026-11-02 12:22:54Z" end-time="2026-11-02 12:22:54Z" duration="0.000231" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-case id="1038" name="ChildCapsuleOffsetChangesActualHitRegionAndRepeatedOverridesRestoreOriginalShape" fullname="BossColliderOverrideTests.ChildCapsuleOffsetChangesActualHitRegionAndRepeatedOverridesRestoreOriginalShape" methodname="ChildCapsuleOffsetChangesActualHitRegionAndRepeatedOverridesRestoreOriginalShape" classname="BossColliderOverrideTests" runstate="Runnable" seed="2060061329" result="Passed" start-time="2026-11-02 12:22:54Z" end-time="2026-11-02 12:22:54Z" duration="0.000833" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1041" name="ContentDefaultsKeepOverrideOptionalAndSanitizeInvalidInspectorValues" fullname="BossColliderOverrideTests.ContentDefaultsKeepOverrideOptionalAndSanitizeInvalidInspectorValues" methodname="ContentDefaultsKeepOverrideOptionalAndSanitizeInvalidInspectorValues" classname="BossColliderOverrideTests" runstate="Runnable" seed="1277244681" result="Passed" start-time="2026-11-02 12:22:54Z" end-time="2026-11-02 12:22:54Z" duration="0.000425" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1040" name="MissingCapsuleLeavesOtherMonsterCollidersUntouched" fullname="BossColliderOverrideTests.MissingCapsuleLeavesOtherMonsterCollidersUntouched" methodname="MissingCapsuleLeavesOtherMonsterCollidersUntouched" classname="BossColliderOverrideTests" runstate="Runnable" seed="581643771" result="Passed" start-time="2026-11-02 12:22:54Z" end-time="2026-11-02 12:22:54Z" duration="0.000225" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1039" name="RootCapsuleTakesPriorityWithoutChangingOtherColliders" fullname="BossColliderOverrideTests.RootCapsuleTakesPriorityWithoutChangingOtherColliders" methodname="RootCapsuleTakesPriorityWithoutChangingOtherColliders" classname="BossColliderOverrideTests" runstate="Runnable" seed="1257995123" result="Passed" start-time="2026-11-02 12:22:54Z" end-time="2026-11-02 12:22:54Z" duration="0.000224" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-suite type="ParameterizedMethod" id="1037" name="SamePooledBossBecomesNormalMonsterWithOriginalCollider" fullname="BossColliderOverrideTests.SamePooledBossBecomesNormalMonsterWithOriginalCollider" classname="BossColliderOverrideTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-11-02 12:22:54Z" end-time="2026-11-02 12:22:54Z" duration="0.003017" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1033" name="SamePooledBossBecomesNormalMonsterWithOriginalCollider(False,False)" fullname="BossColliderOverrideTests.SamePooledBossBecomesNormalMonsterWithOriginalCollider(False,False)" methodname="SamePooledBossBecomesNormalMonsterWithOriginalCollider" classname="BossColliderOverrideTests" runstate="Runnable" seed="1507462502" result="Passed" start-time="2026-11-02 12:22:54Z" end-time="2026-11-02 12:22:54Z" duration="0.000668" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1034" name="SamePooledBossBecomesNormalMonsterWithOriginalCollider(False,True)" fullname="BossColliderOverrideTests.SamePooledBossBecomesNormalMonsterWithOriginalCollider(False,True)" methodname="SamePooledBossBecomesNormalMonsterWithOriginalCollider" classname="BossColliderOverrideTests" runstate="Runnable" seed="1479854048" result="Passed" start-time="2026-11-02 12:22:54Z" end-time="2026-11-02 12:22:54Z" duration="0.000274" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1035" name="SamePooledBossBecomesNormalMonsterWithOriginalCollider(True,False)" fullname="BossColliderOverrideTests.SamePooledBossBecomesNormalMonsterWithOriginalCollider(True,False)" methodname="SamePooledBossBecomesNormalMonsterWithOriginalCollider" classname="BossColliderOverrideTests" runstate="Runnable" seed="268239403" result="Passed" start-time="2026-11-02 12:22:54Z" end-time="2026-11-02 12:22:54Z" duration="0.000516" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1036" name="SamePooledBossBecomesNormalMonsterWithOriginalCollider(True,True)" fullname="BossColliderOverrideTests.SamePooledBossBecomesNormalMonsterWithOriginalCollider(True,True)" methodname="SamePooledBossBecomesNormalMonsterWithOriginalCollider" classname="BossColliderOverrideTests" runstate="Runnable" seed="1039033520" result="Passed" start-time="2026-11-02 12:22:54Z" end-time="2026-11-02 12:22:54Z" duration="0.000246" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+      </test-suite>
+      <test-suite type="TestFixture" id="1042" name="BossCombatPreparationTests" fullname="BossCombatPreparationTests" classname="BossCombatPreparationTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-11-02 12:22:54Z" end-time="2026-11-02 12:22:54Z" duration="0.045937" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1045" name="CancelingAnInitialChoiceRollsBackAndARetryStillRequiresThreeNewChoices" fullname="BossCombatPreparationTests.CancelingAnInitialChoiceRollsBackAndARetryStillRequiresThreeNewChoices" methodname="CancelingAnInitialChoiceRollsBackAndARetryStillRequiresThreeNewChoices" classname="BossCombatPreparationTests" runstate="Runnable" seed="607323340" result="Passed" start-time="2026-11-02 12:22:54Z" end-time="2026-11-02 12:22:54Z" duration="0.027517" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1048" name="FailedInitialAuthorizationReleasesLoadingAndRollsBackWithoutAChoice" fullname="BossCombatPreparationTests.FailedInitialAuthorizationReleasesLoadingAndRollsBackWithoutAChoice" methodname="FailedInitialAuthorizationReleasesLoadingAndRollsBackWithoutAChoice" classname="BossCombatPreparationTests" runstate="Runnable" seed="1066613530" result="Passed" start-time="2026-11-02 12:22:54Z" end-time="2026-11-02 12:22:54Z" duration="0.004423" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1044" name="InitialLoadingAuthorizesBeforeThreeChoicesAndTheirEffectsSurviveCombatStart" fullname="BossCombatPreparationTests.InitialLoadingAuthorizesBeforeThreeChoicesAndTheirEffectsSurviveCombatStart" methodname="InitialLoadingAuthorizesBeforeThreeChoicesAndTheirEffectsSurviveCombatStart" classname="BossCombatPreparationTests" runstate="Runnable" seed="189647518" result="Passed" start-time="2026-11-02 12:22:54Z" end-time="2026-11-02 12:22:54Z" duration="0.004676" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1049" name="LocalValidationCanRejectAfterChoicesWithoutAnotherAuthorizationOrLoadingScreen" fullname="BossCombatPreparationTests.LocalValidationCanRejectAfterChoicesWithoutAnotherAuthorizationOrLoadingScreen" methodname="LocalValidationCanRejectAfterChoicesWithoutAnotherAuthorizationOrLoadingScreen" classname="BossCombatPreparationTests" runstate="Runnable" seed="231599482" result="Passed" start-time="2026-11-02 12:22:54Z" end-time="2026-11-02 12:22:54Z" duration="0.002981" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1047" name="RejectedInitialAuthorizationRollsBackWithoutOpeningAnyChoice" fullname="BossCombatPreparationTests.RejectedInitialAuthorizationRollsBackWithoutOpeningAnyChoice" methodname="RejectedInitialAuthorizationRollsBackWithoutOpeningAnyChoice" classname="BossCombatPreparationTests" runstate="Runnable" seed="572972551" result="Passed" start-time="2026-11-02 12:22:54Z" end-time="2026-11-02 12:22:54Z" duration="0.001275" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1046" name="ResetWhileAuthorizationIsPendingRejectsItsLateSuccessWithoutResettingTheNewLobbyAgain" fullname="BossCombatPreparationTests.ResetWhileAuthorizationIsPendingRejectsItsLateSuccessWithoutResettingTheNewLobbyAgain" methodname="ResetWhileAuthorizationIsPendingRejectsItsLateSuccessWithoutResettingTheNewLobbyAgain" classname="BossCombatPreparationTests" runstate="Runnable" seed="597764557" result="Passed" start-time="2026-11-02 12:22:54Z" end-time="2026-11-02 12:22:54Z" duration="0.002405" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1043" name="UnderLevelAccountIsRejectedBeforeAuthorizationOrInitialChoices" fullname="BossCombatPreparationTests.UnderLevelAccountIsRejectedBeforeAuthorizationOrInitialChoices" methodname="UnderLevelAccountIsRejectedBeforeAuthorizationOrInitialChoices" classname="BossCombatPreparationTests" runstate="Runnable" seed="1953226590" result="Passed" start-time="2026-11-02 12:22:54Z" end-time="2026-11-02 12:22:54Z" duration="0.001074" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1050" name="BossDurationCompletionTests" fullname="BossDurationCompletionTests" classname="BossDurationCompletionTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-11-02 12:22:54Z" end-time="2026-11-02 12:22:55Z" duration="0.388776" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1054" name="CompletionCanResolveTheInactiveHudClockBeforeItsAwakeHasRun" fullname="BossDurationCompletionTests.CompletionCanResolveTheInactiveHudClockBeforeItsAwakeHasRun" methodname="CompletionCanResolveTheInactiveHudClockBeforeItsAwakeHasRun" classname="BossDurationCompletionTests" runstate="Runnable" seed="302442669" result="Passed" start-time="2026-11-02 12:22:54Z" end-time="2026-11-02 12:22:54Z" duration="0.002784" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-suite type="ParameterizedMethod" id="1053" name="CompletionClockUsesTheHudClockEvenWhenAnInactiveLegacyClockWasCached" fullname="BossDurationCompletionTests.CompletionClockUsesTheHudClockEvenWhenAnInactiveLegacyClockWasCached" classname="BossDurationCompletionTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-02 12:22:54Z" end-time="2026-11-02 12:22:54Z" duration="0.001277" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1051" name="CompletionClockUsesTheHudClockEvenWhenAnInactiveLegacyClockWasCached(False)" fullname="BossDurationCompletionTests.CompletionClockUsesTheHudClockEvenWhenAnInactiveLegacyClockWasCached(False)" methodname="CompletionClockUsesTheHudClockEvenWhenAnInactiveLegacyClockWasCached" classname="BossDurationCompletionTests" runstate="Runnable" seed="1979224272" result="Passed" start-time="2026-11-02 12:22:54Z" end-time="2026-11-02 12:22:54Z" duration="0.000211" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1052" name="CompletionClockUsesTheHudClockEvenWhenAnInactiveLegacyClockWasCached(True)" fullname="BossDurationCompletionTests.CompletionClockUsesTheHudClockEvenWhenAnInactiveLegacyClockWasCached(True)" methodname="CompletionClockUsesTheHudClockEvenWhenAnInactiveLegacyClockWasCached" classname="BossDurationCompletionTests" runstate="Runnable" seed="1381774210" result="Passed" start-time="2026-11-02 12:22:54Z" end-time="2026-11-02 12:22:54Z" duration="0.000082" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-case id="1055" name="HudDurationEndsTheRunAndPresentsVictoryOnceWhileTheLegacyClockIsStopped" fullname="BossDurationCompletionTests.HudDurationEndsTheRunAndPresentsVictoryOnceWhileTheLegacyClockIsStopped" methodname="HudDurationEndsTheRunAndPresentsVictoryOnceWhileTheLegacyClockIsStopped" classname="BossDurationCompletionTests" runstate="Runnable" seed="497961318" result="Passed" start-time="2026-11-02 12:22:54Z" end-time="2026-11-02 12:22:55Z" duration="0.150535" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1056" name="MainSceneSerializesTheSameClockForTheCountdownCompletionAndStartReset" fullname="BossDurationCompletionTests.MainSceneSerializesTheSameClockForTheCountdownCompletionAndStartReset" methodname="MainSceneSerializesTheSameClockForTheCountdownCompletionAndStartReset" classname="BossDurationCompletionTests" runstate="Runnable" seed="1120559408" result="Passed" start-time="2026-11-02 12:22:55Z" end-time="2026-11-02 12:22:55Z" duration="0.232021" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1057" name="BossMonsterSpawnTests" fullname="BossMonsterSpawnTests" classname="BossMonsterSpawnTests" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-11-02 12:22:55Z" end-time="2026-11-02 12:22:55Z" duration="0.010217" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="ParameterizedMethod" id="1064" name="BossTimerCleanupSkipsDestroyedHudAndRemainsIdempotent" fullname="BossMonsterSpawnTests.BossTimerCleanupSkipsDestroyedHudAndRemainsIdempotent" classname="BossMonsterSpawnTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-02 12:22:55Z" end-time="2026-11-02 12:22:55Z" duration="0.003970" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1062" name="BossTimerCleanupSkipsDestroyedHudAndRemainsIdempotent(&quot;OnDisable&quot;)" fullname="BossMonsterSpawnTests.BossTimerCleanupSkipsDestroyedHudAndRemainsIdempotent(&quot;OnDisable&quot;)" methodname="BossTimerCleanupSkipsDestroyedHudAndRemainsIdempotent" classname="BossMonsterSpawnTests" runstate="Runnable" seed="1981219180" result="Passed" start-time="2026-11-02 12:22:55Z" end-time="2026-11-02 12:22:55Z" duration="0.003236" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1063" name="BossTimerCleanupSkipsDestroyedHudAndRemainsIdempotent(&quot;OnDestroy&quot;)" fullname="BossMonsterSpawnTests.BossTimerCleanupSkipsDestroyedHudAndRemainsIdempotent(&quot;OnDestroy&quot;)" methodname="BossTimerCleanupSkipsDestroyedHudAndRemainsIdempotent" classname="BossMonsterSpawnTests" runstate="Runnable" seed="611504906" result="Passed" start-time="2026-11-02 12:22:55Z" end-time="2026-11-02 12:22:55Z" duration="0.000163" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-suite type="ParameterizedMethod" id="1067" name="BossTimerCleanupStillHidesLiveHud" fullname="BossMonsterSpawnTests.BossTimerCleanupStillHidesLiveHud" classname="BossMonsterSpawnTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-02 12:22:55Z" end-time="2026-11-02 12:22:55Z" duration="0.001698" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1065" name="BossTimerCleanupStillHidesLiveHud(&quot;OnDisable&quot;)" fullname="BossMonsterSpawnTests.BossTimerCleanupStillHidesLiveHud(&quot;OnDisable&quot;)" methodname="BossTimerCleanupStillHidesLiveHud" classname="BossMonsterSpawnTests" runstate="Runnable" seed="102885498" result="Passed" start-time="2026-11-02 12:22:55Z" end-time="2026-11-02 12:22:55Z" duration="0.000551" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1066" name="BossTimerCleanupStillHidesLiveHud(&quot;OnDestroy&quot;)" fullname="BossMonsterSpawnTests.BossTimerCleanupStillHidesLiveHud(&quot;OnDestroy&quot;)" methodname="BossTimerCleanupStillHidesLiveHud" classname="BossMonsterSpawnTests" runstate="Runnable" seed="785144676" result="Passed" start-time="2026-11-02 12:22:55Z" end-time="2026-11-02 12:22:55Z" duration="0.000171" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-case id="1060" name="EmptyBossScheduleStillClearsAtDurationAfterPauseAndResume" fullname="BossMonsterSpawnTests.EmptyBossScheduleStillClearsAtDurationAfterPauseAndResume" methodname="EmptyBossScheduleStillClearsAtDurationAfterPauseAndResume" classname="BossMonsterSpawnTests" runstate="Runnable" seed="1034095593" result="Passed" start-time="2026-11-02 12:22:55Z" end-time="2026-11-02 12:22:55Z" duration="0.000580" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1058" name="EmptyTimedScheduleIsUsableOnlyForTheMatchingRunningBossRun" fullname="BossMonsterSpawnTests.EmptyTimedScheduleIsUsableOnlyForTheMatchingRunningBossRun" methodname="EmptyTimedScheduleIsUsableOnlyForTheMatchingRunningBossRun" classname="BossMonsterSpawnTests" runstate="Runnable" seed="2136271908" result="Passed" start-time="2026-11-02 12:22:55Z" end-time="2026-11-02 12:22:55Z" duration="0.000298" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1061" name="FixedBossSpawnsOnceAndManualNormalMonsterSpawnsAreBlocked" fullname="BossMonsterSpawnTests.FixedBossSpawnsOnceAndManualNormalMonsterSpawnsAreBlocked" methodname="FixedBossSpawnsOnceAndManualNormalMonsterSpawnsAreBlocked" classname="BossMonsterSpawnTests" runstate="Runnable" seed="1612375626" result="Passed" start-time="2026-11-02 12:22:55Z" end-time="2026-11-02 12:22:55Z" duration="0.000415" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1059" name="StaleTimedEntriesAreBlockedWhileOtherLocalStagesKeepTheirSchedule" fullname="BossMonsterSpawnTests.StaleTimedEntriesAreBlockedWhileOtherLocalStagesKeepTheirSchedule" methodname="StaleTimedEntriesAreBlockedWhileOtherLocalStagesKeepTheirSchedule" classname="BossMonsterSpawnTests" runstate="Runnable" seed="75495423" result="Passed" start-time="2026-11-02 12:22:55Z" end-time="2026-11-02 12:22:55Z" duration="0.000614" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1285" name="HeroInGameLevelBossTests" fullname="HeroInGameLevelBossTests" classname="HeroInGameLevelBossTests" runstate="Runnable" testcasecount="9" result="Passed" start-time="2026-11-02 12:22:55Z" end-time="2026-11-02 12:22:55Z" duration="0.011366" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1287" name="BossExperienceRetainsFractionsOverflowAndExperienceCollectedDuringAChoice" fullname="HeroInGameLevelBossTests.BossExperienceRetainsFractionsOverflowAndExperienceCollectedDuringAChoice" methodname="BossExperienceRetainsFractionsOverflowAndExperienceCollectedDuringAChoice" classname="HeroInGameLevelBossTests" runstate="Runnable" seed="151999282" result="Passed" start-time="2026-11-02 12:22:55Z" end-time="2026-11-02 12:22:55Z" duration="0.003862" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1291" name="CancellationCleansTheChoiceAndDoesNotCountItAsALevelUp" fullname="HeroInGameLevelBossTests.CancellationCleansTheChoiceAndDoesNotCountItAsALevelUp" methodname="CancellationCleansTheChoiceAndDoesNotCountItAsALevelUp" classname="HeroInGameLevelBossTests" runstate="Runnable" seed="2096096401" result="Passed" start-time="2026-11-02 12:22:55Z" end-time="2026-11-02 12:22:55Z" duration="0.000565" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1290" name="DamageScaledDoublesPreservePartitionedExperienceAndRejectNonFiniteValues" fullname="HeroInGameLevelBossTests.DamageScaledDoublesPreservePartitionedExperienceAndRejectNonFiniteValues" methodname="DamageScaledDoublesPreservePartitionedExperienceAndRejectNonFiniteValues" classname="HeroInGameLevelBossTests" runstate="Runnable" seed="1313679124" result="Passed" start-time="2026-11-02 12:22:55Z" end-time="2026-11-02 12:22:55Z" duration="0.000673" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1289" name="ExperienceAddedByALevelUpListenerQueuesTheNextChoiceWithoutReenteringClose" fullname="HeroInGameLevelBossTests.ExperienceAddedByALevelUpListenerQueuesTheNextChoiceWithoutReenteringClose" methodname="ExperienceAddedByALevelUpListenerQueuesTheNextChoiceWithoutReenteringClose" classname="HeroInGameLevelBossTests" runstate="Runnable" seed="1174242714" result="Passed" start-time="2026-11-02 12:22:55Z" end-time="2026-11-02 12:22:55Z" duration="0.000836" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1293" name="MissingCandidatesAndExplicitCloseDoNotGrantStartingLevels" fullname="HeroInGameLevelBossTests.MissingCandidatesAndExplicitCloseDoNotGrantStartingLevels" methodname="MissingCandidatesAndExplicitCloseDoNotGrantStartingLevels" classname="HeroInGameLevelBossTests" runstate="Runnable" seed="511521379" result="Passed" start-time="2026-11-02 12:22:55Z" end-time="2026-11-02 12:22:55Z" duration="0.000410" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1288" name="OneLargeRewardDrainsSequentiallyAndStopsAtDisplayedLevelTwenty" fullname="HeroInGameLevelBossTests.OneLargeRewardDrainsSequentiallyAndStopsAtDisplayedLevelTwenty" methodname="OneLargeRewardDrainsSequentiallyAndStopsAtDisplayedLevelTwenty" classname="HeroInGameLevelBossTests" runstate="Runnable" seed="1030963370" result="Passed" start-time="2026-11-02 12:22:55Z" end-time="2026-11-02 12:22:55Z" duration="0.002080" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1292" name="ResetCancelsThePendingTaskAndRestoresOrdinaryStageExperienceRules" fullname="HeroInGameLevelBossTests.ResetCancelsThePendingTaskAndRestoresOrdinaryStageExperienceRules" methodname="ResetCancelsThePendingTaskAndRestoresOrdinaryStageExperienceRules" classname="HeroInGameLevelBossTests" runstate="Runnable" seed="824830301" result="Passed" start-time="2026-11-02 12:22:55Z" end-time="2026-11-02 12:22:55Z" duration="0.000451" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1286" name="StartingChoicesGrantThreeActualLevelsBeforePlayingAndKeepExperienceAtZero" fullname="HeroInGameLevelBossTests.StartingChoicesGrantThreeActualLevelsBeforePlayingAndKeepExperienceAtZero" methodname="StartingChoicesGrantThreeActualLevelsBeforePlayingAndKeepExperienceAtZero" classname="HeroInGameLevelBossTests" runstate="Runnable" seed="1999040743" result="Passed" start-time="2026-11-02 12:22:55Z" end-time="2026-11-02 12:22:55Z" duration="0.000678" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1294" name="TerminalStateCancellationNeverRestartsCombat" fullname="HeroInGameLevelBossTests.TerminalStateCancellationNeverRestartsCombat" methodname="TerminalStateCancellationNeverRestartsCombat" classname="HeroInGameLevelBossTests" runstate="Runnable" seed="1942927823" result="Passed" start-time="2026-11-02 12:22:55Z" end-time="2026-11-02 12:22:55Z" duration="0.000330" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1633" name="RemoteUserProfileProjectionTests" fullname="RemoteUserProfileProjectionTests" classname="RemoteUserProfileProjectionTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-11-02 12:22:55Z" end-time="2026-11-02 12:22:55Z" duration="0.009707" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1635" name="ApplyToLocalCache_UsesTheServerOwnedProgressAndUnlockedIcons" fullname="RemoteUserProfileProjectionTests.ApplyToLocalCache_UsesTheServerOwnedProgressAndUnlockedIcons" methodname="ApplyToLocalCache_UsesTheServerOwnedProgressAndUnlockedIcons" classname="RemoteUserProfileProjectionTests" runstate="Runnable" seed="475758857" result="Passed" start-time="2026-11-02 12:22:55Z" end-time="2026-11-02 12:22:55Z" duration="0.000823" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1636" name="MigrationMarker_RequiresExactLegacyVersion" fullname="RemoteUserProfileProjectionTests.MigrationMarker_RequiresExactLegacyVersion" methodname="MigrationMarker_RequiresExactLegacyVersion" classname="RemoteUserProfileProjectionTests" runstate="Runnable" seed="811137885" result="Passed" start-time="2026-11-02 12:22:55Z" end-time="2026-11-02 12:22:55Z" duration="0.000080" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1637" name="ProfileCommandOutbox_RetainsTheOriginalRequestIdUntilAcknowledged" fullname="RemoteUserProfileProjectionTests.ProfileCommandOutbox_RetainsTheOriginalRequestIdUntilAcknowledged" methodname="ProfileCommandOutbox_RetainsTheOriginalRequestIdUntilAcknowledged" classname="RemoteUserProfileProjectionTests" runstate="Runnable" seed="77271732" result="Passed" start-time="2026-11-02 12:22:55Z" end-time="2026-11-02 12:22:55Z" duration="0.002501" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1634" name="Projection_ContainsTheRuntimeProfileWithoutTheLocalUid" fullname="RemoteUserProfileProjectionTests.Projection_ContainsTheRuntimeProfileWithoutTheLocalUid" methodname="Projection_ContainsTheRuntimeProfileWithoutTheLocalUid" classname="RemoteUserProfileProjectionTests" runstate="Runnable" seed="2098360774" result="Passed" start-time="2026-11-02 12:22:55Z" end-time="2026-11-02 12:22:55Z" duration="0.000489" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1638" name="SaveProjectionAsync_PreservesTheLocalIntentBeforeApplyingTheServerCache" fullname="RemoteUserProfileProjectionTests.SaveProjectionAsync_PreservesTheLocalIntentBeforeApplyingTheServerCache" methodname="SaveProjectionAsync_PreservesTheLocalIntentBeforeApplyingTheServerCache" classname="RemoteUserProfileProjectionTests" runstate="Runnable" seed="1215681748" result="Passed" start-time="2026-11-02 12:22:55Z" end-time="2026-11-02 12:22:55Z" duration="0.004399" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1651" name="RewardNotificationCombatPerformanceTests" fullname="RewardNotificationCombatPerformanceTests" classname="RewardNotificationCombatPerformanceTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-11-02 12:22:55Z" end-time="2026-11-02 12:22:56Z" duration="1.324828" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1658" name="CachedOwnerStillReadsAccountChangesAndRebindsAfterDestruction" fullname="RewardNotificationCombatPerformanceTests.CachedOwnerStillReadsAccountChangesAndRebindsAfterDestruction" methodname="CachedOwnerStillReadsAccountChangesAndRebindsAfterDestruction" classname="RewardNotificationCombatPerformanceTests" runstate="Runnable" seed="674455867" result="Passed" start-time="2026-11-02 12:22:55Z" end-time="2026-11-02 12:22:55Z" duration="0.002564" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-suite type="ParameterizedMethod" id="1656" name="CombatDefersLobbyWorkAndFlushesOnceOnReturn" fullname="RewardNotificationCombatPerformanceTests.CombatDefersLobbyWorkAndFlushesOnceOnReturn" classname="RewardNotificationCombatPerformanceTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-11-02 12:22:55Z" end-time="2026-11-02 12:22:55Z" duration="0.004325" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1652" name="CombatDefersLobbyWorkAndFlushesOnceOnReturn(Playing)" fullname="RewardNotificationCombatPerformanceTests.CombatDefersLobbyWorkAndFlushesOnceOnReturn(Playing)" methodname="CombatDefersLobbyWorkAndFlushesOnceOnReturn" classname="RewardNotificationCombatPerformanceTests" runstate="Runnable" seed="807491995" result="Passed" start-time="2026-11-02 12:22:55Z" end-time="2026-11-02 12:22:55Z" duration="0.001931" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1653" name="CombatDefersLobbyWorkAndFlushesOnceOnReturn(Paused)" fullname="RewardNotificationCombatPerformanceTests.CombatDefersLobbyWorkAndFlushesOnceOnReturn(Paused)" methodname="CombatDefersLobbyWorkAndFlushesOnceOnReturn" classname="RewardNotificationCombatPerformanceTests" runstate="Runnable" seed="1352875888" result="Passed" start-time="2026-11-02 12:22:55Z" end-time="2026-11-02 12:22:55Z" duration="0.000456" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1654" name="CombatDefersLobbyWorkAndFlushesOnceOnReturn(Clear)" fullname="RewardNotificationCombatPerformanceTests.CombatDefersLobbyWorkAndFlushesOnceOnReturn(Clear)" methodname="CombatDefersLobbyWorkAndFlushesOnceOnReturn" classname="RewardNotificationCombatPerformanceTests" runstate="Runnable" seed="1830424782" result="Passed" start-time="2026-11-02 12:22:55Z" end-time="2026-11-02 12:22:55Z" duration="0.000449" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1655" name="CombatDefersLobbyWorkAndFlushesOnceOnReturn(GameOver)" fullname="RewardNotificationCombatPerformanceTests.CombatDefersLobbyWorkAndFlushesOnceOnReturn(GameOver)" methodname="CombatDefersLobbyWorkAndFlushesOnceOnReturn" classname="RewardNotificationCombatPerformanceTests" runstate="Runnable" seed="476406014" result="Passed" start-time="2026-11-02 12:22:55Z" end-time="2026-11-02 12:22:55Z" duration="0.000454" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-case id="1657" name="EntryOverlayDefersLobbyWorkEvenWhileTheGameIsReady" fullname="RewardNotificationCombatPerformanceTests.EntryOverlayDefersLobbyWorkEvenWhileTheGameIsReady" methodname="EntryOverlayDefersLobbyWorkEvenWhileTheGameIsReady" classname="RewardNotificationCombatPerformanceTests" runstate="Runnable" seed="929750481" result="Passed" start-time="2026-11-02 12:22:55Z" end-time="2026-11-02 12:22:55Z" duration="0.000223" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1659" name="RecordNinetySceneLookupsComparedWithCachedOwner" fullname="RewardNotificationCombatPerformanceTests.RecordNinetySceneLookupsComparedWithCachedOwner" methodname="RecordNinetySceneLookupsComparedWithCachedOwner" classname="RewardNotificationCombatPerformanceTests" runstate="Runnable" seed="476163011" result="Passed" start-time="2026-11-02 12:22:55Z" end-time="2026-11-02 12:22:56Z" duration="1.317104" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1660" name="RewardNotificationTests" fullname="RewardNotificationTests" classname="RewardNotificationTests" runstate="Runnable" testcasecount="34" result="Passed" start-time="2026-11-02 12:22:56Z" end-time="2026-11-02 12:22:57Z" duration="0.832940" total="34" passed="34" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1668" name="AllInstancesUseTheRequestedPrefabWithoutChangingItsAsset" fullname="RewardNotificationTests.AllInstancesUseTheRequestedPrefabWithoutChangingItsAsset" methodname="AllInstancesUseTheRequestedPrefabWithoutChangingItsAsset" classname="RewardNotificationTests" runstate="Runnable" seed="651948689" result="Passed" start-time="2026-11-02 12:22:56Z" end-time="2026-11-02 12:22:56Z" duration="0.003298" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-suite type="ParameterizedMethod" id="1681" name="BlockedSessionCannotAdvertiseClaims" fullname="RewardNotificationTests.BlockedSessionCannotAdvertiseClaims" classname="RewardNotificationTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-11-02 12:22:56Z" end-time="2026-11-02 12:22:56Z" duration="0.002063" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1677" name="BlockedSessionCannotAdvertiseClaims(NotStarted)" fullname="RewardNotificationTests.BlockedSessionCannotAdvertiseClaims(NotStarted)" methodname="BlockedSessionCannotAdvertiseClaims" classname="RewardNotificationTests" runstate="Runnable" seed="1697592980" result="Passed" start-time="2026-11-02 12:22:56Z" end-time="2026-11-02 12:22:56Z" duration="0.000851" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1678" name="BlockedSessionCannotAdvertiseClaims(Maintenance)" fullname="RewardNotificationTests.BlockedSessionCannotAdvertiseClaims(Maintenance)" methodname="BlockedSessionCannotAdvertiseClaims" classname="RewardNotificationTests" runstate="Runnable" seed="864206338" result="Passed" start-time="2026-11-02 12:22:56Z" end-time="2026-11-02 12:22:56Z" duration="0.000096" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1679" name="BlockedSessionCannotAdvertiseClaims(ReadOnly)" fullname="RewardNotificationTests.BlockedSessionCannotAdvertiseClaims(ReadOnly)" methodname="BlockedSessionCannotAdvertiseClaims" classname="RewardNotificationTests" runstate="Runnable" seed="101481247" result="Passed" start-time="2026-11-02 12:22:56Z" end-time="2026-11-02 12:22:56Z" duration="0.000057" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1680" name="BlockedSessionCannotAdvertiseClaims(UpdateRequired)" fullname="RewardNotificationTests.BlockedSessionCannotAdvertiseClaims(UpdateRequired)" methodname="BlockedSessionCannotAdvertiseClaims" classname="RewardNotificationTests" runstate="Runnable" seed="300974968" result="Passed" start-time="2026-11-02 12:22:56Z" end-time="2026-11-02 12:22:56Z" duration="0.000052" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-case id="1675" name="BounceInflatesReboundsThenSettlesWithoutLeavingResidualScale" fullname="RewardNotificationTests.BounceInflatesReboundsThenSettlesWithoutLeavingResidualScale" methodname="BounceInflatesReboundsThenSettlesWithoutLeavingResidualScale" classname="RewardNotificationTests" runstate="Runnable" seed="1436843537" result="Passed" start-time="2026-11-02 12:22:56Z" end-time="2026-11-02 12:22:56Z" duration="0.000484" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-suite type="ParameterizedMethod" id="1689" name="CapacityUsesTheWholeRewardAndCannotOverflow" fullname="RewardNotificationTests.CapacityUsesTheWholeRewardAndCannotOverflow" classname="RewardNotificationTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-11-02 12:22:56Z" end-time="2026-11-02 12:22:56Z" duration="0.001830" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1682" name="CapacityUsesTheWholeRewardAndCannotOverflow(28,5,30,False)" fullname="RewardNotificationTests.CapacityUsesTheWholeRewardAndCannotOverflow(28,5,30,False)" methodname="CapacityUsesTheWholeRewardAndCannotOverflow" classname="RewardNotificationTests" runstate="Runnable" seed="1153047135" result="Passed" start-time="2026-11-02 12:22:56Z" end-time="2026-11-02 12:22:56Z" duration="0.000175" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1683" name="CapacityUsesTheWholeRewardAndCannotOverflow(25,5,30,True)" fullname="RewardNotificationTests.CapacityUsesTheWholeRewardAndCannotOverflow(25,5,30,True)" methodname="CapacityUsesTheWholeRewardAndCannotOverflow" classname="RewardNotificationTests" runstate="Runnable" seed="1201665824" result="Passed" start-time="2026-11-02 12:22:56Z" end-time="2026-11-02 12:22:56Z" duration="0.000044" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1684" name="CapacityUsesTheWholeRewardAndCannotOverflow(30,1,30,False)" fullname="RewardNotificationTests.CapacityUsesTheWholeRewardAndCannotOverflow(30,1,30,False)" methodname="CapacityUsesTheWholeRewardAndCannotOverflow" classname="RewardNotificationTests" runstate="Runnable" seed="689446546" result="Passed" start-time="2026-11-02 12:22:56Z" end-time="2026-11-02 12:22:56Z" duration="0.000038" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1685" name="CapacityUsesTheWholeRewardAndCannotOverflow(100,5,30,False)" fullname="RewardNotificationTests.CapacityUsesTheWholeRewardAndCannotOverflow(100,5,30,False)" methodname="CapacityUsesTheWholeRewardAndCannotOverflow" classname="RewardNotificationTests" runstate="Runnable" seed="1121930500" result="Passed" start-time="2026-11-02 12:22:56Z" end-time="2026-11-02 12:22:56Z" duration="0.000032" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1686" name="CapacityUsesTheWholeRewardAndCannotOverflow(int.MaxValue,1,int.MaxValue,False)" fullname="RewardNotificationTests.CapacityUsesTheWholeRewardAndCannotOverflow(int.MaxValue,1,int.MaxValue,False)" methodname="CapacityUsesTheWholeRewardAndCannotOverflow" classname="RewardNotificationTests" runstate="Runnable" seed="48480584" result="Passed" start-time="2026-11-02 12:22:56Z" end-time="2026-11-02 12:22:56Z" duration="0.000037" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1687" name="CapacityUsesTheWholeRewardAndCannotOverflow(999,1,1000,True)" fullname="RewardNotificationTests.CapacityUsesTheWholeRewardAndCannotOverflow(999,1,1000,True)" methodname="CapacityUsesTheWholeRewardAndCannotOverflow" classname="RewardNotificationTests" runstate="Runnable" seed="1958292619" result="Passed" start-time="2026-11-02 12:22:56Z" end-time="2026-11-02 12:22:56Z" duration="0.000031" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1688" name="CapacityUsesTheWholeRewardAndCannotOverflow(1000,1,1000,False)" fullname="RewardNotificationTests.CapacityUsesTheWholeRewardAndCannotOverflow(1000,1,1000,False)" methodname="CapacityUsesTheWholeRewardAndCannotOverflow" classname="RewardNotificationTests" runstate="Runnable" seed="154133261" result="Passed" start-time="2026-11-02 12:22:56Z" end-time="2026-11-02 12:22:56Z" duration="0.000031" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-suite type="ParameterizedMethod" id="1674" name="CoveringWindowsHideBadgesWithoutScreenRegistration" fullname="RewardNotificationTests.CoveringWindowsHideBadgesWithoutScreenRegistration" classname="RewardNotificationTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-11-02 12:22:56Z" end-time="2026-11-02 12:22:57Z" duration="0.571092" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1670" name="CoveringWindowsHideBadgesWithoutScreenRegistration(&quot;HeroDetail&quot;)" fullname="RewardNotificationTests.CoveringWindowsHideBadgesWithoutScreenRegistration(&quot;HeroDetail&quot;)" methodname="CoveringWindowsHideBadgesWithoutScreenRegistration" classname="RewardNotificationTests" runstate="Runnable" seed="824058950" result="Passed" start-time="2026-11-02 12:22:56Z" end-time="2026-11-02 12:22:57Z" duration="0.312125" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1671" name="CoveringWindowsHideBadgesWithoutScreenRegistration(&quot;BossStageEntry&quot;)" fullname="RewardNotificationTests.CoveringWindowsHideBadgesWithoutScreenRegistration(&quot;BossStageEntry&quot;)" methodname="CoveringWindowsHideBadgesWithoutScreenRegistration" classname="RewardNotificationTests" runstate="Runnable" seed="1388144402" result="Passed" start-time="2026-11-02 12:22:57Z" end-time="2026-11-02 12:22:57Z" duration="0.255489" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1672" name="CoveringWindowsHideBadgesWithoutScreenRegistration(&quot;UnregisteredWindow&quot;)" fullname="RewardNotificationTests.CoveringWindowsHideBadgesWithoutScreenRegistration(&quot;UnregisteredWindow&quot;)" methodname="CoveringWindowsHideBadgesWithoutScreenRegistration" classname="RewardNotificationTests" runstate="Runnable" seed="829375283" result="Passed" start-time="2026-11-02 12:22:57Z" end-time="2026-11-02 12:22:57Z" duration="0.001484" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1673" name="CoveringWindowsHideBadgesWithoutScreenRegistration(&quot;UnregisteredWindowSeparateCanvas&quot;)" fullname="RewardNotificationTests.CoveringWindowsHideBadgesWithoutScreenRegistration(&quot;UnregisteredWindowSeparateCanvas&quot;)" methodname="CoveringWindowsHideBadgesWithoutScreenRegistration" classname="RewardNotificationTests" runstate="Runnable" seed="1369147863" result="Passed" start-time="2026-11-02 12:22:57Z" end-time="2026-11-02 12:22:57Z" duration="0.001460" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-suite type="ParameterizedMethod" id="1667" name="EveryBadgeHasTheSameScreenSizeDespiteParentOrCanvasScale" fullname="RewardNotificationTests.EveryBadgeHasTheSameScreenSizeDespiteParentOrCanvasScale" classname="RewardNotificationTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-11-02 12:22:57Z" end-time="2026-11-02 12:22:57Z" duration="0.006462" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1661" name="EveryBadgeHasTheSameScreenSizeDespiteParentOrCanvasScale(1,1,1)" fullname="RewardNotificationTests.EveryBadgeHasTheSameScreenSizeDespiteParentOrCanvasScale(1,1,1)" methodname="EveryBadgeHasTheSameScreenSizeDespiteParentOrCanvasScale" classname="RewardNotificationTests" runstate="Runnable" seed="1847700131" result="Passed" start-time="2026-11-02 12:22:57Z" end-time="2026-11-02 12:22:57Z" duration="0.001258" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1662" name="EveryBadgeHasTheSameScreenSizeDespiteParentOrCanvasScale(1.5f,1.5f,1)" fullname="RewardNotificationTests.EveryBadgeHasTheSameScreenSizeDespiteParentOrCanvasScale(1.5f,1.5f,1)" methodname="EveryBadgeHasTheSameScreenSizeDespiteParentOrCanvasScale" classname="RewardNotificationTests" runstate="Runnable" seed="517084381" result="Passed" start-time="2026-11-02 12:22:57Z" end-time="2026-11-02 12:22:57Z" duration="0.000345" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1663" name="EveryBadgeHasTheSameScreenSizeDespiteParentOrCanvasScale(0.8f,0.8f,1)" fullname="RewardNotificationTests.EveryBadgeHasTheSameScreenSizeDespiteParentOrCanvasScale(0.8f,0.8f,1)" methodname="EveryBadgeHasTheSameScreenSizeDespiteParentOrCanvasScale" classname="RewardNotificationTests" runstate="Runnable" seed="1563247799" result="Passed" start-time="2026-11-02 12:22:57Z" end-time="2026-11-02 12:22:57Z" duration="0.000198" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1664" name="EveryBadgeHasTheSameScreenSizeDespiteParentOrCanvasScale(2,0.6f,0.5f)" fullname="RewardNotificationTests.EveryBadgeHasTheSameScreenSizeDespiteParentOrCanvasScale(2,0.6f,0.5f)" methodname="EveryBadgeHasTheSameScreenSizeDespiteParentOrCanvasScale" classname="RewardNotificationTests" runstate="Runnable" seed="350412930" result="Passed" start-time="2026-11-02 12:22:57Z" end-time="2026-11-02 12:22:57Z" duration="0.000181" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1665" name="EveryBadgeHasTheSameScreenSizeDespiteParentOrCanvasScale(0.5f,1.8f,2)" fullname="RewardNotificationTests.EveryBadgeHasTheSameScreenSizeDespiteParentOrCanvasScale(0.5f,1.8f,2)" methodname="EveryBadgeHasTheSameScreenSizeDespiteParentOrCanvasScale" classname="RewardNotificationTests" runstate="Runnable" seed="408794922" result="Passed" start-time="2026-11-02 12:22:57Z" end-time="2026-11-02 12:22:57Z" duration="0.000172" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1666" name="EveryBadgeHasTheSameScreenSizeDespiteParentOrCanvasScale(1.5f,1.5f,0.37f)" fullname="RewardNotificationTests.EveryBadgeHasTheSameScreenSizeDespiteParentOrCanvasScale(1.5f,1.5f,0.37f)" methodname="EveryBadgeHasTheSameScreenSizeDespiteParentOrCanvasScale" classname="RewardNotificationTests" runstate="Runnable" seed="610854526" result="Passed" start-time="2026-11-02 12:22:57Z" end-time="2026-11-02 12:22:57Z" duration="0.000168" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-suite type="ParameterizedMethod" id="1693" name="FailedOrThrowingStageGrantRollsBackWithoutSaving" fullname="RewardNotificationTests.FailedOrThrowingStageGrantRollsBackWithoutSaving" classname="RewardNotificationTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-02 12:22:57Z" end-time="2026-11-02 12:22:57Z" duration="0.002722" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1691" name="FailedOrThrowingStageGrantRollsBackWithoutSaving(False)" fullname="RewardNotificationTests.FailedOrThrowingStageGrantRollsBackWithoutSaving(False)" methodname="FailedOrThrowingStageGrantRollsBackWithoutSaving" classname="RewardNotificationTests" runstate="Runnable" seed="472298910" result="Passed" start-time="2026-11-02 12:22:57Z" end-time="2026-11-02 12:22:57Z" duration="0.001057" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1692" name="FailedOrThrowingStageGrantRollsBackWithoutSaving(True)" fullname="RewardNotificationTests.FailedOrThrowingStageGrantRollsBackWithoutSaving(True)" methodname="FailedOrThrowingStageGrantRollsBackWithoutSaving" classname="RewardNotificationTests" runstate="Runnable" seed="1640462596" result="Passed" start-time="2026-11-02 12:22:57Z" end-time="2026-11-02 12:22:57Z" duration="0.000148" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-case id="1690" name="MailMustBeSupportedUnclaimedUnexpiredAndHavePositiveQuantity" fullname="RewardNotificationTests.MailMustBeSupportedUnclaimedUnexpiredAndHavePositiveQuantity" methodname="MailMustBeSupportedUnclaimedUnexpiredAndHavePositiveQuantity" classname="RewardNotificationTests" runstate="Runnable" seed="1384052871" result="Passed" start-time="2026-11-02 12:22:57Z" end-time="2026-11-02 12:22:57Z" duration="0.000178" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1699" name="MainSceneContainsEveryWiredRouteAndOnlyMainStageRewardTableIsUsed" fullname="RewardNotificationTests.MainSceneContainsEveryWiredRouteAndOnlyMainStageRewardTableIsUsed" methodname="MainSceneContainsEveryWiredRouteAndOnlyMainStageRewardTableIsUsed" classname="RewardNotificationTests" runstate="Runnable" seed="1238892744" result="Passed" start-time="2026-11-02 12:22:57Z" end-time="2026-11-02 12:22:57Z" duration="0.234706" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1695" name="NotificationStageReadDoesNotCreateOrPersistProgress" fullname="RewardNotificationTests.NotificationStageReadDoesNotCreateOrPersistProgress" methodname="NotificationStageReadDoesNotCreateOrPersistProgress" classname="RewardNotificationTests" runstate="Runnable" seed="2113402351" result="Passed" start-time="2026-11-02 12:22:57Z" end-time="2026-11-02 12:22:57Z" duration="0.000404" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1696" name="QuestCompletionRewardIsIndependentOfIndividualClaimOrder" fullname="RewardNotificationTests.QuestCompletionRewardIsIndependentOfIndividualClaimOrder" methodname="QuestCompletionRewardIsIndependentOfIndividualClaimOrder" classname="RewardNotificationTests" runstate="Runnable" seed="936504451" result="Passed" start-time="2026-11-02 12:22:57Z" end-time="2026-11-02 12:22:57Z" duration="0.001442" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1676" name="ReducedMotionAndClaimedRewardsImmediatelyRestoreBaseSize" fullname="RewardNotificationTests.ReducedMotionAndClaimedRewardsImmediatelyRestoreBaseSize" methodname="ReducedMotionAndClaimedRewardsImmediatelyRestoreBaseSize" classname="RewardNotificationTests" runstate="Runnable" seed="1289602177" result="Passed" start-time="2026-11-02 12:22:57Z" end-time="2026-11-02 12:22:57Z" duration="0.000573" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1698" name="ShopOnlyEnumeratesTodaysSelectedOffers" fullname="RewardNotificationTests.ShopOnlyEnumeratesTodaysSelectedOffers" methodname="ShopOnlyEnumeratesTodaysSelectedOffers" classname="RewardNotificationTests" runstate="Runnable" seed="180452696" result="Passed" start-time="2026-11-02 12:22:57Z" end-time="2026-11-02 12:22:57Z" duration="0.000783" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1694" name="StageGrantCommitsOnceAndRejectsReentrantClaims" fullname="RewardNotificationTests.StageGrantCommitsOnceAndRejectsReentrantClaims" methodname="StageGrantCommitsOnceAndRejectsReentrantClaims" classname="RewardNotificationTests" runstate="Runnable" seed="1573706940" result="Passed" start-time="2026-11-02 12:22:57Z" end-time="2026-11-02 12:22:57Z" duration="0.000686" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1669" name="VisitingOrFailingToClaimDoesNotClearBadgeAndReopeningRestoresBaseSize" fullname="RewardNotificationTests.VisitingOrFailingToClaimDoesNotClearBadgeAndReopeningRestoresBaseSize" methodname="VisitingOrFailingToClaimDoesNotClearBadgeAndReopeningRestoresBaseSize" classname="RewardNotificationTests" runstate="Runnable" seed="1399305499" result="Passed" start-time="2026-11-02 12:22:57Z" end-time="2026-11-02 12:22:57Z" duration="0.000270" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1697" name="ZeroGoldPriceIsFreeAndPurchasedOfferDisappears" fullname="RewardNotificationTests.ZeroGoldPriceIsFreeAndPurchasedOfferDisappears" methodname="ZeroGoldPriceIsFreeAndPurchasedOfferDisappears" classname="RewardNotificationTests" runstate="Runnable" seed="385692246" result="Passed" start-time="2026-11-02 12:22:57Z" end-time="2026-11-02 12:22:57Z" duration="0.000168" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1718" name="SeasonBossHudTests" fullname="SeasonBossHudTests" classname="SeasonBossHudTests" runstate="Runnable" testcasecount="16" result="Passed" start-time="2026-11-02 12:22:57Z" end-time="2026-11-02 12:22:57Z" duration="0.053267" total="16" passed="16" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1725" name="DedicatedScorePanelDisplaysOnlyTheCurrentNumberAndHidesTheLegacyRow" fullname="SeasonBossHudTests.DedicatedScorePanelDisplaysOnlyTheCurrentNumberAndHidesTheLegacyRow" methodname="DedicatedScorePanelDisplaysOnlyTheCurrentNumberAndHidesTheLegacyRow" classname="SeasonBossHudTests" runstate="Runnable" seed="162280931" result="Passed" start-time="2026-11-02 12:22:57Z" end-time="2026-11-02 12:22:57Z" duration="0.029638" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1726" name="DedicatedScorePanelHidesItsBackgroundAndIconOutsideTheMatchingBossRun" fullname="SeasonBossHudTests.DedicatedScorePanelHidesItsBackgroundAndIconOutsideTheMatchingBossRun" methodname="DedicatedScorePanelHidesItsBackgroundAndIconOutsideTheMatchingBossRun" classname="SeasonBossHudTests" runstate="Runnable" seed="268100258" result="Passed" start-time="2026-11-02 12:22:57Z" end-time="2026-11-02 12:22:57Z" duration="0.001860" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1727" name="DedicatedScorePanelKeepsTheFinishedScoreAndStartsANewAttemptAtZero" fullname="SeasonBossHudTests.DedicatedScorePanelKeepsTheFinishedScoreAndStartsANewAttemptAtZero" methodname="DedicatedScorePanelKeepsTheFinishedScoreAndStartsANewAttemptAtZero" classname="SeasonBossHudTests" runstate="Runnable" seed="1563662464" result="Passed" start-time="2026-11-02 12:22:57Z" end-time="2026-11-02 12:22:57Z" duration="0.001203" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1722" name="HudRefreshPreservesDesignerLayoutTypographyAndColorAndCanBindAnExistingChild" fullname="SeasonBossHudTests.HudRefreshPreservesDesignerLayoutTypographyAndColorAndCanBindAnExistingChild" methodname="HudRefreshPreservesDesignerLayoutTypographyAndColorAndCanBindAnExistingChild" classname="SeasonBossHudTests" runstate="Runnable" seed="960562854" result="Passed" start-time="2026-11-02 12:22:57Z" end-time="2026-11-02 12:22:57Z" duration="0.001357" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1730" name="LeavingSeasonRestoresNormalTitleAndOrdinaryBossTimerBehavior" fullname="SeasonBossHudTests.LeavingSeasonRestoresNormalTitleAndOrdinaryBossTimerBehavior" methodname="LeavingSeasonRestoresNormalTitleAndOrdinaryBossTimerBehavior" classname="SeasonBossHudTests" runstate="Runnable" seed="408375960" result="Passed" start-time="2026-11-02 12:22:57Z" end-time="2026-11-02 12:22:57Z" duration="0.001731" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1728" name="LocaleRefreshTranslatesBothTitleAndScoreWithoutChangingTheScore" fullname="SeasonBossHudTests.LocaleRefreshTranslatesBothTitleAndScoreWithoutChangingTheScore" methodname="LocaleRefreshTranslatesBothTitleAndScoreWithoutChangingTheScore" classname="SeasonBossHudTests" runstate="Runnable" seed="979183373" result="Passed" start-time="2026-11-02 12:22:57Z" end-time="2026-11-02 12:22:57Z" duration="0.001695" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1734" name="LocaleRefreshUnchangedAndResetScoresDoNotPop" fullname="SeasonBossHudTests.LocaleRefreshUnchangedAndResetScoresDoNotPop" methodname="LocaleRefreshUnchangedAndResetScoresDoNotPop" classname="SeasonBossHudTests" runstate="Runnable" seed="1685144666" result="Passed" start-time="2026-11-02 12:22:57Z" end-time="2026-11-02 12:22:57Z" duration="0.001348" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1729" name="MatchedServerSequenceWinsAndFallbackSeasonNumbersRemainPadded" fullname="SeasonBossHudTests.MatchedServerSequenceWinsAndFallbackSeasonNumbersRemainPadded" methodname="MatchedServerSequenceWinsAndFallbackSeasonNumbersRemainPadded" classname="SeasonBossHudTests" runstate="Runnable" seed="621777748" result="Passed" start-time="2026-11-02 12:22:57Z" end-time="2026-11-02 12:22:57Z" duration="0.001202" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1723" name="MissingAuthoredScoreRowDoesNotCreateRuntimeUi" fullname="SeasonBossHudTests.MissingAuthoredScoreRowDoesNotCreateRuntimeUi" methodname="MissingAuthoredScoreRowDoesNotCreateRuntimeUi" classname="SeasonBossHudTests" runstate="Runnable" seed="1950586679" result="Passed" start-time="2026-11-02 12:22:57Z" end-time="2026-11-02 12:22:57Z" duration="0.000943" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1732" name="RapidHitsUpdateTheNumberWithoutRestartingOrStackingThePulse" fullname="SeasonBossHudTests.RapidHitsUpdateTheNumberWithoutRestartingOrStackingThePulse" methodname="RapidHitsUpdateTheNumberWithoutRestartingOrStackingThePulse" classname="SeasonBossHudTests" runstate="Runnable" seed="786125649" result="Passed" start-time="2026-11-02 12:22:57Z" end-time="2026-11-02 12:22:57Z" duration="0.001274" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1733" name="RebindDisableAndLeavingBossRestoreTheScoreScale" fullname="SeasonBossHudTests.RebindDisableAndLeavingBossRestoreTheScoreScale" methodname="RebindDisableAndLeavingBossRestoreTheScoreScale" classname="SeasonBossHudTests" runstate="Runnable" seed="1125424009" result="Passed" start-time="2026-11-02 12:22:57Z" end-time="2026-11-02 12:22:57Z" duration="0.001538" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1731" name="ScoreIncreasePopsOnlyTheNumberAndRestoresItsAuthoredScale" fullname="SeasonBossHudTests.ScoreIncreasePopsOnlyTheNumberAndRestoresItsAuthoredScale" methodname="ScoreIncreasePopsOnlyTheNumberAndRestoresItsAuthoredScale" classname="SeasonBossHudTests" runstate="Runnable" seed="1456280229" result="Passed" start-time="2026-11-02 12:22:57Z" end-time="2026-11-02 12:22:57Z" duration="0.001019" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1724" name="ScoreRowRequiresTheExactSeasonProfileAndAnActiveSessionPhase" fullname="SeasonBossHudTests.ScoreRowRequiresTheExactSeasonProfileAndAnActiveSessionPhase" methodname="ScoreRowRequiresTheExactSeasonProfileAndAnActiveSessionPhase" classname="SeasonBossHudTests" runstate="Runnable" seed="97684652" result="Passed" start-time="2026-11-02 12:22:57Z" end-time="2026-11-02 12:22:57Z" duration="0.001388" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1720" name="SeasonCountdownKeepsPositiveFractionsRoundsUpAndClampsAtZero" fullname="SeasonBossHudTests.SeasonCountdownKeepsPositiveFractionsRoundsUpAndClampsAtZero" methodname="SeasonCountdownKeepsPositiveFractionsRoundsUpAndClampsAtZero" classname="SeasonBossHudTests" runstate="Runnable" seed="1927735551" result="Passed" start-time="2026-11-02 12:22:57Z" end-time="2026-11-02 12:22:57Z" duration="0.001101" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1719" name="SeasonPreparationKeepsOriginalWidgetsAndUsesTheAuthoredScoreRowBelowTheTopBar" fullname="SeasonBossHudTests.SeasonPreparationKeepsOriginalWidgetsAndUsesTheAuthoredScoreRowBelowTheTopBar" methodname="SeasonPreparationKeepsOriginalWidgetsAndUsesTheAuthoredScoreRowBelowTheTopBar" classname="SeasonBossHudTests" runstate="Runnable" seed="1930527717" result="Passed" start-time="2026-11-02 12:22:57Z" end-time="2026-11-02 12:22:57Z" duration="0.001083" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1721" name="SharedTimerLabelHasOneActiveHudWriterAndStandaloneClocksKeepElapsedText" fullname="SeasonBossHudTests.SharedTimerLabelHasOneActiveHudWriterAndStandaloneClocksKeepElapsedText" methodname="SharedTimerLabelHasOneActiveHudWriterAndStandaloneClocksKeepElapsedText" classname="SeasonBossHudTests" runstate="Runnable" seed="2095330049" result="Passed" start-time="2026-11-02 12:22:57Z" end-time="2026-11-02 12:22:57Z" duration="0.001005" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1839" name="StageEntryResourceTests" fullname="StageEntryResourceTests" classname="StageEntryResourceTests" runstate="Runnable" testcasecount="10" result="Passed" start-time="2026-11-02 12:22:57Z" end-time="2026-11-02 12:22:57Z" duration="0.036147" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="ParameterizedMethod" id="1845" name="DungeonButtonWithNoKeysOnlyShowsToast" fullname="StageEntryResourceTests.DungeonButtonWithNoKeysOnlyShowsToast" classname="StageEntryResourceTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-02 12:22:57Z" end-time="2026-11-02 12:22:57Z" duration="0.008385" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1843" name="DungeonButtonWithNoKeysOnlyShowsToast(101)" fullname="StageEntryResourceTests.DungeonButtonWithNoKeysOnlyShowsToast(101)" methodname="DungeonButtonWithNoKeysOnlyShowsToast" classname="StageEntryResourceTests" runstate="Runnable" seed="1666717163" result="Passed" start-time="2026-11-02 12:22:57Z" end-time="2026-11-02 12:22:57Z" duration="0.006756" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1844" name="DungeonButtonWithNoKeysOnlyShowsToast(102)" fullname="StageEntryResourceTests.DungeonButtonWithNoKeysOnlyShowsToast(102)" methodname="DungeonButtonWithNoKeysOnlyShowsToast" classname="StageEntryResourceTests" runstate="Runnable" seed="1382655606" result="Passed" start-time="2026-11-02 12:22:57Z" end-time="2026-11-02 12:22:57Z" duration="0.001038" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-case id="1850" name="ExactEnergyCostStartsStageAndClosesSelectionOnlyAfterAcceptance" fullname="StageEntryResourceTests.ExactEnergyCostStartsStageAndClosesSelectionOnlyAfterAcceptance" methodname="ExactEnergyCostStartsStageAndClosesSelectionOnlyAfterAcceptance" classname="StageEntryResourceTests" runstate="Runnable" seed="778136802" result="Passed" start-time="2026-11-02 12:22:57Z" end-time="2026-11-02 12:22:57Z" duration="0.007277" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[[GameStartSetupManager] Prepared and started Stage 1-1
+]]></output>
+        </test-case>
+        <test-suite type="ParameterizedMethod" id="1853" name="OneDungeonKeyAllowsEntryEvenWithNoEnergy" fullname="StageEntryResourceTests.OneDungeonKeyAllowsEntryEvenWithNoEnergy" classname="StageEntryResourceTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-02 12:22:57Z" end-time="2026-11-02 12:22:57Z" duration="0.007190" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1851" name="OneDungeonKeyAllowsEntryEvenWithNoEnergy(101)" fullname="StageEntryResourceTests.OneDungeonKeyAllowsEntryEvenWithNoEnergy(101)" methodname="OneDungeonKeyAllowsEntryEvenWithNoEnergy" classname="StageEntryResourceTests" runstate="Runnable" seed="1006693708" result="Passed" start-time="2026-11-02 12:22:57Z" end-time="2026-11-02 12:22:57Z" duration="0.003242" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1852" name="OneDungeonKeyAllowsEntryEvenWithNoEnergy(102)" fullname="StageEntryResourceTests.OneDungeonKeyAllowsEntryEvenWithNoEnergy(102)" methodname="OneDungeonKeyAllowsEntryEvenWithNoEnergy" classname="StageEntryResourceTests" runstate="Runnable" seed="1109335525" result="Passed" start-time="2026-11-02 12:22:57Z" end-time="2026-11-02 12:22:57Z" duration="0.002682" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-suite type="ParameterizedMethod" id="1842" name="StageButtonWithInsufficientEnergyOnlyShowsToast" fullname="StageEntryResourceTests.StageButtonWithInsufficientEnergyOnlyShowsToast" classname="StageEntryResourceTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-02 12:22:57Z" end-time="2026-11-02 12:22:57Z" duration="0.003113" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1840" name="StageButtonWithInsufficientEnergyOnlyShowsToast(0)" fullname="StageEntryResourceTests.StageButtonWithInsufficientEnergyOnlyShowsToast(0)" methodname="StageButtonWithInsufficientEnergyOnlyShowsToast" classname="StageEntryResourceTests" runstate="Runnable" seed="1676079334" result="Passed" start-time="2026-11-02 12:22:57Z" end-time="2026-11-02 12:22:57Z" duration="0.000961" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1841" name="StageButtonWithInsufficientEnergyOnlyShowsToast(4)" fullname="StageEntryResourceTests.StageButtonWithInsufficientEnergyOnlyShowsToast(4)" methodname="StageButtonWithInsufficientEnergyOnlyShowsToast" classname="StageEntryResourceTests" runstate="Runnable" seed="1404571712" result="Passed" start-time="2026-11-02 12:22:57Z" end-time="2026-11-02 12:22:57Z" duration="0.001035" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-suite type="ParameterizedMethod" id="1849" name="StaleBalanceServerRejectionShowsTheResourceToastAndKeepsSelection" fullname="StageEntryResourceTests.StaleBalanceServerRejectionShowsTheResourceToastAndKeepsSelection" classname="StageEntryResourceTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-02 12:22:57Z" end-time="2026-11-02 12:22:57Z" duration="0.007745" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1846" name="StaleBalanceServerRejectionShowsTheResourceToastAndKeepsSelection(1,&quot;NOT_ENOUGH_ENERGY&quot;,NotEnoughEnergy)" fullname="StageEntryResourceTests.StaleBalanceServerRejectionShowsTheResourceToastAndKeepsSelection(1,&quot;NOT_ENOUGH_ENERGY&quot;,NotEnoughEnergy)" methodname="StaleBalanceServerRejectionShowsTheResourceToastAndKeepsSelection" classname="StageEntryResourceTests" runstate="Runnable" seed="1519153515" result="Passed" start-time="2026-11-02 12:22:57Z" end-time="2026-11-02 12:22:57Z" duration="0.002893" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1847" name="StaleBalanceServerRejectionShowsTheResourceToastAndKeepsSelection(101,&quot;NOT_ENOUGH_DUNGEONKEY&quot;,NotEnoughDungeonKey)" fullname="StageEntryResourceTests.StaleBalanceServerRejectionShowsTheResourceToastAndKeepsSelection(101,&quot;NOT_ENOUGH_DUNGEONKEY&quot;,NotEnoughDungeonKey)" methodname="StaleBalanceServerRejectionShowsTheResourceToastAndKeepsSelection" classname="StageEntryResourceTests" runstate="Runnable" seed="1888954526" result="Passed" start-time="2026-11-02 12:22:57Z" end-time="2026-11-02 12:22:57Z" duration="0.001918" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1848" name="StaleBalanceServerRejectionShowsTheResourceToastAndKeepsSelection(102,&quot;NOT_ENOUGH_DUNGEONKEY&quot;,NotEnoughDungeonKey)" fullname="StageEntryResourceTests.StaleBalanceServerRejectionShowsTheResourceToastAndKeepsSelection(102,&quot;NOT_ENOUGH_DUNGEONKEY&quot;,NotEnoughDungeonKey)" methodname="StaleBalanceServerRejectionShowsTheResourceToastAndKeepsSelection" classname="StageEntryResourceTests" runstate="Runnable" seed="198939842" result="Passed" start-time="2026-11-02 12:22:57Z" end-time="2026-11-02 12:22:57Z" duration="0.002057" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+            <output><![CDATA[Saving results to: Logs/Tutorial/regressions.xml
+]]></output>
+          </test-case>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

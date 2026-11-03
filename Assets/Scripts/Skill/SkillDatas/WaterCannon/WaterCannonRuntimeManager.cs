@@ -309,6 +309,7 @@ public class WaterCannonRuntimeManager : MonoBehaviour, ISkillRuntimeManager, IS
         if (waterCannon != null)
         {
             waterCannon.SetImpactEffectPrefabs(impactEffectPrefabs);
+            TutorialAttackEvents.Report(skillId);
         }
     }
 

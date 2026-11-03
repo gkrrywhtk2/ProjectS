@@ -15,18 +15,18 @@ MonoBehaviour:
   m_GroupName: Localization-String-Tables-Japanese (ja)
   m_GUID: 9fbdb49a2348346dab263e40eeed7e70
   m_SerializeEntries:
+  - m_GUID: 14f8f936e63248669e0123c8720fe286
+    m_Address: Skill_4_ja
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-ja
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 162073f0db9e4472b49e376ed90ab545
     m_Address: PublicProfile_ja
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-ja
     - Preload
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 14f8f936e63248669e0123c8720fe286
-    m_Address: Skill_4_ja
-    m_ReadOnly: 1
-    m_SerializedLabels:
-    - Locale-ja
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 1cf0fa3a2c28042778655bd9bc7d67c6
     m_Address: Skill_2_ja
@@ -96,6 +96,12 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 91e73b167f9cb40ff8f598de6e963375
     m_Address: MailBox_ja
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-ja
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a1b0c5d8ab0624875bff9b4c9e58d86c
+    m_Address: Tutorial_ja
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-ja

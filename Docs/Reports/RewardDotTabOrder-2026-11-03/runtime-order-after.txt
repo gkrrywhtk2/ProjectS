@@ -1,0 +1,11 @@
+Button_DailyBonus active=True root=Canvas (UnityEngine.Canvas) canvas=RewardDot (UnityEngine.Canvas) sort=32767
+Button_Prev active=False root=Canvas (UnityEngine.Canvas) canvas=RewardDot (UnityEngine.Canvas) sort=32767
+Button_Stage active=True root=Canvas (UnityEngine.Canvas) canvas=RewardDot (UnityEngine.Canvas) sort=32767
+Button_Prev (1) active=False root=Canvas (UnityEngine.Canvas) canvas=RewardDot (UnityEngine.Canvas) sort=32767
+Tab_Shop active=True root=Canvas (UnityEngine.Canvas) canvas=RewardDot (UnityEngine.Canvas) sort=32767
+Button_Next (1) active=False root=Canvas (UnityEngine.Canvas) canvas=RewardDot (UnityEngine.Canvas) sort=32767
+Button_Postbox active=True root=Canvas (UnityEngine.Canvas) canvas=RewardDot (UnityEngine.Canvas) sort=32767
+Button_Next active=False root=Canvas (UnityEngine.Canvas) canvas=RewardDot (UnityEngine.Canvas) sort=32767
+Button_Start active=False root=Canvas (UnityEngine.Canvas) canvas=RewardDot (UnityEngine.Canvas) sort=32767
+Tab_Robby active=True root=Canvas (UnityEngine.Canvas) canvas=RewardDot (UnityEngine.Canvas) sort=32767
+Button_DailyQuest active=True root=Canvas (UnityEngine.Canvas) canvas=RewardDot (UnityEngine.Canvas) sort=32767

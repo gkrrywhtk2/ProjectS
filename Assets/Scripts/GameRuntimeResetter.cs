@@ -54,7 +54,9 @@ public class GameRuntimeResetter : MonoBehaviour
         SetObjectsActive(closeOnLobbyRoots, false);
     }
 
-    public void ResetForBossPreparation()
+    public void ResetForBossPreparation() => ResetCombatRuntime();
+
+    public void ResetCombatRuntime()
     {
         CacheReferences();
         gameStateManager?.ReadyGame();
@@ -76,6 +78,7 @@ public class GameRuntimeResetter : MonoBehaviour
 
     public void EnterLobbyMode()
     {
+        if (CombatSessionContext.SuppressLobbyPresentation) return;
         CacheReferences();
         EnsureDefaultLobbyRoot();
         SetObjectsActive(lobbyRoots, true);

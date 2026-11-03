@@ -280,7 +280,7 @@ public class Box_Health : MonoBehaviour
 
         isDead = true;
         Died?.Invoke(this);
-        gameStateManager?.GameOver();
+        if (!CombatSessionContext.IsTutorial) gameStateManager?.GameOver();
 
         if (deactivateOnDeath)
         {

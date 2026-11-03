@@ -65,6 +65,7 @@ public class GameOverUIController : MonoBehaviour
 
     private void HandleGameStateChanged(GameState state)
     {
+        if (CombatSessionContext.IsTutorial) { SetGameOverUIActive(false); return; }
         if (state == GameState.GameOver)
         {
             if (resultManager != null)

@@ -81,7 +81,7 @@ public class MonsterSpawner : MonoBehaviour
         ApplyMonsterData(spawnedMonster, runtimeStats);
         spawnedMonster.SetActive(true);
         ArmDamageVisibilityGate(spawnedMonster);
-        BattleWaveProgress.RecordSpawn(spawnedMonster);
+        if (runtimeStats.Training == null) BattleWaveProgress.RecordSpawn(spawnedMonster);
         return spawnedMonster;
     }
 
@@ -221,7 +221,7 @@ public class MonsterSpawner : MonoBehaviour
         Monster_Health monsterHealth = monsterObject.GetComponentInChildren<Monster_Health>(true);
         if (monsterHealth != null)
         {
-            monsterHealth.Initialize(monsterData, runtimeStats.MaxHealth, true, runtimeStats.SplitDepth);
+            monsterHealth.Initialize(monsterData, runtimeStats.MaxHealth, true, runtimeStats.SplitDepth, runtimeStats.Training);
         }
 
         MonsterStatusEffectProfile statusEffectProfile = monsterObject.GetComponentInChildren<MonsterStatusEffectProfile>(true);
@@ -240,12 +240,14 @@ public class MonsterSpawner : MonoBehaviour
         if (monsterMovement != null)
         {
             monsterMovement.SetMonsterData(monsterData);
+            if (runtimeStats.Training != null) monsterMovement.SetRuntimeMoveSpeed(runtimeStats.Training.Speed);
         }
 
         MonsterAttack monsterAttack = monsterObject.GetComponentInChildren<MonsterAttack>(true);
         if (monsterAttack != null)
         {
             monsterAttack.SetMonsterData(monsterData);
+            if (runtimeStats.Training != null) monsterAttack.SetRuntimeAttackPower(runtimeStats.Training.Attack);
         }
 
         ApplySpawnTraits(monsterObject, runtimeStats, monsterHealth, monsterMovement, monsterAttack);
@@ -259,7 +261,7 @@ public class MonsterSpawner : MonoBehaviour
         MonsterAttack monsterAttack)
     {
         MonsterData monsterData = runtimeStats.MonsterData;
-        if (monsterObject == null || monsterData?.Traits == null)
+        if (monsterObject == null || monsterData?.Traits == null || runtimeStats.Training != null)
         {
             return;
         }

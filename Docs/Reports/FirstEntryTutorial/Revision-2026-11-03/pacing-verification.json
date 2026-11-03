@@ -1,0 +1,28 @@
+{
+  "completedUtc": "2026-11-03T04:35:26.6098040Z",
+  "environment": "Unity 6000.3.13f1 Editor Device Simulator 1284x2778",
+  "locales": [
+    "ko",
+    "en",
+    "ja"
+  ],
+  "sourceSha256": {
+    "Assets/Scripts/Tutorial/Integration/MainTutorialHost.cs": "2ab960c119f6a03eff32ded7d574fb20f7ab55e9e2534ba0c5aca4157d600ac4",
+    "Assets/Scripts/Tutorial/Gameplay/TutorialExperienceQueue.cs": "81a456028d93d080f5151edaf4707955c410aae3ad55db7a6596408c32ffa171",
+    "Assets/Scripts/Tutorial/Content/TutorialSequence.cs": "d607dde2fb390d0969031c7f30a33ebb928f9e0d751daa3ab1213874a8292196",
+    "Assets/Scripts/Tutorial/Content/TutorialSequence_v1.asset": "8bee543f488e279666437e918e5af5729e7085093602e84613fce31da931b46e",
+    "Assets/Editor/ProjectSTutorialValidation.cs": "e4e9a7ee8b658829ab13d49d83b58d3c4f34ba87553c4b3d2e4bc7406d46b302"
+  },
+  "firstKillUnlock": "Wave 3 resume: actual first-enemy death opens choice.2 before second spawn",
+  "checkpointExp": [
+    15,
+    5,
+    5,
+    5,
+    60
+  ],
+  "limitations": [
+    "No physical iOS device run",
+    "No new online deployment or API run"
+  ]
+}

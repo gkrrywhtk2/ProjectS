@@ -73,6 +73,7 @@ public class PauseController : MonoBehaviour
     /// <summary>Button callback that settles the current stage through the normal clear flow.</summary>
     public void ClearCurrentStageFromButton()
     {
+        if (CombatSessionContext.IsTutorial) return;
         CacheReferences();
 
         if (gameStateManager == null || !gameStateManager.IsPaused || monsterManager == null)
@@ -88,6 +89,8 @@ public class PauseController : MonoBehaviour
 
     public void ReturnToHomeFromConfirm()
     {
+        if (CombatSessionContext.IsTutorial)
+        { SetPauseRootActive(false); CombatSessionContext.RequestExit(); return; }
         CacheReferences();
         SetPauseRootActive(false);
 

@@ -222,7 +222,7 @@ public sealed class RewardNotificationService : MonoBehaviour
     }
 
     bool InCombat => gameState != null && !gameState.IsReady;
-    bool DeferLobbyWork => InCombat || StageEntryLoading.IsVisible;
+    bool DeferLobbyWork => InCombat || StageEntryLoading.IsVisible || CombatSessionContext.SuppressLobbyPresentation;
     bool CanEmphasize => !DeferLobbyWork && !paused && (loading == null || !loading.gameObject.activeInHierarchy)
         && (rewardModal == null || !rewardModal.gameObject.activeInHierarchy)
         && (rewardPage == null || !rewardPage.gameObject.activeInHierarchy);

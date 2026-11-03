@@ -15,11 +15,6 @@ MonoBehaviour:
   m_GroupName: Localization-Assets-Shared
   m_GUID: 1064b1bd821114b0db0be26313825dbf
   m_SerializeEntries:
-  - m_GUID: 7ce8ed5a5fa242d58aa9f58f28e5503f
-    m_Address: Assets/_Locale/Tables/PublicProfile Shared Data.asset
-    m_ReadOnly: 1
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 1055a2fe6e80c48a1a085a6b9506e5b1
     m_Address: Assets/_Locale/Tables/dailyquest Shared Data.asset
     m_ReadOnly: 1
@@ -70,6 +65,11 @@ MonoBehaviour:
     m_ReadOnly: 1
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 7ce8ed5a5fa242d58aa9f58f28e5503f
+    m_Address: Assets/_Locale/Tables/PublicProfile Shared Data.asset
+    m_ReadOnly: 1
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 8239b8ad5744c41e3a614e2030b63084
     m_Address: Assets/_Locale/Tables/Skill_2 Shared Data.asset
     m_ReadOnly: 1
@@ -107,6 +107,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: b9012bb6bc5e84399bc4e572b6dfc073
     m_Address: Assets/_Locale/Tables/ButtomUI Shared Data.asset
+    m_ReadOnly: 1
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: be32a703fb200412f9db5954c05a1440
+    m_Address: Assets/_Locale/Tutorial/Tutorial Shared Data.asset
     m_ReadOnly: 1
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0

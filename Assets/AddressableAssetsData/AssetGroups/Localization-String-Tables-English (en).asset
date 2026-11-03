@@ -15,13 +15,6 @@ MonoBehaviour:
   m_GroupName: Localization-String-Tables-English (en)
   m_GUID: 000c92b6be7b64d06bace5313e9c6e81
   m_SerializeEntries:
-  - m_GUID: 5b136d58c1e8407a8b1e266e3ea509d7
-    m_Address: PublicProfile_en
-    m_ReadOnly: 1
-    m_SerializedLabels:
-    - Locale-en
-    - Preload
-    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 0555b8a0167a484c94769dc0a33809c9
     m_Address: Hero_en
     m_ReadOnly: 1
@@ -63,6 +56,13 @@ MonoBehaviour:
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-en
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5b136d58c1e8407a8b1e266e3ea509d7
+    m_Address: PublicProfile_en
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-en
+    - Preload
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 7073ad8e48f64e10a5ac1246f92d6801
     m_Address: Skill_3_en
@@ -144,6 +144,12 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: c9030000000000000000000000000000
     m_Address: Skill_9_en
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-en
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d9942efe489d5427d9610bf511fea21e
+    m_Address: Tutorial_en
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-en

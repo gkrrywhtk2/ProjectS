@@ -43,6 +43,9 @@ public class InGameTopSlider : MonoBehaviour
     [SerializeField, Min(0f)] private float bossTimerDangerPulseSpeed = 8f;
     [SerializeField, Range(0f, 1f)] private float bossTimerDangerPulseMinAlpha = 0.45f;
 
+    bool tutorialHud;
+    public void BindTutorial(bool enabled) { tutorialHud = enabled; HideBossTimer(); RefreshAll(); }
+
     private StageScript currentStage;
     private StageSpawnProfile currentStageProfile;
     private BossRunSession bossRunSession;
@@ -153,7 +156,7 @@ public class InGameTopSlider : MonoBehaviour
         RefreshBossScore(true);
     }
 
-    private bool IsSeasonBossStage => currentStageProfile != null && bossRunSession != null
+    private bool IsSeasonBossStage => !tutorialHud && currentStageProfile != null && bossRunSession != null
         && bossRunSession.Content != null && bossRunSession.Content.CombatProfile == currentStageProfile
         && (bossRunSession.Phase == BossRunPhase.Preview || bossRunSession.Phase == BossRunPhase.Preparing
             || bossRunSession.Phase == BossRunPhase.Running || bossRunSession.Phase == BossRunPhase.Finished);
@@ -249,6 +252,7 @@ public class InGameTopSlider : MonoBehaviour
 
     private string GetStageNameText()
     {
+        if (tutorialHud) return TutorialText.Get("title");
         StageSpawnProfile spawnProfile = currentStageProfile != null
             ? currentStageProfile
             : currentStage != null ? currentStage.SpawnProfile : null;

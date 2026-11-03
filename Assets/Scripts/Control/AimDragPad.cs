@@ -6,16 +6,20 @@ public class AimDragPad : MonoBehaviour, IPointerDownHandler, IDragHandler, IPoi
     [SerializeField] PlayerAimController playerAim;
 
     bool isDragging;
+    public bool InputAllowed { get; set; } = true;
+    public event System.Action PointerPressed;
 
     public void OnPointerDown(PointerEventData eventData)
     {
+        if (!isActiveAndEnabled || !InputAllowed || StartupInputGuard.Current != null) return;
         isDragging = true;
+        PointerPressed?.Invoke();
         UpdateAim(eventData);
     }
 
     public void OnDrag(PointerEventData eventData)
     {
-        if (!isDragging)
+        if (!isDragging || !InputAllowed)
         {
             return;
         }
@@ -27,6 +31,8 @@ public class AimDragPad : MonoBehaviour, IPointerDownHandler, IDragHandler, IPoi
     {
         isDragging = false;
     }
+
+    void OnDisable() { isDragging = false; }
 
     void UpdateAim(PointerEventData eventData)
     {

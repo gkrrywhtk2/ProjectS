@@ -166,6 +166,7 @@ dev/live에 재사용하는 게임 백엔드 템플릿이다. 명시적 migratio
 - DynamoDB on-demand PlayerState, 서버 측 암호화, operation ledger TTL(30일)
 - IAM 서명이 필요한 API Gateway REST API
 - `GET /bootstrap`, `GET /profile`
+- `GET /tutorial`, `POST /tutorial/start`, `POST /tutorial/checkpoint`, `POST /tutorial/complete` — 신규 계정의 5웨이브 튜토리얼 진행·완료와 멱등 재시도
 - `GET /boss-ranking`, `POST /boss-ranking` (현재 `season-01` 최고 보스 피해)
 - `POST /profile/migrations/legacy-v1`
 - `PUT /profile`
@@ -175,6 +176,8 @@ dev/live에 재사용하는 게임 백엔드 템플릿이다. 명시적 migratio
 - 최대 5초 cache를 사용하는 `ServiceControl` 중앙 gate
 
 게스트 역할은 이 API 호출 권한만 갖고 DynamoDB를 직접 읽거나 쓸 수 없다. Unity에는 장기 AWS 키를 넣지 않고 Cognito의 단기 자격 증명으로만 요청을 서명한다.
+
+2026-11-02 dev 서버에 튜토리얼 v1을 배포했다. 새 계정에만 `tutorialEligibleVersion=1`을 영속 발급하며 이전 계정은 면제한다. `tutorialComplete`는 전용 완료 API가 소유하고 일반 snapshot 저장으로 위조·철회할 수 없다. [배포 및 실제 API 검증 기록](../Docs/Reports/FirstEntryTutorialDeployment-2026-11-02.md).
 
 ### 보스 시즌 랭킹
 

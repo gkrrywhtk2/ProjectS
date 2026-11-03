@@ -1,0 +1,19 @@
+{
+  "change": "Preserve RewardRedDot overrideSorting, sorting layer and order only when their values differ.",
+  "observed_before": {
+    "Tab_Robby_RewardDot_sortingOrder": 0
+  },
+  "observed_after": {
+    "Tab_Robby_RewardDot_sortingOrder": 32767
+  },
+  "verified": [
+    "Main startup through BackendStartup to actual lobby in Unity Device Simulator 1284x2778",
+    "Lobby RewardDot fully visible above adjacent Tab_Contents artwork",
+    "Original badge position and size retained"
+  ],
+  "not_verified": [
+    "iOS device",
+    "Popup and scroll-view regression suite"
+  ],
+  "notes": "No new scene searches or UI allocations in the repeating update path. Temporary inspection code removed; preview utility restored."
+}

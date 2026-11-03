@@ -122,6 +122,7 @@ public class BottomFlushMenuControl : MonoBehaviour
 
     public void FocusIcon(int index)
     {
+        if (CombatSessionContext.SuppressLobbyPresentation) return;
         int tabCount = GetTabCount();
 
         if (index < 0 || index >= tabCount)

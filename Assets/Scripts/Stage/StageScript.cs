@@ -253,6 +253,7 @@ public class StageScript : MonoBehaviour
 
     private void ApplyStageImage(StageSpawnProfile stageProfile)
     {
+        if (CombatSessionContext.IsTutorial) return;
         if (StageImage == null || stageProfile == null)
         {
             return;

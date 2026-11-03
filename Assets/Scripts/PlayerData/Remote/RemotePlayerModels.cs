@@ -14,6 +14,7 @@ public sealed class RemotePlayerBootstrapResponse
 public sealed class RemotePlayerCapabilities
 {
     public bool accountReset;
+    public int tutorialVersion;
 }
 
 [Serializable]
@@ -66,6 +67,7 @@ public sealed class RemotePlayerState
     public int version;
     public string storageMode;
     public int newPlayerBaselineVersion;
+    public int tutorialEligibleVersion;
     public RemotePlayerProfile profile;
     public string profileMigrationVersion;
     public string firstLoginPlatform;

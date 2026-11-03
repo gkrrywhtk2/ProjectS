@@ -58,6 +58,7 @@ public class RuneEffectProvider : MonoBehaviour
 
     public IReadOnlyList<RuneData> GetCurrentHeroEquippedRunes()
     {
+        if (CombatSessionContext.IsTutorial) return System.Array.Empty<RuneData>();
         EnsureReferences();
         if (runeManager == null || string.IsNullOrWhiteSpace(CurrentHeroId))
         {

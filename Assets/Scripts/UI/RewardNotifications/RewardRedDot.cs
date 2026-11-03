@@ -129,7 +129,13 @@ public sealed class RewardRedDot : MonoBehaviour
         bool show = visible && foreground;
         if (visual.gameObject.activeSelf != show) visual.gameObject.SetActive(show);
         if (sortingCanvas == null || rootCanvas == null) return;
-        sortingCanvas.sortingLayerID = rootCanvas.sortingLayerID;
+        // Reassert the badge sorting contract after runtime Canvas state changes.
+        // Keep it above sibling tab artwork without dirtying an unchanged Canvas.
+        if (!sortingCanvas.overrideSorting) sortingCanvas.overrideSorting = true;
+        if (sortingCanvas.sortingLayerID != rootCanvas.sortingLayerID)
+            sortingCanvas.sortingLayerID = rootCanvas.sortingLayerID;
+        if (sortingCanvas.sortingOrder != short.MaxValue)
+            sortingCanvas.sortingOrder = short.MaxValue;
 
         // An override-sorting Canvas bypasses ancestor stencil masks. Retain the
         // intersection of scroll viewports so offscreen cards cannot float over UI.

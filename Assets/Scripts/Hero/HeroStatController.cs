@@ -99,6 +99,15 @@ public class HeroStatController : MonoBehaviour
 
     [Header("Runtime Modifiers")]
     [SerializeField] private List<HeroStatModifier> modifiers = new();
+    bool trainingStats;
+    float trainingAttackPower, trainingAttackSpeed;
+
+    public void ConfigureTrainingStats(bool enabled, float attackPower = 10f, float attackSpeed = 100f)
+    {
+        trainingStats = enabled;
+        trainingAttackPower = attackPower; trainingAttackSpeed = attackSpeed;
+        RecalculateStats();
+    }
 
     private void Reset()
     {
@@ -159,6 +168,11 @@ public class HeroStatController : MonoBehaviour
     {
         if (baseHeroStatus == null || heroFinalStatus == null)
         {
+            return;
+        }
+        if (trainingStats)
+        {
+            heroFinalStatus.ApplyStats(trainingAttackPower, trainingAttackSpeed, 0f, 150f);
             return;
         }
 

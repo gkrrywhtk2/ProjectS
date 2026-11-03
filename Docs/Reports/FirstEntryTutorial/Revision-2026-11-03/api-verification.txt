@@ -1,0 +1,9 @@
+PASS Legacy guest remains exempt and cannot start mandatory onboarding.
+PASS New guest receives persistent eligibility v1, capability v1, incomplete profile, and allowed entry.
+PASS Repeated bootstrap retains first-run eligibility even when created is false.
+PASS Regular snapshot save cannot forge tutorial completion.
+PASS Start creates one run; retrying the same request replays its receipt.
+PASS Reauthenticated guest resumes at wave 3 with wave-2 choices/EXP preserved.
+PASS All five consecutive checkpoints commit; completion and profile survive re-login.
+PASS Stale full save cannot revoke server-confirmed completion.
+PASS Currency, energy, keys, heroes, skills, stages, and Box data remain unchanged.

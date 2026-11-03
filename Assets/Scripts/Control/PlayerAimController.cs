@@ -25,6 +25,7 @@ public class PlayerAimController : MonoBehaviour
     bool previousAutoAimEnabled;
 
     public bool AutoAimEnabled => autoAimEnabled;
+    public event System.Action<float> ManualAimChanged;
 
     void Awake()
     {
@@ -174,6 +175,7 @@ public class PlayerAimController : MonoBehaviour
         }
 
         targetAngle = clampedAngle;
+        if (!autoAimEnabled) ManualAimChanged?.Invoke(targetAngle);
     }
 
     void ApplyRotation()

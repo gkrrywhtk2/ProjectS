@@ -71,6 +71,7 @@ def protect_snapshot(snapshot, profile, progression, current_stages=None):
     target = protected["profileState"]["profile"]
     for key in ("level", "exp", "progressionVersion", "unlockedContentIds"):
         target[key] = copy.deepcopy(profile.get(key, [] if key == "unlockedContentIds" else 0))
+    target["tutorialComplete"] = bool(profile.get("tutorialComplete", False))
     rights = set(progression["unlockedSkillIds"])
     for skill in protected.get("skills", {}).get("skills", []):
         skill["isOwned"] = skill["skillId"] in rights

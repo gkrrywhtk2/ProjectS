@@ -45,9 +45,14 @@ public class ChoiceSkillManager : MonoBehaviour
     bool applyingCandidate;
     bool keepGamePausedOnClose;
     bool ownsGamePause;
+    IDisposable pauseLease;
+    bool explicitChoices;
+    readonly List<TraitUpgradeCandidate> allowedChoices = new List<TraitUpgradeCandidate>(3);
 
     public event Action ChoiceEventClosed;
     public event Action<SkillChoiceResolution> ChoiceEventResolved;
+    public event Action<TraitUpgradeCandidate> CandidateApplied;
+    public event Action<RectTransform> ChoiceTargetReady;
     public bool IsChoiceEventOpen => choiceEventOpen;
 
     void Awake()
@@ -227,6 +232,7 @@ public class ChoiceSkillManager : MonoBehaviour
     // A sequence keeps the same pause until its owner explicitly releases it.
     public void GenerateChoiceFrames(bool keepGamePaused)
     {
+        explicitChoices = false;
         BeginChoiceEvent(keepGamePaused);
         SetChoiceObjectActive(true);
         SetDimmedActive(true);
@@ -272,6 +278,7 @@ public class ChoiceSkillManager : MonoBehaviour
     {
         if (!choiceEventOpen || applyingCandidate)
             return false;
+        if (explicitChoices && !allowedChoices.Contains(candidate)) return false;
 
         if (skillTraitUpgradeManager == null)
         {
@@ -287,7 +294,7 @@ public class ChoiceSkillManager : MonoBehaviour
             {
                 if (candidate.IsTraitUpgrade)
                     SkillDamageRuntimeCache.RecordSkillChoice(candidate.SkillId);
-
+                CandidateApplied?.Invoke(candidate);
                 CloseChoiceEvent(SkillChoiceResolution.Applied);
             }
             return applied;
@@ -300,6 +307,7 @@ public class ChoiceSkillManager : MonoBehaviour
 
     public void ResetSkillChoiceCandidates()
     {
+        if (explicitChoices) return;
         CacheReferences();
         EnsureRerollState();
 
@@ -507,8 +515,8 @@ public class ChoiceSkillManager : MonoBehaviour
 
         if (resetButton_advertise != null)
         {
-            resetButton_advertise.gameObject.SetActive(remainingSkillChoiceRerollCount > 0);
-            resetButton_advertise.interactable = remainingSkillChoiceRerollCount > 0;
+            resetButton_advertise.gameObject.SetActive(!explicitChoices && remainingSkillChoiceRerollCount > 0);
+            resetButton_advertise.interactable = !explicitChoices && remainingSkillChoiceRerollCount > 0;
         }
     }
 
@@ -670,9 +678,8 @@ public class ChoiceSkillManager : MonoBehaviour
     {
         if (gameStateManager != null)
         {
-            if (!gameStateManager.IsPaused)
-                ownsGamePause = true;
-            gameStateManager.PauseGame();
+            if (pauseLease == null) pauseLease = gameStateManager.AcquirePause();
+            ownsGamePause = true;
         }
         else
         {
@@ -684,6 +691,8 @@ public class ChoiceSkillManager : MonoBehaviour
 
     void ResumeGame()
     {
+        if (pauseLease != null)
+        { var lease = pauseLease; pauseLease = null; lease.Dispose(); return; }
         if (gameStateManager != null)
         {
             // A result, reset, or lobby transition may already have replaced the pause.
@@ -694,5 +703,33 @@ public class ChoiceSkillManager : MonoBehaviour
         {
             Time.timeScale = 1f;
         }
+    }
+
+    public bool OpenChoice(IReadOnlyList<TraitUpgradeCandidate> candidates)
+    {
+        CacheReferences();
+        if (choiceEventOpen || candidates == null || candidates.Count < 1 || candidates.Count > 3
+            || skillTraitUpgradeManager == null || randomSkillFrame_Prefab == null) return false;
+        var valid = skillTraitUpgradeManager.BuildAvailableUpgradeCandidates();
+        allowedChoices.Clear();
+        foreach (var candidate in candidates)
+        {
+            bool found = false;
+            foreach (var available in valid) if (available.Equals(candidate)) { found = true; break; }
+            if (!found || allowedChoices.Contains(candidate)
+                || !skillTraitUpgradeManager.TryGetCandidatePresentation(candidate, out _)) return false;
+            allowedChoices.Add(candidate);
+        }
+        BeginChoiceEvent(false);
+        explicitChoices = true;
+        SetChoiceObjectActive(true); SetDimmedActive(true);
+        ClearFrames(false);
+        RefreshSkillStatusFrames(); RefreshRerollUI();
+        SpawnChoiceFrames(allowedChoices);
+        RefreshLocalizedFonts();
+        if (spawnedFrames.Count != allowedChoices.Count) { CloseChoiceEvent(); return false; }
+        PauseGame();
+        ChoiceTargetReady?.Invoke(spawnedFrames[0].transform as RectTransform);
+        return true;
     }
 }

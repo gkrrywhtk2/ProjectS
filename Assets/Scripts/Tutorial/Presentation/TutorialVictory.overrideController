@@ -1,0 +1,13 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!221 &22100000
+AnimatorOverrideController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: TutorialVictory
+  m_Controller: {fileID: 9100000, guid: 75ab5532b95da4233a78e66e3a08e12d, type: 2}
+  m_Clips:
+  - m_OriginalClip: {fileID: 7400000, guid: 7a927665d15b14c2aa302a47db7e1fdc, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 50e344a082a6043bdbcc2bd2a85d5936, type: 2}

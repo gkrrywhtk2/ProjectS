@@ -791,6 +791,7 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
             version = state.version,
             storageMode = state.storageMode,
             newPlayerBaselineVersion = state.newPlayerBaselineVersion,
+            tutorialEligibleVersion = state.tutorialEligibleVersion,
             profile = state.profile,
             profileMigrationVersion = state.profileMigrationVersion,
             firstLoginPlatform = state.firstLoginPlatform,

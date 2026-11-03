@@ -1,0 +1,136 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: Tutorial Shared Data
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
+  m_TableCollectionName: Tutorial
+  m_TableCollectionNameGuidString: be32a703fb200412f9db5954c05a1440
+  m_Entries:
+  - m_Id: 607117312
+    m_Key: title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 611311616
+    m_Key: wave.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 611311617
+    m_Key: wave.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 611311618
+    m_Key: wave.3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505920
+    m_Key: wave.4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505921
+    m_Key: wave.5
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505922
+    m_Key: hint.aim
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505923
+    m_Key: hint.upgrade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505924
+    m_Key: hint.skill
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505925
+    m_Key: hint.box
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505926
+    m_Key: choice.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505927
+    m_Key: choice.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505928
+    m_Key: choice.3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505929
+    m_Key: help
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505930
+    m_Key: retry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505931
+    m_Key: failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505932
+    m_Key: saving
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505933
+    m_Key: network.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505934
+    m_Key: network.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505935
+    m_Key: network.retry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505936
+    m_Key: complete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505937
+    m_Key: complete.replay
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505938
+    m_Key: return.lobby
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505939
+    m_Key: return.menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505940
+    m_Key: return.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505941
+    m_Key: lobby
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328892672892928
+    m_Key: victory.title
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 8486289178998866074
+  references:
+    version: 2
+    RefIds:
+    - rid: 8486289178998866074
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1793621286664

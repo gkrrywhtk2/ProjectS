@@ -164,6 +164,8 @@ public class MonsterMovement : MonoBehaviour
             ResetMovement();
     }
 
+    public void SetRuntimeMoveSpeed(float value) { moveSpeed = Mathf.Max(0f, value); }
+
     public void ApplyFreeze(float duration)
     {
         AddStatusEffect(StatusEffectType.Freeze, 1f, duration);

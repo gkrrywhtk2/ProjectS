@@ -1,0 +1,18 @@
+{
+  "environment": "dev",
+  "region": "ap-northeast-2",
+  "verifiedAt": "2026-11-03T03:56:18.250696+00:00",
+  "gameStack": "project-s-dev-guest-crud",
+  "gameStackStatus": "UPDATE_COMPLETE",
+  "domainStackStatus": "UPDATE_COMPLETE",
+  "oldLayer": "arn:aws:lambda:ap-northeast-2:820697997074:layer:project-s-dev-boss-season-domain:15",
+  "newLayer": "arn:aws:lambda:ap-northeast-2:820697997074:layer:project-s-dev-boss-season-domain:16",
+  "lambdaLastUpdateStatus": "Successful",
+  "domainZipSha256": "2482df985e1d2c339c302564fb9d19102f3f38df076434121fe2c4c3669062ea",
+  "changedArchiveFiles": [
+    "python/project_s_tutorial.py"
+  ],
+  "usePreviousTemplate": true,
+  "otherGameParametersUnchanged": true,
+  "liveChanged": false
+}

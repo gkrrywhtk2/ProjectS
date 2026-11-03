@@ -257,6 +257,7 @@ Resources:
           from project_s_boss.domain import BossError
           from project_s_country import country_from_event
           from project_s_progression import ProgressionGame, protect_snapshot
+          from project_s_tutorial import TutorialGame, CONTENT_VERSION as TUTORIAL_CONTENT_VERSION
           from project_s_account_reset import AccountReset, GuardedDynamo, GuardedTable, PLAYER
 
 
@@ -1023,6 +1024,7 @@ Resources:
                   "version": item.get("version", 1),
                   "storageMode": item.get("storageMode"),
                   "newPlayerBaselineVersion": item.get("newPlayerBaselineVersion", 0),
+                  "tutorialEligibleVersion": int(item.get("tutorialEligibleVersion", 0)),
                   "profile": {
                       "displayName": profile.get("displayName"),
                       "languageCode": profile.get("languageCode"),
@@ -1448,6 +1450,7 @@ Resources:
                       "version": 1,
                       "storageMode": SERVER_ONLY_STORAGE_MODE,
                       "newPlayerBaselineVersion": NEW_PLAYER_BASELINE_VERSION,
+                      "tutorialEligibleVersion": TUTORIAL_CONTENT_VERSION,
                       "profile": DEFAULT_PROFILE,
                       "profileMigrationVersion": LEGACY_PROFILE_MIGRATION_VERSION,
                       "stateOrigin": "SERVER_DEFAULT",
@@ -1656,8 +1659,8 @@ Resources:
                   # Server-owned; ignore country fields uploaded in any client snapshot.
                   "countryCode": current_profile.get("countryCode") or "",
                   "equippedProfileIconId": projection["equippedProfileIconId"],
-                  "tutorialComplete": projection.get(
-                      "tutorialComplete", bool(current_profile.get("tutorialComplete", False))),
+                  # Only /tutorial/complete owns this field. Stale snapshots cannot revoke it.
+                  "tutorialComplete": bool(current_profile.get("tutorialComplete", False)),
                   # Progression is server-owned, including legacy profile PUT.
                   "level": int(current_profile.get("level", 1)),
                   "exp": int(current_profile.get("exp", 0)),
@@ -6908,7 +6911,7 @@ Resources:
                       result = {
                           "state": public_state(state),
                           "created": state_created,
-                          "capabilities": {"accountReset": True},
+                          "capabilities": {"accountReset": True, "tutorialVersion": TUTORIAL_CONTENT_VERSION},
                           "serviceControl": service_control,
                       }
                       if service_control["access"] == "ALLOWED":
@@ -6920,7 +6923,7 @@ Resources:
                       payload = parse_json_body(event)
                       command_name = metric_command_name(payload.get("command"))
                       client_attempt = metric_client_attempt(payload)
-                  elif resource in {"/battle-runs", "/save-all", "/daily-login/claim", "/daily-quest/claim-count", "/mail/claim", "/mail/claim-all", "/mail/dismiss-claimed", "/boss-ranking", "/boss-runs", "/boss-season"} and method == "POST":
+                  elif resource in {"/tutorial/start", "/tutorial/checkpoint", "/tutorial/complete", "/battle-runs", "/save-all", "/daily-login/claim", "/daily-quest/claim-count", "/mail/claim", "/mail/claim-all", "/mail/dismiss-claimed", "/boss-ranking", "/boss-runs", "/boss-season"} and method == "POST":
                       payload = parse_json_body(event)
 
                   enforce_service_access(
@@ -6959,6 +6962,13 @@ Resources:
                           raise CommandError("SERVER_ONLY_FULL_SNAPSHOT_REQUIRED", 409)
                       payload = parse_json_body(event)
                       return finish(200, migrate_legacy_profile(player_id, state, payload))
+
+                  if resource == "/tutorial" and method == "GET":
+                      return finish(200, TutorialGame(TABLE, DYNAMODB).response(player_id))
+
+                  if resource in {"/tutorial/start", "/tutorial/checkpoint", "/tutorial/complete"} and method == "POST":
+                      result = TutorialGame(TABLE, DYNAMODB).dispatch(player_id, resource.rsplit("/", 1)[1], payload)
+                      return finish(200, result, bool(result.get("replayed", False)))
 
                   if resource == "/player-progression" and method == "GET":
                       return finish(200, progression_response(player_id))
@@ -7451,6 +7461,90 @@ Resources:
           - arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${FunctionArn}/invocations
           - FunctionArn: !GetAtt GuestCrudFunction.Arn
 
+  TutorialResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ParentId: !GetAtt GuestCrudApi.RootResourceId
+      PathPart: tutorial
+
+  TutorialGetMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ResourceId: !Ref TutorialResource
+      HttpMethod: GET
+      AuthorizationType: AWS_IAM
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub
+          - arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${FunctionArn}/invocations
+          - FunctionArn: !GetAtt GuestCrudFunction.Arn
+
+  TutorialStartResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ParentId: !Ref TutorialResource
+      PathPart: start
+
+  TutorialStartPostMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ResourceId: !Ref TutorialStartResource
+      HttpMethod: POST
+      AuthorizationType: AWS_IAM
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub
+          - arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${FunctionArn}/invocations
+          - FunctionArn: !GetAtt GuestCrudFunction.Arn
+
+  TutorialCheckpointResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ParentId: !Ref TutorialResource
+      PathPart: checkpoint
+
+  TutorialCheckpointPostMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ResourceId: !Ref TutorialCheckpointResource
+      HttpMethod: POST
+      AuthorizationType: AWS_IAM
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub
+          - arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${FunctionArn}/invocations
+          - FunctionArn: !GetAtt GuestCrudFunction.Arn
+
+  TutorialCompleteResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ParentId: !Ref TutorialResource
+      PathPart: complete
+
+  TutorialCompletePostMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ResourceId: !Ref TutorialCompleteResource
+      HttpMethod: POST
+      AuthorizationType: AWS_IAM
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub
+          - arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${FunctionArn}/invocations
+          - FunctionArn: !GetAtt GuestCrudFunction.Arn
+
   PlayerProgressionResource:
     Type: AWS::ApiGateway::Resource
     Properties:
@@ -7534,6 +7628,10 @@ Resources:
       - EconomyGetMethod
       - CommandsPostMethod
       - SaveAllPostMethod
+      - TutorialGetMethod
+      - TutorialStartPostMethod
+      - TutorialCheckpointPostMethod
+      - TutorialCompletePostMethod
       - PlayerProgressionGetMethod
       - BattleRunsPostMethod
       - DailyLoginClaimPostMethod
@@ -7550,13 +7648,13 @@ Resources:
       RestApiId: !Ref GuestCrudApi
       StageName: !Ref EnvironmentName
       StageDescription:
-        Description: ProjectS guest profile, economy, full snapshot, daily login, mailbox, and boss ranking environment v18 (account reset).
+        Description: ProjectS guest profile, economy, full snapshot, daily login, mailbox, and boss ranking environment v19 (tutorial onboarding).
         MethodSettings:
           - HttpMethod: '*'
             ResourcePath: '/*'
             ThrottlingBurstLimit: 10
             ThrottlingRateLimit: 5
-      Description: ProjectS guest profile, economy, full snapshot, daily login, mailbox, and boss ranking deployment v17.
+      Description: ProjectS guest profile, economy, full snapshot, daily login, mailbox, and boss ranking deployment v19.
 
 Outputs:
   GuestCrudApiId:

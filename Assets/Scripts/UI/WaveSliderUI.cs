@@ -16,6 +16,9 @@ public class WaveSliderUI : MonoBehaviour
     [SerializeField] private bool hideWhenUnavailable = true;
 
     private readonly List<Image> spawnedMarkers = new();
+    bool externalProgress;
+    Vector2 originalMarkerPosition, originalMarkerMin, originalMarkerMax, originalMarkerPivot;
+    Sprite originalMarkerSprite;
 
     private void Awake()
     {
@@ -25,6 +28,7 @@ public class WaveSliderUI : MonoBehaviour
     private void OnEnable()
     {
         CacheReferences();
+        if (externalProgress) return;
         SubscribeMonsterManager();
         RefreshFromMonsterManager();
     }
@@ -39,6 +43,7 @@ public class WaveSliderUI : MonoBehaviour
 
     public void ApplyStage(StageSpawnProfile stageProfile)
     {
+        if (externalProgress) return;
         ClearMarkers();
 
         bool hasWaveProgress = stageProfile != null
@@ -97,6 +102,39 @@ public class WaveSliderUI : MonoBehaviour
 
         monsterManager.WaveProgressChanged -= Refresh;
         monsterManager.WaveProgressChanged += Refresh;
+    }
+
+    public void BindTutorialProgress()
+    {
+        if (externalProgress) return;
+        externalProgress = true;
+        if (monsterManager != null) monsterManager.WaveProgressChanged -= Refresh;
+        foreach (var marker in spawnedMarkers) if (marker != null) marker.gameObject.SetActive(false);
+        if (markerIcon != null && markerIcon.gameObject.scene.IsValid())
+        {
+            var rect = markerIcon.rectTransform;
+            originalMarkerPosition = rect.anchoredPosition; originalMarkerMin = rect.anchorMin;
+            originalMarkerMax = rect.anchorMax; originalMarkerPivot = rect.pivot; originalMarkerSprite = markerIcon.sprite;
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 1f);
+            rect.pivot = new Vector2(0.5f, 0.5f); rect.anchoredPosition = Vector2.zero;
+            markerIcon.sprite = bossMonsterSprite; markerIcon.gameObject.SetActive(true);
+        }
+        Refresh(0, 5, 0);
+    }
+
+    public void UnbindTutorialProgress()
+    {
+        if (!externalProgress) return;
+        externalProgress = false;
+        if (markerIcon != null && markerIcon.gameObject.scene.IsValid())
+        {
+            var rect = markerIcon.rectTransform;
+            rect.anchorMin = originalMarkerMin; rect.anchorMax = originalMarkerMax;
+            rect.pivot = originalMarkerPivot; rect.anchoredPosition = originalMarkerPosition;
+            markerIcon.sprite = originalMarkerSprite; markerIcon.gameObject.SetActive(false);
+        }
+        foreach (var marker in spawnedMarkers) if (marker != null) marker.gameObject.SetActive(true);
+        if (isActiveAndEnabled) { SubscribeMonsterManager(); RefreshFromMonsterManager(); }
     }
 
     private void SetVisible(bool isVisible)

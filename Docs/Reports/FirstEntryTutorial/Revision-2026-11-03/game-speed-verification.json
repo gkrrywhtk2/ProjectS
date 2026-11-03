@@ -1,0 +1,39 @@
+{
+  "completedUtc": "2026-11-03T04:54:22.2877460Z",
+  "unity": "6000.3.13f1",
+  "resolution": "1284x2778",
+  "normalCycle": [
+    2,
+    2.5,
+    3,
+    2
+  ],
+  "editorEnabledCycle": [
+    2,
+    2.5,
+    3,
+    10,
+    2
+  ],
+  "checkboxDefault": false,
+  "checks": [
+    "actual Button.onClick persistent binding",
+    "Time.timeScale matches selection",
+    "scaled game clock",
+    "x10 disabled clamps to 3 without releasing pause",
+    "pause/resume",
+    "ko/en/ja label overflow and screenshots",
+    "tutorial five waves, boss briefing, replay, resume"
+  ],
+  "limitations": [
+    "No iOS device run or Player build",
+    "Offline normal combat setup; no online stage-end persistence tested"
+  ],
+  "sha256": {
+    "Assets/Scripts/UI/GameTimeManager.cs": "0c4df994680b249824a2717caee3aaba61126f1198cdb6ade879daa1d5d281bd",
+    "Assets/Scripts/GameStateManager.cs": "5ffac79b0cfcf9482e801abbec56ba3308d39afca3c93f8b026e44f950ba6cc5",
+    "Assets/Scripts/Tutorial/Integration/MainTutorialHost.cs": "bb7ee6b17ca75372e3d9a440246f305a23cf7574064d429ff077ff5f42267b45",
+    "Assets/Scenes/Main.unity": "0dbee10809f2816fa5d5ebf45c4190af965ecdb333ba8475ccded177b45024ed",
+    "Assets/Editor/ProjectSTutorialValidation.cs": "a6381a9045f1a200451a247fce4d62e3cc43d275677875a110267a52ab84f486"
+  }
+}

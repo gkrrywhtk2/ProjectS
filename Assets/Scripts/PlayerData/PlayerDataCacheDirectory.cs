@@ -9,10 +9,19 @@ using UnityEngine;
 /// </summary>
 public static class PlayerDataCacheDirectory
 {
+#if UNITY_EDITOR
+    // Editor validation redirects all local caches, including managers created after scene Awake.
+    internal static string ValidationDirectory;
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetValidationDirectory() { ValidationDirectory = null; }
+#endif
     const string ServerPlayerCacheFolderName = "server-player-cache";
 
     public static string GetSaveDirectoryPath()
     {
+#if UNITY_EDITOR
+        if (!string.IsNullOrEmpty(ValidationDirectory)) return ValidationDirectory;
+#endif
         RemotePlayerState state = BackendSession.HandshakeResult?.Bootstrap?.state;
         if (!BackendSession.UsesServerOnlyStorage
             || string.IsNullOrWhiteSpace(state?.playerId))

@@ -76,6 +76,30 @@ public class SkillManager : MonoBehaviour
     readonly List<InitialRuntimeSkillSlotState> initialSlotStates = new();
 
     public IReadOnlyList<RuntimeSkillSlot> RuntimeSkillSlots => runtimeSkillSlots;
+    bool trainingLoadout;
+    UserSkillCollectionData deferredOwnership;
+
+    public void BeginTrainingLoadout()
+    {
+        trainingLoadout = true;
+        foreach (var slot in runtimeSkillSlots)
+        {
+            if (slot == null) continue;
+            int id = slot.SkillId;
+            slot.SetState(id == 0 || id == 3 || id == 5 || id == 6, id == 0);
+            if (slot.RuntimeManagerComponent is ISkillPermanentEffectReceiver receiver) receiver.ResetPermanentEffects();
+        }
+        ApplyAllSlotStates();
+    }
+
+    public void EndTrainingLoadout(bool restoreOwnership = true)
+    {
+        trainingLoadout = false;
+        if (!restoreOwnership) deferredOwnership = null;
+        if (deferredOwnership != null)
+        { var latest = deferredOwnership; deferredOwnership = null; ApplyUserProgressOwnership(latest); }
+        else ResetToBaseUnlockedInactiveState();
+    }
 
     void Awake()
     {
@@ -329,6 +353,7 @@ public class SkillManager : MonoBehaviour
 
     public void ApplyUserProgressOwnership(UserSkillCollectionData userSkillCollectionData)
     {
+        if (trainingLoadout) { deferredOwnership = userSkillCollectionData; return; }
         if (userSkillCollectionData == null || userSkillCollectionData.skills == null)
         {
             return;

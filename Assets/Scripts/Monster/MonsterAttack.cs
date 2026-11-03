@@ -82,6 +82,8 @@ public class MonsterAttack : MonoBehaviour
         monsterBulletSpawnOffset = monsterData.MonsterBulletSpawnOffset;
     }
 
+    public void SetRuntimeAttackPower(float value) { attackPower = Mathf.Max(0f, value); }
+
     private bool CanAttack()
     {
         if (attackTarget == null || attackTarget.IsDead)

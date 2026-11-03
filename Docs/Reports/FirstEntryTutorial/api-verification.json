@@ -1,0 +1,19 @@
+{
+  "environment": "dev",
+  "endpoint": "https://f9rkt66j08.execute-api.ap-northeast-2.amazonaws.com/dev",
+  "verifiedAt": 1793626095,
+  "checks": [
+    "Legacy guest remains exempt and cannot start mandatory onboarding.",
+    "New guest receives persistent eligibility v1, capability v1, incomplete profile, and allowed entry.",
+    "Repeated bootstrap retains first-run eligibility even when created is false.",
+    "Regular snapshot save cannot forge tutorial completion.",
+    "Start creates one run; retrying the same request replays its receipt.",
+    "Reauthenticated guest resumes at wave 3 with wave-2 choices/EXP preserved.",
+    "All five consecutive checkpoints commit; completion and profile survive re-login.",
+    "Stale full save cannot revoke server-confirmed completion.",
+    "Currency, energy, keys, heroes, skills, stages, and Box data remain unchanged."
+  ],
+  "testAccountsCreated": 2,
+  "credentialsPersisted": false,
+  "finalTutorialRevision": 6
+}

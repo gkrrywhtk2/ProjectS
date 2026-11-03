@@ -1,0 +1,20 @@
+PASS Starting isolated Play validation.
+PASS Actual speed button: default 2, normal 2/2.5/3, Editor checkbox 2/2.5/3/10; disabling x10, pause/resume, scaled clock, ko/en/ja labels passed.
+PASS All 12 initial candidates sampled; 3 unique cards; 402 legal choice paths restored through production managers.
+PASS Main references; offline account; replay preparation.
+PASS Dialogue persists beyond four seconds; combat frozen; hand animated; real input tap advances; other pause owners preserved.
+PASS Actual PlayerLoop: Ready 67, Playing 66, Paused 66 frames; at least 1.1 seconds each; lobby recalculation 0.
+PASS Entered wave 1
+PASS Entered wave 2
+PASS Entered wave 3
+PASS Entered wave 4
+PASS Entered wave 5
+PASS Lobby return recalculated deferred notifications exactly once.
+PASS Boss briefing shown exactly once after normal enemies, frozen until tap, then boss combat completes.
+PASS All five waves; immediate EXP checkpoints 15/5/5/5/60; three applied choices; pause ownership; completed return and settings restored.
+PASS Account hero/skill data unchanged; no gold/gem/energy cost or reward.
+PASS Repeat entry, real Box death, wave retry, exit; hint/network/failure UI in ko/en/ja.
+PASS Resume has no preview; first kill opens actual skill selection before the second spawn.
+PASS Main first-run resume at wave 3 with real restored trait/EXP; normal pooled monster context cleared.
+PASS Menu replay adapter admission, shared module, and exit return.
+PASS 2026-11-03T05:04:52.8073380Z

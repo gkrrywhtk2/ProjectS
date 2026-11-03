@@ -4,21 +4,34 @@ using UnityEngine;
 
 public class GameTimeManager : MonoBehaviour
 {
-    const float MinGameSpeed = 0.01f;
+    public const float DefaultGameSpeed = 1.5f;
+    static readonly float[] GameSpeedSteps = { 1.5f, 2f, 2.5f };
 
     [SerializeField] private TMP_Text timeText;
     [SerializeField] private GameStateManager gameStateManager;
-    [Header("Game Speed")]
-    [SerializeField] private float[] gameSpeedSteps = { 1f, 1.5f, 2f };
-    [SerializeField, Min(MinGameSpeed)] private float inspectorGameSpeed = 1f;
-    [SerializeField] private bool useInspectorGameSpeed;
+#if UNITY_EDITOR
+    [Header("Editor Testing")]
+    [Tooltip("Add x10 after x2.5 when cycling the speed button in the Editor only.")]
+    [SerializeField] private bool enableEditor10xSpeed;
+#endif
+    bool Editor10xEnabled
+    {
+        get
+        {
+#if UNITY_EDITOR
+            return enableEditor10xSpeed;
+#else
+            return false;
+#endif
+        }
+    }
+    int SpeedStepCount => GameSpeedSteps.Length + (Editor10xEnabled ? 1 : 0);
 
     private float elapsedSeconds;
     private int lastDisplayedSecond = -1;
     private bool isRunning;
     private int currentGameSpeedIndex;
-    private float currentGameSpeed = 1f;
-    private float lastAppliedInspectorGameSpeed = -1f;
+    private float currentGameSpeed = DefaultGameSpeed;
 
     public GameSpeedButton gameSpeedButton;
 
@@ -50,12 +63,9 @@ public class GameTimeManager : MonoBehaviour
 
     private void Update()
     {
-#if UNITY_EDITOR
-        if (useInspectorGameSpeed && !Mathf.Approximately(inspectorGameSpeed, lastAppliedInspectorGameSpeed))
-        {
-            ApplyInspectorGameSpeed();
-        }
-#endif
+        // Disabling the Editor option at x10 returns to the highest normal speed.
+        if (!Editor10xEnabled && currentGameSpeed > GameSpeedSteps[GameSpeedSteps.Length - 1])
+            SetGameSpeed(GameSpeedSteps[GameSpeedSteps.Length - 1]);
 
         if (!isRunning)
         {
@@ -79,21 +89,6 @@ public class GameTimeManager : MonoBehaviour
         Time.timeScale = 1f;
     }
 
-    private void OnValidate()
-    {
-        inspectorGameSpeed = Mathf.Max(MinGameSpeed, inspectorGameSpeed);
-
-        if (gameSpeedSteps == null)
-        {
-            return;
-        }
-
-        for (int index = 0; index < gameSpeedSteps.Length; index++)
-        {
-            gameSpeedSteps[index] = Mathf.Max(MinGameSpeed, gameSpeedSteps[index]);
-        }
-    }
-
     public void ResetElapsedTime()
     {
         elapsedSeconds = 0f;
@@ -103,15 +98,9 @@ public class GameTimeManager : MonoBehaviour
 
     public void CycleGameSpeed()
     {
-        if (gameSpeedSteps == null || gameSpeedSteps.Length == 0)
-        {
-            SetGameSpeed(1f);
-            return;
-        }
-
         currentGameSpeedIndex = currentGameSpeedIndex < 0
             ? 0
-            : (currentGameSpeedIndex + 1) % gameSpeedSteps.Length;
+            : (currentGameSpeedIndex + 1) % SpeedStepCount;
 
         SetGameSpeed(GetSpeedStep(currentGameSpeedIndex));
     }
@@ -121,11 +110,6 @@ public class GameTimeManager : MonoBehaviour
         CycleGameSpeed();
     }
 
-    public void ApplyInspectorGameSpeed()
-    {
-        SetGameSpeed(inspectorGameSpeed);
-    }
-
     public void ResetGameSpeed()
     {
         SetGameSpeed(GetSpeedStep(0));
@@ -133,9 +117,9 @@ public class GameTimeManager : MonoBehaviour
 
     public void SetGameSpeed(float speed)
     {
-        currentGameSpeed = Mathf.Max(MinGameSpeed, speed);
+        currentGameSpeed = float.IsNaN(speed) || float.IsInfinity(speed) ? DefaultGameSpeed
+            : Mathf.Clamp(speed, DefaultGameSpeed, Editor10xEnabled ? 10f : GameSpeedSteps[GameSpeedSteps.Length - 1]);
         currentGameSpeedIndex = FindSpeedStepIndex(currentGameSpeed);
-        lastAppliedInspectorGameSpeed = inspectorGameSpeed;
 
         ApplyTimeScaleForCurrentState();
         RefreshGameSpeedButton();
@@ -187,18 +171,7 @@ public class GameTimeManager : MonoBehaviour
             return;
         }
 
-        if (gameStateManager.IsPlaying)
-        {
-            Time.timeScale = currentGameSpeed;
-        }
-        else if (gameStateManager.IsPaused || gameStateManager.IsGameOver || gameStateManager.IsClear)
-        {
-            Time.timeScale = 0f;
-        }
-        else
-        {
-            Time.timeScale = 1f;
-        }
+        Time.timeScale = gameStateManager.ResolveTimeScale(currentGameSpeed);
     }
 
     private void RefreshGameSpeedButton()
@@ -208,35 +181,16 @@ public class GameTimeManager : MonoBehaviour
             return;
         }
 
-        gameSpeedButton.value.text = currentGameSpeed.ToString("0.0", CultureInfo.InvariantCulture);
+        gameSpeedButton.value.text = "x " + currentGameSpeed.ToString("0.#", CultureInfo.InvariantCulture);
     }
 
-    private float GetSpeedStep(int index)
-    {
-        if (gameSpeedSteps == null || gameSpeedSteps.Length == 0)
-        {
-            return 1f;
-        }
-
-        int clampedIndex = Mathf.Clamp(index, 0, gameSpeedSteps.Length - 1);
-        return Mathf.Max(MinGameSpeed, gameSpeedSteps[clampedIndex]);
-    }
+    private float GetSpeedStep(int index) => Editor10xEnabled && index == GameSpeedSteps.Length
+        ? 10f : GameSpeedSteps[Mathf.Clamp(index, 0, GameSpeedSteps.Length - 1)];
 
     private int FindSpeedStepIndex(float speed)
     {
-        if (gameSpeedSteps == null)
-        {
-            return -1;
-        }
-
-        for (int index = 0; index < gameSpeedSteps.Length; index++)
-        {
-            if (Mathf.Approximately(speed, gameSpeedSteps[index]))
-            {
-                return index;
-            }
-        }
-
+        for (int index = 0; index < SpeedStepCount; index++)
+            if (Mathf.Approximately(speed, GetSpeedStep(index))) return index;
         return -1;
     }
 

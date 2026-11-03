@@ -1,0 +1,16 @@
+PASS Starting isolated Play validation.
+PASS All 12 initial candidates sampled; 3 unique cards; 402 legal choice paths restored through production managers.
+PASS Main references; offline account; replay preparation.
+PASS Actual PlayerLoop: Ready 67, Playing 66, Paused 67 frames; at least 1.1 seconds each; lobby recalculation 0.
+PASS Entered wave 1
+PASS Entered wave 2
+PASS Entered wave 3
+PASS Entered wave 4
+PASS Entered wave 5
+PASS Lobby return recalculated deferred notifications exactly once.
+PASS All five waves; delayed EXP checkpoints 15/5/5/5/60; three applied choices; pause ownership; completed return and settings restored.
+PASS Account hero/skill data unchanged; no gold/gem/energy cost or reward.
+PASS Repeat entry, real Box death, wave retry, exit; hint/network/failure UI in ko/en/ja.
+PASS Main first-run resume at wave 3 with real restored trait/EXP; normal pooled monster context cleared.
+PASS Menu replay adapter admission, shared module, and exit return.
+PASS 2026-11-03T03:53:52.5384480Z
