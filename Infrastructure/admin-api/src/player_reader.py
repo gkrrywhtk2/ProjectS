@@ -19,6 +19,7 @@ RESOURCE_MAX_ENERGY = 30
 RESOURCE_ENERGY_RECOVERY_SECONDS = 300
 USER_CURSOR_FIELDS = {"playerId", "recentPartition", "recentSort"}
 RUNE_CURSOR_FIELDS = {"pk", "sk"}
+LINKED_PROVIDERS = ("apple", "google")
 
 
 class PlayerReader:
@@ -43,10 +44,41 @@ class PlayerReader:
             arguments["ExclusiveStartKey"] = start_key
         page = self.directory_table.query(**arguments)
         items = [self._directory_projection(item) for item in page.get("Items", [])]
+        linked_providers = self._linked_providers([item["playerId"] for item in items])
+        for item in items:
+            item["linkedProviders"] = linked_providers[item["playerId"]]
         return {
             "items": items,
             "nextCursor": encode_cursor(page.get("LastEvaluatedKey")),
             "indexedPlayerCount": self.indexed_player_count(),
+        }
+
+    def _linked_providers(self, player_ids):
+        if not player_ids:
+            return {}
+
+        # Apple writes its player-to-provider record atomically during signup or link.
+        # Google can use the same key layout when its account flow is enabled.
+        keys = [{"pk": f"{provider}-player#{player_id}", "sk": "auth"}
+                for player_id in player_ids for provider in LINKED_PROVIDERS]
+        table_name = self.player_table.name
+        request = {table_name: {"Keys": keys, "ProjectionExpression": "pk", "ConsistentRead": True}}
+        linked_keys = set()
+        for attempt in range(3):
+            if attempt:
+                time.sleep(0.025 * 2 ** (attempt - 1))
+            result = self.player_table.meta.client.batch_get_item(RequestItems=request)
+            linked_keys.update(item["pk"] for item in result.get("Responses", {}).get(table_name, []))
+            request = result.get("UnprocessedKeys", {})
+            if not request:
+                break
+
+        unresolved_players = {key["pk"].split("#", 1)[1]
+                              for key in request.get(table_name, {}).get("Keys", [])}
+        return {
+            player_id: None if player_id in unresolved_players else [
+                provider for provider in LINKED_PROVIDERS if f"{provider}-player#{player_id}" in linked_keys]
+            for player_id in player_ids
         }
 
     def indexed_player_count(self):
@@ -117,6 +149,7 @@ class PlayerReader:
                 "displayName": profile.get("displayName", ""),
                 "languageCode": profile.get("languageCode"),
                 "accountStatus": "ACTIVE",
+                "linkedProviders": self._linked_providers([player_id])[player_id],
                 "storageMode": state.get("storageMode"),
                 "newPlayerBaselineVersion": int(state.get("newPlayerBaselineVersion", 0)),
                 "createdAt": _integer_or_none(state.get("createdAt")),

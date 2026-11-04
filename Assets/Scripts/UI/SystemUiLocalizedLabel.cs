@@ -42,6 +42,19 @@ public static class SystemUiCopy
     // Explicit pre-initialization fallbacks. The same stable keys are in Localization tables.
     static readonly Dictionary<string, string[]> Fallbacks = new()
     {
+        { "system.login.apple", new[] { "Apple로 로그인", "Sign in with Apple", "Appleでサインイン" } },
+        { "system.login.google", new[] { "Google로 로그인", "Sign in with Google", "Googleでログイン" } },
+        { "system.login.guest", new[] { "게스트 로그인", "Continue as Guest", "ゲストでログイン" } },
+        { "system.login.providers_pending", new[] { "Apple·Google 로그인 준비 중", "Apple and Google sign-in coming soon", "Apple・Googleログインは準備中" } },
+        { "system.account.title", new[] { "계정", "Account", "アカウント" } },
+        { "system.account.logout", new[] { "로그아웃", "Log out", "ログアウト" } },
+        { "system.account.close", new[] { "닫기", "Close", "閉じる" } },
+        { "system.account.logout_failed", new[] { "로그아웃하지 못했어요. 다시 시도해 주세요.", "Could not log out. Please try again.", "ログアウトできませんでした。もう一度お試しください。" } },
+        { "system.apple.confirm_signup", new[] { "Apple 버튼을 다시 눌러 새 계정을 만들어요.", "Tap Apple again to create a new account.", "Appleボタンをもう一度押して新規アカウントを作成します。" } },
+        { "system.apple.linked", new[] { "Apple 계정 연동 완료", "Apple account linked", "Appleアカウント連携済み" } },
+        { "system.apple.conflict", new[] { "이미 다른 게임 계정에 연결된 Apple 계정이에요.", "This Apple Account is linked to another game account.", "このAppleアカウントは別のゲームアカウントと連携済みです。" } },
+        { "system.apple.failed", new[] { "Apple 로그인에 실패했어요. 다시 시도해 주세요.", "Apple sign-in failed. Please try again.", "Appleでのサインインに失敗しました。もう一度お試しください。" } },
+        { "system.apple.sign_in_required", new[] { "이 계정은 Apple로 로그인해 주세요.", "Sign in with Apple to open this account.", "このアカウントにはAppleでサインインしてください。" } },
         { "system.loading.prepare", new[] { "게임을 준비하고 있습니다", "Preparing the game", "ゲームを準備しています" } },
         { "system.loading.ready", new[] { "준비가 완료되었습니다", "Ready to play", "準備が完了しました" } },
         { "system.loading.server", new[] { "게임 서버에 연결하고 있습니다", "Connecting to the game server", "ゲームサーバーに接続しています" } },

@@ -93,6 +93,7 @@ public sealed partial class RemotePlayerDataStore : IRemotePlayerDataStore,
     readonly IAwsCredentialProvider credentialProvider;
     readonly IDisposable ownedCredentialProvider;
     readonly IReadOnlyDictionary<string, string> clientHeaders;
+    readonly bool useActiveAppleSession;
 
     public RemotePlayerDataStore(ProjectSBackendSettings settings)
         : this(settings, new CognitoGuestCredentialProvider(settings), true)
@@ -117,6 +118,7 @@ public sealed partial class RemotePlayerDataStore : IRemotePlayerDataStore,
         }
 
         this.settings = settings;
+        useActiveAppleSession = ownsCredentialProvider;
         apiEndpoint = endpoint;
         this.credentialProvider = credentialProvider
             ?? throw new ArgumentNullException(nameof(credentialProvider));
@@ -395,6 +397,13 @@ public sealed partial class RemotePlayerDataStore : IRemotePlayerDataStore,
         return SendAsync<RemoteEconomyCommandResponse>("POST", "commands", request, cancellationToken);
     }
 
+    internal Task<AppleLoginSession.Reply> SendAppleLinkAsync(AppleLoginSession.Request request, CancellationToken token)
+    {
+        if (!AppleLoginSession.IsSupported(settings) || AppleLoginSession.IsActive)
+            throw new AppleLoginException("APPLE_IOS_REQUIRED");
+        return SendAsync<AppleLoginSession.Reply>("POST", AppleLoginSession.LinkRoute, request, token, showLoading: false);
+    }
+
     async Task<TResponse> SendAsync<TResponse>(
         string method,
         string relativePath,
@@ -407,7 +416,16 @@ public sealed partial class RemotePlayerDataStore : IRemotePlayerDataStore,
         using IDisposable requestScope = PlayerAccountReset.BeginRequest(relativePath, cancellationToken, out CancellationToken requestToken);
         cancellationToken = requestToken;
         additionalSignedHeaders ??= clientHeaders;
-        AwsTemporaryCredentials credentials = await credentialProvider.GetCredentialsAsync(cancellationToken);
+        bool apple = useActiveAppleSession && AppleLoginSession.IsActive;
+        AwsTemporaryCredentials credentials = apple
+            ? await AppleLoginSession.GetCredentialsAsync(settings, cancellationToken)
+            : await credentialProvider.GetCredentialsAsync(cancellationToken);
+        if (apple)
+        {
+            var headersWithSession = new Dictionary<string, string>(additionalSignedHeaders)
+                { [AppleLoginSession.SessionHeader] = AppleLoginSession.Token };
+            additionalSignedHeaders = headersWithSession;
+        }
         Uri requestUri = new($"{apiEndpoint.AbsoluteUri.TrimEnd('/')}/{relativePath.TrimStart('/')}");
         string jsonBody = body == null ? string.Empty : JsonUtility.ToJson(body);
         byte[] payload = Encoding.UTF8.GetBytes(jsonBody);
@@ -450,8 +468,9 @@ public sealed partial class RemotePlayerDataStore : IRemotePlayerDataStore,
                 requestUri.AbsoluteUri,
                 jsonBody,
                 headers,
-                relativePath == "mail/claim-all" ? Math.Max(30, settings.RequestTimeoutSeconds) : settings.RequestTimeoutSeconds,
-                settings.RequestRetryCount,
+                relativePath == "mail/claim-all" ? 30
+                    : relativePath == AppleLoginSession.LinkRoute ? 29 : settings.RequestTimeoutSeconds,
+                relativePath == AppleLoginSession.LinkRoute ? 0 : settings.RequestRetryCount,
                 cancellationToken,
                 showLoading);
         }

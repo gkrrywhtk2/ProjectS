@@ -79,6 +79,14 @@ public static class BackendSession
         BossRankings.Clear();
     }
 
+    internal static void MarkSignedOut()
+    {
+        handshakeResult = null;
+        lastFailureMessage = null;
+        serviceControl = null;
+        TransitionTo(BackendSessionState.NotStarted);
+    }
+
     internal static void MarkConnecting()
     {
         handshakeResult = null;

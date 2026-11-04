@@ -47,6 +47,14 @@ Parameters:
     AllowedPattern: '^arn:[^:]+:dynamodb:[^:]+:[0-9]{12}:table/.+$'
     Description: ARN exported by the ProjectS admin control-plane stack.
 
+  AppleAuthSecretArn:
+    Type: String
+    Default: ""
+    Description: ARN of the development Apple auth secret. Empty disables Apple authentication.
+
+Conditions:
+  EnableAppleAuth: !And [!Equals [!Ref EnvironmentName, dev], !Not [!Equals [!Ref AppleAuthSecretArn, ""]]]
+
 Resources:
   PlayerStateTable:
     Type: AWS::DynamoDB::Table
@@ -143,12 +151,54 @@ Resources:
         - Key: ManagedBy
           Value: CloudFormation
 
+  AppleIdentityPool:
+    Type: AWS::Cognito::IdentityPool
+    Condition: EnableAppleAuth
+    Properties:
+      IdentityPoolName: project-s-dev-apple
+      AllowUnauthenticatedIdentities: false
+      AllowClassicFlow: false
+      DeveloperProviderName: login.projects.apple
+
+  AppleRole:
+    Type: AWS::IAM::Role
+    Condition: EnableAppleAuth
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Federated: cognito-identity.amazonaws.com
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                cognito-identity.amazonaws.com:aud: !Ref AppleIdentityPool
+              ForAnyValue:StringLike:
+                cognito-identity.amazonaws.com:amr: authenticated
+      Policies:
+        - PolicyName: invoke-projects-api
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: execute-api:Invoke
+                Resource: !Sub arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${GuestCrudApi}/*/*/*
+
   GuestIdentityPoolRoleAttachment:
     Type: AWS::Cognito::IdentityPoolRoleAttachment
     Properties:
       IdentityPoolId: !Ref GuestIdentityPool
       Roles:
         unauthenticated: !GetAtt GuestRole.Arn
+
+  AppleIdentityPoolRoleAttachment:
+    Type: AWS::Cognito::IdentityPoolRoleAttachment
+    Condition: EnableAppleAuth
+    Properties:
+      IdentityPoolId: !Ref AppleIdentityPool
+      Roles:
+        authenticated: !GetAtt AppleRole.Arn
 
   GuestCrudFunctionRole:
     Type: AWS::IAM::Role
@@ -163,6 +213,19 @@ Resources:
               Service: lambda.amazonaws.com
             Action: sts:AssumeRole
       Policies:
+        - !If
+          - EnableAppleAuth
+          - PolicyName: apple-auth
+            PolicyDocument:
+              Version: '2012-10-17'
+              Statement:
+                - Effect: Allow
+                  Action: secretsmanager:GetSecretValue
+                  Resource: !Ref AppleAuthSecretArn
+                - Effect: Allow
+                  Action: cognito-identity:GetOpenIdTokenForDeveloperIdentity
+                  Resource: !Sub arn:${AWS::Partition}:cognito-identity:${AWS::Region}:${AWS::AccountId}:identitypool/${AppleIdentityPool}
+          - !Ref "AWS::NoValue"
         - PolicyName: player-state-and-logs
           PolicyDocument:
             Version: '2012-10-17'
@@ -231,6 +294,8 @@ Resources:
           SERVICE_CONTROL_TABLE_NAME: !Ref ServiceControlTableName
           USER_DIRECTORY_TABLE_NAME: !Ref UserDirectoryTableName
           EXPECTED_CLIENT_ENVIRONMENT: !Ref EnvironmentName
+          APPLE_AUTH_SECRET_ARN: !If [EnableAppleAuth, !Ref AppleAuthSecretArn, ""]
+          APPLE_IDENTITY_POOL: !If [EnableAppleAuth, !Ref AppleIdentityPool, ""]
       Tags:
         - Key: Project
           Value: ProjectS
@@ -258,7 +323,8 @@ Resources:
           from project_s_country import country_from_event
           from project_s_progression import ProgressionGame, protect_snapshot
           from project_s_tutorial import TutorialGame, CONTENT_VERSION as TUTORIAL_CONTENT_VERSION
-          from project_s_account_reset import AccountReset, GuardedDynamo, GuardedTable, PLAYER
+          from project_s_account_reset import AccountReset, GuardedDynamo, GuardedTable, PLAYER, AUTH_GUARD
+          from project_s_apple_auth import AppleAuth, SESSION_HEADER, digest as apple_digest, item_key as apple_key
 
 
           TABLE = boto3.resource("dynamodb").Table(os.environ["TABLE_NAME"])
@@ -268,6 +334,8 @@ Resources:
               os.environ["USER_DIRECTORY_TABLE_NAME"])
           RAW_DYNAMODB = boto3.client("dynamodb")
           DYNAMODB = GuardedDynamo(RAW_DYNAMODB, TABLE.name)
+          APPLE_AUTH = AppleAuth(TABLE, RAW_DYNAMODB, os.environ.get("APPLE_IDENTITY_POOL"),
+                                os.environ.get("APPLE_AUTH_SECRET_ARN"), os.environ.get("AWS_REGION", "ap-northeast-2"))
           TABLE = GuardedTable(TABLE, DYNAMODB)
           USER_DIRECTORY_TABLE = GuardedTable(USER_DIRECTORY_TABLE, DYNAMODB)
           SERIALIZER = TypeSerializer()
@@ -6872,6 +6940,7 @@ Resources:
 
           def lambda_handler(event, context):
               PLAYER.set(None)
+              AUTH_GUARD.set(None)
               resource = event.get("resource")
               method = event.get("httpMethod")
               command_name = "None"
@@ -6888,16 +6957,62 @@ Resources:
                   return response(status_code, body)
 
               identity_id = current_identity_id(event)
-              if not identity_id:
-                  return finish(401, {"error": "guest_identity_required"})
-
               try:
+                  if resource in ("/auth/apple", "/auth/apple/link") and method == "POST":
+                      if not APPLE_AUTH.secret_arn or EXPECTED_CLIENT_ENVIRONMENT != "dev":
+                          return finish(503, {"error": "APPLE_UNAVAILABLE"})
+                      client_metadata = client_metadata_from_event(event)
+                      if client_metadata.get("platform", "").upper() != "IOS":
+                          return finish(403, {"error": "APPLE_IOS_REQUIRED"})
+                      payload = parse_json_body(event)
+                      action = payload.get("action")
+                      if resource == "/auth/apple/link":
+                          if not identity_id:
+                              return finish(401, {"error": "guest_identity_required"})
+                          mapping = APPLE_AUTH.authorize(identity_id, None)
+                          if not mapping:
+                              return finish(403, {"error": "APPLE_ACCOUNT_CHANGED"})
+                          enforce_service_access(read_service_control(), client_metadata, resource, method)
+                          if action == "challenge":
+                              return finish(200, APPLE_AUTH.challenge("link", identity_id))
+                          if action == "link":
+                              return finish(200, APPLE_AUTH.link(identity_id, payload))
+                      else:
+                          if action == "logout":
+                              return finish(200, APPLE_AUTH.logout(payload))
+                          enforce_service_access(read_service_control(), client_metadata, resource, method)
+                          if action == "challenge":
+                              return finish(200, APPLE_AUTH.challenge("sign-in"))
+                          if action == "sign-in":
+                              return finish(200, APPLE_AUTH.sign_in(payload))
+                          if action == "signup":
+                              return finish(200, APPLE_AUTH.finish_signup(payload))
+                          if action == "refresh":
+                              return finish(200, APPLE_AUTH.refresh(payload))
+                      return finish(400, {"error": "APPLE_REQUEST_INVALID"})
+
+                  if not identity_id:
+                      return finish(401, {"error": "guest_identity_required"})
+                  session_token = header_from_event(event, SESSION_HEADER)
+                  mapping = APPLE_AUTH.authorize(identity_id, session_token)
+                  request_pool = (event.get("requestContext", {}).get("identity") or {}).get("cognitoIdentityPoolId")
+                  if APPLE_AUTH.pool and request_pool == APPLE_AUTH.pool and not (mapping and mapping.get("appleSubject")):
+                      return finish(403, {"error": "APPLE_ACCOUNT_CHANGED"})
                   control = read_service_control()
                   client_metadata = client_metadata_from_event(event)
 
                   if resource == "/account-reset" and method == "POST":
+                      if mapping and mapping.get("appleSubject"):
+                          return finish(403, {"error": "APPLE_SIGN_IN_REQUIRED"})
                       enforce_service_access(control, client_metadata, resource, method)
                       return finish(200, account_reset_service().reset(identity_id, parse_json_body(event)))
+
+                  if mapping and mapping.get("appleSubject"):
+                      AUTH_GUARD.set((apple_key("apple-session", apple_digest(session_token)),
+                                      "expiresAt > :now AND attribute_not_exists(rotatedTo)", {":now": int(time.time())}))
+                  else:
+                      AUTH_GUARD.set(({"pk": "identity#" + identity_id, "sk": "mapping"},
+                                      "attribute_exists(pk) AND attribute_not_exists(appleLinked)", None))
                   if TABLE.get_item(Key={"pk": "retired-identity#" + identity_id, "sk": "reset"}, ConsistentRead=True).get("Item") is not None:
                       return finish(403, {"error": "ACCOUNT_RETIRED"})
 
@@ -6911,7 +7026,7 @@ Resources:
                       result = {
                           "state": public_state(state),
                           "created": state_created,
-                          "capabilities": {"accountReset": True, "tutorialVersion": TUTORIAL_CONTENT_VERSION},
+                          "capabilities": {"accountReset": not bool(mapping and mapping.get("appleSubject")), "tutorialVersion": TUTORIAL_CONTENT_VERSION},
                           "serviceControl": service_control,
                       }
                       if service_control["access"] == "ALLOWED":
@@ -7608,6 +7723,51 @@ Resources:
           - arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${FunctionArn}/invocations
           - FunctionArn: !GetAtt GuestCrudFunction.Arn
 
+  AppleAuthResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ParentId: !GetAtt GuestCrudApi.RootResourceId
+      PathPart: auth
+
+  AppleAuthEndpointResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ParentId: !Ref AppleAuthResource
+      PathPart: apple
+
+  AppleAuthEndpointPostMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ResourceId: !Ref AppleAuthEndpointResource
+      HttpMethod: POST
+      AuthorizationType: NONE
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${GuestCrudFunction.Arn}/invocations
+
+  AppleLinkResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ParentId: !Ref AppleAuthEndpointResource
+      PathPart: link
+
+  AppleLinkPostMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ResourceId: !Ref AppleLinkResource
+      HttpMethod: POST
+      AuthorizationType: AWS_IAM
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${GuestCrudFunction.Arn}/invocations
+
   GuestCrudApiPermission:
     Type: AWS::Lambda::Permission
     Properties:
@@ -7620,6 +7780,8 @@ Resources:
     Type: AWS::ApiGateway::Deployment
     DependsOn:
       - AccountResetPostMethod
+      - AppleAuthEndpointPostMethod
+      - AppleLinkPostMethod
       - BootstrapGetMethod
       - ProfileGetMethod
       - PublicProfileGetMethod
@@ -7654,7 +7816,7 @@ Resources:
             ResourcePath: '/*'
             ThrottlingBurstLimit: 10
             ThrottlingRateLimit: 5
-      Description: ProjectS guest profile, economy, full snapshot, daily login, mailbox, and boss ranking deployment v19.
+      Description: ProjectS guest profile, economy, full snapshot, daily login, mailbox, and boss ranking deployment v20 (development Apple auth).
 
 Outputs:
   GuestCrudApiId:
@@ -7671,4 +7833,4 @@ Outputs:
     Value: !Ref PlayerStateTable
   StackScope:
     Description: Explicit reminder of the intentionally limited phase-two scope.
-    Value: Guest bootstrap, SERVER_ONLY_V1 full snapshot saves, daily login rewards, daily quest claim counts, and legacy Profile/Wallet/Hero/Rune/Skill/Stage/Box command validation; no Google or Apple provider is configured.
+    Value: Guest bootstrap, SERVER_ONLY_V1 full snapshot saves, daily login rewards, daily quest claim counts, and legacy Profile/Wallet/Hero/Rune/Skill/Stage/Box command validation; Apple auth is optional in development.

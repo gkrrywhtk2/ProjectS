@@ -482,6 +482,59 @@ public sealed class BackendStartupLoadingPlayModeTests
     }
 
     [Test]
+    public void SignedOutLaunchShowsTheChoiceWithoutStartingABackendHandshake()
+    {
+        ResetBackendSession();
+        CreateView("Startup guest choice");
+        var settings = ScriptableObject.CreateInstance<ProjectSBackendSettings>();
+        try
+        {
+            SetPrivate(settings, "enableForInternalTesters", true);
+            SetPrivate(settings, "developmentIdentityPoolId", "guest-test-" + Guid.NewGuid());
+            Assert.That(settings.RequiresSuccessfulHandshakeForCurrentBuild, Is.True);
+            var owner = Own(new GameObject("Startup guest gate"));
+            owner.SetActive(false);
+            var gate = owner.AddComponent<BackendStartupGate>();
+            var selection = Own(new GameObject("Login choice"));
+            selection.SetActive(false);
+            SetPrivate(gate, "settings", settings);
+            SetPrivate(gate, "loadingView", view);
+            SetPrivate(gate, "loginSelection", selection);
+            var begin = typeof(BackendStartupGate).GetMethod("BeginStartupAsync", BindingFlags.Instance | BindingFlags.NonPublic);
+            ((Task)begin.Invoke(gate, null)).GetAwaiter().GetResult();
+            Assert.That(selection.activeSelf, Is.True);
+            Assert.That(BackendSession.State, Is.EqualTo(BackendSessionState.NotStarted));
+            Assert.That(slider.gameObject.activeSelf, Is.False);
+            Assert.That(view.IsWaitingForStart, Is.False);
+        }
+        finally { Object.DestroyImmediate(settings); }
+    }
+
+    [Test]
+    public void AuthenticatedGuestWaitsForTheTitleTapAfterReadiness()
+    {
+        CreateView("Startup authenticated guest");
+        MarkReadyWithCountry("KR", "KR", "ko");
+        SetPrivate(view, "minimumDisplaySeconds", 0f);
+        SetPrivate(view, "completionHoldSeconds", 0f);
+        var enter = StartWaiting();
+        ShowDisplayedProgress(100);
+        PumpUntil(() => view.IsWaitingForStart || enter.IsCompleted);
+        Assert.That(view.IsWaitingForStart, Is.True);
+        Assert.That(view.IsVisible, Is.True);
+        Assert.That(enter.IsCompleted, Is.False);
+        Assert.That(StartupInputGuard.Current, Is.Null);
+
+        SetPrivate(view, "readyFrame", Time.frameCount - 1);
+        GetPrivate<Button>(view, "tapButton").onClick.Invoke();
+        PumpUntil(() => enter.IsCompleted);
+        enter.GetAwaiter().GetResult();
+        Assert.That(view.IsWaitingForStart, Is.False);
+        Assert.That(view.IsVisible, Is.False);
+        Assert.That(StartupInputGuard.Current, Is.Not.Null);
+    }
+
+    [Test]
     public void MainFinishesInitializationAndThe100PercentHoldBeforeShowingThePrompt()
     {
         Time.timeScale = 0f;

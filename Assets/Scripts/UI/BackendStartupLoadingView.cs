@@ -111,6 +111,13 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
         RenderProgress();
     }
 
+    public void ShowLoginSelection()
+    {
+        HideTapPrompt();
+        SetLoadingVisible(false);
+        errorPanel.SetActive(false);
+    }
+
     /// <summary>Present the start tap after Main and its lobby have finished preparing.</summary>
     public async Task WaitForStartAsync(CancellationToken cancellationToken = default)
     {

@@ -11,6 +11,15 @@ task_expected_account_id="${PROJECT_S_EXPECTED_ACCOUNT_ID:-}"
 task_template_bucket="${PROJECT_S_CLOUDFORMATION_BUCKET:-}"
 task_control_stack="project-s-${task_environment}-admin-control-plane"
 task_game_stack="project-s-${task_environment}-guest-crud"
+task_apple_secret="${PROJECT_S_DEV_APPLE_SECRET_ARN:-}"
+task_apple_parameters=()
+if [[ -n "$task_apple_secret" ]]; then
+    if [[ "$task_environment" != "dev" ]]; then
+        printf 'ERROR: Apple auth is enabled only in dev.\n' >&2
+        exit 1
+    fi
+    task_apple_parameters=(AppleAuthSecretArn="$task_apple_secret")
+fi
 task_player_table="project-s-${task_environment}-player-state"
 
 if [[ "$task_environment" != "dev" && "$task_environment" != "live" ]]; then
@@ -189,6 +198,7 @@ fi
         ServiceControlTableArn="$task_service_arn" \
         UserDirectoryTableName="$task_directory_table" \
         UserDirectoryTableArn="$task_directory_arn" \
+        ${task_apple_parameters[@]+"${task_apple_parameters[@]}"} \
     --capabilities CAPABILITY_NAMED_IAM \
     --region "$task_region" \
     --no-fail-on-empty-changeset

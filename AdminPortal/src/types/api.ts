@@ -41,11 +41,15 @@ export const PermissionsSchema = z.object({
   allowedServiceControlModes: z.array(ServiceModeSchema),
 });
 
+const LinkedProvidersSchema = z.array(z.enum(["apple", "google"])).nullish();
+export type LinkedProviders = z.infer<typeof LinkedProvidersSchema>;
+
 export const PlayerListItemSchema = z.object({
   playerId: z.string().uuid(),
   displayName: z.string(),
   languageCode: z.enum(["en", "ko", "ja"]).nullish(),
   accountStatus: z.string(),
+  linkedProviders: LinkedProvidersSchema,
   storageMode: z.string().nullish(),
   createdAt: z.number().int().nullish(),
   lastLoginAt: z.number().int().nullish(),
@@ -155,6 +159,7 @@ export const PlayerDetailSchema = z.object({
     displayName: z.string(),
     languageCode: z.enum(["en", "ko", "ja"]).nullish(),
     accountStatus: z.string(),
+    linkedProviders: LinkedProvidersSchema,
     storageMode: z.string().nullish(),
     newPlayerBaselineVersion: z.number().int(),
     createdAt: z.number().int().nullable(),

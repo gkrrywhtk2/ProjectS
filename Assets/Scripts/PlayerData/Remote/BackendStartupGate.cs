@@ -3,6 +3,7 @@ using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine;
+using TMPro;
 using UnityEngine.Localization.Settings;
 using UnityEngine.SceneManagement;
 
@@ -20,12 +21,18 @@ public sealed class BackendStartupGate : MonoBehaviour
     [SerializeField] private string gameplaySceneName = DefaultGameplaySceneName;
     [SerializeField] private Font messageFont;
     [SerializeField] private BackendStartupLoadingView loadingView;
+    [SerializeField] private GameObject loginSelection;
 
     ProjectSBackendSettings settings;
     CancellationTokenSource cancellationTokenSource;
     RemoteGuestBootstrapService bootstrapService;
     Exception lastFailure;
     bool isConnecting;
+    bool guestChosen;
+    bool appleConnecting;
+    AppleLoginButton appleButton;
+    TMP_Text loginStatus;
+    string signupTicket, signupUser;
     bool isLoadingGameplayScene;
     AsyncOperation gameplayLoadOperation;
 
@@ -41,7 +48,21 @@ public sealed class BackendStartupGate : MonoBehaviour
 
     async Task BeginStartupAsync()
     {
-        if (isConnecting || isLoadingGameplayScene) return;
+        if (appleConnecting || isConnecting || isLoadingGameplayScene) return;
+        bool serverLogin = settings != null && settings.RequiresSuccessfulHandshakeForCurrentBuild;
+        if (serverLogin && !guestChosen && !AppleLoginSession.CanResume(settings)
+            && !GuestLoginSession.ShouldResume(settings.IdentityPoolId))
+        {
+            if (loginSelection == null)
+            {
+                SetFailure(new InvalidOperationException("The login selection is missing."));
+                return;
+            }
+            ShowLoginSelection();
+            return;
+        }
+        HideAppleButton();
+        if (loginSelection != null) loginSelection.SetActive(false);
         loadingView?.BeginAttempt(this, gameplaySceneName);
         loadingView?.SetProgressKey(5f, "system.loading.server");
         if (settings == null)
@@ -67,6 +88,97 @@ public sealed class BackendStartupGate : MonoBehaviour
         await AttemptHandshakeAsync();
     }
 
+    public void ContinueAsGuest()
+    {
+        if (loginSelection == null || !loginSelection.activeInHierarchy || appleConnecting || isConnecting || isLoadingGameplayScene) return;
+        signupTicket = signupUser = null;
+        guestChosen = true;
+        _ = BeginStartupAsync();
+    }
+
+    void ShowLoginSelection(string statusKey = null)
+    {
+        if (loginSelection == null) return;
+        loadingView?.ShowLoginSelection();
+        loginSelection.SetActive(true);
+        if (loginStatus == null)
+            loginStatus = Array.Find(loginSelection.GetComponentsInChildren<TMP_Text>(true),
+                label => label.name == "Text_GuestLogin");
+        if (!AppleLoginSession.IsSupported(settings))
+        {
+            SetLoginStatus(statusKey);
+            return;
+        }
+
+        SetLoginStatus(statusKey);
+        if (appleButton == null)
+        {
+            var slot = Array.Find(loginSelection.GetComponentsInChildren<RectTransform>(true),
+                rect => rect.name == "Button_Apple");
+            if (slot != null) appleButton = new AppleLoginButton(slot, new Rect(0, 0, 1, 1), ContinueWithApple);
+        }
+    }
+
+    void SetLoginStatus(string key)
+    {
+        if (loginStatus == null) return;
+        if (key != null) SystemUiLocalizedLabel.Bind(loginStatus, key);
+        else if (AppleLoginSession.IsSupported(settings)) SystemUiLocalizedLabel.SetRaw(loginStatus, "");
+    }
+
+    void HideAppleButton()
+    {
+        appleButton?.Dispose();
+        appleButton = null;
+    }
+
+    async void ContinueWithApple()
+    {
+        if (!AppleLoginSession.IsSupported(settings) || appleConnecting || isConnecting || isLoadingGameplayScene
+            || loginSelection == null || !loginSelection.activeInHierarchy) return;
+        appleConnecting = true;
+        HideAppleButton();
+        string status = null;
+        bool ready = false;
+        try
+        {
+            CancellationToken token = cancellationTokenSource.Token;
+            if (signupTicket != null)
+            {
+                var reply = await AppleLoginSession.ConfirmSignupAsync(settings, signupTicket, token);
+                AppleLoginSession.Activate(settings, reply, signupUser);
+                signupTicket = signupUser = null;
+                ready = true;
+            }
+            else
+            {
+                var (reply, user) = await AppleLoginSession.AuthenticateAsync(settings, null, token);
+                if (!string.IsNullOrEmpty(reply.signupTicket))
+                {
+                    signupTicket = reply.signupTicket;
+                    signupUser = user;
+                    status = "system.apple.confirm_signup";
+                }
+                else
+                {
+                    AppleLoginSession.Activate(settings, reply, user);
+                    ready = true;
+                }
+            }
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception error)
+        {
+            signupTicket = signupUser = null;
+            status = AppleLoginException.MessageKey(error);
+        }
+        finally { appleConnecting = false; }
+
+        if (this == null) return;
+        if (ready) await BeginStartupAsync();
+        else ShowLoginSelection(status);
+    }
+
     public void RetryHandshake()
     {
         _ = BeginStartupAsync();
@@ -84,7 +196,10 @@ public sealed class BackendStartupGate : MonoBehaviour
         BackendSession.MarkConnecting();
         try
         {
-            await PlayerAccountReset.RecoverBeforeBootstrapAsync(cancellationTokenSource.Token);
+            if (AppleLoginSession.CanResume(settings))
+                await AppleLoginSession.RestoreAsync(settings, cancellationTokenSource.Token);
+            else
+                await PlayerAccountReset.RecoverBeforeBootstrapAsync(cancellationTokenSource.Token);
             if (settings == null || !settings.IsConfigured)
             {
                 throw new InvalidOperationException("The backend startup settings are incomplete.");
@@ -102,6 +217,14 @@ public sealed class BackendStartupGate : MonoBehaviour
             bootstrapService ??= new RemoteGuestBootstrapService(settings);
             RemoteGuestBootstrapResult result = await bootstrapService.HandshakeAsync(
                 cancellationTokenSource.Token);
+            cancellationTokenSource.Token.ThrowIfCancellationRequested();
+            if (AppleLoginSession.IsActive)
+            {
+                if (result.Bootstrap.state?.playerId != AppleLoginSession.PlayerId)
+                    throw new AppleLoginException("APPLE_ACCOUNT_CHANGED");
+            }
+            else
+                GuestLoginSession.Remember(settings.IdentityPoolId, true);
             BackendSession.MarkReady(result);
             Debug.Log(result.ToLogMessage(), this);
             string languageCode = result.EconomySnapshot?.profileState?.profile?.languageCode
@@ -114,6 +237,23 @@ public sealed class BackendStartupGate : MonoBehaviour
         catch (OperationCanceledException) when (cancellationTokenSource.IsCancellationRequested)
         {
             // Expected when the app is closing or this startup scene is replaced.
+        }
+        catch (AppleLoginException exception) when (exception.Code == "APPLE_SESSION_EXPIRED")
+        {
+            AppleLoginSession.Clear(settings);
+            GuestLoginSession.Remember(settings.IdentityPoolId, false);
+            guestChosen = false;
+            BackendSession.MarkSignedOut();
+            ShowLoginSelection(AppleLoginException.MessageKey(exception));
+        }
+        catch (RemotePlayerApiException exception)
+            when (exception.ErrorCode is "APPLE_SIGN_IN_REQUIRED" or "APPLE_SESSION_EXPIRED")
+        {
+            AppleLoginSession.Clear(settings);
+            GuestLoginSession.Remember(settings.IdentityPoolId, false);
+            guestChosen = false;
+            BackendSession.MarkSignedOut();
+            ShowLoginSelection(AppleLoginException.MessageKey(exception));
         }
         catch (RemoteServiceAccessException exception)
         {
@@ -443,6 +583,7 @@ public sealed class BackendStartupGate : MonoBehaviour
     void OnDestroy()
     {
         cancellationTokenSource?.Cancel();
+        HideAppleButton();
         cancellationTokenSource?.Dispose();
         bootstrapService?.Dispose();
     }

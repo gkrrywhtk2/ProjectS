@@ -119,7 +119,7 @@ public static class PlayerAccountReset
 
     public static IDisposable BeginRequest(string relativePath, CancellationToken cancellationToken, out CancellationToken token)
     {
-        if (relativePath == "account-reset") { token = cancellationToken; return null; }
+        if (relativePath is "account-reset" or AppleLoginSession.LinkRoute) { token = cancellationToken; return null; }
         ThrowIfBlocked();
         var scope = new RequestScope(cancellationToken, requests.Token);
         token = scope.Token;
@@ -138,9 +138,18 @@ public static class PlayerAccountReset
         public void Dispose() { source.Dispose(); activeRequests--; }
     }
 
+    internal static async Task DrainRequestsForSessionChangeAsync()
+    {
+        requests.Cancel();
+        while (activeRequests > 0) await Task.Yield();
+        requests.Dispose();
+        requests = new CancellationTokenSource();
+    }
+
     public static void ThrowIfBlocked()
     {
-        if (IsBlocking) throw new OperationCanceledException("Account reset is pending; gameplay persistence is suspended.");
+        if (IsBlocking || GuestLoginSession.BlocksRequests)
+            throw new OperationCanceledException("An account transition is pending; gameplay persistence is suspended.");
     }
 
     static AccountResetJournalStore JournalStore(ProjectSBackendSettings settings) =>

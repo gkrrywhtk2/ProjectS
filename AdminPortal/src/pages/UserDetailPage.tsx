@@ -11,6 +11,7 @@ import { JsonSummary } from "../components/JsonSummary";
 import { PlayerDataCard } from "../components/PlayerDataCard";
 import { Time } from "../components/Time";
 import { formatLanguage } from "../types/language";
+import { formatLinkedProviders } from "../types/loginProvider";
 
 export function UserDetailPage() {
   const config = useRuntimeConfig();
@@ -42,7 +43,7 @@ export function UserDetailPage() {
     <header className="page-header"><div><span className="eyebrow">{environment.toUpperCase()} PLAYER DETAIL</span><h1>{player.displayName}</h1><p className="mono">{player.playerId}</p><DataEnvironmentBadge environment={dataEnvironment} /></div><div className="mail-user-actions"><span className="count-pill">{player.accountStatus}</span><Link className="button primary" to={`/${environment}/mails?playerId=${encodeURIComponent(player.playerId)}`}>이 유저에게 우편</Link></div></header>
     <DailyLoginCard key={`${environment}:${playerId}`} playerId={playerId} status={detail.data.dailyLogin} onRefresh={() => { void detail.refetch(); }} />
     <section className="detail-grid">
-      <article className="panel"><h2>Profile</h2><dl className="key-values"><dt>데이터 서버</dt><dd><DataEnvironmentBadge environment={dataEnvironment} /></dd><dt>언어</dt><dd>{formatLanguage(player.languageCode)}</dd><dt>Storage</dt><dd>{player.storageMode}</dd><dt>Baseline</dt><dd>v{player.newPlayerBaselineVersion}</dd><dt>생성</dt><dd><Time value={player.createdAt} /></dd><dt>첫 접속</dt><dd>{player.firstLogin.platform} · <Time value={player.firstLogin.at} /></dd><dt>마지막 접속</dt><dd>{player.lastLogin.platform} · {player.lastLogin.clientVersion} ({player.lastLogin.clientBuild})<br /><Time value={player.lastLogin.at} /></dd><dt>클라이언트 보고 환경</dt><dd>{player.lastLogin.environment ?? "정보 없음"}</dd><dt>기기 모델</dt><dd>{player.lastLogin.deviceModel}</dd><dt>접속 지역</dt><dd>{formatRegion(player.lastLogin.region)}</dd></dl><p className="muted">클라이언트 보고 환경, 기기 모델, 지역은 접속 시 클라이언트가 보낸 참고 정보입니다.</p></article>
+      <article className="panel"><h2>Profile</h2><dl className="key-values"><dt>데이터 서버</dt><dd><DataEnvironmentBadge environment={dataEnvironment} /></dd><dt>계정 연동</dt><dd>{formatLinkedProviders(player.linkedProviders)}</dd><dt>언어</dt><dd>{formatLanguage(player.languageCode)}</dd><dt>Storage</dt><dd>{player.storageMode}</dd><dt>Baseline</dt><dd>v{player.newPlayerBaselineVersion}</dd><dt>생성</dt><dd><Time value={player.createdAt} /></dd><dt>첫 접속</dt><dd>{player.firstLogin.platform} · <Time value={player.firstLogin.at} /></dd><dt>마지막 접속</dt><dd>{player.lastLogin.platform} · {player.lastLogin.clientVersion} ({player.lastLogin.clientBuild})<br /><Time value={player.lastLogin.at} /></dd><dt>클라이언트 보고 환경</dt><dd>{player.lastLogin.environment ?? "정보 없음"}</dd><dt>기기 모델</dt><dd>{player.lastLogin.deviceModel}</dd><dt>접속 지역</dt><dd>{formatRegion(player.lastLogin.region)}</dd></dl><p className="muted">클라이언트 보고 환경, 기기 모델, 지역은 접속 시 클라이언트가 보낸 참고 정보입니다.</p></article>
       {editableData?.profile && editableCard("Profile Data", "profile", editableData.profile.value)}
       {editableData?.progression && editableCard("Player Progression", "progression", editableData.progression.value)}
       {editableCard("Wallet", "wallet", economy.wallet)}

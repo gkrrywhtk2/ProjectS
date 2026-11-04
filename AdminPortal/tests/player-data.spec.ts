@@ -48,6 +48,7 @@ async function mockPortal(page: Page, role: "admin" | "viewer" | "operator" = "a
     const dataEnvironment = environment as "dev" | "live";
     const wallet = state[dataEnvironment];
     const displayName = environment === "dev" ? "Dev test player" : "Live test player";
+    const linkedProviders = environment === "dev" ? ["apple", "google"] : [];
     let body: unknown;
     if (request.method() === "PUT" && path === `/users/${playerId}/data/wallet`) {
       const payload = request.postDataJSON() as Record<string, unknown>;
@@ -70,6 +71,7 @@ async function mockPortal(page: Page, role: "admin" | "viewer" | "operator" = "a
         dailyLogin: { version: 0, nextDay: 1, lastClaimDayKey: "", serverDayKey: "2026-10-25",
           claimable: true, updatedAt: null, hasRecord: false },
         player: { playerId, displayName, languageCode: "ko", accountStatus: "ACTIVE",
+          linkedProviders,
           storageMode: "SERVER_ONLY_V1", newPlayerBaselineVersion: 1, createdAt: 1,
           firstLogin: { platform: "iOS", at: 1 },
           lastLogin: { platform: "iOS", clientVersion: "1.0.0", clientBuild: 1,
@@ -92,7 +94,7 @@ async function mockPortal(page: Page, role: "admin" | "viewer" | "operator" = "a
     } else if (path === `/users/${playerId}/runes`) {
       body = { dataEnvironment, items: [], nextCursor: null };
     } else if (path === "/users") {
-      body = { dataEnvironment, items: [{ playerId, displayName, accountStatus: "ACTIVE" }],
+      body = { dataEnvironment, items: [{ playerId, displayName, accountStatus: "ACTIVE", linkedProviders }],
         nextCursor: null, indexedPlayerCount: 1 };
     } else if (path === "/dashboard") {
       body = { dataEnvironment, serviceControl, indexedPlayerCount: 1, recentPlayers: [] };
@@ -108,6 +110,16 @@ async function mockPortal(page: Page, role: "admin" | "viewer" | "operator" = "a
   });
   return state;
 }
+
+test("shows account links in the player list and profile", async ({ page }) => {
+  await mockPortal(page, "viewer");
+  await page.goto("/dev/users");
+  await expect(page.getByRole("cell", { name: "Apple 연동 · Google 연동", exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "Dev test player", exact: true }).click();
+  await expect(page.getByText("Apple 연동 · Google 연동", { exact: true })).toBeVisible();
+  await page.goto("/live/users");
+  await expect(page.getByRole("cell", { name: "게스트", exact: true })).toBeVisible();
+});
 
 test("admin edits versioned JSON and sees the fresh server value", async ({ page }) => {
   const state = await mockPortal(page);

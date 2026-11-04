@@ -290,6 +290,58 @@ MonoBehaviour:
     m_Localized: "The current action is paused for safety. Please try again later."
     m_Metadata:
       m_Items: []
+  - m_Id: 30022171077107712
+    m_Localized: Sign in with Apple
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496320
+    m_Localized: Sign in with Google
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496321
+    m_Localized: Continue as Guest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496322
+    m_Localized: Apple and Google sign-in coming soon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496323
+    m_Localized: Account
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496324
+    m_Localized: Log out
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496325
+    m_Localized: Close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496326
+    m_Localized: Could not log out. Please try again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496327
+    m_Localized: "Tap Apple again to create a new account."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496328
+    m_Localized: "Apple account linked"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496329
+    m_Localized: "This Apple Account is linked to another game account."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496330
+    m_Localized: "Apple sign-in failed. Please try again."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496331
+    m_Localized: "Sign in with Apple to open this account."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

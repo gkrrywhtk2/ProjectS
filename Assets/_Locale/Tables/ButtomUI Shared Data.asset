@@ -287,6 +287,58 @@ MonoBehaviour:
     m_Key: system.service.paused
     m_Metadata:
       m_Items: []
+  - m_Id: 30022171077107712
+    m_Key: system.login.apple
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496320
+    m_Key: system.login.google
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496321
+    m_Key: system.login.guest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496322
+    m_Key: system.login.providers_pending
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496323
+    m_Key: system.account.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496324
+    m_Key: system.account.logout
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496325
+    m_Key: system.account.close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496326
+    m_Key: system.account.logout_failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496327
+    m_Key: system.apple.confirm_signup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496328
+    m_Key: system.apple.linked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496329
+    m_Key: system.apple.conflict
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496330
+    m_Key: system.apple.failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496331
+    m_Key: system.apple.sign_in_required
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

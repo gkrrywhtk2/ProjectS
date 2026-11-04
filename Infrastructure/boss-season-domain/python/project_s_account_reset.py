@@ -7,6 +7,7 @@ from botocore.exceptions import ClientError
 from project_s_boss.domain import BossError
 
 PLAYER = ContextVar("reset_guard_player", default=None)
+AUTH_GUARD = ContextVar("apple_session_write_guard", default=None)
 SERIALIZER = TypeSerializer()
 
 
@@ -40,7 +41,14 @@ class GuardedDynamo:
 
     def transact_write_items(self, **kwargs):
         if PLAYER.get():
-            kwargs = {**kwargs, "TransactItems": [*kwargs["TransactItems"], guard(self.player_table_name, PLAYER.get())]}
+            guards = [guard(self.player_table_name, PLAYER.get())]
+            if AUTH_GUARD.get():
+                key, condition, values = AUTH_GUARD.get()
+                check = {"TableName": self.player_table_name, "Key": encoded(key), "ConditionExpression": condition}
+                if values:
+                    check["ExpressionAttributeValues"] = encoded(values)
+                guards.append({"ConditionCheck": check})
+            kwargs = {**kwargs, "TransactItems": [*kwargs["TransactItems"], *guards]}
         return self.raw.transact_write_items(**kwargs)
 
 
@@ -70,9 +78,9 @@ class GuardedTable:
             self.db.transact_write_items(TransactItems=[{kind: {"TableName": self.raw.name, **args}}])
         except ClientError as error:
             reasons = error.response.get("CancellationReasons", [])
-            if (error.response["Error"]["Code"] == "TransactionCanceledException" and len(reasons) == 2
+            if (error.response["Error"]["Code"] == "TransactionCanceledException" and len(reasons) >= 2
                     and reasons[0].get("Code") == "ConditionalCheckFailed"
-                    and reasons[1].get("Code") in (None, "None")):
+                    and all(reason.get("Code") in (None, "None") for reason in reasons[1:])):
                 # Preserve the original Table API's conditional-write contract.
                 raise ClientError({"Error": {"Code": "ConditionalCheckFailedException",
                     "Message": "The conditional request failed"}}, method) from error
@@ -124,7 +132,8 @@ class AccountReset:
                     {"Put": {"TableName": self.players.name, "Item": encoded({**retired_player_key(player_id), "requestId": request_id}),
                              "ConditionExpression": "attribute_not_exists(pk)"}},
                     {"Delete": {"TableName": self.players.name, "Key": encoded(mapping_key),
-                                "ConditionExpression": "playerId = :player", "ExpressionAttributeValues": encoded({":player": player_id})}}
+                                "ConditionExpression": "playerId = :player AND attribute_not_exists(appleLinked) AND attribute_not_exists(appleSubject)",
+                                "ExpressionAttributeValues": encoded({":player": player_id})}}
                 ])
             except ClientError as error:
                 if error.response["Error"]["Code"] != "TransactionCanceledException":

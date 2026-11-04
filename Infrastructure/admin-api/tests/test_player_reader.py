@@ -2,6 +2,11 @@ import pathlib
 import sys
 import time
 import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
+
+import boto3
+from moto import mock_aws
 
 
 SRC = pathlib.Path(__file__).resolve().parents[1] / "src"
@@ -18,6 +23,13 @@ class FakeTable:
         self.items = items or {}
         self.query_page = query_page or {"Items": []}
         self.get_calls = []
+        self.name = "players"
+        self.meta = SimpleNamespace(client=self)
+
+    def batch_get_item(self, RequestItems):
+        return {"Responses": {self.name: [
+            {"pk": key["pk"]} for key in RequestItems[self.name]["Keys"] if key["pk"] in self.items
+        ]}}
 
     def get_item(self, Key, **_kwargs):
         self.get_calls.append(Key)
@@ -75,6 +87,40 @@ class PlayerReaderTests(unittest.TestCase):
         self.assertEqual(detail["player"]["lastLogin"]["region"], "KR")
         self.assertEqual(detail["player"]["lastLogin"]["environment"], "dev")
         self.assertEqual(detail["player"]["languageCode"], "ja")
+        self.assertEqual(detail["player"]["linkedProviders"], [])
+
+    @mock_aws
+    def test_linked_providers_use_current_player_records_in_list_and_detail(self):
+        table = boto3.resource("dynamodb", region_name="ap-northeast-2").create_table(
+            TableName="players", BillingMode="PAY_PER_REQUEST",
+            KeySchema=[{"AttributeName": "pk", "KeyType": "HASH"}, {"AttributeName": "sk", "KeyType": "RANGE"}],
+            AttributeDefinitions=[{"AttributeName": "pk", "AttributeType": "S"},
+                                  {"AttributeName": "sk", "AttributeType": "S"}],
+        )
+        for row in player_rows().values():
+            table.put_item(Item=row)
+        directory = FakeTable(query_page={"Items": [{"playerId": PLAYER_ID}]})
+        reader = PlayerReader(table, directory)
+        self.assertEqual(reader.list_users(25)["items"][0]["linkedProviders"], [])
+
+        table.put_item(Item={"pk": f"apple-player#{PLAYER_ID}", "sk": "auth", "subject": "private-apple-id"})
+        detail = reader.get_player_detail(PLAYER_ID)
+        self.assertEqual(detail["player"]["linkedProviders"], ["apple"])
+        self.assertNotIn("private-apple-id", repr(detail))
+        self.assertEqual(reader.list_users(25)["items"][0]["linkedProviders"], ["apple"])
+
+        table.put_item(Item={"pk": f"google-player#{PLAYER_ID}", "sk": "auth"})
+        self.assertEqual(reader.list_users(25)["items"][0]["linkedProviders"], ["apple", "google"])
+
+    def test_unprocessed_provider_keys_do_not_mark_a_player_as_guest(self):
+        table = FakeTable()
+        directory = FakeTable(query_page={"Items": [{"playerId": PLAYER_ID}]})
+        unprocessed = {"players": {"Keys": [{"pk": f"apple-player#{PLAYER_ID}", "sk": "auth"}]}}
+        with patch.object(table, "batch_get_item", return_value={"UnprocessedKeys": unprocessed}) as batch:
+            result = PlayerReader(table, directory).list_users(25)
+        self.assertIsNone(result["items"][0]["linkedProviders"])
+        self.assertEqual(batch.call_count, 3)
+        self.assertEqual(batch.call_args.kwargs["RequestItems"], unprocessed)
 
     def test_resource_projection_materializes_energy_without_writes(self):
         rows = player_rows()
