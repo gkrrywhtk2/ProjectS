@@ -1,5 +1,9 @@
 # ProjectS 작업 지침
 
+## TestFlight 빌드
+
+“TestFlight에 최신 버전 빌드해줘”를 요청받으면 [TestFlight 빌드 정책](Docs/TestFlightBuildPolicy.md)의 체크리스트와 명령을 사용한다.
+
 ## UI 폰트·다국어 작업
 
 폰트, TMP, UI 텍스트 배치, 언어 전환 또는 번역 연결을 수정할 때는 먼저 아래 문서를 읽는다.

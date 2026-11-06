@@ -93,8 +93,10 @@ internal static class AppleLoginSession
                 throw new AppleLoginException("APPLE_ACCOUNT_CHANGED");
             var linked = await guest.SendAppleLinkAsync(request, token);
             Activate(settings, linked, proof.user, player);
-            GuestLoginSession.Remember(settings.IdentityPoolId, false);
-            BackendSession.HandshakeResult.Bootstrap.capabilities.accountReset = false;
+            GuestLoginSession.ForgetLinkedGuest(settings.IdentityPoolId);
+            var capabilities = BackendSession.HandshakeResult.Bootstrap.capabilities;
+            capabilities.appleLinked = true;
+            capabilities.accountReset = false;
             return (linked, proof.user);
         }
         finally { GuestLoginSession.EndAppleLink(); }
@@ -166,11 +168,10 @@ internal static class AppleLoginSession
         Activate(settings, reply, saved.appleUser, saved.playerId, saved.pendingToken);
     }
 
-    internal static async Task SignOutAsync(ProjectSBackendSettings settings)
+    internal static async Task RevokeSessionAsync(ProjectSBackendSettings settings)
     {
         if (IsActive)
             await PublicRequest(settings, new Request { action = "logout", refreshToken = Token }, CancellationToken.None);
-        Clear(settings);
     }
 
     internal static void Clear(ProjectSBackendSettings settings)

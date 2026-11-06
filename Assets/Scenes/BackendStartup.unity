@@ -165,7 +165,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1242500002}
         m_TargetAssemblyTypeName: BackendStartupGate, Assembly-CSharp
-        m_MethodName: ContinueAsGuest
+        m_MethodName: ShowGuestLoginNotice
         m_Mode: 0
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -359,19 +359,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
---- !u!114 &814621120
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2063789610}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fb42e13fb18184c68930d05284ecee02, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SystemUiLocalizedLabel
-  key: system.login.guest
 --- !u!114 &814621121
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -381,148 +368,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 2063789610}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 39444200e7924c51ae2539b98af8a4ab, type: 3}
+  m_Script: {fileID: 11500000, guid: 8e5e30a89aef49719794c8e87da65140, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::UiTextStyle
-  role: 4
-  legacyRole: 0
-  pointSize: 0
-  minimumSizeRatio: 0
-  overrideColor: 0
-  textColor: {r: 1, g: 1, b: 1, a: 1}
-  koreanSurface: 1
-  koreanEmphasis: 0
-  koreanPointSize: 0
-  koreanReferenceScale: 1
-  koreanCompact: 0
-  koreanKeepAlignment: 0
-  koreanCenterAlignment: 0
-  koreanAlignment: 514
-  koreanInlineIconSize: 0
-  inlineState:
-    group:
-      rect: {fileID: 0}
-      minimum: {x: 0, y: 0}
-      maximum: {x: 0, y: 0}
-      position: {x: 0, y: 0}
-      size: {x: 0, y: 0}
-      pivot: {x: 0, y: 0}
-    icon:
-      rect: {fileID: 0}
-      minimum: {x: 0, y: 0}
-      maximum: {x: 0, y: 0}
-      position: {x: 0, y: 0}
-      size: {x: 0, y: 0}
-      pivot: {x: 0, y: 0}
-    layout: {fileID: 0}
-    enabled: 0
-  koreanSymmetricPadding: 0
-  paddingGroup: {fileID: 0}
-  originalPaddingLeft: 0
-  koreanOnly: 0
-  koreanMinimumHeight: 0
-  koreanMinimumWidth: 0
-  koreanColumn: {x: 0, y: 0}
-  koreanPositionOffset: {x: 0, y: 0}
-  koreanSize: {x: 0, y: 0}
-  koreanRow: {x: 0, y: 0}
-  widthConstraint: {fileID: 0}
-  originalLayoutMinimumWidth: 0
-  originalLayoutMinimumHeight: -1
-  heightConstraintCaptured: 0
-  ownsWidthConstraint: 0
-  originalLayoutEnabled: 0
-  presentation:
-    surface: 1
-    emphasis: 0
-    referenceScale: 1
-    compact: 0
-    keepAlignment: 0
-    centerAlignment: 0
-    symmetricPadding: 0
-    alignment: 514
-    inlineIconSize: 0
-    minimumHeight: 0
-    minimumWidth: 0
-    column: {x: 0, y: 0}
-    row: {x: 0, y: 0}
-    size: {x: 0, y: 0}
-    positionOffset: {x: 0, y: 0}
-  localeOverrides:
-  - locale: ko
-    pointSize: 40
-    minimumWidth: 0
-    size: {x: 0, y: 0}
-    positionOffset: {x: 0, y: 0}
-    overrideColumn: 0
-    column: {x: 0, y: 0}
-    alignment: 0
-    multiline: 0
-    maximumLines: 0
-  - locale: en
-    pointSize: 40
-    minimumWidth: 0
-    size: {x: 0, y: 0}
-    positionOffset: {x: 0, y: 0}
-    overrideColumn: 0
-    column: {x: 0, y: 0}
-    alignment: 0
-    multiline: 0
-    maximumLines: 0
-  - locale: ja
-    pointSize: 40
-    minimumWidth: 0
-    size: {x: 0, y: 0}
-    positionOffset: {x: 0, y: 0}
-    overrideColumn: 0
-    column: {x: 0, y: 0}
-    alignment: 0
-    multiline: 0
-    maximumLines: 0
-  authored:
-    font: {fileID: 11400000, guid: d2d1aeb954629457095df6b4603312c4, type: 2}
-    material: {fileID: 8239769997508639612, guid: d2d1aeb954629457095df6b4603312c4, type: 2}
-    size: 38
-    minimum: 18
-    maximum: 38
-    characterSpacing: -3
-    wordSpacing: 0
-    lineSpacing: 0
-    autoSize: 1
-    vertexGradient: 0
-    color: {r: 0, g: 0, b: 0, a: 1}
-    style: 0
-    weight: 400
-    maximumLines: 99999
-    alignment: 514
-    wrapping: 1
-    margin: {x: 0, y: 0, z: 0, w: 0}
-    sizeDelta: {x: 483, y: 50}
-    anchorMin: {x: 0.5, y: 0.5}
-    anchorMax: {x: 0.5, y: 0.5}
-    position: {x: 34, y: 3.1}
-  applied:
-    font: {fileID: 11400000, guid: 6ef3c00a8e0184751bbfe553e8b1dcdc, type: 2}
-    material: {fileID: 0}
-    size: 40
-    minimum: 40
-    maximum: 40
-    characterSpacing: 0
-    wordSpacing: 0
-    lineSpacing: 0
-    autoSize: 1
-    vertexGradient: 0
-    color: {r: 0.09411765, g: 0.1254902, b: 0.1882353, a: 1}
-    style: 0
-    weight: 400
-    maximumLines: 99999
-    alignment: 514
-    wrapping: 0
-    margin: {x: 0, y: 0, z: 0, w: 0}
-    sizeDelta: {x: 483, y: 50}
-    anchorMin: {x: 0.5, y: 0.5}
-    anchorMax: {x: 0.5, y: 0.5}
-    position: {x: 34, y: 3.1}
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedFontIgnore
 --- !u!1 &1242500000
 GameObject:
   m_ObjectHideFlags: 0
@@ -571,6 +419,11 @@ MonoBehaviour:
   messageFont: {fileID: 12800000, guid: 270bb3473546b4955b4ce537c0a15df0, type: 3}
   loadingView: {fileID: 786933411}
   loginSelection: {fileID: 2063789619}
+  guestAccountPopup: {fileID: 2011062602}
+  appleButton: {fileID: 2063789620}
+  googleButton: {fileID: 2063789623}
+  guestButton: {fileID: 327234545}
+  loginStatus: {fileID: 2063789624}
 --- !u!1 &1565057017
 GameObject:
   m_ObjectHideFlags: 0
@@ -650,19 +503,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1780720182
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2063789609}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fb42e13fb18184c68930d05284ecee02, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SystemUiLocalizedLabel
-  key: system.login.providers_pending
 --- !u!114 &1780720183
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -672,148 +512,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 2063789609}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 39444200e7924c51ae2539b98af8a4ab, type: 3}
+  m_Script: {fileID: 11500000, guid: 8e5e30a89aef49719794c8e87da65140, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::UiTextStyle
-  role: 3
-  legacyRole: 0
-  pointSize: 0
-  minimumSizeRatio: 0
-  overrideColor: 0
-  textColor: {r: 1, g: 1, b: 1, a: 1}
-  koreanSurface: 0
-  koreanEmphasis: 0
-  koreanPointSize: 0
-  koreanReferenceScale: 1
-  koreanCompact: 0
-  koreanKeepAlignment: 0
-  koreanCenterAlignment: 0
-  koreanAlignment: 514
-  koreanInlineIconSize: 0
-  inlineState:
-    group:
-      rect: {fileID: 0}
-      minimum: {x: 0, y: 0}
-      maximum: {x: 0, y: 0}
-      position: {x: 0, y: 0}
-      size: {x: 0, y: 0}
-      pivot: {x: 0, y: 0}
-    icon:
-      rect: {fileID: 0}
-      minimum: {x: 0, y: 0}
-      maximum: {x: 0, y: 0}
-      position: {x: 0, y: 0}
-      size: {x: 0, y: 0}
-      pivot: {x: 0, y: 0}
-    layout: {fileID: 0}
-    enabled: 0
-  koreanSymmetricPadding: 0
-  paddingGroup: {fileID: 0}
-  originalPaddingLeft: 0
-  koreanOnly: 0
-  koreanMinimumHeight: 0
-  koreanMinimumWidth: 0
-  koreanColumn: {x: 0, y: 0}
-  koreanPositionOffset: {x: 0, y: 0}
-  koreanSize: {x: 0, y: 0}
-  koreanRow: {x: 0, y: 0}
-  widthConstraint: {fileID: 0}
-  originalLayoutMinimumWidth: 0
-  originalLayoutMinimumHeight: -1
-  heightConstraintCaptured: 0
-  ownsWidthConstraint: 0
-  originalLayoutEnabled: 0
-  presentation:
-    surface: 0
-    emphasis: 0
-    referenceScale: 1
-    compact: 0
-    keepAlignment: 0
-    centerAlignment: 0
-    symmetricPadding: 0
-    alignment: 514
-    inlineIconSize: 0
-    minimumHeight: 0
-    minimumWidth: 0
-    column: {x: 0, y: 0}
-    row: {x: 0, y: 0}
-    size: {x: 0, y: 0}
-    positionOffset: {x: 0, y: 0}
-  localeOverrides:
-  - locale: ko
-    pointSize: 32
-    minimumWidth: 0
-    size: {x: 0, y: 0}
-    positionOffset: {x: 0, y: 0}
-    overrideColumn: 0
-    column: {x: 0, y: 0}
-    alignment: 0
-    multiline: 0
-    maximumLines: 0
-  - locale: en
-    pointSize: 32
-    minimumWidth: 0
-    size: {x: 0, y: 0}
-    positionOffset: {x: 0, y: 0}
-    overrideColumn: 0
-    column: {x: 0, y: 0}
-    alignment: 0
-    multiline: 0
-    maximumLines: 0
-  - locale: ja
-    pointSize: 32
-    minimumWidth: 0
-    size: {x: 0, y: 0}
-    positionOffset: {x: 0, y: 0}
-    overrideColumn: 0
-    column: {x: 0, y: 0}
-    alignment: 0
-    multiline: 0
-    maximumLines: 0
-  authored:
-    font: {fileID: 11400000, guid: 1b5c9a7370e424d53a1b8a999cf54a02, type: 2}
-    material: {fileID: 7512481295523713106, guid: 1b5c9a7370e424d53a1b8a999cf54a02, type: 2}
-    size: 40
-    minimum: 18
-    maximum: 40
-    characterSpacing: -2
-    wordSpacing: 0
-    lineSpacing: 0
-    autoSize: 1
-    vertexGradient: 0
-    color: {r: 1, g: 1, b: 1, a: 1}
-    style: 0
-    weight: 400
-    maximumLines: 99999
-    alignment: 514
-    wrapping: 1
-    margin: {x: 0, y: 0, z: 0, w: 0}
-    sizeDelta: {x: 820, y: 85}
-    anchorMin: {x: 0.5, y: 0.27}
-    anchorMax: {x: 0.5, y: 0.27}
-    position: {x: 0, y: -275}
-  applied:
-    font: {fileID: 11400000, guid: 6ef3c00a8e0184751bbfe553e8b1dcdc, type: 2}
-    material: {fileID: 0}
-    size: 40
-    minimum: 36
-    maximum: 40
-    characterSpacing: 0
-    wordSpacing: 0
-    lineSpacing: 4.4999967
-    autoSize: 1
-    vertexGradient: 0
-    color: {r: 1, g: 1, b: 1, a: 1}
-    style: 0
-    weight: 400
-    maximumLines: 99999
-    alignment: 514
-    wrapping: 1
-    margin: {x: 0, y: 0, z: 0, w: 0}
-    sizeDelta: {x: 820, y: 85}
-    anchorMin: {x: 0.5, y: 0.27}
-    anchorMax: {x: 0.5, y: 0.27}
-    position: {x: 0, y: -275}
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedFontIgnore
 --- !u!1 &1781251145
 GameObject:
   m_ObjectHideFlags: 0
@@ -910,6 +611,7 @@ RectTransform:
   m_Children:
   - {fileID: 786933410}
   - {fileID: 2063789608}
+  - {fileID: 2011062601}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -917,6 +619,244 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 0}
+--- !u!1001 &2011062600
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1781251149}
+    m_Modifications:
+    - target: {fileID: 491360962928103008, guid: 646714b0a2bc04b28b416b92ca3e92d7, type: 3}
+      propertyPath: m_text
+      value: "\uAC8C\uC2A4\uD2B8 \uB85C\uADF8\uC778 \uC2DC, \uAC8C\uC784\uC744 \uC7AC\uC124\uCE58
+        \uD558\uAC70\uB098 \uB370\uC774\uD130\uB97C \uC0AD\uC81C\uD558\uBA74 \uC800\uC7A5\uB41C
+        \uC815\uBCF4\uAC00 \uBAA8\uB450 \uC0AC\uB77C\uC9C0\uBA70, \uC5B4\uB5A0\uD55C
+        \uACBD\uC6B0\uC5D0\uB3C4 \uBCF5\uAD6C\uD560 \uC218 \uC5C6\uB294 \uC810 \uC720\uC758\uD574\uC8FC\uC2DC\uAE30
+        \uBC14\uB78D\uB2C8\uB2E4."
+      objectReference: {fileID: 0}
+    - target: {fileID: 491360962928103008, guid: 646714b0a2bc04b28b416b92ca3e92d7, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 645564357409268030, guid: 646714b0a2bc04b28b416b92ca3e92d7, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 645564357409268030, guid: 646714b0a2bc04b28b416b92ca3e92d7, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 645564357409268030, guid: 646714b0a2bc04b28b416b92ca3e92d7, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 278
+      objectReference: {fileID: 0}
+    - target: {fileID: 645564357409268030, guid: 646714b0a2bc04b28b416b92ca3e92d7, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -721.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 1260073555774872501, guid: 646714b0a2bc04b28b416b92ca3e92d7, type: 3}
+      propertyPath: m_Navigation.m_Mode
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1260073555774872501, guid: 646714b0a2bc04b28b416b92ca3e92d7, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1260073555774872501, guid: 646714b0a2bc04b28b416b92ca3e92d7, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Mode
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1260073555774872501, guid: 646714b0a2bc04b28b416b92ca3e92d7, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value: 
+      objectReference: {fileID: 1242500002}
+    - target: {fileID: 1260073555774872501, guid: 646714b0a2bc04b28b416b92ca3e92d7, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
+      value: ContinueAsGuest
+      objectReference: {fileID: 0}
+    - target: {fileID: 1260073555774872501, guid: 646714b0a2bc04b28b416b92ca3e92d7, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
+      value: BackendStartupGate, Assembly-CSharp
+      objectReference: {fileID: 0}
+    - target: {fileID: 1376781657224213249, guid: 646714b0a2bc04b28b416b92ca3e92d7, type: 3}
+      propertyPath: m_ReverseArrangement
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1627230151895534115, guid: 646714b0a2bc04b28b416b92ca3e92d7, type: 3}
+      propertyPath: m_RootOrder
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 2723225373070375842, guid: 646714b0a2bc04b28b416b92ca3e92d7, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4390746730087536563, guid: 646714b0a2bc04b28b416b92ca3e92d7, type: 3}
+      propertyPath: m_text
+      value: "\uD655\uC778"
+      objectReference: {fileID: 0}
+    - target: {fileID: 4390746730087536563, guid: 646714b0a2bc04b28b416b92ca3e92d7, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5485807836251407380, guid: 646714b0a2bc04b28b416b92ca3e92d7, type: 3}
+      propertyPath: m_text
+      value: "\uB2EB\uAE30"
+      objectReference: {fileID: 0}
+    - target: {fileID: 5485807836251407380, guid: 646714b0a2bc04b28b416b92ca3e92d7, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5771808679466482007, guid: 646714b0a2bc04b28b416b92ca3e92d7, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: 33800ea627b19439fa59fbd2667c8eda, type: 3}
+    - target: {fileID: 5993753596460458300, guid: 646714b0a2bc04b28b416b92ca3e92d7, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5993753596460458300, guid: 646714b0a2bc04b28b416b92ca3e92d7, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5993753596460458300, guid: 646714b0a2bc04b28b416b92ca3e92d7, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 678
+      objectReference: {fileID: 0}
+    - target: {fileID: 5993753596460458300, guid: 646714b0a2bc04b28b416b92ca3e92d7, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -721.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 6212654078477436046, guid: 646714b0a2bc04b28b416b92ca3e92d7, type: 3}
+      propertyPath: m_Name
+      value: GuestAccountPopup
+      objectReference: {fileID: 0}
+    - target: {fileID: 6212654078477436046, guid: 646714b0a2bc04b28b416b92ca3e92d7, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7025984708866017828, guid: 646714b0a2bc04b28b416b92ca3e92d7, type: 3}
+      propertyPath: pointSize
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7025984708866017828, guid: 646714b0a2bc04b28b416b92ca3e92d7, type: 3}
+      propertyPath: overrideColor
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7025984708866017828, guid: 646714b0a2bc04b28b416b92ca3e92d7, type: 3}
+      propertyPath: koreanCenterAlignment
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7025984708866017828, guid: 646714b0a2bc04b28b416b92ca3e92d7, type: 3}
+      propertyPath: presentation.centerAlignment
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7027935809364718817, guid: 646714b0a2bc04b28b416b92ca3e92d7, type: 3}
+      propertyPath: pointSize
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7032866532226564548, guid: 646714b0a2bc04b28b416b92ca3e92d7, type: 3}
+      propertyPath: pointSize
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7288563939041524428, guid: 646714b0a2bc04b28b416b92ca3e92d7, type: 3}
+      propertyPath: m_Navigation.m_Mode
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7288563939041524428, guid: 646714b0a2bc04b28b416b92ca3e92d7, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Mode
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7288563939041524428, guid: 646714b0a2bc04b28b416b92ca3e92d7, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value: 
+      objectReference: {fileID: 1242500002}
+    - target: {fileID: 7288563939041524428, guid: 646714b0a2bc04b28b416b92ca3e92d7, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
+      value: CloseGuestLoginNotice
+      objectReference: {fileID: 0}
+    - target: {fileID: 7288563939041524428, guid: 646714b0a2bc04b28b416b92ca3e92d7, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
+      value: BackendStartupGate, Assembly-CSharp
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 168299378001748019, guid: 646714b0a2bc04b28b416b92ca3e92d7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2011062604}
+    - targetCorrespondingSourceObject: {fileID: 1620580475039162818, guid: 646714b0a2bc04b28b416b92ca3e92d7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2011062606}
+    - targetCorrespondingSourceObject: {fileID: 2101541406806407049, guid: 646714b0a2bc04b28b416b92ca3e92d7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2011062608}
+  m_SourcePrefab: {fileID: 100100000, guid: 646714b0a2bc04b28b416b92ca3e92d7, type: 3}
+--- !u!224 &2011062601 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 1627230151895534115, guid: 646714b0a2bc04b28b416b92ca3e92d7, type: 3}
+  m_PrefabInstance: {fileID: 2011062600}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2011062602 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6212654078477436046, guid: 646714b0a2bc04b28b416b92ca3e92d7, type: 3}
+  m_PrefabInstance: {fileID: 2011062600}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2011062603 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 168299378001748019, guid: 646714b0a2bc04b28b416b92ca3e92d7, type: 3}
+  m_PrefabInstance: {fileID: 2011062600}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2011062604
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2011062603}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb42e13fb18184c68930d05284ecee02, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SystemUiLocalizedLabel
+  key: system.login.guest_notice
+--- !u!1 &2011062605 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1620580475039162818, guid: 646714b0a2bc04b28b416b92ca3e92d7, type: 3}
+  m_PrefabInstance: {fileID: 2011062600}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2011062606
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2011062605}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb42e13fb18184c68930d05284ecee02, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SystemUiLocalizedLabel
+  key: system.login.guest_confirm
+--- !u!1 &2011062607 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2101541406806407049, guid: 646714b0a2bc04b28b416b92ca3e92d7, type: 3}
+  m_PrefabInstance: {fileID: 2011062600}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2011062608
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2011062607}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb42e13fb18184c68930d05284ecee02, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SystemUiLocalizedLabel
+  key: system.account.close
 --- !u!1001 &2063789607
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -935,7 +875,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5268405139674727128, guid: 66a593b2e29894f05b63a61f36ba57e2, type: 3}
       propertyPath: m_text
-      value: "Apple\uB85C \uB85C\uADF8\uC778"
+      value: Sign in with Apple
       objectReference: {fileID: 0}
     - target: {fileID: 5268405139674727128, guid: 66a593b2e29894f05b63a61f36ba57e2, type: 3}
       propertyPath: m_fontSize
@@ -972,7 +912,7 @@ PrefabInstance:
     - target: {fileID: 5268405139674727128, guid: 66a593b2e29894f05b63a61f36ba57e2, type: 3}
       propertyPath: m_sharedMaterial
       value: 
-      objectReference: {fileID: 0}
+      objectReference: {fileID: -8337382236395436737, guid: 6ef3c00a8e0184751bbfe553e8b1dcdc, type: 2}
     - target: {fileID: 5268405139674727128, guid: 66a593b2e29894f05b63a61f36ba57e2, type: 3}
       propertyPath: m_TextWrappingMode
       value: 0
@@ -980,6 +920,10 @@ PrefabInstance:
     - target: {fileID: 5268405139674727128, guid: 66a593b2e29894f05b63a61f36ba57e2, type: 3}
       propertyPath: m_characterSpacing
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5268405139674727128, guid: 66a593b2e29894f05b63a61f36ba57e2, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4281344024
       objectReference: {fileID: 0}
     - target: {fileID: 5268405139837543361, guid: 66a593b2e29894f05b63a61f36ba57e2, type: 3}
       propertyPath: m_AnchorMax.y
@@ -1083,11 +1027,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5268405140209063687, guid: 66a593b2e29894f05b63a61f36ba57e2, type: 3}
       propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5268405140297781418, guid: 66a593b2e29894f05b63a61f36ba57e2, type: 3}
+      propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5268405140297781428, guid: 66a593b2e29894f05b63a61f36ba57e2, type: 3}
       propertyPath: m_text
-      value: "Apple\xB7Google \uB85C\uADF8\uC778 \uC900\uBE44 \uC911"
+      value: ""
       objectReference: {fileID: 0}
     - target: {fileID: 5268405140297781428, guid: 66a593b2e29894f05b63a61f36ba57e2, type: 3}
       propertyPath: m_fontSize
@@ -1116,7 +1064,7 @@ PrefabInstance:
     - target: {fileID: 5268405140297781428, guid: 66a593b2e29894f05b63a61f36ba57e2, type: 3}
       propertyPath: m_sharedMaterial
       value: 
-      objectReference: {fileID: 0}
+      objectReference: {fileID: 407019390522664295, guid: f1c55bfa199ab43e688e814f6d2fefd2, type: 2}
     - target: {fileID: 5268405140297781428, guid: 66a593b2e29894f05b63a61f36ba57e2, type: 3}
       propertyPath: m_characterSpacing
       value: 0
@@ -1147,7 +1095,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5268405140820622631, guid: 66a593b2e29894f05b63a61f36ba57e2, type: 3}
       propertyPath: m_text
-      value: "\uAC8C\uC2A4\uD2B8 \uB85C\uADF8\uC778"
+      value: Sign in with Guest
       objectReference: {fileID: 0}
     - target: {fileID: 5268405140820622631, guid: 66a593b2e29894f05b63a61f36ba57e2, type: 3}
       propertyPath: m_fontSize
@@ -1159,15 +1107,15 @@ PrefabInstance:
       objectReference: {fileID: 11400000, guid: 6ef3c00a8e0184751bbfe553e8b1dcdc, type: 2}
     - target: {fileID: 5268405140820622631, guid: 66a593b2e29894f05b63a61f36ba57e2, type: 3}
       propertyPath: m_fontColor.b
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5268405140820622631, guid: 66a593b2e29894f05b63a61f36ba57e2, type: 3}
       propertyPath: m_fontColor.g
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5268405140820622631, guid: 66a593b2e29894f05b63a61f36ba57e2, type: 3}
       propertyPath: m_fontColor.r
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5268405140820622631, guid: 66a593b2e29894f05b63a61f36ba57e2, type: 3}
       propertyPath: m_fontSizeMax
@@ -1184,7 +1132,7 @@ PrefabInstance:
     - target: {fileID: 5268405140820622631, guid: 66a593b2e29894f05b63a61f36ba57e2, type: 3}
       propertyPath: m_sharedMaterial
       value: 
-      objectReference: {fileID: 0}
+      objectReference: {fileID: -8337382236395436737, guid: 6ef3c00a8e0184751bbfe553e8b1dcdc, type: 2}
     - target: {fileID: 5268405140820622631, guid: 66a593b2e29894f05b63a61f36ba57e2, type: 3}
       propertyPath: m_TextWrappingMode
       value: 0
@@ -1193,9 +1141,13 @@ PrefabInstance:
       propertyPath: m_characterSpacing
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5268405140820622631, guid: 66a593b2e29894f05b63a61f36ba57e2, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4278190080
+      objectReference: {fileID: 0}
     - target: {fileID: 5268405140836443884, guid: 66a593b2e29894f05b63a61f36ba57e2, type: 3}
       propertyPath: m_text
-      value: "Google\uB85C \uB85C\uADF8\uC778"
+      value: Sign in with Google
       objectReference: {fileID: 0}
     - target: {fileID: 5268405140836443884, guid: 66a593b2e29894f05b63a61f36ba57e2, type: 3}
       propertyPath: m_fontSize
@@ -1232,7 +1184,7 @@ PrefabInstance:
     - target: {fileID: 5268405140836443884, guid: 66a593b2e29894f05b63a61f36ba57e2, type: 3}
       propertyPath: m_sharedMaterial
       value: 
-      objectReference: {fileID: 0}
+      objectReference: {fileID: -8337382236395436737, guid: 6ef3c00a8e0184751bbfe553e8b1dcdc, type: 2}
     - target: {fileID: 5268405140836443884, guid: 66a593b2e29894f05b63a61f36ba57e2, type: 3}
       propertyPath: m_TextWrappingMode
       value: 0
@@ -1240,6 +1192,10 @@ PrefabInstance:
     - target: {fileID: 5268405140836443884, guid: 66a593b2e29894f05b63a61f36ba57e2, type: 3}
       propertyPath: m_characterSpacing
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5268405140836443884, guid: 66a593b2e29894f05b63a61f36ba57e2, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4281344024
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -1251,33 +1207,21 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 5268405140836443874, guid: 66a593b2e29894f05b63a61f36ba57e2, type: 3}
       insertIndex: -1
       addedObject: {fileID: 2063789622}
-    - targetCorrespondingSourceObject: {fileID: 5268405140836443874, guid: 66a593b2e29894f05b63a61f36ba57e2, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 2063789621}
     - targetCorrespondingSourceObject: {fileID: 5268405138841612984, guid: 66a593b2e29894f05b63a61f36ba57e2, type: 3}
       insertIndex: -1
       addedObject: {fileID: 2063789620}
     - targetCorrespondingSourceObject: {fileID: 5268405139674727134, guid: 66a593b2e29894f05b63a61f36ba57e2, type: 3}
       insertIndex: -1
       addedObject: {fileID: 2141099121}
-    - targetCorrespondingSourceObject: {fileID: 5268405139674727134, guid: 66a593b2e29894f05b63a61f36ba57e2, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 2141099120}
     - targetCorrespondingSourceObject: {fileID: 5268405139774008197, guid: 66a593b2e29894f05b63a61f36ba57e2, type: 3}
       insertIndex: -1
       addedObject: {fileID: 327234545}
     - targetCorrespondingSourceObject: {fileID: 5268405140820622629, guid: 66a593b2e29894f05b63a61f36ba57e2, type: 3}
       insertIndex: -1
       addedObject: {fileID: 814621121}
-    - targetCorrespondingSourceObject: {fileID: 5268405140820622629, guid: 66a593b2e29894f05b63a61f36ba57e2, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 814621120}
     - targetCorrespondingSourceObject: {fileID: 5268405140297781418, guid: 66a593b2e29894f05b63a61f36ba57e2, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1780720183}
-    - targetCorrespondingSourceObject: {fileID: 5268405140297781418, guid: 66a593b2e29894f05b63a61f36ba57e2, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1780720182}
   m_SourcePrefab: {fileID: 100100000, guid: 66a593b2e29894f05b63a61f36ba57e2, type: 3}
 --- !u!224 &2063789608 stripped
 RectTransform:
@@ -1289,6 +1233,17 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 5268405140297781418, guid: 66a593b2e29894f05b63a61f36ba57e2, type: 3}
   m_PrefabInstance: {fileID: 2063789607}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &2063789624 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5268405140297781428, guid: 66a593b2e29894f05b63a61f36ba57e2, type: 3}
+  m_PrefabInstance: {fileID: 2063789607}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2063789609}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
 --- !u!1 &2063789610 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 5268405140820622629, guid: 66a593b2e29894f05b63a61f36ba57e2, type: 3}
@@ -1400,20 +1355,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 2063789615}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
---- !u!114 &2063789621
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2063789616}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fb42e13fb18184c68930d05284ecee02, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SystemUiLocalizedLabel
-  key: system.login.google
+      m_Calls:
+      - m_Target: {fileID: 1242500002}
+        m_TargetAssemblyTypeName: BackendStartupGate, Assembly-CSharp
+        m_MethodName: ContinueWithApple
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName:
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument:
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &2063789622
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1423,148 +1377,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 2063789616}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 39444200e7924c51ae2539b98af8a4ab, type: 3}
+  m_Script: {fileID: 11500000, guid: 8e5e30a89aef49719794c8e87da65140, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::UiTextStyle
-  role: 4
-  legacyRole: 0
-  pointSize: 0
-  minimumSizeRatio: 0
-  overrideColor: 0
-  textColor: {r: 1, g: 1, b: 1, a: 1}
-  koreanSurface: 1
-  koreanEmphasis: 0
-  koreanPointSize: 0
-  koreanReferenceScale: 1
-  koreanCompact: 0
-  koreanKeepAlignment: 0
-  koreanCenterAlignment: 0
-  koreanAlignment: 514
-  koreanInlineIconSize: 0
-  inlineState:
-    group:
-      rect: {fileID: 0}
-      minimum: {x: 0, y: 0}
-      maximum: {x: 0, y: 0}
-      position: {x: 0, y: 0}
-      size: {x: 0, y: 0}
-      pivot: {x: 0, y: 0}
-    icon:
-      rect: {fileID: 0}
-      minimum: {x: 0, y: 0}
-      maximum: {x: 0, y: 0}
-      position: {x: 0, y: 0}
-      size: {x: 0, y: 0}
-      pivot: {x: 0, y: 0}
-    layout: {fileID: 0}
-    enabled: 0
-  koreanSymmetricPadding: 0
-  paddingGroup: {fileID: 0}
-  originalPaddingLeft: 0
-  koreanOnly: 0
-  koreanMinimumHeight: 0
-  koreanMinimumWidth: 0
-  koreanColumn: {x: 0, y: 0}
-  koreanPositionOffset: {x: 0, y: 0}
-  koreanSize: {x: 0, y: 0}
-  koreanRow: {x: 0, y: 0}
-  widthConstraint: {fileID: 0}
-  originalLayoutMinimumWidth: 0
-  originalLayoutMinimumHeight: -1
-  heightConstraintCaptured: 0
-  ownsWidthConstraint: 0
-  originalLayoutEnabled: 0
-  presentation:
-    surface: 1
-    emphasis: 0
-    referenceScale: 1
-    compact: 0
-    keepAlignment: 0
-    centerAlignment: 0
-    symmetricPadding: 0
-    alignment: 514
-    inlineIconSize: 0
-    minimumHeight: 0
-    minimumWidth: 0
-    column: {x: 0, y: 0}
-    row: {x: 0, y: 0}
-    size: {x: 0, y: 0}
-    positionOffset: {x: 0, y: 0}
-  localeOverrides:
-  - locale: ko
-    pointSize: 40
-    minimumWidth: 0
-    size: {x: 0, y: 0}
-    positionOffset: {x: 0, y: 0}
-    overrideColumn: 0
-    column: {x: 0, y: 0}
-    alignment: 0
-    multiline: 0
-    maximumLines: 0
-  - locale: en
-    pointSize: 40
-    minimumWidth: 0
-    size: {x: 0, y: 0}
-    positionOffset: {x: 0, y: 0}
-    overrideColumn: 0
-    column: {x: 0, y: 0}
-    alignment: 0
-    multiline: 0
-    maximumLines: 0
-  - locale: ja
-    pointSize: 40
-    minimumWidth: 0
-    size: {x: 0, y: 0}
-    positionOffset: {x: 0, y: 0}
-    overrideColumn: 0
-    column: {x: 0, y: 0}
-    alignment: 0
-    multiline: 0
-    maximumLines: 0
-  authored:
-    font: {fileID: 11400000, guid: d2d1aeb954629457095df6b4603312c4, type: 2}
-    material: {fileID: 8239769997508639612, guid: d2d1aeb954629457095df6b4603312c4, type: 2}
-    size: 38
-    minimum: 18
-    maximum: 38
-    characterSpacing: -3
-    wordSpacing: 0
-    lineSpacing: 0
-    autoSize: 1
-    vertexGradient: 0
-    color: {r: 0, g: 0, b: 0, a: 1}
-    style: 0
-    weight: 400
-    maximumLines: 99999
-    alignment: 514
-    wrapping: 1
-    margin: {x: 0, y: 0, z: 0, w: 0}
-    sizeDelta: {x: 483, y: 50}
-    anchorMin: {x: 0.5, y: 0.5}
-    anchorMax: {x: 0.5, y: 0.5}
-    position: {x: 34, y: 3.1}
-  applied:
-    font: {fileID: 11400000, guid: 6ef3c00a8e0184751bbfe553e8b1dcdc, type: 2}
-    material: {fileID: 0}
-    size: 40
-    minimum: 40
-    maximum: 40
-    characterSpacing: 0
-    wordSpacing: 0
-    lineSpacing: 0
-    autoSize: 1
-    vertexGradient: 0
-    color: {r: 0.09411765, g: 0.1254902, b: 0.1882353, a: 1}
-    style: 0
-    weight: 400
-    maximumLines: 99999
-    alignment: 514
-    wrapping: 0
-    margin: {x: 0, y: 0, z: 0, w: 0}
-    sizeDelta: {x: 483, y: 50}
-    anchorMin: {x: 0.5, y: 0.5}
-    anchorMax: {x: 0.5, y: 0.5}
-    position: {x: 34, y: 3.1}
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedFontIgnore
 --- !u!114 &2063789623
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1608,20 +1423,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 2063789618}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
---- !u!114 &2141099120
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2063789613}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fb42e13fb18184c68930d05284ecee02, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SystemUiLocalizedLabel
-  key: system.login.apple
+      m_Calls:
+      - m_Target: {fileID: 1242500002}
+        m_TargetAssemblyTypeName: BackendStartupGate, Assembly-CSharp
+        m_MethodName: ContinueWithGoogle
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName:
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument:
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &2141099121
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1631,148 +1445,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 2063789613}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 39444200e7924c51ae2539b98af8a4ab, type: 3}
+  m_Script: {fileID: 11500000, guid: 8e5e30a89aef49719794c8e87da65140, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::UiTextStyle
-  role: 4
-  legacyRole: 0
-  pointSize: 0
-  minimumSizeRatio: 0
-  overrideColor: 0
-  textColor: {r: 1, g: 1, b: 1, a: 1}
-  koreanSurface: 1
-  koreanEmphasis: 0
-  koreanPointSize: 0
-  koreanReferenceScale: 1
-  koreanCompact: 0
-  koreanKeepAlignment: 0
-  koreanCenterAlignment: 0
-  koreanAlignment: 514
-  koreanInlineIconSize: 0
-  inlineState:
-    group:
-      rect: {fileID: 0}
-      minimum: {x: 0, y: 0}
-      maximum: {x: 0, y: 0}
-      position: {x: 0, y: 0}
-      size: {x: 0, y: 0}
-      pivot: {x: 0, y: 0}
-    icon:
-      rect: {fileID: 0}
-      minimum: {x: 0, y: 0}
-      maximum: {x: 0, y: 0}
-      position: {x: 0, y: 0}
-      size: {x: 0, y: 0}
-      pivot: {x: 0, y: 0}
-    layout: {fileID: 0}
-    enabled: 0
-  koreanSymmetricPadding: 0
-  paddingGroup: {fileID: 0}
-  originalPaddingLeft: 0
-  koreanOnly: 0
-  koreanMinimumHeight: 0
-  koreanMinimumWidth: 0
-  koreanColumn: {x: 0, y: 0}
-  koreanPositionOffset: {x: 0, y: 0}
-  koreanSize: {x: 0, y: 0}
-  koreanRow: {x: 0, y: 0}
-  widthConstraint: {fileID: 0}
-  originalLayoutMinimumWidth: 0
-  originalLayoutMinimumHeight: -1
-  heightConstraintCaptured: 0
-  ownsWidthConstraint: 0
-  originalLayoutEnabled: 0
-  presentation:
-    surface: 1
-    emphasis: 0
-    referenceScale: 1
-    compact: 0
-    keepAlignment: 0
-    centerAlignment: 0
-    symmetricPadding: 0
-    alignment: 514
-    inlineIconSize: 0
-    minimumHeight: 0
-    minimumWidth: 0
-    column: {x: 0, y: 0}
-    row: {x: 0, y: 0}
-    size: {x: 0, y: 0}
-    positionOffset: {x: 0, y: 0}
-  localeOverrides:
-  - locale: ko
-    pointSize: 40
-    minimumWidth: 0
-    size: {x: 0, y: 0}
-    positionOffset: {x: 0, y: 0}
-    overrideColumn: 0
-    column: {x: 0, y: 0}
-    alignment: 0
-    multiline: 0
-    maximumLines: 0
-  - locale: en
-    pointSize: 40
-    minimumWidth: 0
-    size: {x: 0, y: 0}
-    positionOffset: {x: 0, y: 0}
-    overrideColumn: 0
-    column: {x: 0, y: 0}
-    alignment: 0
-    multiline: 0
-    maximumLines: 0
-  - locale: ja
-    pointSize: 40
-    minimumWidth: 0
-    size: {x: 0, y: 0}
-    positionOffset: {x: 0, y: 0}
-    overrideColumn: 0
-    column: {x: 0, y: 0}
-    alignment: 0
-    multiline: 0
-    maximumLines: 0
-  authored:
-    font: {fileID: 11400000, guid: d2d1aeb954629457095df6b4603312c4, type: 2}
-    material: {fileID: 8239769997508639612, guid: d2d1aeb954629457095df6b4603312c4, type: 2}
-    size: 38
-    minimum: 18
-    maximum: 38
-    characterSpacing: -3
-    wordSpacing: 0
-    lineSpacing: 0
-    autoSize: 1
-    vertexGradient: 0
-    color: {r: 0, g: 0, b: 0, a: 1}
-    style: 0
-    weight: 400
-    maximumLines: 99999
-    alignment: 514
-    wrapping: 1
-    margin: {x: 0, y: 0, z: 0, w: 0}
-    sizeDelta: {x: 483, y: 50}
-    anchorMin: {x: 0.5, y: 0.5}
-    anchorMax: {x: 0.5, y: 0.5}
-    position: {x: 34, y: 3.1}
-  applied:
-    font: {fileID: 11400000, guid: 6ef3c00a8e0184751bbfe553e8b1dcdc, type: 2}
-    material: {fileID: 0}
-    size: 40
-    minimum: 40
-    maximum: 40
-    characterSpacing: 0
-    wordSpacing: 0
-    lineSpacing: 0
-    autoSize: 1
-    vertexGradient: 0
-    color: {r: 0.09411765, g: 0.1254902, b: 0.1882353, a: 1}
-    style: 0
-    weight: 400
-    maximumLines: 99999
-    alignment: 514
-    wrapping: 0
-    margin: {x: 0, y: 0, z: 0, w: 0}
-    sizeDelta: {x: 483, y: 50}
-    anchorMin: {x: 0.5, y: 0.5}
-    anchorMax: {x: 0.5, y: 0.5}
-    position: {x: 34, y: 3.1}
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedFontIgnore
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

@@ -613,6 +613,31 @@ class BattleSettlementTests(unittest.TestCase):
         restored = self.ns["economy_snapshot"](self.player)["resources"]
         self.assertEqual((restored["energy"], restored["nextEnergyRecoveryAt"], restored["energyPurchasesToday"]), (50, 0, 1))
 
+    def test_rewarded_energy_snapshot_replays_and_legacy_save_preserves_ad_count(self):
+        self.game.ensure(self.player)
+        state = self.row("state")
+        snapshot = self.ns["economy_snapshot"](self.player, state)
+        self.assertEqual(snapshot["resources"]["energyAdVersion"], 1)
+        snapshot["resources"].update(energy=45, energyAdDayKey="2026-10-29", energyAdsClaimedToday=1)
+        payload = {"requestId": uuid.uuid4().hex, "expectedSnapshotVersion": 0,
+                   "trigger": "RewardedAd", "snapshot": snapshot}
+        save = self.ns["save_all_snapshot"]
+        saved = save(self.player, state, payload)
+        replay = save(self.player, self.row("state"), payload)
+        self.assertTrue(replay["replayed"])
+        self.assertEqual(replay["snapshotVersion"], saved["snapshotVersion"])
+        legacy = copy.deepcopy(replay["snapshot"])
+        for field in ("energyAdVersion", "energyAdDayKey", "energyAdsClaimedToday"):
+            legacy["resources"].pop(field)
+        final = save(self.player, self.row("state"), {
+            "requestId": uuid.uuid4().hex, "expectedSnapshotVersion": saved["snapshotVersion"],
+            "trigger": "ItemPurchased", "snapshot": legacy})
+        resources = final["snapshot"]["resources"]
+        self.assertEqual((resources["energy"], resources["energyAdDayKey"],
+                          resources["energyAdsClaimedToday"], resources["energyPurchasesToday"]),
+                         (45, "2026-10-29", 1, 0))
+        self.assertEqual(final["snapshot"]["wallet"]["gem"], snapshot["wallet"]["gem"])
+
     def test_energy_above_recovery_cap_survives_battle_start_and_refund(self):
         row = self.row("resource-state")
         row.update(energy=50, energyPurchaseDayKey="2026-10-29", energyPurchasesToday=1)

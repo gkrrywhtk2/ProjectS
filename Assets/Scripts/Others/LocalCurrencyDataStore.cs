@@ -92,6 +92,8 @@ public class LocalCurrencyDataStore : ICurrencyDataStore
         data.nowEnerge = Mathf.Max(0, data.nowEnerge);
         data.energyPurchaseDayKey ??= string.Empty;
         data.energyPurchasesToday = Mathf.Max(0, data.energyPurchasesToday);
+        data.energyAdDayKey ??= string.Empty;
+        data.energyAdsClaimedToday = Mathf.Max(0, data.energyAdsClaimedToday);
         data.energeRecoveryTimeRemained = Mathf.Max(0f, data.energeRecoveryTimeRemained);
         data.lastUpdatedUnixTime = Math.Max(0, data.lastUpdatedUnixTime);
         return data;

@@ -2,37 +2,43 @@ using System;
 using System.Runtime.InteropServices;
 using UnityEngine;
 
-/// <summary>Positions the native Apple control over a slot in the existing Unity UI.</summary>
-internal sealed class AppleLoginButton : IDisposable
+/// <summary>Positions the native provider control over a slot in the existing Unity UI.</summary>
+internal sealed class IosLoginButton : IDisposable
 {
 #if UNITY_IOS && !UNITY_EDITOR
     delegate void NativeTap(int owner);
     [DllImport("__Internal")] static extern void ProjectSApplePlaceButton(int owner, float x, float y,
         float width, float height, NativeTap callback);
     [DllImport("__Internal")] static extern void ProjectSAppleHideButton(int owner);
+    [DllImport("__Internal")] static extern void ProjectSGooglePlaceButton(int owner, float x, float y,
+        float width, float height, NativeTap callback);
+    [DllImport("__Internal")] static extern void ProjectSGoogleHideButton(int owner);
     static readonly NativeTap TapCallback = OnTap;
-    static AppleLoginButton visible;
+    static IosLoginButton visibleApple, visibleGoogle;
     static int nextId;
     readonly int id = ++nextId;
     readonly RectTransform slot;
     readonly Camera camera;
     readonly Rect region;
     readonly Action action;
+    readonly bool google;
     readonly Vector3[] corners = new Vector3[4];
 
     [AOT.MonoPInvokeCallback(typeof(NativeTap))]
     static void OnTap(int owner)
     {
-        if (visible?.id == owner) visible.action();
+        if (visibleApple?.id == owner) visibleApple.action();
+        if (visibleGoogle?.id == owner) visibleGoogle.action();
     }
 #endif
 
-    internal AppleLoginButton(RectTransform slot, Rect region, Action action)
+    internal IosLoginButton(RectTransform slot, Rect region, Action action, bool google = false)
     {
 #if UNITY_IOS && !UNITY_EDITOR
         this.slot = slot;
         this.region = region;
         this.action = action;
+        this.google = google;
         var canvas = slot.GetComponentInParent<Canvas>().rootCanvas;
         camera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
         Canvas.willRenderCanvases += Place;
@@ -45,8 +51,7 @@ internal sealed class AppleLoginButton : IDisposable
     {
         if (slot == null || !slot.gameObject.activeInHierarchy)
         {
-            ProjectSAppleHideButton(id);
-            if (visible == this) visible = null;
+            Hide();
             return;
         }
         slot.GetWorldCorners(corners);
@@ -58,8 +63,32 @@ internal sealed class AppleLoginButton : IDisposable
         float width = size.x * region.width / Screen.width;
         float height = size.y * region.height / Screen.height;
         if (width <= 0 || height <= 0) return;
-        visible = this;
-        ProjectSApplePlaceButton(id, x, y, width, height, TapCallback);
+        if (google)
+        {
+            visibleGoogle = this;
+            ProjectSGooglePlaceButton(id, x, y, width, height, TapCallback);
+        }
+        else
+        {
+            visibleApple = this;
+            ProjectSApplePlaceButton(id, x, y, width, height, TapCallback);
+        }
+    }
+
+    void Hide()
+    {
+        if (google)
+        {
+            if (visibleGoogle != this) return;
+            ProjectSGoogleHideButton(id);
+            visibleGoogle = null;
+        }
+        else
+        {
+            if (visibleApple != this) return;
+            ProjectSAppleHideButton(id);
+            visibleApple = null;
+        }
     }
 #endif
 
@@ -67,8 +96,7 @@ internal sealed class AppleLoginButton : IDisposable
     {
 #if UNITY_IOS && !UNITY_EDITOR
         Canvas.willRenderCanvases -= Place;
-        ProjectSAppleHideButton(id);
-        if (visible == this) visible = null;
+        Hide();
 #endif
     }
 }

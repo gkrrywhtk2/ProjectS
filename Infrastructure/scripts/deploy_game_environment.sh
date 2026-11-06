@@ -12,13 +12,22 @@ task_template_bucket="${PROJECT_S_CLOUDFORMATION_BUCKET:-}"
 task_control_stack="project-s-${task_environment}-admin-control-plane"
 task_game_stack="project-s-${task_environment}-guest-crud"
 task_apple_secret="${PROJECT_S_DEV_APPLE_SECRET_ARN:-}"
+task_google_audience="${PROJECT_S_DEV_GOOGLE_WEB_CLIENT_ID:-}"
 task_apple_parameters=()
+task_google_parameters=()
 if [[ -n "$task_apple_secret" ]]; then
     if [[ "$task_environment" != "dev" ]]; then
         printf 'ERROR: Apple auth is enabled only in dev.\n' >&2
         exit 1
     fi
     task_apple_parameters=(AppleAuthSecretArn="$task_apple_secret")
+fi
+if [[ -n "$task_google_audience" ]]; then
+    if [[ "$task_environment" != "dev" ]]; then
+        printf 'ERROR: Google auth is enabled only in dev.\n' >&2
+        exit 1
+    fi
+    task_google_parameters=(GoogleAuthAudience="$task_google_audience")
 fi
 task_player_table="project-s-${task_environment}-player-state"
 
@@ -199,6 +208,7 @@ fi
         UserDirectoryTableName="$task_directory_table" \
         UserDirectoryTableArn="$task_directory_arn" \
         ${task_apple_parameters[@]+"${task_apple_parameters[@]}"} \
+        ${task_google_parameters[@]+"${task_google_parameters[@]}"} \
     --capabilities CAPABILITY_NAMED_IAM \
     --region "$task_region" \
     --no-fail-on-empty-changeset

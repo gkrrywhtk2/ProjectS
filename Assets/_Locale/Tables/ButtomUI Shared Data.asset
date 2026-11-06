@@ -339,6 +339,66 @@ MonoBehaviour:
     m_Key: system.apple.sign_in_required
     m_Metadata:
       m_Items: []
+  - m_Id: 30022171085496332
+    m_Key: system.login.guest_notice
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496333
+    m_Key: system.login.guest_confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496334
+    m_Key: system.account.linked_apple
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496335
+    m_Key: system.account.linked_google
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496336
+    m_Key: system.account.withdraw
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496337
+    m_Key: system.account.uid_copied
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496338
+    m_Key: system.withdrawal.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496339
+    m_Key: system.withdrawal.input
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496340
+    m_Key: system.withdrawal.confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496341
+    m_Key: system.withdrawal.return
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496342
+    m_Key: system.withdrawal.retry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496343
+    m_Key: system.withdrawal.failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496344
+    m_Key: system.withdrawal.receipt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496345
+    m_Key: system.withdrawal.loading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496346
+    m_Key: system.withdrawal.unavailable
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

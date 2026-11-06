@@ -7,6 +7,7 @@ from botocore.exceptions import ClientError
 from project_s_boss.domain import BossError
 
 PLAYER = ContextVar("reset_guard_player", default=None)
+WITHDRAWAL_GUARD = ContextVar("withdrawal_write_guard", default=None)
 AUTH_GUARD = ContextVar("apple_session_write_guard", default=None)
 SERIALIZER = TypeSerializer()
 
@@ -48,6 +49,8 @@ class GuardedDynamo:
                 if values:
                     check["ExpressionAttributeValues"] = encoded(values)
                 guards.append({"ConditionCheck": check})
+            if WITHDRAWAL_GUARD.get():
+                guards.append(WITHDRAWAL_GUARD.get())
             kwargs = {**kwargs, "TransactItems": [*kwargs["TransactItems"], *guards]}
         return self.raw.transact_write_items(**kwargs)
 
@@ -108,7 +111,7 @@ class AccountReset:
     def receipt(self, identity_id):
         return self.players.get_item(Key=retired_identity_key(identity_id), ConsistentRead=True).get("Item")
 
-    def reset(self, identity_id, payload):
+    def reset(self, identity_id, payload, withdrawal_guard=None):
         if not isinstance(payload, dict) or set(payload) != {"requestId", "playerId"}:
             raise BossError("ACCOUNT_RESET_INVALID", 422)
         try:
@@ -127,12 +130,13 @@ class AccountReset:
             # can enter the old account; already-running writes fail their guard.
             try:
                 self.db.transact_write_items(TransactItems=[
+                    *([withdrawal_guard] if withdrawal_guard else []),
                     {"Put": {"TableName": self.players.name, "Item": encoded(receipt),
                              "ConditionExpression": "attribute_not_exists(pk)"}},
                     {"Put": {"TableName": self.players.name, "Item": encoded({**retired_player_key(player_id), "requestId": request_id}),
                              "ConditionExpression": "attribute_not_exists(pk)"}},
                     {"Delete": {"TableName": self.players.name, "Key": encoded(mapping_key),
-                                "ConditionExpression": "playerId = :player AND attribute_not_exists(appleLinked) AND attribute_not_exists(appleSubject)",
+                                "ConditionExpression": "playerId = :player AND attribute_not_exists(appleLinked) AND attribute_not_exists(appleSubject) AND attribute_not_exists(googleLinked) AND attribute_not_exists(googleSubject)",
                                 "ExpressionAttributeValues": encoded({":player": player_id})}}
                 ])
             except ClientError as error:
@@ -141,11 +145,19 @@ class AccountReset:
                 receipt = self.receipt(identity_id)
                 if receipt is None:
                     raise BossError("ACCOUNT_RESET_CONFLICT", 409) from error
-        if receipt["requestId"] != request_id or receipt["playerId"] != player_id:
+        if receipt.get("requestId") != request_id or receipt.get("playerId") != player_id:
             raise BossError("ACCOUNT_RESET_REQUEST_MISMATCH", 409)
         if receipt["completed"]:
             return self.response(receipt)
 
+        if not self.purge_player_rows(player_id):
+            return self.response(receipt)
+        self.remove_directory(player_id)
+        self.players.update_item(Key=retired_identity_key(identity_id), UpdateExpression="SET completed = :yes",
+                                 ExpressionAttributeValues={":yes": True})
+        return self.response({**receipt, "completed": True})
+
+    def purge_player_rows(self, player_id):
         # Bounded pages allow retry after Lambda/network/app termination. Secondary
         # ranking and mail indexes are removed in the same transaction as their source.
         rows = self.page(self.players, "player#" + player_id)
@@ -153,20 +165,19 @@ class AccountReset:
             deletes = []
             for row in rows:
                 deletes.append((self.players.name, {"pk": row["pk"], "sk": row["sk"]}))
+                if row["sk"].startswith(("auth-index#apple-session#", "auth-index#google-session#")):
+                    deletes.append((self.players.name, {"pk": row["sk"].split("#", 1)[1], "sk": "auth"}))
                 if row["sk"].startswith("boss-rank#") and row.get("rankKey"):
                     deletes.append((self.players.name, {"pk": "boss#" + row["sk"][10:], "sk": row["rankKey"]}))
                 if row["sk"].startswith("mail#"):
                     deletes.append((self.players.name, {"pk": "mail#admin", "sk": row["sk"]}))
             self.delete_rows(deletes)
-            return self.response(receipt)
+            return False
         rows = self.page(self.bosses, "PLAYER#" + player_id)
         if rows:
             self.delete_rows([(self.bosses.name, {"pk": row["pk"], "sk": row["sk"]}) for row in rows])
-            return self.response(receipt)
-        self.remove_directory(player_id)
-        self.players.update_item(Key=retired_identity_key(identity_id), UpdateExpression="SET completed = :yes",
-                                 ExpressionAttributeValues={":yes": True})
-        return self.response({**receipt, "completed": True})
+            return False
+        return True
 
     def page(self, table, pk):
         return table.query(KeyConditionExpression="pk = :pk", ExpressionAttributeValues={":pk": pk},

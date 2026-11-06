@@ -6,6 +6,12 @@ import { Time } from "./Time";
 import { formatLanguage } from "../types/language";
 import { formatLinkedProviders } from "../types/loginProvider";
 
+export function accountStatusLabel(status: string) {
+  if (status === "PENDING_DELETION") return "탈퇴 유예 중";
+  if (status === "DELETING") return "삭제 처리 중";
+  return status;
+}
+
 export function PlayerTable({ players, environment }: { players: PlayerListItem[]; environment: AdminEnvironment }) {
   if (!players.length) return <div className="empty-state">표시할 유저가 없습니다.</div>;
   return (
@@ -21,12 +27,13 @@ export function PlayerTable({ players, environment }: { players: PlayerListItem[
               </td>
               <td>{formatLanguage(player.languageCode)}</td>
               <td><DataEnvironmentBadge environment={environment} /></td>
-              <td><span className="dot dot-ok" />{player.accountStatus}</td>
+              <td>{player.accountStatus === "ACTIVE" && <span className="dot dot-ok" />}{accountStatusLabel(player.accountStatus)}
+                {player.deletionDueAt && <span className="subline"><Time value={player.deletionDueAt} timeZone="Asia/Seoul" /> KST</span>}</td>
               <td>{formatLinkedProviders(player.linkedProviders)}</td>
               <td>{player.lastLoginPlatform ?? "—"}</td>
               <td>{player.lastClientVersion ?? "—"} <span className="muted">({player.lastClientBuild ?? 0})</span></td>
               <td><Time value={player.lastLoginAt} /></td>
-              <td><Link className="text-link" to={`/${environment}/mails?playerId=${encodeURIComponent(player.playerId)}`}>발송</Link></td>
+              <td>{player.accountStatus === "ACTIVE" && <Link className="text-link" to={`/${environment}/mails?playerId=${encodeURIComponent(player.playerId)}`}>발송</Link>}</td>
             </tr>
           ))}
         </tbody>

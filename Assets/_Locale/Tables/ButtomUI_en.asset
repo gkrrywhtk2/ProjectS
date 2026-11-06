@@ -342,6 +342,66 @@ MonoBehaviour:
     m_Localized: "Sign in with Apple to open this account."
     m_Metadata:
       m_Items: []
+  - m_Id: 30022171085496332
+    m_Localized: "If you sign in as a guest, reinstalling the game or deleting its data will erase all saved information. Please note that it cannot be recovered under any circumstances."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496333
+    m_Localized: "Confirm"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496334
+    m_Localized: "Linked with Apple"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496335
+    m_Localized: "Linked with Google"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496336
+    m_Localized: "Delete account"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496337
+    m_Localized: "UID copied"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496338
+    m_Localized: "After 7 days, your account, game progress, items, and currency will be permanently deleted.\n\nSign in with the same account within 7 days to cancel. Some transaction records are kept as required by law."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496339
+    m_Localized: "Enter the 4 digits"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496340
+    m_Localized: "Delete"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496341
+    m_Localized: "To title"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496342
+    m_Localized: "Retry"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496343
+    m_Localized: "Try again"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496344
+    m_Localized: "Your deletion request was received.\n\nYour account will be deleted after {0}. Sign in with the same account before then to cancel."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496345
+    m_Localized: "Loading"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496346
+    m_Localized: "Account deletion is unavailable on this server."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

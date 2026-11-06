@@ -4,6 +4,7 @@ import json
 import time
 import uuid
 
+from account_guard import withdrawal_guard
 from service_control import LEDGER_TTL_SECONDS, _aws_error_code, _ddb_map, _request_hash
 from validation import ApiError, _integer, _plain_text, _uuid_field, json_compatible, validate_player_id, optional_reason
 
@@ -356,7 +357,7 @@ class PlayerMutationService:
             existing = self.directory.get_item(Key={"playerId": player_id}, ConsistentRead=True).get("Item")
             if existing is not None:
                 actions.append(self._directory_put(existing, updated["state"]["profile"], now))
-        actions += [self._put(self.audit, event, None), self._put(self.audit, saved_ledger, None)]
+        actions += [withdrawal_guard(self.players, player_id), self._put(self.audit, event, None), self._put(self.audit, saved_ledger, None)]
         for row in (*changed.values(), event, saved_ledger):
             _size(row, MAX_ITEM_BYTES, "transaction item")
         if len(actions) > 100:
@@ -369,6 +370,7 @@ class PlayerMutationService:
             replay = self.audit.get_item(Key=ledger_key, ConsistentRead=True).get("Item")
             if replay:
                 return self._replay(replay, mutation_hash)
+            withdrawal_guard(self.players, player_id)
             self._active(player_id, self._rows(player_id), now)
             raise ApiError(409, "PLAYER_DATA_VERSION_CONFLICT", "Player data changed; reload before saving.")
         return response

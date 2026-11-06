@@ -74,8 +74,8 @@ export const adminApi = {
     method: "PUT",
     body: JSON.stringify(body),
   }),
-  users: (config: RuntimeConfig, environment: AdminEnvironment, cursor?: string | null) =>
-    checkedEnvironment(apiRequest(config, `${environmentPath(config, environment, "/users")}${queryString({ limit: 25, cursor })}`, UserListTransportSchema), environment, config),
+  users: (config: RuntimeConfig, environment: AdminEnvironment, cursor?: string | null, status?: "withdrawal") =>
+    checkedEnvironment(apiRequest(config, `${environmentPath(config, environment, "/users")}${queryString({ limit: 25, cursor, status })}`, UserListTransportSchema), environment, config),
   bossRanking: (config: RuntimeConfig, environment: AdminEnvironment, seasonId: string, cursor?: string | null) =>
     checkedEnvironment(apiRequest(config,
       `${environmentPath(config, environment, "/boss-ranking")}${queryString({ seasonId, limit: 50, cursor })}`,

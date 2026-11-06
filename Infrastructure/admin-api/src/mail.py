@@ -1,3 +1,4 @@
+from account_guard import withdrawal_guard
 import time
 import uuid
 import re
@@ -149,6 +150,7 @@ class MailAdminService:
         del admin_index["expiresAt"]
         transaction = []
         if player_id is not None:
+            transaction.append(withdrawal_guard(self.player_table, player_id))
             transaction.append({"ConditionCheck": {
                 "TableName": self.player_table.name,
                 "Key": _ddb_map({"pk": f"player#{player_id}", "sk": "state"}),
@@ -262,6 +264,7 @@ class MailAdminService:
                   "createdAt": now, "expiresAt": now + LEDGER_LIFETIME}
         transaction = []
         if receipt_key is not None:
+            transaction.append(withdrawal_guard(self.player_table, player_id))
             transaction.append({"ConditionCheck": {
                 "TableName": self.player_table.name, "Key": _ddb_map(receipt_key),
                 "ConditionExpression": "attribute_not_exists(pk)"}})

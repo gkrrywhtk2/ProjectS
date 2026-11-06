@@ -12,6 +12,8 @@ public class CurrencyData
     public int nowEnerge;
     public string energyPurchaseDayKey = string.Empty;
     public int energyPurchasesToday;
+    public string energyAdDayKey = string.Empty;
+    public int energyAdsClaimedToday;
     public float energeRecoveryTimeRemained;
     public long lastUpdatedUnixTime;
 }

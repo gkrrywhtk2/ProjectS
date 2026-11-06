@@ -77,6 +77,7 @@ public static class ProjectSEnergyPurchaseInstaller
         UnityEventTools.AddPersistentListener(view.adButton.onClick, view.WatchAd);
 
         view.currency = scene.GetRootGameObjects().SelectMany(x => x.GetComponentsInChildren<CurrencyManager>(true)).Single();
+        view.gameState = scene.GetRootGameObjects().SelectMany(x => x.GetComponentsInChildren<GameStateManager>(true)).Single();
         Transform reward = canvas.Find("Reward_Open");
         if (reward == null) throw new InvalidOperationException("Reward_Open is missing.");
         view.rewardOpenView = reward.GetComponent<MailRewardOpenView>() ?? Undo.AddComponent<MailRewardOpenView>(reward.gameObject);
@@ -128,6 +129,12 @@ public static class ProjectSEnergyPurchaseInstaller
         remaining = Text("Text_Remaining", offer, "남은 시도 횟수: 5", 32, UiTextRole.Label);
         remaining.color = new Color(.12f, .20f, .30f);
         Place(remaining.rectTransform, new Vector2(0, -282), new Vector2(420, 60));
+        if (!paid)
+        {
+            var style = remaining.GetComponent<UiTextStyle>();
+            style.Configure(UiTextSurface.Light);
+            style.Apply();
+        }
 
         Image background = Image(paid ? "Button_Purchase" : "Button_WatchAd", offer,
             Sprite(Theme + (paid ? "Button/Button01_s_Yellow.png" : "Button/Button01_l_Pink.png")), Color.white);
@@ -212,7 +219,8 @@ public static class ProjectSEnergyPurchaseInstaller
         foreach (Image image in view.GetComponentsInChildren<Image>(true))
             if (image.sprite != null && !AssetDatabase.GetAssetPath(image.sprite).StartsWith("Assets/AssetDownloads/", StringComparison.Ordinal))
                 throw new InvalidOperationException("UI sprite is outside AssetDownloads: " + image.name);
-        if (view.currency == null || view.rewardOpenView == null || view.rewardFramePrefab == null || view.energyReward == null)
+        if (view.currency == null || view.gameState == null || view.rewardOpenView == null
+            || view.rewardFramePrefab == null || view.energyReward == null)
             throw new InvalidOperationException("Energy purchase references are incomplete.");
     }
 

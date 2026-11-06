@@ -27,7 +27,11 @@ class PlayerReader:
         self.player_table = player_table
         self.directory_table = directory_table
 
-    def list_users(self, limit, cursor=None):
+    def list_users(self, limit, cursor=None, status=None):
+        if status is not None and status != "withdrawal":
+            raise ApiError(400, "INVALID_ACCOUNT_STATUS")
+        if status == "withdrawal":
+            return self._withdrawal_users(limit, cursor)
         arguments = {
             "IndexName": "RecentPlayers",
             "KeyConditionExpression": "recentPartition = :partition",
@@ -47,11 +51,58 @@ class PlayerReader:
         linked_providers = self._linked_providers([item["playerId"] for item in items])
         for item in items:
             item["linkedProviders"] = linked_providers[item["playerId"]]
+        statuses = self._withdrawal_statuses([item["playerId"] for item in items])
+        for item in items:
+            item.update(statuses.get(item["playerId"], {"accountStatus": "ACTIVE"}))
         return {
             "items": items,
             "nextCursor": encode_cursor(page.get("LastEvaluatedKey")),
             "indexedPlayerCount": self.indexed_player_count(),
         }
+
+    def _withdrawal_users(self, limit, cursor):
+        fields = {"pk", "sk"}
+        start = decode_cursor(cursor, required_fields=fields, allowed_fields=fields)
+        if start and start["pk"] != "account-withdrawal-queue":
+            raise ApiError(400, "INVALID_CURSOR")
+        page = self.player_table.query(
+            KeyConditionExpression="pk = :p",
+            ExpressionAttributeValues={":p": "account-withdrawal-queue"},
+            Limit=limit, ConsistentRead=True, **({"ExclusiveStartKey": start} if start else {}))
+        ids = [row["playerId"] for row in page.get("Items", [])]
+        statuses = self._withdrawal_statuses(ids)
+        providers = self._linked_providers(ids)
+        items = []
+        for player in ids:
+            status = statuses.get(player, {})
+            if status.get("accountStatus") not in ("PENDING_DELETION", "DELETING"):
+                continue
+            row = self.directory_table.get_item(Key={"playerId": player}, ConsistentRead=True).get("Item")
+            if row:
+                items.append({**self._directory_projection(row), **status, "linkedProviders": providers[player]})
+        return {"items": items, "nextCursor": encode_cursor(page.get("LastEvaluatedKey")),
+                "indexedPlayerCount": self.indexed_player_count()}
+
+    def _withdrawal_statuses(self, player_ids):
+        keys = [{"pk": f"account-withdrawal#{p}", "sk": "state"} for p in dict.fromkeys(player_ids)]
+        if not keys:
+            return {}
+        name = self.player_table.name
+        pending = {name: {"Keys": keys, "ConsistentRead": True,
+                         "ProjectionExpression": "pk, withdrawalStatus, withdrawalRequestedAt, deletionDueAt, withdrawalCancelledAt"}}
+        statuses = {}
+        for _ in range(3):
+            response = self.player_table.meta.client.batch_get_item(RequestItems=pending)
+            for row in response.get("Responses", {}).get(name, []):
+                statuses[row["pk"].split("#", 1)[1]] = {
+                    "accountStatus": row["withdrawalStatus"],
+                    **{field: int(row[field]) for field in ("withdrawalRequestedAt", "deletionDueAt", "withdrawalCancelledAt")
+                       if field in row},
+                }
+            pending = response.get("UnprocessedKeys", {})
+            if not pending:
+                return statuses
+        raise ApiError(503, "WITHDRAWAL_STATUS_UNAVAILABLE")
 
     def _linked_providers(self, player_ids):
         if not player_ids:
@@ -148,7 +199,7 @@ class PlayerReader:
                 "playerId": state.get("playerId", player_id),
                 "displayName": profile.get("displayName", ""),
                 "languageCode": profile.get("languageCode"),
-                "accountStatus": "ACTIVE",
+                **self._withdrawal_statuses([player_id]).get(player_id, {"accountStatus": "ACTIVE"}),
                 "linkedProviders": self._linked_providers([player_id])[player_id],
                 "storageMode": state.get("storageMode"),
                 "newPlayerBaselineVersion": int(state.get("newPlayerBaselineVersion", 0)),

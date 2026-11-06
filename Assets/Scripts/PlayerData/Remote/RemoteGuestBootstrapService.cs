@@ -92,6 +92,22 @@ public sealed class RemoteGuestBootstrapService : IDisposable
             : remoteEconomyDataStore as IDisposable;
     }
 
+    internal async Task OpenGuestSessionAsync(ProjectSBackendSettings settings, CancellationToken token)
+    {
+        if (remotePlayerDataStore is not RemotePlayerDataStore store || settings.Environment != "dev") return;
+        try
+        {
+            var reply = await store.SendWithdrawalAsync(new AccountWithdrawalRequest { action = "guest-sign-in" }, token);
+            if (!string.IsNullOrEmpty(reply?.guestSession))
+                GuestLoginSession.SaveGuestToken(settings.IdentityPoolId, reply.guestSession);
+        }
+        catch (RemotePlayerApiException error) when (error.ErrorCode == "route_not_found"
+            || (error.StatusCode == 403 && error.ResponseBody?.Contains("Missing Authentication Token") == true))
+        {
+            // A client can briefly reach the previous API deployment.
+        }
+    }
+
     public async Task<RemoteGuestBootstrapResult> HandshakeAsync(
         CancellationToken cancellationToken = default)
     {

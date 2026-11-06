@@ -1,6 +1,7 @@
 import time
 import uuid
 
+from account_guard import withdrawal_guard
 from authz import require_boss_season_write
 from project_s_boss.domain import BossError
 from service_control import LEDGER_TTL_SECONDS, _aws_error_code, _ddb_map, _request_hash
@@ -156,7 +157,7 @@ class BossRankingService:
         response = {"seasonId": season_id, "entry": after, "replayed": False}
         ledger = {**ledger_key, "requestHash": request_hash, "response": response,
                   "createdAt": now, "expiresAt": now + LEDGER_TTL_SECONDS}
-        actions = [self.seasons.guard(season), {"Put": {
+        actions = [withdrawal_guard(self.players, player_id), self.seasons.guard(season), {"Put": {
             "TableName": self.players.name, "Item": _ddb_map(updated),
             "ConditionExpression": "#version = :version AND #status = :status",
             "ExpressionAttributeNames": {"#version": "version", "#status": "status"},

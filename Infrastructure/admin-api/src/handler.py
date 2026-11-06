@@ -101,6 +101,7 @@ def lambda_handler(event, context):
             users = app.players.list_users(
                 parse_limit(query),
                 query.get("cursor"),
+                **({"status": query["status"]} if query.get("status") else {}),
             )
             return _response(200, {**users, "dataEnvironment": environment}, correlation_id)
 

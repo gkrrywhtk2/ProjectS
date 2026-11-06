@@ -156,6 +156,26 @@ public sealed class EnergyPurchaseTests
         Assert.That(currency.NowEnerge, Is.EqualTo(expected));
     }
 
+    [Test]
+    public async Task AdEnergyRetryPreservesOriginalGrantAndSeparateLimits()
+    {
+        int saves = 0;
+        var transaction = Transaction(() => ++saves == 1
+            ? Task.FromException(new IOException("Lost save response"))
+            : currency.SaveAsync());
+
+        Assert.ThrowsAsync<IOException>(async () => { await transaction.ClaimAdAsync(15, 5, Day); });
+        Assert.That(transaction.HasPendingSave, Is.True);
+        Assert.That(currency.NowEnerge, Is.EqualTo(45));
+        Assert.That(await transaction.ClaimAdAsync(15, 5, "2026-10-30"), Is.EqualTo(EnergyPurchaseResult.Success));
+        await currency.LoadAsync();
+        Assert.That(currency.NowEnerge, Is.EqualTo(45));
+        Assert.That(currency.Gem, Is.EqualTo(3000));
+        Assert.That(currency.GetEnergyAdsRemaining(Day, 5), Is.EqualTo(4));
+        Assert.That(currency.GetEnergyAdsRemaining("2026-10-30", 5), Is.EqualTo(5));
+        Assert.That(currency.GetEnergyPurchasesRemaining(Day, 5), Is.EqualTo(5));
+    }
+
     EnergyPurchaseTransaction Transaction(Func<Task> save) => new(currency, () => Task.CompletedTask, save,
         () => new DateTimeOffset(2026, 10, 29, 0, 0, 0, TimeSpan.Zero));
 }

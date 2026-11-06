@@ -227,6 +227,38 @@ MonoBehaviour:
     m_Key: shop.currency.unavailable
     m_Metadata:
       m_Items: []
+  - m_Id: 18883965631848500
+    m_Key: energy_ad.watch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965631848501
+    m_Key: energy_ad.loading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965631848502
+    m_Key: energy_ad.processing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965631848503
+    m_Key: energy_ad.reload
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965631848504
+    m_Key: energy_ad.unavailable
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965631848505
+    m_Key: energy_ad.limit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965631848506
+    m_Key: energy_ad.storage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965631848507
+    m_Key: energy_ad.retry_save
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

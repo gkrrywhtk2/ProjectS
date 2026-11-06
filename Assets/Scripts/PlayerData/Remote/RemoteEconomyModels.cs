@@ -4,7 +4,8 @@ public enum RemotePlayerSnapshotSaveTrigger
 {
     ItemPurchased,
     StageEnded,
-    ExplicitlyConfigured
+    ExplicitlyConfigured,
+    RewardedAd
 }
 
 /// <summary>
@@ -142,6 +143,9 @@ public sealed class RemoteResourceState
     public int energyPurchaseVersion;
     public string energyPurchaseDayKey;
     public int energyPurchasesToday;
+    public int energyAdVersion;
+    public string energyAdDayKey;
+    public int energyAdsClaimedToday;
     public int maxEnergy;
     public int energyRecoverySeconds;
     public long nextEnergyRecoveryAt;

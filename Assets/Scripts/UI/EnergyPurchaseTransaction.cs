@@ -12,8 +12,8 @@ public enum EnergyPurchaseResult
 }
 
 /// <summary>
-/// Owns one purchase until its save is acknowledged. Retrying a failed save
-/// never spends gems or grants energy again. The existing snapshot outbox
+/// Owns one energy grant until its save is acknowledged. Retrying a failed save
+/// preserves the original gem and energy changes. The existing snapshot outbox
 /// recovers an uncertain server response after application restart.
 /// </summary>
 public sealed class EnergyPurchaseTransaction
@@ -37,7 +37,14 @@ public sealed class EnergyPurchaseTransaction
         this.utcNow = utcNow ?? throw new ArgumentNullException(nameof(utcNow));
     }
 
-    public async Task<EnergyPurchaseResult> PurchaseAsync(int gemCost, int amount, int dailyLimit)
+    public Task<EnergyPurchaseResult> PurchaseAsync(int gemCost, int amount, int dailyLimit) =>
+        SettleAsync(amount, () => currency.TryPurchaseEnergy(gemCost, amount, dailyLimit,
+            DailyDealsCalendar.GetDayKey(utcNow())));
+
+    public Task<EnergyPurchaseResult> ClaimAdAsync(int amount, int dailyLimit, string dayKey) =>
+        SettleAsync(amount, () => currency.TryClaimAdEnergy(amount, dailyLimit, dayKey));
+
+    async Task<EnergyPurchaseResult> SettleAsync(int amount, Func<EnergyPurchaseResult> grant)
     {
         if (IsBusy) return EnergyPurchaseResult.Busy;
         IsBusy = true;
@@ -49,8 +56,7 @@ public sealed class EnergyPurchaseTransaction
                 // Loading progression can project a server snapshot, so finish
                 // it before applying the purchase to runtime managers.
                 await prepare();
-                EnergyPurchaseResult result = currency.TryPurchaseEnergy(gemCost, amount, dailyLimit,
-                    DailyDealsCalendar.GetDayKey(utcNow()));
+                EnergyPurchaseResult result = grant();
                 if (result != EnergyPurchaseResult.Success) return result;
                 pendingRewardCount = amount;
             }

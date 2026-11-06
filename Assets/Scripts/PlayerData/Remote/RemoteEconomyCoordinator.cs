@@ -546,6 +546,18 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
         return response;
     }
 
+    internal async Task PrepareRewardedEnergyAsync(CancellationToken cancellationToken)
+    {
+        await PlayerProgressionClient.GetOrCreate().EnsureInitializedAsync();
+        cancellationToken.ThrowIfCancellationRequested();
+        CacheReferences();
+        EnsureRequiredManagers();
+        // A recovered server grant can replace runtime resources. Settle any
+        // earlier save before the player starts a new ad.
+        if (userProfileManager.HasPendingDevProgression || HasPendingSnapshotSave())
+            await SaveAllAtTriggerAsync(RemotePlayerSnapshotSaveTrigger.ExplicitlyConfigured, cancellationToken);
+    }
+
     bool HasPendingSnapshotSave()
     {
         snapshotSaveOutbox ??= new RemoteSnapshotSaveOutbox();
@@ -606,6 +618,9 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
                 energyPurchaseVersion = previous.resources?.energyPurchaseVersion ?? 0,
                 energyPurchaseDayKey = currency.energyPurchaseDayKey,
                 energyPurchasesToday = currency.energyPurchasesToday,
+                energyAdVersion = previous.resources?.energyAdVersion ?? 0,
+                energyAdDayKey = currency.energyAdDayKey,
+                energyAdsClaimedToday = currency.energyAdsClaimedToday,
                 maxEnergy = Math.Max(1, previous.resources?.maxEnergy ?? 30),
                 energyRecoverySeconds = Math.Max(1, previous.resources?.energyRecoverySeconds ?? 300),
                 nextEnergyRecoveryAt = currency.nowEnerge >= currencyManager.MaxEnerge ? 0

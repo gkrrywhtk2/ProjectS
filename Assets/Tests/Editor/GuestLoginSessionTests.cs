@@ -33,5 +33,34 @@ public sealed class GuestLoginSessionTests
             PlayerPrefs.Save();
         }
     }
+
+    [Test]
+    public void CompletedProviderLinkDiscardsOnlyThePromotedGuestIdentity()
+    {
+        string pool = "linked-guest-test-" + Guid.NewGuid();
+        string otherPool = pool + "-other";
+        string key = CognitoGuestCredentialProvider.CreateIdentityStorageKey(pool);
+        string otherKey = CognitoGuestCredentialProvider.CreateIdentityStorageKey(otherPool);
+        var forget = typeof(GuestLoginSession).GetMethod("ForgetLinkedGuest", BindingFlags.Static | BindingFlags.NonPublic);
+        try
+        {
+            CognitoGuestIdentityStorage.Save(key, "promoted-guest");
+            CognitoGuestIdentityStorage.Save(otherKey, "unlinked-guest");
+
+            forget.Invoke(null, new object[] { pool });
+
+            Assert.That(GuestLoginSession.ShouldResume(pool), Is.False);
+            Assert.That(CognitoGuestIdentityStorage.Load(key), Is.Empty);
+            Assert.That(GuestLoginSession.ShouldResume(otherPool), Is.True);
+            Assert.That(CognitoGuestIdentityStorage.Load(otherKey), Is.EqualTo("unlinked-guest"));
+        }
+        finally
+        {
+            PlayerPrefs.DeleteKey(key);
+            PlayerPrefs.DeleteKey(otherKey);
+            PlayerPrefs.DeleteKey("ProjectS.GuestSession." + pool);
+            PlayerPrefs.Save();
+        }
+    }
 }
 #endif

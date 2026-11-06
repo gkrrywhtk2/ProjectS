@@ -11,6 +11,8 @@ public class CurrencyManager : MonoBehaviour
     public const int MaxStoredEnergy = 1_000_000_000;
     string energyPurchaseDayKey = string.Empty;
     int energyPurchasesToday;
+    string energyAdDayKey = string.Empty;
+    int energyAdsClaimedToday;
     long resourceServerTime;
     double resourceServerTimeReceivedAt;
     public int gold;
@@ -78,6 +80,34 @@ public class CurrencyManager : MonoBehaviour
     {
         int used = string.CompareOrdinal(dayKey, energyPurchaseDayKey) > 0 ? 0 : energyPurchasesToday;
         return Mathf.Max(0, dailyLimit - used);
+    }
+
+    public int GetEnergyAdsRemaining(string dayKey, int dailyLimit)
+    {
+        int used = string.CompareOrdinal(dayKey, energyAdDayKey) > 0 ? 0 : energyAdsClaimedToday;
+        return Mathf.Max(0, dailyLimit - used);
+    }
+
+    public EnergyPurchaseResult TryClaimAdEnergy(int amount, int dailyLimit, string dayKey)
+    {
+        if (amount <= 0 || dailyLimit <= 0
+            || !DateTime.TryParseExact(dayKey, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture,
+                System.Globalization.DateTimeStyles.None, out _)
+            || RejectLocalMutation(nameof(TryClaimAdEnergy)))
+            return EnergyPurchaseResult.Unavailable;
+        if (GetEnergyAdsRemaining(dayKey, dailyLimit) == 0)
+            return EnergyPurchaseResult.DailyLimitReached;
+        if (NowEnerge > MaxStoredEnergy - amount)
+            return EnergyPurchaseResult.StorageLimitReached;
+
+        if (string.CompareOrdinal(dayKey, energyAdDayKey) > 0)
+        {
+            energyAdDayKey = dayKey;
+            energyAdsClaimedToday = 0;
+        }
+        energyAdsClaimedToday++;
+        SetEnerge(NowEnerge + amount);
+        return EnergyPurchaseResult.Success;
     }
 
     public EnergyPurchaseResult TryPurchaseEnergy(int gemCost, int amount, int dailyLimit, string dayKey)
@@ -675,6 +705,8 @@ public class CurrencyManager : MonoBehaviour
         nowEnerge = Mathf.Clamp(resources.energy, 0, MaxStoredEnergy);
         energyPurchaseDayKey = resources.energyPurchaseDayKey ?? string.Empty;
         energyPurchasesToday = Mathf.Max(0, resources.energyPurchasesToday);
+        energyAdDayKey = resources.energyAdDayKey ?? string.Empty;
+        energyAdsClaimedToday = Mathf.Max(0, resources.energyAdsClaimedToday);
         resourceServerTime = resources.serverNow;
         resourceServerTimeReceivedAt = Time.realtimeSinceStartupAsDouble;
         energerecoveryTime_remained = nowEnerge >= maxEnerge
@@ -869,6 +901,8 @@ public class CurrencyManager : MonoBehaviour
         nowEnerge = data.nowEnerge;
         energyPurchaseDayKey = data.energyPurchaseDayKey ?? string.Empty;
         energyPurchasesToday = Mathf.Max(0, data.energyPurchasesToday);
+        energyAdDayKey = data.energyAdDayKey ?? string.Empty;
+        energyAdsClaimedToday = Mathf.Max(0, data.energyAdsClaimedToday);
         energerecoveryTime_remained = data.energeRecoveryTimeRemained;
         ApplyOfflineEnergeRecovery(data.lastUpdatedUnixTime);
         hasUnsavedCurrencyChanges = false;
@@ -888,6 +922,8 @@ public class CurrencyManager : MonoBehaviour
             nowEnerge = NowEnerge,
             energyPurchaseDayKey = energyPurchaseDayKey,
             energyPurchasesToday = energyPurchasesToday,
+            energyAdDayKey = energyAdDayKey,
+            energyAdsClaimedToday = energyAdsClaimedToday,
             energeRecoveryTimeRemained = EnergeRecoveryTimeRemained,
             lastUpdatedUnixTime = GetUnixTime()
         };

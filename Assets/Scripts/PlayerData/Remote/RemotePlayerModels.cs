@@ -14,6 +14,10 @@ public sealed class RemotePlayerBootstrapResponse
 public sealed class RemotePlayerCapabilities
 {
     public bool accountReset;
+    public bool accountWithdrawal;
+    public bool appleLinked;
+    public bool googleLink;
+    public bool googleLinked;
     public int tutorialVersion;
 }
 
@@ -120,4 +124,22 @@ internal sealed class RemotePlayerErrorResponse
 {
     public string error;
     public RemoteServiceControl serviceControl;
+}
+
+[System.Serializable]
+internal sealed class AccountWithdrawalRequest
+{
+    public string action;
+    public string requestId;
+    public string confirmationCode;
+}
+
+[System.Serializable]
+internal sealed class AccountWithdrawalReply
+{
+    public string requestId;
+    public string confirmationCode;
+    public string guestSession;
+    public long withdrawalRequestedAt;
+    public long deletionDueAt;
 }

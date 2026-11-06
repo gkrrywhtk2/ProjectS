@@ -52,7 +52,23 @@ Parameters:
     Default: ""
     Description: ARN of the development Apple auth secret. Empty disables Apple authentication.
 
+  GoogleAuthAudience:
+    Type: String
+    Default: ""
+    AllowedPattern: '^$|^[A-Za-z0-9-]+[.]apps[.]googleusercontent[.]com$'
+    Description: Web OAuth client ID of the development Google project.
+  GoogleAuthAllowSignup:
+    Type: String
+    Default: "true"
+    AllowedValues: ["true", "false"]
+  GoogleAuthAllowLink:
+    Type: String
+    Default: "true"
+    AllowedValues: ["true", "false"]
+
 Conditions:
+  EnableAccountWithdrawal: !Equals [!Ref EnvironmentName, dev]
+  EnableGoogleAuth: !And [!Equals [!Ref EnvironmentName, dev], !Not [!Equals [!Ref GoogleAuthAudience, ""]]]
   EnableAppleAuth: !And [!Equals [!Ref EnvironmentName, dev], !Not [!Equals [!Ref AppleAuthSecretArn, ""]]]
 
 Resources:
@@ -185,6 +201,40 @@ Resources:
                 Action: execute-api:Invoke
                 Resource: !Sub arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${GuestCrudApi}/*/*/*
 
+  GoogleIdentityPool:
+    Type: AWS::Cognito::IdentityPool
+    Condition: EnableGoogleAuth
+    Properties:
+      IdentityPoolName: project-s-dev-google
+      AllowUnauthenticatedIdentities: false
+      AllowClassicFlow: false
+      DeveloperProviderName: login.projects.google
+
+  GoogleRole:
+    Type: AWS::IAM::Role
+    Condition: EnableGoogleAuth
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Federated: cognito-identity.amazonaws.com
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                cognito-identity.amazonaws.com:aud: !Ref GoogleIdentityPool
+              ForAnyValue:StringLike:
+                cognito-identity.amazonaws.com:amr: authenticated
+      Policies:
+        - PolicyName: invoke-projects-api
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: execute-api:Invoke
+                Resource: !Sub arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${GuestCrudApi}/*/*/*
+
   GuestIdentityPoolRoleAttachment:
     Type: AWS::Cognito::IdentityPoolRoleAttachment
     Properties:
@@ -199,6 +249,31 @@ Resources:
       IdentityPoolId: !Ref AppleIdentityPool
       Roles:
         authenticated: !GetAtt AppleRole.Arn
+
+  GoogleIdentityPoolRoleAttachment:
+    Type: AWS::Cognito::IdentityPoolRoleAttachment
+    Condition: EnableGoogleAuth
+    Properties:
+      IdentityPoolId: !Ref GoogleIdentityPool
+      Roles:
+        authenticated: !GetAtt GoogleRole.Arn
+
+  AppleWithdrawalTokenKey:
+    Type: AWS::KMS::Key
+    Condition: EnableAppleAuth
+    DeletionPolicy: RetainExceptOnCreate
+    UpdateReplacePolicy: Retain
+    Properties:
+      Description: Encrypts refresh tokens used to revoke Apple authorization at account deletion.
+      EnableKeyRotation: true
+      KeyPolicy:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              AWS: !Sub arn:${AWS::Partition}:iam::${AWS::AccountId}:root
+            Action: kms:*
+            Resource: '*'
 
   GuestCrudFunctionRole:
     Type: AWS::IAM::Role
@@ -223,8 +298,24 @@ Resources:
                   Action: secretsmanager:GetSecretValue
                   Resource: !Ref AppleAuthSecretArn
                 - Effect: Allow
+                  Action: [kms:Encrypt, kms:Decrypt]
+                  Resource: !GetAtt AppleWithdrawalTokenKey.Arn
+                  Condition:
+                    StringEquals:
+                      kms:EncryptionContext:ProjectS: AppleAccountWithdrawal
+                - Effect: Allow
                   Action: cognito-identity:GetOpenIdTokenForDeveloperIdentity
                   Resource: !Sub arn:${AWS::Partition}:cognito-identity:${AWS::Region}:${AWS::AccountId}:identitypool/${AppleIdentityPool}
+          - !Ref "AWS::NoValue"
+        - !If
+          - EnableGoogleAuth
+          - PolicyName: google-auth
+            PolicyDocument:
+              Version: '2012-10-17'
+              Statement:
+                - Effect: Allow
+                  Action: cognito-identity:GetOpenIdTokenForDeveloperIdentity
+                  Resource: !Sub arn:${AWS::Partition}:cognito-identity:${AWS::Region}:${AWS::AccountId}:identitypool/${GoogleIdentityPool}
           - !Ref "AWS::NoValue"
         - PolicyName: player-state-and-logs
           PolicyDocument:
@@ -295,7 +386,12 @@ Resources:
           USER_DIRECTORY_TABLE_NAME: !Ref UserDirectoryTableName
           EXPECTED_CLIENT_ENVIRONMENT: !Ref EnvironmentName
           APPLE_AUTH_SECRET_ARN: !If [EnableAppleAuth, !Ref AppleAuthSecretArn, ""]
+          APPLE_WITHDRAWAL_KEY_ID: !If [EnableAppleAuth, !Ref AppleWithdrawalTokenKey, ""]
           APPLE_IDENTITY_POOL: !If [EnableAppleAuth, !Ref AppleIdentityPool, ""]
+          GOOGLE_AUTH_AUDIENCE: !If [EnableGoogleAuth, !Ref GoogleAuthAudience, ""]
+          GOOGLE_IDENTITY_POOL: !If [EnableGoogleAuth, !Ref GoogleIdentityPool, ""]
+          GOOGLE_AUTH_ALLOW_SIGNUP: !Ref GoogleAuthAllowSignup
+          GOOGLE_AUTH_ALLOW_LINK: !Ref GoogleAuthAllowLink
       Tags:
         - Key: Project
           Value: ProjectS
@@ -323,8 +419,10 @@ Resources:
           from project_s_country import country_from_event
           from project_s_progression import ProgressionGame, protect_snapshot
           from project_s_tutorial import TutorialGame, CONTENT_VERSION as TUTORIAL_CONTENT_VERSION
-          from project_s_account_reset import AccountReset, GuardedDynamo, GuardedTable, PLAYER, AUTH_GUARD
-          from project_s_apple_auth import AppleAuth, SESSION_HEADER, digest as apple_digest, item_key as apple_key
+          from project_s_account_reset import AccountReset, GuardedDynamo, GuardedTable, PLAYER, AUTH_GUARD, WITHDRAWAL_GUARD
+          from project_s_account_withdrawal import Withdrawal, GUEST_HEADER, check as withdrawal_check
+          from project_s_apple_auth import AppleAuth, SESSION_HEADER, digest as auth_digest
+          from project_s_google_auth import GoogleAuth, SESSION_HEADER as GOOGLE_SESSION_HEADER
 
 
           TABLE = boto3.resource("dynamodb").Table(os.environ["TABLE_NAME"])
@@ -336,6 +434,11 @@ Resources:
           DYNAMODB = GuardedDynamo(RAW_DYNAMODB, TABLE.name)
           APPLE_AUTH = AppleAuth(TABLE, RAW_DYNAMODB, os.environ.get("APPLE_IDENTITY_POOL"),
                                 os.environ.get("APPLE_AUTH_SECRET_ARN"), os.environ.get("AWS_REGION", "ap-northeast-2"))
+          GOOGLE_AUTH = GoogleAuth(TABLE, RAW_DYNAMODB, os.environ.get("GOOGLE_IDENTITY_POOL"),
+                                  os.environ.get("GOOGLE_AUTH_AUDIENCE"), os.environ.get("AWS_REGION", "ap-northeast-2"),
+                                  os.environ.get("GOOGLE_AUTH_ALLOW_SIGNUP") == "true",
+                                  os.environ.get("GOOGLE_AUTH_ALLOW_LINK") == "true")
+          WITHDRAWAL = Withdrawal(TABLE, RAW_DYNAMODB)
           TABLE = GuardedTable(TABLE, DYNAMODB)
           USER_DIRECTORY_TABLE = GuardedTable(USER_DIRECTORY_TABLE, DYNAMODB)
           SERIALIZER = TypeSerializer()
@@ -579,7 +682,7 @@ Resources:
               # with a zero value would create needless CloudWatch series for
               # every command/route/status combination.
               route = resource if resource in {
-                  "/account-reset", "/bootstrap", "/player-progression", "/battle-runs", "/profile", "/profile/migrations/legacy-v1", "/economy", "/commands", "/save-all", "/daily-login/claim", "/daily-quest/claim-count", "/mail", "/mail/claim", "/mail/claim-all", "/mail/dismiss-claimed", "/boss-ranking", "/boss-runs", "/boss-season", "/players/{playerId}/public-profile"} else "Unknown"
+                  "/account-reset", "/account-withdrawal", "/bootstrap", "/player-progression", "/battle-runs", "/profile", "/profile/migrations/legacy-v1", "/economy", "/commands", "/save-all", "/daily-login/claim", "/daily-quest/claim-count", "/mail", "/mail/claim", "/mail/claim-all", "/mail/dismiss-claimed", "/boss-ranking", "/boss-runs", "/boss-season", "/players/{playerId}/public-profile"} else "Unknown"
               request_method = method if method in {"GET", "POST", "PUT"} else "Unknown"
               metric_command = metric_command_name(command_name)
               status_class = str(status_code // 100) + "xx"
@@ -1502,6 +1605,8 @@ Resources:
                           raise CommandError("RETRY_LATER", 503)
 
               player_id = mapping["playerId"]
+              if EXPECTED_CLIENT_ENVIRONMENT == "dev" and WITHDRAWAL_GUARD.get() is None:
+                  WITHDRAWAL_GUARD.set(WITHDRAWAL.authorize(player_id))
               getattr(DYNAMODB, "bind_player", lambda _: None)(player_id)
               key = state_key(player_id)
               state = TABLE.get_item(Key=key, ConsistentRead=True).get("Item")
@@ -2024,6 +2129,9 @@ Resources:
                   "energyPurchaseVersion": 1,
                   "energyPurchaseDayKey": item.get("energyPurchaseDayKey", ""),
                   "energyPurchasesToday": int(item.get("energyPurchasesToday", 0)),
+                  "energyAdVersion": int(EXPECTED_CLIENT_ENVIRONMENT == "dev"),
+                  "energyAdDayKey": item.get("energyAdDayKey", ""),
+                  "energyAdsClaimedToday": int(item.get("energyAdsClaimedToday", 0)),
                   "maxEnergy": RESOURCE_MAX_ENERGY,
                   "energyRecoverySeconds": RESOURCE_ENERGY_RECOVERY_SECONDS,
                   "nextEnergyRecoveryAt": values["nextEnergyRecoveryAt"],
@@ -2336,6 +2444,18 @@ Resources:
               return value
 
 
+          def snapshot_day_key(resources, field):
+              day = snapshot_text(resources, field, 10)
+              if day:
+                  try:
+                      if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", day):
+                          raise ValueError("Invalid day key")
+                      datetime.strptime(day, "%Y-%m-%d")
+                  except ValueError:
+                      raise CommandError("SNAPSHOT_INVALID", 400, {"field": field})
+              return day
+
+
           def normalize_player_snapshot(value):
               source = snapshot_record(value, "snapshot")
               profile_state = snapshot_record(source.get("profileState"), "profileState")
@@ -2344,14 +2464,16 @@ Resources:
 
               wallet = snapshot_record(source.get("wallet"), "wallet")
               resources = snapshot_record(source.get("resources"), "resources")
-              purchase_day = snapshot_text(resources, "energyPurchaseDayKey", 10)
-              if purchase_day:
-                  try:
-                      if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", purchase_day):
-                          raise ValueError("Invalid purchase day")
-                      datetime.strptime(purchase_day, "%Y-%m-%d")
-                  except ValueError:
-                      raise CommandError("SNAPSHOT_INVALID", 400, {"field": "energyPurchaseDayKey"})
+              purchase_day = snapshot_day_key(resources, "energyPurchaseDayKey")
+              ad_state_version = snapshot_integer(resources, "energyAdVersion", 0, 1)
+              ad_state = {}
+              if ad_state_version:
+                  ad_day = snapshot_day_key(resources, "energyAdDayKey")
+                  ad_count = snapshot_integer(resources, "energyAdsClaimedToday")
+                  if ("energyAdDayKey" not in resources or "energyAdsClaimedToday" not in resources
+                          or (ad_count and not ad_day)):
+                      raise CommandError("SNAPSHOT_INVALID", 400, {"field": "energyAdsClaimedToday"})
+                  ad_state = {"energyAdDayKey": ad_day, "energyAdsClaimedToday": ad_count}
               heroes = snapshot_record(source.get("heroes"), "heroes")
               skills = snapshot_record(source.get("skills"), "skills")
               stages = snapshot_record(source.get("stages"), "stages")
@@ -2481,6 +2603,7 @@ Resources:
                       "energyPurchaseVersion": 1,
                       "energyPurchaseDayKey": purchase_day,
                       "energyPurchasesToday": snapshot_integer(resources, "energyPurchasesToday", 0, MAX_RESOURCE_COUNT),
+                      **ad_state,
                       "maxEnergy": snapshot_integer(resources, "maxEnergy", 1, RESOURCE_MAX_ENERGY, RESOURCE_MAX_ENERGY),
                       "energyRecoverySeconds": snapshot_integer(resources, "energyRecoverySeconds", 1, 86400, RESOURCE_ENERGY_RECOVERY_SECONDS),
                       "nextEnergyRecoveryAt": snapshot_integer(resources, "nextEnergyRecoveryAt", 0, 9_999_999_999),
@@ -3224,7 +3347,7 @@ Resources:
                   0,
               )
               trigger = required_string(payload.get("trigger"), "SNAPSHOT_TRIGGER_REQUIRED", 64)
-              if trigger not in {"ItemPurchased", "StageEnded", "ExplicitlyConfigured"}:
+              if trigger not in {"ItemPurchased", "StageEnded", "ExplicitlyConfigured", "RewardedAd"}:
                   raise CommandError("SNAPSHOT_TRIGGER_INVALID")
 
               previous_snapshot = get_player_snapshot(player_id)
@@ -3279,6 +3402,10 @@ Resources:
               )
 
               resource_values = snapshot["resources"]
+              ad_state = {key: resource_values[key] for key in ("energyAdDayKey", "energyAdsClaimedToday")
+                          if key in resource_values}
+              if trigger == "RewardedAd" and not ad_state:
+                  raise CommandError("SNAPSHOT_INVALID", 400, {"field": "energyAdVersion"})
               max_energy = min(RESOURCE_MAX_ENERGY, resource_values["maxEnergy"])
               energy = resource_values["energy"]
               remaining = max(
@@ -3299,6 +3426,7 @@ Resources:
                       "energy": energy,
                       "energyPurchaseDayKey": resource_values["energyPurchaseDayKey"],
                       "energyPurchasesToday": resource_values["energyPurchasesToday"],
+                      **ad_state,
                       "energyUpdatedAt": energy_updated_at,
                       "stateOrigin": "FULL_PLAYER_SNAPSHOT",
                   },
@@ -6941,6 +7069,13 @@ Resources:
           def lambda_handler(event, context):
               PLAYER.set(None)
               AUTH_GUARD.set(None)
+              WITHDRAWAL_GUARD.set(None)
+              withdrawal_enabled = EXPECTED_CLIENT_ENVIRONMENT == "dev"
+              if event.get("source") == "aws.events" and event.get("detail-type") == "Scheduled Event":
+                  if withdrawal_enabled:
+                      WITHDRAWAL.sweep(boto3.resource("dynamodb").Table(os.environ["BOSS_SEASON_TABLE_NAME"]),
+                                       USER_DIRECTORY_TABLE.raw, APPLE_AUTH.revoke_for_withdrawal)
+                  return {"completed": True}
               resource = event.get("resource")
               method = event.get("httpMethod")
               command_name = "None"
@@ -6958,6 +7093,24 @@ Resources:
 
               identity_id = current_identity_id(event)
               try:
+                  guest_token = header_from_event(event, GUEST_HEADER)
+                  guest_epoch = auth_digest(guest_token) if isinstance(guest_token, str) and 32 <= len(guest_token) <= 120 else None
+                  withdrawal_action = None
+                  withdrawal_request = None
+                  if resource == "/account-withdrawal" and method == "POST":
+                      if not withdrawal_enabled:
+                          return finish(503, {"error": "WITHDRAWAL_UNAVAILABLE"})
+                      if not identity_id:
+                          return finish(401, {"error": "guest_identity_required"})
+                      withdrawal_payload = parse_json_body(event)
+                      withdrawal_action = withdrawal_payload.get("action")
+                      if withdrawal_action == "submit":
+                          withdrawal_request = WITHDRAWAL.request(withdrawal_payload, identity_id)
+                          receipt = WITHDRAWAL.receipt(withdrawal_request)
+                          if receipt:
+                              return finish(200, receipt)
+                      elif withdrawal_action not in ("challenge", "guest-sign-in"):
+                          return finish(400, {"error": "WITHDRAWAL_REQUEST_INVALID"})
                   if resource in ("/auth/apple", "/auth/apple/link") and method == "POST":
                       if not APPLE_AUTH.secret_arn or EXPECTED_CLIENT_ENVIRONMENT != "dev":
                           return finish(503, {"error": "APPLE_UNAVAILABLE"})
@@ -6970,13 +7123,15 @@ Resources:
                           if not identity_id:
                               return finish(401, {"error": "guest_identity_required"})
                           mapping = APPLE_AUTH.authorize(identity_id, None)
+                          GOOGLE_AUTH.authorize_mapping(identity_id, None, mapping)
                           if not mapping:
                               return finish(403, {"error": "APPLE_ACCOUNT_CHANGED"})
                           enforce_service_access(read_service_control(), client_metadata, resource, method)
+                          WITHDRAWAL.authorize(mapping["playerId"], guest_epoch)
                           if action == "challenge":
                               return finish(200, APPLE_AUTH.challenge("link", identity_id))
                           if action == "link":
-                              return finish(200, APPLE_AUTH.link(identity_id, payload))
+                              return finish(200, APPLE_AUTH.link(identity_id, payload, guest_epoch))
                       else:
                           if action == "logout":
                               return finish(200, APPLE_AUTH.logout(payload))
@@ -6991,30 +7146,99 @@ Resources:
                               return finish(200, APPLE_AUTH.refresh(payload))
                       return finish(400, {"error": "APPLE_REQUEST_INVALID"})
 
+                  if resource in ("/auth/google", "/auth/google/link") and method == "POST":
+                      GOOGLE_AUTH.config()
+                      client_metadata = client_metadata_from_event(event)
+                      if client_metadata.get("platform", "").upper() not in ("IOS", "ANDROID"):
+                          return finish(403, {"error": "GOOGLE_MOBILE_REQUIRED"})
+                      payload = parse_json_body(event)
+                      action = payload.get("action")
+                      if resource == "/auth/google" and action == "logout":
+                          return finish(200, GOOGLE_AUTH.logout(payload))
+                      enforce_service_access(read_service_control(), client_metadata, resource, method)
+                      if resource == "/auth/google/link":
+                          if not identity_id:
+                              return finish(401, {"error": "guest_identity_required"})
+                          apple_token = header_from_event(event, SESSION_HEADER)
+                          mapping = APPLE_AUTH.authorize(identity_id, apple_token)
+                          GOOGLE_AUTH.authorize_mapping(identity_id, None, mapping)
+                          if not mapping:
+                              return finish(403, {"error": "GOOGLE_ACCOUNT_CHANGED"})
+                          if mapping.get("appleSubject"):
+                              return finish(409, {"error": "GOOGLE_ACCOUNT_CHANGED"})
+                          WITHDRAWAL.authorize(mapping["playerId"], guest_epoch)
+                          if action == "challenge":
+                              return finish(200, GOOGLE_AUTH.challenge("link", identity_id))
+                          if action == "link":
+                              return finish(200, GOOGLE_AUTH.link(identity_id, mapping, payload, guest_epoch))
+                      else:
+                          if action == "challenge":
+                              return finish(200, GOOGLE_AUTH.challenge("sign-in"))
+                          if action == "sign-in":
+                              return finish(200, GOOGLE_AUTH.sign_in(payload))
+                          if action == "signup":
+                              return finish(200, GOOGLE_AUTH.finish_signup(payload))
+                          if action == "refresh":
+                              return finish(200, GOOGLE_AUTH.refresh(payload))
+                      return finish(400, {"error": "GOOGLE_REQUEST_INVALID"})
+
                   if not identity_id:
                       return finish(401, {"error": "guest_identity_required"})
-                  session_token = header_from_event(event, SESSION_HEADER)
-                  mapping = APPLE_AUTH.authorize(identity_id, session_token)
+                  apple_token = header_from_event(event, SESSION_HEADER)
+                  google_token = header_from_event(event, GOOGLE_SESSION_HEADER)
+                  mapping = APPLE_AUTH.authorize(identity_id, apple_token)
+                  GOOGLE_AUTH.authorize_mapping(identity_id, google_token, mapping)
                   request_pool = (event.get("requestContext", {}).get("identity") or {}).get("cognitoIdentityPoolId")
-                  if APPLE_AUTH.pool and request_pool == APPLE_AUTH.pool and not (mapping and mapping.get("appleSubject")):
-                      return finish(403, {"error": "APPLE_ACCOUNT_CHANGED"})
+                  for provider in (APPLE_AUTH, GOOGLE_AUTH):
+                      if provider.pool and request_pool == provider.pool and not (mapping and mapping.get(provider.subject_field)):
+                          return finish(403, {"error": provider.prefix.upper() + "_ACCOUNT_CHANGED"})
+                  if not mapping and (apple_token or google_token):
+                      return finish(401, {"error": "APPLE_SESSION_EXPIRED" if apple_token else "GOOGLE_SESSION_EXPIRED"})
+                  apple_account = bool(mapping and mapping.get("appleSubject"))
+                  google_account = bool(mapping and mapping.get("googleSubject"))
                   control = read_service_control()
                   client_metadata = client_metadata_from_event(event)
 
-                  if resource == "/account-reset" and method == "POST":
-                      if mapping and mapping.get("appleSubject"):
-                          return finish(403, {"error": "APPLE_SIGN_IN_REQUIRED"})
-                      enforce_service_access(control, client_metadata, resource, method)
-                      return finish(200, account_reset_service().reset(identity_id, parse_json_body(event)))
+                  if TABLE.get_item(Key={"pk": "retired-identity#" + identity_id, "sk": "reset"}, ConsistentRead=True).get("Item") is not None and resource != "/account-reset":
+                      return finish(403, {"error": "ACCOUNT_RETIRED"})
 
-                  if mapping and mapping.get("appleSubject"):
-                      AUTH_GUARD.set((apple_key("apple-session", apple_digest(session_token)),
+                  if withdrawal_action == "guest-sign-in":
+                      if apple_account or google_account:
+                          return finish(403, {"error": "WITHDRAWAL_REQUEST_INVALID"})
+                      enforce_service_access(control, client_metadata, resource, method)
+                      return finish(200, WITHDRAWAL.guest_sign_in(identity_id, mapping, guest_token))
+
+                  epoch = guest_epoch
+                  principal = "guest"
+                  if mapping and withdrawal_enabled:
+                      if apple_account or google_account:
+                          provider, token = (APPLE_AUTH, apple_token) if apple_account else (GOOGLE_AUTH, google_token)
+                          session = provider.session(token)
+                          epoch = session.get("sessionEpoch")
+                          principal = session.get("sessionFamily") or auth_digest(token)
+                      WITHDRAWAL_GUARD.set(WITHDRAWAL.authorize(mapping["playerId"], epoch))
+
+                  if resource == "/account-reset" and method == "POST":
+                      if apple_account or google_account:
+                          return finish(403, {"error": "APPLE_SIGN_IN_REQUIRED" if apple_account else "GOOGLE_SIGN_IN_REQUIRED"})
+                      enforce_service_access(control, client_metadata, resource, method)
+                      return finish(200, account_reset_service().reset(identity_id, parse_json_body(event), WITHDRAWAL_GUARD.get()))
+
+                  if apple_account or google_account:
+                      provider, session_token = (APPLE_AUTH, apple_token) if apple_account else (GOOGLE_AUTH, google_token)
+                      AUTH_GUARD.set((provider.key("session", auth_digest(session_token)),
                                       "expiresAt > :now AND attribute_not_exists(rotatedTo)", {":now": int(time.time())}))
                   else:
                       AUTH_GUARD.set(({"pk": "identity#" + identity_id, "sk": "mapping"},
-                                      "attribute_exists(pk) AND attribute_not_exists(appleLinked)", None))
-                  if TABLE.get_item(Key={"pk": "retired-identity#" + identity_id, "sk": "reset"}, ConsistentRead=True).get("Item") is not None:
-                      return finish(403, {"error": "ACCOUNT_RETIRED"})
+                                      "attribute_exists(pk) AND attribute_not_exists(appleLinked) AND attribute_not_exists(googleLinked)", None))
+                  if withdrawal_action:
+                      if not mapping:
+                          return finish(409, {"error": "WITHDRAWAL_ACCOUNT_CHANGED"})
+                      enforce_service_access(control, client_metadata, resource, method)
+                      auth = withdrawal_check(TABLE.name, *AUTH_GUARD.get())
+                      if withdrawal_action == "challenge":
+                          return finish(200, WITHDRAWAL.challenge(mapping["playerId"], identity_id, epoch, principal, auth))
+                      return finish(200, WITHDRAWAL.submit(withdrawal_request, mapping["playerId"], epoch, principal, auth))
 
                   if resource == "/bootstrap" and method == "GET":
                       player_id, state, state_created = load_or_create_state(identity_id)
@@ -7026,7 +7250,16 @@ Resources:
                       result = {
                           "state": public_state(state),
                           "created": state_created,
-                          "capabilities": {"accountReset": not bool(mapping and mapping.get("appleSubject")), "tutorialVersion": TUTORIAL_CONTENT_VERSION},
+                          "capabilities": {
+                              "accountWithdrawal": withdrawal_enabled,
+                              "accountReset": not (apple_account or google_account),
+                              "googleLink": bool(GOOGLE_AUTH.pool and GOOGLE_AUTH.allow_link and not (apple_account or google_account)),
+                              "appleLinked": apple_account or bool(google_account and APPLE_AUTH.read(
+                                  APPLE_AUTH.key("player", player_id))),
+                              "googleLinked": google_account or bool(apple_account and GOOGLE_AUTH.pool and GOOGLE_AUTH.read(
+                                  GOOGLE_AUTH.key("player", player_id))),
+                              "tutorialVersion": TUTORIAL_CONTENT_VERSION,
+                          },
                           "serviceControl": service_control,
                       }
                       if service_control["access"] == "ALLOWED":
@@ -7050,7 +7283,12 @@ Resources:
                       payload.get("trigger") if isinstance(payload, dict) else None,
                   )
                   if resource == "/players/{playerId}/public-profile" and method == "GET":
-                      return finish(200, load_public_profile((event.get("pathParameters") or {}).get("playerId")))
+                      target_id = (event.get("pathParameters") or {}).get("playerId")
+                      result = load_public_profile(target_id)
+                      if withdrawal_enabled and WITHDRAWAL.read({"pk": "account-withdrawal#" + target_id, "sk": "state"}).get(
+                              "withdrawalStatus") == "DELETING":
+                          raise CommandError("PLAYER_NOT_FOUND", 404)
+                      return finish(200, result)
 
                   read_only_display = (
                       control["mode"] == "READ_ONLY"
@@ -7723,6 +7961,45 @@ Resources:
           - arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${FunctionArn}/invocations
           - FunctionArn: !GetAtt GuestCrudFunction.Arn
 
+  AccountWithdrawalResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ParentId: !GetAtt GuestCrudApi.RootResourceId
+      PathPart: account-withdrawal
+
+  AccountWithdrawalPostMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ResourceId: !Ref AccountWithdrawalResource
+      HttpMethod: POST
+      AuthorizationType: AWS_IAM
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub
+          - arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${FunctionArn}/invocations
+          - FunctionArn: !GetAtt GuestCrudFunction.Arn
+
+  AccountWithdrawalSchedule:
+    Condition: EnableAccountWithdrawal
+    Type: AWS::Events::Rule
+    Properties:
+      ScheduleExpression: rate(5 minutes)
+      Targets:
+        - Arn: !GetAtt GuestCrudFunction.Arn
+          Id: AccountWithdrawal
+
+  AccountWithdrawalSchedulePermission:
+    Condition: EnableAccountWithdrawal
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref GuestCrudFunction
+      Principal: events.amazonaws.com
+      SourceArn: !GetAtt AccountWithdrawalSchedule.Arn
+
   AppleAuthResource:
     Type: AWS::ApiGateway::Resource
     Properties:
@@ -7768,6 +8045,44 @@ Resources:
         IntegrationHttpMethod: POST
         Uri: !Sub arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${GuestCrudFunction.Arn}/invocations
 
+  GoogleAuthEndpointResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ParentId: !Ref AppleAuthResource
+      PathPart: google
+
+  GoogleAuthEndpointPostMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ResourceId: !Ref GoogleAuthEndpointResource
+      HttpMethod: POST
+      AuthorizationType: NONE
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${GuestCrudFunction.Arn}/invocations
+
+  GoogleLinkResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ParentId: !Ref GoogleAuthEndpointResource
+      PathPart: link
+
+  GoogleLinkPostMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ResourceId: !Ref GoogleLinkResource
+      HttpMethod: POST
+      AuthorizationType: AWS_IAM
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${GuestCrudFunction.Arn}/invocations
+
   GuestCrudApiPermission:
     Type: AWS::Lambda::Permission
     Properties:
@@ -7780,8 +8095,11 @@ Resources:
     Type: AWS::ApiGateway::Deployment
     DependsOn:
       - AccountResetPostMethod
+      - AccountWithdrawalPostMethod
       - AppleAuthEndpointPostMethod
       - AppleLinkPostMethod
+      - GoogleAuthEndpointPostMethod
+      - GoogleLinkPostMethod
       - BootstrapGetMethod
       - ProfileGetMethod
       - PublicProfileGetMethod

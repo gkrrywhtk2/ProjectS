@@ -119,7 +119,8 @@ public static class PlayerAccountReset
 
     public static IDisposable BeginRequest(string relativePath, CancellationToken cancellationToken, out CancellationToken token)
     {
-        if (relativePath is "account-reset" or AppleLoginSession.LinkRoute) { token = cancellationToken; return null; }
+        if (relativePath is "account-reset" or RemotePlayerDataStore.WithdrawalRoute or AppleLoginSession.LinkRoute or GoogleLoginSession.LinkRoute)
+        { token = cancellationToken; return null; }
         ThrowIfBlocked();
         var scope = new RequestScope(cancellationToken, requests.Token);
         token = scope.Token;

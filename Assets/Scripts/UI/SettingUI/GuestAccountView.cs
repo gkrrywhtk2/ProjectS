@@ -4,16 +4,31 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>Account details, Apple linking, and sign-out in the existing settings popup.</summary>
+/// <summary>Account details, provider linking, and sign-out in the existing settings popup.</summary>
 public sealed class GuestAccountView : MonoBehaviour
 {
-    [SerializeField] TMP_Text details;
+    [SerializeField] TMP_Text uidText;
+    [SerializeField] Button copyButton;
+    [SerializeField] Button appleButton;
+    [SerializeField] Button googleButton;
+    [SerializeField] TMP_Text linkedLabel;
+    [SerializeField] Image linkedIcon;
+    [SerializeField] Sprite appleIcon;
+    [SerializeField] Sprite googleIcon;
+    [SerializeField] TMP_Text feedback;
     [SerializeField] Button signOutButton;
     [SerializeField] Button closeButton;
-    bool submitting;
-    AppleLoginButton appleButton;
+    [SerializeField] Button withdrawalButton;
+    [SerializeField] AccountWithdrawalView withdrawal;
+    bool submitting, withdrawalOpen;
     ProjectSBackendSettings settings;
     CancellationTokenSource lifetime;
+
+    static RemotePlayerBootstrapResponse Account => BackendSession.HandshakeResult?.Bootstrap;
+    static bool HasApple => Account?.capabilities?.appleLinked == true || AppleLoginSession.IsActive;
+    static bool HasGoogle => Account?.capabilities?.googleLinked == true || GoogleLoginSession.IsActive;
+    bool CanLink => isActiveAndEnabled && !submitting && !withdrawalOpen
+        && !HasApple && !HasGoogle && GuestLoginSession.CanSignOut;
 
     public void Open()
     {
@@ -27,8 +42,6 @@ public sealed class GuestAccountView : MonoBehaviour
     void OnEnable() => lifetime = new CancellationTokenSource();
     void OnDisable()
     {
-        appleButton?.Dispose();
-        appleButton = null;
         lifetime?.Cancel();
         lifetime?.Dispose();
         lifetime = null;
@@ -36,23 +49,78 @@ public sealed class GuestAccountView : MonoBehaviour
 
     void Refresh(string status = null)
     {
-        appleButton?.Dispose();
-        appleButton = null;
-        bool canLink = AppleLoginSession.IsSupported(settings) && !AppleLoginSession.IsActive && GuestLoginSession.CanSignOut;
-        details.text = AccountDetails();
-        if (status != null) details.text += "\n\n" + SystemUiCopy.Get(status);
-        else if (AppleLoginSession.IsActive) details.text += "\n\n" + SystemUiCopy.Get("system.apple.linked");
-        details.alignment = canLink && status == null ? TextAlignmentOptions.Top : TextAlignmentOptions.Center;
-        signOutButton.interactable = !submitting && GuestLoginSession.CanSignOut;
+        string uid = Account?.state?.playerId;
+        uidText.text = string.IsNullOrEmpty(uid) ? "—" : uid;
+        copyButton.interactable = !string.IsNullOrEmpty(uid);
+        bool appleLinked = HasApple;
+        bool googleLinked = HasGoogle;
+        bool linked = appleLinked || googleLinked;
+        linkedIcon.transform.parent.gameObject.SetActive(linked);
+        if (linked)
+        {
+            // Legacy dual links remain usable. Display the provider of this session.
+            bool showGoogle = googleLinked && (!appleLinked || GoogleLoginSession.IsActive);
+            linkedIcon.sprite = showGoogle ? googleIcon : appleIcon;
+            linkedIcon.color = showGoogle ? Color.white : Color.black;
+            linkedLabel.text = showGoogle ? "Signed in with Google" : "Signed in with Apple";
+        }
+        bool canLinkApple = CanLink && AppleLoginSession.IsSupported(settings);
+        bool canLinkGoogle = CanLink && GoogleLoginSession.IsSupported(settings)
+            && Account?.capabilities?.googleLink == true;
+        appleButton.gameObject.SetActive(canLinkApple);
+        googleButton.gameObject.SetActive(canLinkGoogle);
+        if (withdrawalButton != null) withdrawalButton.interactable = !submitting && !withdrawalOpen
+            && withdrawal != null && GuestLoginSession.CanSignOut;
+        signOutButton.interactable = !submitting && !withdrawalOpen && GuestLoginSession.CanSignOut;
         closeButton.interactable = !submitting;
-        if (canLink && !submitting)
-            appleButton = new AppleLoginButton(details.rectTransform, new Rect(.12f, .03f, .76f, .27f), LinkApple);
+        SetFeedback(status);
     }
 
-    async void LinkApple()
+    public void CopyUid()
     {
-        if (submitting || !AppleLoginSession.IsSupported(settings) || AppleLoginSession.IsActive
-            || !GuestLoginSession.CanSignOut) return;
+        string uid = Account?.state?.playerId;
+        if (string.IsNullOrEmpty(uid)) return;
+        GUIUtility.systemCopyBuffer = uid;
+        SetFeedback("system.account.uid_copied");
+    }
+
+    void SetFeedback(string key)
+    {
+        if (key == null) SystemUiLocalizedLabel.SetRaw(feedback, "");
+        else SystemUiLocalizedLabel.Bind(feedback, key);
+    }
+
+    public async void LinkGoogle()
+    {
+        if (!CanLink || !GoogleLoginSession.IsSupported(settings) || Account?.capabilities?.googleLink != true) return;
+        submitting = true;
+        Refresh();
+        string status = null;
+        try
+        {
+            using var account = new RemotePlayerDataStore(settings);
+            await GoogleLoginSession.AuthenticateAsync(settings, account, lifetime.Token);
+        }
+        catch (OperationCanceledException) { }
+        catch (RemotePlayerApiException error) when (error.ErrorCode == "GOOGLE_SIGN_IN_REQUIRED")
+        {
+            await GuestLoginSession.RecoverCommittedProviderLinkAsync(settings);
+        }
+        catch (GoogleLoginException error) when (error.Code == "GOOGLE_KEYCHAIN_FAILED")
+        {
+            await GuestLoginSession.RecoverCommittedProviderLinkAsync(settings);
+        }
+        catch (Exception error) { status = GoogleLoginException.MessageKey(error); }
+        finally
+        {
+            submitting = false;
+            if (this != null && isActiveAndEnabled) Refresh(status);
+        }
+    }
+
+    public async void LinkApple()
+    {
+        if (!CanLink || !AppleLoginSession.IsSupported(settings)) return;
         submitting = true;
         Refresh();
         string status = null;
@@ -64,11 +132,11 @@ public sealed class GuestAccountView : MonoBehaviour
         catch (OperationCanceledException) { }
         catch (RemotePlayerApiException error) when (error.ErrorCode == "APPLE_SIGN_IN_REQUIRED")
         {
-            await GuestLoginSession.RecoverCommittedAppleLinkAsync(settings);
+            await GuestLoginSession.RecoverCommittedProviderLinkAsync(settings);
         }
         catch (AppleLoginException error) when (error.Code == "APPLE_KEYCHAIN_FAILED")
         {
-            await GuestLoginSession.RecoverCommittedAppleLinkAsync(settings);
+            await GuestLoginSession.RecoverCommittedProviderLinkAsync(settings);
         }
         catch (Exception error) { status = AppleLoginException.MessageKey(error); }
         finally
@@ -78,14 +146,28 @@ public sealed class GuestAccountView : MonoBehaviour
         }
     }
 
+    public void OpenWithdrawal()
+    {
+        if (withdrawalButton == null || !withdrawalButton.interactable || withdrawalOpen) return;
+        withdrawalOpen = true;
+        Refresh();
+        withdrawal.Open(this, Account?.capabilities?.accountWithdrawal == true);
+    }
+
+    internal void EndWithdrawal()
+    {
+        withdrawalOpen = false;
+        if (isActiveAndEnabled) Refresh();
+    }
+
     public void Close()
     {
-        if (!submitting) gameObject.SetActive(false);
+        if (!submitting && !withdrawalOpen) gameObject.SetActive(false);
     }
 
     public async void SignOut()
     {
-        if (submitting || !GuestLoginSession.CanSignOut) return;
+        if (submitting || withdrawalOpen || !GuestLoginSession.CanSignOut) return;
         submitting = true;
         Refresh();
         string status = null;
@@ -102,5 +184,4 @@ public sealed class GuestAccountView : MonoBehaviour
         }
     }
 
-    static string AccountDetails() => "UID\n" + (BackendSession.HandshakeResult?.Bootstrap?.state?.playerId ?? "—");
 }

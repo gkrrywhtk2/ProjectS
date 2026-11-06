@@ -6,6 +6,7 @@ using UnityEngine;
 using TMPro;
 using UnityEngine.Localization.Settings;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 /// <summary>
 /// The only production route into Main. It lives in the lightweight
@@ -22,6 +23,11 @@ public sealed class BackendStartupGate : MonoBehaviour
     [SerializeField] private Font messageFont;
     [SerializeField] private BackendStartupLoadingView loadingView;
     [SerializeField] private GameObject loginSelection;
+    [SerializeField] private GameObject guestAccountPopup;
+    [SerializeField] private Button appleButton;
+    [SerializeField] private Button googleButton;
+    [SerializeField] private Button guestButton;
+    [SerializeField] private TMP_Text loginStatus;
 
     ProjectSBackendSettings settings;
     CancellationTokenSource cancellationTokenSource;
@@ -29,12 +35,13 @@ public sealed class BackendStartupGate : MonoBehaviour
     Exception lastFailure;
     bool isConnecting;
     bool guestChosen;
-    bool appleConnecting;
-    AppleLoginButton appleButton;
-    TMP_Text loginStatus;
-    string signupTicket, signupUser;
+    bool providerConnecting;
+    string signupTicket, signupUser, googleSignupTicket;
     bool isLoadingGameplayScene;
     AsyncOperation gameplayLoadOperation;
+    bool GuestNoticeIsOpen => guestAccountPopup != null && guestAccountPopup.activeInHierarchy;
+    bool CanChooseLogin => loginSelection != null && loginSelection.activeInHierarchy
+        && !providerConnecting && !isConnecting && !isLoadingGameplayScene;
 
     void Awake()
     {
@@ -48,9 +55,9 @@ public sealed class BackendStartupGate : MonoBehaviour
 
     async Task BeginStartupAsync()
     {
-        if (appleConnecting || isConnecting || isLoadingGameplayScene) return;
+        if (GuestNoticeIsOpen || providerConnecting || isConnecting || isLoadingGameplayScene) return;
         bool serverLogin = settings != null && settings.RequiresSuccessfulHandshakeForCurrentBuild;
-        if (serverLogin && !guestChosen && !AppleLoginSession.CanResume(settings)
+        if (serverLogin && !guestChosen && !AppleLoginSession.CanResume(settings) && !GoogleLoginSession.CanResume(settings)
             && !GuestLoginSession.ShouldResume(settings.IdentityPoolId))
         {
             if (loginSelection == null)
@@ -61,7 +68,6 @@ public sealed class BackendStartupGate : MonoBehaviour
             ShowLoginSelection();
             return;
         }
-        HideAppleButton();
         if (loginSelection != null) loginSelection.SetActive(false);
         loadingView?.BeginAttempt(this, gameplaySceneName);
         loadingView?.SetProgressKey(5f, "system.loading.server");
@@ -88,10 +94,26 @@ public sealed class BackendStartupGate : MonoBehaviour
         await AttemptHandshakeAsync();
     }
 
+    public void ShowGuestLoginNotice()
+    {
+        if (!CanChooseLogin || guestAccountPopup == null || GuestNoticeIsOpen) return;
+        guestAccountPopup.SetActive(true);
+        RefreshLoginButtons();
+    }
+
+    public void CloseGuestLoginNotice()
+    {
+        if (!GuestNoticeIsOpen) return;
+        guestAccountPopup.SetActive(false);
+        RefreshLoginButtons();
+    }
+
     public void ContinueAsGuest()
     {
-        if (loginSelection == null || !loginSelection.activeInHierarchy || appleConnecting || isConnecting || isLoadingGameplayScene) return;
+        if (!CanChooseLogin || !GuestNoticeIsOpen) return;
+        guestAccountPopup.SetActive(false);
         signupTicket = signupUser = null;
+        googleSignupTicket = null;
         guestChosen = true;
         _ = BeginStartupAsync();
     }
@@ -101,43 +123,32 @@ public sealed class BackendStartupGate : MonoBehaviour
         if (loginSelection == null) return;
         loadingView?.ShowLoginSelection();
         loginSelection.SetActive(true);
-        if (loginStatus == null)
-            loginStatus = Array.Find(loginSelection.GetComponentsInChildren<TMP_Text>(true),
-                label => label.name == "Text_GuestLogin");
-        if (!AppleLoginSession.IsSupported(settings))
-        {
-            SetLoginStatus(statusKey);
-            return;
-        }
-
         SetLoginStatus(statusKey);
-        if (appleButton == null)
-        {
-            var slot = Array.Find(loginSelection.GetComponentsInChildren<RectTransform>(true),
-                rect => rect.name == "Button_Apple");
-            if (slot != null) appleButton = new AppleLoginButton(slot, new Rect(0, 0, 1, 1), ContinueWithApple);
-        }
+        RefreshLoginButtons();
+    }
+
+    void RefreshLoginButtons()
+    {
+        bool canChoose = CanChooseLogin && !GuestNoticeIsOpen;
+        if (appleButton != null) appleButton.interactable = canChoose && AppleLoginSession.IsSupported(settings);
+        if (googleButton != null) googleButton.interactable = canChoose && GoogleLoginSession.IsSupported(settings);
+        if (guestButton != null) guestButton.interactable = canChoose;
     }
 
     void SetLoginStatus(string key)
     {
         if (loginStatus == null) return;
-        if (key != null) SystemUiLocalizedLabel.Bind(loginStatus, key);
-        else if (AppleLoginSession.IsSupported(settings)) SystemUiLocalizedLabel.SetRaw(loginStatus, "");
+        string message = string.IsNullOrEmpty(key) ? string.Empty : SystemUiCopy.GetEnglish(key);
+        loginStatus.text = message;
+        loginStatus.gameObject.SetActive(message.Length != 0);
     }
 
-    void HideAppleButton()
+    public async void ContinueWithApple()
     {
-        appleButton?.Dispose();
-        appleButton = null;
-    }
-
-    async void ContinueWithApple()
-    {
-        if (!AppleLoginSession.IsSupported(settings) || appleConnecting || isConnecting || isLoadingGameplayScene
-            || loginSelection == null || !loginSelection.activeInHierarchy) return;
-        appleConnecting = true;
-        HideAppleButton();
+        if (!CanChooseLogin || GuestNoticeIsOpen || !AppleLoginSession.IsSupported(settings)) return;
+        providerConnecting = true;
+        googleSignupTicket = null;
+        RefreshLoginButtons();
         string status = null;
         bool ready = false;
         try
@@ -172,7 +183,43 @@ public sealed class BackendStartupGate : MonoBehaviour
             signupTicket = signupUser = null;
             status = AppleLoginException.MessageKey(error);
         }
-        finally { appleConnecting = false; }
+        finally { providerConnecting = false; }
+
+        if (this == null) return;
+        if (ready) await BeginStartupAsync();
+        else ShowLoginSelection(status);
+    }
+
+    public async void ContinueWithGoogle()
+    {
+        if (!CanChooseLogin || GuestNoticeIsOpen || !GoogleLoginSession.IsSupported(settings)) return;
+        providerConnecting = true;
+        signupTicket = signupUser = null;
+        RefreshLoginButtons();
+        string status = null;
+        bool ready = false;
+        try
+        {
+            CancellationToken token = cancellationTokenSource.Token;
+            var reply = googleSignupTicket == null
+                ? await GoogleLoginSession.AuthenticateAsync(settings, null, token)
+                : await GoogleLoginSession.ConfirmSignupAsync(settings, googleSignupTicket, token);
+            googleSignupTicket = string.IsNullOrEmpty(reply.signupTicket) ? null : reply.signupTicket;
+            if (googleSignupTicket != null)
+                status = "system.google.confirm_signup";
+            else
+            {
+                GoogleLoginSession.Activate(settings, reply);
+                ready = true;
+            }
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception error)
+        {
+            googleSignupTicket = null;
+            status = GoogleLoginException.MessageKey(error);
+        }
+        finally { providerConnecting = false; }
 
         if (this == null) return;
         if (ready) await BeginStartupAsync();
@@ -182,6 +229,15 @@ public sealed class BackendStartupGate : MonoBehaviour
     public void RetryHandshake()
     {
         _ = BeginStartupAsync();
+    }
+
+    void RequireGoogleSignIn(Exception exception)
+    {
+        GoogleLoginSession.Clear(settings);
+        GuestLoginSession.Remember(settings.IdentityPoolId, false);
+        guestChosen = false;
+        BackendSession.MarkSignedOut();
+        ShowLoginSelection(GoogleLoginException.MessageKey(exception));
     }
 
     async Task AttemptHandshakeAsync()
@@ -196,7 +252,9 @@ public sealed class BackendStartupGate : MonoBehaviour
         BackendSession.MarkConnecting();
         try
         {
-            if (AppleLoginSession.CanResume(settings))
+            if (GoogleLoginSession.CanResume(settings))
+                await GoogleLoginSession.RestoreAsync(settings, cancellationTokenSource.Token);
+            else if (AppleLoginSession.CanResume(settings))
                 await AppleLoginSession.RestoreAsync(settings, cancellationTokenSource.Token);
             else
                 await PlayerAccountReset.RecoverBeforeBootstrapAsync(cancellationTokenSource.Token);
@@ -214,11 +272,14 @@ public sealed class BackendStartupGate : MonoBehaviour
                     "Live gameplay requires server-authoritative economy commands.");
             }
 
-            bootstrapService ??= new RemoteGuestBootstrapService(settings);
-            RemoteGuestBootstrapResult result = await bootstrapService.HandshakeAsync(
-                cancellationTokenSource.Token);
+            RemoteGuestBootstrapResult result = await HandshakeAsync(cancellationTokenSource.Token);
             cancellationTokenSource.Token.ThrowIfCancellationRequested();
-            if (AppleLoginSession.IsActive)
+            if (GoogleLoginSession.IsActive)
+            {
+                if (result.Bootstrap.state?.playerId != GoogleLoginSession.PlayerId)
+                    throw new GoogleLoginException("GOOGLE_ACCOUNT_CHANGED");
+            }
+            else if (AppleLoginSession.IsActive)
             {
                 if (result.Bootstrap.state?.playerId != AppleLoginSession.PlayerId)
                     throw new AppleLoginException("APPLE_ACCOUNT_CHANGED");
@@ -238,6 +299,15 @@ public sealed class BackendStartupGate : MonoBehaviour
         {
             // Expected when the app is closing or this startup scene is replaced.
         }
+        catch (GoogleLoginException exception) when (exception.Code == "GOOGLE_SESSION_EXPIRED")
+        {
+            RequireGoogleSignIn(exception);
+        }
+        catch (RemotePlayerApiException exception)
+            when (exception.ErrorCode is "GOOGLE_SIGN_IN_REQUIRED" or "GOOGLE_SESSION_EXPIRED")
+        {
+            RequireGoogleSignIn(exception);
+        }
         catch (AppleLoginException exception) when (exception.Code == "APPLE_SESSION_EXPIRED")
         {
             AppleLoginSession.Clear(settings);
@@ -254,6 +324,16 @@ public sealed class BackendStartupGate : MonoBehaviour
             guestChosen = false;
             BackendSession.MarkSignedOut();
             ShowLoginSelection(AppleLoginException.MessageKey(exception));
+        }
+        catch (RemotePlayerApiException exception) when (exception.ErrorCode is
+            "ACCOUNT_WITHDRAWAL_PENDING" or "ACCOUNT_SESSION_EXPIRED" or "ACCOUNT_RETIRED")
+        {
+            AppleLoginSession.Clear(settings);
+            GoogleLoginSession.Clear(settings);
+            GuestLoginSession.Remember(settings.IdentityPoolId, false);
+            guestChosen = false;
+            BackendSession.MarkSignedOut();
+            ShowLoginSelection();
         }
         catch (RemoteServiceAccessException exception)
         {
@@ -290,6 +370,31 @@ public sealed class BackendStartupGate : MonoBehaviour
         finally
         {
             isConnecting = false;
+            if (this != null && loginSelection != null && loginSelection.activeInHierarchy)
+                RefreshLoginButtons();
+        }
+    }
+
+    async Task<RemoteGuestBootstrapResult> HandshakeAsync(CancellationToken token)
+    {
+        bootstrapService ??= new RemoteGuestBootstrapService(settings);
+        try
+        {
+            if (guestChosen && !AppleLoginSession.IsActive && !GoogleLoginSession.IsActive)
+                await bootstrapService.OpenGuestSessionAsync(settings, token);
+            return await bootstrapService.HandshakeAsync(token);
+        }
+        catch (RemotePlayerApiException error) when (!AppleLoginSession.IsActive && !GoogleLoginSession.IsActive
+            && error.ErrorCode is "APPLE_SIGN_IN_REQUIRED" or "GOOGLE_SIGN_IN_REQUIRED" or "ACCOUNT_RETIRED")
+        {
+            // Older builds left the original guest identity on disk after linking it.
+            GuestLoginSession.ForgetLinkedGuest(settings.IdentityPoolId);
+            bootstrapService.Dispose();
+            bootstrapService = null;
+            if (!guestChosen) throw;
+            token.ThrowIfCancellationRequested();
+            bootstrapService = new RemoteGuestBootstrapService(settings);
+            return await bootstrapService.HandshakeAsync(token);
         }
     }
 
@@ -583,7 +688,6 @@ public sealed class BackendStartupGate : MonoBehaviour
     void OnDestroy()
     {
         cancellationTokenSource?.Cancel();
-        HideAppleButton();
         cancellationTokenSource?.Dispose();
         bootstrapService?.Dispose();
     }

@@ -188,6 +188,16 @@ public sealed class RemoteSnapshotSaveService
             || response.snapshotVersion <= request.expectedSnapshotVersion)
             throw new InvalidOperationException("The snapshot API returned an invalid acknowledgement.");
         if (IsMailClaim(request)) ValidateMailAcknowledgement(response, request);
+        if (request.trigger == nameof(RemotePlayerSnapshotSaveTrigger.RewardedAd)
+            && (!response.replayed || response.snapshotVersion == request.expectedSnapshotVersion + 1))
+        {
+            RemoteResourceState expected = request.snapshot.resources;
+            RemoteResourceState actual = response.snapshot.resources;
+            if (actual == null || actual.energyAdVersion < 1 || (!response.replayed && actual.energy < expected.energy)
+                || actual.energyAdDayKey != expected.energyAdDayKey
+                || actual.energyAdsClaimedToday != expected.energyAdsClaimedToday)
+                throw new InvalidOperationException("The snapshot API did not acknowledge the rewarded energy grant.");
+        }
         if (request.devProgression && !response.devProgression)
             throw new InvalidOperationException("The server did not acknowledge DEV progression synchronization.");
         return response;

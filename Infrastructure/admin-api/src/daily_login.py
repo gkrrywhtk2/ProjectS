@@ -1,3 +1,4 @@
+from account_guard import withdrawal_guard
 import time
 import uuid
 from datetime import datetime, timedelta, timezone
@@ -118,6 +119,7 @@ class DailyLoginService:
 
         try:
             self.dynamodb.transact_write_items(TransactItems=[
+                withdrawal_guard(self.player_table, player_id),
                 {
                     "ConditionCheck": {
                         "TableName": self.player_table.name,

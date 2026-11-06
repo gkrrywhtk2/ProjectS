@@ -93,7 +93,7 @@ public sealed partial class RemotePlayerDataStore : IRemotePlayerDataStore,
     readonly IAwsCredentialProvider credentialProvider;
     readonly IDisposable ownedCredentialProvider;
     readonly IReadOnlyDictionary<string, string> clientHeaders;
-    readonly bool useActiveAppleSession;
+    readonly bool useActiveProviderSession;
 
     public RemotePlayerDataStore(ProjectSBackendSettings settings)
         : this(settings, new CognitoGuestCredentialProvider(settings), true)
@@ -118,7 +118,7 @@ public sealed partial class RemotePlayerDataStore : IRemotePlayerDataStore,
         }
 
         this.settings = settings;
-        useActiveAppleSession = ownsCredentialProvider;
+        useActiveProviderSession = ownsCredentialProvider;
         apiEndpoint = endpoint;
         this.credentialProvider = credentialProvider
             ?? throw new ArgumentNullException(nameof(credentialProvider));
@@ -130,6 +130,11 @@ public sealed partial class RemotePlayerDataStore : IRemotePlayerDataStore,
             ? credentialProvider as IDisposable
             : null;
     }
+
+    internal const string WithdrawalRoute = "account-withdrawal";
+
+    internal Task<AccountWithdrawalReply> SendWithdrawalAsync(AccountWithdrawalRequest request, CancellationToken token)
+        => SendAsync<AccountWithdrawalReply>("POST", WithdrawalRoute, request, token, showLoading: false);
 
     public Task<AccountResetResponse> ResetAccountAsync(AccountResetRequest request, CancellationToken cancellationToken = default)
     {
@@ -404,6 +409,13 @@ public sealed partial class RemotePlayerDataStore : IRemotePlayerDataStore,
         return SendAsync<AppleLoginSession.Reply>("POST", AppleLoginSession.LinkRoute, request, token, showLoading: false);
     }
 
+    internal Task<GoogleLoginSession.Reply> SendGoogleLinkAsync(GoogleLoginSession.Request request, CancellationToken token)
+    {
+        if (!GoogleLoginSession.IsSupported(settings) || GoogleLoginSession.IsActive)
+            throw new GoogleLoginException("GOOGLE_ACCOUNT_CHANGED");
+        return SendAsync<GoogleLoginSession.Reply>("POST", GoogleLoginSession.LinkRoute, request, token, showLoading: false);
+    }
+
     async Task<TResponse> SendAsync<TResponse>(
         string method,
         string relativePath,
@@ -416,15 +428,29 @@ public sealed partial class RemotePlayerDataStore : IRemotePlayerDataStore,
         using IDisposable requestScope = PlayerAccountReset.BeginRequest(relativePath, cancellationToken, out CancellationToken requestToken);
         cancellationToken = requestToken;
         additionalSignedHeaders ??= clientHeaders;
-        bool apple = useActiveAppleSession && AppleLoginSession.IsActive;
-        AwsTemporaryCredentials credentials = apple
-            ? await AppleLoginSession.GetCredentialsAsync(settings, cancellationToken)
-            : await credentialProvider.GetCredentialsAsync(cancellationToken);
-        if (apple)
+        AwsTemporaryCredentials credentials;
+        if (useActiveProviderSession && AppleLoginSession.IsActive)
         {
-            var headersWithSession = new Dictionary<string, string>(additionalSignedHeaders)
+            credentials = await AppleLoginSession.GetCredentialsAsync(settings, cancellationToken);
+            additionalSignedHeaders = new Dictionary<string, string>(additionalSignedHeaders)
                 { [AppleLoginSession.SessionHeader] = AppleLoginSession.Token };
-            additionalSignedHeaders = headersWithSession;
+        }
+        else if (useActiveProviderSession && GoogleLoginSession.IsActive)
+        {
+            credentials = await GoogleLoginSession.GetCredentialsAsync(settings, cancellationToken);
+            additionalSignedHeaders = new Dictionary<string, string>(additionalSignedHeaders)
+                { [GoogleLoginSession.SessionHeader] = GoogleLoginSession.Token };
+        }
+        else
+        {
+            credentials = await credentialProvider.GetCredentialsAsync(cancellationToken);
+            if (useActiveProviderSession)
+            {
+                string guestSession = GuestLoginSession.GuestToken(settings.IdentityPoolId);
+                if (!string.IsNullOrEmpty(guestSession))
+                    additionalSignedHeaders = new Dictionary<string, string>(additionalSignedHeaders)
+                        { ["x-projects-guest-session"] = guestSession };
+            }
         }
         Uri requestUri = new($"{apiEndpoint.AbsoluteUri.TrimEnd('/')}/{relativePath.TrimStart('/')}");
         string jsonBody = body == null ? string.Empty : JsonUtility.ToJson(body);
@@ -463,14 +489,15 @@ public sealed partial class RemotePlayerDataStore : IRemotePlayerDataStore,
         ProjectSHttpResponse response;
         try
         {
+            bool accountLink = relativePath is AppleLoginSession.LinkRoute or GoogleLoginSession.LinkRoute;
             response = await ProjectSHttpTransport.SendJsonAsync(
                 method,
                 requestUri.AbsoluteUri,
                 jsonBody,
                 headers,
                 relativePath == "mail/claim-all" ? 30
-                    : relativePath == AppleLoginSession.LinkRoute ? 29 : settings.RequestTimeoutSeconds,
-                relativePath == AppleLoginSession.LinkRoute ? 0 : settings.RequestRetryCount,
+                    : accountLink ? 29 : settings.RequestTimeoutSeconds,
+                accountLink ? 0 : settings.RequestRetryCount,
                 cancellationToken,
                 showLoading);
         }
