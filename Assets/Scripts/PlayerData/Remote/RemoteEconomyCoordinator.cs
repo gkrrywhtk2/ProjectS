@@ -546,7 +546,7 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
         return response;
     }
 
-    internal async Task PrepareRewardedEnergyAsync(CancellationToken cancellationToken)
+    internal async Task PrepareRewardedAdAsync(CancellationToken cancellationToken)
     {
         await PlayerProgressionClient.GetOrCreate().EnsureInitializedAsync();
         cancellationToken.ThrowIfCancellationRequested();
@@ -621,6 +621,8 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
                 energyAdVersion = previous.resources?.energyAdVersion ?? 0,
                 energyAdDayKey = currency.energyAdDayKey,
                 energyAdsClaimedToday = currency.energyAdsClaimedToday,
+                rewardedAdVersion = previous.resources?.rewardedAdVersion ?? 0,
+                rewardedAdClaims = currency.rewardedAdClaims,
                 maxEnergy = Math.Max(1, previous.resources?.maxEnergy ?? 30),
                 energyRecoverySeconds = Math.Max(1, previous.resources?.energyRecoverySeconds ?? 300),
                 nextEnergyRecoveryAt = currency.nowEnerge >= currencyManager.MaxEnerge ? 0

@@ -28,8 +28,13 @@ public static class ProjectSEnergyPurchaseInstaller
         Transform root = canvas.Find("Popup_EnergyPurchase");
         if (root == null) throw new InvalidOperationException("Popup_EnergyPurchase is missing from Main.");
         InstallLocalization();
-        if (root.GetComponent<EnergyPurchaseUI>() != null)
+        if (root.GetComponent<EnergyPurchaseUI>() is EnergyPurchaseUI installed)
         {
+            if (UpgradeRewardedAd(installed))
+            {
+                EditorSceneManager.MarkSceneDirty(scene);
+                EditorSceneManager.SaveScene(scene);
+            }
             Debug.Log("[EnergyPurchase] Already installed; authored layout and settings were preserved.");
             return;
         }
@@ -85,6 +90,7 @@ public static class ProjectSEnergyPurchaseInstaller
         view.rewardFramePrefab = catalog.RewardItemFramePrefab;
         view.energyReward = catalog.Find("energe");
         if (view.energyReward == null || view.rewardFramePrefab == null) throw new InvalidOperationException("Energy reward catalog references are missing.");
+        UpgradeRewardedAd(view);
 
         Transform resource = canvas.Find("Topbar/Group_ResourceBar/ResourceBar_E");
         Undo.RegisterFullObjectHierarchyUndo(resource.gameObject, "Connect Energy Resource Bar");
@@ -220,8 +226,36 @@ public static class ProjectSEnergyPurchaseInstaller
             if (image.sprite != null && !AssetDatabase.GetAssetPath(image.sprite).StartsWith("Assets/AssetDownloads/", StringComparison.Ordinal))
                 throw new InvalidOperationException("UI sprite is outside AssetDownloads: " + image.name);
         if (view.currency == null || view.gameState == null || view.rewardOpenView == null
-            || view.rewardFramePrefab == null || view.energyReward == null)
+            || view.rewardFramePrefab == null || view.energyReward == null || view.rewardedAdButton == null)
             throw new InvalidOperationException("Energy purchase references are incomplete.");
+    }
+
+    public static bool UpgradeRewardedAd(EnergyPurchaseUI view)
+    {
+        if (view.rewardedAdButton != null) return false;
+        RewardedAdButton ad = view.adButton.GetComponent<RewardedAdButton>()
+            ?? Undo.AddComponent<RewardedAdButton>(view.adButton.gameObject);
+        ad.Configure(CurrencyManager.EnergyAdPlacementId,
+            new[] { new RewardItemStack(view.energyReward, view.adEnergyAmount) }, view.dailyAdLimit);
+        var serialized = new SerializedObject(ad);
+        serialized.FindProperty("connectButtonAutomatically").boolValue = false;
+        serialized.FindProperty("button").objectReferenceValue = view.adButton;
+        serialized.FindProperty("currency").objectReferenceValue = view.currency;
+        serialized.FindProperty("gameState").objectReferenceValue = view.gameState;
+        serialized.FindProperty("buttonText").objectReferenceValue = view.adButtonText;
+        serialized.FindProperty("rewardOpenView").objectReferenceValue = view.rewardOpenView;
+        serialized.FindProperty("rewardFramePrefab").objectReferenceValue = view.rewardFramePrefab;
+        serialized.ApplyModifiedPropertiesWithoutUndo();
+        for (int index = view.adButton.onClick.GetPersistentEventCount() - 1; index >= 0; index--)
+            if (view.adButton.onClick.GetPersistentTarget(index) == view
+                && view.adButton.onClick.GetPersistentMethodName(index) == nameof(EnergyPurchaseUI.WatchAd))
+                UnityEventTools.RemovePersistentListener(view.adButton.onClick, index);
+        UnityEventTools.AddPersistentListener(view.adButton.onClick, ad.WatchAd);
+        view.rewardedAdButton = ad;
+        EditorUtility.SetDirty(ad);
+        EditorUtility.SetDirty(view.adButton);
+        EditorUtility.SetDirty(view);
+        return true;
     }
 
     static void InstallLocalization()

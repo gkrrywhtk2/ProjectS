@@ -2132,6 +2132,8 @@ Resources:
                   "energyAdVersion": int(EXPECTED_CLIENT_ENVIRONMENT == "dev"),
                   "energyAdDayKey": item.get("energyAdDayKey", ""),
                   "energyAdsClaimedToday": int(item.get("energyAdsClaimedToday", 0)),
+                  "rewardedAdVersion": int(EXPECTED_CLIENT_ENVIRONMENT == "dev"),
+                  "rewardedAdClaims": item.get("rewardedAdClaims", []),
                   "maxEnergy": RESOURCE_MAX_ENERGY,
                   "energyRecoverySeconds": RESOURCE_ENERGY_RECOVERY_SECONDS,
                   "nextEnergyRecoveryAt": values["nextEnergyRecoveryAt"],
@@ -2474,6 +2476,25 @@ Resources:
                           or (ad_count and not ad_day)):
                       raise CommandError("SNAPSHOT_INVALID", 400, {"field": "energyAdsClaimedToday"})
                   ad_state = {"energyAdDayKey": ad_day, "energyAdsClaimedToday": ad_count}
+              if snapshot_integer(resources, "rewardedAdVersion", 0, 1):
+                  claims = resources.get("rewardedAdClaims")
+                  if not isinstance(claims, list) or len(claims) > 64:
+                      raise CommandError("SNAPSHOT_INVALID", 400, {"field": "rewardedAdClaims"})
+                  normalized_claims = []
+                  placement_ids = set()
+                  for claim in claims:
+                      claim = snapshot_record(claim, "rewardedAdClaims[]")
+                      placement = required_string(claim.get("placementId"), "SNAPSHOT_INVALID", 64)
+                      if (not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", placement)
+                              or placement == "lobby_energy" or placement in placement_ids):
+                          raise CommandError("SNAPSHOT_INVALID", 400, {"field": "rewardedAdClaims.placementId"})
+                      day = snapshot_day_key(claim, "dayKey")
+                      count = snapshot_integer(claim, "claimedToday")
+                      if count and not day:
+                          raise CommandError("SNAPSHOT_INVALID", 400, {"field": "rewardedAdClaims.dayKey"})
+                      placement_ids.add(placement)
+                      normalized_claims.append({"placementId": placement, "dayKey": day, "claimedToday": count})
+                  ad_state["rewardedAdClaims"] = normalized_claims
               heroes = snapshot_record(source.get("heroes"), "heroes")
               skills = snapshot_record(source.get("skills"), "skills")
               stages = snapshot_record(source.get("stages"), "stages")
@@ -3402,7 +3423,7 @@ Resources:
               )
 
               resource_values = snapshot["resources"]
-              ad_state = {key: resource_values[key] for key in ("energyAdDayKey", "energyAdsClaimedToday")
+              ad_state = {key: resource_values[key] for key in ("energyAdDayKey", "energyAdsClaimedToday", "rewardedAdClaims")
                           if key in resource_values}
               if trigger == "RewardedAd" and not ad_state:
                   raise CommandError("SNAPSHOT_INVALID", 400, {"field": "energyAdVersion"})

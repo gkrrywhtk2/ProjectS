@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -12,6 +13,10 @@ public class RewardPageColorSet : MonoBehaviour
     public Color[] epics;
 
     private Image[] targets;
+    public event Action VisibilityChanged;
+
+    void OnEnable() => VisibilityChanged?.Invoke();
+    void OnDisable() => VisibilityChanged?.Invoke();
 
     private static readonly Color[] StageRewardBlue =
     {

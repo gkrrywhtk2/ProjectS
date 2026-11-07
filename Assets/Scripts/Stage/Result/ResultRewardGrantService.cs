@@ -22,6 +22,7 @@ public class ResultRewardGrantService : MonoBehaviour
         bool hasValidReward = false;
         List<RuneData> runesToGrant = new();
         Dictionary<string, long> heroExpToGrant = new();
+        Dictionary<int, long> skillExpToGrant = null;
         for (int i = 0; i < rewards.Count; i++)
         {
             RewardItemStack stack = rewards[i];
@@ -53,6 +54,18 @@ public class ResultRewardGrantService : MonoBehaviour
                         if (logWarnings) Debug.LogWarning("[ResultRewardGrantService] SkillPiece reward cannot be granted because its definition or progress manager is missing.", this);
                         return false;
                     }
+
+                    int skillId = stack.Item.SkillDefinition.SkillId;
+                    var skillProgress = skillProgressManager.GetProgress(GetSkillDefinitionsForReward(stack.Item), skillId);
+                    skillExpToGrant ??= new Dictionary<int, long>();
+                    skillExpToGrant.TryGetValue(skillId, out long pendingSkillExp);
+                    pendingSkillExp += stack.Count;
+                    if (skillProgress == null || skillProgress.exp < 0 || skillProgress.exp + pendingSkillExp > 1_000_000_000)
+                    {
+                        if (logWarnings) Debug.LogWarning("[ResultRewardGrantService] Skill piece reward exceeds the storage limit.", this);
+                        return false;
+                    }
+                    skillExpToGrant[skillId] = pendingSkillExp;
 
                     break;
                 case RewardItemType.Rune:
@@ -120,7 +133,7 @@ public class ResultRewardGrantService : MonoBehaviour
         return runesToGrant.Count == 0 || runeManager.CanAddRunesToInventory(runesToGrant);
     }
 
-    public bool TryGrant(IReadOnlyList<RewardItemStack> rewards)
+    public bool TryGrant(IReadOnlyList<RewardItemStack> rewards, bool requestSave = true)
     {
         if (!CanGrant(rewards))
         {
@@ -132,7 +145,7 @@ public class ResultRewardGrantService : MonoBehaviour
             Grant(rewards[i]);
         }
 
-        PlayerDataCoordinator.TryRequestSave(PlayerDataDomain.All);
+        if (requestSave) PlayerDataCoordinator.TryRequestSave(PlayerDataDomain.All);
         return true;
     }
 

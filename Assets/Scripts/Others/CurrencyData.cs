@@ -14,6 +14,20 @@ public class CurrencyData
     public int energyPurchasesToday;
     public string energyAdDayKey = string.Empty;
     public int energyAdsClaimedToday;
+    public RewardedAdClaimState[] rewardedAdClaims = Array.Empty<RewardedAdClaimState>();
     public float energeRecoveryTimeRemained;
     public long lastUpdatedUnixTime;
+}
+
+[Serializable]
+public sealed class RewardedAdClaimState
+{
+    public string placementId;
+    public string dayKey;
+    public int claimedToday;
+
+    public RewardedAdClaimState Copy() => new()
+    {
+        placementId = placementId, dayKey = dayKey, claimedToday = claimedToday
+    };
 }

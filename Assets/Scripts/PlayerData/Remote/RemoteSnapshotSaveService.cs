@@ -197,6 +197,18 @@ public sealed class RemoteSnapshotSaveService
                 || actual.energyAdDayKey != expected.energyAdDayKey
                 || actual.energyAdsClaimedToday != expected.energyAdsClaimedToday)
                 throw new InvalidOperationException("The snapshot API did not acknowledge the rewarded energy grant.");
+            if (expected.rewardedAdVersion > 0)
+            {
+                var expectedClaims = expected.rewardedAdClaims ?? Array.Empty<RewardedAdClaimState>();
+                var actualClaims = actual.rewardedAdClaims ?? Array.Empty<RewardedAdClaimState>();
+                if (actual.rewardedAdVersion < 1 || expectedClaims.Length != actualClaims.Length)
+                    throw new InvalidOperationException("The snapshot API did not acknowledge the rewarded ad limits.");
+                for (int index = 0; index < expectedClaims.Length; index++)
+                    if (expectedClaims[index].placementId != actualClaims[index].placementId
+                        || expectedClaims[index].dayKey != actualClaims[index].dayKey
+                        || expectedClaims[index].claimedToday != actualClaims[index].claimedToday)
+                        throw new InvalidOperationException("The snapshot API changed the rewarded ad limits.");
+            }
         }
         if (request.devProgression && !response.devProgression)
             throw new InvalidOperationException("The server did not acknowledge DEV progression synchronization.");

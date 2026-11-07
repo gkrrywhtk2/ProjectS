@@ -58,7 +58,7 @@ public static class RewardedAdPipeline
     public static RewardedAdAvailability GetAvailability(RewardedAdPlacement placement)
     {
         if (activeShow != null) return RewardedAdAvailability.Showing;
-        if (preparedPlacement != placement) return RewardedAdAvailability.Idle;
+        if (!MatchesPreparedUnit(placement)) return RewardedAdAvailability.Idle;
         if (loadRequest != null) return RewardedAdAvailability.Loading;
         if (cachedAd != null && Time.realtimeSinceStartupAsDouble - loadedAt < AdLifetimeSeconds)
             return RewardedAdAvailability.Ready;
@@ -69,7 +69,7 @@ public static class RewardedAdPipeline
     {
         if (activeShow != null || loadRequest != null || !canLoad()
             || GetAvailability(placement) == RewardedAdAvailability.Ready
-            || (preparedPlacement == placement && Time.realtimeSinceStartupAsDouble < retryAfter))
+            || (MatchesPreparedUnit(placement) && Time.realtimeSinceStartupAsDouble < retryAfter))
             return;
 
         cachedAd?.Destroy();
@@ -117,6 +117,10 @@ public static class RewardedAdPipeline
         MobileAds.Initialize(status => completion.TrySetResult(status != null));
         return completion.Task;
     }
+
+    static bool MatchesPreparedUnit(RewardedAdPlacement placement) => placement != null && preparedPlacement != null
+        && !string.IsNullOrEmpty(placement.AdUnitId)
+        && string.Equals(preparedPlacement.AdUnitId, placement.AdUnitId, StringComparison.Ordinal);
 
     static void FinishLoad(object request, RewardedAd ad, bool failed)
     {

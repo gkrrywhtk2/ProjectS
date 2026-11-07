@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using TMPro;
@@ -9,6 +11,8 @@ public class CurrencyManager : MonoBehaviour
 {
     // MaxEnerge is the natural recovery cap, not a limit on purchased energy.
     public const int MaxStoredEnergy = 1_000_000_000;
+    public const string EnergyAdPlacementId = "lobby_energy";
+    readonly List<RewardedAdClaimState> rewardedAdClaims = new();
     string energyPurchaseDayKey = string.Empty;
     int energyPurchasesToday;
     string energyAdDayKey = string.Empty;
@@ -56,6 +60,7 @@ public class CurrencyManager : MonoBehaviour
     public event Action<int, int> EnergeChanged;
     public event Action<float> EnergeRecoveryTimeChanged;
     public event Action EnergyPurchaseStateChanged;
+    public event Action RewardedAdStateChanged;
     public event Action<CurrencyKind> InsufficientCurrency;
 
     public void NotifyInsufficientCurrency(CurrencyKind kind)
@@ -86,6 +91,72 @@ public class CurrencyManager : MonoBehaviour
     {
         int used = string.CompareOrdinal(dayKey, energyAdDayKey) > 0 ? 0 : energyAdsClaimedToday;
         return Mathf.Max(0, dailyLimit - used);
+    }
+
+    public int GetRewardedAdsRemaining(string placementId, string dayKey, int dailyLimit)
+    {
+        if (dailyLimit == 0) return int.MaxValue;
+        if (placementId == EnergyAdPlacementId) return GetEnergyAdsRemaining(dayKey, dailyLimit);
+        RewardedAdClaimState state = rewardedAdClaims.Find(item => item.placementId == placementId);
+        int used = state == null || string.CompareOrdinal(dayKey, state.dayKey) > 0 ? 0 : state.claimedToday;
+        return Mathf.Max(0, dailyLimit - used);
+    }
+
+    public bool CanRecordRewardedAdClaim(string placementId, string dayKey, int dailyLimit)
+    {
+        if (!RewardedAdClaimTransaction.IsValidPlacementId(placementId) || dailyLimit < 0 || dailyLimit > MaxStoredEnergy
+            || !DateTime.TryParseExact(dayKey, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture,
+                System.Globalization.DateTimeStyles.None, out _)
+            || GetRewardedAdsRemaining(placementId, dayKey, dailyLimit) == 0)
+            return false;
+        return placementId == EnergyAdPlacementId || rewardedAdClaims.Count < 64
+            || rewardedAdClaims.Exists(item => item.placementId == placementId);
+    }
+
+    public bool TryRecordRewardedAdClaim(string placementId, string dayKey, int dailyLimit)
+    {
+        if (!CanRecordRewardedAdClaim(placementId, dayKey, dailyLimit)
+            || RejectLocalMutation(nameof(TryRecordRewardedAdClaim))) return false;
+        if (placementId == EnergyAdPlacementId)
+        {
+            if (string.CompareOrdinal(dayKey, energyAdDayKey) > 0)
+            {
+                energyAdDayKey = dayKey;
+                energyAdsClaimedToday = 0;
+            }
+            energyAdsClaimedToday = (int)Math.Min(MaxStoredEnergy, (long)energyAdsClaimedToday + 1);
+            EnergyPurchaseStateChanged?.Invoke();
+        }
+        else
+        {
+            RewardedAdClaimState state = rewardedAdClaims.Find(item => item.placementId == placementId);
+            if (state == null)
+            {
+                state = new RewardedAdClaimState { placementId = placementId, dayKey = dayKey };
+                rewardedAdClaims.Add(state);
+            }
+            if (string.CompareOrdinal(dayKey, state.dayKey) > 0)
+            {
+                state.dayKey = dayKey;
+                state.claimedToday = 0;
+            }
+            state.claimedToday = (int)Math.Min(MaxStoredEnergy, (long)state.claimedToday + 1);
+        }
+        MarkCurrencyDirty();
+        RewardedAdStateChanged?.Invoke();
+        return true;
+    }
+
+    void ApplyRewardedAdClaims(RewardedAdClaimState[] claims)
+    {
+        rewardedAdClaims.Clear();
+        if (claims == null) return;
+        foreach (RewardedAdClaimState state in claims)
+            if (state != null && RewardedAdClaimTransaction.IsValidPlacementId(state.placementId)
+                && state.placementId != EnergyAdPlacementId && state.claimedToday >= 0
+                && !rewardedAdClaims.Exists(item => item.placementId == state.placementId)
+                && rewardedAdClaims.Count < 64)
+                rewardedAdClaims.Add(state.Copy());
     }
 
     public EnergyPurchaseResult TryClaimAdEnergy(int amount, int dailyLimit, string dayKey)
@@ -707,6 +778,7 @@ public class CurrencyManager : MonoBehaviour
         energyPurchasesToday = Mathf.Max(0, resources.energyPurchasesToday);
         energyAdDayKey = resources.energyAdDayKey ?? string.Empty;
         energyAdsClaimedToday = Mathf.Max(0, resources.energyAdsClaimedToday);
+        ApplyRewardedAdClaims(resources.rewardedAdClaims);
         resourceServerTime = resources.serverNow;
         resourceServerTimeReceivedAt = Time.realtimeSinceStartupAsDouble;
         energerecoveryTime_remained = nowEnerge >= maxEnerge
@@ -903,6 +975,7 @@ public class CurrencyManager : MonoBehaviour
         energyPurchasesToday = Mathf.Max(0, data.energyPurchasesToday);
         energyAdDayKey = data.energyAdDayKey ?? string.Empty;
         energyAdsClaimedToday = Mathf.Max(0, data.energyAdsClaimedToday);
+        ApplyRewardedAdClaims(data.rewardedAdClaims);
         energerecoveryTime_remained = data.energeRecoveryTimeRemained;
         ApplyOfflineEnergeRecovery(data.lastUpdatedUnixTime);
         hasUnsavedCurrencyChanges = false;
@@ -924,6 +997,7 @@ public class CurrencyManager : MonoBehaviour
             energyPurchasesToday = energyPurchasesToday,
             energyAdDayKey = energyAdDayKey,
             energyAdsClaimedToday = energyAdsClaimedToday,
+            rewardedAdClaims = rewardedAdClaims.Select(state => state.Copy()).ToArray(),
             energeRecoveryTimeRemained = EnergeRecoveryTimeRemained,
             lastUpdatedUnixTime = GetUnixTime()
         };

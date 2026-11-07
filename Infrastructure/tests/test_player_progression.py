@@ -649,6 +649,43 @@ class BattleSettlementTests(unittest.TestCase):
         row = self.row("resource-state")
         self.assertEqual((row["energy"], row["energyPurchasesToday"]), (50, 1))
 
+    def test_rewarded_placements_round_trip_and_old_clients_preserve_limits(self):
+        self.game.ensure(self.player)
+        snapshot = self.ns["economy_snapshot"](self.player, self.row("state"))
+        self.assertEqual(snapshot["resources"]["rewardedAdVersion"], 1)
+        claims = [
+            {"placementId": "free_gold", "dayKey": "2026-11-07", "claimedToday": 3},
+            {"placementId": "event_reward", "dayKey": "2026-11-07", "claimedToday": 1},
+        ]
+        snapshot["resources"]["rewardedAdClaims"] = claims
+        payload = {"requestId": uuid.uuid4().hex, "expectedSnapshotVersion": 0,
+                   "trigger": "RewardedAd", "snapshot": snapshot}
+        save = self.ns["save_all_snapshot"]
+        saved = save(self.player, self.row("state"), payload)
+        replay = save(self.player, self.row("state"), payload)
+        self.assertTrue(replay["replayed"])
+        self.assertEqual(saved["snapshot"]["resources"]["rewardedAdClaims"], claims)
+        legacy = copy.deepcopy(saved["snapshot"])
+        legacy["resources"].pop("rewardedAdVersion")
+        legacy["resources"].pop("rewardedAdClaims")
+        final = save(self.player, self.row("state"), {
+            "requestId": uuid.uuid4().hex, "expectedSnapshotVersion": saved["snapshotVersion"],
+            "trigger": "ItemPurchased", "snapshot": legacy})
+        self.assertEqual(final["snapshot"]["resources"]["rewardedAdClaims"], claims)
+
+    def test_rewarded_placements_reject_malformed_or_duplicate_counters(self):
+        snapshot = self.ns["economy_snapshot"](self.player, self.row("state"))
+        normalize = self.ns["normalize_player_snapshot"]
+        valid = {"placementId": "free_gold", "dayKey": "2026-11-07", "claimedToday": 1}
+        invalid = [None, [valid, valid], [dict(valid, placementId="lobby_energy")],
+                   [dict(valid, placementId="bad id")], [dict(valid, claimedToday=-1)],
+                   [dict(valid, dayKey="2026-02-30")], [dict(valid, dayKey="")]]
+        for claims in invalid:
+            with self.subTest(claims=claims):
+                snapshot["resources"]["rewardedAdClaims"] = claims
+                with self.assertRaises(self.ns["CommandError"]):
+                    normalize(snapshot)
+
     def test_non_energy_reward_does_not_trim_purchased_energy(self):
         row = self.row("resource-state")
         row.update(energy=50, energyPurchasesToday=1)

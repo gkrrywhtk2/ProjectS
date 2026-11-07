@@ -28,6 +28,7 @@ public class ChoiceSkillManager : MonoBehaviour
     [SerializeField] private Transform frameRoot;
     [SerializeField] private bool clearExistingFrames = true;
     [SerializeField] private bool deactivateWhenClosed = true;
+    [SerializeField] private SkillChoiceRewardedReroll rerollAd;
     public GameObject thisObjectUI;
     public SkillFrame_SkillStatus_SkillSelect[] skillFrame_SkillStatus_SkillSelects;
     public TMP_Text reset_Text;
@@ -54,6 +55,16 @@ public class ChoiceSkillManager : MonoBehaviour
     public event Action<TraitUpgradeCandidate> CandidateApplied;
     public event Action<RectTransform> ChoiceTargetReady;
     public bool IsChoiceEventOpen => choiceEventOpen;
+    public int RerollContextVersion { get; private set; }
+    public int RemainingRerolls { get { EnsureRerollState(); return remainingSkillChoiceRerollCount; } }
+    public int MaxRerolls { get { EnsureRerollState(); return maxSkillChoiceRerollCount; } }
+    internal GameStateManager GameState => gameStateManager;
+    internal StageSpawnProfile RerollProfile { get { EnsureRerollState(); return rerollProfile; } }
+    internal bool CanReroll => isActiveAndEnabled && choiceEventOpen && !explicitChoices && !applyingCandidate
+        && gameStateManager != null && gameStateManager.IsPaused && !StageEntryLoading.IsVisible
+        && !CombatSessionContext.SuppressLobbyPresentation && spawnedFrames.Count > 0
+        && skillTraitUpgradeManager != null && randomSkillFrame_Prefab != null
+        && RerollProfile != null && RemainingRerolls > 0;
 
     void Awake()
     {
@@ -276,7 +287,7 @@ public class ChoiceSkillManager : MonoBehaviour
 
     public bool ApplyCandidate(TraitUpgradeCandidate candidate)
     {
-        if (!choiceEventOpen || applyingCandidate)
+        if (!choiceEventOpen || applyingCandidate || (rerollAd != null && rerollAd.IsBusy))
             return false;
         if (explicitChoices && !allowedChoices.Contains(candidate)) return false;
 
@@ -307,30 +318,30 @@ public class ChoiceSkillManager : MonoBehaviour
 
     public void ResetSkillChoiceCandidates()
     {
-        if (explicitChoices) return;
-        CacheReferences();
-        EnsureRerollState();
+        if (rerollAd != null) rerollAd.WatchAd();
+    }
 
-        if (remainingSkillChoiceRerollCount <= 0)
-        {
-            RefreshRerollUI();
-            return;
-        }
-
-        Debug.Log("광고 호출!", this);
-        remainingSkillChoiceRerollCount--;
-
+    // Only the scoped ad adapter calls this after earning the viewing (or verified ad-removal benefit).
+    internal bool TryRerollAfterAd(int contextVersion, StageSpawnProfile profile)
+    {
+        if (RerollContextVersion != contextVersion || !CanReroll || RerollProfile != profile) return false;
+        IReadOnlyList<TraitUpgradeCandidate> candidates = skillTraitUpgradeManager.GenerateUpgradeCandidates();
+        if (candidates.Count == 0) return false;
         ClearFrames(false);
         RefreshSkillStatusFrames();
-        GenerateAndSpawnChoiceFrames();
-        RefreshRerollUI();
-        RefreshLocalizedFonts();
-
+        SpawnChoiceFrames(candidates);
         if (spawnedFrames.Count <= 0)
         {
             CloseChoiceEvent();
+            return false;
         }
+        remainingSkillChoiceRerollCount--;
+        RefreshRerollUI();
+        RefreshLocalizedFonts();
+        return true;
     }
+
+    internal void RefreshRerollAvailability() => RefreshRerollUI();
 
     public void GenerateNormalRankSkillChoiceForTest()
     {
@@ -354,6 +365,7 @@ public class ChoiceSkillManager : MonoBehaviour
 
     public void ResetRerollRuntimeState()
     {
+        RerollContextVersion++;
         rerollProfile = null;
         maxSkillChoiceRerollCount = 0;
         remainingSkillChoiceRerollCount = 0;
@@ -516,7 +528,7 @@ public class ChoiceSkillManager : MonoBehaviour
         if (resetButton_advertise != null)
         {
             resetButton_advertise.gameObject.SetActive(!explicitChoices && remainingSkillChoiceRerollCount > 0);
-            resetButton_advertise.interactable = !explicitChoices && remainingSkillChoiceRerollCount > 0;
+            resetButton_advertise.interactable = rerollAd != null && rerollAd.CanInteract;
         }
     }
 
@@ -608,8 +620,10 @@ public class ChoiceSkillManager : MonoBehaviour
     {
         if (choiceEventOpen)
             CancelChoiceEvent();
+        RerollContextVersion++;
         choiceEventOpen = true;
         keepGamePausedOnClose = keepGamePaused;
+        if (rerollAd != null) rerollAd.BindChoiceContext(this);
     }
 
     public void CancelChoiceEvent()
@@ -634,6 +648,7 @@ public class ChoiceSkillManager : MonoBehaviour
             return;
 
         choiceEventOpen = false;
+        RerollContextVersion++;
         bool releasePause = !keepGamePausedOnClose || resolution != SkillChoiceResolution.Applied;
         keepGamePausedOnClose = false;
         ClearFrames(false);
@@ -687,6 +702,8 @@ public class ChoiceSkillManager : MonoBehaviour
                 ownsGamePause = true;
             Time.timeScale = 0f;
         }
+        RefreshRerollUI();
+        if (rerollAd != null) rerollAd.PrepareAd();
     }
 
     void ResumeGame()

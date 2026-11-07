@@ -146,6 +146,8 @@ public sealed class RemoteResourceState
     public int energyAdVersion;
     public string energyAdDayKey;
     public int energyAdsClaimedToday;
+    public int rewardedAdVersion;
+    public RewardedAdClaimState[] rewardedAdClaims;
     public int maxEnergy;
     public int energyRecoverySeconds;
     public long nextEnergyRecoveryAt;

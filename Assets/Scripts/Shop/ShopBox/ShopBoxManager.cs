@@ -43,6 +43,10 @@ public class ShopBoxManager : MonoBehaviour
     public CurrencyManager currencyManager;
     [SerializeField] private ResultRewardGrantService rewardGrantService;
 
+    [Header("Rewarded ads")]
+    [SerializeField] private RewardedAdButton normalBoxAdButton;
+    [SerializeField] private RewardedAdButton epicBoxAdButton;
+
     private bool waitingForFirstFrame;
     private Coroutine rewardTransitionCoroutine;
     private RawImage currentBoxAnim;
@@ -56,6 +60,11 @@ public class ShopBoxManager : MonoBehaviour
     private int presentationVersion;
     private float firstFrameDeadline;
     private CanvasGroup currentVideoGroup;
+
+    public bool CanPresentRewardedBox => isActiveAndEnabled && !purchaseInProgress && !presentationInProgress
+        && rewardPage != null && !rewardPage.gameObject.activeSelf && itemFramePrefab != null && GetItemFrameRoot() != null;
+    bool AdClaimInProgress => IsAdPending(normalBoxAdButton) || IsAdPending(epicBoxAdButton);
+    static bool IsAdPending(RewardedAdButton ad) => ad != null && (ad.IsBusy || ad.HasPendingSave || ad.HasPendingReward);
 
     private void Awake()
     {
@@ -74,6 +83,7 @@ public class ShopBoxManager : MonoBehaviour
         SubscribeCurrencyEvents();
         SubscribeVideoPlayer(boxVideoPlayer);
         SubscribeVideoPlayer(epicBoxVideoPlayer);
+        if (rewardPage != null) rewardPage.VisibilityChanged += OnRewardVisibilityChanged;
         RefreshShopBoxButtons();
     }
 
@@ -87,6 +97,7 @@ public class ShopBoxManager : MonoBehaviour
         UnsubscribeCurrencyEvents();
         UnsubscribeVideoPlayer(boxVideoPlayer);
         UnsubscribeVideoPlayer(epicBoxVideoPlayer);
+        if (rewardPage != null) rewardPage.VisibilityChanged -= OnRewardVisibilityChanged;
 
         ResetPresentation();
     }
@@ -183,13 +194,30 @@ public class ShopBoxManager : MonoBehaviour
         ShowPendingRewards();
     }
 
+    // Rewards were already granted and saved by RewardedAdButton. This method only presents them.
+    public bool ShowRewardedBoxRewards(ShopBoxData boxData, IReadOnlyList<RewardItemStack> rewards)
+    {
+        if (!CanPresentRewardedBox || boxData == null || rewards == null || rewards.Count == 0) return false;
+        for (int index = 0; index < rewards.Count; index++)
+            if (!rewards[index].IsValid) return false;
+        pendingRewards.Clear();
+        for (int index = 0; index < rewards.Count; index++)
+            pendingRewards.Add(rewards[index]);
+        ClearSpawnedRewardFrames();
+        bool epic = boxData.Grade == ShopBoxGrade.Epic;
+        PlayBoxAnimation(boxData.Grade, epic ? epicBoxAnim : boxAnim,
+            epic ? epicBoxVideoPlayer : boxVideoPlayer, epic ? epicTapitnow : tapitnow);
+        StartPreparedVideo();
+        return true;
+    }
+
     private async void OpenBox(
         ShopBoxData boxData,
         RawImage targetBoxAnim,
         VideoPlayer targetVideoPlayer,
         GameObject targetTapitnow)
     {
-        if (purchaseInProgress || presentationInProgress || !isActiveAndEnabled)
+        if (purchaseInProgress || presentationInProgress || AdClaimInProgress || !isActiveAndEnabled)
         {
             return;
         }
@@ -283,6 +311,7 @@ public class ShopBoxManager : MonoBehaviour
             epicBox_ButtonIcon,
             epicBox_ButtonText,
             icon_epicKey);
+        RefreshAdButtons();
     }
 
     private void RefreshBoxButton(
@@ -348,6 +377,7 @@ public class ShopBoxManager : MonoBehaviour
 
         waitingForFirstFrame = true;
         PrepareVideo(targetVideoPlayer, targetBoxAnim);
+        RefreshAdButtons();
     }
 
     public void ShowTapItnow()
@@ -358,7 +388,7 @@ public class ShopBoxManager : MonoBehaviour
     public void NormalBoxShowTapItnow()
     {
         //구매 버튼을 눌러 구매 가능하다면
-        if (purchaseInProgress || presentationInProgress || !CanShowTapItnow(normalBoxData))
+        if (purchaseInProgress || presentationInProgress || AdClaimInProgress || !CanShowTapItnow(normalBoxData))
         {
             return;
         }
@@ -371,7 +401,7 @@ public class ShopBoxManager : MonoBehaviour
     public void EpicBoxShowTapItnow()
     {
         //구매 버튼을 눌러 구매 가능하다면
-        if (purchaseInProgress || presentationInProgress || !CanShowTapItnow(epicBoxData))
+        if (purchaseInProgress || presentationInProgress || AdClaimInProgress || !CanShowTapItnow(epicBoxData))
         {
             return;
         }
@@ -871,6 +901,29 @@ public class ShopBoxManager : MonoBehaviour
         currentBoxVideoPlayer = null;
         currentBoxAnim = null;
         currentVideoGroup = null;
+        RefreshAdButtons();
+    }
+
+    void RefreshAdButtons()
+    {
+        if (normalBoxAdButton != null) normalBoxAdButton.Refresh();
+        if (epicBoxAdButton != null) epicBoxAdButton.Refresh();
+    }
+
+    void OnRewardVisibilityChanged()
+    {
+        RefreshAdButtons();
+        if (!CanPresentRewardedBox) return;
+        if (normalBoxAdButton != null)
+        {
+            normalBoxAdButton.TryPresentPendingReward();
+            normalBoxAdButton.PrepareAd();
+        }
+        if (epicBoxAdButton != null)
+        {
+            epicBoxAdButton.TryPresentPendingReward();
+            epicBoxAdButton.PrepareAd();
+        }
     }
 
     private static void StopVideo(VideoPlayer player)

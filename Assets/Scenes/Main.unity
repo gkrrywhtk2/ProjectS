@@ -51514,6 +51514,30 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: -23.3
       objectReference: {fileID: 0}
+    - target: {fileID: 438807726294912547, guid: 000b620beef724a089a641af6c076036, type: 3}
+      propertyPath: m_Interactable
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 438807726294912547, guid: 000b620beef724a089a641af6c076036, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 438807726294912547, guid: 000b620beef724a089a641af6c076036, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value:
+      objectReference: {fileID: 1306066041}
+    - target: {fileID: 438807726294912547, guid: 000b620beef724a089a641af6c076036, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_CallState
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 438807726294912547, guid: 000b620beef724a089a641af6c076036, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
+      value: WatchAd
+      objectReference: {fileID: 0}
+    - target: {fileID: 438807726294912547, guid: 000b620beef724a089a641af6c076036, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
+      value: RewardedAdButton, Assembly-CSharp
+      objectReference: {fileID: 0}
     - target: {fileID: 438807726294912549, guid: 000b620beef724a089a641af6c076036, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -51678,6 +51702,15 @@ PrefabInstance:
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 438807726294912550, guid: 000b620beef724a089a641af6c076036, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1306066040}
+    - targetCorrespondingSourceObject: {fileID: 438807726294912550, guid: 000b620beef724a089a641af6c076036, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1306066041}
+    - targetCorrespondingSourceObject: {fileID: 438807726294912550, guid: 000b620beef724a089a641af6c076036, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1306066039}
     - targetCorrespondingSourceObject: {fileID: 438807726890354773, guid: 000b620beef724a089a641af6c076036, type: 3}
       insertIndex: -1
       addedObject: {fileID: 540097777}
@@ -89365,6 +89398,7 @@ GameObject:
   - component: {fileID: 1049422120}
   - component: {fileID: 1049422119}
   - component: {fileID: 1049422121}
+  - component: {fileID: 180011070001}
   m_Layer: 5
   m_Name: Button_WatchAd
   m_TagString: Untagged
@@ -89475,8 +89509,8 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 1789680751}
-        m_TargetAssemblyTypeName: EnergyPurchaseUI, Assembly-CSharp
+      - m_Target: {fileID: 180011070001}
+        m_TargetAssemblyTypeName: RewardedAdButton, Assembly-CSharp
         m_MethodName: WatchAd
         m_Mode: 0
         m_Arguments:
@@ -89487,6 +89521,31 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &180011070001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1049422117}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49707cadb69f4d809ceb80b930951a49, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::RewardedAdButton
+  placementId: lobby_energy
+  connectButtonAutomatically: 0
+  rewards:
+  - item: {fileID: 11400000, guid: ab2b030d571b43ee8167e6269ef0486a, type: 2}
+    count: 15
+  dailyLimit: 5
+  button: {fileID: 1049422121}
+  currency: {fileID: 1827672050}
+  gameState: {fileID: 1673826501}
+  rewardGrantService: {fileID: 1415824018413187939}
+  buttonText: {fileID: 2085179123}
+  rewardOpenView: {fileID: 335262139}
+  rewardFramePrefab: {fileID: 435305623535741144, guid: 77bc18fda887442bcb69dcee34af773f, type: 3}
 --- !u!114 &1051607203 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 1097975491736548327, guid: 0185922d74cc94b518fa6c4633139788, type: 3}
@@ -119058,6 +119117,30 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: -23.3
       objectReference: {fileID: 0}
+    - target: {fileID: 438807726294912547, guid: 000b620beef724a089a641af6c076036, type: 3}
+      propertyPath: m_Interactable
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 438807726294912547, guid: 000b620beef724a089a641af6c076036, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 438807726294912547, guid: 000b620beef724a089a641af6c076036, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value:
+      objectReference: {fileID: 1930563795}
+    - target: {fileID: 438807726294912547, guid: 000b620beef724a089a641af6c076036, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_CallState
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 438807726294912547, guid: 000b620beef724a089a641af6c076036, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
+      value: WatchAd
+      objectReference: {fileID: 0}
+    - target: {fileID: 438807726294912547, guid: 000b620beef724a089a641af6c076036, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
+      value: RewardedAdButton, Assembly-CSharp
+      objectReference: {fileID: 0}
     - target: {fileID: 438807726294912549, guid: 000b620beef724a089a641af6c076036, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -119222,6 +119305,15 @@ PrefabInstance:
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 438807726294912550, guid: 000b620beef724a089a641af6c076036, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1930563796}
+    - targetCorrespondingSourceObject: {fileID: 438807726294912550, guid: 000b620beef724a089a641af6c076036, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1930563795}
+    - targetCorrespondingSourceObject: {fileID: 438807726294912550, guid: 000b620beef724a089a641af6c076036, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1930563797}
     - targetCorrespondingSourceObject: {fileID: 438807726890354773, guid: 000b620beef724a089a641af6c076036, type: 3}
       insertIndex: -1
       addedObject: {fileID: 672454005}
@@ -151934,6 +152026,7 @@ MonoBehaviour:
   dailyPurchaseLimit: 5
   adEnergyAmount: 15
   dailyAdLimit: 5
+  rewardedAdButton: {fileID: 180011070001}
   currency: {fileID: 1827672050}
   gameState: {fileID: 1673826501}
   purchaseButton: {fileID: 1391482412}
@@ -270613,6 +270706,8 @@ MonoBehaviour:
   popup: {fileID: 1574704712}
   currencyManager: {fileID: 1827672050}
   rewardGrantService: {fileID: 0}
+  normalBoxAdButton: {fileID: 1306066041}
+  epicBoxAdButton: {fileID: 1930563795}
 --- !u!114 &4362540541812093707
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -302439,6 +302534,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6230869146479018210}
   - component: {fileID: 6230869146479018212}
+  - component: {fileID: 9100000000000001997}
   m_Layer: 0
   m_Name: Play_UI_ChoiceSkill
   m_TagString: Untagged
@@ -302461,13 +302557,14 @@ MonoBehaviour:
   gameStateManager: {fileID: 1673826501}
   skillTraitUpgradeManager: {fileID: 1708837825}
   skillManager: {fileID: 1708837826}
-  monsterManager: {fileID: 0}
+  monsterManager: {fileID: 252612378}
   testSkillIdInputField: {fileID: 1713577724}
   randomSkillFrame_Prefab: {fileID: 7718003120659704690, guid: ccf0f8f0c6409472d9d8e0b35edf2d03, type: 3}
   localizedFontManager: {fileID: 0}
   frameRoot: {fileID: 431998145}
   clearExistingFrames: 1
   deactivateWhenClosed: 1
+  rerollAd: {fileID: 9100000000000001997}
   thisObjectUI: {fileID: 0}
   skillFrame_SkillStatus_SkillSelects:
   - {fileID: 6230869145408442472}
@@ -426791,6 +426888,153 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!1 &1306066037 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 438807726294912550, guid: 000b620beef724a089a641af6c076036, type: 3}
+  m_PrefabInstance: {fileID: 605963487}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1306066038 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 438807726294912547, guid: 000b620beef724a089a641af6c076036, type: 3}
+  m_PrefabInstance: {fileID: 605963487}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1306066037}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+--- !u!114 &1306066039
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1306066037}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3e7181e0d7fb4b7c8857274423b78a70, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::ShopBoxAdButton
+  boxData: {fileID: 11400000, guid: 90d5289463e44b748695d1bd51ede4eb, type: 2}
+  boxManager: {fileID: 4362540541812093706}
+--- !u!225 &1306066040
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1306066037}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
+--- !u!114 &1306066041
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1306066037}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49707cadb69f4d809ceb80b930951a49, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::RewardedAdButton
+  placementId: shop_box_normal
+  connectButtonAutomatically: 0
+  rewards: []
+  dailyLimit: 1
+  button: {fileID: 1306066038}
+  currency: {fileID: 1827672050}
+  gameState: {fileID: 1673826501}
+  rewardGrantService: {fileID: 1415824018413187939}
+  buttonText: {fileID: 0}
+  rewardOpenView: {fileID: 0}
+  rewardFramePrefab: {fileID: 0}
+  exhaustedVisual: {fileID: 1306066040}
+  exhaustedAlpha: 0.45
+--- !u!114 &1930563793 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 438807726294912547, guid: 000b620beef724a089a641af6c076036, type: 3}
+  m_PrefabInstance: {fileID: 1423972441}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1930563794}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+--- !u!1 &1930563794 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 438807726294912550, guid: 000b620beef724a089a641af6c076036, type: 3}
+  m_PrefabInstance: {fileID: 1423972441}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1930563795
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1930563794}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49707cadb69f4d809ceb80b930951a49, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::RewardedAdButton
+  placementId: shop_box_epic
+  connectButtonAutomatically: 0
+  rewards: []
+  dailyLimit: 1
+  button: {fileID: 1930563793}
+  currency: {fileID: 1827672050}
+  gameState: {fileID: 1673826501}
+  rewardGrantService: {fileID: 1415824018413187939}
+  buttonText: {fileID: 0}
+  rewardOpenView: {fileID: 0}
+  rewardFramePrefab: {fileID: 0}
+  exhaustedVisual: {fileID: 1930563796}
+  exhaustedAlpha: 0.45
+--- !u!225 &1930563796
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1930563794}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
+--- !u!114 &1930563797
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1930563794}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3e7181e0d7fb4b7c8857274423b78a70, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::ShopBoxAdButton
+  boxData: {fileID: 11400000, guid: 2020f865a2774c35a462f311d0576045, type: 2}
+  boxManager: {fileID: 4362540541812093706}
+--- !u!114 &9100000000000001997
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6230869146479018211}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9f517d12a19945e897f21208c18b5efb, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::SkillChoiceRewardedReroll
+  choice: {fileID: 6230869146479018212}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

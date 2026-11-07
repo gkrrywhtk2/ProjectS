@@ -119,7 +119,7 @@ public sealed class PlayerProgressionClientTests
     }
 
     [Test]
-    public async Task LatePreviousAccountResponseCannotProjectIntoTheNewAccount()
+    public void LatePreviousAccountResponseCannotProjectIntoTheNewAccount()
     {
         string identity = "dev:player-a";
         int projectionsA = 0, projectionsB = 0;
