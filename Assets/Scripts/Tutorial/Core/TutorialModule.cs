@@ -80,7 +80,8 @@ public sealed class TutorialModule
                     while (!saved)
                     {
                         CheckAccount(linked.Token);
-                        if (request.Mode == TutorialMode.FirstRun) host.ShowSaving();
+                        if (request.Mode == TutorialMode.FirstRun && checkpoint.completedWave == TutorialCatalog.WaveCount)
+                            host.ShowSaving();
                         try { progress = await store.CommitAsync(checkpoint, linked.Token); saved = true; }
                         catch (OperationCanceledException) { throw; }
                         catch (TutorialPersistenceException)

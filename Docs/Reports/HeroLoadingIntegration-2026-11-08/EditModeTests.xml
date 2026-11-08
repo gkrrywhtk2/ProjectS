@@ -1,0 +1,318 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="45" result="Passed" total="45" passed="45" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-08 05:06:46Z" end-time="2026-11-08 05:06:49Z" duration="2.9246907">
+  <test-suite type="TestSuite" id="1000" name="Project_S Dev" fullname="Project_S Dev" runstate="Runnable" testcasecount="849" result="Passed" start-time="2026-11-08 05:06:46Z" end-time="2026-11-08 05:06:49Z" duration="2.924691" total="45" passed="45" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="2033" name="Assembly-CSharp-Editor.dll" fullname="/Users/kimseungki/Unity/ProjectS/Library/ScriptAssemblies/Assembly-CSharp-Editor.dll" runstate="Runnable" testcasecount="848" result="Passed" start-time="2026-11-08 05:06:46Z" end-time="2026-11-08 05:06:49Z" duration="2.901751" total="45" passed="45" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="63919" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestFixture" id="1006" name="BackendStartupGateTests" fullname="BackendStartupGateTests" classname="BackendStartupGateTests" runstate="Runnable" testcasecount="20" result="Passed" start-time="2026-11-08 05:06:46Z" end-time="2026-11-08 05:06:46Z" duration="0.029104" total="20" passed="20" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1028" name="BackendStartupScene_ExistsAndHasExpectedName" fullname="BackendStartupGateTests.BackendStartupScene_ExistsAndHasExpectedName" methodname="BackendStartupScene_ExistsAndHasExpectedName" classname="BackendStartupGateTests" runstate="Runnable" seed="8889442" result="Passed" start-time="2026-11-08 05:06:46Z" end-time="2026-11-08 05:06:46Z" duration="0.014765" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1027" name="BuildSettings_StartWithBackendStartupBeforeMain" fullname="BackendStartupGateTests.BuildSettings_StartWithBackendStartupBeforeMain" methodname="BuildSettings_StartWithBackendStartupBeforeMain" classname="BackendStartupGateTests" runstate="Runnable" seed="1971184145" result="Passed" start-time="2026-11-08 05:06:46Z" end-time="2026-11-08 05:06:46Z" duration="0.000597" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1026" name="EntryGatePolicy_DevelopmentRequiresBothInternalFlags" fullname="BackendStartupGateTests.EntryGatePolicy_DevelopmentRequiresBothInternalFlags" methodname="EntryGatePolicy_DevelopmentRequiresBothInternalFlags" classname="BackendStartupGateTests" runstate="Runnable" seed="810793387" result="Passed" start-time="2026-11-08 05:06:46Z" end-time="2026-11-08 05:06:46Z" duration="0.000197" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1024" name="EntryGatePolicy_ProductionAlwaysRequiresHandshake" fullname="BackendStartupGateTests.EntryGatePolicy_ProductionAlwaysRequiresHandshake" methodname="EntryGatePolicy_ProductionAlwaysRequiresHandshake" classname="BackendStartupGateTests" runstate="Runnable" seed="1706825202" result="Passed" start-time="2026-11-08 05:06:46Z" end-time="2026-11-08 05:06:46Z" duration="0.000053" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1007" name="GeneratedBuildIdentity_PreservesReleaseVersionAndGeneratesIncreasingBuilds" fullname="BackendStartupGateTests.GeneratedBuildIdentity_PreservesReleaseVersionAndGeneratesIncreasingBuilds" methodname="GeneratedBuildIdentity_PreservesReleaseVersionAndGeneratesIncreasingBuilds" classname="BackendStartupGateTests" runstate="Runnable" seed="1009777948" result="Passed" start-time="2026-11-08 05:06:46Z" end-time="2026-11-08 05:06:46Z" duration="0.001470" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1025" name="LiveBuild_FailsWhileGameplayStillUsesClientSnapshots" fullname="BackendStartupGateTests.LiveBuild_FailsWhileGameplayStillUsesClientSnapshots" methodname="LiveBuild_FailsWhileGameplayStillUsesClientSnapshots" classname="BackendStartupGateTests" runstate="Runnable" seed="1323480047" result="Passed" start-time="2026-11-08 05:06:46Z" end-time="2026-11-08 05:06:46Z" duration="0.000507" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-suite type="ParameterizedMethod" id="1023" name="ReleaseVersion_RejectsMalformedOverrideOrFallback" fullname="BackendStartupGateTests.ReleaseVersion_RejectsMalformedOverrideOrFallback" classname="BackendStartupGateTests" runstate="Runnable" testcasecount="9" result="Passed" start-time="2026-11-08 05:06:46Z" end-time="2026-11-08 05:06:46Z" duration="0.002916" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1014" name="ReleaseVersion_RejectsMalformedOverrideOrFallback(null,null)" fullname="BackendStartupGateTests.ReleaseVersion_RejectsMalformedOverrideOrFallback(null,null)" methodname="ReleaseVersion_RejectsMalformedOverrideOrFallback" classname="BackendStartupGateTests" runstate="Runnable" seed="130394425" result="Passed" start-time="2026-11-08 05:06:46Z" end-time="2026-11-08 05:06:46Z" duration="0.000107" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1015" name="ReleaseVersion_RejectsMalformedOverrideOrFallback(null,&quot;&quot;)" fullname="BackendStartupGateTests.ReleaseVersion_RejectsMalformedOverrideOrFallback(null,&quot;&quot;)" methodname="ReleaseVersion_RejectsMalformedOverrideOrFallback" classname="BackendStartupGateTests" runstate="Runnable" seed="2093969776" result="Passed" start-time="2026-11-08 05:06:46Z" end-time="2026-11-08 05:06:46Z" duration="0.000045" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1016" name="ReleaseVersion_RejectsMalformedOverrideOrFallback(null,&quot;1.0&quot;)" fullname="BackendStartupGateTests.ReleaseVersion_RejectsMalformedOverrideOrFallback(null,&quot;1.0&quot;)" methodname="ReleaseVersion_RejectsMalformedOverrideOrFallback" classname="BackendStartupGateTests" runstate="Runnable" seed="1455636770" result="Passed" start-time="2026-11-08 05:06:46Z" end-time="2026-11-08 05:06:46Z" duration="0.000080" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1017" name="ReleaseVersion_RejectsMalformedOverrideOrFallback(null,&quot;1.0.0.1&quot;)" fullname="BackendStartupGateTests.ReleaseVersion_RejectsMalformedOverrideOrFallback(null,&quot;1.0.0.1&quot;)" methodname="ReleaseVersion_RejectsMalformedOverrideOrFallback" classname="BackendStartupGateTests" runstate="Runnable" seed="886069600" result="Passed" start-time="2026-11-08 05:06:46Z" end-time="2026-11-08 05:06:46Z" duration="0.000080" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1018" name="ReleaseVersion_RejectsMalformedOverrideOrFallback(&quot;invalid&quot;,&quot;0.1.0&quot;)" fullname="BackendStartupGateTests.ReleaseVersion_RejectsMalformedOverrideOrFallback(&quot;invalid&quot;,&quot;0.1.0&quot;)" methodname="ReleaseVersion_RejectsMalformedOverrideOrFallback" classname="BackendStartupGateTests" runstate="Runnable" seed="1540740891" result="Passed" start-time="2026-11-08 05:06:46Z" end-time="2026-11-08 05:06:46Z" duration="0.000044" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1019" name="ReleaseVersion_RejectsMalformedOverrideOrFallback(&quot;1.0&quot;,&quot;0.1.0&quot;)" fullname="BackendStartupGateTests.ReleaseVersion_RejectsMalformedOverrideOrFallback(&quot;1.0&quot;,&quot;0.1.0&quot;)" methodname="ReleaseVersion_RejectsMalformedOverrideOrFallback" classname="BackendStartupGateTests" runstate="Runnable" seed="1401654533" result="Passed" start-time="2026-11-08 05:06:46Z" end-time="2026-11-08 05:06:46Z" duration="0.000033" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1020" name="ReleaseVersion_RejectsMalformedOverrideOrFallback(&quot;1.0.0.1&quot;,&quot;0.1.0&quot;)" fullname="BackendStartupGateTests.ReleaseVersion_RejectsMalformedOverrideOrFallback(&quot;1.0.0.1&quot;,&quot;0.1.0&quot;)" methodname="ReleaseVersion_RejectsMalformedOverrideOrFallback" classname="BackendStartupGateTests" runstate="Runnable" seed="98573269" result="Passed" start-time="2026-11-08 05:06:46Z" end-time="2026-11-08 05:06:46Z" duration="0.000041" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1021" name="ReleaseVersion_RejectsMalformedOverrideOrFallback(&quot;1.0.0-dev&quot;,&quot;0.1.0&quot;)" fullname="BackendStartupGateTests.ReleaseVersion_RejectsMalformedOverrideOrFallback(&quot;1.0.0-dev&quot;,&quot;0.1.0&quot;)" methodname="ReleaseVersion_RejectsMalformedOverrideOrFallback" classname="BackendStartupGateTests" runstate="Runnable" seed="553139775" result="Passed" start-time="2026-11-08 05:06:46Z" end-time="2026-11-08 05:06:46Z" duration="0.000043" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1022" name="ReleaseVersion_RejectsMalformedOverrideOrFallback(&quot;1.-1.0&quot;,&quot;0.1.0&quot;)" fullname="BackendStartupGateTests.ReleaseVersion_RejectsMalformedOverrideOrFallback(&quot;1.-1.0&quot;,&quot;0.1.0&quot;)" methodname="ReleaseVersion_RejectsMalformedOverrideOrFallback" classname="BackendStartupGateTests" runstate="Runnable" seed="519436022" result="Passed" start-time="2026-11-08 05:06:46Z" end-time="2026-11-08 05:06:46Z" duration="0.000047" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-suite type="ParameterizedMethod" id="1013" name="ReleaseVersion_UsesCiOverrideOrConfiguredPlayerVersion" fullname="BackendStartupGateTests.ReleaseVersion_UsesCiOverrideOrConfiguredPlayerVersion" classname="BackendStartupGateTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-11-08 05:06:46Z" end-time="2026-11-08 05:06:46Z" duration="0.001476" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1008" name="ReleaseVersion_UsesCiOverrideOrConfiguredPlayerVersion(null,&quot;0.1.0&quot;,&quot;0.1.0&quot;)" fullname="BackendStartupGateTests.ReleaseVersion_UsesCiOverrideOrConfiguredPlayerVersion(null,&quot;0.1.0&quot;,&quot;0.1.0&quot;)" methodname="ReleaseVersion_UsesCiOverrideOrConfiguredPlayerVersion" classname="BackendStartupGateTests" runstate="Runnable" seed="141404309" result="Passed" start-time="2026-11-08 05:06:46Z" end-time="2026-11-08 05:06:46Z" duration="0.000158" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1009" name="ReleaseVersion_UsesCiOverrideOrConfiguredPlayerVersion(&quot;&quot;,&quot;1.2.3&quot;,&quot;1.2.3&quot;)" fullname="BackendStartupGateTests.ReleaseVersion_UsesCiOverrideOrConfiguredPlayerVersion(&quot;&quot;,&quot;1.2.3&quot;,&quot;1.2.3&quot;)" methodname="ReleaseVersion_UsesCiOverrideOrConfiguredPlayerVersion" classname="BackendStartupGateTests" runstate="Runnable" seed="1297146061" result="Passed" start-time="2026-11-08 05:06:46Z" end-time="2026-11-08 05:06:46Z" duration="0.000014" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1010" name="ReleaseVersion_UsesCiOverrideOrConfiguredPlayerVersion(&quot;  &quot;,&quot; 2.0.4 &quot;,&quot;2.0.4&quot;)" fullname="BackendStartupGateTests.ReleaseVersion_UsesCiOverrideOrConfiguredPlayerVersion(&quot;  &quot;,&quot; 2.0.4 &quot;,&quot;2.0.4&quot;)" methodname="ReleaseVersion_UsesCiOverrideOrConfiguredPlayerVersion" classname="BackendStartupGateTests" runstate="Runnable" seed="608702575" result="Passed" start-time="2026-11-08 05:06:46Z" end-time="2026-11-08 05:06:46Z" duration="0.000012" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1011" name="ReleaseVersion_UsesCiOverrideOrConfiguredPlayerVersion(&quot; 1.3.2 &quot;,&quot;0.1.0&quot;,&quot;1.3.2&quot;)" fullname="BackendStartupGateTests.ReleaseVersion_UsesCiOverrideOrConfiguredPlayerVersion(&quot; 1.3.2 &quot;,&quot;0.1.0&quot;,&quot;1.3.2&quot;)" methodname="ReleaseVersion_UsesCiOverrideOrConfiguredPlayerVersion" classname="BackendStartupGateTests" runstate="Runnable" seed="1306573031" result="Passed" start-time="2026-11-08 05:06:46Z" end-time="2026-11-08 05:06:46Z" duration="0.000139" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1012" name="ReleaseVersion_UsesCiOverrideOrConfiguredPlayerVersion(&quot;1.0.0&quot;,null,&quot;1.0.0&quot;)" fullname="BackendStartupGateTests.ReleaseVersion_UsesCiOverrideOrConfiguredPlayerVersion(&quot;1.0.0&quot;,null,&quot;1.0.0&quot;)" methodname="ReleaseVersion_UsesCiOverrideOrConfiguredPlayerVersion" classname="BackendStartupGateTests" runstate="Runnable" seed="2145101730" result="Passed" start-time="2026-11-08 05:06:46Z" end-time="2026-11-08 05:06:46Z" duration="0.000011" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+      </test-suite>
+      <test-suite type="TestFixture" id="1042" name="BossCombatPreparationTests" fullname="BossCombatPreparationTests" classname="BossCombatPreparationTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-11-08 05:06:46Z" end-time="2026-11-08 05:06:46Z" duration="0.066042" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1045" name="CancelingAnInitialChoiceRollsBackAndARetryStillRequiresThreeNewChoices" fullname="BossCombatPreparationTests.CancelingAnInitialChoiceRollsBackAndARetryStillRequiresThreeNewChoices" methodname="CancelingAnInitialChoiceRollsBackAndARetryStillRequiresThreeNewChoices" classname="BossCombatPreparationTests" runstate="Runnable" seed="184982906" result="Passed" start-time="2026-11-08 05:06:46Z" end-time="2026-11-08 05:06:46Z" duration="0.036109" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1048" name="FailedInitialAuthorizationReleasesLoadingAndRollsBackWithoutAChoice" fullname="BossCombatPreparationTests.FailedInitialAuthorizationReleasesLoadingAndRollsBackWithoutAChoice" methodname="FailedInitialAuthorizationReleasesLoadingAndRollsBackWithoutAChoice" classname="BossCombatPreparationTests" runstate="Runnable" seed="1717125138" result="Passed" start-time="2026-11-08 05:06:46Z" end-time="2026-11-08 05:06:46Z" duration="0.007292" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1044" name="InitialLoadingAuthorizesBeforeThreeChoicesAndTheirEffectsSurviveCombatStart" fullname="BossCombatPreparationTests.InitialLoadingAuthorizesBeforeThreeChoicesAndTheirEffectsSurviveCombatStart" methodname="InitialLoadingAuthorizesBeforeThreeChoicesAndTheirEffectsSurviveCombatStart" classname="BossCombatPreparationTests" runstate="Runnable" seed="1247631035" result="Passed" start-time="2026-11-08 05:06:46Z" end-time="2026-11-08 05:06:46Z" duration="0.005986" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1049" name="LocalValidationCanRejectAfterChoicesWithoutAnotherAuthorizationOrLoadingScreen" fullname="BossCombatPreparationTests.LocalValidationCanRejectAfterChoicesWithoutAnotherAuthorizationOrLoadingScreen" methodname="LocalValidationCanRejectAfterChoicesWithoutAnotherAuthorizationOrLoadingScreen" classname="BossCombatPreparationTests" runstate="Runnable" seed="1081518706" result="Passed" start-time="2026-11-08 05:06:46Z" end-time="2026-11-08 05:06:46Z" duration="0.003591" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1047" name="RejectedInitialAuthorizationRollsBackWithoutOpeningAnyChoice" fullname="BossCombatPreparationTests.RejectedInitialAuthorizationRollsBackWithoutOpeningAnyChoice" methodname="RejectedInitialAuthorizationRollsBackWithoutOpeningAnyChoice" classname="BossCombatPreparationTests" runstate="Runnable" seed="37962271" result="Passed" start-time="2026-11-08 05:06:46Z" end-time="2026-11-08 05:06:46Z" duration="0.001772" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1046" name="ResetWhileAuthorizationIsPendingRejectsItsLateSuccessWithoutResettingTheNewLobbyAgain" fullname="BossCombatPreparationTests.ResetWhileAuthorizationIsPendingRejectsItsLateSuccessWithoutResettingTheNewLobbyAgain" methodname="ResetWhileAuthorizationIsPendingRejectsItsLateSuccessWithoutResettingTheNewLobbyAgain" classname="BossCombatPreparationTests" runstate="Runnable" seed="465750665" result="Passed" start-time="2026-11-08 05:06:46Z" end-time="2026-11-08 05:06:46Z" duration="0.003209" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1043" name="UnderLevelAccountIsRejectedBeforeAuthorizationOrInitialChoices" fullname="BossCombatPreparationTests.UnderLevelAccountIsRejectedBeforeAuthorizationOrInitialChoices" methodname="UnderLevelAccountIsRejectedBeforeAuthorizationOrInitialChoices" classname="BossCombatPreparationTests" runstate="Runnable" seed="1693381492" result="Passed" start-time="2026-11-08 05:06:46Z" end-time="2026-11-08 05:06:46Z" duration="0.001049" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1307" name="HeroLoadingIntegrationTests" fullname="HeroLoadingIntegrationTests" classname="HeroLoadingIntegrationTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-08 05:06:46Z" end-time="2026-11-08 05:06:47Z" duration="1.446485" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1308" name="MainEntryAndEveryResultExitShareTheAuthoredTransition" fullname="HeroLoadingIntegrationTests.MainEntryAndEveryResultExitShareTheAuthoredTransition" methodname="MainEntryAndEveryResultExitShareTheAuthoredTransition" classname="HeroLoadingIntegrationTests" runstate="Runnable" seed="1463905500" result="Passed" start-time="2026-11-08 05:06:46Z" end-time="2026-11-08 05:06:47Z" duration="1.428066" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1310" name="MissingOrUnknownRememberedHeroUsesTheNewPlayerHero" fullname="HeroLoadingIntegrationTests.MissingOrUnknownRememberedHeroUsesTheNewPlayerHero" methodname="MissingOrUnknownRememberedHeroUsesTheNewPlayerHero" classname="HeroLoadingIntegrationTests" runstate="Runnable" seed="939125827" result="Passed" start-time="2026-11-08 05:06:47Z" end-time="2026-11-08 05:06:47Z" duration="0.001334" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1309" name="StartupCoverTravelsWithThePersistentTitleAndDrawsAboveIt" fullname="HeroLoadingIntegrationTests.StartupCoverTravelsWithThePersistentTitleAndDrawsAboveIt" methodname="StartupCoverTravelsWithThePersistentTitleAndDrawsAboveIt" classname="HeroLoadingIntegrationTests" runstate="Runnable" seed="1356984378" result="Passed" start-time="2026-11-08 05:06:47Z" end-time="2026-11-08 05:06:47Z" duration="0.011089" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1311" name="HeroLoadingPrefabTests" fullname="HeroLoadingPrefabTests" classname="HeroLoadingPrefabTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-11-08 05:06:47Z" end-time="2026-11-08 05:06:48Z" duration="0.463089" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1312" name="EveryLobbyHeroHasTheSameSkeletonAndARealRunAnimation" fullname="HeroLoadingPrefabTests.EveryLobbyHeroHasTheSameSkeletonAndARealRunAnimation" methodname="EveryLobbyHeroHasTheSameSkeletonAndARealRunAnimation" classname="HeroLoadingPrefabTests" runstate="Runnable" seed="845125362" result="Passed" start-time="2026-11-08 05:06:47Z" end-time="2026-11-08 05:06:48Z" duration="0.392437" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1313" name="InactivePrefabContainsAuthoredUiAndRequestedRepeatingPattern" fullname="HeroLoadingPrefabTests.InactivePrefabContainsAuthoredUiAndRequestedRepeatingPattern" methodname="InactivePrefabContainsAuthoredUiAndRequestedRepeatingPattern" classname="HeroLoadingPrefabTests" runstate="Runnable" seed="148554152" result="Passed" start-time="2026-11-08 05:06:48Z" end-time="2026-11-08 05:06:48Z" duration="0.000933" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-suite type="ParameterizedMethod" id="1319" name="RealTableAndBootstrapSnapshotContainLoadingCopy" fullname="HeroLoadingPrefabTests.RealTableAndBootstrapSnapshotContainLoadingCopy" classname="HeroLoadingPrefabTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-11-08 05:06:48Z" end-time="2026-11-08 05:06:48Z" duration="0.057205" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1314" name="RealTableAndBootstrapSnapshotContainLoadingCopy(&quot;ko&quot;,&quot;로딩중...&quot;)" fullname="HeroLoadingPrefabTests.RealTableAndBootstrapSnapshotContainLoadingCopy(&quot;ko&quot;,&quot;로딩중...&quot;)" methodname="RealTableAndBootstrapSnapshotContainLoadingCopy" classname="HeroLoadingPrefabTests" runstate="Runnable" seed="1753736808" result="Passed" start-time="2026-11-08 05:06:48Z" end-time="2026-11-08 05:06:48Z" duration="0.044732" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1315" name="RealTableAndBootstrapSnapshotContainLoadingCopy(&quot;en&quot;,&quot;Loading...&quot;)" fullname="HeroLoadingPrefabTests.RealTableAndBootstrapSnapshotContainLoadingCopy(&quot;en&quot;,&quot;Loading...&quot;)" methodname="RealTableAndBootstrapSnapshotContainLoadingCopy" classname="HeroLoadingPrefabTests" runstate="Runnable" seed="12670051" result="Passed" start-time="2026-11-08 05:06:48Z" end-time="2026-11-08 05:06:48Z" duration="0.001115" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1316" name="RealTableAndBootstrapSnapshotContainLoadingCopy(&quot;ja&quot;,&quot;読み込み中...&quot;)" fullname="HeroLoadingPrefabTests.RealTableAndBootstrapSnapshotContainLoadingCopy(&quot;ja&quot;,&quot;読み込み中...&quot;)" methodname="RealTableAndBootstrapSnapshotContainLoadingCopy" classname="HeroLoadingPrefabTests" runstate="Runnable" seed="494905071" result="Passed" start-time="2026-11-08 05:06:48Z" end-time="2026-11-08 05:06:48Z" duration="0.001017" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1317" name="RealTableAndBootstrapSnapshotContainLoadingCopy(&quot;pt-BR&quot;,&quot;Carregando...&quot;)" fullname="HeroLoadingPrefabTests.RealTableAndBootstrapSnapshotContainLoadingCopy(&quot;pt-BR&quot;,&quot;Carregando...&quot;)" methodname="RealTableAndBootstrapSnapshotContainLoadingCopy" classname="HeroLoadingPrefabTests" runstate="Runnable" seed="1704206479" result="Passed" start-time="2026-11-08 05:06:48Z" end-time="2026-11-08 05:06:48Z" duration="0.001783" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1318" name="RealTableAndBootstrapSnapshotContainLoadingCopy(&quot;pt-PT&quot;,&quot;A carregar...&quot;)" fullname="HeroLoadingPrefabTests.RealTableAndBootstrapSnapshotContainLoadingCopy(&quot;pt-PT&quot;,&quot;A carregar...&quot;)" methodname="RealTableAndBootstrapSnapshotContainLoadingCopy" classname="HeroLoadingPrefabTests" runstate="Runnable" seed="177442398" result="Passed" start-time="2026-11-08 05:06:48Z" end-time="2026-11-08 05:06:48Z" duration="0.001042" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+      </test-suite>
+      <test-suite type="TestFixture" id="1741" name="RewardNotificationCombatPerformanceTests" fullname="RewardNotificationCombatPerformanceTests" classname="RewardNotificationCombatPerformanceTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-11-08 05:06:48Z" end-time="2026-11-08 05:06:48Z" duration="0.630155" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1748" name="CachedOwnerStillReadsAccountChangesAndRebindsAfterDestruction" fullname="RewardNotificationCombatPerformanceTests.CachedOwnerStillReadsAccountChangesAndRebindsAfterDestruction" methodname="CachedOwnerStillReadsAccountChangesAndRebindsAfterDestruction" classname="RewardNotificationCombatPerformanceTests" runstate="Runnable" seed="1161703215" result="Passed" start-time="2026-11-08 05:06:48Z" end-time="2026-11-08 05:06:48Z" duration="0.005446" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-suite type="ParameterizedMethod" id="1746" name="CombatDefersLobbyWorkAndFlushesOnceOnReturn" fullname="RewardNotificationCombatPerformanceTests.CombatDefersLobbyWorkAndFlushesOnceOnReturn" classname="RewardNotificationCombatPerformanceTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-11-08 05:06:48Z" end-time="2026-11-08 05:06:48Z" duration="0.006418" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1742" name="CombatDefersLobbyWorkAndFlushesOnceOnReturn(Playing)" fullname="RewardNotificationCombatPerformanceTests.CombatDefersLobbyWorkAndFlushesOnceOnReturn(Playing)" methodname="CombatDefersLobbyWorkAndFlushesOnceOnReturn" classname="RewardNotificationCombatPerformanceTests" runstate="Runnable" seed="1777784419" result="Passed" start-time="2026-11-08 05:06:48Z" end-time="2026-11-08 05:06:48Z" duration="0.003466" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1743" name="CombatDefersLobbyWorkAndFlushesOnceOnReturn(Paused)" fullname="RewardNotificationCombatPerformanceTests.CombatDefersLobbyWorkAndFlushesOnceOnReturn(Paused)" methodname="CombatDefersLobbyWorkAndFlushesOnceOnReturn" classname="RewardNotificationCombatPerformanceTests" runstate="Runnable" seed="784447047" result="Passed" start-time="2026-11-08 05:06:48Z" end-time="2026-11-08 05:06:48Z" duration="0.000539" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1744" name="CombatDefersLobbyWorkAndFlushesOnceOnReturn(Clear)" fullname="RewardNotificationCombatPerformanceTests.CombatDefersLobbyWorkAndFlushesOnceOnReturn(Clear)" methodname="CombatDefersLobbyWorkAndFlushesOnceOnReturn" classname="RewardNotificationCombatPerformanceTests" runstate="Runnable" seed="1411256480" result="Passed" start-time="2026-11-08 05:06:48Z" end-time="2026-11-08 05:06:48Z" duration="0.000484" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1745" name="CombatDefersLobbyWorkAndFlushesOnceOnReturn(GameOver)" fullname="RewardNotificationCombatPerformanceTests.CombatDefersLobbyWorkAndFlushesOnceOnReturn(GameOver)" methodname="CombatDefersLobbyWorkAndFlushesOnceOnReturn" classname="RewardNotificationCombatPerformanceTests" runstate="Runnable" seed="2077250504" result="Passed" start-time="2026-11-08 05:06:48Z" end-time="2026-11-08 05:06:48Z" duration="0.000469" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-case id="1747" name="EntryOverlayDefersLobbyWorkEvenWhileTheGameIsReady" fullname="RewardNotificationCombatPerformanceTests.EntryOverlayDefersLobbyWorkEvenWhileTheGameIsReady" methodname="EntryOverlayDefersLobbyWorkEvenWhileTheGameIsReady" classname="RewardNotificationCombatPerformanceTests" runstate="Runnable" seed="1663827418" result="Passed" start-time="2026-11-08 05:06:48Z" end-time="2026-11-08 05:06:48Z" duration="0.000249" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1749" name="RecordNinetySceneLookupsComparedWithCachedOwner" fullname="RewardNotificationCombatPerformanceTests.RecordNinetySceneLookupsComparedWithCachedOwner" methodname="RecordNinetySceneLookupsComparedWithCachedOwner" classname="RewardNotificationCombatPerformanceTests" runstate="Runnable" seed="223000766" result="Passed" start-time="2026-11-08 05:06:48Z" end-time="2026-11-08 05:06:48Z" duration="0.616507" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1959" name="StageEntryAuthoredViewTests" fullname="StageEntryAuthoredViewTests" classname="StageEntryAuthoredViewTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-11-08 05:06:48Z" end-time="2026-11-08 05:06:49Z" duration="0.260935" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1960" name="MainContainsOneInactiveAuthoredLoadingViewWithAllBindings" fullname="StageEntryAuthoredViewTests.MainContainsOneInactiveAuthoredLoadingViewWithAllBindings" methodname="MainContainsOneInactiveAuthoredLoadingViewWithAllBindings" classname="StageEntryAuthoredViewTests" runstate="Runnable" seed="1419685189" result="Passed" start-time="2026-11-08 05:06:48Z" end-time="2026-11-08 05:06:49Z" duration="0.256632" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Saving results to: Logs/HeroLoadingIntegration/EditModeTests.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

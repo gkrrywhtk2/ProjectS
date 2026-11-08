@@ -277,36 +277,63 @@ public sealed class KoreanTypographyTests
         Assert.That(clone.GetComponentInChildren<UnityEngine.UI.HorizontalLayoutGroup>().enabled, Is.True);
         style.Apply("en"); Assert.That(layout.enabled, Is.True);
     }
-    [Test] public void RewardCountsStayInsideAdjacentCardsAfterDeferredGridSizing()
+    [TestCase("ko", 200, 214, 15, 0)]
+    [TestCase("en", 200, 214, 15, 0)]
+    [TestCase("ja", 200, 214, 15, 0)]
+    [TestCase("ko", 190, 190, 31.3f, 19)]
+    [TestCase("en", 190, 190, 31.3f, 19)]
+    [TestCase("ja", 190, 190, 31.3f, 19)]
+    public void RewardCountsStayInsideAdjacentCardsAfterDeferredGridSizing(string code, float width, float height, float horizontalGap, float verticalGap)
     {
-        Select("ko");
+        Select(code);
         var gridObject = new GameObject("Reward grid", typeof(RectTransform), typeof(UnityEngine.UI.GridLayoutGroup));
         gridObject.transform.SetParent(root.transform, false);
-        ((RectTransform)gridObject.transform).sizeDelta = new Vector2(660, 260);
+        ((RectTransform)gridObject.transform).sizeDelta = new Vector2(width * 3 + horizontalGap * 2, height * 2 + verticalGap);
         var grid = gridObject.GetComponent<UnityEngine.UI.GridLayoutGroup>();
-        grid.cellSize = new Vector2(200, 214); grid.spacing = new Vector2(15, 0);
+        grid.cellSize = new Vector2(width, height); grid.spacing = new Vector2(horizontalGap, verticalGap);
+        grid.constraint = UnityEngine.UI.GridLayoutGroup.Constraint.FixedColumnCount; grid.constraintCount = 3;
         var prefab = AssetDatabase.LoadAssetAtPath<ItemFrameData>("Assets/Scripts/Stage/Result/ItemFrame02_Basic_OffWhite.prefab");
         var gold = AssetDatabase.FindAssets("t:RewardItemData")
             .Select(g => AssetDatabase.LoadAssetAtPath<RewardItemData>(AssetDatabase.GUIDToAssetPath(g)))
             .First(t => t.ItemType == RewardItemType.Gold);
-        var frames = new[] { Object.Instantiate(prefab, grid.transform), Object.Instantiate(prefab, grid.transform), Object.Instantiate(prefab, grid.transform) };
+        var frames = Enumerable.Range(0, 6).Select(_ => Object.Instantiate(prefab, grid.transform)).ToArray();
+        int[] counts = { 1000, 50, 9999999, 9999999, 1000, 50 };
         for (int i = 0; i < frames.Length; i++)
-        { frames[i].showAnim.enabled = false; frames[i].Bind(gold, new[] { 1000, 50, 9999999 }[i]); }
-        // Bind applies the style while prefab rects are still zero, before the real grid sizes its cards.
+        { frames[i].showAnim.enabled = false; frames[i].Bind(gold, counts[i]); }
+        // Counts deliberately keep the authored typeface/layout. Bind still runs before the grid sizes its cards.
+        var manager = root.AddComponent<LocalizedFontManager>(); manager.ApplyFonts(grid.transform);
         Canvas.ForceUpdateCanvases();
+        var visibleAreas = new System.Collections.Generic.List<Rect>();
         foreach (var frame in frames)
         {
             TMP_Text text = frame.count; text.ForceMeshUpdate(true, true);
+            Assert.That(text.GetComponent<UiTextStyle>(), Is.Null);
+            Assert.That(ProjectSKoreanTypographyValidation.IsLanguageIndependentRewardCount(text), Is.True);
+            Assert.That(text.font, Is.SameAs(prefab.count.font));
+            Assert.That(text.fontSharedMaterial, Is.SameAs(prefab.count.fontSharedMaterial));
+            Assert.That(text.enableAutoSizing, Is.EqualTo(prefab.count.enableAutoSizing));
+            Assert.That(text.fontSizeMin, Is.EqualTo(prefab.count.fontSizeMin));
+            Assert.That(text.fontSizeMax, Is.EqualTo(prefab.count.fontSizeMax));
+            Assert.That(text.rectTransform.anchoredPosition, Is.EqualTo(prefab.count.rectTransform.anchoredPosition));
+            Assert.That(text.rectTransform.sizeDelta, Is.EqualTo(prefab.count.rectTransform.sizeDelta));
+            // textBounds includes unused ascender/descender space. Containment concerns drawn glyphs plus SDF effects.
+            Assert.That(ProjectSKoreanTypographyValidation.TryDrawingBounds(text, out Bounds drawing), Is.True);
             Rect card = ((RectTransform)frame.transform).rect;
-            Vector3 minimum = frame.transform.InverseTransformPoint(text.transform.TransformPoint(text.textBounds.min));
-            Vector3 maximum = frame.transform.InverseTransformPoint(text.transform.TransformPoint(text.textBounds.max));
+            Vector3 minimum = frame.transform.InverseTransformPoint(text.transform.TransformPoint(drawing.min));
+            Vector3 maximum = frame.transform.InverseTransformPoint(text.transform.TransformPoint(drawing.max));
             Assert.That(minimum.x, Is.GreaterThanOrEqualTo(card.xMin)); Assert.That(maximum.x, Is.LessThanOrEqualTo(card.xMax));
             string geometry = text.text + " / " + text.alignment + " / size " + text.fontSize + " / rect " + text.rectTransform.rect
                 + " / anchors " + text.rectTransform.anchorMin + ".." + text.rectTransform.anchorMax + " / position " + text.rectTransform.anchoredPosition
                 + " / ink " + minimum + ".." + maximum;
             Assert.That(minimum.y, Is.GreaterThanOrEqualTo(card.yMin), geometry); Assert.That(maximum.y, Is.LessThanOrEqualTo(card.yMax), geometry);
             Assert.That(text.isTextOverflowing, Is.False);
+            var gridMin = grid.transform.InverseTransformPoint(text.transform.TransformPoint(drawing.min));
+            var gridMax = grid.transform.InverseTransformPoint(text.transform.TransformPoint(drawing.max));
+            var area = Rect.MinMaxRect(gridMin.x, gridMin.y, gridMax.x, gridMax.y);
+            foreach (Rect other in visibleAreas) Assert.That(area.Overlaps(other), Is.False, "Adjacent counts overlap");
+            visibleAreas.Add(area);
         }
+        Assert.That(frames.Select(frame => frame.count.text), Is.EqualTo(counts.Select(value => value.ToString())));
     }
     [Test] public void RuntimeMailboxStatusRemainsCenteredAfterKoreanFontReapplication()
     {

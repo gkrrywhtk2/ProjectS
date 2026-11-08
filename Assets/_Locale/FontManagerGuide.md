@@ -7,7 +7,7 @@
 2026-11-01 후속 사용자 지시: 전투 HUD 런타임 레벨 `InGameTopSlider.lv`(Main의 `Text_LV`, 예: `20/20`)은 씬에서 작성한 폰트·공유 머티리얼·배치를 모든 언어에서 유지한다. 이 텍스트에만 `LocalizedFontIgnore`를 사용하고 `UiTextStyle`을 연결하지 않는다. 다른 Numeric과 타이머에는 확대하지 않는다.
 
 공통 작업 규칙은 `Docs/TypographyReferences/MultilingualTypographyPolicy.md`를 따른다.
-실제 프로필은 `Assets/Resources/UI/UiTypographyTheme.asset`, 화면 의미와 언어별 보정은
+실제 프로필은 `Assets/Resources/UI/UiTypographyTheme.asset`의 `localeProfiles`, 화면 의미와 언어별 보정은
 각 TMP의 `UiTextStyle`에 저장한다. 번역 문구는 Localization 테이블과 해당 UI 소유 코드가 관리한다.
 검증 기록은 `Docs/TypographyReferences/MultilingualImplementation/`을 참고한다.
 
@@ -15,14 +15,16 @@
 
 | 역할 | 한국어 | 영어 | 일본어 |
 | --- | --- | --- | --- |
-| Title / Display | Gmarket Sans Bold | Sen ExtraBold 800 | Noto Sans JP ExtraBold 800 |
-| SectionTitle / Body / Label / Numeric | Gmarket Sans Bold | Sen Bold 700 | Noto Sans JP Bold 700 |
+| Title / SectionTitle / Display | Gmarket Sans Bold | Sen ExtraBold 800 | Noto Sans JP ExtraBold 800 |
+| Body / Label / Numeric | Gmarket Sans Bold | Sen Bold 700 | Noto Sans JP Bold 700 |
 | Action | Gmarket Sans Bold | Sen ExtraBold 800 | Noto Sans JP Bold 700 |
 | Timer / CombatNumeric | Gmarket Sans Bold | Sen ExtraBold 800 | Noto Sans JP ExtraBold 800 |
 | Caption | Gmarket Sans Medium | Sen Medium 500 | Noto Sans JP Medium 500 |
 
 숫자·가격·타이머도 프로필 전체를 적용한다. Numeric 전체를 원본 폰트로 복원하는
-예외는 없다. `ko-*`, `ja-*`, `en-*`는 해당 기본 프로필로 연결하고 미등록 코드는 영어를 사용한다.
+예외는 없다. 플레이어 표시 언어는 `ProjectSLanguageCatalog`의 출시 상태·명시 별칭·fallback으로 선택한다.
+프로필과 보정의 식별자는 canonical locale code이며 새 언어를 영어로 합치지 않는다. 출시 언어의
+프로필 누락은 빌드 오류다. 기존 3개 프로필의 미등록 지역 변형 폰트 호환만 `allowUnregisteredRegionVariants`로 보존한다.
 원본 TTF와 기존 TMP GUID를 유지한다. 같은 굵기의 역할별 아틀라스를 추가하지 않는다.
 
 2026-11-01 사용자 지시: 몬스터 피격과 박스 HP 피해 숫자는 언어 독립이다.
@@ -33,7 +35,9 @@
 이 두 프리팹에 재적용하지 않는다. 검사 도구는 이 예외를 별도 집계하고 누락 역할을 대신 생성하지 않는다.
 
 한국어의 승인된 크기·정렬·레이아웃은 기존 `korean*` 직렬화 필드에서 읽어 호환성을 유지한다.
-영어·일본어는 독립된 `englishStyles` / `japaneseStyles`의 크기·최소/최대·외곽선·행 높이를 사용한다.
+각 언어는 등록한 프로필의 `styles`와 `roleFonts`를 사용한다. `englishStyles` / `japaneseStyles`와
+기존 `english` / `korean` / `japanese` API는 같은 데이터의 읽기 전용 호환 속성이다.
+`compactMinimum` / `compactLabelMaximum` / `compactControlMaximum`도 프로필별 데이터다.
 크기는 픽셀이 아닌 기준 Canvas 단위이며 `referenceScale`은 작성 배율을 보정한다.
 애니메이션의 현재 배율이나 Auto Size가 계산한 현재 fontSize를 새 원본으로 흡수하지 않는다.
 월드 TMP는 기존 월드 단위를 유지한다.
@@ -96,15 +100,16 @@ Numeric이나 다른 언어의 명시 역할을 막지 않는다.
 상점 확률표의 Light 표면과 IMGUI 서비스 안내에도 현재 언어의 실제 굵기를 적용한다.
 
 로딩·연결 오류·서비스 상태 문구는 `SystemUiLocalizedLabel`과 `ButtomUI/system.*` 키로 관리한다.
-테이블 초기화 전에는 같은 키의 명시적 3개 언어 fallback을 쓴다. 열린 안내는 언어 변경에 갱신된다.
-서버가 제공한 메시지는 `SetRaw`로 별도 소유하며 서버의 ko/en/ja 메시지 중 현재 언어를 선택한다.
+`ProjectSLocalization`이 테이블 초기화 전에는 같은 테이블에서 생성한 로컬 snapshot을 쓴다. 열린 안내는 언어 변경에 갱신된다.
+서버가 제공한 메시지는 `SetRaw`로 별도 소유하며 `RemoteLocalizedText.entries`를 canonical code로 조회한다.
+기존 ko/en/ja 응답 필드도 읽으며 표시 fallback이 저장된 언어 선호를 변경하지 않는다.
 
 ## 도구와 검증
 
-`Tools > ProjectS > Typography > Create Missing Font Assets`는 기존 Gmarket/Sen/Noto JP를 연결한다.
-승인된 역할 프로필과 화면 보정은 덮어쓰지 않는다. en/ja TMP가 없으면 새로 만들지 않고 오류로 알린다.
-`PrepareInternational()`은 실제 누락 문자만 추가하고 모든 문자의 직접 포함을 검사한다.
-TMP가 이미 있는 글자 전체를 missing으로 반환하는 경우를 실제 누락으로 오판하지 않는다.
+`Tools > ProjectS > Typography > Create Missing Font Assets`는 카탈로그의 모든 출시 프로필을 순회하고
+기존 TMP에 빠진 실제 번역 문자만 준비한다. 새 폰트/TMP를 만들지 않고, 승인된 font GUID·원본·
+굵기 연결·fallback·프로필·레이아웃을 덮어쓰지 않는다. 문자 집합은 등록 String Table Collection 전체를
+읽으므로 `Tables` 외부의 Tutorial과 RuntimeUI도 포함한다. Unicode 보조 평면 문자를 버리지 않는다.
 
 - `Run Typography Tests`: 실제 프리팹·언어별 역할·모바일 외곽선·최대값·추가 아틀라스·Builder 반복 실행.
 - `Run Korean Lifecycle Tests`: 이름은 호환용이며 ko/en/ja 반복 팝업·언어 왕복·복제·씬 이동·로딩 안내를 검사한다.
@@ -134,7 +139,7 @@ Grid/화면 부모가 크기를 제공하는 0 Rect 프리팹은 unresolvedContr
 
 - `Audit Global Font Readiness`: 직접 글리프·폴백·원본 데이터 포함·빌드 시 예열 유지·아틀라스 Editor 메모리·TMP 금칙 데이터 검사.
 - `Capture Expanded English UI`: Unity PseudoLocale로 현재 실제 UI의 문구를 30% 확장해 공간 위험을 탐색한다. QA용이며 실제 en/ja 통과 결과와 별도로 관리한다.
-- Font Builder는 ko/en/ja의 현재 문자를 기존 에셋에 예열한다. en/ja의 Clear Dynamic Data on Build를 끄고 한국어의 승인된 false 설정을 유지한다.
+- Font Builder는 모든 출시 프로필의 실제 문자를 기존 에셋에 준비한다. Clear Dynamic Data on Build·원본 포함·실제 굵기·fallback 설정은 승인된 값을 보존하며, 준비 검사가 잘못된 설정을 오류로 알린다.
 - `ProjectSFontShaderVariants.shadervariants`의 outline/light × clip × alpha clip 8개를 Graphics의 Preloaded Shaders에 보존한다.
   현재 UI에서 런타임에 켜는 OUTLINE_ON이 플레이어 빌드에서 제거되는 것을 막는다.
 - IPreprocessBuildWithReport는 준비 누락 시 명시적으로 실패한다. 새 폰트/TMP를 임의 생성하지 않는다.
@@ -170,3 +175,45 @@ iOS 내보내기는 생성된 Xcode 프로젝트에 `xcodebuild -list -json`도 
 보정한다. Localization 다음에 실행하며 기존 타깃·상대 경로 테스트 파일을 유지한다. 예상 밖의
 그룹 중복이나 언어 중복은 빌드 오류로 보고한다. 회귀·기존 출력 복구·신규 출력 검증 기록은
 `Logs/IosLocalizationGroupFix/verification.json`에 있다.
+
+
+## 2026년 11월 언어 확장 구조
+
+문구의 원본은 String Tables다. 스킬 해금·콘텐츠/보스·입장 TIP의 고정 문구는 `RuntimeUI`,
+시스템 안내는 `ButtomUI`, 튜토리얼은 기존 `Tutorial` 테이블을 사용한다. UI 코드는
+`ProjectSLocalization.Runtime(key, arguments)` 또는 `Get(table, key, arguments)`를 호출한다.
+숫자·날짜와 Smart Strings는 선택 언어의 문화권으로 포맷하고 저장·통신 포맷과 구분한다.
+
+`Tools > ProjectS > Localization > Generate Bootstrap and Deployment Data`는 실제 테이블과
+카탈로그에서 아래 파생 자료를 만든다. 수동 번역 원본으로 편집하지 않는다.
+
+- `Assets/Resources/Localization/ProjectSLocalizationFallbacks.json`: 초기화 전 ButtomUI·RuntimeUI·Tutorial 문구.
+- `Infrastructure/boss-season-domain/python/project_s_languages.json`: 서버와 관리자 UI가 읽는 언어 계약.
+- 같은 폴더의 `project_s_localized_defaults.json`: 관리자 기본 보상 우편 문구.
+
+빌드 전 검증은 파생 자료의 오래된 값, 출시 프로필 누락과 Runtime API의 명시적인 문자열 키 누락을
+오류로 보고하며 자동 보완하지 않는다. 동적 키의 소유자 바인딩·화면 검사는 별도로 유지한다.
+서버 공용 모듈은 데이터 계약의 출시 코드만 허용하고, 게임 응답은 `entries: [{ locale, text }]`와
+기존 메시지 필드를 함께 제공한다. 기존 서비스 요청의 ko/en 정규화 형식과 멱등 해시는 보존한다.
+새 서버 코드는 두 JSON을 포함한 공용 도메인 레이어와 함께 배포해야 한다.
+
+새 언어는 Development Locale·카탈로그 항목과 명시 별칭을 먼저 등록하고, 실제 번역·승인된 프로필·
+필요한 화면 보정을 준비한다. 설정 화면의 버튼 행을 데이터로 연결하고 출시 언어와 행의 일치 테스트를
+실행한다. 배포하지 않는 출시 후보 브랜치에서 Released로 전환한 뒤 파생 자료 생성·문자 준비·언어별
+화면/생명주기와 기존 언어 회귀를 검사한다. 준비 도구는 Released 프로필을 순회하며 실제 출시는 별도 배포로 결정한다.
+추가 TMP 제작은 계속 사용자가 맡는다. RTL 출시 선언은 현재 LTR 렌더러에서 사전 검사 오류이며,
+해당 조판과 배치 어댑터 및 실제 언어 검증을 먼저 구현해야 한다.
+
+기존 `korean*` 화면 보정과 읽히지 않던 한국어 localeOverrides는 승인본 보존을 위해 이번에
+재해석하지 않았다. 새 언어는 공통 presentation과 독립 localeOverrides를 사용한다.
+검증 결과와 남은 범위는 `Docs/Reports/LocalizationGeneralization-2026-11-07.md`에 기록한다.
+
+
+## 포르투갈어 두 지역
+
+`pt-PT`와 `pt-BR`는 독립 프로필·번역이며 기존 Sen 500/700/800 TMP를 공유한다.
+지역별 화면·포맷·용어 규칙은 `Docs/TypographyReferences/PortugueseTypographyPolicy.md`를 따른다.
+`ProjectSRegionalPluralFormatter`는 Unity 테이블과 초기 snapshot 양쪽에서 지역을 보존한다.
+개발 Locale는 Locale 에셋을 선택해 `Prepare Selected Locale`로 준비한다.
+설정 목록은 기존 세 행을 재사용하고 출시 카탈로그의 누락 행만 한 번 만든다. 긴 native name은
+카탈로그의 `pickerLabel`, 국기는 `flagResourcePath`가 소유하며 목록이 표시 높이를 넘으면 스크롤한다.

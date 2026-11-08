@@ -4,8 +4,11 @@ import argparse
 import json
 from pathlib import Path
 import re
+import sys
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "Infrastructure/boss-season-domain/python"))
+from project_s_localization import POLICY
 SOURCE = ROOT / "Docs/BackendContent/mail-rewards.v1.json"
 CONTENT = ROOT / "Docs/BackendContent/content.v1.json"
 GAME = ROOT / "Infrastructure/cloudformation/project-s-dev-guest-crud.yml"
@@ -34,7 +37,7 @@ def build_catalog(document, content):
             target = entry["skillId"]
             if target not in skills: raise ValueError("Missing skill: " + identity)
         translated = entry["names"]
-        if set(translated) != {"ko", "en", "ja"} or any(not isinstance(n, str) or not n.strip() for n in translated.values()):
+        if set(translated) != set(POLICY.codes) or any(not isinstance(n, str) or not n.strip() for n in translated.values()):
             raise ValueError("Missing actual game translation: " + identity)
         items[identity] = (kind, target)
         names[identity] = translated

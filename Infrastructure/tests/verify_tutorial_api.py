@@ -2,6 +2,7 @@
 """Verify deployed onboarding with isolated DEV guests; never changes existing players.
 
 Run prepare before deploying to retain a legacy account, then verify afterwards.
+Use verify-local to test the completion-only contract with one isolated new guest.
 The fixture stores only test identity/player IDs, never temporary credentials.
 """
 import argparse
@@ -70,6 +71,52 @@ def verify(args):
         return value
 
     fixture_path = Path(args.fixture)
+    if args.phase == "verify-local":
+        reused = fixture_path.exists()
+        if reused:
+            fixture = json.loads(fixture_path.read_text())
+            assert fixture["endpoint"] == endpoint and fixture["mode"] == "completion-only"
+            new_id = fixture["identityId"]
+            new = credentials(new_id)
+        else:
+            new_id, new = guest()
+            fixture = {"endpoint": endpoint, "mode": "completion-only", "identityId": new_id,
+                       "requestId": str(uuid4()), "createdAt": int(time.time())}
+            fixture_path.parent.mkdir(parents=True, exist_ok=True)
+            fixture_path.write_text(json.dumps(fixture, indent=2) + "\n")
+        initial = call(new, "GET", "/bootstrap")
+        assert initial["state"]["tutorialEligibleVersion"] == 1 and initial["capabilities"]["tutorialVersion"] == 1
+        assert reused or initial["created"] and not initial["state"]["profile"]["tutorialComplete"]
+        fixture["playerId"] = initial["state"]["playerId"]
+        fixture_path.write_text(json.dumps(fixture, indent=2) + "\n")
+        payload = {"requestId": fixture["requestId"], "tutorialId": "first-battle", "contentVersion": 1}
+        completed = call(new, "POST", "/tutorial/complete", payload)
+        completed.pop("replayed", None)
+        assert completed["status"] == "COMPLETED"
+        passed("Completion succeeds directly after bootstrap, without tutorial GET/start/checkpoint or a gameplay snapshot.")
+        replay = call(new, "POST", "/tutorial/complete", payload)
+        assert replay.pop("replayed") and replay == completed
+        passed("Lost completion response can be retried using the same request ID without a second commit.")
+        another = call(new, "POST", "/tutorial/complete", {**payload, "requestId": str(uuid4())})
+        assert another == completed
+        passed("A second completion request/device also receives successful canonical completion.")
+        final = call(credentials(new_id), "GET", "/bootstrap")
+        assert final["state"]["profile"]["tutorialComplete"]
+        passed("Confirmed completion survives reauthentication and bootstrap.")
+        fields = {"wallet": ("gold", "gem"), "heroes": ("selectedHeroId", "heroes"), "skills": ("skills",),
+                  "stages": ("stages",), "box": ("level", "selectedSkinId", "skins"),
+                  "resources": ("energy", "normalKey", "epicKey", "dungeonKey")}
+        for section, names in fields.items():
+            for name in names:
+                assert final["economySnapshot"][section][name] == initial["economySnapshot"][section][name], section + "." + name
+        passed("Completion leaves currency, resources, heroes, skills, stages and Box ownership unchanged.")
+        result_path = Path(args.result)
+        result_path.parent.mkdir(parents=True, exist_ok=True)
+        result_path.write_text(json.dumps({"environment": "dev", "endpoint": endpoint, "verifiedAt": int(time.time()),
+            "checks": checks, "mode": "completion-only", "testAccountsCreatedThisRun": int(not reused),
+            "credentialsPersisted": False, "tutorialRequestsBeforeCompletion": 0}, indent=2) + "\n")
+        return
+
     if args.phase == "prepare":
         if fixture_path.exists():
             raise RuntimeError("Fixture already exists; refusing to replace test account identities.")
@@ -182,7 +229,7 @@ def verify(args):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("phase", choices=["prepare", "verify"])
+    parser.add_argument("phase", choices=["prepare", "verify", "verify-local"])
     parser.add_argument("--profile", required=True)
     parser.add_argument("--region", default="ap-northeast-2")
     parser.add_argument("--expected-account", required=True)

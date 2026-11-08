@@ -15,7 +15,9 @@ public sealed class StageEntryLoading : MonoBehaviour
     static StageEntryLoading sceneView;
     static readonly StageEntryRotation tipRotation = new();
     static readonly StageEntryRotation heroRotation = new();
-    public static bool IsVisible => current != null && !current.closed && current.gameObject.activeInHierarchy;
+    // Keep existing lobby deferral consumers aware of the replacement transition too.
+    public static bool IsVisible => HeroLoadingTransition.IsAnyVisible
+        || current != null && !current.closed && current.gameObject.activeInHierarchy;
     [SerializeField] StageEntryLoadingStyle style;
     CancellationTokenSource lifetime;
     CancellationToken lifetimeToken;
@@ -224,7 +226,7 @@ public sealed class StageEntryLoading : MonoBehaviour
         ApplySafeArea();
         if (indicator != null)
             indicator.rectTransform.Rotate(0f, 0f, -170f * Time.unscaledDeltaTime);
-        string selectedLocale = LocalizationSettings.SelectedLocale?.Identifier.Code ?? "ko";
+        string selectedLocale = ProjectSLocalization.SelectedCode;
         if (selectedLocale != locale) RefreshText(selectedLocale);
         tipElapsed += Time.unscaledDeltaTime;
         if (tipElapsed >= Mathf.Max(1f, style.tipIntervalSeconds) && style.tips is { Length: > 1 })
@@ -297,7 +299,7 @@ public sealed class StageEntryLoading : MonoBehaviour
         int heroIndex = heroRotation.Next(style.tipHeroes?.Length ?? 0);
         Sprite artwork = heroIndex >= 0 ? style.tipHeroes[heroIndex] : null;
         selectedHero.sprite = artwork != null ? artwork : style.fallbackHero;
-        RefreshText(LocalizationSettings.SelectedLocale?.Identifier.Code ?? "ko");
+        RefreshText(ProjectSLocalization.SelectedCode);
     }
 
     void UpdateCoverScale()
@@ -382,9 +384,8 @@ public sealed class StageEntryLoading : MonoBehaviour
         locale = selectedLocale;
         tipText.text = style.tips is { Length: > 0 }
             ? style.tips[tipIndex]?.GetText(locale) ?? ""
-            : (locale.StartsWith("ko", StringComparison.OrdinalIgnoreCase) ? "출전 전에 영웅과 룬을 확인해 보세요." : "Check your hero and runes before battle.");
-        statusText.text = locale.StartsWith("ko", StringComparison.OrdinalIgnoreCase) ? "전투 준비 중…"
-            : locale.StartsWith("ja", StringComparison.OrdinalIgnoreCase) ? "戦闘準備中…" : "Preparing battle…";
+            : ProjectSLocalization.RuntimeForLocale("stage.tip.empty", locale);
+        statusText.text = ProjectSLocalization.RuntimeForLocale("stage.loading", locale);
         foreach (UiTextStyle textStyle in textStyles) if (textStyle != null && textStyle.gameObject != energySpend.gameObject) textStyle.Apply(locale);
     }
 

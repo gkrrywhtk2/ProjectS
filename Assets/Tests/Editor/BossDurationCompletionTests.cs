@@ -132,7 +132,8 @@ public sealed class BossDurationCompletionTests
         Assert.That(result.gameObject.activeInHierarchy, Is.True);
         Assert.That(Get(result, "hasPresentedResult"), Is.True);
         Assert.That(badge.sprite, Is.SameAs(victory));
-        Assert.That(title.text, Is.EqualTo(PlayerContentGate.L("승리", "VICTORY", "勝利")));
+        string code = UnityEngine.Localization.Settings.LocalizationSettings.SelectedLocale?.Identifier.Code;
+        Assert.That(title.text, Is.EqualTo(code == "ko" ? "승리" : code == "ja" ? "勝利" : "VICTORY"));
         RectTransform effectRoot = (RectTransform)Get(effects, "effectRoot");
         Assert.That(effectRoot, Is.Not.Null);
         Assert.That(effectRoot.gameObject.activeInHierarchy, Is.True,

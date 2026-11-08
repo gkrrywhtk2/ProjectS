@@ -35,8 +35,8 @@ public sealed class SeasonBossResultScoreView : MonoBehaviour
 
     public void Bind(long score, long best, bool isNewBest)
     {
-        currentScore.text = score.ToString("N0", CultureInfo.InvariantCulture);
-        bestScore.text = System.Math.Max(score, best).ToString("N0", CultureInfo.InvariantCulture);
+        currentScore.text = score.ToString("N0", ProjectSLocalization.CultureFor());
+        bestScore.text = System.Math.Max(score, best).ToString("N0", ProjectSLocalization.CultureFor());
         newBestBadge.SetActive(isNewBest);
         // Binding also works on an inactive copy, before OnEnable subscribes.
         currentCaption.text = currentTitle.GetLocalizedString();

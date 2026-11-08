@@ -1,0 +1,316 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: RuntimeUI Shared Data
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
+  m_TableCollectionName: RuntimeUI
+  m_TableCollectionNameGuidString: 0f470b8bb5a14e4fa5f8679053788192
+  m_Entries:
+  - m_Id: 31000000000000001
+    m_Key: boss.action.connecting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000002
+    m_Key: boss.closed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000003
+    m_Key: boss.my_score
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000004
+    m_Key: boss.preparing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000005
+    m_Key: boss.ranking
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000006
+    m_Key: boss.rewards
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000007
+    m_Key: boss.rewards_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000008
+    m_Key: boss.score_hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000009
+    m_Key: boss.score_rejected
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000010
+    m_Key: boss.season_countdown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000011
+    m_Key: boss.season_ended
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000012
+    m_Key: boss.season_prefix
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000013
+    m_Key: boss.start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000014
+    m_Key: boss.start_failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000015
+    m_Key: boss.state.connecting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000016
+    m_Key: boss.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000017
+    m_Key: boss.top_percent
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000018
+    m_Key: boss.unavailable
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000019
+    m_Key: boss.update_required
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000020
+    m_Key: common.exp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000021
+    m_Key: common.later
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000022
+    m_Key: common.ok
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000023
+    m_Key: common.open
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000024
+    m_Key: content.boss.entry_hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000025
+    m_Key: content.boss.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000026
+    m_Key: content.boss.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000027
+    m_Key: content.dungeon.entry_hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000028
+    m_Key: content.gem.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000029
+    m_Key: content.gem.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000030
+    m_Key: content.gold.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000031
+    m_Key: content.gold.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000032
+    m_Key: content.stage.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000033
+    m_Key: content.unlock_level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000034
+    m_Key: progression.exp_hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000035
+    m_Key: progression.exp_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000036
+    m_Key: progression.level_up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000037
+    m_Key: progression.max_level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000038
+    m_Key: progression.next_challenge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000039
+    m_Key: progression.player
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000040
+    m_Key: progression.skip_animation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000041
+    m_Key: progression.unlocked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000042
+    m_Key: ranking.checking_season
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000043
+    m_Key: ranking.connect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000044
+    m_Key: ranking.empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000045
+    m_Key: ranking.failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000046
+    m_Key: ranking.loading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000047
+    m_Key: ranking.rewards
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000048
+    m_Key: ranking.season_unavailable
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000049
+    m_Key: ranking.this_season
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000050
+    m_Key: ranking.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000051
+    m_Key: result.defeat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000052
+    m_Key: result.game_over
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000053
+    m_Key: result.retry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000054
+    m_Key: result.return_lobby_hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000055
+    m_Key: result.settlement_failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000056
+    m_Key: result.victory
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000057
+    m_Key: settings.language
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000058
+    m_Key: skill.pieces.stored
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000059
+    m_Key: skill.signature
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000060
+    m_Key: skill.unlock.player_level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000061
+    m_Key: skill.unlock.short
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000062
+    m_Key: stage.loading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000063
+    m_Key: stage.tip.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000064
+    m_Key: stage.tip.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000065
+    m_Key: stage.tip.3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000066
+    m_Key: stage.tip.4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000067
+    m_Key: stage.tip.5
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000068
+    m_Key: stage.tip.6
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000069
+    m_Key: stage.tip.7
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000070
+    m_Key: stage.tip.empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000002000
+    m_Key: mail.default_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000002001
+    m_Key: mail.default_body
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 5063880176449094068
+  references:
+    version: 2
+    RefIds:
+    - rid: 5063880176449094068
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1786605338015

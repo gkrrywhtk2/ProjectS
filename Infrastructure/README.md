@@ -166,7 +166,7 @@ dev/live에 재사용하는 게임 백엔드 템플릿이다. 명시적 migratio
 - DynamoDB on-demand PlayerState, 서버 측 암호화, operation ledger TTL(30일)
 - IAM 서명이 필요한 API Gateway REST API
 - `GET /bootstrap`, `GET /profile`
-- `GET /tutorial`, `POST /tutorial/start`, `POST /tutorial/checkpoint`, `POST /tutorial/complete` — 신규 계정의 5웨이브 튜토리얼 진행·완료와 멱등 재시도
+- `POST /tutorial/complete` — 로컬 5웨이브 완료 통보와 멱등 재시도. 기존 클라이언트의 `GET /tutorial`, `POST /tutorial/start`, `/tutorial/checkpoint`도 호환 유지
 - `GET /boss-ranking`, `POST /boss-ranking` (현재 `season-01` 최고 보스 피해)
 - `POST /profile/migrations/legacy-v1`
 - `PUT /profile`
@@ -177,7 +177,32 @@ dev/live에 재사용하는 게임 백엔드 템플릿이다. 명시적 migratio
 
 게스트 역할은 이 API 호출 권한만 갖고 DynamoDB를 직접 읽거나 쓸 수 없다. Unity에는 장기 AWS 키를 넣지 않고 Cognito의 단기 자격 증명으로만 요청을 서명한다.
 
+신규 프로필의 기본 이름은 환경별로 `Player#A000`부터 생성 완료 순서로 배정한다.
+`A999` 다음은 `B000`, `Z999` 다음은 `A000`이며, 26,000개마다 이름이 반복되므로
+계정 식별은 계속 고유 `playerId`를 사용한다. 기존 계정과 직접 변경한 이름은 보존한다.
+PlayerState의 `system#profile-name` / `sequence` 행에 다음 순번을 영속 저장하고,
+번호 증가와 프로필·초기 aggregate 생성을 같은 조건부 transaction으로 확정한다.
+동시 가입 충돌은 재시도하며 재접속·응답 유실·생성 실패는 번호를 추가 소비하지 않는다.
+계정 초기화·탈퇴는 이 환경 공용 순번을 되돌리지 않는다. V2 콘텐츠 baseline의 `Player`는
+기존 서버용 기본값으로 유지하며 실제 신규 이름은 서버의 순번 배정이 소유한다.
+클라이언트는 새 이름 형식과 bootstrap/snapshot 간 이름 일치를 검사하고,
+서버를 순차 배포하는 동안 이전 서버의 `Player`도 허용한다. 새 형식을 허용하는 클라이언트를
+먼저 배포한 뒤 서버를 갱신한다. 이전 클라이언트는 신규 이름을 거부하므로 서비스 중인 환경은
+최소 빌드 정책으로 해당 클라이언트를 차단한 뒤 서버에서 번호 배정을 시작한다.
+로컬 DynamoDB 회귀는 `tests/test_profile_names.py`에서 실행한다.
+
+2026-11-08 dev 서버에 순차 이름 배정을 반영했다. 배포 중인 템플릿에서 게임 Lambda의
+이름 생성 코드만 변경했고 기존 domain v21·country v1 레이어와 서비스 설정을 보존했다.
+배포본과 실제 레이어를 사용한 28개 검사 및 실제 API의 `Player#A000`, `Player#A001`
+배정·재접속·기존 이름 보존 검증이 통과했다. 검증용 신규 계정 두 개가 번호를 사용했으며
+순번을 수동으로 되돌리지 않았다. [배포·검증 기록](../Docs/Reports/ProfileNames-2026-11-08/Deployment.json).
+실제 API 재검증은 `tests/verify_profile_names_api.py`의 `prepare`·`verify` 단계를 사용한다.
+이번 작업은 dev 서버 배포이며 앱 빌드는 수행하지 않았다. 기존 설치 앱이 초기 이름을
+`Player`로만 검사하는 경우 신규 계정으로 진입하려면 변경된 클라이언트 빌드가 필요하다.
+
 2026-11-02 dev 서버에 튜토리얼 v1을 배포했다. 새 계정에만 `tutorialEligibleVersion=1`을 영속 발급하며 이전 계정은 면제한다. `tutorialComplete`는 전용 완료 API가 소유하고 일반 snapshot 저장으로 위조·철회할 수 없다. [배포 및 실제 API 검증 기록](../Docs/Reports/FirstEntryTutorialDeployment-2026-11-02.md).
+
+2026-11-08 저장 정책 변경: 현재 클라이언트는 bootstrap의 대상·완료 여부로 진입하고, 중간 진행은 메모리에만 유지한다. 중도 종료하면 다음 접속에서 1웨이브부터 다시 시작한다. 끝까지 플레이한 뒤 `POST /tutorial/complete`에 `{ "requestId": "UUID", "tutorialId": "first-battle", "contentVersion": 1 }`만 전송한다. 시작·체크포인트 요청이나 사전 run/revision이 필요하지 않으며 선택·레벨·EXP를 보내지 않는다. 서버는 완료 플래그·완료 메타데이터·요청 영수증을 원자적으로 저장하고 기존 미완료 run도 완료 처리한다. 같은 요청의 응답 유실과 다른 기기의 완료 재전송은 성공으로 처리한다. 기존 payload 형식도 지원하므로 서버 변경을 새 클라이언트보다 먼저 배포한다. [변경·검증 기록](../Docs/Reports/TutorialLocalCompletion-2026-11-08.md).
 
 ### 보스 시즌 랭킹
 

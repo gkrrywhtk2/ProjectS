@@ -1,0 +1,28 @@
+{
+  "environment": "dev",
+  "region": "ap-northeast-2",
+  "stack": "project-s-dev-guest-crud",
+  "stackStatus": "UPDATE_COMPLETE",
+  "checkedAt": "2026-11-08T03:37:28.335697+00:00",
+  "previousDomainLayerVersion": 20,
+  "domainLayerVersion": 21,
+  "domainZipSha256": "397fd91b7fbf4aed6e3ee57469a48e137abd07419c0382448fbb9341bd298f95",
+  "changedDomainFiles": [
+    "python/project_s_tutorial.py"
+  ],
+  "preservedDomainFiles": 62,
+  "lambdaCodeUnchanged": true,
+  "lambdaCodeSha256": "a+usf0m/wBDivmg/HqMoyP07N39LIJtbyKCkAM+jxhQ=",
+  "countryLayerUnchanged": true,
+  "existingGameTemplatePreserved": true,
+  "apiVerificationChecks": [
+    "Completion succeeds directly after bootstrap, without tutorial GET/start/checkpoint or a gameplay snapshot.",
+    "Lost completion response can be retried using the same request ID without a second commit.",
+    "A second completion request/device also receives successful canonical completion.",
+    "Confirmed completion survives reauthentication and bootstrap.",
+    "Completion leaves currency, resources, heroes, skills, stages and Box ownership unchanged."
+  ],
+  "testAccountsCreated": 1,
+  "credentialsPersisted": false,
+  "liveEnvironmentChanged": false
+}

@@ -35,15 +35,15 @@ public sealed class ShopPriceWorkbookTests
     [Test] public void AuthoredWorkbookCoversEveryShopProductAndPreservesCurrentBalance()
     {
         using var plan = ShopPriceWorkbookSync.Prepare(baseline, targets);
-        Assert.That(plan.ProductCount, Is.EqualTo(18)); Assert.That(plan.RegionCount, Is.EqualTo(15));
+        Assert.That(plan.ProductCount, Is.EqualTo(28)); Assert.That(plan.RegionCount, Is.EqualTo(15));
         Assert.That(plan.Apply(false), Is.Zero, "Initial workbook must preserve current SO balance.");
     }
     [Test] public void AllProductTypesAndDollarDecimalsApplyToTheirOwnAssets()
     {
         var bytes = Edit(baseline, (zip, docs) =>
         {
-            Set(Find(zip, docs[0], "daily_gold_2000"), "E", "45");
-            Set(Find(zip, docs[0], "daily_gold_2000"), "F", "2222");
+            Set(Find(zip, docs[0], "daily_gold_1000"), "E", "45");
+            Set(Find(zip, docs[0], "daily_gold_1000"), "F", "2222");
             Set(Find(zip, docs[0], "normal_shop_box"), "E", "90");
             Set(Find(zip, docs[0], "gold_pouch"), "E", "35");
             Set(Find(zip, docs[0], "gems_chest"), "G", "400");
@@ -55,7 +55,7 @@ public sealed class ShopPriceWorkbookTests
         Assert.That(box.GemPrice, Is.EqualTo(before), "Preparing must not mutate live SOs.");
         Assert.That(plan.Apply(false), Is.EqualTo(5));
         Assert.That(box.GemPrice, Is.EqualTo(90));
-        var daily = (DailydealsDefinition)Asset("daily_gold_2000"); daily.TryGetItem("daily_gold_2000", out var deal);
+        var daily = (DailydealsDefinition)Asset("daily_gold_1000"); daily.TryGetItem("daily_gold_1000", out var deal);
         Assert.That(deal.Price, Is.EqualTo(45)); Assert.That(deal.RewardCount, Is.EqualTo(2222));
         Assert.That(((ShopCurrencyProduct)Asset("gold_pouch")).gemCost, Is.EqualTo(35));
         Assert.That(((ShopCurrencyProduct)Asset("gems_chest")).TotalAmount, Is.EqualTo(1600));

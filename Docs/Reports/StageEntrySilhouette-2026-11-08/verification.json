@@ -1,0 +1,24 @@
+{
+  "protectedFileCount": 523,
+  "changedProtectedFiles": [],
+  "editTests": {
+    "passed": 47,
+    "failed": 0
+  },
+  "playTests": {
+    "passed": 6,
+    "failed": 0
+  },
+  "implementationSha256": {
+    "Assets/Scripts/UI/StageEntrySilhouetteView.cs": "eaf5d6aef43385b836e8d69f50a81dd53ac07565a1344271f304ac039636ded8",
+    "Assets/Scripts/UI/StageEntrySilhouetteView.cs.meta": "67a4ab6200a130cc715b854ec9a2833a88bd86206d6e957977d727c45eb7efc2",
+    "Assets/Scripts/UI/HeroLoadingTransition.cs": "979ead5b2ce72660a68d91116c3e67a5bf9686530f20073c6a9df47af4f93219",
+    "Assets/Scripts/GameStartSetupManager.cs": "56b0a58cca38609074d19fb5312cf4b0b6787250435d6bdbfde309d7d65627f3",
+    "Assets/Prefabs/UI/HeroLoadingOverlay.prefab": "d3a059238d75871996cfc28e813e34e83bb645c947bd4eeba2c6bd757a19e96d",
+    "Assets/Editor/ProjectSHeroLoadingTools.cs": "626b20fd83dccf00e3dd5eac07d4629a0e1c45dadb59864c8fa40e448cabd99c",
+    "Assets/Tests/Editor/HeroLoadingIntegrationTests.cs": "62f515c338c74f0484bd6683673ceef4b17ddf5860ad056facca36290322c77c",
+    "Assets/Tests/PlayMode/HeroLoadingIntegrationFrameValidation.cs": "7110e81a16045839960867221aad7b94e9d49dec2f2a0efd031f3a24b33c190c",
+    "Assets/Tests/PlayMode/Frames/HeroLoadingIntegrationFrameTests.cs": "188920093be30d44a71edb8902981ffcfcc8ed365e6e1e431268dde13f5df740",
+    "Docs/HeroLoadingView.md": "f3e1c13c5c22235f97bbf7b2efd443bd91dc87bf82bd8c57cf659c2e5555890d"
+  }
+}

@@ -59,13 +59,10 @@ public sealed class BossRankingPopup : MonoBehaviour
         displayedSeasonId = null;
         if (client?.HasSeason != true)
             ShowMessage(client?.IsSeasonUnavailable == true ? SeasonUnavailableMessage()
-                : Localized("시즌 정보 확인 중…", "Checking season…", "シーズン確認中…"));
+                : ProjectSLocalization.RuntimeForLocale("ranking.checking_season", Locale));
     }
 
-    string SeasonUnavailableMessage() => Localized(
-        "현재 시즌을 준비하고 있습니다. 잠시 후 다시 확인해 주세요.",
-        "The season is being prepared. Please check again shortly.",
-        "シーズンを準備しています。しばらくしてからご確認ください。");
+    string SeasonUnavailableMessage() => ProjectSLocalization.RuntimeForLocale("ranking.season_unavailable", Locale);
 
     void UpdateSeasonTimer()
     {
@@ -147,13 +144,13 @@ public sealed class BossRankingPopup : MonoBehaviour
             statusLabel.gameObject.SetActive(false);
         EnsureCountryAttribution();
 
-        SetText(transform.Find("Text_Title"), Localized("보스 랭킹", "BOSS RANKING", "ボス順位"));
+        SetText(transform.Find("Text_Title"), ProjectSLocalization.RuntimeForLocale("ranking.title", Locale));
         seasonTimerLabel = transform.Find("Group_Timer/Text (TMP)")?.GetComponent<TMP_Text>();
         UpdateSeasonTimer();
         SetText(transform.Find("Top_TapMenu/Tap_Focus_Left/Text"),
-            Localized("이번 시즌", "THIS SEASON", "今シーズン"));
+            ProjectSLocalization.RuntimeForLocale("ranking.this_season", Locale));
         SetText(transform.Find("Top_TapMenu/Tap_Right/Text"),
-            Localized("보상", "REWARDS", "報酬"));
+            ProjectSLocalization.RuntimeForLocale("ranking.rewards", Locale));
         Transform infoBubble = transform.Find("Button_Info/Bubble");
         if (infoBubble != null)
             infoBubble.gameObject.SetActive(false);
@@ -170,12 +167,11 @@ public sealed class BossRankingPopup : MonoBehaviour
         int version = ++refreshVersion;
         isRefreshing = true;
         nextRankingRefreshAt = Time.realtimeSinceStartupAsDouble + 10;
-        ShowMessage(Localized("랭킹 불러오는 중…", "Loading ranking…", "順位を読み込み中…"));
+        ShowMessage(ProjectSLocalization.RuntimeForLocale("ranking.loading", Locale));
         if (client == null || !client.IsConnected)
         {
             isRefreshing = false;
-            ShowMessage(Localized("서버 연결 후 랭킹을 볼 수 있습니다.",
-                "Connect to view the ranking.", "接続すると順位を確認できます。"));
+            ShowMessage(ProjectSLocalization.RuntimeForLocale("ranking.connect", Locale));
             return;
         }
         try
@@ -186,9 +182,7 @@ public sealed class BossRankingPopup : MonoBehaviour
             displayedSeasonId = response.seasonId;
             if (response.entries == null || response.entries.Length == 0)
             {
-                ShowMessage(Localized("아직 기록이 없습니다. 첫 도전을 시작하세요!",
-                    "No scores yet. Be the first to challenge!",
-                    "まだ記録がありません。最初に挑戦しましょう！"));
+                ShowMessage(ProjectSLocalization.RuntimeForLocale("ranking.empty", Locale));
                 return;
             }
             if (statusLabel != null) statusLabel.gameObject.SetActive(false);
@@ -215,9 +209,7 @@ public sealed class BossRankingPopup : MonoBehaviour
                 return;
             Debug.LogWarning($"[BossRanking] Could not load ranking: {exception.Message}", this);
             ShowMessage(client?.IsSeasonUnavailable == true ? SeasonUnavailableMessage()
-                : Localized("랭킹을 불러오지 못했습니다. 탭을 눌러 다시 시도하세요.",
-                "Could not load ranking. Tap the tab to retry.",
-                "読み込みに失敗しました。タブを押して再試行してください。"));
+                : ProjectSLocalization.RuntimeForLocale("ranking.failed", Locale));
         }
         finally
         {
@@ -285,7 +277,7 @@ public sealed class BossRankingPopup : MonoBehaviour
             medal.enabled = entry.rank >= 1 && entry.rank <= 3;
         SetText(row.Find("Text_Name"), string.IsNullOrWhiteSpace(entry.displayName)
             ? "Player" : entry.displayName);
-        SetText(row.Find("Text_Score"), entry.score.ToString("N0"));
+        SetText(row.Find("Text_Score"), entry.score.ToString("N0", ProjectSLocalization.CultureFor()));
         Image flag = row.Find("Icon_Flag")?.GetComponent<Image>();
         if (flag != null)
         {
@@ -385,10 +377,4 @@ public sealed class BossRankingPopup : MonoBehaviour
         button.onClick.AddListener(() => action());
     }
 
-    string Localized(string ko, string en, string ja) => Locale switch
-    {
-        "ko" => ko,
-        "ja" => ja,
-        _ => en
-    };
 }

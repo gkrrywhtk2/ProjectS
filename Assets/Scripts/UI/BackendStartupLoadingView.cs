@@ -28,6 +28,7 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
     [SerializeField, Min(0f)] float minimumDisplaySeconds = 1f;
     [SerializeField, Min(0f)] float completionHoldSeconds = 0.2f;
     [SerializeField, Min(0f)] float postStartInputBlockSeconds = 0.5f;
+    [SerializeField] HeroLoadingTransition heroLoading;
     public ImageTitle imageTitle;
 
     public static BackendStartupLoadingView Current { get; private set; }
@@ -62,6 +63,9 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
     bool mainObserved;
     bool prepared;
     bool closed;
+    bool startingGame;
+    bool titleConcealed;
+    HeroLoadingTransition.Session startupCover;
     Exception visibleFailure;
     Rect lastSafeArea;
     Vector2Int lastScreenSize;
@@ -85,12 +89,41 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
         SceneManager.sceneLoaded += HandleSceneLoaded;
         BackendSession.StateChanged += HandleSessionStateChanged;
         LocalizationSettings.SelectedLocaleChanged += HandleLocaleChanged;
+        if (heroLoading != null)
+        {
+            titleConcealed = true;
+            canvasGroup.alpha = 0f; // Fade up from the boot background, never flash the title first.
+        }
+        BeginHeroCover();
+    }
+
+    void BeginHeroCover()
+    {
+        startupCover?.Dispose();
+        startupCover = heroLoading != null
+            ? heroLoading.Begin(lifetimeCancellation.Token, heroLoading.View.RememberedHero()) : null;
+    }
+
+    async Task FinishHeroCoverAsync(CancellationToken token = default)
+    {
+        var cover = startupCover;
+        if (cover == null) return;
+        try
+        {
+            await cover.WaitForCoverAsync();
+            titleConcealed = false;
+            canvasGroup.alpha = 1f;
+            await cover.CompleteAsync(token);
+        }
+        finally { if (startupCover == cover) startupCover = null; }
     }
 
     public void BeginAttempt(BackendStartupGate startupGate, string sceneName)
     {
         startCompletion?.TrySetCanceled();
         startCompletion = null;
+        startingGame = false;
+        BeginHeroCover();
         HideTapPrompt();
         SetLoadingVisible(true);
         attempt++;
@@ -102,7 +135,7 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
         IsFailed = false;
         DisplayedProgress = TargetProgress = 0f;
         shownAt = Time.realtimeSinceStartup;
-        canvasGroup.alpha = 1f;
+        canvasGroup.alpha = titleConcealed ? 0f : 1f;
         errorPanel.SetActive(false);
         // Each connection attempt starts without a confirmed login country.
         RefreshTitle(null);
@@ -116,6 +149,13 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
         HideTapPrompt();
         SetLoadingVisible(false);
         errorPanel.SetActive(false);
+        _ = RevealLoginSelectionAsync();
+    }
+
+    async Task RevealLoginSelectionAsync()
+    {
+        try { await FinishHeroCoverAsync(lifetimeCancellation.Token); }
+        catch (OperationCanceledException) { }
     }
 
     /// <summary>Present the start tap after Main and its lobby have finished preparing.</summary>
@@ -132,13 +172,13 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
         {
             prepared = true;
             SetProgressKey(100f, "system.loading.ready");
-            while (DisplayedProgress < 100f || Time.realtimeSinceStartup - shownAt < minimumDisplaySeconds)
+            while (heroLoading == null && (DisplayedProgress < 100f || Time.realtimeSinceStartup - shownAt < minimumDisplaySeconds))
             {
                 ThrowIfStartWaitCanceled(observedAttempt, cancellationToken, completion.Task);
                 await Task.Yield();
             }
             float completedAt = Time.realtimeSinceStartup;
-            while (Time.realtimeSinceStartup - completedAt < completionHoldSeconds)
+            while (heroLoading == null && Time.realtimeSinceStartup - completedAt < completionHoldSeconds)
             {
                 ThrowIfStartWaitCanceled(observedAttempt, cancellationToken, completion.Task);
                 await Task.Yield();
@@ -149,7 +189,10 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
             SetLoadingVisible(false);
             RefreshTapPrompt();
             tapPrompt.gameObject.SetActive(true);
+            await FinishHeroCoverAsync(cancellationToken);
+            ThrowIfStartWaitCanceled(observedAttempt, cancellationToken, completion.Task);
             IsWaitingForStart = true;
+            RefreshTapPrompt(); // A locale table may have finished loading during the reveal fade.
             readyFrame = Time.frameCount;
             tapButton.gameObject.SetActive(true);
             await completion.Task;
@@ -166,9 +209,16 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
 
     public bool TryStartGame()
     {
-        if (!IsWaitingForStart || IsFailed || closed || Time.frameCount <= readyFrame
+        if (!IsWaitingForStart || startingGame || IsFailed || closed || Time.frameCount <= readyFrame
             || !BackendSession.CanEnterGameplay || startCompletion == null || startCompletion.Task.IsCompleted) return false;
         TaskCompletionSource<bool> completion = startCompletion;
+        if (heroLoading != null)
+        {
+            startingGame = true;
+            HideTapPrompt();
+            _ = RevealAfterLoadingAsync(completion, attempt);
+            return true;
+        }
         // Install the transparent blocker before removing the title so another
         // touch in this frame cannot reach the hero button underneath it.
         StartupInputGuard.BlockFor(postStartInputBlockSeconds);
@@ -178,6 +228,28 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
         Close();
         MainEntryRouter.Current?.RevealPreparedEntry();
         return true;
+    }
+
+    async Task RevealAfterLoadingAsync(TaskCompletionSource<bool> completion, int observedAttempt)
+    {
+        try
+        {
+            using var backendOverlay = PlayLoading.SuppressBackendRequestOverlay();
+            using var cover = heroLoading.Begin(lifetimeCancellation.Token);
+            await cover.WaitForCoverAsync();
+            titleConcealed = true;
+            canvasGroup.alpha = 0f; // Fade the cover out over the prepared lobby, not over the old title.
+            await PlayLoading.WaitUntilHiddenAsync(lifetimeCancellation.Token);
+            await cover.CompleteAsync(lifetimeCancellation.Token);
+            if (!CanContinue(observedAttempt) || !BackendSession.CanEnterGameplay) return;
+            StartupInputGuard.BlockFor(postStartInputBlockSeconds);
+            completion.TrySetResult(true);
+            Close();
+            MainEntryRouter.Current?.RevealPreparedEntry();
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception error) { if (CanContinue(observedAttempt)) ShowFailure(error); }
+        finally { startingGame = false; }
     }
 
     void ThrowIfStartWaitCanceled(int observedAttempt, CancellationToken token, Task completion)
@@ -217,7 +289,7 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
 
     void RefreshTapPrompt()
     {
-        string code = gameplayLanguageCode ?? LocalizationSettings.SelectedLocale?.Identifier.Code ?? "ko";
+        string code = gameplayLanguageCode ?? ProjectSLocalization.SelectedCode;
         string text = code.StartsWith("ja", StringComparison.OrdinalIgnoreCase) ? "画面をタップしてゲーム開始"
             : code.StartsWith("ko", StringComparison.OrdinalIgnoreCase) ? "아무곳이나 탭하여 게임시작"
             : "Tap anywhere to start";
@@ -278,6 +350,11 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
         if (closed) return;
         visibleFailure = failure;
         IsFailed = true;
+        titleConcealed = false;
+        startupCover?.Dispose();
+        startupCover = null;
+        // Includes a failure during the post-tap cover; expose the existing retry/update actions.
+        if (heroLoading != null) heroLoading.Cancel();
         startCompletion?.TrySetCanceled();
         HideTapPrompt();
         SetLoadingVisible(true);
@@ -453,6 +530,9 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
         if (closed) return;
         closed = true;
         lifetimeCancellation.Cancel();
+        startupCover?.Dispose();
+        startupCover = null;
+        if (heroLoading != null) heroLoading.Cancel();
         startCompletion?.TrySetCanceled();
         HideTapPrompt();
         if (Current == this) Current = null;

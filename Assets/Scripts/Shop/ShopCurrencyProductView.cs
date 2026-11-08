@@ -20,7 +20,7 @@ public sealed class ShopCurrencyProductView : MonoBehaviour
     {
         if (product == null || !product.isEnabled) return ShopLocalization.Get("shop.currency.unavailable", "Unavailable");
         if (product.payment == ShopCurrencyPayment.Free) return ShopLocalization.Get("shop.daily.free", "Free");
-        if (product.payment == ShopCurrencyPayment.Gem) return product.gemCost.ToString("N0", CultureInfo.InvariantCulture);
+        if (product.payment == ShopCurrencyPayment.Gem) return product.gemCost.ToString("N0", ProjectSLocalization.CultureFor());
         if (feed != null && feed.TryGet(product.StoreId(store), out var actual)) return actual.LocalizedPrice;
         if (preview && product.PlannedPrice(previewCountry) is ShopPlannedRegionalPrice planned) return planned.PreviewText;
         return ShopLocalization.Get("shop.currency.unavailable", "Unavailable");
@@ -35,7 +35,7 @@ public sealed class ShopCurrencyProductView : MonoBehaviour
             nameLocalizer.StringReference.TableEntryReference = product.nameLocalizationKey;
         }
         if (nameText != null) nameText.text = product.DisplayName;
-        if (amountText != null) amountText.text = product.TotalAmount.ToString("N0", CultureInfo.InvariantCulture);
+        if (amountText != null) amountText.text = product.TotalAmount.ToString("N0", ProjectSLocalization.CultureFor());
         if (itemIcon != null && product.icon != null) itemIcon.sprite = product.icon;
         if (gemPriceIcon != null) gemPriceIcon.gameObject.SetActive(product.payment == ShopCurrencyPayment.Gem);
         if (priceText != null)

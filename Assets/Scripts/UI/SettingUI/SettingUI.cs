@@ -1,4 +1,5 @@
 using DG.Tweening;
+using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Localization;
@@ -20,8 +21,54 @@ public class SettingUI : MonoBehaviour
 
    private void Awake()
    {
+      EnsureLanguageRows();
       if (popupPanel != null)
          popupOriginalScale = popupPanel.localScale;
+   }
+
+   /// <summary>Reuse authored rows and create missing released catalog rows once per settings list.</summary>
+   public void EnsureLanguageRows()
+   {
+      var template = buttons?.FirstOrDefault(b => b != null);
+      if (template == null) return;
+      var parent = template.transform.parent;
+      var rows = parent.GetComponentsInChildren<LanguageList_Button>(true).ToList();
+      foreach (var language in ProjectSLanguageCatalog.Load().Languages)
+      {
+         if (language.State != ProjectSLanguageState.Released || rows.Any(b => b.LocaleCode == language.Code)) continue;
+         var row = Instantiate(template, parent, false);
+         row.GetComponent<Button>().onClick = new Button.ButtonClickedEvent();
+         row.ConfigureLanguage(language); rows.Add(row);
+      }
+      buttons = rows.Where(b => ProjectSLanguageCatalog.Load().GetReleasedCode(b.LocaleCode) != null).ToArray();
+      foreach (var row in rows) row.gameObject.SetActive(buttons.Contains(row));
+      PrepareScrolling(parent as RectTransform, rows.Count);
+   }
+
+   static void PrepareScrolling(RectTransform parent, int count)
+   {
+      var grid = parent.GetComponent<GridLayoutGroup>();
+      if (grid == null || !grid.enabled || parent.GetComponent<ScrollRect>() != null) return;
+      int columns = grid.constraint == GridLayoutGroup.Constraint.FixedColumnCount ? grid.constraintCount
+         : Mathf.Max(1, Mathf.FloorToInt((parent.rect.width - grid.padding.horizontal + grid.spacing.x) / (grid.cellSize.x + grid.spacing.x)));
+      float height = grid.padding.vertical + Mathf.CeilToInt((float)count / columns) * (grid.cellSize.y + grid.spacing.y) - grid.spacing.y;
+      if (height <= parent.rect.height) return; // The existing two-column slots already accommodate eight languages.
+      var content = new GameObject("Language content", typeof(RectTransform), typeof(GridLayoutGroup));
+      content.transform.SetParent(parent, false); var rect = (RectTransform)content.transform;
+      rect.anchorMin = new Vector2(0, 1); rect.anchorMax = Vector2.one; rect.pivot = new Vector2(.5f, 1);
+      rect.sizeDelta = new Vector2(0, height); rect.anchoredPosition = Vector2.zero;
+      var layout = content.GetComponent<GridLayoutGroup>();
+      layout.cellSize = grid.cellSize; layout.spacing = grid.spacing; layout.padding = grid.padding;
+      layout.childAlignment = grid.childAlignment; layout.startAxis = grid.startAxis; layout.startCorner = grid.startCorner;
+      layout.constraint = GridLayoutGroup.Constraint.FixedColumnCount; layout.constraintCount = columns;
+      grid.enabled = false;
+      foreach (var row in parent.GetComponentsInChildren<LanguageList_Button>(true)) row.transform.SetParent(rect, false);
+      parent.gameObject.AddComponent<RectMask2D>();
+      var scroll = parent.gameObject.AddComponent<ScrollRect>();
+      scroll.content = rect; scroll.viewport = parent; scroll.horizontal = false; scroll.vertical = true;
+      scroll.movementType = ScrollRect.MovementType.Clamped;
+      var background = parent.GetComponent<Image>() ?? parent.gameObject.AddComponent<Image>();
+      background.color = Color.clear; background.raycastTarget = true;
    }
 
    private void OnEnable()
@@ -59,24 +106,23 @@ public class SettingUI : MonoBehaviour
                bool selected = button.LocaleCode == code;
                button.SetSelected(selected);
                if (selected && flag != null && button.countryFlag != null)
+               {
                   flag.sprite = button.countryFlag.sprite;
+                  if (!string.IsNullOrEmpty(ProjectSLanguageCatalog.Load()?.Find(code)?.FlagResourcePath))
+                     flag.preserveAspect = true;
+               }
             }
          }
       }
 
       if (languageTitle != null)
       {
-         switch (code)
-         {
-            case "ko": languageTitle.text = "언어"; break;
-            case "ja": languageTitle.text = "言語"; break;
-            default: languageTitle.text = "Language"; break;
-         }
+         languageTitle.text = ProjectSLocalization.RuntimeForLocale("settings.language", code);
       }
 
       if (selectedLanguageLabel != null)
       {
-         selectedLanguageLabel.text = ProjectSLanguageCatalog.Load()?.Find(code)?.NativeName
+         selectedLanguageLabel.text = ProjectSLanguageCatalog.Load()?.Find(code)?.PickerLabel
             ?? locale?.LocaleName ?? code;
       }
    }

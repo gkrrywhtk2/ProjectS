@@ -23,12 +23,14 @@ public static class ProjectSTutorialValidation
     const string Output = "Logs/Tutorial/";
     const BindingFlags Fields = BindingFlags.Instance | BindingFlags.NonPublic;
     static readonly StringBuilder report = new StringBuilder();
+    static bool checkTypography = true;
     static ProjectSTutorialValidation()
     {
         EditorApplication.playModeStateChanged += State;
 #if UNITY_INCLUDE_TESTS
         var api = ScriptableObject.CreateInstance<UnityEditor.TestTools.TestRunner.Api.TestRunnerApi>();
         api.RegisterCallbacks(new RegressionResults());
+        EditorApplication.update += PollPersistenceTests;
 #endif
     }
     public static void Regressions()
@@ -47,6 +49,26 @@ public static class ProjectSTutorialValidation
 #endif
     }
 #if UNITY_INCLUDE_TESTS
+    static void PollPersistenceTests()
+    {
+        const string request = "Library/TutorialLocalProgressTests.request";
+        if (EditorApplication.isCompiling || EditorApplication.isUpdating || EditorApplication.isPlayingOrWillChangePlaymode
+            || !File.Exists(request)) return;
+        File.Delete(request);
+        PersistenceTests();
+    }
+    [MenuItem("Tools/ProjectS/Tutorial/Run Local Progress Tests")]
+    public static void PersistenceTests()
+    {
+        Directory.CreateDirectory(Output);
+        SessionState.SetBool("Tutorial.PersistenceTests", true);
+        var api = ScriptableObject.CreateInstance<UnityEditor.TestTools.TestRunner.Api.TestRunnerApi>();
+        api.Execute(new UnityEditor.TestTools.TestRunner.Api.ExecutionSettings(new UnityEditor.TestTools.TestRunner.Api.Filter {
+            testMode = UnityEditor.TestTools.TestRunner.Api.TestMode.EditMode,
+            testNames = new[] { "TutorialLocalProgressTests", "RemoteUserProfileProjectionTests",
+                "BackendStartupGateTests", "RewardNotificationCombatPerformanceTests" }
+        }));
+    }
     sealed class RegressionResults : UnityEditor.TestTools.TestRunner.Api.ICallbacks
     {
         public void RunStarted(UnityEditor.TestTools.TestRunner.Api.ITestAdaptor x) { }
@@ -54,6 +76,13 @@ public static class ProjectSTutorialValidation
         public void TestFinished(UnityEditor.TestTools.TestRunner.Api.ITestResultAdaptor x) { }
         public void RunFinished(UnityEditor.TestTools.TestRunner.Api.ITestResultAdaptor x)
         {
+            if (SessionState.GetBool("Tutorial.PersistenceTests", false))
+            {
+                SessionState.SetBool("Tutorial.PersistenceTests", false);
+                UnityEditor.TestTools.TestRunner.Api.TestRunnerApi.SaveResultToFile(x, Output + "local-progress-tests.xml");
+                File.WriteAllText(Output + "local-progress-result.txt", $"Passed {x.PassCount}; failed {x.FailCount}; skipped {x.SkipCount}.");
+                return;
+            }
             if (!SessionState.GetBool("Tutorial.Regressions", false)) return;
             SessionState.SetBool("Tutorial.Regressions", false);
             UnityEditor.TestTools.TestRunner.Api.TestRunnerApi.SaveResultToFile(x, Output + "regressions.xml");
@@ -118,31 +147,36 @@ public static class ProjectSTutorialValidation
                 && loaded.request.checkpoint.choices[0] == TutorialCatalog.FirstChoice, "Inherited JSON fields survive outbox restart.");
             Check(new TutorialCommandOutbox(path, "test", "b").Load() == null, "Accounts cannot share outbox."); outbox.Clear();
             var retryRemote = new FakeRemote(); var retryOutbox = new TutorialCommandOutbox(path, "test", "a");
-            using (var store = new ServerTutorialProgressStore(retryRemote, retryOutbox, "a", () => true))
+            using (var store = new ServerTutorialProgressStore(retryRemote, retryOutbox, Bootstrap(), () => true))
             {
-                await store.LoadAsync(default); await store.StartAsync(default); retryRemote.LoseReply = true;
-                bool failed = false; try { await store.CommitAsync(Checkpoint(1), default); } catch (TutorialPersistenceException) { failed = true; }
+                await store.LoadAsync(default); await store.StartAsync(default);
+                for (int wave = 1; wave < TutorialCatalog.WaveCount; wave++) await store.CommitAsync(Checkpoint(wave), default);
+                Check(retryRemote.Applied == 0 && retryOutbox.Load() == null, "Intermediate waves must stay in memory.");
+                retryRemote.LoseReply = true;
+                bool failed = false; try { await store.CommitAsync(Checkpoint(5), default); } catch (TutorialPersistenceException) { failed = true; }
                 Check(failed && retryOutbox.Load() != null, "Lost reply keeps durable command.");
-                await store.CommitAsync(Checkpoint(1), default);
-                Check(retryRemote.Applied == 2 && retryOutbox.Load() == null, "Recovery reuses request ID without applying checkpoint twice.");
+                await store.CommitAsync(Checkpoint(5), default);
+                Check(retryRemote.Applied == 1 && retryOutbox.Load() == null, "Recovery reuses request ID without completing twice.");
             }
             var resumeRemote = new FakeRemote(2); var resumedHost = new FakeHost();
             var resumed = await module.PrepareAsync(new TutorialLaunchRequest(TutorialMode.FirstRun), resumedHost,
-                new ServerTutorialProgressStore(resumeRemote, retryOutbox, "a", () => true), default);
-            Check(await resumed.RunAsync(default) == TutorialResult.Completed && resumedHost.FirstWave == 3
-                && resumedHost.PreparedWaves == 3 && resumedHost.Saves == 3 && resumeRemote.Applied == 3,
-                "First run resumes at the next committed wave and completes through its server store.");
+                new ServerTutorialProgressStore(resumeRemote, retryOutbox, Bootstrap(2), () => true), default);
+            Check(await resumed.RunAsync(default) == TutorialResult.Completed && resumedHost.FirstWave == 1
+                && resumedHost.PreparedWaves == 5 && resumedHost.Saves == 1 && resumeRemote.Applied == 1,
+                "First run restarts at wave 1 and reports only the final completion.");
             var changedHost = new FakeHost { ChangeAccountDuringWave = true };
             var changed = await module.PrepareAsync(new TutorialLaunchRequest(TutorialMode.Replay), changedHost, new VolatileTutorialProgressStore(), default);
             Check(await changed.RunAsync(default) == TutorialResult.CanceledByAccountChange
                 && changedHost.LastResult == TutorialResult.CanceledByAccountChange && !module.IsBusy, "Account change cancels before checkpoint commit.");
-            File.WriteAllText(Output + "core-result.txt", "PASS: actual-hit gates, lethal hit ordering, old generation rejection, pending EXP/choice/death gates, five-wave shared module, double launch, one restore, inherited JSON, account-scoped outbox, lost reply recovery, first-run resume at wave 3, account-change cancellation before commit. " + DateTime.UtcNow.ToString("O"));
+            File.WriteAllText(Output + "core-result.txt", "PASS: actual-hit gates, lethal hit ordering, old generation rejection, pending EXP/choice/death gates, five-wave shared module, double launch, one restore, inherited JSON, account-scoped completion outbox, lost final reply recovery, first-run restart at wave 1, one final server command, account-change cancellation before commit. " + DateTime.UtcNow.ToString("O"));
         }
         catch (Exception e) { File.WriteAllText(Output + "core-result.txt", e.ToString()); Debug.LogException(e); }
     }
     public static TutorialCheckpoint Checkpoint(int wave) => new TutorialCheckpoint { completedWave = wave,
         level = TutorialCatalog.CheckpointLevels[wave], exp = TutorialCatalog.CheckpointExperience[wave],
         choices = new[] { TutorialCatalog.FirstChoice, "acquire:3", TutorialCatalog.FinalChoices[0] }.Take(Math.Max(0, Math.Min(3, wave - 1))).ToArray() };
+    static TutorialProgress Bootstrap(int wave = 0) => new TutorialProgress
+    { playerId = "a", eligibleVersion = TutorialCatalog.Version, status = wave > 0 ? "RUNNING" : "NOT_STARTED", checkpoint = Checkpoint(wave) };
     sealed class FakeHost : ITutorialHost
     {
         public int PreparedWaves, Restored, Saves, FirstWave;
@@ -164,31 +198,38 @@ public static class ProjectSTutorialValidation
     {
         TutorialProgress state = new TutorialProgress { playerId = "a", eligibleVersion = 1 };
         HashSet<string> receipts = new HashSet<string>();
-        public bool LoseReply; public int Applied;
+        public bool LoseReply; public int Applied, Reads, Commands;
         public FakeRemote(int completed = 0)
         { if (completed > 0) { state.status = "RUNNING"; state.runId = "run"; state.revision = completed + 1; state.checkpoint = Checkpoint(completed); } }
-        public Task<TutorialProgress> LoadTutorialAsync(CancellationToken t) => Task.FromResult(JsonUtility.FromJson<TutorialProgress>(JsonUtility.ToJson(state)));
+        public Task<TutorialProgress> LoadTutorialAsync(CancellationToken t)
+        { Reads++; return Task.FromResult(JsonUtility.FromJson<TutorialProgress>(JsonUtility.ToJson(state))); }
         public Task<TutorialProgress> ExecuteTutorialAsync(PendingTutorialCommand c, CancellationToken t)
         {
-            if (receipts.Add(c.request.requestId)) { Applied++; state.revision++; state.runId = "run"; state.status = c.operation == "complete" ? "COMPLETED" : "RUNNING"; if (c.request.checkpoint != null) state.checkpoint = c.request.checkpoint.Copy(); }
+            Check(c.operation == "complete" && c.request.checkpoint == null, "Only a completion report may reach the server.");
+            Commands++;
+            if (receipts.Add(c.request.requestId)) { Applied++; state.revision++; state.status = "COMPLETED"; state.checkpoint = new TutorialCheckpoint(); }
             if (LoseReply) { LoseReply = false; throw new IOException("Simulated lost response after commit"); }
-            return LoadTutorialAsync(t);
+            return Task.FromResult(JsonUtility.FromJson<TutorialProgress>(JsonUtility.ToJson(state)));
         }
     }
     [MenuItem("Tools/ProjectS/Tutorial/Validate Main Play Flow")]
     public static void Play() => StartPlay();
-    static void StartPlay(bool natural = false, bool preview = false)
+    static void StartPlay(bool natural = false, bool preview = false, bool localCompletionOnly = false)
     {
         Check(!EditorApplication.isPlayingOrWillChangePlaymode, "Exit play mode first.");
         ProjectSTutorialInstaller.Validate();
         SessionState.SetBool(TutorialPlayValidationIsolation.Flag + ".Natural", natural);
         SessionState.SetBool(TutorialPlayValidationIsolation.Flag + ".Preview", preview);
+        SessionState.SetBool(TutorialPlayValidationIsolation.Flag + ".LocalCompletionOnly", localCompletionOnly);
         Directory.CreateDirectory(Output); SessionState.SetBool(TutorialPlayValidationIsolation.Flag, true);
         EditorApplication.isPlaying = true;
     }
     [MenuItem("Tools/ProjectS/Tutorial/Validate Actual Projectile Combat")]
     public static void NaturalPlay()
     { StartPlay(natural: true); }
+    [MenuItem("Tools/ProjectS/Tutorial/Validate Local Completion Play Flow")]
+    public static void LocalCompletionPlay()
+    { StartPlay(localCompletionOnly: true); }
     [MenuItem("Tools/ProjectS/Tutorial/Play Tutorial Preview (Offline)")]
     public static void Preview()
     { StartPlay(preview: true); }
@@ -224,9 +265,13 @@ public static class ProjectSTutorialValidation
         Application.runInBackground = true;
         bool natural = SessionState.GetBool(TutorialPlayValidationIsolation.Flag + ".Natural", false);
         SessionState.SetBool(TutorialPlayValidationIsolation.Flag + ".Natural", false);
+        bool localCompletionOnly = SessionState.GetBool(TutorialPlayValidationIsolation.Flag + ".LocalCompletionOnly", false);
+        SessionState.SetBool(TutorialPlayValidationIsolation.Flag + ".LocalCompletionOnly", false);
+        checkTypography = !localCompletionOnly;
         try
         {
             Pass("Starting isolated Play validation.");
+            if (localCompletionOnly) Pass("Scope: local tutorial progression, final completion and lifecycle, with accelerated spawn/damage through production callbacks. Typography/render-fit checks are excluded; use the full Play validation for those.");
             await Frames(30);
             Check(BackendSession.State == BackendSessionState.Bypassed && !ProjectSBackendSettings.LoadFromResources().EnableForInternalTesters, "Validation must be isolated from AWS.");
             await One<GameDataSaveManager>().InitializationTask;
@@ -240,13 +285,17 @@ public static class ProjectSTutorialValidation
             string heroBefore = JsonUtility.ToJson(heroData), skillBefore = JsonUtility.ToJson(skillData);
             var currency = One<CurrencyManager>(); int goldBefore = currency.Gold, gemBefore = currency.Gem, energyBefore = currency.NowEnerge;
             var clock = Get<GameTimeManager>(host, "clock");
-            await ValidateGameSpeed(host, clock, game);
+            if (!localCompletionOnly) await ValidateGameSpeed(host, clock, game);
             bool auto = aim.AutoAimEnabled; float speed = clock.CurrentGameSpeed;
-            var store = new VolatileTutorialProgressStore();
-            session = await host.Module.PrepareAsync(new TutorialLaunchRequest(TutorialMode.Replay), host, store, default);
+            var firstRunRemote = new FakeRemote();
+            var firstRunOutbox = new TutorialCommandOutbox("Temp/TutorialLocalPlayValidation/" + Guid.NewGuid().ToString("N"), "test", "a");
+            var store = new ServerTutorialProgressStore(firstRunRemote, firstRunOutbox, Bootstrap(), () => true);
+            session = await host.Module.PrepareAsync(new TutorialLaunchRequest(TutorialMode.FirstRun), host, store, default);
             ValidateChoicePaths(skills, traits);
             var run = session.RunAsync(default);
-            Pass("Main references; offline account; replay preparation.");
+            Check(firstRunRemote.Commands == 0 && firstRunRemote.Reads == 0 && firstRunOutbox.Load() == null,
+                "First-run preparation must use bootstrap metadata without a server request or intermediate save.");
+            Pass("Main references; offline isolated account; first-run preparation without server requests.");
             Check(game.IsPaused && Time.timeScale == 0 && view.WaitingForTap && !aim.AutoAimEnabled, "Prepared tutorial must pause for dialogue acknowledgement.");
             Check(skills.RuntimeSkillSlots.Count(s => s != null && s.IsActive) == 1 && skills.IsSkillActive(0), "First wave uses only Shuriken.");
             int notifications = 0; var rewards = RewardNotificationService.Instance;
@@ -293,10 +342,13 @@ public static class ProjectSTutorialValidation
                 if (d != null && d.Wave != previous)
                 {
                     previous = d.Wave; Pass("Entered wave " + previous);
+                    Check(firstRunRemote.Commands == 0 && firstRunRemote.Reads == 0 && firstRunOutbox.Load() == null,
+                        "Every wave must start locally without a tutorial server request or intermediate save.");
                     Check(d.Wave == 1 || !view.WaitingForTap || Get<string>(view, "dialogueKey") != "wave." + d.Wave,
                         "Later waves must not show advance-preview dialogue.");
                 }
-                if (view.WaitingForTap && !choices.IsChoiceEventOpen && Get<string>(view, "dialogueKey") != "complete.replay")
+                if (view.WaitingForTap && !choices.IsChoiceEventOpen && Get<string>(view, "dialogueKey") != "complete.replay"
+                    && Get<string>(view, "dialogueKey") != "complete")
                 {
                     Check(game.IsPaused && Time.timeScale == 0, "Every guidance message must own a combat pause.");
                     if (Get<string>(view, "dialogueKey") == "wave.5")
@@ -403,19 +455,25 @@ public static class ProjectSTutorialValidation
                 await Frame();
             }
             Check(await run == TutorialResult.Completed && selected == 3 && bossBriefings == 1, "Five waves and three real choices must complete."); session = null;
+            Check(firstRunRemote.Commands == 1 && firstRunRemote.Applied == 1 && firstRunRemote.Reads == 0 && firstRunOutbox.Load() == null,
+                "The real Main playthrough must report completion once, without a confirmation GET.");
+            Pass("Actual Main first run: five local waves, no intermediate disk save, one final completion command, zero tutorial GETs.");
+            Check(view.WaitingForTap && Get<string>(view, "dialogueKey") == "lobby", "First-run completion must show the lobby guide.");
+            await CaptureLocales(view, "lobby"); await TapDialogue(view);
             Check(!CombatSessionContext.IsTutorial && !host.Module.IsBusy && game.IsReady && aim.AutoAimEnabled == auto
                 && clock.CurrentGameSpeed == speed, "Normal runtime must restore.");
             await Frames(3);
-            Check(notifications == 1 && !Get<bool>(rewards, "dirty"), "Lobby return must flush deferred changes exactly once.");
+            Check((localCompletionOnly ? notifications > 0 : notifications == 1) && !Get<bool>(rewards, "dirty"),
+                "Lobby return must refresh deferred changes. Count=" + notifications + ", dirty=" + Get<bool>(rewards, "dirty"));
             rewards.Changed -= recalculated;
-            Pass("Lobby return recalculated deferred notifications exactly once.");
+            Pass(localCompletionOnly ? "Lobby returned and deferred notification dirty state cleared; refresh events=" + notifications
+                : "Lobby return recalculated deferred notifications exactly once.");
             Pass("Boss briefing shown exactly once after normal enemies, frozen until tap, then boss combat completes.");
             Pass("All five waves; immediate EXP checkpoints 15/5/5/5/60; three single-click card choices through visible guidance; pause ownership; completed return and settings restored.");
             Check(JsonUtility.ToJson(heroData) == heroBefore && JsonUtility.ToJson(skillData) == skillBefore
                 && currency.Gold == goldBefore && currency.Gem == gemBefore && currency.NowEnerge >= energyBefore,
                 "Training must not mutate account ownership or spend/grant currency.");
             Pass("Account hero/skill data unchanged; no gold/gem/energy cost or reward.");
-            view.ShowLobbyGuide(); await CaptureLocales(view, "lobby"); await TapDialogue(view);
             Check(game.IsReady, "Lobby guide tap releases its own pause.");
             session = await host.Module.PrepareAsync(new TutorialLaunchRequest(TutorialMode.Replay), host, new VolatileTutorialProgressStore(), default);
             var cancel = session.RunAsync(default);
@@ -427,6 +485,7 @@ public static class ProjectSTutorialValidation
             Action retried = () => networkRetries++; Action continued = () => unrelatedContinues++;
             view.NetworkRetried += retried; view.Continued += continued;
             view.ShowNetworkError(); await CaptureLocales(view, "network");
+            await Frames(2); // A fresh input frame is required even when locale captures are outside this test's scope.
             Get<Button>(view, "continueButton").onClick.Invoke();
             Check(networkRetries == 1 && unrelatedContinues == 0, "Character network button must retry saving, not advance gameplay.");
             view.NetworkRetried -= retried; view.Continued -= continued; view.ShowGoal(1);
@@ -437,28 +496,24 @@ public static class ProjectSTutorialValidation
             Check(game.IsPaused && view.WaitingForTap && Get<int>(host, "retryCount") == 1 && !Get<Box_Health>(host, "box").IsDead, "Retry must restore this wave and wait for a fresh press.");
             session.Stop();
             Check(await cancel == TutorialResult.ExitedByUser && !host.Module.IsBusy && !CombatSessionContext.IsTutorial, "Repeated replay cancel restores runtime."); session = null;
-            Pass("Repeat entry, real Box death, wave retry, exit; hint/network/failure UI in ko/en/ja.");
+            Pass(localCompletionOnly ? "Repeat entry, real Box death, wave retry, exit; network retry routes to saving."
+                : "Repeat entry, real Box death, wave retry, exit; hint/network/failure UI in ko/en/ja.");
             var resumeRemote = new FakeRemote(2);
             session = await host.Module.PrepareAsync(new TutorialLaunchRequest(TutorialMode.FirstRun), host,
-                new ServerTutorialProgressStore(resumeRemote, new TutorialCommandOutbox("Temp/TutorialResumeValidation", "test", "a"), "a", () => true), default);
+                new ServerTutorialProgressStore(resumeRemote, new TutorialCommandOutbox("Temp/TutorialResumeValidation", "test", "a"), Bootstrap(2), () => true), default);
             var resume = session.RunAsync(default); await Frames(3);
-            Check(game.IsPlaying && !view.WaitingForTap && level.CurrentLevel == 2 && level.CurrentExp == 5
-                && Get<TutorialDirector>(host, "director").Wave == 3, "Checkpoint resume must enter combat without a preview dialogue.");
-            var firstEnemy = Object.FindObjectsByType<Monster_Health>(FindObjectsSortMode.None)
-                .Single(m => m.TrainingContext != null && !m.IsDead);
-            firstEnemy.TakeDamage(new DamageContext(0, aim.transform, 1000, 1000, 1000, false, false, 0, 1, true));
-            await Frames(2);
-            Check(choices.IsChoiceEventOpen && !view.WaitingForTap && Get<string>(view, "dialogueKey") == "choice.2",
-                "First enemy must immediately unlock new-skill selection without the previous one-second delay.");
-            Check(Get<int>(host, "nextSpawn") == 1, "New-skill explanation must appear before the second enemy spawns.");
-            Pass("Resume has no preview; first kill opens actual skill selection before the second spawn.");
+            Check(game.IsPaused && view.WaitingForTap && level.CurrentLevel == 1 && level.CurrentExp == 0
+                && Get<TutorialDirector>(host, "director").Wave == 1 && resumeRemote.Applied == 0,
+                "An abandoned first run must restart at wave 1 with fresh choices and EXP, without a server command.");
+            await TapDialogue(view); await Frames(2);
+            Check(game.IsPlaying && resumeRemote.Applied == 0, "Restarted first run enters local combat after the introduction.");
             session.Stop(); await resume; session = null; CombatSessionContext.EntryPending = false;
             Get<GameRuntimeResetter>(host, "resetter").EnterLobbyMode();
             var sequence = Get<TutorialSequence>(host, "sequence"); var spawner = Get<MonsterSpawner>(host, "spawner");
             var normal = spawner.Spawn(new MonsterSpawnRuntimeStats(sequence.practiceMonster, sequence.practiceMonster.BaseHealth), Vector3.zero, Quaternion.identity);
             Check(normal.GetComponent<Monster_Health>().TrainingContext == null, "Normal pooled monster must drop training context.");
             normal.SetActive(false);
-            Pass("Main first-run resume at wave 3 with real restored trait/EXP; normal pooled monster context cleared.");
+            Pass("Main first-run restart at wave 1 with fresh trait/EXP and no server command; normal pooled monster context cleared.");
             var menuReplay = One<MenuReplayAdapter>().StartReplayAsync(default); await Frames(5);
             Check(host.IsActive, "Menu adapter must use the same tutorial module.");
             CombatSessionContext.RequestExit();
@@ -479,10 +534,10 @@ public static class ProjectSTutorialValidation
                     "Canceled victory must close without leaking into the next session.");
             }
             Pass("Victory repeated twice with the same visuals; cancellation hides effects and cancels continuation.");
-            File.WriteAllText(Output + (natural ? "natural-play-result.txt" : "play-result.txt"), report + "PASS " + DateTime.UtcNow.ToString("O"));
+            File.WriteAllText(Output + (localCompletionOnly ? "local-completion-play-result.txt" : natural ? "natural-play-result.txt" : "play-result.txt"), report + "PASS " + DateTime.UtcNow.ToString("O"));
         }
-        catch (Exception e) { File.WriteAllText(Output + (natural ? "natural-play-result.txt" : "play-result.txt"), report + e.ToString()); Debug.LogException(e); }
-        finally { session?.Dispose(); Application.runInBackground = wasBackground; EditorApplication.isPlaying = false; }
+        catch (Exception e) { File.WriteAllText(Output + (localCompletionOnly ? "local-completion-play-result.txt" : natural ? "natural-play-result.txt" : "play-result.txt"), report + e.ToString()); Debug.LogException(e); }
+        finally { session?.Dispose(); checkTypography = true; Application.runInBackground = wasBackground; EditorApplication.isPlaying = false; }
     }
     static void ValidateChoicePaths(SkillManager skills, SkillTraitUpgradeManager traits)
     {
@@ -608,6 +663,7 @@ public static class ProjectSTutorialValidation
     }
     static async Task CaptureVictoryLocales(TutorialVictoryView victory)
     {
+        if (!checkTypography) return;
         var old = LocalizationSettings.SelectedLocale;
         var text = Get<TMP_Text>(victory, "title");
         int visualCount = victory.GetComponentsInChildren<Graphic>(true).Length;
@@ -637,6 +693,7 @@ public static class ProjectSTutorialValidation
     }
     static async Task CaptureLocales(TutorialOverlayView view, string state)
     {
+        if (!checkTypography) return;
         var old = LocalizationSettings.SelectedLocale;
         foreach (string code in new[] { "ko", "en", "ja" })
         {

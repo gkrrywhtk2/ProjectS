@@ -6,9 +6,11 @@ import unittest
 SRC = pathlib.Path(__file__).resolve().parents[1] / "src"
 sys.path.insert(0, str(SRC))
 
-from mail import MailAdminService, validate_cancel_request, validate_mail_request
+from mail import MailAdminService, validate_cancel_request, validate_mail_request, _mail_request_hash
+from service_control import _request_hash
 from mail_catalog import MAIL_ITEMS, public_catalog
 from validation import ApiError
+from project_s_localization import POLICY
 
 
 PLAYER_ID = "c392e8b7-c03e-4374-a0db-c383230e0e5a"
@@ -50,6 +52,34 @@ class FakeDynamo:
 
 
 class MailAdminTests(unittest.TestCase):
+    def test_portuguese_regions_are_stored_separately_and_keep_legacy_wire_fields(self):
+        request = payload()
+        request["title"].update({"pt-PT": "Recebeste uma recompensa", "pt-BR": "Você recebeu uma recompensa"})
+        request["body"].update({"pt-PT": "Obrigado por jogares.", "pt-BR": "Obrigado por jogar."})
+        result = self.service.send(request, ACTOR)
+        title = result["mail"]["title"]
+        self.assertNotEqual(title["pt-PT"], title["pt-BR"])
+        stored = self.client.transactions[0][0]["Put"]["Item"]["title"]["M"]
+        self.assertEqual(stored["pt-PT"], {"S": title["pt-PT"]})
+        self.assertEqual(stored["pt-BR"], {"S": title["pt-BR"]})
+        wire = POLICY.wire(title)
+        self.assertEqual({k: wire[k] for k in ("ko", "en", "ja")}, payload()["title"])
+        self.assertEqual(POLICY.resolve(title, "pt-PT"), "Recebeste uma recompensa")
+        self.assertEqual(POLICY.resolve(title, "pt-BR"), "Você recebeu uma recompensa")
+        self.assertEqual({e["locale"] for e in wire["entries"]}, set(POLICY.codes))
+
+    def test_language_rollout_preserves_legacy_mail_replay_hash_and_tracks_new_translations(self):
+        request = payload()
+        normalized = validate_mail_request(request, NOW)
+        before_rollout = dict(normalized)
+        for field in ("title", "body"):
+            before_rollout[field] = {code: normalized[field][code] for code in ("ko", "en", "ja")}
+        self.assertEqual(_mail_request_hash(request, normalized), _request_hash(before_rollout))
+        request["title"]["pt-BR"] = "Recompensa especial"
+        first = _mail_request_hash(request, validate_mail_request(request, NOW))
+        request["title"]["pt-BR"] = "Recompensa diferente"
+        self.assertNotEqual(first, _mail_request_hash(request, validate_mail_request(request, NOW)))
+
     def setUp(self):
         self.players = FakeTable("players", {
             (f"player#{PLAYER_ID}", "state"): {"createdAt": NOW - 1000},
@@ -76,11 +106,17 @@ class MailAdminTests(unittest.TestCase):
     def test_targeted_mail_checks_existing_player_in_transaction(self):
         self.service.send(payload("PLAYER"), ACTOR)
         transaction = self.client.transactions[0]
-        self.assertEqual(len(transaction), 5)
-        self.assertEqual(transaction[0]["ConditionCheck"]["Key"]["pk"],
-                         {"S": f"player#{PLAYER_ID}"})
-        self.assertEqual(transaction[1]["Put"]["Item"]["pk"],
-                         {"S": f"player#{PLAYER_ID}"})
+        self.assertEqual(len(transaction), 6)
+        checks = {action["ConditionCheck"]["Key"]["pk"]["S"]: action["ConditionCheck"]
+                  for action in transaction if "ConditionCheck" in action}
+        self.assertEqual(checks[f"account-withdrawal#{PLAYER_ID}"], {
+            "TableName": "players", "Key": {"pk": {"S": f"account-withdrawal#{PLAYER_ID}"}, "sk": {"S": "state"}},
+            "ConditionExpression": "attribute_not_exists(pk)",
+        })
+        self.assertEqual(checks[f"player#{PLAYER_ID}"]["ConditionExpression"], "attribute_exists(pk)")
+        delivery = next(action["Put"] for action in transaction if "Put" in action
+                        and action["Put"]["Item"]["pk"] == {"S": f"player#{PLAYER_ID}"})
+        self.assertEqual(delivery["ConditionExpression"], "attribute_not_exists(pk)")
         self.players.rows.clear()
         with self.assertRaises(ApiError) as missing:
             self.service.send(payload("PLAYER"), ACTOR)
@@ -92,7 +128,7 @@ class MailAdminTests(unittest.TestCase):
             request.pop(field)
         normalized = validate_mail_request(request, NOW)
         self.assertEqual(normalized["reason"], "")
-        self.assertEqual(normalized["title"], {"ko": "보상 지급", "en": "Reward", "ja": "報酬"})
+        self.assertEqual(normalized["title"], POLICY.default_text("mail.default_title"))
         for value in ("한 번 입력", {"en": "One message"}, {"ko": "제목", "en": ""}):
             normalized = validate_mail_request({**request, "title": value, "reason": "복구"}, NOW)
             self.assertEqual(len(set(normalized["title"].values())), 1)
@@ -138,16 +174,27 @@ class MailAdminTests(unittest.TestCase):
                                                "reason": "Incorrect reward quantity"}, ACTOR)
         self.assertEqual(result["cancelledAt"], NOW)
         transaction = self.client.transactions[0]
-        self.assertEqual(len(transaction), 5)
-        self.assertEqual(transaction[0]["ConditionCheck"]["Key"]["sk"],
-                         {"S": f"mail-claim#{MAIL_ID}"})
-        self.assertEqual(transaction[1]["Put"]["Item"]["cancelledAt"], {"N": str(NOW)})
+        self.assertEqual(len(transaction), 6)
+        checks = {action["ConditionCheck"]["Key"]["pk"]["S"]: action["ConditionCheck"]
+                  for action in transaction if "ConditionCheck" in action}
+        self.assertEqual(checks[f"account-withdrawal#{PLAYER_ID}"], {
+            "TableName": "players", "Key": {"pk": {"S": f"account-withdrawal#{PLAYER_ID}"}, "sk": {"S": "state"}},
+            "ConditionExpression": "attribute_not_exists(pk)",
+        })
+        self.assertEqual(checks[f"player#{PLAYER_ID}"]["Key"]["sk"], {"S": f"mail-claim#{MAIL_ID}"})
+        self.assertEqual(checks[f"player#{PLAYER_ID}"]["ConditionExpression"], "attribute_not_exists(pk)")
+        puts = [action["Put"] for action in transaction if "Put" in action]
+        delivery = next(put for put in puts if put["Item"]["pk"] == {"S": f"player#{PLAYER_ID}"})
+        index = next(put for put in puts if put["Item"]["pk"] == {"S": "mail#admin"})
+        event = next(put for put in puts if put["Item"].get("eventType") == {"S": "MAIL_CANCELLED"})
+        ledger = next(put for put in puts if put["Item"]["sk"] == {"S": "RESULT"})
+        self.assertEqual(delivery["Item"]["cancelledAt"], {"N": str(NOW)})
         self.assertIn("attribute_not_exists(cancelledAt)",
-                      transaction[1]["Put"]["ConditionExpression"])
-        self.assertEqual(transaction[2]["Put"]["Item"]["pk"], {"S": "mail#admin"})
-        self.assertNotIn("expiresAt", transaction[2]["Put"]["Item"])
-        self.assertEqual(transaction[3]["Put"]["Item"]["eventType"],
-                         {"S": "MAIL_CANCELLED"})
+                      delivery["ConditionExpression"])
+        self.assertNotIn("expiresAt", index["Item"])
+        self.assertEqual(event["TableName"], "audit")
+        self.assertEqual(ledger["TableName"], "audit")
+        self.assertEqual(ledger["ConditionExpression"], "attribute_not_exists(pk)")
 
     def test_automatic_season_reward_cannot_be_cancelled(self):
         _, index = self.seed_mail("PLAYER")

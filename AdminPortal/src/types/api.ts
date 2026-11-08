@@ -21,7 +21,7 @@ const BuildPolicySchema = z.object({
 export const ServiceControlSchema = z.object({
   version: z.number().int().positive(),
   mode: ServiceModeSchema,
-  message: z.object({ ko: z.string(), en: z.string() }),
+  message: z.record(z.string()),
   retryAfterSeconds: z.number().int(),
   minimumClientBuilds: z.object({
     iOS: BuildPolicySchema,
@@ -47,7 +47,7 @@ export type LinkedProviders = z.infer<typeof LinkedProvidersSchema>;
 export const PlayerListItemSchema = z.object({
   playerId: z.string().uuid(),
   displayName: z.string(),
-  languageCode: z.enum(["en", "ko", "ja"]).nullish(),
+  languageCode: z.string().min(1).nullish(),
   accountStatus: z.string(),
   withdrawalRequestedAt: z.number().int().optional(),
   deletionDueAt: z.number().int().optional(),
@@ -159,7 +159,7 @@ export const PlayerDetailSchema = z.object({
   player: z.object({
     playerId: z.string().uuid(),
     displayName: z.string(),
-    languageCode: z.enum(["en", "ko", "ja"]).nullish(),
+    languageCode: z.string().min(1).nullish(),
     accountStatus: z.string(),
     withdrawalRequestedAt: z.number().int().optional(),
     deletionDueAt: z.number().int().optional(),
@@ -219,7 +219,7 @@ export const AuditPageSchema = z.object({
   nextCursor: z.string().nullable(),
 });
 
-export const LocalizedMailTextSchema = z.object({ ko: z.string(), en: z.string(), ja: z.string() });
+export const LocalizedMailTextSchema = z.record(z.string());
 export const MailCatalogSchema = z.object({
   items: z.array(z.object({ itemId: z.string(), itemType: z.string(), displayName: z.string().min(1),
     names: LocalizedMailTextSchema, maxQuantity: z.number().int() })),

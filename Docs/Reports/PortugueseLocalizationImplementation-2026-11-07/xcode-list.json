@@ -1,0 +1,22 @@
+{
+  "project" : {
+    "configurations" : [
+      "Release",
+      "ReleaseForProfiling",
+      "ReleaseForRunning",
+      "Debug"
+    ],
+    "name" : "Unity-iPhone",
+    "schemes" : [
+      "GameAssembly",
+      "Unity-iPhone",
+      "UnityFramework"
+    ],
+    "targets" : [
+      "Unity-iPhone",
+      "Unity-iPhone Tests",
+      "UnityFramework",
+      "GameAssembly"
+    ]
+  }
+}

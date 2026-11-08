@@ -307,4 +307,24 @@ MonoBehaviour:
     row: {x: 0, y: 0}
     size: {x: 0, y: 0}
     positionOffset: {x: 0, y: 0}
-  localeOverrides: []
+  localeOverrides:
+  - locale: pt-PT
+    pointSize: 0
+    minimumWidth: 0
+    size: {x: 170, y: 112}
+    positionOffset: {x: 0, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 1
+    maximumLines: 2
+  - locale: pt-BR
+    pointSize: 0
+    minimumWidth: 0
+    size: {x: 170, y: 112}
+    positionOffset: {x: 0, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 1
+    maximumLines: 2

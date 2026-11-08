@@ -1,0 +1,85 @@
+{
+  "pt-PT": {
+    "frames": 28,
+    "renderedTextInstances": 784,
+    "issues": []
+  },
+  "pt-BR": {
+    "frames": 28,
+    "renderedTextInstances": 784,
+    "issues": []
+  },
+  "ko": {
+    "frames": 28,
+    "renderedTextInstances": 786,
+    "issues": [
+      {
+        "screen": "Shop",
+        "path": "Typography canvas/Shop(Clone)/Scroll View/Viewport/Content/GemPack/Group_CardFrame03/CardFrame03_Purple/Group_Price/Text_Price",
+        "text": "₩3,000",
+        "flags": [
+          "boundsOverflow"
+        ]
+      },
+      {
+        "screen": "Shop",
+        "path": "Typography canvas/Shop(Clone)/Scroll View/Viewport/Content/GemPack/Group_CardFrame03/CardFrame03_Purple (1)/Group_Price/Text_Price",
+        "text": "₩7,500",
+        "flags": [
+          "boundsOverflow"
+        ]
+      },
+      {
+        "screen": "Shop",
+        "path": "Typography canvas/Shop(Clone)/Scroll View/Viewport/Content/GemPack/Group_CardFrame03 (1)/CardFrame03_Purple (2)/Group_Price/Text_Price",
+        "text": "₩15,000",
+        "flags": [
+          "boundsOverflow"
+        ]
+      },
+      {
+        "screen": "Shop",
+        "path": "Typography canvas/Shop(Clone)/Scroll View/Viewport/Content/GemPack/Group_CardFrame03 (1)/CardFrame03_Purple (3)/Group_Price/Text_Price",
+        "text": "₩30,000",
+        "flags": [
+          "boundsOverflow"
+        ]
+      },
+      {
+        "screen": "Shop",
+        "path": "Typography canvas/Shop(Clone)/Scroll View/Viewport/Content/GemPack/Group_CardFrame03 (1)/CardFrame03_Purple (4)/Group_Price/Text_Price",
+        "text": "₩75,000",
+        "flags": [
+          "boundsOverflow"
+        ]
+      }
+    ]
+  },
+  "en": {
+    "frames": 28,
+    "renderedTextInstances": 784,
+    "issues": [
+      {
+        "screen": "Popup_ShopBoxDropInfo",
+        "path": "Typography canvas/Popup_ShopBoxDropInfo(Clone)/Panel/Scroll View/Viewport/Content/DropRow/ItemName",
+        "text": "Sticky Corruption Ball Piece",
+        "flags": [
+          "overflow"
+        ]
+      },
+      {
+        "screen": "Popup_ShopBoxDropInfo",
+        "path": "Typography canvas/Popup_ShopBoxDropInfo(Clone)/Panel/Scroll View/Viewport/Content/DropRow/ItemName",
+        "text": "Sticky Corruption Ball Piece",
+        "flags": [
+          "overflow"
+        ]
+      }
+    ]
+  },
+  "ja": {
+    "frames": 28,
+    "renderedTextInstances": 783,
+    "issues": []
+  }
+}

@@ -1,0 +1,525 @@
+{
+    "schemaVersion": 1,
+    "localeCount": 5,
+    "collectionCount": 27,
+    "tableCount": 135,
+    "keyCount": 991,
+    "translationCount": 4955,
+    "referenceCount": 933,
+    "errorCount": 0,
+    "warningCount": 52,
+    "issues": [
+        {
+            "severity": "Warning",
+            "code": "REFERENCE_LEGACY_FALLBACK",
+            "message": "Both tableKey and key are empty. This optional localization field uses the existing legacy text fallback; it has no translation contract.",
+            "assetPath": "Assets/Scripts/Monster/SO/BossSeason01_Bos04.asset",
+            "objectPath": "BossSeason01_Bos04[fileID:11400000]/localizedDescription",
+            "line": 23
+        },
+        {
+            "severity": "Warning",
+            "code": "REFERENCE_LEGACY_FALLBACK",
+            "message": "Both tableKey and key are empty. This optional localization field uses the existing legacy text fallback; it has no translation contract.",
+            "assetPath": "Assets/Scripts/Monster/SO/Boss_01.asset",
+            "objectPath": "Boss_01[fileID:11400000]/localizedDescription",
+            "line": 23
+        },
+        {
+            "severity": "Warning",
+            "code": "REFERENCE_LEGACY_FALLBACK",
+            "message": "Both tableKey and key are empty. This optional localization field uses the existing legacy text fallback; it has no translation contract.",
+            "assetPath": "Assets/Scripts/Monster/SO/Boss_05.asset",
+            "objectPath": "Boss_05[fileID:11400000]/localizedDescription",
+            "line": 23
+        },
+        {
+            "severity": "Warning",
+            "code": "REFERENCE_LEGACY_FALLBACK",
+            "message": "Both tableKey and key are empty. This optional localization field uses the existing legacy text fallback; it has no translation contract.",
+            "assetPath": "Assets/Scripts/Monster/SO/MonsterData_4444.asset",
+            "objectPath": "MonsterData_4444[fileID:11400000]/localizedName",
+            "line": 21
+        },
+        {
+            "severity": "Warning",
+            "code": "REFERENCE_LEGACY_FALLBACK",
+            "message": "Both tableKey and key are empty. This optional localization field uses the existing legacy text fallback; it has no translation contract.",
+            "assetPath": "Assets/Scripts/Monster/SO/MonsterData_4444.asset",
+            "objectPath": "MonsterData_4444[fileID:11400000]/localizedDescription",
+            "line": 25
+        },
+        {
+            "severity": "Warning",
+            "code": "REFERENCE_LEGACY_FALLBACK",
+            "message": "Both tableKey and key are empty. This optional localization field uses the existing legacy text fallback; it has no translation contract.",
+            "assetPath": "Assets/Scripts/Stage/Result/RewardsItem/Rune/RewardItem_Rune_101104.asset",
+            "objectPath": "RewardItem_Rune_101104[fileID:11400000]/localizedName",
+            "line": 20
+        },
+        {
+            "severity": "Warning",
+            "code": "REFERENCE_LEGACY_FALLBACK",
+            "message": "Both tableKey and key are empty. This optional localization field uses the existing legacy text fallback; it has no translation contract.",
+            "assetPath": "Assets/Scripts/Stage/Result/RewardsItem/Rune/RewardItem_Rune_101104.asset",
+            "objectPath": "RewardItem_Rune_101104[fileID:11400000]/localizedDescription",
+            "line": 24
+        },
+        {
+            "severity": "Warning",
+            "code": "REFERENCE_LEGACY_FALLBACK",
+            "message": "Both tableKey and key are empty. This optional localization field uses the existing legacy text fallback; it has no translation contract.",
+            "assetPath": "Assets/Scripts/Stage/Result/RewardsItem/Rune/RewardItem_Rune_101105.asset",
+            "objectPath": "RewardItem_Rune_101105[fileID:11400000]/localizedName",
+            "line": 20
+        },
+        {
+            "severity": "Warning",
+            "code": "REFERENCE_LEGACY_FALLBACK",
+            "message": "Both tableKey and key are empty. This optional localization field uses the existing legacy text fallback; it has no translation contract.",
+            "assetPath": "Assets/Scripts/Stage/Result/RewardsItem/Rune/RewardItem_Rune_101105.asset",
+            "objectPath": "RewardItem_Rune_101105[fileID:11400000]/localizedDescription",
+            "line": 24
+        },
+        {
+            "severity": "Warning",
+            "code": "REFERENCE_LEGACY_FALLBACK",
+            "message": "Both tableKey and key are empty. This optional localization field uses the existing legacy text fallback; it has no translation contract.",
+            "assetPath": "Assets/Scripts/Stage/Result/RewardsItem/Rune/RewardItem_Rune_101106.asset",
+            "objectPath": "RewardItem_Rune_101106[fileID:11400000]/localizedName",
+            "line": 20
+        },
+        {
+            "severity": "Warning",
+            "code": "REFERENCE_LEGACY_FALLBACK",
+            "message": "Both tableKey and key are empty. This optional localization field uses the existing legacy text fallback; it has no translation contract.",
+            "assetPath": "Assets/Scripts/Stage/Result/RewardsItem/Rune/RewardItem_Rune_101106.asset",
+            "objectPath": "RewardItem_Rune_101106[fileID:11400000]/localizedDescription",
+            "line": 24
+        },
+        {
+            "severity": "Warning",
+            "code": "REFERENCE_LEGACY_FALLBACK",
+            "message": "Both tableKey and key are empty. This optional localization field uses the existing legacy text fallback; it has no translation contract.",
+            "assetPath": "Assets/Scripts/Stage/Result/RewardsItem/Rune/RewardItem_Rune_102104.asset",
+            "objectPath": "RewardItem_Rune_102104[fileID:11400000]/localizedName",
+            "line": 20
+        },
+        {
+            "severity": "Warning",
+            "code": "REFERENCE_LEGACY_FALLBACK",
+            "message": "Both tableKey and key are empty. This optional localization field uses the existing legacy text fallback; it has no translation contract.",
+            "assetPath": "Assets/Scripts/Stage/Result/RewardsItem/Rune/RewardItem_Rune_102104.asset",
+            "objectPath": "RewardItem_Rune_102104[fileID:11400000]/localizedDescription",
+            "line": 24
+        },
+        {
+            "severity": "Warning",
+            "code": "REFERENCE_LEGACY_FALLBACK",
+            "message": "Both tableKey and key are empty. This optional localization field uses the existing legacy text fallback; it has no translation contract.",
+            "assetPath": "Assets/Scripts/Stage/Result/RewardsItem/Rune/RewardItem_Rune_102105.asset",
+            "objectPath": "RewardItem_Rune_102105[fileID:11400000]/localizedName",
+            "line": 20
+        },
+        {
+            "severity": "Warning",
+            "code": "REFERENCE_LEGACY_FALLBACK",
+            "message": "Both tableKey and key are empty. This optional localization field uses the existing legacy text fallback; it has no translation contract.",
+            "assetPath": "Assets/Scripts/Stage/Result/RewardsItem/Rune/RewardItem_Rune_102105.asset",
+            "objectPath": "RewardItem_Rune_102105[fileID:11400000]/localizedDescription",
+            "line": 24
+        },
+        {
+            "severity": "Warning",
+            "code": "REFERENCE_LEGACY_FALLBACK",
+            "message": "Both tableKey and key are empty. This optional localization field uses the existing legacy text fallback; it has no translation contract.",
+            "assetPath": "Assets/Scripts/Stage/Result/RewardsItem/Rune/RewardItem_Rune_102106.asset",
+            "objectPath": "RewardItem_Rune_102106[fileID:11400000]/localizedName",
+            "line": 20
+        },
+        {
+            "severity": "Warning",
+            "code": "REFERENCE_LEGACY_FALLBACK",
+            "message": "Both tableKey and key are empty. This optional localization field uses the existing legacy text fallback; it has no translation contract.",
+            "assetPath": "Assets/Scripts/Stage/Result/RewardsItem/Rune/RewardItem_Rune_102106.asset",
+            "objectPath": "RewardItem_Rune_102106[fileID:11400000]/localizedDescription",
+            "line": 24
+        },
+        {
+            "severity": "Warning",
+            "code": "REFERENCE_LEGACY_FALLBACK",
+            "message": "Both tableKey and key are empty. This optional localization field uses the existing legacy text fallback; it has no translation contract.",
+            "assetPath": "Assets/Scripts/Stage/Result/RewardsItem/Rune/RewardItem_Rune_103104.asset",
+            "objectPath": "RewardItem_Rune_103104[fileID:11400000]/localizedName",
+            "line": 20
+        },
+        {
+            "severity": "Warning",
+            "code": "REFERENCE_LEGACY_FALLBACK",
+            "message": "Both tableKey and key are empty. This optional localization field uses the existing legacy text fallback; it has no translation contract.",
+            "assetPath": "Assets/Scripts/Stage/Result/RewardsItem/Rune/RewardItem_Rune_103104.asset",
+            "objectPath": "RewardItem_Rune_103104[fileID:11400000]/localizedDescription",
+            "line": 24
+        },
+        {
+            "severity": "Warning",
+            "code": "REFERENCE_LEGACY_FALLBACK",
+            "message": "Both tableKey and key are empty. This optional localization field uses the existing legacy text fallback; it has no translation contract.",
+            "assetPath": "Assets/Scripts/Stage/Result/RewardsItem/Rune/RewardItem_Rune_103105.asset",
+            "objectPath": "RewardItem_Rune_103105[fileID:11400000]/localizedName",
+            "line": 20
+        },
+        {
+            "severity": "Warning",
+            "code": "REFERENCE_LEGACY_FALLBACK",
+            "message": "Both tableKey and key are empty. This optional localization field uses the existing legacy text fallback; it has no translation contract.",
+            "assetPath": "Assets/Scripts/Stage/Result/RewardsItem/Rune/RewardItem_Rune_103105.asset",
+            "objectPath": "RewardItem_Rune_103105[fileID:11400000]/localizedDescription",
+            "line": 24
+        },
+        {
+            "severity": "Warning",
+            "code": "REFERENCE_LEGACY_FALLBACK",
+            "message": "Both tableKey and key are empty. This optional localization field uses the existing legacy text fallback; it has no translation contract.",
+            "assetPath": "Assets/Scripts/Stage/Result/RewardsItem/Rune/RewardItem_Rune_103106.asset",
+            "objectPath": "RewardItem_Rune_103106[fileID:11400000]/localizedName",
+            "line": 20
+        },
+        {
+            "severity": "Warning",
+            "code": "REFERENCE_LEGACY_FALLBACK",
+            "message": "Both tableKey and key are empty. This optional localization field uses the existing legacy text fallback; it has no translation contract.",
+            "assetPath": "Assets/Scripts/Stage/Result/RewardsItem/Rune/RewardItem_Rune_103106.asset",
+            "objectPath": "RewardItem_Rune_103106[fileID:11400000]/localizedDescription",
+            "line": 24
+        },
+        {
+            "severity": "Warning",
+            "code": "REFERENCE_LEGACY_FALLBACK",
+            "message": "Both tableKey and key are empty. This optional localization field uses the existing legacy text fallback; it has no translation contract.",
+            "assetPath": "Assets/Scripts/Stage/Result/RewardsItem/Rune/RewardItem_Rune_ATK_Lv1.asset",
+            "objectPath": "RewardItem_Rune_ATK_Lv1[fileID:11400000]/localizedDescription",
+            "line": 24
+        },
+        {
+            "severity": "Warning",
+            "code": "REFERENCE_LEGACY_FALLBACK",
+            "message": "Both tableKey and key are empty. This optional localization field uses the existing legacy text fallback; it has no translation contract.",
+            "assetPath": "Assets/Scripts/Stage/Result/RewardsItem/Rune/RewardItem_Rune_ATK_Lv2.asset",
+            "objectPath": "RewardItem_Rune_ATK_Lv2[fileID:11400000]/localizedName",
+            "line": 20
+        },
+        {
+            "severity": "Warning",
+            "code": "REFERENCE_LEGACY_FALLBACK",
+            "message": "Both tableKey and key are empty. This optional localization field uses the existing legacy text fallback; it has no translation contract.",
+            "assetPath": "Assets/Scripts/Stage/Result/RewardsItem/Rune/RewardItem_Rune_ATK_Lv2.asset",
+            "objectPath": "RewardItem_Rune_ATK_Lv2[fileID:11400000]/localizedDescription",
+            "line": 24
+        },
+        {
+            "severity": "Warning",
+            "code": "REFERENCE_LEGACY_FALLBACK",
+            "message": "Both tableKey and key are empty. This optional localization field uses the existing legacy text fallback; it has no translation contract.",
+            "assetPath": "Assets/Scripts/Stage/Result/RewardsItem/Rune/RewardItem_Rune_ATK_Lv3.asset",
+            "objectPath": "RewardItem_Rune_ATK_Lv3[fileID:11400000]/localizedName",
+            "line": 20
+        },
+        {
+            "severity": "Warning",
+            "code": "REFERENCE_LEGACY_FALLBACK",
+            "message": "Both tableKey and key are empty. This optional localization field uses the existing legacy text fallback; it has no translation contract.",
+            "assetPath": "Assets/Scripts/Stage/Result/RewardsItem/Rune/RewardItem_Rune_ATK_Lv3.asset",
+            "objectPath": "RewardItem_Rune_ATK_Lv3[fileID:11400000]/localizedDescription",
+            "line": 24
+        },
+        {
+            "severity": "Warning",
+            "code": "REFERENCE_LEGACY_FALLBACK",
+            "message": "Both tableKey and key are empty. This optional localization field uses the existing legacy text fallback; it has no translation contract.",
+            "assetPath": "Assets/Scripts/Stage/Result/RewardsItem/Rune/RewardItem_Rune_ATK_Lv4.asset",
+            "objectPath": "RewardItem_Rune_ATK_Lv4[fileID:11400000]/localizedName",
+            "line": 20
+        },
+        {
+            "severity": "Warning",
+            "code": "REFERENCE_LEGACY_FALLBACK",
+            "message": "Both tableKey and key are empty. This optional localization field uses the existing legacy text fallback; it has no translation contract.",
+            "assetPath": "Assets/Scripts/Stage/Result/RewardsItem/Rune/RewardItem_Rune_ATK_Lv4.asset",
+            "objectPath": "RewardItem_Rune_ATK_Lv4[fileID:11400000]/localizedDescription",
+            "line": 24
+        },
+        {
+            "severity": "Warning",
+            "code": "REFERENCE_LEGACY_FALLBACK",
+            "message": "Both tableKey and key are empty. This optional localization field uses the existing legacy text fallback; it has no translation contract.",
+            "assetPath": "Assets/Scripts/Stage/Result/RewardsItem/Rune/RewardItem_Rune_ATK_Lv5.asset",
+            "objectPath": "RewardItem_Rune_ATK_Lv5[fileID:11400000]/localizedName",
+            "line": 20
+        },
+        {
+            "severity": "Warning",
+            "code": "REFERENCE_LEGACY_FALLBACK",
+            "message": "Both tableKey and key are empty. This optional localization field uses the existing legacy text fallback; it has no translation contract.",
+            "assetPath": "Assets/Scripts/Stage/Result/RewardsItem/Rune/RewardItem_Rune_ATK_Lv5.asset",
+            "objectPath": "RewardItem_Rune_ATK_Lv5[fileID:11400000]/localizedDescription",
+            "line": 24
+        },
+        {
+            "severity": "Warning",
+            "code": "REFERENCE_LEGACY_FALLBACK",
+            "message": "Both tableKey and key are empty. This optional localization field uses the existing legacy text fallback; it has no translation contract.",
+            "assetPath": "Assets/Scripts/Stage/Result/RewardsItem/Rune/RewardItem_Rune_ATK_Lv6.asset",
+            "objectPath": "RewardItem_Rune_ATK_Lv6[fileID:11400000]/localizedName",
+            "line": 20
+        },
+        {
+            "severity": "Warning",
+            "code": "REFERENCE_LEGACY_FALLBACK",
+            "message": "Both tableKey and key are empty. This optional localization field uses the existing legacy text fallback; it has no translation contract.",
+            "assetPath": "Assets/Scripts/Stage/Result/RewardsItem/Rune/RewardItem_Rune_ATK_Lv6.asset",
+            "objectPath": "RewardItem_Rune_ATK_Lv6[fileID:11400000]/localizedDescription",
+            "line": 24
+        },
+        {
+            "severity": "Warning",
+            "code": "REFERENCE_LEGACY_FALLBACK",
+            "message": "Both tableKey and key are empty. This optional localization field uses the existing legacy text fallback; it has no translation contract.",
+            "assetPath": "Assets/Scripts/Stage/Result/RewardsItem/Rune/RewardItem_Rune_AttackSpeed_Lv1.asset",
+            "objectPath": "RewardItem_Rune_AttackSpeed_Lv1[fileID:11400000]/localizedName",
+            "line": 20
+        },
+        {
+            "severity": "Warning",
+            "code": "REFERENCE_LEGACY_FALLBACK",
+            "message": "Both tableKey and key are empty. This optional localization field uses the existing legacy text fallback; it has no translation contract.",
+            "assetPath": "Assets/Scripts/Stage/Result/RewardsItem/Rune/RewardItem_Rune_AttackSpeed_Lv1.asset",
+            "objectPath": "RewardItem_Rune_AttackSpeed_Lv1[fileID:11400000]/localizedDescription",
+            "line": 24
+        },
+        {
+            "severity": "Warning",
+            "code": "REFERENCE_LEGACY_FALLBACK",
+            "message": "Both tableKey and key are empty. This optional localization field uses the existing legacy text fallback; it has no translation contract.",
+            "assetPath": "Assets/Scripts/Stage/Result/RewardsItem/Rune/RewardItem_Rune_AttackSpeed_Lv2.asset",
+            "objectPath": "RewardItem_Rune_AttackSpeed_Lv2[fileID:11400000]/localizedName",
+            "line": 20
+        },
+        {
+            "severity": "Warning",
+            "code": "REFERENCE_LEGACY_FALLBACK",
+            "message": "Both tableKey and key are empty. This optional localization field uses the existing legacy text fallback; it has no translation contract.",
+            "assetPath": "Assets/Scripts/Stage/Result/RewardsItem/Rune/RewardItem_Rune_AttackSpeed_Lv2.asset",
+            "objectPath": "RewardItem_Rune_AttackSpeed_Lv2[fileID:11400000]/localizedDescription",
+            "line": 24
+        },
+        {
+            "severity": "Warning",
+            "code": "REFERENCE_LEGACY_FALLBACK",
+            "message": "Both tableKey and key are empty. This optional localization field uses the existing legacy text fallback; it has no translation contract.",
+            "assetPath": "Assets/Scripts/Stage/Result/RewardsItem/Rune/RewardItem_Rune_AttackSpeed_Lv3.asset",
+            "objectPath": "RewardItem_Rune_AttackSpeed_Lv3[fileID:11400000]/localizedName",
+            "line": 20
+        },
+        {
+            "severity": "Warning",
+            "code": "REFERENCE_LEGACY_FALLBACK",
+            "message": "Both tableKey and key are empty. This optional localization field uses the existing legacy text fallback; it has no translation contract.",
+            "assetPath": "Assets/Scripts/Stage/Result/RewardsItem/Rune/RewardItem_Rune_AttackSpeed_Lv3.asset",
+            "objectPath": "RewardItem_Rune_AttackSpeed_Lv3[fileID:11400000]/localizedDescription",
+            "line": 24
+        },
+        {
+            "severity": "Warning",
+            "code": "REFERENCE_LEGACY_FALLBACK",
+            "message": "Both tableKey and key are empty. This optional localization field uses the existing legacy text fallback; it has no translation contract.",
+            "assetPath": "Assets/Scripts/Stage/Result/RewardsItem/Rune/RewardItem_Rune_CriChance_Lv1.asset",
+            "objectPath": "RewardItem_Rune_CriChance_Lv1[fileID:11400000]/localizedName",
+            "line": 20
+        },
+        {
+            "severity": "Warning",
+            "code": "REFERENCE_LEGACY_FALLBACK",
+            "message": "Both tableKey and key are empty. This optional localization field uses the existing legacy text fallback; it has no translation contract.",
+            "assetPath": "Assets/Scripts/Stage/Result/RewardsItem/Rune/RewardItem_Rune_CriChance_Lv1.asset",
+            "objectPath": "RewardItem_Rune_CriChance_Lv1[fileID:11400000]/localizedDescription",
+            "line": 24
+        },
+        {
+            "severity": "Warning",
+            "code": "REFERENCE_LEGACY_FALLBACK",
+            "message": "Both tableKey and key are empty. This optional localization field uses the existing legacy text fallback; it has no translation contract.",
+            "assetPath": "Assets/Scripts/Stage/Result/RewardsItem/Rune/RewardItem_Rune_CriChance_Lv2.asset",
+            "objectPath": "RewardItem_Rune_CriChance_Lv2[fileID:11400000]/localizedName",
+            "line": 20
+        },
+        {
+            "severity": "Warning",
+            "code": "REFERENCE_LEGACY_FALLBACK",
+            "message": "Both tableKey and key are empty. This optional localization field uses the existing legacy text fallback; it has no translation contract.",
+            "assetPath": "Assets/Scripts/Stage/Result/RewardsItem/Rune/RewardItem_Rune_CriChance_Lv2.asset",
+            "objectPath": "RewardItem_Rune_CriChance_Lv2[fileID:11400000]/localizedDescription",
+            "line": 24
+        },
+        {
+            "severity": "Warning",
+            "code": "REFERENCE_LEGACY_FALLBACK",
+            "message": "Both tableKey and key are empty. This optional localization field uses the existing legacy text fallback; it has no translation contract.",
+            "assetPath": "Assets/Scripts/Stage/Result/RewardsItem/Rune/RewardItem_Rune_CriChance_Lv3.asset",
+            "objectPath": "RewardItem_Rune_CriChance_Lv3[fileID:11400000]/localizedName",
+            "line": 20
+        },
+        {
+            "severity": "Warning",
+            "code": "REFERENCE_LEGACY_FALLBACK",
+            "message": "Both tableKey and key are empty. This optional localization field uses the existing legacy text fallback; it has no translation contract.",
+            "assetPath": "Assets/Scripts/Stage/Result/RewardsItem/Rune/RewardItem_Rune_CriChance_Lv3.asset",
+            "objectPath": "RewardItem_Rune_CriChance_Lv3[fileID:11400000]/localizedDescription",
+            "line": 24
+        },
+        {
+            "severity": "Warning",
+            "code": "REFERENCE_LEGACY_FALLBACK",
+            "message": "Both tableKey and key are empty. This optional localization field uses the existing legacy text fallback; it has no translation contract.",
+            "assetPath": "Assets/Scripts/Stage/Result/RewardsItem/Rune/RewardItem_Rune_CriticalDamage_Lv1.asset",
+            "objectPath": "RewardItem_Rune_CriticalDamage_Lv1[fileID:11400000]/localizedName",
+            "line": 20
+        },
+        {
+            "severity": "Warning",
+            "code": "REFERENCE_LEGACY_FALLBACK",
+            "message": "Both tableKey and key are empty. This optional localization field uses the existing legacy text fallback; it has no translation contract.",
+            "assetPath": "Assets/Scripts/Stage/Result/RewardsItem/Rune/RewardItem_Rune_CriticalDamage_Lv1.asset",
+            "objectPath": "RewardItem_Rune_CriticalDamage_Lv1[fileID:11400000]/localizedDescription",
+            "line": 24
+        },
+        {
+            "severity": "Warning",
+            "code": "REFERENCE_LEGACY_FALLBACK",
+            "message": "Both tableKey and key are empty. This optional localization field uses the existing legacy text fallback; it has no translation contract.",
+            "assetPath": "Assets/Scripts/Stage/Result/RewardsItem/Rune/RewardItem_Rune_CriticalDamage_Lv2.asset",
+            "objectPath": "RewardItem_Rune_CriticalDamage_Lv2[fileID:11400000]/localizedName",
+            "line": 20
+        },
+        {
+            "severity": "Warning",
+            "code": "REFERENCE_LEGACY_FALLBACK",
+            "message": "Both tableKey and key are empty. This optional localization field uses the existing legacy text fallback; it has no translation contract.",
+            "assetPath": "Assets/Scripts/Stage/Result/RewardsItem/Rune/RewardItem_Rune_CriticalDamage_Lv2.asset",
+            "objectPath": "RewardItem_Rune_CriticalDamage_Lv2[fileID:11400000]/localizedDescription",
+            "line": 24
+        },
+        {
+            "severity": "Warning",
+            "code": "REFERENCE_LEGACY_FALLBACK",
+            "message": "Both tableKey and key are empty. This optional localization field uses the existing legacy text fallback; it has no translation contract.",
+            "assetPath": "Assets/Scripts/Stage/Result/RewardsItem/Rune/RewardItem_Rune_CriticalDamage_Lv3.asset",
+            "objectPath": "RewardItem_Rune_CriticalDamage_Lv3[fileID:11400000]/localizedName",
+            "line": 20
+        },
+        {
+            "severity": "Warning",
+            "code": "REFERENCE_LEGACY_FALLBACK",
+            "message": "Both tableKey and key are empty. This optional localization field uses the existing legacy text fallback; it has no translation contract.",
+            "assetPath": "Assets/Scripts/Stage/Result/RewardsItem/Rune/RewardItem_Rune_CriticalDamage_Lv3.asset",
+            "objectPath": "RewardItem_Rune_CriticalDamage_Lv3[fileID:11400000]/localizedDescription",
+            "line": 24
+        },
+        {
+            "severity": "Info",
+            "code": "FORMAT_SCAN_SCOPE",
+            "message": "Parsed 4955 nonempty translations; 800 translations require arguments. Composite strings use the .NET parser; Smart strings use Unity Localization's actual Smart Format parser. Argument contracts compare explicit positional arguments and top-level named selector roots; nested contextual member access and runtime variable types require runtime tests. Rich text checks paired TMP styling tags; custom tags and self-contained TMP commands are outside balance validation.",
+            "assetPath": "",
+            "objectPath": "",
+            "line": 0
+        },
+        {
+            "severity": "Info",
+            "code": "REFERENCE_SCAN_SCOPE",
+            "message": "Read-only scan: 877 project-owned .unity/.prefab/.asset files under Assets; 3639 vendor/archive files excluded by policy. Found 933 serialized string references (including optional legacy fallback fields). Covers LocalizedString table/entry structures and serialized tableKey/key pairs. C# dynamic keys, runtime assignments and inherited prefab override combinations require separate contracts.",
+            "assetPath": "Assets/Editor/Localization/ProjectSLocalizationValidationPolicy.asset",
+            "objectPath": "",
+            "line": 0
+        },
+        {
+            "severity": "Info",
+            "code": "FALLBACK_SCOPE_INFO",
+            "message": "Catalog fallback selects a display language; it does not enable Unity's per-entry fallback. Released translations are checked without masking missing entries.",
+            "assetPath": "Assets/Resources/Localization/ProjectSLanguageCatalog.asset",
+            "objectPath": "",
+            "line": 0
+        },
+        {
+            "severity": "Info",
+            "code": "REFERENCE_DYNAMIC_EXEMPTION",
+            "message": "RandomSkillFrame Text_Count is assigned from SkillChoicePresentationData.CountText by Init/BuildCountText; it has no fixed LocalizeStringEvent reference.",
+            "assetPath": "Assets/Scripts/UI/SelectEvent/RandomSkillFrame.prefab",
+            "objectPath": "RandomSkillFrame[fileID:4858240965683881462]/Group_GreadGems[fileID:550320143784464497]/Text_Count[fileID:1269064321769922775]/Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent[fileID:5425250461554889283]/m_StringReference",
+            "line": 568
+        },
+        {
+            "severity": "Info",
+            "code": "REFERENCE_DYNAMIC_EXEMPTION",
+            "message": "RandomSkillFrame Text_Info is assigned from the candidate TraitLocalizationEntry by UpdateLocalizedTexts/BuildLocalizedDescription, including highlight arguments, and refreshed on SelectedLocaleChanged.",
+            "assetPath": "Assets/Scripts/UI/SelectEvent/RandomSkillFrame.prefab",
+            "objectPath": "RandomSkillFrame[fileID:4858240965683881462]/Text_Info[fileID:3412758233329478373]/Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent[fileID:307669900428685349]/m_StringReference",
+            "line": 981
+        },
+        {
+            "severity": "Info",
+            "code": "REFERENCE_DYNAMIC_EXEMPTION",
+            "message": "RandomSkillFrame Text_Title is assigned from the candidate TraitLocalizationEntry by UpdateLocalizedTexts and refreshed on SelectedLocaleChanged; its table/key depend on the runtime candidate.",
+            "assetPath": "Assets/Scripts/UI/SelectEvent/RandomSkillFrame.prefab",
+            "objectPath": "RandomSkillFrame[fileID:4858240965683881462]/Text_Title[fileID:7405986489340896762]/Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent[fileID:9032381795228264160]/m_StringReference",
+            "line": 2028
+        },
+        {
+            "severity": "Info",
+            "code": "REFERENCE_OPTIONAL_APP_INFO",
+            "message": "Apple App Info permits an empty localized value: retain the existing PlayerSettings value or leave the unused permission description unset.",
+            "assetPath": "Assets/_Locale/Localization Settings.asset",
+            "objectPath": "Localization Settings[fileID:11400000]/references.RefIds[25].data.m_ShortName",
+            "line": 214
+        },
+        {
+            "severity": "Info",
+            "code": "REFERENCE_OPTIONAL_APP_INFO",
+            "message": "Apple App Info permits an empty localized value: retain the existing PlayerSettings value or leave the unused permission description unset.",
+            "assetPath": "Assets/_Locale/Localization Settings.asset",
+            "objectPath": "Localization Settings[fileID:11400000]/references.RefIds[25].data.m_DisplayName",
+            "line": 223
+        },
+        {
+            "severity": "Info",
+            "code": "REFERENCE_OPTIONAL_APP_INFO",
+            "message": "Apple App Info permits an empty localized value: retain the existing PlayerSettings value or leave the unused permission description unset.",
+            "assetPath": "Assets/_Locale/Localization Settings.asset",
+            "objectPath": "Localization Settings[fileID:11400000]/references.RefIds[25].data.m_CameraUsageDescription",
+            "line": 232
+        },
+        {
+            "severity": "Info",
+            "code": "REFERENCE_OPTIONAL_APP_INFO",
+            "message": "Apple App Info permits an empty localized value: retain the existing PlayerSettings value or leave the unused permission description unset.",
+            "assetPath": "Assets/_Locale/Localization Settings.asset",
+            "objectPath": "Localization Settings[fileID:11400000]/references.RefIds[25].data.m_MicrophoneUsageDescription",
+            "line": 241
+        },
+        {
+            "severity": "Info",
+            "code": "REFERENCE_OPTIONAL_APP_INFO",
+            "message": "Apple App Info permits an empty localized value: retain the existing PlayerSettings value or leave the unused permission description unset.",
+            "assetPath": "Assets/_Locale/Localization Settings.asset",
+            "objectPath": "Localization Settings[fileID:11400000]/references.RefIds[25].data.m_LocationUsageDescription",
+            "line": 250
+        },
+        {
+            "severity": "Info",
+            "code": "REFERENCE_OPTIONAL_APP_INFO",
+            "message": "Apple App Info permits an empty localized value: retain the existing PlayerSettings value or leave the unused permission description unset.",
+            "assetPath": "Assets/_Locale/Localization Settings.asset",
+            "objectPath": "Localization Settings[fileID:11400000]/references.RefIds[25].data.m_UserTrackingUsageDescription",
+            "line": 259
+        }
+    ]
+}

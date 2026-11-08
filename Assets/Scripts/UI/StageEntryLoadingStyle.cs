@@ -5,18 +5,13 @@ using UnityEngine;
 [Serializable]
 public sealed class StageEntryTip
 {
-    [TextArea(1, 3)] public string korean;
-    [TextArea(1, 3)] public string english;
-    [TextArea(1, 3)] public string japanese;
-
-    public string GetText(string locale)
-    {
-        if (locale.StartsWith("ja", StringComparison.OrdinalIgnoreCase) && !string.IsNullOrWhiteSpace(japanese))
-            return japanese;
-        if (locale.StartsWith("ko", StringComparison.OrdinalIgnoreCase) && !string.IsNullOrWhiteSpace(korean))
-            return korean;
-        return string.IsNullOrWhiteSpace(english) ? korean : english;
-    }
+    public string tableKey = ProjectSLocalization.RuntimeTable;
+    public string key;
+    public string GetText(string locale) => ProjectSLocalization.GetForLocale(tableKey, key, locale);
+    // Read-only compatibility for existing tools; copy itself lives only in String Tables.
+    public string korean => GetText("ko");
+    public string english => GetText("en");
+    public string japanese => GetText("ja");
 }
 
 [CreateAssetMenu(menuName = "ProjectS/UI/Stage Entry Loading", fileName = "StageEntryLoadingStyle")]
@@ -55,9 +50,7 @@ public sealed class StageEntryLoadingStyle : ScriptableObject
 
     public TMP_FontAsset GetFont(string locale)
     {
-        if (locale.StartsWith("ko", StringComparison.OrdinalIgnoreCase) && koreanFont != null) return koreanFont;
-        if (locale.StartsWith("ja", StringComparison.OrdinalIgnoreCase) && japaneseFont != null) return japaneseFont;
-        return font;
+        return UiTypographyTheme.Current != null ? UiTypographyTheme.Current.GetFont(UiTextRole.Body, locale) : font;
     }
 }
 

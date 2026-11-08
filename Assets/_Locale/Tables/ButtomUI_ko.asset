@@ -403,6 +403,30 @@ MonoBehaviour:
     m_Localized: "\ud604\uc7ac \uc11c\ubc84\uc5d0\uc11c \ud68c\uc6d0\ud0c8\ud1f4\ub97c \uc2e0\uccad\ud560 \uc218 \uc5c6\uc2b5\ub2c8\ub2e4."
     m_Metadata:
       m_Items: []
+  - m_Id: 31000000000001000
+    m_Localized: "Google 버튼을 다시 눌러 새 계정을 만들어요."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000001001
+    m_Localized: "이미 게임 계정에 연결된 Google 계정이에요."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000001002
+    m_Localized: "Google 로그인에 실패했어요. 다시 시도해 주세요."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000001003
+    m_Localized: "Google 계정 연동 완료"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000001004
+    m_Localized: "이 계정은 Google로 로그인해 주세요."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31484557155885056
+    m_Localized: "\uB85C\uB529\uC911..."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

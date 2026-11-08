@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Newtonsoft.Json;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
@@ -117,12 +118,11 @@ public sealed class MailRewardCatalogBuilder : IPreprocessBuildWithReport
     }
 
     [Serializable] public sealed class MailCatalogExport { public int schemaVersion = 1; public List<MailItemExport> items = new(); }
-    [Serializable] public sealed class MailItemNames { public string ko, en, ja; }
     [Serializable] public sealed class MailItemExport
     {
         public string itemId, itemType, heroId, runeId;
         public int skillId, maxQuantity;
-        public MailItemNames names = new();
+        public Dictionary<string, string> names = new();
     }
     static void ExportMailCatalog(List<RewardItemData> items)
     {
@@ -138,8 +138,9 @@ public sealed class MailRewardCatalogBuilder : IPreprocessBuildWithReport
                     runeId = item.RuneData != null ? item.RuneData.RuneId : "",
                     skillId = item.SkillDefinition != null ? item.SkillDefinition.SkillId : -1,
                     maxQuantity = item.ItemType == RewardItemType.Rune ? 10 : item.ItemType == RewardItemType.Energe ? 30 : 1_000_000 };
-                foreach (string code in new[] { "ko", "en", "ja" })
+                foreach (var language in ProjectSLanguageCatalog.Load().Languages.Where(l => l.State == ProjectSLanguageState.Released))
                 {
+                    string code = language.Code;
                     var locale = LocalizationSettings.AvailableLocales.GetLocale(code);
                     if (locale == null) throw new BuildFailedException("Missing mail catalog locale: " + code);
                     LocalizationSettings.SelectedLocale = locale;
@@ -152,14 +153,12 @@ public sealed class MailRewardCatalogBuilder : IPreprocessBuildWithReport
                         throw new BuildFailedException($"Missing actual {code} mail item translation: {item.ItemId}");
                     string name = item.ItemName;
                     if (string.IsNullOrWhiteSpace(name)) throw new BuildFailedException("Missing mail display name: " + item.ItemId);
-                    if (code == "ko") entry.names.ko = name;
-                    else if (code == "en") entry.names.en = name;
-                    else entry.names.ja = name;
+                    entry.names.Add(code, name);
                 }
                 document.items.Add(entry);
             }
             Directory.CreateDirectory(Path.GetDirectoryName(ExportPath));
-            string json = JsonUtility.ToJson(document, true);
+            string json = JsonConvert.SerializeObject(document, Formatting.Indented);
             if (!File.Exists(ExportPath) || File.ReadAllText(ExportPath) != json) File.WriteAllText(ExportPath, json);
         }
         finally { LocalizationSettings.SelectedLocale = previous; }

@@ -1,0 +1,131 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Tutorial_pt-BR
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: pt-BR
+  m_SharedData: {fileID: 11400000, guid: be32a703fb200412f9db5954c05a1440, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 607117312
+    m_Localized: Treino
+    m_Metadata:
+      m_Items: []
+  - m_Id: 611311616
+    m_Localized: Arraste para mirar nos inimigos dos dois lados.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 611311617
+    m_Localized: Derrote os inimigos e melhore sua Shuriken.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 611311618
+    m_Localized: Escolha uma nova habilidade e experimente na batalha.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505920
+    m_Localized: "Detenha primeiro os inimigos mais pr\xF3ximos da sua Caixa."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505921
+    m_Localized: "Voc\xEA j\xE1 aprendeu o b\xE1sico!\nAgora derrote o chefe!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505922
+    m_Localized: "Mova o dedo para mudar a dire\xE7\xE3o da mira."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505923
+    m_Localized: Acerte um inimigo com sua Shuriken melhorada.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505924
+    m_Localized: Sua nova habilidade ataca automaticamente.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505925
+    m_Localized: "Detenha os inimigos pr\xF3ximos para proteger sua Caixa."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505926
+    m_Localized: "Escolha uma das tr\xEAs melhorias da Shuriken."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505927
+    m_Localized: Escolha uma nova habilidade para adicionar aos seus ataques.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505928
+    m_Localized: Escolha a melhoria que preferir.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505929
+    m_Localized: Ajuda
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505930
+    m_Localized: Tentar de novo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505931
+    m_Localized: "Tente novamente desde o in\xEDcio desta onda."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505932
+    m_Localized: "Salvando o progresso\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505933
+    m_Localized: "Verifique a conex\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505934
+    m_Localized: Reconecte-se para salvar e continuar.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505935
+    m_Localized: Reconectar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505936
+    m_Localized: "Treino conclu\xEDdo! Sua aventura est\xE1 \xE0 espera."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505937
+    m_Localized: "Pr\xE1tica conclu\xEDda. Volte quando quiser!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505938
+    m_Localized: "Ir para o sagu\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505939
+    m_Localized: Voltar ao menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505940
+    m_Localized: "Voltar ao t\xEDtulo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505941
+    m_Localized: "Toque na fase para come\xE7ar sua primeira aventura."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328892672892928
+    m_Localized: "TREINO\nCONCLU\xCDDO"
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

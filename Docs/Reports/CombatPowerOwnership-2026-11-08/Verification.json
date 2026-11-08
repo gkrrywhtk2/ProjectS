@@ -1,0 +1,37 @@
+{
+  "environment": "macOS / Unity 6000.3.13f1 Edit Mode",
+  "testsPassed": 44,
+  "testsFailed": 0,
+  "reproducedInputs": {
+    "ownedHeroIds": [
+      "hero_shuri",
+      "hero_enerzen"
+    ],
+    "heroLevels": 1,
+    "sharedOwnedSkillLevelTotal": 8,
+    "shuriGradeOneRuneCount": 3,
+    "boxLevel": 1,
+    "globalStatBonuses": 0
+  },
+  "calculatedPowers": {
+    "hero_shuri": 1255,
+    "hero_enerzen": 1536,
+    "unownedHeroFirero": 1812
+  },
+  "correctHighestOwnedPower": 1536,
+  "stageSelectedPower": 1255,
+  "bindingChecks": [
+    "UserProfileUI",
+    "UserProfile_Lobby",
+    "HeroStatusFrameRoot"
+  ],
+  "serverAccountReadOnly": true,
+  "serverDataChanged": false,
+  "uiLayoutOrFontsChanged": false,
+  "iOSDeviceVerified": false,
+  "sourceSha256": {
+    "Assets/Scripts/Hero/CPManager.cs": "6e21a8a13818c38df5b7153816048b464869374eb137442a65814edd5ba2d1e9",
+    "Assets/Tests/Editor/CombatPowerOwnershipTests.cs": "7d467609152240ac8d814077c77a0df3d38833edc29f1e6db2c40331595b459f",
+    "Assets/Editor/ProjectSCombatPowerTestRunner.cs": "00c991a4c2a57e703601516bf6f67b76837546d57230bfd5dab1840029cf47a8"
+  }
+}

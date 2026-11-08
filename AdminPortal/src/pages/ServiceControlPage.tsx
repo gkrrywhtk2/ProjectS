@@ -9,6 +9,7 @@ import { useRuntimeConfig } from "../app/runtimeConfig";
 import { ErrorState, LoadingState } from "../components/AsyncState";
 import { StatusBadge } from "../components/StatusBadge";
 import type { ServiceControl, ServiceMode } from "../types/api";
+import { RELEASED_LANGUAGES, LEGACY_SERVICE_CODES } from "../types/language";
 
 const MODES: ServiceMode[] = ["OPEN", "UPDATE_REQUIRED", "SOFT_MAINTENANCE", "HARD_MAINTENANCE", "READ_ONLY"];
 const PLATFORMS = ["iOS", "Android", "macOS"] as const;
@@ -17,8 +18,7 @@ const VersionSchema = z.string().regex(/^\d+(?:\.\d+){0,2}$/);
 
 interface Draft {
   mode: ServiceMode;
-  ko: string;
-  en: string;
+  messages: Record<string, string>;
   retryAfterSeconds: string;
   builds: Record<typeof PLATFORMS[number], { minimumVersion: string; minimumBuild: string; storeUrl: string }>;
   graceLocal: string;
@@ -93,7 +93,7 @@ export function ServiceControlPage() {
       <div className="section-header"><div><span className="eyebrow">DRAFT</span><h2>변경안</h2></div><button className="text-button" type="button" onClick={() => setDraft(toDraft(current))}>현재 값으로 초기화</button></div>
       {!canChange && <div className="notice">현재 역할({permissions?.role ?? "viewer"})은 이 정책을 변경할 수 없습니다.</div>}
       <div className="field"><label htmlFor="mode">Mode</label><select id="mode" value={draft.mode} disabled={!canChange} onChange={(event) => setDraft({ ...draft, mode: event.target.value as ServiceMode })}>{MODES.map((mode) => <option key={mode} value={mode} disabled={!allowed.has(mode)}>{mode}</option>)}</select></div>
-      <div className="form-grid"><div className="field"><label htmlFor="message-ko">한국어 메시지</label><textarea id="message-ko" maxLength={500} value={draft.ko} disabled={!canChange} onChange={(event) => setDraft({ ...draft, ko: event.target.value })} /></div><div className="field"><label htmlFor="message-en">영어 메시지</label><textarea id="message-en" maxLength={500} value={draft.en} disabled={!canChange} onChange={(event) => setDraft({ ...draft, en: event.target.value })} /></div></div>
+      <div className="form-grid">{RELEASED_LANGUAGES.map(([code, name]) => <div className="field" key={code}><label htmlFor={`message-${code}`}>{name} 메시지</label><textarea id={`message-${code}`} maxLength={500} value={draft.messages[code] ?? ""} disabled={!canChange} onChange={(event) => setDraft({ ...draft, messages: { ...draft.messages, [code]: event.target.value } })} /></div>)}</div>
       <div className="form-grid compact"><div className="field"><label htmlFor="retry">Retry after (초)</label><input id="retry" type="number" min="30" max="86400" value={draft.retryAfterSeconds} disabled={!canChange} onChange={(event) => setDraft({ ...draft, retryAfterSeconds: event.target.value })} /></div><div className="field"><label htmlFor="grace">Settlement grace 종료</label><input id="grace" type="datetime-local" value={draft.graceLocal} disabled={!canChange || draft.mode !== "SOFT_MAINTENANCE"} onChange={(event) => setDraft({ ...draft, graceLocal: event.target.value })} /></div></div>
       <fieldset disabled={!canChange}><legend>플랫폼별 최소 버전</legend><div className="platform-grid">{PLATFORMS.map((platform) => <div className="platform-card" key={platform}><h3>{platform}</h3><label>Version<input value={draft.builds[platform].minimumVersion} onChange={(event) => setDraft(updateBuild(draft, platform, "minimumVersion", event.target.value))} /></label><label>Build<input type="number" min="0" value={draft.builds[platform].minimumBuild} onChange={(event) => setDraft(updateBuild(draft, platform, "minimumBuild", event.target.value))} /></label><label>Store URL<input type="url" placeholder="https://" value={draft.builds[platform].storeUrl} onChange={(event) => setDraft(updateBuild(draft, platform, "storeUrl", event.target.value))} /></label></div>)}</div></fieldset>
       <div className="field"><label htmlFor="reason">변경 사유 (선택)</label><textarea id="reason" maxLength={500} value={draft.reason} disabled={!canChange} onChange={(event) => setDraft({ ...draft, reason: event.target.value })} /></div>
@@ -108,8 +108,7 @@ export function ServiceControlPage() {
 function toDraft(control: ServiceControl): Draft {
   return {
     mode: control.mode,
-    ko: control.message.ko,
-    en: control.message.en,
+    messages: { ...Object.fromEntries(RELEASED_LANGUAGES.map(([code]) => [code, ""])), ...control.message },
     retryAfterSeconds: String(control.retryAfterSeconds),
     builds: Object.fromEntries(PLATFORMS.map((platform) => [platform, {
       minimumVersion: control.minimumClientBuilds[platform].minimumVersion,
@@ -131,7 +130,7 @@ function updateBuild(draft: Draft, platform: typeof PLATFORMS[number], field: ke
 function requestFromDraft(draft: Draft, expectedVersion: number) {
   const retry = Number(draft.retryAfterSeconds);
   if (!Number.isInteger(retry) || retry < 30 || retry > 86400) throw new Error("Retry after는 30~86400 사이 정수여야 합니다.");
-  if (draft.ko.length > 500 || draft.en.length > 500 || /[<>]/.test(draft.ko + draft.en)) throw new Error("메시지는 500자 이하 plain text여야 합니다.");
+  if (Object.values(draft.messages).some((text) => text.length > 500 || /[<>]/.test(text))) throw new Error("메시지는 500자 이하 plain text여야 합니다.");
   if (ADMIN_CONFIRM_MODES.has(draft.mode) && draft.confirmation !== draft.mode) throw new Error(`${draft.mode} 문자열 확인이 필요합니다.`);
   const minimumClientBuilds = Object.fromEntries(PLATFORMS.map((platform) => {
     const policy = draft.builds[platform];
@@ -149,7 +148,9 @@ function requestFromDraft(draft: Draft, expectedVersion: number) {
     requestId: crypto.randomUUID(),
     expectedVersion,
     mode: draft.mode,
-    message: { ko: draft.ko.trim(), en: draft.en.trim() },
+    message: Object.fromEntries(Object.entries(draft.messages)
+      .filter(([code, text]) => LEGACY_SERVICE_CODES.includes(code) || text.trim().length > 0)
+      .map(([code, text]) => [code, text.trim()])),
     retryAfterSeconds: retry,
     minimumClientBuilds,
     settlementGraceEndsAt: grace,

@@ -50,7 +50,7 @@ public class GlobalStatPopup : MonoBehaviour
     {
         return Mathf.Approximately(value, Mathf.Round(value))
             ? Mathf.RoundToInt(value).ToString()
-            : value.ToString("F1");
+            : value.ToString("F1", ProjectSLocalization.CultureFor());
     }
 
     static string FormatSignedNumber(float value)

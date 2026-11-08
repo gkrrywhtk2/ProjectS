@@ -1,0 +1,182 @@
+{
+  "schemaVersion": 1,
+  "scope": "read-only source cmap/OS2 and current serialized TMP character tables; not a Unity rendering pass",
+  "fonts": [
+    {
+      "path": "/Users/kimseungki/Unity/ProjectS/Assets/FontDownload/Typography/Sen-Medium.ttf",
+      "bytes": 34696,
+      "sha256": "65bd4800df972a89b7512c41b574db11c4fd41fac046b36c29654722025041d0",
+      "weightClass": 500,
+      "missing": {
+        "portugueseAccents": [],
+        "representativeText": [],
+        "nfdText": [],
+        "formattingSpaces": [
+          {
+            "character": " ",
+            "codepoint": "U+202F"
+          }
+        ]
+      },
+      "accentCount": 26,
+      "tmpPath": "/Users/kimseungki/Unity/ProjectS/Assets/Resources/UI/Typography/Sen-Medium SDF.asset",
+      "tmpAccentMissing": [
+        "À",
+        "Á",
+        "Â",
+        "Ã",
+        "Ç",
+        "É",
+        "Ê",
+        "Í",
+        "Ó",
+        "Ô",
+        "Õ",
+        "Ú",
+        "Ü",
+        "à",
+        "á",
+        "â",
+        "ã",
+        "ç",
+        "é",
+        "ê",
+        "í",
+        "ó",
+        "ô",
+        "õ",
+        "ú",
+        "ü"
+      ]
+    },
+    {
+      "path": "/Users/kimseungki/Unity/ProjectS/Assets/FontDownload/Typography/Sen-Bold.ttf",
+      "bytes": 34628,
+      "sha256": "9889e60ff43e96afe5450ef945c700bf87f1bb1e1b2a4822b21a350877a372b2",
+      "weightClass": 700,
+      "missing": {
+        "portugueseAccents": [],
+        "representativeText": [],
+        "nfdText": [],
+        "formattingSpaces": [
+          {
+            "character": " ",
+            "codepoint": "U+202F"
+          }
+        ]
+      },
+      "accentCount": 26,
+      "tmpPath": "/Users/kimseungki/Unity/ProjectS/Assets/Resources/UI/Typography/Sen-Bold SDF.asset",
+      "tmpAccentMissing": [
+        "À",
+        "Á",
+        "Â",
+        "Ã",
+        "Ç",
+        "É",
+        "Ê",
+        "Í",
+        "Ó",
+        "Ô",
+        "Õ",
+        "Ú",
+        "Ü",
+        "à",
+        "á",
+        "â",
+        "ã",
+        "ç",
+        "é",
+        "ê",
+        "í",
+        "ó",
+        "ô",
+        "õ",
+        "ú",
+        "ü"
+      ]
+    },
+    {
+      "path": "/Users/kimseungki/Unity/ProjectS/Assets/FontDownload/Typography/Sen-ExtraBold.ttf",
+      "bytes": 34556,
+      "sha256": "7b1d04ef65e83ef38a9a1be01f0fbdc54d96001b63a3967214f681970cedf2f9",
+      "weightClass": 800,
+      "missing": {
+        "portugueseAccents": [],
+        "representativeText": [],
+        "nfdText": [],
+        "formattingSpaces": [
+          {
+            "character": " ",
+            "codepoint": "U+202F"
+          }
+        ]
+      },
+      "accentCount": 26,
+      "tmpPath": "/Users/kimseungki/Unity/ProjectS/Assets/Resources/UI/Typography/Sen-ExtraBold SDF.asset",
+      "tmpAccentMissing": [
+        "À",
+        "Á",
+        "Â",
+        "Ã",
+        "Ç",
+        "É",
+        "Ê",
+        "Í",
+        "Ó",
+        "Ô",
+        "Õ",
+        "Ú",
+        "Ü",
+        "à",
+        "á",
+        "â",
+        "ã",
+        "ç",
+        "é",
+        "ê",
+        "í",
+        "ó",
+        "ô",
+        "õ",
+        "ú",
+        "ü"
+      ]
+    }
+  ],
+  "download": {
+    "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/sen/Sen%5Bwght%5D.ttf",
+    "upstream": {
+      "path": "/private/tmp/project-s-portuguese-planning/Sen-upstream-variable.ttf",
+      "bytes": 50824,
+      "sha256": "5a2d5777100be28024b4f28505d678c006bc52e9d9fa78f554a1252b5f254c77",
+      "weightClass": 400,
+      "missing": {
+        "portugueseAccents": [],
+        "representativeText": [],
+        "nfdText": [],
+        "formattingSpaces": [
+          {
+            "character": " ",
+            "codepoint": "U+202F"
+          }
+        ]
+      },
+      "accentCount": 26
+    },
+    "matchesExistingVariableSource": true,
+    "licenseMatchesExisting": true
+  },
+  "flags": {
+    "PT": {
+      "path": "/Users/kimseungki/Unity/ProjectS/Assets/Resources/CountryFlags/PT.png",
+      "exists": true
+    },
+    "BR": {
+      "path": "/Users/kimseungki/Unity/ProjectS/Assets/Resources/CountryFlags/BR.png",
+      "exists": true
+    }
+  },
+  "officialLicenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/sen/OFL.txt",
+  "projectAssetsChanged": false
+}

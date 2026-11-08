@@ -1,0 +1,22 @@
+{
+  "sameFailureSet": true,
+  "baselineFailures": [
+    "test_removal_keeps_player_record_and_restore_is_explicit (test_boss_ranking.BossRankingTests)",
+    "test_score_edit_reorders_and_replays_without_duplicate_audit (test_boss_ranking.BossRankingTests)",
+    "test_targeted_mail_checks_existing_player_in_transaction (test_mail.MailAdminTests)",
+    "test_targeted_unclaimed_mail_cancels_atomically (test_mail.MailAdminTests)",
+    "test_unprocessed_provider_keys_do_not_mark_a_player_as_guest (test_player_reader.PlayerReaderTests)",
+    "test_update_creates_login_row_and_audit_in_one_transaction (test_daily_login.DailyLoginAdminTests)",
+    "test_update_existing_row_checks_version_and_preserves_history (test_daily_login.DailyLoginAdminTests)"
+  ],
+  "currentFailures": [
+    "test_removal_keeps_player_record_and_restore_is_explicit (test_boss_ranking.BossRankingTests)",
+    "test_score_edit_reorders_and_replays_without_duplicate_audit (test_boss_ranking.BossRankingTests)",
+    "test_targeted_mail_checks_existing_player_in_transaction (test_mail.MailAdminTests)",
+    "test_targeted_unclaimed_mail_cancels_atomically (test_mail.MailAdminTests)",
+    "test_unprocessed_provider_keys_do_not_mark_a_player_as_guest (test_player_reader.PlayerReaderTests)",
+    "test_update_creates_login_row_and_audit_in_one_transaction (test_daily_login.DailyLoginAdminTests)",
+    "test_update_existing_row_checks_version_and_preserves_history (test_daily_login.DailyLoginAdminTests)"
+  ],
+  "baselineSource": "git HEAD in an isolated Python directory with unchanged fixtures and shared dependencies"
+}

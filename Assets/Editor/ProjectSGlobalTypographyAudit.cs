@@ -38,8 +38,8 @@ public static class ProjectSGlobalTypographyAudit
     public const string VariantsPath = "Assets/Resources/UI/Typography/ProjectSFontShaderVariants.shadervariants";
     static IEnumerable<ShaderVariantCollection.ShaderVariant> RequiredVariants(UiTypographyTheme theme)
     {
-        var shaders = new[] { theme.english.title, theme.english.body, theme.english.caption,
-            theme.japanese.title, theme.japanese.body, theme.japanese.caption }.Where(f => f != null).Select(f => f.material.shader).Distinct();
+        var shaders = ProjectSTypographyFontBuilder.ReleasedProfiles(theme).Where(p => p.outlineKeyword)
+            .SelectMany(p => p.Fonts).Select(f => f.material.shader).Distinct();
         foreach (var shader in shaders)
             for (int mask = 0; mask < 8; mask++)
             {
@@ -86,10 +86,12 @@ public static class ProjectSGlobalTypographyAudit
         var errors = new List<string>();
         var theme = UiTypographyTheme.Current;
         if (theme == null) { errors.Add("Missing UI typography theme."); return errors; }
-        foreach (string code in new[] { "ko", "en", "ja" })
+        errors.AddRange(theme.GetConfigurationErrors(ProjectSLanguageCatalog.Load()));
+        if (errors.Count > 0) return errors;
+        foreach (var profile in ProjectSTypographyFontBuilder.ReleasedProfiles(theme))
         {
-            var set = code == "ko" ? theme.korean : code == "en" ? theme.english : theme.japanese;
-            foreach (var font in new[] { set.title, set.body, set.label, set.caption }.Distinct())
+            string code = profile.locale;
+            foreach (var font in profile.Fonts)
             {
                 if (font == null) { errors.Add(code + ": missing approved font."); continue; }
                 var importer = AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(font.sourceFontFile)) as TrueTypeFontImporter;
@@ -98,11 +100,11 @@ public static class ProjectSGlobalTypographyAudit
                 var serialized = new SerializedObject(font);
                 if (serialized.FindProperty("m_ClearDynamicDataOnBuild").boolValue)
                     errors.Add(font.name + ": build would discard prewarmed glyphs.");
-                if (font.atlasPopulationMode != AtlasPopulationMode.Dynamic || !font.isMultiAtlasTexturesEnabled)
-                    errors.Add(font.name + ": Dynamic + Multi Atlas is required for mixed user names.");
+                if (font.atlasPopulationMode == AtlasPopulationMode.Dynamic && !font.isMultiAtlasTexturesEnabled)
+                    errors.Add(font.name + ": Dynamic mixed-name fonts require Multi Atlas.");
                 if (font.boldStyle != 0 || font.boldSpacing != 0)
                     errors.Add(font.name + ": synthetic bold is enabled.");
-                string missing = new string(ProjectSTypographyFontBuilder.Characters(code).Where(c => !font.HasCharacter(c, false, false)).ToArray());
+                string missing = ProjectSTypographyFontBuilder.MissingCharacters(font, ProjectSTypographyFontBuilder.Characters(code));
                 if (missing.Length > 0) errors.Add(font.name + ": unprepared codepoints " + string.Join(",", missing.Select(c => "U+" + ((int)c).ToString("X4"))));
             }
         }
@@ -129,10 +131,10 @@ public static class ProjectSGlobalTypographyAudit
         report.preservedShaderVariants = AssetDatabase.LoadAssetAtPath<ShaderVariantCollection>(VariantsPath)?.variantCount ?? 0;
         var textures = new HashSet<Texture2D>();
         var theme = UiTypographyTheme.Current;
-        foreach (string code in new[] { "ko", "en", "ja" })
+        foreach (var profile in ProjectSTypographyFontBuilder.ReleasedProfiles(theme))
         {
-            var set = code == "ko" ? theme.korean : code == "en" ? theme.english : theme.japanese;
-            foreach (var font in new[] { set.title, set.body, set.label, set.caption }.Where(f => f != null).Distinct())
+            string code = profile.locale;
+            foreach (var font in profile.Fonts)
             {
                 var atlases = font.atlasTextures.Where(t => t != null).ToArray();
                 var row = new FontRecord { locale = code, name = font.name,

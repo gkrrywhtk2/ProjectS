@@ -1,6 +1,7 @@
 """Versioned, reward-free onboarding. No battle/economy rows are written here.
 
-Checkpoints validate the storage schema; gameplay validation belongs to the client.
+New clients play entirely locally and report only completion. Legacy checkpoint
+commands remain supported for installed clients; gameplay validation is client-owned.
 All progress and command receipts commit together; account reset's guarded DB
 also prevents a retired session from recreating these rows.
 """
@@ -15,7 +16,7 @@ from project_s_boss.storage import cancelled, get, put
 TUTORIAL_ID = "first-battle"
 CONTENT_VERSION = 1
 # The client owns gameplay rules. The server stores bounded checkpoint data and
-# enforces account/run ownership, ordered commits and idempotency, not card balance.
+# enforces account/run ownership and idempotency, not card balance.
 CHOICE_ID = re.compile(r"(?:acquire:[0-9]{1,6}|trait:[0-9]{1,6}:[0-9]{1,6}:[0-9]{1,6})\Z")
 
 
@@ -65,8 +66,10 @@ class TutorialGame:
                     "completedWave": 0, "choices": [], "level": 1, "exp": 0}))}
 
     def dispatch(self, player, operation, payload):
-        fields = {"requestId", "runId", "expectedRevision", "contentVersion", "tutorialId"}
-        if operation in {"checkpoint", "complete"}:
+        completion_fields = {"requestId", "contentVersion", "tutorialId"}
+        completion_only = operation == "complete" and isinstance(payload, dict) and set(payload) == completion_fields
+        fields = completion_fields if completion_only else completion_fields | {"runId", "expectedRevision"}
+        if not completion_only and operation in {"checkpoint", "complete"}:
             fields.add("checkpoint")
         if operation not in {"start", "checkpoint", "complete"} or not isinstance(payload, dict) or set(payload) != fields:
             raise BossError("TUTORIAL_REQUEST_INVALID", 422)
@@ -76,7 +79,7 @@ class TutorialGame:
             raise BossError("TUTORIAL_REQUEST_INVALID", 422) from None
         if payload["tutorialId"] != TUTORIAL_ID or integer(payload["contentVersion"], 1, 999) != CONTENT_VERSION:
             raise BossError("TUTORIAL_VERSION_UNSUPPORTED", 409)
-        revision = integer(payload["expectedRevision"], 0, 5)
+        revision = 0 if completion_only else integer(payload["expectedRevision"], 0, 5)
         signature = digest({"operation": operation, "payload": payload})
         receipt_key = "tutorial-command#" + request_id
         for _ in range(3):
@@ -92,8 +95,16 @@ class TutorialGame:
                 raise BossError("TUTORIAL_NOT_ELIGIBLE", 409)
             before = self.read(player, "tutorial")
             if (before or {}).get("status") == "COMPLETED" or state.get("profile", {}).get("tutorialComplete"):
+                if completion_only:
+                    return self.response(player, before)
                 raise BossError("TUTORIAL_ALREADY_COMPLETED", 409)
-            if operation == "start":
+            if completion_only:
+                # A finished local run replaces any abandoned legacy checkpoint. No
+                # wave/choice/EXP data or prior server run is needed for completion.
+                after = {**self.key(player, "tutorial"), "version": int((before or {}).get("version", 0)) + 1,
+                         "contentVersion": CONTENT_VERSION, "runId": (before or {}).get("runId", ""),
+                         "status": "COMPLETED"}
+            elif operation == "start":
                 # Re-entering uses the committed run; it must never reset progress.
                 if before:
                     if revision != int(before["version"]) or payload["runId"] != before["runId"]:
@@ -120,7 +131,8 @@ class TutorialGame:
             after["updatedAt"] = now
             result = {"playerId": player, "tutorialId": TUTORIAL_ID, "eligibleVersion": CONTENT_VERSION,
                       "exempt": False, "contentVersion": CONTENT_VERSION, "status": after["status"],
-                      "runId": after["runId"], "revision": after["version"], "checkpoint": after["checkpoint"]}
+                      "runId": after["runId"], "revision": after["version"], "checkpoint": after.get("checkpoint", {
+                          "completedWave": 0, "choices": [], "level": 1, "exp": 0})}
             receipt = {**self.key(player, receipt_key), "digest": signature, "result": result, "createdAt": now}
             writes = [put(self.table, after, before["version"] if before else None), put(self.table, receipt)]
             # Check current state on EVERY write, including a race with retirement or profile migration.

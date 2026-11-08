@@ -48,23 +48,13 @@ public static class PlayerContentGate
         catch (InvalidOperationException) { return false; } // Startup has not projected this account yet.
     }
 
-    public static string L(string ko, string en, string ja)
-    {
-        string locale = LocalizationSettings.SelectedLocale?.Identifier.Code ?? "en";
-        return locale.StartsWith("ko", StringComparison.OrdinalIgnoreCase) ? ko
-            : locale.StartsWith("ja", StringComparison.OrdinalIgnoreCase) ? ja : en;
-    }
-
     public static string Name(string contentId) => contentId == PlayerContentAccess.DailyGold
-        ? L("골드 던전", "GOLD DUNGEON", "ゴールドダンジョン")
-        : contentId == PlayerContentAccess.DailyGem ? L("젬 던전", "GEM DUNGEON", "ジェムダンジョン")
-        : contentId == PlayerContentAccess.SeasonBoss ? L("시즌 보스", "SEASON BOSS", "シーズンボス")
-        : L("일반 스테이지", "STAGES", "ステージ");
+        ? ProjectSLocalization.Runtime("content.gold.name")
+        : contentId == PlayerContentAccess.DailyGem ? ProjectSLocalization.Runtime("content.gem.name")
+        : contentId == PlayerContentAccess.SeasonBoss ? ProjectSLocalization.Runtime("content.boss.name")
+        : ProjectSLocalization.Runtime("content.stage.name");
 
-    public static string Requirement(string contentId) => L(
-        $"플레이어 Lv. {PlayerContentAccess.GetRequiredLevel(contentId)}에 잠금 해제",
-        $"Unlocks at Player Lv. {PlayerContentAccess.GetRequiredLevel(contentId)}",
-        $"プレイヤー Lv. {PlayerContentAccess.GetRequiredLevel(contentId)} で解放");
+    public static string Requirement(string contentId) => ProjectSLocalization.Runtime("content.unlock_level", PlayerContentAccess.GetRequiredLevel(contentId));
 
     public static void ShowLocked(string contentId) =>
         ToastMessage.Instance?.ShowPlayerLevelLocked(PlayerContentAccess.GetRequiredLevel(contentId));
@@ -93,9 +83,9 @@ public static class PlayerContentGate
         PlayerProgressionVisuals visuals = Resources.Load<PlayerProgressionVisuals>(PlayerProgressionVisuals.ResourcePath);
         if (visuals != null)
         {
-            string locale = LocalizationSettings.SelectedLocale?.Identifier.Code ?? "en";
-            TMP_FontAsset font = locale.StartsWith("ko", StringComparison.OrdinalIgnoreCase) ? visuals.koreanFont
-                : locale.StartsWith("ja", StringComparison.OrdinalIgnoreCase) ? visuals.japaneseFont : visuals.font;
+            string locale = ProjectSLocalization.SelectedCode;
+            TMP_FontAsset font = UiTypographyTheme.Current != null
+                ? UiTypographyTheme.Current.GetFont(role, locale) : visuals.font;
             if (font != null) text.font = font;
         }
         text.text = value;
@@ -108,7 +98,6 @@ public static class PlayerContentGate
         text.raycastTarget = false;
         text.richText = false;
         UiTextStyle.SetRole(text, role).SetAlignment(alignment);
-        UnityEngine.Object.FindFirstObjectByType<LocalizedFontManager>()?.ApplyFonts(obj.transform);
         return text;
     }
 

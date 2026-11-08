@@ -1,0 +1,14 @@
+test_admin_filter_pages_pending_accounts_and_removes_restored_account (test_account_withdrawal.WithdrawalTests) ... /private/tmp/projects-apple-auth-check/lib/python3.9/site-packages/boto3/compat.py:89: PythonDeprecationWarning: Boto3 will no longer support Python 3.9 starting April 29, 2026. To continue receiving service updates, bug fixes, and security updates please upgrade to Python 3.10 or later. More information can be found here: https://aws.amazon.com/blogs/developer/python-support-policy-updates-for-aws-sdks-and-tools/
+  warnings.warn(warning, PythonDeprecationWarning)
+ok
+test_apple_and_google_refresh_cannot_cancel_other_login_does_not_cancel (test_account_withdrawal.WithdrawalTests) ... ok
+test_confirmation_is_bound_to_provider_session_family (test_account_withdrawal.WithdrawalTests) ... ok
+test_exact_deadline_blocks_cancellation_and_worker_retires_old_guest (test_account_withdrawal.WithdrawalTests) ... ok
+test_guest_confirmation_replay_and_explicit_login_preserve_progress (test_account_withdrawal.WithdrawalTests) ... ok
+test_old_schedule_cannot_delete_new_request (test_account_withdrawal.WithdrawalTests) ... ok
+test_purge_retries_apple_revocation_then_allows_fresh_signup (test_account_withdrawal.WithdrawalTests) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 2.132s
+
+OK

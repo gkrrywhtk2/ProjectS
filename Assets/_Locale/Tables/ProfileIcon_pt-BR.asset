@@ -1,0 +1,75 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: ProfileIcon_pt-BR
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: pt-BR
+  m_SharedData: {fileID: 11400000, guid: 17fbdd0c04bc4b498110d8419af0385f, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 77000000000001
+    m_Localized: "Alcance o n\xEDvel {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 77000000000002
+    m_Localized: Alcance {0} de poder de combate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 77000000000003
+    m_Localized: Conclua a fase {0}-{1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 77000000000004
+    m_Localized: "Alcance o n\xEDvel {0} do Globo de discoteca"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 77000000000005
+    m_Localized: "Alcance o n\xEDvel {0} da Shuriken"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 77000000000101
+    m_Localized: Equipar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 77000000000102
+    m_Localized: Equipado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397160255315968
+    m_Localized: "\xCDcone de perfil"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 403825516077056
+    m_Localized: Maior poder de combate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 403918029840384
+    m_Localized: Melhor fase
+    m_Metadata:
+      m_Items: []
+  - m_Id: 404417743413248
+    m_Localized: Perfil
+    m_Metadata:
+      m_Items: []
+  - m_Id: 409897916162048
+    m_Localized: Mudar nome
+    m_Metadata:
+      m_Items: []
+  - m_Id: 410028249964544
+    m_Localized: "Digite seu nome\u2026"
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

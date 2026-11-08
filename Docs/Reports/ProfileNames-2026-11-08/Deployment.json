@@ -1,0 +1,64 @@
+{
+  "environment": "dev",
+  "region": "ap-northeast-2",
+  "stack": "project-s-dev-guest-crud",
+  "stackStatus": "UPDATE_COMPLETE",
+  "verifiedAtKst": "2026-11-08T15:23:03.616653+09:00",
+  "changeSetName": "profile-names-20261108-061910",
+  "apiDeploymentId": "wvz61g",
+  "codeSha256Before": "a+usf0m/wBDivmg/HqMoyP07N39LIJtbyKCkAM+jxhQ=",
+  "codeSha256After": "I4hhI23me/w7zCFTVvhSdKvoy/zZ2q8dkfKuWwt4ONQ=",
+  "templateSha256": "59196a5d308cc765a2bb8d2615462d95baeef3163631eeb2870e2b657c3c88b7",
+  "deployedSourceMatchesReviewedSource": true,
+  "modifiedFunctions": [
+    "load_or_create_state"
+  ],
+  "addedFunctions": [
+    "sequential_profile_display_name"
+  ],
+  "preservedFunctionsAndClasses": 190,
+  "semanticTemplateChanges": [
+    "Resources.GuestCrudFunction.Properties.Code.ZipFile"
+  ],
+  "cloudFormationDynamicDependentResources": 32,
+  "allPhysicalResourceIdsPreserved": true,
+  "lambdaConfigurationPreserved": true,
+  "dependencyLayers": [
+    "arn:aws:lambda:ap-northeast-2:820697997074:layer:project-s-dev-boss-season-domain:21",
+    "arn:aws:lambda:ap-northeast-2:820697997074:layer:project-s-dev-country-lookup:1"
+  ],
+  "dependencyLayersUnchanged": true,
+  "serviceControlUnchanged": true,
+  "serviceMode": "OPEN",
+  "minimumBuildPolicyUnchanged": true,
+  "apiStageSettingsPreserved": true,
+  "exactDeployedSourceTests": {
+    "passed": 28,
+    "failed": 0,
+    "deployedDependencyLayersUsed": true,
+    "scope": "Sequential naming, atomic creation, retries, account reset and tutorial regression. Boundary wraps use isolated Moto tables."
+  },
+  "testFixtureIsolationFix": "Account reset tests now reset and restore all three authentication context variables. The combined exact-source suite passed after this fixture correction; production authentication guards were unchanged.",
+  "realApiChecks": [
+    "The existing guest kept its name and did not consume a sequence number.",
+    "Assigned Player#A000 consistently in bootstrap, snapshot, profile, economy and UserDirectory.",
+    "Reauthenticated Player#A000 without changing its name or consuming another number.",
+    "Assigned Player#A001 consistently in bootstrap, snapshot, profile, economy and UserDirectory.",
+    "Reauthenticated Player#A001 without changing its name or consuming another number."
+  ],
+  "verifiedAssignedNames": [
+    "Player#A000",
+    "Player#A001"
+  ],
+  "nextSequenceValueAtVerification": 2,
+  "nextDisplayNameAtVerification": "Player#A002",
+  "testGuestsCreated": {
+    "beforeDeployment": 1,
+    "afterDeployment": 2
+  },
+  "sequenceWasNotManuallyChanged": true,
+  "credentialsPersisted": false,
+  "liveEnvironmentChanged": false,
+  "appBuildPerformed": false,
+  "clientCompatibility": "Existing profiles retain their names. Installed clients with the old strict Player baseline require an updated client build to enter newly created sequentially named accounts."
+}

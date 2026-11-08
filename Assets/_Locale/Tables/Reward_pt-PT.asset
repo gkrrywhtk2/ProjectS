@@ -1,0 +1,235 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Reward_pt-PT
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: pt-PT
+  m_SharedData: {fileID: 11400000, guid: 1b45b71592714abfbe3cad741d94f539, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 65000000000001
+    m_Localized: Ouro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000002
+    m_Localized: "Moeda usada para subir de n\xEDvel."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000003
+    m_Localized: Energia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000004
+    m_Localized: Recurso usado para entrar nas fases.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000007
+    m_Localized: Gema
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000008
+    m_Localized: Moeda premium usada em compras.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000009
+    m_Localized: "Chave da masmorra di\xE1ria"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000010
+    m_Localized: "Chave de ba\xFA normal"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000011
+    m_Localized: "Abre um ba\xFA normal."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000012
+    m_Localized: "Chave de ba\xFA \xE9pico"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000013
+    m_Localized: "Abre um ba\xFA \xE9pico."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000014
+    m_Localized: Fragmento de Funky
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000015
+    m_Localized: "Aumenta a EXP de her\xF3i de Funky."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000005
+    m_Localized: Fragmento de Shuriken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000006
+    m_Localized: "Usado para subir o n\xEDvel da Shuriken."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000101
+    m_Localized: Fragmento de Bola de discoteca
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000102
+    m_Localized: "Usado para subir o n\xEDvel da Bola de discoteca."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000301
+    m_Localized: Fragmento de Bola de fogo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000302
+    m_Localized: "Usado para subir o n\xEDvel da Bola de fogo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000401
+    m_Localized: "Fragmento de Orbe de corrup\xE7\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000402
+    m_Localized: "Usado para subir o n\xEDvel do Orbe de corrup\xE7\xE3o."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000501
+    m_Localized: "Fragmento de Esfera el\xE9trica"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000502
+    m_Localized: "Usado para subir o n\xEDvel da Esfera el\xE9trica."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000601
+    m_Localized: "Fragmento de Canh\xE3o de \xE1gua"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000602
+    m_Localized: "Usado para subir o n\xEDvel do Canh\xE3o de \xE1gua."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000701
+    m_Localized: Fragmento de Rajada de chamas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000702
+    m_Localized: "Usado para subir o n\xEDvel da Rajada de chamas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000801
+    m_Localized: Fragmento de Barril rolante
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000802
+    m_Localized: "Usado para subir o n\xEDvel do Barril rolante."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000901
+    m_Localized: Fragmento de Tornado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000902
+    m_Localized: "Usado para subir o n\xEDvel do Tornado."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000001001
+    m_Localized: "Fragmento de C\xEDrculo de refor\xE7o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000001002
+    m_Localized: "Usado para subir o n\xEDvel do C\xEDrculo de refor\xE7o."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42562740224
+    m_Localized: Recompensa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81985003520
+    m_Localized: Toca para fechar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 335387116429312
+    m_Localized: Recompensa de acesso
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000016
+    m_Localized: EXP de jogador
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000017
+    m_Localized: "Experi\xEAncia ganha em combate que aumenta o n\xEDvel do jogador."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000005001
+    m_Localized: "Chave usada para entrar na masmorra di\xE1ria."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000002000
+    m_Localized: Fragmento de Moki
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000002001
+    m_Localized: "Aumenta a EXP de her\xF3i de Moki."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000002002
+    m_Localized: Fragmento de Dunk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000002003
+    m_Localized: "Aumenta a EXP de her\xF3i de Dunk."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000002006
+    m_Localized: Fragmento de Igni
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000002007
+    m_Localized: "Aumenta a EXP de her\xF3i de Igni."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000002008
+    m_Localized: Fragmento de Cannon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000002009
+    m_Localized: "Aumenta a EXP de her\xF3i de Cannon."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000002010
+    m_Localized: Fragmento de Teco
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000002011
+    m_Localized: "Aumenta a EXP de her\xF3i de Teco."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000002012
+    m_Localized: Fragmento de Suri
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000002013
+    m_Localized: "Aumenta a EXP de her\xF3i de Suri."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000002014
+    m_Localized: Fragmento de Pico
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000002015
+    m_Localized: "Aumenta a EXP de her\xF3i de Pico."
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

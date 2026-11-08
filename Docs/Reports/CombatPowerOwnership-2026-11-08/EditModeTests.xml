@@ -1,0 +1,321 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="44" result="Passed" total="44" passed="44" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-08 03:52:53Z" end-time="2026-11-08 03:52:53Z" duration="0.325676">
+  <test-suite type="TestSuite" id="1000" name="Project_S Dev" fullname="Project_S Dev" runstate="Runnable" testcasecount="839" result="Passed" start-time="2026-11-08 03:52:53Z" end-time="2026-11-08 03:52:53Z" duration="0.325676" total="44" passed="44" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="2020" name="Assembly-CSharp-Editor.dll" fullname="/Users/kimseungki/Unity/ProjectS/Library/ScriptAssemblies/Assembly-CSharp-Editor.dll" runstate="Runnable" testcasecount="838" result="Passed" start-time="2026-11-08 03:52:53Z" end-time="2026-11-08 03:52:53Z" duration="0.294966" total="44" passed="44" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="63919" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestFixture" id="1154" name="CombatPowerOwnershipTests" fullname="CombatPowerOwnershipTests" classname="CombatPowerOwnershipTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-11-08 03:52:53Z" end-time="2026-11-08 03:52:53Z" duration="0.062091" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1161" name="CalculatingTheMaximumDoesNotChangeSelectionOrHeroProgress" fullname="CombatPowerOwnershipTests.CalculatingTheMaximumDoesNotChangeSelectionOrHeroProgress" methodname="CalculatingTheMaximumDoesNotChangeSelectionOrHeroProgress" classname="CombatPowerOwnershipTests" runstate="Runnable" seed="352645755" result="Passed" start-time="2026-11-08 03:52:53Z" end-time="2026-11-08 03:52:53Z" duration="0.037657" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1159" name="EmptyCatalogAndNullEntriesAreSafe" fullname="CombatPowerOwnershipTests.EmptyCatalogAndNullEntriesAreSafe" methodname="EmptyCatalogAndNullEntriesAreSafe" classname="CombatPowerOwnershipTests" runstate="Runnable" seed="1975068387" result="Passed" start-time="2026-11-08 03:52:53Z" end-time="2026-11-08 03:52:53Z" duration="0.001765" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1158" name="MissingOwnershipEntriesDoNotGrantCatalogHeroes" fullname="CombatPowerOwnershipTests.MissingOwnershipEntriesDoNotGrantCatalogHeroes" methodname="MissingOwnershipEntriesDoNotGrantCatalogHeroes" classname="CombatPowerOwnershipTests" runstate="Runnable" seed="422484705" result="Passed" start-time="2026-11-08 03:52:53Z" end-time="2026-11-08 03:52:53Z" duration="0.000788" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1156" name="OnlyOwningShuriMakesTheMaximumEqualTheSelected1255" fullname="CombatPowerOwnershipTests.OnlyOwningShuriMakesTheMaximumEqualTheSelected1255" methodname="OnlyOwningShuriMakesTheMaximumEqualTheSelected1255" classname="CombatPowerOwnershipTests" runstate="Runnable" seed="947599492" result="Passed" start-time="2026-11-08 03:52:53Z" end-time="2026-11-08 03:52:53Z" duration="0.001489" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1157" name="OwnershipChangesAndAccountReplacementUseCurrentOwnershipWithoutCachingTheOldMaximum" fullname="CombatPowerOwnershipTests.OwnershipChangesAndAccountReplacementUseCurrentOwnershipWithoutCachingTheOldMaximum" methodname="OwnershipChangesAndAccountReplacementUseCurrentOwnershipWithoutCachingTheOldMaximum" classname="CombatPowerOwnershipTests" runstate="Runnable" seed="1338442185" result="Passed" start-time="2026-11-08 03:52:53Z" end-time="2026-11-08 03:52:53Z" duration="0.001241" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1160" name="ProfileAndLobbyDisplayTheOwnedMaximumWhileStageDisplaysTheSelectedHero" fullname="CombatPowerOwnershipTests.ProfileAndLobbyDisplayTheOwnedMaximumWhileStageDisplaysTheSelectedHero" methodname="ProfileAndLobbyDisplayTheOwnedMaximumWhileStageDisplaysTheSelectedHero" classname="CombatPowerOwnershipTests" runstate="Runnable" seed="1543833703" result="Passed" start-time="2026-11-08 03:52:53Z" end-time="2026-11-08 03:52:53Z" duration="0.002054" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1155" name="ReportedValuesReproduceAndTheUnownedFireroDoesNotSetTheMaximum" fullname="CombatPowerOwnershipTests.ReportedValuesReproduceAndTheUnownedFireroDoesNotSetTheMaximum" methodname="ReportedValuesReproduceAndTheUnownedFireroDoesNotSetTheMaximum" classname="CombatPowerOwnershipTests" runstate="Runnable" seed="1596681559" result="Passed" start-time="2026-11-08 03:52:53Z" end-time="2026-11-08 03:52:53Z" duration="0.001098" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1171" name="CoreManagerRuleTests" fullname="CoreManagerRuleTests" classname="CoreManagerRuleTests" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-11-08 03:52:53Z" end-time="2026-11-08 03:52:53Z" duration="0.110687" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1175" name="BoxUpgradeWithGold_RejectsInsufficientCurrencyAndMaxLevel" fullname="CoreManagerRuleTests.BoxUpgradeWithGold_RejectsInsufficientCurrencyAndMaxLevel" methodname="BoxUpgradeWithGold_RejectsInsufficientCurrencyAndMaxLevel" classname="CoreManagerRuleTests" runstate="Runnable" seed="1381894996" result="Passed" start-time="2026-11-08 03:52:53Z" end-time="2026-11-08 03:52:53Z" duration="0.012048" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-suite type="ParameterizedMethod" id="1180" name="EnergyRefillPersistsTheCurrentMaximumAndClearsRecoveryTime" fullname="CoreManagerRuleTests.EnergyRefillPersistsTheCurrentMaximumAndClearsRecoveryTime" classname="CoreManagerRuleTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-11-08 03:52:53Z" end-time="2026-11-08 03:52:53Z" duration="0.072627" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1176" name="EnergyRefillPersistsTheCurrentMaximumAndClearsRecoveryTime(0,30)" fullname="CoreManagerRuleTests.EnergyRefillPersistsTheCurrentMaximumAndClearsRecoveryTime(0,30)" methodname="EnergyRefillPersistsTheCurrentMaximumAndClearsRecoveryTime" classname="CoreManagerRuleTests" runstate="Runnable" seed="1517412954" result="Passed" start-time="2026-11-08 03:52:53Z" end-time="2026-11-08 03:52:53Z" duration="0.011569" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1177" name="EnergyRefillPersistsTheCurrentMaximumAndClearsRecoveryTime(8,30)" fullname="CoreManagerRuleTests.EnergyRefillPersistsTheCurrentMaximumAndClearsRecoveryTime(8,30)" methodname="EnergyRefillPersistsTheCurrentMaximumAndClearsRecoveryTime" classname="CoreManagerRuleTests" runstate="Runnable" seed="1807478938" result="Passed" start-time="2026-11-08 03:52:53Z" end-time="2026-11-08 03:52:53Z" duration="0.041027" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1178" name="EnergyRefillPersistsTheCurrentMaximumAndClearsRecoveryTime(30,30)" fullname="CoreManagerRuleTests.EnergyRefillPersistsTheCurrentMaximumAndClearsRecoveryTime(30,30)" methodname="EnergyRefillPersistsTheCurrentMaximumAndClearsRecoveryTime" classname="CoreManagerRuleTests" runstate="Runnable" seed="394054146" result="Passed" start-time="2026-11-08 03:52:53Z" end-time="2026-11-08 03:52:53Z" duration="0.008058" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1179" name="EnergyRefillPersistsTheCurrentMaximumAndClearsRecoveryTime(10,45)" fullname="CoreManagerRuleTests.EnergyRefillPersistsTheCurrentMaximumAndClearsRecoveryTime(10,45)" methodname="EnergyRefillPersistsTheCurrentMaximumAndClearsRecoveryTime" classname="CoreManagerRuleTests" runstate="Runnable" seed="1757960578" result="Passed" start-time="2026-11-08 03:52:53Z" end-time="2026-11-08 03:52:53Z" duration="0.004817" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-case id="1172" name="HeroPurchaseAndUpgrade_ApplyCostsOnlyWhenTheRulesAreMet" fullname="CoreManagerRuleTests.HeroPurchaseAndUpgrade_ApplyCostsOnlyWhenTheRulesAreMet" methodname="HeroPurchaseAndUpgrade_ApplyCostsOnlyWhenTheRulesAreMet" classname="CoreManagerRuleTests" runstate="Runnable" seed="2145226064" result="Passed" start-time="2026-11-08 03:52:53Z" end-time="2026-11-08 03:52:53Z" duration="0.004469" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1173" name="RuneEquipUnequipFuseAndSell_EnforceInventoryOwnershipRules" fullname="CoreManagerRuleTests.RuneEquipUnequipFuseAndSell_EnforceInventoryOwnershipRules" methodname="RuneEquipUnequipFuseAndSell_EnforceInventoryOwnershipRules" classname="CoreManagerRuleTests" runstate="Runnable" seed="1917903424" result="Passed" start-time="2026-11-08 03:52:53Z" end-time="2026-11-08 03:52:53Z" duration="0.004066" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1174" name="StageClearAndClaim_UnlockOnlyEligibleBoxesAndPreventDuplicateClaims" fullname="CoreManagerRuleTests.StageClearAndClaim_UnlockOnlyEligibleBoxesAndPreventDuplicateClaims" methodname="StageClearAndClaim_UnlockOnlyEligibleBoxesAndPreventDuplicateClaims" classname="CoreManagerRuleTests" runstate="Runnable" seed="1811319220" result="Passed" start-time="2026-11-08 03:52:53Z" end-time="2026-11-08 03:52:53Z" duration="0.004566" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[[StageProgressManager] Recorded clear 1-1. HP 50/100. Box1:True, Box2:True, Box3:False
+[StageProgressManager] Reward box is locked. Stage 1-1 Box 3
+[StageProgressManager] Reward box claimed. Stage 1-1 Box 1
+[StageProgressManager] Reward box is already claimed. Stage 1-1 Box 1
+]]></output>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1704" name="RemoteUserProfileProjectionTests" fullname="RemoteUserProfileProjectionTests" classname="RemoteUserProfileProjectionTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-11-08 03:52:53Z" end-time="2026-11-08 03:52:53Z" duration="0.012392" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1706" name="ApplyToLocalCache_UsesTheServerOwnedProgressAndUnlockedIcons" fullname="RemoteUserProfileProjectionTests.ApplyToLocalCache_UsesTheServerOwnedProgressAndUnlockedIcons" methodname="ApplyToLocalCache_UsesTheServerOwnedProgressAndUnlockedIcons" classname="RemoteUserProfileProjectionTests" runstate="Runnable" seed="621619235" result="Passed" start-time="2026-11-08 03:52:53Z" end-time="2026-11-08 03:52:53Z" duration="0.001219" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1707" name="MigrationMarker_RequiresExactLegacyVersion" fullname="RemoteUserProfileProjectionTests.MigrationMarker_RequiresExactLegacyVersion" methodname="MigrationMarker_RequiresExactLegacyVersion" classname="RemoteUserProfileProjectionTests" runstate="Runnable" seed="1075402216" result="Passed" start-time="2026-11-08 03:52:53Z" end-time="2026-11-08 03:52:53Z" duration="0.000091" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1708" name="ProfileCommandOutbox_RetainsTheOriginalRequestIdUntilAcknowledged" fullname="RemoteUserProfileProjectionTests.ProfileCommandOutbox_RetainsTheOriginalRequestIdUntilAcknowledged" methodname="ProfileCommandOutbox_RetainsTheOriginalRequestIdUntilAcknowledged" classname="RemoteUserProfileProjectionTests" runstate="Runnable" seed="867494500" result="Passed" start-time="2026-11-08 03:52:53Z" end-time="2026-11-08 03:52:53Z" duration="0.002765" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1705" name="Projection_ContainsTheRuntimeProfileWithoutTheLocalUid" fullname="RemoteUserProfileProjectionTests.Projection_ContainsTheRuntimeProfileWithoutTheLocalUid" methodname="Projection_ContainsTheRuntimeProfileWithoutTheLocalUid" classname="RemoteUserProfileProjectionTests" runstate="Runnable" seed="875634760" result="Passed" start-time="2026-11-08 03:52:53Z" end-time="2026-11-08 03:52:53Z" duration="0.000761" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1709" name="SaveProjectionAsync_PreservesTheLocalIntentBeforeApplyingTheServerCache" fullname="RemoteUserProfileProjectionTests.SaveProjectionAsync_PreservesTheLocalIntentBeforeApplyingTheServerCache" methodname="SaveProjectionAsync_PreservesTheLocalIntentBeforeApplyingTheServerCache" classname="RemoteUserProfileProjectionTests" runstate="Runnable" seed="798571075" result="Passed" start-time="2026-11-08 03:52:53Z" end-time="2026-11-08 03:52:53Z" duration="0.005214" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1837" name="ServerOnlySnapshotProjectionTests" fullname="ServerOnlySnapshotProjectionTests" classname="ServerOnlySnapshotProjectionTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-11-08 03:52:53Z" end-time="2026-11-08 03:52:53Z" duration="0.037682" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="ParameterizedMethod" id="1842" name="ServerBootstrapCoordinator_ProjectsSnapshotWithoutWritingLocalStores" fullname="ServerOnlySnapshotProjectionTests.ServerBootstrapCoordinator_ProjectsSnapshotWithoutWritingLocalStores" classname="ServerOnlySnapshotProjectionTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-08 03:52:53Z" end-time="2026-11-08 03:52:53Z" duration="0.025960" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1840" name="ServerBootstrapCoordinator_ProjectsSnapshotWithoutWritingLocalStores(False)" fullname="ServerOnlySnapshotProjectionTests.ServerBootstrapCoordinator_ProjectsSnapshotWithoutWritingLocalStores(False)" methodname="ServerBootstrapCoordinator_ProjectsSnapshotWithoutWritingLocalStores" classname="ServerOnlySnapshotProjectionTests" runstate="Runnable" seed="1119035195" result="Passed" start-time="2026-11-08 03:52:53Z" end-time="2026-11-08 03:52:53Z" duration="0.018199" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+            <output><![CDATA[[RemoteEconomy] server bootstrap applied. walletVersion=4, resourceVersion=3, heroVersion=5, skillVersion=6, stageVersion=7, boxVersion=9, runeVersion=8.
+]]></output>
+          </test-case>
+          <test-case id="1841" name="ServerBootstrapCoordinator_ProjectsSnapshotWithoutWritingLocalStores(True)" fullname="ServerOnlySnapshotProjectionTests.ServerBootstrapCoordinator_ProjectsSnapshotWithoutWritingLocalStores(True)" methodname="ServerBootstrapCoordinator_ProjectsSnapshotWithoutWritingLocalStores" classname="ServerOnlySnapshotProjectionTests" runstate="Runnable" seed="2005858253" result="Passed" start-time="2026-11-08 03:52:53Z" end-time="2026-11-08 03:52:53Z" duration="0.006939" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+            <output><![CDATA[[RemoteEconomy] server bootstrap applied. walletVersion=4, resourceVersion=3, heroVersion=5, skillVersion=6, stageVersion=7, boxVersion=9, runeVersion=8.
+]]></output>
+          </test-case>
+        </test-suite>
+        <test-case id="1838" name="ServerOnlySnapshot_ProjectsManagersWithoutReadingOrWritingInjectedLocalStores" fullname="ServerOnlySnapshotProjectionTests.ServerOnlySnapshot_ProjectsManagersWithoutReadingOrWritingInjectedLocalStores" methodname="ServerOnlySnapshot_ProjectsManagersWithoutReadingOrWritingInjectedLocalStores" classname="ServerOnlySnapshotProjectionTests" runstate="Runnable" seed="1157595801" result="Passed" start-time="2026-11-08 03:52:53Z" end-time="2026-11-08 03:52:53Z" duration="0.008804" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1839" name="ServerOnlySnapshotAccessor_RejectsNonServerOnlySessions" fullname="ServerOnlySnapshotProjectionTests.ServerOnlySnapshotAccessor_RejectsNonServerOnlySessions" methodname="ServerOnlySnapshotAccessor_RejectsNonServerOnlySessions" classname="ServerOnlySnapshotProjectionTests" runstate="Runnable" seed="478495808" result="Passed" start-time="2026-11-08 03:52:53Z" end-time="2026-11-08 03:52:53Z" duration="0.002063" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1970" name="TutorialLocalProgressTests" fullname="TutorialLocalProgressTests" classname="TutorialLocalProgressTests" runstate="Runnable" testcasecount="20" result="Passed" start-time="2026-11-08 03:52:53Z" end-time="2026-11-08 03:52:53Z" duration="0.065877" total="20" passed="20" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1987" name="AccountChangeDuringGameplayCancelsWithoutAnyTutorialRequest" fullname="TutorialLocalProgressTests.AccountChangeDuringGameplayCancelsWithoutAnyTutorialRequest" methodname="AccountChangeDuringGameplayCancelsWithoutAnyTutorialRequest" classname="TutorialLocalProgressTests" runstate="Runnable" seed="1903008738" result="Passed" start-time="2026-11-08 03:52:53Z" end-time="2026-11-08 03:52:53Z" duration="0.007215" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1988" name="AccountChangeWhileCompletionIsInFlightDoesNotApplyItsReplyToTheNewAccount" fullname="TutorialLocalProgressTests.AccountChangeWhileCompletionIsInFlightDoesNotApplyItsReplyToTheNewAccount" methodname="AccountChangeWhileCompletionIsInFlightDoesNotApplyItsReplyToTheNewAccount" classname="TutorialLocalProgressTests" runstate="Runnable" seed="815803170" result="Passed" start-time="2026-11-08 03:52:53Z" end-time="2026-11-08 03:52:53Z" duration="0.005120" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1983" name="AlreadyCommittedLegacyFinalPayloadConfirmsCompletionBeforeClearingTheOldCommand" fullname="TutorialLocalProgressTests.AlreadyCommittedLegacyFinalPayloadConfirmsCompletionBeforeClearingTheOldCommand" methodname="AlreadyCommittedLegacyFinalPayloadConfirmsCompletionBeforeClearingTheOldCommand" classname="TutorialLocalProgressTests" runstate="Runnable" seed="1868772992" result="Passed" start-time="2026-11-08 03:52:53Z" end-time="2026-11-08 03:52:53Z" duration="0.003731" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1984" name="BootstrapConfirmedCompletionClearsAStaleOutboxWithoutAnyNetworkRequest" fullname="TutorialLocalProgressTests.BootstrapConfirmedCompletionClearsAStaleOutboxWithoutAnyNetworkRequest" methodname="BootstrapConfirmedCompletionClearsAStaleOutboxWithoutAnyNetworkRequest" classname="TutorialLocalProgressTests" runstate="Runnable" seed="606714545" result="Passed" start-time="2026-11-08 03:52:53Z" end-time="2026-11-08 03:52:53Z" duration="0.001836" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1971" name="FirstRunPlaysAllFiveWavesWithoutAnyServerOrDiskSaveBeforeCompletion" fullname="TutorialLocalProgressTests.FirstRunPlaysAllFiveWavesWithoutAnyServerOrDiskSaveBeforeCompletion" methodname="FirstRunPlaysAllFiveWavesWithoutAnyServerOrDiskSaveBeforeCompletion" classname="TutorialLocalProgressTests" runstate="Runnable" seed="1936906641" result="Passed" start-time="2026-11-08 03:52:53Z" end-time="2026-11-08 03:52:53Z" duration="0.003279" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-suite type="ParameterizedMethod" id="1992" name="InvalidCompletionReplyKeepsThePendingCommandAndDoesNotFinishLocally" fullname="TutorialLocalProgressTests.InvalidCompletionReplyKeepsThePendingCommandAndDoesNotFinishLocally" classname="TutorialLocalProgressTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-08 03:52:53Z" end-time="2026-11-08 03:52:53Z" duration="0.008757" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1989" name="InvalidCompletionReplyKeepsThePendingCommandAndDoesNotFinishLocally(&quot;player&quot;)" fullname="TutorialLocalProgressTests.InvalidCompletionReplyKeepsThePendingCommandAndDoesNotFinishLocally(&quot;player&quot;)" methodname="InvalidCompletionReplyKeepsThePendingCommandAndDoesNotFinishLocally" classname="TutorialLocalProgressTests" runstate="Runnable" seed="1524055573" result="Passed" start-time="2026-11-08 03:52:53Z" end-time="2026-11-08 03:52:53Z" duration="0.002978" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1990" name="InvalidCompletionReplyKeepsThePendingCommandAndDoesNotFinishLocally(&quot;version&quot;)" fullname="TutorialLocalProgressTests.InvalidCompletionReplyKeepsThePendingCommandAndDoesNotFinishLocally(&quot;version&quot;)" methodname="InvalidCompletionReplyKeepsThePendingCommandAndDoesNotFinishLocally" classname="TutorialLocalProgressTests" runstate="Runnable" seed="1695223512" result="Passed" start-time="2026-11-08 03:52:53Z" end-time="2026-11-08 03:52:53Z" duration="0.001618" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1991" name="InvalidCompletionReplyKeepsThePendingCommandAndDoesNotFinishLocally(&quot;incomplete&quot;)" fullname="TutorialLocalProgressTests.InvalidCompletionReplyKeepsThePendingCommandAndDoesNotFinishLocally(&quot;incomplete&quot;)" methodname="InvalidCompletionReplyKeepsThePendingCommandAndDoesNotFinishLocally" classname="TutorialLocalProgressTests" runstate="Runnable" seed="1114993686" result="Passed" start-time="2026-11-08 03:52:53Z" end-time="2026-11-08 03:52:53Z" duration="0.003290" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-suite type="ParameterizedMethod" id="1976" name="LeavingAnUnfinishedRunDiscardsAllProgressAndNextSessionStartsAtWaveOne" fullname="TutorialLocalProgressTests.LeavingAnUnfinishedRunDiscardsAllProgressAndNextSessionStartsAtWaveOne" classname="TutorialLocalProgressTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-11-08 03:52:53Z" end-time="2026-11-08 03:52:53Z" duration="0.005138" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1972" name="LeavingAnUnfinishedRunDiscardsAllProgressAndNextSessionStartsAtWaveOne(1)" fullname="TutorialLocalProgressTests.LeavingAnUnfinishedRunDiscardsAllProgressAndNextSessionStartsAtWaveOne(1)" methodname="LeavingAnUnfinishedRunDiscardsAllProgressAndNextSessionStartsAtWaveOne" classname="TutorialLocalProgressTests" runstate="Runnable" seed="1454210139" result="Passed" start-time="2026-11-08 03:52:53Z" end-time="2026-11-08 03:52:53Z" duration="0.001902" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1973" name="LeavingAnUnfinishedRunDiscardsAllProgressAndNextSessionStartsAtWaveOne(2)" fullname="TutorialLocalProgressTests.LeavingAnUnfinishedRunDiscardsAllProgressAndNextSessionStartsAtWaveOne(2)" methodname="LeavingAnUnfinishedRunDiscardsAllProgressAndNextSessionStartsAtWaveOne" classname="TutorialLocalProgressTests" runstate="Runnable" seed="1673851406" result="Passed" start-time="2026-11-08 03:52:53Z" end-time="2026-11-08 03:52:53Z" duration="0.000920" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1974" name="LeavingAnUnfinishedRunDiscardsAllProgressAndNextSessionStartsAtWaveOne(3)" fullname="TutorialLocalProgressTests.LeavingAnUnfinishedRunDiscardsAllProgressAndNextSessionStartsAtWaveOne(3)" methodname="LeavingAnUnfinishedRunDiscardsAllProgressAndNextSessionStartsAtWaveOne" classname="TutorialLocalProgressTests" runstate="Runnable" seed="1648013154" result="Passed" start-time="2026-11-08 03:52:53Z" end-time="2026-11-08 03:52:53Z" duration="0.000683" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1975" name="LeavingAnUnfinishedRunDiscardsAllProgressAndNextSessionStartsAtWaveOne(4)" fullname="TutorialLocalProgressTests.LeavingAnUnfinishedRunDiscardsAllProgressAndNextSessionStartsAtWaveOne(4)" methodname="LeavingAnUnfinishedRunDiscardsAllProgressAndNextSessionStartsAtWaveOne" classname="TutorialLocalProgressTests" runstate="Runnable" seed="1396402139" result="Passed" start-time="2026-11-08 03:52:53Z" end-time="2026-11-08 03:52:53Z" duration="0.000594" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-case id="1982" name="LegacyFinalCommandRecoversAsCompletionWithoutRestoringOldChoices" fullname="TutorialLocalProgressTests.LegacyFinalCommandRecoversAsCompletionWithoutRestoringOldChoices" methodname="LegacyFinalCommandRecoversAsCompletionWithoutRestoringOldChoices" classname="TutorialLocalProgressTests" runstate="Runnable" seed="297947873" result="Passed" start-time="2026-11-08 03:52:53Z" end-time="2026-11-08 03:52:53Z" duration="0.007536" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1980" name="LostFinalReplyRetriesTheSameCompletionWithoutRepeatingGameplay" fullname="TutorialLocalProgressTests.LostFinalReplyRetriesTheSameCompletionWithoutRepeatingGameplay" methodname="LostFinalReplyRetriesTheSameCompletionWithoutRepeatingGameplay" classname="TutorialLocalProgressTests" runstate="Runnable" seed="407512094" result="Passed" start-time="2026-11-08 03:52:53Z" end-time="2026-11-08 03:52:53Z" duration="0.003780" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1986" name="NetworkFailureAtTheEndRetriesOnlyCompletion" fullname="TutorialLocalProgressTests.NetworkFailureAtTheEndRetriesOnlyCompletion" methodname="NetworkFailureAtTheEndRetriesOnlyCompletion" classname="TutorialLocalProgressTests" runstate="Runnable" seed="1313724437" result="Passed" start-time="2026-11-08 03:52:53Z" end-time="2026-11-08 03:52:53Z" duration="0.002802" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-suite type="ParameterizedMethod" id="1979" name="OldIntermediateOutboxCommandsAreDiscardedWithoutSendingOrResuming" fullname="TutorialLocalProgressTests.OldIntermediateOutboxCommandsAreDiscardedWithoutSendingOrResuming" classname="TutorialLocalProgressTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-08 03:52:53Z" end-time="2026-11-08 03:52:53Z" duration="0.005884" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1977" name="OldIntermediateOutboxCommandsAreDiscardedWithoutSendingOrResuming(&quot;start&quot;)" fullname="TutorialLocalProgressTests.OldIntermediateOutboxCommandsAreDiscardedWithoutSendingOrResuming(&quot;start&quot;)" methodname="OldIntermediateOutboxCommandsAreDiscardedWithoutSendingOrResuming" classname="TutorialLocalProgressTests" runstate="Runnable" seed="495347031" result="Passed" start-time="2026-11-08 03:52:53Z" end-time="2026-11-08 03:52:53Z" duration="0.003394" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1978" name="OldIntermediateOutboxCommandsAreDiscardedWithoutSendingOrResuming(&quot;checkpoint&quot;)" fullname="TutorialLocalProgressTests.OldIntermediateOutboxCommandsAreDiscardedWithoutSendingOrResuming(&quot;checkpoint&quot;)" methodname="OldIntermediateOutboxCommandsAreDiscardedWithoutSendingOrResuming" classname="TutorialLocalProgressTests" runstate="Runnable" seed="1810116753" result="Passed" start-time="2026-11-08 03:52:53Z" end-time="2026-11-08 03:52:53Z" duration="0.001546" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-case id="1993" name="ReplayStillRunsEntirelyInMemoryWithoutShowingSaving" fullname="TutorialLocalProgressTests.ReplayStillRunsEntirelyInMemoryWithoutShowingSaving" methodname="ReplayStillRunsEntirelyInMemoryWithoutShowingSaving" classname="TutorialLocalProgressTests" runstate="Runnable" seed="1498520744" result="Passed" start-time="2026-11-08 03:52:53Z" end-time="2026-11-08 03:52:53Z" duration="0.001431" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1981" name="RestartAfterAnUnconfirmedFinalReplyRecoversOnlyTheCompletedPlaythrough" fullname="TutorialLocalProgressTests.RestartAfterAnUnconfirmedFinalReplyRecoversOnlyTheCompletedPlaythrough" methodname="RestartAfterAnUnconfirmedFinalReplyRecoversOnlyTheCompletedPlaythrough" classname="TutorialLocalProgressTests" runstate="Runnable" seed="423568020" result="Passed" start-time="2026-11-08 03:52:53Z" end-time="2026-11-08 03:52:53Z" duration="0.002159" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1985" name="WaveFailureRetriesUsingOnlyTheCurrentSessionsMemory" fullname="TutorialLocalProgressTests.WaveFailureRetriesUsingOnlyTheCurrentSessionsMemory" methodname="WaveFailureRetriesUsingOnlyTheCurrentSessionsMemory" classname="TutorialLocalProgressTests" runstate="Runnable" seed="682605987" result="Passed" start-time="2026-11-08 03:52:53Z" end-time="2026-11-08 03:52:53Z" duration="0.002768" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Saving results to: /Users/kimseungki/Library/Application Support/DefaultCompany/Project_S Dev/TestResults.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

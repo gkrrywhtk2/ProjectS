@@ -17,12 +17,14 @@ public static class ShopLocalization
     static string FromTable(string table, string key, string fallback, params object[] arguments)
     {
         string value = fallback;
+        bool smart = false;
         try
         {
             if (LocalizationSettings.SelectedLocale != null)
             {
                 var result = LocalizationSettings.StringDatabase.GetTableEntry(table, key);
-                if (!string.IsNullOrWhiteSpace(result.Entry?.LocalizedValue)) value = result.Entry.LocalizedValue;
+                if (!string.IsNullOrWhiteSpace(result.Entry?.LocalizedValue))
+                { value = result.Entry.LocalizedValue; smart = result.Entry.IsSmart; }
             }
         }
         catch (Exception)
@@ -30,8 +32,8 @@ public static class ShopLocalization
             // Keep the shop usable while localization is unavailable during initialization.
         }
         if (arguments == null || arguments.Length == 0) return value;
-        try { return string.Format(CultureInfo.InvariantCulture, value, arguments); }
-        catch (FormatException) { return string.Format(CultureInfo.InvariantCulture, fallback, arguments); }
+        try { return ProjectSLocalization.Format(value, smart, ProjectSLocalization.SelectedCode, arguments); }
+        catch (FormatException) { return ProjectSLocalization.Format(fallback, false, ProjectSLocalization.SelectedCode, arguments); }
     }
 
     public static string ResetRemaining(TimeSpan remaining)

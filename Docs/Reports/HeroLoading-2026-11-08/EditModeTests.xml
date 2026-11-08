@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="7" result="Passed" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-08 04:30:13Z" end-time="2026-11-08 04:30:14Z" duration="1.5377219">
+  <test-suite type="TestSuite" id="1136" name="Project_S Dev" fullname="Project_S Dev" runstate="Runnable" testcasecount="846" result="Passed" start-time="2026-11-08 04:30:13Z" end-time="2026-11-08 04:30:14Z" duration="1.537722" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="2165" name="Assembly-CSharp-Editor.dll" fullname="/Users/kimseungki/Unity/ProjectS/Library/ScriptAssemblies/Assembly-CSharp-Editor.dll" runstate="Runnable" testcasecount="845" result="Passed" start-time="2026-11-08 04:30:13Z" end-time="2026-11-08 04:30:14Z" duration="1.534210" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="63919" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestFixture" id="1443" name="HeroLoadingPrefabTests" fullname="HeroLoadingPrefabTests" classname="HeroLoadingPrefabTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-11-08 04:30:13Z" end-time="2026-11-08 04:30:14Z" duration="1.533663" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1444" name="EveryLobbyHeroHasTheSameSkeletonAndARealRunAnimation" fullname="HeroLoadingPrefabTests.EveryLobbyHeroHasTheSameSkeletonAndARealRunAnimation" methodname="EveryLobbyHeroHasTheSameSkeletonAndARealRunAnimation" classname="HeroLoadingPrefabTests" runstate="Runnable" seed="964713506" result="Passed" start-time="2026-11-08 04:30:13Z" end-time="2026-11-08 04:30:14Z" duration="1.501697" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1445" name="InactivePrefabContainsAuthoredUiAndRequestedRepeatingPattern" fullname="HeroLoadingPrefabTests.InactivePrefabContainsAuthoredUiAndRequestedRepeatingPattern" methodname="InactivePrefabContainsAuthoredUiAndRequestedRepeatingPattern" classname="HeroLoadingPrefabTests" runstate="Runnable" seed="803504610" result="Passed" start-time="2026-11-08 04:30:14Z" end-time="2026-11-08 04:30:14Z" duration="0.004971" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-suite type="ParameterizedMethod" id="1451" name="RealTableAndBootstrapSnapshotContainLoadingCopy" fullname="HeroLoadingPrefabTests.RealTableAndBootstrapSnapshotContainLoadingCopy" classname="HeroLoadingPrefabTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-11-08 04:30:14Z" end-time="2026-11-08 04:30:14Z" duration="0.023820" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1446" name="RealTableAndBootstrapSnapshotContainLoadingCopy(&quot;ko&quot;,&quot;로딩중...&quot;)" fullname="HeroLoadingPrefabTests.RealTableAndBootstrapSnapshotContainLoadingCopy(&quot;ko&quot;,&quot;로딩중...&quot;)" methodname="RealTableAndBootstrapSnapshotContainLoadingCopy" classname="HeroLoadingPrefabTests" runstate="Runnable" seed="768404938" result="Passed" start-time="2026-11-08 04:30:14Z" end-time="2026-11-08 04:30:14Z" duration="0.005705" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1447" name="RealTableAndBootstrapSnapshotContainLoadingCopy(&quot;en&quot;,&quot;Loading...&quot;)" fullname="HeroLoadingPrefabTests.RealTableAndBootstrapSnapshotContainLoadingCopy(&quot;en&quot;,&quot;Loading...&quot;)" methodname="RealTableAndBootstrapSnapshotContainLoadingCopy" classname="HeroLoadingPrefabTests" runstate="Runnable" seed="592784781" result="Passed" start-time="2026-11-08 04:30:14Z" end-time="2026-11-08 04:30:14Z" duration="0.002807" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1448" name="RealTableAndBootstrapSnapshotContainLoadingCopy(&quot;ja&quot;,&quot;読み込み中...&quot;)" fullname="HeroLoadingPrefabTests.RealTableAndBootstrapSnapshotContainLoadingCopy(&quot;ja&quot;,&quot;読み込み中...&quot;)" methodname="RealTableAndBootstrapSnapshotContainLoadingCopy" classname="HeroLoadingPrefabTests" runstate="Runnable" seed="1646583942" result="Passed" start-time="2026-11-08 04:30:14Z" end-time="2026-11-08 04:30:14Z" duration="0.001635" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1449" name="RealTableAndBootstrapSnapshotContainLoadingCopy(&quot;pt-BR&quot;,&quot;Carregando...&quot;)" fullname="HeroLoadingPrefabTests.RealTableAndBootstrapSnapshotContainLoadingCopy(&quot;pt-BR&quot;,&quot;Carregando...&quot;)" methodname="RealTableAndBootstrapSnapshotContainLoadingCopy" classname="HeroLoadingPrefabTests" runstate="Runnable" seed="835139191" result="Passed" start-time="2026-11-08 04:30:14Z" end-time="2026-11-08 04:30:14Z" duration="0.001623" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1450" name="RealTableAndBootstrapSnapshotContainLoadingCopy(&quot;pt-PT&quot;,&quot;A carregar...&quot;)" fullname="HeroLoadingPrefabTests.RealTableAndBootstrapSnapshotContainLoadingCopy(&quot;pt-PT&quot;,&quot;A carregar...&quot;)" methodname="RealTableAndBootstrapSnapshotContainLoadingCopy" classname="HeroLoadingPrefabTests" runstate="Runnable" seed="144287022" result="Passed" start-time="2026-11-08 04:30:14Z" end-time="2026-11-08 04:30:14Z" duration="0.002690" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+            <output><![CDATA[Saving results to: Logs/HeroLoading/EditModeTests.xml
+]]></output>
+          </test-case>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

@@ -1,0 +1,21 @@
+PASS Starting isolated Play validation.
+PASS Scope: local tutorial progression, final completion and lifecycle, with accelerated spawn/damage through production callbacks. Typography/render-fit checks are excluded; use the full Play validation for those.
+PASS All 12 initial candidates sampled; 3 unique cards; 402 legal choice paths restored through production managers.
+PASS Main references; offline isolated account; first-run preparation without server requests.
+PASS Dialogue persists beyond four seconds; combat frozen; hand animated; real input tap advances; other pause owners preserved.
+PASS Actual PlayerLoop: Ready 67, Playing 66, Paused 65 frames; at least 1.1 seconds each; lobby recalculation 0.
+PASS Entered wave 1
+PASS Entered wave 2
+PASS Entered wave 3
+PASS Entered wave 4
+PASS Entered wave 5
+PASS Actual Main first run: five local waves, no intermediate disk save, one final completion command, zero tutorial GETs.
+PASS Lobby returned and deferred notification dirty state cleared; refresh events=2
+PASS Boss briefing shown exactly once after normal enemies, frozen until tap, then boss combat completes.
+PASS All five waves; immediate EXP checkpoints 15/5/5/5/60; three single-click card choices through visible guidance; pause ownership; completed return and settings restored.
+PASS Account hero/skill data unchanged; no gold/gem/energy cost or reward.
+PASS Repeat entry, real Box death, wave retry, exit; network retry routes to saving.
+PASS Main first-run restart at wave 1 with fresh trait/EXP and no server command; normal pooled monster context cleared.
+PASS Menu replay adapter admission, shared module, and exit return.
+PASS Victory repeated twice with the same visuals; cancellation hides effects and cancels continuation.
+PASS 2026-11-08T03:40:58.8723940Z

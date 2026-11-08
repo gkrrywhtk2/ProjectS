@@ -1,642 +1,740 @@
 {
-    "schemaVersion": 1,
-    "items": [
-        {
-            "itemId": "dungeon_key",
-            "itemType": "DungeonKey",
-            "heroId": "",
-            "runeId": "",
-            "skillId": -1,
-            "maxQuantity": 1000000,
-            "names": {
-                "ko": "일일 던전 열쇠",
-                "en": "Daily Dungeon Key",
-                "ja": "デイリーダンジョンキー"
-            }
-        },
-        {
-            "itemId": "energe",
-            "itemType": "Energe",
-            "heroId": "",
-            "runeId": "",
-            "skillId": -1,
-            "maxQuantity": 30,
-            "names": {
-                "ko": "에너지",
-                "en": "Energy",
-                "ja": "エネルギー"
-            }
-        },
-        {
-            "itemId": "epic_key",
-            "itemType": "EpicKey",
-            "heroId": "",
-            "runeId": "",
-            "skillId": -1,
-            "maxQuantity": 1000000,
-            "names": {
-                "ko": "고급 상자 열쇠",
-                "en": "Epic Chest Key",
-                "ja": "エピック宝箱の鍵"
-            }
-        },
-        {
-            "itemId": "gem",
-            "itemType": "Gem",
-            "heroId": "",
-            "runeId": "",
-            "skillId": -1,
-            "maxQuantity": 1000000,
-            "names": {
-                "ko": "젬",
-                "en": "Gem",
-                "ja": "ジェム"
-            }
-        },
-        {
-            "itemId": "gold",
-            "itemType": "Gold",
-            "heroId": "",
-            "runeId": "",
-            "skillId": -1,
-            "maxQuantity": 1000000,
-            "names": {
-                "ko": "골드",
-                "en": "Gold",
-                "ja": "ゴールド"
-            }
-        },
-        {
-            "itemId": "hero_cozic_exp",
-            "itemType": "HeroExp",
-            "heroId": "hero_cozic",
-            "runeId": "",
-            "skillId": -1,
-            "maxQuantity": 1000000,
-            "names": {
-                "ko": "모키 조각",
-                "en": "Moki Fragment",
-                "ja": "モキの欠片"
-            }
-        },
-        {
-            "itemId": "hero_dunk_exp",
-            "itemType": "HeroExp",
-            "heroId": "hero_dunk",
-            "runeId": "",
-            "skillId": -1,
-            "maxQuantity": 1000000,
-            "names": {
-                "ko": "덩크 조각",
-                "en": "Dunk Fragment",
-                "ja": "ダンクの欠片"
-            }
-        },
-        {
-            "itemId": "hero_enerzen_exp",
-            "itemType": "HeroExp",
-            "heroId": "hero_enerzen",
-            "runeId": "",
-            "skillId": -1,
-            "maxQuantity": 1000000,
-            "names": {
-                "ko": "펑키 조각",
-                "en": "Funky Fragment",
-                "ja": "ファンキーの欠片"
-            }
-        },
-        {
-            "itemId": "hero_firero_exp",
-            "itemType": "HeroExp",
-            "heroId": "hero_firero",
-            "runeId": "",
-            "skillId": -1,
-            "maxQuantity": 1000000,
-            "names": {
-                "ko": "이그니 조각",
-                "en": "Igni Fragment",
-                "ja": "イグニの欠片"
-            }
-        },
-        {
-            "itemId": "hero_hook_exp",
-            "itemType": "HeroExp",
-            "heroId": "hero_hook",
-            "runeId": "",
-            "skillId": -1,
-            "maxQuantity": 1000000,
-            "names": {
-                "ko": "캐논 조각",
-                "en": "Cannon Fragment",
-                "ja": "キャノンの欠片"
-            }
-        },
-        {
-            "itemId": "hero_opti_exp",
-            "itemType": "HeroExp",
-            "heroId": "hero_opti",
-            "runeId": "",
-            "skillId": -1,
-            "maxQuantity": 1000000,
-            "names": {
-                "ko": "테코 조각",
-                "en": "Teco Fragment",
-                "ja": "テコの欠片"
-            }
-        },
-        {
-            "itemId": "hero_shuri_exp",
-            "itemType": "HeroExp",
-            "heroId": "hero_shuri",
-            "runeId": "",
-            "skillId": -1,
-            "maxQuantity": 1000000,
-            "names": {
-                "ko": "수리 조각",
-                "en": "Suri Fragment",
-                "ja": "スーリの欠片"
-            }
-        },
-        {
-            "itemId": "hero_soni_exp",
-            "itemType": "HeroExp",
-            "heroId": "hero_soni",
-            "runeId": "",
-            "skillId": -1,
-            "maxQuantity": 1000000,
-            "names": {
-                "ko": "피코 조각",
-                "en": "Pico Fragment",
-                "ja": "ピコの欠片"
-            }
-        },
-        {
-            "itemId": "normal_key",
-            "itemType": "NormalKey",
-            "heroId": "",
-            "runeId": "",
-            "skillId": -1,
-            "maxQuantity": 1000000,
-            "names": {
-                "ko": "일반 상자 열쇠",
-                "en": "Normal Chest Key",
-                "ja": "ノーマル宝箱の鍵"
-            }
-        },
-        {
-            "itemId": "player_exp",
-            "itemType": "PlayerExp",
-            "heroId": "",
-            "runeId": "",
-            "skillId": -1,
-            "maxQuantity": 1000000,
-            "names": {
-                "ko": "플레이어 경험치",
-                "en": "Player EXP",
-                "ja": "プレイヤー経験値"
-            }
-        },
-        {
-            "itemId": "rune_100101",
-            "itemType": "Rune",
-            "heroId": "",
-            "runeId": "100101",
-            "skillId": -1,
-            "maxQuantity": 10,
-            "names": {
-                "ko": "공격의 룬  I",
-                "en": "Rune of Attack  I",
-                "ja": "攻撃のルーン  I"
-            }
-        },
-        {
-            "itemId": "rune_100102",
-            "itemType": "Rune",
-            "heroId": "",
-            "runeId": "100102",
-            "skillId": -1,
-            "maxQuantity": 10,
-            "names": {
-                "ko": "공격의 룬  II",
-                "en": "Rune of Attack  II",
-                "ja": "攻撃のルーン  II"
-            }
-        },
-        {
-            "itemId": "rune_100103",
-            "itemType": "Rune",
-            "heroId": "",
-            "runeId": "100103",
-            "skillId": -1,
-            "maxQuantity": 10,
-            "names": {
-                "ko": "공격의 룬  III",
-                "en": "Rune of Attack  III",
-                "ja": "攻撃のルーン  III"
-            }
-        },
-        {
-            "itemId": "rune_100104",
-            "itemType": "Rune",
-            "heroId": "",
-            "runeId": "100104",
-            "skillId": -1,
-            "maxQuantity": 10,
-            "names": {
-                "ko": "공격의 룬  IV",
-                "en": "Rune of Attack  IV",
-                "ja": "攻撃のルーン  IV"
-            }
-        },
-        {
-            "itemId": "rune_100105",
-            "itemType": "Rune",
-            "heroId": "",
-            "runeId": "100105",
-            "skillId": -1,
-            "maxQuantity": 10,
-            "names": {
-                "ko": "공격의 룬  V",
-                "en": "Rune of Attack  V",
-                "ja": "攻撃のルーン  V"
-            }
-        },
-        {
-            "itemId": "rune_100106",
-            "itemType": "Rune",
-            "heroId": "",
-            "runeId": "100106",
-            "skillId": -1,
-            "maxQuantity": 10,
-            "names": {
-                "ko": "공격의 룬  VI",
-                "en": "Rune of Attack  VI",
-                "ja": "攻撃のルーン  VI"
-            }
-        },
-        {
-            "itemId": "rune_101101",
-            "itemType": "Rune",
-            "heroId": "",
-            "runeId": "101101",
-            "skillId": -1,
-            "maxQuantity": 10,
-            "names": {
-                "ko": "예리함의 룬  I",
-                "en": "Rune of Precision  I",
-                "ja": "鋭さのルーン  I"
-            }
-        },
-        {
-            "itemId": "rune_101102",
-            "itemType": "Rune",
-            "heroId": "",
-            "runeId": "101102",
-            "skillId": -1,
-            "maxQuantity": 10,
-            "names": {
-                "ko": "예리함의 룬  II",
-                "en": "Rune of Precision  II",
-                "ja": "鋭さのルーン  II"
-            }
-        },
-        {
-            "itemId": "rune_101103",
-            "itemType": "Rune",
-            "heroId": "",
-            "runeId": "101103",
-            "skillId": -1,
-            "maxQuantity": 10,
-            "names": {
-                "ko": "예리함의 룬  III",
-                "en": "Rune of Precision  III",
-                "ja": "鋭さのルーン  III"
-            }
-        },
-        {
-            "itemId": "rune_101104",
-            "itemType": "Rune",
-            "heroId": "",
-            "runeId": "101104",
-            "skillId": -1,
-            "maxQuantity": 10,
-            "names": {
-                "ko": "예리함의 룬  IV",
-                "en": "Rune of Precision  IV",
-                "ja": "鋭さのルーン  IV"
-            }
-        },
-        {
-            "itemId": "rune_101105",
-            "itemType": "Rune",
-            "heroId": "",
-            "runeId": "101105",
-            "skillId": -1,
-            "maxQuantity": 10,
-            "names": {
-                "ko": "예리함의 룬  V",
-                "en": "Rune of Precision  V",
-                "ja": "鋭さのルーン  V"
-            }
-        },
-        {
-            "itemId": "rune_101106",
-            "itemType": "Rune",
-            "heroId": "",
-            "runeId": "101106",
-            "skillId": -1,
-            "maxQuantity": 10,
-            "names": {
-                "ko": "예리함의 룬  VI",
-                "en": "Rune of Precision  VI",
-                "ja": "鋭さのルーン  VI"
-            }
-        },
-        {
-            "itemId": "rune_102101",
-            "itemType": "Rune",
-            "heroId": "",
-            "runeId": "102101",
-            "skillId": -1,
-            "maxQuantity": 10,
-            "names": {
-                "ko": "질풍의 룬  I",
-                "en": "Rune of Gale  I",
-                "ja": "疾風のルーン  I"
-            }
-        },
-        {
-            "itemId": "rune_102102",
-            "itemType": "Rune",
-            "heroId": "",
-            "runeId": "102102",
-            "skillId": -1,
-            "maxQuantity": 10,
-            "names": {
-                "ko": "질풍의 룬  II",
-                "en": "Rune of Gale  II",
-                "ja": "疾風のルーン  II"
-            }
-        },
-        {
-            "itemId": "rune_102103",
-            "itemType": "Rune",
-            "heroId": "",
-            "runeId": "102103",
-            "skillId": -1,
-            "maxQuantity": 10,
-            "names": {
-                "ko": "질풍의 룬  III",
-                "en": "Rune of Gale  III",
-                "ja": "疾風のルーン  III"
-            }
-        },
-        {
-            "itemId": "rune_102104",
-            "itemType": "Rune",
-            "heroId": "",
-            "runeId": "102104",
-            "skillId": -1,
-            "maxQuantity": 10,
-            "names": {
-                "ko": "질풍의 룬  IV",
-                "en": "Rune of Gale  IV",
-                "ja": "疾風のルーン  IV"
-            }
-        },
-        {
-            "itemId": "rune_102105",
-            "itemType": "Rune",
-            "heroId": "",
-            "runeId": "102105",
-            "skillId": -1,
-            "maxQuantity": 10,
-            "names": {
-                "ko": "질풍의 룬  V",
-                "en": "Rune of Gale  V",
-                "ja": "疾風のルーン  V"
-            }
-        },
-        {
-            "itemId": "rune_102106",
-            "itemType": "Rune",
-            "heroId": "",
-            "runeId": "102106",
-            "skillId": -1,
-            "maxQuantity": 10,
-            "names": {
-                "ko": "질풍의 룬  VI",
-                "en": "Rune of Gale  VI",
-                "ja": "疾風のルーン  VI"
-            }
-        },
-        {
-            "itemId": "rune_103101",
-            "itemType": "Rune",
-            "heroId": "",
-            "runeId": "103101",
-            "skillId": -1,
-            "maxQuantity": 10,
-            "names": {
-                "ko": "일격의 룬  I",
-                "en": "Rune of Impact  I",
-                "ja": "一撃のルーン  I"
-            }
-        },
-        {
-            "itemId": "rune_103102",
-            "itemType": "Rune",
-            "heroId": "",
-            "runeId": "103102",
-            "skillId": -1,
-            "maxQuantity": 10,
-            "names": {
-                "ko": "일격의 룬  II",
-                "en": "Rune of Impact  II",
-                "ja": "一撃のルーン  II"
-            }
-        },
-        {
-            "itemId": "rune_103103",
-            "itemType": "Rune",
-            "heroId": "",
-            "runeId": "103103",
-            "skillId": -1,
-            "maxQuantity": 10,
-            "names": {
-                "ko": "일격의 룬  III",
-                "en": "Rune of Impact  III",
-                "ja": "一撃のルーン  III"
-            }
-        },
-        {
-            "itemId": "rune_103104",
-            "itemType": "Rune",
-            "heroId": "",
-            "runeId": "103104",
-            "skillId": -1,
-            "maxQuantity": 10,
-            "names": {
-                "ko": "일격의 룬  IV",
-                "en": "Rune of Impact  IV",
-                "ja": "一撃のルーン  IV"
-            }
-        },
-        {
-            "itemId": "rune_103105",
-            "itemType": "Rune",
-            "heroId": "",
-            "runeId": "103105",
-            "skillId": -1,
-            "maxQuantity": 10,
-            "names": {
-                "ko": "일격의 룬  V",
-                "en": "Rune of Impact  V",
-                "ja": "一撃のルーン  V"
-            }
-        },
-        {
-            "itemId": "rune_103106",
-            "itemType": "Rune",
-            "heroId": "",
-            "runeId": "103106",
-            "skillId": -1,
-            "maxQuantity": 10,
-            "names": {
-                "ko": "일격의 룬  VI",
-                "en": "Rune of Impact  VI",
-                "ja": "一撃のルーン  VI"
-            }
-        },
-        {
-            "itemId": "skill_0_piece",
-            "itemType": "SkillPiece",
-            "heroId": "",
-            "runeId": "",
-            "skillId": 0,
-            "maxQuantity": 1000000,
-            "names": {
-                "ko": "수리검 조각",
-                "en": "Shuriken Piece",
-                "ja": "手裏剣の欠片"
-            }
-        },
-        {
-            "itemId": "skill_10_piece",
-            "itemType": "SkillPiece",
-            "heroId": "",
-            "runeId": "",
-            "skillId": 10,
-            "maxQuantity": 1000000,
-            "names": {
-                "ko": "강화 마법진 조각",
-                "en": "Enhancement Circle Piece",
-                "ja": "強化魔法陣の欠片"
-            }
-        },
-        {
-            "itemId": "skill_1_piece",
-            "itemType": "SkillPiece",
-            "heroId": "",
-            "runeId": "",
-            "skillId": 1,
-            "maxQuantity": 1000000,
-            "names": {
-                "ko": "디스코볼 조각",
-                "en": "Disco Ball Piece",
-                "ja": "ディスコボールの欠片"
-            }
-        },
-        {
-            "itemId": "skill_3_piece",
-            "itemType": "SkillPiece",
-            "heroId": "",
-            "runeId": "",
-            "skillId": 3,
-            "maxQuantity": 1000000,
-            "names": {
-                "ko": "파이어볼 조각",
-                "en": "Fire Ball Piece",
-                "ja": "ファイアボールの欠片"
-            }
-        },
-        {
-            "itemId": "skill_4_piece",
-            "itemType": "SkillPiece",
-            "heroId": "",
-            "runeId": "",
-            "skillId": 4,
-            "maxQuantity": 1000000,
-            "names": {
-                "ko": "끈적한 오염 구체 조각",
-                "en": "Sticky Corruption Ball Piece",
-                "ja": "ねばねば汚染球の欠片"
-            }
-        },
-        {
-            "itemId": "skill_5_piece",
-            "itemType": "SkillPiece",
-            "heroId": "",
-            "runeId": "",
-            "skillId": 5,
-            "maxQuantity": 1000000,
-            "names": {
-                "ko": "볼 라이트닝 조각",
-                "en": "Ball Lightning Piece",
-                "ja": "ボールライトニングの欠片"
-            }
-        },
-        {
-            "itemId": "skill_6_piece",
-            "itemType": "SkillPiece",
-            "heroId": "",
-            "runeId": "",
-            "skillId": 6,
-            "maxQuantity": 1000000,
-            "names": {
-                "ko": "물대포 조각",
-                "en": "Water Cannon Piece",
-                "ja": "ウォーターキャノンの欠片"
-            }
-        },
-        {
-            "itemId": "skill_7_piece",
-            "itemType": "SkillPiece",
-            "heroId": "",
-            "runeId": "",
-            "skillId": 7,
-            "maxQuantity": 1000000,
-            "names": {
-                "ko": "플레임 버스트 조각",
-                "en": "Flame Burst Piece",
-                "ja": "フレイムバーストの欠片"
-            }
-        },
-        {
-            "itemId": "skill_8_piece",
-            "itemType": "SkillPiece",
-            "heroId": "",
-            "runeId": "",
-            "skillId": 8,
-            "maxQuantity": 1000000,
-            "names": {
-                "ko": "오크통 투척 조각",
-                "en": "Barrel Roll Piece",
-                "ja": "バレルロールの欠片"
-            }
-        },
-        {
-            "itemId": "skill_9_piece",
-            "itemType": "SkillPiece",
-            "heroId": "",
-            "runeId": "",
-            "skillId": 9,
-            "maxQuantity": 1000000,
-            "names": {
-                "ko": "토네이도 조각",
-                "en": "Tornado Piece",
-                "ja": "Tornadoの欠片"
-            }
-        }
-    ]
+  "schemaVersion": 1,
+  "items": [
+    {
+      "itemId": "dungeon_key",
+      "itemType": "DungeonKey",
+      "heroId": "",
+      "runeId": "",
+      "skillId": -1,
+      "maxQuantity": 1000000,
+      "names": {
+        "en": "Daily Dungeon Key",
+        "ko": "일일 던전 열쇠",
+        "ja": "デイリーダンジョンキー",
+        "pt-PT": "Chave da masmorra diária",
+        "pt-BR": "Chave da masmorra diária"
+      }
+    },
+    {
+      "itemId": "energe",
+      "itemType": "Energe",
+      "heroId": "",
+      "runeId": "",
+      "skillId": -1,
+      "maxQuantity": 30,
+      "names": {
+        "en": "Energy",
+        "ko": "에너지",
+        "ja": "エネルギー",
+        "pt-PT": "Energia",
+        "pt-BR": "Energia"
+      }
+    },
+    {
+      "itemId": "epic_key",
+      "itemType": "EpicKey",
+      "heroId": "",
+      "runeId": "",
+      "skillId": -1,
+      "maxQuantity": 1000000,
+      "names": {
+        "en": "Epic Chest Key",
+        "ko": "고급 상자 열쇠",
+        "ja": "エピック宝箱の鍵",
+        "pt-PT": "Chave de baú épico",
+        "pt-BR": "Chave de baú épico"
+      }
+    },
+    {
+      "itemId": "gem",
+      "itemType": "Gem",
+      "heroId": "",
+      "runeId": "",
+      "skillId": -1,
+      "maxQuantity": 1000000,
+      "names": {
+        "en": "Gem",
+        "ko": "젬",
+        "ja": "ジェム",
+        "pt-PT": "Gema",
+        "pt-BR": "Gema"
+      }
+    },
+    {
+      "itemId": "gold",
+      "itemType": "Gold",
+      "heroId": "",
+      "runeId": "",
+      "skillId": -1,
+      "maxQuantity": 1000000,
+      "names": {
+        "en": "Gold",
+        "ko": "골드",
+        "ja": "ゴールド",
+        "pt-PT": "Ouro",
+        "pt-BR": "Ouro"
+      }
+    },
+    {
+      "itemId": "hero_cozic_exp",
+      "itemType": "HeroExp",
+      "heroId": "hero_cozic",
+      "runeId": "",
+      "skillId": -1,
+      "maxQuantity": 1000000,
+      "names": {
+        "en": "Moki Fragment",
+        "ko": "모키 조각",
+        "ja": "モキの欠片",
+        "pt-PT": "Fragmento de Moki",
+        "pt-BR": "Fragmento de Moki"
+      }
+    },
+    {
+      "itemId": "hero_dunk_exp",
+      "itemType": "HeroExp",
+      "heroId": "hero_dunk",
+      "runeId": "",
+      "skillId": -1,
+      "maxQuantity": 1000000,
+      "names": {
+        "en": "Dunk Fragment",
+        "ko": "덩크 조각",
+        "ja": "ダンクの欠片",
+        "pt-PT": "Fragmento de Dunk",
+        "pt-BR": "Fragmento de Dunk"
+      }
+    },
+    {
+      "itemId": "hero_enerzen_exp",
+      "itemType": "HeroExp",
+      "heroId": "hero_enerzen",
+      "runeId": "",
+      "skillId": -1,
+      "maxQuantity": 1000000,
+      "names": {
+        "en": "Funky Fragment",
+        "ko": "펑키 조각",
+        "ja": "ファンキーの欠片",
+        "pt-PT": "Fragmento de Funky",
+        "pt-BR": "Fragmento de Funky"
+      }
+    },
+    {
+      "itemId": "hero_firero_exp",
+      "itemType": "HeroExp",
+      "heroId": "hero_firero",
+      "runeId": "",
+      "skillId": -1,
+      "maxQuantity": 1000000,
+      "names": {
+        "en": "Igni Fragment",
+        "ko": "이그니 조각",
+        "ja": "イグニの欠片",
+        "pt-PT": "Fragmento de Igni",
+        "pt-BR": "Fragmento de Igni"
+      }
+    },
+    {
+      "itemId": "hero_hook_exp",
+      "itemType": "HeroExp",
+      "heroId": "hero_hook",
+      "runeId": "",
+      "skillId": -1,
+      "maxQuantity": 1000000,
+      "names": {
+        "en": "Cannon Fragment",
+        "ko": "캐논 조각",
+        "ja": "キャノンの欠片",
+        "pt-PT": "Fragmento de Cannon",
+        "pt-BR": "Fragmento de Cannon"
+      }
+    },
+    {
+      "itemId": "hero_opti_exp",
+      "itemType": "HeroExp",
+      "heroId": "hero_opti",
+      "runeId": "",
+      "skillId": -1,
+      "maxQuantity": 1000000,
+      "names": {
+        "en": "Teco Fragment",
+        "ko": "테코 조각",
+        "ja": "テコの欠片",
+        "pt-PT": "Fragmento de Teco",
+        "pt-BR": "Fragmento de Teco"
+      }
+    },
+    {
+      "itemId": "hero_shuri_exp",
+      "itemType": "HeroExp",
+      "heroId": "hero_shuri",
+      "runeId": "",
+      "skillId": -1,
+      "maxQuantity": 1000000,
+      "names": {
+        "en": "Suri Fragment",
+        "ko": "수리 조각",
+        "ja": "スーリの欠片",
+        "pt-PT": "Fragmento de Suri",
+        "pt-BR": "Fragmento de Suri"
+      }
+    },
+    {
+      "itemId": "hero_soni_exp",
+      "itemType": "HeroExp",
+      "heroId": "hero_soni",
+      "runeId": "",
+      "skillId": -1,
+      "maxQuantity": 1000000,
+      "names": {
+        "en": "Pico Fragment",
+        "ko": "피코 조각",
+        "ja": "ピコの欠片",
+        "pt-PT": "Fragmento de Pico",
+        "pt-BR": "Fragmento de Pico"
+      }
+    },
+    {
+      "itemId": "normal_key",
+      "itemType": "NormalKey",
+      "heroId": "",
+      "runeId": "",
+      "skillId": -1,
+      "maxQuantity": 1000000,
+      "names": {
+        "en": "Normal Chest Key",
+        "ko": "일반 상자 열쇠",
+        "ja": "ノーマル宝箱の鍵",
+        "pt-PT": "Chave de baú normal",
+        "pt-BR": "Chave de baú normal"
+      }
+    },
+    {
+      "itemId": "player_exp",
+      "itemType": "PlayerExp",
+      "heroId": "",
+      "runeId": "",
+      "skillId": -1,
+      "maxQuantity": 1000000,
+      "names": {
+        "en": "Player EXP",
+        "ko": "플레이어 경험치",
+        "ja": "プレイヤー経験値",
+        "pt-PT": "EXP de jogador",
+        "pt-BR": "EXP de jogador"
+      }
+    },
+    {
+      "itemId": "rune_100101",
+      "itemType": "Rune",
+      "heroId": "",
+      "runeId": "100101",
+      "skillId": -1,
+      "maxQuantity": 10,
+      "names": {
+        "en": "Rune of Attack  I",
+        "ko": "공격의 룬  I",
+        "ja": "攻撃のルーン  I",
+        "pt-PT": "Runa do ataque  I",
+        "pt-BR": "Runa do ataque  I"
+      }
+    },
+    {
+      "itemId": "rune_100102",
+      "itemType": "Rune",
+      "heroId": "",
+      "runeId": "100102",
+      "skillId": -1,
+      "maxQuantity": 10,
+      "names": {
+        "en": "Rune of Attack  II",
+        "ko": "공격의 룬  II",
+        "ja": "攻撃のルーン  II",
+        "pt-PT": "Runa do ataque  II",
+        "pt-BR": "Runa do ataque  II"
+      }
+    },
+    {
+      "itemId": "rune_100103",
+      "itemType": "Rune",
+      "heroId": "",
+      "runeId": "100103",
+      "skillId": -1,
+      "maxQuantity": 10,
+      "names": {
+        "en": "Rune of Attack  III",
+        "ko": "공격의 룬  III",
+        "ja": "攻撃のルーン  III",
+        "pt-PT": "Runa do ataque  III",
+        "pt-BR": "Runa do ataque  III"
+      }
+    },
+    {
+      "itemId": "rune_100104",
+      "itemType": "Rune",
+      "heroId": "",
+      "runeId": "100104",
+      "skillId": -1,
+      "maxQuantity": 10,
+      "names": {
+        "en": "Rune of Attack  IV",
+        "ko": "공격의 룬  IV",
+        "ja": "攻撃のルーン  IV",
+        "pt-PT": "Runa do ataque  IV",
+        "pt-BR": "Runa do ataque  IV"
+      }
+    },
+    {
+      "itemId": "rune_100105",
+      "itemType": "Rune",
+      "heroId": "",
+      "runeId": "100105",
+      "skillId": -1,
+      "maxQuantity": 10,
+      "names": {
+        "en": "Rune of Attack  V",
+        "ko": "공격의 룬  V",
+        "ja": "攻撃のルーン  V",
+        "pt-PT": "Runa do ataque  V",
+        "pt-BR": "Runa do ataque  V"
+      }
+    },
+    {
+      "itemId": "rune_100106",
+      "itemType": "Rune",
+      "heroId": "",
+      "runeId": "100106",
+      "skillId": -1,
+      "maxQuantity": 10,
+      "names": {
+        "en": "Rune of Attack  VI",
+        "ko": "공격의 룬  VI",
+        "ja": "攻撃のルーン  VI",
+        "pt-PT": "Runa do ataque  VI",
+        "pt-BR": "Runa do ataque  VI"
+      }
+    },
+    {
+      "itemId": "rune_101101",
+      "itemType": "Rune",
+      "heroId": "",
+      "runeId": "101101",
+      "skillId": -1,
+      "maxQuantity": 10,
+      "names": {
+        "en": "Rune of Precision  I",
+        "ko": "예리함의 룬  I",
+        "ja": "鋭さのルーン  I",
+        "pt-PT": "Runa da precisão  I",
+        "pt-BR": "Runa da precisão  I"
+      }
+    },
+    {
+      "itemId": "rune_101102",
+      "itemType": "Rune",
+      "heroId": "",
+      "runeId": "101102",
+      "skillId": -1,
+      "maxQuantity": 10,
+      "names": {
+        "en": "Rune of Precision  II",
+        "ko": "예리함의 룬  II",
+        "ja": "鋭さのルーン  II",
+        "pt-PT": "Runa da precisão  II",
+        "pt-BR": "Runa da precisão  II"
+      }
+    },
+    {
+      "itemId": "rune_101103",
+      "itemType": "Rune",
+      "heroId": "",
+      "runeId": "101103",
+      "skillId": -1,
+      "maxQuantity": 10,
+      "names": {
+        "en": "Rune of Precision  III",
+        "ko": "예리함의 룬  III",
+        "ja": "鋭さのルーン  III",
+        "pt-PT": "Runa da precisão  III",
+        "pt-BR": "Runa da precisão  III"
+      }
+    },
+    {
+      "itemId": "rune_101104",
+      "itemType": "Rune",
+      "heroId": "",
+      "runeId": "101104",
+      "skillId": -1,
+      "maxQuantity": 10,
+      "names": {
+        "en": "Rune of Precision  IV",
+        "ko": "예리함의 룬  IV",
+        "ja": "鋭さのルーン  IV",
+        "pt-PT": "Runa da precisão  IV",
+        "pt-BR": "Runa da precisão  IV"
+      }
+    },
+    {
+      "itemId": "rune_101105",
+      "itemType": "Rune",
+      "heroId": "",
+      "runeId": "101105",
+      "skillId": -1,
+      "maxQuantity": 10,
+      "names": {
+        "en": "Rune of Precision  V",
+        "ko": "예리함의 룬  V",
+        "ja": "鋭さのルーン  V",
+        "pt-PT": "Runa da precisão  V",
+        "pt-BR": "Runa da precisão  V"
+      }
+    },
+    {
+      "itemId": "rune_101106",
+      "itemType": "Rune",
+      "heroId": "",
+      "runeId": "101106",
+      "skillId": -1,
+      "maxQuantity": 10,
+      "names": {
+        "en": "Rune of Precision  VI",
+        "ko": "예리함의 룬  VI",
+        "ja": "鋭さのルーン  VI",
+        "pt-PT": "Runa da precisão  VI",
+        "pt-BR": "Runa da precisão  VI"
+      }
+    },
+    {
+      "itemId": "rune_102101",
+      "itemType": "Rune",
+      "heroId": "",
+      "runeId": "102101",
+      "skillId": -1,
+      "maxQuantity": 10,
+      "names": {
+        "en": "Rune of Gale  I",
+        "ko": "질풍의 룬  I",
+        "ja": "疾風のルーン  I",
+        "pt-PT": "Runa do vendaval  I",
+        "pt-BR": "Runa do vendaval  I"
+      }
+    },
+    {
+      "itemId": "rune_102102",
+      "itemType": "Rune",
+      "heroId": "",
+      "runeId": "102102",
+      "skillId": -1,
+      "maxQuantity": 10,
+      "names": {
+        "en": "Rune of Gale  II",
+        "ko": "질풍의 룬  II",
+        "ja": "疾風のルーン  II",
+        "pt-PT": "Runa do vendaval  II",
+        "pt-BR": "Runa do vendaval  II"
+      }
+    },
+    {
+      "itemId": "rune_102103",
+      "itemType": "Rune",
+      "heroId": "",
+      "runeId": "102103",
+      "skillId": -1,
+      "maxQuantity": 10,
+      "names": {
+        "en": "Rune of Gale  III",
+        "ko": "질풍의 룬  III",
+        "ja": "疾風のルーン  III",
+        "pt-PT": "Runa do vendaval  III",
+        "pt-BR": "Runa do vendaval  III"
+      }
+    },
+    {
+      "itemId": "rune_102104",
+      "itemType": "Rune",
+      "heroId": "",
+      "runeId": "102104",
+      "skillId": -1,
+      "maxQuantity": 10,
+      "names": {
+        "en": "Rune of Gale  IV",
+        "ko": "질풍의 룬  IV",
+        "ja": "疾風のルーン  IV",
+        "pt-PT": "Runa do vendaval  IV",
+        "pt-BR": "Runa do vendaval  IV"
+      }
+    },
+    {
+      "itemId": "rune_102105",
+      "itemType": "Rune",
+      "heroId": "",
+      "runeId": "102105",
+      "skillId": -1,
+      "maxQuantity": 10,
+      "names": {
+        "en": "Rune of Gale  V",
+        "ko": "질풍의 룬  V",
+        "ja": "疾風のルーン  V",
+        "pt-PT": "Runa do vendaval  V",
+        "pt-BR": "Runa do vendaval  V"
+      }
+    },
+    {
+      "itemId": "rune_102106",
+      "itemType": "Rune",
+      "heroId": "",
+      "runeId": "102106",
+      "skillId": -1,
+      "maxQuantity": 10,
+      "names": {
+        "en": "Rune of Gale  VI",
+        "ko": "질풍의 룬  VI",
+        "ja": "疾風のルーン  VI",
+        "pt-PT": "Runa do vendaval  VI",
+        "pt-BR": "Runa do vendaval  VI"
+      }
+    },
+    {
+      "itemId": "rune_103101",
+      "itemType": "Rune",
+      "heroId": "",
+      "runeId": "103101",
+      "skillId": -1,
+      "maxQuantity": 10,
+      "names": {
+        "en": "Rune of Impact  I",
+        "ko": "일격의 룬  I",
+        "ja": "一撃のルーン  I",
+        "pt-PT": "Runa do impacto  I",
+        "pt-BR": "Runa do impacto  I"
+      }
+    },
+    {
+      "itemId": "rune_103102",
+      "itemType": "Rune",
+      "heroId": "",
+      "runeId": "103102",
+      "skillId": -1,
+      "maxQuantity": 10,
+      "names": {
+        "en": "Rune of Impact  II",
+        "ko": "일격의 룬  II",
+        "ja": "一撃のルーン  II",
+        "pt-PT": "Runa do impacto  II",
+        "pt-BR": "Runa do impacto  II"
+      }
+    },
+    {
+      "itemId": "rune_103103",
+      "itemType": "Rune",
+      "heroId": "",
+      "runeId": "103103",
+      "skillId": -1,
+      "maxQuantity": 10,
+      "names": {
+        "en": "Rune of Impact  III",
+        "ko": "일격의 룬  III",
+        "ja": "一撃のルーン  III",
+        "pt-PT": "Runa do impacto  III",
+        "pt-BR": "Runa do impacto  III"
+      }
+    },
+    {
+      "itemId": "rune_103104",
+      "itemType": "Rune",
+      "heroId": "",
+      "runeId": "103104",
+      "skillId": -1,
+      "maxQuantity": 10,
+      "names": {
+        "en": "Rune of Impact  IV",
+        "ko": "일격의 룬  IV",
+        "ja": "一撃のルーン  IV",
+        "pt-PT": "Runa do impacto  IV",
+        "pt-BR": "Runa do impacto  IV"
+      }
+    },
+    {
+      "itemId": "rune_103105",
+      "itemType": "Rune",
+      "heroId": "",
+      "runeId": "103105",
+      "skillId": -1,
+      "maxQuantity": 10,
+      "names": {
+        "en": "Rune of Impact  V",
+        "ko": "일격의 룬  V",
+        "ja": "一撃のルーン  V",
+        "pt-PT": "Runa do impacto  V",
+        "pt-BR": "Runa do impacto  V"
+      }
+    },
+    {
+      "itemId": "rune_103106",
+      "itemType": "Rune",
+      "heroId": "",
+      "runeId": "103106",
+      "skillId": -1,
+      "maxQuantity": 10,
+      "names": {
+        "en": "Rune of Impact  VI",
+        "ko": "일격의 룬  VI",
+        "ja": "一撃のルーン  VI",
+        "pt-PT": "Runa do impacto  VI",
+        "pt-BR": "Runa do impacto  VI"
+      }
+    },
+    {
+      "itemId": "skill_0_piece",
+      "itemType": "SkillPiece",
+      "heroId": "",
+      "runeId": "",
+      "skillId": 0,
+      "maxQuantity": 1000000,
+      "names": {
+        "en": "Shuriken Piece",
+        "ko": "수리검 조각",
+        "ja": "手裏剣の欠片",
+        "pt-PT": "Fragmento de Shuriken",
+        "pt-BR": "Fragmento de Shuriken"
+      }
+    },
+    {
+      "itemId": "skill_10_piece",
+      "itemType": "SkillPiece",
+      "heroId": "",
+      "runeId": "",
+      "skillId": 10,
+      "maxQuantity": 1000000,
+      "names": {
+        "en": "Enhancement Circle Piece",
+        "ko": "강화 마법진 조각",
+        "ja": "強化魔法陣の欠片",
+        "pt-PT": "Fragmento de Círculo de reforço",
+        "pt-BR": "Fragmento de Círculo de reforço"
+      }
+    },
+    {
+      "itemId": "skill_1_piece",
+      "itemType": "SkillPiece",
+      "heroId": "",
+      "runeId": "",
+      "skillId": 1,
+      "maxQuantity": 1000000,
+      "names": {
+        "en": "Disco Ball Piece",
+        "ko": "디스코볼 조각",
+        "ja": "ディスコボールの欠片",
+        "pt-PT": "Fragmento de Bola de discoteca",
+        "pt-BR": "Fragmento de Globo de discoteca"
+      }
+    },
+    {
+      "itemId": "skill_3_piece",
+      "itemType": "SkillPiece",
+      "heroId": "",
+      "runeId": "",
+      "skillId": 3,
+      "maxQuantity": 1000000,
+      "names": {
+        "en": "Fire Ball Piece",
+        "ko": "파이어볼 조각",
+        "ja": "ファイアボールの欠片",
+        "pt-PT": "Fragmento de Bola de fogo",
+        "pt-BR": "Fragmento de Bola de fogo"
+      }
+    },
+    {
+      "itemId": "skill_4_piece",
+      "itemType": "SkillPiece",
+      "heroId": "",
+      "runeId": "",
+      "skillId": 4,
+      "maxQuantity": 1000000,
+      "names": {
+        "en": "Sticky Corruption Ball Piece",
+        "ko": "끈적한 오염 구체 조각",
+        "ja": "ねばねば汚染球の欠片",
+        "pt-PT": "Fragmento de Orbe de corrupção",
+        "pt-BR": "Fragmento de Orbe de corrupção"
+      }
+    },
+    {
+      "itemId": "skill_5_piece",
+      "itemType": "SkillPiece",
+      "heroId": "",
+      "runeId": "",
+      "skillId": 5,
+      "maxQuantity": 1000000,
+      "names": {
+        "en": "Ball Lightning Piece",
+        "ko": "볼 라이트닝 조각",
+        "ja": "ボールライトニングの欠片",
+        "pt-PT": "Fragmento de Esfera elétrica",
+        "pt-BR": "Fragmento de Esfera elétrica"
+      }
+    },
+    {
+      "itemId": "skill_6_piece",
+      "itemType": "SkillPiece",
+      "heroId": "",
+      "runeId": "",
+      "skillId": 6,
+      "maxQuantity": 1000000,
+      "names": {
+        "en": "Water Cannon Piece",
+        "ko": "물대포 조각",
+        "ja": "ウォーターキャノンの欠片",
+        "pt-PT": "Fragmento de Canhão de água",
+        "pt-BR": "Fragmento de Canhão de água"
+      }
+    },
+    {
+      "itemId": "skill_7_piece",
+      "itemType": "SkillPiece",
+      "heroId": "",
+      "runeId": "",
+      "skillId": 7,
+      "maxQuantity": 1000000,
+      "names": {
+        "en": "Flame Burst Piece",
+        "ko": "플레임 버스트 조각",
+        "ja": "フレイムバーストの欠片",
+        "pt-PT": "Fragmento de Rajada de chamas",
+        "pt-BR": "Fragmento de Rajada de chamas"
+      }
+    },
+    {
+      "itemId": "skill_8_piece",
+      "itemType": "SkillPiece",
+      "heroId": "",
+      "runeId": "",
+      "skillId": 8,
+      "maxQuantity": 1000000,
+      "names": {
+        "en": "Barrel Roll Piece",
+        "ko": "오크통 투척 조각",
+        "ja": "バレルロールの欠片",
+        "pt-PT": "Fragmento de Barril rolante",
+        "pt-BR": "Fragmento de Barril rolante"
+      }
+    },
+    {
+      "itemId": "skill_9_piece",
+      "itemType": "SkillPiece",
+      "heroId": "",
+      "runeId": "",
+      "skillId": 9,
+      "maxQuantity": 1000000,
+      "names": {
+        "en": "Tornado Piece",
+        "ko": "토네이도 조각",
+        "ja": "Tornadoの欠片",
+        "pt-PT": "Fragmento de Tornado",
+        "pt-BR": "Fragmento de Tornado"
+      }
+    }
+  ]
 }

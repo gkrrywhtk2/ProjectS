@@ -114,6 +114,7 @@ public class HeroManager : MonoBehaviour
         }
 
         selectedHeroIndex = heroIndex;
+        LoadingHeroMemory.Remember(GetSelectedHeroData());
 
         if (applyNow)
         {
@@ -264,4 +265,7 @@ public class HeroManager : MonoBehaviour
             heroProgressManager = managerObject.AddComponent<HeroProgressManager>();
         }
     }
+
+    void OnApplicationPause(bool paused) { if (paused) LoadingHeroMemory.Flush(); }
+    void OnApplicationQuit() => LoadingHeroMemory.Flush();
 }

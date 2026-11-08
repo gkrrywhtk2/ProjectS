@@ -18,15 +18,15 @@ MonoBehaviour:
     rewardCount: 5
     itemIconScale: {x: 0.8, y: 0.8}
     paymentType: 1
-    price: 12
+    price: 25
     weight: 1
     enabled: 1
-  - itemId: daily_gold_2000
+  - itemId: daily_gold_1000
     rewardItem: {fileID: 11400000, guid: d268708b0e9b454da98be67a4607a83e, type: 2}
-    rewardCount: 2000
+    rewardCount: 1000
     itemIconScale: {x: 0.8, y: 0.8}
     paymentType: 1
-    price: 30
+    price: 10
     weight: 1
     enabled: 1
   - itemId: daily_dungeon_key_1
@@ -38,36 +38,116 @@ MonoBehaviour:
     weight: 1
     enabled: 1
   randomItems:
-  - itemId: daily_random_fireball_piece
-    rewardItem: {fileID: 11400000, guid: 2d02d21982ed4830b02790f4cb5cf6d9, type: 2}
-    rewardCount: 5
-    itemIconScale: {x: 0.6, y: 0.6}
-    paymentType: 2
-    price: 0
-    weight: 1
-    enabled: 1
   - itemId: daily_random_shuriken_piece
     rewardItem: {fileID: 11400000, guid: f0c46821f5b842d59365d130fb857e63, type: 2}
-    rewardCount: 5
+    rewardCount: 10
     itemIconScale: {x: 0.6, y: 0.6}
-    paymentType: 0
-    price: 0
+    paymentType: 1
+    price: 40
+    weight: 1
+    enabled: 1
+  - itemId: daily_random_disco_ball_piece
+    rewardItem: {fileID: 11400000, guid: 072f4a74af504f70b46410d8be7a7c18, type: 2}
+    rewardCount: 10
+    itemIconScale: {x: 0.6, y: 0.6}
+    paymentType: 1
+    price: 40
+    weight: 1
+    enabled: 1
+  - itemId: daily_random_fireball_piece
+    rewardItem: {fileID: 11400000, guid: 2d02d21982ed4830b02790f4cb5cf6d9, type: 2}
+    rewardCount: 10
+    itemIconScale: {x: 0.6, y: 0.6}
+    paymentType: 1
+    price: 40
+    weight: 1
+    enabled: 1
+  - itemId: daily_random_sticky_corruption_ball_piece
+    rewardItem: {fileID: 11400000, guid: 70f32b7784ad464187100561cbfbd982, type: 2}
+    rewardCount: 10
+    itemIconScale: {x: 0.6, y: 0.6}
+    paymentType: 1
+    price: 40
+    weight: 1
+    enabled: 1
+  - itemId: daily_random_ball_lightning_piece
+    rewardItem: {fileID: 11400000, guid: 876dba9ed9ea49a9b1faf183da67b403, type: 2}
+    rewardCount: 10
+    itemIconScale: {x: 0.6, y: 0.6}
+    paymentType: 1
+    price: 40
+    weight: 1
+    enabled: 1
+  - itemId: daily_random_water_cannon_piece
+    rewardItem: {fileID: 11400000, guid: f82e5bcbc3f54fbb8e61fccb82951e41, type: 2}
+    rewardCount: 10
+    itemIconScale: {x: 0.6, y: 0.6}
+    paymentType: 1
+    price: 40
+    weight: 1
+    enabled: 1
+  - itemId: daily_random_flame_burst_piece
+    rewardItem: {fileID: 11400000, guid: dc39e8f3f7e94e3ab598e6e02d9db6cf, type: 2}
+    rewardCount: 10
+    itemIconScale: {x: 0.6, y: 0.6}
+    paymentType: 1
+    price: 40
     weight: 1
     enabled: 1
   - itemId: daily_random_barrel_roll_piece
     rewardItem: {fileID: 11400000, guid: 3c28831768914384953f2a729bdec94e, type: 2}
-    rewardCount: 5
+    rewardCount: 10
     itemIconScale: {x: 0.6, y: 0.6}
-    paymentType: 2
-    price: 3000
+    paymentType: 1
+    price: 40
+    weight: 1
+    enabled: 1
+  - itemId: daily_random_tornado_piece
+    rewardItem: {fileID: 11400000, guid: 72dd6871490349b49cdf9c926747acff, type: 2}
+    rewardCount: 10
+    itemIconScale: {x: 0.6, y: 0.6}
+    paymentType: 1
+    price: 40
+    weight: 1
+    enabled: 1
+  - itemId: daily_random_enhancement_circle_piece
+    rewardItem: {fileID: 11400000, guid: f7441359839f4ed4a3f0966fb54960c1, type: 2}
+    rewardCount: 10
+    itemIconScale: {x: 0.6, y: 0.6}
+    paymentType: 1
+    price: 40
     weight: 1
     enabled: 1
   - itemId: daily_random_rune_atk_lv1
     rewardItem: {fileID: 11400000, guid: 975165dd85c04179b99c7d5e7d73154c, type: 2}
     rewardCount: 1
     itemIconScale: {x: 0.6, y: 0.6}
-    paymentType: 0
-    price: 0
+    paymentType: 1
+    price: 40
+    weight: 1
+    enabled: 1
+  - itemId: daily_random_rune_critical_chance_lv1
+    rewardItem: {fileID: 11400000, guid: e72c13f327474e5f8f5875e48872d22f, type: 2}
+    rewardCount: 1
+    itemIconScale: {x: 0.6, y: 0.6}
+    paymentType: 1
+    price: 40
+    weight: 1
+    enabled: 1
+  - itemId: daily_random_rune_attack_speed_lv1
+    rewardItem: {fileID: 11400000, guid: 4cd78d31e5874ddba1bea9b05ad61c3e, type: 2}
+    rewardCount: 1
+    itemIconScale: {x: 0.6, y: 0.6}
+    paymentType: 1
+    price: 40
+    weight: 1
+    enabled: 1
+  - itemId: daily_random_rune_critical_damage_lv1
+    rewardItem: {fileID: 11400000, guid: 80e28235bf4648a9abc483a88f68d2d8, type: 2}
+    rewardCount: 1
+    itemIconScale: {x: 0.6, y: 0.6}
+    paymentType: 1
+    price: 40
     weight: 1
     enabled: 1
   colorPalette: {fileID: 11400000, guid: b0c4f3c1de0e486ba3f5428a7ce9c9d6, type: 2}

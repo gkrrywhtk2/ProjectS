@@ -1,0 +1,1469 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="218" result="Passed" total="218" passed="218" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-07 12:41:13Z" end-time="2026-11-07 12:41:55Z" duration="41.8095802">
+  <test-suite type="TestSuite" id="1000" name="Project_S Dev" fullname="Project_S Dev" runstate="Runnable" testcasecount="775" result="Passed" start-time="2026-11-07 12:41:13Z" end-time="2026-11-07 12:41:55Z" duration="41.809580" total="218" passed="218" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1946" name="Assembly-CSharp-Editor.dll" fullname="/Users/kimseungki/Unity/ProjectS/Library/ScriptAssemblies/Assembly-CSharp-Editor.dll" runstate="Runnable" testcasecount="774" result="Passed" start-time="2026-11-07 12:41:13Z" end-time="2026-11-07 12:41:55Z" duration="41.611436" total="218" passed="218" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="63919" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestFixture" id="1006" name="BackendStartupGateTests" fullname="BackendStartupGateTests" classname="BackendStartupGateTests" runstate="Runnable" testcasecount="20" result="Passed" start-time="2026-11-07 12:41:14Z" end-time="2026-11-07 12:41:14Z" duration="0.599879" total="20" passed="20" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1028" name="BackendStartupScene_ExistsAndHasExpectedName" fullname="BackendStartupGateTests.BackendStartupScene_ExistsAndHasExpectedName" methodname="BackendStartupScene_ExistsAndHasExpectedName" classname="BackendStartupGateTests" runstate="Runnable" seed="1739875661" result="Passed" start-time="2026-11-07 12:41:14Z" end-time="2026-11-07 12:41:14Z" duration="0.017085" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1027" name="BuildSettings_StartWithBackendStartupBeforeMain" fullname="BackendStartupGateTests.BuildSettings_StartWithBackendStartupBeforeMain" methodname="BuildSettings_StartWithBackendStartupBeforeMain" classname="BackendStartupGateTests" runstate="Runnable" seed="1626118935" result="Passed" start-time="2026-11-07 12:41:14Z" end-time="2026-11-07 12:41:14Z" duration="0.000498" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1026" name="EntryGatePolicy_DevelopmentRequiresBothInternalFlags" fullname="BackendStartupGateTests.EntryGatePolicy_DevelopmentRequiresBothInternalFlags" methodname="EntryGatePolicy_DevelopmentRequiresBothInternalFlags" classname="BackendStartupGateTests" runstate="Runnable" seed="455289799" result="Passed" start-time="2026-11-07 12:41:14Z" end-time="2026-11-07 12:41:14Z" duration="0.000093" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1024" name="EntryGatePolicy_ProductionAlwaysRequiresHandshake" fullname="BackendStartupGateTests.EntryGatePolicy_ProductionAlwaysRequiresHandshake" methodname="EntryGatePolicy_ProductionAlwaysRequiresHandshake" classname="BackendStartupGateTests" runstate="Runnable" seed="1362338337" result="Passed" start-time="2026-11-07 12:41:14Z" end-time="2026-11-07 12:41:14Z" duration="0.000029" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1007" name="GeneratedBuildIdentity_PreservesReleaseVersionAndGeneratesIncreasingBuilds" fullname="BackendStartupGateTests.GeneratedBuildIdentity_PreservesReleaseVersionAndGeneratesIncreasingBuilds" methodname="GeneratedBuildIdentity_PreservesReleaseVersionAndGeneratesIncreasingBuilds" classname="BackendStartupGateTests" runstate="Runnable" seed="535602436" result="Passed" start-time="2026-11-07 12:41:14Z" end-time="2026-11-07 12:41:14Z" duration="0.001362" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1025" name="LiveBuild_FailsWhileGameplayStillUsesClientSnapshots" fullname="BackendStartupGateTests.LiveBuild_FailsWhileGameplayStillUsesClientSnapshots" methodname="LiveBuild_FailsWhileGameplayStillUsesClientSnapshots" classname="BackendStartupGateTests" runstate="Runnable" seed="1907941841" result="Passed" start-time="2026-11-07 12:41:14Z" end-time="2026-11-07 12:41:14Z" duration="0.000468" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-suite type="ParameterizedMethod" id="1023" name="ReleaseVersion_RejectsMalformedOverrideOrFallback" fullname="BackendStartupGateTests.ReleaseVersion_RejectsMalformedOverrideOrFallback" classname="BackendStartupGateTests" runstate="Runnable" testcasecount="9" result="Passed" start-time="2026-11-07 12:41:14Z" end-time="2026-11-07 12:41:14Z" duration="0.180020" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1014" name="ReleaseVersion_RejectsMalformedOverrideOrFallback(null,null)" fullname="BackendStartupGateTests.ReleaseVersion_RejectsMalformedOverrideOrFallback(null,null)" methodname="ReleaseVersion_RejectsMalformedOverrideOrFallback" classname="BackendStartupGateTests" runstate="Runnable" seed="563430819" result="Passed" start-time="2026-11-07 12:41:14Z" end-time="2026-11-07 12:41:14Z" duration="0.000699" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1015" name="ReleaseVersion_RejectsMalformedOverrideOrFallback(null,&quot;&quot;)" fullname="BackendStartupGateTests.ReleaseVersion_RejectsMalformedOverrideOrFallback(null,&quot;&quot;)" methodname="ReleaseVersion_RejectsMalformedOverrideOrFallback" classname="BackendStartupGateTests" runstate="Runnable" seed="1048248809" result="Passed" start-time="2026-11-07 12:41:14Z" end-time="2026-11-07 12:41:14Z" duration="0.000136" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1016" name="ReleaseVersion_RejectsMalformedOverrideOrFallback(null,&quot;1.0&quot;)" fullname="BackendStartupGateTests.ReleaseVersion_RejectsMalformedOverrideOrFallback(null,&quot;1.0&quot;)" methodname="ReleaseVersion_RejectsMalformedOverrideOrFallback" classname="BackendStartupGateTests" runstate="Runnable" seed="1755180509" result="Passed" start-time="2026-11-07 12:41:14Z" end-time="2026-11-07 12:41:14Z" duration="0.000093" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1017" name="ReleaseVersion_RejectsMalformedOverrideOrFallback(null,&quot;1.0.0.1&quot;)" fullname="BackendStartupGateTests.ReleaseVersion_RejectsMalformedOverrideOrFallback(null,&quot;1.0.0.1&quot;)" methodname="ReleaseVersion_RejectsMalformedOverrideOrFallback" classname="BackendStartupGateTests" runstate="Runnable" seed="914367058" result="Passed" start-time="2026-11-07 12:41:14Z" end-time="2026-11-07 12:41:14Z" duration="0.000112" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1018" name="ReleaseVersion_RejectsMalformedOverrideOrFallback(&quot;invalid&quot;,&quot;0.1.0&quot;)" fullname="BackendStartupGateTests.ReleaseVersion_RejectsMalformedOverrideOrFallback(&quot;invalid&quot;,&quot;0.1.0&quot;)" methodname="ReleaseVersion_RejectsMalformedOverrideOrFallback" classname="BackendStartupGateTests" runstate="Runnable" seed="956393181" result="Passed" start-time="2026-11-07 12:41:14Z" end-time="2026-11-07 12:41:14Z" duration="0.000072" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1019" name="ReleaseVersion_RejectsMalformedOverrideOrFallback(&quot;1.0&quot;,&quot;0.1.0&quot;)" fullname="BackendStartupGateTests.ReleaseVersion_RejectsMalformedOverrideOrFallback(&quot;1.0&quot;,&quot;0.1.0&quot;)" methodname="ReleaseVersion_RejectsMalformedOverrideOrFallback" classname="BackendStartupGateTests" runstate="Runnable" seed="1017199972" result="Passed" start-time="2026-11-07 12:41:14Z" end-time="2026-11-07 12:41:14Z" duration="0.000061" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1020" name="ReleaseVersion_RejectsMalformedOverrideOrFallback(&quot;1.0.0.1&quot;,&quot;0.1.0&quot;)" fullname="BackendStartupGateTests.ReleaseVersion_RejectsMalformedOverrideOrFallback(&quot;1.0.0.1&quot;,&quot;0.1.0&quot;)" methodname="ReleaseVersion_RejectsMalformedOverrideOrFallback" classname="BackendStartupGateTests" runstate="Runnable" seed="887694640" result="Passed" start-time="2026-11-07 12:41:14Z" end-time="2026-11-07 12:41:14Z" duration="0.000061" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1021" name="ReleaseVersion_RejectsMalformedOverrideOrFallback(&quot;1.0.0-dev&quot;,&quot;0.1.0&quot;)" fullname="BackendStartupGateTests.ReleaseVersion_RejectsMalformedOverrideOrFallback(&quot;1.0.0-dev&quot;,&quot;0.1.0&quot;)" methodname="ReleaseVersion_RejectsMalformedOverrideOrFallback" classname="BackendStartupGateTests" runstate="Runnable" seed="1701651269" result="Passed" start-time="2026-11-07 12:41:14Z" end-time="2026-11-07 12:41:14Z" duration="0.000183" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1022" name="ReleaseVersion_RejectsMalformedOverrideOrFallback(&quot;1.-1.0&quot;,&quot;0.1.0&quot;)" fullname="BackendStartupGateTests.ReleaseVersion_RejectsMalformedOverrideOrFallback(&quot;1.-1.0&quot;,&quot;0.1.0&quot;)" methodname="ReleaseVersion_RejectsMalformedOverrideOrFallback" classname="BackendStartupGateTests" runstate="Runnable" seed="342199369" result="Passed" start-time="2026-11-07 12:41:14Z" end-time="2026-11-07 12:41:14Z" duration="0.000067" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-suite type="ParameterizedMethod" id="1013" name="ReleaseVersion_UsesCiOverrideOrConfiguredPlayerVersion" fullname="BackendStartupGateTests.ReleaseVersion_UsesCiOverrideOrConfiguredPlayerVersion" classname="BackendStartupGateTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-11-07 12:41:14Z" end-time="2026-11-07 12:41:14Z" duration="0.196694" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1008" name="ReleaseVersion_UsesCiOverrideOrConfiguredPlayerVersion(null,&quot;0.1.0&quot;,&quot;0.1.0&quot;)" fullname="BackendStartupGateTests.ReleaseVersion_UsesCiOverrideOrConfiguredPlayerVersion(null,&quot;0.1.0&quot;,&quot;0.1.0&quot;)" methodname="ReleaseVersion_UsesCiOverrideOrConfiguredPlayerVersion" classname="BackendStartupGateTests" runstate="Runnable" seed="472726365" result="Passed" start-time="2026-11-07 12:41:14Z" end-time="2026-11-07 12:41:14Z" duration="0.000645" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1009" name="ReleaseVersion_UsesCiOverrideOrConfiguredPlayerVersion(&quot;&quot;,&quot;1.2.3&quot;,&quot;1.2.3&quot;)" fullname="BackendStartupGateTests.ReleaseVersion_UsesCiOverrideOrConfiguredPlayerVersion(&quot;&quot;,&quot;1.2.3&quot;,&quot;1.2.3&quot;)" methodname="ReleaseVersion_UsesCiOverrideOrConfiguredPlayerVersion" classname="BackendStartupGateTests" runstate="Runnable" seed="1340444087" result="Passed" start-time="2026-11-07 12:41:14Z" end-time="2026-11-07 12:41:14Z" duration="0.000066" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1010" name="ReleaseVersion_UsesCiOverrideOrConfiguredPlayerVersion(&quot;  &quot;,&quot; 2.0.4 &quot;,&quot;2.0.4&quot;)" fullname="BackendStartupGateTests.ReleaseVersion_UsesCiOverrideOrConfiguredPlayerVersion(&quot;  &quot;,&quot; 2.0.4 &quot;,&quot;2.0.4&quot;)" methodname="ReleaseVersion_UsesCiOverrideOrConfiguredPlayerVersion" classname="BackendStartupGateTests" runstate="Runnable" seed="629463413" result="Passed" start-time="2026-11-07 12:41:14Z" end-time="2026-11-07 12:41:14Z" duration="0.000059" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1011" name="ReleaseVersion_UsesCiOverrideOrConfiguredPlayerVersion(&quot; 1.3.2 &quot;,&quot;0.1.0&quot;,&quot;1.3.2&quot;)" fullname="BackendStartupGateTests.ReleaseVersion_UsesCiOverrideOrConfiguredPlayerVersion(&quot; 1.3.2 &quot;,&quot;0.1.0&quot;,&quot;1.3.2&quot;)" methodname="ReleaseVersion_UsesCiOverrideOrConfiguredPlayerVersion" classname="BackendStartupGateTests" runstate="Runnable" seed="1394020584" result="Passed" start-time="2026-11-07 12:41:14Z" end-time="2026-11-07 12:41:14Z" duration="0.000047" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1012" name="ReleaseVersion_UsesCiOverrideOrConfiguredPlayerVersion(&quot;1.0.0&quot;,null,&quot;1.0.0&quot;)" fullname="BackendStartupGateTests.ReleaseVersion_UsesCiOverrideOrConfiguredPlayerVersion(&quot;1.0.0&quot;,null,&quot;1.0.0&quot;)" methodname="ReleaseVersion_UsesCiOverrideOrConfiguredPlayerVersion" classname="BackendStartupGateTests" runstate="Runnable" seed="1296507543" result="Passed" start-time="2026-11-07 12:41:14Z" end-time="2026-11-07 12:41:14Z" duration="0.000046" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+      </test-suite>
+      <test-suite type="TestFixture" id="1050" name="BossDurationCompletionTests" fullname="BossDurationCompletionTests" classname="BossDurationCompletionTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-11-07 12:41:14Z" end-time="2026-11-07 12:41:15Z" duration="0.732027" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1054" name="CompletionCanResolveTheInactiveHudClockBeforeItsAwakeHasRun" fullname="BossDurationCompletionTests.CompletionCanResolveTheInactiveHudClockBeforeItsAwakeHasRun" methodname="CompletionCanResolveTheInactiveHudClockBeforeItsAwakeHasRun" classname="BossDurationCompletionTests" runstate="Runnable" seed="1886696218" result="Passed" start-time="2026-11-07 12:41:14Z" end-time="2026-11-07 12:41:14Z" duration="0.004784" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-suite type="ParameterizedMethod" id="1053" name="CompletionClockUsesTheHudClockEvenWhenAnInactiveLegacyClockWasCached" fullname="BossDurationCompletionTests.CompletionClockUsesTheHudClockEvenWhenAnInactiveLegacyClockWasCached" classname="BossDurationCompletionTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-07 12:41:14Z" end-time="2026-11-07 12:41:14Z" duration="0.195912" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1051" name="CompletionClockUsesTheHudClockEvenWhenAnInactiveLegacyClockWasCached(False)" fullname="BossDurationCompletionTests.CompletionClockUsesTheHudClockEvenWhenAnInactiveLegacyClockWasCached(False)" methodname="CompletionClockUsesTheHudClockEvenWhenAnInactiveLegacyClockWasCached" classname="BossDurationCompletionTests" runstate="Runnable" seed="2064100907" result="Passed" start-time="2026-11-07 12:41:14Z" end-time="2026-11-07 12:41:14Z" duration="0.001408" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1052" name="CompletionClockUsesTheHudClockEvenWhenAnInactiveLegacyClockWasCached(True)" fullname="BossDurationCompletionTests.CompletionClockUsesTheHudClockEvenWhenAnInactiveLegacyClockWasCached(True)" methodname="CompletionClockUsesTheHudClockEvenWhenAnInactiveLegacyClockWasCached" classname="BossDurationCompletionTests" runstate="Runnable" seed="1535042985" result="Passed" start-time="2026-11-07 12:41:14Z" end-time="2026-11-07 12:41:14Z" duration="0.000335" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-case id="1055" name="HudDurationEndsTheRunAndPresentsVictoryOnceWhileTheLegacyClockIsStopped" fullname="BossDurationCompletionTests.HudDurationEndsTheRunAndPresentsVictoryOnceWhileTheLegacyClockIsStopped" methodname="HudDurationEndsTheRunAndPresentsVictoryOnceWhileTheLegacyClockIsStopped" classname="BossDurationCompletionTests" runstate="Runnable" seed="1971903283" result="Passed" start-time="2026-11-07 12:41:14Z" end-time="2026-11-07 12:41:15Z" duration="0.188994" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1056" name="MainSceneSerializesTheSameClockForTheCountdownCompletionAndStartReset" fullname="BossDurationCompletionTests.MainSceneSerializesTheSameClockForTheCountdownCompletionAndStartReset" methodname="MainSceneSerializesTheSameClockForTheCountdownCompletionAndStartReset" classname="BossDurationCompletionTests" runstate="Runnable" seed="1317996173" result="Passed" start-time="2026-11-07 12:41:15Z" end-time="2026-11-07 12:41:15Z" duration="0.242575" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1189" name="DailyQuestLocalizationTests" fullname="DailyQuestLocalizationTests" classname="DailyQuestLocalizationTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-07 12:41:15Z" end-time="2026-11-07 12:41:24Z" duration="8.865514" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1190" name="RealQuestRowsUseTranslationsOnBindLanguageSwitchReopenAndClone" fullname="DailyQuestLocalizationTests.RealQuestRowsUseTranslationsOnBindLanguageSwitchReopenAndClone" methodname="RealQuestRowsUseTranslationsOnBindLanguageSwitchReopenAndClone" classname="DailyQuestLocalizationTests" runstate="Runnable" seed="1324565995" result="Passed" start-time="2026-11-07 12:41:15Z" end-time="2026-11-07 12:41:24Z" duration="8.800188" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1191" name="UnlocalizedCustomQuestsKeepTheirAuthoredTitleAndValidity" fullname="DailyQuestLocalizationTests.UnlocalizedCustomQuestsKeepTheirAuthoredTitleAndValidity" methodname="UnlocalizedCustomQuestsKeepTheirAuthoredTitleAndValidity" classname="DailyQuestLocalizationTests" runstate="Runnable" seed="425580266" result="Passed" start-time="2026-11-07 12:41:24Z" end-time="2026-11-07 12:41:24Z" duration="0.000117" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1323" name="KoreanTypographyTests" fullname="KoreanTypographyTests" classname="KoreanTypographyTests" runstate="Runnable" testcasecount="27" result="Passed" start-time="2026-11-07 12:41:24Z" end-time="2026-11-07 12:41:24Z" duration="0.709022" total="27" passed="27" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1336" name="BodyMaterialsAreSharedAndSeparateKoreanLightSurfaceAndLegacy" fullname="KoreanTypographyTests.BodyMaterialsAreSharedAndSeparateKoreanLightSurfaceAndLegacy" methodname="BodyMaterialsAreSharedAndSeparateKoreanLightSurfaceAndLegacy" classname="KoreanTypographyTests" runstate="Runnable" seed="284631662" result="Passed" start-time="2026-11-07 12:41:24Z" end-time="2026-11-07 12:41:24Z" duration="0.003517" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1338" name="CaptionUsesMediumAndNumericUnitsRemainTogether" fullname="KoreanTypographyTests.CaptionUsesMediumAndNumericUnitsRemainTogether" methodname="CaptionUsesMediumAndNumericUnitsRemainTogether" classname="KoreanTypographyTests" runstate="Runnable" seed="721868453" result="Passed" start-time="2026-11-07 12:41:24Z" end-time="2026-11-07 12:41:24Z" duration="0.003069" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1333" name="CenteredPromptKeepsItsSemanticAlignmentAcrossClonesAndLanguages" fullname="KoreanTypographyTests.CenteredPromptKeepsItsSemanticAlignmentAcrossClonesAndLanguages" methodname="CenteredPromptKeepsItsSemanticAlignmentAcrossClonesAndLanguages" classname="KoreanTypographyTests" runstate="Runnable" seed="1040845453" result="Passed" start-time="2026-11-07 12:41:24Z" end-time="2026-11-07 12:41:24Z" duration="0.001327" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1330" name="CloneCreatedInKoreanSelectsEachLocaleNumericTypefaceAndMaterial" fullname="KoreanTypographyTests.CloneCreatedInKoreanSelectsEachLocaleNumericTypefaceAndMaterial" methodname="CloneCreatedInKoreanSelectsEachLocaleNumericTypefaceAndMaterial" classname="KoreanTypographyTests" runstate="Runnable" seed="799559341" result="Passed" start-time="2026-11-07 12:41:24Z" end-time="2026-11-07 12:41:24Z" duration="0.000998" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1344" name="CompactIconPriceFitsButtonAndCloneRestoresLegacyLayout" fullname="KoreanTypographyTests.CompactIconPriceFitsButtonAndCloneRestoresLegacyLayout" methodname="CompactIconPriceFitsButtonAndCloneRestoresLegacyLayout" classname="KoreanTypographyTests" runstate="Runnable" seed="1499779169" result="Passed" start-time="2026-11-07 12:41:24Z" end-time="2026-11-07 12:41:24Z" duration="0.005281" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-suite type="ParameterizedMethod" id="1328" name="DailyLoginDayLabelsUseTheSelectedLocale" fullname="KoreanTypographyTests.DailyLoginDayLabelsUseTheSelectedLocale" classname="KoreanTypographyTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-07 12:41:24Z" end-time="2026-11-07 12:41:24Z" duration="0.189569" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1325" name="DailyLoginDayLabelsUseTheSelectedLocale(&quot;ko&quot;,&quot;1일차&quot;,&quot;7일차&quot;)" fullname="KoreanTypographyTests.DailyLoginDayLabelsUseTheSelectedLocale(&quot;ko&quot;,&quot;1일차&quot;,&quot;7일차&quot;)" methodname="DailyLoginDayLabelsUseTheSelectedLocale" classname="KoreanTypographyTests" runstate="Runnable" seed="365130729" result="Passed" start-time="2026-11-07 12:41:24Z" end-time="2026-11-07 12:41:24Z" duration="0.002131" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1326" name="DailyLoginDayLabelsUseTheSelectedLocale(&quot;en&quot;,&quot;DAY 1&quot;,&quot;DAY 7&quot;)" fullname="KoreanTypographyTests.DailyLoginDayLabelsUseTheSelectedLocale(&quot;en&quot;,&quot;DAY 1&quot;,&quot;DAY 7&quot;)" methodname="DailyLoginDayLabelsUseTheSelectedLocale" classname="KoreanTypographyTests" runstate="Runnable" seed="1955408049" result="Passed" start-time="2026-11-07 12:41:24Z" end-time="2026-11-07 12:41:24Z" duration="0.000494" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1327" name="DailyLoginDayLabelsUseTheSelectedLocale(&quot;ja&quot;,&quot;1日目&quot;,&quot;7日目&quot;)" fullname="KoreanTypographyTests.DailyLoginDayLabelsUseTheSelectedLocale(&quot;ja&quot;,&quot;1日目&quot;,&quot;7日目&quot;)" methodname="DailyLoginDayLabelsUseTheSelectedLocale" classname="KoreanTypographyTests" runstate="Runnable" seed="56913258" result="Passed" start-time="2026-11-07 12:41:24Z" end-time="2026-11-07 12:41:24Z" duration="0.000362" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-case id="1339" name="DynamicStateColorsSurviveLocaleChanges" fullname="KoreanTypographyTests.DynamicStateColorsSurviveLocaleChanges" methodname="DynamicStateColorsSurviveLocaleChanges" classname="KoreanTypographyTests" runstate="Runnable" seed="1057229131" result="Passed" start-time="2026-11-07 12:41:24Z" end-time="2026-11-07 12:41:24Z" duration="0.003195" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1335" name="ExplicitHudAlignmentIsPreserved" fullname="KoreanTypographyTests.ExplicitHudAlignmentIsPreserved" methodname="ExplicitHudAlignmentIsPreserved" classname="KoreanTypographyTests" runstate="Runnable" seed="256786542" result="Passed" start-time="2026-11-07 12:41:24Z" end-time="2026-11-07 12:41:24Z" duration="0.001018" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1342" name="KoreanMinimumWidthIsSharedWithLayoutAndRestoredByClones" fullname="KoreanTypographyTests.KoreanMinimumWidthIsSharedWithLayoutAndRestoredByClones" methodname="KoreanMinimumWidthIsSharedWithLayoutAndRestoredByClones" classname="KoreanTypographyTests" runstate="Runnable" seed="743393372" result="Passed" start-time="2026-11-07 12:41:24Z" end-time="2026-11-07 12:41:24Z" duration="0.002891" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1340" name="KoreanUsesSolidFacesAndRestoresAuthoredGradients" fullname="KoreanTypographyTests.KoreanUsesSolidFacesAndRestoresAuthoredGradients" methodname="KoreanUsesSolidFacesAndRestoresAuthoredGradients" classname="KoreanTypographyTests" runstate="Runnable" seed="359092995" result="Passed" start-time="2026-11-07 12:41:24Z" end-time="2026-11-07 12:41:24Z" duration="0.000719" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1341" name="LargeStatValuesKeepSeparateColumnsAcrossLanguages" fullname="KoreanTypographyTests.LargeStatValuesKeepSeparateColumnsAcrossLanguages" methodname="LargeStatValuesKeepSeparateColumnsAcrossLanguages" classname="KoreanTypographyTests" runstate="Runnable" seed="857935470" result="Passed" start-time="2026-11-07 12:41:24Z" end-time="2026-11-07 12:41:24Z" duration="0.004769" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1334" name="LongDescriptionsAndStructuredRowsDoNotInheritPromptCentering" fullname="KoreanTypographyTests.LongDescriptionsAndStructuredRowsDoNotInheritPromptCentering" methodname="LongDescriptionsAndStructuredRowsDoNotInheritPromptCentering" classname="KoreanTypographyTests" runstate="Runnable" seed="354037257" result="Passed" start-time="2026-11-07 12:41:24Z" end-time="2026-11-07 12:41:24Z" duration="0.001177" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1337" name="MixedScriptNamesAndSecondAtlasGlyphsUseMatchingMaterials" fullname="KoreanTypographyTests.MixedScriptNamesAndSecondAtlasGlyphsUseMatchingMaterials" methodname="MixedScriptNamesAndSecondAtlasGlyphsUseMatchingMaterials" classname="KoreanTypographyTests" runstate="Runnable" seed="1889550029" result="Passed" start-time="2026-11-07 12:41:24Z" end-time="2026-11-07 12:41:24Z" duration="0.001040" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1331" name="ReapplyingKoreanDoesNotDriftAndRestoresAuthoredSpacingColorAndWrapping" fullname="KoreanTypographyTests.ReapplyingKoreanDoesNotDriftAndRestoresAuthoredSpacingColorAndWrapping" methodname="ReapplyingKoreanDoesNotDriftAndRestoresAuthoredSpacingColorAndWrapping" classname="KoreanTypographyTests" runstate="Runnable" seed="1007080994" result="Passed" start-time="2026-11-07 12:41:24Z" end-time="2026-11-07 12:41:24Z" duration="0.000835" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1324" name="ReviewedStaticLabelsHaveLiveLocalizationCallbacksIncludingInheritedPrefabs" fullname="KoreanTypographyTests.ReviewedStaticLabelsHaveLiveLocalizationCallbacksIncludingInheritedPrefabs" methodname="ReviewedStaticLabelsHaveLiveLocalizationCallbacksIncludingInheritedPrefabs" classname="KoreanTypographyTests" runstate="Runnable" seed="1262692055" result="Passed" start-time="2026-11-07 12:41:24Z" end-time="2026-11-07 12:41:24Z" duration="0.245892" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-suite type="ParameterizedMethod" id="1351" name="RewardCountsStayInsideAdjacentCardsAfterDeferredGridSizing" fullname="KoreanTypographyTests.RewardCountsStayInsideAdjacentCardsAfterDeferredGridSizing" classname="KoreanTypographyTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-11-07 12:41:24Z" end-time="2026-11-07 12:41:24Z" duration="0.133769" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1345" name="RewardCountsStayInsideAdjacentCardsAfterDeferredGridSizing(&quot;ko&quot;,200,214,15,0)" fullname="KoreanTypographyTests.RewardCountsStayInsideAdjacentCardsAfterDeferredGridSizing(&quot;ko&quot;,200,214,15,0)" methodname="RewardCountsStayInsideAdjacentCardsAfterDeferredGridSizing" classname="KoreanTypographyTests" runstate="Runnable" seed="180645734" result="Passed" start-time="2026-11-07 12:41:24Z" end-time="2026-11-07 12:41:24Z" duration="0.022464" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1346" name="RewardCountsStayInsideAdjacentCardsAfterDeferredGridSizing(&quot;en&quot;,200,214,15,0)" fullname="KoreanTypographyTests.RewardCountsStayInsideAdjacentCardsAfterDeferredGridSizing(&quot;en&quot;,200,214,15,0)" methodname="RewardCountsStayInsideAdjacentCardsAfterDeferredGridSizing" classname="KoreanTypographyTests" runstate="Runnable" seed="745820630" result="Passed" start-time="2026-11-07 12:41:24Z" end-time="2026-11-07 12:41:24Z" duration="0.015545" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1347" name="RewardCountsStayInsideAdjacentCardsAfterDeferredGridSizing(&quot;ja&quot;,200,214,15,0)" fullname="KoreanTypographyTests.RewardCountsStayInsideAdjacentCardsAfterDeferredGridSizing(&quot;ja&quot;,200,214,15,0)" methodname="RewardCountsStayInsideAdjacentCardsAfterDeferredGridSizing" classname="KoreanTypographyTests" runstate="Runnable" seed="1253466670" result="Passed" start-time="2026-11-07 12:41:24Z" end-time="2026-11-07 12:41:24Z" duration="0.016398" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1348" name="RewardCountsStayInsideAdjacentCardsAfterDeferredGridSizing(&quot;ko&quot;,190,190,31.3f,19)" fullname="KoreanTypographyTests.RewardCountsStayInsideAdjacentCardsAfterDeferredGridSizing(&quot;ko&quot;,190,190,31.3f,19)" methodname="RewardCountsStayInsideAdjacentCardsAfterDeferredGridSizing" classname="KoreanTypographyTests" runstate="Runnable" seed="526932248" result="Passed" start-time="2026-11-07 12:41:24Z" end-time="2026-11-07 12:41:24Z" duration="0.014885" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1349" name="RewardCountsStayInsideAdjacentCardsAfterDeferredGridSizing(&quot;en&quot;,190,190,31.3f,19)" fullname="KoreanTypographyTests.RewardCountsStayInsideAdjacentCardsAfterDeferredGridSizing(&quot;en&quot;,190,190,31.3f,19)" methodname="RewardCountsStayInsideAdjacentCardsAfterDeferredGridSizing" classname="KoreanTypographyTests" runstate="Runnable" seed="175302615" result="Passed" start-time="2026-11-07 12:41:24Z" end-time="2026-11-07 12:41:24Z" duration="0.015007" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1350" name="RewardCountsStayInsideAdjacentCardsAfterDeferredGridSizing(&quot;ja&quot;,190,190,31.3f,19)" fullname="KoreanTypographyTests.RewardCountsStayInsideAdjacentCardsAfterDeferredGridSizing(&quot;ja&quot;,190,190,31.3f,19)" methodname="RewardCountsStayInsideAdjacentCardsAfterDeferredGridSizing" classname="KoreanTypographyTests" runstate="Runnable" seed="338831024" result="Passed" start-time="2026-11-07 12:41:24Z" end-time="2026-11-07 12:41:24Z" duration="0.016888" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-case id="1329" name="RewardDescriptionsAndBossNamesDoNotUseUntranslatedFallbacksInKorean" fullname="KoreanTypographyTests.RewardDescriptionsAndBossNamesDoNotUseUntranslatedFallbacksInKorean" methodname="RewardDescriptionsAndBossNamesDoNotUseUntranslatedFallbacksInKorean" classname="KoreanTypographyTests" runstate="Runnable" seed="1314121967" result="Passed" start-time="2026-11-07 12:41:24Z" end-time="2026-11-07 12:41:24Z" duration="0.005724" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1332" name="RoleApplicationWorksWithLegacyFontMappingDisabled" fullname="KoreanTypographyTests.RoleApplicationWorksWithLegacyFontMappingDisabled" methodname="RoleApplicationWorksWithLegacyFontMappingDisabled" classname="KoreanTypographyTests" runstate="Runnable" seed="249859931" result="Passed" start-time="2026-11-07 12:41:24Z" end-time="2026-11-07 12:41:24Z" duration="0.000432" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1352" name="RuntimeMailboxStatusRemainsCenteredAfterKoreanFontReapplication" fullname="KoreanTypographyTests.RuntimeMailboxStatusRemainsCenteredAfterKoreanFontReapplication" methodname="RuntimeMailboxStatusRemainsCenteredAfterKoreanFontReapplication" classname="KoreanTypographyTests" runstate="Runnable" seed="100139487" result="Passed" start-time="2026-11-07 12:41:24Z" end-time="2026-11-07 12:41:24Z" duration="0.001164" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1343" name="SingleStatValueSharesNameCenterAndReturnsAfterUpgradePreview" fullname="KoreanTypographyTests.SingleStatValueSharesNameCenterAndReturnsAfterUpgradePreview" methodname="SingleStatValueSharesNameCenterAndReturnsAfterUpgradePreview" classname="KoreanTypographyTests" runstate="Runnable" seed="755136610" result="Passed" start-time="2026-11-07 12:41:24Z" end-time="2026-11-07 12:41:24Z" duration="0.000942" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1353" name="LocalizationGeneralizationTests" fullname="LocalizationGeneralizationTests" classname="LocalizationGeneralizationTests" runstate="Runnable" testcasecount="14" result="Passed" start-time="2026-11-07 12:41:24Z" end-time="2026-11-07 12:41:25Z" duration="0.696937" total="14" passed="14" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1357" name="AnUnsupportedStartupLocaleUsesTheDisplayFallbackBeforeFontsAreApplied" fullname="LocalizationGeneralizationTests.AnUnsupportedStartupLocaleUsesTheDisplayFallbackBeforeFontsAreApplied" methodname="AnUnsupportedStartupLocaleUsesTheDisplayFallbackBeforeFontsAreApplied" classname="LocalizationGeneralizationTests" runstate="Runnable" seed="2090111857" result="Passed" start-time="2026-11-07 12:41:25Z" end-time="2026-11-07 12:41:25Z" duration="0.014009" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1354" name="EditingANewLanguageNeverEditsEnglishOrAnotherLanguage" fullname="LocalizationGeneralizationTests.EditingANewLanguageNeverEditsEnglishOrAnotherLanguage" methodname="EditingANewLanguageNeverEditsEnglishOrAnotherLanguage" classname="LocalizationGeneralizationTests" runstate="Runnable" seed="890964954" result="Passed" start-time="2026-11-07 12:41:25Z" end-time="2026-11-07 12:41:25Z" duration="0.000567" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1355" name="EightProfileIdentitiesAndMaterialsAreSelectedFromData" fullname="LocalizationGeneralizationTests.EightProfileIdentitiesAndMaterialsAreSelectedFromData" methodname="EightProfileIdentitiesAndMaterialsAreSelectedFromData" classname="LocalizationGeneralizationTests" runstate="Runnable" seed="161492341" result="Passed" start-time="2026-11-07 12:41:25Z" end-time="2026-11-07 12:41:25Z" duration="0.000747" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-suite type="ParameterizedMethod" id="1362" name="FontInventoryIncludesTutorialAndMigratedTips" fullname="LocalizationGeneralizationTests.FontInventoryIncludesTutorialAndMigratedTips" classname="LocalizationGeneralizationTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-07 12:41:25Z" end-time="2026-11-07 12:41:25Z" duration="0.106060" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1359" name="FontInventoryIncludesTutorialAndMigratedTips(&quot;ko&quot;)" fullname="LocalizationGeneralizationTests.FontInventoryIncludesTutorialAndMigratedTips(&quot;ko&quot;)" methodname="FontInventoryIncludesTutorialAndMigratedTips" classname="LocalizationGeneralizationTests" runstate="Runnable" seed="452687613" result="Passed" start-time="2026-11-07 12:41:25Z" end-time="2026-11-07 12:41:25Z" duration="0.018633" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1360" name="FontInventoryIncludesTutorialAndMigratedTips(&quot;en&quot;)" fullname="LocalizationGeneralizationTests.FontInventoryIncludesTutorialAndMigratedTips(&quot;en&quot;)" methodname="FontInventoryIncludesTutorialAndMigratedTips" classname="LocalizationGeneralizationTests" runstate="Runnable" seed="1417518877" result="Passed" start-time="2026-11-07 12:41:25Z" end-time="2026-11-07 12:41:25Z" duration="0.001639" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1361" name="FontInventoryIncludesTutorialAndMigratedTips(&quot;ja&quot;)" fullname="LocalizationGeneralizationTests.FontInventoryIncludesTutorialAndMigratedTips(&quot;ja&quot;)" methodname="FontInventoryIncludesTutorialAndMigratedTips" classname="LocalizationGeneralizationTests" runstate="Runnable" seed="1444613879" result="Passed" start-time="2026-11-07 12:41:25Z" end-time="2026-11-07 12:41:25Z" duration="0.001434" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-case id="1363" name="FormattingUsesTheGameLocaleRatherThanTheOperatingSystemCulture" fullname="LocalizationGeneralizationTests.FormattingUsesTheGameLocaleRatherThanTheOperatingSystemCulture" methodname="FormattingUsesTheGameLocaleRatherThanTheOperatingSystemCulture" classname="LocalizationGeneralizationTests" runstate="Runnable" seed="1172867911" result="Passed" start-time="2026-11-07 12:41:25Z" end-time="2026-11-07 12:41:25Z" duration="0.009696" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1358" name="GeneratedBootstrapAndServerDataMatchTheirAuthoritativeInputs" fullname="LocalizationGeneralizationTests.GeneratedBootstrapAndServerDataMatchTheirAuthoritativeInputs" methodname="GeneratedBootstrapAndServerDataMatchTheirAuthoritativeInputs" classname="LocalizationGeneralizationTests" runstate="Runnable" seed="64028489" result="Passed" start-time="2026-11-07 12:41:25Z" end-time="2026-11-07 12:41:25Z" duration="0.075009" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1368" name="JsonUtilityReadsNewLanguageEntriesAndLegacyFieldsInBothResponses" fullname="LocalizationGeneralizationTests.JsonUtilityReadsNewLanguageEntriesAndLegacyFieldsInBothResponses" methodname="JsonUtilityReadsNewLanguageEntriesAndLegacyFieldsInBothResponses" classname="LocalizationGeneralizationTests" runstate="Runnable" seed="645186997" result="Passed" start-time="2026-11-07 12:41:25Z" end-time="2026-11-07 12:41:25Z" duration="0.000336" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1369" name="MainLanguagePickerHasExactlyTheReleasedCatalogRows" fullname="LocalizationGeneralizationTests.MainLanguagePickerHasExactlyTheReleasedCatalogRows" methodname="MainLanguagePickerHasExactlyTheReleasedCatalogRows" classname="LocalizationGeneralizationTests" runstate="Runnable" seed="51849873" result="Passed" start-time="2026-11-07 12:41:25Z" end-time="2026-11-07 12:41:25Z" duration="0.294736" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-suite type="ParameterizedMethod" id="1367" name="MigratedCopyPreservesEachExistingLanguage" fullname="LocalizationGeneralizationTests.MigratedCopyPreservesEachExistingLanguage" classname="LocalizationGeneralizationTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-07 12:41:25Z" end-time="2026-11-07 12:41:25Z" duration="0.103322" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1364" name="MigratedCopyPreservesEachExistingLanguage(&quot;ko&quot;,&quot;플레이어 Lv.7에 해금&quot;,&quot;시즌 종료&quot;)" fullname="LocalizationGeneralizationTests.MigratedCopyPreservesEachExistingLanguage(&quot;ko&quot;,&quot;플레이어 Lv.7에 해금&quot;,&quot;시즌 종료&quot;)" methodname="MigratedCopyPreservesEachExistingLanguage" classname="LocalizationGeneralizationTests" runstate="Runnable" seed="2078699992" result="Passed" start-time="2026-11-07 12:41:25Z" end-time="2026-11-07 12:41:25Z" duration="0.004447" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1365" name="MigratedCopyPreservesEachExistingLanguage(&quot;en&quot;,&quot;Unlock at player Lv.7&quot;,&quot;SEASON ENDED&quot;)" fullname="LocalizationGeneralizationTests.MigratedCopyPreservesEachExistingLanguage(&quot;en&quot;,&quot;Unlock at player Lv.7&quot;,&quot;SEASON ENDED&quot;)" methodname="MigratedCopyPreservesEachExistingLanguage" classname="LocalizationGeneralizationTests" runstate="Runnable" seed="436144657" result="Passed" start-time="2026-11-07 12:41:25Z" end-time="2026-11-07 12:41:25Z" duration="0.000084" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1366" name="MigratedCopyPreservesEachExistingLanguage(&quot;ja&quot;,&quot;プレイヤーLv.7で解放&quot;,&quot;シーズン終了&quot;)" fullname="LocalizationGeneralizationTests.MigratedCopyPreservesEachExistingLanguage(&quot;ja&quot;,&quot;プレイヤーLv.7で解放&quot;,&quot;シーズン終了&quot;)" methodname="MigratedCopyPreservesEachExistingLanguage" classname="LocalizationGeneralizationTests" runstate="Runnable" seed="695950628" result="Passed" start-time="2026-11-07 12:41:25Z" end-time="2026-11-07 12:41:25Z" duration="0.000070" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-case id="1356" name="MissingReleasedProfileCannotSilentlyUseEnglish" fullname="LocalizationGeneralizationTests.MissingReleasedProfileCannotSilentlyUseEnglish" methodname="MissingReleasedProfileCannotSilentlyUseEnglish" classname="LocalizationGeneralizationTests" runstate="Runnable" seed="687853330" result="Passed" start-time="2026-11-07 12:41:25Z" end-time="2026-11-07 12:41:25Z" duration="0.001557" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1387" name="MultilingualTypographyTests" fullname="MultilingualTypographyTests" classname="MultilingualTypographyTests" runstate="Runnable" testcasecount="21" result="Passed" start-time="2026-11-07 12:41:25Z" end-time="2026-11-07 12:41:28Z" duration="2.598617" total="21" passed="21" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="ParameterizedMethod" id="1410" name="AdditionalAtlasesKeepTheLocaleMaterialAndUseTheirOwnTexture" fullname="MultilingualTypographyTests.AdditionalAtlasesKeepTheLocaleMaterialAndUseTheirOwnTexture" classname="MultilingualTypographyTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-07 12:41:25Z" end-time="2026-11-07 12:41:25Z" duration="0.138596" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1408" name="AdditionalAtlasesKeepTheLocaleMaterialAndUseTheirOwnTexture(&quot;en&quot;,&quot;ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%&amp;*()+=[]{}:;,.?/&quot;)" fullname="MultilingualTypographyTests.AdditionalAtlasesKeepTheLocaleMaterialAndUseTheirOwnTexture(&quot;en&quot;,&quot;ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%&amp;*()+=[]{}:;,.?/&quot;)" methodname="AdditionalAtlasesKeepTheLocaleMaterialAndUseTheirOwnTexture" classname="MultilingualTypographyTests" runstate="Runnable" seed="669484647" result="Passed" start-time="2026-11-07 12:41:25Z" end-time="2026-11-07 12:41:25Z" duration="0.023675" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1409" name="AdditionalAtlasesKeepTheLocaleMaterialAndUseTheirOwnTexture(&quot;ja&quot;,&quot;日本語攻撃力防御体回復上昇強化追加時間秒最大獲得経験値報酬数量購入合成費用一覧選択更新確認終了設定変更成功失敗能力装備英雄冒険電炎水風地空森&quot;)" fullname="MultilingualTypographyTests.AdditionalAtlasesKeepTheLocaleMaterialAndUseTheirOwnTexture(&quot;ja&quot;,&quot;日本語攻撃力防御体回復上昇強化追加時間秒最大獲得経験値報酬数量購入合成費用一覧選択更新確認終了設定変更成功失敗能力装備英雄冒険電炎水風地空森&quot;)" methodname="AdditionalAtlasesKeepTheLocaleMaterialAndUseTheirOwnTexture" classname="MultilingualTypographyTests" runstate="Runnable" seed="975190927" result="Passed" start-time="2026-11-07 12:41:25Z" end-time="2026-11-07 12:41:25Z" duration="0.013754" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-case id="1414" name="AllChosenFontFallbackChainsAreAcyclic" fullname="MultilingualTypographyTests.AllChosenFontFallbackChainsAreAcyclic" methodname="AllChosenFontFallbackChainsAreAcyclic" classname="MultilingualTypographyTests" runstate="Runnable" seed="215462621" result="Passed" start-time="2026-11-07 12:41:25Z" end-time="2026-11-07 12:41:25Z" duration="0.000521" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1406" name="BootstrapCopyUsesRealTableKeys" fullname="MultilingualTypographyTests.BootstrapCopyUsesRealTableKeys" methodname="BootstrapCopyUsesRealTableKeys" classname="MultilingualTypographyTests" runstate="Runnable" seed="479342605" result="Passed" start-time="2026-11-07 12:41:25Z" end-time="2026-11-07 12:41:25Z" duration="0.001012" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1407" name="BuilderKeepsGuidsProfilesAndFallbacksAndPrewarmsEveryTranslation" fullname="MultilingualTypographyTests.BuilderKeepsGuidsProfilesAndFallbacksAndPrewarmsEveryTranslation" methodname="BuilderKeepsGuidsProfilesAndFallbacksAndPrewarmsEveryTranslation" classname="MultilingualTypographyTests" runstate="Runnable" seed="1652009480" result="Passed" start-time="2026-11-07 12:41:25Z" end-time="2026-11-07 12:41:26Z" duration="0.126601" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1412" name="JapaneseTmpLineBreakingKeepsOpeningAndClosingPunctuationTogether" fullname="MultilingualTypographyTests.JapaneseTmpLineBreakingKeepsOpeningAndClosingPunctuationTogether" methodname="JapaneseTmpLineBreakingKeepsOpeningAndClosingPunctuationTogether" classname="MultilingualTypographyTests" runstate="Runnable" seed="1422398668" result="Passed" start-time="2026-11-07 12:41:26Z" end-time="2026-11-07 12:41:26Z" duration="0.001060" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-suite type="ParameterizedMethod" id="1390" name="MobileShaderReallyEnablesOutlineAndLightSurfaceDisablesIt" fullname="MultilingualTypographyTests.MobileShaderReallyEnablesOutlineAndLightSurfaceDisablesIt" classname="MultilingualTypographyTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-07 12:41:26Z" end-time="2026-11-07 12:41:26Z" duration="0.032528" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1388" name="MobileShaderReallyEnablesOutlineAndLightSurfaceDisablesIt(&quot;en&quot;)" fullname="MultilingualTypographyTests.MobileShaderReallyEnablesOutlineAndLightSurfaceDisablesIt(&quot;en&quot;)" methodname="MobileShaderReallyEnablesOutlineAndLightSurfaceDisablesIt" classname="MultilingualTypographyTests" runstate="Runnable" seed="1851633875" result="Passed" start-time="2026-11-07 12:41:26Z" end-time="2026-11-07 12:41:26Z" duration="0.000386" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1389" name="MobileShaderReallyEnablesOutlineAndLightSurfaceDisablesIt(&quot;ja&quot;)" fullname="MultilingualTypographyTests.MobileShaderReallyEnablesOutlineAndLightSurfaceDisablesIt(&quot;ja&quot;)" methodname="MobileShaderReallyEnablesOutlineAndLightSurfaceDisablesIt" classname="MultilingualTypographyTests" runstate="Runnable" seed="58226905" result="Passed" start-time="2026-11-07 12:41:26Z" end-time="2026-11-07 12:41:26Z" duration="0.000083" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-suite type="ParameterizedMethod" id="1401" name="NumericClonesUseNativeFaceAndReturnToTheApprovedKoreanState" fullname="MultilingualTypographyTests.NumericClonesUseNativeFaceAndReturnToTheApprovedKoreanState" classname="MultilingualTypographyTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-07 12:41:26Z" end-time="2026-11-07 12:41:26Z" duration="0.204357" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1399" name="NumericClonesUseNativeFaceAndReturnToTheApprovedKoreanState(&quot;en&quot;,&quot;9,999,999&quot;,&quot;Sen-Bold SDF&quot;)" fullname="MultilingualTypographyTests.NumericClonesUseNativeFaceAndReturnToTheApprovedKoreanState(&quot;en&quot;,&quot;9,999,999&quot;,&quot;Sen-Bold SDF&quot;)" methodname="NumericClonesUseNativeFaceAndReturnToTheApprovedKoreanState" classname="MultilingualTypographyTests" runstate="Runnable" seed="1683398771" result="Passed" start-time="2026-11-07 12:41:26Z" end-time="2026-11-07 12:41:26Z" duration="0.002507" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1400" name="NumericClonesUseNativeFaceAndReturnToTheApprovedKoreanState(&quot;ja&quot;,&quot;999.9% 4.0秒 3回&quot;,&quot;NotoSansJP-Bold SDF&quot;)" fullname="MultilingualTypographyTests.NumericClonesUseNativeFaceAndReturnToTheApprovedKoreanState(&quot;ja&quot;,&quot;999.9% 4.0秒 3回&quot;,&quot;NotoSansJP-Bold SDF&quot;)" methodname="NumericClonesUseNativeFaceAndReturnToTheApprovedKoreanState" classname="MultilingualTypographyTests" runstate="Runnable" seed="1612603425" result="Passed" start-time="2026-11-07 12:41:26Z" end-time="2026-11-07 12:41:26Z" duration="0.001264" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-suite type="ParameterizedMethod" id="1398" name="RealFusionResultFitsEveryAuthoredRuneAndGrade" fullname="MultilingualTypographyTests.RealFusionResultFitsEveryAuthoredRuneAndGrade" classname="MultilingualTypographyTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-07 12:41:26Z" end-time="2026-11-07 12:41:27Z" duration="0.931020" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1395" name="RealFusionResultFitsEveryAuthoredRuneAndGrade(&quot;ko&quot;)" fullname="MultilingualTypographyTests.RealFusionResultFitsEveryAuthoredRuneAndGrade(&quot;ko&quot;)" methodname="RealFusionResultFitsEveryAuthoredRuneAndGrade" classname="MultilingualTypographyTests" runstate="Runnable" seed="331647579" result="Passed" start-time="2026-11-07 12:41:26Z" end-time="2026-11-07 12:41:26Z" duration="0.297289" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1396" name="RealFusionResultFitsEveryAuthoredRuneAndGrade(&quot;en&quot;)" fullname="MultilingualTypographyTests.RealFusionResultFitsEveryAuthoredRuneAndGrade(&quot;en&quot;)" methodname="RealFusionResultFitsEveryAuthoredRuneAndGrade" classname="MultilingualTypographyTests" runstate="Runnable" seed="590713699" result="Passed" start-time="2026-11-07 12:41:26Z" end-time="2026-11-07 12:41:27Z" duration="0.257450" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1397" name="RealFusionResultFitsEveryAuthoredRuneAndGrade(&quot;ja&quot;)" fullname="MultilingualTypographyTests.RealFusionResultFitsEveryAuthoredRuneAndGrade(&quot;ja&quot;)" methodname="RealFusionResultFitsEveryAuthoredRuneAndGrade" classname="MultilingualTypographyTests" runstate="Runnable" seed="1784778061" result="Passed" start-time="2026-11-07 12:41:27Z" end-time="2026-11-07 12:41:27Z" duration="0.280104" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-suite type="ParameterizedMethod" id="1394" name="RealRuneFusionLabelFitsItsTextAreaAndPhysicalButtonAfterLocaleRoundTrips" fullname="MultilingualTypographyTests.RealRuneFusionLabelFitsItsTextAreaAndPhysicalButtonAfterLocaleRoundTrips" classname="MultilingualTypographyTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-07 12:41:27Z" end-time="2026-11-07 12:41:28Z" duration="0.821440" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1391" name="RealRuneFusionLabelFitsItsTextAreaAndPhysicalButtonAfterLocaleRoundTrips(&quot;ko&quot;)" fullname="MultilingualTypographyTests.RealRuneFusionLabelFitsItsTextAreaAndPhysicalButtonAfterLocaleRoundTrips(&quot;ko&quot;)" methodname="RealRuneFusionLabelFitsItsTextAreaAndPhysicalButtonAfterLocaleRoundTrips" classname="MultilingualTypographyTests" runstate="Runnable" seed="2019312157" result="Passed" start-time="2026-11-07 12:41:27Z" end-time="2026-11-07 12:41:27Z" duration="0.254762" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1392" name="RealRuneFusionLabelFitsItsTextAreaAndPhysicalButtonAfterLocaleRoundTrips(&quot;en&quot;)" fullname="MultilingualTypographyTests.RealRuneFusionLabelFitsItsTextAreaAndPhysicalButtonAfterLocaleRoundTrips(&quot;en&quot;)" methodname="RealRuneFusionLabelFitsItsTextAreaAndPhysicalButtonAfterLocaleRoundTrips" classname="MultilingualTypographyTests" runstate="Runnable" seed="157730034" result="Passed" start-time="2026-11-07 12:41:27Z" end-time="2026-11-07 12:41:27Z" duration="0.253935" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1393" name="RealRuneFusionLabelFitsItsTextAreaAndPhysicalButtonAfterLocaleRoundTrips(&quot;ja&quot;)" fullname="MultilingualTypographyTests.RealRuneFusionLabelFitsItsTextAreaAndPhysicalButtonAfterLocaleRoundTrips(&quot;ja&quot;)" methodname="RealRuneFusionLabelFitsItsTextAreaAndPhysicalButtonAfterLocaleRoundTrips" classname="MultilingualTypographyTests" runstate="Runnable" seed="33933805" result="Passed" start-time="2026-11-07 12:41:27Z" end-time="2026-11-07 12:41:28Z" duration="0.247554" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-suite type="ParameterizedMethod" id="1405" name="RealStatRowKeepsItsNameCurrentAndDeltaInSeparateRegions" fullname="MultilingualTypographyTests.RealStatRowKeepsItsNameCurrentAndDeltaInSeparateRegions" classname="MultilingualTypographyTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-07 12:41:28Z" end-time="2026-11-07 12:41:28Z" duration="0.045175" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1402" name="RealStatRowKeepsItsNameCurrentAndDeltaInSeparateRegions(&quot;en&quot;,&quot;Critical Damage Increase&quot;)" fullname="MultilingualTypographyTests.RealStatRowKeepsItsNameCurrentAndDeltaInSeparateRegions(&quot;en&quot;,&quot;Critical Damage Increase&quot;)" methodname="RealStatRowKeepsItsNameCurrentAndDeltaInSeparateRegions" classname="MultilingualTypographyTests" runstate="Runnable" seed="102498947" result="Passed" start-time="2026-11-07 12:41:28Z" end-time="2026-11-07 12:41:28Z" duration="0.001365" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1403" name="RealStatRowKeepsItsNameCurrentAndDeltaInSeparateRegions(&quot;en&quot;,&quot;Penetration&quot;)" fullname="MultilingualTypographyTests.RealStatRowKeepsItsNameCurrentAndDeltaInSeparateRegions(&quot;en&quot;,&quot;Penetration&quot;)" methodname="RealStatRowKeepsItsNameCurrentAndDeltaInSeparateRegions" classname="MultilingualTypographyTests" runstate="Runnable" seed="880104848" result="Passed" start-time="2026-11-07 12:41:28Z" end-time="2026-11-07 12:41:28Z" duration="0.000672" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1404" name="RealStatRowKeepsItsNameCurrentAndDeltaInSeparateRegions(&quot;ja&quot;,&quot;クリティカルダメージ増加&quot;)" fullname="MultilingualTypographyTests.RealStatRowKeepsItsNameCurrentAndDeltaInSeparateRegions(&quot;ja&quot;,&quot;クリティカルダメージ増加&quot;)" methodname="RealStatRowKeepsItsNameCurrentAndDeltaInSeparateRegions" classname="MultilingualTypographyTests" runstate="Runnable" seed="1865867823" result="Passed" start-time="2026-11-07 12:41:28Z" end-time="2026-11-07 12:41:28Z" duration="0.000711" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-case id="1411" name="UnityBuildPreflightProtectsPrewarmedGlyphsAndTmpAsianRulesAreConnected" fullname="MultilingualTypographyTests.UnityBuildPreflightProtectsPrewarmedGlyphsAndTmpAsianRulesAreConnected" methodname="UnityBuildPreflightProtectsPrewarmedGlyphsAndTmpAsianRulesAreConnected" classname="MultilingualTypographyTests" runstate="Runnable" seed="790535450" result="Passed" start-time="2026-11-07 12:41:28Z" end-time="2026-11-07 12:41:28Z" duration="0.098403" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1413" name="UnityPseudoLocaleExpandsCopyWhilePreservingItsRichTextSyntax" fullname="MultilingualTypographyTests.UnityPseudoLocaleExpandsCopyWhilePreservingItsRichTextSyntax" methodname="UnityPseudoLocaleExpandsCopyWhilePreservingItsRichTextSyntax" classname="MultilingualTypographyTests" runstate="Runnable" seed="1090233372" result="Passed" start-time="2026-11-07 12:41:28Z" end-time="2026-11-07 12:41:28Z" duration="0.004084" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1486" name="PlayerPublicProfileLocalizationTests" fullname="PlayerPublicProfileLocalizationTests" classname="PlayerPublicProfileLocalizationTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-11-07 12:41:28Z" end-time="2026-11-07 12:41:28Z" duration="0.318470" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1488" name="ChangingLocaleKeepsErrorAndPendingSaveStateAndTranslatesThem" fullname="PlayerPublicProfileLocalizationTests.ChangingLocaleKeepsErrorAndPendingSaveStateAndTranslatesThem" methodname="ChangingLocaleKeepsErrorAndPendingSaveStateAndTranslatesThem" classname="PlayerPublicProfileLocalizationTests" runstate="Runnable" seed="978997863" result="Passed" start-time="2026-11-07 12:41:28Z" end-time="2026-11-07 12:41:28Z" duration="0.035164" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-suite type="ParameterizedMethod" id="1492" name="EveryProfileTranslationExistsInEachRegisteredTable" fullname="PlayerPublicProfileLocalizationTests.EveryProfileTranslationExistsInEachRegisteredTable" classname="PlayerPublicProfileLocalizationTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-07 12:41:28Z" end-time="2026-11-07 12:41:28Z" duration="0.111099" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1489" name="EveryProfileTranslationExistsInEachRegisteredTable(&quot;en&quot;)" fullname="PlayerPublicProfileLocalizationTests.EveryProfileTranslationExistsInEachRegisteredTable(&quot;en&quot;)" methodname="EveryProfileTranslationExistsInEachRegisteredTable" classname="PlayerPublicProfileLocalizationTests" runstate="Runnable" seed="2108348817" result="Passed" start-time="2026-11-07 12:41:28Z" end-time="2026-11-07 12:41:28Z" duration="0.004765" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1490" name="EveryProfileTranslationExistsInEachRegisteredTable(&quot;ko&quot;)" fullname="PlayerPublicProfileLocalizationTests.EveryProfileTranslationExistsInEachRegisteredTable(&quot;ko&quot;)" methodname="EveryProfileTranslationExistsInEachRegisteredTable" classname="PlayerPublicProfileLocalizationTests" runstate="Runnable" seed="956410321" result="Passed" start-time="2026-11-07 12:41:28Z" end-time="2026-11-07 12:41:28Z" duration="0.003469" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1491" name="EveryProfileTranslationExistsInEachRegisteredTable(&quot;ja&quot;)" fullname="PlayerPublicProfileLocalizationTests.EveryProfileTranslationExistsInEachRegisteredTable(&quot;ja&quot;)" methodname="EveryProfileTranslationExistsInEachRegisteredTable" classname="PlayerPublicProfileLocalizationTests" runstate="Runnable" seed="951982851" result="Passed" start-time="2026-11-07 12:41:28Z" end-time="2026-11-07 12:41:28Z" duration="0.003103" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-case id="1487" name="OpenProfileUsesStringTablesAndSemanticFontsAcrossLanguageChanges" fullname="PlayerPublicProfileLocalizationTests.OpenProfileUsesStringTablesAndSemanticFontsAcrossLanguageChanges" methodname="OpenProfileUsesStringTablesAndSemanticFontsAcrossLanguageChanges" classname="PlayerPublicProfileLocalizationTests" runstate="Runnable" seed="1533156182" result="Passed" start-time="2026-11-07 12:41:28Z" end-time="2026-11-07 12:41:28Z" duration="0.011528" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1519" name="ProjectSLanguageCatalogTests" fullname="ProjectSLanguageCatalogTests" classname="ProjectSLanguageCatalogTests" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-11-07 12:41:28Z" end-time="2026-11-07 12:41:30Z" duration="2.382841" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1523" name="AliasConflictsAndDuplicateCodesAreRejected" fullname="ProjectSLanguageCatalogTests.AliasConflictsAndDuplicateCodesAreRejected" methodname="AliasConflictsAndDuplicateCodesAreRejected" classname="ProjectSLanguageCatalogTests" runstate="Runnable" seed="909086212" result="Passed" start-time="2026-11-07 12:41:28Z" end-time="2026-11-07 12:41:29Z" duration="0.342995" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1521" name="ANewLanguageBecomesSelectableByChangingCatalogDataWithoutAnotherLanguageBranch" fullname="ProjectSLanguageCatalogTests.ANewLanguageBecomesSelectableByChangingCatalogDataWithoutAnotherLanguageBranch" methodname="ANewLanguageBecomesSelectableByChangingCatalogDataWithoutAnotherLanguageBranch" classname="ProjectSLanguageCatalogTests" runstate="Runnable" seed="2138890486" result="Passed" start-time="2026-11-07 12:41:29Z" end-time="2026-11-07 12:41:29Z" duration="0.261771" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1525" name="AReleasedLanguageCannotFallBackToAnUnreleasedLanguage" fullname="ProjectSLanguageCatalogTests.AReleasedLanguageCannotFallBackToAnUnreleasedLanguage" methodname="AReleasedLanguageCannotFallBackToAnUnreleasedLanguage" classname="ProjectSLanguageCatalogTests" runstate="Runnable" seed="931921338" result="Passed" start-time="2026-11-07 12:41:29Z" end-time="2026-11-07 12:41:29Z" duration="0.351388" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1527" name="AServerPreferenceFromANewerBuildSurvivesCacheProjectionAndOtherProfileChanges" fullname="ProjectSLanguageCatalogTests.AServerPreferenceFromANewerBuildSurvivesCacheProjectionAndOtherProfileChanges" methodname="AServerPreferenceFromANewerBuildSurvivesCacheProjectionAndOtherProfileChanges" classname="ProjectSLanguageCatalogTests" runstate="Runnable" seed="139543756" result="Passed" start-time="2026-11-07 12:41:29Z" end-time="2026-11-07 12:41:29Z" duration="0.085772" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1520" name="CommittedCatalogLoadsFromResourcesAndHasValidReleasedLocaleReferences" fullname="ProjectSLanguageCatalogTests.CommittedCatalogLoadsFromResourcesAndHasValidReleasedLocaleReferences" methodname="CommittedCatalogLoadsFromResourcesAndHasValidReleasedLocaleReferences" classname="ProjectSLanguageCatalogTests" runstate="Runnable" seed="828282013" result="Passed" start-time="2026-11-07 12:41:29Z" end-time="2026-11-07 12:41:29Z" duration="0.085278" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1522" name="ExplicitAliasesNeverCollapseDifferentChineseScriptsOrPortugueseRegions" fullname="ProjectSLanguageCatalogTests.ExplicitAliasesNeverCollapseDifferentChineseScriptsOrPortugueseRegions" methodname="ExplicitAliasesNeverCollapseDifferentChineseScriptsOrPortugueseRegions" classname="ProjectSLanguageCatalogTests" runstate="Runnable" seed="1372673076" result="Passed" start-time="2026-11-07 12:41:29Z" end-time="2026-11-07 12:41:30Z" duration="0.394649" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1524" name="FallbackCyclesUnknownTargetsAndDevelopmentDefaultsAreRejected" fullname="ProjectSLanguageCatalogTests.FallbackCyclesUnknownTargetsAndDevelopmentDefaultsAreRejected" methodname="FallbackCyclesUnknownTargetsAndDevelopmentDefaultsAreRejected" classname="ProjectSLanguageCatalogTests" runstate="Runnable" seed="1601681963" result="Passed" start-time="2026-11-07 12:41:30Z" end-time="2026-11-07 12:41:30Z" duration="0.432555" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1526" name="MissingOrMismatchedLocaleAssetsAreConfigurationErrors" fullname="ProjectSLanguageCatalogTests.MissingOrMismatchedLocaleAssetsAreConfigurationErrors" methodname="MissingOrMismatchedLocaleAssetsAreConfigurationErrors" classname="ProjectSLanguageCatalogTests" runstate="Runnable" seed="2133844639" result="Passed" start-time="2026-11-07 12:41:30Z" end-time="2026-11-07 12:41:30Z" duration="0.251211" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1528" name="ProjectSLocalizationReferenceValidationTests" fullname="ProjectSLocalizationReferenceValidationTests" classname="ProjectSLocalizationReferenceValidationTests" runstate="Runnable" testcasecount="29" result="Passed" start-time="2026-11-07 12:41:30Z" end-time="2026-11-07 12:41:37Z" duration="6.781597" total="29" passed="29" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1542" name="AppleMetadataRuleDoesNotExemptUiBindingsUnknownTypesFieldsOrUnregisteredMetadata" fullname="ProjectSLocalizationReferenceValidationTests.AppleMetadataRuleDoesNotExemptUiBindingsUnknownTypesFieldsOrUnregisteredMetadata" methodname="AppleMetadataRuleDoesNotExemptUiBindingsUnknownTypesFieldsOrUnregisteredMetadata" classname="ProjectSLocalizationReferenceValidationTests" runstate="Runnable" seed="183243315" result="Passed" start-time="2026-11-07 12:41:31Z" end-time="2026-11-07 12:41:31Z" duration="0.206724" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1544" name="ExemptionRequiresTheExactAssetComponentPropertyAndOnlyPermitsEntirelyEmptyReferences" fullname="ProjectSLocalizationReferenceValidationTests.ExemptionRequiresTheExactAssetComponentPropertyAndOnlyPermitsEntirelyEmptyReferences" methodname="ExemptionRequiresTheExactAssetComponentPropertyAndOnlyPermitsEntirelyEmptyReferences" classname="ProjectSLocalizationReferenceValidationTests" runstate="Runnable" seed="1890702729" result="Passed" start-time="2026-11-07 12:41:31Z" end-time="2026-11-07 12:41:31Z" duration="0.207852" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1560" name="FormatUsesTheCatalogDefaultAndDevelopmentDefectsRemainWarnings" fullname="ProjectSLocalizationReferenceValidationTests.FormatUsesTheCatalogDefaultAndDevelopmentDefectsRemainWarnings" methodname="FormatUsesTheCatalogDefaultAndDevelopmentDefectsRemainWarnings" classname="ProjectSLocalizationReferenceValidationTests" runstate="Runnable" seed="691875938" result="Passed" start-time="2026-11-07 12:41:31Z" end-time="2026-11-07 12:41:31Z" duration="0.363936" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1546" name="IncompleteSiblingStructureAndDuplicateDocumentIdsAreErrorsInsteadOfEscapingValidation" fullname="ProjectSLocalizationReferenceValidationTests.IncompleteSiblingStructureAndDuplicateDocumentIdsAreErrorsInsteadOfEscapingValidation" methodname="IncompleteSiblingStructureAndDuplicateDocumentIdsAreErrorsInsteadOfEscapingValidation" classname="ProjectSLocalizationReferenceValidationTests" runstate="Runnable" seed="1741894919" result="Passed" start-time="2026-11-07 12:41:31Z" end-time="2026-11-07 12:41:32Z" duration="0.224496" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-suite type="ParameterizedMethod" id="1534" name="InvalidReferencesAreErrorsAtTheFixtureObjectAndLine" fullname="ProjectSLocalizationReferenceValidationTests.InvalidReferencesAreErrorsAtTheFixtureObjectAndLine" classname="ProjectSLocalizationReferenceValidationTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-11-07 12:41:32Z" end-time="2026-11-07 12:41:33Z" duration="0.956923" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1530" name="InvalidReferencesAreErrorsAtTheFixtureObjectAndLine(&quot;Missing&quot;,&quot;valid.key&quot;,&quot;REFERENCE_TABLE_MISSING&quot;)" fullname="ProjectSLocalizationReferenceValidationTests.InvalidReferencesAreErrorsAtTheFixtureObjectAndLine(&quot;Missing&quot;,&quot;valid.key&quot;,&quot;REFERENCE_TABLE_MISSING&quot;)" methodname="InvalidReferencesAreErrorsAtTheFixtureObjectAndLine" classname="ProjectSLocalizationReferenceValidationTests" runstate="Runnable" seed="1119794051" result="Passed" start-time="2026-11-07 12:41:32Z" end-time="2026-11-07 12:41:32Z" duration="0.205338" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1531" name="InvalidReferencesAreErrorsAtTheFixtureObjectAndLine(&quot;Fixture&quot;,&quot;missing.key&quot;,&quot;REFERENCE_KEY_MISSING&quot;)" fullname="ProjectSLocalizationReferenceValidationTests.InvalidReferencesAreErrorsAtTheFixtureObjectAndLine(&quot;Fixture&quot;,&quot;missing.key&quot;,&quot;REFERENCE_KEY_MISSING&quot;)" methodname="InvalidReferencesAreErrorsAtTheFixtureObjectAndLine" classname="ProjectSLocalizationReferenceValidationTests" runstate="Runnable" seed="370815828" result="Passed" start-time="2026-11-07 12:41:32Z" end-time="2026-11-07 12:41:32Z" duration="0.202130" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1532" name="InvalidReferencesAreErrorsAtTheFixtureObjectAndLine(&quot;Fixture&quot;,&quot;&quot;,&quot;REFERENCE_EMPTY&quot;)" fullname="ProjectSLocalizationReferenceValidationTests.InvalidReferencesAreErrorsAtTheFixtureObjectAndLine(&quot;Fixture&quot;,&quot;&quot;,&quot;REFERENCE_EMPTY&quot;)" methodname="InvalidReferencesAreErrorsAtTheFixtureObjectAndLine" classname="ProjectSLocalizationReferenceValidationTests" runstate="Runnable" seed="801043432" result="Passed" start-time="2026-11-07 12:41:32Z" end-time="2026-11-07 12:41:32Z" duration="0.225898" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1533" name="InvalidReferencesAreErrorsAtTheFixtureObjectAndLine(&quot;&quot;,&quot;&quot;,&quot;REFERENCE_EMPTY&quot;)" fullname="ProjectSLocalizationReferenceValidationTests.InvalidReferencesAreErrorsAtTheFixtureObjectAndLine(&quot;&quot;,&quot;&quot;,&quot;REFERENCE_EMPTY&quot;)" methodname="InvalidReferencesAreErrorsAtTheFixtureObjectAndLine" classname="ProjectSLocalizationReferenceValidationTests" runstate="Runnable" seed="286967632" result="Passed" start-time="2026-11-07 12:41:32Z" end-time="2026-11-07 12:41:33Z" duration="0.226462" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-suite type="ParameterizedMethod" id="1558" name="MalformedCompositeAndSmartFormatsFail" fullname="ProjectSLocalizationReferenceValidationTests.MalformedCompositeAndSmartFormatsFail" classname="ProjectSLocalizationReferenceValidationTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-11-07 12:41:33Z" end-time="2026-11-07 12:41:34Z" duration="1.398809" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1552" name="MalformedCompositeAndSmartFormatsFail(&quot;{0&quot;,False)" fullname="ProjectSLocalizationReferenceValidationTests.MalformedCompositeAndSmartFormatsFail(&quot;{0&quot;,False)" methodname="MalformedCompositeAndSmartFormatsFail" classname="ProjectSLocalizationReferenceValidationTests" runstate="Runnable" seed="1923235779" result="Passed" start-time="2026-11-07 12:41:33Z" end-time="2026-11-07 12:41:33Z" duration="0.218446" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1553" name="MalformedCompositeAndSmartFormatsFail(&quot;{player}&quot;,False)" fullname="ProjectSLocalizationReferenceValidationTests.MalformedCompositeAndSmartFormatsFail(&quot;{player}&quot;,False)" methodname="MalformedCompositeAndSmartFormatsFail" classname="ProjectSLocalizationReferenceValidationTests" runstate="Runnable" seed="1206745470" result="Passed" start-time="2026-11-07 12:41:33Z" end-time="2026-11-07 12:41:33Z" duration="0.209308" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1554" name="MalformedCompositeAndSmartFormatsFail(&quot;Value }&quot;,False)" fullname="ProjectSLocalizationReferenceValidationTests.MalformedCompositeAndSmartFormatsFail(&quot;Value }&quot;,False)" methodname="MalformedCompositeAndSmartFormatsFail" classname="ProjectSLocalizationReferenceValidationTests" runstate="Runnable" seed="1408290169" result="Passed" start-time="2026-11-07 12:41:33Z" end-time="2026-11-07 12:41:33Z" duration="0.217773" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1555" name="MalformedCompositeAndSmartFormatsFail(&quot;{0,}&quot;,False)" fullname="ProjectSLocalizationReferenceValidationTests.MalformedCompositeAndSmartFormatsFail(&quot;{0,}&quot;,False)" methodname="MalformedCompositeAndSmartFormatsFail" classname="ProjectSLocalizationReferenceValidationTests" runstate="Runnable" seed="358024431" result="Passed" start-time="2026-11-07 12:41:33Z" end-time="2026-11-07 12:41:33Z" duration="0.239885" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1556" name="MalformedCompositeAndSmartFormatsFail(&quot;{user&quot;,True)" fullname="ProjectSLocalizationReferenceValidationTests.MalformedCompositeAndSmartFormatsFail(&quot;{user&quot;,True)" methodname="MalformedCompositeAndSmartFormatsFail" classname="ProjectSLocalizationReferenceValidationTests" runstate="Runnable" seed="84013307" result="Passed" start-time="2026-11-07 12:41:33Z" end-time="2026-11-07 12:41:34Z" duration="0.252384" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1557" name="MalformedCompositeAndSmartFormatsFail(&quot;{0:plural:{1}|{2}&quot;,True)" fullname="ProjectSLocalizationReferenceValidationTests.MalformedCompositeAndSmartFormatsFail(&quot;{0:plural:{1}|{2}&quot;,True)" methodname="MalformedCompositeAndSmartFormatsFail" classname="ProjectSLocalizationReferenceValidationTests" runstate="Runnable" seed="1773713597" result="Passed" start-time="2026-11-07 12:41:34Z" end-time="2026-11-07 12:41:34Z" duration="0.220302" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-case id="1529" name="NumericReferencePreservesSigned64BitIdsAndReportsHierarchyAndLine" fullname="ProjectSLocalizationReferenceValidationTests.NumericReferencePreservesSigned64BitIdsAndReportsHierarchyAndLine" methodname="NumericReferencePreservesSigned64BitIdsAndReportsHierarchyAndLine" classname="ProjectSLocalizationReferenceValidationTests" runstate="Runnable" seed="79267937" result="Passed" start-time="2026-11-07 12:41:34Z" end-time="2026-11-07 12:41:34Z" duration="0.203070" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1559" name="PerKeyContractsAllowReorderingButRejectMissingArgumentsAndBrokenRichText" fullname="ProjectSLocalizationReferenceValidationTests.PerKeyContractsAllowReorderingButRejectMissingArgumentsAndBrokenRichText" methodname="PerKeyContractsAllowReorderingButRejectMissingArgumentsAndBrokenRichText" classname="ProjectSLocalizationReferenceValidationTests" runstate="Runnable" seed="441184038" result="Passed" start-time="2026-11-07 12:41:34Z" end-time="2026-11-07 12:41:34Z" duration="0.281649" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1547" name="QuotedWrappedAndUnicodeScalarsAreDecodedWithoutChangingTheAsset" fullname="ProjectSLocalizationReferenceValidationTests.QuotedWrappedAndUnicodeScalarsAreDecodedWithoutChangingTheAsset" methodname="QuotedWrappedAndUnicodeScalarsAreDecodedWithoutChangingTheAsset" classname="ProjectSLocalizationReferenceValidationTests" runstate="Runnable" seed="41472729" result="Passed" start-time="2026-11-07 12:41:34Z" end-time="2026-11-07 12:41:35Z" duration="0.228025" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-suite type="ParameterizedMethod" id="1551" name="RealFormatParsersAcceptEscapingAndExtractRequiredArguments" fullname="ProjectSLocalizationReferenceValidationTests.RealFormatParsersAcceptEscapingAndExtractRequiredArguments" classname="ProjectSLocalizationReferenceValidationTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-07 12:41:35Z" end-time="2026-11-07 12:41:35Z" duration="0.661057" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1548" name="RealFormatParsersAcceptEscapingAndExtractRequiredArguments(&quot;{{literal}} {0,-8:N2} {2} {0}&quot;,False,&quot;0,2&quot;)" fullname="ProjectSLocalizationReferenceValidationTests.RealFormatParsersAcceptEscapingAndExtractRequiredArguments(&quot;{{literal}} {0,-8:N2} {2} {0}&quot;,False,&quot;0,2&quot;)" methodname="RealFormatParsersAcceptEscapingAndExtractRequiredArguments" classname="ProjectSLocalizationReferenceValidationTests" runstate="Runnable" seed="260683682" result="Passed" start-time="2026-11-07 12:41:35Z" end-time="2026-11-07 12:41:35Z" duration="0.209990" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1549" name="RealFormatParsersAcceptEscapingAndExtractRequiredArguments(&quot;{user.name} {0:plural:one|many}&quot;,True,&quot;0,user&quot;)" fullname="ProjectSLocalizationReferenceValidationTests.RealFormatParsersAcceptEscapingAndExtractRequiredArguments(&quot;{user.name} {0:plural:one|many}&quot;,True,&quot;0,user&quot;)" methodname="RealFormatParsersAcceptEscapingAndExtractRequiredArguments" classname="ProjectSLocalizationReferenceValidationTests" runstate="Runnable" seed="1211196861" result="Passed" start-time="2026-11-07 12:41:35Z" end-time="2026-11-07 12:41:35Z" duration="0.213273" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1550" name="RealFormatParsersAcceptEscapingAndExtractRequiredArguments(&quot;{0:plural:{1} item|{1} items}&quot;,True,&quot;0,1&quot;)" fullname="ProjectSLocalizationReferenceValidationTests.RealFormatParsersAcceptEscapingAndExtractRequiredArguments(&quot;{0:plural:{1} item|{1} items}&quot;,True,&quot;0,1&quot;)" methodname="RealFormatParsersAcceptEscapingAndExtractRequiredArguments" classname="ProjectSLocalizationReferenceValidationTests" runstate="Runnable" seed="2029105642" result="Passed" start-time="2026-11-07 12:41:35Z" end-time="2026-11-07 12:41:35Z" duration="0.209741" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-suite type="ParameterizedMethod" id="1541" name="RegisteredAppleAppInfoAllowsEmptyOptionalValuesButStillValidatesBindings" fullname="ProjectSLocalizationReferenceValidationTests.RegisteredAppleAppInfoAllowsEmptyOptionalValuesButStillValidatesBindings" classname="ProjectSLocalizationReferenceValidationTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-11-07 12:41:35Z" end-time="2026-11-07 12:41:37Z" duration="1.325785" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1535" name="RegisteredAppleAppInfoAllowsEmptyOptionalValuesButStillValidatesBindings(&quot;m_ShortName&quot;)" fullname="ProjectSLocalizationReferenceValidationTests.RegisteredAppleAppInfoAllowsEmptyOptionalValuesButStillValidatesBindings(&quot;m_ShortName&quot;)" methodname="RegisteredAppleAppInfoAllowsEmptyOptionalValuesButStillValidatesBindings" classname="ProjectSLocalizationReferenceValidationTests" runstate="Runnable" seed="324069972" result="Passed" start-time="2026-11-07 12:41:35Z" end-time="2026-11-07 12:41:36Z" duration="0.224893" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1536" name="RegisteredAppleAppInfoAllowsEmptyOptionalValuesButStillValidatesBindings(&quot;m_DisplayName&quot;)" fullname="ProjectSLocalizationReferenceValidationTests.RegisteredAppleAppInfoAllowsEmptyOptionalValuesButStillValidatesBindings(&quot;m_DisplayName&quot;)" methodname="RegisteredAppleAppInfoAllowsEmptyOptionalValuesButStillValidatesBindings" classname="ProjectSLocalizationReferenceValidationTests" runstate="Runnable" seed="1806856526" result="Passed" start-time="2026-11-07 12:41:36Z" end-time="2026-11-07 12:41:36Z" duration="0.203143" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1537" name="RegisteredAppleAppInfoAllowsEmptyOptionalValuesButStillValidatesBindings(&quot;m_CameraUsageDescription&quot;)" fullname="ProjectSLocalizationReferenceValidationTests.RegisteredAppleAppInfoAllowsEmptyOptionalValuesButStillValidatesBindings(&quot;m_CameraUsageDescription&quot;)" methodname="RegisteredAppleAppInfoAllowsEmptyOptionalValuesButStillValidatesBindings" classname="ProjectSLocalizationReferenceValidationTests" runstate="Runnable" seed="396680376" result="Passed" start-time="2026-11-07 12:41:36Z" end-time="2026-11-07 12:41:36Z" duration="0.215733" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1538" name="RegisteredAppleAppInfoAllowsEmptyOptionalValuesButStillValidatesBindings(&quot;m_MicrophoneUsageDescription&quot;)" fullname="ProjectSLocalizationReferenceValidationTests.RegisteredAppleAppInfoAllowsEmptyOptionalValuesButStillValidatesBindings(&quot;m_MicrophoneUsageDescription&quot;)" methodname="RegisteredAppleAppInfoAllowsEmptyOptionalValuesButStillValidatesBindings" classname="ProjectSLocalizationReferenceValidationTests" runstate="Runnable" seed="452343308" result="Passed" start-time="2026-11-07 12:41:36Z" end-time="2026-11-07 12:41:36Z" duration="0.214173" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1539" name="RegisteredAppleAppInfoAllowsEmptyOptionalValuesButStillValidatesBindings(&quot;m_LocationUsageDescription&quot;)" fullname="ProjectSLocalizationReferenceValidationTests.RegisteredAppleAppInfoAllowsEmptyOptionalValuesButStillValidatesBindings(&quot;m_LocationUsageDescription&quot;)" methodname="RegisteredAppleAppInfoAllowsEmptyOptionalValuesButStillValidatesBindings" classname="ProjectSLocalizationReferenceValidationTests" runstate="Runnable" seed="1187932107" result="Passed" start-time="2026-11-07 12:41:36Z" end-time="2026-11-07 12:41:36Z" duration="0.199123" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1540" name="RegisteredAppleAppInfoAllowsEmptyOptionalValuesButStillValidatesBindings(&quot;m_UserTrackingUsageDescription&quot;)" fullname="ProjectSLocalizationReferenceValidationTests.RegisteredAppleAppInfoAllowsEmptyOptionalValuesButStillValidatesBindings(&quot;m_UserTrackingUsageDescription&quot;)" methodname="RegisteredAppleAppInfoAllowsEmptyOptionalValuesButStillValidatesBindings" classname="ProjectSLocalizationReferenceValidationTests" runstate="Runnable" seed="1841597351" result="Passed" start-time="2026-11-07 12:41:36Z" end-time="2026-11-07 12:41:37Z" duration="0.202108" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-case id="1561" name="RichTextBalanceHandlesSelfContainedCommandsAndNoParseRegions" fullname="ProjectSLocalizationReferenceValidationTests.RichTextBalanceHandlesSelfContainedCommandsAndNoParseRegions" methodname="RichTextBalanceHandlesSelfContainedCommandsAndNoParseRegions" classname="ProjectSLocalizationReferenceValidationTests" runstate="Runnable" seed="816796872" result="Passed" start-time="2026-11-07 12:41:37Z" end-time="2026-11-07 12:41:37Z" duration="0.198786" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1543" name="TraitSiblingPairsStayWithinTheirOwnSequenceItemsAndOptionalBlanksAreWarnings" fullname="ProjectSLocalizationReferenceValidationTests.TraitSiblingPairsStayWithinTheirOwnSequenceItemsAndOptionalBlanksAreWarnings" methodname="TraitSiblingPairsStayWithinTheirOwnSequenceItemsAndOptionalBlanksAreWarnings" classname="ProjectSLocalizationReferenceValidationTests" runstate="Runnable" seed="1020275277" result="Passed" start-time="2026-11-07 12:41:37Z" end-time="2026-11-07 12:41:37Z" duration="0.214828" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1545" name="UnusedExemptionIsReportedAndExclusionUsesFolderBoundaries" fullname="ProjectSLocalizationReferenceValidationTests.UnusedExemptionIsReportedAndExclusionUsesFolderBoundaries" methodname="UnusedExemptionIsReportedAndExclusionUsesFolderBoundaries" classname="ProjectSLocalizationReferenceValidationTests" runstate="Runnable" seed="939114958" result="Passed" start-time="2026-11-07 12:41:37Z" end-time="2026-11-07 12:41:37Z" duration="0.214824" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1562" name="ProjectSLocalizationTableValidationTests" fullname="ProjectSLocalizationTableValidationTests" classname="ProjectSLocalizationTableValidationTests" runstate="Runnable" testcasecount="16" result="Passed" start-time="2026-11-07 12:41:37Z" end-time="2026-11-07 12:41:49Z" duration="11.345769" total="16" passed="16" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1579" name="AReleasedFallbackCycleIsACatalogError" fullname="ProjectSLocalizationTableValidationTests.AReleasedFallbackCycleIsACatalogError" methodname="AReleasedFallbackCycleIsACatalogError" classname="ProjectSLocalizationTableValidationTests" runstate="Runnable" seed="346626796" result="Passed" start-time="2026-11-07 12:41:37Z" end-time="2026-11-07 12:41:38Z" duration="0.710774" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1563" name="CompleteCatalogMatchesEveryCollectionTableKeyAndAddressableWithoutErrors" fullname="ProjectSLocalizationTableValidationTests.CompleteCatalogMatchesEveryCollectionTableKeyAndAddressableWithoutErrors" methodname="CompleteCatalogMatchesEveryCollectionTableKeyAndAddressableWithoutErrors" classname="ProjectSLocalizationTableValidationTests" runstate="Runnable" seed="575886139" result="Passed" start-time="2026-11-07 12:41:38Z" end-time="2026-11-07 12:41:39Z" duration="0.706471" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1573" name="DuplicateSerializedQuotedKeyIsDetectedWithoutReimportingOrRepairingTheAsset" fullname="ProjectSLocalizationTableValidationTests.DuplicateSerializedQuotedKeyIsDetectedWithoutReimportingOrRepairingTheAsset" methodname="DuplicateSerializedQuotedKeyIsDetectedWithoutReimportingOrRepairingTheAsset" classname="ProjectSLocalizationTableValidationTests" runstate="Runnable" seed="223566286" result="Passed" start-time="2026-11-07 12:41:39Z" end-time="2026-11-07 12:41:39Z" duration="0.683285" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1572" name="DuplicateSerializedTranslationIdIsDetectedEvenWhenLoadedDictionaryIsValid" fullname="ProjectSLocalizationTableValidationTests.DuplicateSerializedTranslationIdIsDetectedEvenWhenLoadedDictionaryIsValid" methodname="DuplicateSerializedTranslationIdIsDetectedEvenWhenLoadedDictionaryIsValid" classname="ProjectSLocalizationTableValidationTests" runstate="Runnable" seed="430560813" result="Passed" start-time="2026-11-07 12:41:39Z" end-time="2026-11-07 12:41:40Z" duration="0.681039" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1571" name="DuplicateSharedIdsAndKeysAreDetectedBeforeDictionaryLookupCanHideThem" fullname="ProjectSLocalizationTableValidationTests.DuplicateSharedIdsAndKeysAreDetectedBeforeDictionaryLookupCanHideThem" methodname="DuplicateSharedIdsAndKeysAreDetectedBeforeDictionaryLookupCanHideThem" classname="ProjectSLocalizationTableValidationTests" runstate="Runnable" seed="1656280158" result="Passed" start-time="2026-11-07 12:41:40Z" end-time="2026-11-07 12:41:41Z" duration="0.685301" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1578" name="ExcludedAddressableGroupsAndDisabledCatalogLookupsAreErrors" fullname="ProjectSLocalizationTableValidationTests.ExcludedAddressableGroupsAndDisabledCatalogLookupsAreErrors" methodname="ExcludedAddressableGroupsAndDisabledCatalogLookupsAreErrors" classname="ProjectSLocalizationTableValidationTests" runstate="Runnable" seed="382613333" result="Passed" start-time="2026-11-07 12:41:41Z" end-time="2026-11-07 12:41:41Z" duration="0.665393" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1576" name="LocaleRegistrationIsRequiredEvenWhenATableHasTranslations" fullname="ProjectSLocalizationTableValidationTests.LocaleRegistrationIsRequiredEvenWhenATableHasTranslations" methodname="LocaleRegistrationIsRequiredEvenWhenATableHasTranslations" classname="ProjectSLocalizationTableValidationTests" runstate="Runnable" seed="865331402" result="Passed" start-time="2026-11-07 12:41:41Z" end-time="2026-11-07 12:41:42Z" duration="0.684787" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1575" name="LooseTablesAndSharedDataAreReportedRatherThanAutomaticallyAttached" fullname="ProjectSLocalizationTableValidationTests.LooseTablesAndSharedDataAreReportedRatherThanAutomaticallyAttached" methodname="LooseTablesAndSharedDataAreReportedRatherThanAutomaticallyAttached" classname="ProjectSLocalizationTableValidationTests" runstate="Runnable" seed="1151393514" result="Passed" start-time="2026-11-07 12:41:42Z" end-time="2026-11-07 12:41:43Z" duration="0.748594" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-suite type="ParameterizedMethod" id="1566" name="MissingLocaleTableUsesTheCatalogReleaseState" fullname="ProjectSLocalizationTableValidationTests.MissingLocaleTableUsesTheCatalogReleaseState" classname="ProjectSLocalizationTableValidationTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-07 12:41:43Z" end-time="2026-11-07 12:41:44Z" duration="1.482045" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1564" name="MissingLocaleTableUsesTheCatalogReleaseState(Released,Error)" fullname="ProjectSLocalizationTableValidationTests.MissingLocaleTableUsesTheCatalogReleaseState(Released,Error)" methodname="MissingLocaleTableUsesTheCatalogReleaseState" classname="ProjectSLocalizationTableValidationTests" runstate="Runnable" seed="953851335" result="Passed" start-time="2026-11-07 12:41:43Z" end-time="2026-11-07 12:41:44Z" duration="0.687465" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1565" name="MissingLocaleTableUsesTheCatalogReleaseState(Development,Warning)" fullname="ProjectSLocalizationTableValidationTests.MissingLocaleTableUsesTheCatalogReleaseState(Development,Warning)" methodname="MissingLocaleTableUsesTheCatalogReleaseState" classname="ProjectSLocalizationTableValidationTests" runstate="Runnable" seed="1529066350" result="Passed" start-time="2026-11-07 12:41:44Z" end-time="2026-11-07 12:41:44Z" duration="0.686552" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-suite type="ParameterizedMethod" id="1569" name="MissingTranslationIsNotMaskedByConfiguredEnglishFallback" fullname="ProjectSLocalizationTableValidationTests.MissingTranslationIsNotMaskedByConfiguredEnglishFallback" classname="ProjectSLocalizationTableValidationTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-07 12:41:44Z" end-time="2026-11-07 12:41:46Z" duration="1.376447" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1567" name="MissingTranslationIsNotMaskedByConfiguredEnglishFallback(Released,Error)" fullname="ProjectSLocalizationTableValidationTests.MissingTranslationIsNotMaskedByConfiguredEnglishFallback(Released,Error)" methodname="MissingTranslationIsNotMaskedByConfiguredEnglishFallback" classname="ProjectSLocalizationTableValidationTests" runstate="Runnable" seed="1296608822" result="Passed" start-time="2026-11-07 12:41:44Z" end-time="2026-11-07 12:41:45Z" duration="0.655224" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1568" name="MissingTranslationIsNotMaskedByConfiguredEnglishFallback(Development,Warning)" fullname="ProjectSLocalizationTableValidationTests.MissingTranslationIsNotMaskedByConfiguredEnglishFallback(Development,Warning)" methodname="MissingTranslationIsNotMaskedByConfiguredEnglishFallback" classname="ProjectSLocalizationTableValidationTests" runstate="Runnable" seed="961201172" result="Passed" start-time="2026-11-07 12:41:45Z" end-time="2026-11-07 12:41:46Z" duration="0.695428" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-case id="1574" name="OrphanEntriesAndTableSharedDataMismatchesAreErrors" fullname="ProjectSLocalizationTableValidationTests.OrphanEntriesAndTableSharedDataMismatchesAreErrors" methodname="OrphanEntriesAndTableSharedDataMismatchesAreErrors" classname="ProjectSLocalizationTableValidationTests" runstate="Runnable" seed="2086180911" result="Passed" start-time="2026-11-07 12:41:46Z" end-time="2026-11-07 12:41:46Z" duration="0.744526" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1577" name="TableAddressAndLocaleLabelMustMatchRuntimeLookupKeys" fullname="ProjectSLocalizationTableValidationTests.TableAddressAndLocaleLabelMustMatchRuntimeLookupKeys" methodname="TableAddressAndLocaleLabelMustMatchRuntimeLookupKeys" classname="ProjectSLocalizationTableValidationTests" runstate="Runnable" seed="2014034380" result="Passed" start-time="2026-11-07 12:41:46Z" end-time="2026-11-07 12:41:47Z" duration="0.773958" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1580" name="ValidationDoesNotRemoveBrokenReferencesOrDirtyTheCollection" fullname="ProjectSLocalizationTableValidationTests.ValidationDoesNotRemoveBrokenReferencesOrDirtyTheCollection" methodname="ValidationDoesNotRemoveBrokenReferencesOrDirtyTheCollection" classname="ProjectSLocalizationTableValidationTests" runstate="Runnable" seed="207693972" result="Passed" start-time="2026-11-07 12:41:47Z" end-time="2026-11-07 12:41:48Z" duration="0.697062" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1570" name="WhitespaceTranslationIsAReleaseError" fullname="ProjectSLocalizationTableValidationTests.WhitespaceTranslationIsAReleaseError" methodname="WhitespaceTranslationIsAReleaseError" classname="ProjectSLocalizationTableValidationTests" runstate="Runnable" seed="14574154" result="Passed" start-time="2026-11-07 12:41:48Z" end-time="2026-11-07 12:41:49Z" duration="0.667413" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1581" name="ProjectSLocalizationToolingTests" fullname="ProjectSLocalizationToolingTests" classname="ProjectSLocalizationToolingTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-11-07 12:41:49Z" end-time="2026-11-07 12:41:49Z" duration="0.278490" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="ParameterizedMethod" id="1584" name="BuildGateAllowsNonBlockingDiagnostics" fullname="ProjectSLocalizationToolingTests.BuildGateAllowsNonBlockingDiagnostics" classname="ProjectSLocalizationToolingTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-07 12:41:49Z" end-time="2026-11-07 12:41:49Z" duration="0.205504" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1582" name="BuildGateAllowsNonBlockingDiagnostics(Info)" fullname="ProjectSLocalizationToolingTests.BuildGateAllowsNonBlockingDiagnostics(Info)" methodname="BuildGateAllowsNonBlockingDiagnostics" classname="ProjectSLocalizationToolingTests" runstate="Runnable" seed="1742046859" result="Passed" start-time="2026-11-07 12:41:49Z" end-time="2026-11-07 12:41:49Z" duration="0.001357" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1583" name="BuildGateAllowsNonBlockingDiagnostics(Warning)" fullname="ProjectSLocalizationToolingTests.BuildGateAllowsNonBlockingDiagnostics(Warning)" methodname="BuildGateAllowsNonBlockingDiagnostics" classname="ProjectSLocalizationToolingTests" runstate="Runnable" seed="1558609660" result="Passed" start-time="2026-11-07 12:41:49Z" end-time="2026-11-07 12:41:49Z" duration="0.000048" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-case id="1585" name="BuildGateRejectsAnErrorAndIncludesItsActionableLocation" fullname="ProjectSLocalizationToolingTests.BuildGateRejectsAnErrorAndIncludesItsActionableLocation" methodname="BuildGateRejectsAnErrorAndIncludesItsActionableLocation" classname="ProjectSLocalizationToolingTests" runstate="Runnable" seed="1597777862" result="Passed" start-time="2026-11-07 12:41:49Z" end-time="2026-11-07 12:41:49Z" duration="0.001449" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1587" name="CiReportPathRequiresOneExplicitJsonDestination" fullname="ProjectSLocalizationToolingTests.CiReportPathRequiresOneExplicitJsonDestination" methodname="CiReportPathRequiresOneExplicitJsonDestination" classname="ProjectSLocalizationToolingTests" runstate="Runnable" seed="2073017796" result="Passed" start-time="2026-11-07 12:41:49Z" end-time="2026-11-07 12:41:49Z" duration="0.000672" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1588" name="LanguageContractIsStableAndSeparatesCandidatesFromReleasedLanguageCodes" fullname="ProjectSLocalizationToolingTests.LanguageContractIsStableAndSeparatesCandidatesFromReleasedLanguageCodes" methodname="LanguageContractIsStableAndSeparatesCandidatesFromReleasedLanguageCodes" classname="ProjectSLocalizationToolingTests" runstate="Runnable" seed="119860339" result="Passed" start-time="2026-11-07 12:41:49Z" end-time="2026-11-07 12:41:49Z" duration="0.001642" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1589" name="LanguageContractRejectsInvalidCatalogInsteadOfExportingAnEmptyAllowlist" fullname="ProjectSLocalizationToolingTests.LanguageContractRejectsInvalidCatalogInsteadOfExportingAnEmptyAllowlist" methodname="LanguageContractRejectsInvalidCatalogInsteadOfExportingAnEmptyAllowlist" classname="ProjectSLocalizationToolingTests" runstate="Runnable" seed="1601602732" result="Passed" start-time="2026-11-07 12:41:49Z" end-time="2026-11-07 12:41:49Z" duration="0.000195" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1586" name="ReportJsonKeepsReadableSeveritiesCountsAndDeterministicOrdering" fullname="ProjectSLocalizationToolingTests.ReportJsonKeepsReadableSeveritiesCountsAndDeterministicOrdering" methodname="ReportJsonKeepsReadableSeveritiesCountsAndDeterministicOrdering" classname="ProjectSLocalizationToolingTests" runstate="Runnable" seed="1766565219" result="Passed" start-time="2026-11-07 12:41:49Z" end-time="2026-11-07 12:41:49Z" duration="0.002786" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1666" name="ResultLocalizationTests" fullname="ResultLocalizationTests" classname="ResultLocalizationTests" runstate="Runnable" testcasecount="10" result="Passed" start-time="2026-11-07 12:41:49Z" end-time="2026-11-07 12:41:49Z" duration="0.308733" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="ParameterizedMethod" id="1676" name="ClearDefeatAndGiveUpUseTheSelectedLanguageAndFitTheExistingRibbon" fullname="ResultLocalizationTests.ClearDefeatAndGiveUpUseTheSelectedLanguageAndFitTheExistingRibbon" classname="ResultLocalizationTests" runstate="Runnable" testcasecount="9" result="Passed" start-time="2026-11-07 12:41:49Z" end-time="2026-11-07 12:41:49Z" duration="0.219729" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1667" name="ClearDefeatAndGiveUpUseTheSelectedLanguageAndFitTheExistingRibbon(&quot;en&quot;,Clear,&quot;VICTORY&quot;)" fullname="ResultLocalizationTests.ClearDefeatAndGiveUpUseTheSelectedLanguageAndFitTheExistingRibbon(&quot;en&quot;,Clear,&quot;VICTORY&quot;)" methodname="ClearDefeatAndGiveUpUseTheSelectedLanguageAndFitTheExistingRibbon" classname="ResultLocalizationTests" runstate="Runnable" seed="309732996" result="Passed" start-time="2026-11-07 12:41:49Z" end-time="2026-11-07 12:41:49Z" duration="0.009421" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1668" name="ClearDefeatAndGiveUpUseTheSelectedLanguageAndFitTheExistingRibbon(&quot;ko&quot;,Clear,&quot;승리&quot;)" fullname="ResultLocalizationTests.ClearDefeatAndGiveUpUseTheSelectedLanguageAndFitTheExistingRibbon(&quot;ko&quot;,Clear,&quot;승리&quot;)" methodname="ClearDefeatAndGiveUpUseTheSelectedLanguageAndFitTheExistingRibbon" classname="ResultLocalizationTests" runstate="Runnable" seed="2137000808" result="Passed" start-time="2026-11-07 12:41:49Z" end-time="2026-11-07 12:41:49Z" duration="0.002332" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1669" name="ClearDefeatAndGiveUpUseTheSelectedLanguageAndFitTheExistingRibbon(&quot;ja&quot;,Clear,&quot;勝利&quot;)" fullname="ResultLocalizationTests.ClearDefeatAndGiveUpUseTheSelectedLanguageAndFitTheExistingRibbon(&quot;ja&quot;,Clear,&quot;勝利&quot;)" methodname="ClearDefeatAndGiveUpUseTheSelectedLanguageAndFitTheExistingRibbon" classname="ResultLocalizationTests" runstate="Runnable" seed="1231812446" result="Passed" start-time="2026-11-07 12:41:49Z" end-time="2026-11-07 12:41:49Z" duration="0.002566" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1670" name="ClearDefeatAndGiveUpUseTheSelectedLanguageAndFitTheExistingRibbon(&quot;en&quot;,Defeat,&quot;DEFEAT&quot;)" fullname="ResultLocalizationTests.ClearDefeatAndGiveUpUseTheSelectedLanguageAndFitTheExistingRibbon(&quot;en&quot;,Defeat,&quot;DEFEAT&quot;)" methodname="ClearDefeatAndGiveUpUseTheSelectedLanguageAndFitTheExistingRibbon" classname="ResultLocalizationTests" runstate="Runnable" seed="1030267327" result="Passed" start-time="2026-11-07 12:41:49Z" end-time="2026-11-07 12:41:49Z" duration="0.001401" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1671" name="ClearDefeatAndGiveUpUseTheSelectedLanguageAndFitTheExistingRibbon(&quot;ko&quot;,Defeat,&quot;패배&quot;)" fullname="ResultLocalizationTests.ClearDefeatAndGiveUpUseTheSelectedLanguageAndFitTheExistingRibbon(&quot;ko&quot;,Defeat,&quot;패배&quot;)" methodname="ClearDefeatAndGiveUpUseTheSelectedLanguageAndFitTheExistingRibbon" classname="ResultLocalizationTests" runstate="Runnable" seed="389264039" result="Passed" start-time="2026-11-07 12:41:49Z" end-time="2026-11-07 12:41:49Z" duration="0.001579" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1672" name="ClearDefeatAndGiveUpUseTheSelectedLanguageAndFitTheExistingRibbon(&quot;ja&quot;,Defeat,&quot;敗北&quot;)" fullname="ResultLocalizationTests.ClearDefeatAndGiveUpUseTheSelectedLanguageAndFitTheExistingRibbon(&quot;ja&quot;,Defeat,&quot;敗北&quot;)" methodname="ClearDefeatAndGiveUpUseTheSelectedLanguageAndFitTheExistingRibbon" classname="ResultLocalizationTests" runstate="Runnable" seed="61864906" result="Passed" start-time="2026-11-07 12:41:49Z" end-time="2026-11-07 12:41:49Z" duration="0.001049" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1673" name="ClearDefeatAndGiveUpUseTheSelectedLanguageAndFitTheExistingRibbon(&quot;en&quot;,GiveUp,&quot;DEFEAT&quot;)" fullname="ResultLocalizationTests.ClearDefeatAndGiveUpUseTheSelectedLanguageAndFitTheExistingRibbon(&quot;en&quot;,GiveUp,&quot;DEFEAT&quot;)" methodname="ClearDefeatAndGiveUpUseTheSelectedLanguageAndFitTheExistingRibbon" classname="ResultLocalizationTests" runstate="Runnable" seed="143484600" result="Passed" start-time="2026-11-07 12:41:49Z" end-time="2026-11-07 12:41:49Z" duration="0.000624" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1674" name="ClearDefeatAndGiveUpUseTheSelectedLanguageAndFitTheExistingRibbon(&quot;ko&quot;,GiveUp,&quot;패배&quot;)" fullname="ResultLocalizationTests.ClearDefeatAndGiveUpUseTheSelectedLanguageAndFitTheExistingRibbon(&quot;ko&quot;,GiveUp,&quot;패배&quot;)" methodname="ClearDefeatAndGiveUpUseTheSelectedLanguageAndFitTheExistingRibbon" classname="ResultLocalizationTests" runstate="Runnable" seed="1992914582" result="Passed" start-time="2026-11-07 12:41:49Z" end-time="2026-11-07 12:41:49Z" duration="0.000695" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1675" name="ClearDefeatAndGiveUpUseTheSelectedLanguageAndFitTheExistingRibbon(&quot;ja&quot;,GiveUp,&quot;敗北&quot;)" fullname="ResultLocalizationTests.ClearDefeatAndGiveUpUseTheSelectedLanguageAndFitTheExistingRibbon(&quot;ja&quot;,GiveUp,&quot;敗北&quot;)" methodname="ClearDefeatAndGiveUpUseTheSelectedLanguageAndFitTheExistingRibbon" classname="ResultLocalizationTests" runstate="Runnable" seed="1784477123" result="Passed" start-time="2026-11-07 12:41:49Z" end-time="2026-11-07 12:41:49Z" duration="0.000587" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-case id="1677" name="VisibleAndReopenedResultsFollowLanguageChangesWithoutLocalizingClonedScoreValues" fullname="ResultLocalizationTests.VisibleAndReopenedResultsFollowLanguageChangesWithoutLocalizingClonedScoreValues" methodname="VisibleAndReopenedResultsFollowLanguageChangesWithoutLocalizingClonedScoreValues" classname="ResultLocalizationTests" runstate="Runnable" seed="1387169645" result="Passed" start-time="2026-11-07 12:41:49Z" end-time="2026-11-07 12:41:49Z" duration="0.001517" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1765" name="SeasonBossHudTests" fullname="SeasonBossHudTests" classname="SeasonBossHudTests" runstate="Runnable" testcasecount="16" result="Passed" start-time="2026-11-07 12:41:49Z" end-time="2026-11-07 12:41:49Z" duration="0.109396" total="16" passed="16" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1772" name="DedicatedScorePanelDisplaysOnlyTheCurrentNumberAndHidesTheLegacyRow" fullname="SeasonBossHudTests.DedicatedScorePanelDisplaysOnlyTheCurrentNumberAndHidesTheLegacyRow" methodname="DedicatedScorePanelDisplaysOnlyTheCurrentNumberAndHidesTheLegacyRow" classname="SeasonBossHudTests" runstate="Runnable" seed="395248402" result="Passed" start-time="2026-11-07 12:41:49Z" end-time="2026-11-07 12:41:49Z" duration="0.011347" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1773" name="DedicatedScorePanelHidesItsBackgroundAndIconOutsideTheMatchingBossRun" fullname="SeasonBossHudTests.DedicatedScorePanelHidesItsBackgroundAndIconOutsideTheMatchingBossRun" methodname="DedicatedScorePanelHidesItsBackgroundAndIconOutsideTheMatchingBossRun" classname="SeasonBossHudTests" runstate="Runnable" seed="251622899" result="Passed" start-time="2026-11-07 12:41:49Z" end-time="2026-11-07 12:41:49Z" duration="0.003352" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1774" name="DedicatedScorePanelKeepsTheFinishedScoreAndStartsANewAttemptAtZero" fullname="SeasonBossHudTests.DedicatedScorePanelKeepsTheFinishedScoreAndStartsANewAttemptAtZero" methodname="DedicatedScorePanelKeepsTheFinishedScoreAndStartsANewAttemptAtZero" classname="SeasonBossHudTests" runstate="Runnable" seed="1801469269" result="Passed" start-time="2026-11-07 12:41:49Z" end-time="2026-11-07 12:41:49Z" duration="0.002162" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1769" name="HudRefreshPreservesDesignerLayoutTypographyAndColorAndCanBindAnExistingChild" fullname="SeasonBossHudTests.HudRefreshPreservesDesignerLayoutTypographyAndColorAndCanBindAnExistingChild" methodname="HudRefreshPreservesDesignerLayoutTypographyAndColorAndCanBindAnExistingChild" classname="SeasonBossHudTests" runstate="Runnable" seed="2110404766" result="Passed" start-time="2026-11-07 12:41:49Z" end-time="2026-11-07 12:41:49Z" duration="0.001422" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1777" name="LeavingSeasonRestoresNormalTitleAndOrdinaryBossTimerBehavior" fullname="SeasonBossHudTests.LeavingSeasonRestoresNormalTitleAndOrdinaryBossTimerBehavior" methodname="LeavingSeasonRestoresNormalTitleAndOrdinaryBossTimerBehavior" classname="SeasonBossHudTests" runstate="Runnable" seed="1046923844" result="Passed" start-time="2026-11-07 12:41:49Z" end-time="2026-11-07 12:41:49Z" duration="0.001472" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1775" name="LocaleRefreshTranslatesBothTitleAndScoreWithoutChangingTheScore" fullname="SeasonBossHudTests.LocaleRefreshTranslatesBothTitleAndScoreWithoutChangingTheScore" methodname="LocaleRefreshTranslatesBothTitleAndScoreWithoutChangingTheScore" classname="SeasonBossHudTests" runstate="Runnable" seed="235192200" result="Passed" start-time="2026-11-07 12:41:49Z" end-time="2026-11-07 12:41:49Z" duration="0.001323" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1781" name="LocaleRefreshUnchangedAndResetScoresDoNotPop" fullname="SeasonBossHudTests.LocaleRefreshUnchangedAndResetScoresDoNotPop" methodname="LocaleRefreshUnchangedAndResetScoresDoNotPop" classname="SeasonBossHudTests" runstate="Runnable" seed="437059080" result="Passed" start-time="2026-11-07 12:41:49Z" end-time="2026-11-07 12:41:49Z" duration="0.001208" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1776" name="MatchedServerSequenceWinsAndFallbackSeasonNumbersRemainPadded" fullname="SeasonBossHudTests.MatchedServerSequenceWinsAndFallbackSeasonNumbersRemainPadded" methodname="MatchedServerSequenceWinsAndFallbackSeasonNumbersRemainPadded" classname="SeasonBossHudTests" runstate="Runnable" seed="1705618774" result="Passed" start-time="2026-11-07 12:41:49Z" end-time="2026-11-07 12:41:49Z" duration="0.000739" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1770" name="MissingAuthoredScoreRowDoesNotCreateRuntimeUi" fullname="SeasonBossHudTests.MissingAuthoredScoreRowDoesNotCreateRuntimeUi" methodname="MissingAuthoredScoreRowDoesNotCreateRuntimeUi" classname="SeasonBossHudTests" runstate="Runnable" seed="834430091" result="Passed" start-time="2026-11-07 12:41:49Z" end-time="2026-11-07 12:41:49Z" duration="0.000661" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1779" name="RapidHitsUpdateTheNumberWithoutRestartingOrStackingThePulse" fullname="SeasonBossHudTests.RapidHitsUpdateTheNumberWithoutRestartingOrStackingThePulse" methodname="RapidHitsUpdateTheNumberWithoutRestartingOrStackingThePulse" classname="SeasonBossHudTests" runstate="Runnable" seed="1066249788" result="Passed" start-time="2026-11-07 12:41:49Z" end-time="2026-11-07 12:41:49Z" duration="0.001033" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1780" name="RebindDisableAndLeavingBossRestoreTheScoreScale" fullname="SeasonBossHudTests.RebindDisableAndLeavingBossRestoreTheScoreScale" methodname="RebindDisableAndLeavingBossRestoreTheScoreScale" classname="SeasonBossHudTests" runstate="Runnable" seed="200224790" result="Passed" start-time="2026-11-07 12:41:49Z" end-time="2026-11-07 12:41:49Z" duration="0.001077" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1778" name="ScoreIncreasePopsOnlyTheNumberAndRestoresItsAuthoredScale" fullname="SeasonBossHudTests.ScoreIncreasePopsOnlyTheNumberAndRestoresItsAuthoredScale" methodname="ScoreIncreasePopsOnlyTheNumberAndRestoresItsAuthoredScale" classname="SeasonBossHudTests" runstate="Runnable" seed="1632875511" result="Passed" start-time="2026-11-07 12:41:49Z" end-time="2026-11-07 12:41:49Z" duration="0.000866" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1771" name="ScoreRowRequiresTheExactSeasonProfileAndAnActiveSessionPhase" fullname="SeasonBossHudTests.ScoreRowRequiresTheExactSeasonProfileAndAnActiveSessionPhase" methodname="ScoreRowRequiresTheExactSeasonProfileAndAnActiveSessionPhase" classname="SeasonBossHudTests" runstate="Runnable" seed="779122921" result="Passed" start-time="2026-11-07 12:41:49Z" end-time="2026-11-07 12:41:49Z" duration="0.000801" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1767" name="SeasonCountdownKeepsPositiveFractionsRoundsUpAndClampsAtZero" fullname="SeasonBossHudTests.SeasonCountdownKeepsPositiveFractionsRoundsUpAndClampsAtZero" methodname="SeasonCountdownKeepsPositiveFractionsRoundsUpAndClampsAtZero" classname="SeasonBossHudTests" runstate="Runnable" seed="193687482" result="Passed" start-time="2026-11-07 12:41:49Z" end-time="2026-11-07 12:41:49Z" duration="0.000711" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1766" name="SeasonPreparationKeepsOriginalWidgetsAndUsesTheAuthoredScoreRowBelowTheTopBar" fullname="SeasonBossHudTests.SeasonPreparationKeepsOriginalWidgetsAndUsesTheAuthoredScoreRowBelowTheTopBar" methodname="SeasonPreparationKeepsOriginalWidgetsAndUsesTheAuthoredScoreRowBelowTheTopBar" classname="SeasonBossHudTests" runstate="Runnable" seed="1405344192" result="Passed" start-time="2026-11-07 12:41:49Z" end-time="2026-11-07 12:41:49Z" duration="0.000906" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1768" name="SharedTimerLabelHasOneActiveHudWriterAndStandaloneClocksKeepElapsedText" fullname="SeasonBossHudTests.SharedTimerLabelHasOneActiveHudWriterAndStandaloneClocksKeepElapsedText" methodname="SharedTimerLabelHasOneActiveHudWriterAndStandaloneClocksKeepElapsedText" classname="SeasonBossHudTests" runstate="Runnable" seed="1675366104" result="Passed" start-time="2026-11-07 12:41:49Z" end-time="2026-11-07 12:41:49Z" duration="0.000846" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1782" name="SeasonBossResultTests" fullname="SeasonBossResultTests" classname="SeasonBossResultTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-11-07 12:41:49Z" end-time="2026-11-07 12:41:50Z" duration="0.254263" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1784" name="ActualViewLocalizesRoundTripsReopensAndKeepsNumericValues" fullname="SeasonBossResultTests.ActualViewLocalizesRoundTripsReopensAndKeepsNumericValues" methodname="ActualViewLocalizesRoundTripsReopensAndKeepsNumericValues" classname="SeasonBossResultTests" runstate="Runnable" seed="464573530" result="Passed" start-time="2026-11-07 12:41:49Z" end-time="2026-11-07 12:41:49Z" duration="0.035434" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1785" name="BossReceiptsAndStageRewardDefinitionsCannotCreateRewardFrames" fullname="SeasonBossResultTests.BossReceiptsAndStageRewardDefinitionsCannotCreateRewardFrames" methodname="BossReceiptsAndStageRewardDefinitionsCannotCreateRewardFrames" classname="SeasonBossResultTests" runstate="Runnable" seed="1431103349" result="Passed" start-time="2026-11-07 12:41:49Z" end-time="2026-11-07 12:41:50Z" duration="0.048141" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1786" name="BossResultReusesItsViewAndNormalStagesHideIt" fullname="SeasonBossResultTests.BossResultReusesItsViewAndNormalStagesHideIt" methodname="BossResultReusesItsViewAndNormalStagesHideIt" classname="SeasonBossResultTests" runstate="Runnable" seed="869468078" result="Passed" start-time="2026-11-07 12:41:50Z" end-time="2026-11-07 12:41:50Z" duration="0.001110" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1783" name="DownloadedArtworkAndSemanticRolesAreUsedWithoutRewardItems" fullname="SeasonBossResultTests.DownloadedArtworkAndSemanticRolesAreUsedWithoutRewardItems" methodname="DownloadedArtworkAndSemanticRolesAreUsedWithoutRewardItems" classname="SeasonBossResultTests" runstate="Runnable" seed="1232612845" result="Passed" start-time="2026-11-07 12:41:50Z" end-time="2026-11-07 12:41:50Z" duration="0.000373" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1858" name="ShopLocalizationTests" fullname="ShopLocalizationTests" classname="ShopLocalizationTests" runstate="Runnable" testcasecount="9" result="Passed" start-time="2026-11-07 12:41:50Z" end-time="2026-11-07 12:41:54Z" duration="4.273574" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="ParameterizedMethod" id="1869" name="AuthoredShopLabelsFitAndBoxDataMatchesCardReferences" fullname="ShopLocalizationTests.AuthoredShopLabelsFitAndBoxDataMatchesCardReferences" classname="ShopLocalizationTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-07 12:41:50Z" end-time="2026-11-07 12:41:51Z" duration="1.345748" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1866" name="AuthoredShopLabelsFitAndBoxDataMatchesCardReferences(&quot;en&quot;)" fullname="ShopLocalizationTests.AuthoredShopLabelsFitAndBoxDataMatchesCardReferences(&quot;en&quot;)" methodname="AuthoredShopLabelsFitAndBoxDataMatchesCardReferences" classname="ShopLocalizationTests" runstate="Runnable" seed="1492926990" result="Passed" start-time="2026-11-07 12:41:50Z" end-time="2026-11-07 12:41:50Z" duration="0.631063" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1867" name="AuthoredShopLabelsFitAndBoxDataMatchesCardReferences(&quot;ko&quot;)" fullname="ShopLocalizationTests.AuthoredShopLabelsFitAndBoxDataMatchesCardReferences(&quot;ko&quot;)" methodname="AuthoredShopLabelsFitAndBoxDataMatchesCardReferences" classname="ShopLocalizationTests" runstate="Runnable" seed="1171781399" result="Passed" start-time="2026-11-07 12:41:50Z" end-time="2026-11-07 12:41:51Z" duration="0.250326" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1868" name="AuthoredShopLabelsFitAndBoxDataMatchesCardReferences(&quot;ja&quot;)" fullname="ShopLocalizationTests.AuthoredShopLabelsFitAndBoxDataMatchesCardReferences(&quot;ja&quot;)" methodname="AuthoredShopLabelsFitAndBoxDataMatchesCardReferences" classname="ShopLocalizationTests" runstate="Runnable" seed="267386648" result="Passed" start-time="2026-11-07 12:41:51Z" end-time="2026-11-07 12:41:51Z" duration="0.263487" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-suite type="ParameterizedMethod" id="1865" name="CountdownUsesLocalizedCaptionAndClampsAtReset" fullname="ShopLocalizationTests.CountdownUsesLocalizedCaptionAndClampsAtReset" classname="ShopLocalizationTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-07 12:41:51Z" end-time="2026-11-07 12:41:52Z" duration="0.896833" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1862" name="CountdownUsesLocalizedCaptionAndClampsAtReset(&quot;en&quot;,&quot;Resets in &quot;)" fullname="ShopLocalizationTests.CountdownUsesLocalizedCaptionAndClampsAtReset(&quot;en&quot;,&quot;Resets in &quot;)" methodname="CountdownUsesLocalizedCaptionAndClampsAtReset" classname="ShopLocalizationTests" runstate="Runnable" seed="505513429" result="Passed" start-time="2026-11-07 12:41:51Z" end-time="2026-11-07 12:41:51Z" duration="0.252521" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1863" name="CountdownUsesLocalizedCaptionAndClampsAtReset(&quot;ko&quot;,&quot;갱신까지 &quot;)" fullname="ShopLocalizationTests.CountdownUsesLocalizedCaptionAndClampsAtReset(&quot;ko&quot;,&quot;갱신까지 &quot;)" methodname="CountdownUsesLocalizedCaptionAndClampsAtReset" classname="ShopLocalizationTests" runstate="Runnable" seed="1675275467" result="Passed" start-time="2026-11-07 12:41:51Z" end-time="2026-11-07 12:41:51Z" duration="0.267592" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1864" name="CountdownUsesLocalizedCaptionAndClampsAtReset(&quot;ja&quot;,&quot;更新まで &quot;)" fullname="ShopLocalizationTests.CountdownUsesLocalizedCaptionAndClampsAtReset(&quot;ja&quot;,&quot;更新まで &quot;)" methodname="CountdownUsesLocalizedCaptionAndClampsAtReset" classname="ShopLocalizationTests" runstate="Runnable" seed="2101199354" result="Passed" start-time="2026-11-07 12:41:51Z" end-time="2026-11-07 12:41:52Z" duration="0.321679" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-case id="1861" name="DailyCardRefreshesFreePurchasedAndNumericStatesAcrossLanguagesAndReopening" fullname="ShopLocalizationTests.DailyCardRefreshesFreePurchasedAndNumericStatesAcrossLanguagesAndReopening" methodname="DailyCardRefreshesFreePurchasedAndNumericStatesAcrossLanguagesAndReopening" classname="ShopLocalizationTests" runstate="Runnable" seed="58624806" result="Passed" start-time="2026-11-07 12:41:52Z" end-time="2026-11-07 12:41:53Z" duration="1.457804" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1859" name="DisplayedShopCopyAndBothBoxCoversHavePersistentBindings" fullname="ShopLocalizationTests.DisplayedShopCopyAndBothBoxCoversHavePersistentBindings" methodname="DisplayedShopCopyAndBothBoxCoversHavePersistentBindings" classname="ShopLocalizationTests" runstate="Runnable" seed="22490589" result="Passed" start-time="2026-11-07 12:41:53Z" end-time="2026-11-07 12:41:54Z" duration="0.261455" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1860" name="ShopTablesHaveAllThreeTranslationsAndValidArgumentContracts" fullname="ShopLocalizationTests.ShopTablesHaveAllThreeTranslationsAndValidArgumentContracts" methodname="ShopTablesHaveAllThreeTranslationsAndValidArgumentContracts" classname="ShopLocalizationTests" runstate="Runnable" seed="1660695831" result="Passed" start-time="2026-11-07 12:41:54Z" end-time="2026-11-07 12:41:54Z" duration="0.297389" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1913" name="StageEntryTipRotationTests" fullname="StageEntryTipRotationTests" classname="StageEntryTipRotationTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-11-07 12:41:54Z" end-time="2026-11-07 12:41:54Z" duration="0.244586" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1914" name="AuthoredCatalogContainsExactlyTheSevenApprovedTipsAndEightRealHeroImages" fullname="StageEntryTipRotationTests.AuthoredCatalogContainsExactlyTheSevenApprovedTipsAndEightRealHeroImages" methodname="AuthoredCatalogContainsExactlyTheSevenApprovedTipsAndEightRealHeroImages" classname="StageEntryTipRotationTests" runstate="Runnable" seed="91869072" result="Passed" start-time="2026-11-07 12:41:54Z" end-time="2026-11-07 12:41:54Z" duration="0.004048" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1918" name="EntrancesAndLongWaitsRotateArtworkWithoutRebuildingUiOrConsumingCombatRandom" fullname="StageEntryTipRotationTests.EntrancesAndLongWaitsRotateArtworkWithoutRebuildingUiOrConsumingCombatRandom" methodname="EntrancesAndLongWaitsRotateArtworkWithoutRebuildingUiOrConsumingCombatRandom" classname="StageEntryTipRotationTests" runstate="Runnable" seed="1784274209" result="Passed" start-time="2026-11-07 12:41:54Z" end-time="2026-11-07 12:41:54Z" duration="0.006713" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1919" name="LanguageChangesKeepTheCurrentTipAndHeroAndEmptyArtCatalogUsesTheFallback" fullname="StageEntryTipRotationTests.LanguageChangesKeepTheCurrentTipAndHeroAndEmptyArtCatalogUsesTheFallback" methodname="LanguageChangesKeepTheCurrentTipAndHeroAndEmptyArtCatalogUsesTheFallback" classname="StageEntryTipRotationTests" runstate="Runnable" seed="1849834166" result="Passed" start-time="2026-11-07 12:41:54Z" end-time="2026-11-07 12:41:54Z" duration="0.001052" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-suite type="ParameterizedMethod" id="1917" name="RotationVisitsEveryEntryOncePerCycleAndNeverRepeatsAcrossCycleBoundaries" fullname="StageEntryTipRotationTests.RotationVisitsEveryEntryOncePerCycleAndNeverRepeatsAcrossCycleBoundaries" classname="StageEntryTipRotationTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-07 12:41:54Z" end-time="2026-11-07 12:41:54Z" duration="0.192030" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1915" name="RotationVisitsEveryEntryOncePerCycleAndNeverRepeatsAcrossCycleBoundaries(7)" fullname="StageEntryTipRotationTests.RotationVisitsEveryEntryOncePerCycleAndNeverRepeatsAcrossCycleBoundaries(7)" methodname="RotationVisitsEveryEntryOncePerCycleAndNeverRepeatsAcrossCycleBoundaries" classname="StageEntryTipRotationTests" runstate="Runnable" seed="1375222533" result="Passed" start-time="2026-11-07 12:41:54Z" end-time="2026-11-07 12:41:54Z" duration="0.002293" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1916" name="RotationVisitsEveryEntryOncePerCycleAndNeverRepeatsAcrossCycleBoundaries(8)" fullname="StageEntryTipRotationTests.RotationVisitsEveryEntryOncePerCycleAndNeverRepeatsAcrossCycleBoundaries(8)" methodname="RotationVisitsEveryEntryOncePerCycleAndNeverRepeatsAcrossCycleBoundaries" classname="StageEntryTipRotationTests" runstate="Runnable" seed="1979631734" result="Passed" start-time="2026-11-07 12:41:54Z" end-time="2026-11-07 12:41:54Z" duration="0.001955" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+      </test-suite>
+      <test-suite type="TestFixture" id="1920" name="UiTypographyTests" fullname="UiTypographyTests" classname="UiTypographyTests" runstate="Runnable" testcasecount="20" result="Passed" start-time="2026-11-07 12:41:54Z" end-time="2026-11-07 12:41:55Z" duration="0.917917" total="20" passed="20" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="ParameterizedMethod" id="1926" name="ActualConfirmationPrefabFitsItsTitleBodyAndButtons" fullname="UiTypographyTests.ActualConfirmationPrefabFitsItsTitleBodyAndButtons" classname="UiTypographyTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-07 12:41:54Z" end-time="2026-11-07 12:41:54Z" duration="0.215971" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1923" name="ActualConfirmationPrefabFitsItsTitleBodyAndButtons(&quot;en&quot;,&quot;QUIT&quot;,&quot;You will not receive rewards for this battle. Return to the lobby?&quot;,&quot;CONFIRM&quot;,&quot;CANCEL&quot;)" fullname="UiTypographyTests.ActualConfirmationPrefabFitsItsTitleBodyAndButtons(&quot;en&quot;,&quot;QUIT&quot;,&quot;You will not receive rewards for this battle. Return to the lobby?&quot;,&quot;CONFIRM&quot;,&quot;CANCEL&quot;)" methodname="ActualConfirmationPrefabFitsItsTitleBodyAndButtons" classname="UiTypographyTests" runstate="Runnable" seed="757725717" result="Passed" start-time="2026-11-07 12:41:54Z" end-time="2026-11-07 12:41:54Z" duration="0.008322" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1924" name="ActualConfirmationPrefabFitsItsTitleBodyAndButtons(&quot;ko&quot;,&quot;종료&quot;,&quot;이 게임에서 아무것도 얻지 못합니다. 그래도 로비로 돌아가시겠습니까?&quot;,&quot;확인&quot;,&quot;취소&quot;)" fullname="UiTypographyTests.ActualConfirmationPrefabFitsItsTitleBodyAndButtons(&quot;ko&quot;,&quot;종료&quot;,&quot;이 게임에서 아무것도 얻지 못합니다. 그래도 로비로 돌아가시겠습니까?&quot;,&quot;확인&quot;,&quot;취소&quot;)" methodname="ActualConfirmationPrefabFitsItsTitleBodyAndButtons" classname="UiTypographyTests" runstate="Runnable" seed="1057958021" result="Passed" start-time="2026-11-07 12:41:54Z" end-time="2026-11-07 12:41:54Z" duration="0.004375" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1925" name="ActualConfirmationPrefabFitsItsTitleBodyAndButtons(&quot;ja&quot;,&quot;終了&quot;,&quot;このバトルの報酬は獲得できません。ロビーに戻りますか？&quot;,&quot;確認&quot;,&quot;キャンセル&quot;)" fullname="UiTypographyTests.ActualConfirmationPrefabFitsItsTitleBodyAndButtons(&quot;ja&quot;,&quot;終了&quot;,&quot;このバトルの報酬は獲得できません。ロビーに戻りますか？&quot;,&quot;確認&quot;,&quot;キャンセル&quot;)" methodname="ActualConfirmationPrefabFitsItsTitleBodyAndButtons" classname="UiTypographyTests" runstate="Runnable" seed="2135690142" result="Passed" start-time="2026-11-07 12:41:54Z" end-time="2026-11-07 12:41:54Z" duration="0.002994" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-case id="1921" name="ClonedRolesSurviveLanguageChangesAndLegacyIgnore" fullname="UiTypographyTests.ClonedRolesSurviveLanguageChangesAndLegacyIgnore" methodname="ClonedRolesSurviveLanguageChangesAndLegacyIgnore" classname="UiTypographyTests" runstate="Runnable" seed="1950056252" result="Passed" start-time="2026-11-07 12:41:54Z" end-time="2026-11-07 12:41:54Z" duration="0.001229" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-suite type="ParameterizedMethod" id="1941" name="CompactNavigationLabelFitsOnOneLine" fullname="UiTypographyTests.CompactNavigationLabelFitsOnOneLine" classname="UiTypographyTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-07 12:41:54Z" end-time="2026-11-07 12:41:55Z" duration="0.114391" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1938" name="CompactNavigationLabelFitsOnOneLine(&quot;en&quot;)" fullname="UiTypographyTests.CompactNavigationLabelFitsOnOneLine(&quot;en&quot;)" methodname="CompactNavigationLabelFitsOnOneLine" classname="UiTypographyTests" runstate="Runnable" seed="221261793" result="Passed" start-time="2026-11-07 12:41:55Z" end-time="2026-11-07 12:41:55Z" duration="0.017712" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1939" name="CompactNavigationLabelFitsOnOneLine(&quot;ko&quot;)" fullname="UiTypographyTests.CompactNavigationLabelFitsOnOneLine(&quot;ko&quot;)" methodname="CompactNavigationLabelFitsOnOneLine" classname="UiTypographyTests" runstate="Runnable" seed="76919578" result="Passed" start-time="2026-11-07 12:41:55Z" end-time="2026-11-07 12:41:55Z" duration="0.006751" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1940" name="CompactNavigationLabelFitsOnOneLine(&quot;ja&quot;)" fullname="UiTypographyTests.CompactNavigationLabelFitsOnOneLine(&quot;ja&quot;)" methodname="CompactNavigationLabelFitsOnOneLine" classname="UiTypographyTests" runstate="Runnable" seed="716463668" result="Passed" start-time="2026-11-07 12:41:55Z" end-time="2026-11-07 12:41:55Z" duration="0.007175" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-suite type="ParameterizedMethod" id="1932" name="NumericSkillStatsUseTheirLocaleFaceIncludingUnits" fullname="UiTypographyTests.NumericSkillStatsUseTheirLocaleFaceIncludingUnits" classname="UiTypographyTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-11-07 12:41:55Z" end-time="2026-11-07 12:41:55Z" duration="0.174555" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1927" name="NumericSkillStatsUseTheirLocaleFaceIncludingUnits(&quot;ko&quot;,&quot;3회&quot;)" fullname="UiTypographyTests.NumericSkillStatsUseTheirLocaleFaceIncludingUnits(&quot;ko&quot;,&quot;3회&quot;)" methodname="NumericSkillStatsUseTheirLocaleFaceIncludingUnits" classname="UiTypographyTests" runstate="Runnable" seed="985507244" result="Passed" start-time="2026-11-07 12:41:55Z" end-time="2026-11-07 12:41:55Z" duration="0.002856" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1928" name="NumericSkillStatsUseTheirLocaleFaceIncludingUnits(&quot;ko&quot;,&quot;4.0초&quot;)" fullname="UiTypographyTests.NumericSkillStatsUseTheirLocaleFaceIncludingUnits(&quot;ko&quot;,&quot;4.0초&quot;)" methodname="NumericSkillStatsUseTheirLocaleFaceIncludingUnits" classname="UiTypographyTests" runstate="Runnable" seed="1255456314" result="Passed" start-time="2026-11-07 12:41:55Z" end-time="2026-11-07 12:41:55Z" duration="0.000636" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1929" name="NumericSkillStatsUseTheirLocaleFaceIncludingUnits(&quot;ja&quot;,&quot;3回&quot;)" fullname="UiTypographyTests.NumericSkillStatsUseTheirLocaleFaceIncludingUnits(&quot;ja&quot;,&quot;3回&quot;)" methodname="NumericSkillStatsUseTheirLocaleFaceIncludingUnits" classname="UiTypographyTests" runstate="Runnable" seed="1543505064" result="Passed" start-time="2026-11-07 12:41:55Z" end-time="2026-11-07 12:41:55Z" duration="0.000851" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1930" name="NumericSkillStatsUseTheirLocaleFaceIncludingUnits(&quot;ja&quot;,&quot;4.0秒&quot;)" fullname="UiTypographyTests.NumericSkillStatsUseTheirLocaleFaceIncludingUnits(&quot;ja&quot;,&quot;4.0秒&quot;)" methodname="NumericSkillStatsUseTheirLocaleFaceIncludingUnits" classname="UiTypographyTests" runstate="Runnable" seed="52685527" result="Passed" start-time="2026-11-07 12:41:55Z" end-time="2026-11-07 12:41:55Z" duration="0.001019" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1931" name="NumericSkillStatsUseTheirLocaleFaceIncludingUnits(&quot;en&quot;,&quot;4.0s&quot;)" fullname="UiTypographyTests.NumericSkillStatsUseTheirLocaleFaceIncludingUnits(&quot;en&quot;,&quot;4.0s&quot;)" methodname="NumericSkillStatsUseTheirLocaleFaceIncludingUnits" classname="UiTypographyTests" runstate="Runnable" seed="832020688" result="Passed" start-time="2026-11-07 12:41:55Z" end-time="2026-11-07 12:41:55Z" duration="0.000708" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-suite type="ParameterizedMethod" id="1945" name="PlayerNamesSupportMixedScriptsWithoutMissingGlyphs" fullname="UiTypographyTests.PlayerNamesSupportMixedScriptsWithoutMissingGlyphs" classname="UiTypographyTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-07 12:41:55Z" end-time="2026-11-07 12:41:55Z" duration="0.094423" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1942" name="PlayerNamesSupportMixedScriptsWithoutMissingGlyphs(&quot;en&quot;)" fullname="UiTypographyTests.PlayerNamesSupportMixedScriptsWithoutMissingGlyphs(&quot;en&quot;)" methodname="PlayerNamesSupportMixedScriptsWithoutMissingGlyphs" classname="UiTypographyTests" runstate="Runnable" seed="621703641" result="Passed" start-time="2026-11-07 12:41:55Z" end-time="2026-11-07 12:41:55Z" duration="0.000759" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1943" name="PlayerNamesSupportMixedScriptsWithoutMissingGlyphs(&quot;ko&quot;)" fullname="UiTypographyTests.PlayerNamesSupportMixedScriptsWithoutMissingGlyphs(&quot;ko&quot;)" methodname="PlayerNamesSupportMixedScriptsWithoutMissingGlyphs" classname="UiTypographyTests" runstate="Runnable" seed="1335530228" result="Passed" start-time="2026-11-07 12:41:55Z" end-time="2026-11-07 12:41:55Z" duration="0.000114" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1944" name="PlayerNamesSupportMixedScriptsWithoutMissingGlyphs(&quot;ja&quot;)" fullname="UiTypographyTests.PlayerNamesSupportMixedScriptsWithoutMissingGlyphs(&quot;ja&quot;)" methodname="PlayerNamesSupportMixedScriptsWithoutMissingGlyphs" classname="UiTypographyTests" runstate="Runnable" seed="643186827" result="Passed" start-time="2026-11-07 12:41:55Z" end-time="2026-11-07 12:41:55Z" duration="0.000078" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-case id="1922" name="RewardCountsKeepAuthoredStyleAcrossBindingCloningAndLocaleChanges" fullname="UiTypographyTests.RewardCountsKeepAuthoredStyleAcrossBindingCloningAndLocaleChanges" methodname="RewardCountsKeepAuthoredStyleAcrossBindingCloningAndLocaleChanges" classname="UiTypographyTests" runstate="Runnable" seed="1261553052" result="Passed" start-time="2026-11-07 12:41:55Z" end-time="2026-11-07 12:41:55Z" duration="0.008488" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-suite type="ParameterizedMethod" id="1937" name="SkillChoiceSeparatesTitleAndDescriptionWithoutClipping" fullname="UiTypographyTests.SkillChoiceSeparatesTitleAndDescriptionWithoutClipping" classname="UiTypographyTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-07 12:41:55Z" end-time="2026-11-07 12:41:55Z" duration="0.111521" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1934" name="SkillChoiceSeparatesTitleAndDescriptionWithoutClipping(&quot;en&quot;,&quot;SHURIKEN&quot;,&quot;Throws a shuriken that bounces off walls and damages enemies.&quot;)" fullname="UiTypographyTests.SkillChoiceSeparatesTitleAndDescriptionWithoutClipping(&quot;en&quot;,&quot;SHURIKEN&quot;,&quot;Throws a shuriken that bounces off walls and damages enemies.&quot;)" methodname="SkillChoiceSeparatesTitleAndDescriptionWithoutClipping" classname="UiTypographyTests" runstate="Runnable" seed="811738394" result="Passed" start-time="2026-11-07 12:41:55Z" end-time="2026-11-07 12:41:55Z" duration="0.010159" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1935" name="SkillChoiceSeparatesTitleAndDescriptionWithoutClipping(&quot;ko&quot;,&quot;수리검&quot;,&quot;벽에 튕기며 적을 공격하는 수리검을 던집니다.&quot;)" fullname="UiTypographyTests.SkillChoiceSeparatesTitleAndDescriptionWithoutClipping(&quot;ko&quot;,&quot;수리검&quot;,&quot;벽에 튕기며 적을 공격하는 수리검을 던집니다.&quot;)" methodname="SkillChoiceSeparatesTitleAndDescriptionWithoutClipping" classname="UiTypographyTests" runstate="Runnable" seed="1738898500" result="Passed" start-time="2026-11-07 12:41:55Z" end-time="2026-11-07 12:41:55Z" duration="0.007280" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1936" name="SkillChoiceSeparatesTitleAndDescriptionWithoutClipping(&quot;ja&quot;,&quot;手裏剣&quot;,&quot;壁に跳ね返りながら敵を攻撃する手裏剣を投げます。&quot;)" fullname="UiTypographyTests.SkillChoiceSeparatesTitleAndDescriptionWithoutClipping(&quot;ja&quot;,&quot;手裏剣&quot;,&quot;壁に跳ね返りながら敵を攻撃する手裏剣を投げます。&quot;)" methodname="SkillChoiceSeparatesTitleAndDescriptionWithoutClipping" classname="UiTypographyTests" runstate="Runnable" seed="832447487" result="Passed" start-time="2026-11-07 12:41:55Z" end-time="2026-11-07 12:41:55Z" duration="0.003489" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-case id="1933" name="UnstyledSenTextAlsoHasKoreanFallbackAndMatchingOutline" fullname="UiTypographyTests.UnstyledSenTextAlsoHasKoreanFallbackAndMatchingOutline" methodname="UnstyledSenTextAlsoHasKoreanFallbackAndMatchingOutline" classname="UiTypographyTests" runstate="Runnable" seed="1159827478" result="Passed" start-time="2026-11-07 12:41:55Z" end-time="2026-11-07 12:41:55Z" duration="0.000727" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Saving results to: Logs/LocalizationRegressionFix/edit-final.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

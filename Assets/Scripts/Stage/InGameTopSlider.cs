@@ -416,7 +416,7 @@ public class InGameTopSlider : MonoBehaviour
         if (score < lastDisplayedBossScore)
             ResetBossScorePop();
         lastDisplayedBossScore = score;
-        string formattedScore = lastDisplayedBossScore.ToString("N0", CultureInfo.InvariantCulture);
+        string formattedScore = lastDisplayedBossScore.ToString("N0", ProjectSLocalization.CultureFor());
         bossScoreText.text = bossScoreRoot != null ? formattedScore
             : LocalizationSettings.StringDatabase.GetLocalizedString("Stage", "boss.hud.score", new object[] { formattedScore });
         if (animateIncrease && increased && bossRunSession.Phase == BossRunPhase.Running)
@@ -506,6 +506,7 @@ public class InGameTopSlider : MonoBehaviour
     private void HandleLocaleChanged(UnityEngine.Localization.Locale locale)
     {
         ResetBossScorePop();
+        RefreshBossScore(false);
         if (bossTimerActive)
         {
             return;

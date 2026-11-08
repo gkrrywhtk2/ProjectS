@@ -12,6 +12,16 @@ using UnityEngine.TestTools;
 // Assembly-CSharp fixtures without adding test-runner references to game code.
 public sealed class ProjectSTypographyFramePlayModeTests
 {
+    [UnityTest] public IEnumerator FiveLocalePickerCallbacksAndRoundTrips()
+    {
+        var fixture = Fixture("KoreanTypographyLifecyclePlayModeTests");
+        try
+        {
+            var helper = Type.GetType("ProjectSPortugueseValidation, Assembly-CSharp-Editor", true);
+            yield return (IEnumerator)helper.GetMethod("VerifyRuntimeRoundTrips", BindingFlags.Public | BindingFlags.Static).Invoke(null, null);
+        }
+        finally { Call(fixture, "TearDown"); }
+    }
     GameObject cameraObject;
     [SetUp] public void SetUp()
     {
@@ -41,6 +51,16 @@ public sealed class ProjectSTypographyFramePlayModeTests
         var fixture = Fixture("BackendStartupLoadingPlayModeTests");
         try { yield return (IEnumerator)Call(fixture, "KnownProgressAndFailureFollowLocaleWithoutRestartingTheAttempt"); }
         finally { Call(fixture, "TearDown"); Call(localization, "TearDown"); }
+    }
+    [UnityTest] public IEnumerator ActualSettingsHelpLocaleCallbacks()
+    {
+        var fixture = Fixture("KoreanTypographyLifecyclePlayModeTests");
+        try
+        {
+            var helper = Type.GetType("ProjectSRegressionFailureValidation, Assembly-CSharp-Editor", true);
+            yield return (IEnumerator)helper.GetMethod("VerifySettingsHelpRuntimeCallbacks", BindingFlags.Public | BindingFlags.Static).Invoke(null, null);
+        }
+        finally { Call(fixture, "TearDown"); }
     }
     [UnityTest] public IEnumerator ActualSimulatorSafeArea()
     {

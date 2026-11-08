@@ -2,6 +2,7 @@ import pathlib
 import sys
 import unittest
 from unittest.mock import patch
+from boto3.dynamodb.types import TypeDeserializer
 
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "src"))
@@ -44,8 +45,15 @@ class FakeDynamo:
         for action in TransactItems:
             if "ConditionCheck" in action:
                 guard = action["ConditionCheck"]
-                assert guard["TableName"] == "seasons"
-                assert guard["ExpressionAttributeValues"][":active"] == "ACTIVE"
+                if guard["TableName"] == "seasons":
+                    assert guard["ExpressionAttributeValues"][":active"] == "ACTIVE"
+                else:
+                    # account_guard uses the real DynamoDB wire format even while ranking puts are patched.
+                    key = {name: TypeDeserializer().deserialize(value) for name, value in guard["Key"].items()}
+                    assert guard["TableName"] == "players"
+                    assert key == {"pk": f"account-withdrawal#{PLAYER}", "sk": "state"}
+                    assert guard["ConditionExpression"] == "attribute_not_exists(pk)"
+                    assert (key["pk"], key["sk"]) not in self.tables["players"].rows
                 continue
             operation = action.get("Put") or action.get("Delete")
             table = self.tables[operation["TableName"]]

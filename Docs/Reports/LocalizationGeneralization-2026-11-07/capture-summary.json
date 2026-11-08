@@ -1,0 +1,185 @@
+{
+  "scope": "original Unity Editor isolated preview fixture, current ko/en/ja only; not a device or online acceptance test",
+  "phases": [
+    {
+      "name": "multi-localization-generalization",
+      "frameCount": 186,
+      "error": "",
+      "unresolvedControls": [],
+      "locales": {
+        "ko": {
+          "frames": 62,
+          "frameErrors": [],
+          "candidateFlags": {
+            "boundsOverflow": 5,
+            "controlBoundsOverflow": 5
+          },
+          "overflowAndTruncationCandidates": []
+        },
+        "en": {
+          "frames": 62,
+          "frameErrors": [],
+          "candidateFlags": {
+            "controlBoundsOverflow": 5,
+            "metricBoundsOverflow": 7,
+            "overflow": 4,
+            "truncated": 2
+          },
+          "overflowAndTruncationCandidates": [
+            {
+              "frame": "Popup_ShopBoxDropInfo",
+              "path": "Typography canvas/Popup_ShopBoxDropInfo(Clone)/Panel/Scroll View/Viewport/Content/DropRow/ItemName",
+              "text": "Sticky Corruption Ball Piece",
+              "overflow": true,
+              "truncated": false
+            },
+            {
+              "frame": "Popup_ShopBoxDropInfo",
+              "path": "Typography canvas/Popup_ShopBoxDropInfo(Clone)/Panel/Scroll View/Viewport/Content/DropRow/ItemName",
+              "text": "Sticky Corruption Ball Piece",
+              "overflow": true,
+              "truncated": false
+            },
+            {
+              "frame": "profile",
+              "path": "Typography canvas/PlayerPublicProfilePopup(Clone)/SafeArea/Panel/Scroll/Viewport/Content/Loadout/HeroTitle",
+              "text": "HERO & SKILLS",
+              "overflow": true,
+              "truncated": true
+            },
+            {
+              "frame": "profile",
+              "path": "Typography canvas/PlayerPublicProfilePopup(Clone)/SafeArea/Panel/Scroll/Viewport/Content/Loadout/SavedRunes/EffectsTitle",
+              "text": "RUNE BONUSES",
+              "overflow": true,
+              "truncated": true
+            }
+          ]
+        },
+        "ja": {
+          "frames": 62,
+          "frameErrors": [],
+          "candidateFlags": {
+            "controlBoundsOverflow": 5,
+            "metricBoundsOverflow": 81,
+            "overflow": 3,
+            "truncated": 3
+          },
+          "overflowAndTruncationCandidates": [
+            {
+              "frame": "profile",
+              "path": "Typography canvas/PlayerPublicProfilePopup(Clone)/SafeArea/Panel/Scroll/Viewport/Content/Loadout/HeroTitle",
+              "text": "ヒーロー・スキル",
+              "overflow": true,
+              "truncated": true
+            },
+            {
+              "frame": "profile",
+              "path": "Typography canvas/PlayerPublicProfilePopup(Clone)/SafeArea/Panel/Scroll/Viewport/Content/Loadout/SavedRunes/RunesTitle",
+              "text": "装着ルーン",
+              "overflow": true,
+              "truncated": true
+            },
+            {
+              "frame": "profile",
+              "path": "Typography canvas/PlayerPublicProfilePopup(Clone)/SafeArea/Panel/Scroll/Viewport/Content/Loadout/SavedRunes/EffectsTitle",
+              "text": "ルーン効果合計",
+              "overflow": true,
+              "truncated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "multi-localization-generalization-compact",
+      "frameCount": 186,
+      "error": "",
+      "unresolvedControls": [],
+      "locales": {
+        "ko": {
+          "frames": 62,
+          "frameErrors": [],
+          "candidateFlags": {
+            "boundsOverflow": 5,
+            "controlBoundsOverflow": 5
+          },
+          "overflowAndTruncationCandidates": []
+        },
+        "en": {
+          "frames": 62,
+          "frameErrors": [],
+          "candidateFlags": {
+            "controlBoundsOverflow": 5,
+            "metricBoundsOverflow": 7,
+            "overflow": 4,
+            "truncated": 2
+          },
+          "overflowAndTruncationCandidates": [
+            {
+              "frame": "Popup_ShopBoxDropInfo",
+              "path": "Typography canvas/Popup_ShopBoxDropInfo(Clone)/Panel/Scroll View/Viewport/Content/DropRow/ItemName",
+              "text": "Sticky Corruption Ball Piece",
+              "overflow": true,
+              "truncated": false
+            },
+            {
+              "frame": "Popup_ShopBoxDropInfo",
+              "path": "Typography canvas/Popup_ShopBoxDropInfo(Clone)/Panel/Scroll View/Viewport/Content/DropRow/ItemName",
+              "text": "Sticky Corruption Ball Piece",
+              "overflow": true,
+              "truncated": false
+            },
+            {
+              "frame": "profile",
+              "path": "Typography canvas/PlayerPublicProfilePopup(Clone)/SafeArea/Panel/Scroll/Viewport/Content/Loadout/HeroTitle",
+              "text": "HERO & SKILLS",
+              "overflow": true,
+              "truncated": true
+            },
+            {
+              "frame": "profile",
+              "path": "Typography canvas/PlayerPublicProfilePopup(Clone)/SafeArea/Panel/Scroll/Viewport/Content/Loadout/SavedRunes/EffectsTitle",
+              "text": "RUNE BONUSES",
+              "overflow": true,
+              "truncated": true
+            }
+          ]
+        },
+        "ja": {
+          "frames": 62,
+          "frameErrors": [],
+          "candidateFlags": {
+            "controlBoundsOverflow": 5,
+            "metricBoundsOverflow": 81,
+            "overflow": 3,
+            "truncated": 3
+          },
+          "overflowAndTruncationCandidates": [
+            {
+              "frame": "profile",
+              "path": "Typography canvas/PlayerPublicProfilePopup(Clone)/SafeArea/Panel/Scroll/Viewport/Content/Loadout/HeroTitle",
+              "text": "ヒーロー・スキル",
+              "overflow": true,
+              "truncated": true
+            },
+            {
+              "frame": "profile",
+              "path": "Typography canvas/PlayerPublicProfilePopup(Clone)/SafeArea/Panel/Scroll/Viewport/Content/Loadout/SavedRunes/RunesTitle",
+              "text": "装着ルーン",
+              "overflow": true,
+              "truncated": true
+            },
+            {
+              "frame": "profile",
+              "path": "Typography canvas/PlayerPublicProfilePopup(Clone)/SafeArea/Panel/Scroll/Viewport/Content/Loadout/SavedRunes/EffectsTitle",
+              "text": "ルーン効果合計",
+              "overflow": true,
+              "truncated": true
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

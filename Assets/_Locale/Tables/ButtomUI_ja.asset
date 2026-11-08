@@ -402,6 +402,30 @@ MonoBehaviour:
     m_Localized: "\u73fe\u5728\u3001\u3053\u306e\u30b5\u30fc\u30d0\u30fc\u3067\u306f\u9000\u4f1a\u3092\u7533\u8acb\u3067\u304d\u307e\u305b\u3093\u3002"
     m_Metadata:
       m_Items: []
+  - m_Id: 31000000000001000
+    m_Localized: "Googleボタンをもう一度押して新規アカウントを作成します。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000001001
+    m_Localized: "このGoogleアカウントはすでにゲームアカウントと連携済みです。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000001002
+    m_Localized: "Googleでのサインインに失敗しました。もう一度お試しください。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000001003
+    m_Localized: "Googleアカウント連携済み"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000001004
+    m_Localized: "このアカウントにはGoogleでサインインしてください。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31484557155885056
+    m_Localized: "\u8AAD\u307F\u8FBC\u307F\u4E2D..."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

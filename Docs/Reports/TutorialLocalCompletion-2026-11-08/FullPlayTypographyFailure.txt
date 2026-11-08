@@ -1,0 +1,14 @@
+PASS Starting isolated Play validation.
+PASS Actual speed button: default 1.5, normal 1.5/2/2.5, Editor checkbox 1.5/2/2.5/10; disabling x10, pause/resume, scaled clock, ko/en/ja labels passed.
+PASS All 12 initial candidates sampled; 3 unique cards; 402 legal choice paths restored through production managers.
+PASS Main references; offline isolated account; first-run preparation without server requests.
+PASS Dialogue persists beyond four seconds; combat frozen; hand animated; real input tap advances; other pause owners preserved.
+PASS Actual PlayerLoop: Ready 68, Playing 66, Paused 67 frames; at least 1.1 seconds each; lobby recalculation 0.
+PASS Entered wave 1
+PASS Entered wave 2
+PASS Entered wave 3
+PASS Entered wave 4
+PASS Entered wave 5
+System.InvalidOperationException: Tutorial victory title must be localized and fit its ribbon: en
+  at ProjectSTutorialValidation.CaptureVictoryLocales (TutorialVictoryView victory) [0x00123] in /Users/kimseungki/Unity/ProjectS/Assets/Editor/ProjectSTutorialValidation.cs:662 
+  at ProjectSTutorialValidation.RunPlay () [0x0187a] in /Users/kimseungki/Unity/ProjectS/Assets/Editor/ProjectSTutorialValidation.cs:435 

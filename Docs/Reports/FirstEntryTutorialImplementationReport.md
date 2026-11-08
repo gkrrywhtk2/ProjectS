@@ -2,6 +2,8 @@
 
 작성일: 2026-11-02 · 프로젝트: ProjectS · 검증 환경: macOS, Unity 6000.3.13f1.
 
+2026-11-08 후속 변경: 아래 최초 구현의 중간 체크포인트 저장·이어하기는 제거했다. 현재 클라이언트는 1웨이브부터 전체를 메모리에서 플레이하고 마지막에만 서버 완료 요청을 보낸다. 중도 종료 시 처음부터 다시 시작한다. 최신 계약·검증·배포 범위는 [로컬 진행 변경 보고서](TutorialLocalCompletion-2026-11-08.md)를 우선 확인한다.
+
 Main에 배치된 `Tutorial_1`, `Tutorial_2`와 다운로드된 GUI Pro Super Casual 에셋으로 5웨이브 튜토리얼을 구현했다. 최초 진입·체크포인트 이어하기·메뉴 재연습이 같은 모듈을 사용한다. Unity Editor의 격리된 계정으로 전투·저장 복구·복귀 경로를 검증했다. **2026-11-02 후속 요청으로 현재 Unity가 연결된 AWS dev 서버에도 배포했다. 배포 이후 생성되는 신규 계정에는 최초 진입 조건이 발급된다.** [배포 결과와 실제 API 검증](FirstEntryTutorialDeployment-2026-11-02.md).
 
 설계 기준: [구현 설계서](../FirstEntryTutorialImplementationDesign.md), [기획안](../FirstEntryTutorialPlan.md), [외부 사례 조사](../TutorialReferenceResearch-2026-11-02.md).

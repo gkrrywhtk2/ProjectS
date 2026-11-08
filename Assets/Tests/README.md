@@ -114,7 +114,7 @@ signed 64-bit Entry ID를 재생성하지 않는다. 음수 Entry ID도 유효�
 정확히 지정한 예외만 인정한다. 이미 값이 있는 잘못된 참조를 예외로 숨기지 않는다.
 사용하지 않는 예외도 진단한다. C#에서 조합하는 키, 런타임 할당, 상속된 prefab override의 최종 결합 상태는
 이 정적 스캔만으로 보장할 수 없으므로 기능별 계약 테스트와 실제 Addressables/플레이어 smoke 검사가 필요하다.
-전체 한글·영문·일문 분기나 코드에 포함된 문구를 테이블로 자동 이관하는 도구는 이번 범위에 포함하지 않는다.
+검증기는 C# 문구를 추측하여 번역하거나 테이블로 자동 이관하지 않는다.
 
 플레이어 빌드는 `ProjectSLocalizationBuildProcessor`의 callback order `-1500`에서 같은 전수 검증을 실행하며,
 Error가 있으면 `BuildFailedException`으로 중단한다. Warning만 있는 보고서는 통과한다.
@@ -145,5 +145,66 @@ developmentLanguageCodes와 languages 배열을 가진다. 언어별 code/native
 fallbackCode/aliases/rightToLeft를 기록하며 언어·alias를 정렬하고 timestamp를 넣지 않는다.
 서버/TypeScript/Python 소비자는 허용 언어를 `releasedLanguageCodes`에서 읽어야 한다.
 Development 항목이 languages에 있다는 이유로 서비스를 열면 안 된다. 계약 내보내기는 전체 번역 검증과
-독립적으로 카탈로그 설정만 검사한다. 실제 서버 enum·API allowlist 이관과 배포는 별도 작업이다.
+독립적으로 카탈로그 설정만 검사한다. 서버와 관리자 소비 경로는 아래 후속 구현을 사용하며 실제 배포는 별도다.
 이번 도구는 새 언어 생성 마법사·CSV import·번역 테이블 재생성 기능을 제공하지 않는다.
+
+### 네 번째 언어 출시 전 일반화 — 2026-11-07
+
+`UiTypographyTheme.localeProfiles`가 언어별 폰트·역할 수치·색상·compact 한도를 소유한다.
+`UiTextStyle.EditLocale(code)`는 새 코드의 보정을 영어와 분리한다. 출시 프로필 누락과 현재
+지원하지 않는 RTL 출시 선언은 검증 Error다. 기존 한국어 직렬화 보정은 승인본 보존을 위해 유지한다.
+
+고정 런타임 문구는 `RuntimeUI`, 튜토리얼은 기존 `Tutorial`, 시스템 문구는 `ButtomUI`에서 읽는다.
+`ProjectSLocalization`은 선택 언어의 Culture와 Smart Strings를 사용하며 초기화 전에는 테이블에서
+생성한 로컬 snapshot을 읽는다. `Generate Bootstrap and Deployment Data` 메뉴로 snapshot과
+서버·관리자 공용 JSON을 함께 갱신한다. 빌드 검증은 오래된 파생 자료와 명시적인 Runtime API의
+문자열 키 누락을 차단한다. 동적 키·화면의 실제 콜백·조판은 별도 검사 대상이다.
+
+`Editor/LocalizationGeneralizationTests.cs`는 다음 계약을 확인한다.
+
+- 8개 프로필과 공유 머티리얼의 독립 선택, 새 보정과 영어/별칭의 구분, 출시 프로필 누락.
+- 미지원 선택 언어의 표시 fallback, OS 문화권과 다른 숫자 포맷 및 Smart plural.
+- 파생 자료의 원본 일치, Tutorial·TIP 문자 수집, 현재 세 언어 문구 보존.
+- JsonUtility의 새 `entries`와 구형 메시지 필드 호환, Main 선택 행과 출시 목록의 정확한 일치.
+
+`ProjectSTypographyFontBuilder`는 모든 출시 프로필과 등록 컬렉션의 Unicode scalar를 순회한다.
+기존 TMP에 빠진 문자만 준비하며 GUID·폰트 굵기·fallback·기존 glyph와 화면 배치는 바꾸지 않는다.
+추가 TMP 에셋이 필요하면 사용자 제작 절차를 따른다.
+
+`Infrastructure/tests/test_localization_contract.py`는 8개 언어 계약의 서버 저장·메시지 출력·우편,
+구형 서비스 요청 정규화 및 레이어 ZIP의 JSON 포함을 검사한다. 관리자 UI는 생성 계약으로 목록을
+구성하고 미래 언어 코드를 읽을 수 있다. `AdminPortal/tests/service-control-localization.spec.ts`는
+실제 서버에 접속하지 않는 모의 API로 서비스 메시지 입력·구형 요청 모양·재로딩을 검사한다.
+
+원본 Unity 편집기에서의 실행 결과, 미통과 검사와 기기·배포 미검증 범위는
+[구현 보고서](/Users/kimseungki/Unity/ProjectS/Docs/Reports/LocalizationGeneralization-2026-11-07.md)에 기록한다.
+
+### 남은 9건의 후속 회귀 — 2026-11-07
+
+로비 도움말은 Main의 실제 `ButtomUI/settings.help` 이벤트와 persistent target을 복구했다.
+기존 static binding 검사를 유지하며 `ActualSettingsHelpLocaleCallbacks`가 실제 PlayMode의
+en→ko→ja→en·재활성화·복제를 검사한다. 검사가 문구를 직접 넣지 않으며 visible alpha와 culling도 확인한다.
+
+보상 수량 경계는 폰트의 빈 행 공간을 포함하는 `textBounds` 대신 glyph+SDF 경계로 검사한다.
+세 언어·두 Grid 크기·두 줄에서 원본 수량 폰트·머티리얼·자동 크기·위치와 인접 비겹침을 함께 검사한다.
+`ItemFrameData.count`의 원본 보존 예외는 유지한다. 다른 Numeric의 검사에는 이 예외를 확대하지 않는다.
+
+관리자 API의 기존 실패 fixture는 계정 탈퇴 guard를 구분하고 의미가 있는 키로 transaction을 검사한다.
+`test_account_guard.py`는 Moto에서 정상·보호 상태·탈퇴/재로그인 경쟁과 원자적 rollback·replay를 확인한다.
+상세 원인·실행 결과·한계는 [후속 버그 리포트](/Users/kimseungki/Unity/ProjectS/Docs/BugReports/BUG-2026-11-07-001-LocalizationRegressionFailures.md)를 참고한다.
+
+### 포르투갈·브라질 지역 추가 — 2026-11-08
+
+`Editor/PortugueseLocalizationTests.cs`는 `pt-PT`와 `pt-BR`의 독립 프로필·기존 Sen 참조,
+27개 컬렉션의 991개 공유 Entry ID·Smart flag·빈 번역 부재, 실제 문화권 숫자·날짜 문자,
+지역별 plural의 Unity Database/초기 snapshot 일치와 기존 세 언어 동작을 검사한다.
+소수의 보이는 0이 의미를 가지면 decimal 인자를 사용한다(`1m`과 `1.0m`).
+실제 설정 목록을 8개/14개 출시 항목으로 구성하여 중복 생성 방지와 ScrollRect·마스크·행 높이도 확인한다.
+
+PlayMode 프레임 검사는 다섯 지역 사이의 20방향 전환, 실제 번역 이벤트, 열린 설정 목록의 국기·이름,
+재활성화·복제·씬 이동·저장 선호를 검사한다. 숫자 원본 유지 예외의 기존 검사도 계속 실행한다.
+새 지역별 격리 28화면의 조판과 기존 세 언어 회귀 결과는 별도로 남긴다.
+
+원본 Editor의 최종 결과는 EditMode 264/264, PlayMode 52/52다. XML·화면·번역/폰트 보존·
+Addressables/iOS 내보내기와 미검증 범위는
+[구현 보고서](/Users/kimseungki/Unity/ProjectS/Docs/Reports/PortugueseLocalizationImplementation-2026-11-07.md)를 참고한다.

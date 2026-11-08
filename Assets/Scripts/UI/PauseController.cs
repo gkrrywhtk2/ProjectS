@@ -9,6 +9,7 @@ public class PauseController : MonoBehaviour
     [SerializeField] private GameObject pauseRoot;
     [SerializeField] private DamageCheck damageCheck;
     [SerializeField] private bool hidePauseRootOnAwake = true;
+    [SerializeField] private GameOverUIController lobbyReturn;
 
     private void Awake()
     {
@@ -114,14 +115,7 @@ public class PauseController : MonoBehaviour
             return;
         }
 
-        if (runtimeResetter != null)
-        {
-            runtimeResetter.ResetToLobby();
-        }
-        else
-        {
-            gameStateManager?.ReadyGame();
-        }
+        lobbyReturn?.ReturnToLobbyWithoutResult();
     }
 
     async System.Threading.Tasks.Task ReturnToHomeAfterRemoteAbandonAsync(StageSpawnProfile stageProfile)
@@ -168,14 +162,7 @@ public class PauseController : MonoBehaviour
             return;
         }
 
-        if (runtimeResetter != null)
-        {
-            runtimeResetter.ResetToLobby();
-        }
-        else
-        {
-            gameStateManager?.ReadyGame();
-        }
+        lobbyReturn?.ReturnToLobbyWithoutResult();
     }
 
     static bool UsesRemoteStageRun(StageSpawnProfile stageProfile)
@@ -195,6 +182,8 @@ public class PauseController : MonoBehaviour
 
     private void CacheReferences()
     {
+        if (lobbyReturn == null)
+            lobbyReturn = FindFirstObjectByType<GameOverUIController>(FindObjectsInactive.Include);
         if (gameStateManager == null)
         {
             gameStateManager = FindFirstObjectByType<GameStateManager>();

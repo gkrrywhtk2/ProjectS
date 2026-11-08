@@ -17,13 +17,14 @@ public readonly struct ShopBoxDropProbability
         Item = item; MinCount = min; MaxCount = max; Weight = weight; TotalWeight = total;
     }
 
-    public string QuantityText => MinCount == MaxCount ? $"x{MinCount:N0}" : $"x{MinCount:N0}–{MaxCount:N0}";
+    public string QuantityText => MinCount == MaxCount ? ProjectSLocalization.Format("x{0:N0}", false, ProjectSLocalization.SelectedCode, MinCount)
+        : ProjectSLocalization.Format("x{0:N0}–{1:N0}", false, ProjectSLocalization.SelectedCode, MinCount, MaxCount);
     // Do not round a possible outcome to 0% (or a non-guaranteed outcome to 100%).
     public string PercentageText => Probability <= 0 ? "0%"
         : Probability >= 1 ? "100%"
-        : Probability * 100 < 0.01 ? "<0.01%"
-        : Probability * 100 > 99.99 ? ">99.99%"
-        : (Probability * 100).ToString("0.###", CultureInfo.InvariantCulture) + "%";
+        : Probability * 100 < 0.01 ? "<" + 0.01m.ToString("0.00", ProjectSLocalization.CultureFor()) + "%"
+        : Probability * 100 > 99.99 ? ">" + 99.99m.ToString("0.00", ProjectSLocalization.CultureFor()) + "%"
+        : (Probability * 100).ToString("0.###", ProjectSLocalization.CultureFor()) + "%";
 
     public static void Collect(ShopBoxDropPool pool, List<ShopBoxDropProbability> results)
     {

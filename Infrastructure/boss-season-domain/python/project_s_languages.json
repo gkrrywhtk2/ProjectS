@@ -1,0 +1,68 @@
+{
+    "schemaVersion": 1,
+    "defaultLanguageCode": "en",
+    "releasedLanguageCodes": [
+        "en",
+        "ja",
+        "ko",
+        "pt-BR",
+        "pt-PT"
+    ],
+    "developmentLanguageCodes": [],
+    "languages": [
+        {
+            "code": "en",
+            "nativeName": "English",
+            "localeCode": "en",
+            "state": "released",
+            "fallbackCode": "",
+            "aliases": [
+                "en-GB",
+                "en-US"
+            ],
+            "rightToLeft": false
+        },
+        {
+            "code": "ja",
+            "nativeName": "日本語",
+            "localeCode": "ja",
+            "state": "released",
+            "fallbackCode": "en",
+            "aliases": [
+                "ja-JP"
+            ],
+            "rightToLeft": false
+        },
+        {
+            "code": "ko",
+            "nativeName": "한국어",
+            "localeCode": "ko",
+            "state": "released",
+            "fallbackCode": "en",
+            "aliases": [
+                "ko-KR"
+            ],
+            "rightToLeft": false
+        },
+        {
+            "code": "pt-BR",
+            "nativeName": "Português (Brasil)",
+            "localeCode": "pt-BR",
+            "state": "released",
+            "fallbackCode": "en",
+            "aliases": [
+                "pt"
+            ],
+            "rightToLeft": false
+        },
+        {
+            "code": "pt-PT",
+            "nativeName": "Português (Portugal)",
+            "localeCode": "pt-PT",
+            "state": "released",
+            "fallbackCode": "en",
+            "aliases": [],
+            "rightToLeft": false
+        }
+    ]
+}

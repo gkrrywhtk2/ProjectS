@@ -173,8 +173,7 @@ public class LocalizedFontManager : MonoBehaviour
 
     private string GetLocaleCode()
     {
-        var locale = LocalizationSettings.SelectedLocale;
-        return locale != null ? locale.Identifier.Code : "en";
+        return ProjectSLocalization.SelectedCode;
     }
 
     private void RegisterOriginalFonts(IEnumerable<TMP_Text> texts)

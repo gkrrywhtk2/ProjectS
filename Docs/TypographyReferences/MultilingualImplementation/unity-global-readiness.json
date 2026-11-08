@@ -7,50 +7,12 @@
     "preservedShaderVariants": 8,
     "fonts": [
         {
-            "locale": "ko",
-            "name": "GmarketSansTTFBold SDF",
-            "guid": "6ef3c00a8e0184751bbfe553e8b1dcdc",
-            "source": "Assets/TextMesh Pro/Fonts/GmarketSansTTFBold.ttf",
-            "mode": "Dynamic",
-            "characters": 494,
-            "atlasCount": 2,
-            "sampling": 90,
-            "padding": 9,
-            "multiAtlas": true,
-            "clearOnBuild": false,
-            "sourceDataIncluded": true,
-            "atlasEditorBytes": 16779136,
-            "fallbackFonts": [
-                "NotoSansJP-Bold SDF",
-                "NotoSansKR-Bold SDF"
-            ]
-        },
-        {
-            "locale": "ko",
-            "name": "GmarketSansTTFMedium SDF",
-            "guid": "f1c55bfa199ab43e688e814f6d2fefd2",
-            "source": "Assets/TextMesh Pro/Fonts/GmarketSansTTFMedium.ttf",
-            "mode": "Dynamic",
-            "characters": 488,
-            "atlasCount": 2,
-            "sampling": 90,
-            "padding": 9,
-            "multiAtlas": true,
-            "clearOnBuild": false,
-            "sourceDataIncluded": true,
-            "atlasEditorBytes": 16779169,
-            "fallbackFonts": [
-                "NotoSansJP-Medium SDF",
-                "NotoSansKR-Medium SDF"
-            ]
-        },
-        {
             "locale": "en",
             "name": "Sen-ExtraBold SDF",
             "guid": "4f2e61aa058994b56ac549e269b63037",
             "source": "Assets/FontDownload/Typography/Sen-ExtraBold.ttf",
             "mode": "Dynamic",
-            "characters": 97,
+            "characters": 121,
             "atlasCount": 1,
             "sampling": 40,
             "padding": 5,
@@ -69,7 +31,7 @@
             "guid": "1453309481f474182843212741ed06c1",
             "source": "Assets/FontDownload/Typography/Sen-Bold.ttf",
             "mode": "Dynamic",
-            "characters": 98,
+            "characters": 122,
             "atlasCount": 1,
             "sampling": 40,
             "padding": 5,
@@ -88,7 +50,7 @@
             "guid": "9b3d938a5e0874c9d8434cefcb37a6ec",
             "source": "Assets/FontDownload/Typography/Sen-Medium.ttf",
             "mode": "Dynamic",
-            "characters": 97,
+            "characters": 121,
             "atlasCount": 1,
             "sampling": 40,
             "padding": 5,
@@ -102,12 +64,50 @@
             ]
         },
         {
+            "locale": "ko",
+            "name": "GmarketSansTTFBold SDF",
+            "guid": "6ef3c00a8e0184751bbfe553e8b1dcdc",
+            "source": "Assets/TextMesh Pro/Fonts/GmarketSansTTFBold.ttf",
+            "mode": "Dynamic",
+            "characters": 544,
+            "atlasCount": 2,
+            "sampling": 90,
+            "padding": 9,
+            "multiAtlas": true,
+            "clearOnBuild": false,
+            "sourceDataIncluded": true,
+            "atlasEditorBytes": 16779136,
+            "fallbackFonts": [
+                "NotoSansJP-Bold SDF",
+                "NotoSansKR-Bold SDF"
+            ]
+        },
+        {
+            "locale": "ko",
+            "name": "GmarketSansTTFMedium SDF",
+            "guid": "f1c55bfa199ab43e688e814f6d2fefd2",
+            "source": "Assets/TextMesh Pro/Fonts/GmarketSansTTFMedium.ttf",
+            "mode": "Dynamic",
+            "characters": 535,
+            "atlasCount": 2,
+            "sampling": 90,
+            "padding": 9,
+            "multiAtlas": true,
+            "clearOnBuild": false,
+            "sourceDataIncluded": true,
+            "atlasEditorBytes": 16779169,
+            "fallbackFonts": [
+                "NotoSansJP-Medium SDF",
+                "NotoSansKR-Medium SDF"
+            ]
+        },
+        {
             "locale": "ja",
             "name": "NotoSansJP-ExtraBold SDF",
             "guid": "80033f40d7769405681e7579e33c9fee",
             "source": "Assets/FontDownload/JA/NotoSansJP-ExtraBold.ttf",
             "mode": "Dynamic",
-            "characters": 572,
+            "characters": 627,
             "atlasCount": 1,
             "sampling": 40,
             "padding": 5,
@@ -125,7 +125,7 @@
             "guid": "dbd41d79bc2fa453bb9b5764abd1d310",
             "source": "Assets/FontDownload/JA/NotoSansJP-Bold.ttf",
             "mode": "Dynamic",
-            "characters": 586,
+            "characters": 639,
             "atlasCount": 1,
             "sampling": 40,
             "padding": 5,
@@ -143,7 +143,7 @@
             "guid": "9aeefdb85a644412e8cc56b52cec7940",
             "source": "Assets/FontDownload/Typography/NotoSansJP-Medium.otf",
             "mode": "Dynamic",
-            "characters": 573,
+            "characters": 628,
             "atlasCount": 1,
             "sampling": 40,
             "padding": 5,
@@ -152,6 +152,120 @@
             "sourceDataIncluded": true,
             "atlasEditorBytes": 8389568,
             "fallbackFonts": [
+                "NotoSansKR-Medium SDF"
+            ]
+        },
+        {
+            "locale": "pt-PT",
+            "name": "Sen-ExtraBold SDF",
+            "guid": "4f2e61aa058994b56ac549e269b63037",
+            "source": "Assets/FontDownload/Typography/Sen-ExtraBold.ttf",
+            "mode": "Dynamic",
+            "characters": 121,
+            "atlasCount": 1,
+            "sampling": 40,
+            "padding": 5,
+            "multiAtlas": true,
+            "clearOnBuild": false,
+            "sourceDataIncluded": true,
+            "atlasEditorBytes": 2098112,
+            "fallbackFonts": [
+                "NotoSansJP-Bold SDF",
+                "NotoSansKR-Bold SDF"
+            ]
+        },
+        {
+            "locale": "pt-PT",
+            "name": "Sen-Bold SDF",
+            "guid": "1453309481f474182843212741ed06c1",
+            "source": "Assets/FontDownload/Typography/Sen-Bold.ttf",
+            "mode": "Dynamic",
+            "characters": 122,
+            "atlasCount": 1,
+            "sampling": 40,
+            "padding": 5,
+            "multiAtlas": true,
+            "clearOnBuild": false,
+            "sourceDataIncluded": true,
+            "atlasEditorBytes": 2098112,
+            "fallbackFonts": [
+                "NotoSansJP-Bold SDF",
+                "NotoSansKR-Bold SDF"
+            ]
+        },
+        {
+            "locale": "pt-PT",
+            "name": "Sen-Medium SDF",
+            "guid": "9b3d938a5e0874c9d8434cefcb37a6ec",
+            "source": "Assets/FontDownload/Typography/Sen-Medium.ttf",
+            "mode": "Dynamic",
+            "characters": 121,
+            "atlasCount": 1,
+            "sampling": 40,
+            "padding": 5,
+            "multiAtlas": true,
+            "clearOnBuild": false,
+            "sourceDataIncluded": true,
+            "atlasEditorBytes": 2098112,
+            "fallbackFonts": [
+                "NotoSansJP-Medium SDF",
+                "NotoSansKR-Medium SDF"
+            ]
+        },
+        {
+            "locale": "pt-BR",
+            "name": "Sen-ExtraBold SDF",
+            "guid": "4f2e61aa058994b56ac549e269b63037",
+            "source": "Assets/FontDownload/Typography/Sen-ExtraBold.ttf",
+            "mode": "Dynamic",
+            "characters": 121,
+            "atlasCount": 1,
+            "sampling": 40,
+            "padding": 5,
+            "multiAtlas": true,
+            "clearOnBuild": false,
+            "sourceDataIncluded": true,
+            "atlasEditorBytes": 2098112,
+            "fallbackFonts": [
+                "NotoSansJP-Bold SDF",
+                "NotoSansKR-Bold SDF"
+            ]
+        },
+        {
+            "locale": "pt-BR",
+            "name": "Sen-Bold SDF",
+            "guid": "1453309481f474182843212741ed06c1",
+            "source": "Assets/FontDownload/Typography/Sen-Bold.ttf",
+            "mode": "Dynamic",
+            "characters": 122,
+            "atlasCount": 1,
+            "sampling": 40,
+            "padding": 5,
+            "multiAtlas": true,
+            "clearOnBuild": false,
+            "sourceDataIncluded": true,
+            "atlasEditorBytes": 2098112,
+            "fallbackFonts": [
+                "NotoSansJP-Bold SDF",
+                "NotoSansKR-Bold SDF"
+            ]
+        },
+        {
+            "locale": "pt-BR",
+            "name": "Sen-Medium SDF",
+            "guid": "9b3d938a5e0874c9d8434cefcb37a6ec",
+            "source": "Assets/FontDownload/Typography/Sen-Medium.ttf",
+            "mode": "Dynamic",
+            "characters": 121,
+            "atlasCount": 1,
+            "sampling": 40,
+            "padding": 5,
+            "multiAtlas": true,
+            "clearOnBuild": false,
+            "sourceDataIncluded": true,
+            "atlasEditorBytes": 2098112,
+            "fallbackFonts": [
+                "NotoSansJP-Medium SDF",
                 "NotoSansKR-Medium SDF"
             ]
         }

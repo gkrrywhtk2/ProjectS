@@ -1,0 +1,687 @@
+{
+  "before": {
+    "reviewedBindingCount": 46,
+    "bindingMismatches": [
+      {
+        "path": "UIRoot/Canvas/Settings/Popup08_Topbar_Divided/Button_Help/Text (TMP)",
+        "table": "ButtomUI",
+        "key": "settings.help",
+        "targetExists": true,
+        "directMatches": 0,
+        "liveTargetedMatches": 0,
+        "candidates": [
+          "UIRoot/Canvas/InGameCanvas/PauseSafeArea/Settings/Popup08_Topbar_Divided/Button_Help/Text (TMP) => UIRoot/Canvas/InGameCanvas/PauseSafeArea/Settings/Popup08_Topbar_Divided/Button_Help/Text (TMP).SetText"
+        ]
+      }
+    ],
+    "rewardMeasurements": [
+      {
+        "locale": "ko",
+        "value": "1000",
+        "font": "Cairo_Line_Black SDF",
+        "size": 38.0,
+        "card": {
+          "serializedVersion": "2",
+          "x": -100.0,
+          "y": -107.0,
+          "width": 200.0,
+          "height": 214.0
+        },
+        "metricMinimum": {
+          "x": -2.4218597412109375,
+          "y": -109.3060302734375,
+          "z": 0.0
+        },
+        "metricMaximum": {
+          "x": 81.79510498046875,
+          "y": -38.09402847290039,
+          "z": 0.0
+        },
+        "drawingMinimum": {
+          "x": -1.0084381103515625,
+          "y": -89.08145141601562,
+          "z": 0.0
+        },
+        "drawingMaximum": {
+          "x": 81.89675903320312,
+          "y": -61.05377960205078,
+          "z": 0.0
+        },
+        "metricFitsCard": false,
+        "drawingFitsCard": true,
+        "textOverflow": false
+      },
+      {
+        "locale": "ko",
+        "value": "50",
+        "font": "Cairo_Line_Black SDF",
+        "size": 38.0,
+        "card": {
+          "serializedVersion": "2",
+          "x": -100.0,
+          "y": -107.0,
+          "width": 200.0,
+          "height": 214.0
+        },
+        "metricMinimum": {
+          "x": 39.686622619628906,
+          "y": -109.3060302734375,
+          "z": 0.0
+        },
+        "metricMaximum": {
+          "x": 81.79510498046875,
+          "y": -38.09402847290039,
+          "z": 0.0
+        },
+        "drawingMinimum": {
+          "x": 39.92620086669922,
+          "y": -89.08145141601562,
+          "z": 0.0
+        },
+        "drawingMaximum": {
+          "x": 81.89675903320312,
+          "y": -61.05377960205078,
+          "z": 0.0
+        },
+        "metricFitsCard": false,
+        "drawingFitsCard": true,
+        "textOverflow": false
+      },
+      {
+        "locale": "ko",
+        "value": "9999999",
+        "font": "Cairo_Line_Black SDF",
+        "size": 38.0,
+        "card": {
+          "serializedVersion": "2",
+          "x": -100.0,
+          "y": -107.0,
+          "width": 200.0,
+          "height": 214.0
+        },
+        "metricMinimum": {
+          "x": -65.58456420898438,
+          "y": -109.3060302734375,
+          "z": 0.0
+        },
+        "metricMaximum": {
+          "x": 81.79510498046875,
+          "y": -38.09402847290039,
+          "z": 0.0
+        },
+        "drawingMinimum": {
+          "x": -65.652099609375,
+          "y": -89.08145141601562,
+          "z": 0.0
+        },
+        "drawingMaximum": {
+          "x": 81.74661254882812,
+          "y": -61.0947265625,
+          "z": 0.0
+        },
+        "metricFitsCard": false,
+        "drawingFitsCard": true,
+        "textOverflow": false
+      },
+      {
+        "locale": "en",
+        "value": "1000",
+        "font": "Cairo_Line_Black SDF",
+        "size": 38.0,
+        "card": {
+          "serializedVersion": "2",
+          "x": -100.0,
+          "y": -107.0,
+          "width": 200.0,
+          "height": 214.0
+        },
+        "metricMinimum": {
+          "x": -2.4218597412109375,
+          "y": -109.3060302734375,
+          "z": 0.0
+        },
+        "metricMaximum": {
+          "x": 81.79510498046875,
+          "y": -38.09402847290039,
+          "z": 0.0
+        },
+        "drawingMinimum": {
+          "x": -1.0084381103515625,
+          "y": -89.08145141601562,
+          "z": 0.0
+        },
+        "drawingMaximum": {
+          "x": 81.89675903320312,
+          "y": -61.05377960205078,
+          "z": 0.0
+        },
+        "metricFitsCard": false,
+        "drawingFitsCard": true,
+        "textOverflow": false
+      },
+      {
+        "locale": "en",
+        "value": "50",
+        "font": "Cairo_Line_Black SDF",
+        "size": 38.0,
+        "card": {
+          "serializedVersion": "2",
+          "x": -100.0,
+          "y": -107.0,
+          "width": 200.0,
+          "height": 214.0
+        },
+        "metricMinimum": {
+          "x": 39.686622619628906,
+          "y": -109.3060302734375,
+          "z": 0.0
+        },
+        "metricMaximum": {
+          "x": 81.79510498046875,
+          "y": -38.09402847290039,
+          "z": 0.0
+        },
+        "drawingMinimum": {
+          "x": 39.92620086669922,
+          "y": -89.08145141601562,
+          "z": 0.0
+        },
+        "drawingMaximum": {
+          "x": 81.89675903320312,
+          "y": -61.05377960205078,
+          "z": 0.0
+        },
+        "metricFitsCard": false,
+        "drawingFitsCard": true,
+        "textOverflow": false
+      },
+      {
+        "locale": "en",
+        "value": "9999999",
+        "font": "Cairo_Line_Black SDF",
+        "size": 38.0,
+        "card": {
+          "serializedVersion": "2",
+          "x": -100.0,
+          "y": -107.0,
+          "width": 200.0,
+          "height": 214.0
+        },
+        "metricMinimum": {
+          "x": -65.58456420898438,
+          "y": -109.3060302734375,
+          "z": 0.0
+        },
+        "metricMaximum": {
+          "x": 81.79510498046875,
+          "y": -38.09402847290039,
+          "z": 0.0
+        },
+        "drawingMinimum": {
+          "x": -65.652099609375,
+          "y": -89.08145141601562,
+          "z": 0.0
+        },
+        "drawingMaximum": {
+          "x": 81.74661254882812,
+          "y": -61.0947265625,
+          "z": 0.0
+        },
+        "metricFitsCard": false,
+        "drawingFitsCard": true,
+        "textOverflow": false
+      },
+      {
+        "locale": "ja",
+        "value": "1000",
+        "font": "Cairo_Line_Black SDF",
+        "size": 38.0,
+        "card": {
+          "serializedVersion": "2",
+          "x": -100.0,
+          "y": -107.0,
+          "width": 200.0,
+          "height": 214.0
+        },
+        "metricMinimum": {
+          "x": -2.4218597412109375,
+          "y": -109.3060302734375,
+          "z": 0.0
+        },
+        "metricMaximum": {
+          "x": 81.79510498046875,
+          "y": -38.09402847290039,
+          "z": 0.0
+        },
+        "drawingMinimum": {
+          "x": -1.0084381103515625,
+          "y": -89.08145141601562,
+          "z": 0.0
+        },
+        "drawingMaximum": {
+          "x": 81.89675903320312,
+          "y": -61.05377960205078,
+          "z": 0.0
+        },
+        "metricFitsCard": false,
+        "drawingFitsCard": true,
+        "textOverflow": false
+      },
+      {
+        "locale": "ja",
+        "value": "50",
+        "font": "Cairo_Line_Black SDF",
+        "size": 38.0,
+        "card": {
+          "serializedVersion": "2",
+          "x": -100.0,
+          "y": -107.0,
+          "width": 200.0,
+          "height": 214.0
+        },
+        "metricMinimum": {
+          "x": 39.686622619628906,
+          "y": -109.3060302734375,
+          "z": 0.0
+        },
+        "metricMaximum": {
+          "x": 81.79510498046875,
+          "y": -38.09402847290039,
+          "z": 0.0
+        },
+        "drawingMinimum": {
+          "x": 39.92620086669922,
+          "y": -89.08145141601562,
+          "z": 0.0
+        },
+        "drawingMaximum": {
+          "x": 81.89675903320312,
+          "y": -61.05377960205078,
+          "z": 0.0
+        },
+        "metricFitsCard": false,
+        "drawingFitsCard": true,
+        "textOverflow": false
+      },
+      {
+        "locale": "ja",
+        "value": "9999999",
+        "font": "Cairo_Line_Black SDF",
+        "size": 38.0,
+        "card": {
+          "serializedVersion": "2",
+          "x": -100.0,
+          "y": -107.0,
+          "width": 200.0,
+          "height": 214.0
+        },
+        "metricMinimum": {
+          "x": -65.58456420898438,
+          "y": -109.3060302734375,
+          "z": 0.0
+        },
+        "metricMaximum": {
+          "x": 81.79510498046875,
+          "y": -38.09402847290039,
+          "z": 0.0
+        },
+        "drawingMinimum": {
+          "x": -65.652099609375,
+          "y": -89.08145141601562,
+          "z": 0.0
+        },
+        "drawingMaximum": {
+          "x": 81.74661254882812,
+          "y": -61.0947265625,
+          "z": 0.0
+        },
+        "metricFitsCard": false,
+        "drawingFitsCard": true,
+        "textOverflow": false
+      }
+    ],
+    "actualRewardOwners": [
+      "UIRoot/Canvas/ContentsPage/SELECT LEVEL_DunGeon/Popup09_Topbar_Divided_Label_Sky/Middle/BorderFrame_Mob/Group_MobIcon/Scroll View/Viewport/Content/ItemFrame02_Basic_OffWhite (1): Cairo_Line_Black SDF; grid=none; masks=",
+      "UIRoot/Canvas/InGameCanvas/Play_Result/ItemFrame02_Basic/ItemFrame02_Basic_OffWhite: Cairo_Line_Black SDF; grid=UIRoot/Canvas/InGameCanvas/Play_Result/ItemFrame02_Basic cells=(190.00, 190.00) spacing=(31.30, 19.00); masks=",
+      "UIRoot/Canvas/Reward_Open/MiddlePanel/Group_List/ItemFrame02_Basic_OffWhite: Cairo_Line_Black SDF; grid=UIRoot/Canvas/Reward_Open/MiddlePanel/Group_List cells=(190.00, 190.00) spacing=(31.30, 19.00); masks=",
+      "UIRoot/Canvas/Reward_Open/MiddlePanel/Group_List/ItemFrame02_Basic_OffWhite (1): Cairo_Line_Black SDF; grid=UIRoot/Canvas/Reward_Open/MiddlePanel/Group_List cells=(190.00, 190.00) spacing=(31.30, 19.00); masks=",
+      "UIRoot/Canvas/Reward_Open/MiddlePanel/Group_List/ItemFrame02_Basic_OffWhite (2): Cairo_Line_Black SDF; grid=UIRoot/Canvas/Reward_Open/MiddlePanel/Group_List cells=(190.00, 190.00) spacing=(31.30, 19.00); masks=",
+      "UIRoot/Canvas/Reward_Open/MiddlePanel/Group_List/ItemFrame02_Basic_OffWhite (3): Cairo_Line_Black SDF; grid=UIRoot/Canvas/Reward_Open/MiddlePanel/Group_List cells=(190.00, 190.00) spacing=(31.30, 19.00); masks=",
+      "UIRoot/Canvas/Reward_Open/MiddlePanel/Group_List/ItemFrame02_Basic_OffWhite (4): Cairo_Line_Black SDF; grid=UIRoot/Canvas/Reward_Open/MiddlePanel/Group_List cells=(190.00, 190.00) spacing=(31.30, 19.00); masks=",
+      "UIRoot/Canvas/Reward_Open/MiddlePanel/Group_List/ItemFrame02_Basic_OffWhite (5): Cairo_Line_Black SDF; grid=UIRoot/Canvas/Reward_Open/MiddlePanel/Group_List cells=(190.00, 190.00) spacing=(31.30, 19.00); masks=",
+      "UIRoot/Canvas/Popup/ItemFrame/ItemFrame02_Basic_OffWhite: Cairo_Line_Black SDF; grid=UIRoot/Canvas/Popup/ItemFrame cells=(190.00, 190.00) spacing=(31.30, 19.00); masks=",
+      "UIRoot/Canvas/MonsterPopUP/ItemFrame/ItemFrame02_Basic_OffWhite: ; grid=UIRoot/Canvas/MonsterPopUP/ItemFrame cells=(190.00, 190.00) spacing=(31.30, 19.00); masks=",
+      "UIRoot/Canvas/Popup_ShopBoxDropInfo/Panel/Scroll View/Viewport/Content/RowTemplate/ItemFrame: Cairo_Line_Black SDF; grid=none; masks=UIRoot/Canvas/Popup_ShopBoxDropInfo/Panel/Scroll View/Viewport"
+    ]
+  },
+  "after": {
+    "reviewedBindingCount": 46,
+    "bindingMismatches": [],
+    "rewardMeasurements": [
+      {
+        "locale": "ko",
+        "value": "1000",
+        "font": "Cairo_Line_Black SDF",
+        "size": 38.0,
+        "card": {
+          "serializedVersion": "2",
+          "x": -100.0,
+          "y": -107.0,
+          "width": 200.0,
+          "height": 214.0
+        },
+        "metricMinimum": {
+          "x": -2.4218597412109375,
+          "y": -109.3060302734375,
+          "z": 0.0
+        },
+        "metricMaximum": {
+          "x": 81.79510498046875,
+          "y": -38.09402847290039,
+          "z": 0.0
+        },
+        "drawingMinimum": {
+          "x": -1.0084381103515625,
+          "y": -89.08145141601562,
+          "z": 0.0
+        },
+        "drawingMaximum": {
+          "x": 81.89675903320312,
+          "y": -61.05377960205078,
+          "z": 0.0
+        },
+        "metricFitsCard": false,
+        "drawingFitsCard": true,
+        "textOverflow": false
+      },
+      {
+        "locale": "ko",
+        "value": "50",
+        "font": "Cairo_Line_Black SDF",
+        "size": 38.0,
+        "card": {
+          "serializedVersion": "2",
+          "x": -100.0,
+          "y": -107.0,
+          "width": 200.0,
+          "height": 214.0
+        },
+        "metricMinimum": {
+          "x": 39.686622619628906,
+          "y": -109.3060302734375,
+          "z": 0.0
+        },
+        "metricMaximum": {
+          "x": 81.79510498046875,
+          "y": -38.09402847290039,
+          "z": 0.0
+        },
+        "drawingMinimum": {
+          "x": 39.92620086669922,
+          "y": -89.08145141601562,
+          "z": 0.0
+        },
+        "drawingMaximum": {
+          "x": 81.89675903320312,
+          "y": -61.05377960205078,
+          "z": 0.0
+        },
+        "metricFitsCard": false,
+        "drawingFitsCard": true,
+        "textOverflow": false
+      },
+      {
+        "locale": "ko",
+        "value": "9999999",
+        "font": "Cairo_Line_Black SDF",
+        "size": 38.0,
+        "card": {
+          "serializedVersion": "2",
+          "x": -100.0,
+          "y": -107.0,
+          "width": 200.0,
+          "height": 214.0
+        },
+        "metricMinimum": {
+          "x": -65.58456420898438,
+          "y": -109.3060302734375,
+          "z": 0.0
+        },
+        "metricMaximum": {
+          "x": 81.79510498046875,
+          "y": -38.09402847290039,
+          "z": 0.0
+        },
+        "drawingMinimum": {
+          "x": -65.652099609375,
+          "y": -89.08145141601562,
+          "z": 0.0
+        },
+        "drawingMaximum": {
+          "x": 81.74661254882812,
+          "y": -61.0947265625,
+          "z": 0.0
+        },
+        "metricFitsCard": false,
+        "drawingFitsCard": true,
+        "textOverflow": false
+      },
+      {
+        "locale": "en",
+        "value": "1000",
+        "font": "Cairo_Line_Black SDF",
+        "size": 38.0,
+        "card": {
+          "serializedVersion": "2",
+          "x": -100.0,
+          "y": -107.0,
+          "width": 200.0,
+          "height": 214.0
+        },
+        "metricMinimum": {
+          "x": -2.4218597412109375,
+          "y": -109.3060302734375,
+          "z": 0.0
+        },
+        "metricMaximum": {
+          "x": 81.79510498046875,
+          "y": -38.09402847290039,
+          "z": 0.0
+        },
+        "drawingMinimum": {
+          "x": -1.0084381103515625,
+          "y": -89.08145141601562,
+          "z": 0.0
+        },
+        "drawingMaximum": {
+          "x": 81.89675903320312,
+          "y": -61.05377960205078,
+          "z": 0.0
+        },
+        "metricFitsCard": false,
+        "drawingFitsCard": true,
+        "textOverflow": false
+      },
+      {
+        "locale": "en",
+        "value": "50",
+        "font": "Cairo_Line_Black SDF",
+        "size": 38.0,
+        "card": {
+          "serializedVersion": "2",
+          "x": -100.0,
+          "y": -107.0,
+          "width": 200.0,
+          "height": 214.0
+        },
+        "metricMinimum": {
+          "x": 39.686622619628906,
+          "y": -109.3060302734375,
+          "z": 0.0
+        },
+        "metricMaximum": {
+          "x": 81.79510498046875,
+          "y": -38.09402847290039,
+          "z": 0.0
+        },
+        "drawingMinimum": {
+          "x": 39.92620086669922,
+          "y": -89.08145141601562,
+          "z": 0.0
+        },
+        "drawingMaximum": {
+          "x": 81.89675903320312,
+          "y": -61.05377960205078,
+          "z": 0.0
+        },
+        "metricFitsCard": false,
+        "drawingFitsCard": true,
+        "textOverflow": false
+      },
+      {
+        "locale": "en",
+        "value": "9999999",
+        "font": "Cairo_Line_Black SDF",
+        "size": 38.0,
+        "card": {
+          "serializedVersion": "2",
+          "x": -100.0,
+          "y": -107.0,
+          "width": 200.0,
+          "height": 214.0
+        },
+        "metricMinimum": {
+          "x": -65.58456420898438,
+          "y": -109.3060302734375,
+          "z": 0.0
+        },
+        "metricMaximum": {
+          "x": 81.79510498046875,
+          "y": -38.09402847290039,
+          "z": 0.0
+        },
+        "drawingMinimum": {
+          "x": -65.652099609375,
+          "y": -89.08145141601562,
+          "z": 0.0
+        },
+        "drawingMaximum": {
+          "x": 81.74661254882812,
+          "y": -61.0947265625,
+          "z": 0.0
+        },
+        "metricFitsCard": false,
+        "drawingFitsCard": true,
+        "textOverflow": false
+      },
+      {
+        "locale": "ja",
+        "value": "1000",
+        "font": "Cairo_Line_Black SDF",
+        "size": 38.0,
+        "card": {
+          "serializedVersion": "2",
+          "x": -100.0,
+          "y": -107.0,
+          "width": 200.0,
+          "height": 214.0
+        },
+        "metricMinimum": {
+          "x": -2.4218597412109375,
+          "y": -109.3060302734375,
+          "z": 0.0
+        },
+        "metricMaximum": {
+          "x": 81.79510498046875,
+          "y": -38.09402847290039,
+          "z": 0.0
+        },
+        "drawingMinimum": {
+          "x": -1.0084381103515625,
+          "y": -89.08145141601562,
+          "z": 0.0
+        },
+        "drawingMaximum": {
+          "x": 81.89675903320312,
+          "y": -61.05377960205078,
+          "z": 0.0
+        },
+        "metricFitsCard": false,
+        "drawingFitsCard": true,
+        "textOverflow": false
+      },
+      {
+        "locale": "ja",
+        "value": "50",
+        "font": "Cairo_Line_Black SDF",
+        "size": 38.0,
+        "card": {
+          "serializedVersion": "2",
+          "x": -100.0,
+          "y": -107.0,
+          "width": 200.0,
+          "height": 214.0
+        },
+        "metricMinimum": {
+          "x": 39.686622619628906,
+          "y": -109.3060302734375,
+          "z": 0.0
+        },
+        "metricMaximum": {
+          "x": 81.79510498046875,
+          "y": -38.09402847290039,
+          "z": 0.0
+        },
+        "drawingMinimum": {
+          "x": 39.92620086669922,
+          "y": -89.08145141601562,
+          "z": 0.0
+        },
+        "drawingMaximum": {
+          "x": 81.89675903320312,
+          "y": -61.05377960205078,
+          "z": 0.0
+        },
+        "metricFitsCard": false,
+        "drawingFitsCard": true,
+        "textOverflow": false
+      },
+      {
+        "locale": "ja",
+        "value": "9999999",
+        "font": "Cairo_Line_Black SDF",
+        "size": 38.0,
+        "card": {
+          "serializedVersion": "2",
+          "x": -100.0,
+          "y": -107.0,
+          "width": 200.0,
+          "height": 214.0
+        },
+        "metricMinimum": {
+          "x": -65.58456420898438,
+          "y": -109.3060302734375,
+          "z": 0.0
+        },
+        "metricMaximum": {
+          "x": 81.79510498046875,
+          "y": -38.09402847290039,
+          "z": 0.0
+        },
+        "drawingMinimum": {
+          "x": -65.652099609375,
+          "y": -89.08145141601562,
+          "z": 0.0
+        },
+        "drawingMaximum": {
+          "x": 81.74661254882812,
+          "y": -61.0947265625,
+          "z": 0.0
+        },
+        "metricFitsCard": false,
+        "drawingFitsCard": true,
+        "textOverflow": false
+      }
+    ]
+  }
+}

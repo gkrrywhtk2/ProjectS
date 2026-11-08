@@ -1,4 +1,4 @@
-"""Tutorial transactions, recovery, and existing-account compatibility."""
+"""Completion-only onboarding, retry safety, and legacy-client compatibility."""
 import copy
 import os
 from pathlib import Path
@@ -53,6 +53,66 @@ class TutorialTests(unittest.TestCase):
 
     def start(self):
         return self.game.dispatch(self.player, "start", self.command("start"))
+
+    def completion(self, **overrides):
+        return {"requestId": str(uuid.uuid4()), "tutorialId": "first-battle", "contentVersion": 1, **overrides}
+
+    def test_local_playthrough_completes_with_one_request_and_no_gameplay_snapshot(self):
+        before = self.game.read(self.player, "state")
+        payload = self.completion()
+        with patch.object(self.db, "transact_write_items", wraps=self.db.transact_write_items) as transact:
+            result = self.game.dispatch(self.player, "complete", payload)
+            replay = self.game.dispatch(self.player, "complete", payload)
+            self.assertEqual(transact.call_count, 1)
+        self.assertTrue(replay.pop("replayed"))
+        self.assertEqual(result, replay)
+        self.assertEqual(result["status"], "COMPLETED")
+        after = self.game.read(self.player, "state")
+        expected_profile = {**before["profile"], "tutorialComplete": True}
+        self.assertEqual(after["profile"], expected_profile)
+        self.assertEqual(after["version"], before["version"] + 1)
+        self.assertNotIn("checkpoint", self.game.read(self.player, "tutorial"))
+        self.assertEqual(len(self.table.scan()["Items"]), 3)
+
+    def test_local_completion_replaces_an_abandoned_legacy_run_and_choices(self):
+        self.start()
+        for wave in (1, 2):
+            self.game.dispatch(self.player, "checkpoint", self.command("checkpoint", self.progress(wave)))
+        result = self.game.dispatch(self.player, "complete", self.completion())
+        self.assertEqual(result["status"], "COMPLETED")
+        self.assertTrue(self.game.read(self.player, "state")["profile"]["tutorialComplete"])
+        self.assertNotIn("checkpoint", self.game.read(self.player, "tutorial"))
+
+    def test_second_device_completion_is_successful_without_rewriting_state(self):
+        first = self.game.dispatch(self.player, "complete", self.completion())
+        committed = self.game.read(self.player, "state")
+        second = self.game.dispatch(self.player, "complete", self.completion())
+        self.assertEqual(second, first)
+        self.assertEqual(self.game.read(self.player, "state"), committed)
+        self.assertEqual(len(self.table.scan()["Items"]), 3)
+
+    def test_completion_transaction_failure_does_not_set_completion_or_leave_a_receipt(self):
+        payload = self.completion()
+        with patch.object(self.db, "transact_write_items", side_effect=RuntimeError("offline")):
+            with self.assertRaisesRegex(RuntimeError, "offline"):
+                self.game.dispatch(self.player, "complete", payload)
+        self.assertFalse(self.game.read(self.player, "state")["profile"]["tutorialComplete"])
+        self.assertIsNone(self.game.read(self.player, "tutorial"))
+        self.assertIsNone(self.game.read(self.player, "tutorial-command#" + payload["requestId"]))
+        self.assertEqual(self.game.dispatch(self.player, "complete", payload)["status"], "COMPLETED")
+
+    def test_completion_still_requires_an_eligible_current_account_and_supported_version(self):
+        with self.assertRaisesRegex(BossError, "TUTORIAL_VERSION_UNSUPPORTED"):
+            self.game.dispatch(self.player, "complete", self.completion(contentVersion=2))
+        with self.assertRaisesRegex(BossError, "TUTORIAL_REQUEST_INVALID"):
+            self.game.dispatch(self.player, "complete", self.completion(requestId="invalid"))
+        self.table.update_item(Key=self.game.key(self.player, "state"), UpdateExpression="REMOVE tutorialEligibleVersion")
+        with self.assertRaisesRegex(BossError, "TUTORIAL_NOT_ELIGIBLE"):
+            self.game.dispatch(self.player, "complete", self.completion())
+        self.table.delete_item(Key=self.game.key(self.player, "state"))
+        with self.assertRaisesRegex(BossError, "PLAYER_STATE_INCOMPLETE"):
+            self.game.dispatch(self.player, "complete", self.completion())
+        self.assertIsNone(self.game.read(self.player, "tutorial"))
 
     def test_five_waves_and_profile_commit_atomically_without_economy(self):
         self.start()

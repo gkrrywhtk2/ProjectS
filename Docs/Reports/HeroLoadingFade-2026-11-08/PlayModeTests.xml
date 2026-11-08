@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="5" result="Passed" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-08 05:37:39Z" end-time="2026-11-08 05:38:07Z" duration="27.6462841">
+  <test-suite type="TestSuite" id="1140" name="Project_S Dev" fullname="Project_S Dev" runstate="Runnable" testcasecount="106" result="Passed" start-time="2026-11-08 05:37:39Z" end-time="2026-11-08 05:38:07Z" duration="27.646284" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <test-suite type="Assembly" id="1136" name="ProjectS.Typography.FrameTests.dll" fullname="/Users/kimseungki/Unity/ProjectS/Library/ScriptAssemblies/ProjectS.Typography.FrameTests.dll" runstate="Runnable" testcasecount="14" result="Passed" start-time="2026-11-08 05:37:39Z" end-time="2026-11-08 05:38:07Z" duration="27.627308" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="63919" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestFixture" id="1119" name="HeroLoadingFramePlayModeTests" fullname="HeroLoadingFramePlayModeTests" classname="HeroLoadingFramePlayModeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-11-08 05:37:39Z" end-time="2026-11-08 05:37:41Z" duration="2.210093" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1120" name="SelectedHeroLoadingUsesRealFramesAndSurvivesReuse" fullname="HeroLoadingFramePlayModeTests.SelectedHeroLoadingUsesRealFramesAndSurvivesReuse" methodname="SelectedHeroLoadingUsesRealFramesAndSurvivesReuse" classname="HeroLoadingFramePlayModeTests" runstate="Runnable" seed="78145348" result="Passed" start-time="2026-11-08 05:37:39Z" end-time="2026-11-08 05:37:41Z" duration="2.201611" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1121" name="HeroLoadingIntegrationFrameTests" fullname="HeroLoadingIntegrationFrameTests" classname="HeroLoadingIntegrationFrameTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-11-08 05:37:41Z" end-time="2026-11-08 05:38:07Z" duration="25.414658" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1122" name="FadesBlockInputAndKeepNewerSessions" fullname="HeroLoadingIntegrationFrameTests.FadesBlockInputAndKeepNewerSessions" methodname="FadesBlockInputAndKeepNewerSessions" classname="HeroLoadingIntegrationFrameTests" runstate="Runnable" seed="250712938" result="Passed" start-time="2026-11-08 05:37:41Z" end-time="2026-11-08 05:37:45Z" duration="3.671394" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1123" name="MinimumTimeCancellationAndLobbyDeferral" fullname="HeroLoadingIntegrationFrameTests.MinimumTimeCancellationAndLobbyDeferral" methodname="MinimumTimeCancellationAndLobbyDeferral" classname="HeroLoadingIntegrationFrameTests" runstate="Runnable" seed="1904975648" result="Passed" start-time="2026-11-08 05:37:45Z" end-time="2026-11-08 05:37:52Z" duration="6.924484" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1125" name="NormalDailyBossAndResultExit" fullname="HeroLoadingIntegrationFrameTests.NormalDailyBossAndResultExit" methodname="NormalDailyBossAndResultExit" classname="HeroLoadingIntegrationFrameTests" runstate="Runnable" seed="1681897680" result="Passed" start-time="2026-11-08 05:37:52Z" end-time="2026-11-08 05:38:03Z" duration="10.798032" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1124" name="StartupLoginTitleAndStartTap" fullname="HeroLoadingIntegrationFrameTests.StartupLoginTitleAndStartTap" methodname="StartupLoginTitleAndStartTap" classname="HeroLoadingIntegrationFrameTests" runstate="Runnable" seed="41394873" result="Passed" start-time="2026-11-08 05:38:03Z" end-time="2026-11-08 05:38:07Z" duration="4.018647" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Saving results to: Logs/HeroLoadingIntegration/PlayModeTests.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

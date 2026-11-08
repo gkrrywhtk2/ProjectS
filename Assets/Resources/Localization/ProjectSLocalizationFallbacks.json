@@ -1,0 +1,6236 @@
+{
+    "schemaVersion": 1,
+    "entries": [
+        {
+            "table": "ButtomUI",
+            "key": "ability.box",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "BOX",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "ボックス",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "상자",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "CAIXA",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "CAIXA",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "accountReset.button",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Reset Data",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "データ初期化",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "데이터 초기화",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Redefinir dados",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Repor dados",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "accountReset.cancel",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Cancel",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "キャンセル",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "취소",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Cancelar",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Cancelar",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "accountReset.complete",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Your data has been reset.\nPlease reconnect.",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "データを初期化しました。\n再接続してください。",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "데이터 초기화가 완료되었습니다.\n재접속 부탁드립니다.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Seus dados foram redefinidos.\nConecte-se novamente.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Os teus dados foram repostos.\nVolta a ligar-te.",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "accountReset.completeTitle",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Reset Complete",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "初期化完了",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "초기화 완료",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Redefinição concluída",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Reposição concluída",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "accountReset.confirm",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Confirm",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "確認",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "확인",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Confirmar",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Confirmar",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "accountReset.error",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "The reset could not be completed.\nCheck your connection and try again.",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "初期化を完了できませんでした。\n接続を確認して、もう一度お試しください。",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "초기화를 완료하지 못했습니다.\n연결을 확인한 후 다시 시도해 주세요.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Não foi possível redefinir os dados.\nVerifique a conexão e tente novamente.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Não foi possível repor os dados.\nVerifica a ligação e tenta novamente.",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "accountReset.errorTitle",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Reset Pending",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "初期化の確認が必要です",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "초기화 확인 필요",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Redefinição pendente",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Reposição pendente",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "accountReset.retry",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Retry",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "再試行",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "다시 시도",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Tentar de novo",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Tentar de novo",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "accountReset.title",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Reset Data",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "データ初期化",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "데이터 초기화",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Redefinir dados",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Repor dados",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "accountReset.warning",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Your account and all player data will be deleted.\nThis cannot be undone.\nReset your data?",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "アカウントとすべてのプレイヤーデータを削除します。\n初期化したデータは復元できません。\n初期化しますか？",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "계정과 모든 플레이어 데이터가 삭제됩니다.\n데이터를 초기화하면 복구할 수 없습니다.\n초기화하시겠습니까?",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Sua conta e todos os dados de jogador serão excluídos.\nEssa ação não pode ser desfeita.\nDeseja redefinir os dados?",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "A tua conta e todos os dados de jogador serão eliminados.\nEsta ação é irreversível.\nQueres repor os dados?",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "buttom.ability",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Skill",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "スキル",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "스킬",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Habilidades",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Habilidades",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "buttom.content",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Content",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "コンテンツ",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "콘텐츠",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Conteúdo",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Conteúdo",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "buttom.hero",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Hero",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "ヒーロー",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "영웅",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Herói",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Herói",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "buttom.lobby",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Lobby",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "ロビー",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "로비",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Saguão",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Átrio",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "buttom.shop",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Shop",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "ショップ",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "상점",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Loja",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Loja",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "common.complete",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Complete",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "完了",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "완료",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Concluído",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Concluído",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "common.off",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "OFF",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "オフ",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "끔",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "NÃO",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "NÃO",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "common.on",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "ON",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "オン",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "켬",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "SIM",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "SIM",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "contents.boss",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "BOSS",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "ボス",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "보스",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "CHEFE",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "CHEFE",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "daily.day",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "DAY {0}",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "{0}日目",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "{0}일차",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "DIA {0}",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "DIA {0}",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "hero.inventory",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Inventory",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "所持品",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "인벤토리",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Inventário",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Inventário",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "hero.mastery",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Mastery",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "特性",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "특성",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Domínio",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Domínio",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "lobby.dailyBonus",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Daily Bonus",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "ログイン報酬",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "출석 보상",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Bônus diário",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Bónus diário",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "lobby.dailyQuest",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Daily Quest",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "毎日クエスト",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "일일 퀘스트",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Missões diárias",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Missões diárias",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "lobby.postbox",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Postbox",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "メール",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "우편함",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Correio",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Correio",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "lobby.settings",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Settings",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "設定",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "설정",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Opções",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Opções",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "result.continue",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Continue",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "続ける",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "계속",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Continuar",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Continuar",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "result.rewards",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "REWARDS",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "報酬",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "보상",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "RECOMPENSAS",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "RECOMPENSAS",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "settings.autoAim",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "AUTO Aim",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "自動照準",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "자동 조준",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Mira AUTO",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Mira AUTO",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "settings.currentLanguage",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "English",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "日本語",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "한국어",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Português\n(Brasil)",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Português\n(Portugal)",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "settings.help",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Help & Support",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "ヘルプ",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "도움말",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Ajuda",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Ajuda",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "settings.language",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Language",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "言語",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "언어",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Idioma",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Idioma",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "settings.music",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Music",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "BGM",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "배경음악",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Música",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Música",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "settings.notifications",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Notification",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "通知",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "알림",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Notificações",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Notificações",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "settings.privacy",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Privacy",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "プライバシー",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "개인정보 처리방침",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Privacidade",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Privacidade",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "settings.sfx",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "SFX",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "効果音",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "효과음",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Efeitos sonoros",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Efeitos sonoros",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "settings.shake",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Screenshake",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "画面の揺れ",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "화면 흔들림",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Tremor de tela",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Tremor do ecrã",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "settings.terms",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Terms of Service",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "利用規約",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "이용약관",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Termos de Serviço",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Termos de Serviço",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "settings.title",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "SETTINGS",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "設定",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "설정",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "CONFIGURAÇÕES",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "DEFINIÇÕES",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "startup.tapToStart",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Tap anywhere to start",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "画面をタップしてゲーム開始",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "아무곳이나 탭하여 게임시작",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Toque para começar",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Toca para começar",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.account.close",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Close",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "閉じる",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "닫기",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Fechar",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Fechar",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.account.linked_apple",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Linked with Apple",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "Apple連携済み",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "Apple 연동 완료",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Vinculada à Apple",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Associada à Apple",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.account.linked_google",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Linked with Google",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "Google連携済み",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "Google 연동 완료",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Vinculada ao Google",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Associada à Google",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.account.logout",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Log out",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "ログアウト",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "로그아웃",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Sair da conta",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Terminar sessão",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.account.logout_failed",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Could not log out. Please try again.",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "ログアウトできませんでした。もう一度お試しください。",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "로그아웃하지 못했어요. 다시 시도해 주세요.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Não foi possível sair da conta. Tente novamente.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Não foi possível terminar sessão. Tenta novamente.",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.account.title",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Account",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "アカウント",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "계정",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Conta",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Conta",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.account.uid_copied",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "UID copied",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "UIDをコピーしました",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "UID를 복사했어요",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "UID copiado",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "UID copiado",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.account.withdraw",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Delete account",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "退会",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "회원탈퇴",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Excluir conta",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Eliminar conta",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.action.reconnect",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Reconnect",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "再接続",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "다시 연결",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Reconectar",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Voltar a ligar",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.action.retry",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Retry",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "再試行",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "다시 시도",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Tentar de novo",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Tentar de novo",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.action.update",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Open Update Page",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "アップデートページを開く",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "업데이트 페이지 열기",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Abrir atualização",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Abrir atualização",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.apple.confirm_signup",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Tap Apple again to create a new account.",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "Appleボタンをもう一度押して新規アカウントを作成します。",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "Apple 버튼을 다시 눌러 새 계정을 만들어요.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Toque em Apple novamente para criar uma conta.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Toca novamente em Apple para criar uma conta.",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.apple.conflict",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "This Apple Account is linked to another game account.",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "このAppleアカウントは別のゲームアカウントと連携済みです。",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "이미 다른 게임 계정에 연결된 Apple 계정이에요.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Esta conta Apple está vinculada a outra conta do jogo.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Esta conta Apple está associada a outra conta de jogo.",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.apple.failed",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Apple sign-in failed. Please try again.",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "Appleでのサインインに失敗しました。もう一度お試しください。",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "Apple 로그인에 실패했어요. 다시 시도해 주세요.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Falha ao entrar com a Apple. Tente novamente.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Falha ao iniciar sessão com a Apple. Tenta novamente.",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.apple.linked",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Apple account linked",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "Appleアカウント連携済み",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "Apple 계정 연동 완료",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Conta Apple vinculada",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Conta Apple associada",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.apple.sign_in_required",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Sign in with Apple to open this account.",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "このアカウントにはAppleでサインインしてください。",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "이 계정은 Apple로 로그인해 주세요.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Entre com a Apple para acessar esta conta.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Inicia sessão com a Apple para aceder a esta conta.",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.error.connection",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Could not connect to the server.\nCheck your connection and try again.",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "サーバーに接続できません。\n接続を確認してもう一度お試しください。",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "서버에 연결할 수 없습니다.\n인터넷 연결을 확인한 뒤 다시 시도해주세요.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Não foi possível conectar ao servidor.\nVerifique a conexão e tente novamente.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Não foi possível ligar ao servidor.\nVerifica a ligação e tenta novamente.",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.error.recovery",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Could not sync your saved data.\nPlease keep the app installed and contact support.",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "保存データを同期できませんでした。\nアプリを削除せずサポートにご連絡ください。",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "저장 데이터 동기화에 실패했습니다.\n앱을 삭제하지 말고 고객 지원에 문의해주세요.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Não foi possível sincronizar os dados salvos.\nMantenha o aplicativo instalado e entre em contato com o suporte.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Não foi possível sincronizar os dados guardados.\nMantém a aplicação instalada e contacta o apoio.",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.error.retry",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Check your connection and try again.",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "接続を確認してもう一度お試しください。",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "인터넷 연결을 확인한 뒤 다시 시도해주세요.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Verifique a conexão e tente novamente.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Verifica a ligação e tenta novamente.",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.google.confirm_signup",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Tap Google again to create a new account.",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "Googleボタンをもう一度押して新規アカウントを作成します。",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "Google 버튼을 다시 눌러 새 계정을 만들어요.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Toque em Google novamente para criar uma conta.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Toca novamente em Google para criar uma conta.",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.google.conflict",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "This Google Account is already linked to a game account.",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "このGoogleアカウントはすでにゲームアカウントと連携済みです。",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "이미 게임 계정에 연결된 Google 계정이에요.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Esta conta Google já está vinculada a uma conta do jogo.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Esta conta Google já está associada a uma conta de jogo.",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.google.failed",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Google sign-in failed. Please try again.",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "Googleでのサインインに失敗しました。もう一度お試しください。",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "Google 로그인에 실패했어요. 다시 시도해 주세요.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Falha ao entrar com o Google. Tente novamente.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Falha ao iniciar sessão com a Google. Tenta novamente.",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.google.linked",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Google account linked",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "Googleアカウント連携済み",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "Google 계정 연동 완료",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Conta Google vinculada",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Conta Google associada",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.google.sign_in_required",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Sign in with Google to open this account.",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "このアカウントにはGoogleでサインインしてください。",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "이 계정은 Google로 로그인해 주세요.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Entre com o Google para acessar esta conta.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Inicia sessão com a Google para aceder a esta conta.",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.loading",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Loading...",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "読み込み中...",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "로딩중...",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Carregando...",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "A carregar...",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.loading.info",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Checking game data",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "ゲーム情報を確認しています",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "게임 정보를 확인하고 있습니다",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Verificando os dados do jogo",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "A verificar os dados do jogo",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.loading.player",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Preparing player data",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "プレイヤー情報を準備しています",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "플레이어 정보를 준비하고 있습니다",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Preparando os dados do jogador",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "A preparar os dados do jogador",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.loading.prepare",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Preparing the game",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "ゲームを準備しています",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "게임을 준비하고 있습니다",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Preparando o jogo",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "A preparar o jogo",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.loading.ready",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Ready to play",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "準備が完了しました",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "준비가 완료되었습니다",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Tudo pronto para jogar",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Tudo pronto para jogar",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.loading.scene",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Loading the game",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "ゲームを読み込んでいます",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "게임을 불러오고 있습니다",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Carregando o jogo",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "A carregar o jogo",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.loading.screen",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Preparing the screen",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "画面を準備しています",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "화면을 준비하고 있습니다",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Preparando a tela",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "A preparar o ecrã",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.loading.server",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Connecting to the game server",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "ゲームサーバーに接続しています",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "게임 서버에 연결하고 있습니다",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Conectando ao servidor do jogo",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "A ligar ao servidor de jogo",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.login.apple",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Sign in with Apple",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "Appleでサインイン",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "Apple로 로그인",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Entrar com a Apple",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Iniciar sessão com a Apple",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.login.google",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Sign in with Google",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "Googleでログイン",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "Google로 로그인",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Entrar com o Google",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Iniciar sessão com a Google",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.login.guest",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Continue as Guest",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "ゲストでログイン",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "게스트 로그인",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Continuar como convidado",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Continuar como convidado",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.login.guest_confirm",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Confirm",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "確認",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "확인",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Confirmar",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Confirmar",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.login.guest_notice",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "If you sign in as a guest, reinstalling the game or deleting its data will erase all saved information. Please note that it cannot be recovered under any circumstances.",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "ゲストログイン時にゲームを再インストールしたり、データを削除したりすると、保存された情報はすべて失われます。いかなる場合も復元できませんので、ご注意ください。",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "게스트 로그인 시, 게임을 재설치 하거나 데이터를 삭제하면 저장된 정보가 모두 사라지며, 어떠한 경우에도 복구할 수 없는 점 유의해주시기 바랍니다.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Se você jogar como convidado, reinstalar o jogo ou excluir seus dados apagará todas as informações salvas. Esses dados não poderão ser recuperados em nenhuma circunstância.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Se jogares como convidado, reinstalar o jogo ou eliminar os seus dados apagará todas as informações guardadas. Estes dados não poderão ser recuperados em circunstância alguma.",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.login.providers_pending",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Apple and Google sign-in coming soon",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "Apple・Googleログインは準備中",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "Apple·Google 로그인 준비 중",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Login com Apple e Google em breve",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Início de sessão com Apple e Google em breve",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.please_wait",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Please wait.",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "しばらくお待ちください。",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "잠시만 기다려주세요.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Aguarde.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Aguarda.",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.service.maintenance.message",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Please try again after maintenance.",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "メンテナンス終了後にお試しください。",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "점검이 끝난 뒤 다시 시도해주세요.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Tente novamente após a manutenção.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Tenta novamente após a manutenção.",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.service.maintenance.title",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Server Maintenance",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "サーバーメンテナンス中です",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "서버 점검 중입니다",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Manutenção do servidor",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Manutenção do servidor",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.service.paused",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "The current action is paused for safety. Please try again later.",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "安全のため操作を停止しました。後でもう一度お試しください。",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "안전을 위해 현재 작업을 중단했습니다. 잠시 후 다시 시도해주세요.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "A ação atual está suspensa por segurança. Tente novamente mais tarde.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "A ação atual está suspensa por segurança. Tenta novamente mais tarde.",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.service.read_only.message",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "The game is temporarily unavailable. Please try again later.",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "現在ゲームに入れません。しばらくしてからお試しください。",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "현재 게임에 입장할 수 없습니다. 잠시 후 다시 시도해주세요.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "O jogo está temporariamente indisponível. Tente novamente mais tarde.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "O jogo está temporariamente indisponível. Tenta novamente mais tarde.",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.service.read_only.title",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Read-only Mode",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "現在は読み取り専用です",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "현재 읽기 전용 상태입니다",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Modo de leitura",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Modo de leitura",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.service.unavailable.message",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Game entry is paused for safety. Please try again later.",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "安全のためゲームへの入場を停止しました。後でもう一度お試しください。",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "안전을 위해 게임 진입을 중단했습니다. 잠시 후 다시 시도해주세요.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "A entrada no jogo está suspensa por segurança. Tente novamente mais tarde.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "A entrada no jogo está suspensa por segurança. Tenta novamente mais tarde.",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.service.unavailable.title",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Server Status Unavailable",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "サーバー状態を確認できません",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "서버 상태를 확인할 수 없습니다",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Estado do servidor indisponível",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Estado do servidor indisponível",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.service.update.message",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Update to the latest version and restart.",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "最新版に更新して再起動してください。",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "최신 버전으로 업데이트한 뒤 다시 실행해주세요.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Atualize para a versão mais recente e reinicie o jogo.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Atualiza para a versão mais recente e reinicia o jogo.",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.service.update.title",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Update Required",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "アップデートが必要です",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "업데이트가 필요합니다",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Atualização necessária",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Atualização necessária",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.title.connecting",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Connecting to Server",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "ゲームサーバーに接続しています",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "게임 서버에 연결하는 중입니다",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Conectando ao servidor",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "A ligar ao servidor",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.title.failed",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Game Unavailable",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "ゲームを準備できません",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "게임을 준비할 수 없습니다",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Jogo indisponível",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Jogo indisponível",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.title.preparing",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Preparing Game",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "ゲームを準備しています",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "게임을 준비하는 중입니다",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Preparando o jogo",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "A preparar o jogo",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.title.recovery",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Checking Saved Data",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "保存データの確認が必要です",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "저장 데이터 확인이 필요합니다",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Verificando os dados salvos",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "A verificar os dados guardados",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.withdrawal.body",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "After 7 days, your account, game progress, items, and currency will be permanently deleted.\n\nSign in with the same account within 7 days to cancel. Some transaction records are kept as required by law.",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "退会を申請すると、7日後にアカウント、ゲームの進行状況、アイテム、通貨が削除され、復元できません。\n\n7日以内に同じアカウントでログインすると、申請が自動的に取り消されます。法令により必要な一部の取引記録は別途保存されます。",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "회원탈퇴를 신청하면 7일 뒤에 계정과 게임 진행 기록, 보유 아이템 및 재화가 삭제됩니다. 삭제가 완료되면 복구할 수 없습니다.\n\n7일 안에 같은 계정으로 로그인하면 탈퇴 신청이 자동으로 취소됩니다. 법령에 따라 필요한 일부 거래 기록은 별도로 보관됩니다.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Após 7 dias, sua conta, progresso, itens e moedas serão excluídos permanentemente.\n\nEntre com a mesma conta em até 7 dias para cancelar. Alguns registros de transações são mantidos conforme exigido por lei.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Após 7 dias, a tua conta, progresso, itens e moedas serão eliminados definitivamente.\n\nInicia sessão com a mesma conta no prazo de 7 dias para cancelar. Alguns registos de transações são conservados conforme exigido por lei.",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.withdrawal.confirm",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Delete",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "退会を申請",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "탈퇴 신청",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Excluir",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Eliminar",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.withdrawal.failed",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Try again",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "再試行してください",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "다시 시도해 주세요",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Tente novamente",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Tenta novamente",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.withdrawal.input",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Enter the 4 digits",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "4桁の数字を入力",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "숫자 4자리를 입력하세요",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Digite os 4 dígitos",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Introduz os 4 dígitos",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.withdrawal.loading",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Loading",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "読み込み中",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "불러오는 중",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Carregando",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "A carregar",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.withdrawal.receipt",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Your deletion request was received.\n\nYour account will be deleted after {0}. Sign in with the same account before then to cancel.",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "退会申請を受け付けました。\n\n{0}以降にアカウントが削除されます。それまでに同じアカウントでログインすると、申請が取り消されます。",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "회원탈퇴 신청이 완료되었습니다.\n\n{0} 이후 계정이 삭제됩니다. 그전까지는 같은 계정으로 로그인하면 탈퇴가 취소됩니다.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Recebemos seu pedido de exclusão.\n\nSua conta será excluída após {0}. Entre com a mesma conta antes dessa data para cancelar.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Recebemos o teu pedido de eliminação.\n\nA tua conta será eliminada após {0}. Inicia sessão com a mesma conta antes dessa data para cancelar.",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.withdrawal.retry",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Retry",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "再試行",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "다시 시도",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Tentar de novo",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Tentar de novo",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.withdrawal.return",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "To title",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "タイトルへ",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "타이틀로",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Ir para o título",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Ir para o título",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.withdrawal.unavailable",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Account deletion is unavailable on this server.",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "現在、このサーバーでは退会を申請できません。",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "현재 서버에서 회원탈퇴를 신청할 수 없습니다.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "A exclusão de conta não está disponível neste servidor.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "A eliminação de conta não está disponível neste servidor.",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "boss.action.connecting",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "CONNECTING",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "シーズン確認中",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "시즌 확인 중",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "CONECTANDO",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "A LIGAR",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "boss.closed",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "CLOSED",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "受付終了",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "도전 마감",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "ENCERRADO",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "ENCERRADO",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "boss.my_score",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "my Score",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "自分のスコア",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "내 점수",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Minha pontuação",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "A minha pontuação",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "boss.preparing",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "PREPARING SEASON",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "シーズン準備中",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "시즌 준비 중",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "PREPARANDO A TEMPORADA",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "A PREPARAR A TEMPORADA",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "boss.ranking",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Ranking",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "順位",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "랭킹",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Classificação",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Classificação",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "boss.rewards",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "REWARDS",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "報酬",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "보상",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "RECOMPENSAS",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "RECOMPENSAS",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "boss.rewards_title",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "BOSS RANK REWARDS",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "ボスランキング報酬",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "보스 랭킹 보상",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "RECOMPENSAS DO CHEFE",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "RECOMPENSAS DO CHEFE",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "boss.score_hint",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Boss damage is your score",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "ボスへのダメージがスコアです",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "보스에게 입힌 피해가 점수입니다",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "O dano causado ao chefe é sua pontuação",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "O dano causado ao chefe é a tua pontuação",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "boss.score_rejected",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "The previous score was rejected after closure or moderation",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "シーズン終了または除外により前回の記録は登録されませんでした",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "시즌 마감 또는 제외로 이전 기록이 등록되지 않았습니다",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "A pontuação anterior foi rejeitada após o encerramento ou a moderação",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "A pontuação anterior foi rejeitada após o encerramento ou a moderação",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "boss.season_countdown",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "{0}d {1:00}:{2:00}:{3:00}",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "{0}日 {1:00}:{2:00}:{3:00}",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "{0}일 {1:00}:{2:00}:{3:00}",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "{0}d {1:00}:{2:00}:{3:00}",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "{0}d {1:00}:{2:00}:{3:00}",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "boss.season_ended",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "SEASON ENDED",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "シーズン終了",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "시즌 종료",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "TEMPORADA ENCERRADA",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "TEMPORADA TERMINADA",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "boss.season_prefix",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "SEASON ",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "シーズン ",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "시즌 ",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "TEMPORADA ",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "TEMPORADA ",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "boss.start",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "START",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "挑戦",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "도전",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "INICIAR",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "INICIAR",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "boss.start_failed",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Could not start. Check the season and your connection, then retry",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "開始できませんでした。シーズンと接続を確認して再試行してください",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "도전을 시작하지 못했습니다. 시즌과 연결 상태를 확인한 후 다시 시도해 주세요",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Não foi possível iniciar. Verifique a temporada e a conexão e tente novamente.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Não foi possível iniciar. Verifica a temporada e a ligação e tenta novamente.",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "boss.state.connecting",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "CONNECTING",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "シーズン確認中",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "시즌 확인 중",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "CONECTANDO",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "A LIGAR",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "boss.title",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "SEASON BOSS",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "シーズンボス",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "시즌 보스",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "CHEFE DA TEMPORADA",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "CHEFE DA TEMPORADA",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "boss.top_percent",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "TOP {0}%",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "上位 {0}%",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "상위 {0}%",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "TOP {0}%",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "TOP {0}%",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "boss.unavailable",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "The season is being prepared. Please check again shortly.",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "シーズンを準備しています。しばらくしてからご確認ください",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "현재 시즌을 준비하고 있습니다. 잠시 후 다시 확인해 주세요",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "A temporada está sendo preparada. Confira novamente em breve.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "A temporada está a ser preparada. Volta a consultar em breve.",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "boss.update_required",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "UPDATE REQUIRED",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "更新が必要です",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "업데이트 필요",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "ATUALIZAÇÃO NECESSÁRIA",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "ATUALIZAÇÃO NECESSÁRIA",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "common.exp",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "EXP",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "経験値",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "경험치",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "EXP",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "EXP",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "common.later",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "LATER",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "あとで",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "나중에",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "MAIS TARDE",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "MAIS TARDE",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "common.ok",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "OK",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "確認",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "확인",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "OK",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "OK",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "common.open",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "OPEN",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "開く",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "바로가기",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "ABRIR",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "ABRIR",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "content.boss.entry_hint",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Free entry · Check season availability",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "入場無料 · シーズン状況を確認",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "입장 비용 없음 · 시즌 이용 상태 확인",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Entrada gratuita · Confira a disponibilidade da temporada",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Entrada gratuita · Consulta a disponibilidade da temporada",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "content.boss.hint",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Challenge the boss for 180 seconds and set your best score",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "180秒間挑戦してベストスコアを目指そう",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "180초 동안 도전하고 최고 점수를 기록하세요",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Enfrente o chefe por 180 segundos e supere seu recorde",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Enfrenta o chefe durante 180 segundos e supera o teu recorde",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "content.boss.name",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "SEASON BOSS",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "シーズンボス",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "시즌 보스",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "CHEFE DA TEMPORADA",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "CHEFE DA TEMPORADA",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "content.dungeon.entry_hint",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Entry · 1 dungeon key",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "入場 · ダンジョンキー 1個",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "입장 비용 · 던전 키 1개",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Entrada · 1 chave de masmorra",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Entrada · 1 chave de masmorra",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "content.gem.hint",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Collect gems for more ways to grow",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "ジェムを集めて成長のチャンスを増やそう",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "젬을 모아 더 많은 성장 기회를 만드세요",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Colete gemas para ter mais formas de evoluir",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Recolhe gemas para teres mais formas de evoluir",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "content.gem.name",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "GEM DUNGEON",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "ジェムダンジョン",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "젬 던전",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "MASMORRA DE GEMAS",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "MASMORRA DE GEMAS",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "content.gold.hint",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Collect gold to upgrade heroes and skills",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "ゴールドを集めてヒーローとスキルを強化",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "골드를 모아 영웅과 스킬을 강화하세요",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Colete ouro para melhorar heróis e habilidades",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Recolhe ouro para melhorar heróis e habilidades",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "content.gold.name",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "GOLD DUNGEON",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "ゴールドダンジョン",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "골드 던전",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "MASMORRA DE OURO",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "MASMORRA DE OURO",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "content.stage.name",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "STAGES",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "ステージ",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "일반 스테이지",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "FASES",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "FASES",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "content.unlock_level",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Unlocks at Player Lv. {0}",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "プレイヤー Lv. {0} で解放",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "플레이어 Lv. {0}에 잠금 해제",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Desbloqueia no Nv. {0} de jogador",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Desbloqueia no Nv. {0} de jogador",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "mail.default_body",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "You have received a reward.",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "報酬が届きました。",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "보상이 도착했습니다.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Você recebeu uma recompensa.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Recebeste uma recompensa.",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "mail.default_title",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Reward",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "報酬",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "보상 지급",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Recompensa",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Recompensa",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "progression.exp_hint",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Earn Player EXP in battle to unlock new content.",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "バトルでプレイヤー経験値を集めて新しいコンテンツを解放しましょう。",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "전투에서 플레이어 경험치를 모아 새로운 콘텐츠를 만나세요.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Ganhe EXP de jogador em combate para desbloquear novos conteúdos.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Ganha EXP de jogador em combate para desbloquear novo conteúdo.",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "progression.exp_title",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "PLAYER EXP",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "プレイヤー経験値",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "플레이어 경험치",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "EXP DE JOGADOR",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "EXP DE JOGADOR",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "progression.level_up",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "LEVEL UP!",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "レベルアップ！",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "레벨 업!",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "SUBIU DE NÍVEL!",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "SUBISTE DE NÍVEL!",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "progression.max_level",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "MAX LEVEL",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "最大レベル到達",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "최대 레벨 도달",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "NÍVEL MÁXIMO",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "NÍVEL MÁXIMO",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "progression.next_challenge",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Your next challenge awaits",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "新しいチャレンジが待っています",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "새로운 도전을 만나보세요",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Seu próximo desafio está à espera",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "O teu próximo desafio espera por ti",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "progression.player",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "PLAYER",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "プレイヤー",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "플레이어",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "JOGADOR",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "JOGADOR",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "progression.skip_animation",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "SKIP ANIMATION",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "演出をスキップ",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "연출 건너뛰기",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "PULAR ANIMAÇÃO",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "SALTAR ANIMAÇÃO",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "progression.unlocked",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "NEW CONTENT UNLOCKED",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "新コンテンツ解放",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "새 콘텐츠 잠금 해제",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "NOVO CONTEÚDO DESBLOQUEADO",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "NOVO CONTEÚDO DESBLOQUEADO",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "ranking.checking_season",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Checking season…",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "シーズン確認中…",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "시즌 정보 확인 중…",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Verificando a temporada…",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "A verificar a temporada…",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "ranking.connect",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Connect to view the ranking.",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "接続すると順位を確認できます。",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "서버 연결 후 랭킹을 볼 수 있습니다.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Conecte-se para ver a classificação.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Liga-te para veres a classificação.",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "ranking.empty",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "No scores yet. Be the first to challenge!",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "まだ記録がありません。最初に挑戦しましょう！",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "아직 기록이 없습니다. 첫 도전을 시작하세요!",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Ainda não há pontuações. Seja o primeiro a participar!",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Ainda não há pontuações. Sê o primeiro a participar!",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "ranking.failed",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Could not load ranking. Tap the tab to retry.",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "読み込みに失敗しました。タブを押して再試行してください。",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "랭킹을 불러오지 못했습니다. 탭을 눌러 다시 시도하세요.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Não foi possível carregar a classificação. Toque na aba para tentar novamente.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Não foi possível carregar a classificação. Toca no separador para tentar novamente.",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "ranking.loading",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Loading ranking…",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "順位を読み込み中…",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "랭킹 불러오는 중…",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Carregando a classificação…",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "A carregar a classificação…",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "ranking.rewards",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "REWARDS",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "報酬",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "보상",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "RECOMPENSAS",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "RECOMPENSAS",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "ranking.season_unavailable",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "The season is being prepared. Please check again shortly.",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "シーズンを準備しています。しばらくしてからご確認ください。",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "현재 시즌을 준비하고 있습니다. 잠시 후 다시 확인해 주세요.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "A temporada está sendo preparada. Confira novamente em breve.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "A temporada está a ser preparada. Volta a consultar em breve.",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "ranking.this_season",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "THIS SEASON",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "今シーズン",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "이번 시즌",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "NESTA TEMPORADA",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "NESTA TEMPORADA",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "ranking.title",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "BOSS RANKING",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "ボス順位",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "보스 랭킹",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "CLASSIFICAÇÃO DO CHEFE",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "CLASSIFICAÇÃO DO CHEFE",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "result.defeat",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "DEFEAT",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "敗北",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "패배",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "DERROTA",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "DERROTA",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "result.game_over",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "GAME OVER",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "ゲームオーバー",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "게임 종료",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "FIM DE JOGO",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "FIM DE JOGO",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "result.retry",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "RETRY",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "再確認",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "다시 확인",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "TENTAR DE NOVO",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "TENTAR DE NOVO",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "result.return_lobby_hint",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Touch to return to lobby",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "タップしてロビーに戻る",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "탭하면 로비로 돌아갑니다",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Toque para voltar ao saguão",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Toca para voltar ao átrio",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "result.settlement_failed",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Could not confirm rewards.\nCheck your connection and retry.",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "報酬を確認できませんでした。\n接続を確認して再試行してください。",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "보상을 확인하지 못했습니다.\n연결을 확인하고 다시 시도해 주세요.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Não foi possível confirmar as recompensas.\nVerifique a conexão e tente novamente.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Não foi possível confirmar as recompensas.\nVerifica a ligação e tenta novamente.",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "result.victory",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "VICTORY",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "勝利",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "승리",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "VITÓRIA",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "VITÓRIA",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "settings.language",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Language",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "言語",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "언어",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Idioma",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Idioma",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "skill.pieces.stored",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Pieces stored: {0}",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "欠片保管 {0}",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "조각 보관 {0}",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Fragmentos armazenados: {0}",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Fragmentos guardados: {0}",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "skill.signature",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Available as its hero's starting skill",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "対象ヒーローの初期スキルとして使用可能",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "해당 영웅의 기본 스킬로는 사용 가능",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Disponível como habilidade inicial do seu herói",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Disponível como habilidade inicial do seu herói",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "skill.unlock.player_level",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Unlock at player Lv.{0}",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "プレイヤーLv.{0}で解放",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "플레이어 Lv.{0}에 해금",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Desbloqueia no Nv.{0} de jogador",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Desbloqueia no Nv.{0} de jogador",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "skill.unlock.short",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Unlock Lv.{0}",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "Lv.{0} 解放",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "Lv.{0} 해금",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Desbloqueia no Nv.{0}",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Desbloqueia no Nv.{0}",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "stage.loading",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Preparing battle…",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "戦闘準備中…",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "전투 준비 중…",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Preparando a batalha…",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "A preparar o combate…",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "stage.tip.1",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Each hero has different starting skills. Build your battle strategy from the very first skill.",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "ヒーローごとに初期スキルが異なります。最初のスキルから、自分に合う組み合わせを考えてみましょう。",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "영웅마다 시작 스킬이 달라요. 첫 스킬부터 원하는 전투 조합을 만들어 보세요.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Cada herói tem habilidades iniciais diferentes. Planeje sua estratégia de batalha desde a primeira habilidade.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Cada herói tem habilidades iniciais diferentes. Planeia a tua estratégia de combate desde a primeira habilidade.",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "stage.tip.2",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Heroes differ in attack power, attack speed, and critical chance. Check their stats as well as their starting skills.",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "攻撃力・攻撃速度・クリティカル率はヒーローごとに異なります。初期スキルと能力値をあわせて確認しましょう。",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "영웅마다 공격력·공격 속도·치명타 확률이 달라요. 시작 스킬과 능력치를 함께 살펴보세요.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Os heróis têm valores de ataque, velocidade de ataque e chance de crítico diferentes. Confira os atributos e as habilidades iniciais.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Os heróis têm valores de ataque, velocidade de ataque e probabilidade de crítico diferentes. Verifica os atributos e as habilidades iniciais.",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "stage.tip.3",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Each hero has their own rune setup. After switching heroes, check their runes before battle.",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "ルーンの装備はヒーローごとに異なります。ヒーローを変えたら、出撃前にルーンも確認しましょう。",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "룬 장착 상태는 영웅마다 달라요. 영웅을 바꿨다면 출전 전에 룬도 확인해 주세요.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Cada herói tem sua própria configuração de runas. Ao trocar de herói, confira as runas antes da batalha.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Cada herói tem a sua própria configuração de runas. Quando mudares de herói, verifica as runas antes do combate.",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "stage.tip.4",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Combine three runes of the same type and level to create a rune one level higher.",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "同じ種類・同じレベルのルーンを3個集めると、1段階上のルーンに合成できます。",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "같은 종류·같은 레벨의 룬 3개를 모으면 한 단계 높은 룬으로 합성할 수 있어요.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Combine três runas do mesmo tipo e nível para criar uma runa de nível superior.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Combina três runas do mesmo tipo e nível para criar uma runa de nível superior.",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "stage.tip.5",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "You can use up to five skills in one battle. Plan which skills to add to your remaining slots.",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "1回のバトルで使えるスキルは最大5個です。残りの枠にどのスキルを入れるか考えてみましょう。",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "한 전투에서 사용할 수 있는 스킬은 최대 5개예요. 남은 자리에 어떤 스킬을 넣을지 생각해 보세요.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Você pode usar até cinco habilidades em uma batalha. Planeje quais adicionar aos espaços restantes.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Podes usar até cinco habilidades num combate. Planeia quais vais adicionar aos espaços restantes.",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "stage.tip.6",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "You can collect fragments for locked skills. Reach the required player level to unlock those skills.",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "未解放スキルの欠片も集めておけます。必要なプレイヤーレベルに達すると、スキルが解放されます。",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "잠긴 스킬의 조각도 미리 모을 수 있어요. 필요한 플레이어 레벨에 도달하면 스킬이 열려요.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Você pode coletar fragmentos de habilidades bloqueadas. Alcance o nível de jogador necessário para desbloqueá-las.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Podes recolher fragmentos de habilidades bloqueadas. Atinge o nível de jogador necessário para as desbloquear.",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "stage.tip.7",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Critical chance affects how often critical hits occur. Critical damage affects their power. Check both stats.",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "クリティカル率は発動する確率、\nクリティカルダメージは威力に関わります。\n両方の能力値を確認しましょう。",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "치명타 확률은 발동 기회를, 치명타 피해는 위력을 높여요. 두 능력치를 함께 살펴보세요.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "A chance de crítico determina a frequência dos acertos críticos. O dano crítico determina sua força. Confira ambos os atributos.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "A probabilidade de crítico determina a frequência dos acertos críticos. O dano crítico determina a sua força. Verifica ambos os atributos.",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "stage.tip.empty",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Check your hero and runes before battle.",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "Check your hero and runes before battle.",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "출전 전에 영웅과 룬을 확인해 보세요.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Confira o herói e as runas antes da batalha.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Verifica o herói e as runas antes do combate.",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "Tutorial",
+            "key": "choice.1",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Choose one of the three Shuriken upgrades.",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "手裏剣の強化を三つの中から一つ選ぼう。",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "표창 강화 3개 중 하나를 골라 보세요.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Escolha uma das três melhorias da Shuriken.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Escolhe uma das três melhorias da Shuriken.",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "Tutorial",
+            "key": "choice.2",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Choose one new skill to add to your attacks.",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "新しく使うスキルを一つ選ぼう。",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "함께 사용할 새 스킬을 하나 고르세요.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Escolha uma nova habilidade para adicionar aos seus ataques.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Escolhe uma nova habilidade para adicionar aos teus ataques.",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "Tutorial",
+            "key": "choice.3",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Choose the upgrade you prefer.",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "好きな強化カードを選ぼう。",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "원하는 강화 카드를 선택하세요.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Escolha a melhoria que preferir.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Escolhe a melhoria que preferires.",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "Tutorial",
+            "key": "complete",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Training complete! Your adventure awaits.",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "トレーニング完了！冒険を始めよう。",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "훈련 완료! 이제 모험을 시작해요.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Treino concluído! Sua aventura está à espera.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Treino concluído! A tua aventura espera por ti.",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "Tutorial",
+            "key": "complete.replay",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Practice complete. Come back any time!",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "練習完了。またいつでも挑戦してね！",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "연습을 마쳤어요. 언제든 다시 도전하세요!",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Prática concluída. Volte quando quiser!",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Prática concluída. Volta quando quiseres!",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "Tutorial",
+            "key": "failed",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Try again from the start of this wave.",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "大丈夫！このウェーブからやり直そう。",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "괜찮아요! 이번 웨이브부터 다시 해봐요.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Tente novamente desde o início desta onda.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Tenta novamente desde o início desta vaga.",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "Tutorial",
+            "key": "help",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Help",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "ヒント",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "다시 안내",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Ajuda",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Ajuda",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "Tutorial",
+            "key": "hint.aim",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Move your finger to change your aim.",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "指を動かすと攻撃の方向が変わるよ。",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "손가락을 움직이면 공격 방향이 바뀌어요.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Mova o dedo para mudar a direção da mira.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Move o dedo para mudar a direção da mira.",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "Tutorial",
+            "key": "hint.box",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Stop nearby enemies to protect your Box.",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "近くの敵を倒してボックスを守ろう。",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "박스가 부서지기 전에 가까운 적을 막아요.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Detenha os inimigos próximos para proteger sua Caixa.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Trava os inimigos próximos para proteger a tua Caixa.",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "Tutorial",
+            "key": "hint.skill",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Your new skill attacks automatically.",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "選んだスキルは自動で攻撃するよ。",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "고른 스킬은 자동으로 함께 공격해요.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Sua nova habilidade ataca automaticamente.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "A tua nova habilidade ataca automaticamente.",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "Tutorial",
+            "key": "hint.upgrade",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Hit an enemy with your upgraded Shuriken.",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "強化した手裏剣を敵に当てよう。",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "강화한 표창으로 적을 맞혀 보세요.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Acerte um inimigo com sua Shuriken melhorada.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Atinge um inimigo com a tua Shuriken melhorada.",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "Tutorial",
+            "key": "lobby",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Tap the stage to start your first adventure.",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "ステージをタップして冒険を始めよう。",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "스테이지를 눌러 첫 모험을 시작하세요.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Toque na fase para começar sua primeira aventura.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Toca na fase para começares a tua primeira aventura.",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "Tutorial",
+            "key": "network.body",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Reconnect to save and continue.",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "接続を確認してね。保存してから続けよう。",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "연결을 확인해 주세요. 저장한 뒤 이어갈게요.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Reconecte-se para salvar e continuar.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Volta a ligar-te para guardar e continuar.",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "Tutorial",
+            "key": "network.retry",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Reconnect",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "再接続",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "다시 연결",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Reconectar",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Voltar a ligar",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "Tutorial",
+            "key": "network.title",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Check your connection",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "接続を確認してください",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "연결을 확인해 주세요",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Verifique a conexão",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Verifica a ligação",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "Tutorial",
+            "key": "retry",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Try again",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "もう一度",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "다시 도전",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Tentar de novo",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Tentar de novo",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "Tutorial",
+            "key": "return.lobby",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Go to lobby",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "ロビーへ",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "로비로 이동",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Ir para o saguão",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Ir para o átrio",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "Tutorial",
+            "key": "return.menu",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Back to menu",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "メニューへ",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "메뉴로 돌아가기",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Voltar ao menu",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Voltar ao menu",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "Tutorial",
+            "key": "return.title",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Back to title",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "タイトルへ",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "타이틀로 돌아가기",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Voltar ao título",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Voltar ao título",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "Tutorial",
+            "key": "saving",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Saving your progress…",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "進み具合を保存しています。",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "진행 상황을 저장하고 있어요.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Salvando o progresso…",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "A guardar o progresso…",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "Tutorial",
+            "key": "title",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Training",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "トレーニング",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "훈련장",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Treino",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Treino",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "Tutorial",
+            "key": "victory.title",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "TRAINING\nCOMPLETE",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "訓練完了",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "훈련 완료",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "TREINO\nCONCLUÍDO",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "TREINO\nCONCLUÍDO",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "Tutorial",
+            "key": "wave.1",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Drag to aim at enemies on both sides.",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "ドラッグして左右の敵を狙おう。",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "화면을 드래그해 양쪽 적을 조준하세요.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Arraste para mirar nos inimigos dos dois lados.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Arrasta para apontar aos inimigos dos dois lados.",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "Tutorial",
+            "key": "wave.2",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Defeat enemies and upgrade your Shuriken.",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "敵を倒して手裏剣を強化しよう。",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "적을 처치하고 표창을 강화하세요.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Derrote os inimigos e melhore sua Shuriken.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Derrota os inimigos e melhora a tua Shuriken.",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "Tutorial",
+            "key": "wave.3",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Choose a new skill and try it in battle.",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "新しいスキルを選んで使ってみよう。",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "새 스킬을 골라 함께 공격하세요.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Escolha uma nova habilidade e experimente na batalha.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Escolhe uma nova habilidade e experimenta-a em combate.",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "Tutorial",
+            "key": "wave.4",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Stop the enemies closest to your Box first.",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "ボックスに近い敵から倒そう。",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "박스에 가까운 적부터 막으세요.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Detenha primeiro os inimigos mais próximos da sua Caixa.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Trava primeiro os inimigos mais próximos da tua Caixa.",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "Tutorial",
+            "key": "wave.5",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "You've learned the basics!\nNow defeat the boss!",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "基本操作はこれで完了！\nボスを倒してみよう！",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "기본 조작은 모두 배웠어요!\n보스 몬스터를 처치해 보세요.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Você já aprendeu o básico!\nAgora derrote o chefe!",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Já aprendeste o básico!\nAgora derrota o chefe!",
+                    "smart": false
+                }
+            ]
+        }
+    ]
+}

@@ -57,6 +57,10 @@ public static class ProjectSLanguageContractExporter
         return JsonUtility.ToJson(contract, true).Replace("\r\n", "\n") + "\n";
     }
 
+    public static bool MatchesJson(ProjectSLanguageCatalog catalog, string json) =>
+        JsonUtility.ToJson(JsonUtility.FromJson<LanguageContract>(json)) ==
+        JsonUtility.ToJson(JsonUtility.FromJson<LanguageContract>(CreateJson(catalog)));
+
     [Serializable]
     sealed class LanguageContract
     {

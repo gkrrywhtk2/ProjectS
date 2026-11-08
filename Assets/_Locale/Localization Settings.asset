@@ -145,7 +145,7 @@ MonoBehaviour:
       type: {class: DefaultSource, ns: UnityEngine.Localization.SmartFormat.Extensions, asm: Unity.Localization}
       data: 
     - rid: 4165819322734739769
-      type: {class: PluralLocalizationFormatter, ns: UnityEngine.Localization.SmartFormat.Extensions, asm: Unity.Localization}
+      type: {class: ProjectSRegionalPluralFormatter, ns: , asm: Assembly-CSharp}
       data:
         m_Names:
         - plural

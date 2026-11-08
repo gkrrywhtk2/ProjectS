@@ -1,0 +1,35 @@
+test_a999_rolls_into_b000 (test_profile_names.ProfileNameTests) ... /private/tmp/projects-apple-auth-check/lib/python3.9/site-packages/boto3/compat.py:89: PythonDeprecationWarning: Boto3 will no longer support Python 3.9 starting April 29, 2026. To continue receiving service updates, bug fixes, and security updates please upgrade to Python 3.10 or later. More information can be found here: https://aws.amazon.com/blogs/developer/python-support-policy-updates-for-aws-sdks-and-tools/
+  warnings.warn(warning, PythonDeprecationWarning)
+ok
+test_a_later_cycle_also_wraps (test_profile_names.ProfileNameTests) ... ok
+test_duplicate_first_login_commits_one_name (test_profile_names.ProfileNameTests) ... ok
+test_failed_initial_state_rolls_back_number_and_all_aggregates (test_profile_names.ProfileNameTests) ... ok
+test_first_accounts_fill_sequence_and_all_profile_projections (test_profile_names.ProfileNameTests) ... ok
+test_interleaved_new_accounts_retry_counter_conflict_without_gaps (test_profile_names.ProfileNameTests) ... ok
+test_legacy_and_custom_names_do_not_allocate_or_change (test_profile_names.ProfileNameTests) ... ok
+test_read_only_lookup_never_consumes_a_number (test_profile_names.ProfileNameTests) ... ok
+test_reconnect_and_lost_bootstrap_reply_keep_name_and_number (test_profile_names.ProfileNameTests) ... ok
+test_z999_wraps_to_a000_without_resetting_persisted_counter (test_profile_names.ProfileNameTests) ... ok
+test_bootstrap_that_passed_early_check_cannot_recreate_retired_identity (test_account_reset_api.AccountResetApiTests) ... ok
+test_reset_requires_identity_and_never_takes_player_id_as_authority (test_account_reset_api.AccountResetApiTests) ... ok
+test_reset_retires_old_identity_and_next_guest_gets_new_player_id (test_account_reset_api.AccountResetApiTests) ... ok
+test_committed_choices_cannot_be_rewritten (test_tutorial.TutorialTests) ... ok
+test_completion_still_requires_an_eligible_current_account_and_supported_version (test_tutorial.TutorialTests) ... ok
+test_completion_transaction_failure_does_not_set_completion_or_leave_a_receipt (test_tutorial.TutorialTests) ... ok
+test_expanded_choice_saved_resumed_and_completed (test_tutorial.TutorialTests) ... ok
+test_five_waves_and_profile_commit_atomically_without_economy (test_tutorial.TutorialTests) ... ok
+test_gameplay_catalog_and_balance_are_client_owned (test_tutorial.TutorialTests) ... ok
+test_legacy_account_is_exempt_even_with_false_completion (test_tutorial.TutorialTests) ... ok
+test_local_completion_replaces_an_abandoned_legacy_run_and_choices (test_tutorial.TutorialTests) ... ok
+test_local_playthrough_completes_with_one_request_and_no_gameplay_snapshot (test_tutorial.TutorialTests) ... ok
+test_new_account_marker_survives_next_bootstrap (test_tutorial.TutorialTests) ... ok
+test_revision_and_request_identity_and_skips_rejected (test_tutorial.TutorialTests) ... ok
+test_second_device_completion_is_successful_without_rewriting_state (test_tutorial.TutorialTests) ... ok
+test_stale_profile_cannot_revoke_or_forge_completion (test_tutorial.TutorialTests) ... ok
+test_start_lost_reply_replays_run_and_never_resets_checkpoint (test_tutorial.TutorialTests) ... ok
+test_storage_schema_rejects_malformed_choice_and_experience (test_tutorial.TutorialTests) ... ok
+
+----------------------------------------------------------------------
+Ran 28 tests in 4.619s
+
+OK

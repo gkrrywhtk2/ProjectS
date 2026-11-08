@@ -121,7 +121,11 @@ public static class RemoteBootstrapServerStateValidator
         }
 
         if (!HasExpectedInitialProfile(state)
-            || !HasExpectedInitialProfile(economySnapshot.profileState))
+            || !HasExpectedInitialProfile(economySnapshot.profileState)
+            || !string.Equals(
+                state.profile.displayName,
+                economySnapshot.profileState.profile.displayName,
+                StringComparison.Ordinal))
         {
             failureReason = "The fresh player profile does not match NewPlayerBaselineV2.";
             return false;
@@ -192,15 +196,30 @@ public static class RemoteBootstrapServerStateValidator
         return state != null
             && state.newPlayerBaselineVersion == NewPlayerBaselineV2.Version
             && state.profile != null
-            && string.Equals(
-                state.profile.displayName,
-                NewPlayerBaselineV2.DefaultDisplayName,
-                StringComparison.Ordinal)
+            && HasExpectedInitialDisplayName(state.profile.displayName)
             && string.Equals(
                 state.profile.equippedProfileIconId ?? string.Empty,
                 NewPlayerBaselineV2.DefaultEquippedProfileIconId,
                 StringComparison.Ordinal)
             && state.profile.tutorialComplete == NewPlayerBaselineV2.InitialTutorialComplete;
+    }
+
+    static bool HasExpectedInitialDisplayName(string displayName)
+    {
+        // Keep the pre-sequence server baseline valid during deployment rollout.
+        if (string.Equals(displayName, NewPlayerBaselineV2.DefaultDisplayName, StringComparison.Ordinal))
+        {
+            return true;
+        }
+
+        const string prefix = "Player#";
+        return displayName != null
+            && displayName.Length == prefix.Length + 4
+            && displayName.StartsWith(prefix, StringComparison.Ordinal)
+            && displayName[prefix.Length] >= 'A' && displayName[prefix.Length] <= 'Z'
+            && displayName[prefix.Length + 1] >= '0' && displayName[prefix.Length + 1] <= '9'
+            && displayName[prefix.Length + 2] >= '0' && displayName[prefix.Length + 2] <= '9'
+            && displayName[prefix.Length + 3] >= '0' && displayName[prefix.Length + 3] <= '9';
     }
 
     static bool HasOwnedDefaultHero(RemoteHeroProgress[] heroes)

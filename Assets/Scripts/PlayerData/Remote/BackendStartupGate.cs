@@ -640,8 +640,7 @@ public sealed class BackendStartupGate : MonoBehaviour
     {
         var message = BackendSession.ServiceControl?.message;
         string code = LocalizationSettings.SelectedLocale?.Identifier.Code ?? "ko";
-        return code.StartsWith("ko", StringComparison.OrdinalIgnoreCase) ? message?.ko
-            : code.StartsWith("ja", StringComparison.OrdinalIgnoreCase) ? message?.ja : message?.en;
+        return message?.Get(code);
     }
 
     GUIStyle CreateLabelStyle(int fontSize, FontStyle fontStyle, Color color)

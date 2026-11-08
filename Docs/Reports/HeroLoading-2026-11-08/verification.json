@@ -1,0 +1,194 @@
+{
+  "date": "2026-11-08",
+  "unity": "6000.3.13f1",
+  "scope": "Reusable prefabs only; no gameplay-scene integration",
+  "editMode": {
+    "passed": 7,
+    "failed": 0
+  },
+  "playMode": {
+    "passed": 1,
+    "failed": 0,
+    "realPlayerLoop": true
+  },
+  "runtimeChecks": [
+    "Time.timeScale=0 run and diagonal scroll",
+    "8 selected heroes",
+    "5 locales and actual async locale events",
+    "12 hide/reopen cycles",
+    "initialized skeleton/hierarchy reuse",
+    "stale show-ticket rejection",
+    "no hidden animation updates",
+    "clone font/material round trip",
+    "scene move",
+    "destroyed and replaced hero source",
+    "input blocker lifetime"
+  ],
+  "localeValidation": {
+    "ko": {
+      "newView": "pass",
+      "font": "GmarketSansTTFBold SDF",
+      "pointSize": 36,
+      "dimensions": [
+        [
+          1170,
+          2532
+        ],
+        [
+          1170,
+          2080
+        ],
+        [
+          1284,
+          2778
+        ]
+      ],
+      "existingProfileUnchanged": true,
+      "existingOtherScreenRegression": "not run"
+    },
+    "en": {
+      "newView": "pass",
+      "font": "Sen-Bold SDF",
+      "pointSize": 34,
+      "dimensions": [
+        [
+          1170,
+          2532
+        ],
+        [
+          1170,
+          2080
+        ],
+        [
+          1284,
+          2778
+        ]
+      ],
+      "existingProfileUnchanged": true,
+      "existingOtherScreenRegression": "not run"
+    },
+    "ja": {
+      "newView": "pass",
+      "font": "NotoSansJP-Bold SDF",
+      "pointSize": 32,
+      "dimensions": [
+        [
+          1170,
+          2532
+        ],
+        [
+          1170,
+          2080
+        ],
+        [
+          1284,
+          2778
+        ]
+      ],
+      "existingProfileUnchanged": true,
+      "existingOtherScreenRegression": "not run"
+    },
+    "pt-BR": {
+      "newView": "pass",
+      "font": "Sen-Bold SDF",
+      "pointSize": 34,
+      "dimensions": [
+        [
+          1170,
+          2532
+        ],
+        [
+          1170,
+          2080
+        ],
+        [
+          1284,
+          2778
+        ]
+      ],
+      "existingProfileUnchanged": true,
+      "existingOtherScreenRegression": "not run"
+    },
+    "pt-PT": {
+      "newView": "pass",
+      "font": "Sen-Bold SDF",
+      "pointSize": 34,
+      "dimensions": [
+        [
+          1170,
+          2532
+        ],
+        [
+          1170,
+          2080
+        ],
+        [
+          1284,
+          2778
+        ]
+      ],
+      "existingProfileUnchanged": true,
+      "existingOtherScreenRegression": "not run"
+    }
+  },
+  "visualReview": "Reviewed 5 runtime locale screenshots, Korean tall and all 8 hero panel renders. No missing glyphs or visible clipping/overlap in this view.",
+  "existingFontPreparation": {
+    "asset": "Assets/TextMesh Pro/Fonts/GmarketSansTTFBold SDF.asset",
+    "requiredCharacter": "딩",
+    "codepoint": "U+B529",
+    "newFontAssetCreated": false,
+    "guidUnchanged": true
+  },
+  "trackedFilesChangedSinceTaskBaseline": [
+    "Assets/TextMesh Pro/Fonts/GmarketSansTTFBold SDF.asset",
+    "Assets/_Locale/Tables/ButtomUI Shared Data.asset",
+    "Assets/_Locale/Tables/ButtomUI_en.asset",
+    "Assets/_Locale/Tables/ButtomUI_ja.asset",
+    "Assets/_Locale/Tables/ButtomUI_ko.asset"
+  ],
+  "preservation": {
+    "Assets/Scenes/Main.unity": true,
+    "Assets/Resources/UI/UiTypographyTheme.asset": true,
+    "Assets/Resources/Localization/ProjectSLanguageCatalog.asset": true,
+    "Assets/Layer Lab/2D Characters-Casual/ResourcesData/Sprites/Demo/bg_pattern.png": true,
+    "Assets/Layer Lab/2D Characters-Casual/ResourcesData/Sprites/Demo/bg_pattern.png.meta": true,
+    "Assets/Resources/UI/Typography/NotoSansJP-Bold SDF.asset": true,
+    "Assets/Resources/UI/Typography/NotoSansJP-Bold SDF.asset.meta": true,
+    "Assets/Resources/UI/Typography/NotoSansJP-ExtraBold SDF.asset": true,
+    "Assets/Resources/UI/Typography/NotoSansJP-ExtraBold SDF.asset.meta": true,
+    "Assets/Resources/UI/Typography/NotoSansJP-Medium SDF.asset": true,
+    "Assets/Resources/UI/Typography/NotoSansJP-Medium SDF.asset.meta": true,
+    "Assets/Resources/UI/Typography/NotoSansKR-Bold SDF.asset": true,
+    "Assets/Resources/UI/Typography/NotoSansKR-Bold SDF.asset.meta": true,
+    "Assets/Resources/UI/Typography/NotoSansKR-Medium SDF.asset": true,
+    "Assets/Resources/UI/Typography/NotoSansKR-Medium SDF.asset.meta": true,
+    "Assets/Resources/UI/Typography/ProjectSFontShaderVariants.shadervariants.meta": true,
+    "Assets/Resources/UI/Typography/Sen-Bold SDF.asset": true,
+    "Assets/Resources/UI/Typography/Sen-Bold SDF.asset.meta": true,
+    "Assets/Resources/UI/Typography/Sen-ExtraBold SDF.asset": true,
+    "Assets/Resources/UI/Typography/Sen-ExtraBold SDF.asset.meta": true,
+    "Assets/Resources/UI/Typography/Sen-Medium SDF.asset": true,
+    "Assets/Resources/UI/Typography/Sen-Medium SDF.asset.meta": true
+  },
+  "createMissingPrefabsIdempotent": {
+    "Assets/Prefabs/UI/HeroLoadingView.prefab": true,
+    "Assets/Prefabs/UI/HeroLoadingOverlay.prefab": true
+  },
+  "unverified": [
+    "iOS device/player build",
+    "online loading/scene transition integration",
+    "full-game FPS and allocation profile",
+    "all other existing UI screens"
+  ],
+  "notes": [
+    "The Play Mode test first sampled the mesh before Spine LateUpdate, then waited for frame end. It also now waits for the actual locale event after preload. Final assertions remain intact.",
+    "No tests change real player/account data.",
+    "Existing table serialization was retained; only the new entry was appended. Bootstrap snapshot has no changes to existing entries."
+  ],
+  "sourceHashes": {
+    "Assets/Prefabs/UI/HeroLoadingView.prefab": "1da9817de5785d09420452d0fc04cdbd274df3c24909ff02b55506b181ea3822",
+    "Assets/Prefabs/UI/HeroLoadingOverlay.prefab": "3f8c10fbde268f231de0c343eb415e891331862ecedbc5476008211f3863864d",
+    "Assets/Scripts/UI/HeroLoadingView.cs": "2aa2b53effff356363854a6ed115ab32059355c3502c652981570ce68c5f8d7e",
+    "Assets/Scripts/UI/DiagonalPatternScroll.cs": "478059e9491ed19ab8c1ee1bf47ef37fcce431577b612a5a8e1c02e4ebe492f2"
+  }
+}

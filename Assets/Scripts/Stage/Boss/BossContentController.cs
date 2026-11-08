@@ -114,12 +114,12 @@ public sealed class BossContentController : MonoBehaviour
         string locale = LocalizationSettings.SelectedLocale?.Identifier.Code;
         string caption = rankingClient?.HasSeason != true
             ? rankingClient?.IsSeasonUnavailable == true
-                ? Localized(locale, "시즌 준비 중", "PREPARING SEASON", "シーズン準備中")
-                : Localized(locale, "시즌 확인 중", "CONNECTING", "シーズン確認中")
+                ? ProjectSLocalization.RuntimeForLocale("boss.preparing", locale)
+                : ProjectSLocalization.RuntimeForLocale("boss.state.connecting", locale)
             : !rankingClient.IsCompatible
-                ? Localized(locale, "업데이트 필요", "UPDATE REQUIRED", "更新が必要です")
-                : rankingClient.CanStart ? Localized(locale, "도전", "START", "挑戦")
-                    : Localized(locale, "도전 마감", "CLOSED", "受付終了");
+                ? ProjectSLocalization.RuntimeForLocale("boss.update_required", locale)
+                : rankingClient.CanStart ? ProjectSLocalization.RuntimeForLocale("boss.start", locale)
+                    : ProjectSLocalization.RuntimeForLocale("boss.closed", locale);
         SetText(bossStageEntry.PlayButtonVisual?.start, caption);
     }
 
@@ -148,36 +148,27 @@ public sealed class BossContentController : MonoBehaviour
     {
         string locale = LocalizationSettings.SelectedLocale?.Identifier.Code;
         SetText(bossStageEntry.Title,
-            Localized(locale, "시즌 보스", "SEASON BOSS", "シーズンボス"));
+            ProjectSLocalization.RuntimeForLocale("boss.title", locale));
         int duration = Mathf.CeilToInt(session.Content.DurationSeconds);
         SetText(bossStageEntry.Season,
             $"{LocalizedSeasonLabel(rankingClient?.CurrentSeason?.displayName ?? "--", locale)}  ·  {duration / 60:00}:{duration % 60:00}");
-        string score = rankingClient?.HasSeason == true && session.BestScore > 0 ? session.BestScore.ToString("N0") : "--";
+        string score = rankingClient?.HasSeason == true && session.BestScore > 0 ? session.BestScore.ToString("N0", ProjectSLocalization.CultureFor()) : "--";
         SetText(bossStageEntry.ScoreCaption,
-            Localized(locale, "내 점수", "my Score", "自分のスコア"));
+            ProjectSLocalization.RuntimeForLocale("boss.my_score", locale));
         SetText(bossStageEntry.BestScore, score);
-        SetText(bossStageEntry.DamageHint, Localized(locale,
-                "보스에게 입힌 피해가 점수입니다",
-                "Boss damage is your score",
-                "ボスへのダメージがスコアです"));
+        SetText(bossStageEntry.DamageHint, ProjectSLocalization.RuntimeForLocale("boss.score_hint", locale));
         SetText(bossStageEntry.RankingLabel,
-            Localized(locale, "랭킹", "Ranking", "順位"));
+            ProjectSLocalization.RuntimeForLocale("boss.ranking", locale));
         SetText(bossStageEntry.RewardsLabel,
-            Localized(locale, "보상", "REWARDS", "報酬"));
+            ProjectSLocalization.RuntimeForLocale("boss.rewards", locale));
         SetText(bossStageEntry.PlayButtonVisual?.start,
-            rankingClient?.HasSeason != true ? Localized(locale, "시즌 확인 중", "CONNECTING", "シーズン確認中")
-            : rankingClient.CanStart ? Localized(locale, "도전", "START", "挑戦")
-            : Localized(locale, "도전 마감", "CLOSED", "受付終了"));
+            rankingClient?.HasSeason != true ? ProjectSLocalization.RuntimeForLocale("boss.action.connecting", locale)
+            : rankingClient.CanStart ? ProjectSLocalization.RuntimeForLocale("boss.start", locale)
+            : ProjectSLocalization.RuntimeForLocale("boss.closed", locale));
         if (rankingClient?.SubmissionError != null)
-            SetText(bossStageEntry.DamageHint, Localized(locale,
-                "시즌 마감 또는 제외로 이전 기록이 등록되지 않았습니다",
-                "The previous score was rejected after closure or moderation",
-                "シーズン終了または除外により前回の記録は登録されませんでした"));
+            SetText(bossStageEntry.DamageHint, ProjectSLocalization.RuntimeForLocale("boss.score_rejected", locale));
         if (rankingClient?.IsSeasonUnavailable == true)
-            SetText(bossStageEntry.DamageHint, Localized(locale,
-                "현재 시즌을 준비하고 있습니다. 잠시 후 다시 확인해 주세요",
-                "The season is being prepared. Please check again shortly.",
-                "シーズンを準備しています。しばらくしてからご確認ください"));
+            SetText(bossStageEntry.DamageHint, ProjectSLocalization.RuntimeForLocale("boss.unavailable", locale));
         UpdateSeasonTimer();
     }
 
@@ -353,10 +344,7 @@ public sealed class BossContentController : MonoBehaviour
     void ShowStartFailure()
     {
         if (page == null) return;
-        SetText(bossStageEntry.DamageHint, Localized(LocalizationSettings.SelectedLocale?.Identifier.Code,
-            "도전을 시작하지 못했습니다. 시즌과 연결 상태를 확인한 후 다시 시도해 주세요",
-            "Could not start. Check the season and your connection, then retry",
-            "開始できませんでした。シーズンと接続を確認して再試行してください"));
+        SetText(bossStageEntry.DamageHint, ProjectSLocalization.RuntimeForLocale("boss.start_failed", LocalizationSettings.SelectedLocale?.Identifier.Code));
     }
 
     GameStartSetupManager FindStartSetup()
@@ -377,15 +365,6 @@ public sealed class BossContentController : MonoBehaviour
         return setup;
     }
 
-    static string Localized(string locale, string korean, string english, string japanese)
-    {
-        if (locale != null && locale.StartsWith("ko", StringComparison.OrdinalIgnoreCase))
-            return korean;
-        if (locale != null && locale.StartsWith("ja", StringComparison.OrdinalIgnoreCase))
-            return japanese;
-        return english;
-    }
-
     static string LocalizedSeasonLabel(string label, string locale)
     {
         const string englishPrefix = "SEASON ";
@@ -393,7 +372,7 @@ public sealed class BossContentController : MonoBehaviour
             !label.StartsWith(englishPrefix, StringComparison.OrdinalIgnoreCase))
             return label;
 
-        return Localized(locale, "시즌 ", englishPrefix, "シーズン ") +
+        return ProjectSLocalization.RuntimeForLocale("boss.season_prefix", locale) +
             label.Substring(englishPrefix.Length);
     }
 }

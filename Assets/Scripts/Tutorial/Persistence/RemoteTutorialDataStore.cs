@@ -3,6 +3,14 @@ using System.Threading;
 using System.Threading.Tasks;
 
 [Serializable]
+public sealed class RemoteTutorialCompleteRequest
+{
+    public string requestId;
+    public string tutorialId = TutorialCatalog.Id;
+    public int contentVersion = TutorialCatalog.Version;
+}
+
+[Serializable]
 public class RemoteTutorialStartRequest
 {
     public string requestId;
@@ -44,6 +52,12 @@ public sealed partial class RemotePlayerDataStore : IRemoteTutorialDataStore
         {
             requestId = command.request.requestId, runId = command.request.runId,
             expectedRevision = command.request.expectedRevision, tutorialId = command.request.tutorialId,
+            contentVersion = command.request.contentVersion
+        };
+        // New runs report only completion. Keep the old payload available for older clients/tools.
+        if (command.operation == "complete" && command.request.checkpoint == null) body = new RemoteTutorialCompleteRequest
+        {
+            requestId = command.request.requestId, tutorialId = command.request.tutorialId,
             contentVersion = command.request.contentVersion
         };
         return SendAsync<TutorialProgress>("POST", "tutorial/" + command.operation, body, token);

@@ -1,0 +1,37 @@
+
+> project-s-admin-portal@0.1.0 test:e2e
+> playwright test
+
+[WebServer] (node:15668) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 16 tests using 5 workers
+
+(node:15669) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:15673) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:15671) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:15670) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:15672) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   2 tests/login.spec.ts:3:1 › unauthenticated visitor sees only the hosted-login action (870ms)
+  ✓   4 tests/environment.spec.ts:5:1 › live user data remains labeled live after a page reload (1.4s)
+  ✓   5 tests/player-data.spec.ts:114:1 › shows account links in the player list and profile (1.4s)
+  ✓   3 tests/boss-ranking.spec.ts:6:1 › admin can inspect, correct, and remove a season score (1.5s)
+  ✓   1 tests/boss-seasons.spec.ts:18:1 › deadline editing uses KST and preserves the request ID on a failed network retry (1.5s)
+  ✓   7 tests/environment.spec.ts:51:1 › existing dev-only user link shows its data server (658ms)
+  ✓   9 tests/boss-seasons.spec.ts:38:1 › viewer sees the season deadline and rewards without mutation controls (620ms)
+  ✓   8 tests/player-data.spec.ts:124:1 › admin edits versioned JSON and sees the fresh server value (1.1s)
+  ✓   6 tests/service-control-localization.spec.ts:8:1 › service messages follow released languages and retain optional fields across edits (1.7s)
+  ✓  10 tests/boss-seasons.spec.ts:49:1 › closed season has immutable ranking and resumes only its failed settlement (485ms)
+  ✓  11 tests/player-data.spec.ts:155:3 › viewer can inspect data but cannot edit JSON (325ms)
+  ✓  12 tests/player-data.spec.ts:155:3 › operator can inspect data but cannot edit JSON (265ms)
+  ✓  13 tests/player-data.spec.ts:167:1 › invalid JSON stays local and a version conflict preserves the draft until refresh (504ms)
+  ✓  14 tests/player-data.spec.ts:190:1 › switching server discards unsaved JSON and opens that server's own version (538ms)
+  ✓  15 tests/player-data.spec.ts:210:1 › admin can save without entering an audit note (348ms)
+  ✓  16 tests/player-data.spec.ts:222:1 › admin sends mail using default messages and no audit note (589ms)
+
+  16 passed (6.6s)

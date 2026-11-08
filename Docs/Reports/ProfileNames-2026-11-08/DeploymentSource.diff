@@ -1,0 +1,101 @@
+--- deployed/index.py
++++ profile-names/index.py
+@@ -46,6 +46,8 @@
+ SERVER_ONLY_STORAGE_MODE = "SERVER_ONLY_V1"
+ NEW_PLAYER_BASELINE_VERSION = 2
+ NEW_PLAYER_DEFAULT_DISPLAY_NAME = "Player"
++PROFILE_NAME_SEQUENCE_KEY = {"pk": "system#profile-name", "sk": "sequence"}
++PROFILE_NAME_SEQUENCE_ATTEMPTS = 8
+ NEW_PLAYER_DEFAULT_PROFILE_ICON_ID = ""
+ NEW_PLAYER_INITIAL_TUTORIAL_COMPLETE = False
+ NEW_PLAYER_INITIAL_GOLD = 0
+@@ -1173,6 +1175,11 @@
+     ensure_box_state(player_id)
+ 
+ 
++def sequential_profile_display_name(sequence):
++    position = sequence % 26000
++    return "Player#" + chr(ord("A") + position // 1000) + f"{position % 1000:03d}"
++
++
+ def load_or_create_state(identity_id, allow_create=True, allow_repairs=True):
+     mapping_key = {"pk": "identity#" + identity_id, "sk": "mapping"}
+     mapping = TABLE.get_item(Key=mapping_key, ConsistentRead=True).get("Item")
+@@ -1219,36 +1226,55 @@
+             "storageMode": SERVER_ONLY_STORAGE_MODE,
+             "newPlayerBaselineVersion": NEW_PLAYER_BASELINE_VERSION,
+             "tutorialEligibleVersion": TUTORIAL_CONTENT_VERSION,
+-            "profile": DEFAULT_PROFILE,
++            "profile": {**DEFAULT_PROFILE},
+             "profileMigrationVersion": LEGACY_PROFILE_MIGRATION_VERSION,
+             "stateOrigin": "SERVER_DEFAULT",
+             "createdAt": now,
+             "updatedAt": now,
+         }
+-        try:
+-            initial_items = [default_state] + default_server_aggregate_items(
+-                player_id, now, is_new_player=True)
+-            DYNAMODB.transact_write_items(
+-                TransactItems=[
+-                    {
+-                        "Put": {
++        initial_items = [default_state] + default_server_aggregate_items(
++            player_id, now, is_new_player=True)
++        for attempt in range(PROFILE_NAME_SEQUENCE_ATTEMPTS):
++            counter = TABLE.get_item(
++                Key=PROFILE_NAME_SEQUENCE_KEY, ConsistentRead=True).get("Item")
++            sequence = int(counter["nextValue"]) if counter else 0
++            default_state["profile"]["displayName"] = sequential_profile_display_name(sequence)
++            counter_update = {
++                "TableName": TABLE.name,
++                "Key": serialize_map(PROFILE_NAME_SEQUENCE_KEY),
++                "UpdateExpression": "SET #next = :next, updatedAt = :now",
++                "ConditionExpression": "#next = :current" if counter else "attribute_not_exists(pk)",
++                "ExpressionAttributeNames": {"#next": "nextValue"},
++                "ExpressionAttributeValues": serialize_map({
++                    ":next": sequence + 1, ":now": now,
++                    **({":current": sequence} if counter else {}),
++                }),
++            }
++            try:
++                # Commit the name and all initial state together. Failed
++                # creation and concurrent retries never consume a number.
++                DYNAMODB.transact_write_items(
++                    TransactItems=[{"Update": counter_update}] + [
++                        {"Put": {
+                             "TableName": TABLE.name,
+                             "Item": serialize_map(item),
+                             "ConditionExpression": "attribute_not_exists(pk)",
+-                        }
+-                    }
+-                    for item in initial_items
+-                ],
+-            )
+-            state = default_state
+-            state_created = True
+-        except ClientError as error:
+-            if error.response["Error"]["Code"] not in {
+-                "ConditionalCheckFailedException", "TransactionCanceledException"}:
+-                raise
+-            state = TABLE.get_item(Key=key, ConsistentRead=True).get("Item")
+-            if state is None:
+-                raise CommandError("RETRY_LATER", 503)
++                        }}
++                        for item in initial_items
++                    ],
++                )
++                state = default_state
++                state_created = True
++                break
++            except ClientError as error:
++                if error.response["Error"]["Code"] not in {
++                    "ConditionalCheckFailedException", "TransactionCanceledException"}:
++                    raise
++                state = TABLE.get_item(Key=key, ConsistentRead=True).get("Item")
++                if state is not None:
++                    break
++        if state is None:
++            raise CommandError("RETRY_LATER", 503)
+     if allow_repairs:
+         ensure_server_aggregates(player_id, state)
+     return player_id, state, state_created

@@ -412,7 +412,7 @@ public class SkillInfo : MonoBehaviour
             return Mathf.RoundToInt(value).ToString();
         }
 
-        return value.ToString($"F{safeDecimalPlaces}");
+        return value.ToString($"F{safeDecimalPlaces}", ProjectSLocalization.CultureFor());
     }
 
     static string AddSign(float value, string valueText)

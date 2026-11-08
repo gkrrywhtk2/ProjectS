@@ -474,12 +474,11 @@ public class ResultManager : MonoBehaviour
             rect.sizeDelta = new Vector2(420, 100);
             button.GetComponent<Image>().color = new Color(0.12f, 0.45f, 0.8f);
             settlementRetry = button.GetComponent<Button>();
-            TMP_Text label = PlayerContentGate.Text(button.transform, "Label", PlayerContentGate.L("다시 확인", "RETRY", "再確認"), 36, TextAlignmentOptions.Center, UiTextRole.Action);
+            TMP_Text label = PlayerContentGate.Text(button.transform, "Label", ProjectSLocalization.Runtime("result.retry"), 36, TextAlignmentOptions.Center, UiTextRole.Action);
             PlayerContentGate.Stretch(label.rectTransform);
         }
         settlementStatus.SetActive(true);
-        settlementMessage.text = PlayerContentGate.L("보상을 확인하지 못했습니다.\n연결을 확인하고 다시 시도해 주세요.",
-            "Could not confirm rewards.\nCheck your connection and retry.", "報酬を確認できませんでした。\n接続を確認して再試行してください。");
+        settlementMessage.text = ProjectSLocalization.Runtime("result.settlement_failed");
         settlementRetry.onClick.RemoveAllListeners();
         if (retry != null) settlementRetry.onClick.AddListener(() => retry());
     }
@@ -810,8 +809,8 @@ public class ResultManager : MonoBehaviour
         bool isClear = pendingFinishReason == ResultFinishReason.Clear;
         // Keep the selected language visible while its String Table is loading.
         ApplyResultTitle(isClear
-            ? PlayerContentGate.L("승리", "VICTORY", "勝利")
-            : PlayerContentGate.L("패배", "DEFEAT", "敗北"));
+            ? ProjectSLocalization.Runtime("result.victory")
+            : ProjectSLocalization.Runtime("result.defeat"));
         localizedResultTitle.TableEntryReference = isClear ? "result.victory" : "result.defeat";
         if (isActiveAndEnabled) localizedResultTitle.RefreshString();
     }

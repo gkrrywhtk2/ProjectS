@@ -49,10 +49,17 @@ public class CPManager : MonoBehaviour
 
         foreach (HeroData heroData in heroDataCollection)
         {
-            if (heroData != null)
+            if (heroData == null)
             {
-                highestCombatPower = Mathf.Max(highestCombatPower, GetCombatPowerValue(heroData));
+                continue;
             }
+
+            // The catalog also contains locked heroes for previews. Only account-owned
+            // heroes can contribute to the profile/lobby maximum or icon milestones.
+            HeroProgressData progress = GetHeroProgress(heroDataCollection, heroData.HeroId);
+            if (progress == null || !progress.isOwned) continue;
+
+            highestCombatPower = Mathf.Max(highestCombatPower, GetCombatPowerValue(heroData));
         }
 
         return highestCombatPower;

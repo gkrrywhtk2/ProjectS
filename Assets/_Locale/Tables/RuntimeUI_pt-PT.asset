@@ -1,0 +1,323 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: RuntimeUI_pt-PT
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: pt-PT
+  m_SharedData: {fileID: 11400000, guid: 0f470b8bb5a14e4fa5f8679053788192, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 31000000000000057
+    m_Localized: Idioma
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000062
+    m_Localized: "A preparar o combate\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000063
+    m_Localized: "Cada her\xF3i tem habilidades iniciais diferentes. Planeia a tua
+      estrat\xE9gia de combate desde a primeira habilidade."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000064
+    m_Localized: "Os her\xF3is t\xEAm valores de ataque, velocidade de ataque e probabilidade
+      de cr\xEDtico diferentes. Verifica os atributos e as habilidades iniciais."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000001
+    m_Localized: A LIGAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000002
+    m_Localized: ENCERRADO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000003
+    m_Localized: "A minha pontua\xE7\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000004
+    m_Localized: A PREPARAR A TEMPORADA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000005
+    m_Localized: "Classifica\xE7\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000006
+    m_Localized: RECOMPENSAS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000007
+    m_Localized: RECOMPENSAS DO CHEFE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000008
+    m_Localized: "O dano causado ao chefe \xE9 a tua pontua\xE7\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000009
+    m_Localized: "A pontua\xE7\xE3o anterior foi rejeitada ap\xF3s o encerramento
+      ou a modera\xE7\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000010
+    m_Localized: '{0}d {1:00}:{2:00}:{3:00}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000011
+    m_Localized: TEMPORADA TERMINADA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000012
+    m_Localized: 'TEMPORADA '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000013
+    m_Localized: INICIAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000014
+    m_Localized: "N\xE3o foi poss\xEDvel iniciar. Verifica a temporada e a liga\xE7\xE3o
+      e tenta novamente."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000015
+    m_Localized: A LIGAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000016
+    m_Localized: CHEFE DA TEMPORADA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000017
+    m_Localized: TOP {0}%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000018
+    m_Localized: "A temporada est\xE1 a ser preparada. Volta a consultar em breve."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000019
+    m_Localized: "ATUALIZA\xC7\xC3O NECESS\xC1RIA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000020
+    m_Localized: EXP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000021
+    m_Localized: MAIS TARDE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000022
+    m_Localized: OK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000023
+    m_Localized: ABRIR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000024
+    m_Localized: "Entrada gratuita \xB7 Consulta a disponibilidade da temporada"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000025
+    m_Localized: Enfrenta o chefe durante 180 segundos e supera o teu recorde
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000026
+    m_Localized: CHEFE DA TEMPORADA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000027
+    m_Localized: "Entrada \xB7 1 chave de masmorra"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000028
+    m_Localized: Recolhe gemas para teres mais formas de evoluir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000029
+    m_Localized: MASMORRA DE GEMAS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000030
+    m_Localized: "Recolhe ouro para melhorar her\xF3is e habilidades"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000031
+    m_Localized: MASMORRA DE OURO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000032
+    m_Localized: FASES
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000033
+    m_Localized: Desbloqueia no Nv. {0} de jogador
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000034
+    m_Localized: "Ganha EXP de jogador em combate para desbloquear novo conte\xFAdo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000035
+    m_Localized: EXP DE JOGADOR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000036
+    m_Localized: "SUBISTE DE N\xCDVEL!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000037
+    m_Localized: "N\xCDVEL M\xC1XIMO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000038
+    m_Localized: "O teu pr\xF3ximo desafio espera por ti"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000039
+    m_Localized: JOGADOR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000040
+    m_Localized: "SALTAR ANIMA\xC7\xC3O"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000041
+    m_Localized: "NOVO CONTE\xDADO DESBLOQUEADO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000042
+    m_Localized: "A verificar a temporada\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000043
+    m_Localized: "Liga-te para veres a classifica\xE7\xE3o."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000044
+    m_Localized: "Ainda n\xE3o h\xE1 pontua\xE7\xF5es. S\xEA o primeiro a participar!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000045
+    m_Localized: "N\xE3o foi poss\xEDvel carregar a classifica\xE7\xE3o. Toca no
+      separador para tentar novamente."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000046
+    m_Localized: "A carregar a classifica\xE7\xE3o\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000047
+    m_Localized: RECOMPENSAS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000048
+    m_Localized: "A temporada est\xE1 a ser preparada. Volta a consultar em breve."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000049
+    m_Localized: NESTA TEMPORADA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000050
+    m_Localized: "CLASSIFICA\xC7\xC3O DO CHEFE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000051
+    m_Localized: DERROTA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000052
+    m_Localized: FIM DE JOGO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000053
+    m_Localized: TENTAR DE NOVO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000054
+    m_Localized: "Toca para voltar ao \xE1trio"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000055
+    m_Localized: "N\xE3o foi poss\xEDvel confirmar as recompensas.\nVerifica a liga\xE7\xE3o
+      e tenta novamente."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000056
+    m_Localized: "VIT\xD3RIA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000058
+    m_Localized: 'Fragmentos guardados: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000059
+    m_Localized: "Dispon\xEDvel como habilidade inicial do seu her\xF3i"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000060
+    m_Localized: Desbloqueia no Nv.{0} de jogador
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000061
+    m_Localized: Desbloqueia no Nv.{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000065
+    m_Localized: "Cada her\xF3i tem a sua pr\xF3pria configura\xE7\xE3o de runas.
+      Quando mudares de her\xF3i, verifica as runas antes do combate."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000066
+    m_Localized: "Combina tr\xEAs runas do mesmo tipo e n\xEDvel para criar uma runa
+      de n\xEDvel superior."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000067
+    m_Localized: "Podes usar at\xE9 cinco habilidades num combate. Planeia quais
+      vais adicionar aos espa\xE7os restantes."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000068
+    m_Localized: "Podes recolher fragmentos de habilidades bloqueadas. Atinge o n\xEDvel
+      de jogador necess\xE1rio para as desbloquear."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000069
+    m_Localized: "A probabilidade de cr\xEDtico determina a frequ\xEAncia dos acertos
+      cr\xEDticos. O dano cr\xEDtico determina a sua for\xE7a. Verifica ambos os
+      atributos."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000070
+    m_Localized: "Verifica o her\xF3i e as runas antes do combate."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000002000
+    m_Localized: Recompensa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000002001
+    m_Localized: Recebeste uma recompensa.
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

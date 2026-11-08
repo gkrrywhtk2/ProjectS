@@ -395,7 +395,7 @@ public sealed class PlayerPublicProfilePopup : MonoBehaviour
         }
         if (recordCaption != null)
             recordCaption.text = available
-                ? L("profile.recordContext", "At this record · {0}", target.score.ToString("N0"))
+                ? L("profile.recordContext", "At this record · {0}", target.score.ToString("N0", ProjectSLocalization.CultureFor()))
                 : L("profile.savedHero", "Latest saved hero");
         if (recordStatus != null)
         {

@@ -87,13 +87,24 @@ class DailyLoginAdminTests(unittest.TestCase):
         self.assertTrue(result["dailyLogin"]["claimable"])
         self.assertEqual(len(client.transactions), 1)
         transaction = client.transactions[0]
-        self.assertEqual(len(transaction), 4)
-        self.assertEqual(transaction[0]["ConditionCheck"]["TableName"], "player")
-        self.assertEqual(transaction[1]["Put"]["ConditionExpression"], "attribute_not_exists(pk)")
-        self.assertEqual(transaction[1]["Put"]["Item"]["nextDay"], {"N": "2"})
-        self.assertEqual(transaction[2]["Put"]["Item"]["eventType"], {"S": "DAILY_LOGIN_ADJUSTED"})
-        self.assertEqual(transaction[2]["Put"]["Item"]["target"]["M"]["id"], {"S": PLAYER_ID})
-        self.assertEqual(transaction[3]["Put"]["TableName"], "audit")
+        self.assertEqual(len(transaction), 5)
+        checks = {action["ConditionCheck"]["Key"]["pk"]["S"]: action["ConditionCheck"]
+                  for action in transaction if "ConditionCheck" in action}
+        self.assertEqual(checks[f"account-withdrawal#{PLAYER_ID}"], {
+            "TableName": "player", "Key": {"pk": {"S": f"account-withdrawal#{PLAYER_ID}"}, "sk": {"S": "state"}},
+            "ConditionExpression": "attribute_not_exists(pk)",
+        })
+        self.assertEqual(checks[f"player#{PLAYER_ID}"]["ConditionExpression"], "attribute_exists(pk)")
+        puts = [action["Put"] for action in transaction if "Put" in action]
+        login = next(put for put in puts if put["TableName"] == "player" and put["Item"]["sk"] == {"S": "daily-login"})
+        event = next(put for put in puts if put["Item"].get("eventType") == {"S": "DAILY_LOGIN_ADJUSTED"})
+        ledger = next(put for put in puts if put["Item"]["sk"] == {"S": "RESULT"})
+        self.assertEqual(login["ConditionExpression"], "attribute_not_exists(pk)")
+        self.assertEqual(login["Item"]["nextDay"], {"N": "2"})
+        self.assertEqual(event["Item"]["target"]["M"]["id"], {"S": PLAYER_ID})
+        self.assertEqual(event["TableName"], "audit")
+        self.assertEqual(ledger["TableName"], "audit")
+        self.assertEqual(ledger["ConditionExpression"], "attribute_not_exists(pk)")
 
     def test_update_existing_row_checks_version_and_preserves_history(self):
         client = FakeClient()
@@ -102,11 +113,13 @@ class DailyLoginAdminTests(unittest.TestCase):
         result = service.update(PLAYER_ID, payload(2, 3, "2026-10-06"), ACTOR)
 
         self.assertEqual(result["dailyLogin"]["version"], 3)
-        put = client.transactions[0][1]["Put"]
+        puts = [action["Put"] for action in client.transactions[0] if "Put" in action]
+        put = next(put for put in puts if put["TableName"] == "player" and put["Item"]["sk"] == {"S": "daily-login"})
         self.assertIn("#version = :expectedVersion", put["ConditionExpression"])
         self.assertEqual(put["ExpressionAttributeValues"][":expectedVersion"], {"N": "2"})
         self.assertEqual(put["Item"]["createdAt"], {"N": str(NOW - 86400)})
-        self.assertEqual(client.transactions[0][2]["Put"]["Item"]["before"]["M"]["lastClaimDayKey"], {"S": "2026-10-07"})
+        event = next(put for put in puts if put["Item"].get("eventType") == {"S": "DAILY_LOGIN_ADJUSTED"})
+        self.assertEqual(event["Item"]["before"]["M"]["lastClaimDayKey"], {"S": "2026-10-07"})
 
     def test_only_admin_can_write_and_stale_version_is_rejected(self):
         client = FakeClient()

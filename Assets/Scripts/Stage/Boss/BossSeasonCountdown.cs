@@ -20,15 +20,12 @@ public static class BossSeasonCountdown
             return "--";
 
         TimeSpan remaining = endUtc - utcNow;
-        bool korean = locale?.StartsWith("ko", StringComparison.OrdinalIgnoreCase) == true;
-        bool japanese = locale?.StartsWith("ja", StringComparison.OrdinalIgnoreCase) == true;
         if (remaining <= TimeSpan.Zero)
-            return korean ? "시즌 종료" : japanese ? "シーズン終了" : "SEASON ENDED";
+            return ProjectSLocalization.RuntimeForLocale("boss.season_ended", locale);
 
         // Keep the final partial second visible instead of showing zero before the deadline.
         remaining = TimeSpan.FromSeconds(Math.Ceiling(remaining.TotalSeconds));
-        string dayUnit = korean ? "일" : japanese ? "日" : "d";
-        return string.Format(CultureInfo.InvariantCulture, "{0}{1} {2:00}:{3:00}:{4:00}",
-            remaining.Days, dayUnit, remaining.Hours, remaining.Minutes, remaining.Seconds);
+        return ProjectSLocalization.RuntimeForLocale("boss.season_countdown", locale,
+            remaining.Days, remaining.Hours, remaining.Minutes, remaining.Seconds);
     }
 }

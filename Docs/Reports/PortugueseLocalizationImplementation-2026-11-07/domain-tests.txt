@@ -1,0 +1,69 @@
+test_cannot_reset_someone_else_or_reuse_receipt (test_account_reset.AccountResetTests) ... /private/tmp/projects-apple-auth-check/lib/python3.9/site-packages/boto3/compat.py:89: PythonDeprecationWarning: Boto3 will no longer support Python 3.9 starting April 29, 2026. To continue receiving service updates, bug fixes, and security updates please upgrade to Python 3.10 or later. More information can be found here: https://aws.amazon.com/blogs/developer/python-support-policy-updates-for-aws-sdks-and-tools/
+  warnings.warn(warning, PythonDeprecationWarning)
+ok
+test_guard_keeps_conditional_table_failures_compatible (test_account_reset.AccountResetTests) ... ok
+test_guard_preserves_normal_metadata_update_response (test_account_reset.AccountResetTests) ... ok
+test_pagination_and_interrupted_delete_resume_with_same_request (test_account_reset.AccountResetTests) ... ok
+test_pre_reset_transaction_and_direct_writes_cannot_resurrect_deleted_account (test_account_reset.AccountResetTests) ... ok
+test_removes_account_and_indexes_without_touching_other_players (test_account_reset.AccountResetTests) ... ok
+test_concurrent_new_best_conflict_preserves_winner_snapshot_and_retry (test_record_loadout.BossRecordLoadoutTests) ... ok
+test_existing_admin_score_edit_hides_old_record_and_new_best_replaces_it (test_record_loadout.BossRecordLoadoutTests) ... ok
+test_higher_score_replaces_all_record_fields_together (test_record_loadout.BossRecordLoadoutTests) ... ok
+test_invalid_record_payloads_are_422_without_writes (test_record_loadout.BossRecordLoadoutTests) ... ok
+test_legacy_higher_score_clears_the_older_snapshot (test_record_loadout.BossRecordLoadoutTests) ... ok
+test_legacy_retry_payload_is_unchanged_and_adding_metadata_is_hash_mismatch (test_record_loadout.BossRecordLoadoutTests) ... ok
+test_legacy_row_is_readable_without_inventing_a_record (test_record_loadout.BossRecordLoadoutTests) ... ok
+test_missing_catalogue_allows_legacy_but_rejects_attached_snapshot (test_record_loadout.BossRecordLoadoutTests) ... ok
+test_new_best_stores_score_hero_skills_and_record_identity_in_both_rank_rows (test_record_loadout.BossRecordLoadoutTests) ... ok
+test_same_request_replays_after_catalogue_changes_and_ledger_expiry (test_record_loadout.BossRecordLoadoutTests) ... ok
+test_snapshot_changes_and_array_reordering_cannot_reuse_an_existing_request (test_record_loadout.BossRecordLoadoutTests) ... ok
+test_submission_and_response_mutations_do_not_change_saved_record (test_record_loadout.BossRecordLoadoutTests) ... ok
+test_tie_and_lower_score_keep_the_entire_previous_record (test_record_loadout.BossRecordLoadoutTests) ... ok
+test_unknown_top_level_fields_remain_rejected (test_record_loadout.BossRecordLoadoutTests) ... ok
+test_fixed_rank_precedence_and_ceil_percentages (test_seasons.CalendarTests) ... ok
+test_month_boundaries_and_kst (test_seasons.CalendarTests) ... ok
+test_admin_transaction_losing_to_close_never_changes_snapshot (test_seasons.SeasonIntegrationTests) ... ok
+test_catalog_versions_are_immutable_and_planned_configuration_is_frozen (test_seasons.SeasonIntegrationTests) ... ok
+test_current_duration_migration_does_not_replace_a_different_planned_boss (test_seasons.SeasonIntegrationTests) ... ok
+test_current_duration_migration_dry_run_never_writes (test_seasons.SeasonIntegrationTests) ... ok
+test_current_duration_migration_pointer_race_rolls_back_catalog_meta_and_audit (test_seasons.SeasonIntegrationTests) ... ok
+test_current_duration_migration_preserves_rankings_rewards_schedule_and_old_tickets (test_seasons.SeasonIntegrationTests) ... ok
+test_current_duration_migration_rejects_old_content_for_new_runs_and_uses_shorter_cutoff (test_seasons.SeasonIntegrationTests) ... ok
+test_current_duration_migration_strict_identity_version_and_role_guards (test_seasons.SeasonIntegrationTests) ... ok
+test_deadline_role_and_configuration_guards (test_seasons.SeasonIntegrationTests) ... ok
+test_empty_page_with_cursor_does_not_finish_snapshot (test_seasons.SeasonIntegrationTests) ... ok
+test_excluded_player_remains_inspectable_after_close_without_an_award (test_seasons.SeasonIntegrationTests) ... ok
+test_existing_note_hash_is_preserved_for_pre_upgrade_retries (test_seasons.SeasonIntegrationTests) ... ok
+test_expired_lease_fences_old_worker (test_seasons.SeasonIntegrationTests) ... ok
+test_failure_resume_and_no_reissue_after_mail_deletion (test_seasons.SeasonIntegrationTests) ... ok
+test_full_roster_ties_and_two_mail_atomic_rewards (test_seasons.SeasonIntegrationTests) ... ok
+test_game_ranking_batches_profiles_and_retries_unprocessed_keys (test_seasons.SeasonIntegrationTests) ... ok
+test_http_roles_environment_routing_and_cursor_scope (test_seasons.SeasonIntegrationTests) ... ok
+test_legacy_ranking_country_never_falls_back_to_language (test_seasons.SeasonIntegrationTests) ... ok
+test_lost_response_after_award_does_not_duplicate (test_seasons.SeasonIntegrationTests) ... ok
+test_missing_next_configuration_does_not_block_close_or_awards (test_seasons.SeasonIntegrationTests) ... ok
+test_next_season_opens_before_rewards_and_empty_season_completes (test_seasons.SeasonIntegrationTests) ... ok
+test_permanent_run_deduplication_survives_operation_ledger_expiry (test_seasons.SeasonIntegrationTests) ... ok
+test_ranking_uses_latest_country_and_equipped_profile_without_new_score (test_seasons.SeasonIntegrationTests) ... ok
+test_retired_account_is_excluded_from_snapshot_and_never_receives_mail (test_seasons.SeasonIntegrationTests) ... ok
+test_retirement_after_planning_does_not_recreate_data_or_break_settlement (test_seasons.SeasonIntegrationTests) ... ok
+test_schedule_updates_next_and_idempotent_audit (test_seasons.SeasonIntegrationTests) ... ok
+test_score_snapshot_keeps_country_for_temporarily_unavailable_profiles (test_seasons.SeasonIntegrationTests) ... ok
+test_score_transaction_losing_to_close_never_changes_snapshot (test_seasons.SeasonIntegrationTests) ... ok
+test_scores_require_owned_run_and_deadline_even_before_scheduler (test_seasons.SeasonIntegrationTests) ... ok
+test_season_change_without_reason_still_has_audit_and_replay (test_seasons.SeasonIntegrationTests) ... ok
+test_seed_does_not_overwrite_or_reset_scores (test_seasons.SeasonIntegrationTests) ... ok
+test_snapshot_follows_one_mb_boundary_and_empty_page_cursor (test_seasons.SeasonIntegrationTests) ... ok
+test_three_minute_seed_preserves_an_existing_five_minute_season_and_catalog (test_seasons.SeasonIntegrationTests) ... ok
+test_versioned_three_minute_content_transitions_and_uses_190_second_start_guard (test_seasons.SeasonIntegrationTests) ... ok
+test_wrong_cursor_and_unsupported_reward_are_rejected (test_seasons.SeasonIntegrationTests) ... ok
+test_zero_low_and_moderated_scores (test_seasons.SeasonIntegrationTests) ... ok
+test_bounded_workflow_releases_lease_for_the_next_execution (test_worker.WorkerOrchestrationTests) ... ok
+test_busy_duplicate_does_not_fail_the_lease_owner (test_worker.WorkerOrchestrationTests) ... ok
+test_paused_transition_still_resumes_expired_settlement_lease (test_worker.WorkerOrchestrationTests) ... ok
+test_permanent_error_is_recorded_and_signals_workflow_failure (test_worker.WorkerOrchestrationTests) ... ok
+
+----------------------------------------------------------------------
+Ran 62 tests in 22.710s
+
+OK

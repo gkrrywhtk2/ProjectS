@@ -4,6 +4,8 @@ import ast
 import pathlib
 import time
 import unittest
+import sys
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "boss-season-domain/python"))
 
 
 TEMPLATE = pathlib.Path(__file__).resolve().parents[1] / "cloudformation/project-s-dev-guest-crud.yml"
@@ -56,6 +58,19 @@ class ProfileLanguageTests(unittest.TestCase):
         self.assertEqual(self.state["profile"]["languageCode"], "ja")
         self.assertEqual(self.ns["public_state"](self.state)["profile"]["languageCode"], "ja")
         self.assertEqual(self.ns["user_directory_item"](self.state)["languageCode"], "ja")
+
+    def test_portuguese_region_preferences_survive_storage_and_older_client_updates(self):
+        for code in ("pt-PT", "pt-BR"):
+            with self.subTest(code=code):
+                projection = self.ns["sanitized_profile_projection"]({"profile": {
+                    "displayName": "Player", "equippedProfileIconId": "", "languageCode": code,
+                }})
+                self.state["profile"] = self.ns["profile_with_projection"](self.state, projection)
+                self.assertEqual(self.ns["public_state"](self.state)["profile"]["languageCode"], code)
+                self.assertEqual(self.ns["user_directory_item"](self.state)["languageCode"], code)
+                old = self.ns["sanitized_profile_projection"]({"profile": {"displayName": "Old client"}})
+                self.state["profile"] = self.ns["profile_with_projection"](self.state, old)
+                self.assertEqual(self.state["profile"]["languageCode"], code)
 
     def test_older_profile_update_preserves_saved_language(self):
         self.state["profile"]["languageCode"] = "ko"

@@ -16,22 +16,51 @@ MonoBehaviour:
   languages:
   - code: en
     nativeName: English
+    pickerLabel:
+    flagResourcePath:
     localeAssetGuid: 6cd6525ce77cb438e96c40b0560247dc
     state: 1
     fallbackCode: 
-    aliases: []
+    aliases:
+    - en-US
+    - en-GB
     rightToLeft: 0
   - code: ko
-    nativeName: 한국어
+    nativeName: "\uD55C\uAD6D\uC5B4"
+    pickerLabel:
+    flagResourcePath:
     localeAssetGuid: 7e7f3893e6e0a432397da542a6905a6d
     state: 1
     fallbackCode: en
-    aliases: []
+    aliases:
+    - ko-KR
     rightToLeft: 0
   - code: ja
-    nativeName: 日本語
+    nativeName: "\u65E5\u672C\u8A9E"
+    pickerLabel:
+    flagResourcePath:
     localeAssetGuid: 3620bccb1b07a4f45a6d51de719ecd5d
     state: 1
     fallbackCode: en
+    aliases:
+    - ja-JP
+    rightToLeft: 0
+  - code: pt-PT
+    nativeName: "Portugu\xEAs (Portugal)"
+    pickerLabel: "Portugu\xEAs\n(Portugal)"
+    flagResourcePath: CountryFlags/PT
+    localeAssetGuid: f8cec0b6e47c94dc292ec3f2b19acb36
+    state: 1
+    fallbackCode: en
     aliases: []
+    rightToLeft: 0
+  - code: pt-BR
+    nativeName: "Portugu\xEAs (Brasil)"
+    pickerLabel: "Portugu\xEAs\n(Brasil)"
+    flagResourcePath: CountryFlags/BR
+    localeAssetGuid: 5bdb7af2337f8401b90a3d68feeadf47
+    state: 1
+    fallbackCode: en
+    aliases:
+    - pt
     rightToLeft: 0

@@ -1,0 +1,445 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: ButtomUI_pt-BR
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: pt-BR
+  m_SharedData: {fileID: 11400000, guid: b9012bb6bc5e84399bc4e572b6dfc073, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 573049921542
+    m_Localized: Redefinir dados
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049921543
+    m_Localized: Redefinir dados
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049921544
+    m_Localized: "Sua conta e todos os dados de jogador ser\xE3o exclu\xEDdos.\nEssa
+      a\xE7\xE3o n\xE3o pode ser desfeita.\nDeseja redefinir os dados?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049921545
+    m_Localized: "Redefini\xE7\xE3o conclu\xEDda"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049921546
+    m_Localized: 'Seus dados foram redefinidos.
+
+      Conecte-se novamente.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049921547
+    m_Localized: "Redefini\xE7\xE3o pendente"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049921548
+    m_Localized: "N\xE3o foi poss\xEDvel redefinir os dados.\nVerifique a conex\xE3o
+      e tente novamente."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049921549
+    m_Localized: Confirmar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049921550
+    m_Localized: Cancelar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049921551
+    m_Localized: Tentar de novo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004001
+    m_Localized: "CONFIGURA\xC7\xD5ES"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004002
+    m_Localized: "M\xFAsica"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004003
+    m_Localized: Efeitos sonoros
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004004
+    m_Localized: Idioma
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004005
+    m_Localized: "Portugu\xEAs\n(Brasil)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004006
+    m_Localized: "Notifica\xE7\xF5es"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004007
+    m_Localized: Tremor de tela
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004008
+    m_Localized: Ajuda
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004009
+    m_Localized: Privacidade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004010
+    m_Localized: "Termos de Servi\xE7o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004011
+    m_Localized: Mira AUTO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004012
+    m_Localized: SIM
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004013
+    m_Localized: "N\xC3O"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004021
+    m_Localized: "Conclu\xEDdo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30072102912
+    m_Localized: "Her\xF3i"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 294850125824
+    m_Localized: Habilidades
+    m_Metadata:
+      m_Items: []
+  - m_Id: 425188122624
+    m_Localized: "Sagu\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 495065227264
+    m_Localized: "Conte\xFAdo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049921536
+    m_Localized: Loja
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049921537
+    m_Localized: "Toque para come\xE7ar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049921538
+    m_Localized: "B\xF4nus di\xE1rio"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049921539
+    m_Localized: "Miss\xF5es di\xE1rias"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049921540
+    m_Localized: "Op\xE7\xF5es"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049921541
+    m_Localized: Correio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004014
+    m_Localized: RECOMPENSAS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004015
+    m_Localized: Continuar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004016
+    m_Localized: "Invent\xE1rio"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004017
+    m_Localized: "Dom\xEDnio"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004018
+    m_Localized: CAIXA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004019
+    m_Localized: CHEFE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004020
+    m_Localized: DIA {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922000
+    m_Localized: Preparando o jogo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922001
+    m_Localized: Tudo pronto para jogar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922002
+    m_Localized: Conectando ao servidor do jogo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922003
+    m_Localized: Verificando os dados do jogo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922004
+    m_Localized: Preparando a tela
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922005
+    m_Localized: Carregando o jogo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922006
+    m_Localized: Preparando os dados do jogador
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922007
+    m_Localized: Verificando os dados salvos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922008
+    m_Localized: Preparando o jogo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922009
+    m_Localized: Conectando ao servidor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922010
+    m_Localized: "Jogo indispon\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922011
+    m_Localized: Aguarde.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922012
+    m_Localized: "N\xE3o foi poss\xEDvel sincronizar os dados salvos.\nMantenha o
+      aplicativo instalado e entre em contato com o suporte."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922013
+    m_Localized: "N\xE3o foi poss\xEDvel conectar ao servidor.\nVerifique a conex\xE3o
+      e tente novamente."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922014
+    m_Localized: "Verifique a conex\xE3o e tente novamente."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922015
+    m_Localized: "Abrir atualiza\xE7\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922016
+    m_Localized: Tentar de novo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922017
+    m_Localized: Reconectar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922018
+    m_Localized: "Atualiza\xE7\xE3o necess\xE1ria"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922019
+    m_Localized: Modo de leitura
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922020
+    m_Localized: "Manuten\xE7\xE3o do servidor"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922021
+    m_Localized: "Estado do servidor indispon\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922022
+    m_Localized: "Atualize para a vers\xE3o mais recente e reinicie o jogo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922023
+    m_Localized: "O jogo est\xE1 temporariamente indispon\xEDvel. Tente novamente
+      mais tarde."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922024
+    m_Localized: "Tente novamente ap\xF3s a manuten\xE7\xE3o."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922025
+    m_Localized: "A entrada no jogo est\xE1 suspensa por seguran\xE7a. Tente novamente
+      mais tarde."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922026
+    m_Localized: "A a\xE7\xE3o atual est\xE1 suspensa por seguran\xE7a. Tente novamente
+      mais tarde."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171077107712
+    m_Localized: Entrar com a Apple
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496320
+    m_Localized: Entrar com o Google
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496321
+    m_Localized: Continuar como convidado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496322
+    m_Localized: Login com Apple e Google em breve
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496323
+    m_Localized: Conta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496324
+    m_Localized: Sair da conta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496325
+    m_Localized: Fechar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496326
+    m_Localized: "N\xE3o foi poss\xEDvel sair da conta. Tente novamente."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496327
+    m_Localized: Toque em Apple novamente para criar uma conta.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496328
+    m_Localized: Conta Apple vinculada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496329
+    m_Localized: "Esta conta Apple est\xE1 vinculada a outra conta do jogo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496330
+    m_Localized: Falha ao entrar com a Apple. Tente novamente.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496331
+    m_Localized: Entre com a Apple para acessar esta conta.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496332
+    m_Localized: "Se voc\xEA jogar como convidado, reinstalar o jogo ou excluir seus
+      dados apagar\xE1 todas as informa\xE7\xF5es salvas. Esses dados n\xE3o poder\xE3o
+      ser recuperados em nenhuma circunst\xE2ncia."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496333
+    m_Localized: Confirmar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496334
+    m_Localized: "Vinculada \xE0 Apple"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496335
+    m_Localized: Vinculada ao Google
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496336
+    m_Localized: Excluir conta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496337
+    m_Localized: UID copiado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496338
+    m_Localized: "Ap\xF3s 7 dias, sua conta, progresso, itens e moedas ser\xE3o exclu\xEDdos
+      permanentemente.\n\nEntre com a mesma conta em at\xE9 7 dias para cancelar.
+      Alguns registros de transa\xE7\xF5es s\xE3o mantidos conforme exigido por lei."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496339
+    m_Localized: "Digite os 4 d\xEDgitos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496340
+    m_Localized: Excluir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496341
+    m_Localized: "Ir para o t\xEDtulo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496342
+    m_Localized: Tentar de novo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496343
+    m_Localized: Tente novamente
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496344
+    m_Localized: "Recebemos seu pedido de exclus\xE3o.\n\nSua conta ser\xE1 exclu\xEDda
+      ap\xF3s {0}. Entre com a mesma conta antes dessa data para cancelar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496345
+    m_Localized: Carregando
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496346
+    m_Localized: "A exclus\xE3o de conta n\xE3o est\xE1 dispon\xEDvel neste servidor."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000001000
+    m_Localized: Toque em Google novamente para criar uma conta.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000001001
+    m_Localized: "Esta conta Google j\xE1 est\xE1 vinculada a uma conta do jogo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000001002
+    m_Localized: Falha ao entrar com o Google. Tente novamente.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000001003
+    m_Localized: Conta Google vinculada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000001004
+    m_Localized: Entre com o Google para acessar esta conta.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31484557155885056
+    m_Localized: Carregando...
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

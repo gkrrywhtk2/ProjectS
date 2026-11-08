@@ -64,7 +64,7 @@ public sealed class UiTextStyle : MonoBehaviour
     public sealed class LocaleOverride
     {
         public string locale;
-        public float pointSize, minimumWidth;
+        public float pointSize, minimumWidth, inlineTextPadding;
         public Vector2 size, positionOffset;
         public bool overrideColumn;
         public Vector2 column;
@@ -100,7 +100,9 @@ public sealed class UiTextStyle : MonoBehaviour
     LocaleOverride FindOverride(string locale)
     {
         string profile = UiTypographyTheme.ProfileCode(locale);
-        foreach (var item in localeOverrides) if (item.locale == profile) return item;
+        foreach (var item in localeOverrides)
+            if (item != null && string.Equals(UiTypographyTheme.ProfileCode(item.locale), profile, StringComparison.OrdinalIgnoreCase))
+                return item;
         return null;
     }
     public LocaleOverride EditLocale(string locale)
@@ -154,7 +156,7 @@ public sealed class UiTextStyle : MonoBehaviour
         }
         public void Restore()
         { group?.Restore(); icon?.Restore(); if (layout != null) layout.enabled = enabled; }
-        public void Apply(TMP_Text text, float iconSize)
+        public void Apply(TMP_Text text, float iconSize, float textPadding)
         {
             layout.enabled = false;
             var parent = group.rect;
@@ -168,7 +170,7 @@ public sealed class UiTextStyle : MonoBehaviour
             float inset = iconSize + 8;
             rect.sizeDelta = new Vector2(-inset, 0);
             rect.anchoredPosition = new Vector2(inset * (1 - rect.pivot.x), 0);
-            text.margin = Vector4.zero; text.alignment = TextAlignmentOptions.Midline;
+            text.margin = new Vector4(textPadding, 0, textPadding, 0); text.alignment = TextAlignmentOptions.Midline;
         }
     }
 
@@ -240,7 +242,7 @@ public sealed class UiTextStyle : MonoBehaviour
         Apply();
     }
     void OnDisable() => LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
-    void OnLocaleChanged(Locale locale) => Apply(locale != null ? locale.Identifier.Code : "en");
+    void OnLocaleChanged(Locale locale) => Apply();
 
     public static UiTextStyle SetRole(TMP_Text text, UiTextRole role, float pointSize = 0f)
     {
@@ -262,7 +264,7 @@ public sealed class UiTextStyle : MonoBehaviour
         return style;
     }
 
-    public void Apply() => Apply(LocalizationSettings.SelectedLocale?.Identifier.Code ?? "en");
+    public void Apply() => Apply(ProjectSLocalization.SelectedCode);
     public void Apply(string locale)
     {
         if (role == UiTextRole.Unassigned) return;
@@ -278,7 +280,7 @@ public sealed class UiTextStyle : MonoBehaviour
             paddingGroup.padding.left = originalPaddingLeft;
             LayoutRebuilder.MarkLayoutForRebuild(paddingGroup.transform as RectTransform);
         }
-        bool korean = UiTypographyTheme.IsKorean(locale);
+        bool korean = theme.GetProfile(locale).legacyKoreanPresentation;
         MigratePresentation();
         Presentation intent = korean ? ReadLegacyPresentation() : presentation;
         if (intent.symmetricPadding)
@@ -337,22 +339,23 @@ public sealed class UiTextStyle : MonoBehaviour
         TMP_FontAsset font = theme.GetFont(role, locale);
         if (font == null) return;
         var rule = theme.GetStyle(role, locale);
+        var profile = theme.GetProfile(locale);
         label.font = font; label.fontSharedMaterial = theme.GetMaterial(font, role, locale, intent.surface);
         label.fontStyle &= ~(FontStyles.Bold | FontStyles.Italic | FontStyles.UpperCase | FontStyles.SmallCaps);
         label.fontWeight = FontWeight.Regular;
         label.enableVertexGradient = false;
         label.characterSpacing = label.wordSpacing = 0f;
         float scale = Mathf.Max(.001f, intent.referenceScale);
-        bool korean = UiTypographyTheme.IsKorean(locale);
+        bool korean = profile.legacyKoreanPresentation;
         float min = rule.minimum, max = rule.maximum;
         if (intent.compact && role is UiTextRole.Label or UiTextRole.Action or UiTextRole.SectionTitle or UiTextRole.Numeric)
-        { min = 26; max = role == UiTextRole.Label ? (UiTypographyTheme.ProfileCode(locale) == "en" ? 32 : 30) : (UiTypographyTheme.ProfileCode(locale) == "en" ? 38 : 36); }
+        { min = profile.compactMinimum; max = role == UiTextRole.Label ? profile.compactLabelMaximum : profile.compactControlMaximum; }
         float authoredSize = authored.autoSize ? authored.maximum : authored.size;
         float localSize = korean ? koreanPointSize : calibration?.pointSize ?? 0;
-        float size = localSize > 0 ? localSize : (korean ? Mathf.Clamp(authoredSize * scale, min, max) : Mathf.Clamp(rule.size, min, max)) / scale;
+        float size = localSize > 0 ? localSize : (profile.useAuthoredSize ? Mathf.Clamp(authoredSize * scale, min, max) : Mathf.Clamp(rule.size, min, max)) / scale;
         if (label is TextMeshPro) size = localSize > 0 ? localSize : authoredSize;
         label.fontSize = size;
-        if (!korean && label is TextMeshProUGUI)
+        if (profile.reserveGlyphMetrics && label is TextMeshProUGUI)
         {
             // Content-sized price labels must reserve the visible SDF outline as well
             // as the glyph advance. This also protects negative side bearings (J, j).
@@ -383,11 +386,11 @@ public sealed class UiTextStyle : MonoBehaviour
         if (intent.emphasis != UiTextEmphasis.Authored)
         {
             Color.RGBToHSV(color, out _, out float saturation, out float brightness);
-            if (intent.surface == UiTextSurface.Light) color = theme.koreanInkColor;
+            if (intent.surface == UiTextSurface.Light) color = profile.inkColor;
             else if (brightness < .55f || saturation < .22f) color = Color.white;
-            color = intent.emphasis == UiTextEmphasis.Gold ? theme.koreanGoldColor
-                : intent.emphasis == UiTextEmphasis.Skill ? theme.koreanSkillColor
-                : intent.emphasis == UiTextEmphasis.Warning ? theme.koreanWarningColor : color;
+            color = intent.emphasis == UiTextEmphasis.Gold ? profile.goldColor
+                : intent.emphasis == UiTextEmphasis.Skill ? profile.skillColor
+                : intent.emphasis == UiTextEmphasis.Warning ? profile.warningColor : color;
             color.a = authored.color.a;
         }
         label.color = color;
@@ -445,7 +448,7 @@ public sealed class UiTextStyle : MonoBehaviour
             if (calibration.maximumLines > 0) label.maxVisibleLines = calibration.maximumLines;
             label.rectTransform.anchoredPosition += calibration.positionOffset;
         }
-        if (!korean && label is TextMeshProUGUI)
+        if (profile.reserveGlyphMetrics && label is TextMeshProUGUI)
         {
             // The same visible glyph height has a different line box in Sen and Noto JP.
             // Reserve that box instead of shrinking every locale to the Korean font's metrics.
@@ -479,7 +482,7 @@ public sealed class UiTextStyle : MonoBehaviour
         {
             if (inlineState?.layout == null || inlineState.group?.rect == null || inlineState.icon?.rect == null)
                 inlineState = InlineState.Read(label);
-            inlineState?.Apply(label, intent.inlineIconSize);
+            inlineState?.Apply(label, intent.inlineIconSize, Mathf.Max(0, calibration?.inlineTextPadding ?? 0));
         }
     }
 }

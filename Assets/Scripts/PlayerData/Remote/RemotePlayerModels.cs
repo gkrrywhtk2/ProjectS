@@ -38,12 +38,7 @@ public sealed class RemoteServiceControl
 }
 
 [Serializable]
-public sealed class RemoteServiceControlMessage
-{
-    public string ko;
-    public string en;
-    public string ja;
-}
+public sealed class RemoteServiceControlMessage : RemoteLocalizedText { }
 
 [Serializable]
 public sealed class RemotePlayerProfileResponse

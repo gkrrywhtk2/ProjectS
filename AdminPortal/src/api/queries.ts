@@ -127,8 +127,8 @@ export const adminApi = {
       SentMailPageSchema), environment, config),
   sendMail: (config: RuntimeConfig, environment: AdminEnvironment, body: {
     requestId: string; scope: "ALL" | "PLAYER"; playerId: string | null;
-    itemId: string; quantity: number; title: { ko: string; en: string; ja: string };
-    body: { ko: string; en: string; ja: string }; expiresAt: number; reason: string;
+    itemId: string; quantity: number; title: Record<string, string>;
+    body: Record<string, string>; expiresAt: number; reason: string;
   }) => checkedEnvironment(apiRequest(config, environmentPath(config, environment, "/mails"),
     SendMailResponseSchema, { method: "POST", body: JSON.stringify(body) }), environment, config),
   cancelMail: (config: RuntimeConfig, environment: AdminEnvironment, mailId: string,

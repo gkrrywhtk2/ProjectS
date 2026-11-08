@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "baseCommit": "d7dc3cded8e9007de55ce9f3af64a69bb355f552",
+  "theme": {
+    "en": {
+      "fontReferencesPreserved": true,
+      "roleStylesPreserved": true,
+      "palettePreserved": true
+    },
+    "ko": {
+      "fontReferencesPreserved": true,
+      "roleStylesPreserved": true,
+      "palettePreserved": true
+    },
+    "ja": {
+      "fontReferencesPreserved": true,
+      "roleStylesPreserved": true,
+      "palettePreserved": true
+    }
+  },
+  "fonts": [
+    {
+      "path": "Assets/Resources/UI/Typography/NotoSansJP-Bold SDF.asset",
+      "changedFields": [
+        "m_GlyphTable",
+        "m_CharacterTable",
+        "m_UsedGlyphRects",
+        "m_FreeGlyphRects"
+      ],
+      "settingsPreserved": true,
+      "oldGlyphRecordsPreserved": true,
+      "oldCharacterRecordsPreserved": true,
+      "glyphsBefore": 628,
+      "glyphsAfter": 637,
+      "charactersBefore": 628,
+      "charactersAfter": 637,
+      "metaPreserved": true
+    },
+    {
+      "path": "Assets/Resources/UI/Typography/NotoSansJP-ExtraBold SDF.asset",
+      "changedFields": [
+        "m_GlyphTable",
+        "m_CharacterTable",
+        "m_UsedGlyphRects",
+        "m_FreeGlyphRects"
+      ],
+      "settingsPreserved": true,
+      "oldGlyphRecordsPreserved": true,
+      "oldCharacterRecordsPreserved": true,
+      "glyphsBefore": 602,
+      "glyphsAfter": 626,
+      "charactersBefore": 602,
+      "charactersAfter": 626,
+      "metaPreserved": true
+    },
+    {
+      "path": "Assets/Resources/UI/Typography/NotoSansJP-Medium SDF.asset",
+      "changedFields": [
+        "m_GlyphTable",
+        "m_CharacterTable",
+        "m_UsedGlyphRects",
+        "m_FreeGlyphRects"
+      ],
+      "settingsPreserved": true,
+      "oldGlyphRecordsPreserved": true,
+      "oldCharacterRecordsPreserved": true,
+      "glyphsBefore": 601,
+      "glyphsAfter": 627,
+      "charactersBefore": 601,
+      "charactersAfter": 627,
+      "metaPreserved": true
+    },
+    {
+      "path": "Assets/Resources/UI/Typography/NotoSansKR-Bold SDF.asset",
+      "changedFields": [
+        "m_GlyphTable",
+        "m_CharacterTable",
+        "m_UsedGlyphRects",
+        "m_FreeGlyphRects"
+      ],
+      "settingsPreserved": true,
+      "oldGlyphRecordsPreserved": true,
+      "oldCharacterRecordsPreserved": true,
+      "glyphsBefore": 18,
+      "glyphsAfter": 66,
+      "charactersBefore": 18,
+      "charactersAfter": 66,
+      "metaPreserved": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Fonts/GmarketSansTTFBold SDF.asset",
+      "changedFields": [
+        "m_GlyphTable",
+        "m_CharacterTable",
+        "m_UsedGlyphRects",
+        "m_FreeGlyphRects"
+      ],
+      "settingsPreserved": true,
+      "oldGlyphRecordsPreserved": true,
+      "oldCharacterRecordsPreserved": true,
+      "glyphsBefore": 537,
+      "glyphsAfter": 544,
+      "charactersBefore": 537,
+      "charactersAfter": 544,
+      "metaPreserved": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Fonts/GmarketSansTTFMedium SDF.asset",
+      "changedFields": [
+        "m_GlyphTable",
+        "m_CharacterTable",
+        "m_UsedGlyphRects",
+        "m_FreeGlyphRects"
+      ],
+      "settingsPreserved": true,
+      "oldGlyphRecordsPreserved": true,
+      "oldCharacterRecordsPreserved": true,
+      "glyphsBefore": 506,
+      "glyphsAfter": 535,
+      "charactersBefore": 506,
+      "charactersAfter": 535,
+      "metaPreserved": true
+    }
+  ],
+  "changedScenesAndPrefabs": [],
+  "sourceFontChanges": [],
+  "baselineMetaFilesUnchanged": true,
+  "originalTranslationsPreserved": true,
+  "newExistingTableKeys": {
+    "en": 5,
+    "ko": 5,
+    "ja": 5
+  }
+}

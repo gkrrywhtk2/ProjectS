@@ -1,3 +1,4 @@
+from project_s_localization import POLICY, LEGACY_SERVICE_CODES
 import base64
 import json
 import re
@@ -122,10 +123,13 @@ def validate_service_control_request(payload, now):
     message = payload.get("message")
     if not isinstance(message, dict):
         raise ApiError(422, "INVALID_REQUEST", "message must be an object.")
-    messages = {
-        "ko": _plain_text(message.get("ko", ""), "message.ko", 500, required=False),
-        "en": _plain_text(message.get("en", ""), "message.en", 500, required=False),
-    }
+    if any(not POLICY.supports(code) for code in message):
+        raise ApiError(422, "INVALID_REQUEST", "message contains an unreleased language.")
+    # Keep the v1 normalized ko/en shape for old request hashes. New languages are opt-in fields.
+    codes = list(LEGACY_SERVICE_CODES) + [code for code in POLICY.codes
+            if code not in LEGACY_SERVICE_CODES and code in message]
+    messages = {code: _plain_text(message.get(code, ""), "message." + code, 500, required=False)
+                for code in codes}
     retry_after = _integer(
         payload.get("retryAfterSeconds"),
         "retryAfterSeconds",

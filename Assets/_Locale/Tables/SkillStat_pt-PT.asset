@@ -1,0 +1,143 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: SkillStat_pt-PT
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: pt-PT
+  m_SharedData: {fileID: 11400000, guid: 5f897cd0b7c84125a2bc2fbc90f6a715, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 71000000000001
+    m_Localized: Dano
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000000002
+    m_Localized: "Perfura\xE7\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000000003
+    m_Localized: Recarga
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000000004
+    m_Localized: "Dura\xE7\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000000005
+    m_Localized: "N.\xBA de disparos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000000006
+    m_Localized: Intervalo de dano
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000000007
+    m_Localized: '{0}%'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000000008
+    m_Localized: '{0}s'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000000009
+    m_Localized: '{0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000000010
+    m_Localized: "Vel. do proj\xE9til"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000000011
+    m_Localized: Alcance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000000012
+    m_Localized: "Dano de explos\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000000013
+    m_Localized: Vel. de ataque
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000000014
+    m_Localized: "Prob. de cr\xEDtico"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000000015
+    m_Localized: "Dano cr\xEDtico"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000000016
+    m_Localized: Aumento de ataque
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000000017
+    m_Localized: Aumento de vel. de ataque
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000000018
+    m_Localized: "Aumento de prob. de cr\xEDtico"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000000019
+    m_Localized: "Aumento de dano cr\xEDtico"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31164527306334208
+    m_Localized: ATQ global
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31164771108642816
+    m_Localized: Vel. de ataque global
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31164910133043200
+    m_Localized: "Prob. de cr\xEDtico global"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31165059320242176
+    m_Localized: "Dano cr\xEDtico global"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31165205042946048
+    m_Localized: HABILIDADE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31166016464609280
+    m_Localized: Atributos globais
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31166564664336384
+    m_Localized: "Subir de n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31167161358606336
+    m_Localized: "Queres subir de n\xEDvel?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31167229260193792
+    m_Localized: Cancelar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31167354284007424
+    m_Localized: Confirmar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000000020
+    m_Localized: "Desbloqueia no\nn\xEDvel {0}"
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

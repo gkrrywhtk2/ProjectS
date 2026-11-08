@@ -1,0 +1,280 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Shop_pt-BR
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: pt-BR
+  m_SharedData: {fileID: 11400000, guid: 962ebe2879acf4af19bddaafc75f773c, type: 2}
+  m_Metadata:
+    m_Items:
+    - rid: 8486289290811408937
+  m_TableData:
+  - m_Id: 18894850140135457
+    m_Localized: '{days}d {hours}h'
+    m_Metadata:
+      m_Items:
+      - rid: 8486289290811408937
+  - m_Id: 6810492928
+    m_Localized: Deseja comprar?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965631848448
+    m_Localized: 'Restante: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965631848449
+    m_Localized: "Gr\xE1tis"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 484743045120
+    m_Localized: Fechar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 559850446848
+    m_Localized: Confirmar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18878857909100544
+    m_Localized: Comprar energia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965627654144
+    m_Localized: Comprar energia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965631848450
+    m_Localized: "Processando\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965631848451
+    m_Localized: Tentar de novo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965631848452
+    m_Localized: Ver recompensa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965631848453
+    m_Localized: "Limite di\xE1rio atingido"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850131746816
+    m_Localized: LOJA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135424
+    m_Localized: "OFERTAS DI\xC1RIAS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135425
+    m_Localized: CAIXAS DE ITENS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135426
+    m_Localized: PACOTES DE GEMAS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135427
+    m_Localized: PACOTES DE OURO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135428
+    m_Localized: OFERTAS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135429
+    m_Localized: "Di\xE1rio"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135430
+    m_Localized: Recursos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135431
+    m_Localized: Ofertas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135432
+    m_Localized: "Gr\xE1tis"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135433
+    m_Localized: Comprado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135434
+    m_Localized: Reinicia em {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135435
+    m_Localized: Caixa normal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135436
+    m_Localized: Abra uma caixa normal para receber recompensas.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135437
+    m_Localized: "Caixa \xE9pica"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135438
+    m_Localized: "Abra uma caixa \xE9pica para receber recompensas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135439
+    m_Localized: Toque para abrir!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135440
+    m_Localized: Pular
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135441
+    m_Localized: Cancelar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135442
+    m_Localized: Algumas gemas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135443
+    m_Localized: Punhado de gemas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135444
+    m_Localized: Bolsa de gemas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135445
+    m_Localized: Cesta de gemas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135446
+    m_Localized: "Ba\xFA de gemas"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135447
+    m_Localized: Cofre de gemas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135448
+    m_Localized: Bolsa de ouro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135449
+    m_Localized: Cesta de ouro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135450
+    m_Localized: Cofre de ouro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135451
+    m_Localized: MELHOR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135452
+    m_Localized: LIMITADO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135453
+    m_Localized: Valor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135454
+    m_Localized: SUPER PASSE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135455
+    m_Localized: Desbloqueie recompensas exclusivas da temporada!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135456
+    m_Localized: "Pacote de ba\xFA especial"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18957399183319040
+    m_Localized: "Recompensas poss\xEDveis"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18957399200096256
+    m_Localized: "Cada caixa d\xE1 uma recompensa desta lista."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18957399200096257
+    m_Localized: Item / Quantidade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18957399200096258
+    m_Localized: "Chance de obten\xE7\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18957399200096259
+    m_Localized: "Por caixa \xB7 Cada sorteio \xE9 independente.\nAs porcentagens
+      arredondadas podem n\xE3o somar 100%."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18957399200096260
+    m_Localized: "N\xE3o h\xE1 recompensas dispon\xEDveis no momento."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18972640621355008
+    m_Localized: "Indispon\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965631848500
+    m_Localized: "Assistir ao an\xFAncio"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965631848501
+    m_Localized: "Carregando\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965631848502
+    m_Localized: "Processando\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965631848503
+    m_Localized: "Carregar an\xFAncio"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965631848504
+    m_Localized: "Indispon\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965631848505
+    m_Localized: "Limite di\xE1rio"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965631848506
+    m_Localized: Armazenamento cheio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965631848507
+    m_Localized: Salvar novamente
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965631848508
+    m_Localized: Receber
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds:
+    - rid: 8486289290811408937
+      type: {class: SmartFormatTag, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_Entries: 
+        m_SharedEntries:
+        - id: 18894850140135457

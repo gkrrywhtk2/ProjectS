@@ -70,6 +70,12 @@ public sealed class ResultLocalizationTests
     [TestCase("en", ResultFinishReason.GiveUp, "DEFEAT")]
     [TestCase("ko", ResultFinishReason.GiveUp, "패배")]
     [TestCase("ja", ResultFinishReason.GiveUp, "敗北")]
+    [TestCase("pt-PT", ResultFinishReason.Clear, "VITÓRIA")]
+    [TestCase("pt-BR", ResultFinishReason.Clear, "VITÓRIA")]
+    [TestCase("pt-PT", ResultFinishReason.Defeat, "DERROTA")]
+    [TestCase("pt-BR", ResultFinishReason.Defeat, "DERROTA")]
+    [TestCase("pt-PT", ResultFinishReason.GiveUp, "DERROTA")]
+    [TestCase("pt-BR", ResultFinishReason.GiveUp, "DERROTA")]
     public void ClearDefeatAndGiveUpUseTheSelectedLanguageAndFitTheExistingRibbon(
         string code, ResultFinishReason reason, string expected)
     {
@@ -128,8 +134,7 @@ public sealed class ResultLocalizationTests
 
     static void Select(string code)
     {
-        LocalizationSettings.SelectedLocale = AssetDatabase.LoadAssetAtPath<Locale>("Assets/_Locale/" +
-            (code == "ko" ? "Korean (ko)" : code == "ja" ? "Japanese (ja)" : "English (en)") + ".asset");
+        LocalizationSettings.SelectedLocale = ProjectSLanguageCatalog.Load().Find(code).Locale;
         LocalizationSettings.InitializationOperation.WaitForCompletion();
         LocalizationSettings.StringDatabase.GetTableAsync("Stage", LocalizationSettings.SelectedLocale).WaitForCompletion();
     }

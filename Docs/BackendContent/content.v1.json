@@ -1,7 +1,7 @@
 {
     "schemaVersion": 1,
     "releaseId": "development",
-    "contentVersion": "sha256:e7ee3dfd22bf35f0b3730e86b7fb293b3a2096c8e859f386518765076451b002",
+    "contentVersion": "sha256:26b33ab5a6055c580a589ae3bf407122f86418c687058feacdfe678df2ff9292",
     "heroContentVersion": "sha256:87beb5e4688d413b0eda80449bafdde2e073b72d2528f041a923e0bf004534e9",
     "skillContentVersion": "sha256:67d9a7ab87c9dad41d56104f63b96b7b0c1f3c275a6dd333b3bb460754481cd1",
     "stageContentVersion": "sha256:51c933bf9c7550903d00699180748c1ae4f94d9fccfb415e7b96f1ba653b7bec",
@@ -4050,7 +4050,7 @@
             "itemId": "daily_energy_5",
             "pool": "guaranteed",
             "paymentType": "Gem",
-            "price": 12,
+            "price": 25,
             "weight": 1,
             "enabled": true,
             "reward": {
@@ -4059,46 +4059,94 @@
             }
         },
         {
-            "itemId": "daily_gold_2000",
+            "itemId": "daily_gold_1000",
             "pool": "guaranteed",
             "paymentType": "Gem",
-            "price": 30,
+            "price": 10,
             "weight": 1,
             "enabled": true,
             "reward": {
                 "itemId": "gold",
-                "count": 2000
+                "count": 1000
+            }
+        },
+        {
+            "itemId": "daily_random_ball_lightning_piece",
+            "pool": "random",
+            "paymentType": "Gem",
+            "price": 40,
+            "weight": 1,
+            "enabled": true,
+            "reward": {
+                "itemId": "skill_5_piece",
+                "count": 10
             }
         },
         {
             "itemId": "daily_random_barrel_roll_piece",
             "pool": "random",
-            "paymentType": "Gold",
-            "price": 3000,
+            "paymentType": "Gem",
+            "price": 40,
             "weight": 1,
             "enabled": true,
             "reward": {
                 "itemId": "skill_8_piece",
-                "count": 5
+                "count": 10
+            }
+        },
+        {
+            "itemId": "daily_random_disco_ball_piece",
+            "pool": "random",
+            "paymentType": "Gem",
+            "price": 40,
+            "weight": 1,
+            "enabled": true,
+            "reward": {
+                "itemId": "skill_1_piece",
+                "count": 10
+            }
+        },
+        {
+            "itemId": "daily_random_enhancement_circle_piece",
+            "pool": "random",
+            "paymentType": "Gem",
+            "price": 40,
+            "weight": 1,
+            "enabled": true,
+            "reward": {
+                "itemId": "skill_10_piece",
+                "count": 10
             }
         },
         {
             "itemId": "daily_random_fireball_piece",
             "pool": "random",
-            "paymentType": "Gold",
-            "price": 0,
+            "paymentType": "Gem",
+            "price": 40,
             "weight": 1,
             "enabled": true,
             "reward": {
                 "itemId": "skill_3_piece",
-                "count": 5
+                "count": 10
+            }
+        },
+        {
+            "itemId": "daily_random_flame_burst_piece",
+            "pool": "random",
+            "paymentType": "Gem",
+            "price": 40,
+            "weight": 1,
+            "enabled": true,
+            "reward": {
+                "itemId": "skill_7_piece",
+                "count": 10
             }
         },
         {
             "itemId": "daily_random_rune_atk_lv1",
             "pool": "random",
-            "paymentType": "Free",
-            "price": 0,
+            "paymentType": "Gem",
+            "price": 40,
             "weight": 1,
             "enabled": true,
             "reward": {
@@ -4107,15 +4155,87 @@
             }
         },
         {
+            "itemId": "daily_random_rune_attack_speed_lv1",
+            "pool": "random",
+            "paymentType": "Gem",
+            "price": 40,
+            "weight": 1,
+            "enabled": true,
+            "reward": {
+                "itemId": "rune_102101",
+                "count": 1
+            }
+        },
+        {
+            "itemId": "daily_random_rune_critical_chance_lv1",
+            "pool": "random",
+            "paymentType": "Gem",
+            "price": 40,
+            "weight": 1,
+            "enabled": true,
+            "reward": {
+                "itemId": "rune_101101",
+                "count": 1
+            }
+        },
+        {
+            "itemId": "daily_random_rune_critical_damage_lv1",
+            "pool": "random",
+            "paymentType": "Gem",
+            "price": 40,
+            "weight": 1,
+            "enabled": true,
+            "reward": {
+                "itemId": "rune_103101",
+                "count": 1
+            }
+        },
+        {
             "itemId": "daily_random_shuriken_piece",
             "pool": "random",
-            "paymentType": "Free",
-            "price": 0,
+            "paymentType": "Gem",
+            "price": 40,
             "weight": 1,
             "enabled": true,
             "reward": {
                 "itemId": "skill_0_piece",
-                "count": 5
+                "count": 10
+            }
+        },
+        {
+            "itemId": "daily_random_sticky_corruption_ball_piece",
+            "pool": "random",
+            "paymentType": "Gem",
+            "price": 40,
+            "weight": 1,
+            "enabled": true,
+            "reward": {
+                "itemId": "skill_4_piece",
+                "count": 10
+            }
+        },
+        {
+            "itemId": "daily_random_tornado_piece",
+            "pool": "random",
+            "paymentType": "Gem",
+            "price": 40,
+            "weight": 1,
+            "enabled": true,
+            "reward": {
+                "itemId": "skill_9_piece",
+                "count": 10
+            }
+        },
+        {
+            "itemId": "daily_random_water_cannon_piece",
+            "pool": "random",
+            "paymentType": "Gem",
+            "price": 40,
+            "weight": 1,
+            "enabled": true,
+            "reward": {
+                "itemId": "skill_6_piece",
+                "count": 10
             }
         }
     ]

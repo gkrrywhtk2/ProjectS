@@ -45,7 +45,7 @@ public static class PublicProfilePresentation
         bool multiplier = effect.effectType.EndsWith("Multiplier", StringComparison.Ordinal);
         bool percent = effect.effectType.EndsWith("Percent", StringComparison.Ordinal)
             || effect.effectType == "CriticalChanceFlat" || effect.effectType == "CriticalDamageFlat";
-        return (multiplier ? "×" : "+") + effect.value.ToString("0.##", CultureInfo.InvariantCulture) + (percent ? "%" : "");
+        return (multiplier ? "×" : "+") + effect.value.ToString("0.##", ProjectSLocalization.CultureFor()) + (percent ? "%" : "");
     }
 
     public static PublicRuneEffect[] Sum(PublicRuneSlot[] slots)

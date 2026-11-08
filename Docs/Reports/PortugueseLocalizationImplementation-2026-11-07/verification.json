@@ -1,0 +1,217 @@
+{
+  "schemaVersion": 1,
+  "completedUtc": "2026-11-07T15:19:38.579259+00:00",
+  "baseCommit": "d7dc3cded8e9007de55ce9f3af64a69bb355f552",
+  "status": "Local release candidate; not deployed",
+  "engine": "Unity 6000.3.13f1, original ProjectS Editor, Metal, iOS target",
+  "locales": [
+    "ko",
+    "en",
+    "ja",
+    "pt-PT",
+    "pt-BR"
+  ],
+  "collections": 27,
+  "stringTables": 135,
+  "keysPerLocale": 991,
+  "translations": 4955,
+  "newRegionalTranslations": 1982,
+  "staticReferences": 933,
+  "tests": {
+    "unityEdit": {
+      "passed": 264,
+      "failed": 0,
+      "skipped": 0,
+      "startUtc": "2026-11-07 14:55:16Z",
+      "endUtc": "2026-11-07 14:56:02Z",
+      "durationSeconds": 46.1169024
+    },
+    "unityPlay": {
+      "passed": 52,
+      "failed": 0,
+      "skipped": 0,
+      "startUtc": "2026-11-07 14:58:10Z",
+      "endUtc": "2026-11-07 14:58:31Z",
+      "durationSeconds": 20.6980107
+    },
+    "adminApi": {
+      "passed": 86,
+      "failed": 0
+    },
+    "infrastructure": {
+      "passed": 177,
+      "failed": 0
+    },
+    "domain": {
+      "passed": 62,
+      "failed": 0
+    },
+    "adminUi": {
+      "passed": 35,
+      "failed": 0
+    },
+    "adminBrowserMockApi": {
+      "passed": 16,
+      "failed": 0
+    }
+  },
+  "localizationErrors": 0,
+  "localizationWarnings": 52,
+  "localizationWarningMeaning": "Optional pre-existing legacy text fallback fields",
+  "fontPreflightErrors": [],
+  "directedLocaleTransitions": 20,
+  "isolatedScreens": {
+    "pt-PT": {
+      "frames": 28,
+      "renderedTextInstances": 784,
+      "issues": []
+    },
+    "pt-BR": {
+      "frames": 28,
+      "renderedTextInstances": 784,
+      "issues": []
+    },
+    "ko": {
+      "frames": 28,
+      "renderedTextInstances": 786,
+      "issues": [
+        {
+          "screen": "Shop",
+          "path": "Typography canvas/Shop(Clone)/Scroll View/Viewport/Content/GemPack/Group_CardFrame03/CardFrame03_Purple/Group_Price/Text_Price",
+          "text": "₩3,000",
+          "flags": [
+            "boundsOverflow"
+          ]
+        },
+        {
+          "screen": "Shop",
+          "path": "Typography canvas/Shop(Clone)/Scroll View/Viewport/Content/GemPack/Group_CardFrame03/CardFrame03_Purple (1)/Group_Price/Text_Price",
+          "text": "₩7,500",
+          "flags": [
+            "boundsOverflow"
+          ]
+        },
+        {
+          "screen": "Shop",
+          "path": "Typography canvas/Shop(Clone)/Scroll View/Viewport/Content/GemPack/Group_CardFrame03 (1)/CardFrame03_Purple (2)/Group_Price/Text_Price",
+          "text": "₩15,000",
+          "flags": [
+            "boundsOverflow"
+          ]
+        },
+        {
+          "screen": "Shop",
+          "path": "Typography canvas/Shop(Clone)/Scroll View/Viewport/Content/GemPack/Group_CardFrame03 (1)/CardFrame03_Purple (3)/Group_Price/Text_Price",
+          "text": "₩30,000",
+          "flags": [
+            "boundsOverflow"
+          ]
+        },
+        {
+          "screen": "Shop",
+          "path": "Typography canvas/Shop(Clone)/Scroll View/Viewport/Content/GemPack/Group_CardFrame03 (1)/CardFrame03_Purple (4)/Group_Price/Text_Price",
+          "text": "₩75,000",
+          "flags": [
+            "boundsOverflow"
+          ]
+        }
+      ]
+    },
+    "en": {
+      "frames": 28,
+      "renderedTextInstances": 784,
+      "issues": [
+        {
+          "screen": "Popup_ShopBoxDropInfo",
+          "path": "Typography canvas/Popup_ShopBoxDropInfo(Clone)/Panel/Scroll View/Viewport/Content/DropRow/ItemName",
+          "text": "Sticky Corruption Ball Piece",
+          "flags": [
+            "overflow"
+          ]
+        },
+        {
+          "screen": "Popup_ShopBoxDropInfo",
+          "path": "Typography canvas/Popup_ShopBoxDropInfo(Clone)/Panel/Scroll View/Viewport/Content/DropRow/ItemName",
+          "text": "Sticky Corruption Ball Piece",
+          "flags": [
+            "overflow"
+          ]
+        }
+      ]
+    },
+    "ja": {
+      "frames": 28,
+      "renderedTextInstances": 783,
+      "issues": []
+    }
+  },
+  "adminTypecheckAndProductionBuild": "Passed",
+  "addressables": "Succeeded",
+  "iosExport": {
+    "result": "Succeeded",
+    "output": "Temp/PortugueseLocalization-iOS-20261107",
+    "errors": 0,
+    "warnings": 1,
+    "seconds": 290.634297
+  },
+  "appleBundleLocalizations": [
+    "en",
+    "ja",
+    "ko",
+    "pt_BR",
+    "pt_PT"
+  ],
+  "xcodeProjectRead": {
+    "result": "Passed",
+    "targets": [
+      "Unity-iPhone",
+      "Unity-iPhone Tests",
+      "UnityFramework",
+      "GameAssembly"
+    ],
+    "schemes": [
+      "GameAssembly",
+      "Unity-iPhone",
+      "UnityFramework"
+    ]
+  },
+  "preservation": {
+    "originalTranslationAndSharedDataFilesCompared": 108,
+    "originalTranslationAndSharedDataChanges": [],
+    "originalThreeProfilesIdentical": true,
+    "existingGlyphAndCharacterRecordChanges": [],
+    "fontMetaGuidsPreserved": true,
+    "sourceFontChanges": [],
+    "sourceProjectSettingsRestored": true,
+    "backendSettingsRestored": true,
+    "originalMainSceneRestored": true,
+    "interruptedRunnerTestSceneArchivedAndRemoved": true
+  },
+  "postBuildCleanup": {
+    "initialCleanupException": "Build unloaded a backend ScriptableObject; export itself succeeded",
+    "repair": "Reacquire backend settings before restoring; verified fresh asset and Xcode export",
+    "fallbackFont": "Restored build-cleared dynamic cache to exact pre-export asset; final font preflight passed"
+  },
+  "packages": {
+    "admin-api": {
+      "path": "Logs/PortugueseLocalization/packages/admin-api.zip",
+      "sha256": "00cd1e24a008eecee039cdb25841f145a20f36b02c3679c8ba0945b1672b0f8e",
+      "entries": 14,
+      "sourceMismatches": []
+    },
+    "domain": {
+      "path": "Logs/PortugueseLocalization/packages/domain.zip",
+      "sha256": "1fce5060c0824d150fd4d8cebb0aed316d6f91166d602457cfab70fa538f60da",
+      "entries": 63,
+      "sourceMismatches": []
+    }
+  },
+  "notPerformed": [
+    "Regional native-language approval",
+    "Real iOS/Android device verification",
+    "Live staging login/profile/mail/service round trips",
+    "Xcode compile/sign/archive",
+    "Production deployment",
+    "TestFlight/App Store upload"
+  ]
+}

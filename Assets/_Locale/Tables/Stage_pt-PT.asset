@@ -1,0 +1,200 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Stage_pt-PT
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: pt-PT
+  m_SharedData: {fileID: 11400000, guid: 2c8fd52b0eb84d7f8a9c23e4b51607ad, type: 2}
+  m_Metadata:
+    m_Items:
+    - rid: 8486289290811408936
+  m_TableData:
+  - m_Id: 63000000000101
+    m_Localized: "CHEFE DA TEMPORADA \xB7 TEMPORADA {0}"
+    m_Metadata:
+      m_Items:
+      - rid: 8486289290811408936
+  - m_Id: 63000000000102
+    m_Localized: "PONTUA\xC7\xC3O ATUAL  {0}"
+    m_Metadata:
+      m_Items:
+      - rid: 8486289290811408936
+  - m_Id: 36554768947077122
+    m_Localized: "N\xCDVEL {0}"
+    m_Metadata:
+      m_Items:
+      - rid: 8486289290811408936
+  - m_Id: 63000000000001
+    m_Localized: "Floresta dos come\xE7os"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63000000000002
+    m_Localized: Mar tranquilo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63000000000003
+    m_Localized: Deserto escaldante
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16407060480
+    m_Localized: "Primeira conclus\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 72413601792
+    m_Localized: Concluir com pelo menos 50% dos PV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 95343861760
+    m_Localized: Concluir com todos os PV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7934076618006528
+    m_Localized: Pausa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7937364419665920
+    m_Localized: Dano total
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7937974724452352
+    m_Localized: Retomar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7938334981611520
+    m_Localized: Sair
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7938569950715904
+    m_Localized: "N\xE3o receber\xE1s recompensas deste combate. Queres voltar ao
+      \xE1trio na mesma?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7938643745300480
+    m_Localized: Confirmar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7938778671865856
+    m_Localized: Cancelar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7942795900739584
+    m_Localized: Escolhe uma habilidade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7942932546969600
+    m_Localized: Sortear de novo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7943013698363392
+    m_Localized: Normal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7943039560441856
+    m_Localized: Raro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7943060569710592
+    m_Localized: "\xC9pico"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7943079267917824
+    m_Localized: "Lend\xE1rio"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12696509098221568
+    m_Localized: Cidade das sombras
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12696526416502784
+    m_Localized: Cidadela do fogo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13347962666082304
+    m_Localized: "Masmorra di\xE1ria"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13366796902981632
+    m_Localized: Masmorra de ouro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13366817941610496
+    m_Localized: Derrota os monstros que fugiram da masmorra e recebe recompensas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13367304636063744
+    m_Localized: Explora masmorras misteriosas e recebe recompensas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13367348747558912
+    m_Localized: Masmorra de gemas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13367804299304960
+    m_Localized: Entrar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 36554768938688512
+    m_Localized: FASE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 36554768947077120
+    m_Localized: INICIAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 36554768947077121
+    m_Localized: JOGAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 36554768980631552
+    m_Localized: NORMAL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 36554768980631553
+    m_Localized: "DIF\xCDCIL"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 36554768980631554
+    m_Localized: "MUITO DIF\xCDCIL"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63000000000201
+    m_Localized: "VIT\xD3RIA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63000000000202
+    m_Localized: DERROTA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 37661513572409344
+    m_Localized: ESTA TENTATIVA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 37661513584992256
+    m_Localized: "MELHOR PONTUA\xC7\xC3O"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 37661513584992257
+    m_Localized: NOVO RECORDE!
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds:
+    - rid: 8486289290811408936
+      type: {class: SmartFormatTag, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_Entries: 
+        m_SharedEntries:
+        - id: 63000000000101
+        - id: 63000000000102
+        - id: 36554768947077122

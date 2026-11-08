@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "planningOnly": true,
+  "currentLocales": [
+    "ko",
+    "en",
+    "ja"
+  ],
+  "plannedLocales": [
+    "pt-PT",
+    "pt-BR"
+  ],
+  "baseline": {
+    "schemaVersion": 1,
+    "localeCount": 3,
+    "collectionCount": 27,
+    "tableCount": 81,
+    "keyCount": 991,
+    "translationCount": 2973,
+    "referenceCount": 933,
+    "errorCount": 0,
+    "warningCount": 52
+  },
+  "localizationPackage": "1.5.11",
+  "startupSelectors": [
+    "CommandLineLocaleSelector",
+    "PlayerPrefLocaleSelector",
+    "SpecificLocaleSelector(en)"
+  ],
+  "regionalPluralFinding": {
+    "source": "Library/PackageCache/com.unity.localization@2baf2a27280b/Runtime/Smart Format/Extensions/PluralLocalizationFormatter.cs",
+    "usesTwoLetterISOLanguageName": true,
+    "regionalPortugueseDistinctionImplemented": false
+  },
+  "sourceHashes": {
+    "Assets/Scripts/ProjectSLocalization.cs": "aa01d56ff1d6bc45ecf2ad7bd7157b1304afa2e093223d339228de8e0c644d49",
+    "Assets/Scripts/ProjectSLanguageCatalog.cs": "36bacbead75198ae6b71c5164ff6a9641c3b67c6401f6f99cde03ebcb56a4e9f",
+    "Assets/_Locale/UiTypographyTheme.cs": "e8d58ecdd05e0b78a7b427de02d93acf22580a3d6b2e0cf8176e918f0186a171",
+    "Assets/Resources/UI/UiTypographyTheme.asset": "248d86c441e632d340b0f7103fdcda4ad47d7298f66224eb93754b2ba26c4df7",
+    "Assets/Resources/Localization/ProjectSLanguageCatalog.asset": "56e79d7fc9343f929d7fbbdf7425b310ab5faf099b91ec5d046ac9627d0ca23d",
+    "Assets/_Locale/Localization Settings.asset": "1f35cc46ef87ec6a31bd8609aa8ced317dab43fc838b932544e261c70195ac26",
+    "Assets/Editor/ProjectSTypographyFontBuilder.cs": "e1ce175ccf5e10381d6cf116a08a10f5568cd16cc56e237abecd0c39988e4715"
+  }
+}

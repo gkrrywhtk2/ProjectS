@@ -8,6 +8,10 @@ support="$base/Support"
 bundle=com.ninedragonsgames.shootshoothero.dev
 team=YDGXWNJW5L
 workbook=outputs/01a1876c-2ca9-75b1-837a-8a1a69469226/ShopPrices.xlsx
+localization_inputs=(
+    Infrastructure/boss-season-domain/python/project_s_languages.json
+    Infrastructure/boss-season-domain/python/project_s_localized_defaults.json
+)
 die() { printf '%s\n' "$*" >&2; exit 1; }
 
 usage() {
@@ -125,13 +129,16 @@ case ${1:-} in
         xcodebuild -version
         command -v pod >/dev/null || die "Install CocoaPods."
         [[ -s "$workbook" ]] || die "Missing build input: $workbook"
+        for input in "${localization_inputs[@]}"; do
+            [[ -s "$input" ]] || die "Missing build input: $input"
+        done
         mkdir -p "$support"
         mkdir "$support/.building" || die "Another build is using the isolated Unity project; check the lock before clearing it."
         trap 'rmdir "$support/.building"' EXIT
         mkdir "$run"
         printf 'Run: %s\n' "$run"
         git rev-parse HEAD > "$run/source-head.txt"
-        git status --short -- Assets Packages ProjectSettings "$workbook" > "$run/source-status.txt"
+        git status --short -- Assets Packages ProjectSettings "$workbook" "${localization_inputs[@]}" > "$run/source-status.txt"
         printf 'version=%s\nbuild=%s\nbundle=%s\nenvironment=dev\nunityDevelopmentBuild=true\nascPreviousBuild=%s\n' \
             "$version" "$build" "$bundle" "$previous" > "$run/identity.txt"
         work="$support/UnityProject"
@@ -141,6 +148,12 @@ case ${1:-} in
         done
         mkdir -p "$work/$(dirname "$workbook")"
         cp -p "$workbook" "$work/$workbook"
+        # The localization preflight verifies these generated server contracts against the client tables.
+        for input in "${localization_inputs[@]}"; do
+            mkdir -p "$work/$(dirname "$input")"
+            cp -p "$input" "$work/$input"
+        done
+        cp -p "${localization_inputs[@]}" "$run/"
         cp Tools/TestFlight/ProjectSTestFlightBatch.cs "$work/Assets/Editor/"
         PROJECTS_ENVIRONMENT=dev PROJECTS_APP_VERSION="$version" PROJECTS_BUILD_NUMBER="$build" \
             PROJECTS_TESTFLIGHT_XCODE_PATH="$xcode" CP_HOME_DIR="$support/CocoaPods" \

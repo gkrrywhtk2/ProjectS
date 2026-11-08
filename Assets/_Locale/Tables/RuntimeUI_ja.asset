@@ -1,0 +1,311 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: RuntimeUI_ja
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: ja
+  m_SharedData: {fileID: 11400000, guid: 0f470b8bb5a14e4fa5f8679053788192, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 31000000000000001
+    m_Localized: "シーズン確認中"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000002
+    m_Localized: "受付終了"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000003
+    m_Localized: "自分のスコア"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000004
+    m_Localized: "シーズン準備中"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000005
+    m_Localized: "順位"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000006
+    m_Localized: "報酬"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000007
+    m_Localized: "ボスランキング報酬"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000008
+    m_Localized: "ボスへのダメージがスコアです"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000009
+    m_Localized: "シーズン終了または除外により前回の記録は登録されませんでした"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000010
+    m_Localized: "{0}日 {1:00}:{2:00}:{3:00}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000011
+    m_Localized: "シーズン終了"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000012
+    m_Localized: "シーズン "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000013
+    m_Localized: "挑戦"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000014
+    m_Localized: "開始できませんでした。シーズンと接続を確認して再試行してください"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000015
+    m_Localized: "シーズン確認中"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000016
+    m_Localized: "シーズンボス"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000017
+    m_Localized: "上位 {0}%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000018
+    m_Localized: "シーズンを準備しています。しばらくしてからご確認ください"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000019
+    m_Localized: "更新が必要です"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000020
+    m_Localized: "経験値"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000021
+    m_Localized: "あとで"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000022
+    m_Localized: "確認"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000023
+    m_Localized: "開く"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000024
+    m_Localized: "入場無料 · シーズン状況を確認"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000025
+    m_Localized: "180秒間挑戦してベストスコアを目指そう"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000026
+    m_Localized: "シーズンボス"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000027
+    m_Localized: "入場 · ダンジョンキー 1個"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000028
+    m_Localized: "ジェムを集めて成長のチャンスを増やそう"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000029
+    m_Localized: "ジェムダンジョン"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000030
+    m_Localized: "ゴールドを集めてヒーローとスキルを強化"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000031
+    m_Localized: "ゴールドダンジョン"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000032
+    m_Localized: "ステージ"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000033
+    m_Localized: "プレイヤー Lv. {0} で解放"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000034
+    m_Localized: "バトルでプレイヤー経験値を集めて新しいコンテンツを解放しましょう。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000035
+    m_Localized: "プレイヤー経験値"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000036
+    m_Localized: "レベルアップ！"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000037
+    m_Localized: "最大レベル到達"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000038
+    m_Localized: "新しいチャレンジが待っています"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000039
+    m_Localized: "プレイヤー"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000040
+    m_Localized: "演出をスキップ"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000041
+    m_Localized: "新コンテンツ解放"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000042
+    m_Localized: "シーズン確認中…"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000043
+    m_Localized: "接続すると順位を確認できます。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000044
+    m_Localized: "まだ記録がありません。最初に挑戦しましょう！"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000045
+    m_Localized: "読み込みに失敗しました。タブを押して再試行してください。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000046
+    m_Localized: "順位を読み込み中…"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000047
+    m_Localized: "報酬"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000048
+    m_Localized: "シーズンを準備しています。しばらくしてからご確認ください。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000049
+    m_Localized: "今シーズン"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000050
+    m_Localized: "ボス順位"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000051
+    m_Localized: "敗北"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000052
+    m_Localized: "ゲームオーバー"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000053
+    m_Localized: "再確認"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000054
+    m_Localized: "タップしてロビーに戻る"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000055
+    m_Localized: "報酬を確認できませんでした。\n接続を確認して再試行してください。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000056
+    m_Localized: "勝利"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000057
+    m_Localized: "言語"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000058
+    m_Localized: "欠片保管 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000059
+    m_Localized: "対象ヒーローの初期スキルとして使用可能"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000060
+    m_Localized: "プレイヤーLv.{0}で解放"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000061
+    m_Localized: "Lv.{0} 解放"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000062
+    m_Localized: "戦闘準備中…"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000063
+    m_Localized: "ヒーローごとに初期スキルが異なります。最初のスキルから、自分に合う組み合わせを考えてみましょう。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000064
+    m_Localized: "攻撃力・攻撃速度・クリティカル率はヒーローごとに異なります。初期スキルと能力値をあわせて確認しましょう。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000065
+    m_Localized: "ルーンの装備はヒーローごとに異なります。ヒーローを変えたら、出撃前にルーンも確認しましょう。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000066
+    m_Localized: "同じ種類・同じレベルのルーンを3個集めると、1段階上のルーンに合成できます。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000067
+    m_Localized: "1回のバトルで使えるスキルは最大5個です。残りの枠にどのスキルを入れるか考えてみましょう。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000068
+    m_Localized: "未解放スキルの欠片も集めておけます。必要なプレイヤーレベルに達すると、スキルが解放されます。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000069
+    m_Localized: "クリティカル率は発動する確率、\nクリティカルダメージは威力に関わります。\n両方の能力値を確認しましょう。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000070
+    m_Localized: "Check your hero and runes before battle."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000002000
+    m_Localized: "報酬"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000002001
+    m_Localized: "報酬が届きました。"
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

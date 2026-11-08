@@ -58,9 +58,9 @@ public class BoxUI : MonoBehaviour
 
         SetText(boxLv_Now, $"Lv.{currentLevel}");
         SetText(boxLv_Next, isMaxLevel ? "MAX" : $"Lv.{nextLevel}");
-        SetText(hp_Now, currentHp.ToString("N0"));
-        SetText(hp_Next, isMaxLevel ? "MAX" : nextHp.ToString("N0"));
-        SetText(levelUpCost, isMaxLevel ? "MAX" : upgradeCost.ToString("N0"));
+        SetText(hp_Now, currentHp.ToString("N0", ProjectSLocalization.CultureFor()));
+        SetText(hp_Next, isMaxLevel ? "MAX" : nextHp.ToString("N0", ProjectSLocalization.CultureFor()));
+        SetText(levelUpCost, isMaxLevel ? "MAX" : upgradeCost.ToString("N0", ProjectSLocalization.CultureFor()));
 
         RefreshCostColor(upgradeCost, isMaxLevel);
     }

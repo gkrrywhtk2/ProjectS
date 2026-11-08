@@ -1,0 +1,67 @@
+{
+    "schemaVersion": 1,
+    "entries": [
+        {
+            "table": "RuntimeUI",
+            "key": "mail.default_body",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "You have received a reward.",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "報酬が届きました。",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "보상이 도착했습니다.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Você recebeu uma recompensa.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Recebeste uma recompensa.",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "RuntimeUI",
+            "key": "mail.default_title",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Reward",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "報酬",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "보상 지급",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Recompensa",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Recompensa",
+                    "smart": false
+                }
+            ]
+        }
+    ]
+}

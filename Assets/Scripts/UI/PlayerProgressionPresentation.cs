@@ -79,11 +79,10 @@ public sealed class PlayerProgressionPresentation : MonoBehaviour
         view.effectBadge.gameObject.SetActive(false);
         view.title.text = PlayerContentGate.Name(contentId);
         view.subtitle.text = PlayerContentGate.Requirement(contentId);
-        view.expText.text = PlayerContentGate.L("전투에서 플레이어 경험치를 모아 새로운 콘텐츠를 만나세요.",
-            "Earn Player EXP in battle to unlock new content.", "バトルでプレイヤー経験値を集めて新しいコンテンツを解放しましょう。");
+        view.expText.text = ProjectSLocalization.Runtime("progression.exp_hint");
         view.expFill.transform.parent.gameObject.SetActive(false);
         view.ShowCards(new[] { contentId }, false);
-        view.SetContinueLabel(PlayerContentGate.L("확인", "OK", "確認"));
+        view.SetContinueLabel(ProjectSLocalization.Runtime("common.ok"));
         view.continueButton.gameObject.SetActive(true);
         view.shortcutButton.gameObject.SetActive(false);
         view.skipButton.gameObject.SetActive(false);
@@ -157,11 +156,11 @@ public sealed class PlayerProgressionPresentation : MonoBehaviour
         shortcutButton.gameObject.SetActive(false);
         continueButton.gameObject.SetActive(false);
         skipButton.gameObject.SetActive(true);
-        title.text = PlayerContentGate.L("플레이어 경험치", "PLAYER EXP", "プレイヤー経験値");
+        title.text = ProjectSLocalization.Runtime("progression.exp_title");
         subtitle.text = receipt.AfterLevel >= PlayerLevelRules.MaxLevel
-            ? PlayerContentGate.L("최대 레벨 도달", "MAX LEVEL", "最大レベル到達")
+            ? ProjectSLocalization.Runtime("progression.max_level")
             : $"Lv. {receipt.BeforeLevel} → Lv. {receipt.AfterLevel}";
-        string expLabel = PlayerContentGate.L("경험치", "EXP", "経験値");
+        string expLabel = ProjectSLocalization.Runtime("common.exp");
         expText.text = $"+{receipt.AppliedExp:N0} {expLabel}";
         level.text = receipt.BeforeLevel.ToString();
         if (playback != null) StopCoroutine(playback);
@@ -187,14 +186,14 @@ public sealed class PlayerProgressionPresentation : MonoBehaviour
         }
         expFill.fillAmount = to;
         level.text = receipt.AfterLevel.ToString();
-        string expLabel = PlayerContentGate.L("경험치", "EXP", "経験値");
+        string expLabel = ProjectSLocalization.Runtime("common.exp");
         expText.text = receipt.AfterLevel >= PlayerLevelRules.MaxLevel
             ? $"+{receipt.AppliedExp:N0} {expLabel} · MAX"
             : $"+{receipt.AppliedExp:N0} {expLabel} · {receipt.AfterExp:N0}/{PlayerLevelRules.GetRequiredExp(receipt.AfterLevel):N0}";
         if (receipt.HasLevelUp)
         {
-            title.text = PlayerContentGate.L("레벨 업!", "LEVEL UP!", "レベルアップ！");
-            subtitle.text = $"{PlayerContentGate.L("플레이어", "PLAYER", "プレイヤー")} Lv. {receipt.BeforeLevel} → Lv. {receipt.AfterLevel}";
+            title.text = ProjectSLocalization.Runtime("progression.level_up");
+            subtitle.text = $"{ProjectSLocalization.Runtime("progression.player")} Lv. {receipt.BeforeLevel} → Lv. {receipt.AfterLevel}";
             levelArtwork?.SetActive(true);
             effectBadge.gameObject.SetActive(true);
             level.text = receipt.AfterLevel.ToString();
@@ -234,12 +233,12 @@ public sealed class PlayerProgressionPresentation : MonoBehaviour
         levelArtwork?.SetActive(false);
         effectBadge.gameObject.SetActive(false);
         effects?.Stop();
-        title.text = PlayerContentGate.L("새 콘텐츠 잠금 해제", "NEW CONTENT UNLOCKED", "新コンテンツ解放");
-        subtitle.text = PlayerContentGate.L("새로운 도전을 만나보세요", "Your next challenge awaits", "新しいチャレンジが待っています");
+        title.text = ProjectSLocalization.Runtime("progression.unlocked");
+        subtitle.text = ProjectSLocalization.Runtime("progression.next_challenge");
         ShowCards(OrderedContentIds(current.NewContentIds), true);
         continueButton.gameObject.SetActive(true);
         shortcutButton.gameObject.SetActive(true);
-        SetContinueLabel(PlayerContentGate.L("나중에", "LATER", "あとで"));
+        SetContinueLabel(ProjectSLocalization.Runtime("common.later"));
         playback = StartCoroutine(RevealCards());
     }
 
@@ -308,7 +307,7 @@ public sealed class PlayerProgressionPresentation : MonoBehaviour
             card.GetComponent<Image>().color = card.name == "Content_" + selectedContent
                 ? new Color(0.1f, 0.35f, 0.67f) : new Color(0.09f, 0.2f, 0.4f);
         TMP_Text label = shortcutButton.GetComponentInChildren<TMP_Text>();
-        if (label != null) label.text = PlayerContentGate.L("바로가기", "OPEN", "開く") + " · " + PlayerContentGate.Name(selectedContent);
+        if (label != null) label.text = ProjectSLocalization.Runtime("common.open") + " · " + PlayerContentGate.Name(selectedContent);
     }
 
     void Continue() { if (inputReady) Complete(false); }
@@ -389,7 +388,7 @@ public sealed class PlayerProgressionPresentation : MonoBehaviour
         continueButton = Button(safeArea, "Continue", 0.12f, new Color(0.12f, 0.3f, 0.55f), Continue);
         shortcutButton = Button(safeArea, "OpenContent", 0.19f, new Color(0.12f, 0.54f, 0.82f), () => { if (inputReady) Complete(true); });
         skipButton = Button(safeArea, "Skip", 0.045f, new Color(0, 0, 0, 0), Skip);
-        skipButton.GetComponentInChildren<TMP_Text>().text = PlayerContentGate.L("연출 건너뛰기", "SKIP ANIMATION", "演出をスキップ");
+        skipButton.GetComponentInChildren<TMP_Text>().text = ProjectSLocalization.Runtime("progression.skip_animation");
         ApplySafeArea();
     }
 
@@ -440,12 +439,12 @@ public sealed class PlayerProgressionPresentation : MonoBehaviour
     Sprite Artwork(string id) => visuals == null ? null : id == PlayerContentAccess.DailyGold ? visuals.goldDungeon
         : id == PlayerContentAccess.DailyGem ? visuals.gemDungeon : visuals.boss;
     static string Description(string id) => id == PlayerContentAccess.DailyGold
-        ? PlayerContentGate.L("골드를 모아 영웅과 스킬을 강화하세요", "Collect gold to upgrade heroes and skills", "ゴールドを集めてヒーローとスキルを強化")
-        : id == PlayerContentAccess.DailyGem ? PlayerContentGate.L("젬을 모아 더 많은 성장 기회를 만드세요", "Collect gems for more ways to grow", "ジェムを集めて成長のチャンスを増やそう")
-        : PlayerContentGate.L("180초 동안 도전하고 최고 점수를 기록하세요", "Challenge the boss for 180 seconds and set your best score", "180秒間挑戦してベストスコアを目指そう");
+        ? ProjectSLocalization.Runtime("content.gold.hint")
+        : id == PlayerContentAccess.DailyGem ? ProjectSLocalization.Runtime("content.gem.hint")
+        : ProjectSLocalization.Runtime("content.boss.hint");
     static string Cost(string id) => id == PlayerContentAccess.SeasonBoss
-        ? PlayerContentGate.L("입장 비용 없음 · 시즌 이용 상태 확인", "Free entry · Check season availability", "入場無料 · シーズン状況を確認")
-        : PlayerContentGate.L("입장 비용 · 던전 키 1개", "Entry · 1 dungeon key", "入場 · ダンジョンキー 1個");
+        ? ProjectSLocalization.Runtime("content.boss.entry_hint")
+        : ProjectSLocalization.Runtime("content.dungeon.entry_hint");
 
     static RectTransform Rect(Transform parent, string name)
     {

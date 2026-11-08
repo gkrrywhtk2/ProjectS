@@ -22,7 +22,7 @@ public sealed class MailRewardCatalogTests
         var runes = AssetDatabase.FindAssets("t:RuneData").Select(g => AssetDatabase.LoadAssetAtPath<RuneData>(AssetDatabase.GUIDToAssetPath(g)));
         foreach (var rune in runes) Assert.That(catalog.Find("rune_" + rune.RuneId).RuneData, Is.SameAs(rune));
     }
-    [TestCase("ko")][TestCase("en")][TestCase("ja")]
+    [TestCase("ko")][TestCase("en")][TestCase("ja")][TestCase("pt-PT")][TestCase("pt-BR")]
     public void ExportedNamesComeFromActualGameRewardDisplay(string code)
     {
         LocalizationSettings.InitializationOperation.WaitForCompletion();
@@ -30,11 +30,11 @@ public sealed class MailRewardCatalogTests
         try
         {
             LocalizationSettings.SelectedLocale = LocalizationSettings.AvailableLocales.GetLocale(code);
-            var doc = JsonUtility.FromJson<MailRewardCatalogBuilder.MailCatalogExport>(File.ReadAllText(MailRewardCatalogBuilder.ExportPath));
+            var doc = Newtonsoft.Json.JsonConvert.DeserializeObject<MailRewardCatalogBuilder.MailCatalogExport>(File.ReadAllText(MailRewardCatalogBuilder.ExportPath));
             var catalog = Resources.Load<MailRewardCatalog>("MailRewardCatalog");
             foreach (var item in doc.items)
             {
-                string expected = code == "ko" ? item.names.ko : code == "en" ? item.names.en : item.names.ja;
+                string expected = item.names[code];
                 Assert.That(catalog.Find(item.itemId).ItemName, Is.EqualTo(expected), item.itemId);
             }
         }

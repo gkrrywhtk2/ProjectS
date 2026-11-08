@@ -13,14 +13,15 @@ public sealed class StageEntryAuthoredViewTests
         var scene = EditorSceneManager.OpenPreviewScene(ProjectSStageEntryLoadingInstaller.ScenePath);
         try
         {
-            var views = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<StageEntryLoading>(true)).ToArray();
+            var views = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<HeroLoadingTransition>(true)).ToArray();
             Assert.That(views, Has.Length.EqualTo(1));
-            Assert.That(views[0].gameObject.activeSelf, Is.False);
+            Assert.That(views[0].gameObject.activeSelf, Is.True);
             var serialized = new SerializedObject(views[0]);
-            foreach (string field in new[] { "style", "safeArea", "blackout", "silhouette", "indicator", "selectedHero", "loadingGroup", "tipText", "statusText", "energySpend" })
-                Assert.That(serialized.FindProperty(field).objectReferenceValue, Is.Not.Null, field);
-            Assert.That(views[0].transform.Find("EnergySpend").gameObject.activeSelf, Is.False);
-            Assert.That(views[0].GetComponentsInChildren<TMPro.TMP_Text>(true), Has.Length.EqualTo(4));
+            Assert.That(serialized.FindProperty("view").objectReferenceValue, Is.Not.Null);
+            Assert.That(serialized.FindProperty("minimumDisplaySeconds").floatValue, Is.EqualTo(2f));
+            Assert.That(views[0].View.gameObject.activeSelf, Is.False);
+            Assert.That(views[0].GetComponentsInChildren<TMPro.TMP_Text>(true), Has.Length.EqualTo(1));
+            Assert.That(scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<StageEntryLoading>(true)), Is.Empty);
         }
         finally { EditorSceneManager.ClosePreviewScene(scene); }
     }

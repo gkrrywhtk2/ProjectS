@@ -25,12 +25,7 @@ public sealed class BossRankRewardPopup : MonoBehaviour
         closeButton.onClick.AddListener(HandleClose);
 
         string locale = LocalizationSettings.SelectedLocale?.Identifier.Code;
-        title.text = locale switch
-        {
-            "ko" => "보스 랭킹 보상",
-            "ja" => "ボスランキング報酬",
-            _ => "BOSS RANK REWARDS"
-        };
+        title.text = ProjectSLocalization.RuntimeForLocale("boss.rewards_title", locale);
         title.enableAutoSizing = true;
         title.fontSizeMin = 32f;
         UiTextStyle.SetRole(title, UiTextRole.Title);
@@ -105,7 +100,7 @@ public sealed class BossRankRewardPopup : MonoBehaviour
         TMP_Text quantity = slot.Find("Text_Num")?.GetComponent<TMP_Text>();
         if (quantity != null)
         {
-            quantity.text = reward.Count.ToString("N0");
+            quantity.text = reward.Count.ToString("N0", ProjectSLocalization.CultureFor());
             quantity.enableAutoSizing = true;
             quantity.fontSizeMin = 18f;
             UiTextStyle.SetRole(quantity, UiTextRole.Numeric);
@@ -119,12 +114,7 @@ public sealed class BossRankRewardPopup : MonoBehaviour
                 ? tier.RankMin.ToString()
                 : $"{tier.RankMin}-{tier.RankMax}";
 
-        return locale switch
-        {
-            "ko" => $"상위 {tier.TopPercent}%",
-            "ja" => $"上位 {tier.TopPercent}%",
-            _ => $"TOP {tier.TopPercent}%"
-        };
+        return ProjectSLocalization.RuntimeForLocale("boss.top_percent", locale, tier.TopPercent);
     }
 
     private void HandleClose() => close?.Invoke();

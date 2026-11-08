@@ -1,0 +1,1628 @@
+{
+  "date": "2026-11-07",
+  "sourceCommit": "d7dc3cded8e9007de55ce9f3af64a69bb355f552",
+  "scope": "Build scenes, first-party prefabs/resources, and their referenced prefab/asset dependencies. Unreferenced vendor demos excluded.",
+  "limitations": [
+    "Serialized source definitions, not expanded prefab instances or active runtime labels.",
+    "Text table counts are raw serialized assets under Assets/_Locale; this does not execute Unity reference, format, Addressables, glyph, visual or runtime validation.",
+    "All-zero override means every numeric/boolean/vector serialized override field is zero; removing entries still requires duplicate resolution and locale round-trip regression.",
+    "Full localeOverride record counts exclude prefab-instance property modifications, which are counted separately in typography.localeOverridePrefabPropertyModifications."
+  ],
+  "typography": {
+    "scannedDependencyPaths": 597,
+    "assetsContainingTmpDefinitions": 80,
+    "tmpDefinitions": 921,
+    "legacyTextDefinitions": 0,
+    "roleCounts": {
+      "Action": 144,
+      "Body": 36,
+      "Title": 50,
+      "Unassigned": 34,
+      "Label": 249,
+      "Numeric": 338,
+      "SectionTitle": 63,
+      "Display": 3,
+      "Caption": 3,
+      "Timer": 1
+    },
+    "exceptions": {
+      "languageIndependentDamage": 2,
+      "languageIndependentRuntimeLevel": 1,
+      "languageIndependentRewardCount": 2,
+      "languageIndependentResourceBar": 14
+    },
+    "totals": {
+      "styleComponents": 894,
+      "localeOverrideRecords": 121,
+      "allZeroOverrideRecords": 0,
+      "styleComponentsWithOverrides": 63,
+      "styleComponentsWithEnglishOrJapaneseOverrides": 63,
+      "styleComponentsWithBothEnglishAndJapaneseOverrides": 47
+    },
+    "localeOverrideCounts": {
+      "en": 62,
+      "ja": 48,
+      "ko": 11
+    },
+    "overrideShapes": {
+      "size": 21,
+      "pointSize": 46,
+      "maximumLines+pointSize": 2,
+      "maximumLines+multiline+pointSize+size": 1,
+      "alignment+maximumLines+multiline+pointSize": 30,
+      "maximumLines+multiline+pointSize": 1,
+      "minimumWidth+size": 1,
+      "pointSize+size": 10,
+      "column+overrideColumn+pointSize": 3,
+      "maximumLines+multiline+positionOffset+size": 1,
+      "pointSize+positionOffset+size": 1,
+      "column+overrideColumn": 4
+    },
+    "allZeroOverrideExamples": [],
+    "assets": [
+      {
+        "path": "Assets/AssetDownloads/CasualUI0/FinalCheck.prefab",
+        "tmpDefinitions": 4,
+        "styleComponents": 4,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/AssetDownloads/CasualUI0/GUI Pro-SuperCasual/Prefabs/Prefabs_Component_Buttons/Button01_l_BtnText_Green.prefab",
+        "tmpDefinitions": 1,
+        "styleComponents": 0,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/AssetDownloads/CasualUI0/GUI Pro-SuperCasual/Prefabs/Prefabs_Component_Buttons/Button01_s_BtnIconText.prefab",
+        "tmpDefinitions": 1,
+        "styleComponents": 1,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/AssetDownloads/CasualUI0/GUI Pro-SuperCasual/Prefabs/Prefabs_Component_Buttons/Button01_s_BtnText_Blue.prefab",
+        "tmpDefinitions": 1,
+        "styleComponents": 0,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/AssetDownloads/CasualUI0/GUI Pro-SuperCasual/Prefabs/Prefabs_Component_Buttons/Button01_s_BtnText_DarkGray.prefab",
+        "tmpDefinitions": 1,
+        "styleComponents": 1,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/AssetDownloads/CasualUI0/GUI Pro-SuperCasual/Prefabs/Prefabs_Component_Buttons/Button01_s_BtnText_Gray.prefab",
+        "tmpDefinitions": 1,
+        "styleComponents": 1,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/AssetDownloads/CasualUI0/GUI Pro-SuperCasual/Prefabs/Prefabs_Component_Buttons/Button01_s_BtnText_Sky.prefab",
+        "tmpDefinitions": 1,
+        "styleComponents": 1,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/AssetDownloads/CasualUI0/GUI Pro-SuperCasual/Prefabs/Prefabs_Component_Buttons/Button_Round01_BtnText_Yellow.prefab",
+        "tmpDefinitions": 1,
+        "styleComponents": 1,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/AssetDownloads/CasualUI0/GUI Pro-SuperCasual/Prefabs/Prefabs_Component_Frames/BorderFrame_Oval58_Dark.prefab",
+        "tmpDefinitions": 1,
+        "styleComponents": 1,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/AssetDownloads/CasualUI0/GUI Pro-SuperCasual/Prefabs/Prefabs_Component_Labels/Title_LIne02_Divider.prefab",
+        "tmpDefinitions": 1,
+        "styleComponents": 1,
+        "localeOverrideRecords": 2,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/AssetDownloads/CasualUI0/GUI Pro-SuperCasual/Prefabs/Prefabs_Component_Labels/Title_Ribbon01_Yellow.prefab",
+        "tmpDefinitions": 1,
+        "styleComponents": 1,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/AssetDownloads/CasualUI0/GUI Pro-SuperCasual/Prefabs/Prefabs_Component_Labels/Title_Ribbon02_Red.prefab",
+        "tmpDefinitions": 1,
+        "styleComponents": 1,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/AssetDownloads/CasualUI0/GUI Pro-SuperCasual/Prefabs/Prefabs_DemoScene_Panels/Play_Stage_Select_1.prefab",
+        "tmpDefinitions": 7,
+        "styleComponents": 7,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/AssetDownloads/CasualUI0/GUI Pro-SuperCasual/Prefabs/Prefabs_DemoScene_Panels/Play_Stage_Select_2.prefab",
+        "tmpDefinitions": 7,
+        "styleComponents": 7,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/AssetDownloads/CasualUI0/GUI Pro-SuperCasual/Prefabs/Prefabs_DemoScene_Panels/Play_Stage_Select_3.prefab",
+        "tmpDefinitions": 7,
+        "styleComponents": 7,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/AssetDownloads/CasualUI0/GUI Pro-SuperCasual/Prefabs/Prefabs_DemoScene_Panels/Play_Stage_Select_4.prefab",
+        "tmpDefinitions": 7,
+        "styleComponents": 7,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/AssetDownloads/CasualUI0/GUI Pro-SuperCasual/Prefabs/Prefabs_DemoScene_Panels/Play_Stage_Select_5.prefab",
+        "tmpDefinitions": 7,
+        "styleComponents": 7,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/AssetDownloads/CasualUI0/GUI Pro-SuperCasual/Prefabs/Prefabs_DemoScene_Panels/PopupFull_LevelUp.prefab",
+        "tmpDefinitions": 15,
+        "styleComponents": 15,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/AssetDownloads/CasualUI0/GUI Pro-SuperCasual/Prefabs/Prefabs_DemoScene_Panels/Popup_Leaderboard_Reward.prefab",
+        "tmpDefinitions": 22,
+        "styleComponents": 22,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/AssetDownloads/CasualUI0/GUI Pro-SuperCasual/Prefabs/Prefabs_DemoScene_Panels/Popup_Toast.prefab",
+        "tmpDefinitions": 4,
+        "styleComponents": 4,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/AssetDownloads/CasualUI0/GUI Pro-SuperCasual/Prefabs/Prefabs_DemoScene_Panels/Settings.prefab",
+        "tmpDefinitions": 13,
+        "styleComponents": 13,
+        "localeOverrideRecords": 2,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/AssetDownloads/CasualUI0/GUI Pro-SuperCasual/Prefabs/Prefabs_DemoScene_Panels/Title_Login.prefab",
+        "tmpDefinitions": 6,
+        "styleComponents": 0,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/AssetDownloads/CasualUI0/GUI Pro-SuperCasual/Prefabs/Prefabs_DemoScene_Panels/Tutorial_1.prefab",
+        "tmpDefinitions": 2,
+        "styleComponents": 0,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/AssetDownloads/CasualUI0/GUI Pro-SuperCasual/Prefabs/Prefabs_DemoScene_Panels/Tutorial_2.prefab",
+        "tmpDefinitions": 2,
+        "styleComponents": 0,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/AssetDownloads/CasualUI0/Notification.prefab",
+        "tmpDefinitions": 2,
+        "styleComponents": 2,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/AssetDownloads/GUI Pro-MinimalGame/Shared/Prefabs_CommonBase/Base_Slider/Slider_01_BasePrefab.prefab",
+        "tmpDefinitions": 1,
+        "styleComponents": 1,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/AssetDownloads/GUI Pro-MinimalGame/Theme_Light/Prefabs/Prefabs~DemoLayout/UserInfo_04_Blue.prefab",
+        "tmpDefinitions": 3,
+        "styleComponents": 3,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/AssetDownloads/VerticalUI/GUI-VerticalCasual/Prefabs/Prefabs_Component_Buttons/Button01_109_BtnText_Blue.prefab",
+        "tmpDefinitions": 1,
+        "styleComponents": 1,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/AssetDownloads/VerticalUI/GUI-VerticalCasual/Prefabs/Prefabs_Component_Buttons/Button01_85_BtnIconText_Blue.prefab",
+        "tmpDefinitions": 1,
+        "styleComponents": 1,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/AssetDownloads/VerticalUI/GUI-VerticalCasual/Prefabs/Prefabs_Component_Buttons/Button01_85_BtnText_Blue.prefab",
+        "tmpDefinitions": 1,
+        "styleComponents": 1,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/AssetDownloads/VerticalUI/GUI-VerticalCasual/Prefabs/Prefabs_Component_Buttons/Button01_85_BtnText_Yellow.prefab",
+        "tmpDefinitions": 1,
+        "styleComponents": 1,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/AssetDownloads/VerticalUI/GUI-VerticalCasual/Prefabs/Prefabs_Component_Buttons/Button01_97_BtnIconText_Blue.prefab",
+        "tmpDefinitions": 1,
+        "styleComponents": 1,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/AssetDownloads/VerticalUI/GUI-VerticalCasual/Prefabs/Prefabs_Component_Frames/BorderFrame_Round_12_Navy.prefab",
+        "tmpDefinitions": 1,
+        "styleComponents": 1,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/AssetDownloads/VerticalUI/GUI-VerticalCasual/Prefabs/Prefabs_Component_Labels/Label_Trapezoid_41_Blue.prefab",
+        "tmpDefinitions": 1,
+        "styleComponents": 1,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/AssetDownloads/VerticalUI/GUI-VerticalCasual/Prefabs/Prefabs_DemoScene_Panels/Hero_Home.prefab",
+        "tmpDefinitions": 33,
+        "styleComponents": 33,
+        "localeOverrideRecords": 4,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/AssetDownloads/VerticalUI/GUI-VerticalCasual/Prefabs/Prefabs_DemoScene_Panels/Inventory_Fuse_Rune.prefab",
+        "tmpDefinitions": 8,
+        "styleComponents": 8,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/AssetDownloads/VerticalUI/GUI-VerticalCasual/Prefabs/Prefabs_DemoScene_Panels/Ranking_All.prefab",
+        "tmpDefinitions": 32,
+        "styleComponents": 32,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/AssetDownloads/VerticalUI/GUI-VerticalCasual/Prefabs/Prefabs_DemoScene_Panels/Reward_Chest_Special.prefab",
+        "tmpDefinitions": 1,
+        "styleComponents": 1,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/AssetDownloads/VerticalUI/GUI-VerticalCasual/Prefabs/Prefabs_DemoScene_Panels/Reward_Open.prefab",
+        "tmpDefinitions": 10,
+        "styleComponents": 10,
+        "localeOverrideRecords": 2,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/AssetDownloads/VerticalUI/GUI-VerticalCasual/Prefabs/Prefabs_DemoScene_Panels/Stage_Reward.prefab",
+        "tmpDefinitions": 21,
+        "styleComponents": 21,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/Prefabs/ConfirmUI.prefab",
+        "tmpDefinitions": 4,
+        "styleComponents": 4,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/Prefabs/SettingFrame.prefab",
+        "tmpDefinitions": 1,
+        "styleComponents": 1,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/Prefabs/SkinDesc.prefab",
+        "tmpDefinitions": 1,
+        "styleComponents": 1,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/Prefabs/Tab_01_BottomFlushMenu.prefab",
+        "tmpDefinitions": 5,
+        "styleComponents": 5,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/Prefabs/UI/DamageFont_Root.prefab",
+        "tmpDefinitions": 1,
+        "styleComponents": 0,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/Prefabs/UI/Equipment/Stat_Attack.prefab",
+        "tmpDefinitions": 2,
+        "styleComponents": 2,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/Prefabs/UI/HeroDetail/List.prefab",
+        "tmpDefinitions": 2,
+        "styleComponents": 2,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/Prefabs/UI/Ingame/Timer_01.prefab",
+        "tmpDefinitions": 1,
+        "styleComponents": 1,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/Prefabs/UI/Slider/Slider_Basic03_Blue.prefab",
+        "tmpDefinitions": 1,
+        "styleComponents": 1,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/Prefabs/UI/Slider/Slider_Basic04_Blue.prefab",
+        "tmpDefinitions": 1,
+        "styleComponents": 1,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/Prefabs/UI/Slider/Title_LIne04_Under_White.prefab",
+        "tmpDefinitions": 1,
+        "styleComponents": 1,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/Prefabs/UI/StageEntryLoading.prefab",
+        "tmpDefinitions": 4,
+        "styleComponents": 4,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/Resources/UI/PlayerPublicProfilePopup.prefab",
+        "tmpDefinitions": 38,
+        "styleComponents": 38,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/Resources/UI/SeasonBossResultScore.prefab",
+        "tmpDefinitions": 5,
+        "styleComponents": 5,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/Scenes/Main.unity",
+        "tmpDefinitions": 526,
+        "styleComponents": 514,
+        "localeOverrideRecords": 96,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/Scenes/Title_Loading.prefab",
+        "tmpDefinitions": 2,
+        "styleComponents": 2,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/Scripts/DailyQuest/ListFrame04_n.prefab",
+        "tmpDefinitions": 4,
+        "styleComponents": 4,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/Scripts/Hero/CardUI/List_Blue(Clone).prefab",
+        "tmpDefinitions": 4,
+        "styleComponents": 4,
+        "localeOverrideRecords": 2,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/Scripts/Hero/CardUI/List_Blue.prefab",
+        "tmpDefinitions": 3,
+        "styleComponents": 3,
+        "localeOverrideRecords": 2,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/Scripts/Rune/List.prefab",
+        "tmpDefinitions": 2,
+        "styleComponents": 2,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/Scripts/Rune/RuneInfo_Inven.prefab",
+        "tmpDefinitions": 10,
+        "styleComponents": 10,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/Scripts/Rune/RuneSlot_HeroDetail.prefab",
+        "tmpDefinitions": 1,
+        "styleComponents": 1,
+        "localeOverrideRecords": 2,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/Scripts/Rune/Slot.prefab",
+        "tmpDefinitions": 1,
+        "styleComponents": 1,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/Scripts/Rune/Slot_Dim.prefab",
+        "tmpDefinitions": 1,
+        "styleComponents": 1,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/Scripts/Shop/DailyDeals.prefab",
+        "tmpDefinitions": 3,
+        "styleComponents": 3,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/Scripts/Skill/DamageSliderUI/SkillDamageBlock.prefab",
+        "tmpDefinitions": 4,
+        "styleComponents": 4,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/Scripts/Skill/SkillPage/SkillFrame.prefab",
+        "tmpDefinitions": 3,
+        "styleComponents": 3,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/Scripts/Skill/SkillPage/SkillInfo/MILESTONE.prefab",
+        "tmpDefinitions": 2,
+        "styleComponents": 2,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/Scripts/Skill/SkillPage/SkillInfo/SkillStat.prefab",
+        "tmpDefinitions": 3,
+        "styleComponents": 3,
+        "localeOverrideRecords": 6,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/Scripts/Skill/SkillPage/SkillInfoUI.prefab",
+        "tmpDefinitions": 25,
+        "styleComponents": 25,
+        "localeOverrideRecords": 1,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/Scripts/Stage/BoxFrame.prefab",
+        "tmpDefinitions": 2,
+        "styleComponents": 2,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/Scripts/Stage/Panel_Warning.prefab",
+        "tmpDefinitions": 7,
+        "styleComponents": 7,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/Scripts/Stage/Result/ItemFrame02_Basic_OffWhite.prefab",
+        "tmpDefinitions": 2,
+        "styleComponents": 1,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/Scripts/Stage/Result/Popup_SkillInfo.prefab",
+        "tmpDefinitions": 2,
+        "styleComponents": 2,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/Scripts/UI/BoxDamage/BoxDamageText.prefab",
+        "tmpDefinitions": 1,
+        "styleComponents": 0,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/Scripts/UI/DailyLoginBonus/Ex/List.prefab",
+        "tmpDefinitions": 2,
+        "styleComponents": 2,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/Scripts/UI/DailyLoginBonus/Ex/List_Dim.prefab",
+        "tmpDefinitions": 2,
+        "styleComponents": 2,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/Scripts/UI/DailyLoginBonus/Ex/List_Focus.prefab",
+        "tmpDefinitions": 2,
+        "styleComponents": 2,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/Scripts/UI/Mail/ListFrame03_Yellow.prefab",
+        "tmpDefinitions": 5,
+        "styleComponents": 5,
+        "localeOverrideRecords": 2,
+        "allZeroOverrideRecords": 0
+      },
+      {
+        "path": "Assets/Scripts/UI/SelectEvent/RandomSkillFrame.prefab",
+        "tmpDefinitions": 3,
+        "styleComponents": 3,
+        "localeOverrideRecords": 0,
+        "allZeroOverrideRecords": 0
+      }
+    ],
+    "koreanOverrideRecordsIgnoredByCurrentApplyPath": [
+      {
+        "path": "Assets/Scenes/Main.unity",
+        "component": "6302858"
+      },
+      {
+        "path": "Assets/Scenes/Main.unity",
+        "component": "63752239"
+      },
+      {
+        "path": "Assets/Scenes/Main.unity",
+        "component": "132449631"
+      },
+      {
+        "path": "Assets/Scenes/Main.unity",
+        "component": "743399940"
+      },
+      {
+        "path": "Assets/Scenes/Main.unity",
+        "component": "896173332"
+      },
+      {
+        "path": "Assets/Scenes/Main.unity",
+        "component": "1007297706"
+      },
+      {
+        "path": "Assets/Scenes/Main.unity",
+        "component": "1056329749"
+      },
+      {
+        "path": "Assets/Scenes/Main.unity",
+        "component": "1478769049"
+      },
+      {
+        "path": "Assets/Scenes/Main.unity",
+        "component": "1829673915"
+      },
+      {
+        "path": "Assets/Scenes/Main.unity",
+        "component": "1829673916"
+      },
+      {
+        "path": "Assets/Scenes/Main.unity",
+        "component": "1963059232"
+      }
+    ],
+    "unassignedWithoutKnownException": [
+      {
+        "asset": "Assets/AssetDownloads/CasualUI0/GUI Pro-SuperCasual/Prefabs/Prefabs_Component_Buttons/Button01_l_BtnText_Green.prefab",
+        "id": "4198261249273729676",
+        "path": "/Button01_l_BtnText_Green/Text (TMP)",
+        "text": "TEXT",
+        "style_id": null
+      },
+      {
+        "asset": "Assets/AssetDownloads/CasualUI0/GUI Pro-SuperCasual/Prefabs/Prefabs_Component_Buttons/Button01_s_BtnText_Blue.prefab",
+        "id": "9068375932713437460",
+        "path": "/Button01_s_BtnText_Blue/Text (TMP)",
+        "text": "TEXT",
+        "style_id": null
+      },
+      {
+        "asset": "Assets/AssetDownloads/CasualUI0/GUI Pro-SuperCasual/Prefabs/Prefabs_DemoScene_Panels/Title_Login.prefab",
+        "id": "5268405139674727128",
+        "path": "/Title_Login/Group_Buttons/Button_Apple/Text (TMP)",
+        "text": "Sign in with Apple",
+        "style_id": null
+      },
+      {
+        "asset": "Assets/AssetDownloads/CasualUI0/GUI Pro-SuperCasual/Prefabs/Prefabs_DemoScene_Panels/Title_Login.prefab",
+        "id": "5268405140820622631",
+        "path": "/Title_Login/Group_Buttons/Button_Email/Text (TMP)",
+        "text": "Guest Login",
+        "style_id": null
+      },
+      {
+        "asset": "Assets/AssetDownloads/CasualUI0/GUI Pro-SuperCasual/Prefabs/Prefabs_DemoScene_Panels/Title_Login.prefab",
+        "id": "5268405139578674764",
+        "path": "/Title_Login/Group_Buttons/Button_FaceBook/Text (TMP)",
+        "text": "Sign in with Facdbook",
+        "style_id": null
+      },
+      {
+        "asset": "Assets/AssetDownloads/CasualUI0/GUI Pro-SuperCasual/Prefabs/Prefabs_DemoScene_Panels/Title_Login.prefab",
+        "id": "5268405140836443884",
+        "path": "/Title_Login/Group_Buttons/Button_Google/Text (TMP)",
+        "text": "Sign in with Google",
+        "style_id": null
+      },
+      {
+        "asset": "Assets/AssetDownloads/CasualUI0/GUI Pro-SuperCasual/Prefabs/Prefabs_DemoScene_Panels/Title_Login.prefab",
+        "id": "5268405140297781428",
+        "path": "/Title_Login/Text_GuestLogin",
+        "text": "Guest Login",
+        "style_id": null
+      },
+      {
+        "asset": "Assets/AssetDownloads/CasualUI0/GUI Pro-SuperCasual/Prefabs/Prefabs_DemoScene_Panels/Title_Login.prefab",
+        "id": "5268405139211872184",
+        "path": "/Title_Login/Text_Ver",
+        "text": "Ver. 1.0.130",
+        "style_id": null
+      },
+      {
+        "asset": "Assets/AssetDownloads/CasualUI0/GUI Pro-SuperCasual/Prefabs/Prefabs_DemoScene_Panels/Tutorial_1.prefab",
+        "id": "6705501429436263889",
+        "path": "/Tutorial_1/BubbleFrame02/Text (TMP)",
+        "text": "'Let the game begins!",
+        "style_id": null
+      },
+      {
+        "asset": "Assets/AssetDownloads/CasualUI0/GUI Pro-SuperCasual/Prefabs/Prefabs_DemoScene_Panels/Tutorial_1.prefab",
+        "id": "6705501429070276797",
+        "path": "/Tutorial_1/Button_Skip/Text (TMP)",
+        "text": "SKIP",
+        "style_id": null
+      },
+      {
+        "asset": "Assets/AssetDownloads/CasualUI0/GUI Pro-SuperCasual/Prefabs/Prefabs_DemoScene_Panels/Tutorial_2.prefab",
+        "id": "3164746438147877912",
+        "path": "/Tutorial_2/BubbleFrame02/Text (TMP)",
+        "text": "Welcome! I'll teach you how to play the game.",
+        "style_id": null
+      },
+      {
+        "asset": "Assets/AssetDownloads/CasualUI0/GUI Pro-SuperCasual/Prefabs/Prefabs_DemoScene_Panels/Tutorial_2.prefab",
+        "id": "3164746437557680981",
+        "path": "/Tutorial_2/Button/Text (TMP)",
+        "text": "PLAY",
+        "style_id": null
+      },
+      {
+        "asset": "Assets/Scenes/Main.unity",
+        "id": "910270000000010011",
+        "path": "/?/Account_Actions/Button_Apple/Text (TMP)",
+        "text": "Sign in with Apple",
+        "style_id": null
+      },
+      {
+        "asset": "Assets/Scenes/Main.unity",
+        "id": "910270000000010024",
+        "path": "/?/Account_Actions/Button_Google/Text (TMP)",
+        "text": "Sign in with Google",
+        "style_id": null
+      },
+      {
+        "asset": "Assets/Scenes/Main.unity",
+        "id": "995158987",
+        "path": "/?/Account_Actions/LinkedProvider/LinkedStatus",
+        "text": "Signed in with Google",
+        "style_id": null
+      }
+    ],
+    "directThemeFontGuids": [
+      "1453309481f474182843212741ed06c1",
+      "4f2e61aa058994b56ac549e269b63037",
+      "6ef3c00a8e0184751bbfe553e8b1dcdc",
+      "80033f40d7769405681e7579e33c9fee",
+      "9aeefdb85a644412e8cc56b52cec7940",
+      "9b3d938a5e0874c9d8434cefcb37a6ec",
+      "dbd41d79bc2fa453bb9b5764abd1d310",
+      "f1c55bfa199ab43e688e814f6d2fefd2"
+    ],
+    "roleProfileRecords": {
+      "ko": 10,
+      "en": 10,
+      "ja": 10
+    },
+    "localeOverridePrefabPropertyModifications": {
+      "propertyCount": 60,
+      "distinctInstanceTargets": 10,
+      "items": [
+        {
+          "path": "Assets/Scenes/Main.unity",
+          "prefabInstance": "244624831",
+          "targetFileId": "7068484987283459270",
+          "sourceGuid": "3cbd8045355a743df8d6eba58ef63ee8",
+          "propertyPath": "localeOverrides.Array.size",
+          "value": "2"
+        },
+        {
+          "path": "Assets/Scenes/Main.unity",
+          "prefabInstance": "244624831",
+          "targetFileId": "7068484987283459270",
+          "sourceGuid": "3cbd8045355a743df8d6eba58ef63ee8",
+          "propertyPath": "localeOverrides.Array.data[0].locale",
+          "value": "en"
+        },
+        {
+          "path": "Assets/Scenes/Main.unity",
+          "prefabInstance": "244624831",
+          "targetFileId": "7068484987283459270",
+          "sourceGuid": "3cbd8045355a743df8d6eba58ef63ee8",
+          "propertyPath": "localeOverrides.Array.data[1].locale",
+          "value": "ja"
+        },
+        {
+          "path": "Assets/Scenes/Main.unity",
+          "prefabInstance": "244624831",
+          "targetFileId": "7068484987283459270",
+          "sourceGuid": "3cbd8045355a743df8d6eba58ef63ee8",
+          "propertyPath": "localeOverrides.Array.data[0].pointSize",
+          "value": "42"
+        },
+        {
+          "path": "Assets/Scenes/Main.unity",
+          "prefabInstance": "244624831",
+          "targetFileId": "7068484987283459270",
+          "sourceGuid": "3cbd8045355a743df8d6eba58ef63ee8",
+          "propertyPath": "localeOverrides.Array.data[1].pointSize",
+          "value": "42"
+        },
+        {
+          "path": "Assets/Scenes/Main.unity",
+          "prefabInstance": "369182884",
+          "targetFileId": "7009886575662927425",
+          "sourceGuid": "edb511d2bf8c148a58b3974c3aa88597",
+          "propertyPath": "localeOverrides.Array.size",
+          "value": "3"
+        },
+        {
+          "path": "Assets/Scenes/Main.unity",
+          "prefabInstance": "369182884",
+          "targetFileId": "7009886575662927425",
+          "sourceGuid": "edb511d2bf8c148a58b3974c3aa88597",
+          "propertyPath": "localeOverrides.Array.data[0].locale",
+          "value": "ko"
+        },
+        {
+          "path": "Assets/Scenes/Main.unity",
+          "prefabInstance": "369182884",
+          "targetFileId": "7009886575662927425",
+          "sourceGuid": "edb511d2bf8c148a58b3974c3aa88597",
+          "propertyPath": "localeOverrides.Array.data[1].locale",
+          "value": "en"
+        },
+        {
+          "path": "Assets/Scenes/Main.unity",
+          "prefabInstance": "369182884",
+          "targetFileId": "7009886575662927425",
+          "sourceGuid": "edb511d2bf8c148a58b3974c3aa88597",
+          "propertyPath": "localeOverrides.Array.data[2].locale",
+          "value": "ja"
+        },
+        {
+          "path": "Assets/Scenes/Main.unity",
+          "prefabInstance": "369182884",
+          "targetFileId": "7009886575662927425",
+          "sourceGuid": "edb511d2bf8c148a58b3974c3aa88597",
+          "propertyPath": "localeOverrides.Array.data[0].multiline",
+          "value": "1"
+        },
+        {
+          "path": "Assets/Scenes/Main.unity",
+          "prefabInstance": "369182884",
+          "targetFileId": "7009886575662927425",
+          "sourceGuid": "edb511d2bf8c148a58b3974c3aa88597",
+          "propertyPath": "localeOverrides.Array.data[1].multiline",
+          "value": "1"
+        },
+        {
+          "path": "Assets/Scenes/Main.unity",
+          "prefabInstance": "369182884",
+          "targetFileId": "7009886575662927425",
+          "sourceGuid": "edb511d2bf8c148a58b3974c3aa88597",
+          "propertyPath": "localeOverrides.Array.data[2].multiline",
+          "value": "1"
+        },
+        {
+          "path": "Assets/Scenes/Main.unity",
+          "prefabInstance": "605963487",
+          "targetFileId": "7023135536376307893",
+          "sourceGuid": "000b620beef724a089a641af6c076036",
+          "propertyPath": "localeOverrides.Array.size",
+          "value": "2"
+        },
+        {
+          "path": "Assets/Scenes/Main.unity",
+          "prefabInstance": "605963487",
+          "targetFileId": "7023135536376307893",
+          "sourceGuid": "000b620beef724a089a641af6c076036",
+          "propertyPath": "localeOverrides.Array.data[0].locale",
+          "value": "en"
+        },
+        {
+          "path": "Assets/Scenes/Main.unity",
+          "prefabInstance": "605963487",
+          "targetFileId": "7023135536376307893",
+          "sourceGuid": "000b620beef724a089a641af6c076036",
+          "propertyPath": "localeOverrides.Array.data[1].locale",
+          "value": "ja"
+        },
+        {
+          "path": "Assets/Scenes/Main.unity",
+          "prefabInstance": "605963487",
+          "targetFileId": "7023135536376307893",
+          "sourceGuid": "000b620beef724a089a641af6c076036",
+          "propertyPath": "localeOverrides.Array.data[0].pointSize",
+          "value": "26"
+        },
+        {
+          "path": "Assets/Scenes/Main.unity",
+          "prefabInstance": "605963487",
+          "targetFileId": "7023135536376307893",
+          "sourceGuid": "000b620beef724a089a641af6c076036",
+          "propertyPath": "localeOverrides.Array.data[1].pointSize",
+          "value": "26"
+        },
+        {
+          "path": "Assets/Scenes/Main.unity",
+          "prefabInstance": "874854111",
+          "targetFileId": "7023135536376307893",
+          "sourceGuid": "000b620beef724a089a641af6c076036",
+          "propertyPath": "localeOverrides.Array.size",
+          "value": "2"
+        },
+        {
+          "path": "Assets/Scenes/Main.unity",
+          "prefabInstance": "874854111",
+          "targetFileId": "7023135536376307893",
+          "sourceGuid": "000b620beef724a089a641af6c076036",
+          "propertyPath": "localeOverrides.Array.data[0].locale",
+          "value": "en"
+        },
+        {
+          "path": "Assets/Scenes/Main.unity",
+          "prefabInstance": "874854111",
+          "targetFileId": "7023135536376307893",
+          "sourceGuid": "000b620beef724a089a641af6c076036",
+          "propertyPath": "localeOverrides.Array.data[1].locale",
+          "value": "ja"
+        },
+        {
+          "path": "Assets/Scenes/Main.unity",
+          "prefabInstance": "874854111",
+          "targetFileId": "7023135536376307893",
+          "sourceGuid": "000b620beef724a089a641af6c076036",
+          "propertyPath": "localeOverrides.Array.data[0].pointSize",
+          "value": "26"
+        },
+        {
+          "path": "Assets/Scenes/Main.unity",
+          "prefabInstance": "874854111",
+          "targetFileId": "7023135536376307893",
+          "sourceGuid": "000b620beef724a089a641af6c076036",
+          "propertyPath": "localeOverrides.Array.data[1].pointSize",
+          "value": "26"
+        },
+        {
+          "path": "Assets/Scenes/Main.unity",
+          "prefabInstance": "978726360",
+          "targetFileId": "7009886575662927425",
+          "sourceGuid": "edb511d2bf8c148a58b3974c3aa88597",
+          "propertyPath": "localeOverrides.Array.size",
+          "value": "3"
+        },
+        {
+          "path": "Assets/Scenes/Main.unity",
+          "prefabInstance": "978726360",
+          "targetFileId": "7009886575662927425",
+          "sourceGuid": "edb511d2bf8c148a58b3974c3aa88597",
+          "propertyPath": "localeOverrides.Array.data[0].locale",
+          "value": "ko"
+        },
+        {
+          "path": "Assets/Scenes/Main.unity",
+          "prefabInstance": "978726360",
+          "targetFileId": "7009886575662927425",
+          "sourceGuid": "edb511d2bf8c148a58b3974c3aa88597",
+          "propertyPath": "localeOverrides.Array.data[1].locale",
+          "value": "en"
+        },
+        {
+          "path": "Assets/Scenes/Main.unity",
+          "prefabInstance": "978726360",
+          "targetFileId": "7009886575662927425",
+          "sourceGuid": "edb511d2bf8c148a58b3974c3aa88597",
+          "propertyPath": "localeOverrides.Array.data[2].locale",
+          "value": "ja"
+        },
+        {
+          "path": "Assets/Scenes/Main.unity",
+          "prefabInstance": "978726360",
+          "targetFileId": "7009886575662927425",
+          "sourceGuid": "edb511d2bf8c148a58b3974c3aa88597",
+          "propertyPath": "localeOverrides.Array.data[0].multiline",
+          "value": "1"
+        },
+        {
+          "path": "Assets/Scenes/Main.unity",
+          "prefabInstance": "978726360",
+          "targetFileId": "7009886575662927425",
+          "sourceGuid": "edb511d2bf8c148a58b3974c3aa88597",
+          "propertyPath": "localeOverrides.Array.data[1].multiline",
+          "value": "1"
+        },
+        {
+          "path": "Assets/Scenes/Main.unity",
+          "prefabInstance": "978726360",
+          "targetFileId": "7009886575662927425",
+          "sourceGuid": "edb511d2bf8c148a58b3974c3aa88597",
+          "propertyPath": "localeOverrides.Array.data[2].multiline",
+          "value": "1"
+        },
+        {
+          "path": "Assets/Scenes/Main.unity",
+          "prefabInstance": "1008043995",
+          "targetFileId": "7023135536376307893",
+          "sourceGuid": "000b620beef724a089a641af6c076036",
+          "propertyPath": "localeOverrides.Array.size",
+          "value": "2"
+        },
+        {
+          "path": "Assets/Scenes/Main.unity",
+          "prefabInstance": "1008043995",
+          "targetFileId": "7023135536376307893",
+          "sourceGuid": "000b620beef724a089a641af6c076036",
+          "propertyPath": "localeOverrides.Array.data[0].locale",
+          "value": "en"
+        },
+        {
+          "path": "Assets/Scenes/Main.unity",
+          "prefabInstance": "1008043995",
+          "targetFileId": "7023135536376307893",
+          "sourceGuid": "000b620beef724a089a641af6c076036",
+          "propertyPath": "localeOverrides.Array.data[1].locale",
+          "value": "ja"
+        },
+        {
+          "path": "Assets/Scenes/Main.unity",
+          "prefabInstance": "1008043995",
+          "targetFileId": "7023135536376307893",
+          "sourceGuid": "000b620beef724a089a641af6c076036",
+          "propertyPath": "localeOverrides.Array.data[0].pointSize",
+          "value": "26"
+        },
+        {
+          "path": "Assets/Scenes/Main.unity",
+          "prefabInstance": "1008043995",
+          "targetFileId": "7023135536376307893",
+          "sourceGuid": "000b620beef724a089a641af6c076036",
+          "propertyPath": "localeOverrides.Array.data[1].pointSize",
+          "value": "26"
+        },
+        {
+          "path": "Assets/Scenes/Main.unity",
+          "prefabInstance": "1423972441",
+          "targetFileId": "7023135536376307893",
+          "sourceGuid": "000b620beef724a089a641af6c076036",
+          "propertyPath": "localeOverrides.Array.size",
+          "value": "2"
+        },
+        {
+          "path": "Assets/Scenes/Main.unity",
+          "prefabInstance": "1423972441",
+          "targetFileId": "7023135536376307893",
+          "sourceGuid": "000b620beef724a089a641af6c076036",
+          "propertyPath": "localeOverrides.Array.data[0].locale",
+          "value": "en"
+        },
+        {
+          "path": "Assets/Scenes/Main.unity",
+          "prefabInstance": "1423972441",
+          "targetFileId": "7023135536376307893",
+          "sourceGuid": "000b620beef724a089a641af6c076036",
+          "propertyPath": "localeOverrides.Array.data[1].locale",
+          "value": "ja"
+        },
+        {
+          "path": "Assets/Scenes/Main.unity",
+          "prefabInstance": "1423972441",
+          "targetFileId": "7023135536376307893",
+          "sourceGuid": "000b620beef724a089a641af6c076036",
+          "propertyPath": "localeOverrides.Array.data[0].pointSize",
+          "value": "26"
+        },
+        {
+          "path": "Assets/Scenes/Main.unity",
+          "prefabInstance": "1423972441",
+          "targetFileId": "7023135536376307893",
+          "sourceGuid": "000b620beef724a089a641af6c076036",
+          "propertyPath": "localeOverrides.Array.data[1].pointSize",
+          "value": "26"
+        },
+        {
+          "path": "Assets/Scenes/Main.unity",
+          "prefabInstance": "1568309840",
+          "targetFileId": "7009886575662927425",
+          "sourceGuid": "edb511d2bf8c148a58b3974c3aa88597",
+          "propertyPath": "localeOverrides.Array.size",
+          "value": "3"
+        },
+        {
+          "path": "Assets/Scenes/Main.unity",
+          "prefabInstance": "1568309840",
+          "targetFileId": "7009886575662927425",
+          "sourceGuid": "edb511d2bf8c148a58b3974c3aa88597",
+          "propertyPath": "localeOverrides.Array.data[0].locale",
+          "value": "ko"
+        },
+        {
+          "path": "Assets/Scenes/Main.unity",
+          "prefabInstance": "1568309840",
+          "targetFileId": "7009886575662927425",
+          "sourceGuid": "edb511d2bf8c148a58b3974c3aa88597",
+          "propertyPath": "localeOverrides.Array.data[1].locale",
+          "value": "en"
+        },
+        {
+          "path": "Assets/Scenes/Main.unity",
+          "prefabInstance": "1568309840",
+          "targetFileId": "7009886575662927425",
+          "sourceGuid": "edb511d2bf8c148a58b3974c3aa88597",
+          "propertyPath": "localeOverrides.Array.data[2].locale",
+          "value": "ja"
+        },
+        {
+          "path": "Assets/Scenes/Main.unity",
+          "prefabInstance": "1568309840",
+          "targetFileId": "7009886575662927425",
+          "sourceGuid": "edb511d2bf8c148a58b3974c3aa88597",
+          "propertyPath": "localeOverrides.Array.data[0].multiline",
+          "value": "1"
+        },
+        {
+          "path": "Assets/Scenes/Main.unity",
+          "prefabInstance": "1568309840",
+          "targetFileId": "7009886575662927425",
+          "sourceGuid": "edb511d2bf8c148a58b3974c3aa88597",
+          "propertyPath": "localeOverrides.Array.data[1].multiline",
+          "value": "1"
+        },
+        {
+          "path": "Assets/Scenes/Main.unity",
+          "prefabInstance": "1568309840",
+          "targetFileId": "7009886575662927425",
+          "sourceGuid": "edb511d2bf8c148a58b3974c3aa88597",
+          "propertyPath": "localeOverrides.Array.data[2].multiline",
+          "value": "1"
+        },
+        {
+          "path": "Assets/Scenes/Main.unity",
+          "prefabInstance": "2063789607",
+          "targetFileId": "7025984708866017828",
+          "sourceGuid": "646714b0a2bc04b28b416b92ca3e92d7",
+          "propertyPath": "localeOverrides.Array.size",
+          "value": "3"
+        },
+        {
+          "path": "Assets/Scenes/Main.unity",
+          "prefabInstance": "2063789607",
+          "targetFileId": "7025984708866017828",
+          "sourceGuid": "646714b0a2bc04b28b416b92ca3e92d7",
+          "propertyPath": "localeOverrides.Array.data[0].locale",
+          "value": "ko"
+        },
+        {
+          "path": "Assets/Scenes/Main.unity",
+          "prefabInstance": "2063789607",
+          "targetFileId": "7025984708866017828",
+          "sourceGuid": "646714b0a2bc04b28b416b92ca3e92d7",
+          "propertyPath": "localeOverrides.Array.data[1].locale",
+          "value": "en"
+        },
+        {
+          "path": "Assets/Scenes/Main.unity",
+          "prefabInstance": "2063789607",
+          "targetFileId": "7025984708866017828",
+          "sourceGuid": "646714b0a2bc04b28b416b92ca3e92d7",
+          "propertyPath": "localeOverrides.Array.data[2].locale",
+          "value": "ja"
+        },
+        {
+          "path": "Assets/Scenes/Main.unity",
+          "prefabInstance": "2063789607",
+          "targetFileId": "7025984708866017828",
+          "sourceGuid": "646714b0a2bc04b28b416b92ca3e92d7",
+          "propertyPath": "localeOverrides.Array.data[0].pointSize",
+          "value": "30"
+        },
+        {
+          "path": "Assets/Scenes/Main.unity",
+          "prefabInstance": "2063789607",
+          "targetFileId": "7025984708866017828",
+          "sourceGuid": "646714b0a2bc04b28b416b92ca3e92d7",
+          "propertyPath": "localeOverrides.Array.data[1].pointSize",
+          "value": "30"
+        },
+        {
+          "path": "Assets/Scenes/Main.unity",
+          "prefabInstance": "2063789607",
+          "targetFileId": "7025984708866017828",
+          "sourceGuid": "646714b0a2bc04b28b416b92ca3e92d7",
+          "propertyPath": "localeOverrides.Array.data[2].pointSize",
+          "value": "30"
+        },
+        {
+          "path": "Assets/Scenes/Main.unity",
+          "prefabInstance": "2139262628",
+          "targetFileId": "7009886575662927425",
+          "sourceGuid": "edb511d2bf8c148a58b3974c3aa88597",
+          "propertyPath": "localeOverrides.Array.size",
+          "value": "3"
+        },
+        {
+          "path": "Assets/Scenes/Main.unity",
+          "prefabInstance": "2139262628",
+          "targetFileId": "7009886575662927425",
+          "sourceGuid": "edb511d2bf8c148a58b3974c3aa88597",
+          "propertyPath": "localeOverrides.Array.data[0].locale",
+          "value": "ko"
+        },
+        {
+          "path": "Assets/Scenes/Main.unity",
+          "prefabInstance": "2139262628",
+          "targetFileId": "7009886575662927425",
+          "sourceGuid": "edb511d2bf8c148a58b3974c3aa88597",
+          "propertyPath": "localeOverrides.Array.data[1].locale",
+          "value": "en"
+        },
+        {
+          "path": "Assets/Scenes/Main.unity",
+          "prefabInstance": "2139262628",
+          "targetFileId": "7009886575662927425",
+          "sourceGuid": "edb511d2bf8c148a58b3974c3aa88597",
+          "propertyPath": "localeOverrides.Array.data[2].locale",
+          "value": "ja"
+        },
+        {
+          "path": "Assets/Scenes/Main.unity",
+          "prefabInstance": "2139262628",
+          "targetFileId": "7009886575662927425",
+          "sourceGuid": "edb511d2bf8c148a58b3974c3aa88597",
+          "propertyPath": "localeOverrides.Array.data[0].multiline",
+          "value": "1"
+        },
+        {
+          "path": "Assets/Scenes/Main.unity",
+          "prefabInstance": "2139262628",
+          "targetFileId": "7009886575662927425",
+          "sourceGuid": "edb511d2bf8c148a58b3974c3aa88597",
+          "propertyPath": "localeOverrides.Array.data[1].multiline",
+          "value": "1"
+        },
+        {
+          "path": "Assets/Scenes/Main.unity",
+          "prefabInstance": "2139262628",
+          "targetFileId": "7009886575662927425",
+          "sourceGuid": "edb511d2bf8c148a58b3974c3aa88597",
+          "propertyPath": "localeOverrides.Array.data[2].multiline",
+          "value": "1"
+        }
+      ]
+    }
+  },
+  "localization": {
+    "collectionsBySharedData": 26,
+    "sharedKeys": 914,
+    "stringTables": 78,
+    "serializedTranslations": 2742,
+    "byLocale": {
+      "en": {
+        "tables": 26,
+        "entries": 914
+      },
+      "ja": {
+        "tables": 26,
+        "entries": 914
+      },
+      "ko": {
+        "tables": 26,
+        "entries": 914
+      }
+    },
+    "blankSerializedValueCount": 0,
+    "tablesWithMissingSharedIds": [],
+    "tablesOutsideFontBuilderTableDirectory": [
+      {
+        "path": "Assets/_Locale/Tutorial/Tutorial_en.asset",
+        "locale": "en",
+        "sharedGuid": "be32a703fb200412f9db5954c05a1440",
+        "entries": 27,
+        "duplicateIdCount": 0,
+        "blankSerializedValueCount": 0,
+        "collection": "Tutorial",
+        "missingSharedIds": [],
+        "extraIds": []
+      },
+      {
+        "path": "Assets/_Locale/Tutorial/Tutorial_ja.asset",
+        "locale": "ja",
+        "sharedGuid": "be32a703fb200412f9db5954c05a1440",
+        "entries": 27,
+        "duplicateIdCount": 0,
+        "blankSerializedValueCount": 0,
+        "collection": "Tutorial",
+        "missingSharedIds": [],
+        "extraIds": []
+      },
+      {
+        "path": "Assets/_Locale/Tutorial/Tutorial_ko.asset",
+        "locale": "ko",
+        "sharedGuid": "be32a703fb200412f9db5954c05a1440",
+        "entries": 27,
+        "duplicateIdCount": 0,
+        "blankSerializedValueCount": 0,
+        "collection": "Tutorial",
+        "missingSharedIds": [],
+        "extraIds": []
+      }
+    ],
+    "collections": [
+      {
+        "name": "ButtomUI",
+        "keys": 96,
+        "path": "Assets/_Locale/Tables/ButtomUI Shared Data.asset"
+      },
+      {
+        "name": "Hero",
+        "keys": 12,
+        "path": "Assets/_Locale/Tables/Hero Shared Data.asset"
+      },
+      {
+        "name": "MailBox",
+        "keys": 4,
+        "path": "Assets/_Locale/Tables/MailBox Shared Data.asset"
+      },
+      {
+        "name": "Monster",
+        "keys": 29,
+        "path": "Assets/_Locale/Tables/Monster Shared Data.asset"
+      },
+      {
+        "name": "ProfileIcon",
+        "keys": 13,
+        "path": "Assets/_Locale/Tables/ProfileIcon Shared Data.asset"
+      },
+      {
+        "name": "PublicProfile",
+        "keys": 56,
+        "path": "Assets/_Locale/Tables/PublicProfile Shared Data.asset"
+      },
+      {
+        "name": "Reward",
+        "keys": 53,
+        "path": "Assets/_Locale/Tables/Reward Shared Data.asset"
+      },
+      {
+        "name": "Rune",
+        "keys": 21,
+        "path": "Assets/_Locale/Tables/Rune Shared Data.asset"
+      },
+      {
+        "name": "Shop",
+        "keys": 62,
+        "path": "Assets/_Locale/Tables/Shop Shared Data.asset"
+      },
+      {
+        "name": "SkillStat",
+        "keys": 30,
+        "path": "Assets/_Locale/Tables/SkillStat Shared Data.asset"
+      },
+      {
+        "name": "Skill_0",
+        "keys": 42,
+        "path": "Assets/_Locale/Tables/Skill_0 Shared Data.asset"
+      },
+      {
+        "name": "Skill_1",
+        "keys": 38,
+        "path": "Assets/_Locale/Tables/Skill_1 Shared Data.asset"
+      },
+      {
+        "name": "Skill_10",
+        "keys": 38,
+        "path": "Assets/_Locale/Tables/Skill_10 Shared Data.asset"
+      },
+      {
+        "name": "Skill_2",
+        "keys": 26,
+        "path": "Assets/_Locale/Tables/Skill_2 Shared Data.asset"
+      },
+      {
+        "name": "Skill_3",
+        "keys": 38,
+        "path": "Assets/_Locale/Tables/Skill_3 Shared Data.asset"
+      },
+      {
+        "name": "Skill_4",
+        "keys": 38,
+        "path": "Assets/_Locale/Tables/Skill_4 Shared Data.asset"
+      },
+      {
+        "name": "Skill_5",
+        "keys": 39,
+        "path": "Assets/_Locale/Tables/Skill_5 Shared Data.asset"
+      },
+      {
+        "name": "Skill_6",
+        "keys": 34,
+        "path": "Assets/_Locale/Tables/Skill_6 Shared Data.asset"
+      },
+      {
+        "name": "Skill_7",
+        "keys": 38,
+        "path": "Assets/_Locale/Tables/Skill_7 Shared Data.asset"
+      },
+      {
+        "name": "Skill_8",
+        "keys": 34,
+        "path": "Assets/_Locale/Tables/Skill_8 Shared Data.asset"
+      },
+      {
+        "name": "Skill_9",
+        "keys": 40,
+        "path": "Assets/_Locale/Tables/Skill_9 Shared Data.asset"
+      },
+      {
+        "name": "Stage",
+        "keys": 41,
+        "path": "Assets/_Locale/Tables/Stage Shared Data.asset"
+      },
+      {
+        "name": "Stat",
+        "keys": 5,
+        "path": "Assets/_Locale/Tables/Stat Shared Data.asset"
+      },
+      {
+        "name": "ToastMessage",
+        "keys": 53,
+        "path": "Assets/_Locale/Tables/ToastMessage Shared Data.asset"
+      },
+      {
+        "name": "dailyquest",
+        "keys": 7,
+        "path": "Assets/_Locale/Tables/dailyquest Shared Data.asset"
+      },
+      {
+        "name": "Tutorial",
+        "keys": 27,
+        "path": "Assets/_Locale/Tutorial/Tutorial Shared Data.asset"
+      }
+    ]
+  },
+  "sourceIndicators": {
+    "runtimeCsFilesWithLanguageLiteralsOrProfileIdentifiers": [
+      "Assets/Scripts/PlayerData/Remote/BackendStartupGate.cs",
+      "Assets/Scripts/PlayerData/Remote/RemoteMailModels.cs",
+      "Assets/Scripts/ProjectSLanguageCatalog.cs",
+      "Assets/Scripts/Shop/ShopBox/ShopBoxDropInfoTypography.cs",
+      "Assets/Scripts/Skill/SkillPage/SkillUnlockText.cs",
+      "Assets/Scripts/Stage/Boss/BossContentController.cs",
+      "Assets/Scripts/Stage/Boss/BossRankingPopup.cs",
+      "Assets/Scripts/Stage/Boss/BossSeasonCountdown.cs",
+      "Assets/Scripts/Stage/Boss/Rewards/BossRankRewardPopup.cs",
+      "Assets/Scripts/Tutorial/Presentation/TutorialText.cs",
+      "Assets/Scripts/UI/BackendStartupLoadingView.cs",
+      "Assets/Scripts/UI/Mail/MailUI.cs",
+      "Assets/Scripts/UI/PlayerContentGate.cs",
+      "Assets/Scripts/UI/SettingUI/AccountWithdrawalView.cs",
+      "Assets/Scripts/UI/SettingUI/LanguageList_Button.cs",
+      "Assets/Scripts/UI/SettingUI/SettingUI.cs",
+      "Assets/Scripts/UI/StageEntryLoading.cs",
+      "Assets/Scripts/UI/StageEntryLoadingStyle.cs",
+      "Assets/Scripts/UI/SystemUiLocalizedLabel.cs",
+      "Assets/_Locale/LocalizedFontManager.cs",
+      "Assets/_Locale/UiTextStyle.cs",
+      "Assets/_Locale/UiTypographyTheme.cs"
+    ],
+    "playerContentGateLCalls": [
+      {
+        "path": "Assets/Scripts/GameOverUIController.cs",
+        "line": 131
+      },
+      {
+        "path": "Assets/Scripts/GameOverUIController.cs",
+        "line": 140
+      },
+      {
+        "path": "Assets/Scripts/Stage/Result/ResultManager.cs",
+        "line": 477
+      },
+      {
+        "path": "Assets/Scripts/Stage/Result/ResultManager.cs",
+        "line": 481
+      },
+      {
+        "path": "Assets/Scripts/Stage/Result/ResultManager.cs",
+        "line": 813
+      },
+      {
+        "path": "Assets/Scripts/Stage/Result/ResultManager.cs",
+        "line": 814
+      },
+      {
+        "path": "Assets/Scripts/UI/PlayerProgressionPresentation.cs",
+        "line": 82
+      },
+      {
+        "path": "Assets/Scripts/UI/PlayerProgressionPresentation.cs",
+        "line": 86
+      },
+      {
+        "path": "Assets/Scripts/UI/PlayerProgressionPresentation.cs",
+        "line": 160
+      },
+      {
+        "path": "Assets/Scripts/UI/PlayerProgressionPresentation.cs",
+        "line": 162
+      },
+      {
+        "path": "Assets/Scripts/UI/PlayerProgressionPresentation.cs",
+        "line": 164
+      },
+      {
+        "path": "Assets/Scripts/UI/PlayerProgressionPresentation.cs",
+        "line": 190
+      },
+      {
+        "path": "Assets/Scripts/UI/PlayerProgressionPresentation.cs",
+        "line": 196
+      },
+      {
+        "path": "Assets/Scripts/UI/PlayerProgressionPresentation.cs",
+        "line": 197
+      },
+      {
+        "path": "Assets/Scripts/UI/PlayerProgressionPresentation.cs",
+        "line": 237
+      },
+      {
+        "path": "Assets/Scripts/UI/PlayerProgressionPresentation.cs",
+        "line": 238
+      },
+      {
+        "path": "Assets/Scripts/UI/PlayerProgressionPresentation.cs",
+        "line": 242
+      },
+      {
+        "path": "Assets/Scripts/UI/PlayerProgressionPresentation.cs",
+        "line": 311
+      },
+      {
+        "path": "Assets/Scripts/UI/PlayerProgressionPresentation.cs",
+        "line": 392
+      },
+      {
+        "path": "Assets/Scripts/UI/PlayerProgressionPresentation.cs",
+        "line": 443
+      },
+      {
+        "path": "Assets/Scripts/UI/PlayerProgressionPresentation.cs",
+        "line": 444
+      },
+      {
+        "path": "Assets/Scripts/UI/PlayerProgressionPresentation.cs",
+        "line": 445
+      },
+      {
+        "path": "Assets/Scripts/UI/PlayerProgressionPresentation.cs",
+        "line": 447
+      },
+      {
+        "path": "Assets/Scripts/UI/PlayerProgressionPresentation.cs",
+        "line": 448
+      }
+    ],
+    "mainLanguageButtonCodes": [
+      "en",
+      "ja",
+      "ko"
+    ],
+    "playerContentGateLCallFileCount": 3,
+    "mainLanguageButtonCodeMethod": "English from Button.prefab; ko and ja from Main prefab property modifications. Stripped MonoBehaviours have no direct localeCode field."
+  },
+  "sourceAuditScriptSha256": "76e28b652505edb2d2090a8c175c18541f9ed13de4665f14739e913aca3b15f3",
+  "verification": {
+    "profileLanguageSourceTests": {
+      "command": "python3 -B Infrastructure/tests/test_profile_language.py -v",
+      "passed": 3,
+      "failed": 0,
+      "scope": "Extracted CloudFormation inline Python functions only; no API calls or deployment."
+    },
+    "unityRuntimeRun": false,
+    "playerBuildRun": false,
+    "physicalDeviceRun": false
+  },
+  "analyzedSourceSha256": {
+    "Assets/Scripts/ProjectSLanguageCatalog.cs": "9e065edf6085d6de262b4ccf35fbf505c533e2917e28e77a62204f2df85c3a7b",
+    "Assets/Resources/Localization/ProjectSLanguageCatalog.asset": "3a383bc9db6ee60e43be0d45b17f260e21ec048efb52decc9ff922a6a61112d6",
+    "Assets/_Locale/UiTypographyTheme.cs": "15e560e258305e2a067bca1fd85f1ee6a451d1e7ca7f0aaefc8a1a24d2c5b5c7",
+    "Assets/_Locale/UiTextStyle.cs": "99c8e728c5dc585a3c14f7590ffc554a39f8ff5e41d554f3ef5be712bc2907b1",
+    "Assets/Resources/UI/UiTypographyTheme.asset": "fed7735907fc74425f5ab8399c2030205f93547ac5db2bf7b30051db32c36046",
+    "Assets/Editor/Localization/ProjectSLocalizationValidator.cs": "d14c4786f7d282234ea0989eae026904754ec49dc6ba06bc414135510d2cf841",
+    "Assets/Editor/ProjectSTypographyFontBuilder.cs": "979a939a702d230c9d4820a3d64d455ac213a3c79524555b017ab78a0af6370e",
+    "Assets/Editor/ProjectSGlobalTypographyAudit.cs": "730b217da5d4ac502f6472211b2794e9e9f79340a02a67afa8a9f57432c593be",
+    "Assets/Editor/ProjectSTutorialInstaller.cs": "859d69fc6b5d4ce06a02b9316b042899671de2625c8741514113bacc72aa7f20",
+    "Assets/Scripts/UI/SystemUiLocalizedLabel.cs": "79224497af24e146c538f9016897f61cbe7b43d73c73e2b9c6ece4ffadf345e9",
+    "Assets/Scripts/Skill/SkillPage/SkillUnlockText.cs": "81d3b71fceb5ebcba14fe35dba844efae661a0e72f1ffacd79b9887c28f62e32",
+    "Assets/Scripts/PlayerData/Remote/RemoteMailModels.cs": "4fefcac2fe594b3e73c8b689819cd67d6042b0d96e375e3fcc7f7dee3eaad9f6",
+    "Infrastructure/cloudformation/project-s-dev-guest-crud.yml": "b7a77016c1665ff3470ff2b457eff0faebbaf8dfaae08fabf8184d179726d3d6",
+    "Infrastructure/admin-api/src/mail.py": "7f9cdad2804f434ee7cfe0bb1add78c37c084c242e2d3ecd9f664fe082a8a587",
+    "AdminPortal/src/types/api.ts": "4f69d72a9e1d1904af45d7ac1e01fdc28e00e75f5a9c6127f098e141cd4cd0e4"
+  }
+}

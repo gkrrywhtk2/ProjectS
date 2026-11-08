@@ -21,6 +21,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Locale
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5bdb7af2337f8401b90a3d68feeadf47
+    m_Address: "Portugu\xEAs (Brasil)"
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 6cd6525ce77cb438e96c40b0560247dc
     m_Address: English (en)
     m_ReadOnly: 1
@@ -29,6 +35,12 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 7e7f3893e6e0a432397da542a6905a6d
     m_Address: Korean (ko)
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f8cec0b6e47c94dc292ec3f2b19acb36
+    m_Address: "Portugu\xEAs (Portugal)"
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale

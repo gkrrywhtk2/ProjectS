@@ -13,6 +13,7 @@ SRC = pathlib.Path(__file__).resolve().parents[1] / "src"
 sys.path.insert(0, str(SRC))
 
 from player_reader import PlayerReader
+from validation import ApiError
 
 
 PLAYER_ID = "c392e8b7-c03e-4374-a0db-c383230e0e5a"
@@ -116,11 +117,56 @@ class PlayerReaderTests(unittest.TestCase):
         table = FakeTable()
         directory = FakeTable(query_page={"Items": [{"playerId": PLAYER_ID}]})
         unprocessed = {"players": {"Keys": [{"pk": f"apple-player#{PLAYER_ID}", "sk": "auth"}]}}
-        with patch.object(table, "batch_get_item", return_value={"UnprocessedKeys": unprocessed}) as batch:
+        def respond(RequestItems):
+            keys = RequestItems["players"]["Keys"]
+            if all(key["pk"].startswith("account-withdrawal#") for key in keys):
+                return {"Responses": {"players": []}}
+            return {"UnprocessedKeys": unprocessed}
+
+        with patch.object(table, "batch_get_item", side_effect=respond) as batch:
             result = PlayerReader(table, directory).list_users(25)
         self.assertIsNone(result["items"][0]["linkedProviders"])
-        self.assertEqual(batch.call_count, 3)
-        self.assertEqual(batch.call_args.kwargs["RequestItems"], unprocessed)
+        self.assertEqual(result["items"][0]["accountStatus"], "ACTIVE")
+        self.assertEqual(batch.call_count, 4)
+        for call in batch.call_args_list[1:3]:
+            self.assertEqual(call.kwargs["RequestItems"], unprocessed)
+        self.assertEqual(batch.call_args.kwargs["RequestItems"]["players"]["Keys"],
+                         [{"pk": f"account-withdrawal#{PLAYER_ID}", "sk": "state"}])
+
+    def test_unprocessed_withdrawal_keys_fail_closed_instead_of_showing_active(self):
+        table = FakeTable()
+        directory = FakeTable(query_page={"Items": [{"playerId": PLAYER_ID}]})
+        pending = []
+        def respond(RequestItems):
+            if RequestItems["players"]["Keys"][0]["pk"].startswith("account-withdrawal#"):
+                pending.append(RequestItems)
+                return {"UnprocessedKeys": RequestItems}
+            return {"Responses": {"players": []}}
+        with patch.object(table, "batch_get_item", side_effect=respond), self.assertRaises(ApiError) as unavailable:
+            PlayerReader(table, directory).list_users(25)
+        self.assertEqual((unavailable.exception.status_code, unavailable.exception.code),
+                         (503, "WITHDRAWAL_STATUS_UNAVAILABLE"))
+        self.assertEqual(len(pending), 3)
+        self.assertTrue(all(call["players"]["ConsistentRead"] for call in pending))
+
+    def test_withdrawal_retry_requests_only_unprocessed_players_and_keeps_known_status(self):
+        second = "00000000-0000-0000-0000-000000000002"
+        table = FakeTable()
+        directory = FakeTable(query_page={"Items": [{"playerId": PLAYER_ID}, {"playerId": second}]})
+        remaining = {"players": {"Keys": [{"pk": f"account-withdrawal#{second}", "sk": "state"}],
+                                  "ConsistentRead": True}}
+        responses = [
+            {"Responses": {"players": []}},
+            {"Responses": {"players": [{"pk": f"account-withdrawal#{PLAYER_ID}",
+                "withdrawalStatus": "PENDING_DELETION", "deletionDueAt": 1234}]}, "UnprocessedKeys": remaining},
+            {"Responses": {"players": [{"pk": f"account-withdrawal#{second}", "withdrawalStatus": "ACTIVE"}]}},
+        ]
+        with patch.object(table, "batch_get_item", side_effect=responses) as batch:
+            result = PlayerReader(table, directory).list_users(25)
+        self.assertEqual(batch.call_args.kwargs["RequestItems"], remaining)
+        self.assertEqual(result["items"][0]["accountStatus"], "PENDING_DELETION")
+        self.assertEqual(result["items"][0]["deletionDueAt"], 1234)
+        self.assertEqual(result["items"][1]["accountStatus"], "ACTIVE")
 
     def test_resource_projection_materializes_energy_without_writes(self):
         rows = player_rows()

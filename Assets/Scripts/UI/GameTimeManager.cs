@@ -49,6 +49,7 @@ public class GameTimeManager : MonoBehaviour
 
     private void OnEnable()
     {
+        UnityEngine.Localization.Settings.LocalizationSettings.SelectedLocaleChanged += HandleLocaleChanged;
         CacheReferences();
 
         if (gameStateManager != null)
@@ -78,6 +79,7 @@ public class GameTimeManager : MonoBehaviour
 
     private void OnDisable()
     {
+        UnityEngine.Localization.Settings.LocalizationSettings.SelectedLocaleChanged -= HandleLocaleChanged;
         if (gameStateManager != null)
         {
             gameStateManager.StateChanged -= HandleGameStateChanged;
@@ -181,8 +183,10 @@ public class GameTimeManager : MonoBehaviour
             return;
         }
 
-        gameSpeedButton.value.text = "x " + currentGameSpeed.ToString("0.#", CultureInfo.InvariantCulture);
+        gameSpeedButton.value.text = "x " + currentGameSpeed.ToString("0.#", ProjectSLocalization.CultureFor());
     }
+
+    void HandleLocaleChanged(UnityEngine.Localization.Locale _) => RefreshGameSpeedButton();
 
     private float GetSpeedStep(int index) => Editor10xEnabled && index == GameSpeedSteps.Length
         ? 10f : GameSpeedSteps[Mathf.Clamp(index, 0, GameSpeedSteps.Length - 1)];

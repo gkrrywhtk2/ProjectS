@@ -184,6 +184,10 @@ PrefabInstance:
     m_TransformParent: {fileID: 1781251149}
     m_Modifications:
     - target: {fileID: 901000001, guid: 8cafdb2fc03424d82a5ed357a1644c1c, type: 3}
+      propertyPath: heroLoading
+      value:
+      objectReference: {fileID: 1072681435}
+    - target: {fileID: 901000001, guid: 8cafdb2fc03424d82a5ed357a1644c1c, type: 3}
       propertyPath: imageTitle
       value: 
       objectReference: {fileID: 786933413}
@@ -612,6 +616,7 @@ RectTransform:
   - {fileID: 786933410}
   - {fileID: 2063789608}
   - {fileID: 2011062601}
+  - {fileID: 1072681434}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -1448,6 +1453,127 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8e5e30a89aef49719794c8e87da65140, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LocalizedFontIgnore
+--- !u!1001 &1072681433
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1781251149}
+    m_Modifications:
+    - target: {fileID: 4607759729750065045, guid: d945c766406274f11857e25d23a4fed1, type: 3}
+      propertyPath: m_SortingOrder
+      value: 32766
+      objectReference: {fileID: 0}
+    - target: {fileID: 4607759729750065045, guid: d945c766406274f11857e25d23a4fed1, type: 3}
+      propertyPath: m_OverrideSorting
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6167091141047074283, guid: d945c766406274f11857e25d23a4fed1, type: 3}
+      propertyPath: m_Pivot.x
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 6167091141047074283, guid: d945c766406274f11857e25d23a4fed1, type: 3}
+      propertyPath: m_Pivot.y
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 6167091141047074283, guid: d945c766406274f11857e25d23a4fed1, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6167091141047074283, guid: d945c766406274f11857e25d23a4fed1, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6167091141047074283, guid: d945c766406274f11857e25d23a4fed1, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6167091141047074283, guid: d945c766406274f11857e25d23a4fed1, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6167091141047074283, guid: d945c766406274f11857e25d23a4fed1, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6167091141047074283, guid: d945c766406274f11857e25d23a4fed1, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6167091141047074283, guid: d945c766406274f11857e25d23a4fed1, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6167091141047074283, guid: d945c766406274f11857e25d23a4fed1, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6167091141047074283, guid: d945c766406274f11857e25d23a4fed1, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6167091141047074283, guid: d945c766406274f11857e25d23a4fed1, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6167091141047074283, guid: d945c766406274f11857e25d23a4fed1, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6167091141047074283, guid: d945c766406274f11857e25d23a4fed1, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6167091141047074283, guid: d945c766406274f11857e25d23a4fed1, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6167091141047074283, guid: d945c766406274f11857e25d23a4fed1, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6167091141047074283, guid: d945c766406274f11857e25d23a4fed1, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6167091141047074283, guid: d945c766406274f11857e25d23a4fed1, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6167091141047074283, guid: d945c766406274f11857e25d23a4fed1, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6167091141047074283, guid: d945c766406274f11857e25d23a4fed1, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6396828598541229240, guid: d945c766406274f11857e25d23a4fed1, type: 3}
+      propertyPath: m_Name
+      value: HeroLoadingOverlay
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: d945c766406274f11857e25d23a4fed1, type: 3}
+--- !u!224 &1072681434 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 6167091141047074283, guid: d945c766406274f11857e25d23a4fed1, type: 3}
+  m_PrefabInstance: {fileID: 1072681433}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1072681435 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 814421054837851637, guid: d945c766406274f11857e25d23a4fed1, type: 3}
+  m_PrefabInstance: {fileID: 1072681433}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3c8ddfa46369470fb67a2adb27b4414, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::HeroLoadingTransition
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

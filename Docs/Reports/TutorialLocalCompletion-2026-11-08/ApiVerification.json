@@ -1,0 +1,16 @@
+{
+  "environment": "dev",
+  "endpoint": "https://f9rkt66j08.execute-api.ap-northeast-2.amazonaws.com/dev",
+  "verifiedAt": 1794108839,
+  "checks": [
+    "Completion succeeds directly after bootstrap, without tutorial GET/start/checkpoint or a gameplay snapshot.",
+    "Lost completion response can be retried using the same request ID without a second commit.",
+    "A second completion request/device also receives successful canonical completion.",
+    "Confirmed completion survives reauthentication and bootstrap.",
+    "Completion leaves currency, resources, heroes, skills, stages and Box ownership unchanged."
+  ],
+  "mode": "completion-only",
+  "testAccountsCreatedThisRun": 1,
+  "credentialsPersisted": false,
+  "tutorialRequestsBeforeCompletion": 0
+}

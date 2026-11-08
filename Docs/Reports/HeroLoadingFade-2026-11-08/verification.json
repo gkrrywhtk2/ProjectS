@@ -1,0 +1,35 @@
+{
+  "protectedFilesChecked": 520,
+  "changedProtectedFiles": [],
+  "heroScale": 1.5,
+  "labelScale": 1.5,
+  "sourceHashes": {
+    "Assets/Prefabs/UI/HeroLoadingView.prefab": "8f666f1030a97589dd04afbe77ae86eed25ba61a301480dee14c0e2086cad442",
+    "Assets/Prefabs/UI/HeroLoadingOverlay.prefab": "400a6363d3c12006cbe22eb889521cac2b977b15816fbc3fed27a8de16003ea6",
+    "Assets/Scripts/UI/HeroLoadingTransition.cs": "c4c9fdb79c930bc1fbf4ab6c35cf0e66b973a688f342ada72020c3fc8cf0f05d",
+    "Assets/Scripts/UI/HeroLoadingView.cs": "4dcfcd845f48d4ec2f83d2776f832e54e1e11e0f5d2ad28a6e31abafa1194467",
+    "Assets/Scripts/UI/BackendStartupLoadingView.cs": "42ad31edada8c833e076c27f44d951c51c5dcc50c15f0d6f2cca146475d0683f",
+    "Assets/Scripts/GameStartSetupManager.cs": "533dc0da229255c92f267811f849ee17729bb4418285fbc10b013b7e854c1933",
+    "Assets/Scripts/GameOverUIController.cs": "fe08ca153efe61a37b5546255830c41afc35d55c43ad56cf8eff8ffefb6901cf",
+    "Assets/Editor/ProjectSHeroLoadingTools.cs": "e3a549573de06f512e0435781e0990403d78196e24e705aec4072a51532d5232",
+    "Assets/Tests/Editor/HeroLoadingIntegrationTests.cs": "b071f8a99009395a5e1d6ae8f87ed7b1c2531440be3a19521404194973076968",
+    "Assets/Tests/PlayMode/HeroLoadingIntegrationFrameValidation.cs": "c06730693c5f294cefecc3e160ec6fdfa034bcb38229e2ccd42b307886401e07",
+    "Assets/Tests/PlayMode/Frames/HeroLoadingIntegrationFrameTests.cs": "abb3c8a41fe4fd47c73fc2c3bb08c1d8892e71daa55258efd092965b447639a1"
+  },
+  "testResults": {
+    "EditModeTests.xml": {
+      "total": "46",
+      "passed": "46",
+      "failed": "0",
+      "start-time": "2026-11-08 05:37:17Z",
+      "end-time": "2026-11-08 05:37:21Z"
+    },
+    "PlayModeTests.xml": {
+      "total": "5",
+      "passed": "5",
+      "failed": "0",
+      "start-time": "2026-11-08 05:37:39Z",
+      "end-time": "2026-11-08 05:38:07Z"
+    }
+  }
+}

@@ -30,7 +30,8 @@ public class GameStartSetupManager : MonoBehaviour
 
     CancellationTokenSource stagePreparation;
     CancellationTokenSource bossPreparation;
-    StageEntryLoading entryLoading;
+    [SerializeField] HeroLoadingTransition loadingTransition;
+    HeroLoadingTransition.Session entryLoading;
 
     void Awake()
     {
@@ -64,22 +65,19 @@ public class GameStartSetupManager : MonoBehaviour
         GameRuntimeResetter resetter = gameRuntimeResetter;
         using var preparation = new CancellationTokenSource();
         stagePreparation = preparation;
-        StageEntryLoading loading = null;
+        HeroLoadingTransition.Session loading = null;
         bool preparingRuntime = false;
         bool runtimePrepared = false;
         bool started = false;
         bool committingStart = false;
         ToastMessageMenu? entryCostFailure = null;
         PlayerProgressionClient progression = null;
-        bool energyEntry = PlayerProgressionClient.UsesServerProgression && spawnProfile != null
-            && PlayerContentGate.GetContentId(spawnProfile) == PlayerContentAccess.MainStage;
-        int energyCost = 0;
         int resetVersion = -1;
         Action cancel = () =>
         {
             if (preparingRuntime || committingStart) return;
             preparation.Cancel();
-            if (loading != null) loading.Cancel();
+            if (loading != null) loading.Dispose();
         };
         Action<GameState> cancelOnStateChange = state =>
         {
@@ -90,58 +88,42 @@ public class GameStartSetupManager : MonoBehaviour
         try
         {
             using var transition = RemoteEconomyCoordinator.BeginLoadoutTransition();
-            if (energyEntry)
+            loading = BeginLoading(preparation.Token);
+            using var backendOverlay = loading != null ? PlayLoading.SuppressBackendRequestOverlay() : null;
+            entryLoading = loading;
+            if (loading != null) await loading.WaitForCoverAsync();
+            if (PlayerProgressionClient.UsesServerProgression)
             {
-                loading = StageEntryLoading.Create(preparation.Token);
-                entryLoading = loading;
+                progression = PlayerProgressionClient.GetOrCreate();
+                await progression.EnsureInitializedAsync();
+                await progression.AcknowledgePendingReceiptsAsync();
             }
-            // The transparent entry overlay owns input until the confirmed cost has evaporated.
-            using (energyEntry && loading != null ? PlayLoading.SuppressBackendRequestOverlay() : null)
+            preparation.Token.ThrowIfCancellationRequested();
+            using (PlayLoading.BeginBackendRequest())
             {
-                if (PlayerProgressionClient.UsesServerProgression)
+                if (RemoteEconomyCoordinator.IsDeferredSnapshotSaveEnabled)
+                    await RemoteEconomyCoordinator.GetOrCreate().FlushLoadoutSaveAsync();
+                preparation.Token.ThrowIfCancellationRequested();
+                if (this == null || stateManager.CurrentState != expectedState
+                    || (stageWasVisible && (stage == null || !stage.gameObject.activeInHierarchy)))
+                    return;
+
+                if (PlayerProgressionClient.UsesServerProgression && spawnProfile != null)
                 {
                     progression = PlayerProgressionClient.GetOrCreate();
-                    await progression.EnsureInitializedAsync();
-                    await progression.AcknowledgePendingReceiptsAsync();
+                    await progression.StartAsync(spawnProfile);
+                    preparation.Token.ThrowIfCancellationRequested();
                 }
-                if (!energyEntry)
-                {
-                    loading = await StageEntryLoading.BeginAsync(preparation.Token);
-                    entryLoading = loading;
-                }
+
+                if (RequiresRemoteStageRun(spawnProfile)
+                    && !await AuthorizeRemoteStageAsync(spawnProfile))
+                    return;
                 preparation.Token.ThrowIfCancellationRequested();
-                using (PlayLoading.BeginBackendRequest())
-                {
-                    if (RemoteEconomyCoordinator.IsDeferredSnapshotSaveEnabled)
-                        await RemoteEconomyCoordinator.GetOrCreate().FlushLoadoutSaveAsync();
-                    preparation.Token.ThrowIfCancellationRequested();
-                    if (this == null || stateManager.CurrentState != expectedState
-                        || (stageWasVisible && (stage == null || !stage.gameObject.activeInHierarchy)))
-                        return;
-
-                    if (PlayerProgressionClient.UsesServerProgression && spawnProfile != null)
-                    {
-                        progression = PlayerProgressionClient.GetOrCreate();
-                        RemoteBattleRun run = await progression.StartAsync(spawnProfile);
-                        if (energyEntry && run.costType == "energy") energyCost = run.costAmount;
-                        preparation.Token.ThrowIfCancellationRequested();
-                    }
-
-                    if (RequiresRemoteStageRun(spawnProfile)
-                        && !await AuthorizeRemoteStageAsync(spawnProfile))
-                        return;
-                    preparation.Token.ThrowIfCancellationRequested();
-                    if (this == null || stateManager.CurrentState != expectedState
-                        || (stageWasVisible && (stage == null || !stage.gameObject.activeInHierarchy)))
-                        return;
-                }
+                if (this == null || stateManager.CurrentState != expectedState
+                    || (stageWasVisible && (stage == null || !stage.gameObject.activeInHierarchy)))
+                    return;
             }
 
-            if (energyEntry && loading != null)
-            {
-                CurrencyManager currency = FindFirstObjectByType<CurrencyManager>(FindObjectsInactive.Include);
-                await loading.CoverAsync(currency != null ? currency.topbar_Energe : null, energyCost);
-            }
             preparation.Token.ThrowIfCancellationRequested();
             if (this == null || stateManager.CurrentState != expectedState
                 || (stageWasVisible && (stage == null || !stage.gameObject.activeInHierarchy)))
@@ -168,6 +150,7 @@ public class GameStartSetupManager : MonoBehaviour
 
             // Close the selection only after admission, while the entry cover is still visible.
             onEntryAccepted?.Invoke();
+            FindFirstObjectByType<SelectLevel_DailyDungeon>(FindObjectsInactive.Include)?.gameObject.SetActive(false);
             await PlayLoading.WaitUntilHiddenAsync(preparation.Token);
             if (loading != null) await loading.CompleteAsync(preparation.Token);
             preparation.Token.ThrowIfCancellationRequested();
@@ -175,7 +158,6 @@ public class GameStartSetupManager : MonoBehaviour
             expectedState = GameState.Playing;
             stateManager.StartGame();
             started = true;
-            FindFirstObjectByType<SelectLevel_DailyDungeon>(FindObjectsInactive.Include)?.gameObject.SetActive(false);
 
             if (stage != null)
             {
@@ -200,7 +182,7 @@ public class GameStartSetupManager : MonoBehaviour
             }
             if (resetter != null) resetter.RuntimeResetting -= cancel;
             if (stateManager != null) stateManager.StateChanged -= cancelOnStateChange;
-            if (loading != null) loading.Cancel();
+            if (loading != null) loading.Dispose();
             if (entryLoading == loading) entryLoading = null;
             stagePreparation = null;
             if (!started && runtimePrepared && this != null && resetter != null
@@ -267,7 +249,7 @@ public class GameStartSetupManager : MonoBehaviour
         using var preparation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         bossPreparation = preparation;
         GameRuntimeResetter resetter = gameRuntimeResetter;
-        StageEntryLoading loading = null;
+        HeroLoadingTransition.Session loading = null;
         int resetVersion = -1;
         bool started = false;
         bool preparingRuntime = false;
@@ -276,7 +258,7 @@ public class GameStartSetupManager : MonoBehaviour
         {
             if (preparingRuntime) return;
             preparation.Cancel();
-            if (loading != null) loading.Cancel();
+            if (loading != null) loading.Dispose();
         };
         Action<GameState> cancelOnTerminalState = state =>
         {
@@ -287,14 +269,16 @@ public class GameStartSetupManager : MonoBehaviour
         gameStateManager.StateChanged += cancelOnTerminalState;
         try
         {
+            loading = BeginLoading(preparation.Token);
+            using var backendOverlay = loading != null ? PlayLoading.SuppressBackendRequestOverlay() : null;
+            entryLoading = loading;
+            if (loading != null) await loading.WaitForCoverAsync();
             if (PlayerProgressionClient.UsesServerProgression)
             {
                 progression = PlayerProgressionClient.GetOrCreate();
                 await progression.EnsureInitializedAsync();
                 await progression.AcknowledgePendingReceiptsAsync();
             }
-            loading = await StageEntryLoading.BeginAsync(preparation.Token);
-            entryLoading = loading;
             // Keep the entire entry preparation under one loading screen.
             // Complete server work before presenting the first skill choice.
             using (PlayLoading.BeginBackendRequest())
@@ -358,7 +342,7 @@ public class GameStartSetupManager : MonoBehaviour
                 resetter.RuntimeResetting -= cancel;
             if (gameStateManager != null)
                 gameStateManager.StateChanged -= cancelOnTerminalState;
-            if (loading != null) loading.Cancel();
+            if (loading != null) loading.Dispose();
             if (entryLoading == loading) entryLoading = null;
             bossPreparation = null;
             if (!started)
@@ -376,11 +360,21 @@ public class GameStartSetupManager : MonoBehaviour
         }
     }
 
+    HeroLoadingTransition.Session BeginLoading(CancellationToken token)
+    {
+        // Edit Mode preparation tests do not have a presentation loop.
+        if (!Application.isPlaying) return null;
+        if (loadingTransition == null)
+            throw new InvalidOperationException("The stage loading transition is not bound.");
+        loadingTransition.View.BindHeroSource(heroManager);
+        return loadingTransition.BeginStageEntry(token);
+    }
+
     void OnDestroy()
     {
         stagePreparation?.Cancel();
         bossPreparation?.Cancel();
-        if (entryLoading != null) entryLoading.Cancel();
+        if (entryLoading != null) entryLoading.Dispose();
     }
 
     async Task<bool> AuthorizeRemoteStageAsync(StageSpawnProfile spawnProfile)

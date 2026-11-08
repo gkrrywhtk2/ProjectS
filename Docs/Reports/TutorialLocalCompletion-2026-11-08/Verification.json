@@ -1,0 +1,32 @@
+{
+  "unityEditMode": {
+    "passed": 52,
+    "failed": 0
+  },
+  "serverUnitAndRegression": {
+    "passed": 80,
+    "failed": 0
+  },
+  "mainFocusedPlay": {
+    "passed": true,
+    "scope": "Accelerated spawn/damage; production callbacks and UI input; no typography/render-fit assertions",
+    "tutorialServerRequestsBeforeCompletion": 0,
+    "tutorialCompletionCommands": 1,
+    "tutorialGets": 0,
+    "intermediateDiskSaves": 0,
+    "unfinishedRestartWave": 1,
+    "trainingLobbyRecalculations": 0,
+    "lobbyReturnRefreshEvents": 2
+  },
+  "fullProjectileAndTypographyPlay": {
+    "passed": false,
+    "failure": "English victory title localization/fit assertion failed after five-wave gameplay."
+  },
+  "devApi": {
+    "passed": true,
+    "checks": 5,
+    "isolatedTestAccountsCreated": 1
+  },
+  "iosDeviceVerified": false,
+  "onlineUnityEntryEndToEndVerified": false
+}

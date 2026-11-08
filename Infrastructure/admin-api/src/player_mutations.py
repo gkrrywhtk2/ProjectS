@@ -1,3 +1,4 @@
+from project_s_localization import is_supported_language
 """Audited, versioned business-data corrections; never a raw DynamoDB editor."""
 import copy
 import json
@@ -139,8 +140,8 @@ def _validate_value(section, value, rows, now):
     result = copy.deepcopy(value)
     if section == "profile":
         result["displayName"] = _text(value["displayName"], "displayName", 24)
-        if value["languageCode"] not in (None, "en", "ko", "ja"):
-            _invalid("languageCode must be en, ko, ja or null.")
+        if value["languageCode"] is not None and not is_supported_language(value["languageCode"]):
+            _invalid("languageCode must be a released canonical language code or null.")
         country = value["countryCode"]
         if not isinstance(country, str) or (country and (len(country) != 2 or not country.isascii() or not country.isalpha())):
             _invalid("countryCode must be an ISO alpha-2 code or an empty string.")

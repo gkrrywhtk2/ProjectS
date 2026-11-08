@@ -8,6 +8,7 @@ public class GameOverUIController : MonoBehaviour
     [SerializeField] private GameRuntimeResetter runtimeResetter;
     [SerializeField] private ResultManager resultManager;
     [SerializeField] private GameObject gameOverRoot;
+    [SerializeField] private HeroLoadingTransition loadingTransition;
 
     bool isReturningToLobby;
 
@@ -39,7 +40,10 @@ public class GameOverUIController : MonoBehaviour
         }
     }
 
-    public async void ReturnToLobby()
+    public async void ReturnToLobby() => await ReturnToLobbyAsync();
+    public async void ReturnToLobbyWithoutResult() => await ReturnToLobbyAsync(false);
+
+    public async System.Threading.Tasks.Task ReturnToLobbyAsync(bool requireResultPersistence = true)
     {
         if (isReturningToLobby)
         {
@@ -49,18 +53,30 @@ public class GameOverUIController : MonoBehaviour
         isReturningToLobby = true;
         CacheReferences();
 
-        if (resultManager != null && !await resultManager.EnsureStageEndPersistenceAsync())
+        HeroLoadingTransition.Session loading = null;
+        try
         {
-            isReturningToLobby = false;
-            return;
+            using var backendOverlay = PlayLoading.SuppressBackendRequestOverlay();
+            if (Application.isPlaying)
+            {
+                if (loadingTransition == null)
+                    throw new System.InvalidOperationException("The lobby return loading transition is not bound.");
+                loading = loadingTransition.Begin(destroyCancellationToken);
+                await loading.WaitForCoverAsync();
+            }
+            if (requireResultPersistence && resultManager != null && !await resultManager.EnsureStageEndPersistenceAsync()) return;
+            loading?.ThrowIfCancelled();
+            if (this == null) return;
+            if (requireResultPersistence) resultManager?.GrantPendingRewards();
+            runtimeResetter?.ResetToLobby();
+            SetGameOverUIActive(false);
+            gameStateManager?.ReadyGame();
+            await PlayLoading.WaitUntilHiddenAsync(destroyCancellationToken);
+            if (loading != null) await loading.CompleteAsync();
         }
-
-        resultManager?.GrantPendingRewards();
-        runtimeResetter?.ResetToLobby();
-
-        SetGameOverUIActive(false);
-        gameStateManager?.ReadyGame();
-        isReturningToLobby = false;
+        catch (System.OperationCanceledException) { }
+        catch (System.Exception error) { Debug.LogWarning("[Stage] Lobby return failed: " + error.Message, this); }
+        finally { loading?.Dispose(); isReturningToLobby = false; }
     }
 
     private void HandleGameStateChanged(GameState state)
@@ -128,7 +144,7 @@ public class GameOverUIController : MonoBehaviour
         textRect.offsetMax = Vector2.zero;
 
         TMP_Text text = textObject.AddComponent<TextMeshProUGUI>();
-        text.text = PlayerContentGate.L("게임 종료", "GAME OVER", "ゲームオーバー");
+        text.text = ProjectSLocalization.Runtime("result.game_over");
         text.alignment = TextAlignmentOptions.Center;
         text.fontSize = 54f;
         text.color = Color.white;
@@ -137,7 +153,7 @@ public class GameOverUIController : MonoBehaviour
         UiTextStyle.SetRole(text, UiTextRole.Title);
 
         TMP_Text description = PlayerContentGate.Text(canvasObject.transform, "Description",
-            PlayerContentGate.L("탭하면 로비로 돌아갑니다", "Touch to return to lobby", "タップしてロビーに戻る"),
+            ProjectSLocalization.Runtime("result.return_lobby_hint"),
             36f, TextAlignmentOptions.Center);
         description.rectTransform.anchorMin = new Vector2(0f, 0.3f);
         description.rectTransform.anchorMax = new Vector2(1f, 0.5f);

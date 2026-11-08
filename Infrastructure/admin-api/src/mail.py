@@ -1,4 +1,5 @@
 from account_guard import withdrawal_guard
+from project_s_localization import POLICY, LEGACY_CODES
 import time
 import uuid
 import re
@@ -9,30 +10,47 @@ from service_control import _aws_error_code, _ddb_map, _request_hash
 from validation import ApiError, decode_cursor, encode_cursor, json_compatible, validate_player_id, optional_reason
 
 
-LANGUAGES = ("ko", "en", "ja")
 MAIL_LIFETIME_MAX = 90 * 24 * 60 * 60
 LEDGER_LIFETIME = 30 * 24 * 60 * 60
 MAIL_ID_PATTERN = re.compile(r"^[0-9]{10}-[0-9a-f]{32}$")
 
 
-DEFAULT_TITLE = {"ko": "보상 지급", "en": "Reward", "ja": "報酬"}
-DEFAULT_BODY = {"ko": "보상이 도착했습니다.", "en": "You have received a reward.", "ja": "報酬が届きました。"}
+DEFAULT_TITLE = POLICY.default_text("mail.default_title")
+DEFAULT_BODY = POLICY.default_text("mail.default_body")
+
+
+def _mail_request_hash(payload, normalized):
+    # Pre-expansion requests were hashed after filling the three legacy locales.
+    # A rollout must not turn a retry of an already-sent reward into a conflict.
+    uses_new_language = any(
+        isinstance(payload.get(field), dict)
+        and any(code not in LEGACY_CODES for code in payload[field])
+        for field in ("title", "body")
+    )
+    if uses_new_language:
+        return _request_hash(normalized)
+    legacy = dict(normalized)
+    for field in ("title", "body"):
+        legacy[field] = {code: text for code, text in normalized[field].items() if code in LEGACY_CODES}
+    return _request_hash(legacy)
 
 
 def _localized(value, field, maximum, defaults):
+    languages = POLICY.mail_codes
+    defaults = {code: POLICY.resolve(defaults, code) for code in languages}
     if value is None:
         return dict(defaults)
     if isinstance(value, str):
-        value = {"ko": value}
-    if not isinstance(value, dict) or set(value) - set(LANGUAGES):
+        value = {POLICY.default: value}
+    if not isinstance(value, dict) or set(value) - set(languages):
         raise ApiError(422, "INVALID_REQUEST", f"{field} must be text or a language map.")
     texts = {}
     for language, text in value.items():
         if not isinstance(text, str) or len(text.strip()) > maximum:
             raise ApiError(422, "INVALID_REQUEST", f"{field}.{language} is invalid.")
         texts[language] = text.strip()
-    fallback = next((texts.get(language) for language in LANGUAGES if texts.get(language)), None)
-    return {language: texts.get(language) or fallback or defaults[language] for language in LANGUAGES}
+    fallback = next((texts.get(language) for language in languages if texts.get(language)), None)
+    return {language: texts.get(language) or fallback or defaults[language] for language in languages}
 
 
 def validate_mail_request(payload, now):
@@ -100,7 +118,7 @@ class MailAdminService:
         require_daily_login_write(actor)
         now = int(self.clock())
         value = validate_mail_request(payload, now)
-        request_hash = _request_hash(value)
+        request_hash = _mail_request_hash(payload, value)
         ledger_key = {"pk": f"OPERATION#{actor['sub']}#{value['requestId']}", "sk": "RESULT"}
         replay = self.audit_table.get_item(Key=ledger_key, ConsistentRead=True).get("Item")
         if replay is not None:

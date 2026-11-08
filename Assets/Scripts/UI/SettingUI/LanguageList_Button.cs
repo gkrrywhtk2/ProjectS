@@ -1,4 +1,5 @@
 using System;
+using TMPro;
 using UnityEngine;
 using UnityEngine.Localization.Settings;
 using UnityEngine.UI;
@@ -6,6 +7,7 @@ using UnityEngine.UI;
 public class LanguageList_Button : MonoBehaviour
 {
    [SerializeField] private string localeCode = "en";
+   [SerializeField] private TMP_Text nativeLabel;
 
    public Image icon_Flag;
    public Image icon_Check;
@@ -17,6 +19,36 @@ public class LanguageList_Button : MonoBehaviour
 
    public string LocaleCode => localeCode;
    public event Action<string> LocaleSelected;
+
+   public void ConfigureLanguage(ProjectSLanguageDefinition language)
+   {
+      localeCode = language.Code;
+      name = "Language " + language.Code;
+      if (countryFlag != null)
+      {
+         countryFlag.sprite = Resources.Load<Sprite>(language.FlagResourcePath);
+         countryFlag.preserveAspect = true;
+      }
+      if (countryName != null) countryName.gameObject.SetActive(false);
+      var labelObject = new GameObject("Native language", typeof(RectTransform), typeof(TextMeshProUGUI));
+      labelObject.transform.SetParent(transform, false);
+      var label = labelObject.GetComponent<TMP_Text>();
+      nativeLabel = label;
+      label.text = language.PickerLabel;
+      label.raycastTarget = false;
+      label.enableAutoSizing = false;
+      label.rectTransform.anchorMin = new Vector2(0, 0);
+      label.rectTransform.anchorMax = new Vector2(1, 1);
+      label.rectTransform.offsetMin = new Vector2(105, 8);
+      label.rectTransform.offsetMax = new Vector2(-44, -8);
+      var style = UiTextStyle.SetRole(label, UiTextRole.Label);
+      style.SetAlignment(TextAlignmentOptions.Center);
+      foreach (var entry in ProjectSLanguageCatalog.Load().Languages)
+      {
+         var calibration = style.EditLocale(entry.Code);
+         calibration.multiline = true; calibration.maximumLines = 2;
+      }
+   }
 
    public void SelectLocale()
    {
@@ -41,5 +73,12 @@ public class LanguageList_Button : MonoBehaviour
 
       if (buttonBg != null)
          buttonBg.color = selected ? unSelectedColor_Black : selectedColor_White;
+
+      if (nativeLabel != null)
+      {
+         var style = nativeLabel.GetComponent<UiTextStyle>();
+         style.Configure(selected ? UiTextSurface.Default : UiTextSurface.Light, true);
+         style.Apply();
+      }
    }
 }

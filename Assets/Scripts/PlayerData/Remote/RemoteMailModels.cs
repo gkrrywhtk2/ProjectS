@@ -1,25 +1,7 @@
 using System;
 
 [Serializable]
-public sealed class RemoteLocalizedMailText
-{
-    public string ko;
-    public string en;
-    public string ja;
-
-    public string Get(string language)
-    {
-        string value = language switch
-        {
-            "en" => en,
-            "ja" => ja,
-            _ => ko
-        };
-        return !string.IsNullOrWhiteSpace(value) ? value
-            : !string.IsNullOrWhiteSpace(ko) ? ko
-            : !string.IsNullOrWhiteSpace(en) ? en : ja ?? string.Empty;
-    }
-}
+public sealed class RemoteLocalizedMailText : RemoteLocalizedText { }
 
 [Serializable]
 public sealed class RemoteMail

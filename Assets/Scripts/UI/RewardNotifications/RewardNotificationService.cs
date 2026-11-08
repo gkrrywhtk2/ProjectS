@@ -53,6 +53,7 @@ public sealed class RewardNotificationService : MonoBehaviour
     long mailServerNow;
     int mailRevision, sessionGeneration;
     bool dirty = true, paused, installed;
+    bool wasDeferred;
     string dayKey;
     int lastStageNumber, lastStageLevel;
 
@@ -235,7 +236,14 @@ public sealed class RewardNotificationService : MonoBehaviour
 
     void Update()
     {
-        if (!installed || paused || DeferLobbyWork) return;
+        if (!installed || paused) return;
+        if (DeferLobbyWork) { wasDeferred = true; return; }
+        wasDeferred = false;
+        RefreshDueLobbyData();
+    }
+
+    void RefreshDueLobbyData()
+    {
         double now = Time.realtimeSinceStartupAsDouble;
         if (stages != null && (lastStageNumber != stages.CurrentStageNumber || lastStageLevel != stages.CurrentStageLevel))
         {
@@ -262,7 +270,12 @@ public sealed class RewardNotificationService : MonoBehaviour
 
     void LateUpdate()
     {
-        if (!dirty || !installed || paused || DeferLobbyWork || (coordinator != null && coordinator.IsApplyingSnapshot)) return;
+        if (!installed || paused) return;
+        if (DeferLobbyWork) { wasDeferred = true; return; }
+        // An async cover can close after Update. Consume the overdue timer before
+        // flushing dirty state here, so next Update does not repeat the same refresh.
+        if (wasDeferred) { wasDeferred = false; RefreshDueLobbyData(); }
+        if (!dirty || (coordinator != null && coordinator.IsApplyingSnapshot)) return;
         dirty = false;
         Recalculate();
         RewardRedDot.RefreshAll(CanEmphasize);

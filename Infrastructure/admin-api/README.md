@@ -86,6 +86,21 @@ npm run build
 모든 관리자 변경의 `reason`은 생략할 수 있으며 빈 메모로 정규화된다. 사유 유무와 관계없이
 기존 운영자·변경 전후·요청 ID 감사 이벤트와 리비전 검증을 유지한다.
 
-우편 `title`/`body`는 생략, 단일 문자열 또는 기존 ko/en/ja 맵을 받는다. 누락/공백 언어는
-ko→en→ja 순서의 첫 유효 문구를 재사용한다. 입력 자체가 없으면 기본 제목과 안내를 언어별로
-채운다. 저장/게임 응답은 기존처럼 세 언어가 모두 있는 맵이므로 클라이언트 계약을 바꾸지 않는다.
+우편 `title`/`body`는 생략, 단일 문자열 또는 출시 언어 코드의 맵을 받는다. 누락/공백 언어는
+기존 ko→en→ja 순서와 그 뒤의 추가 출시 코드 중 첫 유효 문구를 재사용한다. 입력 자체가 없으면
+Unity String Tables에서 생성한 기본 제목과 안내를 언어별로 채운다. 저장은 언어 맵이며 게임 응답은
+기존 ko/en/ja 필드와 `entries: [{ locale, text }]`를 함께 제공한다. 구형 JsonUtility 클라이언트와
+새 언어를 읽는 클라이언트를 함께 지원한다.
+
+언어 목록과 기본 문구의 원본은 Unity 카탈로그와 String Tables다.
+`Tools > ProjectS > Localization > Generate Bootstrap and Deployment Data`로
+`boss-season-domain/python/project_s_languages.json`과 `project_s_localized_defaults.json`을 생성한다.
+게임 API와 관리자 API의 `project_s_localization.py`, 관리자 UI가 이 계약을 소비한다.
+서버는 canonical Released 코드만 저장하며 Development/미등록 코드는 거부한다.
+서비스 메시지는 출시 코드의 맵을 받되 기존 ko/en 요청의 정규화 형태와 멱등 해시를 보존한다.
+
+새 언어 출시 시 JSON 두 개와 공용 모듈을 포함한 도메인 레이어를 먼저 패키징하고, 게임/관리자
+Lambda가 새 레이어를 사용하게 배포한다. 관리자 UI도 같은 계약으로 빌드한다. 서버의 새 코드 저장과
+신·구 메시지 응답을 검증한 뒤 새 언어를 노출하는 클라이언트를 배포한다. 소스 변경만으로 운영 서버의
+언어 목록이 바뀌지는 않는다. 실행 결과와 미배포 범위는
+[일반화 구현 보고서](/Users/kimseungki/Unity/ProjectS/Docs/Reports/LocalizationGeneralization-2026-11-07.md)를 참고한다.

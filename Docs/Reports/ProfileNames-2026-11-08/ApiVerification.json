@@ -1,0 +1,20 @@
+{
+  "environment": "dev",
+  "endpoint": "https://f9rkt66j08.execute-api.ap-northeast-2.amazonaws.com/dev",
+  "verifiedAt": "2026-11-08T06:22:14.264720+00:00",
+  "checks": [
+    "The existing guest kept its name and did not consume a sequence number.",
+    "Assigned Player#A000 consistently in bootstrap, snapshot, profile, economy and UserDirectory.",
+    "Reauthenticated Player#A000 without changing its name or consuming another number.",
+    "Assigned Player#A001 consistently in bootstrap, snapshot, profile, economy and UserDirectory.",
+    "Reauthenticated Player#A001 without changing its name or consuming another number."
+  ],
+  "assignedNames": [
+    "Player#A000",
+    "Player#A001"
+  ],
+  "nextSequenceValue": 2,
+  "testAccountsCreatedThisRun": 2,
+  "credentialsPersisted": false,
+  "counterWasNotManuallyChanged": true
+}

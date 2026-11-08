@@ -15,6 +15,8 @@ public sealed class ProjectSLanguageDefinition
 {
     [SerializeField] string code;
     [SerializeField] string nativeName;
+    [SerializeField] string pickerLabel;
+    [SerializeField] string flagResourcePath;
     [SerializeField, Tooltip("Unity Locale asset GUID. Stored without a direct asset dependency to avoid duplicating Addressable Locales in Resources.")]
     string localeAssetGuid;
     [SerializeField] ProjectSLanguageState state;
@@ -24,6 +26,8 @@ public sealed class ProjectSLanguageDefinition
 
     public string Code => code;
     public string NativeName => nativeName;
+    public string PickerLabel => string.IsNullOrEmpty(pickerLabel) ? nativeName : pickerLabel;
+    public string FlagResourcePath => flagResourcePath;
     public string LocaleAssetGuid => localeAssetGuid;
     public Locale Locale
     {
@@ -68,7 +72,11 @@ public sealed class ProjectSLanguageCatalog : ScriptableObject
     public string DefaultLanguageCode => defaultLanguageCode;
     public IReadOnlyList<ProjectSLanguageDefinition> Languages => languages;
 
-    public static ProjectSLanguageCatalog Load() => Resources.Load<ProjectSLanguageCatalog>(ResourcePath);
+    static ProjectSLanguageCatalog cached;
+    public static ProjectSLanguageCatalog Load() => cached != null ? cached : cached = Resources.Load<ProjectSLanguageCatalog>(ResourcePath);
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetCache() => cached = null;
 
     public ProjectSLanguageDefinition Find(string code)
     {

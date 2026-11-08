@@ -213,8 +213,8 @@ public static class ProjectSTutorialInstaller
         Style(Child<TMP_Text>(network, "Text_Title"), UiTextRole.Title, false);
         Style(Child<TMP_Text>(network, "Text_Info"), UiTextRole.Body, false, false);
         Style(Child<TMP_Text>(network, "Button_Retry/Text (TMP)"), UiTextRole.Action, false);
-        Child<TMP_Text>(dialogue, "BubbleFrame02/Text (TMP)").text = TutorialText.Entries.Single(e => e[0] == "wave.1")[1];
-        Child<TMP_Text>(gesture, "BubbleFrame02/Text (TMP)").text = TutorialText.Entries.Single(e => e[0] == "hint.aim")[1];
+        Child<TMP_Text>(dialogue, "BubbleFrame02/Text (TMP)").text = ProjectSLocalization.GetForLocale(TutorialText.Table, "wave.1", "ko");
+        Child<TMP_Text>(gesture, "BubbleFrame02/Text (TMP)").text = ProjectSLocalization.GetForLocale(TutorialText.Table, "hint.aim", "ko");
         Child<TMP_Text>(next, "Text (TMP)").text = "로비로 이동";
         Child<TMP_Text>(help, "Text (TMP)").text = "다시 안내";
         Child<TMP_Text>(exit, "Text (TMP)").text = "타이틀로 돌아가기";
@@ -467,24 +467,9 @@ public static class ProjectSTutorialInstaller
     }
     static void InstallTables()
     {
-        const string directory = "Assets/_Locale/Tutorial";
-        Directory.CreateDirectory(directory); AssetDatabase.Refresh();
-        var collection = LocalizationEditorSettings.GetStringTableCollection(TutorialText.Table)
-            ?? LocalizationEditorSettings.CreateStringTableCollection(TutorialText.Table, directory,
-                LocalizationEditorSettings.GetLocales().Where(l => l.Identifier.Code == "ko" || l.Identifier.Code == "en" || l.Identifier.Code == "ja").ToList());
-        foreach (var table in collection.StringTables)
-        {
-            int column = table.LocaleIdentifier.Code == "ko" ? 1 : table.LocaleIdentifier.Code == "ja" ? 3 : 2;
-            foreach (var row in TutorialText.Entries)
-            {
-                var entry = table.GetEntry(row[0]);
-                if (entry == null) table.AddEntry(row[0], row[column]);
-                else if (row[0] == "victory.title") entry.Value = row[column];
-            }
-            EditorUtility.SetDirty(table); AssetDatabase.SaveAssetIfDirty(table);
-        }
-        EditorUtility.SetDirty(collection.SharedData); AssetDatabase.SaveAssetIfDirty(collection.SharedData);
-        EditorUtility.SetDirty(collection); AssetDatabase.SaveAssetIfDirty(collection);
+        // Copy belongs to the existing String Tables. Reinstalling layout must never overwrite translations.
+        if (LocalizationEditorSettings.GetStringTableCollection(TutorialText.Table) == null)
+            throw new InvalidOperationException("Restore the existing Tutorial String Table Collection before installing its UI.");
     }
     static TutorialSequence InstallSequence()
     {

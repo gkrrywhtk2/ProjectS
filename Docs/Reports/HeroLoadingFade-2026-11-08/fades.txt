@@ -1,0 +1,1 @@
+PASS: real-frame fade-in/out at timeScale 0, opaque-frame preparation barrier, raycast blocking during both fades, duplicate completion, restart during fade-out without alpha jump, stale-write/cancellation safety and manual reuse.

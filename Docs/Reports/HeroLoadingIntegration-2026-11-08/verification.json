@@ -1,0 +1,111 @@
+{
+  "date": "2026-11-08",
+  "unity": "6000.3.13f1",
+  "environment": "Editor + real PlayerLoop, iOS Notch Device Large Simulator 1284x2778",
+  "tests": {
+    "EditMode": {
+      "result": "Passed",
+      "total": "45",
+      "passed": "45",
+      "failed": "0",
+      "start-time": "2026-11-08 05:06:46Z",
+      "end-time": "2026-11-08 05:06:49Z"
+    },
+    "PlayMode": {
+      "result": "Passed",
+      "total": "4",
+      "passed": "4",
+      "failed": "0",
+      "start-time": "2026-11-08 05:07:30Z",
+      "end-time": "2026-11-08 05:07:51Z"
+    }
+  },
+  "minimumDisplaySeconds": 1,
+  "scope": [
+    "before title (existing handshake/preparation remains covered)",
+    "after start tap",
+    "normal stage entry",
+    "daily gold/gem entry",
+    "boss entry before starting choices",
+    "result to lobby, including give-up result"
+  ],
+  "runtimeValidationFiles": [
+    "timing.txt",
+    "startup.txt",
+    "stages.txt",
+    "prefab-regression.txt"
+  ],
+  "scenePreservation": {
+    "Main": {
+      "unchangedOriginalBlocks": 15197,
+      "changedBlocks": [
+        "1673826498",
+        "1673826503",
+        "1673826504",
+        "1673826505",
+        "2068870870",
+        "9223372036854775807"
+      ],
+      "addedBlocks": [
+        "1429270396",
+        "1429270397",
+        "1673826506"
+      ],
+      "removedBlocks": [
+        "1366444620"
+      ]
+    },
+    "BackendStartup": {
+      "unchangedOriginalBlocks": 51,
+      "changedBlocks": [
+        "1781251149",
+        "786933409"
+      ],
+      "addedBlocks": [
+        "1072681433",
+        "1072681434",
+        "1072681435"
+      ],
+      "removedBlocks": []
+    }
+  },
+  "existingTypographyAndTranslationsUnchanged": true,
+  "preservedAssetCount": 402,
+  "installerRepeatUnchanged": {
+    "Assets/Scenes/Main.unity": true,
+    "Assets/Scenes/BackendStartup.unity": true,
+    "Assets/Prefabs/UI/HeroLoadingOverlay.prefab": true,
+    "Assets/Prefabs/UI/HeroLoadingView.prefab": true
+  },
+  "sourceHashes": {
+    "Assets/Editor/ProjectSHeroLoadingTools.cs": "66dff133c5f05a74cbeea6eb3d25907c7c29d262aabdb1edca2aba1172104331",
+    "Assets/Editor/ProjectSHeroLoadingValidation.cs": "cdb03f1d9ce08800ba89b8edf7233e6965de96f4c5b1264db9d51e71cf842c3f",
+    "Assets/Editor/ProjectSStageEntryLoadingInstaller.cs": "de06e882594ee2326f944a369329c0e1ded6037b084e1e1407c550baa40a0a86",
+    "Assets/Prefabs/UI/HeroLoadingOverlay.prefab": "873a525a5bea7deb6fc491e7d8c9f1036beec6e7cda509c2544e6e1d3fe85219",
+    "Assets/Scenes/BackendStartup.unity": "107157d66fc3b742c78e023347f40f39fc9f4103a021e682fcee80edc66c0120",
+    "Assets/Scenes/Main.unity": "af477ed09e3614bbdea9cabcb795602a96ab66db2c9658c51cecda274beeb973",
+    "Assets/Scripts/GameOverUIController.cs": "8e7686c920fd95b2e09b9f5b57b2b7065ff7a09bc196baa8a80f7221831ee8aa",
+    "Assets/Scripts/GameStartSetupManager.cs": "017e9dfbb18c89b1a8f843a7a4bf982761bc6df88be1eb07cc0bec7399df71b8",
+    "Assets/Scripts/Hero/HeroManager.cs": "235549e2ce0f60d5d5b48663c07b174bc4e2f8c3507c0016ac9eab069007f6d7",
+    "Assets/Scripts/UI/BackendStartupLoadingView.cs": "494fb546b221cb73112c2ebd9c1658d84568e40b578ad049aa516a4d6a516507",
+    "Assets/Scripts/UI/HeroLoadingView.cs": "2148c34503f683abe2200401a59e7ba689d004d8fc1f043403a391d2bef05715",
+    "Assets/Scripts/UI/PauseController.cs": "11f24842283d1e653872f2e2fb00840081d2502310471d6e40c6c6e15fdc3e31",
+    "Assets/Scripts/UI/RewardNotifications/RewardNotificationService.cs": "6adfecd3d71c30a8a0aad763719baee09db8d36d57d20fd2ba98ceea229165c9",
+    "Assets/Scripts/UI/StageEntryLoading.cs": "f06b1fa6e6d885257839fe747df2ffbae28d80a827d59c478d4831c860b15466",
+    "Assets/Tests/Editor/StageEntryAuthoredViewTests.cs": "31b4d53fd34adf420d0427651508cdfc0dff7c914f62f2fa81f87fd30d012cde",
+    "Assets/Tests/PlayMode/HeroLoadingFrameValidation.cs": "8d655d644c6dde97e6fc5c0b5bc8228518b2789c64ca9832397ad03e061071ce",
+    "Docs/HeroLoadingView.md": "89a04d8435cfd0872aa3b5950652b9423f338471997ba1712fefc38b7fd0c7c7",
+    "Assets/Scripts/UI/HeroLoadingTransition.cs": "97fb5a22e3306f9f84cf131f0043fd575411f3f34b044998c2ada913899ee308",
+    "Assets/Scripts/UI/LoadingHeroMemory.cs": "f530acf0d4af00ac2e772bcd052d1cfa139cb9afa7b485cb22c7f4d0b52938ac",
+    "Assets/Editor/ProjectSHeroLoadingIntegration.cs": "f8e9d336d10f1c3afcb38e30d013f576a0f3ac1d2304cd3bf558542144ff10e3",
+    "Assets/Tests/Editor/HeroLoadingIntegrationTests.cs": "2f4a8ec7ba96baa9c22f5fed96bf995e959920c9ced841644f4bde95b0287ac0",
+    "Assets/Tests/PlayMode/HeroLoadingIntegrationFrameValidation.cs": "ce900307a6bbd8695cbaa6691b74b4fa51e918924b7fd02121232f7fdabf0e7a",
+    "Assets/Tests/PlayMode/Frames/HeroLoadingIntegrationFrameTests.cs": "698de1cec56628cb86c87eb348b61501c2cb91da85fcfe8017c299f8173aad7e"
+  },
+  "unverified": [
+    "iOS player build/device",
+    "live online handshake/admission/settlement end-to-end",
+    "full combat FPS/allocation measurements",
+    "all existing UI screens visual regression"
+  ]
+}

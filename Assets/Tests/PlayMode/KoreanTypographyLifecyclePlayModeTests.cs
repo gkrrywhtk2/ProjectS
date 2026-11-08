@@ -42,7 +42,7 @@ public sealed class KoreanTypographyLifecyclePlayModeTests
     {
         public AsyncOperationHandle<T> ProvideTableAsync<T>(string tableName, Locale locale) where T : LocalizationTable
             => Addressables.ResourceManager.CreateCompletedOperation(UnityEditor.AssetDatabase.LoadAssetAtPath<T>(
-                "Assets/_Locale/Tables/" + tableName + "_" + locale.Identifier.Code + ".asset"), null);
+                "Assets/_Locale/" + (tableName == "Tutorial" ? "Tutorial/" : "Tables/") + tableName + "_" + locale.Identifier.Code + ".asset"), null);
     }
 #endif
     [SetUp] public void SetUp()
@@ -58,10 +58,11 @@ public sealed class KoreanTypographyLifecyclePlayModeTests
         previousSettings = LocalizationSettings.Instance;
         fixtureSettings = ScriptableObject.CreateInstance<ProjectTypographySettings>();
         var locales = new ProjectLocales();
-        foreach (string file in new[] { "Korean (ko)", "English (en)", "Japanese (ja)" })
-            locales.AddLocale(UnityEditor.AssetDatabase.LoadAssetAtPath<Locale>("Assets/_Locale/" + file + ".asset"));
+        foreach (var language in ProjectSLanguageCatalog.Load().Languages)
+            locales.AddLocale(language.Locale);
         fixtureSettings.SetAvailableLocales(locales);
-        fixtureSettings.SetStringDatabase(new LocalizedStringDatabase { TableProvider = new ProjectTables() });
+        fixtureSettings.SetStringDatabase(new LocalizedStringDatabase {
+            TableProvider = new ProjectTables(), SmartFormatter = ProjectSRegionalPluralFormatter.CreateFormatter() });
         LocalizationSettings.Instance = fixtureSettings;
 #endif
         previous = LocalizationSettings.SelectedLocale;

@@ -140,8 +140,10 @@ public sealed class ShopLocalizationTests
             CheckFits(deal.itemPrice);
             deal.Bind(paid, null, false, definition.ColorPalette, definition.GetPriceIcon(paid.PaymentType));
             Assert.That(deal.itemPrice.text, Is.EqualTo(paid.Price.ToString()));
-            Assert.That(deal.itemPrice.font, Is.SameAs(originalFont));
-            Assert.That(deal.itemPrice.fontSharedMaterial, Is.SameAs(originalMaterial));
+            var numericFont = UiTypographyTheme.Current.GetFont(UiTextRole.Numeric, sample.Item1);
+            Assert.That(deal.itemPrice.font, Is.SameAs(numericFont));
+            Assert.That(deal.itemPrice.fontSharedMaterial,
+                Is.SameAs(UiTypographyTheme.Current.GetMaterial(numericFont, UiTextRole.Numeric, sample.Item1)));
         }
         deal.SetPurchased(true);
         Select("ja");

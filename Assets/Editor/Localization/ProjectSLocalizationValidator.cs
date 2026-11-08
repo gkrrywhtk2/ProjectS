@@ -36,6 +36,16 @@ public static class ProjectSLocalizationValidator
         var report = ValidateSnapshot(catalog, collections, AddressableAssetSettingsDefaultObject.GetSettings(false),
             FindAssets<StringTable>(), FindAssets<SharedTableData>().Where(value => !assetTableSharedData.Contains(value)).ToArray());
         ProjectSLocalizationFormatValidator.Validate(report, collections, catalog);
+        var theme = UiTypographyTheme.Current;
+        if (theme == null)
+            report.Add(ProjectSLocalizationValidationSeverity.Error, "TYPOGRAPHY_THEME_MISSING", "The approved typography theme is missing.");
+        else
+            foreach (string error in theme.GetConfigurationErrors(catalog))
+                report.Add(ProjectSLocalizationValidationSeverity.Error, "TYPOGRAPHY_PROFILE_INVALID", error,
+                    AssetDatabase.GetAssetPath(theme));
+        foreach (string error in ProjectSLocalizationContentBuilder.GetGeneratedDataErrors(catalog))
+            report.Add(ProjectSLocalizationValidationSeverity.Error, "GENERATED_LOCALIZATION_STALE", error,
+                ProjectSLocalizationContentBuilder.SnapshotPath);
         if (includeReferences) ProjectSLocalizationReferenceValidator.Validate(report, catalog, collections);
         return report;
     }

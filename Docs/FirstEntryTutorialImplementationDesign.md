@@ -2,6 +2,8 @@
 
 작성일: 2026-11-02
 
+2026-11-08 변경: 중간 서버 저장·재개를 제거하고 전체 5웨이브를 세션 메모리에서 실행한다. 미완료 재접속은 1웨이브부터 시작하며 완료 시에만 서버에 통보한다. 아래 저장 계약은 이 변경을 반영했다. [변경·검증 기록](Reports/TutorialLocalCompletion-2026-11-08.md).
+
 2026-11-03 변경: 강화 후보와 모든 대화 연출, 클라이언트 중심 검증 계약을 수정했다. 최신 상태는 [후속 수정 보고서](Reports/FirstEntryTutorialRevision-2026-11-03.md)를 우선 확인한다.
 
 상태: 2026-11-02 로컬 구현·Unity Editor 검증 및 dev 서버 배포 완료. 아래 내용은 설계 기준이며, 실제 파일 구성·카드 후보·검증 결과는 [구현 보고서](Reports/FirstEntryTutorialImplementationReport.md), 실제 서버 적용과 API 검증은 [배포 보고서](Reports/FirstEntryTutorialDeployment-2026-11-02.md)를 우선 확인한다. live 환경과 iOS 실기기는 별도 확인 범위다.
@@ -351,30 +353,28 @@ Tutorial 중 ChoiceSkillManager와 PauseController도 이 token을 사용한다.
 
 GameTimeManager도 timeScale을 적용하므로 최종 값은 GameState와 정지 사유를 함께 보는 공통 결정으로 맞춘다. 전투와 Tutorial의 기본 속도는 1.5배속이며 일반 전투 버튼은 1.5 → 2 → 2.5 → 1.5 순환이다. Editor에서 GameTimeManager의 Enable Editor 10x Speed를 켠 경우에만 2.5 다음에 10배속을 추가한다. 정지 중에는 선택한 배속과 관계없이 0이다. 손·버튼·통신 표시는 비스케일 시간으로 움직인다. 각 UI가 독립적으로 Time.timeScale을 덮어쓰지 않는다.
 
-## 서버 상태와 재개
+## 로컬 진행과 최종 서버 완료
 
-FirstRun에만 일반 battle run과 분리한 서버 상태를 둔다. Director는 ITutorialProgressStore를 사용하고 서버 API는 ServerTutorialProgressStore가 호출한다. Replay는 메모리 저장소로 아래 API를 호출하지 않는다. 일반 계정 접속 정책과 별개이며 전체 게임의 오프라인 진입을 허용한다는 뜻은 아니다. 아래 API는 신규 제안이며 미구현이다.
+FirstRun은 bootstrap의 대상·완료 정보를 사용하며 시작 조회나 시작 명령을 보내지 않는다. ITutorialProgressStore의 Load/Start와 1~4웨이브 Commit은 세션 메모리에서만 처리한다. ServerTutorialProgressStore는 5웨이브를 완료했을 때만 서버를 호출한다. Replay는 VolatileTutorialProgressStore만 사용한다. 일반 계정 로그인·필수 집계 정책은 유지한다.
 
 | API | 확정할 내용 |
 | --- | --- |
-| GET /tutorial | eligibleVersion, exempt, status, contentVersion, runId, revision, checkpoint |
-| POST /tutorial/start | 대상 확인, 기존 진행 재사용 또는 최초 run 생성. 재접속으로 초기화하지 않음 |
-| POST /tutorial/checkpoint | 다음 연속 웨이브만 확정. 선택·레벨·EXP 저장과 revision 증가 |
-| POST /tutorial/complete | 5웨이브 완료와 profile.tutorialComplete=true를 하나의 transaction으로 확정 |
+| POST /tutorial/complete | `requestId`, `tutorialId`, `contentVersion`만 전달. profile.tutorialComplete=true와 완료 메타데이터·명령 영수증을 하나의 transaction으로 확정 |
+| 기존 GET /tutorial, POST /tutorial/start, /tutorial/checkpoint 및 이전 complete payload | 설치된 구버전의 호환 경로. 현재 클라이언트의 중간 진행에서는 호출하지 않음 |
 
-변경 요청은 requestId·expectedRevision·runId·contentVersion을 포함한다. 기존 작업 원장 방식으로 동일 requestId와 payload는 이전 결과를 반환한다. 같은 ID에 다른 payload를 넣으면 거절한다. 여러 기기의 revision 충돌은 서버 상태를 다시 읽어 처리하며 과거 체크포인트로 후퇴시키지 않는다.
+새 완료 요청은 사전 서버 run·revision·선택·레벨·EXP를 요구하지 않는다. 기존 작업 원장 방식으로 같은 requestId와 payload는 이전 결과를 반환한다. 다른 기기가 이미 완료했어도 성공으로 응답하며 기존 완료를 되돌리지 않는다. 이전 버전의 미완료 run은 중간 진행을 복원하지 않고 최종 완료로 대체한다.
 
-체크포인트는 completedWave, 선택 순서의 candidate ID, 내부 level, EXP, contentVersion, 필요 시 후보 seed를 가진다. 미적용 선택과 지연 EXP는 포함하지 않는다. 후보·개수·선행 조건·EXP 게임 규칙은 클라이언트에서 검증한다. 서버는 계정 본인·run·revision·연속 웨이브 저장 및 문자열/정수의 형식·크기만 검사하고 결과를 보관한다. 카드 허용 목록이나 게임 EXP 표를 서버에 복제하지 않는다. 실제 조준과 물리 전투를 서버에서 재시뮬레이션하는 것은 이번 범위에 포함하지 않으며 추가 경제 보상도 지급하지 않는다.
+체크포인트의 completedWave·선택·레벨·EXP는 같은 세션의 웨이브 전환과 실패 후 재도전에만 사용한다. 후보·개수·선행 조건·EXP 게임 규칙은 클라이언트에서 검증한다. 중간 체크포인트는 디스크와 서버에 저장하지 않는다. 서버는 대상 계정·콘텐츠 버전·요청 식별자를 검사하고 완료를 보관한다. 추가 경제 보상은 지급하지 않는다.
 
-1~4웨이브는 checkpoint, 5웨이브는 complete에 합친다. 마지막 checkpoint만 성공하고 완료값을 못 쓰는 중간 상태를 만들지 않는다. complete 응답을 잃어도 다시 읽은 Completed로 전투 없이 로비 인계 단계에 도달한다. 일반 profile 저장과 save-all이 true를 오래된 false로 되돌리지 않도록 서버 소유권을 유지한다.
+1~4웨이브는 통신·저장 UI 없이 바로 다음 웨이브를 준비한다. 마지막 웨이브 후에만 완료 응답을 기다린다. 응답 유실 후 같은 요청을 재전송하며 응답 자체를 검증해 완료하고 별도 확인 GET을 하지 않는다. 일반 profile 저장과 save-all이 true를 오래된 false로 되돌리지 않도록 서버 소유권을 유지한다.
 
-TutorialProgressClient는 `environment + playerId`별로 상태와 재송신 outbox를 분리한다. outbox에는 requestId와 명령 payload만 두고 서버 전용 계정의 플레이어 JSON snapshot을 만들지 않는다. 보내기 전에 기록하고 확인 후 제거한다. 계정이 바뀐 뒤 도착한 응답은 scope·generation을 검사해 현재 화면에 반영하지 않는다.
+TutorialCommandOutbox는 `environment + playerId`별 최종 완료 통보만 분리해 보관한다. 새 v2 envelope에는 완료 요청 ID·튜토리얼 ID·콘텐츠 버전만 저장하며 훈련 snapshot을 넣지 않는다. 보내기 전에 기록하고 응답 확인 후 제거한다. 구버전 start/checkpoint 보류 명령은 전송 없이 폐기하고, 구버전 최종 complete는 새 완료 계약으로 복구한다. 구버전 영수증과 payload가 충돌한 경우에만 완료 상태를 조회해 확인한다. 계정이 바뀐 뒤 도착한 응답은 현재 계정에 반영하지 않는다.
 
 FirstRun 저장 중에는 Saving으로 전투를 정지한다. 실패하면 테마 NetworkError를 재사용해 같은 요청을 재전송한다. 재실행 시에도 보류 명령의 결과를 대조한 뒤 첫 화면을 정한다. 로컬 성공만으로 로비를 열지 않는다. Replay는 이 서버 저장 대기와 오류 경로를 사용하지 않는다.
 
-재개 위치는 마지막으로 서버 확정한 웨이브의 다음 시작점이다. 적 위치·탄환·HP 전체 snapshot은 저장하지 않는다. 선택 순서를 정상 적용 경로로 재생하고 내부 레벨·EXP를 복원하며 Box HP를 채운다. 복원 후 StartGame이 마일스톤을 다시 적용해 선택을 초기화하지 않도록 기존 StartPreparedGame과 같은 준비 완료 입구를 사용한다.
+미완료 세션을 종료하면 다음 접속에서 1웨이브부터 시작한다. 서버의 과거 체크포인트가 있어도 적용하지 않는다. 단, 마지막 웨이브까지 마친 뒤 응답만 미확인인 완료 요청은 재접속에서도 복구한다. 같은 세션에서 Box가 파괴된 경우에는 메모리에 있는 현재 웨이브 시작 상태로 재도전한다.
 
-Replay의 메모리 진행은 같은 세션의 재시도에만 사용하고 종료 시 폐기한다. 재연습 완료 때문에 TutorialProgressClient를 호출하거나 최초 완료 version을 갱신하지 않는다. 콘텐츠 갱신 때 FirstRun의 진행 중 version은 보존하거나 변환한다. 변환할 수 없는 미완료 진행만 안내 후 초기화하며 완료 계정을 다시 강제 진입시키지 않는다.
+Replay의 메모리 진행은 같은 세션의 재시도에만 사용하고 종료 시 폐기한다. 재연습 완료 때문에 서버를 호출하거나 최초 완료 version을 갱신하지 않는다. 콘텐츠 갱신 때도 완료 계정을 다시 강제 진입시키지 않는다.
 
 ## 실패 복구와 로비 연결
 

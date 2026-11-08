@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-11-07T12:57:17.594978+00:00",
+  "projectPath": "/Users/kimseungki/Unity/ProjectS",
+  "environment": "original Unity 6000.3.13f1 macOS Editor/PlayMode; local Python and Moto, no real AWS",
+  "originalFailures": {
+    "unity": 2,
+    "adminApiFailures": 5,
+    "adminApiErrors": 2
+  },
+  "resolvedOriginalFailures": 9,
+  "checks": {
+    "editMode": {
+      "total": "218",
+      "passed": "218",
+      "failed": "0",
+      "skipped": "0",
+      "start-time": "2026-11-07 12:41:13Z",
+      "end-time": "2026-11-07 12:41:55Z",
+      "failures": []
+    },
+    "playMode": {
+      "total": "51",
+      "passed": "51",
+      "failed": "0",
+      "skipped": "0",
+      "start-time": "2026-11-07 12:52:54Z",
+      "end-time": "2026-11-07 12:53:13Z",
+      "failures": []
+    },
+    "visibleHelp": {
+      "total": "1",
+      "passed": "1",
+      "failed": "0",
+      "skipped": "0",
+      "start-time": "2026-11-07 12:52:31Z",
+      "end-time": "2026-11-07 12:52:33Z",
+      "failures": []
+    },
+    "adminApi": {
+      "passed": 84,
+      "failed": 0,
+      "log": "Logs/LocalizationRegressionFix/admin-final-tests.txt"
+    },
+    "gameWithdrawal": {
+      "passed": 7,
+      "failed": 0,
+      "log": "Logs/LocalizationRegressionFix/game-withdrawal-tests.txt"
+    },
+    "accountGuard": {
+      "methods": 3,
+      "scenarios": 28,
+      "normalAndReplay": 8,
+      "preblocked": 8,
+      "withdrawalAndEpochRaces": 12,
+      "engine": "Moto DynamoDB conditional transactions"
+    },
+    "localization": {
+      "schemaVersion": 1,
+      "localeCount": 3,
+      "collectionCount": 27,
+      "tableCount": 81,
+      "keyCount": 991,
+      "translationCount": 2973,
+      "referenceCount": 933,
+      "errorCount": 0,
+      "warningCount": 52
+    }
+  },
+  "preservation": {
+    "changedExistingAssetsExceptMain": [],
+    "changedServerProductSources": [],
+    "fontAssetsMatchTaskStartingHashes": true,
+    "rewardPrefabMatchesTaskStartingHash": true,
+    "mainChange": "54 added lines: single added-component link, LocalizeStringEvent and TMP stripped reference",
+    "priorWorkingChangesPreserved": true
+  },
+  "notValidated": [
+    "physical iOS/Android devices",
+    "Player/Addressables build",
+    "actual online gameplay/admin API",
+    "other layout overflow candidates from the prior report"
+  ],
+  "visualEvidence": {
+    "runtimeCallbacks": "actual PlayMode; unrelated settings/gameplay handlers disabled; only help callback/visibility/containment is asserted",
+    "images": [
+      "settings-ko.png",
+      "settings-en.png",
+      "settings-ja.png",
+      "reward-grid-ko.png"
+    ],
+    "initialTransparentCaptureAccepted": false
+  },
+  "sourceSha256": {
+    "Assets/Scenes/Main.unity": "7d44fa26da511d3d697b5063b4b7220d4bf911f83fed1f348cfabc1e8b6dc6f5",
+    "Assets/Tests/Editor/KoreanTypographyTests.cs": "591ff0d52bfd09e4357801c3e0d431084b725de5a612dd6eff416c0893ec427b",
+    "Assets/Tests/PlayMode/Frames/ProjectSTypographyFramePlayModeTests.cs": "77534d44866be310e4a8439b08f188ab617f0ac9fd572bacde30dcc620b154e4",
+    "Assets/Editor/Localization/ProjectSRegressionFailureValidation.cs": "ed3481af8630256e4992e88f0f81bb258ddfcd529bce22828683402c471bea99",
+    "Infrastructure/admin-api/tests/test_account_guard.py": "88ab79461f71075cb314a53417ed5d712e97c50b865a0dcace8be52adf2b12ba",
+    "Infrastructure/admin-api/tests/test_boss_ranking.py": "4c04af9449f8cbb39e93de4ffe6cf2de03d8a7850c057a7c4bbe271dba4e3c3e",
+    "Infrastructure/admin-api/tests/test_daily_login.py": "6dae652dda4d77a17d05d3b718d10a121fa53c9dc5175cad606068b0294a8693",
+    "Infrastructure/admin-api/tests/test_mail.py": "dc0727d20e6ca86b4cb9e910b2fd870f21847b4846e369d7b14c2ef04bd223ec",
+    "Infrastructure/admin-api/tests/test_player_reader.py": "20b057e5ff7f0a8a3b11016906d1ca796697fbda1df6f8bba9af8cbcc0ec7550"
+  }
+}

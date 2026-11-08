@@ -12,7 +12,8 @@ def package(source, destination, prefix="", dependencies=None):
     with ZipFile(destination, "w", compression=ZIP_DEFLATED) as archive:
         roots = (source,) if dependencies is None else (source, dependencies)
         entries = [(str(item.relative_to(root)), item) for root in roots for item in root.rglob("*")
-                   if item.is_file() and (item.suffix == ".py" or item.name.startswith("LICENSE"))]
+                   if item.is_file() and (item.suffix == ".py" or item.name.startswith("LICENSE")
+                       or item.name in {"project_s_languages.json", "project_s_localized_defaults.json"})]
         for relative, item in sorted(entries):
             name = prefix + relative
             info = ZipInfo(name, (2026, 1, 1, 0, 0, 0))

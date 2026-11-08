@@ -402,6 +402,30 @@ MonoBehaviour:
     m_Localized: "Account deletion is unavailable on this server."
     m_Metadata:
       m_Items: []
+  - m_Id: 31000000000001000
+    m_Localized: "Tap Google again to create a new account."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000001001
+    m_Localized: "This Google Account is already linked to a game account."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000001002
+    m_Localized: "Google sign-in failed. Please try again."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000001003
+    m_Localized: "Google account linked"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000001004
+    m_Localized: "Sign in with Google to open this account."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31484557155885056
+    m_Localized: Loading...
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

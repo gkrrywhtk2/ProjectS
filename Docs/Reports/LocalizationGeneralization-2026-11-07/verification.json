@@ -1,0 +1,257 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-11-07T12:19:57.767337+00:00",
+  "baseCommit": "d7dc3cded8e9007de55ce9f3af64a69bb355f552",
+  "unity": {
+    "projectPath": "/Users/kimseungki/Unity/ProjectS",
+    "version": "6000.3.13f1",
+    "originalProject": true,
+    "environment": "macOS Editor, Metal; active build target iOS, not a player/device test"
+  },
+  "deploymentPerformed": false,
+  "realFourthLanguageAdded": false,
+  "releasedCodes": [
+    "en",
+    "ja",
+    "ko"
+  ],
+  "checks": {
+    "EditMode": {
+      "total": "184",
+      "passed": "182",
+      "failed": "2",
+      "skipped": "0",
+      "start-time": "2026-11-07 12:12:28Z",
+      "end-time": "2026-11-07 12:13:12Z",
+      "failures": [
+        {
+          "name": "KoreanTypographyTests.ReviewedStaticLabelsHaveLiveLocalizationCallbacksIncludingInheritedPrefabs",
+          "message": "  UIRoot/Canvas/Settings/Popup08_Topbar_Divided/Button_Help/Text (TMP)\n  Expected: not null\n  But was:  null\n"
+        },
+        {
+          "name": "KoreanTypographyTests.RewardCountsStayInsideAdjacentCardsAfterDeferredGridSizing",
+          "message": "  1000 / Right / size 38 / rect (x:-82.12, y:-38.04, width:164.23, height:76.08) / anchors (0.00, 0.00)..(1.00, 0.00) / position (-0.32, 33.30) / ink (-2.42, -109.31, 0.00)..(81.80, -38.09, 0.00)\n  Expected: greater than or equal to -107.0f\n  But was:  -109.30603f\n"
+        }
+      ],
+      "newGeneralizationCases": [
+        {
+          "name": "LocalizationGeneralizationTests.AnUnsupportedStartupLocaleUsesTheDisplayFallbackBeforeFontsAreApplied",
+          "result": "Passed"
+        },
+        {
+          "name": "LocalizationGeneralizationTests.EditingANewLanguageNeverEditsEnglishOrAnotherLanguage",
+          "result": "Passed"
+        },
+        {
+          "name": "LocalizationGeneralizationTests.EightProfileIdentitiesAndMaterialsAreSelectedFromData",
+          "result": "Passed"
+        },
+        {
+          "name": "LocalizationGeneralizationTests.FontInventoryIncludesTutorialAndMigratedTips(\"ko\")",
+          "result": "Passed"
+        },
+        {
+          "name": "LocalizationGeneralizationTests.FontInventoryIncludesTutorialAndMigratedTips(\"en\")",
+          "result": "Passed"
+        },
+        {
+          "name": "LocalizationGeneralizationTests.FontInventoryIncludesTutorialAndMigratedTips(\"ja\")",
+          "result": "Passed"
+        },
+        {
+          "name": "LocalizationGeneralizationTests.FormattingUsesTheGameLocaleRatherThanTheOperatingSystemCulture",
+          "result": "Passed"
+        },
+        {
+          "name": "LocalizationGeneralizationTests.GeneratedBootstrapAndServerDataMatchTheirAuthoritativeInputs",
+          "result": "Passed"
+        },
+        {
+          "name": "LocalizationGeneralizationTests.JsonUtilityReadsNewLanguageEntriesAndLegacyFieldsInBothResponses",
+          "result": "Passed"
+        },
+        {
+          "name": "LocalizationGeneralizationTests.MainLanguagePickerHasExactlyTheReleasedCatalogRows",
+          "result": "Passed"
+        },
+        {
+          "name": "LocalizationGeneralizationTests.MigratedCopyPreservesEachExistingLanguage(\"ko\",\"플레이어 Lv.7에 해금\",\"시즌 종료\")",
+          "result": "Passed"
+        },
+        {
+          "name": "LocalizationGeneralizationTests.MigratedCopyPreservesEachExistingLanguage(\"en\",\"Unlock at player Lv.7\",\"SEASON ENDED\")",
+          "result": "Passed"
+        },
+        {
+          "name": "LocalizationGeneralizationTests.MigratedCopyPreservesEachExistingLanguage(\"ja\",\"プレイヤーLv.7で解放\",\"シーズン終了\")",
+          "result": "Passed"
+        },
+        {
+          "name": "LocalizationGeneralizationTests.MissingReleasedProfileCannotSilentlyUseEnglish",
+          "result": "Passed"
+        }
+      ]
+    },
+    "PlayMode": {
+      "total": "50",
+      "passed": "50",
+      "failed": "0",
+      "skipped": "0",
+      "start-time": "2026-11-07 12:15:33Z",
+      "end-time": "2026-11-07 12:15:52Z",
+      "failures": []
+    },
+    "localization": {
+      "schemaVersion": 1,
+      "localeCount": 3,
+      "collectionCount": 27,
+      "tableCount": 81,
+      "keyCount": 991,
+      "translationCount": 2973,
+      "referenceCount": 932,
+      "errorCount": 0,
+      "warningCount": 52
+    },
+    "csharpCompile": {
+      "runtime": "passed",
+      "editor": "passed",
+      "logDirectory": "Logs/LocalizationGeneralization"
+    },
+    "infrastructure": {
+      "passed": 176,
+      "log": "Logs/LocalizationGeneralization/infrastructure-complete-tests.txt"
+    },
+    "domain": {
+      "passed": 62,
+      "log": "Logs/LocalizationGeneralization/domain-tests.txt"
+    },
+    "adminApi": {
+      "total": 79,
+      "passed": 72,
+      "failed": 5,
+      "errors": 2,
+      "sameFailureSetAsHEAD": true,
+      "comparison": "admin-baseline-comparison.json"
+    },
+    "adminPortal": {
+      "typecheck": "passed",
+      "unitTestsPassed": 35,
+      "productionBuild": "passed",
+      "mockBrowserTestsPassed": 2,
+      "realApiCalls": false
+    },
+    "mailCatalogSync": "passed",
+    "adminApiPackaging": "passed",
+    "domainArchiveIncludesLocalizationFiles": "passed",
+    "EditModeAdditional": {
+      "total": "29",
+      "passed": "29",
+      "failed": "0",
+      "skipped": "0",
+      "start-time": "2026-11-07 12:19:09Z",
+      "end-time": "2026-11-07 12:19:11Z",
+      "failures": []
+    },
+    "repeatPreparation": {
+      "watchedFiles": 45,
+      "changedFiles": [],
+      "scope": "Repeat explicit bootstrap generation and font preparation; fonts, profiles, loading style and generated contracts"
+    }
+  },
+  "notValidated": [
+    "Actual fourth-language translation and typography",
+    "Player/Addressables build and built catalog loading",
+    "iOS/Android physical devices",
+    "Actual online mail, service-control and profile-language round trips",
+    "Full visual review of every captured frame",
+    "Device performance and memory",
+    "RTL shaping/layout"
+  ],
+  "visualReview": {
+    "generatedFrames": 372,
+    "viewports": [
+      [
+        1170,
+        2532
+      ],
+      [
+        1170,
+        2080
+      ]
+    ],
+    "fixtureLocaleCodes": [
+      "ko",
+      "en",
+      "ja"
+    ],
+    "report": "capture-summary.json",
+    "allFramesManuallyReviewed": false,
+    "reviewed": [
+      "Settings ko/en/ja",
+      "StageEntryLoading PlayMode screenshot ko/en/ja",
+      "BossStageEntry en",
+      "ShopBoxDropInfo compact en",
+      "PublicProfile ja",
+      "Admin service-control mock browser"
+    ],
+    "unresolved": [
+      "Isolated Settings help remains English",
+      "Overflow/truncation/metric candidates retained in capture-summary.json"
+    ]
+  },
+  "sourceSha256": {
+    "AdminPortal/src/api/queries.ts": "64e31e6cd26570e8be4b2a62ac95f4727c63a985fe3456533624dab29be0247b",
+    "AdminPortal/src/pages/MailPage.tsx": "5b34909da84c8f6ba88f842ec00eaa31bbaec0f1f43a42f900c213fa77a9547e",
+    "AdminPortal/src/pages/ServiceControlPage.tsx": "de7a2afabfb9cdf48c58fcd73e009fa71fdca57737d7e4fcab478ce312425e7c",
+    "AdminPortal/src/types/api.ts": "f7a35eaf150ecd32ba07b9fe425161c4e701035a1ed8a8441f9abffc69cec3fd",
+    "AdminPortal/src/types/language.test.ts": "b53b748f23f856c5e075147bab379d87562e4b17ea6098c51e39576520b7a1ae",
+    "AdminPortal/src/types/language.ts": "2c8a096fea9cc704e4e5a21f2d2cf166bf8339bbd48310e2035766a10af17e14",
+    "AdminPortal/tests/service-control-localization.spec.ts": "c63c1561e966ade9ec54cbf86070c840de691f520816c8de507b95e0c1bbd615",
+    "Assets/Editor/Localization/ProjectSLanguageContractExporter.cs": "cd5f7ce63f3e24fa2ff93ac4bc3e5aeccac6adac964599a73920553b535a6172",
+    "Assets/Editor/Localization/ProjectSLocalizationContentBuilder.cs": "e14bb7a87d379d5aa711723543738aed182a41c598f8d52670db7cce78aa7cae",
+    "Assets/Editor/Localization/ProjectSLocalizationGeneralizationValidation.cs": "67ac9c5c8a45f13749b86213b34b54d27c7397fb94282401a4a7af3ac9138205",
+    "Assets/Editor/Localization/ProjectSLocalizationValidator.cs": "11acaf91c0c7326415a8a8eb343010a40f4221f8de419aac44d486e716ee73ca",
+    "Assets/Editor/ProjectSGlobalTypographyAudit.cs": "f7b26d4897e103917e1750d07e277fd9b7d06c3df9615764dbad7c4758dcceaa",
+    "Assets/Editor/ProjectSTutorialInstaller.cs": "89a2637acb1a3d5a9f8b0a8c25ea8a153342b7518b176e83938e2f4ada0aa489",
+    "Assets/Editor/ProjectSTypographyFontBuilder.cs": "e1ce175ccf5e10381d6cf116a08a10f5568cd16cc56e237abecd0c39988e4715",
+    "Assets/Scripts/GameOverUIController.cs": "cfd72206e652b2b8f606eba2143e7e184f28479201b48a7f4c9eb5ac9c4242ea",
+    "Assets/Scripts/PlayerData/Remote/BackendStartupGate.cs": "0323116febb62324d02c01df85cf117a87faef1c8e6bd728f3389e1535b5df1b",
+    "Assets/Scripts/PlayerData/Remote/RemoteMailModels.cs": "d20b1a264f08e3aef0304d97a6e463af668f79bc1d704dc71841d908bd84f790",
+    "Assets/Scripts/PlayerData/Remote/RemotePlayerModels.cs": "5e250b1e19ee7506c2ed8254b0c01087ec9a25a1f6055505aae05de0224bc686",
+    "Assets/Scripts/ProjectSLanguageCatalog.cs": "36bacbead75198ae6b71c5164ff6a9641c3b67c6401f6f99cde03ebcb56a4e9f",
+    "Assets/Scripts/ProjectSLocalization.cs": "aa01d56ff1d6bc45ecf2ad7bd7157b1304afa2e093223d339228de8e0c644d49",
+    "Assets/Scripts/RemoteLocalizedText.cs": "32b9ffbbbf26e059bb79717ba2405e70f170fa606536ceab34f7600a188f954f",
+    "Assets/Scripts/Shop/ShopLocalization.cs": "1808c402f8215c4293ef1c579b171842e2a1093f5bb68922c50b32e9fe8b627b",
+    "Assets/Scripts/Skill/SkillPage/SkillUnlockText.cs": "399ed74caacd4aff44002a70393fdf8e638d5b8d519d8669dd24983c4acece03",
+    "Assets/Scripts/Stage/Boss/BossContentController.cs": "2d2f7a6405027fe94f11620a8ea83c7339769b0d4c3c749590bccac3ea41b8f3",
+    "Assets/Scripts/Stage/Boss/BossRankingPopup.cs": "0df0942e730922db84db27c0ae98ce9b6e017359d0ad91cbb9e8ed2ffae81dbd",
+    "Assets/Scripts/Stage/Boss/BossSeasonCountdown.cs": "8161f3897cd64f7f650a7c656e16855be546c02d7e039912e9308784fba79389",
+    "Assets/Scripts/Stage/Boss/Rewards/BossRankRewardPopup.cs": "72c80a495cec583b187e4120babb510d0092db7eff3dd3a453c361e14b1b6141",
+    "Assets/Scripts/Stage/Result/ResultManager.cs": "ef60ebb47b8417a018633d27e4e328dde5b025f636d4c9c5feab9d94bba12a34",
+    "Assets/Scripts/Tutorial/Presentation/TutorialText.cs": "1ba025522769680f0baccd72015dbc92603219b3170a909120e34fe2a991210f",
+    "Assets/Scripts/UI/BackendStartupLoadingView.cs": "65797c1ca0fa0c6d4b9c085d5ecaa89380e1fb8a3b9933016f5686b210b9ada8",
+    "Assets/Scripts/UI/PlayerContentGate.cs": "19e143d3aa6b4dacd6d881b998e5118aec9fa7b150463175c952329f6bb5013c",
+    "Assets/Scripts/UI/PlayerProgressionPresentation.cs": "21e11b86beb691b098bc4a81d94434c772dacb5305026fd077bcb6743037956c",
+    "Assets/Scripts/UI/PublicProfile/PublicProfileLocalization.cs": "91819249101bff6d877f4a0a0f7bcc15beee59bc72b860b1067999255c816fa8",
+    "Assets/Scripts/UI/SettingUI/AccountWithdrawalView.cs": "954fbcd95a8d3a720b1cd75a8200d7e4accb5899b032a398db74ea22d02a194d",
+    "Assets/Scripts/UI/SettingUI/SettingUI.cs": "ad90246a75ea00db099ac9ad5acb3ec0cb53833d3ee9e91d8d0a98a43a008943",
+    "Assets/Scripts/UI/StageEntryLoading.cs": "e584dab116b317c5587555cdfb571c3bae3707130a30038239a4616b1d78df41",
+    "Assets/Scripts/UI/StageEntryLoadingStyle.cs": "b678fc8640cf56acb0a3b13fe8af8f0a975366f2097ed9bf6e3ec121ad19dfe0",
+    "Assets/Scripts/UI/SystemUiLocalizedLabel.cs": "8fb656ef45d8fbbe06a6a13f725e69d7fa04f4de5e9ef467aa10fb77dd951d04",
+    "Assets/Tests/Editor/BossDurationCompletionTests.cs": "5debfaa92b2115d118f303fda6c277ded14286b2bbf40c4cc6677b6181acaec3",
+    "Assets/Tests/Editor/LocalizationGeneralizationTests.cs": "991baaadc7dba69cc1f4c257b3bfdfc6a383ed7d940d31f05c3af8693e0520e4",
+    "Assets/Tests/Editor/ShopLocalizationTests.cs": "f06652c0a0fe6c679a64d64862d6a87dd7e916bf6a6461f8df7c022c16f09fd8",
+    "Assets/_Locale/LocalizedFontManager.cs": "38c8b6aed8a3f2dcd40ebe7d11af0a48def63a45c6981dd8f748465fa644939f",
+    "Assets/_Locale/UiTextStyle.cs": "694172fd2098300f6cdb601250ea7e52472931e1e2ca1e37827f135dfdcf95c5",
+    "Assets/_Locale/UiTypographyTheme.cs": "e8d58ecdd05e0b78a7b427de02d93acf22580a3d6b2e0cf8176e918f0186a171",
+    "Infrastructure/admin-api/src/mail.py": "4b67030b32d65eb79af90c9115e5d1af9fb7af70d9a36521eaf46905d46bfb73",
+    "Infrastructure/admin-api/src/player_mutations.py": "b7554305ba38743d68b72fd789f7e8f899bf2cb81de3c4e313b9cbc393c61fe5",
+    "Infrastructure/admin-api/src/validation.py": "1cb5423cfe745236963faba65a29f6ce4eb3ded57f4f8979942122e765512f9c",
+    "Infrastructure/boss-season-domain/python/project_s_localization.py": "a231832eac30f08e7f67a6a76e07e7c325f4998aecb8d2f20bc2caf6de2040c7",
+    "Infrastructure/cloudformation/project-s-dev-guest-crud.yml": "614fe303cd6c7b2ab477667d9b3bc90c73ddecd4ac93828a7e81677d10f58bfd",
+    "Infrastructure/scripts/package_boss_season.py": "670a3762781f9d4fb99b2750ff07d0898401008b065c20693de73bff2af0728b",
+    "Infrastructure/scripts/sync_mail_reward_catalog.py": "896c589acbd3e1d1bfc137f7e9db2afc6816da6ae41b7d6933f5696ec6e31e4a",
+    "Infrastructure/tests/test_localization_contract.py": "86e07f7e8d07e45d3d9e9880303701b501583eeb9dcd4caf844a57d27a44dc90",
+    "Infrastructure/tests/test_profile_language.py": "97f5c7bd720be4a9546d74fac716fc4c44e713d7e2410442e96f3869afde6483"
+  }
+}

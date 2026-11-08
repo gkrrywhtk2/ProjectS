@@ -538,7 +538,7 @@ public class DailyLoginBonus : MonoBehaviour
     {
         return reward.item != null && (reward.item.ItemType == RewardItemType.Gold
             || reward.item.ItemType == RewardItemType.Gem)
-            ? reward.count.ToString("N0")
+            ? reward.count.ToString("N0", ProjectSLocalization.CultureFor())
             : $"x{reward.count}";
     }
 

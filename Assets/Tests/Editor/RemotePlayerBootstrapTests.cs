@@ -10,11 +10,15 @@ using UnityEngine;
 
 public sealed class RemotePlayerBootstrapTests
 {
-    [Test]
-    public void Validate_ServerOnlyBootstrapWithCompleteSnapshot_IsReady()
+    [TestCase("Player")]
+    [TestCase("Player#A000")]
+    [TestCase("Player#A999")]
+    [TestCase("Player#B000")]
+    [TestCase("Player#Z999")]
+    public void Validate_ServerOnlyBootstrapWithCompleteSnapshot_IsReady(string displayName)
     {
         RemotePlayerBootstrapResponse bootstrap = CreateBootstrap(
-            displayName: "Player",
+            displayName: displayName,
             created: true,
             version: 1,
             storageMode: RemotePlayerState.ServerOnlyStorageMode,
@@ -27,6 +31,49 @@ public sealed class RemotePlayerBootstrapTests
         Assert.That(validation.Status, Is.EqualTo(RemoteBootstrapServerStateStatus.ServerStateReady));
         Assert.That(validation.IsServerOnlyStorage, Is.True);
         Assert.That(validation.IsReady, Is.True);
+    }
+
+    [TestCase(null)]
+    [TestCase("")]
+    [TestCase("Player#A00")]
+    [TestCase("Player#A0000")]
+    [TestCase("Player#a000")]
+    [TestCase("Player#@000")]
+    [TestCase("Player#[000")]
+    [TestCase("player#A000")]
+    [TestCase("Player#1000")]
+    [TestCase("Player#A00x")]
+    [TestCase("Player#A０００")]
+    [TestCase("Player#A000 ")]
+    public void Validate_FreshPlayerWithInvalidAssignedName_FailsClosed(string displayName)
+    {
+        RemotePlayerBootstrapResponse bootstrap = CreateBootstrap(
+            displayName, true, 1, RemotePlayerState.ServerOnlyStorageMode,
+            RemoteUserProfileProjection.LegacyMigrationVersion);
+
+        RemoteBootstrapServerStateValidation validation = RemoteBootstrapServerStateValidator.Validate(
+            bootstrap, CreateCompleteEconomySnapshot(bootstrap.state));
+
+        Assert.That(validation.IsReady, Is.False);
+        Assert.That(validation.FailureReason, Does.Contain("profile"));
+    }
+
+    [Test]
+    public void Validate_FreshBootstrapAndSnapshotWithDifferentAssignedNames_FailsClosed()
+    {
+        RemotePlayerBootstrapResponse bootstrap = CreateBootstrap(
+            "Player#A000", true, 1, RemotePlayerState.ServerOnlyStorageMode,
+            RemoteUserProfileProjection.LegacyMigrationVersion);
+        RemoteEconomySnapshotResponse snapshot = CreateCompleteEconomySnapshot(bootstrap.state);
+        snapshot.profileState = CreateBootstrap(
+            "Player#A001", true, 1, RemotePlayerState.ServerOnlyStorageMode,
+            RemoteUserProfileProjection.LegacyMigrationVersion).state;
+
+        RemoteBootstrapServerStateValidation validation = RemoteBootstrapServerStateValidator.Validate(
+            bootstrap, snapshot);
+
+        Assert.That(validation.IsReady, Is.False);
+        Assert.That(validation.FailureReason, Does.Contain("profile"));
     }
 
     [Test]
@@ -90,11 +137,13 @@ public sealed class RemotePlayerBootstrapTests
         Assert.That(validation.FailureReason, Does.Contain("hero selection"));
     }
 
-    [Test]
-    public void Validate_ExistingServerOnlyPlayer_DoesNotRetroactivelyApplyFreshBaseline()
+    [TestCase("Player")]
+    [TestCase("Player#C123")]
+    [TestCase("My chosen name")]
+    public void Validate_ExistingServerOnlyPlayer_DoesNotRetroactivelyApplyFreshBaseline(string displayName)
     {
         RemotePlayerBootstrapResponse bootstrap = CreateBootstrap(
-            displayName: "Player",
+            displayName: displayName,
             created: false,
             version: 1,
             storageMode: RemotePlayerState.ServerOnlyStorageMode,

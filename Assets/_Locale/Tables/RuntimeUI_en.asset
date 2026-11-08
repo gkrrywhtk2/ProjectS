@@ -1,0 +1,311 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: RuntimeUI_en
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: en
+  m_SharedData: {fileID: 11400000, guid: 0f470b8bb5a14e4fa5f8679053788192, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 31000000000000001
+    m_Localized: "CONNECTING"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000002
+    m_Localized: "CLOSED"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000003
+    m_Localized: "my Score"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000004
+    m_Localized: "PREPARING SEASON"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000005
+    m_Localized: "Ranking"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000006
+    m_Localized: "REWARDS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000007
+    m_Localized: "BOSS RANK REWARDS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000008
+    m_Localized: "Boss damage is your score"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000009
+    m_Localized: "The previous score was rejected after closure or moderation"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000010
+    m_Localized: "{0}d {1:00}:{2:00}:{3:00}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000011
+    m_Localized: "SEASON ENDED"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000012
+    m_Localized: "SEASON "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000013
+    m_Localized: "START"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000014
+    m_Localized: "Could not start. Check the season and your connection, then retry"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000015
+    m_Localized: "CONNECTING"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000016
+    m_Localized: "SEASON BOSS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000017
+    m_Localized: "TOP {0}%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000018
+    m_Localized: "The season is being prepared. Please check again shortly."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000019
+    m_Localized: "UPDATE REQUIRED"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000020
+    m_Localized: "EXP"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000021
+    m_Localized: "LATER"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000022
+    m_Localized: "OK"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000023
+    m_Localized: "OPEN"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000024
+    m_Localized: "Free entry · Check season availability"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000025
+    m_Localized: "Challenge the boss for 180 seconds and set your best score"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000026
+    m_Localized: "SEASON BOSS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000027
+    m_Localized: "Entry · 1 dungeon key"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000028
+    m_Localized: "Collect gems for more ways to grow"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000029
+    m_Localized: "GEM DUNGEON"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000030
+    m_Localized: "Collect gold to upgrade heroes and skills"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000031
+    m_Localized: "GOLD DUNGEON"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000032
+    m_Localized: "STAGES"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000033
+    m_Localized: "Unlocks at Player Lv. {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000034
+    m_Localized: "Earn Player EXP in battle to unlock new content."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000035
+    m_Localized: "PLAYER EXP"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000036
+    m_Localized: "LEVEL UP!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000037
+    m_Localized: "MAX LEVEL"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000038
+    m_Localized: "Your next challenge awaits"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000039
+    m_Localized: "PLAYER"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000040
+    m_Localized: "SKIP ANIMATION"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000041
+    m_Localized: "NEW CONTENT UNLOCKED"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000042
+    m_Localized: "Checking season…"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000043
+    m_Localized: "Connect to view the ranking."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000044
+    m_Localized: "No scores yet. Be the first to challenge!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000045
+    m_Localized: "Could not load ranking. Tap the tab to retry."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000046
+    m_Localized: "Loading ranking…"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000047
+    m_Localized: "REWARDS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000048
+    m_Localized: "The season is being prepared. Please check again shortly."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000049
+    m_Localized: "THIS SEASON"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000050
+    m_Localized: "BOSS RANKING"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000051
+    m_Localized: "DEFEAT"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000052
+    m_Localized: "GAME OVER"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000053
+    m_Localized: "RETRY"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000054
+    m_Localized: "Touch to return to lobby"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000055
+    m_Localized: "Could not confirm rewards.\nCheck your connection and retry."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000056
+    m_Localized: "VICTORY"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000057
+    m_Localized: "Language"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000058
+    m_Localized: "Pieces stored: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000059
+    m_Localized: "Available as its hero's starting skill"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000060
+    m_Localized: "Unlock at player Lv.{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000061
+    m_Localized: "Unlock Lv.{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000062
+    m_Localized: "Preparing battle…"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000063
+    m_Localized: "Each hero has different starting skills. Build your battle strategy from the very first skill."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000064
+    m_Localized: "Heroes differ in attack power, attack speed, and critical chance. Check their stats as well as their starting skills."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000065
+    m_Localized: "Each hero has their own rune setup. After switching heroes, check their runes before battle."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000066
+    m_Localized: "Combine three runes of the same type and level to create a rune one level higher."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000067
+    m_Localized: "You can use up to five skills in one battle. Plan which skills to add to your remaining slots."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000068
+    m_Localized: "You can collect fragments for locked skills. Reach the required player level to unlock those skills."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000069
+    m_Localized: "Critical chance affects how often critical hits occur. Critical damage affects their power. Check both stats."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000070
+    m_Localized: "Check your hero and runes before battle."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000002000
+    m_Localized: "Reward"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000002001
+    m_Localized: "You have received a reward."
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

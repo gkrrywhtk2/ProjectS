@@ -41,7 +41,7 @@ public class MailList : MonoBehaviour
         lastRemainingDisplay = long.MinValue;
         if (adFree != null) adFree.gameObject.SetActive(false);
         MailRewardIconView.Apply(itemIcon, rewardItem, skillFramePrefab);
-        if (itemCount != null) itemCount.text = mail.quantity.ToString("N0");
+        if (itemCount != null) itemCount.text = mail.quantity.ToString("N0", ProjectSLocalization.CultureFor());
         if (itemCircleBackground != null)
         {
             Button rewardInfoButton = itemCircleBackground.GetComponent<Button>();

@@ -1,0 +1,161 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Skill_8_pt-BR
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: pt-BR
+  m_SharedData: {fileID: 11400000, guid: 9b20d1dce20d4a0b9f0f17b408758dd0, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 68000000000001
+    m_Localized: Barril rolante
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68000000000002
+    m_Localized: Barril rolante
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68000000000003
+    m_Localized: "Lan\xE7a um barril que empurra os inimigos e explode, causando
+      dano aos inimigos pr\xF3ximos."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68100000000101
+    m_Localized: Barril rolante melhorado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68100000000102
+    m_Localized: "Dano de colis\xE3o {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68100000000201
+    m_Localized: Barril rolante melhorado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68100000000202
+    m_Localized: "Dano de colis\xE3o {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68100000000301
+    m_Localized: Barril rolante melhorado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68100000000302
+    m_Localized: "Dano de colis\xE3o {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68100000010101
+    m_Localized: "Explos\xE3o do barril melhorada"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68100000010102
+    m_Localized: "Dano de explos\xE3o {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68100000010201
+    m_Localized: "Explos\xE3o do barril melhorada"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68100000010202
+    m_Localized: "Dano de explos\xE3o {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68100000010301
+    m_Localized: "Explos\xE3o do barril melhorada"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68100000010302
+    m_Localized: "Dano de explos\xE3o {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68100000020101
+    m_Localized: "Estilha\xE7os grudentos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68100000020102
+    m_Localized: "Vel. dos inimigos atingidos {0}, dano de colis\xE3o {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68100000020201
+    m_Localized: "Estilha\xE7os grudentos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68100000020202
+    m_Localized: "Vel. dos inimigos atingidos {0}, dano de colis\xE3o {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68100000020301
+    m_Localized: "Estilha\xE7os grudentos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68100000020302
+    m_Localized: "Vel. dos inimigos atingidos {0}, dano de colis\xE3o {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68100000030101
+    m_Localized: Detonador
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68100000030102
+    m_Localized: "Um toque e\u2026 bum!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68200000000001
+    m_Localized: Dano +10%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68200000000002
+    m_Localized: "Dano de explos\xE3o +10%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68200000000003
+    m_Localized: Alcance +10%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68200000000004
+    m_Localized: "Redu\xE7\xE3o de recarga +5%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68200000000005
+    m_Localized: "Dano cr\xEDtico global +10%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68200000000006
+    m_Localized: Dano +10%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68200000000007
+    m_Localized: "Dano de explos\xE3o +10%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68200000000008
+    m_Localized: Alcance +10%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68200000000009
+    m_Localized: "Redu\xE7\xE3o de recarga +5%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68200000000010
+    m_Localized: "Dano cr\xEDtico global +20%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68200000000011
+    m_Localized: "Lan\xE7a um barril que empurra os inimigos. Explode aleatoriamente
+      e causa muito dano aos inimigos pr\xF3ximos."
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

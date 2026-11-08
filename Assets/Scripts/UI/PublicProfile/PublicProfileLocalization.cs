@@ -13,18 +13,20 @@ public static class PublicProfileLocalization
     public static string FromTable(string table, string key, string fallback, params object[] arguments)
     {
         string value = fallback;
+        bool smart = false;
         try
         {
             var result = LocalizationSettings.StringDatabase.GetTableEntry(table, key);
-            if (!string.IsNullOrWhiteSpace(result.Entry?.LocalizedValue)) value = result.Entry.LocalizedValue;
+            if (!string.IsNullOrWhiteSpace(result.Entry?.LocalizedValue))
+                { value = result.Entry.LocalizedValue; smart = result.Entry.IsSmart; }
         }
         catch (Exception)
         {
             // A missing/unloaded table must not prevent the profile from closing or rendering.
         }
         if (arguments == null || arguments.Length == 0) return value;
-        try { return string.Format(CultureInfo.CurrentCulture, value, arguments); }
-        catch (FormatException) { return string.Format(CultureInfo.CurrentCulture, fallback, arguments); }
+        try { return ProjectSLocalization.Format(value, smart, ProjectSLocalization.SelectedCode, arguments); }
+        catch (FormatException) { return ProjectSLocalization.Format(fallback, false, ProjectSLocalization.SelectedCode, arguments); }
     }
 
     public static string HeroRank(HeroData.Rank rank) => rank switch

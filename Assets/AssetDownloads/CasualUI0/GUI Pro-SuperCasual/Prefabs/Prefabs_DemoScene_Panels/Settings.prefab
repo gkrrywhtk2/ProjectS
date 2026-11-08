@@ -5540,7 +5540,27 @@ MonoBehaviour:
     row: {x: 0, y: 0}
     size: {x: 0, y: 0}
     positionOffset: {x: 0, y: 0}
-  localeOverrides: []
+  localeOverrides:
+  - locale: pt-PT
+    pointSize: 40
+    minimumWidth: 0
+    size: {x: 226.93, y: 105}
+    positionOffset: {x: 0, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 1
+    maximumLines: 2
+  - locale: pt-BR
+    pointSize: 40
+    minimumWidth: 0
+    size: {x: 226.93, y: 105}
+    positionOffset: {x: 0, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 1
+    maximumLines: 2
 --- !u!114 &7046664976279299440
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5642,7 +5662,27 @@ MonoBehaviour:
     row: {x: 0, y: 0}
     size: {x: 0, y: 0}
     positionOffset: {x: 0, y: 0}
-  localeOverrides: []
+  localeOverrides:
+  - locale: pt-PT
+    pointSize: 0
+    minimumWidth: 0
+    size: {x: 214.34, y: 90}
+    positionOffset: {x: 0, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 1
+    maximumLines: 2
+  - locale: pt-BR
+    pointSize: 0
+    minimumWidth: 0
+    size: {x: 214.34, y: 90}
+    positionOffset: {x: 0, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 1
+    maximumLines: 2
 --- !u!114 &7039444783633287736
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5677,7 +5717,27 @@ MonoBehaviour:
     row: {x: 0, y: 0}
     size: {x: 0, y: 0}
     positionOffset: {x: 0, y: 0}
-  localeOverrides: []
+  localeOverrides:
+  - locale: pt-PT
+    pointSize: 0
+    minimumWidth: 0
+    size: {x: 214.34, y: 90}
+    positionOffset: {x: 0, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 1
+    maximumLines: 2
+  - locale: pt-BR
+    pointSize: 0
+    minimumWidth: 0
+    size: {x: 214.34, y: 90}
+    positionOffset: {x: 0, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 1
+    maximumLines: 2
 --- !u!114 &7017016601779969123
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5814,7 +5874,17 @@ MonoBehaviour:
     row: {x: 0, y: 0}
     size: {x: 0, y: 0}
     positionOffset: {x: 0, y: 0}
-  localeOverrides: []
+  localeOverrides:
+  - locale: pt-BR
+    pointSize: 0
+    minimumWidth: 0
+    size: {x: 670, y: 94.4}
+    positionOffset: {x: 0, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 0
+    maximumLines: 1
 --- !u!114 &7041431711593844537
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5869,6 +5939,26 @@ MonoBehaviour:
     alignment: 0
     multiline: 0
     maximumLines: 0
+  - locale: pt-PT
+    pointSize: 0
+    minimumWidth: 0
+    size: {x: 346, y: 116.7}
+    positionOffset: {x: 0, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 1
+    maximumLines: 2
+  - locale: pt-BR
+    pointSize: 0
+    minimumWidth: 0
+    size: {x: 346, y: 116.7}
+    positionOffset: {x: 0, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 1
+    maximumLines: 2
 --- !u!114 &7014194193325390444
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -53,6 +53,7 @@ public class GameManager : MonoBehaviour
             if (userProfileManager != null)
                 userProfileManager.ProfileChanged += OnProfileChanged;
 
+            settingUI.EnsureLanguageRows();
             if (settingUI.buttons != null)
             {
                 foreach (var languageButton in settingUI.buttons)

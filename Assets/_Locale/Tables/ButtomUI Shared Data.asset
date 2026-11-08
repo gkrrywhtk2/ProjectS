@@ -399,6 +399,30 @@ MonoBehaviour:
     m_Key: system.withdrawal.unavailable
     m_Metadata:
       m_Items: []
+  - m_Id: 31000000000001000
+    m_Key: system.google.confirm_signup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000001001
+    m_Key: system.google.conflict
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000001002
+    m_Key: system.google.failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000001003
+    m_Key: system.google.linked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000001004
+    m_Key: system.google.sign_in_required
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31484557155885056
+    m_Key: system.loading
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

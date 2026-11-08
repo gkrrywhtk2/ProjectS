@@ -100,7 +100,7 @@ public sealed class AccountWithdrawalView : MonoBehaviour
         {
             string locale = LocalizationSettings.SelectedLocale?.Identifier.Code ?? "ko";
             var date = DateTimeOffset.FromUnixTimeSeconds(due).ToLocalTime();
-            var culture = CultureInfo.GetCultureInfo(locale.StartsWith("ja") ? "ja-JP" : locale.StartsWith("en") ? "en-US" : "ko-KR");
+            var culture = ProjectSLocalization.CultureFor(locale);
             SystemUiLocalizedLabel.SetRaw(body, string.Format(culture, SystemUiCopy.Get(Copy + "receipt"), date.ToString("g", culture)));
         }
         else SystemUiLocalizedLabel.Bind(body, Copy + (serverUnavailable ? "unavailable" : "body"));

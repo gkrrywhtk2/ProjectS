@@ -10,8 +10,8 @@ import { useAuth } from "../auth/AuthContext";
 import { ErrorState, LoadingState } from "../components/AsyncState";
 import type { SentMail } from "../types/api";
 import { MailRewardSelect, mailRewardName } from "../components/MailRewardSelect";
+import { RELEASED_LANGUAGES as LANGUAGES, mailText } from "../types/language";
 
-type Language = "ko" | "en" | "ja";
 type SendRequest = Parameters<typeof adminApi.sendMail>[2];
 type CancelRequest = { target: AdminEnvironment; mailId: string; requestId: string; reason: string };
 type Draft = {
@@ -20,7 +20,6 @@ type Draft = {
   expiresLocal: string; reason: string;
 };
 
-const LANGUAGES: [Language, string][] = [["ko", "한국어"], ["en", "English"], ["ja", "日本語"]];
 const PLAYER_ID = z.string().uuid();
 
 function localDateTime(daysFromNow: number): string {
@@ -48,12 +47,8 @@ export function requestFromDraft(draft: Draft, catalog: Set<string>): SendReques
     throw new Error("만료 시각은 현재부터 1분~90일 사이여야 합니다.");
   }
   if (draft.title.trim().length > 100 || draft.body.trim().length > 1000) throw new Error("제목은 100자, 본문은 1000자 이하여야 합니다.");
-  const title = draft.title.trim()
-    ? { ko: draft.title.trim(), en: draft.title.trim(), ja: draft.title.trim() }
-    : { ko: "보상 지급", en: "Reward", ja: "報酬" };
-  const body = draft.body.trim()
-    ? { ko: draft.body.trim(), en: draft.body.trim(), ja: draft.body.trim() }
-    : { ko: "보상이 도착했습니다.", en: "You have received a reward.", ja: "報酬が届きました。" };
+  const title = mailText(draft.title.trim(), "title");
+  const body = mailText(draft.body.trim(), "body");
   if (draft.reason.trim().length > 500) throw new Error("감사 사유는 500자 이하여야 합니다.");
   return { requestId: crypto.randomUUID(), scope: draft.scope, playerId, itemId,
     quantity, title, body, expiresAt, reason: draft.reason.trim() };
