@@ -1173,7 +1173,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UiTextStyle
   role: 2
   pointSize: 0
-  minimumSizeRatio: 0
+  minimumSizeRatio: 0.25
+  autoSizeInFixedRect: 1
   overrideColor: 0
   textColor: {r: 0.047, g: 0.141, b: 0.22, a: 1}
   koreanCompact: 1

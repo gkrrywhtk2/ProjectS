@@ -13,6 +13,8 @@ public sealed class UiTextStyle : MonoBehaviour
     [SerializeField, HideInInspector] UiTextRole legacyRole;
     [SerializeField, Min(0)] float pointSize;
     [SerializeField, Range(0f, 1f)] float minimumSizeRatio;
+    [Tooltip("Keep the authored text rectangle and shrink long labels within it in every locale.")]
+    [SerializeField] bool autoSizeInFixedRect;
     [SerializeField] bool overrideColor;
     [SerializeField] Color textColor = Color.white;
     [Header("Korean presentation")]
@@ -265,6 +267,16 @@ public sealed class UiTextStyle : MonoBehaviour
     }
 
     public void Apply() => Apply(ProjectSLocalization.SelectedCode);
+
+    public void SetAutoSizeInFixedRect(float minimumRatio = .25f)
+    {
+        minimumRatio = Mathf.Clamp(minimumRatio, .01f, 1f);
+        if (autoSizeInFixedRect && Mathf.Approximately(minimumSizeRatio, minimumRatio)) return;
+        autoSizeInFixedRect = true;
+        minimumSizeRatio = minimumRatio;
+        Apply();
+    }
+
     public void Apply(string locale)
     {
         if (role == UiTextRole.Unassigned) return;
@@ -302,7 +314,7 @@ public sealed class UiTextStyle : MonoBehaviour
             if (heightConstraintCaptured) widthConstraint.minHeight = originalLayoutMinimumHeight;
             widthConstraint.enabled = !ownsWidthConstraint && originalLayoutEnabled;
         }
-        ApplyProfile(theme, locale, intent, korean ? null : FindOverride(locale));
+        ApplyProfile(theme, locale, intent, korean || autoSizeInFixedRect ? null : FindOverride(locale));
         label.UpdateMeshPadding();
         applied = TextState.Read(label);
     }
@@ -394,6 +406,17 @@ public sealed class UiTextStyle : MonoBehaviour
             color.a = authored.color.a;
         }
         label.color = color;
+        if (autoSizeInFixedRect)
+        {
+            // TMP measures the current translation after Bind/localization and again when
+            // its parent is laid out. Keep the box fixed instead of growing it per locale.
+            label.enableAutoSizing = true;
+            label.fontSizeMax = size;
+            label.fontSizeMin = size * Mathf.Clamp(minimumSizeRatio, .01f, 1f);
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            label.maxVisibleLines = 1;
+            return;
+        }
         if (intent.size.x > 0) label.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, intent.size.x);
         if (intent.size.y > 0) label.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, intent.size.y);
         if (intent.column.y > intent.column.x)

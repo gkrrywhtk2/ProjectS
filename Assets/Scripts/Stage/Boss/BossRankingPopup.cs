@@ -8,8 +8,9 @@ using UnityEngine.UI;
 public sealed class BossRankingPopup : MonoBehaviour
 {
     [SerializeField] UserIcon profileIconPrefab;
+    [SerializeField] SkillDefinitionSO[] recordSkillDefinitions;
+    readonly System.Collections.Generic.Dictionary<int, SkillDefinitionSO> recordSkills = new();
     BossRankingClient client;
-    PlayerPublicProfilePopup publicProfilePopup;
     BossContentConfig content;
     ProfileIcon iconCatalog;
     UserProfileData viewerProfile;
@@ -19,7 +20,6 @@ public sealed class BossRankingPopup : MonoBehaviour
     RectTransform focusRow;
     TMP_Text statusLabel;
     TMP_Text seasonTimerLabel;
-    Transform countryAttribution;
     readonly System.Collections.Generic.List<RectTransform> rankRows = new();
     bool showRequested;
     int refreshVersion;
@@ -39,7 +39,6 @@ public sealed class BossRankingPopup : MonoBehaviour
 
     void OnDisable()
     {
-        if (publicProfilePopup != null) publicProfilePopup.Close();
         refreshVersion++;
         isRefreshing = false;
         if (client != null) client.SeasonChanged -= HandleSeasonChanged;
@@ -142,7 +141,8 @@ public sealed class BossRankingPopup : MonoBehaviour
         }
         if (statusLabel != null)
             statusLabel.gameObject.SetActive(false);
-        EnsureCountryAttribution();
+        Transform attribution = listContent.Find("CountryAttribution");
+        if (attribution != null) attribution.gameObject.SetActive(false);
 
         SetText(transform.Find("Text_Title"), ProjectSLocalization.RuntimeForLocale("ranking.title", Locale));
         seasonTimerLabel = transform.Find("Group_Timer/Text (TMP)")?.GetComponent<TMP_Text>();
@@ -200,7 +200,6 @@ public sealed class BossRankingPopup : MonoBehaviour
             }
             for (int index = response.entries.Length; index < rankRows.Count; index++)
                 rankRows[index].gameObject.SetActive(false);
-            if (countryAttribution != null) countryAttribution.SetAsLastSibling();
             LayoutRebuilder.ForceRebuildLayoutImmediate(listContent as RectTransform);
         }
         catch (Exception exception)
@@ -227,30 +226,6 @@ public sealed class BossRankingPopup : MonoBehaviour
             rankRows.Add(clone);
         }
         return rankRows[index];
-    }
-
-    void EnsureCountryAttribution()
-    {
-        countryAttribution = listContent.Find("CountryAttribution");
-        if (countryAttribution != null) return;
-        TMP_Text source = rankRows[0].Find("Text_Name")?.GetComponent<TMP_Text>();
-        if (source == null) return;
-        TMP_Text label = Instantiate(source, listContent);
-        label.name = "CountryAttribution";
-        label.text = "IP Geolocation by DB-IP";
-        label.fontSize = 20f;
-        label.enableAutoSizing = false;
-        label.fontStyle = FontStyles.Normal;
-        label.alignment = TextAlignmentOptions.Center;
-        label.color = new Color(1f, 1f, 1f, 0.65f);
-        label.raycastTarget = true;
-        UiTextStyle.SetRole(label, UiTextRole.Caption, 20f);
-        LayoutElement layout = label.gameObject.AddComponent<LayoutElement>();
-        layout.preferredHeight = 44f;
-        Button link = label.gameObject.AddComponent<Button>();
-        link.targetGraphic = label;
-        link.onClick.AddListener(() => Application.OpenURL("https://db-ip.com/"));
-        countryAttribution = label.transform;
     }
 
     void ShowMessage(string message)
@@ -281,9 +256,9 @@ public sealed class BossRankingPopup : MonoBehaviour
         Image flag = row.Find("Icon_Flag")?.GetComponent<Image>();
         if (flag != null)
         {
-            flag.sprite = BossCountryFlags.Get(entry.countryCode);
-            flag.enabled = flag.sprite != null;
-            flag.preserveAspect = true;
+            flag.sprite = null;
+            flag.enabled = false;
+            flag.gameObject.SetActive(false);
         }
         // The viewer's freshly selected profile can be ahead of the ranking cache/save response.
         string iconId = viewerProfile != null && !string.IsNullOrEmpty(viewerProfile.uid)
@@ -292,24 +267,17 @@ public sealed class BossRankingPopup : MonoBehaviour
         BindProfile(row, iconId);
         TMP_Text nickname = row.Find("Text_Name")?.GetComponent<TMP_Text>();
         if (nickname != null) nickname.richText = false;
-        var action = row.GetComponent<BossRankingRowProfileButton>()
-            ?? row.gameObject.AddComponent<BossRankingRowProfileButton>();
-        action.Bind(entry, OpenPublicProfile);
-    }
-
-    void OpenPublicProfile(BossRankingEntry entry)
-    {
-        if (publicProfilePopup == null)
+        // Also clear an old handler if a previously bound row is reused after an upgrade.
+        var action = row.GetComponent<BossRankingRowProfileButton>();
+        if (action != null)
         {
-            var prefab = Resources.Load<PlayerPublicProfilePopup>(PlayerPublicProfilePopup.ResourcePath);
-            if (prefab == null)
-            {
-                Debug.LogError("[PublicProfile] The public profile prefab is missing.", this);
-                return;
-            }
-            publicProfilePopup = Instantiate(prefab, transform, false);
+            action.Bind(null, null);
+            action.enabled = false;
         }
-        publicProfilePopup.Show(entry);
+        if (recordSkills.Count == 0 && recordSkillDefinitions != null)
+            foreach (var definition in recordSkillDefinitions)
+                if (definition != null) recordSkills[definition.SkillId] = definition;
+        row.GetComponent<BossRankingRecordSkills>()?.Bind(entry, recordSkills);
     }
 
     void BindProfile(Transform row, string iconId)

@@ -66,6 +66,94 @@ class SeasonIntegrationTests(unittest.TestCase):
     def request(self, version=1, **fields):
         return {"expectedVersion": version, "requestId": str(uuid.uuid4()), "reason": "시즌 운영 테스트 일정 변경", **fields}
 
+    def rewards_migration_request(self):
+        current = self.service.current()
+        return self.request(expectedRewardTableVersion=REWARDS["rewardTableVersion"],
+            expectedRewardTableHash=REWARDS["rewardTableHash"], expectedNextVersion=current["next"]["version"],
+            rewards=json.loads((ROOT / "boss-season-domain/catalog/boss-rank-v2.json").read_text()))
+
+    def test_dev_rewards_migration_preview_apply_replay_preserves_scores_and_schedule(self):
+        from project_s_boss.reward_migration import migrate_current_rewards
+        player_id, _ = self.player(score=500)
+        players_before = copy.deepcopy(self.tables["players"].scan()["Items"])
+        before = self.service.current()
+        request = self.rewards_migration_request()
+        preview = migrate_current_rewards(self.service, "season-01", request, ACTOR)
+        self.assertTrue(preview["dryRun"])
+        self.assertEqual(before, self.service.current())
+        self.assertIsNone(get(self.tables["seasons"], {"pk": "REWARD_TABLE#boss-rank-v2", "sk": "META"}))
+        applied = migrate_current_rewards(self.service, "season-01", request, ACTOR, apply=True)
+        self.assertTrue(applied["applied"])
+        self.assertTrue(applied["nextCompatible"])
+        after = self.service.current()
+        for label in ("current", "next"):
+            for key, value in before[label].items():
+                if key not in ("version", "rewardTableVersion", "rewardTableHash", "rewardTiers"):
+                    self.assertEqual(after[label][key], value, key)
+            self.service.validate_snapshot(self.service.season(after[label]["seasonId"]))
+        self.assertEqual(players_before, self.tables["players"].scan()["Items"])
+        replay = migrate_current_rewards(self.service, "season-01", request, ACTOR, apply=True)
+        self.assertTrue(replay["replayed"])
+        self.assertEqual(after, self.service.current())
+        events = self.tables["audit"].scan()["Items"]
+        self.assertEqual(sum(row.get("eventType") == "BOSS_SEASON_REWARDS_MIGRATED" for row in events), 1)
+        request["reason"] += " altered"
+        with self.assertRaises(BossError):
+            migrate_current_rewards(self.service, "season-01", request, ACTOR, apply=True)
+
+    def test_dev_rewards_migration_rejects_stale_state_hash_catalog_and_live(self):
+        from project_s_boss.reward_migration import migrate_current_rewards
+        before = copy.deepcopy(self.tables["seasons"].scan()["Items"])
+        for field, value in (("expectedVersion", 99), ("expectedNextVersion", 99),
+                             ("expectedRewardTableHash", "wrong")):
+            request = self.rewards_migration_request(); request[field] = value
+            with self.assertRaises(BossError):
+                migrate_current_rewards(self.service, "season-01", request, ACTOR, apply=True)
+            self.assertEqual(before, self.tables["seasons"].scan()["Items"])
+        request = self.rewards_migration_request()
+        request["rewards"]["rewardTiers"][0]["rewards"][0]["quantity"] += 1
+        with self.assertRaises(BossError):
+            migrate_current_rewards(self.service, "season-01", request, ACTOR, apply=True)
+        self.service.environment = "live"
+        with self.assertRaises(BossError):
+            migrate_current_rewards(self.service, "season-01", self.rewards_migration_request(), ACTOR, apply=True)
+        self.service.environment = "dev"
+        with self.assertRaises(BossError):
+            migrate_current_rewards(self.service, "season-01", self.rewards_migration_request(), {**ACTOR, "role": "viewer"}, apply=True)
+        self.assertEqual(before, self.tables["seasons"].scan()["Items"])
+
+    def test_dev_rewards_migration_collision_and_concurrent_change_are_atomic(self):
+        from project_s_boss.reward_migration import migrate_current_rewards
+        request = self.rewards_migration_request()
+        collision = {**request["rewards"], "rewardTiers": copy.deepcopy(REWARDS["rewardTiers"])}
+        collision["rewardTableHash"] = digest(collision["rewardTiers"])
+        self.service.register_catalog(None, collision, ACTOR, "collision fixture")
+        before = self.service.current()
+        with self.assertRaises(BossError):
+            migrate_current_rewards(self.service, "season-01", request, ACTOR, apply=True)
+        self.assertEqual(before, self.service.current())
+        request["rewards"]["rewardTableVersion"] = "boss-rank-test-v3"
+        transact = self.db.transact_write_items
+        def race(**kwargs):
+            row = self.service.season("season-02"); row["version"] += 1
+            self.tables["seasons"].put_item(Item=row)
+            return transact(**kwargs)
+        with patch.object(self.db, "transact_write_items", side_effect=race), self.assertRaises(BossError):
+            migrate_current_rewards(self.service, "season-01", request, ACTOR, apply=True)
+        self.assertEqual(before["current"], self.service.current()["current"])
+        self.assertIsNone(get(self.tables["seasons"], {"pk": "REWARD_TABLE#boss-rank-test-v3", "sk": "META"}))
+
+    def test_fixed_seven_reward_tiers_have_no_participation_or_percentage_fallback(self):
+        tiers = self.rewards_migration_request()["rewards"]["rewardTiers"]
+        self.assertEqual(len(tiers), 7)
+        for rank, gems in ((1,1000),(2,500),(3,300),(4,200),(10,200),(11,100),
+                           (100,100),(101,70),(500,70),(501,50),(1000,50)):
+            for participants in (rank, 1000, 10000):
+                reward = reward_for(tiers, rank, participants)
+                self.assertEqual(reward["rewards"][-1], {"itemId": "gem", "quantity": gems})
+        for rank, participants in ((0,1000),(1001,1001),(1001,10000),(5000,10000),(1,0)):
+            self.assertIsNone(reward_for(tiers, rank, participants))
+
     def test_season_change_without_reason_still_has_audit_and_replay(self):
         request = self.request(enabled=False)
         request.pop("reason")

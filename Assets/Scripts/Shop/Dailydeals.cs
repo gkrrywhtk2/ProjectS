@@ -125,6 +125,7 @@ public class Dailydeals : MonoBehaviour, IPointerClickHandler
         if (itemName != null)
         {
             itemName.text = definition != null ? definition.DisplayName : string.Empty;
+            itemName.GetComponent<UiTextStyle>()?.SetAutoSizeInFixedRect();
         }
     }
 

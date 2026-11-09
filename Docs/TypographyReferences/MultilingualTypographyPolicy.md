@@ -1,5 +1,7 @@
 # ProjectS 다국어 타이포그래피 실무 정책
 
+2026-11-09 사용자 지시: 스킬 목록 카드의 `SkillFrame.lv_Text`(`LV.1`)와 `SkillFrame.slider_Text`(`0/100`, 최대 레벨의 `MAX` 포함)는 프리팹 원본 폰트·공유 머티리얼·자동 크기·배치를 모든 언어에서 유지한다. 해당 두 텍스트만 `UiTextStyle` 대신 `LocalizedFontIgnore`로 명시하며 실제 값 갱신은 유지한다. 해금 안내·상세 UI·다른 Numeric에는 확대하지 않는다.
+
 2026-11-01 후속 사용자 지시: Main의 `Group_ResourceBar` 내부 재화 수량·에너지 회복 시간은 씬 원본 폰트·공유 머티리얼·크기·배치를 언어와 관계없이 유지한다. 해당 5개 그룹의 텍스트 14개에만 `UiTextStyle` 대신 `LocalizedFontIgnore`를 사용하며 실제 값 갱신은 유지한다. 다른 가격·타이머·Numeric에는 확대하지 않는다.
 
 2026-11-01 후속 사용자 지시: 보상 획득 카드의 수령 수량(`ItemFrameData.count`)은 원본 씬·프리팹의 폰트·공유 머티리얼·자동 크기·배치를 모든 언어에서 유지한다. 수량 값은 Bind에서 계속 갱신한다. 해당 텍스트만 `UiTextStyle` 대신 `LocalizedFontIgnore`로 명시하며 제목·안내·상점 확률 행·다른 Numeric에 확대하지 않는다.

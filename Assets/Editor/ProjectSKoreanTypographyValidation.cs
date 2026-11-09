@@ -182,10 +182,229 @@ public static class ProjectSKoreanTypographyValidation
                 ProjectSKoreanTypographyTestRunner.Run();
             }
             else if (mode == "coverage") AuditLocalization();
+            else if (mode == "resource-bar-fit") CaptureResourceBarFit();
+            else if (mode == "skill-frame-font") CaptureSkillFrameOriginalFont();
+            else if (mode == "hero-purchase-sorting") CaptureHeroPurchaseSorting();
+            else if (mode.StartsWith("hero-purchase-sorting-", StringComparison.Ordinal)) CaptureHeroPurchaseSorting(int.Parse(mode.Split('-').Last()));
             else if (mode == "validate-localization") File.WriteAllText(Output + "/localization-validation.json", JsonUtility.ToJson(ProjectSLocalizationValidator.Validate(), true));
             else Capture(mode);
         }
         catch (Exception e) { File.WriteAllText(Output + "/failure.txt", e.ToString()); Debug.LogException(e); }
+    }
+    static void CaptureHeroPurchaseSorting(int onlyHero = -1)
+    {
+        const string directory = "Logs/HeroPurchasePopupSorting/captures";
+        Directory.CreateDirectory(directory);
+        var sourceScene = EditorSceneManager.OpenPreviewScene("Assets/Scenes/Main.unity");
+        var report = new CaptureReport { phase = "hero-purchase-sorting" };
+        try
+        {
+            var source = sourceScene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<HeroDetail>(true)).Single();
+            for (int index = 0; index < source.skeletonAnimations.Length; index++)
+            foreach (bool before in new[] { true, false })
+            {
+                if (onlyHero >= 0 && index != onlyHero) continue;
+                int hero = index;
+                report.frames.Add(Render(source.gameObject, "hero-" + hero + (before ? "-before" : "-after"), "en",
+                    report.phase, 1170, 2532, imageDirectory: directory, preserveCanvasSorting: true, bind: copy =>
+                    {
+                        var detail = copy.GetComponent<HeroDetail>();
+                        int purchases = 0;
+                        detail.Open(new HeroDetailViewData { heroId = "sorting-preview", heroIndex = hero, displayName = "Hero",
+                            hasEnoughPurchaseGem = true, level = 1, purchasePrice = 1000, progressText = "0/100",
+                            attackSpeed = 110, criticalChance = 5, criticalDamage = 150 }, null, null, _ => purchases++);
+                        detail.OpenPurchaseFinalCheck();
+                        detail.ClosePurchaseFinalCheck();
+                        if (detail.finalCheckUI.activeSelf) throw new InvalidOperationException("Close did not dismiss the purchase popup.");
+                        detail.OpenPurchaseFinalCheck();
+                        detail.ConfirmPurchaseCurrentHero();
+                        if (purchases != 1 || detail.finalCheckUI.activeSelf)
+                            throw new InvalidOperationException("Purchase callback / dismissal changed.");
+                        detail.OpenPurchaseFinalCheck();
+                        var popup = detail.finalCheckUI.GetComponent<Canvas>();
+                        if (popup == null || !popup.overrideSorting || popup.sortingOrder != 100
+                            || detail.finalCheckUI.GetComponent<GraphicRaycaster>() == null)
+                            throw new InvalidOperationException("The authored final-check Canvas / raycaster is missing.");
+                        foreach (var renderer in detail.skeletonAnimations.SelectMany(skeleton => skeleton.GetComponentsInChildren<Renderer>(true)))
+                            if (renderer.sortingLayerID != popup.sortingLayerID || renderer.sortingOrder >= popup.sortingOrder)
+                                throw new InvalidOperationException("A hero renderer is above the purchase popup.");
+                        var skeleton = detail.skeletonAnimations[hero];
+                        skeleton.Initialize(true); skeleton.Update(0); skeleton.LateUpdate();
+                        if (!skeleton.gameObject.activeInHierarchy || skeleton.GetComponent<MeshFilter>().sharedMesh == null)
+                            throw new InvalidOperationException("The character must render during the sorting comparison.");
+                        if (before)
+                        {
+                            Object.DestroyImmediate(detail.finalCheckUI.GetComponent<GraphicRaycaster>());
+                            Object.DestroyImmediate(popup);
+                        }
+                    }, afterRender: copy =>
+                    {
+                        if (before) return;
+                        var detail = copy.GetComponent<HeroDetail>();
+                        var popup = detail.finalCheckUI.GetComponent<Canvas>();
+                        // Graphic.depth is available after the preview camera has rendered.
+                        var events = new GameObject("Purchase raycast fixture", typeof(UnityEngine.EventSystems.EventSystem));
+                        SceneManager.MoveGameObjectToScene(events, copy.scene);
+                        try
+                        {
+                            foreach (var button in detail.finalCheckUI.GetComponentsInChildren<Button>(true)
+                                .Where(button => button.gameObject.activeInHierarchy))
+                            {
+                                var rect = (RectTransform)button.transform;
+                                var pointer = new UnityEngine.EventSystems.PointerEventData(events.GetComponent<UnityEngine.EventSystems.EventSystem>()) {
+                                    position = RectTransformUtility.WorldToScreenPoint(popup.worldCamera, rect.TransformPoint(rect.rect.center)) };
+                                var hits = new List<UnityEngine.EventSystems.RaycastResult>();
+                                detail.finalCheckUI.GetComponent<GraphicRaycaster>().Raycast(pointer, hits);
+                                if (!hits.Any(hit => hit.gameObject.transform.IsChildOf(button.transform)))
+                                    throw new InvalidOperationException("Purchase popup button cannot receive raycasts: " + button.name);
+                            }
+                        }
+                        finally { Object.DestroyImmediate(events); }
+                    }));
+            }
+        }
+        catch (Exception error) { report.error = error.ToString(); throw; }
+        finally
+        {
+            EditorSceneManager.ClosePreviewScene(sourceScene);
+            File.WriteAllText("Logs/HeroPurchasePopupSorting/captures" + (onlyHero >= 0 ? "-" + onlyHero : "") + ".json", JsonUtility.ToJson(report, true));
+        }
+    }
+    static void CaptureSkillFrameOriginalFont()
+    {
+        const string directory = "Logs/SkillFrameOriginalFont/captures";
+        Directory.CreateDirectory(directory);
+        var source = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Scripts/Skill/SkillPage/SkillFrame.prefab");
+        var authored = source.GetComponent<SkillFrame>();
+        var main = EditorSceneManager.OpenPreviewScene("Assets/Scenes/Main.unity");
+        var report = new CaptureReport { phase = "skill-frame-font" };
+        try
+        {
+            var manager = main.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<LocalizedFontManager>(true)).First();
+            var definition = AssetDatabase.LoadAssetAtPath<SkillDefinitionSO>("Assets/Scripts/Skill/SkillDatas/Shuriken/Skill0_Defintion.asset");
+            foreach (string locale in new[] { "ko", "en", "ja", "pt-PT", "pt-BR" })
+                foreach (var sample in new[] { (level: 1, exp: 0), (level: 12, exp: 101), (level: 100, exp: 0) })
+                    report.frames.Add(Render(source, "skill-" + sample.level, locale, report.phase, 260, 360,
+                        imageDirectory: directory, bind: copy =>
+                        {
+                            var frame = copy.GetComponent<SkillFrame>();
+                            foreach (string code in new[] { "ko", "en", "ja", "pt-PT", "pt-BR", locale })
+                            {
+                                LocalizationSettings.SelectedLocale = LocalizationSettings.AvailableLocales.GetLocale(code);
+                                copy.SetActive(false);
+                                frame.Refresh(new SkillFrameViewData(definition,
+                                    new SkillProgressData { isOwned = true, level = sample.level, exp = sample.exp }, null, 100, 0, 100));
+                                copy.SetActive(true);
+                                manager.ApplyFonts(copy.transform);
+                                Check(frame);
+                                var clone = Object.Instantiate(copy, copy.transform.parent, false);
+                                try { manager.ApplyFonts(clone.transform); Check(clone.GetComponent<SkillFrame>()); }
+                                finally { Object.DestroyImmediate(clone); }
+                            }
+
+                            void Check(SkillFrame actual)
+                            {
+                                if (actual.lv_Text.text != "LV." + sample.level
+                                    || actual.slider_Text.text != (sample.level == 100 ? "MAX" : sample.exp + "/100"))
+                                    throw new InvalidOperationException("SkillFrame numeric binding changed.");
+                                CheckText(actual.lv_Text, authored.lv_Text);
+                                CheckText(actual.slider_Text, authored.slider_Text);
+                                if (actual.locked_Text.GetComponent<UiTextStyle>()?.Role != UiTextRole.Label)
+                                    throw new InvalidOperationException("Skill unlock text must retain its localized role.");
+                            }
+                        }));
+        }
+        finally
+        {
+            EditorSceneManager.ClosePreviewScene(main);
+            File.WriteAllText("Logs/SkillFrameOriginalFont/captures.json", JsonUtility.ToJson(report, true));
+        }
+
+        void CheckText(TMP_Text actual, TMP_Text original)
+        {
+            if (!IsLanguageIndependentSkillFrameValue(actual) || actual.GetComponent<LocalizeStringEvent>() != null
+                || actual.font != original.font || actual.fontSharedMaterial != original.fontSharedMaterial
+                || actual.enableAutoSizing != original.enableAutoSizing || actual.fontSizeMin != original.fontSizeMin
+                || actual.fontSizeMax != original.fontSizeMax || actual.alignment != original.alignment
+                || actual.characterSpacing != original.characterSpacing || actual.lineSpacing != original.lineSpacing
+                || actual.rectTransform.anchorMin != original.rectTransform.anchorMin
+                || actual.rectTransform.anchorMax != original.rectTransform.anchorMax
+                || actual.rectTransform.anchoredPosition != original.rectTransform.anchoredPosition
+                || actual.rectTransform.sizeDelta != original.rectTransform.sizeDelta)
+                throw new InvalidOperationException("SkillFrame authored text changed: " + PathOf(actual.transform));
+        }
+        Debug.Log("[Typography] SkillFrame authored fonts: five locales, binding, reactivation and cloning verified.");
+    }
+    static void CaptureResourceBarFit()
+    {
+        const string directory = "Logs/ResourceBarAutoSize/captures";
+        Directory.CreateDirectory(directory);
+        var main = SceneManager.GetSceneByPath("Assets/Scenes/Main.unity");
+        var groups = main.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<RectTransform>(true))
+            .Where(rect => rect.name == "Group_ResourceBar")
+            .Where(rect => rect.GetComponentsInChildren<TMP_Text>(true).All(IsLanguageIndependentResourceBar)).ToArray();
+        if (groups.Length != 5 || groups.Sum(group => group.GetComponentsInChildren<TMP_Text>(true).Length) != 14)
+            throw new InvalidOperationException("The approved resource-bar scope must contain five groups and fourteen authored-font texts.");
+        var manager = main.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<LocalizedFontManager>(true)).First();
+        var recoveryText = main.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<CurrencyManager>(true))
+            .Single().topbar_Energe_RecoveryTime;
+        var report = new CaptureReport { phase = "resource-bar-fit" };
+        for (int i = 0; i < groups.Length; i++)
+        {
+            var group = groups[i];
+            var originals = group.GetComponentsInChildren<TMP_Text>(true);
+            foreach (string locale in new[] { "ko", "en", "ja", "pt-PT", "pt-BR" })
+            foreach (bool longValue in new[] { false, true })
+                report.frames.Add(Render(group.gameObject, "resource-" + i + (longValue ? "-long" : "-short"), locale,
+                    "resource-bar-fit", 1170, 220, imageDirectory: directory, bind: copy =>
+                    {
+                        foreach (var original in originals)
+                        {
+                            var label = copy.transform.Find(AnimationUtility.CalculateTransformPath(original.transform, group)).GetComponent<TMP_Text>();
+                            for (var node = label.transform; node != copy.transform; node = node.parent) node.gameObject.SetActive(true);
+                            manager.ApplyFonts(label.transform);
+                            if (label.font != original.font || label.fontSharedMaterial != original.fontSharedMaterial
+                                || label.GetComponent<UiTextStyle>() != null || label.GetComponent<LocalizedFontIgnore>() == null)
+                                throw new InvalidOperationException("Resource font ownership changed: " + PathOf(original.transform));
+                            bool energy = original.text.Contains("/");
+                            bool timer = original == recoveryText;
+                            string shortSample = timer ? "00:35" : energy ? "19/30" : "2501";
+                            string[] samples = timer ? new[] { "00:00", "00:35", "59:59", "99999999:59" }
+                                : energy ? new[] { "0/30", "19/30", "9999999/30", "2147483647/30", "2147483647/2147483647" }
+                                : new[] { "0", "2501", "9999999", "2147483647" };
+                            float shortSize = 0;
+                            foreach (string sample in samples.Concat(new[] { shortSample }))
+                            {
+                                label.text = sample; label.ForceMeshUpdate(true, true);
+                                if (sample == shortSample && shortSize == 0) shortSize = label.fontSize;
+                                if (label.isTextOverflowing || label.isTextTruncated || label.textInfo.lineCount != 1
+                                    || !TryDrawingBounds(label, out var ink) || Outside(ink, label.rectTransform.rect))
+                                    throw new InvalidOperationException("Resource value does not fit: " + PathOf(original.transform) + " = " + sample);
+                                foreach (Transform sibling in label.transform.parent)
+                                {
+                                    if (original == recoveryText) continue; // This caption is authored below the value/icon row.
+                                    if (!sibling.name.StartsWith("Icon_", StringComparison.Ordinal) || !sibling.TryGetComponent<Image>(out var icon)) continue;
+                                    var corners = new Vector3[4]; icon.rectTransform.GetWorldCorners(corners);
+                                    var minimum = new Vector2(float.MaxValue, float.MaxValue);
+                                    var maximum = new Vector2(float.MinValue, float.MinValue);
+                                    foreach (var corner in corners)
+                                    {
+                                        Vector2 point = label.rectTransform.InverseTransformPoint(corner);
+                                        minimum = Vector2.Min(minimum, point); maximum = Vector2.Max(maximum, point);
+                                    }
+                                    if (ink.min.x < maximum.x && ink.max.x > minimum.x && ink.min.y < maximum.y && ink.max.y > minimum.y)
+                                        throw new InvalidOperationException("Resource digits overlap their icon: " + PathOf(original.transform) + " = " + sample);
+                                }
+                            }
+                            if (!Mathf.Approximately(shortSize, label.fontSize))
+                                throw new InvalidOperationException("Short resource value did not recover its font size.");
+                            label.text = timer ? "00:35" : energy ? (longValue ? "2147483647/30" : "19/30")
+                                : longValue ? "2147483647" : "2501";
+                        }
+                    }));
+        }
+        File.WriteAllText("Logs/ResourceBarAutoSize/captures.json", JsonUtility.ToJson(report, true));
+        Debug.Log("[ResourceBar] Validated " + groups.Length + " authored groups across five locales, integer/energy/timer extremes and short-value recovery.");
     }
     // Called only by the dedicated Play Mode test assembly on Unity's player loop.
     public static System.Collections.IEnumerator CaptureRuneInventoryPlayerScreens()
@@ -389,7 +608,8 @@ public static class ProjectSKoreanTypographyValidation
     }
 
     internal static Frame Render(GameObject source, string name, string locale, string phase, int width, int height,
-        bool saveImage = true, Action<GameObject> bind = null, string imageDirectory = null)
+        bool saveImage = true, Action<GameObject> bind = null, string imageDirectory = null, bool preserveCanvasSorting = false,
+        Action<GameObject> afterRender = null)
     {
         Scene preview = EditorSceneManager.NewPreviewScene();
         var previousLocale = LocalizationSettings.SelectedLocale;
@@ -411,6 +631,7 @@ public static class ProjectSKoreanTypographyValidation
             var canvasObject = new GameObject("Typography canvas", typeof(RectTransform), typeof(Canvas));
             SceneManager.MoveGameObjectToScene(canvasObject, preview);
             var canvas = canvasObject.GetComponent<Canvas>(); canvas.renderMode = RenderMode.WorldSpace; canvas.worldCamera = camera;
+            if (preserveCanvasSorting) canvas.sortingLayerID = source.GetComponentInParent<Canvas>(true).rootCanvas.sortingLayerID;
             ((RectTransform)canvas.transform).sizeDelta = new Vector2(width, height);
             canvasObject.SetActive(false);
             var copy = Object.Instantiate(source, canvas.transform, false);
@@ -418,7 +639,11 @@ public static class ProjectSKoreanTypographyValidation
                 if (!(behaviour is UnityEngine.EventSystems.UIBehaviour) && !(behaviour is UiTextStyle)) behaviour.enabled = false;
             foreach (var animator in copy.GetComponentsInChildren<Animator>(true)) animator.enabled = false;
             foreach (var nested in copy.GetComponentsInChildren<Canvas>(true))
-            { nested.renderMode = RenderMode.WorldSpace; nested.overrideSorting = false; }
+            {
+                nested.renderMode = RenderMode.WorldSpace;
+                if (preserveCanvasSorting) nested.worldCamera = camera;
+                else nested.overrideSorting = false;
+            }
             if (copy.transform is RectTransform rect && source.transform is RectTransform original)
             {
                 Vector2 size = original.rect.size;
@@ -483,6 +708,7 @@ public static class ProjectSKoreanTypographyValidation
                 File.WriteAllBytes(result.image, image.EncodeToPNG());
             }
             else result.image = null;
+            afterRender?.Invoke(copy);
         }
         finally
         {
@@ -792,6 +1018,9 @@ public static class ProjectSKoreanTypographyValidation
         public List<string> languageIndependentRuntimeLevel = new();
         public List<string> languageIndependentRewardCount = new();
         public List<string> languageIndependentResourceBar = new();
+        public List<string> languageIndependentHealth = new();
+        public List<string> languageIndependentBossRewardRank = new();
+        public List<string> languageIndependentSkillFrameValue = new();
         public List<string> errors = new();
     }
 
@@ -815,6 +1044,20 @@ public static class ProjectSKoreanTypographyValidation
             && text.GetComponent<LocalizedFontIgnore>() != null
             && text.GetComponent<UiTextStyle>() == null;
     }
+    public static bool IsLanguageIndependentBossRewardRank(TMP_Text text)
+    {
+        var owner = text.GetComponentInParent<BossRankRewardRow>(true);
+        return owner != null && owner.rankLabel == text
+            && text.GetComponent<LocalizedFontIgnore>() != null
+            && text.GetComponent<UiTextStyle>() == null;
+    }
+    public static bool IsLanguageIndependentSkillFrameValue(TMP_Text text)
+    {
+        var owner = text.GetComponentInParent<SkillFrame>(true);
+        return owner != null && (owner.lv_Text == text || owner.slider_Text == text)
+            && text.GetComponent<LocalizedFontIgnore>() != null
+            && text.GetComponent<UiTextStyle>() == null;
+    }
     public static bool IsLanguageIndependentResourceBar(TMP_Text text)
     {
         if (text.GetComponent<LocalizedFontIgnore>() == null || text.GetComponent<UiTextStyle>() != null)
@@ -824,6 +1067,18 @@ public static class ProjectSKoreanTypographyValidation
             if (parent.name == "Group_ResourceBar") return true;
         return false;
     }
+    public static bool IsLanguageIndependentHealth(TMP_Text text, ICollection<TMP_Text> ownedHealthTexts) =>
+        ownedHealthTexts.Contains(text) && text.GetComponent<LocalizedFontIgnore>() != null
+        && text.GetComponent<UiTextStyle>() == null;
+
+    static TMP_Text[] HealthTexts(Scene scene) => scene.GetRootGameObjects()
+        .SelectMany(root => root.GetComponentsInChildren<Box_Health>(true))
+        .Select(owner => owner.healthText).Where(text => text != null).Distinct().ToArray();
+
+    static TMP_Text[] CloneHealthTexts(TMP_Text[] ownedTexts, Transform source, Transform clone) => ownedTexts
+        .Where(text => text.transform.IsChildOf(source))
+        .Select(text => clone.Find(AnimationUtility.CalculateTransformPath(text.transform, source))?.GetComponent<TMP_Text>())
+        .Where(text => text != null).ToArray();
     [Serializable] public sealed class LocalizationCoverage { public int texts; public List<LocalizationText> entries = new(); }
     [Serializable] public sealed class LocalizationText
     {
@@ -875,6 +1130,7 @@ public static class ProjectSKoreanTypographyValidation
         var source = EditorSceneManager.OpenPreviewScene("Assets/Scenes/Main.unity");
         var preview = EditorSceneManager.NewPreviewScene();
         var reports = new List<string>();
+        var healthTexts = HealthTexts(source);
         try
         {
             foreach (string locale in new[] { "ko", "en", "ja" })
@@ -885,6 +1141,7 @@ public static class ProjectSKoreanTypographyValidation
                 foreach (var original in source.GetRootGameObjects())
                 {
                     var copy = Object.Instantiate(original, holder.transform, false);
+                    var clonedHealthTexts = CloneHealthTexts(healthTexts, original.transform, copy.transform);
                     foreach (var text in copy.GetComponentsInChildren<TMP_Text>(true))
                     {
                         report.instances++;
@@ -894,8 +1151,14 @@ public static class ProjectSKoreanTypographyValidation
                         { report.languageIndependentRuntimeLevel.Add(PathOf(text.transform)); continue; }
                         if (IsLanguageIndependentRewardCount(text))
                         { report.languageIndependentRewardCount.Add(PathOf(text.transform)); continue; }
+                        if (IsLanguageIndependentBossRewardRank(text))
+                        { report.languageIndependentBossRewardRank.Add(PathOf(text.transform)); continue; }
+                        if (IsLanguageIndependentSkillFrameValue(text))
+                        { report.languageIndependentSkillFrameValue.Add(PathOf(text.transform)); continue; }
                         if (IsLanguageIndependentResourceBar(text))
                         { report.languageIndependentResourceBar.Add(PathOf(text.transform)); continue; }
+                        if (IsLanguageIndependentHealth(text, clonedHealthTexts))
+                        { report.languageIndependentHealth.Add(PathOf(text.transform)); continue; }
                         var style = text.GetComponent<UiTextStyle>();
                         if (style == null || style.Role == UiTextRole.Unassigned)
                         { report.missingRoles++; report.errors.Add("Missing role: " + PathOf(text.transform)); continue; }
@@ -917,6 +1180,7 @@ public static class ProjectSKoreanTypographyValidation
         var report = new ResolvedAudit();
         var main = SceneManager.GetSceneByPath("Assets/Scenes/Main.unity");
         var scene = EditorSceneManager.NewPreviewScene();
+        var healthTexts = HealthTexts(main);
         try
         {
             var canvas = new GameObject("Audit", typeof(RectTransform), typeof(Canvas));
@@ -924,6 +1188,7 @@ public static class ProjectSKoreanTypographyValidation
             foreach (GameObject original in main.GetRootGameObjects())
             {
                 var copy = Object.Instantiate(original, canvas.transform, false);
+                var clonedHealthTexts = CloneHealthTexts(healthTexts, original.transform, copy.transform);
                 foreach (TMP_Text text in copy.GetComponentsInChildren<TMP_Text>(true))
                 {
                     report.instances++;
@@ -933,8 +1198,14 @@ public static class ProjectSKoreanTypographyValidation
                     { report.languageIndependentRuntimeLevel.Add(PathOf(text.transform)); continue; }
                     if (IsLanguageIndependentRewardCount(text))
                     { report.languageIndependentRewardCount.Add(PathOf(text.transform)); continue; }
+                    if (IsLanguageIndependentBossRewardRank(text))
+                    { report.languageIndependentBossRewardRank.Add(PathOf(text.transform)); continue; }
+                    if (IsLanguageIndependentSkillFrameValue(text))
+                    { report.languageIndependentSkillFrameValue.Add(PathOf(text.transform)); continue; }
                     if (IsLanguageIndependentResourceBar(text))
                     { report.languageIndependentResourceBar.Add(PathOf(text.transform)); continue; }
+                    if (IsLanguageIndependentHealth(text, clonedHealthTexts))
+                    { report.languageIndependentHealth.Add(PathOf(text.transform)); continue; }
                     var style = text.GetComponent<UiTextStyle>();
                     if (style == null || style.Role == UiTextRole.Unassigned)
                     { report.missingRoles++; report.errors.Add("Missing role: " + PathOf(text.transform)); continue; }

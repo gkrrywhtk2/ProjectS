@@ -121,8 +121,8 @@ public sealed class BossRankRewardWorkbookImporter : AssetPostprocessor
                 int percent = ReadInt(cells, $"D{row}", false);
                 string itemId = Get(cells, $"E{row}");
                 int quantity = ReadInt(cells, $"F{row}", true);
-                if (quantity < 1)
-                    throw new InvalidDataException($"F{row} must be at least 1.");
+                if (quantity < 0)
+                    throw new InvalidDataException($"F{row} must be zero or greater; zero disables the reward item.");
                 if (!catalog.TryGetValue(itemId, out RewardItemData item))
                     throw new InvalidDataException($"E{row} item ID '{itemId}' is not in the Item Catalog.");
 
@@ -148,12 +148,13 @@ public sealed class BossRankRewardWorkbookImporter : AssetPostprocessor
             ValidateTiers(sorted);
             List<BossRankRewardTier> tiers = sorted.Select(group =>
                 new BossRankRewardTier(group.Order, group.RankMin, group.RankMax,
-                    group.TopPercent, group.Rewards)).ToList();
+                    group.TopPercent, group.Rewards.Where(reward => reward.Count > 0).ToList())).ToList();
 
             Undo.RecordObject(table, "Import Boss Rank Rewards");
             table.ReplaceImportedData(seasonId, tiers);
             EditorUtility.SetDirty(table);
-            AssetDatabase.SaveAssets();
+            AssetDatabase.SaveAssetIfDirty(table);
+            ProjectSBossRankRewardsInstaller.RefreshPreview(table);
             Debug.Log($"[BossRankRewards] Imported {tiers.Count} tiers from {path}.", table);
             return true;
         }
@@ -200,6 +201,8 @@ public sealed class BossRankRewardWorkbookImporter : AssetPostprocessor
         for (int index = 0; index < tiers.Count; index++)
         {
             TierRows tier = tiers[index];
+            if (!tier.Rewards.Any(reward => reward.Count > 0))
+                throw new InvalidDataException($"Tier {tier.Order} must contain at least one positive reward.");
             if (tier.Order != index + 1)
                 throw new InvalidDataException("Tier order must be consecutive, starting at 1.");
 

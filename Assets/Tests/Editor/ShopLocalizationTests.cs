@@ -1,6 +1,7 @@
 #if UNITY_INCLUDE_TESTS
 using System;
 using System.Collections;
+using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Text.RegularExpressions;
@@ -49,8 +50,7 @@ public sealed class ShopLocalizationTests
 
     static void Select(string code)
     {
-        LocalizationSettings.SelectedLocale = AssetDatabase.LoadAssetAtPath<Locale>("Assets/_Locale/" +
-            (code == "ko" ? "Korean (ko)" : code == "ja" ? "Japanese (ja)" : "English (en)") + ".asset");
+        LocalizationSettings.SelectedLocale = ProjectSLanguageCatalog.Load().Find(code).Locale;
         LocalizationSettings.InitializationOperation.WaitForCompletion();
         LocalizationSettings.StringDatabase.GetTableAsync("Shop").WaitForCompletion();
         LocalizationSettings.StringDatabase.GetTableAsync("Reward").WaitForCompletion();
@@ -175,6 +175,8 @@ public sealed class ShopLocalizationTests
     [TestCase("en")]
     [TestCase("ko")]
     [TestCase("ja")]
+    [TestCase("pt-PT")]
+    [TestCase("pt-BR")]
     public void AuthoredShopLabelsFitAndBoxDataMatchesCardReferences(string code)
     {
         Select(code);
@@ -218,8 +220,114 @@ public sealed class ShopLocalizationTests
         label.textWrappingMode = source.textWrappingMode;
         label.margin = source.margin;
         label.text = value;
-        UiTextStyle.SetRole(label, source.GetComponent<UiTextStyle>().Role).Apply(code);
+        var sourceStyle = source.GetComponent<UiTextStyle>();
+        var style = label.gameObject.AddComponent<UiTextStyle>();
+        EditorUtility.CopySerialized(sourceStyle, style);
+        style.Apply(code);
         CheckFits(label);
+    }
+
+    [TestCase("ko")]
+    [TestCase("en")]
+    [TestCase("ja")]
+    [TestCase("pt-PT")]
+    [TestCase("pt-BR")]
+    public void DailyProductNamesFitTheirAuthoredBoxAcrossBindingResizingAndCloning(string code)
+    {
+        Select(code);
+        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Scripts/Shop/DailyDeals.prefab");
+        var deal = Object.Instantiate(prefab, scratch.transform).GetComponent<Dailydeals>();
+        var definition = AssetDatabase.LoadAssetAtPath<DailydealsDefinition>("Assets/Scripts/Shop/DailydealsDefinition.asset");
+        var items = definition.GuaranteedItems.Concat(definition.RandomItems).Where(x => x.IsValid).ToArray();
+        var name = deal.itemName;
+        var rect = name.rectTransform;
+        var anchors = (rect.anchorMin, rect.anchorMax, rect.anchoredPosition, rect.sizeDelta);
+        var style = name.GetComponent<UiTextStyle>();
+        float largestSize = 0, smallestSize = float.MaxValue;
+        // Runtime binds before ApplyLocalizedFonts; parent layout can resolve after both.
+        foreach (float width in new[] { 322f, 300f })
+        {
+            ((RectTransform)deal.transform).SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
+            foreach (var item in items)
+            {
+                deal.Bind(item, null, false, definition.ColorPalette, definition.GetPriceIcon(item.PaymentType));
+                style.Apply(code);
+                Assert.That(name.text, Is.EqualTo(item.DisplayName));
+                Assert.That((rect.anchorMin, rect.anchorMax, rect.anchoredPosition, rect.sizeDelta), Is.EqualTo(anchors));
+                CheckFits(name);
+                Assert.That(ProjectSKoreanTypographyValidation.TryDrawingBounds(name, out var ink), Is.True);
+                Assert.That(ProjectSKoreanTypographyValidation.Outside(ink, rect.rect), Is.False, name.text);
+                largestSize = Mathf.Max(largestSize, name.fontSize);
+                smallestSize = Mathf.Min(smallestSize, name.fontSize);
+            }
+        }
+        Assert.That(largestSize, Is.GreaterThan(smallestSize), "Long names must shrink independently of short names.");
+        // The currently shrunken mesh must not become the clone's authored maximum.
+        var clone = Object.Instantiate(deal.gameObject, scratch.transform).GetComponent<Dailydeals>();
+        foreach (string language in new[] { "pt-PT", "ja", "en", "pt-BR", "ko", code })
+        {
+            Select(language);
+            clone.gameObject.SetActive(false);
+            Lifecycle(clone, "OnDisable");
+            clone.gameObject.SetActive(true);
+            Lifecycle(clone, "OnEnable");
+            foreach (var item in items.OrderByDescending(x => x.DisplayName.Length).Take(1).Concat(items.OrderBy(x => x.DisplayName.Length).Take(1)))
+            {
+                clone.Bind(item, null, false, definition.ColorPalette, definition.GetPriceIcon(item.PaymentType));
+                clone.itemName.GetComponent<UiTextStyle>().Apply(language);
+                CheckFits(clone.itemName);
+            }
+        }
+        deal.Bind(items.OrderBy(x => x.DisplayName.Length).First(), null, false, definition.ColorPalette, null);
+        style.Apply(code);
+        CheckFits(name);
+        Assert.That(clone.itemName.fontSize, Is.EqualTo(name.fontSize).Within(.1f), "A short name returns to its normal fitted size.");
+        Lifecycle(clone, "OnDisable");
+        CaptureBoundShopCards(code, definition);
+    }
+
+    void CaptureBoundShopCards(string code, DailydealsDefinition definition)
+    {
+        const string output = "Logs/ShopTextFit";
+        Directory.CreateDirectory(output);
+        var shop = CanvasRoot.Find("Shop");
+        var manager = scene.GetRootGameObjects().SelectMany(x => x.GetComponentsInChildren<ShopManager>(true)).Single();
+        var serialized = new SerializedObject(manager);
+        var slots = new[] { "guaranteedItemParents", "randomItemParents" }.SelectMany(field =>
+        {
+            var array = serialized.FindProperty(field);
+            return Enumerable.Range(0, array.arraySize).Select(i => AnimationUtility.CalculateTransformPath(
+                ((Transform)array.GetArrayElementAtIndex(i).objectReferenceValue), shop)).ToArray();
+        }).ToArray();
+        var selected = definition.GuaranteedItems.Concat(definition.RandomItems.Where(x => x.IsValid)
+            .OrderByDescending(x => x.DisplayName.Length).Take(3)).ToArray();
+        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Scripts/Shop/DailyDeals.prefab");
+        foreach (int height in new[] { 2532, 2080 })
+        foreach (bool currencies in new[] { false, true })
+        {
+            Directory.CreateDirectory(output + "/" + height);
+            string screen = currencies ? "Shop-currencies" : "Shop";
+            var frame = ProjectSKoreanTypographyValidation.Render(shop.gameObject, screen, code, "shop-text-fit-compact",
+                1170, height, imageDirectory: output + "/" + height, bind: copy =>
+                {
+                    for (int i = 0; i < slots.Length; i++)
+                    {
+                        var card = Object.Instantiate(prefab, copy.transform.Find(slots[i]), false).GetComponent<Dailydeals>();
+                        card.Bind(selected[i], null, i % 2 == 0, definition.ColorPalette, definition.GetPriceIcon(selected[i].PaymentType));
+                    }
+                    copy.GetComponent<ShopCurrencyCatalogView>()?.Refresh();
+                    copy.transform.Find(AnimationUtility.CalculateTransformPath(manager.time.transform, shop))
+                        .GetComponent<TMP_Text>().text = ShopLocalization.ResetRemaining(new TimeSpan(6, 35, 40));
+                    if (currencies)
+                    {
+                        Canvas.ForceUpdateCanvases();
+                        copy.transform.Find("Scroll View").GetComponent<UnityEngine.UI.ScrollRect>().verticalNormalizedPosition = 0;
+                    }
+                });
+            File.WriteAllText(output + "/" + screen + "-" + code + "-" + height + ".json", JsonUtility.ToJson(frame, true));
+            foreach (var text in frame.texts.Where(t => t.rendered && t.path.EndsWith("/Text_Name", StringComparison.Ordinal)))
+                Assert.That(text.overflow || text.truncated || text.boundsOverflow, Is.False, text.path + ": " + text.text);
+        }
     }
 
     static void CheckFits(TMP_Text label)

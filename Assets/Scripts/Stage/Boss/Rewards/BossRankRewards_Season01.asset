@@ -23,8 +23,6 @@ MonoBehaviour:
     rankMax: 1
     topPercent: 0
     rewards:
-    - item: {fileID: 11400000, guid: e40deab775c648e89e1aaa801dc0b03c, type: 2}
-      count: 5
     - item: {fileID: 11400000, guid: 7dedad5230044887910427cc1a40f7cf, type: 2}
       count: 1000
   - tierOrder: 2
@@ -32,8 +30,6 @@ MonoBehaviour:
     rankMax: 2
     topPercent: 0
     rewards:
-    - item: {fileID: 11400000, guid: e40deab775c648e89e1aaa801dc0b03c, type: 2}
-      count: 3
     - item: {fileID: 11400000, guid: 7dedad5230044887910427cc1a40f7cf, type: 2}
       count: 500
   - tierOrder: 3
@@ -41,8 +37,6 @@ MonoBehaviour:
     rankMax: 3
     topPercent: 0
     rewards:
-    - item: {fileID: 11400000, guid: e40deab775c648e89e1aaa801dc0b03c, type: 2}
-      count: 1
     - item: {fileID: 11400000, guid: 7dedad5230044887910427cc1a40f7cf, type: 2}
       count: 300
   - tierOrder: 4
@@ -60,30 +54,16 @@ MonoBehaviour:
     - item: {fileID: 11400000, guid: 7dedad5230044887910427cc1a40f7cf, type: 2}
       count: 100
   - tierOrder: 6
-    rankMin: 0
-    rankMax: 0
-    topPercent: 10
+    rankMin: 101
+    rankMax: 500
+    topPercent: 0
     rewards:
     - item: {fileID: 11400000, guid: 7dedad5230044887910427cc1a40f7cf, type: 2}
       count: 70
   - tierOrder: 7
-    rankMin: 0
-    rankMax: 0
-    topPercent: 20
+    rankMin: 501
+    rankMax: 1000
+    topPercent: 0
     rewards:
     - item: {fileID: 11400000, guid: 7dedad5230044887910427cc1a40f7cf, type: 2}
       count: 50
-  - tierOrder: 8
-    rankMin: 0
-    rankMax: 0
-    topPercent: 30
-    rewards:
-    - item: {fileID: 11400000, guid: 7dedad5230044887910427cc1a40f7cf, type: 2}
-      count: 30
-  - tierOrder: 9
-    rankMin: 0
-    rankMax: 0
-    topPercent: 50
-    rewards:
-    - item: {fileID: 11400000, guid: 7dedad5230044887910427cc1a40f7cf, type: 2}
-      count: 20

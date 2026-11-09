@@ -265,6 +265,9 @@ public static class ProjectSShopLocalizationInstaller
         label.fontSizeMin = label.fontSizeMax * .85f;
         label.textWrappingMode = role == UiTextRole.Body ? TextWrappingModes.Normal : TextWrappingModes.NoWrap;
         UiTextStyle.SetRole(label, role);
+        if (key.StartsWith("shop.pack.", StringComparison.Ordinal) && key.EndsWith(".name", StringComparison.Ordinal)
+            || key == "shop.item_box.normal.name" || key == "shop.item_box.epic.name")
+            label.GetComponent<UiTextStyle>().SetAutoSizeInFixedRect();
         EditorUtility.SetDirty(label.GetComponent<UiTextStyle>());
         EditorUtility.SetDirty(label);
         EditorUtility.SetDirty(localizer);
@@ -304,6 +307,7 @@ public static class ProjectSShopLocalizationInstaller
                 text.fontSizeMin = text.fontSizeMax * .85f;
                 text.textWrappingMode = TextWrappingModes.NoWrap;
             }
+            deal.itemName.GetComponent<UiTextStyle>().SetAutoSizeInFixedRect();
             PrefabUtility.SaveAsPrefabAsset(root, path);
         }
         finally { PrefabUtility.UnloadPrefabContents(root); }

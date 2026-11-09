@@ -9,7 +9,7 @@ from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "boss-season-domain/python"))
-from project_s_boss.domain import digest, identifier, validate_rewards
+from project_s_boss.domain import REWARD_LIMITS, digest, identifier, validate_rewards
 
 NS = {"s": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
 
@@ -53,6 +53,19 @@ def export(workbook, version):
         if any(grouped[order][key] != value for key, value in tier.items()):
             raise ValueError("Rows in a tier must use identical rank bounds")
         grouped[order]["rewards"].append({"itemId": values[4], "quantity": int(values[5])})
+    for tier in grouped.values():
+        rewards, seen = tier["rewards"], set()
+        if not 1 <= len(rewards) <= 2:
+            raise ValueError("A reward tier must contain one or two item rows")
+        for reward in rewards:
+            item = reward["itemId"]
+            if item not in REWARD_LIMITS or item in seen:
+                raise ValueError("Reward item IDs must be supported and unique within a tier")
+            seen.add(item)
+            if reward["quantity"] < 0:
+                raise ValueError("Reward quantities must be zero or greater")
+        # Zero is an authoring switch, not a zero-value server payout.
+        tier["rewards"] = [reward for reward in rewards if reward["quantity"] > 0]
     tiers = validate_rewards([grouped[key] for key in sorted(grouped)])
     return {"rewardTableVersion": identifier(version), "rewardTableHash": digest(tiers), "rewardTiers": tiers}
 

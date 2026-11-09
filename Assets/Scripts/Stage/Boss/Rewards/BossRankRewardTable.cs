@@ -42,6 +42,7 @@ public sealed class BossRankRewardTable : ScriptableObject
     public string SourceWorkbookPath => sourceWorkbookPath;
     public IReadOnlyList<RewardItemData> ItemCatalog => itemCatalog;
     public IReadOnlyList<BossRankRewardTier> Tiers => tiers;
+    public event Action Changed;
 
     public BossRankRewardTable CreateServerView(BossSeasonResponse season)
     {
@@ -57,10 +58,11 @@ public sealed class BossRankRewardTable : ScriptableObject
             {
                 RewardItemData item = Array.Find(itemCatalog ?? Array.Empty<RewardItemData>(),
                     candidate => candidate != null && candidate.ItemId == reward?.itemId);
-                if (item == null || reward.quantity <= 0)
+                if (item == null || reward.quantity < 0)
                     return null;
-                stacks.Add(new RewardItemStack(item, reward.quantity));
+                if (reward.quantity > 0) stacks.Add(new RewardItemStack(item, reward.quantity));
             }
+            if (stacks.Count == 0) return null;
             serverTiers.Add(new BossRankRewardTier(tier.tierOrder, tier.rankMin, tier.rankMax,
                 tier.topPercent, stacks));
         }
@@ -99,5 +101,6 @@ public sealed class BossRankRewardTable : ScriptableObject
     {
         seasonId = importedSeasonId;
         tiers = importedTiers ?? new List<BossRankRewardTier>();
+        Changed?.Invoke();
     }
 }

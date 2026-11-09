@@ -90,6 +90,60 @@ public sealed class KoreanTypographyTests
             Assert.That(clone.GetComponent<UiTextStyle>().AuthoredFont, Is.SameAs(font));
         }
     }
+    [Test] public void CombatHealthKeepsAuthoredFontWhileValuesAndLocalesChange()
+    {
+        const string output = "Logs/HealthTextOriginalFont";
+        System.IO.Directory.CreateDirectory(output);
+        var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenPreviewScene("Assets/Scenes/Main.unity");
+        try
+        {
+            var sourceOwner = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Box_Health>(true)).Single();
+            var source = sourceOwner.healthText;
+            Assert.That(source.GetComponent<UiTextStyle>(), Is.Null);
+            Assert.That(source.GetComponent<LocalizedFontIgnore>(), Is.Not.Null);
+            Assert.That(source.GetComponent<UnityEngine.Localization.Components.LocalizeStringEvent>(), Is.Null);
+            Assert.That(ProjectSKoreanTypographyValidation.IsLanguageIndependentHealth(source, new[] { sourceOwner.healthText }), Is.True);
+            var text = Object.Instantiate(source.gameObject, root.transform, false).GetComponent<TMP_Text>();
+            var font = source.font; var material = source.fontSharedMaterial;
+            var geometry = (source.rectTransform.anchorMin, source.rectTransform.anchorMax,
+                source.rectTransform.anchoredPosition, source.rectTransform.sizeDelta);
+            var manager = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<LocalizedFontManager>(true)).First();
+            var owner = new GameObject("Health value owner").AddComponent<Box_Health>();
+            owner.transform.SetParent(root.transform, false);
+            owner.healthText = text;
+            // Ordinary MonoBehaviour.Awake is not dispatched by an Edit Mode fixture.
+            typeof(Box_Health).GetMethod("Awake", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                .Invoke(owner, null);
+            foreach (string code in new[] { "ko", "en", "ja", "pt-PT", "pt-BR", "ko" })
+            {
+                Select(code);
+                text.gameObject.SetActive(false); text.gameObject.SetActive(true);
+                manager.ApplyFonts(text.transform);
+                foreach (float health in new[] { 3000f, 2875.5f, 1f, 0f })
+                {
+                    owner.SetMaxHealth(health, true);
+                    Assert.That(text.text, Is.EqualTo(Mathf.CeilToInt(health).ToString()));
+                    Assert.That(text.font, Is.SameAs(font), code);
+                    Assert.That(text.fontSharedMaterial, Is.SameAs(material), code);
+                    Assert.That(text.enableAutoSizing, Is.EqualTo(source.enableAutoSizing));
+                    Assert.That(text.fontSizeMax, Is.EqualTo(source.fontSizeMax));
+                    Assert.That(text.fontSizeMin, Is.EqualTo(source.fontSizeMin));
+                    Assert.That((text.rectTransform.anchorMin, text.rectTransform.anchorMax,
+                        text.rectTransform.anchoredPosition, text.rectTransform.sizeDelta), Is.EqualTo(geometry));
+                }
+                owner.SetMaxHealth(3000, true);
+                var clone = Object.Instantiate(text.gameObject, root.transform, false).GetComponent<TMP_Text>();
+                manager.ApplyFonts(clone.transform);
+                Assert.That(clone.font, Is.SameAs(font));
+                Assert.That(clone.fontSharedMaterial, Is.SameAs(material));
+                Object.DestroyImmediate(clone.gameObject);
+                var frame = ProjectSKoreanTypographyValidation.Render(source.gameObject, "health", code, "health-authored",
+                    400, 180, imageDirectory: output);
+                System.IO.File.WriteAllText(output + "/" + code + ".json", JsonUtility.ToJson(frame, true));
+            }
+        }
+        finally { UnityEditor.SceneManagement.EditorSceneManager.ClosePreviewScene(scene); }
+    }
     [Test] public void ReapplyingKoreanDoesNotDriftAndRestoresAuthoredSpacingColorAndWrapping()
     {
         TMP_Text text = Text(); text.characterSpacing = -3; text.wordSpacing = 2; text.lineSpacing = 10;

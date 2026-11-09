@@ -15,6 +15,9 @@ IGNORE='8e5e30a89aef49719794c8e87da65140'
 DAMAGE_OWNERS={'1c2e4388f92594558ba82fb9b12f6901','3fd5bf52d64804d7abac8e4e3cf01bbe'}
 RUNTIME_LEVEL_OWNER='8f3a84cfea0714ceea7db9147cd0b660'
 REWARD_COUNT_OWNER='8d304129592f349d59ad50427c968828'
+HEALTH_OWNER='d36c1f99bfb574669983135ff60d5140'
+BOSS_REWARD_RANK_OWNER='45f4eae90cfdd47a2bac4c5c51bbc9d7'
+SKILL_FRAME_OWNER='5cc0a1de0b0324e13860765d81adcb03'
 UGUI='f4688fdb7df04437aeb418b961361dc5';WORLD='9541d86e2fd84c1d9990edf0852d74ab';LEGACY='5f7201a12d95ffc409449d95f23cf332'
 roles=['Unassigned','Title','SectionTitle','Body','Action','Label','Numeric','Caption','Display','Timer','CombatNumeric']
 roots=set(re.findall(r'path: (Assets/.*\.unity)',(ROOT/'ProjectSettings/EditorBuildSettings.asset').read_text()))
@@ -36,7 +39,7 @@ while queue:
  blocks={m[2]:(m[1],m[3]) for m in re.finditer(r'^--- !u!(\d+) &(-?\d+)(?: stripped)?\n(.*?)(?=^--- !u!|\Z)',s,re.M|re.S)}
  canvases={re.search(r'^  m_GameObject: \{fileID: (-?\d+)\}',b,re.M)[1] for i,(c,b) in blocks.items() if c=='223' and re.search(r'^  m_GameObject:',b,re.M)}
  names={i:field(b,'m_Name') for i,(c,b) in blocks.items() if c=='1'}
- trans={};go_trans={};style_go={};ignored_go=set();damage_go=set();runtime_level_texts=set();reward_count_texts=set()
+ trans={};go_trans={};style_go={};ignored_go=set();damage_go=set();runtime_level_texts=set();reward_count_texts=set();health_texts=set();boss_reward_rank_texts=set();skill_frame_values=set()
  for i,(c,b) in blocks.items():
   gm=re.search(r'^  m_GameObject: \{fileID: (-?\d+)\}',b,re.M)
   go=gm[1] if gm else ''
@@ -50,6 +53,12 @@ while queue:
    runtime_level_texts.update(re.findall(r'^  lv: \{fileID: (-?\d+)\}',b,re.M))
   if f'guid: {REWARD_COUNT_OWNER}' in b:
    reward_count_texts.update(re.findall(r'^  count: \{fileID: (-?\d+)\}',b,re.M))
+  if f'guid: {BOSS_REWARD_RANK_OWNER}' in b:
+   boss_reward_rank_texts.update(re.findall(r'^  rankLabel: \{fileID: (-?\d+)\}',b,re.M))
+  if f'guid: {SKILL_FRAME_OWNER}' in b:
+   skill_frame_values.update(re.findall(r'^  (?:lv_Text|slider_Text): \{fileID: (-?\d+)\}',b,re.M))
+  if f'guid: {HEALTH_OWNER}' in b:
+   health_texts.update(re.findall(r'^  healthText: \{fileID: (-?\d+)\}',b,re.M))
  def pathof(go,visited=None):
   visited=set() if visited is None else visited
   if go in visited:return names.get(go,'?')
@@ -79,6 +88,9 @@ while queue:
    languageIndependentRuntimeLevel=i in runtime_level_texts and go in ignored_go and st is None,
    languageIndependentRewardCount=i in reward_count_texts and go in ignored_go and st is None,
    languageIndependentResourceBar="/Group_ResourceBar/" in pathof(go) and go in ignored_go and st is None,
+   languageIndependentBossRewardRank=i in boss_reward_rank_texts and go in ignored_go and st is None,
+   languageIndependentSkillFrameValue=i in skill_frame_values and go in ignored_go and st is None,
+   languageIndependentHealth=i in health_texts and go in ignored_go and st is None,
    referenceScale=scaleof(go),size=field(b,'m_fontSize'),maximum=field(b,'m_fontSizeMax'),minimum=field(b,'m_fontSizeMin'),auto=field(b,'m_enableAutoSizing'),
    text=field(b,'m_text')[:150],rect=field(tr,'m_SizeDelta'),scale=field(tr,'m_LocalScale'),color=field(b,'m_fontColor'))
   if native or legacy_script:legacy.append(entry)
@@ -109,4 +121,4 @@ if __name__=='__main__':
    entry['role']=current['role'];entry['settings']=settings
   manifest_path.write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n')
  print('Scanned',len(seen),'dependencies;',len(assets),'assets;',len(texts),'TMP definitions; roles:',dict(collections.Counter(x['role'] for x in texts)))
- if legacy or any((x['role']=='Unassigned' and not (x['languageIndependentDamage'] or x['languageIndependentRuntimeLevel'] or x['languageIndependentRewardCount'] or x['languageIndependentResourceBar'])) or (x['damageOwner'] and not x['languageIndependentDamage']) for x in texts):raise SystemExit('Uncovered text definitions or a localized damage owner; inspect source-audit-after.json')
+ if legacy or any((x['role']=='Unassigned' and not (x['languageIndependentDamage'] or x['languageIndependentRuntimeLevel'] or x['languageIndependentRewardCount'] or x['languageIndependentResourceBar'] or x['languageIndependentHealth'] or x['languageIndependentBossRewardRank'] or x['languageIndependentSkillFrameValue'])) or (x['damageOwner'] and not x['languageIndependentDamage']) for x in texts):raise SystemExit('Uncovered text definitions or a localized damage owner; inspect source-audit-after.json')

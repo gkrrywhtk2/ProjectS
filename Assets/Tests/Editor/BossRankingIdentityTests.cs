@@ -38,13 +38,13 @@ public sealed class BossRankingIdentityTests
     [TestCase("KR", "en")]
     [TestCase("US", "ko")]
     [TestCase("JP", "en")]
-    public void FlagUsesSavedCountryRegardlessOfLanguage(string country, string language)
+    public void CountryFlagsStayHiddenRegardlessOfCountryOrLanguage(string country, string language)
     {
         Bind(new BossRankingEntry { countryCode = country, languageCode = language });
         Image flag = row.Find("Icon_Flag").GetComponent<Image>();
-        Assert.That(flag.enabled, Is.True);
-        Assert.That(flag.sprite, Is.SameAs(Resources.Load<Sprite>("CountryFlags/" + country)));
-        Assert.That(flag.sprite, Is.Not.Null);
+        Assert.That(flag.enabled, Is.False);
+        Assert.That(flag.gameObject.activeSelf, Is.False);
+        Assert.That(flag.sprite, Is.Null);
     }
 
     [TestCase(null)]

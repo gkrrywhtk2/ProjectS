@@ -1,0 +1,90 @@
+{
+  "rewardTableVersion": "boss-rank-v3",
+  "rewardTableHash": "500f2c9d6cf61c7c3b9d1ca21f0e96dd1607badcd6027fcb033f1056295267a4",
+  "rewardTiers": [
+    {
+      "tierOrder": 1,
+      "rankMin": 1,
+      "rankMax": 1,
+      "topPercent": 0,
+      "rewards": [
+        {
+          "itemId": "gem",
+          "quantity": 1000
+        }
+      ]
+    },
+    {
+      "tierOrder": 2,
+      "rankMin": 2,
+      "rankMax": 2,
+      "topPercent": 0,
+      "rewards": [
+        {
+          "itemId": "gem",
+          "quantity": 500
+        }
+      ]
+    },
+    {
+      "tierOrder": 3,
+      "rankMin": 3,
+      "rankMax": 3,
+      "topPercent": 0,
+      "rewards": [
+        {
+          "itemId": "gem",
+          "quantity": 300
+        }
+      ]
+    },
+    {
+      "tierOrder": 4,
+      "rankMin": 4,
+      "rankMax": 10,
+      "topPercent": 0,
+      "rewards": [
+        {
+          "itemId": "gem",
+          "quantity": 200
+        }
+      ]
+    },
+    {
+      "tierOrder": 5,
+      "rankMin": 11,
+      "rankMax": 100,
+      "topPercent": 0,
+      "rewards": [
+        {
+          "itemId": "gem",
+          "quantity": 100
+        }
+      ]
+    },
+    {
+      "tierOrder": 6,
+      "rankMin": 101,
+      "rankMax": 500,
+      "topPercent": 0,
+      "rewards": [
+        {
+          "itemId": "gem",
+          "quantity": 70
+        }
+      ]
+    },
+    {
+      "tierOrder": 7,
+      "rankMin": 501,
+      "rankMax": 1000,
+      "topPercent": 0,
+      "rewards": [
+        {
+          "itemId": "gem",
+          "quantity": 50
+        }
+      ]
+    }
+  ]
+}

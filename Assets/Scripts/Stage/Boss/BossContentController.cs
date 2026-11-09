@@ -14,6 +14,7 @@ public sealed class BossContentController : MonoBehaviour
     // Image is intentionally not replaced at runtime so scene edits persist.
     [SerializeField] private Sprite bossBackgroundSprite;
     [SerializeField] private GameObject rankRewardsPopupPrefab;
+    [SerializeField] private BossRankRewardPopup rankRewardsPage;
     [SerializeField] private Sprite rankRewardsButtonIcon;
     // Kept for existing scene serialization; rankingPage is the runtime UI.
     [SerializeField, HideInInspector] private GameObject rankingPopupPrefab;
@@ -204,7 +205,8 @@ public sealed class BossContentController : MonoBehaviour
     void OpenRewards()
     {
         BossRankRewardTable catalog = session?.Content?.RankRewards;
-        if (page == null || catalog == null || rankRewardsPopupPrefab == null || rankingClient?.HasSeason != true)
+        if (page == null || catalog == null || (rankRewardsPage == null && rankRewardsPopupPrefab == null)
+            || rankingClient?.HasSeason != true)
             return;
 
         CloseRewards();
@@ -214,10 +216,18 @@ public sealed class BossContentController : MonoBehaviour
             Debug.LogWarning("[BossContentController] This build cannot display the season reward catalog.", this);
             return;
         }
-        rewardPopup = Instantiate(rankRewardsPopupPrefab, page.transform.parent);
-        rewardPopup.name = "BossRankRewards";
+        if (rewardPopup == null)
+            rewardPopup = rankRewardsPage != null ? rankRewardsPage.gameObject
+                : Instantiate(rankRewardsPopupPrefab, page.transform.parent);
+        rewardPopup.name = "BossRankRewardsUI";
         rewardPopup.transform.SetAsLastSibling();
-        BossRankRewardPopup binding = rewardPopup.AddComponent<BossRankRewardPopup>();
+        BossRankRewardPopup binding = rewardPopup.GetComponent<BossRankRewardPopup>();
+        if (binding == null)
+        {
+            Debug.LogError("[BossContentController] The reward popup binding is missing.", this);
+            CloseRewards();
+            return;
+        }
         if (!binding.Initialize(serverRewardView, CloseRewards))
             CloseRewards();
         else
@@ -229,15 +239,12 @@ public sealed class BossContentController : MonoBehaviour
 
     void CloseRewards()
     {
+        if (rewardPopup != null) rewardPopup.SetActive(false);
         if (serverRewardView != null)
         {
             Destroy(serverRewardView);
             serverRewardView = null;
         }
-        if (rewardPopup == null)
-            return;
-        Destroy(rewardPopup);
-        rewardPopup = null;
     }
 
     static void BindButton(Button button, UnityEngine.Events.UnityAction action)

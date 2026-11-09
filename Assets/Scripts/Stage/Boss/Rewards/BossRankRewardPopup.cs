@@ -1,121 +1,83 @@
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Localization;
 using UnityEngine.Localization.Settings;
 using UnityEngine.UI;
 
-/// <summary>Binds the CasualUI0 ranking-reward popup to the season's Excel data.</summary>
+/// <summary>Uses the assigned table for authoring, and the server's season snapshot during play.</summary>
 public sealed class BossRankRewardPopup : MonoBehaviour
 {
-    private Transform rows;
-    private System.Action close;
+    public BossRankRewardTable rewardTable;
+    public TMP_Text title;
+    public RectTransform rows;
+    public Button closeButton;
+    public List<BossRankRewardRow> rowViews = new();
+    BossRankRewardTable boundTable;
+    System.Action close;
+
+    void OnEnable()
+    {
+        LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
+        if (boundTable == null) boundTable = rewardTable;
+        Subscribe();
+        Refresh();
+    }
+
+    void OnDisable()
+    {
+        LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
+        if (boundTable != null) boundTable.Changed -= HandleTableChanged;
+    }
+
+    void Subscribe()
+    {
+        if (boundTable == null) return;
+        boundTable.Changed -= HandleTableChanged;
+        if (isActiveAndEnabled) boundTable.Changed += HandleTableChanged;
+    }
 
     public bool Initialize(BossRankRewardTable table, System.Action onClose)
     {
-        rows = transform.Find("Popup04_TopBar/ScrollView/Viewport/Content");
-        TMP_Text title = transform.Find("Popup04_TopBar/Top/Text_Title")?.GetComponent<TMP_Text>();
-        Button closeButton = transform.Find("Button_Close03")?.GetComponent<Button>();
-        if (table == null || rows == null || title == null || closeButton == null || rows.childCount == 0)
+        if (table == null || rows == null || title == null || closeButton == null || rowViews.Count == 0)
         {
             Debug.LogError("[BossRankRewardPopup] Popup prefab or reward table is incomplete.", this);
             return false;
         }
-
+        if (boundTable != null) boundTable.Changed -= HandleTableChanged;
+        boundTable = table;
         close = onClose;
+        Subscribe();
         closeButton.onClick.RemoveAllListeners();
         closeButton.onClick.AddListener(HandleClose);
+        return Refresh();
+    }
 
-        string locale = LocalizationSettings.SelectedLocale?.Identifier.Code;
-        title.text = ProjectSLocalization.RuntimeForLocale("boss.rewards_title", locale);
-        title.enableAutoSizing = true;
-        title.fontSizeMin = 32f;
-        UiTextStyle.SetRole(title, UiTextRole.Title);
+    void OnLocaleChanged(Locale locale) => Refresh();
+    void HandleTableChanged() => Refresh();
 
-        int existingRowCount = rows.childCount;
+    public bool Refresh()
+    {
+        var table = boundTable != null ? boundTable : rewardTable;
+        if (table == null || rows == null || title == null || rowViews.Count == 0) return false;
+        title.text = ProjectSLocalization.Runtime("boss.rewards_title");
         for (int index = 0; index < table.Tiers.Count; index++)
         {
-            Transform row = index < existingRowCount
-                ? rows.GetChild(index)
-                : Instantiate(rows.GetChild(existingRowCount - 1), rows);
-            row.gameObject.SetActive(true);
-            if (!BindRow(row, table.Tiers[index], locale))
-                return false;
-        }
-
-        for (int index = table.Tiers.Count; index < existingRowCount; index++)
-            rows.GetChild(index).gameObject.SetActive(false);
-
-        LayoutRebuilder.ForceRebuildLayoutImmediate(rows as RectTransform);
-        return true;
-    }
-
-    private bool BindRow(Transform row, BossRankRewardTier tier, string locale)
-    {
-        if (tier == null || tier.Rewards == null || tier.Rewards.Count < 1 || tier.Rewards.Count > 2)
-            return false;
-
-        TMP_Text label = row.Find("Text")?.GetComponent<TMP_Text>();
-        Transform right = row.Find("Icon_Gem");
-        Transform left = row.Find("Icon_Star") ?? row.Find("Icon_RewardExtra");
-        if (label == null || right == null)
-            return false;
-
-        label.text = RankLabel(tier, locale);
-        label.enableAutoSizing = true;
-        label.fontSizeMin = 22f;
-        UiTextStyle.SetRole(label, UiTextRole.Label);
-
-        if (tier.Rewards.Count == 2)
-        {
-            if (left == null)
+            if (index >= rowViews.Count)
             {
-                left = Instantiate(right, row);
-                left.name = "Icon_RewardExtra";
-                RectTransform rect = left as RectTransform;
-                rect.anchoredPosition = new Vector2(-172f, rect.anchoredPosition.y);
-                rect.sizeDelta = new Vector2(100f, 100f);
+                // Reuse the plain rank template; the first three medal rows are never cloned.
+                var row = Instantiate(rowViews[Mathf.Min(3, rowViews.Count - 1)], rows);
+                row.name = "RewardTier_" + (index + 1);
+                rowViews.Add(row);
             }
-            left.gameObject.SetActive(true);
-            BindReward(left, tier.Rewards[0]);
-            BindReward(right, tier.Rewards[1]);
+            rowViews[index].gameObject.SetActive(true);
+            if (!rowViews[index].Bind(table.Tiers[index])) return false;
         }
-        else
-        {
-            if (left != null)
-                left.gameObject.SetActive(false);
-            BindReward(right, tier.Rewards[0]);
-        }
-
+        for (int index = table.Tiers.Count; index < rowViews.Count; index++)
+            rowViews[index].gameObject.SetActive(false);
+        LayoutRebuilder.ForceRebuildLayoutImmediate(rows);
         return true;
     }
 
-    private static void BindReward(Transform slot, RewardItemStack reward)
-    {
-        Image image = slot.GetComponent<Image>();
-        if (image != null && reward.Item != null && reward.Item.Icon != null)
-        {
-            image.sprite = reward.Item.Icon;
-            image.preserveAspect = true;
-        }
-
-        TMP_Text quantity = slot.Find("Text_Num")?.GetComponent<TMP_Text>();
-        if (quantity != null)
-        {
-            quantity.text = reward.Count.ToString("N0", ProjectSLocalization.CultureFor());
-            quantity.enableAutoSizing = true;
-            quantity.fontSizeMin = 18f;
-            UiTextStyle.SetRole(quantity, UiTextRole.Numeric);
-        }
-    }
-
-    private static string RankLabel(BossRankRewardTier tier, string locale)
-    {
-        if (tier.IsFixedRank)
-            return tier.RankMin == tier.RankMax
-                ? tier.RankMin.ToString()
-                : $"{tier.RankMin}-{tier.RankMax}";
-
-        return ProjectSLocalization.RuntimeForLocale("boss.top_percent", locale, tier.TopPercent);
-    }
-
-    private void HandleClose() => close?.Invoke();
+    void HandleClose() => close?.Invoke();
 }
