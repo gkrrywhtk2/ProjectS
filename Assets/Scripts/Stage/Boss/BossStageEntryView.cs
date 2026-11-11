@@ -1,4 +1,5 @@
 using TMPro;
+using ProjectS.Audio;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -36,13 +37,22 @@ public sealed class BossStageEntryView : MonoBehaviour
     {
         showRequested = true;
         gameObject.SetActive(true);
+        StageMusicRouting.SetMenuMusic(this, SoundId.CombatMusic);
     }
 
     public void Hide()
     {
+        StageMusicRouting.ClearMenuMusic(this);
         showRequested = false;
         gameObject.SetActive(false);
     }
+
+    void OnEnable()
+    {
+        if (showRequested) StageMusicRouting.SetMenuMusic(this, SoundId.CombatMusic);
+    }
+
+    void OnDisable() => StageMusicRouting.ClearMenuMusic(this);
 
     public Image SeasonArtwork => seasonArtwork;
     public TMP_Text Title => title;

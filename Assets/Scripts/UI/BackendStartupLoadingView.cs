@@ -32,11 +32,13 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
     public ImageTitle imageTitle;
 
     public static BackendStartupLoadingView Current { get; private set; }
+    public static event Action AudioPresentationChanged;
     public float DisplayedProgress { get; private set; }
     public float TargetProgress { get; private set; }
     public bool IsFailed { get; private set; }
     public bool IsWaitingForStart { get; private set; }
     public bool IsVisible => !closed && this != null && gameObject.activeInHierarchy;
+    public bool IsTitleAudioReady { get; private set; }
     public const string TapToStartTable = "ButtomUI";
     public const string TapToStartKey = "startup.tapToStart";
 
@@ -58,6 +60,7 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
     string gameplayLanguageCode;
     readonly CancellationTokenSource lifetimeCancellation = new();
     int promptRevision;
+    int audioPresentationRevision;
     float shownAt;
     int attempt;
     bool mainObserved;
@@ -71,12 +74,20 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
     Vector2Int lastScreenSize;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void ResetStatics() => Current = null;
+    static void ResetStatics() { Current = null; AudioPresentationChanged = null; }
+
+    void SetTitleAudioReady(bool ready)
+    {
+        if (IsTitleAudioReady == ready) return;
+        IsTitleAudioReady = ready;
+        AudioPresentationChanged?.Invoke();
+    }
 
     void Awake()
     {
         if (Current != null && Current != this) Current.Close();
         Current = this;
+        AudioPresentationChanged?.Invoke();
         rootCanvas = GetComponentInParent<Canvas>().rootCanvas;
         canvasGroup = rootCanvas.GetComponent<CanvasGroup>();
         if (canvasGroup == null) canvasGroup = rootCanvas.gameObject.AddComponent<CanvasGroup>();
@@ -120,6 +131,8 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
 
     public void BeginAttempt(BackendStartupGate startupGate, string sceneName)
     {
+        audioPresentationRevision++;
+        SetTitleAudioReady(false);
         startCompletion?.TrySetCanceled();
         startCompletion = null;
         startingGame = false;
@@ -146,15 +159,22 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
 
     public void ShowLoginSelection()
     {
+        int revision = ++audioPresentationRevision;
+        SetTitleAudioReady(false);
         HideTapPrompt();
         SetLoadingVisible(false);
         errorPanel.SetActive(false);
-        _ = RevealLoginSelectionAsync();
+        _ = RevealLoginSelectionAsync(revision);
     }
 
-    async Task RevealLoginSelectionAsync()
+    async Task RevealLoginSelectionAsync(int revision)
     {
-        try { await FinishHeroCoverAsync(lifetimeCancellation.Token); }
+        try
+        {
+            await FinishHeroCoverAsync(lifetimeCancellation.Token);
+            if (!closed && Current == this && revision == audioPresentationRevision)
+                SetTitleAudioReady(true);
+        }
         catch (OperationCanceledException) { }
     }
 
@@ -192,6 +212,7 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
             await FinishHeroCoverAsync(cancellationToken);
             ThrowIfStartWaitCanceled(observedAttempt, cancellationToken, completion.Task);
             IsWaitingForStart = true;
+            SetTitleAudioReady(true);
             RefreshTapPrompt(); // A locale table may have finished loading during the reveal fade.
             readyFrame = Time.frameCount;
             tapButton.gameObject.SetActive(true);
@@ -211,6 +232,8 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
     {
         if (!IsWaitingForStart || startingGame || IsFailed || closed || Time.frameCount <= readyFrame
             || !BackendSession.CanEnterGameplay || startCompletion == null || startCompletion.Task.IsCompleted) return false;
+        audioPresentationRevision++;
+        SetTitleAudioReady(false);
         TaskCompletionSource<bool> completion = startCompletion;
         if (heroLoading != null)
         {
@@ -261,6 +284,7 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
     void HideTapPrompt()
     {
         IsWaitingForStart = false;
+        SetTitleAudioReady(false);
         promptPulseElapsed = 0f;
         if (tapButton != null) tapButton.gameObject.SetActive(false);
         if (tapPrompt != null)
@@ -348,6 +372,8 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
     public void ShowFailure(Exception failure)
     {
         if (closed) return;
+        audioPresentationRevision++;
+        SetTitleAudioReady(false);
         visibleFailure = failure;
         IsFailed = true;
         titleConcealed = false;
@@ -369,7 +395,8 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
             : recoveryFailure ? "system.title.recovery" : "system.title.failed";
         SystemUiLocalizedLabel.Bind(errorTitle, titleKey);
         if (blocked) SystemUiLocalizedLabel.SetRaw(errorBody, BackendStartupGate.ServiceBlockedMessage());
-        else SystemUiLocalizedLabel.Bind(errorBody, recoveryFailure ? "system.error.recovery" : "system.error.retry");
+        else SystemUiLocalizedLabel.Bind(errorBody, recoveryFailure ? "system.error.recovery"
+            : ServerNoticePolicy.BodyKey(failure, false) ?? "system.error.retry");
         SystemUiLocalizedLabel.Bind(actionText, CanOpenStore() ? "system.action.update" : "system.action.retry");
         SystemUiLocalizedLabel.Bind(statusText, titleKey);
         errorPanel.SetActive(true);
@@ -528,6 +555,8 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
     public void Close()
     {
         if (closed) return;
+        audioPresentationRevision++;
+        SetTitleAudioReady(false);
         closed = true;
         lifetimeCancellation.Cancel();
         startupCover?.Dispose();
@@ -536,6 +565,7 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
         startCompletion?.TrySetCanceled();
         HideTapPrompt();
         if (Current == this) Current = null;
+        AudioPresentationChanged?.Invoke();
         if (canvasGroup != null) canvasGroup.blocksRaycasts = false;
         if (rootCanvas != null)
         {
@@ -546,11 +576,12 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
 
     void OnDestroy()
     {
+        audioPresentationRevision++;
         closed = true;
         lifetimeCancellation.Cancel();
         lifetimeCancellation.Dispose();
         startCompletion?.TrySetCanceled();
-        if (Current == this) Current = null;
+        if (Current == this) { Current = null; AudioPresentationChanged?.Invoke(); }
         SceneManager.sceneLoaded -= HandleSceneLoaded;
         BackendSession.StateChanged -= HandleSessionStateChanged;
         LocalizationSettings.SelectedLocaleChanged -= HandleLocaleChanged;
@@ -571,24 +602,8 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
         statusText = CreateText("Text_Status", safeArea, 34f);
         UiTextStyle.SetKoreanRole(statusText, UiTextRole.Label);
         Place(statusText.rectTransform, new Vector2(0.5f, 0f), new Vector2(1000f, 76f), new Vector2(0f, 295f));
-        errorPanel = new GameObject("StartupError", typeof(RectTransform), typeof(Image));
-        errorPanel.transform.SetParent(safeArea, false);
-        Place((RectTransform)errorPanel.transform, Vector2.one * 0.5f, new Vector2(1020f, 530f), Vector2.zero);
-        errorPanel.GetComponent<Image>().color = new Color(0.06f, 0.09f, 0.16f, 0.98f);
-        errorTitle = CreateText("Title", errorPanel.transform, 48f, UiTextRole.Title);
-        Place(errorTitle.rectTransform, new Vector2(0.5f, 1f), new Vector2(940f, 90f), new Vector2(0f, -95f));
-        errorBody = CreateText("Message", errorPanel.transform, 36f);
-        Place(errorBody.rectTransform, Vector2.one * 0.5f, new Vector2(920f, 175f), new Vector2(0f, 0f));
-        var buttonObject = new GameObject("RetryOrUpdate", typeof(RectTransform), typeof(Image), typeof(Button));
-        buttonObject.transform.SetParent(errorPanel.transform, false);
-        Place((RectTransform)buttonObject.transform, new Vector2(0.5f, 0f), new Vector2(650f, 94f), new Vector2(0f, 90f));
-        Image buttonImage = buttonObject.GetComponent<Image>();
-        buttonImage.color = new Color(1f, 0.43f, 0.08f, 1f);
-        Button button = buttonObject.GetComponent<Button>();
-        button.targetGraphic = buttonImage;
-        button.onClick.AddListener(HandleAction);
-        actionText = CreateText("Label", buttonObject.transform, 38f, UiTextRole.Action);
-        Place(actionText.rectTransform, Vector2.one * 0.5f, new Vector2(620f, 85f), Vector2.zero);
+        errorPanel = ServerNoticePopup.Create(safeArea, "StartupError", HandleAction,
+            out errorTitle, out errorBody, out actionText);
         errorPanel.SetActive(false);
         tapPrompt = CreateText("Text_TapToStart", safeArea, 42f, UiTextRole.Action);
         tapPrompt.gameObject.AddComponent<LocalizedFontIgnore>();
@@ -603,6 +618,7 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
         tapImage.color = Color.clear;
         tapImage.canvasRenderer.cullTransparentMesh = false;
         tapButton = tapSurface.GetComponent<Button>();
+        UiSoundEmitter.Bind(tapButton);
         tapButton.targetGraphic = tapImage;
         tapButton.transition = Selectable.Transition.None;
         tapButton.navigation = new Navigation { mode = Navigation.Mode.None };

@@ -276,6 +276,7 @@ public class ShurikenRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkil
             damageBonusPerPenetrationPercent,
             targetLayers);
 
+        bool spawned = false;
         for (int projectileIndex = 0; projectileIndex < fireCount; projectileIndex++)
         {
             Vector2 spreadDirection = GetSpreadDirection(baseDirection, projectileIndex, fireCount);
@@ -293,10 +294,14 @@ public class ShurikenRuntimeManager : MonoBehaviour, ISkillRuntimeManager, ISkil
 
             if (shuriken != null)
             {
+                spawned = true;
                 shuriken.SetImpactEffectPrefabs(impactEffectPrefabs);
                 shuriken.SetRotationSpeed(projectileRotationSpeed);
             }
         }
+
+        // One request for the successful volley, independent of projectile count.
+        if (spawned) SkillAudioFeedback.ReportCast(skillId);
     }
 
     Vector2 GetSpreadDirection(Vector2 baseDirection, int projectileIndex, int totalProjectileCount)

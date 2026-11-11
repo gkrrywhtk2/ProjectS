@@ -274,6 +274,7 @@ GameObject:
   - component: {fileID: 4374154283160463098}
   - component: {fileID: 8314157275642562329}
   - component: {fileID: 2865212598610584807}
+  - component: {fileID: 4757528387826569604}
   m_Layer: 5
   m_Name: Slot
   m_TagString: Untagged
@@ -624,3 +625,16 @@ MonoBehaviour:
     size: {x: 0, y: 0}
     positionOffset: {x: 0, y: 0}
   localeOverrides: []
+--- !u!114 &4757528387826569604
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5778807772793176136}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a6aba45036ca640cc9a655928475de04, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UiSoundEmitter
+  sound: 1

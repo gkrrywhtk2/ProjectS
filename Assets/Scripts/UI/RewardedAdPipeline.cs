@@ -40,6 +40,7 @@ public static class RewardedAdPipeline
     static double retryAfter;
 
     public static event Action Changed;
+    public static bool IsShowing => activeShow != null;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void Reset()

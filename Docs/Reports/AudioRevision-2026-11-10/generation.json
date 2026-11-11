@@ -1,0 +1,103 @@
+{
+  "created_utc": "2026-11-10T04:50:56.385425+00:00",
+  "takes": [
+    {
+      "name": "LobbyTension",
+      "path": "/Users/kimseungki/.agent-audio/output/audio-revision-20261110-eebf28ce/LobbyTension.wav",
+      "prompt": "Tense fantasy action game title and lobby instrumental, 112 BPM. Pulsing low synth ostinato, rhythmic pizzicato strings, restrained electronic percussion, mysterious heroic anticipation, memorable minor key motif, polished casual action game, clear space for UI, controlled dynamics, no vocals no speech no finale no fade out.",
+      "requested_seconds": 125,
+      "elapsed_seconds": 13.575908374972641,
+      "sha256": "fcbb4461da7359e3622bbc5ff5c7ec80424c5dad4ea6b3f4eb2ca73bc26a1269"
+    },
+    {
+      "name": "BossElectro",
+      "path": "/Users/kimseungki/.agent-audio/output/audio-revision-20261110-eebf28ce/BossElectro.wav",
+      "prompt": "Intense electronic boss battle game music, 140 BPM. Aggressive distorted synth bass, driving electro breakbeat drums, sharp arpeggiated synth lead, dangerous energetic rhythmic tension, strong memorable instrumental hook, controlled bass and softened treble, consistent combat background level, no vocals no speech no finale no fade out.",
+      "requested_seconds": 125,
+      "elapsed_seconds": 12.660857916343957,
+      "sha256": "cc48f0d3ab4648519ffea9df4ddf0b161a134219f357d464b830e6ab16ab1220"
+    },
+    {
+      "name": "ForestLively",
+      "path": "/Users/kimseungki/.agent-audio/output/audio-revision-20261110-eebf28ce/ForestLively.wav",
+      "prompt": "Lively cheerful magical forest adventure game instrumental, 120 BPM. Bouncy woodwind melody, nimble plucked harp, pizzicato strings, playful hand percussion, bright green sunlit woodland, adventurous buoyant groove, energetic friendly fantasy, no whispering, no vocals no speech no finale no fade out.",
+      "requested_seconds": 125,
+      "elapsed_seconds": 12.557790792081505,
+      "sha256": "cd96135dcd59b2c2f263fd438aea859b2f81364877ddd18af7e99ee3335feae2"
+    },
+    {
+      "name": "GoldDungeon",
+      "path": "/Users/kimseungki/.agent-audio/output/audio-revision-20261110-eebf28ce/GoldDungeon.wav",
+      "prompt": "Energetic gold treasure dungeon game instrumental, 124 BPM. Bouncy plucked strings, bright mallet accents, warm brass stabs, nimble bass ostinato and light punchy drums, adventurous treasure hunting excitement and abundant gold coins, focused continuous battle groove, no vocals no speech no finale no fade out.",
+      "requested_seconds": 125,
+      "elapsed_seconds": 12.597258999943733,
+      "sha256": "8edec1970151b4ed7dd86ed39980197470d99e1a1b1bedbb05445840127cd248"
+    },
+    {
+      "name": "GemDungeon",
+      "path": "/Users/kimseungki/.agent-audio/output/audio-revision-20261110-eebf28ce/GemDungeon.wav",
+      "prompt": "Magical crystal gem dungeon action game instrumental, 118 BPM. Sparkling crystalline mallets, shimmering synth arpeggios, plucked harp and deep warm bass pulse, nimble electronic percussion, mysterious luminous cavern with valuable gems, energetic elegant adventurous continuous groove, no vocals no speech no finale no fade out.",
+      "requested_seconds": 125,
+      "elapsed_seconds": 12.503343041054904,
+      "sha256": "0e60f8c434cf373116dd01c034cd5b66e79f7cee8b6e77cbdde5d1182dd62d70"
+    },
+    {
+      "name": "TornadoWind",
+      "path": "/Users/kimseungki/.agent-audio/output/audio-revision-20261110-eebf28ce/TornadoWind.wav",
+      "prompt": "Sound effect only. Sustained swirling tornado wind, steady close rushing airy vortex with low soft turbulence and wide rotating air hiss. Consistent texture throughout, no impacts no voices no music no crescendo.",
+      "requested_seconds": 9,
+      "elapsed_seconds": 3.9862509169615805,
+      "sha256": "1d5a9a86de72193d6086a1e01fa1b2cf9cd6eb42ec6d5de5d36dbdf5b183ba6d"
+    },
+    {
+      "name": "ClearCheerful",
+      "path": "/Users/kimseungki/.agent-audio/output/audio-revision-20261110-eebf28ce/ClearCheerful.wav",
+      "prompt": "Sound effect. Cheerful bright short game victory reward jingle, sparkling ascending marimba and bell notes with a bouncy major chord ending. Crisp upbeat playful stage clear celebration, about two seconds with short clean decay, no speech no voice no ambience.",
+      "requested_seconds": 3,
+      "elapsed_seconds": 3.118771791923791,
+      "sha256": "29ffd219d84c212f12a97644e21c335c9a9a4e7ebed1bef57cff5df47bac2ad2"
+    }
+  ],
+  "source_directory": "/Users/kimseungki/.agent-audio/output/audio-revision-20261110-eebf28ce",
+  "audio_status": {
+    "environment": {
+      "os": "Darwin",
+      "architecture": "64bit",
+      "machine": "arm64",
+      "apple_silicon": true,
+      "nvidia_detected": false,
+      "intel_graphics_detected": false,
+      "codex_installed": true,
+      "claude_installed": false,
+      "cursor_installed": false
+    },
+    "selected_backend": "mlx",
+    "runtime_ready": true,
+    "runtime_root": "/Users/kimseungki/.agent-audio/runtime/stable-audio-3",
+    "runtime_python": "/Users/kimseungki/.agent-audio/runtime/stable-audio-3/optimized/mlx/.venv/bin/python",
+    "model": "stable-audio-3-medium",
+    "model_files": [
+      "/Users/kimseungki/.agent-audio/runtime/stable-audio-3/optimized/mlx/models/mlx/dit_medium_f16.npz",
+      "/Users/kimseungki/.agent-audio/runtime/stable-audio-3/optimized/mlx/models/mlx/same_l_decoder_f32.npz",
+      "/Users/kimseungki/.agent-audio/runtime/stable-audio-3/optimized/mlx/models/mlx/same_l_encoder_f32.npz",
+      "/Users/kimseungki/.agent-audio/runtime/stable-audio-3/optimized/mlx/models/mlx/t5gemma_f16.npz"
+    ],
+    "model_cache": "/Users/kimseungki/.agent-audio/cache/huggingface/hub",
+    "runtime_revision": "779434a908193105335fd8d833418603625b2859",
+    "model_revision": "da6edc54ddba10bfd79a077102ded687f80e882b",
+    "capabilities": {
+      "negative_prompt": false
+    },
+    "readiness": {
+      "scope": "files_and_headers",
+      "upstream_checkout": "verified",
+      "model_checksums": "not_checked",
+      "runtime_dependencies": "not_checked",
+      "generation": "not_checked"
+    },
+    "notes": {
+      "nvidia": "Detected NVIDIA hardware is reported, but v0.1 uses the portable backend unless a validated accelerated adapter is installed.",
+      "intel": "Intel graphics are supported through the portable CPU path in v0.1; XPU acceleration is not claimed until validated."
+    }
+  }
+}

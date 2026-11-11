@@ -81,6 +81,30 @@ public sealed class BackendStartupLoadingPlayModeTests
     }
 
     [Test]
+    public void StartupPresentationControlsTheActualAudioContext()
+    {
+        var audio = ProjectS.Audio.GameAudioService.Instance;
+        Assert.That(audio, Is.Not.Null);
+        var bridge = audio.GetComponent<AudioStateBridge>();
+        Assert.That(bridge, Is.Not.Null);
+        bridge.BindScene(SceneManager.GetActiveScene());
+        CreateView("Startup audio main");
+        Assert.That(audio.Context, Is.EqualTo(ProjectS.Audio.AudioContext.None));
+
+        view.ShowLoginSelection();
+        Assert.That(audio.Context, Is.EqualTo(ProjectS.Audio.AudioContext.Title));
+        view.BeginAttempt(null, "Startup audio main");
+        Assert.That(audio.Context, Is.EqualTo(ProjectS.Audio.AudioContext.None));
+        Assert.That(audio.ActiveVoiceCount, Is.Zero);
+
+        view.ShowLoginSelection();
+        Assert.That(audio.Context, Is.EqualTo(ProjectS.Audio.AudioContext.Title));
+        view.ShowFailure(new InvalidOperationException("Startup audio failure"));
+        Assert.That(audio.Context, Is.EqualTo(ProjectS.Audio.AudioContext.None));
+        Assert.That(audio.ActiveVoiceCount, Is.Zero);
+    }
+
+    [Test]
     public void TitleFollowsTheServerLoginCountryAndResetsBeforeTheNextHandshake()
     {
         CreateView("Startup title main");
@@ -261,6 +285,7 @@ public sealed class BackendStartupLoadingPlayModeTests
         Task approval = StartWaiting();
 
         Assert.That(view.IsWaitingForStart, Is.False);
+        Assert.That(view.IsTitleAudioReady, Is.False, "Startup loading must remain silent.");
         Assert.That(view.TryStartGame(), Is.False, "The target reaching 100 must not make an undisplayed 100 ready.");
         ShowDisplayedProgress(100f);
         PumpFor(0.06f);
@@ -268,6 +293,7 @@ public sealed class BackendStartupLoadingPlayModeTests
         Assert.That(approval.IsCompleted, Is.False);
         Assert.That(view.TryStartGame(), Is.False);
         PumpUntil(() => view.IsWaitingForStart);
+        Assert.That(view.IsTitleAudioReady, Is.True, "The revealed title permits its BGM.");
 
         Assert.That(readinessTime.Elapsed.TotalSeconds, Is.GreaterThanOrEqualTo(0.31d),
             "The configured 0.16-second minimum display and 0.2-second completion hold both apply.");
@@ -299,6 +325,7 @@ public sealed class BackendStartupLoadingPlayModeTests
         Assert.That(GetPrivate<float>(view, "postStartInputBlockSeconds"), Is.EqualTo(0.5f));
         double tapAt = Time.realtimeSinceStartupAsDouble;
         Assert.That(view.TryStartGame(), Is.True);
+        Assert.That(view.IsTitleAudioReady, Is.False, "Leaving the title stops title audio before the next screen.");
         StartupInputGuard guard = StartupInputGuard.Current;
         Assert.That(guard, Is.Not.Null);
         Assert.That(guard.gameObject.activeInHierarchy, Is.True);

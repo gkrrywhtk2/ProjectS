@@ -1,0 +1,6 @@
+{
+  "name": "ProjectS.Audio.EditorTests",
+  "references": ["ProjectS.Audio", "Unity.ugui"],
+  "includePlatforms": ["Editor"],
+  "optionalUnityReferences": ["TestAssemblies"]
+}

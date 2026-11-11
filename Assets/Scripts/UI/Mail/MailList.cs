@@ -47,6 +47,7 @@ public class MailList : MonoBehaviour
             Button rewardInfoButton = itemCircleBackground.GetComponent<Button>();
             if (rewardInfoButton == null)
                 rewardInfoButton = itemCircleBackground.gameObject.AddComponent<Button>();
+            UiSoundEmitter.Bind(rewardInfoButton, ProjectS.Audio.SoundId.UiPopupOpen);
             rewardInfoButton.targetGraphic = itemCircleBackground;
             rewardInfoButton.transition = Selectable.Transition.None;
             rewardInfoButton.enabled = rewardItem != null;

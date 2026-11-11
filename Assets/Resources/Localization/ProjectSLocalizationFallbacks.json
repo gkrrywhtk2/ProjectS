@@ -2452,6 +2452,254 @@
         },
         {
             "table": "ButtomUI",
+            "key": "system.notice.auth",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Check your sign-in status and reconnect.",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "ログイン状態を確認してから再接続してください。",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "로그인 상태를 확인한 뒤 다시 접속해 주세요.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Verifique seu login e conecte-se novamente.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Verifica o início de sessão e volta a ligar.",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.notice.busy",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "The server is busy. Please try again shortly.",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "アクセスが集中しています。しばらくしてからお試しください。",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "요청이 많습니다. 잠시 후 다시 시도해 주세요.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "O servidor está ocupado. Tente novamente em instantes.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "O servidor está ocupado. Tenta novamente dentro de momentos.",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.notice.conflict",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Reload the latest game data and try again.",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "最新のゲーム情報を読み込んでから再度お試しください。",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "최신 게임 정보를 불러온 뒤 다시 확인해 주세요.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Carregue os dados mais recentes e tente novamente.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Carrega os dados mais recentes e tenta novamente.",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.notice.offline",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Could not connect to the server. Check your internet connection.",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "サーバーに接続できません。インターネット接続を確認してください。",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "서버에 연결할 수 없습니다. 인터넷 연결을 확인해 주세요.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Não foi possível conectar ao servidor. Verifique sua conexão.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Não foi possível ligar ao servidor. Verifica a ligação à internet.",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.notice.ok",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "OK",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "確認",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "확인",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "OK",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "OK",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.notice.pending",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "We could not confirm the request result. Reconnect and check its status.",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "処理結果を確認できませんでした。再接続して状態を確認してください。",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "요청의 처리 결과를 확인하지 못했습니다. 다시 접속해 상태를 확인해 주세요.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Não foi possível confirmar o resultado. Reconecte e verifique o estado.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Não foi possível confirmar o resultado. Volta a ligar e verifica o estado.",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.notice.server",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "A server problem occurred. Please try again shortly.",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "サーバーに一時的な問題が発生しました。しばらくしてからお試しください。",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "서버에 일시적인 문제가 발생했습니다. 잠시 후 다시 시도해 주세요.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Ocorreu um problema no servidor. Tente novamente em instantes.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Ocorreu um problema no servidor. Tenta novamente dentro de momentos.",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.notice.title",
+            "values": [
+                {
+                    "locale": "en",
+                    "text": "Server notice",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "サーバーのお知らせ",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "서버 안내",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Aviso do servidor",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Aviso do servidor",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
             "key": "system.please_wait",
             "values": [
                 {

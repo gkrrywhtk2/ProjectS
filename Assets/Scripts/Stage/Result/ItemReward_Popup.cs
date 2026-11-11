@@ -23,13 +23,16 @@ public class ItemReward_Popup : MonoBehaviour
 
     public void Open(RewardItemData item)
     {
+        bool newlyOpened = !gameObject.activeSelf;
         currentItem = item;
         gameObject.SetActive(true);
         Refresh();
+        if (newlyOpened && item != null) UiAudioFeedback.Input(ProjectS.Audio.SoundId.UiPopupOpen);
     }
 
     public void Close()
     {
+        if (gameObject.activeSelf) UiAudioFeedback.Input(ProjectS.Audio.SoundId.UiPopupClose);
         gameObject.SetActive(false);
     }
 

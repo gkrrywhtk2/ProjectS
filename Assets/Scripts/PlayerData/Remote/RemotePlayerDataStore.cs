@@ -503,9 +503,12 @@ public sealed partial class RemotePlayerDataStore : IRemotePlayerDataStore,
         }
         catch (ProjectSHttpRequestException exception)
         {
-            RemotePlayerErrorResponse error = string.IsNullOrWhiteSpace(exception.ResponseBody)
-                ? null
-                : JsonUtility.FromJson<RemotePlayerErrorResponse>(exception.ResponseBody);
+            RemotePlayerErrorResponse error = null;
+            if (!string.IsNullOrWhiteSpace(exception.ResponseBody))
+            {
+                try { error = JsonUtility.FromJson<RemotePlayerErrorResponse>(exception.ResponseBody); }
+                catch (ArgumentException) { /* Gateway errors are not always JSON. */ }
+            }
             RemotePlayerApiException apiException = new(
                 exception.StatusCode,
                 error?.error,
@@ -513,6 +516,8 @@ public sealed partial class RemotePlayerDataStore : IRemotePlayerDataStore,
                 error?.serviceControl,
                 exception);
             ApplyServiceControlRejection(apiException);
+            if (showLoading && apiException.StatusCode != 409 && !cancellationToken.IsCancellationRequested)
+                BackendServiceControlOverlay.ShowRequestFailure(apiException, method != "GET");
             throw apiException;
         }
         TResponse result = JsonUtility.FromJson<TResponse>(response.Body);

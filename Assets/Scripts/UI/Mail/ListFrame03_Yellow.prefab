@@ -288,6 +288,7 @@ GameObject:
   - component: {fileID: 622021355830578746}
   - component: {fileID: 3395272198533632032}
   - component: {fileID: 6599407837721757664}
+  - component: {fileID: 6474618993892478660}
   m_Layer: 0
   m_Name: Button_AdFree
   m_TagString: Untagged
@@ -1007,6 +1008,7 @@ GameObject:
   - component: {fileID: 8849861234947963561}
   - component: {fileID: 4299377393816225044}
   - component: {fileID: 1967540833167654340}
+  - component: {fileID: 5344104813292119623}
   m_Layer: 0
   m_Name: Button_Claim
   m_TagString: Untagged
@@ -1662,3 +1664,29 @@ MonoBehaviour:
     alignment: 0
     multiline: 0
     maximumLines: 0
+--- !u!114 &6474618993892478660
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2853668067914109628}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a6aba45036ca640cc9a655928475de04, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UiSoundEmitter
+  sound: 1
+--- !u!114 &5344104813292119623
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7509432388074685849}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a6aba45036ca640cc9a655928475de04, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UiSoundEmitter
+  sound: 1

@@ -489,6 +489,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 1715569195106716130, guid: 44adfd28641fb459eb74eccf6ea30878, type: 3}
       insertIndex: -1
       addedObject: {fileID: 3213771433605816697}
+    - targetCorrespondingSourceObject: {fileID: 1715569195106716130, guid: 44adfd28641fb459eb74eccf6ea30878, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5038178241738477077}
   m_SourcePrefab: {fileID: 100100000, guid: 44adfd28641fb459eb74eccf6ea30878, type: 3}
 --- !u!114 &202909335282172053 stripped
 MonoBehaviour:
@@ -611,3 +614,16 @@ MonoBehaviour:
     size: {x: 0, y: 0}
     positionOffset: {x: 0, y: 0}
   localeOverrides: []
+--- !u!114 &5038178241738477077
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7516791968085051798}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a6aba45036ca640cc9a655928475de04, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UiSoundEmitter
+  sound: 1

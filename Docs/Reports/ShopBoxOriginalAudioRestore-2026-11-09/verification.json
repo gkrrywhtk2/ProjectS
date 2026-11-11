@@ -1,0 +1,38 @@
+{
+  "date": "2026-11-09",
+  "environment": "Unity 6000.3.13f1 macOS isolated APFS clone, batchmode -nographics",
+  "tests": {
+    "id": "2",
+    "testcasecount": "39",
+    "result": "Passed",
+    "total": "39",
+    "passed": "39",
+    "failed": "0",
+    "inconclusive": "0",
+    "skipped": "0",
+    "asserts": "0",
+    "engine-version": "3.5.0.0",
+    "clr-version": "4.0.30319.42000",
+    "start-time": "2026-11-09 10:33:29Z",
+    "end-time": "2026-11-09 10:33:29Z",
+    "duration": "0.1393908"
+  },
+  "unchanged": {
+    "Assets/Scenes/Main.unity": "ef6fad046d72339a61ae712a071b7270e4a6d705002c7de4f7500ac633aa384f",
+    "Assets/OriginMp4/normalfull.mp4": "b7decdca4d17dcee239376803b60870342ec92730c2b95743ee05b5f7e763081",
+    "Assets/OriginMp4/epicfull.mp4": "e94319a017e71e00875a51e4234898a42950cae22bf76efacccf72884dfa2cb9"
+  },
+  "sourceHashes": {
+    "Assets/Scripts/Shop/ShopBox/ShopBoxManager.cs": "f22bd3bdb1e0863794ef20e8dd5fb9ca0a03680c107a07b0b5a6df49e5c98ea2",
+    "Assets/Tests/Audio/PlayMode/AudioUiIntegrationPlayModeTests.cs": "7dfbf8f380e6e489224761cb52cd975074847e2a257ce9a3a77366fb105d6112"
+  },
+  "videoSources": {
+    "Normal": "Assets/OriginMp4/normalfull.mp4",
+    "Epic": "Assets/OriginMp4/epicfull.mp4"
+  },
+  "videoAudio": "Existing Direct output, original AAC 48kHz stereo track, SFX gain plus suspension and ticket invalidation; no new AudioSource",
+  "notVerified": [
+    "End-to-end live purchase or ad transaction",
+    "Physical speaker listening, iOS device playback and profiling"
+  ]
+}

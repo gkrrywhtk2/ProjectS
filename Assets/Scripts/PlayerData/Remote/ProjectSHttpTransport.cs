@@ -157,6 +157,8 @@ internal static class ProjectSHttpTransport
 
 public static class ProjectSNetworkRetryPolicy
 {
+    static readonly System.Random RetryRandom = new();
+    static readonly object RetryRandomLock = new();
     public static bool IsTransientStatusCode(long statusCode)
     {
         return statusCode <= 0
@@ -169,6 +171,9 @@ public static class ProjectSNetworkRetryPolicy
     public static TimeSpan DelayAfterFailure(int failedAttempt)
     {
         int boundedAttempt = Mathf.Clamp(failedAttempt, 1, 4);
-        return TimeSpan.FromMilliseconds(250 * (1 << (boundedAttempt - 1)));
+        // Spread clients across the retry window instead of synchronizing failures.
+        double fraction;
+        lock (RetryRandomLock) fraction = RetryRandom.NextDouble();
+        return TimeSpan.FromMilliseconds(fraction * 250 * (1 << (boundedAttempt - 1)));
     }
 }

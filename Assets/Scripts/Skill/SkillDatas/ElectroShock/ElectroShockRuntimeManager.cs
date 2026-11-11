@@ -269,6 +269,7 @@ public class ElectroShockRuntimeManager : MonoBehaviour, ISkillRuntimeManager, I
             effectOwnerRoot);
 
         electroShock.Initialize(spawnContext);
+        SkillAudioFeedback.ReportCast(skillId);
     }
 
     void Reset()

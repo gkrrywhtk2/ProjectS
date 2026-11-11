@@ -540,6 +540,7 @@ GameObject:
   - component: {fileID: 2863989656721003757}
   - component: {fileID: 7392450146697320040}
   - component: {fileID: 2198422033123571747}
+  - component: {fileID: 970772196721494692}
   m_Layer: 5
   m_Name: Button_Sell
   m_TagString: Untagged
@@ -1261,6 +1262,7 @@ GameObject:
   - component: {fileID: 1156647763072058783}
   - component: {fileID: 6912861560709107611}
   - component: {fileID: 5951536376196229372}
+  - component: {fileID: 7603796352248385770}
   m_Layer: 5
   m_Name: Button_Equip
   m_TagString: Untagged
@@ -2307,6 +2309,7 @@ GameObject:
   - component: {fileID: 2989441710544591636}
   - component: {fileID: 3637688047731281746}
   - component: {fileID: 6669518411119207574}
+  - component: {fileID: 8181304171601220495}
   m_Layer: 5
   m_Name: Button_Equip
   m_TagString: Untagged
@@ -2797,6 +2800,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 5310942815000100577, guid: c34056006a10c46e5ac03a6c0eb8087b, type: 3}
       insertIndex: -1
       addedObject: {fileID: 437236493129470272}
+    - targetCorrespondingSourceObject: {fileID: 5310942815000100577, guid: c34056006a10c46e5ac03a6c0eb8087b, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8756568234931949012}
   m_SourcePrefab: {fileID: 100100000, guid: c34056006a10c46e5ac03a6c0eb8087b, type: 3}
 --- !u!224 &1256777512733620328 stripped
 RectTransform:
@@ -3225,3 +3231,55 @@ MonoBehaviour:
     size: {x: 0, y: 0}
     positionOffset: {x: 0, y: 0}
   localeOverrides: []
+--- !u!114 &970772196721494692
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1980098207500103244}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a6aba45036ca640cc9a655928475de04, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UiSoundEmitter
+  sound: 1
+--- !u!114 &7603796352248385770
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4466907807938622164}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a6aba45036ca640cc9a655928475de04, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UiSoundEmitter
+  sound: 1
+--- !u!114 &8181304171601220495
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8152113084200400835}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a6aba45036ca640cc9a655928475de04, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UiSoundEmitter
+  sound: 1
+--- !u!114 &8756568234931949012
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1256777512733620331}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a6aba45036ca640cc9a655928475de04, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UiSoundEmitter
+  sound: 5

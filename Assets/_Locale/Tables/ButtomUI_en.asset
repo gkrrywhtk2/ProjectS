@@ -426,6 +426,38 @@ MonoBehaviour:
     m_Localized: Loading...
     m_Metadata:
       m_Items: []
+  - m_Id: 31499900000000000
+    m_Localized: "Server notice"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31499900000000001
+    m_Localized: "Could not connect to the server. Check your internet connection."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31499900000000002
+    m_Localized: "The server is busy. Please try again shortly."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31499900000000003
+    m_Localized: "A server problem occurred. Please try again shortly."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31499900000000004
+    m_Localized: "We could not confirm the request result. Reconnect and check its status."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31499900000000005
+    m_Localized: "Check your sign-in status and reconnect."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31499900000000006
+    m_Localized: "Reload the latest game data and try again."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31499900000000007
+    m_Localized: "OK"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

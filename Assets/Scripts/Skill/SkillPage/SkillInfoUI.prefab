@@ -3392,6 +3392,7 @@ GameObject:
   - component: {fileID: 2669012580495117241}
   - component: {fileID: 3591132538461789550}
   - component: {fileID: 1460338342352326862}
+  - component: {fileID: 8697777245283011850}
   m_Layer: 0
   m_Name: Button_Close
   m_TagString: Untagged
@@ -8598,3 +8599,16 @@ MonoBehaviour:
     size: {x: 0, y: 0}
     positionOffset: {x: 0, y: 0}
   localeOverrides: []
+--- !u!114 &8697777245283011850
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4179473800252102885}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a6aba45036ca640cc9a655928475de04, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UiSoundEmitter
+  sound: 5

@@ -2,6 +2,7 @@ using UnityEngine;
 
 public class PlayerAimController : MonoBehaviour
 {
+    const string AutoAimPreferenceKey = "ProjectS.Control.v1.AutoAimOn";
     const float AimAngleEpsilon = 0.01f;
 
     [SerializeField] Camera aimCamera;
@@ -25,11 +26,16 @@ public class PlayerAimController : MonoBehaviour
     bool previousAutoAimEnabled;
 
     public bool AutoAimEnabled => autoAimEnabled;
+    public bool UserAutoAimEnabled { get; private set; }
+    public int UserAutoAimRevision { get; private set; }
     public event System.Action<float> ManualAimChanged;
 
     void Awake()
     {
         CacheReferences();
+
+        UserAutoAimEnabled = PlayerPrefs.GetInt(AutoAimPreferenceKey, 0) != 0;
+        autoAimEnabled = UserAutoAimEnabled;
 
         targetAimValue = Mathf.InverseLerp(minAngle, maxAngle, 0f);
         currentAngle = Mathf.Lerp(minAngle, maxAngle, targetAimValue);
@@ -99,6 +105,18 @@ public class PlayerAimController : MonoBehaviour
     {
         autoAimEnabled = value;
         autoAimRefreshTimer = 0f;
+    }
+
+    public void SetUserAutoAimEnabled(bool value)
+    {
+        if (UserAutoAimEnabled != value)
+        {
+            UserAutoAimEnabled = value;
+            UserAutoAimRevision++;
+            PlayerPrefs.SetInt(AutoAimPreferenceKey, value ? 1 : 0);
+            PlayerPrefs.Save();
+        }
+        if (!CombatSessionContext.IsTutorial) SetAutoAimEnabled(value);
     }
 
     void Update()

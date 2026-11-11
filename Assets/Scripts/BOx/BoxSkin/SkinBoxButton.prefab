@@ -87,6 +87,7 @@ GameObject:
   - component: {fileID: 8224693663970441341}
   - component: {fileID: 3058587882698636481}
   - component: {fileID: 793912125810590994}
+  - component: {fileID: 5304201557982607533}
   m_Layer: 5
   m_Name: SkinBoxButton
   m_TagString: Untagged
@@ -410,3 +411,16 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &5304201557982607533
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5806410230073901588}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a6aba45036ca640cc9a655928475de04, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UiSoundEmitter
+  sound: 1

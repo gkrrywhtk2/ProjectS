@@ -87,6 +87,7 @@ public class Tornado : MonoBehaviour
         SetHitboxEnabled(true);
         PlayParticles();
         ActivatePhysics();
+        TornadoWindAudio.Register(this);
     }
 
     protected virtual void Update()
@@ -590,6 +591,7 @@ public class Tornado : MonoBehaviour
             return;
         }
 
+        TornadoWindAudio.Unregister(this);
         isEndingLifetime = true;
         shrinkTimer = 0f;
         SetHitboxEnabled(false);
@@ -648,6 +650,8 @@ public class Tornado : MonoBehaviour
         activeTargetContacts.Clear();
         targetBuffer.Clear();
     }
+
+    protected virtual void OnDisable() => TornadoWindAudio.Unregister(this);
 
     void OnValidate()
     {

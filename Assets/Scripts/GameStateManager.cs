@@ -63,6 +63,7 @@ public class GameStateManager : MonoBehaviour
     {
         CacheReferences();
         ApplyTimeScale(currentState);
+        AudioStateBridge.NotifyOwnerAvailable(gameObject.scene);
     }
 
     public void SetState(GameState state)

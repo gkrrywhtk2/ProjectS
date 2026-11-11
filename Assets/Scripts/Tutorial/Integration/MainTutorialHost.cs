@@ -49,6 +49,7 @@ public sealed class MainTutorialHost : MonoBehaviour, ITutorialHost, ITutorialMo
     string scope;
     int runGeneration, spawnId, nextSpawn, retryCount, previousWave;
     int announcedSpawn = -1;
+    int previousAutoAimRevision;
     float waveSeconds, previousSpeed;
     bool active, waitingForFirstPress, previousAutoAim, previousAimAllowed, restoring;
     float previousBoxHealth;
@@ -90,7 +91,7 @@ public sealed class MainTutorialHost : MonoBehaviour, ITutorialHost, ITutorialMo
         await LocalizationSettings.StringDatabase.GetTableAsync(TutorialText.Table).Task;
         token.ThrowIfCancellationRequested();
         if (!IsAccountCurrent) throw new OperationCanceledException();
-        previousAutoAim = aim.AutoAimEnabled; previousSpeed = clock.CurrentGameSpeed;
+        previousAutoAim = aim.AutoAimEnabled; previousAutoAimRevision = aim.UserAutoAimRevision; previousSpeed = clock.CurrentGameSpeed;
         previousBoxHealth = box.MaxHealth; previousAimAllowed = aimPad.InputAllowed;
         previousBackground = stageImage.sprite; previousBackgroundScale = stageImage.rectTransform.localScale;
         previousBackgroundEnabled = stageImage.enabled;
@@ -396,7 +397,7 @@ public sealed class MainTutorialHost : MonoBehaviour, ITutorialHost, ITutorialMo
             skillProgress.ApplyUnlockedMilestoneEffects(definitions, skills);
             box.SetMaxHealth(previousBoxHealth, true);
         }
-        aim.SetAutoAimEnabled(previousAutoAim); aimPad.InputAllowed = previousAimAllowed;
+        aim.SetAutoAimEnabled(aim.UserAutoAimRevision == previousAutoAimRevision ? previousAutoAim : aim.UserAutoAimEnabled); aimPad.InputAllowed = previousAimAllowed;
         clock.SetGameSpeed(previousSpeed); gameState.ReadyGame();
         stageImage.sprite = previousBackground; stageImage.rectTransform.localScale = previousBackgroundScale;
         stageImage.enabled = previousBackgroundEnabled;

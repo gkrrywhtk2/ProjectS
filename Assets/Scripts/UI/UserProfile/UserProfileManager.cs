@@ -49,6 +49,7 @@ public class UserProfileManager : MonoBehaviour
     {
         EnsureLoaded();
         InitializeProfileIconState();
+        AudioStateBridge.NotifyOwnerAvailable(gameObject.scene);
     }
 
     async void Start()

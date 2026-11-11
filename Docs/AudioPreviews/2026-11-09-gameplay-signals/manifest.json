@@ -1,0 +1,111 @@
+{
+  "date": "2026-11-09",
+  "scope": "Warnings, results, battle start only; skill and physical impact/destruction deferred by user",
+  "selectionBasis": "Existing file semantic labels and offline waveform/duration/loudness/spectrum; assistant cannot listen to audio in this environment",
+  "normalization": false,
+  "format": "PCM16 stereo 48kHz preview; original runtime WAVs retained",
+  "cues": [
+    {
+      "id": "StageClear",
+      "source": "Assets/Sounds/CompleteUISFX/positive_feedback_and_success/mission_success_04.wav",
+      "gain": 0.38,
+      "pitch": 1,
+      "seconds": 1.4557916666666666,
+      "reelStartSeconds": 0.35,
+      "reelEndSeconds": 1.806,
+      "preview": "Docs/AudioPreviews/2026-11-09-gameplay-signals/01-StageClear.wav",
+      "sourceSha256": "706403b4509b31c85472ea17330765dcbafd3eec5f7769f4194c02ed7bbd0a16",
+      "analysis": {
+        "seconds": 1.4558,
+        "rmsDb": -20.3,
+        "centroidHz": 644,
+        "tonality": 0.277
+      }
+    },
+    {
+      "id": "StageDefeat",
+      "source": "Assets/Sounds/CompleteUISFX/negative_feedback_and_warnings/action_failed_01.wav",
+      "gain": 0.48,
+      "pitch": 1,
+      "seconds": 0.5214375,
+      "reelStartSeconds": 2.656,
+      "reelEndSeconds": 3.177,
+      "preview": "Docs/AudioPreviews/2026-11-09-gameplay-signals/02-StageDefeat.wav",
+      "sourceSha256": "74fb42fc5a6e8ca46966fd180ffc96a2d33134505bb858352972e8d2509c6ad4",
+      "analysis": {
+        "seconds": 0.5214,
+        "rmsDb": -22.6,
+        "centroidHz": 717,
+        "tonality": 0.208
+      }
+    },
+    {
+      "id": "BoxDanger",
+      "source": "Assets/Sounds/CompleteUISFX/negative_feedback_and_warnings/warning_pop_up_03.wav",
+      "gain": 0.35,
+      "pitch": 1,
+      "seconds": 0.38125,
+      "reelStartSeconds": 4.027,
+      "reelEndSeconds": 4.408,
+      "preview": "Docs/AudioPreviews/2026-11-09-gameplay-signals/03-BoxDanger.wav",
+      "sourceSha256": "6b460c7dad1985689eaeebbcc6a7a747499387d9e52730477ace373bab8608c3",
+      "analysis": {
+        "seconds": 0.3812,
+        "rmsDb": -19.5,
+        "centroidHz": 707,
+        "tonality": 0.083
+      }
+    },
+    {
+      "id": "BossWarning",
+      "source": "Assets/Sounds/CompleteUISFX/negative_feedback_and_warnings/warning_pop_up_01.wav",
+      "gain": 0.4,
+      "pitch": 1,
+      "seconds": 0.48175,
+      "reelStartSeconds": 5.258,
+      "reelEndSeconds": 5.74,
+      "preview": "Docs/AudioPreviews/2026-11-09-gameplay-signals/04-BossWarning.wav",
+      "sourceSha256": "1e4c5094880146f353921922c13657593ea8447ab4e33dc5903b3637981ad983",
+      "analysis": {
+        "seconds": 0.4818,
+        "rmsDb": -20.6,
+        "centroidHz": 396,
+        "tonality": 0.291
+      }
+    },
+    {
+      "id": "BossAttackWarning",
+      "source": "Assets/Sounds/CompleteUISFX/negative_feedback_and_warnings/warning_pop_up_02.wav",
+      "gain": 0.4,
+      "pitch": 1,
+      "seconds": 0.23152083333333334,
+      "reelStartSeconds": 6.59,
+      "reelEndSeconds": 6.822,
+      "preview": "Docs/AudioPreviews/2026-11-09-gameplay-signals/05-BossAttackWarning.wav",
+      "sourceSha256": "37d5844ee7d7244731785a57f898adc12e4fc75c103e63f6780a20070d3c20d0",
+      "analysis": {
+        "seconds": 0.2315,
+        "rmsDb": -20.2,
+        "centroidHz": 593,
+        "tonality": 0.209
+      }
+    },
+    {
+      "id": "BattleStart",
+      "source": "Assets/Sounds/CompleteUISFX/positive_feedback_and_success/objective_reached_02.wav",
+      "gain": 0.45,
+      "pitch": 1,
+      "seconds": 0.5289375,
+      "reelStartSeconds": 7.672,
+      "reelEndSeconds": 8.201,
+      "preview": "Docs/AudioPreviews/2026-11-09-gameplay-signals/06-BattleStart.wav",
+      "sourceSha256": "19224ffc2efcb37c413d0d67d95837a48f40640bc86fc8c2a4fafbbf955fd608",
+      "analysis": {
+        "seconds": 0.5289,
+        "rmsDb": -24.1,
+        "centroidHz": 1937,
+        "tonality": 0.57
+      }
+    }
+  ]
+}

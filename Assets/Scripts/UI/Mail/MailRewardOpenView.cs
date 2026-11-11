@@ -31,6 +31,7 @@ public sealed class MailRewardOpenView : MonoBehaviour
     bool originalScrollEnabled;
     bool initialized;
     bool showingMail;
+    UiAudioTicket rewardAudioTicket;
 
     void OnEnable()
     {
@@ -57,7 +58,8 @@ public sealed class MailRewardOpenView : MonoBehaviour
         showingMail = false;
     }
 
-    public bool Show(IReadOnlyList<RewardItemStack> items, ItemFrameData itemFramePrefab)
+    public bool Show(IReadOnlyList<RewardItemStack> items, ItemFrameData itemFramePrefab,
+        ProjectS.Audio.SoundId sound = ProjectS.Audio.SoundId.None, UiAudioTicket audioTicket = default)
     {
         if (items == null || items.Count == 0) return false;
         if (itemFramePrefab == null)
@@ -70,6 +72,7 @@ public sealed class MailRewardOpenView : MonoBehaviour
             if (item.IsValid) { hasValidReward = true; break; }
         if (!hasValidReward || !Initialize()) return false;
         if (gameObject.activeSelf && !showingMail) return false;
+        rewardAudioTicket = audioTicket.IsAssigned ? audioTicket : showingMail ? rewardAudioTicket : UiAudioFeedback.Begin();
 
         ClearCards();
         if (!showingMail)
@@ -122,6 +125,7 @@ public sealed class MailRewardOpenView : MonoBehaviour
             if (card != null) card.PlayShowAnimation("Play", true);
         Canvas.ForceUpdateCanvases();
         scroll.verticalNormalizedPosition = 1f;
+        UiAudioFeedback.Present(sound == ProjectS.Audio.SoundId.None ? UiAudioFeedback.RewardCue(items) : sound, rewardAudioTicket);
         return true;
     }
 

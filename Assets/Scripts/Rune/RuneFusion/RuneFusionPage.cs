@@ -102,6 +102,7 @@ public class RuneFusionPage : MonoBehaviour
         }
 
         PlayerDataCoordinator.TryRequestSave(PlayerDataDomain.Runes);
+        UiAudioFeedback.Present(ProjectS.Audio.SoundId.UpgradeSuccess, UiAudioFeedback.Begin());
         ownerRunePage?.RunePageRefresh();
         ResetSelection();
         runeFusion_ResultPage?.Open(resultRune != null ? resultRune.runeData : null, runeManager);

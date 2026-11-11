@@ -28,19 +28,24 @@ public class MonsterAttack : MonoBehaviour
     private GameObject monsterBulletPrefab;
     private float attackTimer;
     private bool recordedBoxReach;
+    private Monster_Health healthOwner;
+    private bool attackWarningIssued;
 
     private void Awake()
     {
         monsterMovement = GetComponent<MonsterMovement>();
+        CacheHealthOwner();
         SetDefaultAttackTargetLayerMask();
     }
 
     private void OnEnable()
     {
+        if (healthOwner == null) CacheHealthOwner();
         monsterMovement?.SetAttackTargetInRange(false);
         attackTarget = null;
         attackTimer = GetAttackInterval();
         recordedBoxReach = false;
+        attackWarningIssued = false;
     }
 
     private void Update()
@@ -53,6 +58,7 @@ public class MonsterAttack : MonoBehaviour
         }
 
         attackTimer -= Time.deltaTime;
+        WarnBeforeBossAttack();
         if (attackTimer > 0f)
         {
             return;
@@ -60,6 +66,7 @@ public class MonsterAttack : MonoBehaviour
 
         Attack();
         attackTimer = GetAttackInterval();
+        attackWarningIssued = false;
     }
 
     public void SetMonsterData(MonsterData data)
@@ -83,6 +90,21 @@ public class MonsterAttack : MonoBehaviour
     }
 
     public void SetRuntimeAttackPower(float value) { attackPower = Mathf.Max(0f, value); }
+
+    private void CacheHealthOwner()
+    {
+        healthOwner = GetComponentInParent<Monster_Health>();
+        if (healthOwner == null) healthOwner = GetComponentInChildren<Monster_Health>(true);
+    }
+
+    private void WarnBeforeBossAttack()
+    {
+        if (attackWarningIssued || attackTarget == null || attackTarget.IsDead || healthOwner == null || healthOwner.IsDead
+            || !healthOwner.IsFixedBoss && healthOwner.DailyQuestKillObjectiveType != DailyQuestObjectiveType.BossKills
+            || attackTimer <= 0f || attackTimer > Mathf.Min(.45f, GetAttackInterval() * .35f)) return;
+        attackWarningIssued = true;
+        UiAudioFeedback.Present(ProjectS.Audio.SoundId.BossAttackWarning, UiAudioFeedback.Begin());
+    }
 
     private bool CanAttack()
     {
@@ -162,6 +184,7 @@ public class MonsterAttack : MonoBehaviour
         {
             attackTarget = detectedTarget;
             attackTimer = GetAttackInterval();
+            attackWarningIssued = false;
         }
 
         if (!recordedBoxReach)

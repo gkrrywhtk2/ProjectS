@@ -49,6 +49,8 @@ public class ResultManager : MonoBehaviour
     SeasonBossResultScoreView bossScoreView;
     StageSpawnProfile pendingStageProfile;
     bool pendingRewardsGranted;
+    UiAudioTicket rewardAudioTicket;
+    bool rewardAudioPlayed;
     bool hasPreparedPendingResult;
     bool hasPresentedResult;
     bool isResultSaveInProgress;
@@ -83,6 +85,7 @@ public class ResultManager : MonoBehaviour
 
     private void OnDisable()
     {
+        AudioStateBridge.NotifyResultClosed(this);
         localizedResultTitle.StringChanged -= ApplyResultTitle;
         stageClearEffects?.Stop();
         stageDefeatEffects?.Stop();
@@ -474,6 +477,7 @@ public class ResultManager : MonoBehaviour
             rect.sizeDelta = new Vector2(420, 100);
             button.GetComponent<Image>().color = new Color(0.12f, 0.45f, 0.8f);
             settlementRetry = button.GetComponent<Button>();
+            UiSoundEmitter.Bind(settlementRetry);
             TMP_Text label = PlayerContentGate.Text(button.transform, "Label", ProjectSLocalization.Runtime("result.retry"), 36, TextAlignmentOptions.Center, UiTextRole.Action);
             PlayerContentGate.Stretch(label.rectTransform);
         }
@@ -507,10 +511,14 @@ public class ResultManager : MonoBehaviour
             gameObject.SetActive(true);
         }
 
+        AudioStateBridge.NotifyResultPresentation(this);
+        rewardAudioTicket = UiAudioFeedback.Begin(progressionReceipt?.ReceiptId);
         PrepareRewardFrames();
         ShowBossScoreIfNeeded();
         PlayResultIconAnimation();
         PlayResultEffects();
+        UiAudioFeedback.Present(pendingFinishReason == ResultFinishReason.Clear
+            ? ProjectS.Audio.SoundId.StageClear : ProjectS.Audio.SoundId.StageDefeat, rewardAudioTicket);
         hasPresentedResult = true;
     }
 
@@ -659,6 +667,8 @@ public class ResultManager : MonoBehaviour
         pendingRewards.Clear();
         pendingFinishReason = ResultFinishReason.Defeat;
         pendingRewardsGranted = false;
+        rewardAudioTicket = default;
+        rewardAudioPlayed = false;
         hasPreparedPendingResult = false;
         hasPresentedResult = false;
         isResultSaveInProgress = false;
@@ -759,6 +769,11 @@ public class ResultManager : MonoBehaviour
             }
 
             frame.gameObject.SetActive(true);
+            if (!rewardAudioPlayed && pendingRewardsGranted)
+            {
+                rewardAudioPlayed = true;
+                UiAudioFeedback.Present(UiAudioFeedback.RewardCue(pendingRewards), rewardAudioTicket);
+            }
             frame.PlayShowAnimation(itemFrameShowTrigger, useUnscaledAnimatorTime);
 
             if (itemFrameRevealIntervalSeconds > 0f && i < rewardFrames.Count - 1)

@@ -315,8 +315,14 @@ public class MailUI : MonoBehaviour
         catch (Exception exception)
         {
             Debug.LogWarning($"[Mailbox] Claim failed: {exception}", this);
+            if (ServerNoticePolicy.BodyKey(exception, true) == "system.notice.conflict")
+                BackendServiceControlOverlay.ShowRequestFailure(exception, true);
             if (isActiveAndEnabled)
+            {
                 ShowStatus("mail.claim_failed", "Could not claim this mail. Please try again.");
+                if (statusText != null && ServerNoticePolicy.BodyKey(exception, true) == "system.notice.pending")
+                    statusText.text = SystemUiCopy.Get("system.notice.pending");
+            }
         }
         finally
         {
@@ -372,9 +378,13 @@ public class MailUI : MonoBehaviour
         catch (Exception exception)
         {
             Debug.LogWarning($"[Mailbox] Claim all stopped: {exception}", this);
+            if (ServerNoticePolicy.BodyKey(exception, true) == "system.notice.conflict")
+                BackendServiceControlOverlay.ShowRequestFailure(exception, true);
             if (isActiveAndEnabled)
             {
                 ShowStatus("mail.claim_failed", "Could not claim this mail. Please try again.");
+                if (statusText != null && ServerNoticePolicy.BodyKey(exception, true) == "system.notice.pending")
+                    statusText.text = SystemUiCopy.Get("system.notice.pending");
             }
         }
         finally
@@ -411,6 +421,7 @@ public class MailUI : MonoBehaviour
 
     async Task ShowClaimedRewardsAsync(IReadOnlyList<RewardItemStack> rewards, CancellationToken token)
     {
+        UiAudioTicket audioTicket = UiAudioFeedback.Begin();
         try
         {
             await PlayLoading.WaitUntilHiddenAsync(token);
@@ -423,7 +434,7 @@ public class MailUI : MonoBehaviour
             }
             MailRewardOpenView view = target.GetComponent<MailRewardOpenView>()
                 ?? target.gameObject.AddComponent<MailRewardOpenView>();
-            view.Show(rewards, rewardCatalog?.RewardItemFramePrefab);
+            view.Show(rewards, rewardCatalog?.RewardItemFramePrefab, audioTicket: audioTicket);
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
         catch (Exception exception)

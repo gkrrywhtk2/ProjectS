@@ -1,0 +1,66 @@
+{
+  "unity": "6000.3.13f1",
+  "environment": "macOS Unity batchmode in an APFS validation copy; production Editor scene retained",
+  "editMode": {
+    "passed": 7,
+    "failed": 0
+  },
+  "playMode": {
+    "passed": 23,
+    "failed": 0
+  },
+  "managedAllocation": {
+    "iterations": 1000,
+    "bytes": 0,
+    "scope": "warmed ReportImpact + Tick, Editor Mono"
+  },
+  "library": {
+    "wavFiles": 555,
+    "wavBytesUnchanged": true,
+    "changedImporterFiles": [
+      "Assets/Sounds/CompleteUISFX/negative_feedback_and_warnings/access_denied_01.wav.meta",
+      "Assets/Sounds/CompleteUISFX/positive_feedback_and_success/level_up_01.wav.meta",
+      "Assets/Sounds/CompleteUISFX/basic_interactions_and_navigation/menu_close_01.wav.meta",
+      "Assets/Sounds/CompleteUISFX/basic_interactions_and_navigation/menu_open_fast_01.wav.meta",
+      "Assets/Sounds/CompleteUISFX/basic_interactions_and_navigation/button_click_03.wav.meta",
+      "Assets/Sounds/CompleteUISFX/basic_interactions_and_navigation/toggle_switch_02.wav.meta",
+      "Assets/Sounds/CompleteUISFX/basic_interactions_and_navigation/navigation_01.wav.meta"
+    ]
+  },
+  "sourceSha256": {
+    "Assets/Scripts/Audio/Integration/AudioSettingsBinder.cs": "483303c2befa22b42b5ca70209982c9e4f8c987619b7badba8c9cee8f87cacbc",
+    "Assets/Scripts/Audio/Integration/AudioStateBridge.cs": "5563d6a3c757f2ac5f01b5c5d2f1760d5b1b514b44ba15dfa9fb5f5f65008f70",
+    "Assets/Scripts/Audio/Integration/UiSoundEmitter.cs": "0fd72f7ff72ddfe8365ad1eddbbb84c4ccf994b012e6af85a56a6a8dc193fb0c",
+    "Assets/Scripts/Audio/Runtime/AudioBankRegistry.cs": "9755d23eb86358b91599c25e7d503ff4e9ed331b04b1427c2426f79b6064676f",
+    "Assets/Scripts/Audio/Runtime/AudioRuntimeConfigSO.cs": "1de3982f1e404355ce3565d0fce3d0da0fb178c6cdd6fc7549f3811245b92c22",
+    "Assets/Scripts/Audio/Runtime/AudioSettingsModel.cs": "6ac763292f27eae29b9dbd5d4074ec064be7018e85868f16c011d84caf9ab88d",
+    "Assets/Scripts/Audio/Runtime/AudioTypes.cs": "939142597e25ab62dbdcf6694daea4ef7bccaacc60c49a712cabba81d968e072",
+    "Assets/Scripts/Audio/Runtime/CombatAudioAccumulator.cs": "1b8518e0c91df8d39808a3e6a81593b9c60d61d4a8fd6705984c961e9fb54b71",
+    "Assets/Scripts/Audio/Runtime/GameAudioService.cs": "fd227aae3672cd3d1f0f43cdbcc13ce3440948086c013f995ed07a35c2b1d508",
+    "Assets/Scripts/Audio/Runtime/SoundBankSO.cs": "cfc4db5da4fb23c93d567e0c4730f4a6ca0ba7095da977535d95edd5d6513b33",
+    "Assets/Scripts/Editor/Audio/ProjectSAudioEditorCommands.cs": "9f8ee808be8627e7d0e6b594f6703461d362789a25bb7d0789232e153afcf05d",
+    "Assets/Scripts/Editor/Audio/ProjectSAudioInstaller.cs": "9b79ff6760b9997aa11224542de36d22ac5d19e6f1d89332d881f464fdcd917e",
+    "Assets/Scripts/Editor/Audio/ProjectSAudioValidation.cs": "c5fcfcef22c22263414e0ead7089a9d8d9daff884e095b3157c2cbe9edf1f846",
+    "Assets/Scripts/Editor/Audio/ProjectSAudioWindow.cs": "9bbeed6e82731e9c73afbf3168a4e2e35e74b65420ceac5b376b354821559656",
+    "Assets/Scripts/GameStateManager.cs": "e998ef345cdbd031aadc52264ee849e4698617249c0ecbea8ff97d95bf175df5",
+    "Assets/Scripts/UI/RewardedAdPipeline.cs": "7055440528a2d6c11d6d133632b4c0501cb4f502d66048b61ceea0fb102b0d1e",
+    "Assets/Scripts/UI/UserProfile/UserProfileManager.cs": "fdcbef15ba1d3f863c72e52492a4c4d12cc107c829047ec98ac5f164dea1a9c4",
+    "Assets/Tests/Audio/Editor/AudioCatalogTests.cs": "04944cec1c00b2d37b82aa3841a148429dfe57eeb3681284907657aec01c34ab",
+    "Assets/Tests/Audio/Editor/ProjectSAudioTestRunner.cs": "640edf8a9127145bbabe4884379c82957200ee6c8c7f31cac25298a17f2c6662",
+    "Assets/Tests/Audio/PlayMode/AudioRuntimePlayModeTests.cs": "32b143b5913f8c1dcdb42c411c9b935ceb2c225f2682e22a0ffd1cebed092565",
+    "Assets/Tests/Audio/PlayMode/AudioValidationIsolation.cs": "4dccbc5bc1c33091212db1ea94595a5b7e63a85437da936d0751a7c2a6cb69ba"
+  },
+  "notValidated": [
+    "iOS device audio",
+    "auditory mix approval",
+    "original Main end-to-end entry/ad/account routes",
+    "overall combat frame time and audio memory budget"
+  ],
+  "editorUiChecks": [
+    "555-clip browser",
+    "single-file search",
+    "clip metadata",
+    "replace first clip",
+    "Undo restores original mapping"
+  ]
+}

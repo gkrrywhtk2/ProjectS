@@ -1,0 +1,433 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 59b15d7bcab0645ba97bf82ce1bbd1e4, type: 3}
+  m_Name: Combat
+  m_EditorClassIdentifier: ProjectS.Audio::ProjectS.Audio.SoundBankSO
+  cues:
+  - id: 60
+    displayName: Shuriken / volley
+    notes: One request per successfully spawned volley; no projectile flight loop.
+    enabled: 1
+    intentionallySilent: 0
+    group: 3
+    family: 3
+    allowedContexts: 4
+    clips:
+    - {fileID: 8300000, guid: 17877a4d871c4a8984b40a2194335eb8, type: 3}
+    - {fileID: 8300000, guid: f1716ec3e56d45548fbb4255fcfb0337, type: 3}
+    gain: 0.32
+    pitchMin: 0.98
+    pitchMax: 1.02
+    cooldownSeconds: 0.12
+    maxConcurrent: 2
+    priority: 160
+    loop: 0
+  - id: 61
+    displayName: Shuriken / applied hit
+    notes: Positive committed damage only; frame-coalesced, including lethal hits
+      and score bosses.
+    enabled: 1
+    intentionallySilent: 0
+    group: 3
+    family: 1
+    allowedContexts: 4
+    clips:
+    - {fileID: 8300000, guid: d4685554bf904d7390bff4997a7fd472, type: 3}
+    - {fileID: 8300000, guid: 1411156546034a98bcf4f2f50d6945f1, type: 3}
+    gain: 0.24
+    pitchMin: 0.97
+    pitchMax: 1.03
+    cooldownSeconds: 0.1
+    maxConcurrent: 3
+    priority: 176
+    loop: 0
+  - id: 70
+    displayName: DiscoBall / Cast
+    notes: Agent Audio short event. Positive damage only for hits; frame and family
+      limits apply.
+    enabled: 1
+    intentionallySilent: 0
+    group: 3
+    family: 3
+    allowedContexts: 4
+    clips:
+    - {fileID: 8300000, guid: 5648b19b02024ca58702631a757ee50e, type: 3}
+    gain: 0.3
+    pitchMin: 0.98
+    pitchMax: 1.02
+    cooldownSeconds: 0.15
+    maxConcurrent: 2
+    priority: 152
+    loop: 0
+  - id: 71
+    displayName: DiscoBall / Hit
+    notes: Agent Audio short event. Positive damage only for hits; frame and family
+      limits apply.
+    enabled: 1
+    intentionallySilent: 0
+    group: 3
+    family: 1
+    allowedContexts: 4
+    clips:
+    - {fileID: 8300000, guid: 7709c32e79174cc989f2642a405c9da3, type: 3}
+    gain: 0.22
+    pitchMin: 0.98
+    pitchMax: 1.02
+    cooldownSeconds: 0.12
+    maxConcurrent: 2
+    priority: 184
+    loop: 0
+  - id: 72
+    displayName: ElectroShock / Cast
+    notes: Agent Audio short event. Positive damage only for hits; frame and family
+      limits apply.
+    enabled: 1
+    intentionallySilent: 0
+    group: 3
+    family: 3
+    allowedContexts: 4
+    clips:
+    - {fileID: 8300000, guid: 52e8b69c088844709325a2af47d7b1dc, type: 3}
+    gain: 0.3
+    pitchMin: 0.98
+    pitchMax: 1.02
+    cooldownSeconds: 0.15
+    maxConcurrent: 2
+    priority: 152
+    loop: 0
+  - id: 73
+    displayName: ElectroShock / Hit
+    notes: Agent Audio short event. Positive damage only for hits; frame and family
+      limits apply.
+    enabled: 1
+    intentionallySilent: 0
+    group: 3
+    family: 1
+    allowedContexts: 4
+    clips:
+    - {fileID: 8300000, guid: 5944a72dccd84b64aef430e2ce1f4e45, type: 3}
+    gain: 0.22
+    pitchMin: 0.98
+    pitchMax: 1.02
+    cooldownSeconds: 0.12
+    maxConcurrent: 2
+    priority: 184
+    loop: 0
+  - id: 74
+    displayName: FireBall / Cast
+    notes: Agent Audio short event. Positive damage only for hits; frame and family
+      limits apply.
+    enabled: 1
+    intentionallySilent: 0
+    group: 3
+    family: 3
+    allowedContexts: 4
+    clips:
+    - {fileID: 8300000, guid: 7f0a6b1d294249a4a4cd5cbef5651eae, type: 3}
+    gain: 0.3
+    pitchMin: 0.98
+    pitchMax: 1.02
+    cooldownSeconds: 0.15
+    maxConcurrent: 2
+    priority: 152
+    loop: 0
+  - id: 75
+    displayName: FireBall / Hit
+    notes: Agent Audio short event. Positive damage only for hits; frame and family
+      limits apply.
+    enabled: 1
+    intentionallySilent: 0
+    group: 3
+    family: 1
+    allowedContexts: 4
+    clips:
+    - {fileID: 8300000, guid: 325c6bc48cfd42f8b59f1a1c68cd9af5, type: 3}
+    gain: 0.22
+    pitchMin: 0.98
+    pitchMax: 1.02
+    cooldownSeconds: 0.12
+    maxConcurrent: 2
+    priority: 184
+    loop: 0
+  - id: 76
+    displayName: CorruptionBall / Cast
+    notes: Agent Audio short event. Positive damage only for hits; frame and family
+      limits apply.
+    enabled: 1
+    intentionallySilent: 0
+    group: 3
+    family: 3
+    allowedContexts: 4
+    clips:
+    - {fileID: 8300000, guid: dd25ed75bfc14f57a225ee6f03fbcada, type: 3}
+    gain: 0.3
+    pitchMin: 0.98
+    pitchMax: 1.02
+    cooldownSeconds: 0.15
+    maxConcurrent: 2
+    priority: 152
+    loop: 0
+  - id: 77
+    displayName: CorruptionBall / Hit
+    notes: Agent Audio short event. Positive damage only for hits; frame and family
+      limits apply.
+    enabled: 1
+    intentionallySilent: 0
+    group: 3
+    family: 1
+    allowedContexts: 4
+    clips:
+    - {fileID: 8300000, guid: a27eaa2722814254bcf6607c1a2b6f05, type: 3}
+    gain: 0.22
+    pitchMin: 0.98
+    pitchMax: 1.02
+    cooldownSeconds: 0.12
+    maxConcurrent: 2
+    priority: 184
+    loop: 0
+  - id: 78
+    displayName: BallLightning / Cast
+    notes: Agent Audio short event. Positive damage only for hits; frame and family
+      limits apply.
+    enabled: 1
+    intentionallySilent: 0
+    group: 3
+    family: 3
+    allowedContexts: 4
+    clips:
+    - {fileID: 8300000, guid: 2fbd5a5bbba148e8a5563f715df96165, type: 3}
+    gain: 0.3
+    pitchMin: 0.98
+    pitchMax: 1.02
+    cooldownSeconds: 0.15
+    maxConcurrent: 2
+    priority: 152
+    loop: 0
+  - id: 79
+    displayName: BallLightning / Hit
+    notes: Agent Audio short event. Positive damage only for hits; frame and family
+      limits apply.
+    enabled: 1
+    intentionallySilent: 0
+    group: 3
+    family: 1
+    allowedContexts: 4
+    clips:
+    - {fileID: 8300000, guid: 937e4c8cac654f5f9b39fc5698a5863c, type: 3}
+    gain: 0.22
+    pitchMin: 0.98
+    pitchMax: 1.02
+    cooldownSeconds: 0.12
+    maxConcurrent: 2
+    priority: 184
+    loop: 0
+  - id: 80
+    displayName: WaterCannon / Cast
+    notes: Agent Audio short event. Positive damage only for hits; frame and family
+      limits apply.
+    enabled: 1
+    intentionallySilent: 0
+    group: 3
+    family: 3
+    allowedContexts: 4
+    clips:
+    - {fileID: 8300000, guid: f71462c6312f461f95beddc83c89508c, type: 3}
+    gain: 0.3
+    pitchMin: 0.98
+    pitchMax: 1.02
+    cooldownSeconds: 0.15
+    maxConcurrent: 2
+    priority: 152
+    loop: 0
+  - id: 81
+    displayName: WaterCannon / Hit
+    notes: Agent Audio short event. Positive damage only for hits; frame and family
+      limits apply.
+    enabled: 1
+    intentionallySilent: 0
+    group: 3
+    family: 1
+    allowedContexts: 4
+    clips:
+    - {fileID: 8300000, guid: 99c19b7dde26445ca9d229b97295812c, type: 3}
+    gain: 0.22
+    pitchMin: 0.98
+    pitchMax: 1.02
+    cooldownSeconds: 0.12
+    maxConcurrent: 2
+    priority: 184
+    loop: 0
+  - id: 82
+    displayName: FlameBurst / Cast
+    notes: Agent Audio short event. Positive damage only for hits; frame and family
+      limits apply.
+    enabled: 1
+    intentionallySilent: 0
+    group: 3
+    family: 3
+    allowedContexts: 4
+    clips:
+    - {fileID: 8300000, guid: 720b8dd4cc9f4ac29aa4968a0e27333d, type: 3}
+    gain: 0.3
+    pitchMin: 0.98
+    pitchMax: 1.02
+    cooldownSeconds: 0.15
+    maxConcurrent: 2
+    priority: 152
+    loop: 0
+  - id: 83
+    displayName: FlameBurst / Hit
+    notes: Agent Audio short event. Positive damage only for hits; frame and family
+      limits apply.
+    enabled: 1
+    intentionallySilent: 0
+    group: 3
+    family: 1
+    allowedContexts: 4
+    clips:
+    - {fileID: 8300000, guid: a92079ca1f1c4146acae1257054652a7, type: 3}
+    gain: 0.22
+    pitchMin: 0.98
+    pitchMax: 1.02
+    cooldownSeconds: 0.12
+    maxConcurrent: 2
+    priority: 184
+    loop: 0
+  - id: 84
+    displayName: BarrelRoll / Cast
+    notes: Agent Audio short event. Positive damage only for hits; frame and family
+      limits apply.
+    enabled: 1
+    intentionallySilent: 0
+    group: 3
+    family: 3
+    allowedContexts: 4
+    clips:
+    - {fileID: 8300000, guid: e3af3f2679a841efb3b38757dfc5a75b, type: 3}
+    gain: 0.3
+    pitchMin: 0.98
+    pitchMax: 1.02
+    cooldownSeconds: 0.15
+    maxConcurrent: 2
+    priority: 152
+    loop: 0
+  - id: 85
+    displayName: BarrelRoll / Hit
+    notes: Agent Audio short event. Positive damage only for hits; frame and family
+      limits apply.
+    enabled: 1
+    intentionallySilent: 0
+    group: 3
+    family: 1
+    allowedContexts: 4
+    clips:
+    - {fileID: 8300000, guid: 6630111818244cc1bda35ba0940d6592, type: 3}
+    gain: 0.22
+    pitchMin: 0.98
+    pitchMax: 1.02
+    cooldownSeconds: 0.12
+    maxConcurrent: 2
+    priority: 184
+    loop: 0
+  - id: 86
+    displayName: Tornado / Cast
+    notes: Agent Audio short event. Positive damage only for hits; frame and family
+      limits apply.
+    enabled: 1
+    intentionallySilent: 0
+    group: 3
+    family: 3
+    allowedContexts: 4
+    clips:
+    - {fileID: 8300000, guid: a73ca2bd34a4456b812bc2347a429197, type: 3}
+    gain: 0.3
+    pitchMin: 0.98
+    pitchMax: 1.02
+    cooldownSeconds: 0.15
+    maxConcurrent: 2
+    priority: 152
+    loop: 0
+  - id: 87
+    displayName: Tornado / Hit
+    notes: Agent Audio short event. Positive damage only for hits; frame and family
+      limits apply.
+    enabled: 1
+    intentionallySilent: 0
+    group: 3
+    family: 1
+    allowedContexts: 4
+    clips:
+    - {fileID: 8300000, guid: d4f5e7db6f02454390131646291a2b86, type: 3}
+    gain: 0.22
+    pitchMin: 0.98
+    pitchMax: 1.02
+    cooldownSeconds: 0.12
+    maxConcurrent: 2
+    priority: 184
+    loop: 0
+  - id: 88
+    displayName: EnhancementCircle / Cast
+    notes: Agent Audio short event. Positive damage only for hits; frame and family
+      limits apply.
+    enabled: 1
+    intentionallySilent: 0
+    group: 3
+    family: 3
+    allowedContexts: 4
+    clips:
+    - {fileID: 8300000, guid: 25494c1c549441299331047f4217aa7c, type: 3}
+    gain: 0.3
+    pitchMin: 0.98
+    pitchMax: 1.02
+    cooldownSeconds: 0.15
+    maxConcurrent: 2
+    priority: 152
+    loop: 0
+  - id: 89
+    displayName: EnhancementCircle / End
+    notes: Agent Audio short event. Positive damage only for hits; frame and family
+      limits apply.
+    enabled: 1
+    intentionallySilent: 0
+    group: 3
+    family: 0
+    allowedContexts: 4
+    clips:
+    - {fileID: 8300000, guid: c4e68e168def4e9ca21ebf246ab5d70f, type: 3}
+    gain: 0.22
+    pitchMin: 0.98
+    pitchMax: 1.02
+    cooldownSeconds: 0.12
+    maxConcurrent: 2
+    priority: 184
+    loop: 0
+  - id: 90
+    displayName: Tornado / shared wind loop
+    notes: One shared loop for all active tornadoes; owner-controlled lifetime.
+    enabled: 1
+    intentionallySilent: 0
+    group: 3
+    family: 0
+    allowedContexts: 4
+    clips:
+    - {fileID: 8300000, guid: 7248b2eb5b2d4642ba664db9f517fcfc, type: 3}
+    gain: 0.24
+    pitchMin: 1
+    pitchMax: 1
+    cooldownSeconds: 0.2
+    maxConcurrent: 1
+    priority: 128
+    loop: 1
+  loadOnStartup: 0
+  activeContexts: 30
+  notes: Short Agent Audio Shuriken cast/hit variants. Technical QA completed; listening/mix
+    review remains separate. Only selected combat clips are referenced.

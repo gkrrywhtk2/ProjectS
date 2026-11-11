@@ -225,6 +225,7 @@ public class SkillPage : MonoBehaviour
 
         skillProgressManager.ApplyUnlockedMilestoneEffects(skillDefinitions, skillManager);
         PlayerDataCoordinator.TryRequestSave(PlayerDataDomain.Skills | PlayerDataDomain.Wallet);
+        UiAudioFeedback.Present(ProjectS.Audio.SoundId.UpgradeSuccess, UiAudioFeedback.Begin());
         LevelUpCheckUI?.Hide();
         Refresh();
 

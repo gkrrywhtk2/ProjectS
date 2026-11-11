@@ -131,6 +131,7 @@ public class ToastMessage : MonoBehaviour
 
     public void ShowStageLocked(int requiredStageNumber, int requiredStageLevel, ToastMessageColorType colorType)
     {
+        UiAudioFeedback.Denied();
         lastMenu = ToastMessageMenu.StageLocked;
         stageLockedRequiredStageNumber = Mathf.Max(1, requiredStageNumber);
         stageLockedRequiredStageLevel = Mathf.Max(1, requiredStageLevel);
@@ -154,6 +155,7 @@ public class ToastMessage : MonoBehaviour
 
     public void ShowDailyDungeonStageLocked(int requiredLevel, ToastMessageColorType colorType)
     {
+        UiAudioFeedback.Denied();
         lastMenu = ToastMessageMenu.DailyDungeonStageLocked;
         dailyDungeonStageLockedRequiredLevel = Mathf.Max(1, requiredLevel);
         CacheReferences();
@@ -176,6 +178,7 @@ public class ToastMessage : MonoBehaviour
 
     public void Show(ToastMessageMenu menu, ToastMessageColorType colorType)
     {
+        if (colorType == ToastMessageColorType.Red || menu == ToastMessageMenu.PlayerLevelLocked) UiAudioFeedback.Denied();
         lastMenu = menu;
         CacheReferences();
 

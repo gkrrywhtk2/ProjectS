@@ -60,6 +60,10 @@ public class ShopBoxManager : MonoBehaviour
     private int presentationVersion;
     private float firstFrameDeadline;
     private CanvasGroup currentVideoGroup;
+    UiAudioTicket rewardAudioTicket;
+    bool rewardAudioPlayed;
+    float appliedVideoAudioGain = -1f;
+    bool appliedVideoAudioMuted;
 
     public bool CanPresentRewardedBox => isActiveAndEnabled && !purchaseInProgress && !presentationInProgress
         && rewardPage != null && !rewardPage.gameObject.activeSelf && itemFramePrefab != null && GetItemFrameRoot() != null;
@@ -84,6 +88,7 @@ public class ShopBoxManager : MonoBehaviour
         SubscribeVideoPlayer(boxVideoPlayer);
         SubscribeVideoPlayer(epicBoxVideoPlayer);
         if (rewardPage != null) rewardPage.VisibilityChanged += OnRewardVisibilityChanged;
+        SyncVideoAudioSettings(true);
         RefreshShopBoxButtons();
     }
 
@@ -109,6 +114,7 @@ public class ShopBoxManager : MonoBehaviour
             return;
         }
 
+        SyncVideoAudioSettings();
         UpdateVideoCrop(currentBoxAnim);
         if (waitingForFirstFrame && !purchaseInProgress && Time.unscaledTime >= firstFrameDeadline)
         {
@@ -159,9 +165,10 @@ public class ShopBoxManager : MonoBehaviour
         FinishBoxAnimation(currentBoxVideoPlayer);
     }
 
-    public void ShowStageRewardBoxRewards(IReadOnlyList<RewardItemStack> rewards)
+    public void ShowStageRewardBoxRewards(IReadOnlyList<RewardItemStack> rewards, UiAudioTicket audioTicket = default)
     {
         ResetPresentation();
+        rewardAudioTicket = audioTicket.IsAssigned ? audioTicket : UiAudioFeedback.Begin();
         pendingRewards.Clear();
         if (rewards != null)
         {
@@ -349,6 +356,7 @@ public class ShopBoxManager : MonoBehaviour
         GameObject targetTapitnow)
     {
         presentationVersion++;
+        rewardAudioTicket = UiAudioFeedback.Begin(); rewardAudioPlayed = false;
         presentationInProgress = true;
         revealingRewards = false;
         videoFailed = false;
@@ -451,6 +459,7 @@ public class ShopBoxManager : MonoBehaviour
         }
 
         source.sendFrameReadyEvents = true;
+        SyncVideoAudioSettings(true);
         source.Play();
     }
 
@@ -565,11 +574,35 @@ public class ShopBoxManager : MonoBehaviour
         }
 
         target.playOnAwake = false;
+        target.audioOutputMode = VideoAudioOutputMode.Direct; // Normal/Epic retain their original synchronized video soundtrack.
         target.isLooping = false;
         target.waitForFirstFrame = true;
         target.sendFrameReadyEvents = false;
         target.timeUpdateMode = VideoTimeUpdateMode.UnscaledGameTime;
         target.aspectRatio = VideoAspectRatio.FitOutside;
+    }
+
+    private void SyncVideoAudioSettings(bool force = false)
+    {
+        var audio = ProjectS.Audio.GameAudioService.Instance;
+        float gain = audio != null && audio.Settings != null ? audio.Settings.SfxGain : 1f;
+        bool muted = gain <= 0f || audio != null && (audio.IsSuspended || audio.Context == ProjectS.Audio.AudioContext.None
+            || presentationInProgress && !rewardAudioTicket.IsCurrent);
+        if (!force && gain == appliedVideoAudioGain && muted == appliedVideoAudioMuted) return;
+        appliedVideoAudioGain = gain;
+        appliedVideoAudioMuted = muted;
+        ApplyVideoAudioSettings(boxVideoPlayer, gain, muted);
+        ApplyVideoAudioSettings(epicBoxVideoPlayer, gain, muted);
+    }
+
+    private static void ApplyVideoAudioSettings(VideoPlayer player, float gain, bool muted)
+    {
+        if (player == null) return;
+        for (ushort track = 0; track < player.controlledAudioTrackCount; track++)
+        {
+            player.SetDirectAudioVolume(track, gain);
+            player.SetDirectAudioMute(track, muted);
+        }
     }
 
     private static void ConfigureVideoImage(RawImage target)
@@ -679,6 +712,8 @@ public class ShopBoxManager : MonoBehaviour
             frame.PlayShowAnimation(itemFrameShowTrigger, true);
             spawnedRewardFrames.Add(frame);
         }
+        if (!rewardAudioPlayed && spawnedRewardFrames.Count > 0 && parent.gameObject.activeInHierarchy)
+        { rewardAudioPlayed = true; UiAudioFeedback.Present(UiAudioFeedback.RewardCue(pendingRewards), rewardAudioTicket); }
     }
 
     private ItemReward_Popup GetRewardPopup()
@@ -878,6 +913,7 @@ public class ShopBoxManager : MonoBehaviour
 
     private void ResetPresentation()
     {
+        rewardAudioTicket = default; rewardAudioPlayed = false;
         presentationVersion++;
         waitingForFirstFrame = false;
         presentationInProgress = false;

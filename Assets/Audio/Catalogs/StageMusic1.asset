@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 59b15d7bcab0645ba97bf82ce1bbd1e4, type: 3}
+  m_Name: StageMusic1
+  m_EditorClassIdentifier: ProjectS.Audio::ProjectS.Audio.SoundBankSO
+  cues:
+  - id: 100
+    displayName: Lively forest / stage theme loop
+    notes: 120-second Agent Audio circular-overlap loop. Musical listening review separate.
+    enabled: 1
+    intentionallySilent: 0
+    group: 0
+    family: 0
+    allowedContexts: 28
+    clips:
+    - {fileID: 8300000, guid: a9a7a43e472b42ea94323d88280bfe98, type: 3}
+    gain: 0.45
+    pitchMin: 1
+    pitchMax: 1
+    cooldownSeconds: 0
+    maxConcurrent: 2
+    priority: 48
+    loop: 1
+  loadOnStartup: 0
+  activeContexts: 0
+  notes: Explicit StageMusicRouting lease; never preload all theme tracks.

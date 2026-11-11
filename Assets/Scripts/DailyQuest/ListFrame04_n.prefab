@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 6128970076670353464}
   - component: {fileID: 9123015909341750924}
   - component: {fileID: 1015846001932089144}
+  - component: {fileID: 6019469045114577627}
   m_Layer: 0
   m_Name: ItemFrame
   m_TagString: Untagged
@@ -882,6 +883,7 @@ GameObject:
   - component: {fileID: 1662324066166712452}
   - component: {fileID: 1760272661788798086}
   - component: {fileID: 4674459207703471221}
+  - component: {fileID: 860675271862669594}
   m_Layer: 0
   m_Name: Button_Go
   m_TagString: Untagged
@@ -1797,3 +1799,29 @@ MonoBehaviour:
     size: {x: 0, y: 0}
     positionOffset: {x: 0, y: 0}
   localeOverrides: []
+--- !u!114 &6019469045114577627
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1053521960887049491}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a6aba45036ca640cc9a655928475de04, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UiSoundEmitter
+  sound: 1
+--- !u!114 &860675271862669594
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5760565735732159692}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a6aba45036ca640cc9a655928475de04, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UiSoundEmitter
+  sound: 1

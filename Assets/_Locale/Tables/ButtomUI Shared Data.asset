@@ -423,6 +423,38 @@ MonoBehaviour:
     m_Key: system.loading
     m_Metadata:
       m_Items: []
+  - m_Id: 31499900000000000
+    m_Key: system.notice.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31499900000000001
+    m_Key: system.notice.offline
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31499900000000002
+    m_Key: system.notice.busy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31499900000000003
+    m_Key: system.notice.server
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31499900000000004
+    m_Key: system.notice.pending
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31499900000000005
+    m_Key: system.notice.auth
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31499900000000006
+    m_Key: system.notice.conflict
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31499900000000007
+    m_Key: system.notice.ok
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

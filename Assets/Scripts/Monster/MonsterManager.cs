@@ -84,6 +84,7 @@ public class MonsterManager : MonoBehaviour
     {
         ClearFixedScoreBoss();
         currentSpawnProfile = profile;
+        StageMusicRouting.Select(profile);
         BattleWaveProgress.Reset(profile);
         currentProfileElapsedSeconds = 0f;
         currentStartedWave = 0;

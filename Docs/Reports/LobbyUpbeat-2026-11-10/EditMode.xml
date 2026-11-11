@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="2" result="Passed" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-10 09:40:22Z" end-time="2026-11-10 09:40:22Z" duration="0.0445616">
+  <test-suite type="TestSuite" id="1000" name="Project_S Dev" fullname="Project_S Dev" runstate="Runnable" testcasecount="930" result="Passed" start-time="2026-11-10 09:40:22Z" end-time="2026-11-10 09:40:22Z" duration="0.044562" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="2130" name="ProjectS.Audio.EditorTests.dll" fullname="/private/tmp/ProjectS-LobbyUpbeat-tefyb4v4/Library/ScriptAssemblies/ProjectS.Audio.EditorTests.dll" runstate="Runnable" testcasecount="17" result="Passed" start-time="2026-11-10 09:40:22Z" end-time="2026-11-10 09:40:22Z" duration="0.034873" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="76249" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestFixture" id="2108" name="AudioCatalogTests" fullname="AudioCatalogTests" classname="AudioCatalogTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-11-10 09:40:22Z" end-time="2026-11-10 09:40:22Z" duration="0.032967" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="2115" name="RuntimeCatalogReferencesOnlySelectedLibraryClips" fullname="AudioCatalogTests.RuntimeCatalogReferencesOnlySelectedLibraryClips" methodname="RuntimeCatalogReferencesOnlySelectedLibraryClips" classname="AudioCatalogTests" runstate="Runnable" seed="1694346227" result="Passed" start-time="2026-11-10 09:40:22Z" end-time="2026-11-10 09:40:22Z" duration="0.028281" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="2126" name="StageMusicAuthoringTests" fullname="StageMusicAuthoringTests" classname="StageMusicAuthoringTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-10 09:40:22Z" end-time="2026-11-10 09:40:22Z" duration="0.001216" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="2128" name="LobbyIsOneStreamingLoopWithAnExplicitLease" fullname="StageMusicAuthoringTests.LobbyIsOneStreamingLoopWithAnExplicitLease" methodname="LobbyIsOneStreamingLoopWithAnExplicitLease" classname="StageMusicAuthoringTests" runstate="Runnable" seed="334021871" result="Passed" start-time="2026-11-10 09:40:22Z" end-time="2026-11-10 09:40:22Z" duration="0.000690" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Saving results to: /Users/kimseungki/Library/Application Support/DefaultCompany/Project_S Dev/TestResults.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

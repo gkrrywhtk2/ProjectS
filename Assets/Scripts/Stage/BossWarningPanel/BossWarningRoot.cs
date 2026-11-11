@@ -29,7 +29,11 @@ public class BossWarningRoot : MonoBehaviour
 
     public void Show(StageSpawnEventType eventType)
     {
+        bool alreadyVisible = showRoutine != null;
         Show(GetWarningText(eventType));
+        if (!alreadyVisible && isActiveAndEnabled && showRoutine != null
+            && (eventType == StageSpawnEventType.BossMonster || eventType == StageSpawnEventType.SpecialMonster))
+            UiAudioFeedback.Present(ProjectS.Audio.SoundId.BossWarning, UiAudioFeedback.Begin());
     }
 
     public void Show(string warningText)

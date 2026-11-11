@@ -44,6 +44,7 @@ public sealed class EnergyPurchaseUI : MonoBehaviour
     bool purchasing;
     bool rewardAwaitingPresentation;
     int rewardCount;
+    UiAudioTicket purchaseAudioTicket;
     bool purchaseUsesRemoteStorage;
     TMP_FontAsset numericPriceFont;
     Material numericPriceMaterial;
@@ -134,6 +135,7 @@ public sealed class EnergyPurchaseUI : MonoBehaviour
     {
         if (purchasing || AdBusy || AdSavePending || AdRewardPending || !CanPresentReward()) return;
         if (rewardAwaitingPresentation) { PresentReward(); return; }
+        purchaseAudioTicket = UiAudioFeedback.Begin();
         purchasing = true;
         Refresh();
         try
@@ -208,7 +210,8 @@ public sealed class EnergyPurchaseUI : MonoBehaviour
 
     void PresentReward()
     {
-        if (rewardOpenView.Show(new[] { new RewardItemStack(energyReward, rewardCount) }, rewardFramePrefab))
+        if (rewardOpenView.Show(new[] { new RewardItemStack(energyReward, rewardCount) }, rewardFramePrefab,
+            ProjectS.Audio.SoundId.PurchaseSuccess, purchaseAudioTicket))
             rewardAwaitingPresentation = false;
         else
             ToastMessage.Instance?.Show(ToastMessageMenu.EnergyPurchaseUnavailable, ToastMessageColorType.Red);

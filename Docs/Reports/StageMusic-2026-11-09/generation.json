@@ -1,0 +1,79 @@
+{
+  "created_utc": "2026-11-09T13:28:08.348564+00:00",
+  "takes": [
+    {
+      "name": "QuietSea",
+      "path": "/Users/kimseungki/.agent-audio/output/stage-bgm-20261109-cc4be2a6/QuietSea.wav",
+      "prompt": "TrackType: Music, VocalType: Instrumental. Polished casual fantasy action game background music, 96 BPM steady 4/4. Simple recurring motif, stable harmonic palette, restrained consistent dynamics, clear arrangement leaving room for combat SFX. Continuous loop-friendly instrumental, no vocals, no speech, no dramatic finale, no fade-out. A tranquil blue sea adventure. Gentle marimba ripples, soft harp, airy flute, warm sustained strings and subtle ocean swells, light hand percussion, calm buoyant forward movement. No loud crashing waves.",
+      "requested_seconds": 125.0,
+      "elapsed_seconds": 12.671416249591857,
+      "sha256": "eb840c2ab25a7df0a8e5b9e7090228f34f5b794f4a8eb7b58b8a23c2ecdc7d97"
+    },
+    {
+      "name": "ScorchingDesert",
+      "path": "/Users/kimseungki/.agent-audio/output/stage-bgm-20261109-cc4be2a6/ScorchingDesert.wav",
+      "prompt": "TrackType: Music, VocalType: Instrumental. Polished casual fantasy action game background music, 96 BPM steady 4/4. Simple recurring motif, stable harmonic palette, restrained consistent dynamics, clear arrangement leaving room for combat SFX. Continuous loop-friendly instrumental, no vocals, no speech, no dramatic finale, no fade-out. A sunlit scorching desert caravan adventure. Plucked oud, breathy ney flute, dry wooden and frame drum rhythm, restrained low strings, shimmering warm air textures, curious and resilient, spacious and rhythmic.",
+      "requested_seconds": 125.0,
+      "elapsed_seconds": 12.37163804192096,
+      "sha256": "b6f05d72d0e6bdbc7d445c4dd097d67205fd1f43ff6b4570580b9975b2a3a570"
+    },
+    {
+      "name": "ShadowCity",
+      "path": "/Users/kimseungki/.agent-audio/output/stage-bgm-20261109-cc4be2a6/ShadowCity.wav",
+      "prompt": "TrackType: Music, VocalType: Instrumental. Polished casual fantasy action game background music, 96 BPM steady 4/4. Simple recurring motif, stable harmonic palette, restrained consistent dynamics, clear arrangement leaving room for combat SFX. Continuous loop-friendly instrumental, no vocals, no speech, no dramatic finale, no fade-out. A mysterious city of shadows at twilight. Muted pizzicato strings, soft felt piano motif, subtle woody ticking percussion, low clarinet, distant atmospheric pads, sneaky and curious tension, controlled bass, no horror stingers.",
+      "requested_seconds": 125.0,
+      "elapsed_seconds": 12.445627625100315,
+      "sha256": "63cbeb4c62faf0b38589eb78c31712d96e205df22497fea8e65ebd0d29de518f"
+    },
+    {
+      "name": "FireFortress",
+      "path": "/Users/kimseungki/.agent-audio/output/stage-bgm-20261109-cc4be2a6/FireFortress.wav",
+      "prompt": "TrackType: Music, VocalType: Instrumental. Polished casual fantasy action game background music, 96 BPM steady 4/4. Simple recurring motif, stable harmonic palette, restrained consistent dynamics, clear arrangement leaving room for combat SFX. Continuous loop-friendly instrumental, no vocals, no speech, no dramatic finale, no fade-out. A fortress of fire fantasy adventure. Firm restrained tom pulses, rhythmic low strings, warm brass answers, metallic mallet accents, subtle ember textures, courageous steady momentum and contained tension, no explosive impacts or huge trailer drums.",
+      "requested_seconds": 125.0,
+      "elapsed_seconds": 12.54900037497282,
+      "sha256": "246ff24ff1cc32fa42d79d73dcdc46c370f305854c41c6aa045464601d63260e"
+    }
+  ],
+  "source_directory": "/Users/kimseungki/.agent-audio/output/stage-bgm-20261109-cc4be2a6",
+  "audio_status": {
+    "environment": {
+      "os": "Darwin",
+      "architecture": "64bit",
+      "machine": "arm64",
+      "apple_silicon": true,
+      "nvidia_detected": false,
+      "intel_graphics_detected": false,
+      "codex_installed": true,
+      "claude_installed": false,
+      "cursor_installed": false
+    },
+    "selected_backend": "mlx",
+    "runtime_ready": true,
+    "runtime_root": "/Users/kimseungki/.agent-audio/runtime/stable-audio-3",
+    "runtime_python": "/Users/kimseungki/.agent-audio/runtime/stable-audio-3/optimized/mlx/.venv/bin/python",
+    "model": "stable-audio-3-medium",
+    "model_files": [
+      "/Users/kimseungki/.agent-audio/runtime/stable-audio-3/optimized/mlx/models/mlx/dit_medium_f16.npz",
+      "/Users/kimseungki/.agent-audio/runtime/stable-audio-3/optimized/mlx/models/mlx/same_l_decoder_f32.npz",
+      "/Users/kimseungki/.agent-audio/runtime/stable-audio-3/optimized/mlx/models/mlx/same_l_encoder_f32.npz",
+      "/Users/kimseungki/.agent-audio/runtime/stable-audio-3/optimized/mlx/models/mlx/t5gemma_f16.npz"
+    ],
+    "model_cache": "/Users/kimseungki/.agent-audio/cache/huggingface/hub",
+    "runtime_revision": "779434a908193105335fd8d833418603625b2859",
+    "model_revision": "da6edc54ddba10bfd79a077102ded687f80e882b",
+    "capabilities": {
+      "negative_prompt": false
+    },
+    "readiness": {
+      "scope": "files_and_headers",
+      "upstream_checkout": "verified",
+      "model_checksums": "not_checked",
+      "runtime_dependencies": "not_checked",
+      "generation": "not_checked"
+    },
+    "notes": {
+      "nvidia": "Detected NVIDIA hardware is reported, but v0.1 uses the portable backend unless a validated accelerated adapter is installed.",
+      "intel": "Intel graphics are supported through the portable CPU path in v0.1; XPU acceleration is not claimed until validated."
+    }
+  }
+}

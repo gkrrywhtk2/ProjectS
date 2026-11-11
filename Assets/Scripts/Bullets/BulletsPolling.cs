@@ -85,6 +85,7 @@ public class BulletsPolling : MonoBehaviour
 
         discoBall.BulletObject.SetActive(true);
         discoBall.Initialize(this, context);
+        SkillAudioFeedback.ReportCast(1);
         return discoBall;
     }
 
@@ -122,6 +123,7 @@ public class BulletsPolling : MonoBehaviour
 
         fireBall.BulletObject.SetActive(true);
         fireBall.Initialize(this, context);
+        SkillAudioFeedback.ReportCast(3);
         return fireBall;
     }
 
@@ -196,6 +198,7 @@ public class BulletsPolling : MonoBehaviour
 
         corruptionBall.BallObject.SetActive(true);
         corruptionBall.Initialize(this, context);
+        SkillAudioFeedback.ReportCast(4);
         return corruptionBall;
     }
 
@@ -233,6 +236,7 @@ public class BulletsPolling : MonoBehaviour
 
         ballLightning.BallObject.SetActive(true);
         ballLightning.Initialize(this, context);
+        SkillAudioFeedback.ReportCast(5);
         return ballLightning;
     }
 
@@ -270,6 +274,7 @@ public class BulletsPolling : MonoBehaviour
 
         waterCannon.CannonObject.SetActive(true);
         waterCannon.Initialize(this, context);
+        SkillAudioFeedback.ReportCast(6);
         return waterCannon;
     }
 
@@ -312,6 +317,7 @@ public class BulletsPolling : MonoBehaviour
         flameBurst.BurstTransform.localScale = context.LocalScale;
         flameBurst.BurstObject.SetActive(true);
         flameBurst.Initialize(this, context);
+        SkillAudioFeedback.ReportCast(7);
         return flameBurst;
     }
 
@@ -349,6 +355,7 @@ public class BulletsPolling : MonoBehaviour
 
         barrelRoll.BarrelObject.SetActive(true);
         barrelRoll.Initialize(this, context);
+        SkillAudioFeedback.ReportCast(8);
         return barrelRoll;
     }
 
@@ -423,6 +430,7 @@ public class BulletsPolling : MonoBehaviour
 
         tornado.BulletObject.SetActive(true);
         tornado.Initialize(this, context);
+        SkillAudioFeedback.ReportCast(9);
         return tornado;
     }
 

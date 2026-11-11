@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="3" result="Failed(Child)" total="3" passed="2" failed="1" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-11 07:07:58Z" end-time="2026-11-11 07:07:58Z" duration="0.4188837">
+  <test-suite type="TestSuite" id="1234" name="Project_S Dev" fullname="Project_S Dev" runstate="Runnable" testcasecount="188" result="Failed" site="Child" start-time="2026-11-11 07:07:58Z" end-time="2026-11-11 07:07:58Z" duration="0.418884" total="3" passed="2" failed="1" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="1115" name="Assembly-CSharp.dll" fullname="/private/tmp/projects-server-notice-check/Library/ScriptAssemblies/Assembly-CSharp.dll" runstate="Runnable" testcasecount="93" result="Failed" site="Child" start-time="2026-11-11 07:07:58Z" end-time="2026-11-11 07:07:58Z" duration="0.387090" total="3" passed="2" failed="1" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="17390" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestFixture" id="1001" name="BackendStartupLoadingPlayModeTests" fullname="BackendStartupLoadingPlayModeTests" classname="BackendStartupLoadingPlayModeTests" runstate="Runnable" testcasecount="24" result="Failed" site="Child" start-time="2026-11-11 07:07:58Z" end-time="2026-11-11 07:07:58Z" duration="0.376587" total="3" passed="2" failed="1" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="ParameterizedMethod" id="1011" name="ReadyPromptUsesTheSelectedLocaleAndRemainsVisibleWithGameplayPaused" fullname="BackendStartupLoadingPlayModeTests.ReadyPromptUsesTheSelectedLocaleAndRemainsVisibleWithGameplayPaused" classname="BackendStartupLoadingPlayModeTests" runstate="Runnable" testcasecount="3" result="Failed" site="Child" start-time="2026-11-11 07:07:58Z" end-time="2026-11-11 07:07:58Z" duration="0.371012" total="3" passed="2" failed="1" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-case id="1008" name="ReadyPromptUsesTheSelectedLocaleAndRemainsVisibleWithGameplayPaused(&quot;ko&quot;,&quot;아무곳이나 탭하여 게임시작&quot;)" fullname="BackendStartupLoadingPlayModeTests.ReadyPromptUsesTheSelectedLocaleAndRemainsVisibleWithGameplayPaused(&quot;ko&quot;,&quot;아무곳이나 탭하여 게임시작&quot;)" methodname="ReadyPromptUsesTheSelectedLocaleAndRemainsVisibleWithGameplayPaused" classname="BackendStartupLoadingPlayModeTests" runstate="Runnable" seed="485840528" result="Passed" start-time="2026-11-11 07:07:58Z" end-time="2026-11-11 07:07:58Z" duration="0.258476" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1009" name="ReadyPromptUsesTheSelectedLocaleAndRemainsVisibleWithGameplayPaused(&quot;en&quot;,&quot;Tap anywhere to start&quot;)" fullname="BackendStartupLoadingPlayModeTests.ReadyPromptUsesTheSelectedLocaleAndRemainsVisibleWithGameplayPaused(&quot;en&quot;,&quot;Tap anywhere to start&quot;)" methodname="ReadyPromptUsesTheSelectedLocaleAndRemainsVisibleWithGameplayPaused" classname="BackendStartupLoadingPlayModeTests" runstate="Runnable" seed="790406066" result="Passed" start-time="2026-11-11 07:07:58Z" end-time="2026-11-11 07:07:58Z" duration="0.055905" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1010" name="ReadyPromptUsesTheSelectedLocaleAndRemainsVisibleWithGameplayPaused(&quot;ja&quot;,&quot;画面をタップしてゲーム開始&quot;)" fullname="BackendStartupLoadingPlayModeTests.ReadyPromptUsesTheSelectedLocaleAndRemainsVisibleWithGameplayPaused(&quot;ja&quot;,&quot;画面をタップしてゲーム開始&quot;)" methodname="ReadyPromptUsesTheSelectedLocaleAndRemainsVisibleWithGameplayPaused" classname="BackendStartupLoadingPlayModeTests" runstate="Runnable" seed="375933798" result="Failed" start-time="2026-11-11 07:07:58Z" end-time="2026-11-11 07:07:58Z" duration="0.047103" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+            <failure>
+              <message><![CDATA[Unhandled log message: '[Error] OperationException : Failed to initialize localization, could not preload string tables.
+
+'. Use UnityEngine.TestTools.LogAssert.Expect]]></message>
+              <stack-trace><![CDATA[UnityEngine.ResourceManagement.AsyncOperations.AsyncOperationBase`1/<>c__DisplayClass60_0<System.Collections.Generic.IList`1<UnityEngine.ResourceManagement.AsyncOperations.AsyncOperationHandle>>:<add_CompletedTypeless>b__0 (UnityEngine.ResourceManagement.AsyncOperations.AsyncOperationHandle`1<System.Collections.Generic.IList`1<UnityEngine.ResourceManagement.AsyncOperations.AsyncOperationHandle>>)
+DelegateList`1<UnityEngine.ResourceManagement.AsyncOperations.AsyncOperationHandle`1<System.Collections.Generic.IList`1<UnityEngine.ResourceManagement.AsyncOperations.AsyncOperationHandle>>>:Invoke (UnityEngine.ResourceManagement.AsyncOperations.AsyncOperationHandle`1<System.Collections.Generic.IList`1<UnityEngine.ResourceManagement.AsyncOperations.AsyncOperationHandle>>) (at ./Library/PackageCache/com.unity.addressables@8460f1c9c927/Runtime/ResourceManager/Util/DelegateList.cs:75)
+UnityEngine.ResourceManagement.AsyncOperations.AsyncOperationBase`1/<>c__DisplayClass60_0<UnityEngine.Localization.Settings.LocalizedDatabase`2<UnityEngine.Localization.Tables.StringTable, UnityEngine.Localization.Tables.StringTableEntry>>:<add_CompletedTypeless>b__0 (UnityEngine.ResourceManagement.AsyncOperations.AsyncOperationHandle`1<UnityEngine.Localization.Settings.LocalizedDatabase`2<UnityEngine.Localization.Tables.StringTable, UnityEngine.Localization.Tables.StringTableEntry>>)
+DelegateList`1<UnityEngine.ResourceManagement.AsyncOperations.AsyncOperationHandle`1<UnityEngine.Localization.Settings.LocalizedDatabase`2<UnityEngine.Localization.Tables.StringTable, UnityEngine.Localization.Tables.StringTableEntry>>>:Invoke (UnityEngine.ResourceManagement.AsyncOperations.AsyncOperationHandle`1<UnityEngine.Localization.Settings.LocalizedDatabase`2<UnityEngine.Localization.Tables.StringTable, UnityEngine.Localization.Tables.StringTableEntry>>) (at ./Library/PackageCache/com.unity.addressables@8460f1c9c927/Runtime/ResourceManager/Util/DelegateList.cs:75)
+UnityEngine.ResourceManagement.AsyncOperations.AsyncOperationBase`1/<>c__DisplayClass60_0<UnityEngine.Localization.Settings.LocalizedDatabase`2<UnityEngine.Localization.Tables.StringTable, UnityEngine.Localization.Tables.StringTableEntry>>:<add_CompletedTypeless>b__0 (UnityEngine.ResourceManagement.AsyncOperations.AsyncOperationHandle`1<UnityEngine.Localization.Settings.LocalizedDatabase`2<UnityEngine.Localization.Tables.StringTable, UnityEngine.Localization.Tables.StringTableEntry>>)
+DelegateList`1<UnityEngine.ResourceManagement.AsyncOperations.AsyncOperationHandle`1<UnityEngine.Localization.Settings.LocalizedDatabase`2<UnityEngine.Localization.Tables.StringTable, UnityEngine.Localization.Tables.StringTableEntry>>>:Invoke (UnityEngine.ResourceManagement.AsyncOperations.AsyncOperationHandle`1<UnityEngine.Localization.Settings.LocalizedDatabase`2<UnityEngine.Localization.Tables.StringTable, UnityEngine.Localization.Tables.StringTableEntry>>) (at ./Library/PackageCache/com.unity.addressables@8460f1c9c927/Runtime/ResourceManager/Util/DelegateList.cs:75)
+UnityEngine.Localization.Operations.PreloadLocaleOperation`2<UnityEngine.Localization.Tables.StringTable, UnityEngine.Localization.Tables.StringTableEntry>:PreloadTablesCompleted (UnityEngine.ResourceManagement.AsyncOperations.AsyncOperationHandle`1<System.Collections.Generic.IList`1<UnityEngine.ResourceManagement.AsyncOperations.AsyncOperationHandle>>)
+DelegateList`1<UnityEngine.ResourceManagement.AsyncOperations.AsyncOperationHandle`1<System.Collections.Generic.IList`1<UnityEngine.ResourceManagement.AsyncOperations.AsyncOperationHandle>>>:Invoke (UnityEngine.ResourceManagement.AsyncOperations.AsyncOperationHandle`1<System.Collections.Generic.IList`1<UnityEngine.ResourceManagement.AsyncOperations.AsyncOperationHandle>>) (at ./Library/PackageCache/com.unity.addressables@8460f1c9c927/Runtime/ResourceManager/Util/DelegateList.cs:75)
+UnityEngine.ResourceManagement.AsyncOperations.AsyncOperationBase`1/<>c__DisplayClass60_0<UnityEngine.Localization.Tables.StringTable>:<add_CompletedTypeless>b__0 (UnityEngine.ResourceManagement.AsyncOperations.AsyncOperationHandle`1<UnityEngine.Localization.Tables.StringTable>)
+DelegateList`1<UnityEngine.ResourceManagement.AsyncOperations.AsyncOperationHandle`1<UnityEngine.Localization.Tables.StringTable>>:Invoke (UnityEngine.ResourceManagement.AsyncOperations.AsyncOperationHandle`1<UnityEngine.Localization.Tables.StringTable>) (at ./Library/PackageCache/com.unity.addressables@8460f1c9c927/Runtime/ResourceManager/Util/DelegateList.cs:75)
+UnityEngine.ResourceManagement.ResourceProviders.ProvideHandle:Complete<object> (object,bool,System.Exception) (at ./Library/PackageCache/com.unity.addressables@8460f1c9c927/Runtime/ResourceManager/ResourceProviders/IResourceProvider.cs:146)
+
+]]></stack-trace>
+            </failure>
+            <output><![CDATA[OperationException : Failed to initialize localization, could not preload string tables.
+
+
+Saving results to: /Users/kimseungki/Library/Application Support/DefaultCompany/Project_S Dev/TestResults.xml
+]]></output>
+          </test-case>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

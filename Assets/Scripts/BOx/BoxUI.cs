@@ -96,6 +96,7 @@ public class BoxUI : MonoBehaviour
         // at a configured save event, not at this button click.
         boxSkinUnlockService?.TryUnlockAvailableSkins();
         PlayerDataCoordinator.TryRequestSave(PlayerDataDomain.Box | PlayerDataDomain.Wallet);
+        UiAudioFeedback.Present(ProjectS.Audio.SoundId.UpgradeSuccess, UiAudioFeedback.Begin());
         Refresh();
     }
 

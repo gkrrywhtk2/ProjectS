@@ -32,7 +32,7 @@ public sealed class DisabledButtonFeedback : MonoBehaviour, IPointerDownHandler,
         pressedWhileDisabled = false;
         if (shouldNotify && eventData.button == PointerEventData.InputButton.Left
             && button != null && button.isActiveAndEnabled && !button.IsInteractable())
-            clicked?.Invoke();
+        { UiAudioFeedback.Denied(); clicked?.Invoke(); }
     }
 
     void OnDisable() => pressedWhileDisabled = false;

@@ -1,0 +1,55 @@
+{
+  "created_utc": "2026-11-09T13:22:48.393254+00:00",
+  "takes": [
+    {
+      "name": "WhisperingForest_Source",
+      "path": "/Users/kimseungki/.agent-audio/output/whispering-forest-20261109-b2bf4c7b/WhisperingForest_Source.wav",
+      "prompt": "TrackType: Music, VocalType: Instrumental. A gentle mysterious enchanted forest exploration soundtrack for a polished casual fantasy action game, Whispering Woods. 96 BPM, steady 4/4, calm forward motion with light adventure energy. Warm wooden flute and breathy clarinet phrases, delicate plucked harp ostinato, soft pizzicato strings, restrained frame-drum pulses, subtle rustling leaves and airy forest textures. Spacious clear arrangement leaving room for combat sound effects, soft treble, controlled low end, consistent restrained dynamics. A recurring simple woodland motif, subtle variations, stable harmonic palette, continuous instrumental background, no vocals, no speech, no loud cinematic drums, no dramatic finale, no fade-out. Loop-friendly steady section throughout.",
+      "requested_seconds": 125.0,
+      "elapsed_seconds": 13.444222083315253,
+      "sha256": "b28187ff653a5cfae808dfd9efee3a7eeeb17be54fedfe32705c22948a1b2971"
+    }
+  ],
+  "source_directory": "/Users/kimseungki/.agent-audio/output/whispering-forest-20261109-b2bf4c7b",
+  "audio_status": {
+    "environment": {
+      "os": "Darwin",
+      "architecture": "64bit",
+      "machine": "arm64",
+      "apple_silicon": true,
+      "nvidia_detected": false,
+      "intel_graphics_detected": false,
+      "codex_installed": true,
+      "claude_installed": false,
+      "cursor_installed": false
+    },
+    "selected_backend": "mlx",
+    "runtime_ready": true,
+    "runtime_root": "/Users/kimseungki/.agent-audio/runtime/stable-audio-3",
+    "runtime_python": "/Users/kimseungki/.agent-audio/runtime/stable-audio-3/optimized/mlx/.venv/bin/python",
+    "model": "stable-audio-3-medium",
+    "model_files": [
+      "/Users/kimseungki/.agent-audio/runtime/stable-audio-3/optimized/mlx/models/mlx/dit_medium_f16.npz",
+      "/Users/kimseungki/.agent-audio/runtime/stable-audio-3/optimized/mlx/models/mlx/same_l_decoder_f32.npz",
+      "/Users/kimseungki/.agent-audio/runtime/stable-audio-3/optimized/mlx/models/mlx/same_l_encoder_f32.npz",
+      "/Users/kimseungki/.agent-audio/runtime/stable-audio-3/optimized/mlx/models/mlx/t5gemma_f16.npz"
+    ],
+    "model_cache": "/Users/kimseungki/.agent-audio/cache/huggingface/hub",
+    "runtime_revision": "779434a908193105335fd8d833418603625b2859",
+    "model_revision": "da6edc54ddba10bfd79a077102ded687f80e882b",
+    "capabilities": {
+      "negative_prompt": false
+    },
+    "readiness": {
+      "scope": "files_and_headers",
+      "upstream_checkout": "verified",
+      "model_checksums": "not_checked",
+      "runtime_dependencies": "not_checked",
+      "generation": "not_checked"
+    },
+    "notes": {
+      "nvidia": "Detected NVIDIA hardware is reported, but v0.1 uses the portable backend unless a validated accelerated adapter is installed.",
+      "intel": "Intel graphics are supported through the portable CPU path in v0.1; XPU acceleration is not claimed until validated."
+    }
+  }
+}

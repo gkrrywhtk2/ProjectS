@@ -1,0 +1,300 @@
+Assets/Prefabs/ConfirmUI.prefab	ConfirmUI/Popup04_TopBar/HorizatialLayout/Confirm	UiPopupClose
+Assets/Prefabs/ConfirmUI.prefab	ConfirmUI/Popup04_TopBar/HorizatialLayout/Cancel	UiPopupClose
+Assets/Prefabs/SettingFrame.prefab	SettingFrame/Notification/Switch_On	UiConfirm
+Assets/Prefabs/UI/BossRankRewardsUI.prefab	BossRankRewardsUI/Button_Close03	UiConfirm
+Assets/Resources/UI/PlayerPublicProfilePopup.prefab	PlayerPublicProfilePopup/Backdrop	UiConfirm
+Assets/Resources/UI/PlayerPublicProfilePopup.prefab	PlayerPublicProfilePopup/SafeArea/Panel/Close	UiConfirm
+Assets/Resources/UI/PlayerPublicProfilePopup.prefab	PlayerPublicProfilePopup/SafeArea/Panel/Scroll/Viewport/Content/Retry	UiConfirm
+Assets/Resources/UI/PlayerPublicProfilePopup.prefab	PlayerPublicProfilePopup/SafeArea/Panel/Scroll/Viewport/Content/Loadout/SavedRunes/Runes/Slot_0	UiConfirm
+Assets/Resources/UI/PlayerPublicProfilePopup.prefab	PlayerPublicProfilePopup/SafeArea/Panel/Scroll/Viewport/Content/Loadout/SavedRunes/Runes/Slot_1	UiConfirm
+Assets/Resources/UI/PlayerPublicProfilePopup.prefab	PlayerPublicProfilePopup/SafeArea/Panel/Scroll/Viewport/Content/Loadout/SavedRunes/Runes/Slot_2	UiConfirm
+Assets/Resources/UI/PlayerPublicProfilePopup.prefab	PlayerPublicProfilePopup/SafeArea/Panel/Scroll/Viewport/Content/Loadout/SavedRunes/Runes/Slot_3	UiConfirm
+Assets/Resources/UI/PlayerPublicProfilePopup.prefab	PlayerPublicProfilePopup/SafeArea/Panel/Scroll/Viewport/Content/Loadout/SavedRunes/Runes/Slot_4	UiConfirm
+Assets/Resources/UI/PlayerPublicProfilePopup.prefab	PlayerPublicProfilePopup/SafeArea/Panel/Scroll/Viewport/Content/Loadout/SavedRunes/Runes/Slot_5	UiConfirm
+Assets/Resources/UI/PlayerPublicProfilePopup.prefab	PlayerPublicProfilePopup/RuneInfo/Backdrop	UiConfirm
+Assets/Resources/UI/PlayerPublicProfilePopup.prefab	PlayerPublicProfilePopup/RuneInfo/SafeArea/Popup/Button_Close_Circle_01	UiConfirm
+Assets/Scripts/BOx/BoxSkin/SkinBoxButton.prefab	SkinBoxButton	UiConfirm
+Assets/Scripts/DailyQuest/ListFrame04_n.prefab	ListFrame04_n/ItemFrame	UiConfirm
+Assets/Scripts/DailyQuest/ListFrame04_n.prefab	ListFrame04_n/Button_Go	UiConfirm
+Assets/Scripts/Hero/CardUI/List_Blue(Clone).prefab	List_Blue(Clone)	UiConfirm
+Assets/Scripts/Hero/CardUI/List_Blue(Clone).prefab	List_Blue(Clone)/Lock/Button01_85_BtnIconText_Blue(Clone)	UiConfirm
+Assets/Scripts/Hero/CardUI/List_Blue.prefab	List_Blue	UiConfirm
+Assets/Scripts/Rune/List.prefab	List	UiConfirm
+Assets/Scripts/Rune/RuneInfo_Inven.prefab	RuneInfo_Inven/Popup/Group_Buttons/Button_Sell	UiConfirm
+Assets/Scripts/Rune/RuneInfo_Inven.prefab	RuneInfo_Inven/Popup/Group_Buttons/Button_Equip	UiConfirm
+Assets/Scripts/Rune/RuneInfo_Inven.prefab	RuneInfo_Inven/Popup/Button_Close_Circle_01	UiPopupClose
+Assets/Scripts/Rune/RuneInfo_Inven.prefab	RuneInfo_Inven/Popup/Group_Buttons/Button_Equip	UiConfirm
+Assets/Scripts/Rune/RuneSlot_HeroDetail.prefab	RuneSlot_HeroDetail	UiConfirm
+Assets/Scripts/Rune/Slot.prefab	Slot	UiConfirm
+Assets/Scripts/Rune/Slot_Dim.prefab	Slot_Dim	UiConfirm
+Assets/Scripts/Shop/DailyDeals.prefab	DailyDeals	UiConfirm
+Assets/Scripts/Skill/SkillPage/SkillFrame.prefab	SkillFrame	UiConfirm
+Assets/Scripts/Skill/SkillPage/SkillInfoUI.prefab	SkillInfoUI/Popup_EquipmentItemInfo02_Blue/Popup03_Basic_Divided_Gradient_Blue/Button_Close	UiPopupClose
+Assets/Scripts/Stage/BoxFrame.prefab	BoxFrame	UiConfirm
+Assets/Scripts/Stage/MobFrame.prefab	MobFrame	UiPopupOpen
+Assets/Scripts/Stage/Result/ItemFrame02_Basic_OffWhite.prefab	ItemFrame02_Basic_OffWhite	UiPopupOpen
+Assets/Scripts/Stage/Result/Popup_SkillInfo.prefab	Popup_SkillInfo/Popup02_Basic_Divided/Button_Close	UiPopupClose
+Assets/Scripts/UI/Mail/ListFrame03_Yellow.prefab	ListFrame03_Yellow/Button_AdFree	UiConfirm
+Assets/Scripts/UI/Mail/ListFrame03_Yellow.prefab	ListFrame03_Yellow/Button_Claim	UiConfirm
+Assets/Scripts/UI/SelectEvent/RandomSkillFrame.prefab	RandomSkillFrame	UiConfirm
+Assets/Scripts/UI/SettingUI/Button.prefab	Button	UiTab
+Assets/Scenes/Main.unity	UIRoot/Canvases/SkillChoiceCanvans/Play_UI_ChoiceSkill/Title_Line02/FrameGroup/Button01_s_BtnIconText	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvases/SkillChoiceCanvans/Play_UI_ChoiceSkill/Title_Line02/FrameGroup/Button01_s_BtnIconText (1)	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Lobby/Main_/Land/Button_Play	UiPopupOpen
+Assets/Scenes/Main.unity	UIRoot/Canvas/Lobby/Middle/Button_Chat	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Home_Basic/Group_Chest/Chest_Lucky/TextBox	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Home_Basic/Group_Chest/Chest_Gold/TextBox	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Home_Basic/Group_LeftMenu/Button_DailyBonus	UiPopupOpen
+Assets/Scenes/Main.unity	UIRoot/Canvas/Home_Basic/Group_LeftMenu/Button_DailyQuest	UiPopupOpen
+Assets/Scenes/Main.unity	UIRoot/Canvas/Home_Basic/Group_RightMenu/Button_Setting	UiPopupOpen
+Assets/Scenes/Main.unity	UIRoot/Canvas/Home_Basic/Group_RightMenu/Button_Notice	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Home_Basic/Group_RightMenu/Button_Postbox	UiPopupOpen
+Assets/Scenes/Main.unity	UIRoot/Canvas/Home_Basic/UserInfo_04_Blue	UiPopupOpen
+Assets/Scenes/Main.unity	UIRoot/Canvas/Home_Basic/Button_Menu	UiPopupOpen
+Assets/Scenes/Main.unity	UIRoot/Canvas/Home_Basic/Sync/Button_Close_01	UiPopupClose
+Assets/Scenes/Main.unity	UIRoot/Canvas/Home_Basic/Sync/Content/Group/List (1)	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Home_Basic/Sync/Content/Group/List (2)	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Home_Basic/Sync/Content/Group/List (3)	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Home_Basic/Sync/Content/Group/List (4)	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Home_Basic/Group_Chest/Chest_Lucky/TextBox	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Home_Basic/Group_Chest/Chest_Gold/TextBox	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Home_Basic/MiddleLayout	UiPopupOpen
+Assets/Scenes/Main.unity	UIRoot/Canvas/Home_Basic/MiddleLayout/Button_Stage	UiPopupClose
+Assets/Scenes/Main.unity	UIRoot/Canvas/Home_Basic/PlayerInfo/Buddy_Info/Popup/UserIcon	UiPopupOpen
+Assets/Scenes/Main.unity	UIRoot/Canvas/Home_Basic/PlayerInfo/Buddy_Info/Popup/Button_Close	UiPopupClose
+Assets/Scenes/Main.unity	UIRoot/Canvas/Home_Basic/PlayerInfo/Buddy_Info/Popup/UserName/Button	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Home_Basic/PlayerInfo/Buddy_Info/Popup/UID	UiPopupOpen
+Assets/Scenes/Main.unity	UIRoot/Canvas/Home_Basic/PlayerInfo/Buddy_Info/ProfileIcon/Button_Close	UiPopupClose
+Assets/Scenes/Main.unity	UIRoot/Canvas/Home_Basic/PlayerInfo/Buddy_Info/ProfileIcon/Scroll View/SkinDesc/Button01_s_BtnText_Sky	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Home_Basic/PlayerInfo/User_Name/Dimmed	UiPopupClose
+Assets/Scenes/Main.unity	UIRoot/Canvas/Home_Basic/PlayerInfo/User_Name/Popup_OutTitle/Bottom/Button_Ok	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Hero_HomeAndRune/RunePage/Top/Button_Back	UiPopupClose
+Assets/Scenes/Main.unity	UIRoot/Canvas/Hero_HomeAndRune/RunePage/Bottom/Topbar/Button_Sort	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Hero_HomeAndRune/RunePage/Bottom/Topbar/Button_Fusion	UiPopupOpen
+Assets/Scenes/Main.unity	UIRoot/Canvas/Hero_HomeAndRune/RunePage/RuneInfo_Inven/Popup/Group_Buttons/Button_Sell	UiPopupOpen
+Assets/Scenes/Main.unity	UIRoot/Canvas/Hero_HomeAndRune/MenuBar/Button01_109_BtnText_Blue	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Hero_HomeAndRune/MenuBar/Button01_109_BtnText_Blue (1)	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Hero_HomeAndRune/MenuBar/Button01_109_BtnText_Blue (2)	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Equipment/Bottom/Menu/Group_Menu/Button	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Equipment/Bottom/Menu/Group_Menu/Button	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Equipment/Bottom/Menu/Group_Menu/Button	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Equipment/Bottom/Menu/Group_Menu/Button	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Equipment/Bottom/Menu/Group_Menu/Button	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Equipment/Bottom/Menu/Group_Menu/Button	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/AbilityPage/Bottom/Scroll View_Skill/GlobalDamageText	UiPopupOpen
+Assets/Scenes/Main.unity	UIRoot/Canvas/AbilityPage/Bottom/Scroll View_Box/Viewport/LayoutRoot/TOP/StatLayout/BasicFrame_Round20_Black/ButtonGroup/Button01_l_BtnText_Green	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/AbilityPage/Bottom/Scroll View_Box/Viewport/LayoutRoot/Buttom/BorderFrame_Round_12_Navy/GlobalDamageText (1)	UiPopupOpen
+Assets/Scenes/Main.unity	UIRoot/Canvas/AbilityPage/Bottom/Scroll View_Box/Viewport/LayoutRoot/Buttom/BorderFrame_Round_12_Navy/Buttom/Button01_85_BtnText_Yellow	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/AbilityPage/Bottom/Stage_Reward/Button_Back	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/AbilityPage/Bottom/MenuBar/Skill_b	UiPopupOpen
+Assets/Scenes/Main.unity	UIRoot/Canvas/AbilityPage/Bottom/MenuBar/Box_b	UiPopupOpen
+Assets/Scenes/Main.unity	UIRoot/Canvas/AbilityPage/Bottom/MenuBar/Button01_109_BtnText_Blue (2)	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/AbilityPage/SkillInfoUI/Popup_EquipmentItemInfo02_Blue/Popup03_Basic_Divided_Gradient_Blue/ContentRoot/Middle/Button_Upgrade	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/AbilityPage/SkillInfoUI/Popup_EquipmentItemInfo02_Blue/Popup03_Basic_Divided_Gradient_Blue/Button_Close	UiPopupClose
+Assets/Scenes/Main.unity	UIRoot/Canvas/AbilityPage/SkillInfoUI/LEVELUP/Popup04_TopBar/Button_TermsOfService	UiPopupClose
+Assets/Scenes/Main.unity	UIRoot/Canvas/AbilityPage/SkillInfoUI/LEVELUP/Popup04_TopBar/Button_Confirm	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/ContentsPage/Bottom/Scroll View_Skill/Viewport/Content/ContentList_Gold/Button01_85_BtnText_Blue	UiPopupOpen
+Assets/Scenes/Main.unity	UIRoot/Canvas/ContentsPage/Bottom/Scroll View_Skill/Viewport/Content/ContentList_Gold (1)/Button01_85_BtnText_Blue	UiPopupOpen
+Assets/Scenes/Main.unity	UIRoot/Canvas/ContentsPage/Bottom/MenuBar/HeroStatusFrame_Root (1)/ButtomButtonLayout/Button01_Left	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/ContentsPage/Bottom/MenuBar/HeroStatusFrame_Root (1)/ButtomButtonLayout/Button01_Right	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/ContentsPage/Bottom/MenuBar/HeroStatusFrame_Root (1)/ButtomButtonLayout/Button_Start	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/ContentsPage/Bottom/MenuBar (1)/Skill_b	UiPopupOpen
+Assets/Scenes/Main.unity	UIRoot/Canvas/ContentsPage/Bottom/MenuBar (1)/Box_b	UiPopupOpen
+Assets/Scenes/Main.unity	UIRoot/Canvas/ContentsPage/Bottom/MenuBar (1)/Button01_109_BtnText_Blue (2)	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/ContentsPage/SELECT LEVEL_DunGeon/Popup09_Topbar_Divided_Label_Sky/Button_Close	UiPopupClose
+Assets/Scenes/Main.unity	UIRoot/Canvas/ContentsPage/SELECT LEVEL_DunGeon/Popup09_Topbar_Divided_Label_Sky/Button_Play	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/ContentsPage/SELECT LEVEL_DunGeon/Popup09_Topbar_Divided_Label_Sky/Button_Prev (1)	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/ContentsPage/SELECT LEVEL_DunGeon/Popup09_Topbar_Divided_Label_Sky/Button_Next (1)	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Shop/Scroll View/Viewport/Content/Offers/BannerFrame01_Yellow	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Shop/Scroll View/Viewport/Content/Offers/BannerFrame01_Yellow/Button_Info	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Shop/Scroll View/Viewport/Content/DailyDeals (1)/Group_CardFrame03/CardFrame03_Green	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Shop/Scroll View/Viewport/Content/DailyDeals (1)/Group_CardFrame03/CardFrame03_Sky	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Shop/Scroll View/Viewport/Content/DailyDeals (1)/Group_CardFrame03 (1)/CardFrame03_Sky (3)	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Shop/Scroll View/Viewport/Content/Box/Group_CardFrame03 (1)/NormalBox/Group_Price/Button01_85_BtnIconText_Blue	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Shop/Scroll View/Viewport/Content/Box/Group_CardFrame03 (1)/NormalBox/Group_Price/Button01_85_BtnIconText_Blue (1)	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Shop/Scroll View/Viewport/Content/Box/Group_CardFrame03 (1)/NormalBox/Button_Info	UiPopupOpen
+Assets/Scenes/Main.unity	UIRoot/Canvas/Shop/Scroll View/Viewport/Content/Box/Group_CardFrame03 (1)/EpicBox/Group_Price/Button01_85_BtnIconText_Blue	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Shop/Scroll View/Viewport/Content/Box/Group_CardFrame03 (1)/EpicBox/Group_Price/Button01_85_BtnIconText_Blue (1)	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Shop/Scroll View/Viewport/Content/Box/Group_CardFrame03 (1)/EpicBox/Button_Info	UiPopupOpen
+Assets/Scenes/Main.unity	UIRoot/Canvas/Shop/ConfirmUI/Popup04_TopBar/HorizatialLayout/Cancel	UiPopupClose
+Assets/Scenes/Main.unity	UIRoot/Canvas/Shop/ConfirmUI/Popup04_TopBar/HorizatialLayout/Confirm	UiPopupClose
+Assets/Scenes/Main.unity	UIRoot/Canvas/Tab_01_BottomFlushMenu/Tab_Hero/Normal	UiTab
+Assets/Scenes/Main.unity	UIRoot/Canvas/Tab_01_BottomFlushMenu/Tab_Ability/Normal	UiTab
+Assets/Scenes/Main.unity	UIRoot/Canvas/Tab_01_BottomFlushMenu/Tab_Robby/Normal	UiTab
+Assets/Scenes/Main.unity	UIRoot/Canvas/Tab_01_BottomFlushMenu/Tab_Contents/Normal	UiTab
+Assets/Scenes/Main.unity	UIRoot/Canvas/Tab_01_BottomFlushMenu/Tab_Shop/Normal	UiTab
+Assets/Scenes/Main.unity	UIRoot/Canvas/Settings/Popup08_Topbar_Divided/Middle/Group_List/Language/Button_Language	UiPopupOpen
+Assets/Scenes/Main.unity	UIRoot/Canvas/Settings/Popup08_Topbar_Divided/Button_Help	UiPopupOpen
+Assets/Scenes/Main.unity	UIRoot/Canvas/Settings/Popup08_Topbar_Divided/Button_Privacy	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Settings/Popup08_Topbar_Divided/Button_TermsOfService	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Settings/Popup08_Topbar_Divided/Button_DeleteAccount	UiPopupOpen
+Assets/Scenes/Main.unity	UIRoot/Canvas/Settings/Popup08_Topbar_Divided/Button_Close_Circle_01 (1)	UiPopupClose
+Assets/Scenes/Main.unity	UIRoot/Canvas/Settings/Language/Group_Buttons/Button (1)	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Settings/Language/Group_Buttons/Button (2)	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Settings/Language/Group_Buttons/Image_Txt	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Settings/Language/Group_Buttons/Button (4)	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Settings/Language/Group_Buttons/Button (5)	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Settings/Language/Group_Buttons/Button (6)	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Settings/Language/Group_Buttons/Button (7)	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Settings/Language/Group_Buttons/Button (8)	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Settings/Language/Group_Buttons/Button (9)	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Settings/Language/Group_Buttons/Button (10)	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Settings/Language/Button_Close03 (1)	UiPopupClose
+Assets/Scenes/Main.unity	UIRoot/Canvas/Popup_Mailbox_List/Popup07_Topbar_Divided_Scroll/ScrollRect/Viewport/Content/ListFrame03_White/Button_Claim	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Popup_Mailbox_List/Popup07_Topbar_Divided_Scroll/ScrollRect/Viewport/Content/ListFrame03_White/Button_Claim	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Popup_Mailbox_List/Popup07_Topbar_Divided_Scroll/ScrollRect/Viewport/Content/ListFrame03_White/Button_Claim	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Popup_Mailbox_List/Popup07_Topbar_Divided_Scroll/ScrollRect/Viewport/Content/ListFrame03_Dim/Button_Claim	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Popup_Mailbox_List/Popup07_Topbar_Divided_Scroll/Button_Delete	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Popup_Mailbox_List/Popup07_Topbar_Divided_Scroll/Button_ClaimAll	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Popup_Mailbox_List/Popup07_Topbar_Divided_Scroll/Button_Close_Circle_01	UiPopupClose
+Assets/Scenes/Main.unity	UIRoot/Canvas/Popup_EnergyPurchase/Panel/Button_Close	UiPopupClose
+Assets/Scenes/Main.unity	UIRoot/Canvas/Popup_EnergyPurchase/Panel/Offers/GemPurchase/Button_Purchase	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Popup_EnergyPurchase/Panel/Offers/AdPurchase/Button_WatchAd	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Hero_Detail/Top/Button_Back	UiPopupClose
+Assets/Scenes/Main.unity	UIRoot/Canvas/Hero_Detail/Top/Group/Group_Info/PassiveIcons/SkillFrame_Orange	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Hero_Detail/Bottom/GroupButton/Button_Upgrade	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Hero_Detail/Bottom/GroupButton/Button_Select	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Hero_Detail/Bottom/GroupButton/Button_Selected	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Hero_Detail/Bottom/GroupButton/PurChaseButton	UiPopupOpen
+Assets/Scenes/Main.unity	UIRoot/Canvas/Hero_Detail/FinalCheck/Popup04_TopBar/Button_TermsOfService	UiPopupClose
+Assets/Scenes/Main.unity	UIRoot/Canvas/Hero_Detail/FinalCheck/Popup04_TopBar/Button_Confirm	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Hero_Detail/RuneInfo/Popup/Group_Buttons/Button_Sell	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Hero_Detail/RuneInfo/Popup/Group_Buttons/Button_Equip	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Hero_Detail/RuneInfo/Popup/Button_Close_Circle_01	UiPopupClose
+Assets/Scenes/Main.unity	UIRoot/Canvas/InGameCanvas/TOP_Slider/Button_GameSpeed	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/InGameCanvas/TOP_Slider/Button_Pause_	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/InGameCanvas/TOP_Slider/Button_Round05_BtnIcon_White	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/InGameCanvas/PauseSafeArea/PauseLayoutRoot/ButtomLayout/Button_Round01_BtnText_Yellow (1)	UiPopupOpen
+Assets/Scenes/Main.unity	UIRoot/Canvas/InGameCanvas/PauseSafeArea/PauseLayoutRoot/ButtomLayout/Button_Round01_BtnText_Yellow	UiPopupClose
+Assets/Scenes/Main.unity	UIRoot/Canvas/InGameCanvas/PauseSafeArea/PauseLayoutRoot/ButtomLayout/Button_Pause_Cheat	UiPopupOpen
+Assets/Scenes/Main.unity	UIRoot/Canvas/InGameCanvas/PauseSafeArea/Settings/Popup08_Topbar_Divided/Button_Help	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/InGameCanvas/PauseSafeArea/Settings/Popup08_Topbar_Divided/Button_Privacy	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/InGameCanvas/PauseSafeArea/Settings/Popup08_Topbar_Divided/Button_TermsOfService	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/InGameCanvas/PauseSafeArea/Settings/Popup08_Topbar_Divided/Button_DeleteAccount	UiPopupOpen
+Assets/Scenes/Main.unity	UIRoot/Canvas/InGameCanvas/PauseSafeArea/Settings/Button_Close03	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/InGameCanvas/PauseSafeArea/Tutorial_Exit	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/InGameCanvas/Popup_Leaderboard_Reward/Button_Close03	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/InGameCanvas/Play_Result/Button_124_Blue	UiPopupClose
+Assets/Scenes/Main.unity	UIRoot/Canvas/InGameCanvas/Play_Result/Button_Round02_BtnIcon_Blue	UiPopupOpen
+Assets/Scenes/Main.unity	UIRoot/Canvas/InGameCanvas/Play_Result/Balance Reports	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/InGameCanvas/Play_Result/SkillDamagesRoot/SkillDamages (1)/Button_Close_Circle_01/Button_Circle_01	UiPopupClose
+Assets/Scenes/Main.unity	UIRoot/Canvas/InGameCanvas/TestCanvas/Cheats/Dimmed/SkillTest/InputField (TMP)/Button	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/InGameCanvas/TestCanvas/Cheats/Button_Close_01	UiPopupClose
+Assets/Scenes/Main.unity	UIRoot/Canvas/InGameCanvas/TestCanvas/Cheats/Content/Group/List (1)	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/InGameCanvas/TestCanvas/Cheats/Content/Group/List (2)	UiPopupClose
+Assets/Scenes/Main.unity	UIRoot/Canvas/InGameCanvas/TestCanvas/Cheats/Content/Group/List (3)	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Reward_NormalBox	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Reward_Chest_Special	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/GlobalStat_PopUp/Popup/Button_Close	UiPopupClose
+Assets/Scenes/Main.unity	UIRoot/Canvas/Stages/HeroStatusFrame_Root/ButtomButtonLayout/Button01_Left	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Stages/HeroStatusFrame_Root/ButtomButtonLayout/Button01_Right	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Stages/HeroStatusFrame_Root/ButtomButtonLayout/Button_Start	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Stages/commonness/Button_Prev	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Stages/commonness/Button_Next	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Stages/commonness/Button_Back	UiPopupOpen
+Assets/Scenes/Main.unity	UIRoot/Canvas/Stages/SELECT LEVEL/Popup09_Topbar_Divided_Label_Sky/Button_Close	UiPopupClose
+Assets/Scenes/Main.unity	UIRoot/Canvas/Stages/SELECT LEVEL/Popup09_Topbar_Divided_Label_Sky/Button_Play	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Stages/SELECT LEVEL/Popup09_Topbar_Divided_Label_Sky/Button_Prev (1)	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Stages/SELECT LEVEL/Popup09_Topbar_Divided_Label_Sky/Button_Next (1)	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Stages/RuneInfo/Popup/Group_Buttons/Button_Sell	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Stages/RuneInfo/Popup/Group_Buttons/Button_Equip	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Stages/RuneInfo/Popup/Button_Close_Circle_01	UiPopupClose
+Assets/Scenes/Main.unity	UIRoot/Canvas/Daily_Bonus_7Day/Button_Close02	UiPopupClose
+Assets/Scenes/Main.unity	UIRoot/Canvas/Mission_List/Scroll View/Viewport/Content/ListFrame04_f_Blue/Button_Info	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Mission_List/Top/Group_ResourceBar/Coin/Button	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Mission_List/Top/Group_ResourceBar/Gem/Button	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Mission_List/Bottom/Button_Back	UiPopupClose
+Assets/Scenes/Main.unity	UIRoot/Canvas/Topbar/Group_ResourceBar/Energy/Button	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Topbar/Group_ResourceBar/Coin/Button	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Topbar/Group_ResourceBar/Gem/Button	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Topbar/Group_ResourceBar/ResourceBar_Coin	UiPopupOpen
+Assets/Scenes/Main.unity	UIRoot/Canvas/Topbar/Group_ResourceBar/ResourceBar_E	UiPopupOpen
+Assets/Scenes/Main.unity	UIRoot/Canvas/Topbar/Group_ResourceBar/ResourceBar_Gem (1)	UiPopupOpen
+Assets/Scenes/Main.unity	UIRoot/Canvas/Inventory_Fusion/Mid/Group_Slot/Slot_Target	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Inventory_Fusion/Mid/Button_Fusion	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Inventory_Fusion/Mid/Button_Info	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Inventory_Fusion/Bottom (1)/Topbar/Button_Sort	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Inventory_Fusion/Bottom (1)/Topbar/Button_Fusion	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Inventory_Fusion/Bottom (1)/BottomBar/Button_Back	UiPopupClose
+Assets/Scenes/Main.unity	UIRoot/Canvas/Inventory_Fusion/Bottom/Topbar/Button_Close	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Inventory_Fusion/Inventory_Fuse_Rune/Button_Ok	UiPopupClose
+Assets/Scenes/Main.unity	UIRoot/Canvas/Reward_Open	UiPopupClose
+Assets/Scenes/Main.unity	UIRoot/Canvas/VideoParent/BoxAnim_Normal/Button_Skip	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/VideoParent/BoxAnim_Epic/Button_Skip	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/SellUI/Popup04_TopBar/Button_TermsOfService	UiPopupClose
+Assets/Scenes/Main.unity	UIRoot/Canvas/SellUI/Popup04_TopBar/Button_Confirm	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/BossStageEntry/HeroStatusFrame_Root/Inside/RuneSlot/Slot	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/BossStageEntry/HeroStatusFrame_Root/Inside/RuneSlot/Slot (1)	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/BossStageEntry/HeroStatusFrame_Root/Inside/RuneSlot/Slot (2)	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/BossStageEntry/HeroStatusFrame_Root/Inside/RuneSlot/Slot (3)	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/BossStageEntry/HeroStatusFrame_Root/Inside/RuneSlot/Slot (4)	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/BossStageEntry/HeroStatusFrame_Root/Inside/RuneSlot/Slot (5)	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/BossStageEntry/HeroStatusFrame_Root/Inside/Layout_Hero/List_Blue(Clone)	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/BossStageEntry/HeroStatusFrame_Root/ButtomButtonLayout/Button01_Left	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/BossStageEntry/HeroStatusFrame_Root/ButtomButtonLayout/Button01_Right	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/BossStageEntry/HeroStatusFrame_Root/ButtomButtonLayout/Button_Start	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/BossStageEntry/commonness/Button_Prev	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/BossStageEntry/commonness/Button_Next	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/BossStageEntry/commonness/Button_Back	UiPopupOpen
+Assets/Scenes/Main.unity	UIRoot/Canvas/BossStageEntry/commonness/BossRankingButton	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/BossStageEntry/commonness/BossRankRewardsButton	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/BossStageEntry/SELECT LEVEL/Popup09_Topbar_Divided_Label_Sky/Buttom/BoxFrameGroup/BoxFrame	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/BossStageEntry/SELECT LEVEL/Popup09_Topbar_Divided_Label_Sky/Buttom/BoxFrameGroup/BoxFrame (1)	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/BossStageEntry/SELECT LEVEL/Popup09_Topbar_Divided_Label_Sky/Buttom/BoxFrameGroup/BoxFrame (2)	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/BossStageEntry/SELECT LEVEL/Popup09_Topbar_Divided_Label_Sky/Button_Close	UiPopupClose
+Assets/Scenes/Main.unity	UIRoot/Canvas/BossStageEntry/SELECT LEVEL/Popup09_Topbar_Divided_Label_Sky/Button_Play	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/BossStageEntry/SELECT LEVEL/Popup09_Topbar_Divided_Label_Sky/Button_Prev (1)	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/BossStageEntry/SELECT LEVEL/Popup09_Topbar_Divided_Label_Sky/Button_Next (1)	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/BossStageEntry/RuneInfo/Popup/Group_Buttons/Button_Sell	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/BossStageEntry/RuneInfo/Popup/Group_Buttons/Button_Equip	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/BossStageEntry/RuneInfo/Popup/Button_Close_Circle_01	UiPopupClose
+Assets/Scenes/Main.unity	UIRoot/Canvas/BossStageEntry/Button_Ranking	UiPopupOpen
+Assets/Scenes/Main.unity	UIRoot/Canvas/BossRanking/Button_Back	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/BossRanking/Button_Info	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/DataResetConfirmUI/Popup04_TopBar/HorizatialLayout/Cancel	UiPopupClose
+Assets/Scenes/Main.unity	UIRoot/Canvas/DataResetConfirmUI/Popup04_TopBar/HorizatialLayout/Confirm	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/DataResetCompleteUI/Popup04_TopBar/HorizatialLayout/Cancel	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/DataResetCompleteUI/Popup04_TopBar/HorizatialLayout/Confirm	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Popup_ShopBoxDropInfo/Dimed	UiPopupClose
+Assets/Scenes/Main.unity	UIRoot/Canvas/Popup_ShopBoxDropInfo/Panel/Button_Close	UiPopupClose
+Assets/Scenes/Main.unity	UIRoot/Canvas/Popup_ShopBoxDropInfo/Panel/Scroll View/Viewport/Content/RowTemplate/ItemFrame	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Tutorial_1/Button_Skip	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Tutorial_1/Button_Continue	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Tutorial_2/Button	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Tutorial_Help	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/Tutorial_NetworkError/Button_Retry	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/GuestAccountPopup/Popup04_TopBar/UID_Field/Button_CopyUID	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/GuestAccountPopup/Popup04_TopBar/Button_Close	UiPopupClose
+Assets/Scenes/Main.unity	UIRoot/Canvas/GuestAccountPopup/Popup04_TopBar/Account_Actions/Button_Apple	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/GuestAccountPopup/Popup04_TopBar/Account_Actions/Button_Google	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/GuestAccountPopup/Popup04_TopBar/Account_Actions/Button_SignOut	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/GuestAccountPopup/Popup04_TopBar/Button_Withdraw	UiPopupOpen
+Assets/Scenes/Main.unity	UIRoot/Canvas/AccountWithdrawalPopup/Popup04_TopBar/HorizatialLayout/Cancel	UiConfirm
+Assets/Scenes/Main.unity	UIRoot/Canvas/AccountWithdrawalPopup/Popup04_TopBar/HorizatialLayout/Confirm	UiConfirm
+SETTINGS	UIRoot/Canvas/Settings/Popup08_Topbar_Divided/Middle/Group_List/Music/Slider_Handle_Pink	Slider
+SETTINGS	UIRoot/Canvas/Settings/Popup08_Topbar_Divided/Middle/Group_List/SFX/Slider_Handle_Pink	Slider
+SETTINGS	UIRoot/Canvas/Settings/Popup08_Topbar_Divided/Middle/Group_List/Language/Button_Language	Button
+SETTINGS	UIRoot/Canvas/Settings/Popup08_Topbar_Divided/Button_Help	Button
+SETTINGS	UIRoot/Canvas/Settings/Popup08_Topbar_Divided/Button_Privacy	Button
+SETTINGS	UIRoot/Canvas/Settings/Popup08_Topbar_Divided/Button_TermsOfService	Button
+SETTINGS	UIRoot/Canvas/Settings/Popup08_Topbar_Divided/Button_DeleteAccount	Button
+SETTINGS	UIRoot/Canvas/Settings/Popup08_Topbar_Divided/Button_Close_Circle_01 (1)	Button
+SETTINGS	UIRoot/Canvas/Settings/Language/Group_Buttons/Button	Button
+SETTINGS	UIRoot/Canvas/Settings/Language/Group_Buttons/Button_ko	Button
+SETTINGS	UIRoot/Canvas/Settings/Language/Group_Buttons/Button_ja	Button
+SETTINGS	UIRoot/Canvas/Settings/Language/Group_Buttons/Button (1)	Button
+SETTINGS	UIRoot/Canvas/Settings/Language/Group_Buttons/Button (2)	Button
+SETTINGS	UIRoot/Canvas/Settings/Language/Group_Buttons/Image_Txt	Button
+SETTINGS	UIRoot/Canvas/Settings/Language/Group_Buttons/Button (4)	Button
+SETTINGS	UIRoot/Canvas/Settings/Language/Group_Buttons/Button (5)	Button
+SETTINGS	UIRoot/Canvas/Settings/Language/Group_Buttons/Button (6)	Button
+SETTINGS	UIRoot/Canvas/Settings/Language/Group_Buttons/Button (7)	Button
+SETTINGS	UIRoot/Canvas/Settings/Language/Group_Buttons/Button (8)	Button
+SETTINGS	UIRoot/Canvas/Settings/Language/Group_Buttons/Button (9)	Button
+SETTINGS	UIRoot/Canvas/Settings/Language/Group_Buttons/Button (10)	Button
+SETTINGS	UIRoot/Canvas/Settings/Language/Button_Close03 (1)	Button
+Assets/Scenes/Main.unity	UIRoot/Canvas/Settings/Popup08_Topbar_Divided/Middle/Group_List/Music/Slider_Handle_Pink	UiToggle
+Assets/Scenes/Main.unity	UIRoot/Canvas/Settings/Popup08_Topbar_Divided/Middle/Group_List/SFX/Slider_Handle_Pink	UiToggle
+Assets/Scenes/BackendStartup.unity	Canvas/Title_Login/Group_Buttons/Button_Google	UiConfirm
+Assets/Scenes/BackendStartup.unity	Canvas/Title_Login/Group_Buttons/Button_Apple	UiConfirm
+Assets/Scenes/BackendStartup.unity	Canvas/Title_Login/Group_Buttons/Button_Email	UiConfirm

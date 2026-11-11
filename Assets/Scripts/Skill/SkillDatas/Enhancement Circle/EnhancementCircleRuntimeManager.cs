@@ -344,6 +344,7 @@ public class EnhancementCircleRuntimeManager : MonoBehaviour, ISkillRuntimeManag
 
         if (startCooldown)
         {
+            SkillAudioFeedback.ReportEnd(skillId);
             cooldownTimer = FinalCooldown;
         }
     }
@@ -364,6 +365,7 @@ public class EnhancementCircleRuntimeManager : MonoBehaviour, ISkillRuntimeManag
             ? enhancementCirclePrefab.transform.rotation
             : activeCircle.transform.rotation;
         activeCircle.InitializeAt(circleSpawnPosition, spawnRotation, transform, visualScaleMultiplier);
+        SkillAudioFeedback.ReportCast(skillId);
     }
 
     void CacheCircle()

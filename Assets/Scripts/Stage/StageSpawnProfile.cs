@@ -26,6 +26,10 @@ public class StageSpawnProfile : ScriptableObject
     [Header("Localization")]
     [SerializeField] private TraitLocalizationEntry stageName;
 
+    [Header("Stage Music")]
+    [SerializeField] private ProjectS.Audio.SoundId backgroundMusic;
+    public ProjectS.Audio.SoundId BackgroundMusic => backgroundMusic;
+
     [Header("Stage Identity")]
     [SerializeField, Min(1)] private int stageNumber = 1;
     [SerializeField, Range(1, 10)] private int stageLevel = 1;

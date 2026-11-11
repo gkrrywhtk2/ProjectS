@@ -244,7 +244,8 @@ public sealed class RemoteUserProfileSyncService : IDisposable
         CancellationToken cancellationToken)
     {
         Exception lastFailure = null;
-        for (int attempt = 1; attempt <= MaxCommandAttempts; attempt++)
+        int attempts = remoteDataStore is RemotePlayerDataStore ? 1 : MaxCommandAttempts;
+        for (int attempt = 1; attempt <= attempts; attempt++)
         {
             try
             {
@@ -261,7 +262,7 @@ public sealed class RemoteUserProfileSyncService : IDisposable
             catch (Exception exception)
             {
                 lastFailure = exception;
-                if (attempt >= MaxCommandAttempts)
+                if (attempt >= attempts)
                 {
                     break;
                 }
@@ -271,7 +272,7 @@ public sealed class RemoteUserProfileSyncService : IDisposable
         }
 
         throw new InvalidOperationException(
-            $"Remote command '{command.command}' failed after {MaxCommandAttempts} attempts.",
+            $"Remote command '{command.command}' failed after {attempts} attempts.",
             lastFailure);
     }
 

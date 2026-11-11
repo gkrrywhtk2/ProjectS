@@ -46,6 +46,7 @@ public sealed class RewardedAdButton : MonoBehaviour
     Func<IReadOnlyList<RewardItemStack>> rewardProvider;
     Func<IReadOnlyList<RewardItemStack>, bool> rewardPresenter;
     bool rewardAwaitingPresentation;
+    UiAudioTicket rewardAudioTicket;
     Coroutine resetTimer;
 
     public event Action Changed;
@@ -254,6 +255,7 @@ public sealed class RewardedAdButton : MonoBehaviour
                 await transaction.ClaimAsync();
             else
             {
+                rewardAudioTicket = UiAudioFeedback.Begin();
                 account = BackendSession.HandshakeResult;
                 accountState = BackendSession.State;
                 string earnedPlacement = placementId;
@@ -358,7 +360,7 @@ public sealed class RewardedAdButton : MonoBehaviour
             return;
         }
         if (rewardAwaitingPresentation && rewardOpenView != null && rewardFramePrefab != null
-            && rewardOpenView.Show(earnedRewards, rewardFramePrefab)) rewardAwaitingPresentation = false;
+            && rewardOpenView.Show(earnedRewards, rewardFramePrefab, audioTicket: rewardAudioTicket)) rewardAwaitingPresentation = false;
     }
 
     void DiscardStaleClaim()

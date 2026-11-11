@@ -484,6 +484,7 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
         }
         catch (Exception exception)
         {
+            BackendServiceControlOverlay.ShowRequestFailure(exception, true);
             Debug.LogWarning(
                 $"[RemoteSnapshot] Save at {trigger} failed; the runtime cache remains available for the next save event. " +
                 exception.Message,

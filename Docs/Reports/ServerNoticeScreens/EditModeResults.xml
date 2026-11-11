@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="10" result="Passed" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-11 07:08:39Z" end-time="2026-11-11 07:08:40Z" duration="1.492668">
+  <test-suite type="TestSuite" id="1000" name="Project_S Dev" fullname="Project_S Dev" runstate="Runnable" testcasecount="939" result="Passed" start-time="2026-11-11 07:08:39Z" end-time="2026-11-11 07:08:40Z" duration="1.492668" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="2118" name="Assembly-CSharp-Editor.dll" fullname="/private/tmp/projects-server-notice-check/Library/ScriptAssemblies/Assembly-CSharp-Editor.dll" runstate="Runnable" testcasecount="921" result="Passed" start-time="2026-11-11 07:08:39Z" end-time="2026-11-11 07:08:40Z" duration="1.482552" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="17467" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestFixture" id="1662" name="ProjectSLocalizationTableValidationTests" fullname="ProjectSLocalizationTableValidationTests" classname="ProjectSLocalizationTableValidationTests" runstate="Runnable" testcasecount="16" result="Passed" start-time="2026-11-11 07:08:39Z" end-time="2026-11-11 07:08:40Z" duration="1.354288" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1663" name="CompleteCatalogMatchesEveryCollectionTableKeyAndAddressableWithoutErrors" fullname="ProjectSLocalizationTableValidationTests.CompleteCatalogMatchesEveryCollectionTableKeyAndAddressableWithoutErrors" methodname="CompleteCatalogMatchesEveryCollectionTableKeyAndAddressableWithoutErrors" classname="ProjectSLocalizationTableValidationTests" runstate="Runnable" seed="1326194454" result="Passed" start-time="2026-11-11 07:08:39Z" end-time="2026-11-11 07:08:40Z" duration="1.347352" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1915" name="ServerNoticePopupTests" fullname="ServerNoticePopupTests" classname="ServerNoticePopupTests" runstate="Runnable" testcasecount="9" result="Passed" start-time="2026-11-11 07:08:40Z" end-time="2026-11-11 07:08:40Z" duration="0.118492" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="ParameterizedMethod" id="1925" name="ClassifiesOnlyActionableErrors" fullname="ServerNoticePopupTests.ClassifiesOnlyActionableErrors" classname="ServerNoticePopupTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-11-11 07:08:40Z" end-time="2026-11-11 07:08:40Z" duration="0.004241" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1918" name="ClassifiesOnlyActionableErrors(0,False,&quot;system.notice.offline&quot;)" fullname="ServerNoticePopupTests.ClassifiesOnlyActionableErrors(0,False,&quot;system.notice.offline&quot;)" methodname="ClassifiesOnlyActionableErrors" classname="ServerNoticePopupTests" runstate="Runnable" seed="507655673" result="Passed" start-time="2026-11-11 07:08:40Z" end-time="2026-11-11 07:08:40Z" duration="0.000424" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1919" name="ClassifiesOnlyActionableErrors(429,False,&quot;system.notice.busy&quot;)" fullname="ServerNoticePopupTests.ClassifiesOnlyActionableErrors(429,False,&quot;system.notice.busy&quot;)" methodname="ClassifiesOnlyActionableErrors" classname="ServerNoticePopupTests" runstate="Runnable" seed="221181335" result="Passed" start-time="2026-11-11 07:08:40Z" end-time="2026-11-11 07:08:40Z" duration="0.000037" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1920" name="ClassifiesOnlyActionableErrors(503,False,&quot;system.notice.server&quot;)" fullname="ServerNoticePopupTests.ClassifiesOnlyActionableErrors(503,False,&quot;system.notice.server&quot;)" methodname="ClassifiesOnlyActionableErrors" classname="ServerNoticePopupTests" runstate="Runnable" seed="117226862" result="Passed" start-time="2026-11-11 07:08:40Z" end-time="2026-11-11 07:08:40Z" duration="0.000024" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1921" name="ClassifiesOnlyActionableErrors(503,True,&quot;system.notice.pending&quot;)" fullname="ServerNoticePopupTests.ClassifiesOnlyActionableErrors(503,True,&quot;system.notice.pending&quot;)" methodname="ClassifiesOnlyActionableErrors" classname="ServerNoticePopupTests" runstate="Runnable" seed="775832158" result="Passed" start-time="2026-11-11 07:08:40Z" end-time="2026-11-11 07:08:40Z" duration="0.000020" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1922" name="ClassifiesOnlyActionableErrors(401,False,&quot;system.notice.auth&quot;)" fullname="ServerNoticePopupTests.ClassifiesOnlyActionableErrors(401,False,&quot;system.notice.auth&quot;)" methodname="ClassifiesOnlyActionableErrors" classname="ServerNoticePopupTests" runstate="Runnable" seed="872477626" result="Passed" start-time="2026-11-11 07:08:40Z" end-time="2026-11-11 07:08:40Z" duration="0.000018" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1923" name="ClassifiesOnlyActionableErrors(409,True,&quot;system.notice.conflict&quot;)" fullname="ServerNoticePopupTests.ClassifiesOnlyActionableErrors(409,True,&quot;system.notice.conflict&quot;)" methodname="ClassifiesOnlyActionableErrors" classname="ServerNoticePopupTests" runstate="Runnable" seed="153254804" result="Passed" start-time="2026-11-11 07:08:40Z" end-time="2026-11-11 07:08:40Z" duration="0.000025" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1924" name="ClassifiesOnlyActionableErrors(400,False,null)" fullname="ServerNoticePopupTests.ClassifiesOnlyActionableErrors(400,False,null)" methodname="ClassifiesOnlyActionableErrors" classname="ServerNoticePopupTests" runstate="Runnable" seed="75783629" result="Passed" start-time="2026-11-11 07:08:40Z" end-time="2026-11-11 07:08:40Z" duration="0.000025" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-case id="1916" name="NoticeUsesGamePopupAndOnlyInvokesItsOwnAction" fullname="ServerNoticePopupTests.NoticeUsesGamePopupAndOnlyInvokesItsOwnAction" methodname="NoticeUsesGamePopupAndOnlyInvokesItsOwnAction" classname="ServerNoticePopupTests" runstate="Runnable" seed="1588658863" result="Passed" start-time="2026-11-11 07:08:40Z" end-time="2026-11-11 07:08:40Z" duration="0.081618" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1917" name="RetryJitterStaysWithinTheConfiguredBackoffWindow" fullname="ServerNoticePopupTests.RetryJitterStaysWithinTheConfiguredBackoffWindow" methodname="RetryJitterStaysWithinTheConfiguredBackoffWindow" classname="ServerNoticePopupTests" runstate="Runnable" seed="562074291" result="Passed" start-time="2026-11-11 07:08:40Z" end-time="2026-11-11 07:08:40Z" duration="0.001040" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Saving results to: /Users/kimseungki/Library/Application Support/DefaultCompany/Project_S Dev/TestResults.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

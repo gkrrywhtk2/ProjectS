@@ -88,6 +88,7 @@ GameObject:
   - component: {fileID: 1183114029837862863}
   - component: {fileID: 7407053648860948335}
   - component: {fileID: 7935497326958593266}
+  - component: {fileID: 2791822006722021227}
   m_Layer: 0
   m_Name: Button
   m_TagString: Untagged
@@ -385,3 +386,16 @@ MonoBehaviour:
   m_EffectColor: {r: 0, g: 0, b: 0, a: 1}
   m_EffectDistance: {x: 0, y: -3}
   m_UseGraphicAlpha: 1
+--- !u!114 &2791822006722021227
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4637348599118060007}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a6aba45036ca640cc9a655928475de04, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UiSoundEmitter
+  sound: 3

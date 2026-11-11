@@ -1,0 +1,55 @@
+{
+  "created_utc": "2026-11-09T15:01:08.573029+00:00",
+  "takes": [
+    {
+      "name": "Lobby_Source",
+      "path": "/Users/kimseungki/.agent-audio/output/lobby-bgm-20261110-690ffc38/Lobby_Source.wav",
+      "prompt": "TrackType: Music, VocalType: Instrumental. Warm welcoming fantasy game lobby instrumental, 96 BPM steady gentle 4/4, polished playful casual game atmosphere. Delicate plucked harp ostinato, soft warm felt piano melody, light pizzicato strings, small woodwind responses and restrained brushed hand percussion. A simple memorable hopeful motif, peaceful anticipation before an adventure, cozy magical home base. Clear spacious arrangement leaving room for UI clicks and reward chimes, softened treble, controlled bass, restrained consistent dynamics. Stable harmonic palette and recurring motif with subtle variations. Continuous loop-friendly background, no vocals, no speech, no loud cinematic drums, no dramatic finale, no fade-out.",
+      "requested_seconds": 125.0,
+      "elapsed_seconds": 13.233935833908617,
+      "sha256": "23be53d75f1df70105c1d6fbf1255e87fe7ceab24670a9337fce9539dcfc6bfb"
+    }
+  ],
+  "source_directory": "/Users/kimseungki/.agent-audio/output/lobby-bgm-20261110-690ffc38",
+  "audio_status": {
+    "environment": {
+      "os": "Darwin",
+      "architecture": "64bit",
+      "machine": "arm64",
+      "apple_silicon": true,
+      "nvidia_detected": false,
+      "intel_graphics_detected": false,
+      "codex_installed": true,
+      "claude_installed": false,
+      "cursor_installed": false
+    },
+    "selected_backend": "mlx",
+    "runtime_ready": true,
+    "runtime_root": "/Users/kimseungki/.agent-audio/runtime/stable-audio-3",
+    "runtime_python": "/Users/kimseungki/.agent-audio/runtime/stable-audio-3/optimized/mlx/.venv/bin/python",
+    "model": "stable-audio-3-medium",
+    "model_files": [
+      "/Users/kimseungki/.agent-audio/runtime/stable-audio-3/optimized/mlx/models/mlx/dit_medium_f16.npz",
+      "/Users/kimseungki/.agent-audio/runtime/stable-audio-3/optimized/mlx/models/mlx/same_l_decoder_f32.npz",
+      "/Users/kimseungki/.agent-audio/runtime/stable-audio-3/optimized/mlx/models/mlx/same_l_encoder_f32.npz",
+      "/Users/kimseungki/.agent-audio/runtime/stable-audio-3/optimized/mlx/models/mlx/t5gemma_f16.npz"
+    ],
+    "model_cache": "/Users/kimseungki/.agent-audio/cache/huggingface/hub",
+    "runtime_revision": "779434a908193105335fd8d833418603625b2859",
+    "model_revision": "da6edc54ddba10bfd79a077102ded687f80e882b",
+    "capabilities": {
+      "negative_prompt": false
+    },
+    "readiness": {
+      "scope": "files_and_headers",
+      "upstream_checkout": "verified",
+      "model_checksums": "not_checked",
+      "runtime_dependencies": "not_checked",
+      "generation": "not_checked"
+    },
+    "notes": {
+      "nvidia": "Detected NVIDIA hardware is reported, but v0.1 uses the portable backend unless a validated accelerated adapter is installed.",
+      "intel": "Intel graphics are supported through the portable CPU path in v0.1; XPU acceleration is not claimed until validated."
+    }
+  }
+}

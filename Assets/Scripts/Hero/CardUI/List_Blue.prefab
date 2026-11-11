@@ -908,6 +908,7 @@ GameObject:
   - component: {fileID: 8155171796307400604}
   - component: {fileID: 3806831974711955477}
   - component: {fileID: 7104538070963510083}
+  - component: {fileID: 1404008134786317743}
   m_Layer: 5
   m_Name: List_Blue
   m_TagString: Untagged
@@ -1740,3 +1741,16 @@ MonoBehaviour:
     alignment: 0
     multiline: 0
     maximumLines: 0
+--- !u!114 &1404008134786317743
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5305084500374161172}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a6aba45036ca640cc9a655928475de04, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UiSoundEmitter
+  sound: 1

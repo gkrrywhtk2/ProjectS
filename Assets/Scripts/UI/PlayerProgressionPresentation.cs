@@ -20,9 +20,7 @@ public sealed class PlayerProgressionPresentation : MonoBehaviour
     static void ResetStatics() { instance = null; activeTask = Task.CompletedTask; }
 
     public PlayerProgressionVisuals visuals;
-    [SerializeField, Range(0f, 1f)] float levelUpVolume = 0.15f;
-    AudioSource levelUpAudio;
-    AudioClip levelUpChime;
+    UiAudioTicket levelUpAudioTicket;
     RectTransform safeArea, body, effectBadge, cardRoot;
     GameObject levelArtwork;
     TMP_Text title, subtitle, level, expText;
@@ -117,7 +115,6 @@ public sealed class PlayerProgressionPresentation : MonoBehaviour
     void OnDestroy()
     {
         if (instance == this) instance = null;
-        if (levelUpChime != null) Destroy(levelUpChime);
     }
     void BackendStateChanged(BackendSessionState state)
     {
@@ -135,6 +132,7 @@ public sealed class PlayerProgressionPresentation : MonoBehaviour
     {
         EnsureVisuals();
         current = receipt;
+        levelUpAudioTicket = UiAudioFeedback.Begin(receipt.ReceiptId);
         requirementOnly = false;
         contentVisible = false;
         inputReady = false;
@@ -268,6 +266,7 @@ public sealed class PlayerProgressionPresentation : MonoBehaviour
             TMP_Text cost = PlayerContentGate.Text(card.transform, "Cost", selectable ? Cost(id) : PlayerContentGate.Requirement(id), 25, TextAlignmentOptions.MidlineLeft);
             cost.color = new Color(0.65f, 0.86f, 1f);
             SetRect(cost.rectTransform, 0, 1, 235, -170, 600, 42); cost.rectTransform.pivot = new Vector2(0, 1);
+            UiSoundEmitter.Bind(card.GetComponent<Button>());
             card.GetComponent<Button>().onClick.AddListener(() =>
             {
                 if (!inputReady || !selectable) return;
@@ -398,33 +397,7 @@ public sealed class PlayerProgressionPresentation : MonoBehaviour
         effects.Configure(visuals.rays, visuals.glow, visuals.star, visuals.confetti, 1.6f);
     }
 
-    void PlayLevelUpChime()
-    {
-        if (levelUpVolume <= 0 || AudioListener.pause || AudioListener.volume <= 0) return;
-        if (levelUpAudio == null)
-        {
-            levelUpAudio = gameObject.AddComponent<AudioSource>();
-            levelUpAudio.playOnAwake = false;
-            levelUpAudio.spatialBlend = 0;
-        }
-        if (levelUpChime == null)
-        {
-            const int sampleRate = 22050;
-            float[] samples = new float[sampleRate / 2];
-            float[] notes = { 659.25f, 830.61f, 987.77f };
-            for (int index = 0; index < samples.Length; index++)
-            {
-                float time = (float)index / sampleRate;
-                int note = Mathf.Min(2, (int)(time / 0.13f));
-                float age = time - note * 0.13f;
-                float envelope = Mathf.Clamp01(age / 0.006f) * Mathf.Exp(-age * 18f);
-                samples[index] = Mathf.Sin(2 * Mathf.PI * notes[note] * age) * envelope * 0.55f;
-            }
-            levelUpChime = AudioClip.Create("PlayerLevelUpChime", samples.Length, 1, sampleRate, false);
-            levelUpChime.SetData(samples, 0);
-        }
-        levelUpAudio.PlayOneShot(levelUpChime, levelUpVolume);
-    }
+    void PlayLevelUpChime() => UiAudioFeedback.Present(ProjectS.Audio.SoundId.PlayerLevelUp, levelUpAudioTicket);
 
     void ApplySafeArea()
     {
@@ -464,6 +437,7 @@ public sealed class PlayerProgressionPresentation : MonoBehaviour
         Image image = Image(parent, name, null, color); image.raycastTarget = true;
         SetRect(image.rectTransform, 0.5f, y, 0, 0, 860, 110);
         Button button = image.gameObject.AddComponent<Button>(); button.targetGraphic = image; button.onClick.AddListener(action);
+        UiSoundEmitter.Bind(button);
         TMP_Text label = PlayerContentGate.Text(image.transform, "Label", "", 33, TextAlignmentOptions.Center, UiTextRole.Action); PlayerContentGate.Stretch(label.rectTransform, 15, 15, 10, 10);
         return button;
     }

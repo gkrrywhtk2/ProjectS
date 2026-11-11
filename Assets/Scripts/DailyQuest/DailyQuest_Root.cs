@@ -547,6 +547,7 @@ public class DailyQuest_Root : MonoBehaviour
         }
 
         progress.claimed = true;
+        UiAudioFeedback.Present(UiAudioFeedback.RewardCue(reward), UiAudioFeedback.Begin());
         hasUnsavedChanges = true;
         RewardNotificationService.Invalidate();
         claimCountOutbox?.Enqueue(false);
@@ -613,6 +614,7 @@ public class DailyQuest_Root : MonoBehaviour
             allQuestsRewardButton = rewardCard.gameObject.AddComponent<Button>();
         }
 
+        UiSoundEmitter.Bind(allQuestsRewardButton);
         if (allQuestsRewardButton.targetGraphic == null)
         {
             allQuestsRewardButton.targetGraphic = rewardCard.GetComponent<Graphic>();
@@ -703,6 +705,7 @@ public class DailyQuest_Root : MonoBehaviour
         }
 
         currentState.allQuestsRewardClaimed = true;
+        UiAudioFeedback.Present(UiAudioFeedback.RewardCue(reward), UiAudioFeedback.Begin());
         hasUnsavedChanges = true;
         RewardNotificationService.Invalidate();
         claimCountOutbox?.Enqueue(false);

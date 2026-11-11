@@ -1,0 +1,61 @@
+{
+  "tests": {
+    "EditMode": {
+      "id": "2",
+      "testcasecount": "14",
+      "result": "Passed",
+      "total": "14",
+      "passed": "14",
+      "failed": "0",
+      "inconclusive": "0",
+      "skipped": "0",
+      "asserts": "0",
+      "engine-version": "3.5.0.0",
+      "clr-version": "4.0.30319.42000",
+      "start-time": "2026-11-09 12:50:32Z",
+      "end-time": "2026-11-09 12:50:33Z",
+      "duration": "1.4485178"
+    },
+    "PlayMode": {
+      "id": "2",
+      "testcasecount": "70",
+      "result": "Passed",
+      "total": "70",
+      "passed": "70",
+      "failed": "0",
+      "inconclusive": "0",
+      "skipped": "0",
+      "asserts": "0",
+      "engine-version": "3.5.0.0",
+      "clr-version": "4.0.30319.42000",
+      "start-time": "2026-11-09 12:50:46Z",
+      "end-time": "2026-11-09 12:50:47Z",
+      "duration": "0.4413573"
+    }
+  },
+  "new_clips": 20,
+  "existing_shuriken_clips": 4,
+  "new_float_pcm_estimate_bytes": 893624,
+  "not_verified": [
+    "Direct listening and artistic quality",
+    "Full online stage and maximum-load mix",
+    "iOS latency, sound and frame performance"
+  ],
+  "changed_baseline_files": [
+    "Assets/Scripts/Skill/SkillDatas/ElectroShock/ElectroShockRuntimeManager.cs",
+    "Assets/Scripts/Skill/SkillDatas/Enhancement Circle/EnhancementCircleRuntimeManager.cs",
+    "Assets/Scripts/Bullets/BulletsPolling.cs",
+    "Assets/Scripts/Audio/Integration/SkillAudioFeedback.cs",
+    "Assets/Scripts/Audio/Runtime/AudioTypes.cs",
+    "Assets/Audio/Catalogs/Combat.asset"
+  ],
+  "source_hashes": {
+    "Assets/Scripts/Skill/SkillDatas/ElectroShock/ElectroShockRuntimeManager.cs": "66570e4e0fc2a8938e8b8a7f751d179eaaf790a0e8f46ea23fa88c4e94f1e1e9",
+    "Assets/Scripts/Skill/SkillDatas/Enhancement Circle/EnhancementCircleRuntimeManager.cs": "8c808de8e750605813cf0a9cfdb0542cfeccc0f619516a176e280de054cce576",
+    "Assets/Scripts/Bullets/BulletsPolling.cs": "17b626b3c39e53ab9ef636863d11ecd1613712ea29aa02eab2084d47fa68a6c3",
+    "Assets/Scripts/Audio/Integration/SkillAudioFeedback.cs": "9fbdf3a792acb1b81895cc71c8367ec203cbc3814d4400167c25a43d68725168",
+    "Assets/Scripts/Audio/Runtime/AudioTypes.cs": "fc739921c643ab85090db88a9cf52279dd2b4e14fdeeaa9c45fc335085b43c29",
+    "Assets/Audio/Catalogs/Combat.asset": "54d50eaa5cf63eff18bde34bc7bf74a9ae0ea9234ff4f123c71737ec20be3d8e"
+  },
+  "notes": "Loops deliberately omitted in the initial full-skill pack; repeated damage uses bounded hit cues. ElectroShock remains unreleased."
+}

@@ -247,6 +247,7 @@ public class ShopManager : MonoBehaviour
 
     public async void ConfirmDailyDealPurchase()
     {
+        UiAudioTicket audioTicket = UiAudioFeedback.Begin();
         DailyDealItemDefinition item = pendingPurchase;
         if (item == null)
         {
@@ -317,6 +318,7 @@ public class ShopManager : MonoBehaviour
         }
 
         ShowPurchaseResult(reward);
+        if (isActiveAndEnabled) UiAudioFeedback.Present(ProjectS.Audio.SoundId.PurchaseSuccess, audioTicket);
     }
 
     private void RefreshDailyDealsIfNeeded(bool _)

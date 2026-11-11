@@ -1,0 +1,25 @@
+{
+  "source": "https://bgmer.net/music/427/",
+  "credit": "Music: BGMer / Hard Hit / https://bgmer.net",
+  "license": "https://bgmer.net/terms/",
+  "source_seconds": 103.32,
+  "loop_seconds": 96.0,
+  "sample_rate": 48000,
+  "channels": 2,
+  "loop_method": "Source start 1.1s; 96s period (76 bars at published BPM190), 8-beat circular overlap; no time stretching. Tempo/beat alignment not independently verified.",
+  "peak_dbfs": -9.65420659500449,
+  "rms_dbfs": -21.000000055835343,
+  "fullscale": 0,
+  "seam_jump": [
+    0.00469970703125,
+    0.003875732421875
+  ],
+  "ordinary_step_p99": [
+    0.07080078125,
+    0.062225341796875
+  ],
+  "loop_sha256": "5206fdff5d2f89fd86520e2efe6b8b544bf18c7f20e0793e056bf2e9574d9c3a",
+  "profile_count": 63,
+  "listening": "not_performed",
+  "ios": "not_verified"
+}

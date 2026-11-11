@@ -300,6 +300,7 @@ public class Monster_Health : MonoBehaviour, IDamageable
             PlayHitFlash();
             ShowDamageText(damage, isCritical);
             DamageApplied?.Invoke(this, damage);
+            SkillAudioFeedback.ReportAppliedDamage(skillId, damage);
             DamageResolved?.Invoke(this, skillId, damage);
             return damage;
         }
@@ -314,6 +315,7 @@ public class Monster_Health : MonoBehaviour, IDamageable
         if (appliedDamage > 0f)
         {
             // Notify before Die, including lethal hits. Death may return this object to its pool.
+            SkillAudioFeedback.ReportAppliedDamage(skillId, appliedDamage);
             DamageResolved?.Invoke(this, skillId, appliedDamage);
             TrainingContext?.Sink.OnTrainingDamage(TrainingContext, skillId, appliedDamage);
         }

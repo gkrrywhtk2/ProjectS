@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="11" result="Passed" total="11" passed="11" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-09 10:12:49Z" end-time="2026-11-09 10:12:52Z" duration="2.1377908">
+  <test-suite type="TestSuite" id="1000" name="Project_S Dev" fullname="Project_S Dev" runstate="Runnable" testcasecount="924" result="Passed" start-time="2026-11-09 10:12:49Z" end-time="2026-11-09 10:12:52Z" duration="2.137791" total="11" passed="11" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="2122" name="ProjectS.Audio.EditorTests.dll" fullname="/private/tmp/project-s-audio-integration.dk0yv58f/Library/ScriptAssemblies/ProjectS.Audio.EditorTests.dll" runstate="Runnable" testcasecount="11" result="Passed" start-time="2026-11-09 10:12:50Z" end-time="2026-11-09 10:12:52Z" duration="2.079459" total="11" passed="11" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="29916" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestFixture" id="2108" name="AudioCatalogTests" fullname="AudioCatalogTests" classname="AudioCatalogTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-11-09 10:12:50Z" end-time="2026-11-09 10:12:50Z" duration="0.092554" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="2110" name="DisabledAndIntentionalSilenceDoNotRequirePlaceholderClips" fullname="AudioCatalogTests.DisabledAndIntentionalSilenceDoNotRequirePlaceholderClips" methodname="DisabledAndIntentionalSilenceDoNotRequirePlaceholderClips" classname="AudioCatalogTests" runstate="Runnable" seed="2015338257" result="Passed" start-time="2026-11-09 10:12:50Z" end-time="2026-11-09 10:12:50Z" duration="0.008859" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="2114" name="InstalledRootAndCatalogAreValidAndInstallerPreservesCustomizations" fullname="AudioCatalogTests.InstalledRootAndCatalogAreValidAndInstallerPreservesCustomizations" methodname="InstalledRootAndCatalogAreValidAndInstallerPreservesCustomizations" classname="AudioCatalogTests" runstate="Runnable" seed="1742316884" result="Passed" start-time="2026-11-09 10:12:50Z" end-time="2026-11-09 10:12:50Z" duration="0.068097" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[[ProjectS Audio] Catalog and 16-source root validated.
+[ProjectS Audio] Catalog and 16-source root validated.
+[ProjectS Audio] Assets ready. Existing catalogs, mixer, prefab customizations and gameplay scenes retained.
+]]></output>
+        </test-case>
+        <test-case id="2112" name="InvalidRangesAndUnsupportedEnumValuesAreRejected" fullname="AudioCatalogTests.InvalidRangesAndUnsupportedEnumValuesAreRejected" methodname="InvalidRangesAndUnsupportedEnumValuesAreRejected" classname="AudioCatalogTests" runstate="Runnable" seed="1654976440" result="Passed" start-time="2026-11-09 10:12:50Z" end-time="2026-11-09 10:12:50Z" duration="0.003153" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="2111" name="MissingClipsAndDuplicateIdsAreRejected" fullname="AudioCatalogTests.MissingClipsAndDuplicateIdsAreRejected" methodname="MissingClipsAndDuplicateIdsAreRejected" classname="AudioCatalogTests" runstate="Runnable" seed="178922563" result="Passed" start-time="2026-11-09 10:12:50Z" end-time="2026-11-09 10:12:50Z" duration="0.000349" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="2113" name="MusicRequiresLoopAndValidRegisteredBank" fullname="AudioCatalogTests.MusicRequiresLoopAndValidRegisteredBank" methodname="MusicRequiresLoopAndValidRegisteredBank" classname="AudioCatalogTests" runstate="Runnable" seed="711578658" result="Passed" start-time="2026-11-09 10:12:50Z" end-time="2026-11-09 10:12:50Z" duration="0.000240" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="2115" name="RuntimeCatalogReferencesOnlySelectedLibraryClips" fullname="AudioCatalogTests.RuntimeCatalogReferencesOnlySelectedLibraryClips" methodname="RuntimeCatalogReferencesOnlySelectedLibraryClips" classname="AudioCatalogTests" runstate="Runnable" seed="1422712394" result="Passed" start-time="2026-11-09 10:12:50Z" end-time="2026-11-09 10:12:50Z" duration="0.001349" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="2109" name="SettingsClampInvalidInputWithoutWritingPreferences" fullname="AudioCatalogTests.SettingsClampInvalidInputWithoutWritingPreferences" methodname="SettingsClampInvalidInputWithoutWritingPreferences" classname="AudioCatalogTests" runstate="Runnable" seed="11812409" result="Passed" start-time="2026-11-09 10:12:50Z" end-time="2026-11-09 10:12:50Z" duration="0.000879" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="2116" name="AudioGameplayAuthoringTests" fullname="AudioGameplayAuthoringTests" classname="AudioGameplayAuthoringTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-11-09 10:12:50Z" end-time="2026-11-09 10:12:52Z" duration="1.985537" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="2117" name="ApprovedCatalogKeepsAllThirteenIdsAndTwelveSamples" fullname="AudioGameplayAuthoringTests.ApprovedCatalogKeepsAllThirteenIdsAndTwelveSamples" methodname="ApprovedCatalogKeepsAllThirteenIdsAndTwelveSamples" classname="AudioGameplayAuthoringTests" runstate="Runnable" seed="93769506" result="Passed" start-time="2026-11-09 10:12:50Z" end-time="2026-11-09 10:12:50Z" duration="0.002641" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-suite type="ParameterizedMethod" id="2120" name="EveryAuthoredSceneButtonHasOneEmitterAndSettingsUseTheirSliders" fullname="AudioGameplayAuthoringTests.EveryAuthoredSceneButtonHasOneEmitterAndSettingsUseTheirSliders" classname="AudioGameplayAuthoringTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-09 10:12:50Z" end-time="2026-11-09 10:12:52Z" duration="1.916794" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="2118" name="EveryAuthoredSceneButtonHasOneEmitterAndSettingsUseTheirSliders(&quot;Assets/Scenes/Main.unity&quot;)" fullname="AudioGameplayAuthoringTests.EveryAuthoredSceneButtonHasOneEmitterAndSettingsUseTheirSliders(&quot;Assets/Scenes/Main.unity&quot;)" methodname="EveryAuthoredSceneButtonHasOneEmitterAndSettingsUseTheirSliders" classname="AudioGameplayAuthoringTests" runstate="Runnable" seed="113448379" result="Passed" start-time="2026-11-09 10:12:50Z" end-time="2026-11-09 10:12:51Z" duration="1.890659" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="2119" name="EveryAuthoredSceneButtonHasOneEmitterAndSettingsUseTheirSliders(&quot;Assets/Scenes/BackendStartup.unity&quot;)" fullname="AudioGameplayAuthoringTests.EveryAuthoredSceneButtonHasOneEmitterAndSettingsUseTheirSliders(&quot;Assets/Scenes/BackendStartup.unity&quot;)" methodname="EveryAuthoredSceneButtonHasOneEmitterAndSettingsUseTheirSliders" classname="AudioGameplayAuthoringTests" runstate="Runnable" seed="647606717" result="Passed" start-time="2026-11-09 10:12:51Z" end-time="2026-11-09 10:12:52Z" duration="0.025477" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-case id="2121" name="RuntimeUiPrefabsKeepTheirBindingsWhenCloned" fullname="AudioGameplayAuthoringTests.RuntimeUiPrefabsKeepTheirBindingsWhenCloned" methodname="RuntimeUiPrefabsKeepTheirBindingsWhenCloned" classname="AudioGameplayAuthoringTests" runstate="Runnable" seed="1283620565" result="Passed" start-time="2026-11-09 10:12:52Z" end-time="2026-11-09 10:12:52Z" duration="0.064297" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Saving results to: /Users/kimseungki/Library/Application Support/DefaultCompany/Project_S Dev/TestResults.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="1" result="Passed" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-11 07:07:20Z" end-time="2026-11-11 07:07:22Z" duration="1.378841">
+  <test-suite type="TestSuite" id="1234" name="Project_S Dev" fullname="Project_S Dev" runstate="Runnable" testcasecount="188" result="Passed" start-time="2026-11-11 07:07:20Z" end-time="2026-11-11 07:07:22Z" duration="1.378841" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <test-suite type="Assembly" id="1230" name="ProjectS.Typography.FrameTests.dll" fullname="/private/tmp/projects-server-notice-check/Library/ScriptAssemblies/ProjectS.Typography.FrameTests.dll" runstate="Runnable" testcasecount="18" result="Passed" start-time="2026-11-11 07:07:20Z" end-time="2026-11-11 07:07:22Z" duration="1.349459" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="17319" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestFixture" id="1226" name="ServerNoticeVisualFrameTests" fullname="ServerNoticeVisualFrameTests" classname="ServerNoticeVisualFrameTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-11-11 07:07:20Z" end-time="2026-11-11 07:07:22Z" duration="1.343548" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1227" name="CapturesLocalizedNoticeScreens" fullname="ServerNoticeVisualFrameTests.CapturesLocalizedNoticeScreens" methodname="CapturesLocalizedNoticeScreens" classname="ServerNoticeVisualFrameTests" runstate="Runnable" seed="1835891174" result="Passed" start-time="2026-11-11 07:07:20Z" end-time="2026-11-11 07:07:22Z" duration="1.336365" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Ignoring depth surface load action as it is memoryless
+Ignoring depth surface store action as it is memoryless
+Saving results to: /Users/kimseungki/Library/Application Support/DefaultCompany/Project_S Dev/TestResults.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

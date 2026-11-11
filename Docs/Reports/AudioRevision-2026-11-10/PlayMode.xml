@@ -1,0 +1,481 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="72" result="Passed" total="72" passed="72" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-10 04:54:49Z" end-time="2026-11-10 04:54:55Z" duration="6.690846">
+  <test-suite type="TestSuite" id="1225" name="Project_S Dev" fullname="Project_S Dev" runstate="Runnable" testcasecount="181" result="Passed" start-time="2026-11-10 04:54:49Z" end-time="2026-11-10 04:54:55Z" duration="6.690846" total="72" passed="72" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <test-suite type="Assembly" id="1194" name="ProjectS.Audio.PlayModeTests.dll" fullname="/private/tmp/ProjectS-AudioRevision-aogw9vje/Library/ScriptAssemblies/ProjectS.Audio.PlayModeTests.dll" runstate="Runnable" testcasecount="72" result="Passed" start-time="2026-11-10 04:54:49Z" end-time="2026-11-10 04:54:55Z" duration="6.686500" total="72" passed="72" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="71190" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestFixture" id="1115" name="AudioRuntimePlayModeTests" fullname="AudioRuntimePlayModeTests" classname="AudioRuntimePlayModeTests" runstate="Runnable" testcasecount="29" result="Passed" start-time="2026-11-10 04:54:49Z" end-time="2026-11-10 04:54:49Z" duration="0.110639" total="29" passed="29" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1137" name="CancelledPreparationDoesNotAcquireABank" fullname="AudioRuntimePlayModeTests.CancelledPreparationDoesNotAcquireABank" methodname="CancelledPreparationDoesNotAcquireABank" classname="AudioRuntimePlayModeTests" runstate="Runnable" seed="1942299998" result="Passed" start-time="2026-11-10 04:54:49Z" end-time="2026-11-10 04:54:49Z" duration="0.007846" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1128" name="CoalescedAndMutedReceiptsNeverReplayWhenTheViewIsShownAgain" fullname="AudioRuntimePlayModeTests.CoalescedAndMutedReceiptsNeverReplayWhenTheViewIsShownAgain" methodname="CoalescedAndMutedReceiptsNeverReplayWhenTheViewIsShownAgain" classname="AudioRuntimePlayModeTests" runstate="Runnable" seed="1755617786" result="Passed" start-time="2026-11-10 04:54:49Z" end-time="2026-11-10 04:54:49Z" duration="0.001166" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-suite type="ParameterizedMethod" id="1123" name="CombatIsSilentOutsidePlayingWhileUiRemainsUsable" fullname="AudioRuntimePlayModeTests.CombatIsSilentOutsidePlayingWhileUiRemainsUsable" classname="AudioRuntimePlayModeTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-11-10 04:54:49Z" end-time="2026-11-10 04:54:49Z" duration="0.001736" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1119" name="CombatIsSilentOutsidePlayingWhileUiRemainsUsable(Lobby)" fullname="AudioRuntimePlayModeTests.CombatIsSilentOutsidePlayingWhileUiRemainsUsable(Lobby)" methodname="CombatIsSilentOutsidePlayingWhileUiRemainsUsable" classname="AudioRuntimePlayModeTests" runstate="Runnable" seed="1464785680" result="Passed" start-time="2026-11-10 04:54:49Z" end-time="2026-11-10 04:54:49Z" duration="0.000435" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1120" name="CombatIsSilentOutsidePlayingWhileUiRemainsUsable(Entry)" fullname="AudioRuntimePlayModeTests.CombatIsSilentOutsidePlayingWhileUiRemainsUsable(Entry)" methodname="CombatIsSilentOutsidePlayingWhileUiRemainsUsable" classname="AudioRuntimePlayModeTests" runstate="Runnable" seed="908726963" result="Passed" start-time="2026-11-10 04:54:49Z" end-time="2026-11-10 04:54:49Z" duration="0.000174" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1121" name="CombatIsSilentOutsidePlayingWhileUiRemainsUsable(Paused)" fullname="AudioRuntimePlayModeTests.CombatIsSilentOutsidePlayingWhileUiRemainsUsable(Paused)" methodname="CombatIsSilentOutsidePlayingWhileUiRemainsUsable" classname="AudioRuntimePlayModeTests" runstate="Runnable" seed="1295157305" result="Passed" start-time="2026-11-10 04:54:49Z" end-time="2026-11-10 04:54:49Z" duration="0.000161" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1122" name="CombatIsSilentOutsidePlayingWhileUiRemainsUsable(Result)" fullname="AudioRuntimePlayModeTests.CombatIsSilentOutsidePlayingWhileUiRemainsUsable(Result)" methodname="CombatIsSilentOutsidePlayingWhileUiRemainsUsable" classname="AudioRuntimePlayModeTests" runstate="Runnable" seed="290059950" result="Passed" start-time="2026-11-10 04:54:49Z" end-time="2026-11-10 04:54:49Z" duration="0.000162" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-case id="1116" name="FixedPoolKeepsWarningSlotsAvailableDuringUiAndCombatBursts" fullname="AudioRuntimePlayModeTests.FixedPoolKeepsWarningSlotsAvailableDuringUiAndCombatBursts" methodname="FixedPoolKeepsWarningSlotsAvailableDuringUiAndCombatBursts" classname="AudioRuntimePlayModeTests" runstate="Runnable" seed="2085360652" result="Passed" start-time="2026-11-10 04:54:49Z" end-time="2026-11-10 04:54:49Z" duration="0.001390" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1139" name="LoadedVariantsDoNotRepeatImmediately" fullname="AudioRuntimePlayModeTests.LoadedVariantsDoNotRepeatImmediately" methodname="LoadedVariantsDoNotRepeatImmediately" classname="AudioRuntimePlayModeTests" runstate="Runnable" seed="131305203" result="Passed" start-time="2026-11-10 04:54:49Z" end-time="2026-11-10 04:54:49Z" duration="0.000999" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1140" name="MusicEnabledDuringSuspensionResumesTheLatestRequestedTrack" fullname="AudioRuntimePlayModeTests.MusicEnabledDuringSuspensionResumesTheLatestRequestedTrack" methodname="MusicEnabledDuringSuspensionResumesTheLatestRequestedTrack" classname="AudioRuntimePlayModeTests" runstate="Runnable" seed="307054346" result="Passed" start-time="2026-11-10 04:54:49Z" end-time="2026-11-10 04:54:49Z" duration="0.000356" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1129" name="MuteSuspensionAndSessionResetDiscardQueuedFeedback" fullname="AudioRuntimePlayModeTests.MuteSuspensionAndSessionResetDiscardQueuedFeedback" methodname="MuteSuspensionAndSessionResetDiscardQueuedFeedback" classname="AudioRuntimePlayModeTests" runstate="Runnable" seed="933694003" result="Passed" start-time="2026-11-10 04:54:49Z" end-time="2026-11-10 04:54:49Z" duration="0.000339" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1134" name="NestedSuspensionsDoNotPrematurelyResumeOrReplayOneShots" fullname="AudioRuntimePlayModeTests.NestedSuspensionsDoNotPrematurelyResumeOrReplayOneShots" methodname="NestedSuspensionsDoNotPrematurelyResumeOrReplayOneShots" classname="AudioRuntimePlayModeTests" runstate="Runnable" seed="1829795255" result="Passed" start-time="2026-11-10 04:54:49Z" end-time="2026-11-10 04:54:49Z" duration="0.000274" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1141" name="OutputDeviceChangesKeepLoopsAndDiscardTransientEffects" fullname="AudioRuntimePlayModeTests.OutputDeviceChangesKeepLoopsAndDiscardTransientEffects" methodname="OutputDeviceChangesKeepLoopsAndDiscardTransientEffects" classname="AudioRuntimePlayModeTests" runstate="Runnable" seed="794887782" result="Passed" start-time="2026-11-10 04:54:49Z" end-time="2026-11-10 04:54:49Z" duration="0.000239" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1132" name="PausedLoopRetainsItsSlotAndStopsWhenOwnerIsDisabled" fullname="AudioRuntimePlayModeTests.PausedLoopRetainsItsSlotAndStopsWhenOwnerIsDisabled" methodname="PausedLoopRetainsItsSlotAndStopsWhenOwnerIsDisabled" classname="AudioRuntimePlayModeTests" runstate="Runnable" seed="1146042875" result="Passed" start-time="2026-11-10 04:54:49Z" end-time="2026-11-10 04:54:49Z" duration="0.000345" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1125" name="PresentationTokenDeduplicationResetsWithSession" fullname="AudioRuntimePlayModeTests.PresentationTokenDeduplicationResetsWithSession" methodname="PresentationTokenDeduplicationResetsWithSession" classname="AudioRuntimePlayModeTests" runstate="Runnable" seed="1940181496" result="Passed" start-time="2026-11-10 04:54:49Z" end-time="2026-11-10 04:54:49Z" duration="0.000224" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1135" name="RapidMusicChangesUseOnlyTwoSlotsAndSameTrackKeepsHandle" fullname="AudioRuntimePlayModeTests.RapidMusicChangesUseOnlyTwoSlotsAndSameTrackKeepsHandle" methodname="RapidMusicChangesUseOnlyTwoSlotsAndSameTrackKeepsHandle" classname="AudioRuntimePlayModeTests" runstate="Runnable" seed="634530413" result="Passed" start-time="2026-11-10 04:54:49Z" end-time="2026-11-10 04:54:49Z" duration="0.000249" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1144" name="RealPlayerLoopSuppressesQueuedCombatAcrossPauseEntryAndResult" fullname="AudioRuntimePlayModeTests.RealPlayerLoopSuppressesQueuedCombatAcrossPauseEntryAndResult" methodname="RealPlayerLoopSuppressesQueuedCombatAcrossPauseEntryAndResult" classname="AudioRuntimePlayModeTests" runstate="Runnable" seed="65168459" result="Passed" start-time="2026-11-10 04:54:49Z" end-time="2026-11-10 04:54:49Z" duration="0.009386" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1136" name="ReleasingOneSharedBankLeaseDoesNotStopAnotherUsersSound" fullname="AudioRuntimePlayModeTests.ReleasingOneSharedBankLeaseDoesNotStopAnotherUsersSound" methodname="ReleasingOneSharedBankLeaseDoesNotStopAnotherUsersSound" classname="AudioRuntimePlayModeTests" runstate="Runnable" seed="949566010" result="Passed" start-time="2026-11-10 04:54:49Z" end-time="2026-11-10 04:54:49Z" duration="0.000495" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1127" name="RepeatedPresentationAndManyCardsProduceOneSound" fullname="AudioRuntimePlayModeTests.RepeatedPresentationAndManyCardsProduceOneSound" methodname="RepeatedPresentationAndManyCardsProduceOneSound" classname="AudioRuntimePlayModeTests" runstate="Runnable" seed="216106594" result="Passed" start-time="2026-11-10 04:54:49Z" end-time="2026-11-10 04:54:49Z" duration="0.000225" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1124" name="ReturnedSlotGenerationProtectsNewPlaybackFromOldHandle" fullname="AudioRuntimePlayModeTests.ReturnedSlotGenerationProtectsNewPlaybackFromOldHandle" methodname="ReturnedSlotGenerationProtectsNewPlaybackFromOldHandle" classname="AudioRuntimePlayModeTests" runstate="Runnable" seed="1775475182" result="Passed" start-time="2026-11-10 04:54:49Z" end-time="2026-11-10 04:54:49Z" duration="0.000205" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1138" name="RuntimeGainAndCatalogSnapshotsDoNotWriteBackToAssets" fullname="AudioRuntimePlayModeTests.RuntimeGainAndCatalogSnapshotsDoNotWriteBackToAssets" methodname="RuntimeGainAndCatalogSnapshotsDoNotWriteBackToAssets" classname="AudioRuntimePlayModeTests" runstate="Runnable" seed="1664447748" result="Passed" start-time="2026-11-10 04:54:49Z" end-time="2026-11-10 04:54:49Z" duration="0.000431" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1145" name="SceneBridgeReconnectsOwnersCreatedAfterDestruction" fullname="AudioRuntimePlayModeTests.SceneBridgeReconnectsOwnersCreatedAfterDestruction" methodname="SceneBridgeReconnectsOwnersCreatedAfterDestruction" classname="AudioRuntimePlayModeTests" runstate="Runnable" seed="1977556080" result="Passed" start-time="2026-11-10 04:54:49Z" end-time="2026-11-10 04:54:49Z" duration="0.003219" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1133" name="SfxMuteStopsEffectsButKeepsMusicAndNeverReplaysOldEffects" fullname="AudioRuntimePlayModeTests.SfxMuteStopsEffectsButKeepsMusicAndNeverReplaysOldEffects" methodname="SfxMuteStopsEffectsButKeepsMusicAndNeverReplaysOldEffects" classname="AudioRuntimePlayModeTests" runstate="Runnable" seed="1701221828" result="Passed" start-time="2026-11-10 04:54:49Z" end-time="2026-11-10 04:54:49Z" duration="0.000295" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1126" name="SuccessfulOutcomeReplacesGenericClickRegardlessOfCallbackOrder" fullname="AudioRuntimePlayModeTests.SuccessfulOutcomeReplacesGenericClickRegardlessOfCallbackOrder" methodname="SuccessfulOutcomeReplacesGenericClickRegardlessOfCallbackOrder" classname="AudioRuntimePlayModeTests" runstate="Runnable" seed="1070762743" result="Passed" start-time="2026-11-10 04:54:49Z" end-time="2026-11-10 04:54:49Z" duration="0.000272" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1117" name="ThirtyImpactsInOneFrameBecomeOnePlayback" fullname="AudioRuntimePlayModeTests.ThirtyImpactsInOneFrameBecomeOnePlayback" methodname="ThirtyImpactsInOneFrameBecomeOnePlayback" classname="AudioRuntimePlayModeTests" runstate="Runnable" seed="1556843748" result="Passed" start-time="2026-11-10 04:54:49Z" end-time="2026-11-10 04:54:49Z" duration="0.000222" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1118" name="TokenBucketLimitsDifferentCombatFamiliesTogether" fullname="AudioRuntimePlayModeTests.TokenBucketLimitsDifferentCombatFamiliesTogether" methodname="TokenBucketLimitsDifferentCombatFamiliesTogether" classname="AudioRuntimePlayModeTests" runstate="Runnable" seed="2116097191" result="Passed" start-time="2026-11-10 04:54:49Z" end-time="2026-11-10 04:54:49Z" duration="0.000254" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1131" name="UiFeedbackFlushesOnceInTheRealPlayerLoop" fullname="AudioRuntimePlayModeTests.UiFeedbackFlushesOnceInTheRealPlayerLoop" methodname="UiFeedbackFlushesOnceInTheRealPlayerLoop" classname="AudioRuntimePlayModeTests" runstate="Runnable" seed="1002642272" result="Passed" start-time="2026-11-10 04:54:49Z" end-time="2026-11-10 04:54:49Z" duration="0.000821" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1142" name="UnscaledPlaybackAndCooldownWorkAtTimeScaleZero" fullname="AudioRuntimePlayModeTests.UnscaledPlaybackAndCooldownWorkAtTimeScaleZero" methodname="UnscaledPlaybackAndCooldownWorkAtTimeScaleZero" classname="AudioRuntimePlayModeTests" runstate="Runnable" seed="2135520894" result="Passed" start-time="2026-11-10 04:54:49Z" end-time="2026-11-10 04:54:49Z" duration="0.070633" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1143" name="WarmedRepeatedReportsAndTicksAllocateNoManagedMemory" fullname="AudioRuntimePlayModeTests.WarmedRepeatedReportsAndTicksAllocateNoManagedMemory" methodname="WarmedRepeatedReportsAndTicksAllocateNoManagedMemory" classname="AudioRuntimePlayModeTests" runstate="Runnable" seed="1293474378" result="Passed" start-time="2026-11-10 04:54:49Z" end-time="2026-11-10 04:54:49Z" duration="0.003194" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1130" name="WarmedUiArbitrationAllocatesNoManagedMemory" fullname="AudioRuntimePlayModeTests.WarmedUiArbitrationAllocatesNoManagedMemory" methodname="WarmedUiArbitrationAllocatesNoManagedMemory" classname="AudioRuntimePlayModeTests" runstate="Runnable" seed="1174830415" result="Passed" start-time="2026-11-10 04:54:49Z" end-time="2026-11-10 04:54:49Z" duration="0.000496" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1146" name="AudioUiIntegrationPlayModeTests" fullname="AudioUiIntegrationPlayModeTests" classname="AudioUiIntegrationPlayModeTests" runstate="Runnable" testcasecount="18" result="Passed" start-time="2026-11-10 04:54:49Z" end-time="2026-11-10 04:54:49Z" duration="0.032065" total="18" passed="18" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1152" name="ActualRewardViewPlaysOnceForThirtyCardsAndStaysSilentOnRefresh" fullname="AudioUiIntegrationPlayModeTests.ActualRewardViewPlaysOnceForThirtyCardsAndStaysSilentOnRefresh" methodname="ActualRewardViewPlaysOnceForThirtyCardsAndStaysSilentOnRefresh" classname="AudioUiIntegrationPlayModeTests" runstate="Runnable" seed="1319796011" result="Passed" start-time="2026-11-10 04:54:49Z" end-time="2026-11-10 04:54:49Z" duration="0.013284" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1151" name="AsyncTicketIsInvalidAfterSessionResetAndReceiptTokensAreStable" fullname="AudioUiIntegrationPlayModeTests.AsyncTicketIsInvalidAfterSessionResetAndReceiptTokensAreStable" methodname="AsyncTicketIsInvalidAfterSessionResetAndReceiptTokensAreStable" classname="AudioUiIntegrationPlayModeTests" runstate="Runnable" seed="1982617545" result="Passed" start-time="2026-11-10 04:54:49Z" end-time="2026-11-10 04:54:49Z" duration="0.000617" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1158" name="BattleStartWaitsForEntryToFinishAndDoesNotRepeatAfterPause" fullname="AudioUiIntegrationPlayModeTests.BattleStartWaitsForEntryToFinishAndDoesNotRepeatAfterPause" methodname="BattleStartWaitsForEntryToFinishAndDoesNotRepeatAfterPause" classname="AudioUiIntegrationPlayModeTests" runstate="Runnable" seed="1070557805" result="Passed" start-time="2026-11-10 04:54:49Z" end-time="2026-11-10 04:54:49Z" duration="0.000433" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1164" name="BossArrivalWarningDoesNotRepeatWhileItsPanelIsVisible" fullname="AudioUiIntegrationPlayModeTests.BossArrivalWarningDoesNotRepeatWhileItsPanelIsVisible" methodname="BossArrivalWarningDoesNotRepeatWhileItsPanelIsVisible" classname="AudioUiIntegrationPlayModeTests" runstate="Runnable" seed="634601309" result="Passed" start-time="2026-11-10 04:54:49Z" end-time="2026-11-10 04:54:49Z" duration="0.001470" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1159" name="BossAttackWarningIsLimitedToBossesAndOneAttemptPerAttack" fullname="AudioUiIntegrationPlayModeTests.BossAttackWarningIsLimitedToBossesAndOneAttemptPerAttack" methodname="BossAttackWarningIsLimitedToBossesAndOneAttemptPerAttack" classname="AudioUiIntegrationPlayModeTests" runstate="Runnable" seed="1643314441" result="Passed" start-time="2026-11-10 04:54:49Z" end-time="2026-11-10 04:54:49Z" duration="0.000995" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1157" name="BoxDangerWarnsOnceOnDamageAndRearmsOnlyAfterRecovery" fullname="AudioUiIntegrationPlayModeTests.BoxDangerWarnsOnceOnDamageAndRearmsOnlyAfterRecovery" methodname="BoxDangerWarnsOnceOnDamageAndRearmsOnlyAfterRecovery" classname="AudioUiIntegrationPlayModeTests" runstate="Runnable" seed="2015447804" result="Passed" start-time="2026-11-10 04:54:49Z" end-time="2026-11-10 04:54:49Z" duration="0.000686" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1156" name="CriticalSignalsTakePrecedenceOverClicksAndRewardCards" fullname="AudioUiIntegrationPlayModeTests.CriticalSignalsTakePrecedenceOverClicksAndRewardCards" methodname="CriticalSignalsTakePrecedenceOverClicksAndRewardCards" classname="AudioUiIntegrationPlayModeTests" runstate="Runnable" seed="1018572975" result="Passed" start-time="2026-11-10 04:54:49Z" end-time="2026-11-10 04:54:49Z" duration="0.000234" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1149" name="DisabledFeedbackAndEmitterCoalesceToOneDenial" fullname="AudioUiIntegrationPlayModeTests.DisabledFeedbackAndEmitterCoalesceToOneDenial" methodname="DisabledFeedbackAndEmitterCoalesceToOneDenial" classname="AudioUiIntegrationPlayModeTests" runstate="Runnable" seed="1182142114" result="Passed" start-time="2026-11-10 04:54:49Z" end-time="2026-11-10 04:54:49Z" duration="0.001541" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1153" name="ItemRewardsChooseOneItemCueForTheWholeBundle" fullname="AudioUiIntegrationPlayModeTests.ItemRewardsChooseOneItemCueForTheWholeBundle" methodname="ItemRewardsChooseOneItemCueForTheWholeBundle" classname="AudioUiIntegrationPlayModeTests" runstate="Runnable" seed="478224594" result="Passed" start-time="2026-11-10 04:54:49Z" end-time="2026-11-10 04:54:49Z" duration="0.000293" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1165" name="LevelUpUsesTheSharedPoolOnceForOneReceipt" fullname="AudioUiIntegrationPlayModeTests.LevelUpUsesTheSharedPoolOnceForOneReceipt" methodname="LevelUpUsesTheSharedPoolOnceForOneReceipt" classname="AudioUiIntegrationPlayModeTests" runstate="Runnable" seed="969003289" result="Passed" start-time="2026-11-10 04:54:49Z" end-time="2026-11-10 04:54:49Z" duration="0.000918" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1155" name="OriginalBoxVideoDoesNotAlsoRequestTheGenericCrateSound" fullname="AudioUiIntegrationPlayModeTests.OriginalBoxVideoDoesNotAlsoRequestTheGenericCrateSound" methodname="OriginalBoxVideoDoesNotAlsoRequestTheGenericCrateSound" classname="AudioUiIntegrationPlayModeTests" runstate="Runnable" seed="1066993490" result="Passed" start-time="2026-11-10 04:54:49Z" end-time="2026-11-10 04:54:49Z" duration="0.001624" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1154" name="OriginalNormalAndEpicSoundtracksFollowSfxMuteAndSessionLifetime" fullname="AudioUiIntegrationPlayModeTests.OriginalNormalAndEpicSoundtracksFollowSfxMuteAndSessionLifetime" methodname="OriginalNormalAndEpicSoundtracksFollowSfxMuteAndSessionLifetime" classname="AudioUiIntegrationPlayModeTests" runstate="Runnable" seed="1393264707" result="Passed" start-time="2026-11-10 04:54:49Z" end-time="2026-11-10 04:54:49Z" duration="0.001071" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1148" name="PointerInputStillPlaysWhenActionImmediatelyDisablesTheButton" fullname="AudioUiIntegrationPlayModeTests.PointerInputStillPlaysWhenActionImmediatelyDisablesTheButton" methodname="PointerInputStillPlaysWhenActionImmediatelyDisablesTheButton" classname="AudioUiIntegrationPlayModeTests" runstate="Runnable" seed="183451163" result="Passed" start-time="2026-11-10 04:54:49Z" end-time="2026-11-10 04:54:49Z" duration="0.000383" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1147" name="ProgrammaticClickRefreshAndReenableAreSilent" fullname="AudioUiIntegrationPlayModeTests.ProgrammaticClickRefreshAndReenableAreSilent" methodname="ProgrammaticClickRefreshAndReenableAreSilent" classname="AudioUiIntegrationPlayModeTests" runstate="Runnable" seed="1277240484" result="Passed" start-time="2026-11-10 04:54:49Z" end-time="2026-11-10 04:54:49Z" duration="0.000220" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-suite type="ParameterizedMethod" id="1163" name="ResultPresentationDoesNotReplayOnReenableOrRepeatedShow" fullname="AudioUiIntegrationPlayModeTests.ResultPresentationDoesNotReplayOnReenableOrRepeatedShow" classname="AudioUiIntegrationPlayModeTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-10 04:54:49Z" end-time="2026-11-10 04:54:49Z" duration="0.005266" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1160" name="ResultPresentationDoesNotReplayOnReenableOrRepeatedShow(&quot;Clear&quot;,StageClear)" fullname="AudioUiIntegrationPlayModeTests.ResultPresentationDoesNotReplayOnReenableOrRepeatedShow(&quot;Clear&quot;,StageClear)" methodname="ResultPresentationDoesNotReplayOnReenableOrRepeatedShow" classname="AudioUiIntegrationPlayModeTests" runstate="Runnable" seed="1515709950" result="Passed" start-time="2026-11-10 04:54:49Z" end-time="2026-11-10 04:54:49Z" duration="0.004438" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1161" name="ResultPresentationDoesNotReplayOnReenableOrRepeatedShow(&quot;Defeat&quot;,StageDefeat)" fullname="AudioUiIntegrationPlayModeTests.ResultPresentationDoesNotReplayOnReenableOrRepeatedShow(&quot;Defeat&quot;,StageDefeat)" methodname="ResultPresentationDoesNotReplayOnReenableOrRepeatedShow" classname="AudioUiIntegrationPlayModeTests" runstate="Runnable" seed="825670155" result="Passed" start-time="2026-11-10 04:54:49Z" end-time="2026-11-10 04:54:49Z" duration="0.000262" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1162" name="ResultPresentationDoesNotReplayOnReenableOrRepeatedShow(&quot;GiveUp&quot;,StageDefeat)" fullname="AudioUiIntegrationPlayModeTests.ResultPresentationDoesNotReplayOnReenableOrRepeatedShow(&quot;GiveUp&quot;,StageDefeat)" methodname="ResultPresentationDoesNotReplayOnReenableOrRepeatedShow" classname="AudioUiIntegrationPlayModeTests" runstate="Runnable" seed="2128066420" result="Passed" start-time="2026-11-10 04:54:49Z" end-time="2026-11-10 04:54:49Z" duration="0.000236" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-case id="1150" name="SettingsBindingAndExternalChangesStaySilentAndRespectSfxMute" fullname="AudioUiIntegrationPlayModeTests.SettingsBindingAndExternalChangesStaySilentAndRespectSfxMute" methodname="SettingsBindingAndExternalChangesStaySilentAndRespectSfxMute" classname="AudioUiIntegrationPlayModeTests" runstate="Runnable" seed="362889696" result="Passed" start-time="2026-11-10 04:54:49Z" end-time="2026-11-10 04:54:49Z" duration="0.001731" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1166" name="ShurikenAudioPlayModeTests" fullname="ShurikenAudioPlayModeTests" classname="ShurikenAudioPlayModeTests" runstate="Runnable" testcasecount="25" result="Passed" start-time="2026-11-10 04:54:49Z" end-time="2026-11-10 04:54:55Z" duration="6.542731" total="25" passed="25" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1168" name="ActualPiercingProjectileReportsOnlyItsThreeCommittedHits" fullname="ShurikenAudioPlayModeTests.ActualPiercingProjectileReportsOnlyItsThreeCommittedHits" methodname="ActualPiercingProjectileReportsOnlyItsThreeCommittedHits" classname="ShurikenAudioPlayModeTests" runstate="Runnable" seed="513018367" result="Passed" start-time="2026-11-10 04:54:49Z" end-time="2026-11-10 04:54:49Z" duration="0.005486" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1191" name="ActualStageMusicPreloadsOnlySelectedTrackAndKeepsPausePosition" fullname="ShurikenAudioPlayModeTests.ActualStageMusicPreloadsOnlySelectedTrackAndKeepsPausePosition" methodname="ActualStageMusicPreloadsOnlySelectedTrackAndKeepsPausePosition" classname="ShurikenAudioPlayModeTests" runstate="Runnable" seed="588213359" result="Passed" start-time="2026-11-10 04:54:49Z" end-time="2026-11-10 04:54:55Z" duration="5.939827" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1179" name="CommittedHitReachesPlaybackThroughTheRealPlayerLoop" fullname="ShurikenAudioPlayModeTests.CommittedHitReachesPlaybackThroughTheRealPlayerLoop" methodname="CommittedHitReachesPlaybackThroughTheRealPlayerLoop" classname="ShurikenAudioPlayModeTests" runstate="Runnable" seed="266456181" result="Passed" start-time="2026-11-10 04:54:55Z" end-time="2026-11-10 04:54:55Z" duration="0.000914" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1167" name="FiveProjectilesUseOneCastAndPoolReuseDoesNotEmitExtraSounds" fullname="ShurikenAudioPlayModeTests.FiveProjectilesUseOneCastAndPoolReuseDoesNotEmitExtraSounds" methodname="FiveProjectilesUseOneCastAndPoolReuseDoesNotEmitExtraSounds" classname="ShurikenAudioPlayModeTests" runstate="Runnable" seed="166993691" result="Passed" start-time="2026-11-10 04:54:55Z" end-time="2026-11-10 04:54:55Z" duration="0.000673" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1172" name="LethalHitReportsBeforeDeactivationAndCannotReplayOnDeadTarget" fullname="ShurikenAudioPlayModeTests.LethalHitReportsBeforeDeactivationAndCannotReplayOnDeadTarget" methodname="LethalHitReportsBeforeDeactivationAndCannotReplayOnDeadTarget" classname="ShurikenAudioPlayModeTests" runstate="Runnable" seed="1638698506" result="Passed" start-time="2026-11-10 04:54:55Z" end-time="2026-11-10 04:54:55Z" duration="0.000680" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1178" name="MuteAndSessionResetDiscardUnplayedHits" fullname="ShurikenAudioPlayModeTests.MuteAndSessionResetDiscardUnplayedHits" methodname="MuteAndSessionResetDiscardUnplayedHits" classname="ShurikenAudioPlayModeTests" runstate="Runnable" seed="667700745" result="Passed" start-time="2026-11-10 04:54:55Z" end-time="2026-11-10 04:54:55Z" duration="0.000348" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-suite type="ParameterizedMethod" id="1190" name="OtherSkillsMapTheirCastAndCommittedDamageToDistinctIds" fullname="ShurikenAudioPlayModeTests.OtherSkillsMapTheirCastAndCommittedDamageToDistinctIds" classname="ShurikenAudioPlayModeTests" runstate="Runnable" testcasecount="9" result="Passed" start-time="2026-11-10 04:54:55Z" end-time="2026-11-10 04:54:55Z" duration="0.003064" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1181" name="OtherSkillsMapTheirCastAndCommittedDamageToDistinctIds(1)" fullname="ShurikenAudioPlayModeTests.OtherSkillsMapTheirCastAndCommittedDamageToDistinctIds(1)" methodname="OtherSkillsMapTheirCastAndCommittedDamageToDistinctIds" classname="ShurikenAudioPlayModeTests" runstate="Runnable" seed="752884382" result="Passed" start-time="2026-11-10 04:54:55Z" end-time="2026-11-10 04:54:55Z" duration="0.000338" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1182" name="OtherSkillsMapTheirCastAndCommittedDamageToDistinctIds(2)" fullname="ShurikenAudioPlayModeTests.OtherSkillsMapTheirCastAndCommittedDamageToDistinctIds(2)" methodname="OtherSkillsMapTheirCastAndCommittedDamageToDistinctIds" classname="ShurikenAudioPlayModeTests" runstate="Runnable" seed="1412551005" result="Passed" start-time="2026-11-10 04:54:55Z" end-time="2026-11-10 04:54:55Z" duration="0.000225" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1183" name="OtherSkillsMapTheirCastAndCommittedDamageToDistinctIds(3)" fullname="ShurikenAudioPlayModeTests.OtherSkillsMapTheirCastAndCommittedDamageToDistinctIds(3)" methodname="OtherSkillsMapTheirCastAndCommittedDamageToDistinctIds" classname="ShurikenAudioPlayModeTests" runstate="Runnable" seed="704951100" result="Passed" start-time="2026-11-10 04:54:55Z" end-time="2026-11-10 04:54:55Z" duration="0.000308" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1184" name="OtherSkillsMapTheirCastAndCommittedDamageToDistinctIds(4)" fullname="ShurikenAudioPlayModeTests.OtherSkillsMapTheirCastAndCommittedDamageToDistinctIds(4)" methodname="OtherSkillsMapTheirCastAndCommittedDamageToDistinctIds" classname="ShurikenAudioPlayModeTests" runstate="Runnable" seed="1952524135" result="Passed" start-time="2026-11-10 04:54:55Z" end-time="2026-11-10 04:54:55Z" duration="0.000222" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1185" name="OtherSkillsMapTheirCastAndCommittedDamageToDistinctIds(5)" fullname="ShurikenAudioPlayModeTests.OtherSkillsMapTheirCastAndCommittedDamageToDistinctIds(5)" methodname="OtherSkillsMapTheirCastAndCommittedDamageToDistinctIds" classname="ShurikenAudioPlayModeTests" runstate="Runnable" seed="96010890" result="Passed" start-time="2026-11-10 04:54:55Z" end-time="2026-11-10 04:54:55Z" duration="0.000217" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1186" name="OtherSkillsMapTheirCastAndCommittedDamageToDistinctIds(6)" fullname="ShurikenAudioPlayModeTests.OtherSkillsMapTheirCastAndCommittedDamageToDistinctIds(6)" methodname="OtherSkillsMapTheirCastAndCommittedDamageToDistinctIds" classname="ShurikenAudioPlayModeTests" runstate="Runnable" seed="2006496103" result="Passed" start-time="2026-11-10 04:54:55Z" end-time="2026-11-10 04:54:55Z" duration="0.000220" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1187" name="OtherSkillsMapTheirCastAndCommittedDamageToDistinctIds(7)" fullname="ShurikenAudioPlayModeTests.OtherSkillsMapTheirCastAndCommittedDamageToDistinctIds(7)" methodname="OtherSkillsMapTheirCastAndCommittedDamageToDistinctIds" classname="ShurikenAudioPlayModeTests" runstate="Runnable" seed="1154189566" result="Passed" start-time="2026-11-10 04:54:55Z" end-time="2026-11-10 04:54:55Z" duration="0.000211" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1188" name="OtherSkillsMapTheirCastAndCommittedDamageToDistinctIds(8)" fullname="ShurikenAudioPlayModeTests.OtherSkillsMapTheirCastAndCommittedDamageToDistinctIds(8)" methodname="OtherSkillsMapTheirCastAndCommittedDamageToDistinctIds" classname="ShurikenAudioPlayModeTests" runstate="Runnable" seed="524349626" result="Passed" start-time="2026-11-10 04:54:55Z" end-time="2026-11-10 04:54:55Z" duration="0.000236" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1189" name="OtherSkillsMapTheirCastAndCommittedDamageToDistinctIds(9)" fullname="ShurikenAudioPlayModeTests.OtherSkillsMapTheirCastAndCommittedDamageToDistinctIds(9)" methodname="OtherSkillsMapTheirCastAndCommittedDamageToDistinctIds" classname="ShurikenAudioPlayModeTests" runstate="Runnable" seed="664902765" result="Passed" start-time="2026-11-10 04:54:55Z" end-time="2026-11-10 04:54:55Z" duration="0.000227" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-suite type="ParameterizedMethod" id="1177" name="RequestsOutsideCombatAreDiscardedInsteadOfReplayed" fullname="ShurikenAudioPlayModeTests.RequestsOutsideCombatAreDiscardedInsteadOfReplayed" classname="ShurikenAudioPlayModeTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-11-10 04:54:55Z" end-time="2026-11-10 04:54:55Z" duration="0.001343" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1173" name="RequestsOutsideCombatAreDiscardedInsteadOfReplayed(Lobby)" fullname="ShurikenAudioPlayModeTests.RequestsOutsideCombatAreDiscardedInsteadOfReplayed(Lobby)" methodname="RequestsOutsideCombatAreDiscardedInsteadOfReplayed" classname="ShurikenAudioPlayModeTests" runstate="Runnable" seed="765769562" result="Passed" start-time="2026-11-10 04:54:55Z" end-time="2026-11-10 04:54:55Z" duration="0.000284" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1174" name="RequestsOutsideCombatAreDiscardedInsteadOfReplayed(Entry)" fullname="ShurikenAudioPlayModeTests.RequestsOutsideCombatAreDiscardedInsteadOfReplayed(Entry)" methodname="RequestsOutsideCombatAreDiscardedInsteadOfReplayed" classname="ShurikenAudioPlayModeTests" runstate="Runnable" seed="1064788513" result="Passed" start-time="2026-11-10 04:54:55Z" end-time="2026-11-10 04:54:55Z" duration="0.000214" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1175" name="RequestsOutsideCombatAreDiscardedInsteadOfReplayed(Paused)" fullname="ShurikenAudioPlayModeTests.RequestsOutsideCombatAreDiscardedInsteadOfReplayed(Paused)" methodname="RequestsOutsideCombatAreDiscardedInsteadOfReplayed" classname="ShurikenAudioPlayModeTests" runstate="Runnable" seed="1649740897" result="Passed" start-time="2026-11-10 04:54:55Z" end-time="2026-11-10 04:54:55Z" duration="0.000214" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1176" name="RequestsOutsideCombatAreDiscardedInsteadOfReplayed(Result)" fullname="ShurikenAudioPlayModeTests.RequestsOutsideCombatAreDiscardedInsteadOfReplayed(Result)" methodname="RequestsOutsideCombatAreDiscardedInsteadOfReplayed" classname="ShurikenAudioPlayModeTests" runstate="Runnable" seed="1661150062" result="Passed" start-time="2026-11-10 04:54:55Z" end-time="2026-11-10 04:54:55Z" duration="0.000212" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-case id="1171" name="ScoreBossReportsHitAlthoughHealthDoesNotDecrease" fullname="ShurikenAudioPlayModeTests.ScoreBossReportsHitAlthoughHealthDoesNotDecrease" methodname="ScoreBossReportsHitAlthoughHealthDoesNotDecrease" classname="ShurikenAudioPlayModeTests" runstate="Runnable" seed="1824271278" result="Passed" start-time="2026-11-10 04:54:55Z" end-time="2026-11-10 04:54:55Z" duration="0.000403" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1180" name="ShippedBankLoadsGeneratedPcmAndAlternatesRealCastVariants" fullname="ShurikenAudioPlayModeTests.ShippedBankLoadsGeneratedPcmAndAlternatesRealCastVariants" methodname="ShippedBankLoadsGeneratedPcmAndAlternatesRealCastVariants" classname="ShurikenAudioPlayModeTests" runstate="Runnable" seed="1944717069" result="Passed" start-time="2026-11-10 04:54:55Z" end-time="2026-11-10 04:54:55Z" duration="0.285232" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1169" name="ThirtyCommittedHitsBecomeOneSoundAndLeaveWarningCapacity" fullname="ShurikenAudioPlayModeTests.ThirtyCommittedHitsBecomeOneSoundAndLeaveWarningCapacity" methodname="ThirtyCommittedHitsBecomeOneSoundAndLeaveWarningCapacity" classname="ShurikenAudioPlayModeTests" runstate="Runnable" seed="1066094398" result="Passed" start-time="2026-11-10 04:54:55Z" end-time="2026-11-10 04:54:55Z" duration="0.000553" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1192" name="TornadoWindIsSharedAndStopsAfterTheLastOwner" fullname="ShurikenAudioPlayModeTests.TornadoWindIsSharedAndStopsAfterTheLastOwner" methodname="TornadoWindIsSharedAndStopsAfterTheLastOwner" classname="ShurikenAudioPlayModeTests" runstate="Runnable" seed="1134092565" result="Passed" start-time="2026-11-10 04:54:55Z" end-time="2026-11-10 04:54:55Z" duration="0.301020" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1193" name="WarmedSkillReportingAddsNoManagedAllocations" fullname="ShurikenAudioPlayModeTests.WarmedSkillReportingAddsNoManagedAllocations" methodname="WarmedSkillReportingAddsNoManagedAllocations" classname="ShurikenAudioPlayModeTests" runstate="Runnable" seed="94108948" result="Passed" start-time="2026-11-10 04:54:55Z" end-time="2026-11-10 04:54:55Z" duration="0.000969" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1170" name="ZeroDamageInvulnerableDeadAndOtherSkillsDoNotEmitShurikenHits" fullname="ShurikenAudioPlayModeTests.ZeroDamageInvulnerableDeadAndOtherSkillsDoNotEmitShurikenHits" methodname="ZeroDamageInvulnerableDeadAndOtherSkillsDoNotEmitShurikenHits" classname="ShurikenAudioPlayModeTests" runstate="Runnable" seed="1885779199" result="Passed" start-time="2026-11-10 04:54:55Z" end-time="2026-11-10 04:54:55Z" duration="0.000379" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Saving results to: /Users/kimseungki/Library/Application Support/DefaultCompany/Project_S Dev/TestResults.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

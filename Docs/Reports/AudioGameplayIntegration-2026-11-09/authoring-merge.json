@@ -1,0 +1,234 @@
+[
+  {
+    "asset": "Assets/Scenes/Main.unity",
+    "changes": {
+      "new_audio_or_reference": 275,
+      "prefab_added_components": 53,
+      "preserved_unrelated_serialization": 22,
+      "component_list": 173
+    },
+    "newAudioComponents": 236
+  },
+  {
+    "asset": "Assets/Scenes/BackendStartup.unity",
+    "changes": {
+      "new_audio_or_reference": 3,
+      "prefab_added_components": 2,
+      "preserved_unrelated_serialization": 4
+    },
+    "newAudioComponents": 3
+  },
+  {
+    "asset": "Assets/Prefabs/ConfirmUI.prefab",
+    "changes": {
+      "preserved_unrelated_serialization": 4,
+      "component_list": 2,
+      "new_audio_or_reference": 2
+    },
+    "newAudioComponents": 2
+  },
+  {
+    "asset": "Assets/Prefabs/SettingFrame.prefab",
+    "changes": {
+      "preserved_unrelated_serialization": 1,
+      "prefab_added_components": 1,
+      "new_audio_or_reference": 1
+    },
+    "newAudioComponents": 1
+  },
+  {
+    "asset": "Assets/Prefabs/UI/BossRankRewardsUI.prefab",
+    "changes": {
+      "component_list": 1,
+      "new_audio_or_reference": 1
+    },
+    "newAudioComponents": 1
+  },
+  {
+    "asset": "Assets/Resources/UI/PlayerPublicProfilePopup.prefab",
+    "changes": {
+      "preserved_unrelated_serialization": 38,
+      "component_list": 11,
+      "new_audio_or_reference": 11
+    },
+    "newAudioComponents": 11
+  },
+  {
+    "asset": "Assets/Resources/Audio/GameAudioRoot.prefab",
+    "changes": {
+      "component_list": 1,
+      "new_audio_or_reference": 1
+    },
+    "newAudioComponents": 1
+  },
+  {
+    "asset": "Assets/Scripts/UI/Mail/ListFrame03_Yellow.prefab",
+    "changes": {
+      "preserved_unrelated_serialization": 5,
+      "component_list": 2,
+      "new_audio_or_reference": 2
+    },
+    "newAudioComponents": 2
+  },
+  {
+    "asset": "Assets/Scripts/UI/SettingUI/Button.prefab",
+    "changes": {
+      "component_list": 1,
+      "preserved_unrelated_serialization": 1,
+      "new_audio_or_reference": 1
+    },
+    "newAudioComponents": 1
+  },
+  {
+    "asset": "Assets/Scripts/UI/SelectEvent/RandomSkillFrame.prefab",
+    "changes": {
+      "preserved_unrelated_serialization": 3,
+      "component_list": 1,
+      "new_audio_or_reference": 1
+    },
+    "newAudioComponents": 1
+  },
+  {
+    "asset": "Assets/Scripts/BOx/BoxSkin/SkinBoxButton.prefab",
+    "changes": {
+      "component_list": 1,
+      "new_audio_or_reference": 1
+    },
+    "newAudioComponents": 1
+  },
+  {
+    "asset": "Assets/Scripts/Skill/SkillPage/SkillInfoUI.prefab",
+    "changes": {
+      "preserved_unrelated_serialization": 25,
+      "component_list": 1,
+      "new_audio_or_reference": 1
+    },
+    "newAudioComponents": 1
+  },
+  {
+    "asset": "Assets/Scripts/Skill/SkillPage/SkillFrame.prefab",
+    "changes": {
+      "component_list": 1,
+      "new_audio_or_reference": 1,
+      "preserved_unrelated_serialization": 5
+    },
+    "newAudioComponents": 1
+  },
+  {
+    "asset": "Assets/Scripts/Shop/DailyDeals.prefab",
+    "changes": {
+      "preserved_unrelated_serialization": 5,
+      "component_list": 1,
+      "new_audio_or_reference": 1
+    },
+    "newAudioComponents": 1
+  },
+  {
+    "asset": "Assets/Scripts/Rune/Slot_Dim.prefab",
+    "changes": {
+      "component_list": 1,
+      "new_audio_or_reference": 1,
+      "preserved_unrelated_serialization": 1
+    },
+    "newAudioComponents": 1
+  },
+  {
+    "asset": "Assets/Scripts/Rune/List.prefab",
+    "changes": {
+      "component_list": 1,
+      "new_audio_or_reference": 1,
+      "preserved_unrelated_serialization": 2
+    },
+    "newAudioComponents": 1
+  },
+  {
+    "asset": "Assets/Scripts/Rune/RuneInfo_Inven.prefab",
+    "changes": {
+      "preserved_unrelated_serialization": 13,
+      "component_list": 3,
+      "new_audio_or_reference": 4,
+      "prefab_added_components": 1
+    },
+    "newAudioComponents": 4
+  },
+  {
+    "asset": "Assets/Scripts/Rune/Slot.prefab",
+    "changes": {
+      "preserved_unrelated_serialization": 1,
+      "component_list": 1,
+      "new_audio_or_reference": 1
+    },
+    "newAudioComponents": 1
+  },
+  {
+    "asset": "Assets/Scripts/Rune/RuneSlot_HeroDetail.prefab",
+    "changes": {
+      "component_list": 1,
+      "new_audio_or_reference": 1,
+      "preserved_unrelated_serialization": 1
+    },
+    "newAudioComponents": 1
+  },
+  {
+    "asset": "Assets/Scripts/DailyQuest/ListFrame04_n.prefab",
+    "changes": {
+      "component_list": 2,
+      "new_audio_or_reference": 2,
+      "preserved_unrelated_serialization": 4
+    },
+    "newAudioComponents": 2
+  },
+  {
+    "asset": "Assets/Scripts/Stage/BoxFrame.prefab",
+    "changes": {
+      "preserved_unrelated_serialization": 3,
+      "component_list": 1,
+      "new_audio_or_reference": 1
+    },
+    "newAudioComponents": 1
+  },
+  {
+    "asset": "Assets/Scripts/Stage/MobFrame.prefab",
+    "changes": {
+      "component_list": 1,
+      "new_audio_or_reference": 1
+    },
+    "newAudioComponents": 1
+  },
+  {
+    "asset": "Assets/Scripts/Stage/Result/ItemFrame02_Basic_OffWhite.prefab",
+    "changes": {
+      "preserved_unrelated_serialization": 22,
+      "component_list": 1,
+      "new_audio_or_reference": 1
+    },
+    "newAudioComponents": 1
+  },
+  {
+    "asset": "Assets/Scripts/Stage/Result/Popup_SkillInfo.prefab",
+    "changes": {
+      "preserved_unrelated_serialization": 2,
+      "component_list": 1,
+      "new_audio_or_reference": 1
+    },
+    "newAudioComponents": 1
+  },
+  {
+    "asset": "Assets/Scripts/Hero/CardUI/List_Blue.prefab",
+    "changes": {
+      "preserved_unrelated_serialization": 4,
+      "component_list": 1,
+      "new_audio_or_reference": 1
+    },
+    "newAudioComponents": 1
+  },
+  {
+    "asset": "Assets/Scripts/Hero/CardUI/List_Blue(Clone).prefab",
+    "changes": {
+      "preserved_unrelated_serialization": 5,
+      "component_list": 2,
+      "new_audio_or_reference": 2
+    },
+    "newAudioComponents": 2
+  }
+]

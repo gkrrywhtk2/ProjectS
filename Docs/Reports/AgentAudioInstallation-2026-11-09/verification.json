@@ -1,0 +1,201 @@
+{
+  "started_utc": "20261109T112226Z",
+  "generate_requested": true,
+  "success": true,
+  "server_info": {
+    "name": "agent-audio",
+    "title": null,
+    "version": "1.30.0",
+    "websiteUrl": null,
+    "icons": null
+  },
+  "tools": [
+    {
+      "name": "audio_status",
+      "title": null,
+      "description": "Inspect Agent Audio platform, hardware, selected backend and runtime readiness.",
+      "inputSchema": {
+        "properties": {},
+        "title": "audio_statusArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": true,
+        "title": "audio_statusDictOutput",
+        "type": "object"
+      },
+      "icons": null,
+      "annotations": null,
+      "meta": null,
+      "execution": null
+    },
+    {
+      "name": "generate_audio",
+      "title": null,
+      "description": "Generate local audio from text using Stable Audio 3 Medium and return the WAV path.\n\n    Use for music, sound effects, ambience, UI sounds, transitions and general media audio.\n    The caller should choose a meaningful output path when integrating into a project.\n    The current backends reject nonempty negative_prompt; use prompt to describe\n    the desired sound. audio_status reports capabilities and readiness check scope.\n    Only one generation runs at a time for each Agent Audio data folder. A call\n    made while another generation runs fails at once with a lock error. Wait for\n    each call to return before the next call; do not call this tool in parallel.\n    ",
+      "inputSchema": {
+        "properties": {
+          "prompt": {
+            "title": "Prompt",
+            "type": "string"
+          },
+          "seconds": {
+            "default": 10.0,
+            "title": "Seconds",
+            "type": "number"
+          },
+          "output_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Output Path"
+          },
+          "negative_prompt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Negative Prompt"
+          }
+        },
+        "required": [
+          "prompt"
+        ],
+        "title": "generate_audioArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "properties": {
+          "result": {
+            "title": "Result",
+            "type": "string"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "title": "generate_audioOutput",
+        "type": "object"
+      },
+      "icons": null,
+      "annotations": null,
+      "meta": null,
+      "execution": null
+    }
+  ],
+  "audio_status": {
+    "meta": null,
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n  \"environment\": {\n    \"os\": \"Darwin\",\n    \"architecture\": \"64bit\",\n    \"machine\": \"arm64\",\n    \"apple_silicon\": true,\n    \"nvidia_detected\": false,\n    \"intel_graphics_detected\": false,\n    \"codex_installed\": true,\n    \"claude_installed\": false,\n    \"cursor_installed\": false\n  },\n  \"selected_backend\": \"mlx\",\n  \"runtime_ready\": true,\n  \"runtime_root\": \"/Users/kimseungki/.agent-audio/runtime/stable-audio-3\",\n  \"runtime_python\": \"/Users/kimseungki/.agent-audio/runtime/stable-audio-3/optimized/mlx/.venv/bin/python\",\n  \"model\": \"stable-audio-3-medium\",\n  \"model_files\": [\n    \"/Users/kimseungki/.agent-audio/runtime/stable-audio-3/optimized/mlx/models/mlx/dit_medium_f16.npz\",\n    \"/Users/kimseungki/.agent-audio/runtime/stable-audio-3/optimized/mlx/models/mlx/same_l_decoder_f32.npz\",\n    \"/Users/kimseungki/.agent-audio/runtime/stable-audio-3/optimized/mlx/models/mlx/same_l_encoder_f32.npz\",\n    \"/Users/kimseungki/.agent-audio/runtime/stable-audio-3/optimized/mlx/models/mlx/t5gemma_f16.npz\"\n  ],\n  \"model_cache\": \"/Users/kimseungki/.agent-audio/cache/huggingface/hub\",\n  \"runtime_revision\": \"779434a908193105335fd8d833418603625b2859\",\n  \"model_revision\": \"da6edc54ddba10bfd79a077102ded687f80e882b\",\n  \"capabilities\": {\n    \"negative_prompt\": false\n  },\n  \"readiness\": {\n    \"scope\": \"files_and_headers\",\n    \"upstream_checkout\": \"verified\",\n    \"model_checksums\": \"not_checked\",\n    \"runtime_dependencies\": \"not_checked\",\n    \"generation\": \"not_checked\"\n  },\n  \"notes\": {\n    \"nvidia\": \"Detected NVIDIA hardware is reported, but v0.1 uses the portable backend unless a validated accelerated adapter is installed.\",\n    \"intel\": \"Intel graphics are supported through the portable CPU path in v0.1; XPU acceleration is not claimed until validated.\"\n  }\n}",
+        "annotations": null,
+        "meta": null
+      }
+    ],
+    "structuredContent": {
+      "environment": {
+        "os": "Darwin",
+        "architecture": "64bit",
+        "machine": "arm64",
+        "apple_silicon": true,
+        "nvidia_detected": false,
+        "intel_graphics_detected": false,
+        "codex_installed": true,
+        "claude_installed": false,
+        "cursor_installed": false
+      },
+      "selected_backend": "mlx",
+      "runtime_ready": true,
+      "runtime_root": "/Users/kimseungki/.agent-audio/runtime/stable-audio-3",
+      "runtime_python": "/Users/kimseungki/.agent-audio/runtime/stable-audio-3/optimized/mlx/.venv/bin/python",
+      "model": "stable-audio-3-medium",
+      "model_files": [
+        "/Users/kimseungki/.agent-audio/runtime/stable-audio-3/optimized/mlx/models/mlx/dit_medium_f16.npz",
+        "/Users/kimseungki/.agent-audio/runtime/stable-audio-3/optimized/mlx/models/mlx/same_l_decoder_f32.npz",
+        "/Users/kimseungki/.agent-audio/runtime/stable-audio-3/optimized/mlx/models/mlx/same_l_encoder_f32.npz",
+        "/Users/kimseungki/.agent-audio/runtime/stable-audio-3/optimized/mlx/models/mlx/t5gemma_f16.npz"
+      ],
+      "model_cache": "/Users/kimseungki/.agent-audio/cache/huggingface/hub",
+      "runtime_revision": "779434a908193105335fd8d833418603625b2859",
+      "model_revision": "da6edc54ddba10bfd79a077102ded687f80e882b",
+      "capabilities": {
+        "negative_prompt": false
+      },
+      "readiness": {
+        "scope": "files_and_headers",
+        "upstream_checkout": "verified",
+        "model_checksums": "not_checked",
+        "runtime_dependencies": "not_checked",
+        "generation": "not_checked"
+      },
+      "notes": {
+        "nvidia": "Detected NVIDIA hardware is reported, but v0.1 uses the portable backend unless a validated accelerated adapter is installed.",
+        "intel": "Intel graphics are supported through the portable CPU path in v0.1; XPU acceleration is not claimed until validated."
+      }
+    },
+    "isError": false
+  },
+  "generation_arguments": {
+    "prompt": "A clean cinematic metallic impact, isolated one-shot, no music, no voice.",
+    "seconds": 3.0,
+    "output_path": "/Users/kimseungki/.agent-audio/output/installation-smoke-20261109T112226Z-0e548a6a.wav"
+  },
+  "generation_elapsed_seconds": 9.225132500287145,
+  "generation_response": {
+    "meta": null,
+    "content": [
+      {
+        "type": "text",
+        "text": "/Users/kimseungki/.agent-audio/output/installation-smoke-20261109T112226Z-0e548a6a.wav",
+        "annotations": null,
+        "meta": null
+      }
+    ],
+    "structuredContent": {
+      "result": "/Users/kimseungki/.agent-audio/output/installation-smoke-20261109T112226Z-0e548a6a.wav"
+    },
+    "isError": false
+  },
+  "wav": {
+    "path": "/Users/kimseungki/.agent-audio/output/installation-smoke-20261109T112226Z-0e548a6a.wav",
+    "bytes": 529244,
+    "sha256": "b1d1c22a4f9dc5fa663a82578b3fc6041580722532872efaadcab628b412ccbb",
+    "duration_seconds": 3.0,
+    "sample_rate": 44100,
+    "channels": 2,
+    "sample_width_bytes": 2,
+    "frames": 132300,
+    "peak_linear": 0.71142578125,
+    "peak_dbfs": -2.95740801067606,
+    "rms_dbfs": -18.683609185363704,
+    "full_scale_samples": 0,
+    "non_finite_samples": 0,
+    "non_finite_note": "PCM16 integer samples are finite by format.",
+    "listening_quality": "not_assessed"
+  },
+  "finished_utc": "2026-11-09T11:22:36.205717+00:00",
+  "verification_scope": {
+    "stdio_mcp_initialized": true,
+    "tool_listing_verified": true,
+    "model_readiness_reported": true,
+    "actual_mcp_generation": true,
+    "wav_metadata_and_pcm_checks": true,
+    "official_model_sha256_checked_separately": "model-checksums.json",
+    "implicit_skill_selection_in_fresh_codex_session": "not_tested",
+    "listening_quality": "not_tested",
+    "long_bgm_and_loop_quality": "not_tested",
+    "unity_or_ios_integration": "not_performed_for_this_installation"
+  }
+}

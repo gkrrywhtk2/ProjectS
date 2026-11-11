@@ -1,0 +1,118 @@
+[
+  {
+    "name": "LobbyTension",
+    "path": "Assets/Sounds/Generated/Music/LobbyTension_120s_Loop.wav",
+    "seconds": 120.0,
+    "channels": 2,
+    "peak_dbfs": -2.9999878172428636,
+    "rms_dbfs": -23.483659031589987,
+    "fullscale": 0,
+    "sha256": "8cbfa224b70f686481b808c01c5ea70bd7eb2bacb5112cda28aa48cbe73e5c97",
+    "seam_jump": [
+      0.002166748046875,
+      0.00299072265625
+    ],
+    "ordinary_step_p99": [
+      0.021453857421875,
+      0.02227783203125
+    ]
+  },
+  {
+    "name": "BossElectro",
+    "path": "Assets/Sounds/Generated/Music/BossElectro_120s_Loop.wav",
+    "seconds": 120.0,
+    "channels": 2,
+    "peak_dbfs": -7.026107049790804,
+    "rms_dbfs": -20.99999984942208,
+    "fullscale": 0,
+    "sha256": "8f38aae4c536e4eca1711eb4dda3be3e0c48bcab36e457e44fa3ab82dd703e34",
+    "seam_jump": [
+      0.0032958984375,
+      0.0009765625
+    ],
+    "ordinary_step_p99": [
+      0.0667724609375,
+      0.057281494140625
+    ]
+  },
+  {
+    "name": "ForestLively",
+    "path": "Assets/Sounds/Generated/Music/ForestLively_120s_Loop.wav",
+    "seconds": 120.0,
+    "channels": 2,
+    "peak_dbfs": -3.0003622493859567,
+    "rms_dbfs": -22.733188315527492,
+    "fullscale": 0,
+    "sha256": "c794409feeac5fb484d302f05016d122633928133ceac76b2eb754bf159d2814",
+    "seam_jump": [
+      0.003936767578125,
+      0.00146484375
+    ],
+    "ordinary_step_p99": [
+      0.0220947265625,
+      0.02105712890625
+    ]
+  },
+  {
+    "name": "GoldDungeon",
+    "path": "Assets/Sounds/Generated/Music/GoldDungeon_120s_Loop.wav",
+    "seconds": 120.0,
+    "channels": 2,
+    "peak_dbfs": -3.262646480457823,
+    "rms_dbfs": -21.000000034701976,
+    "fullscale": 0,
+    "sha256": "e4ce0d851bec1874648d91ae99e6e6c2e761be491241dbc76acb6bb2cbf4401e",
+    "seam_jump": [
+      0.002655029296875,
+      0.000640869140625
+    ],
+    "ordinary_step_p99": [
+      0.035064697265625,
+      0.034820556640625
+    ]
+  },
+  {
+    "name": "GemDungeon",
+    "path": "Assets/Sounds/Generated/Music/GemDungeon_120s_Loop.wav",
+    "seconds": 120.0,
+    "channels": 2,
+    "peak_dbfs": -5.2918196072084625,
+    "rms_dbfs": -21.000000075571688,
+    "fullscale": 0,
+    "sha256": "9ab883a60baf077cf8a87d8257cba35175f5d858b205160f8bb9345646a7d172",
+    "seam_jump": [
+      0.000946044921875,
+      0.002532958984375
+    ],
+    "ordinary_step_p99": [
+      0.021209716796875,
+      0.018402099609375
+    ]
+  },
+  {
+    "name": "TornadoWind",
+    "path": "Assets/Sounds/Generated/Skills/TornadoWind_Loop.wav",
+    "seconds": 8.0,
+    "channels": 1,
+    "peak_dbfs": -9.247429829525963,
+    "rms_dbfs": -24.00000053127313,
+    "fullscale": 0,
+    "sha256": "6bd54f623eced68e409cc2c586650d9dfa5ffcc1644f68390119e8f00f22381c",
+    "seam_jump": [
+      0.00042724609375
+    ],
+    "ordinary_step_p99": [
+      0.015655517578125
+    ]
+  },
+  {
+    "name": "ClearCheerful",
+    "path": "Assets/Sounds/Generated/Signals/ClearCheerful.wav",
+    "seconds": 3.0,
+    "channels": 1,
+    "peak_dbfs": -3.006355359900535,
+    "rms_dbfs": -18.000001712255237,
+    "fullscale": 0,
+    "sha256": "629300721a7fc2cbafc818dfb91ad954f16bae595e9f52501f10bbd9d127656f"
+  }
+]

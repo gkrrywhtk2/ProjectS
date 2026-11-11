@@ -17,6 +17,7 @@ public class Box_Health : MonoBehaviour
 
     private readonly List<HpDamageText> boxDamageTextPool = new();
     private bool isDead;
+    private bool lowHealthWarningIssued;
     private GameStateManager gameStateManager;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
     private MonsterManager monsterManager;
@@ -77,6 +78,7 @@ public class Box_Health : MonoBehaviour
     public void ResetHealth()
     {
         isDead = false;
+        lowHealthWarningIssued = false;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         BoxBalanceReportRuntimeCache.ResetRuntimeData();
 #endif
@@ -91,6 +93,7 @@ public class Box_Health : MonoBehaviour
         if (fillHealth)
         {
             isDead = false;
+            lowHealthWarningIssued = false;
             SetHealth(maxHealth);
             if (Mathf.Approximately(previousMaxHealth, maxHealth))
             {
@@ -101,6 +104,7 @@ public class Box_Health : MonoBehaviour
         }
 
         nowHealth = Mathf.Clamp(nowHealth, 0f, maxHealth);
+        if (HealthNormalized >= .35f) lowHealthWarningIssued = false;
         if (!Mathf.Approximately(previousMaxHealth, maxHealth))
         {
             NotifyHealthChanged();
@@ -117,6 +121,11 @@ public class Box_Health : MonoBehaviour
         float previousHealth = nowHealth;
         SetHealth(nowHealth - damage);
         float appliedDamage = previousHealth - nowHealth;
+        if (appliedDamage > 0f && nowHealth > 0f && HealthNormalized <= .25f && !lowHealthWarningIssued)
+        {
+            lowHealthWarningIssued = true;
+            UiAudioFeedback.Present(ProjectS.Audio.SoundId.BoxDanger, UiAudioFeedback.Begin());
+        }
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         RecordBoxDamageForBalanceReport(appliedDamage);
 #endif
@@ -160,6 +169,7 @@ public class Box_Health : MonoBehaviour
     {
         float previousHealth = nowHealth;
         nowHealth = Mathf.Clamp(value, 0f, maxHealth);
+        if (HealthNormalized >= .35f) lowHealthWarningIssued = false;
 
         if (!Mathf.Approximately(previousHealth, nowHealth))
         {

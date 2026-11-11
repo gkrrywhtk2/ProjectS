@@ -1,0 +1,257 @@
+{
+  "generation": {
+    "created_utc": "2026-11-09T11:33:58.333735+00:00",
+    "takes": [
+      {
+        "name": "cast_01",
+        "path": "/Users/kimseungki/.agent-audio/output/projects-shuriken-20261109-88107c2c/cast_01.wav",
+        "prompt": "TrackType: SFX. One small steel throwing star launched with a quick wrist flick. A very short clean air slice with a light metallic whisk, nimble and compact, softened high frequencies, close and dry, fast decay. One isolated swish, no ringing, no impact, no voice, no music, no reverberation.",
+        "requested_seconds": 3.0,
+        "elapsed_seconds": 4.433618833776563,
+        "sha256": "c7429d2d2ec34c1ee10fd3f6914df11d1f50017498857c8c98ff631c64416084"
+      },
+      {
+        "name": "cast_02",
+        "path": "/Users/kimseungki/.agent-audio/output/projects-shuriken-20261109-88107c2c/cast_02.wav",
+        "prompt": "TrackType: SFX. A single lightweight spinning steel blade thrown swiftly past a close microphone. A crisp brief swoosh with a restrained brushed-metal texture, smooth and agile, compact dry sound for frequent repetition, quick decay. One isolated event, no long ringing, no impact, no voice, no music.",
+        "requested_seconds": 3.0,
+        "elapsed_seconds": 3.254438541829586,
+        "sha256": "2c6b34297e90c2a4ecad46ad1e50811cb60e0518b1d0bc825da89c06ab1beae3"
+      },
+      {
+        "name": "hit_01",
+        "path": "/Users/kimseungki/.agent-audio/output/projects-shuriken-20261109-88107c2c/hit_01.wav",
+        "prompt": "TrackType: SFX. One small steel throwing star striking a firm padded wooden training target. A tight muted tap with a tiny metallic tick, crisp attack, soft low-mid body, very short dry decay, compact playful action-game impact. One isolated hit, no ringing, no gore, no voice, no music, no room echo.",
+        "requested_seconds": 3.0,
+        "elapsed_seconds": 3.1907168747857213,
+        "sha256": "e4254306beacb06ca9cced174860649668a846917cc266277aff0fbd446898fc"
+      },
+      {
+        "name": "hit_02",
+        "path": "/Users/kimseungki/.agent-audio/output/projects-shuriken-20261109-88107c2c/hit_02.wav",
+        "prompt": "TrackType: SFX. A light sharp steel blade lands once into a dense soft wooden practice target. A small punchy tack with a subdued metal click and a rounded short body, softened high frequencies, close and dry, very fast decay. One isolated impact, no clang, no long resonance, no voice, no music.",
+        "requested_seconds": 3.0,
+        "elapsed_seconds": 3.2490155841223896,
+        "sha256": "dc7cb5200853984c4c424aaf61ff6ad19be33f9d5096c78d4e7629155dc6cb0e"
+      }
+    ],
+    "source_directory": "/Users/kimseungki/.agent-audio/output/projects-shuriken-20261109-88107c2c",
+    "audio_status": {
+      "environment": {
+        "os": "Darwin",
+        "architecture": "64bit",
+        "machine": "arm64",
+        "apple_silicon": true,
+        "nvidia_detected": false,
+        "intel_graphics_detected": false,
+        "codex_installed": true,
+        "claude_installed": false,
+        "cursor_installed": false
+      },
+      "selected_backend": "mlx",
+      "runtime_ready": true,
+      "runtime_root": "/Users/kimseungki/.agent-audio/runtime/stable-audio-3",
+      "runtime_python": "/Users/kimseungki/.agent-audio/runtime/stable-audio-3/optimized/mlx/.venv/bin/python",
+      "model": "stable-audio-3-medium",
+      "model_files": [
+        "/Users/kimseungki/.agent-audio/runtime/stable-audio-3/optimized/mlx/models/mlx/dit_medium_f16.npz",
+        "/Users/kimseungki/.agent-audio/runtime/stable-audio-3/optimized/mlx/models/mlx/same_l_decoder_f32.npz",
+        "/Users/kimseungki/.agent-audio/runtime/stable-audio-3/optimized/mlx/models/mlx/same_l_encoder_f32.npz",
+        "/Users/kimseungki/.agent-audio/runtime/stable-audio-3/optimized/mlx/models/mlx/t5gemma_f16.npz"
+      ],
+      "model_cache": "/Users/kimseungki/.agent-audio/cache/huggingface/hub",
+      "runtime_revision": "779434a908193105335fd8d833418603625b2859",
+      "model_revision": "da6edc54ddba10bfd79a077102ded687f80e882b",
+      "capabilities": {
+        "negative_prompt": false
+      },
+      "readiness": {
+        "scope": "files_and_headers",
+        "upstream_checkout": "verified",
+        "model_checksums": "not_checked",
+        "runtime_dependencies": "not_checked",
+        "generation": "not_checked"
+      },
+      "notes": {
+        "nvidia": "Detected NVIDIA hardware is reported, but v0.1 uses the portable backend unless a validated accelerated adapter is installed.",
+        "intel": "Intel graphics are supported through the portable CPU path in v0.1; XPU acceleration is not claimed until validated."
+      }
+    }
+  },
+  "clips": [
+    {
+      "name": "cast_01",
+      "path": "/Users/kimseungki/.agent-audio/output/projects-shuriken-20261109-88107c2c/cast_01.wav",
+      "prompt": "TrackType: SFX. One small steel throwing star launched with a quick wrist flick. A very short clean air slice with a light metallic whisk, nimble and compact, softened high frequencies, close and dry, fast decay. One isolated swish, no ringing, no impact, no voice, no music, no reverberation.",
+      "requested_seconds": 3.0,
+      "elapsed_seconds": 4.433618833776563,
+      "sha256": "c7429d2d2ec34c1ee10fd3f6914df11d1f50017498857c8c98ff631c64416084",
+      "output_path": "/Users/kimseungki/Unity/ProjectS/Assets/Sounds/Generated/Shuriken/Shuriken_Cast_01.wav",
+      "output_sha256": "97815c74e52d432c89c1f577a4aafe9733e749163fb161f002f80d0974e530e1",
+      "source_start_seconds": 0.039909297052154194,
+      "source_stop_seconds": 0.13877551020408163,
+      "duration_seconds": 0.09886621315192744,
+      "sample_rate": 44100,
+      "channels": 1,
+      "format": "PCM_16",
+      "bytes": 8764,
+      "peak_dbfs": -4.0000883347026726,
+      "rms_dbfs": -20.598015541440894,
+      "full_scale_samples": 0,
+      "non_finite_samples": 0,
+      "processing": {
+        "downmix": "stereo average to mono",
+        "highpass_hz": 90,
+        "lowpass_hz": 9000,
+        "fade_in_ms": 1,
+        "fade_out_ms": 8,
+        "rms_target_dbfs": -20,
+        "peak_ceiling_dbfs": -4
+      },
+      "listening_review": "not_performed_by_assistant"
+    },
+    {
+      "name": "cast_02",
+      "path": "/Users/kimseungki/.agent-audio/output/projects-shuriken-20261109-88107c2c/cast_02.wav",
+      "prompt": "TrackType: SFX. A single lightweight spinning steel blade thrown swiftly past a close microphone. A crisp brief swoosh with a restrained brushed-metal texture, smooth and agile, compact dry sound for frequent repetition, quick decay. One isolated event, no long ringing, no impact, no voice, no music.",
+      "requested_seconds": 3.0,
+      "elapsed_seconds": 3.254438541829586,
+      "sha256": "2c6b34297e90c2a4ecad46ad1e50811cb60e0518b1d0bc825da89c06ab1beae3",
+      "output_path": "/Users/kimseungki/Unity/ProjectS/Assets/Sounds/Generated/Shuriken/Shuriken_Cast_02.wav",
+      "output_sha256": "16ede2003a2f837e7c3f99d1b98c0129f9fa815c1384a918f3325a75e3b3360f",
+      "source_start_seconds": 0.680453514739229,
+      "source_stop_seconds": 0.9329705215419501,
+      "duration_seconds": 0.2525170068027211,
+      "sample_rate": 44100,
+      "channels": 1,
+      "format": "PCM_16",
+      "bytes": 22316,
+      "peak_dbfs": -3.9996682292812924,
+      "rms_dbfs": -22.713000452758784,
+      "full_scale_samples": 0,
+      "non_finite_samples": 0,
+      "processing": {
+        "downmix": "stereo average to mono",
+        "highpass_hz": 90,
+        "lowpass_hz": 9000,
+        "fade_in_ms": 1,
+        "fade_out_ms": 8,
+        "rms_target_dbfs": -20,
+        "peak_ceiling_dbfs": -4
+      },
+      "listening_review": "not_performed_by_assistant"
+    },
+    {
+      "name": "hit_01",
+      "path": "/Users/kimseungki/.agent-audio/output/projects-shuriken-20261109-88107c2c/hit_01.wav",
+      "prompt": "TrackType: SFX. One small steel throwing star striking a firm padded wooden training target. A tight muted tap with a tiny metallic tick, crisp attack, soft low-mid body, very short dry decay, compact playful action-game impact. One isolated hit, no ringing, no gore, no voice, no music, no room echo.",
+      "requested_seconds": 3.0,
+      "elapsed_seconds": 3.1907168747857213,
+      "sha256": "e4254306beacb06ca9cced174860649668a846917cc266277aff0fbd446898fc",
+      "output_path": "/Users/kimseungki/Unity/ProjectS/Assets/Sounds/Generated/Shuriken/Shuriken_Hit_01.wav",
+      "output_sha256": "71e57d1e8c643aca62211de68fac08300fd724d9b11a7ae79c7b1e7765fe72c2",
+      "source_start_seconds": 0.08979591836734693,
+      "source_stop_seconds": 0.17668934240362813,
+      "duration_seconds": 0.08689342403628118,
+      "sample_rate": 44100,
+      "channels": 1,
+      "format": "PCM_16",
+      "bytes": 7708,
+      "peak_dbfs": -4.0000883347026726,
+      "rms_dbfs": -22.038689197813014,
+      "full_scale_samples": 0,
+      "non_finite_samples": 0,
+      "processing": {
+        "downmix": "stereo average to mono",
+        "highpass_hz": 90,
+        "lowpass_hz": 9000,
+        "fade_in_ms": 1,
+        "fade_out_ms": 8,
+        "rms_target_dbfs": -20,
+        "peak_ceiling_dbfs": -4
+      },
+      "listening_review": "not_performed_by_assistant"
+    },
+    {
+      "name": "hit_02",
+      "path": "/Users/kimseungki/.agent-audio/output/projects-shuriken-20261109-88107c2c/hit_02.wav",
+      "prompt": "TrackType: SFX. A light sharp steel blade lands once into a dense soft wooden practice target. A small punchy tack with a subdued metal click and a rounded short body, softened high frequencies, close and dry, very fast decay. One isolated impact, no clang, no long resonance, no voice, no music.",
+      "requested_seconds": 3.0,
+      "elapsed_seconds": 3.2490155841223896,
+      "sha256": "dc7cb5200853984c4c424aaf61ff6ad19be33f9d5096c78d4e7629155dc6cb0e",
+      "output_path": "/Users/kimseungki/Unity/ProjectS/Assets/Sounds/Generated/Shuriken/Shuriken_Hit_02.wav",
+      "output_sha256": "a8d0ddc86c0e6ab9c61e3fc04a555e201e1e9b0f386e5e4ce827c537419f3b7b",
+      "source_start_seconds": 0.06984126984126984,
+      "source_stop_seconds": 0.17868480725623584,
+      "duration_seconds": 0.10884353741496598,
+      "sample_rate": 44100,
+      "channels": 1,
+      "format": "PCM_16",
+      "bytes": 9644,
+      "peak_dbfs": -4.0000883347026726,
+      "rms_dbfs": -22.441802609063526,
+      "full_scale_samples": 0,
+      "non_finite_samples": 0,
+      "processing": {
+        "downmix": "stereo average to mono",
+        "highpass_hz": 90,
+        "lowpass_hz": 9000,
+        "fade_in_ms": 1,
+        "fade_out_ms": 8,
+        "rms_target_dbfs": -20,
+        "peak_ceiling_dbfs": -4
+      },
+      "listening_review": "not_performed_by_assistant"
+    }
+  ],
+  "preview_path": "/Users/kimseungki/Unity/ProjectS/Docs/AudioPreviews/2026-11-09-shuriken/shuriken-preview.wav",
+  "preview_sequence": [
+    {
+      "name": "cast_01",
+      "start_seconds": 0.0,
+      "length_seconds": 0.09886621315192744
+    },
+    {
+      "name": "gap",
+      "start_seconds": 0.09886621315192744,
+      "length_seconds": 0.45
+    },
+    {
+      "name": "cast_02",
+      "start_seconds": 0.5488662131519274,
+      "length_seconds": 0.2525170068027211
+    },
+    {
+      "name": "gap",
+      "start_seconds": 0.8013832199546486,
+      "length_seconds": 0.45
+    },
+    {
+      "name": "hit_01",
+      "start_seconds": 1.2513832199546486,
+      "length_seconds": 0.08689342403628118
+    },
+    {
+      "name": "gap",
+      "start_seconds": 1.3382766439909297,
+      "length_seconds": 0.45
+    },
+    {
+      "name": "hit_02",
+      "start_seconds": 1.7882766439909297,
+      "length_seconds": 0.10884353741496598
+    },
+    {
+      "name": "gap",
+      "start_seconds": 1.8971201814058958,
+      "length_seconds": 0.45
+    },
+    {
+      "name": "12 volleys at 0.38 seconds; simulated timing, configured gains",
+      "start_seconds": 2.3471201814058955,
+      "length_seconds": 5.0
+    }
+  ],
+  "preview_is_game_recording": false,
+  "estimated_decompressed_float_pcm_bytes": 96512
+}

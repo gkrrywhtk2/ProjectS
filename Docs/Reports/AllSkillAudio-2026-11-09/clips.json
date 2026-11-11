@@ -1,0 +1,402 @@
+[
+  {
+    "name": "DiscoBall_Cast",
+    "path": "/Users/kimseungki/.agent-audio/output/projects-all-skills-20261109-1a555e83/DiscoBall_Cast.wav",
+    "prompt": "TrackType: SFX. One isolated a bright glassy synthetic energy ball launched with a springy electronic pop. Compact playful fantasy action game sound, clear attack, close and dry, very short decay, controlled bass, softened high frequencies. One event only, no music, no voice, no room echo.",
+    "requested_seconds": 3.0,
+    "elapsed_seconds": 4.203549791127443,
+    "sha256": "04cd3d143f517e6c1d44ca6c189a0b4a8aecdef5380984c7e96d03cf45c59432",
+    "output": "/Users/kimseungki/Unity/ProjectS/Assets/Sounds/Generated/Skills/DiscoBall_Cast.wav",
+    "sha256_final": "b8f8da2879cd43fd8c12a638352d485259b889e37c23cf4e6a8f36e18ae0e0a6",
+    "source_window": [
+      0.1127437641723356,
+      0.6127437641723356
+    ],
+    "seconds": 0.5,
+    "peak": 0.63,
+    "rms": 0.0765758103877038,
+    "sample_rate": 44100,
+    "channels": 1,
+    "gain": 0.3
+  },
+  {
+    "name": "DiscoBall_Hit",
+    "path": "/Users/kimseungki/.agent-audio/output/projects-all-skills-20261109-1a555e83/DiscoBall_Hit.wav",
+    "prompt": "TrackType: SFX. One isolated a small rounded glassy energy bounce with a soft sparkling click. Compact playful fantasy action game sound, clear attack, close and dry, very short decay, controlled bass, softened high frequencies. One event only, no music, no voice, no room echo.",
+    "requested_seconds": 3.0,
+    "elapsed_seconds": 3.525098416954279,
+    "sha256": "d65264ce961b664f0db1c85719d90b4f9454c0eca11133309342a320e8257e55",
+    "output": "/Users/kimseungki/Unity/ProjectS/Assets/Sounds/Generated/Skills/DiscoBall_Hit.wav",
+    "sha256_final": "8e4d26d5cd53f437bf511617d881eba860eb9d8bc331be3b288817917923c3d3",
+    "source_window": [
+      0.016961451247165533,
+      0.08392290249433107
+    ],
+    "seconds": 0.06696145124716553,
+    "peak": 0.63,
+    "rms": 0.056358426120427976,
+    "sample_rate": 44100,
+    "channels": 1,
+    "gain": 0.22
+  },
+  {
+    "name": "ElectroShock_Cast",
+    "path": "/Users/kimseungki/.agent-audio/output/projects-all-skills-20261109-1a555e83/ElectroShock_Cast.wav",
+    "prompt": "TrackType: SFX. One isolated a compact electrical pulse switching on with a short buzzing zap. Compact playful fantasy action game sound, clear attack, close and dry, very short decay, controlled bass, softened high frequencies. One event only, no music, no voice, no room echo.",
+    "requested_seconds": 3.0,
+    "elapsed_seconds": 3.2975225411355495,
+    "sha256": "41a4f6cec0b4e820af71a25194d2d560a317cea59fa2e6e45474832fa3afd2a9",
+    "output": "/Users/kimseungki/Unity/ProjectS/Assets/Sounds/Generated/Skills/ElectroShock_Cast.wav",
+    "sha256_final": "b6038363093f94c5b552693087e947d5fb16e46f46bb05cf86c65615aafc8bcc",
+    "source_window": [
+      0.016961451247165533,
+      0.09390022675736961
+    ],
+    "seconds": 0.07693877551020409,
+    "peak": 0.63,
+    "rms": 0.06903788536782358,
+    "sample_rate": 44100,
+    "channels": 1,
+    "gain": 0.3
+  },
+  {
+    "name": "ElectroShock_Hit",
+    "path": "/Users/kimseungki/.agent-audio/output/projects-all-skills-20261109-1a555e83/ElectroShock_Hit.wav",
+    "prompt": "TrackType: SFX. One isolated a brief dry electrical snap with softened high frequencies. Compact playful fantasy action game sound, clear attack, close and dry, very short decay, controlled bass, softened high frequencies. One event only, no music, no voice, no room echo.",
+    "requested_seconds": 3.0,
+    "elapsed_seconds": 2.9901462090201676,
+    "sha256": "9fa2147536acebea37a3b2f3f736154f9fa2b93fcb668d710f63f4ce60db6f44",
+    "output": "/Users/kimseungki/Unity/ProjectS/Assets/Sounds/Generated/Skills/ElectroShock_Hit.wav",
+    "sha256_final": "38c8deeb3c6358ac184d72f2a7f1a6dff8613ca8e49463840f6d337716af3f8f",
+    "source_window": [
+      0.026938775510204082,
+      0.09390022675736961
+    ],
+    "seconds": 0.06696145124716553,
+    "peak": 0.63,
+    "rms": 0.05455449949648393,
+    "sample_rate": 44100,
+    "channels": 1,
+    "gain": 0.22
+  },
+  {
+    "name": "FireBall_Cast",
+    "path": "/Users/kimseungki/.agent-audio/output/projects-all-skills-20261109-1a555e83/FireBall_Cast.wav",
+    "prompt": "TrackType: SFX. One isolated a small fire projectile launched with a fast warm air rush. Compact playful fantasy action game sound, clear attack, close and dry, very short decay, controlled bass, softened high frequencies. One event only, no music, no voice, no room echo.",
+    "requested_seconds": 3.0,
+    "elapsed_seconds": 3.132586082909256,
+    "sha256": "52400215803435bd5f7a1871e35a09f9921da40088b681eaac731e54b3e96c7c",
+    "output": "/Users/kimseungki/Unity/ProjectS/Assets/Sounds/Generated/Skills/FireBall_Cast.wav",
+    "sha256_final": "089c8c9f0c77bac3e75a0a7ae1b05f4505854774f19515dfb9609d1d43c9b880",
+    "source_window": [
+      0.02294784580498866,
+      0.18569160997732426
+    ],
+    "seconds": 0.1627437641723356,
+    "peak": 0.63,
+    "rms": 0.06286642719517974,
+    "sample_rate": 44100,
+    "channels": 1,
+    "gain": 0.3
+  },
+  {
+    "name": "FireBall_Hit",
+    "path": "/Users/kimseungki/.agent-audio/output/projects-all-skills-20261109-1a555e83/FireBall_Hit.wav",
+    "prompt": "TrackType: SFX. One isolated a compact flame impact with a warm thump and brief ember crackle. Compact playful fantasy action game sound, clear attack, close and dry, very short decay, controlled bass, softened high frequencies. One event only, no music, no voice, no room echo.",
+    "requested_seconds": 3.0,
+    "elapsed_seconds": 2.8930429592728615,
+    "sha256": "4da8554deb0293c73cc46ab6f69fde8b9af2709eacbeaa56c4a87a6f6ca09652",
+    "output": "/Users/kimseungki/Unity/ProjectS/Assets/Sounds/Generated/Skills/FireBall_Hit.wav",
+    "sha256_final": "2db22c9b8aa002d0499296e1de3ab0a3b95d21779c73eacd4399c42a6c7a473d",
+    "source_window": [
+      0.5896598639455782,
+      0.8042857142857143
+    ],
+    "seconds": 0.21462585034013607,
+    "peak": 0.63,
+    "rms": 0.06205992991081372,
+    "sample_rate": 44100,
+    "channels": 1,
+    "gain": 0.22
+  },
+  {
+    "name": "CorruptionBall_Cast",
+    "path": "/Users/kimseungki/.agent-audio/output/projects-all-skills-20261109-1a555e83/CorruptionBall_Cast.wav",
+    "prompt": "TrackType: SFX. One isolated a sticky magical blob launched with a short thick liquid plop. Compact playful fantasy action game sound, clear attack, close and dry, very short decay, controlled bass, softened high frequencies. One event only, no music, no voice, no room echo.",
+    "requested_seconds": 3.0,
+    "elapsed_seconds": 2.744337874930352,
+    "sha256": "a3a30e03fee3f61e04f07701cba459546d854bc9cd27eda79f52452a81def265",
+    "output": "/Users/kimseungki/Unity/ProjectS/Assets/Sounds/Generated/Skills/CorruptionBall_Cast.wav",
+    "sha256_final": "1e11e44937105857f28c6e9cf4cb5c58194aa4b9bea686a8619cd856c5a3e9b8",
+    "source_window": [
+      0.7812244897959184,
+      1.2812244897959184
+    ],
+    "seconds": 0.5,
+    "peak": 0.43870209316921216,
+    "rms": 0.1,
+    "sample_rate": 44100,
+    "channels": 1,
+    "gain": 0.3
+  },
+  {
+    "name": "CorruptionBall_Hit",
+    "path": "/Users/kimseungki/.agent-audio/output/projects-all-skills-20261109-1a555e83/CorruptionBall_Hit.wav",
+    "prompt": "TrackType: SFX. One isolated a small viscous splat with a rounded soft bubbling pop. Compact playful fantasy action game sound, clear attack, close and dry, very short decay, controlled bass, softened high frequencies. One event only, no music, no voice, no room echo.",
+    "requested_seconds": 3.0,
+    "elapsed_seconds": 2.8177149170078337,
+    "sha256": "5d12df73456e0791de3935565bc75ab9a78e31344247e0abb9d62c83b79db60b",
+    "output": "/Users/kimseungki/Unity/ProjectS/Assets/Sounds/Generated/Skills/CorruptionBall_Hit.wav",
+    "sha256_final": "2045dbca254d06150ab9b5946368d7359f0e267e638ce35ebf88d46b14829c0b",
+    "source_window": [
+      0.5337868480725624,
+      0.6167120181405896
+    ],
+    "seconds": 0.08292517006802722,
+    "peak": 0.5593351146847465,
+    "rms": 0.1,
+    "sample_rate": 44100,
+    "channels": 1,
+    "gain": 0.22
+  },
+  {
+    "name": "BallLightning_Cast",
+    "path": "/Users/kimseungki/.agent-audio/output/projects-all-skills-20261109-1a555e83/BallLightning_Cast.wav",
+    "prompt": "TrackType: SFX. One isolated a charged lightning orb launched with a rounded electronic pulse. Compact playful fantasy action game sound, clear attack, close and dry, very short decay, controlled bass, softened high frequencies. One event only, no music, no voice, no room echo.",
+    "requested_seconds": 3.0,
+    "elapsed_seconds": 2.851938916835934,
+    "sha256": "e9fe27e10de2057f63050ed019e36ae07ac2d0281c238a4873597011b08897f5",
+    "output": "/Users/kimseungki/Unity/ProjectS/Assets/Sounds/Generated/Skills/BallLightning_Cast.wav",
+    "sha256_final": "5e48f5f8d38d11bf5377c576e433858d98bfeea9570793fc8d67fc1d2b7ab59c",
+    "source_window": [
+      0.2584126984126984,
+      0.7584126984126984
+    ],
+    "seconds": 0.5,
+    "peak": 0.29227010084311683,
+    "rms": 0.1,
+    "sample_rate": 44100,
+    "channels": 1,
+    "gain": 0.3
+  },
+  {
+    "name": "BallLightning_Hit",
+    "path": "/Users/kimseungki/.agent-audio/output/projects-all-skills-20261109-1a555e83/BallLightning_Hit.wav",
+    "prompt": "TrackType: SFX. One isolated a small electric discharge with a tight crack and brief fizz. Compact playful fantasy action game sound, clear attack, close and dry, very short decay, controlled bass, softened high frequencies. One event only, no music, no voice, no room echo.",
+    "requested_seconds": 3.0,
+    "elapsed_seconds": 2.9751105420291424,
+    "sha256": "e127193e51450d1f7a43a397c6237ce45c9a7e303ba932f73700f78adebcecbd",
+    "output": "/Users/kimseungki/Unity/ProjectS/Assets/Sounds/Generated/Skills/BallLightning_Hit.wav",
+    "sha256_final": "e1c054c66c320614738fe21148fa73ae660de4ebf24275d817c36c1a8c79990b",
+    "source_window": [
+      0.008979591836734694,
+      0.0899092970521542
+    ],
+    "seconds": 0.0809297052154195,
+    "peak": 0.63,
+    "rms": 0.04924464073026899,
+    "sample_rate": 44100,
+    "channels": 1,
+    "gain": 0.22
+  },
+  {
+    "name": "WaterCannon_Cast",
+    "path": "/Users/kimseungki/.agent-audio/output/projects-all-skills-20261109-1a555e83/WaterCannon_Cast.wav",
+    "prompt": "TrackType: SFX. One isolated a forceful short water jet launched with a clean pressured splash. Compact playful fantasy action game sound, clear attack, close and dry, very short decay, controlled bass, softened high frequencies. One event only, no music, no voice, no room echo.",
+    "requested_seconds": 3.0,
+    "elapsed_seconds": 3.2102188752032816,
+    "sha256": "8003d1a1d82752b32f2e2df7f2ba9423975b77202df0527a8bb4c051a769b13a",
+    "output": "/Users/kimseungki/Unity/ProjectS/Assets/Sounds/Generated/Skills/WaterCannon_Cast.wav",
+    "sha256_final": "cdb2c107e805246f0d5d49c2dfc1d56cff551e74cad2268592977707e6780cf8",
+    "source_window": [
+      0.06285714285714286,
+      0.5129478458049886
+    ],
+    "seconds": 0.4500907029478458,
+    "peak": 0.63,
+    "rms": 0.05635001033617381,
+    "sample_rate": 44100,
+    "channels": 1,
+    "gain": 0.3
+  },
+  {
+    "name": "WaterCannon_Hit",
+    "path": "/Users/kimseungki/.agent-audio/output/projects-all-skills-20261109-1a555e83/WaterCannon_Hit.wav",
+    "prompt": "TrackType: SFX. One isolated a compact water impact with a tight wet slap and small droplets. Compact playful fantasy action game sound, clear attack, close and dry, very short decay, controlled bass, softened high frequencies. One event only, no music, no voice, no room echo.",
+    "requested_seconds": 3.0,
+    "elapsed_seconds": 3.2129557500593364,
+    "sha256": "b7dcc313d0d40cdddd4bf0f425ebece8487e7c11f19adfb874e87137bcb319e2",
+    "output": "/Users/kimseungki/Unity/ProjectS/Assets/Sounds/Generated/Skills/WaterCannon_Hit.wav",
+    "sha256_final": "ddec598d09bf08bd2d41e1b749ce0e5a9d8f5ea06834054733b87f02cb341b5a",
+    "source_window": [
+      0.08281179138321995,
+      0.15975056689342404
+    ],
+    "seconds": 0.07693877551020409,
+    "peak": 0.63,
+    "rms": 0.07603612030958644,
+    "sample_rate": 44100,
+    "channels": 1,
+    "gain": 0.22
+  },
+  {
+    "name": "FlameBurst_Cast",
+    "path": "/Users/kimseungki/.agent-audio/output/projects-all-skills-20261109-1a555e83/FlameBurst_Cast.wav",
+    "prompt": "TrackType: SFX. One isolated a short broad flame eruption with a rushing warm burst. Compact playful fantasy action game sound, clear attack, close and dry, very short decay, controlled bass, softened high frequencies. One event only, no music, no voice, no room echo.",
+    "requested_seconds": 3.0,
+    "elapsed_seconds": 3.243742583785206,
+    "sha256": "ef968fc20753dd54d3d984bd104b5b92d66f1181ba580abf50c89bf76a9f5f93",
+    "output": "/Users/kimseungki/Unity/ProjectS/Assets/Sounds/Generated/Skills/FlameBurst_Cast.wav",
+    "sha256_final": "d642765b874707709d0d464040a7ed0110c86dd9c6a5a4de5b2808ee89bc6fee",
+    "source_window": [
+      0.20253968253968255,
+      0.7025396825396826
+    ],
+    "seconds": 0.5,
+    "peak": 0.3990757934353473,
+    "rms": 0.1,
+    "sample_rate": 44100,
+    "channels": 1,
+    "gain": 0.3
+  },
+  {
+    "name": "FlameBurst_Hit",
+    "path": "/Users/kimseungki/.agent-audio/output/projects-all-skills-20261109-1a555e83/FlameBurst_Hit.wav",
+    "prompt": "TrackType: SFX. One isolated a short dense fiery hit with a soft low-mid punch. Compact playful fantasy action game sound, clear attack, close and dry, very short decay, controlled bass, softened high frequencies. One event only, no music, no voice, no room echo.",
+    "requested_seconds": 3.0,
+    "elapsed_seconds": 3.1245386246591806,
+    "sha256": "939e6db7bff544e77ce21275d8be3ca2129fc6d14d8ff1c9852f25ba396e5bd2",
+    "output": "/Users/kimseungki/Unity/ProjectS/Assets/Sounds/Generated/Skills/FlameBurst_Hit.wav",
+    "sha256_final": "ab2966cae7d583f347c56142d34e62f8e4b8138965658d6b0d8e6cfedb0f8a35",
+    "source_window": [
+      0.11873015873015873,
+      0.6187301587301587
+    ],
+    "seconds": 0.5,
+    "peak": 0.2896646559165649,
+    "rms": 0.1,
+    "sample_rate": 44100,
+    "channels": 1,
+    "gain": 0.22
+  },
+  {
+    "name": "BarrelRoll_Cast",
+    "path": "/Users/kimseungki/.agent-audio/output/projects-all-skills-20261109-1a555e83/BarrelRoll_Cast.wav",
+    "prompt": "TrackType: SFX. One isolated a wooden barrel tossed forward with a short hollow wooden clunk. Compact playful fantasy action game sound, clear attack, close and dry, very short decay, controlled bass, softened high frequencies. One event only, no music, no voice, no room echo.",
+    "requested_seconds": 3.0,
+    "elapsed_seconds": 2.906882124952972,
+    "sha256": "4c90b738d345a80fc167429e1c939416178b65d3db4b20dd9e1c79a0b17c2f7d",
+    "output": "/Users/kimseungki/Unity/ProjectS/Assets/Sounds/Generated/Skills/BarrelRoll_Cast.wav",
+    "sha256_final": "371fc578438dc5078d6f7a8db1568f18495ec502cf7d4745d04b5935ae381773",
+    "source_window": [
+      0.7732426303854876,
+      0.93
+    ],
+    "seconds": 0.15675736961451248,
+    "peak": 0.63,
+    "rms": 0.06749243685579001,
+    "sample_rate": 44100,
+    "channels": 1,
+    "gain": 0.3
+  },
+  {
+    "name": "BarrelRoll_Hit",
+    "path": "/Users/kimseungki/.agent-audio/output/projects-all-skills-20261109-1a555e83/BarrelRoll_Hit.wav",
+    "prompt": "TrackType: SFX. One isolated a small wooden barrel bursting with a compact thump and brief wood crack. Compact playful fantasy action game sound, clear attack, close and dry, very short decay, controlled bass, softened high frequencies. One event only, no music, no voice, no room echo.",
+    "requested_seconds": 3.0,
+    "elapsed_seconds": 3.5725966254249215,
+    "sha256": "e99ecfcf5ef917329fc5c9cb0b7c6008d6047bfc3bac0f476cc94ea72b860d65",
+    "output": "/Users/kimseungki/Unity/ProjectS/Assets/Sounds/Generated/Skills/BarrelRoll_Hit.wav",
+    "sha256_final": "2ed0e6245dcc33547ca25af9140bd27b123aba5a51812ae7c77dfe4a45c6c277",
+    "source_window": [
+      0.10875283446712018,
+      0.25952380952380955
+    ],
+    "seconds": 0.15077097505668935,
+    "peak": 0.63,
+    "rms": 0.042699884870536595,
+    "sample_rate": 44100,
+    "channels": 1,
+    "gain": 0.22
+  },
+  {
+    "name": "Tornado_Cast",
+    "path": "/Users/kimseungki/.agent-audio/output/projects-all-skills-20261109-1a555e83/Tornado_Cast.wav",
+    "prompt": "TrackType: SFX. One isolated a small wind vortex forming with a quick rotating airy swirl. Compact playful fantasy action game sound, clear attack, close and dry, very short decay, controlled bass, softened high frequencies. One event only, no music, no voice, no room echo.",
+    "requested_seconds": 3.0,
+    "elapsed_seconds": 3.4129626252688468,
+    "sha256": "1ad9b89783ffb803480c9f432d3bba69013e07f0ba3913eb391ab9047e5c7a08",
+    "output": "/Users/kimseungki/Unity/ProjectS/Assets/Sounds/Generated/Skills/Tornado_Cast.wav",
+    "sha256_final": "d0781b9c1390474e58eda7a724f33bd39b42a82c74d9fd0e671248d43aea68bd",
+    "source_window": [
+      1.9365986394557824,
+      2.181156462585034
+    ],
+    "seconds": 0.2445578231292517,
+    "peak": 0.63,
+    "rms": 0.09843215016652303,
+    "sample_rate": 44100,
+    "channels": 1,
+    "gain": 0.3
+  },
+  {
+    "name": "Tornado_Hit",
+    "path": "/Users/kimseungki/.agent-audio/output/projects-all-skills-20261109-1a555e83/Tornado_Hit.wav",
+    "prompt": "TrackType: SFX. One isolated a brief compressed wind buffeting impact with a soft airy thud. Compact playful fantasy action game sound, clear attack, close and dry, very short decay, controlled bass, softened high frequencies. One event only, no music, no voice, no room echo.",
+    "requested_seconds": 3.0,
+    "elapsed_seconds": 3.583388665691018,
+    "sha256": "68d2e2f5602fdb5b3363199b89a1ef392032755033fcdc3721b28fc1d0fae8b3",
+    "output": "/Users/kimseungki/Unity/ProjectS/Assets/Sounds/Generated/Skills/Tornado_Hit.wav",
+    "sha256_final": "3f3cb5be43626d8b37b7e29c945f91980eb709cb6e9ef3c93b9f020bf6b78f8f",
+    "source_window": [
+      0.5218140589569161,
+      1.021814058956916
+    ],
+    "seconds": 0.5,
+    "peak": 0.1688261978938105,
+    "rms": 0.1,
+    "sample_rate": 44100,
+    "channels": 1,
+    "gain": 0.22
+  },
+  {
+    "name": "EnhancementCircle_Cast",
+    "path": "/Users/kimseungki/.agent-audio/output/projects-all-skills-20261109-1a555e83/EnhancementCircle_Cast.wav",
+    "prompt": "TrackType: SFX. One isolated a magical enhancement circle activating with a warm rising crystalline shimmer. Compact playful fantasy action game sound, clear attack, close and dry, very short decay, controlled bass, softened high frequencies. One event only, no music, no voice, no room echo.",
+    "requested_seconds": 3.0,
+    "elapsed_seconds": 3.6622350830584764,
+    "sha256": "1ae57a4308db251a1a96b983eb1885dc90307d756a5d1a24b5dd7fa58eb53b9e",
+    "output": "/Users/kimseungki/Unity/ProjectS/Assets/Sounds/Generated/Skills/EnhancementCircle_Cast.wav",
+    "sha256_final": "ce32ccfe2625ded6369021e988a1998e7b940b04875c64e82262da20e9005f4d",
+    "source_window": [
+      0.839092970521542,
+      0.9858730158730159
+    ],
+    "seconds": 0.14678004535147393,
+    "peak": 0.43490972921320437,
+    "rms": 0.1,
+    "sample_rate": 44100,
+    "channels": 1,
+    "gain": 0.3
+  },
+  {
+    "name": "EnhancementCircle_End",
+    "path": "/Users/kimseungki/.agent-audio/output/projects-all-skills-20261109-1a555e83/EnhancementCircle_End.wav",
+    "prompt": "TrackType: SFX. One isolated a magical buff ending with a soft descending crystalline sparkle. Compact playful fantasy action game sound, clear attack, close and dry, very short decay, controlled bass, softened high frequencies. One event only, no music, no voice, no room echo.",
+    "requested_seconds": 3.0,
+    "elapsed_seconds": 3.2955209580250084,
+    "sha256": "e2c8a7aa5160f2a549b59bd00ea411370ec3b299be8d3884f715206b58dda6dd",
+    "output": "/Users/kimseungki/Unity/ProjectS/Assets/Sounds/Generated/Skills/EnhancementCircle_End.wav",
+    "sha256_final": "a7dbf629cb2f921ed1d5395f1a041720611dd7a32e77f6fb2d1f2dc21fa7e1fc",
+    "source_window": [
+      0.0,
+      0.08791383219954649
+    ],
+    "seconds": 0.08791383219954649,
+    "peak": 0.3927871096348483,
+    "rms": 0.1,
+    "sample_rate": 44100,
+    "channels": 1,
+    "gain": 0.22
+  }
+]

@@ -219,6 +219,7 @@ public class DailyLoginBonus : MonoBehaviour
 
                 int day = index + 1;
                 Button button = list.GetComponent<Button>() ?? list.gameObject.AddComponent<Button>();
+                UiSoundEmitter.Bind(button);
                 button.transition = Selectable.Transition.None;
                 button.targetGraphic = list.bg;
                 button.onClick.AddListener(() => OnRewardClicked(day));
@@ -233,6 +234,7 @@ public class DailyLoginBonus : MonoBehaviour
         {
             Button button = lastDayBonus_Root.GetComponent<Button>()
                 ?? lastDayBonus_Root.gameObject.AddComponent<Button>();
+            UiSoundEmitter.Bind(button);
             button.transition = Selectable.Transition.None;
             button.targetGraphic = lastDayBonus_Bg;
             button.onClick.AddListener(() => OnRewardClicked(7));
@@ -318,6 +320,7 @@ public class DailyLoginBonus : MonoBehaviour
         }
 
         claimInProgress = true;
+        UiAudioTicket audioTicket = UiAudioFeedback.Begin();
         stateRevision++;
         try
         {
@@ -361,14 +364,17 @@ public class DailyLoginBonus : MonoBehaviour
             AdoptRewardNotificationState(state);
             RefreshView();
             shopBoxManager?.ShowStageRewardBoxRewards(
-                new[] { new RewardItemStack(reward.item, reward.count) });
+                new[] { new RewardItemStack(reward.item, reward.count) }, audioTicket);
             gameObject.SetActive(false);
         }
         catch (RemotePlayerApiException exception)
         {
             Debug.LogWarning($"[DailyLoginBonus] Claim rejected: {exception.ErrorCode}", this);
-            ToastMessage.Instance?.Show(
-                ToastMessageMenu.DailyLoginClaimFailed, ToastMessageColorType.Red);
+            if (ServerNoticePolicy.BodyKey(exception, true) == "system.notice.conflict")
+                BackendServiceControlOverlay.ShowRequestFailure(exception, true);
+            if (ServerNoticePolicy.BodyKey(exception, true) != "system.notice.pending")
+                ToastMessage.Instance?.Show(
+                    ToastMessageMenu.DailyLoginClaimFailed, ToastMessageColorType.Red);
             if (BackendSession.State == BackendSessionState.Ready && lifetime != null)
             {
                 await RefreshServerStateAsync(lifetime.Token);
@@ -377,8 +383,9 @@ public class DailyLoginBonus : MonoBehaviour
         catch (Exception exception)
         {
             Debug.LogWarning($"[DailyLoginBonus] Claim failed: {exception.Message}", this);
-            ToastMessage.Instance?.Show(
-                ToastMessageMenu.DailyLoginClaimFailed, ToastMessageColorType.Red);
+            if (ServerNoticePolicy.BodyKey(exception, true) != "system.notice.pending")
+                ToastMessage.Instance?.Show(
+                    ToastMessageMenu.DailyLoginClaimFailed, ToastMessageColorType.Red);
         }
         finally
         {

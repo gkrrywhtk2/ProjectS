@@ -880,7 +880,8 @@ public sealed class RemoteEconomySyncService : IDisposable
         CancellationToken cancellationToken)
     {
         Exception lastFailure = null;
-        for (int attempt = 1; attempt <= MaxCommandAttempts; attempt++)
+        int attempts = remoteDataStore is RemotePlayerDataStore ? 1 : MaxCommandAttempts;
+        for (int attempt = 1; attempt <= attempts; attempt++)
         {
             try
             {
@@ -900,7 +901,7 @@ public sealed class RemoteEconomySyncService : IDisposable
             catch (Exception exception)
             {
                 lastFailure = exception;
-                if (attempt >= MaxCommandAttempts)
+                if (attempt >= attempts)
                 {
                     break;
                 }
@@ -910,7 +911,7 @@ public sealed class RemoteEconomySyncService : IDisposable
         }
 
         throw new InvalidOperationException(
-            $"Remote economy command '{command.command}' failed after {MaxCommandAttempts} attempts.",
+            $"Remote economy command '{command.command}' failed after {attempts} attempts.",
             lastFailure);
     }
 

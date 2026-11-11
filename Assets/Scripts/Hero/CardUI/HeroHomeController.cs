@@ -204,6 +204,7 @@ public class HeroHomeController : MonoBehaviour
 
         if (TryUpgradeHero(heroId))
         {
+            UiAudioFeedback.Present(ProjectS.Audio.SoundId.UpgradeSuccess, UiAudioFeedback.Begin());
             RefreshHeroCards();
         }
     }
@@ -306,6 +307,7 @@ public class HeroHomeController : MonoBehaviour
 
         if (TryPurchaseHero(heroId))
         {
+            UiAudioFeedback.Present(ProjectS.Audio.SoundId.PurchaseSuccess, UiAudioFeedback.Begin());
             RefreshHeroCards();
         }
     }
@@ -421,6 +423,7 @@ public class HeroHomeController : MonoBehaviour
             return;
         }
 
+        UiAudioFeedback.Present(ProjectS.Audio.SoundId.UpgradeSuccess, UiAudioFeedback.Begin());
         RefreshHeroCards();
         RefreshOpenHeroDetail(heroId);
     }
@@ -438,6 +441,7 @@ public class HeroHomeController : MonoBehaviour
             return;
         }
 
+        UiAudioFeedback.Present(ProjectS.Audio.SoundId.PurchaseSuccess, UiAudioFeedback.Begin());
         RefreshHeroCards();
         RefreshOpenHeroDetail(heroId);
     }
@@ -500,6 +504,7 @@ public class HeroHomeController : MonoBehaviour
         string heroId,
         bool refreshOpenDetail)
     {
+        UiAudioTicket audioTicket = UiAudioFeedback.Begin();
         isRemoteHeroCommandSubmitting = true;
         try
         {
@@ -531,6 +536,11 @@ public class HeroHomeController : MonoBehaviour
                 return;
             }
 
+            if (this != null && isActiveAndEnabled && result.IsSuccess)
+            {
+                if (command == RemoteHeroCommand.Purchase) UiAudioFeedback.Present(ProjectS.Audio.SoundId.PurchaseSuccess, audioTicket);
+                else if (command == RemoteHeroCommand.Upgrade) UiAudioFeedback.Present(ProjectS.Audio.SoundId.UpgradeSuccess, audioTicket);
+            }
             RefreshHeroCards();
             if (refreshOpenDetail && !string.IsNullOrWhiteSpace(heroId))
             {
