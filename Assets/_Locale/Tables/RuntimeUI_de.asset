@@ -1,0 +1,352 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: RuntimeUI_de
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: de
+  m_SharedData: {fileID: 11400000, guid: 0f470b8bb5a14e4fa5f8679053788192, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 31000000000000001
+    m_Localized: VERBINDUNG
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000002
+    m_Localized: geschlossen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000003
+    m_Localized: Mein Score
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000004
+    m_Localized: SAISON WIRD VORBEREITET
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000005
+    m_Localized: Rangliste
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000006
+    m_Localized: BELOHNUNGEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000007
+    m_Localized: BELOHNUNGEN DER BOSS-RANGLISTE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000008
+    m_Localized: Dein Schaden am Boss bestimmt deine Punktzahl
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000009
+    m_Localized: "Die vorherige Punktzahl wurde nach Schlie\xDFung oder Moderation
+      abgelehnt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000010
+    m_Localized: '{0}d {1:00}:{2:00}:{3:00}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000011
+    m_Localized: SAISON BEENDET
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000012
+    m_Localized: 'SAISON '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000013
+    m_Localized: Starten
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000014
+    m_Localized: "Konnte nicht starten. \xDCberpr\xFCfen Sie die Saison und Ihre
+      Verbindung und versuchen Sie es erneut."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000015
+    m_Localized: VERBINDUNG
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000016
+    m_Localized: SAISONBOSS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000017
+    m_Localized: TOP {0}%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000018
+    m_Localized: "Die Saison wird vorbereitet. Bitte \xFCberpr\xFCfen Sie es kurz
+      sp\xE4ter noch einmal."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000019
+    m_Localized: UPDATE ERFORDERLICH
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000020
+    m_Localized: EXP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000021
+    m_Localized: "Sp\xE4ter"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000022
+    m_Localized: OK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000023
+    m_Localized: "\xD6ffnen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000024
+    m_Localized: "Kostenloser Eintritt \xB7 \xDCberpr\xFCfen Sie die Verf\xFCgbarkeit
+      der Saison"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000025
+    m_Localized: Fordere den Boss 180 Sekunden lang heraus und erreiche deine Bestpunktzahl
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000026
+    m_Localized: SAISONBOSS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000027
+    m_Localized: "Eintritt \xB7 1 Dungeonschl\xFCssel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000028
+    m_Localized: "Sammeln Sie Edelsteine f\xFCr weitere M\xF6glichkeiten zum Wachstum"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000029
+    m_Localized: EDELSTEIN-DUNGEON
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000030
+    m_Localized: "Sammeln Sie Gold, um Helden und F\xE4higkeiten zu verbessern."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000031
+    m_Localized: GOLD-DUNGEON
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000032
+    m_Localized: LEVEL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000033
+    m_Localized: Entsperrt bei Spieler Lv. {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000034
+    m_Localized: Verdienen Sie Spieler-EXP im Kampf, um neue Inhalte freizuschalten.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000035
+    m_Localized: SPIELER-EP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000036
+    m_Localized: LEVELAUFSTIEG!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000037
+    m_Localized: MAXIMALES LEVEL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000038
+    m_Localized: "Ihre n\xE4chste Herausforderung wartet darauf"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000039
+    m_Localized: Spieler
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000040
+    m_Localized: "ANIMATION \xDCBERSPRINGEN"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000041
+    m_Localized: NEUER INHALT FREIGESCHALTET
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000042
+    m_Localized: "Saisonpr\xFCfung..."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000043
+    m_Localized: Verbinden Sie sich, um die Rangliste anzuzeigen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000044
+    m_Localized: Noch keine Punkte. Sei der Erste, der den Boss herausfordert!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000045
+    m_Localized: Die Rangliste konnte nicht geladen werden. Tippen Sie auf die Registerkarte,
+      um es erneut zu versuchen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000046
+    m_Localized: Rangliste wird geladen...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000047
+    m_Localized: BELOHNUNGEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000048
+    m_Localized: "Die Saison wird vorbereitet. Bitte \xFCberpr\xFCfen Sie es kurz
+      sp\xE4ter noch einmal."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000049
+    m_Localized: DIESE SAISON
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000050
+    m_Localized: BOSS-RANGLISTE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000051
+    m_Localized: NIEDERLAGE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000052
+    m_Localized: SPIEL VORBEI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000053
+    m_Localized: ERNEUT VERSUCHEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000054
+    m_Localized: "Tippe, um zur Lobby zur\xFCckzukehren"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000055
+    m_Localized: "Belohnungen konnten nicht best\xE4tigt werden.\nPr\xFCfe deine
+      Verbindung und versuche es erneut."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000056
+    m_Localized: SIEG
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000057
+    m_Localized: Sprache
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000058
+    m_Localized: 'Fragmente:
+
+      {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000059
+    m_Localized: "Startf\xE4higkeit des Helden"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000060
+    m_Localized: Entsperren bei Spieler Lv.{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000061
+    m_Localized: "Ab Lv. {0} verf\xFCgbar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000062
+    m_Localized: Vorbereitung auf den Kampf...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000063
+    m_Localized: "Jeder Held hat eigene Startf\xE4higkeiten. Plane deine Strategie
+      schon mit der ersten F\xE4higkeit."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000064
+    m_Localized: "Helden unterscheiden sich in Angriffskraft, Angriffsgeschwindigkeit
+      und Krit.-Chance. Pr\xFCfe ihre Werte und Startf\xE4higkeiten."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000065
+    m_Localized: "Jeder Held hat seine eigene Runenausr\xFCstung. Pr\xFCfe nach einem
+      Heldenwechsel seine Runen vor dem Kampf."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000066
+    m_Localized: "Kombiniere drei Runen desselben Typs und derselben Stufe zu einer
+      Rune der n\xE4chsten Stufe."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000067
+    m_Localized: "Du kannst bis zu f\xFCnf F\xE4higkeiten pro Kampf einsetzen. Plane,
+      welche du in die \xFCbrigen Pl\xE4tze aufnimmst."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000068
+    m_Localized: "Du kannst Fragmente f\xFCr gesperrte F\xE4higkeiten sammeln. Erreiche
+      das erforderliche Spielerlevel, um sie freizuschalten."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000069
+    m_Localized: "Die Krit.-Chance bestimmt, wie oft kritische Treffer auftreten.
+      Der Krit.-Schaden bestimmt ihre St\xE4rke. Pr\xFCfe beide Werte."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000070
+    m_Localized: "Pr\xFCfe deinen Helden und seine Runen vor dem Kampf."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000002000
+    m_Localized: Belohnung
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000002001
+    m_Localized: Sie haben eine Belohnung erhalten.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000002002
+    m_Localized: Boss-Ranglistenbelohnung der Saison {0:00}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000002003
+    m_Localized: "Endplatzierung: {0} \xB7 Belohnungsstufe: {1}. Hole sie vor Ablauf
+      ab."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 33472905663733760
+    m_Localized: "Ein Geschenk als Dankesch\xF6n!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 33472905676316672
+    m_Localized: Dein Eventgeschenk ist da!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 33472905676316673
+    m_Localized: Deine Wartungsbelohnung!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 33472905676316674
+    m_Localized: Entschuldige die Unannehmlichkeiten.
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

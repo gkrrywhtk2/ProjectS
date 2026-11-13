@@ -89,6 +89,7 @@ MonoBehaviour:
     useAuthoredSize: 0
     reserveGlyphMetrics: 1
     outlineKeyword: 1
+    useMarkPositioning: 0
     allowUnregisteredRegionVariants: 1
     compactMinimum: 26
     compactLabelMaximum: 32
@@ -170,6 +171,7 @@ MonoBehaviour:
     useAuthoredSize: 1
     reserveGlyphMetrics: 0
     outlineKeyword: 0
+    useMarkPositioning: 0
     allowUnregisteredRegionVariants: 1
     compactMinimum: 26
     compactLabelMaximum: 30
@@ -257,6 +259,7 @@ MonoBehaviour:
     useAuthoredSize: 0
     reserveGlyphMetrics: 1
     outlineKeyword: 1
+    useMarkPositioning: 0
     allowUnregisteredRegionVariants: 1
     compactMinimum: 26
     compactLabelMaximum: 30
@@ -342,6 +345,7 @@ MonoBehaviour:
     useAuthoredSize: 0
     reserveGlyphMetrics: 1
     outlineKeyword: 1
+    useMarkPositioning: 0
     allowUnregisteredRegionVariants: 0
     compactMinimum: 26
     compactLabelMaximum: 32
@@ -427,10 +431,531 @@ MonoBehaviour:
     useAuthoredSize: 0
     reserveGlyphMetrics: 1
     outlineKeyword: 1
+    useMarkPositioning: 0
     allowUnregisteredRegionVariants: 0
     compactMinimum: 26
     compactLabelMaximum: 32
     compactControlMaximum: 38
+    outlineColor: {r: 0.08235294, g: 0.0627451, b: 0.09411765, a: 1}
+    inkColor: {r: 0.09411765, g: 0.1254902, b: 0.1882353, a: 1}
+    goldColor: {r: 1, g: 0.8, b: 0.2, a: 1}
+    skillColor: {r: 0.11764706, g: 0.84705883, b: 0.7058824, a: 1}
+    warningColor: {r: 1, g: 0.44705883, b: 0.44705883, a: 1}
+  - locale: fr
+    fonts:
+      title: {fileID: 11400000, guid: 4f2e61aa058994b56ac549e269b63037, type: 2}
+      body: {fileID: 11400000, guid: 1453309481f474182843212741ed06c1, type: 2}
+      label: {fileID: 11400000, guid: 1453309481f474182843212741ed06c1, type: 2}
+      caption: {fileID: 11400000, guid: 9b3d938a5e0874c9d8434cefcb37a6ec, type: 2}
+    styles:
+    - role: 1
+      size: 64
+      minimum: 58
+      maximum: 72
+      outline: 0.24
+      lineHeight: 1.2
+    - role: 2
+      size: 46
+      minimum: 40
+      maximum: 50
+      outline: 0.2
+      lineHeight: 1.2
+    - role: 4
+      size: 46
+      minimum: 40
+      maximum: 50
+      outline: 0.24
+      lineHeight: 1.2
+    - role: 3
+      size: 38
+      minimum: 34
+      maximum: 42
+      outline: 0.14
+      lineHeight: 1.2
+    - role: 5
+      size: 34
+      minimum: 30
+      maximum: 38
+      outline: 0.12
+      lineHeight: 1.2
+    - role: 6
+      size: 42
+      minimum: 32
+      maximum: 50
+      outline: 0.18
+      lineHeight: 1.2
+    - role: 7
+      size: 30
+      minimum: 26
+      maximum: 32
+      outline: 0.05
+      lineHeight: 1.35
+    - role: 8
+      size: 86
+      minimum: 76
+      maximum: 102
+      outline: 0.3
+      lineHeight: 1.2
+    - role: 9
+      size: 48
+      minimum: 40
+      maximum: 68
+      outline: 0.22
+      lineHeight: 1.2
+    - role: 10
+      size: 42
+      minimum: 32
+      maximum: 64
+      outline: 0.2
+      lineHeight: 1.2
+    roleFonts:
+    - role: 9
+      font: {fileID: 11400000, guid: 4f2e61aa058994b56ac549e269b63037, type: 2}
+    - role: 10
+      font: {fileID: 11400000, guid: 4f2e61aa058994b56ac549e269b63037, type: 2}
+    legacyKoreanPresentation: 0
+    useAuthoredSize: 0
+    reserveGlyphMetrics: 1
+    outlineKeyword: 1
+    useMarkPositioning: 0
+    allowUnregisteredRegionVariants: 0
+    compactMinimum: 26
+    compactLabelMaximum: 32
+    compactControlMaximum: 38
+    outlineColor: {r: 0.08235294, g: 0.0627451, b: 0.09411765, a: 1}
+    inkColor: {r: 0.09411765, g: 0.1254902, b: 0.1882353, a: 1}
+    goldColor: {r: 1, g: 0.8, b: 0.2, a: 1}
+    skillColor: {r: 0.11764706, g: 0.84705883, b: 0.7058824, a: 1}
+    warningColor: {r: 1, g: 0.44705883, b: 0.44705883, a: 1}
+  - locale: de
+    fonts:
+      title: {fileID: 11400000, guid: 4f2e61aa058994b56ac549e269b63037, type: 2}
+      body: {fileID: 11400000, guid: 1453309481f474182843212741ed06c1, type: 2}
+      label: {fileID: 11400000, guid: 1453309481f474182843212741ed06c1, type: 2}
+      caption: {fileID: 11400000, guid: 9b3d938a5e0874c9d8434cefcb37a6ec, type: 2}
+    styles:
+    - role: 1
+      size: 64
+      minimum: 58
+      maximum: 72
+      outline: 0.24
+      lineHeight: 1.2
+    - role: 2
+      size: 46
+      minimum: 40
+      maximum: 50
+      outline: 0.2
+      lineHeight: 1.2
+    - role: 4
+      size: 46
+      minimum: 40
+      maximum: 50
+      outline: 0.24
+      lineHeight: 1.2
+    - role: 3
+      size: 38
+      minimum: 34
+      maximum: 42
+      outline: 0.14
+      lineHeight: 1.2
+    - role: 5
+      size: 34
+      minimum: 30
+      maximum: 38
+      outline: 0.12
+      lineHeight: 1.2
+    - role: 6
+      size: 42
+      minimum: 32
+      maximum: 50
+      outline: 0.18
+      lineHeight: 1.2
+    - role: 7
+      size: 30
+      minimum: 26
+      maximum: 32
+      outline: 0.05
+      lineHeight: 1.35
+    - role: 8
+      size: 86
+      minimum: 76
+      maximum: 102
+      outline: 0.3
+      lineHeight: 1.2
+    - role: 9
+      size: 48
+      minimum: 40
+      maximum: 68
+      outline: 0.22
+      lineHeight: 1.2
+    - role: 10
+      size: 42
+      minimum: 32
+      maximum: 64
+      outline: 0.2
+      lineHeight: 1.2
+    roleFonts:
+    - role: 9
+      font: {fileID: 11400000, guid: 4f2e61aa058994b56ac549e269b63037, type: 2}
+    - role: 10
+      font: {fileID: 11400000, guid: 4f2e61aa058994b56ac549e269b63037, type: 2}
+    legacyKoreanPresentation: 0
+    useAuthoredSize: 0
+    reserveGlyphMetrics: 1
+    outlineKeyword: 1
+    useMarkPositioning: 0
+    allowUnregisteredRegionVariants: 0
+    compactMinimum: 26
+    compactLabelMaximum: 32
+    compactControlMaximum: 38
+    outlineColor: {r: 0.08235294, g: 0.0627451, b: 0.09411765, a: 1}
+    inkColor: {r: 0.09411765, g: 0.1254902, b: 0.1882353, a: 1}
+    goldColor: {r: 1, g: 0.8, b: 0.2, a: 1}
+    skillColor: {r: 0.11764706, g: 0.84705883, b: 0.7058824, a: 1}
+    warningColor: {r: 1, g: 0.44705883, b: 0.44705883, a: 1}
+  - locale: ru
+    fonts:
+      title: {fileID: 11400000, guid: 77ef3cc687edc45c6bf7e3671a73954e, type: 2}
+      body: {fileID: 11400000, guid: f8176e02f70214aeab82963b2b4c64b0, type: 2}
+      label: {fileID: 11400000, guid: f8176e02f70214aeab82963b2b4c64b0, type: 2}
+      caption: {fileID: 11400000, guid: 7e9daf9b22f9a411395168981df1cf28, type: 2}
+    styles:
+    - role: 1
+      size: 60
+      minimum: 56
+      maximum: 68
+      outline: 0.22
+      lineHeight: 1.2
+    - role: 2
+      size: 44
+      minimum: 40
+      maximum: 48
+      outline: 0.18
+      lineHeight: 1.2
+    - role: 4
+      size: 44
+      minimum: 40
+      maximum: 48
+      outline: 0.2
+      lineHeight: 1.2
+    - role: 3
+      size: 36
+      minimum: 34
+      maximum: 40
+      outline: 0.12
+      lineHeight: 1.2
+    - role: 5
+      size: 32
+      minimum: 30
+      maximum: 36
+      outline: 0.1
+      lineHeight: 1.2
+    - role: 6
+      size: 40
+      minimum: 32
+      maximum: 48
+      outline: 0.16
+      lineHeight: 1.2
+    - role: 7
+      size: 28
+      minimum: 26
+      maximum: 30
+      outline: 0.04
+      lineHeight: 1.35
+    - role: 8
+      size: 80
+      minimum: 72
+      maximum: 96
+      outline: 0.28
+      lineHeight: 1.2
+    - role: 9
+      size: 44
+      minimum: 40
+      maximum: 68
+      outline: 0.18
+      lineHeight: 1.2
+    - role: 10
+      size: 40
+      minimum: 32
+      maximum: 60
+      outline: 0.18
+      lineHeight: 1.2
+    roleFonts:
+    - role: 9
+      font: {fileID: 11400000, guid: 77ef3cc687edc45c6bf7e3671a73954e, type: 2}
+    - role: 10
+      font: {fileID: 11400000, guid: 77ef3cc687edc45c6bf7e3671a73954e, type: 2}
+    - role: 4
+      font: {fileID: 11400000, guid: 77ef3cc687edc45c6bf7e3671a73954e, type: 2}
+    legacyKoreanPresentation: 0
+    useAuthoredSize: 0
+    reserveGlyphMetrics: 1
+    outlineKeyword: 1
+    useMarkPositioning: 1
+    allowUnregisteredRegionVariants: 0
+    compactMinimum: 26
+    compactLabelMaximum: 30
+    compactControlMaximum: 36
+    outlineColor: {r: 0.08235294, g: 0.0627451, b: 0.09411765, a: 1}
+    inkColor: {r: 0.09411765, g: 0.1254902, b: 0.1882353, a: 1}
+    goldColor: {r: 1, g: 0.8, b: 0.2, a: 1}
+    skillColor: {r: 0.11764706, g: 0.84705883, b: 0.7058824, a: 1}
+    warningColor: {r: 1, g: 0.44705883, b: 0.44705883, a: 1}
+  - locale: es-419
+    fonts:
+      title: {fileID: 11400000, guid: 4f2e61aa058994b56ac549e269b63037, type: 2}
+      body: {fileID: 11400000, guid: 1453309481f474182843212741ed06c1, type: 2}
+      label: {fileID: 11400000, guid: 1453309481f474182843212741ed06c1, type: 2}
+      caption: {fileID: 11400000, guid: 9b3d938a5e0874c9d8434cefcb37a6ec, type: 2}
+    styles:
+    - role: 1
+      size: 64
+      minimum: 58
+      maximum: 72
+      outline: 0.24
+      lineHeight: 1.2
+    - role: 2
+      size: 46
+      minimum: 40
+      maximum: 50
+      outline: 0.2
+      lineHeight: 1.2
+    - role: 4
+      size: 46
+      minimum: 40
+      maximum: 50
+      outline: 0.24
+      lineHeight: 1.2
+    - role: 3
+      size: 38
+      minimum: 34
+      maximum: 42
+      outline: 0.14
+      lineHeight: 1.2
+    - role: 5
+      size: 34
+      minimum: 30
+      maximum: 38
+      outline: 0.12
+      lineHeight: 1.2
+    - role: 6
+      size: 42
+      minimum: 32
+      maximum: 50
+      outline: 0.18
+      lineHeight: 1.2
+    - role: 7
+      size: 30
+      minimum: 26
+      maximum: 32
+      outline: 0.05
+      lineHeight: 1.35
+    - role: 8
+      size: 86
+      minimum: 76
+      maximum: 102
+      outline: 0.3
+      lineHeight: 1.2
+    - role: 9
+      size: 48
+      minimum: 40
+      maximum: 68
+      outline: 0.22
+      lineHeight: 1.2
+    - role: 10
+      size: 42
+      minimum: 32
+      maximum: 64
+      outline: 0.2
+      lineHeight: 1.2
+    roleFonts:
+    - role: 9
+      font: {fileID: 11400000, guid: 4f2e61aa058994b56ac549e269b63037, type: 2}
+    - role: 10
+      font: {fileID: 11400000, guid: 4f2e61aa058994b56ac549e269b63037, type: 2}
+    legacyKoreanPresentation: 0
+    useAuthoredSize: 0
+    reserveGlyphMetrics: 1
+    outlineKeyword: 1
+    useMarkPositioning: 0
+    allowUnregisteredRegionVariants: 0
+    compactMinimum: 26
+    compactLabelMaximum: 32
+    compactControlMaximum: 38
+    outlineColor: {r: 0.08235294, g: 0.0627451, b: 0.09411765, a: 1}
+    inkColor: {r: 0.09411765, g: 0.1254902, b: 0.1882353, a: 1}
+    goldColor: {r: 1, g: 0.8, b: 0.2, a: 1}
+    skillColor: {r: 0.11764706, g: 0.84705883, b: 0.7058824, a: 1}
+    warningColor: {r: 1, g: 0.44705883, b: 0.44705883, a: 1}
+  - locale: th
+    fonts:
+      title: {fileID: 11400000, guid: 6ddac4d35f19d4c24b7a6ea60103fa28, type: 2}
+      body: {fileID: 11400000, guid: be4cb49ee4508474baf03599c1d56e2d, type: 2}
+      label: {fileID: 11400000, guid: be4cb49ee4508474baf03599c1d56e2d, type: 2}
+      caption: {fileID: 11400000, guid: 31193d81705b84ae9b772a2c419ebfed, type: 2}
+    styles:
+    - role: 1
+      size: 64
+      minimum: 58
+      maximum: 72
+      outline: 0.24
+      lineHeight: 1.2
+    - role: 2
+      size: 46
+      minimum: 40
+      maximum: 50
+      outline: 0.2
+      lineHeight: 1.2
+    - role: 4
+      size: 46
+      minimum: 40
+      maximum: 50
+      outline: 0.24
+      lineHeight: 1.2
+    - role: 3
+      size: 38
+      minimum: 34
+      maximum: 42
+      outline: 0.14
+      lineHeight: 1.2
+    - role: 5
+      size: 34
+      minimum: 30
+      maximum: 38
+      outline: 0.12
+      lineHeight: 1.2
+    - role: 6
+      size: 42
+      minimum: 32
+      maximum: 50
+      outline: 0.18
+      lineHeight: 1.2
+    - role: 7
+      size: 30
+      minimum: 26
+      maximum: 32
+      outline: 0.05
+      lineHeight: 1.35
+    - role: 8
+      size: 86
+      minimum: 76
+      maximum: 102
+      outline: 0.3
+      lineHeight: 1.2
+    - role: 9
+      size: 48
+      minimum: 40
+      maximum: 68
+      outline: 0.22
+      lineHeight: 1.2
+    - role: 10
+      size: 42
+      minimum: 32
+      maximum: 64
+      outline: 0.2
+      lineHeight: 1.2
+    roleFonts:
+    - role: 9
+      font: {fileID: 11400000, guid: 6ddac4d35f19d4c24b7a6ea60103fa28, type: 2}
+    - role: 10
+      font: {fileID: 11400000, guid: 6ddac4d35f19d4c24b7a6ea60103fa28, type: 2}
+    legacyKoreanPresentation: 0
+    useAuthoredSize: 0
+    reserveGlyphMetrics: 1
+    outlineKeyword: 1
+    useMarkPositioning: 1
+    allowUnregisteredRegionVariants: 0
+    compactMinimum: 26
+    compactLabelMaximum: 32
+    compactControlMaximum: 38
+    outlineColor: {r: 0.08235294, g: 0.0627451, b: 0.09411765, a: 1}
+    inkColor: {r: 0.09411765, g: 0.1254902, b: 0.1882353, a: 1}
+    goldColor: {r: 1, g: 0.8, b: 0.2, a: 1}
+    skillColor: {r: 0.11764706, g: 0.84705883, b: 0.7058824, a: 1}
+    warningColor: {r: 1, g: 0.44705883, b: 0.44705883, a: 1}
+  - locale: vi
+    fonts:
+      title: {fileID: 11400000, guid: 77ef3cc687edc45c6bf7e3671a73954e, type: 2}
+      body: {fileID: 11400000, guid: f8176e02f70214aeab82963b2b4c64b0, type: 2}
+      label: {fileID: 11400000, guid: f8176e02f70214aeab82963b2b4c64b0, type: 2}
+      caption: {fileID: 11400000, guid: 7e9daf9b22f9a411395168981df1cf28, type: 2}
+    styles:
+    - role: 1
+      size: 60
+      minimum: 56
+      maximum: 68
+      outline: 0.22
+      lineHeight: 1.2
+    - role: 2
+      size: 44
+      minimum: 40
+      maximum: 48
+      outline: 0.18
+      lineHeight: 1.2
+    - role: 4
+      size: 44
+      minimum: 40
+      maximum: 48
+      outline: 0.2
+      lineHeight: 1.2
+    - role: 3
+      size: 36
+      minimum: 34
+      maximum: 40
+      outline: 0.12
+      lineHeight: 1.2
+    - role: 5
+      size: 32
+      minimum: 30
+      maximum: 36
+      outline: 0.1
+      lineHeight: 1.2
+    - role: 6
+      size: 40
+      minimum: 32
+      maximum: 48
+      outline: 0.16
+      lineHeight: 1.2
+    - role: 7
+      size: 28
+      minimum: 26
+      maximum: 30
+      outline: 0.04
+      lineHeight: 1.35
+    - role: 8
+      size: 80
+      minimum: 72
+      maximum: 96
+      outline: 0.28
+      lineHeight: 1.2
+    - role: 9
+      size: 44
+      minimum: 40
+      maximum: 68
+      outline: 0.18
+      lineHeight: 1.2
+    - role: 10
+      size: 40
+      minimum: 32
+      maximum: 60
+      outline: 0.18
+      lineHeight: 1.2
+    roleFonts:
+    - role: 9
+      font: {fileID: 11400000, guid: 77ef3cc687edc45c6bf7e3671a73954e, type: 2}
+    - role: 10
+      font: {fileID: 11400000, guid: 77ef3cc687edc45c6bf7e3671a73954e, type: 2}
+    - role: 4
+      font: {fileID: 11400000, guid: 77ef3cc687edc45c6bf7e3671a73954e, type: 2}
+    legacyKoreanPresentation: 0
+    useAuthoredSize: 0
+    reserveGlyphMetrics: 1
+    outlineKeyword: 1
+    useMarkPositioning: 1
+    allowUnregisteredRegionVariants: 0
+    compactMinimum: 26
+    compactLabelMaximum: 30
+    compactControlMaximum: 36
     outlineColor: {r: 0.08235294, g: 0.0627451, b: 0.09411765, a: 1}
     inkColor: {r: 0.09411765, g: 0.1254902, b: 0.1882353, a: 1}
     goldColor: {r: 1, g: 0.8, b: 0.2, a: 1}

@@ -204,52 +204,55 @@ class BossRecordLoadoutTests(unittest.TestCase):
                 self.game.submit(self.player, self.state, changed)
             self.assertEqual(mismatch.exception.code, "REQUEST_ID_REUSE_MISMATCH")
 
-    def test_invalid_record_payloads_are_422_without_writes(self):
+    def test_unknown_content_and_extra_record_fields_do_not_block_scores(self):
+        payload = self.payload()
+        payload["recordLoadout"].update(heroId="hero_not_yet_in_server_catalog", futureField="ignored")
+        payload["recordLoadout"]["skills"] = [{"skillId": 999, "level": 1, "cosmetic": "ignored"}]
+        result = self.game.submit(self.player, self.state, payload)
+        self.assertEqual(result["bestScore"], 100)
+        self.assertEqual(self.rank()["recordLoadout"], {
+            "schemaVersion": 1, "heroId": "hero_not_yet_in_server_catalog", "heroLevel": 7,
+            "skills": [{"skillId": 999, "level": 1}]})
+        self.assertTrue(self.game.submit(self.player, self.state, payload)["replayed"])
+
+    def test_malformed_or_newer_record_does_not_block_the_score(self):
         valid = self.loadout()
-        malformed = [None, [], {}, {**valid, "extra": True}, {**valid, "schemaVersion": 2},
-            {**valid, "schemaVersion": True}, {**valid, "heroId": "unknown"},
+        malformed = [None, [], {}, {**valid, "schemaVersion": 2},
+            {**valid, "schemaVersion": True}, {**valid, "heroId": "x" * 65},
             {**valid, "heroId": []}, {**valid, "heroLevel": 0}, {**valid, "heroLevel": 1001},
             {**valid, "heroLevel": True}, {**valid, "heroLevel": 1.0},
             {**valid, "skills": None}, {**valid, "skills": []},
             {**valid, "skills": [{"skillId": index, "level": 1} for index in range(6)]},
             {**valid, "skills": [None]}, {**valid, "skills": [{"skillId": 0}]},
-            {**valid, "skills": [{"skillId": 0, "level": 0, "extra": 1}]},
             {**valid, "skills": [{"skillId": 0, "level": 0}, {"skillId": 0, "level": 1}]},
-            {**valid, "skills": [{"skillId": 99, "level": 0}]},
             {**valid, "skills": [{"skillId": True, "level": 0}]},
             {**valid, "skills": [{"skillId": 0, "level": -1}]},
             {**valid, "skills": [{"skillId": 0, "level": 21}]},
             {**valid, "skills": [{"skillId": 0, "level": True}]},
             {**valid, "skills": [{"skillId": 0, "level": 1.0}]}]
-        payload = self.payload()
-        for value in malformed:
+        for index, value in enumerate(malformed):
             with self.subTest(recordLoadout=value):
-                with self.assertRaises(BossError) as invalid:
-                    self.game.submit(self.player, self.state, {**payload, "recordLoadout": value})
-                self.assertEqual((invalid.exception.code, invalid.exception.status_code),
-                                 ("BOSS_RECORD_LOADOUT_INVALID", 422))
-                self.assertIsNone(self.rank())
+                payload = {**self.payload(score=100 + index), "recordLoadout": value}
+                self.assertEqual(self.game.submit(self.player, self.state, payload)["bestScore"], 100 + index)
+                self.assertIsNone(self.rank()["recordLoadout"])
                 self.assertEqual(get(self.tables["seasons"], self.game.run_key(self.player, payload["runId"]))["status"],
-                                 "RUNNING")
-                self.assertIsNone(get(self.tables["players"], {"pk": "player#" + self.player,
-                                                               "sk": "operation#" + payload["requestId"]}))
+                                 "FINISHED")
+                self.assertTrue(self.game.submit(self.player, self.state, payload)["replayed"])
 
-    def test_unknown_top_level_fields_remain_rejected(self):
-        payload = self.payload()
-        for value in ({**payload, "heroId": "hero_shuri"},
-                      {key: value for key, value in payload.items() if key != "score"}):
-            with self.assertRaises(BossError) as invalid:
-                self.game.submit(self.player, self.state, value)
-            self.assertEqual((invalid.exception.code, invalid.exception.status_code), ("BOSS_REQUEST_INVALID", 422))
-
-    def test_missing_catalogue_allows_legacy_but_rejects_attached_snapshot(self):
-        game = BossGame(self.service)
+    def test_extra_metadata_is_accepted_but_missing_required_fields_are_rejected(self):
         payload = self.payload()
         with self.assertRaises(BossError) as invalid:
-            game.submit(self.player, self.state, payload)
-        self.assertEqual(invalid.exception.code, "BOSS_RECORD_LOADOUT_INVALID")
-        del payload["recordLoadout"]
+            self.game.submit(self.player, self.state, {key: value for key, value in payload.items() if key != "score"})
+        self.assertEqual((invalid.exception.code, invalid.exception.status_code), ("BOSS_REQUEST_INVALID", 422))
+        payload["futureMetadata"] = {"display": "new"}
+        self.assertEqual(self.game.submit(self.player, self.state, payload)["bestScore"], 100)
+        self.assertTrue(self.game.submit(self.player, self.state, payload)["replayed"])
+
+    def test_missing_catalogue_does_not_block_attached_snapshot(self):
+        game = BossGame(self.service)
+        payload = self.payload()
         self.assertEqual(game.submit(self.player, self.state, payload)["bestScore"], 100)
+        self.assertEqual(self.rank()["recordLoadout"], self.loadout())
 
     def test_concurrent_new_best_conflict_preserves_winner_snapshot_and_retry(self):
         self.game.submit(self.player, self.state, self.payload())

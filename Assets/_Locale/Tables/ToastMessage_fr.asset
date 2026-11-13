@@ -1,0 +1,239 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: ToastMessage_fr
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: fr
+  m_SharedData: {fileID: 11400000, guid: d6bd043a138743589e852878353c8149, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 66000000000001
+    m_Localized: "Bient\xF4t !"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000002
+    m_Localized: Pas assez de monnaie !
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000003
+    m_Localized: "Terminez d\u2019abord le niveau {0}-{1}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000004
+    m_Localized: 'Relances restantes : {0}/{1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000005
+    m_Localized: "Impossible d\u2019\xE9quiper plus de runes."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000006
+    m_Localized: "Termine d\u2019abord le niveau {0} du donjon."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000007
+    m_Localized: "Vous essayez d'utiliser le m\xEAme nom."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000008
+    m_Localized: "Impossible de r\xE9clamer la r\xE9compense quotidienne. Veuillez
+      r\xE9essayer sous peu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000009
+    m_Localized: "R\xE9cup\xE9rer"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000010
+    m_Localized: "Tout r\xE9cup\xE9rer"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000011
+    m_Localized: "R\xE9cup\xE9r\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000012
+    m_Localized: '{0} j restants'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000013
+    m_Localized: Encore {0} h
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000014
+    m_Localized: Pas encore de courrier.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000015
+    m_Localized: Chargement du courrier...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000016
+    m_Localized: "Impossible de charger le courrier. R\xE9ouvre la bo\xEEte aux lettres
+      pour r\xE9essayer."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000017
+    m_Localized: Fermer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000018
+    m_Localized: "Impossible de r\xE9cup\xE9rer ce courrier. R\xE9essayez."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000019
+    m_Localized: Connectez-vous au serveur pour consulter votre courrier.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000020
+    m_Localized: "Mise \xE0 jour n\xE9cessaire"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000021
+    m_Localized: "R\xE9compenses re\xE7ues"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000022
+    m_Localized: "Impossible de supprimer le courrier dont la r\xE9compense a \xE9t\xE9
+      r\xE9cup\xE9r\xE9e. R\xE9essayez."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000023
+    m_Localized: Encore {0} h {1} min
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000024
+    m_Localized: "H\xE9ros non obtenu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000400001
+    m_Localized: "Bo\xEEte en bois de base"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000400002
+    m_Localized: "Disponible par d\xE9faut."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000400101
+    m_Localized: "Bo\xEEte en bois fonc\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000400102
+    m_Localized: "Terminez le niveau 1-5 pour d\xE9bloquer"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000400201
+    m_Localized: "Bo\xEEte en briques"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000400202
+    m_Localized: "Terminez le niveau 1-9 pour d\xE9bloquer"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000400301
+    m_Localized: "Bo\xEEte violette"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000400302
+    m_Localized: "Rendez-vous au niveau 10 de la bo\xEEte pour d\xE9bloquer"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26007822336
+    m_Localized: "Rendez-vous au niveau 20 de la bo\xEEte pour d\xE9bloquer"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1359813271552
+    m_Localized: "Atteignez le niveau 30 de la bo\xEEte pour d\xE9bloquer"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2614606422016
+    m_Localized: "BO\xCETE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2700254109696
+    m_Localized: "APPARENCE DE BO\xCETE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2852998078464
+    m_Localized: "S\xE9lectionner"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000400401
+    m_Localized: "Bo\xEEte de glace"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000400501
+    m_Localized: "Bo\xEEte flocon"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000025
+    m_Localized: "D\xE9verrouill\xE9 au niveau Lv.{0} !"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000026
+    m_Localized: "Pas assez d'\xE9nergie."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000027
+    m_Localized: "Pas assez de cl\xE9s de donjon."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26834929303150592
+    m_Localized: "Les publicit\xE9s sont en cours de d\xE9veloppement !"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26834929307344896
+    m_Localized: Vous avez atteint le plafond d'achat d'aujourd'hui.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26834929307344897
+    m_Localized: "Impossible de terminer la sauvegarde. R\xE9essayez pour confirmer
+      votre achat."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26834929307344898
+    m_Localized: "Impossible de terminer l'achat. Veuillez r\xE9essayer sous peu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67103000000003
+    m_Localized: '{0} disponible'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67103000000004
+    m_Localized: "En r\xE9serve : {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67103000000005
+    m_Localized: "Lib\xE9rer de l'espace"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67103000000006
+    m_Localized: "Utilise d\u2019abord de l\u2019\xE9nergie"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67103000000007
+    m_Localized: "R\xE9cup\xE9rer"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67103000000008
+    m_Localized: Aller
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67103000000009
+    m_Localized: "Expir\xE9"
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

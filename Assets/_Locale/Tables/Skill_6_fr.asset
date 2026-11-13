@@ -1,0 +1,160 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Skill_6_fr
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: fr
+  m_SharedData: {fileID: 11400000, guid: 8aa115c08ebb4e11964ed95cae1247d4, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 66000000000001
+    m_Localized: "Canon \xE0 eau"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000002
+    m_Localized: "Canon \xE0 eau"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000003
+    m_Localized: "Attaque les ennemis avec des tirs rapides de canon \xE0 eau."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66100000000101
+    m_Localized: "Canon \xE0 eau renforc\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66100000000102
+    m_Localized: Attaque {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66100000000201
+    m_Localized: "Canon \xE0 eau renforc\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66100000000202
+    m_Localized: Attaque {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66100000000301
+    m_Localized: "Canon \xE0 eau renforc\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66100000000302
+    m_Localized: Attaque {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66100000010101
+    m_Localized: "Canon \xE0 eau rapide"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66100000010102
+    m_Localized: Recharge {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66100000010201
+    m_Localized: "Canon \xE0 eau rapide"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66100000010202
+    m_Localized: Recharge {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66100000010301
+    m_Localized: "Canon \xE0 eau rapide"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66100000010302
+    m_Localized: Recharge {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66100000020101
+    m_Localized: "Combo de canon \xE0 eau"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66100000020102
+    m_Localized: "Tirs {0}, d\xE9g\xE2ts {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66100000020201
+    m_Localized: "Combo de canon \xE0 eau"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66100000020202
+    m_Localized: "Tirs {0}, d\xE9g\xE2ts {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66100000020301
+    m_Localized: "Combo de canon \xE0 eau"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66100000020302
+    m_Localized: "Tirs {0}, d\xE9g\xE2ts {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66100000030101
+    m_Localized: "Fl\xE8che d\u2019eau"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66100000030102
+    m_Localized: "Toutes les {0} attaques, lance une fl\xE8che d\u2019eau."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66200000000001
+    m_Localized: "D\xE9g\xE2ts +10 %"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66200000000002
+    m_Localized: "R\xE9duction de recharge +5 %"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66200000000003
+    m_Localized: "D\xE9g\xE2ts +10 %"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66200000000004
+    m_Localized: "D\xE9g\xE2ts +10 %"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66200000000005
+    m_Localized: "Vitesse d\u2019attaque g\xE9n\xE9rale +5 %"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66200000000006
+    m_Localized: "Dommage de fl\xE8che d'eau +10 %"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66200000000007
+    m_Localized: "R\xE9duction de recharge +5 %"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66200000000008
+    m_Localized: Tirs +1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66200000000009
+    m_Localized: "Dommage de fl\xE8che d'eau +15%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66200000000010
+    m_Localized: "Vitesse d\u2019attaque g\xE9n\xE9rale +10 %"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66200000000011
+    m_Localized: "Tire un canon \xE0 eau sur la cible. Ses tirs rapides infligent
+      de lourds d\xE9g\xE2ts \xE0 un seul ennemi."
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

@@ -49,11 +49,19 @@ class ServiceControlService:
 
         next_control = {
             **mutation["control"],
+            # Older admin clients send only their known platforms. Preserve any
+            # newer policies they cannot edit; disabling one is explicit (0/0).
+            "minimumClientBuilds": {
+                **(current.get("minimumClientBuilds") or {}),
+                **mutation["control"]["minimumClientBuilds"],
+            },
             "version": current["version"] + 1,
             "updatedAt": now,
             "updatedBy": actor["sub"],
             "reason": mutation["reason"],
         }
+        if len(next_control["minimumClientBuilds"]) > 16:
+            raise ApiError(422, "INVALID_REQUEST", "Too many platform policies.")
         event_id = str(uuid.uuid4())
         event = {
             "pk": "GLOBAL",

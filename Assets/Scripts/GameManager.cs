@@ -54,17 +54,7 @@ public class GameManager : MonoBehaviour
                 userProfileManager.ProfileChanged += OnProfileChanged;
 
             settingUI.EnsureLanguageRows();
-            if (settingUI.buttons != null)
-            {
-                foreach (var languageButton in settingUI.buttons)
-                {
-                    if (languageButton != null && languageButton.TryGetComponent(out Button button))
-                    {
-                        button.onClick.AddListener(languageButton.SelectLocale);
-                        languageButton.LocaleSelected += OnLanguageSelected;
-                    }
-                }
-            }
+            RegisterLanguageButtons();
 
             LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
             languageButtonsRegistered = true;
@@ -77,6 +67,19 @@ public class GameManager : MonoBehaviour
         catch (Exception exception)
         {
             Debug.LogError("[Localization] Initial UI language preparation failed.\n" + exception, this);
+        }
+    }
+
+    void RegisterLanguageButtons()
+    {
+        if (settingUI == null || settingUI.buttons == null) return;
+        foreach (var languageButton in settingUI.buttons)
+        {
+            if (languageButton != null && languageButton.TryGetComponent(out Button button))
+            {
+                button.onClick.AddListener(languageButton.SelectLocale);
+                languageButton.LocaleSelected += OnLanguageSelected;
+            }
         }
     }
 

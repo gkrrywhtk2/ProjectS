@@ -69,6 +69,7 @@ public static class ProjectSBossRankRewardsInstaller
                 var profile = titleStyle.EditLocale(code);
                 profile.pointSize = 58; profile.multiline = true; profile.maximumLines = 2;
             }
+            ConfigureFixedSingleLineFallback(titleStyle);
             view.closeButton = root.transform.Find("Button_Close03").GetComponent<Button>();
             var scroll = (RectTransform)panel.Find("ScrollView");
             scroll.offsetMin = new Vector2(24, 42); scroll.offsetMax = new Vector2(-24, -174);
@@ -123,8 +124,22 @@ public static class ProjectSBossRankRewardsInstaller
         rect.anchorMin = rect.anchorMax = new Vector2(1, .5f); rect.pivot = new Vector2(.5f, .5f);
         rect.anchoredPosition = new Vector2(x, 0); rect.sizeDelta = new Vector2(104, 104);
         image.preserveAspect = true; image.raycastTarget = false;
-        quantity.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, 136);
+        // Reserve space between long quantities while keeping the old right edge.
+        quantity.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, 120);
+        quantity.rectTransform.anchoredPosition += new Vector2(8, 0);
         ConfigureStyle(quantity, UiTextRole.Numeric, 40);
+        ConfigureFixedSingleLineFallback(quantity.GetComponent<UiTextStyle>());
+    }
+
+    static void ConfigureFixedSingleLineFallback(UiTextStyle style)
+    {
+        // Keep each locale's calibrated size unless the actual content needs to shrink.
+        // Configure the authoring component without applying runtime text state.
+        var settings = new SerializedObject(style);
+        settings.FindProperty("autoSizeInFixedRect").boolValue = true;
+        settings.FindProperty("minimumSizeRatio").floatValue = .5f;
+        settings.FindProperty("preserveLocaleSizeInFixedRect").boolValue = true;
+        settings.ApplyModifiedPropertiesWithoutUndo();
     }
 
     static void ConfigureStyle(TMP_Text text, UiTextRole role, float size)

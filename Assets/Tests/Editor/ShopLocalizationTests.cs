@@ -162,6 +162,14 @@ public sealed class ShopLocalizationTests
     [TestCase("en", "Resets in ")]
     [TestCase("ko", "갱신까지 ")]
     [TestCase("ja", "更新まで ")]
+    [TestCase("pt-PT", "Reinicia em ")]
+    [TestCase("pt-BR", "Reinicia em ")]
+    [TestCase("fr", "Réinitialisation dans ")]
+    [TestCase("de", "Zurücksetzen in ")]
+    [TestCase("ru", "Сброс через ")]
+    [TestCase("es-419", "Restablece en ")]
+    [TestCase("th", "รีเซ็ตใน ")]
+    [TestCase("vi", "Khởi tạo lại trong ")]
     public void CountdownUsesLocalizedCaptionAndClampsAtReset(string code, string prefix)
     {
         Select(code);
@@ -177,6 +185,12 @@ public sealed class ShopLocalizationTests
     [TestCase("ja")]
     [TestCase("pt-PT")]
     [TestCase("pt-BR")]
+    [TestCase("fr")]
+    [TestCase("de")]
+    [TestCase("ru")]
+    [TestCase("es-419")]
+    [TestCase("th")]
+    [TestCase("vi")]
     public void AuthoredShopLabelsFitAndBoxDataMatchesCardReferences(string code)
     {
         Select(code);
@@ -232,6 +246,12 @@ public sealed class ShopLocalizationTests
     [TestCase("ja")]
     [TestCase("pt-PT")]
     [TestCase("pt-BR")]
+    [TestCase("fr")]
+    [TestCase("de")]
+    [TestCase("ru")]
+    [TestCase("es-419")]
+    [TestCase("th")]
+    [TestCase("vi")]
     public void DailyProductNamesFitTheirAuthoredBoxAcrossBindingResizingAndCloning(string code)
     {
         Select(code);

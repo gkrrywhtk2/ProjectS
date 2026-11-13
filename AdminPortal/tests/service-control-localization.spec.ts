@@ -1,11 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { resolve } from "node:path";
-import { readFileSync } from "node:fs";
 
-const contract: { languages: { state: string; nativeName: string }[] } = JSON.parse(readFileSync(
-  resolve("../Infrastructure/boss-season-domain/python/project_s_languages.json"), "utf8"));
-
-test("service messages follow released languages and retain optional fields across edits", async ({ page }) => {
+test("service control preserves old notices until switching to the local default", async ({ page }) => {
   await page.addInitScript(() => sessionStorage.setItem("project-s-admin-session", JSON.stringify({
     accessToken: "test-access-token", idToken: "test-id-token",
     expiresAt: Math.floor(Date.now() / 1000) + 3600,
@@ -44,26 +40,23 @@ test("service messages follow released languages and retain optional fields acro
         canChangeServiceControl: true, allowedServiceControlModes: ["OPEN"] } }) });
   });
   await page.goto("/dev/service-control");
-  for (const language of contract.languages.filter(row => row.state === "released"))
-    await expect(page.getByLabel(`${language.nativeName} 메시지`, { exact: true })).toBeVisible();
+  const source = page.getByLabel("점검 및 업데이트 안내");
+  await expect(source).toHaveValue("legacy");
+  await expect(page.getByText("기존 사용자 지정 안내 유지", { exact: true })).toHaveCount(1);
+  await page.getByLabel("플랫폼 추가", { exact: true }).fill("Windows");
+  await page.getByRole("button", { name: "플랫폼 추가", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Windows", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "정책 적용", exact: true }).click();
   await expect(page.getByText("정책 v2 적용 완료.")).toBeVisible();
   expect(writes[0].message).toEqual({ ko: "기존 안내", en: "Existing notice" });
+  expect(writes[0].minimumClientBuilds).toMatchObject({ Windows: { minimumVersion: "0", minimumBuild: 0, storeUrl: "" } });
 
-  await page.getByLabel("日本語 메시지", { exact: true }).fill("メンテナンスのお知らせ");
+  await source.selectOption("local");
   await page.getByRole("button", { name: "정책 적용", exact: true }).click();
   await expect(page.getByText("정책 v3 적용 완료.")).toBeVisible();
-  expect(writes[1].message).toEqual({ ko: "기존 안내", en: "Existing notice", ja: "メンテナンスのお知らせ" });
+  expect(writes[1].message).toEqual({ ko: "", en: "" });
+  expect(writes[1].minimumClientBuilds).toMatchObject({ Windows: { minimumVersion: "0", minimumBuild: 0, storeUrl: "" } });
   await page.reload();
-  await expect(page.getByLabel("日本語 메시지", { exact: true })).toHaveValue("メンテナンスのお知らせ");
-  await page.getByLabel("Português (Portugal) 메시지", { exact: true }).fill("Volta a ligar-te.");
-  await page.getByLabel("Português (Brasil) 메시지", { exact: true }).fill("Conecte-se novamente.");
-  await page.getByRole("button", { name: "정책 적용", exact: true }).click();
-  await expect(page.getByText("정책 v4 적용 완료.")).toBeVisible();
-  expect(writes[2].message).toEqual({ ko: "기존 안내", en: "Existing notice", ja: "メンテナンスのお知らせ",
-    "pt-PT": "Volta a ligar-te.", "pt-BR": "Conecte-se novamente." });
-  await page.reload();
-  await expect(page.getByLabel("Português (Portugal) 메시지", { exact: true })).toHaveValue("Volta a ligar-te.");
-  await expect(page.getByLabel("Português (Brasil) 메시지", { exact: true })).toHaveValue("Conecte-se novamente.");
-  await page.screenshot({ path: resolve("../Logs/PortugueseLocalization/admin-service-control.png"), fullPage: true });
+  await expect(source).toHaveValue("local");
+  await page.screenshot({ path: resolve("../Logs/ServerValidationFix-2026-11-14/admin-service-code.png"), fullPage: true });
 });

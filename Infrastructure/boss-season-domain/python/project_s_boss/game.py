@@ -13,19 +13,17 @@ class BossGame:
     def __init__(self, seasons, hero_ids=None, skill_ids=None):
         self.seasons = seasons
         self.players, self.table, self.db = seasons.players, seasons.table, seasons.db
-        # The HTTP adapter supplies its existing content catalogues. Reads and
-        # legacy score submissions do not require a record-loadout catalogue.
-        self.hero_ids = frozenset(hero_ids or ())
-        self.skill_ids = frozenset(skill_ids or ())
+        # Kept as optional arguments for older adapters. A public record is
+        # display metadata and must not depend on the server's content release.
 
     def record_loadout(self, value):
         """Validate the optional public record and copy only its allowed fields."""
         try:
-            if not isinstance(value, dict) or set(value) != {"schemaVersion", "heroId", "heroLevel", "skills"}:
+            if not isinstance(value, dict) or not {"schemaVersion", "heroId", "heroLevel", "skills"}.issubset(value):
                 raise ValueError()
             integer(value["schemaVersion"], 1, 1)
             hero_id = value["heroId"]
-            if not isinstance(hero_id, str) or hero_id not in self.hero_ids:
+            if not isinstance(hero_id, str) or not hero_id.strip() or len(hero_id) > 64 or not hero_id.isprintable():
                 raise ValueError()
             hero_level = integer(value["heroLevel"], 1, 1000)
             skills = value["skills"]
@@ -33,10 +31,10 @@ class BossGame:
                 raise ValueError()
             copied, seen = [], set()
             for skill in skills:
-                if not isinstance(skill, dict) or set(skill) != {"skillId", "level"}:
+                if not isinstance(skill, dict) or not {"skillId", "level"}.issubset(skill):
                     raise ValueError()
-                skill_id = integer(skill["skillId"])
-                if skill_id not in self.skill_ids or skill_id in seen:
+                skill_id = integer(skill["skillId"], 0, 2_147_483_647)
+                if skill_id in seen:
                     raise ValueError()
                 seen.add(skill_id)
                 copied.append({"skillId": skill_id,
@@ -50,7 +48,7 @@ class BossGame:
         return {"pk": "PLAYER#" + player_id, "sk": "RUN#" + run_id}
 
     def start(self, player_id, payload, client_build):
-        if not isinstance(payload, dict) or set(payload) != {"seasonId", "contentId", "requestId"}:
+        if not isinstance(payload, dict) or not {"seasonId", "contentId", "requestId"}.issubset(payload):
             raise BossError("BOSS_REQUEST_INVALID", 422)
         run_id = request_id(payload["requestId"])
         hashed = digest(payload)
@@ -100,7 +98,7 @@ class BossGame:
 
     def submit(self, player_id, state, payload):
         required = {"seasonId", "runId", "requestId", "score"}
-        if not isinstance(payload, dict) or set(payload) not in (required, required | {"recordLoadout"}):
+        if not isinstance(payload, dict) or not required.issubset(payload):
             raise BossError("BOSS_REQUEST_INVALID", 422)
         req, run_id = request_id(payload["requestId"]), request_id(payload["runId"])
         score = integer(payload["score"], 0, MAX_SCORE)
@@ -114,7 +112,15 @@ class BossGame:
             raise BossError("BOSS_RUN_INVALID")
         if run["status"] == "FINISHED":
             return self.replay(run, hashed)
-        record_loadout = self.record_loadout(payload["recordLoadout"]) if "recordLoadout" in payload else None
+        record_loadout = None
+        if "recordLoadout" in payload:
+            try:
+                record_loadout = self.record_loadout(payload["recordLoadout"])
+            except BossError as error:
+                if error.code != "BOSS_RECORD_LOADOUT_INVALID":
+                    raise
+                # A malformed or newer display record cannot reject the score.
+                # Store no record rather than exposing unbounded/unknown data.
         season = self.seasons.active(run["seasonId"])
         current = get(self.players, player_rank_key(season["seasonId"], player_id))
         if current and current.get("status") == "REMOVED":

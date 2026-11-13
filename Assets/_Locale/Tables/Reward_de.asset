@@ -1,0 +1,235 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Reward_de
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: de
+  m_SharedData: {fileID: 11400000, guid: 1b45b71592714abfbe3cad741d94f539, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 65000000000001
+    m_Localized: Gold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000002
+    m_Localized: "W\xE4hrung, die f\xFCr das Levelen verwendet wird."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000003
+    m_Localized: Energie
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000004
+    m_Localized: Ressource zum Betreten von Leveln.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000007
+    m_Localized: Edelstein
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000008
+    m_Localized: "Premium-W\xE4hrung f\xFCr Eink\xE4ufe verwendet."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000009
+    m_Localized: "Tagesdungeon-Schl\xFCssel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000010
+    m_Localized: "Schl\xFCssel f\xFCr normale Truhe"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000011
+    m_Localized: "\xD6ffnet eine normale Truhe."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000012
+    m_Localized: "Schl\xFCssel f\xFCr epische Truhe"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000013
+    m_Localized: "\xD6ffnet eine epische Truhe."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000014
+    m_Localized: Funky-Fragment
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000015
+    m_Localized: "Erh\xF6ht die Helden-EP von Funky."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000005
+    m_Localized: 'Fragment: Shuriken'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000006
+    m_Localized: Verbessert Shuriken.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000101
+    m_Localized: 'Fragment: Diskokugel'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000102
+    m_Localized: Verbessert Diskokugel.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000301
+    m_Localized: 'Fragment: Feuerball'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000302
+    m_Localized: Verbessert Feuerball.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000401
+    m_Localized: 'Fragment: Klebrige verseuchte Kugel'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000402
+    m_Localized: Verbessert Klebrige verseuchte Kugel.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000501
+    m_Localized: 'Fragment: Kugelblitz'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000502
+    m_Localized: Verbessert Kugelblitz.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000601
+    m_Localized: 'Fragment: Wasserkanone'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000602
+    m_Localized: Verbessert Wasserkanone.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000701
+    m_Localized: "Fragment: Flammensto\xDF"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000702
+    m_Localized: "Verbessert Flammensto\xDF."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000801
+    m_Localized: 'Fragment: Fasswurf'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000802
+    m_Localized: Verbessert Fasswurf.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000901
+    m_Localized: 'Fragment: Tornado'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000902
+    m_Localized: Verbessert Tornado.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000001001
+    m_Localized: "Fragment: Verst\xE4rkungskreis"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000001002
+    m_Localized: "Verbessert Verst\xE4rkungskreis."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42562740224
+    m_Localized: Belohnung
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81985003520
+    m_Localized: "Zum Schlie\xDFen tippen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 335387116429312
+    m_Localized: "Login-Pr\xE4mie"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000016
+    m_Localized: Spieler-EXP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000017
+    m_Localized: "Erfahrung, die Sie im Kampf sammeln, erh\xF6ht Ihr Spielerlevel."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000005001
+    m_Localized: "Schl\xFCssel zum Betreten des Tagesdungeons."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000002000
+    m_Localized: Moki-Fragment
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000002001
+    m_Localized: "Erh\xF6ht die Helden-EP von Moki."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000002002
+    m_Localized: Dunk-Fragment
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000002003
+    m_Localized: "Erh\xF6ht die Helden-EP von Dunk."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000002006
+    m_Localized: Igni-Fragment
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000002007
+    m_Localized: "Erh\xF6ht die Helden-EP von Igni."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000002008
+    m_Localized: Cannon-Fragment
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000002009
+    m_Localized: "Erh\xF6ht die Helden-EP von Cannon."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000002010
+    m_Localized: Teco-Fragment
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000002011
+    m_Localized: "Erh\xF6ht die Helden-EP von Teco."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000002012
+    m_Localized: Suri-Fragment
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000002013
+    m_Localized: "Erh\xF6ht die Helden-EP von Suri."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000002014
+    m_Localized: Pico-Fragment
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000002015
+    m_Localized: "Erh\xF6ht die Helden-EP von Pico."
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

@@ -2,14 +2,29 @@
     "schemaVersion": 1,
     "defaultLanguageCode": "en",
     "releasedLanguageCodes": [
+        "de",
         "en",
+        "es-419",
+        "fr",
         "ja",
         "ko",
         "pt-BR",
-        "pt-PT"
+        "pt-PT",
+        "ru",
+        "th",
+        "vi"
     ],
     "developmentLanguageCodes": [],
     "languages": [
+        {
+            "code": "de",
+            "nativeName": "Deutsch",
+            "localeCode": "de",
+            "state": "released",
+            "fallbackCode": "en",
+            "aliases": [],
+            "rightToLeft": false
+        },
         {
             "code": "en",
             "nativeName": "English",
@@ -20,6 +35,26 @@
                 "en-GB",
                 "en-US"
             ],
+            "rightToLeft": false
+        },
+        {
+            "code": "es-419",
+            "nativeName": "español",
+            "localeCode": "es-419",
+            "state": "released",
+            "fallbackCode": "en",
+            "aliases": [
+                "es"
+            ],
+            "rightToLeft": false
+        },
+        {
+            "code": "fr",
+            "nativeName": "français",
+            "localeCode": "fr",
+            "state": "released",
+            "fallbackCode": "en",
+            "aliases": [],
             "rightToLeft": false
         },
         {
@@ -59,6 +94,33 @@
             "code": "pt-PT",
             "nativeName": "Português (Portugal)",
             "localeCode": "pt-PT",
+            "state": "released",
+            "fallbackCode": "en",
+            "aliases": [],
+            "rightToLeft": false
+        },
+        {
+            "code": "ru",
+            "nativeName": "русский",
+            "localeCode": "ru",
+            "state": "released",
+            "fallbackCode": "en",
+            "aliases": [],
+            "rightToLeft": false
+        },
+        {
+            "code": "th",
+            "nativeName": "ไทย",
+            "localeCode": "th",
+            "state": "released",
+            "fallbackCode": "en",
+            "aliases": [],
+            "rightToLeft": false
+        },
+        {
+            "code": "vi",
+            "nativeName": "Tiếng Việt",
+            "localeCode": "vi",
             "state": "released",
             "fallbackCode": "en",
             "aliases": [],

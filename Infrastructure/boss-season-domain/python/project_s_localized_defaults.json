@@ -6,8 +6,23 @@
             "key": "mail.default_body",
             "values": [
                 {
+                    "locale": "de",
+                    "text": "Sie haben eine Belohnung erhalten.",
+                    "smart": false
+                },
+                {
                     "locale": "en",
                     "text": "You have received a reward.",
+                    "smart": false
+                },
+                {
+                    "locale": "es-419",
+                    "text": "Has recibido una recompensa.",
+                    "smart": false
+                },
+                {
+                    "locale": "fr",
+                    "text": "Vous avez reçu une récompense.",
                     "smart": false
                 },
                 {
@@ -29,6 +44,21 @@
                     "locale": "pt-PT",
                     "text": "Recebeste uma recompensa.",
                     "smart": false
+                },
+                {
+                    "locale": "ru",
+                    "text": "Вы получили награду.",
+                    "smart": false
+                },
+                {
+                    "locale": "th",
+                    "text": "คุณได้รับรางวัลแล้ว",
+                    "smart": false
+                },
+                {
+                    "locale": "vi",
+                    "text": "Bạn đã nhận được một phần thưởng.",
+                    "smart": false
                 }
             ]
         },
@@ -37,8 +67,23 @@
             "key": "mail.default_title",
             "values": [
                 {
+                    "locale": "de",
+                    "text": "Belohnung",
+                    "smart": false
+                },
+                {
                     "locale": "en",
                     "text": "Reward",
+                    "smart": false
+                },
+                {
+                    "locale": "es-419",
+                    "text": "Recompensa",
+                    "smart": false
+                },
+                {
+                    "locale": "fr",
+                    "text": "Récompense",
                     "smart": false
                 },
                 {
@@ -59,6 +104,21 @@
                 {
                     "locale": "pt-PT",
                     "text": "Recompensa",
+                    "smart": false
+                },
+                {
+                    "locale": "ru",
+                    "text": "Награда",
+                    "smart": false
+                },
+                {
+                    "locale": "th",
+                    "text": "รางวัล",
+                    "smart": false
+                },
+                {
+                    "locale": "vi",
+                    "text": "Phần thưởng",
                     "smart": false
                 }
             ]

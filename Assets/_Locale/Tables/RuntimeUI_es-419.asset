@@ -1,0 +1,352 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: RuntimeUI_es-419
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: es-419
+  m_SharedData: {fileID: 11400000, guid: 0f470b8bb5a14e4fa5f8679053788192, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 31000000000000001
+    m_Localized: CONECTANDO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000002
+    m_Localized: cerrado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000003
+    m_Localized: "Mi puntuaci\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000004
+    m_Localized: PREPARANDO TEMPORADA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000005
+    m_Localized: "Clasificaci\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000006
+    m_Localized: RECOMPENSAS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000007
+    m_Localized: "RECOMPENSAS DE CLASIFICACI\xD3N DEL JEFE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000008
+    m_Localized: "El da\xF1o al jefe determina tu puntuaci\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000009
+    m_Localized: "La puntuaci\xF3n anterior fue rechazada tras el cierre o la moderaci\xF3n."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000010
+    m_Localized: '{0}d {1:00}:{2:00}:{3:00}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000011
+    m_Localized: FIN DE LA TEMPORADA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000012
+    m_Localized: 'TEMPORADA '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000013
+    m_Localized: Iniciar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000014
+    m_Localized: "No se pudo iniciar. Comprueba la temporada y tu conexi\xF3n, luego
+      int\xE9ntalo de nuevo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000015
+    m_Localized: CONECTANDO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000016
+    m_Localized: JEFE DE TEMPORADA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000017
+    m_Localized: TOP {0}%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000018
+    m_Localized: "La temporada se est\xE1 preparando. Por favor, vuelva a comprobarlo
+      en breve."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000019
+    m_Localized: "SE NECESITA UNA ACTUALIZACI\xD3N"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000020
+    m_Localized: EXP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000021
+    m_Localized: "M\xE1s tarde"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000022
+    m_Localized: Aceptar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000023
+    m_Localized: Abrir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000024
+    m_Localized: "Entrada gratuita \xB7 Ver disponibilidad de temporada"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000025
+    m_Localized: "Enfrenta al jefe durante 180 segundos y supera tu mejor puntuaci\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000026
+    m_Localized: JEFE DE TEMPORADA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000027
+    m_Localized: "Entrada \xB7 1 llave de mazmorra"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000028
+    m_Localized: "Recoge gemas para m\xE1s formas de crecer"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000029
+    m_Localized: MAZMORRA DE GEMAS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000030
+    m_Localized: "Recoge oro para mejorar h\xE9roes y habilidades"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000031
+    m_Localized: MAZMORRA DE ORO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000032
+    m_Localized: NIVELES
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000033
+    m_Localized: Desbloquea en el nivel del jugador {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000034
+    m_Localized: Gana EXP del jugador en la batalla para desbloquear nuevos contenidos.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000035
+    m_Localized: EXP DEL JUGADOR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000036
+    m_Localized: "\xA1SUBISTE DE NIVEL!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000037
+    m_Localized: "NIVEL M\xC1XIMO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000038
+    m_Localized: "Tu pr\xF3ximo desaf\xEDo te espera"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000039
+    m_Localized: jugador
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000040
+    m_Localized: "OMITIR ANIMACI\xD3N"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000041
+    m_Localized: NUEVO CONTENIDO DESBLOQUEADO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000042
+    m_Localized: "Verificaci\xF3n de la temporada..."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000043
+    m_Localized: "Con\xE9ctate para ver el ranking."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000044
+    m_Localized: "A\xFAn no hay puntuaciones. \xA1S\xE9 el primero en desafiar al
+      jefe!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000045
+    m_Localized: "No se pudo cargar el ranking. Toca la pesta\xF1a para volver a
+      intentarlo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000046
+    m_Localized: Cargando el ranking...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000047
+    m_Localized: RECOMPENSAS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000048
+    m_Localized: "La temporada se est\xE1 preparando. Por favor, vuelva a comprobarlo
+      en breve."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000049
+    m_Localized: ESTA TEMPORADA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000050
+    m_Localized: "CLASIFICACI\xD3N DEL JEFE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000051
+    m_Localized: DERROTA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000052
+    m_Localized: FIN DEL JUEGO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000053
+    m_Localized: REINTENTAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000054
+    m_Localized: Toca para volver al lobby
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000055
+    m_Localized: "No se pudieron confirmar las recompensas.\nRevisa tu conexi\xF3n
+      e int\xE9ntalo de nuevo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000056
+    m_Localized: VICTORIA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000057
+    m_Localized: idioma
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000058
+    m_Localized: 'Fragmentos:
+
+      {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000059
+    m_Localized: "Habilidad inicial del h\xE9roe"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000060
+    m_Localized: Se desbloquea al nivel {0} del jugador
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000061
+    m_Localized: Se desbloquea al niv. {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000062
+    m_Localized: Preparando la batalla...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000063
+    m_Localized: "Cada h\xE9roe tiene habilidades iniciales distintas. Planea tu
+      estrategia desde la primera habilidad."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000064
+    m_Localized: "Los h\xE9roes tienen distintos valores de ataque, velocidad de
+      ataque y probabilidad cr\xEDtica. Revisa sus estad\xEDsticas y habilidades
+      iniciales."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000065
+    m_Localized: "Cada h\xE9roe tiene su propia configuraci\xF3n de runas. Despu\xE9s
+      de cambiar de h\xE9roe, revisa sus runas antes de la batalla."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000066
+    m_Localized: Combina tres runas del mismo tipo y nivel para crear una runa del
+      siguiente nivel.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000067
+    m_Localized: "Puedes usar hasta cinco habilidades por batalla. Planea cu\xE1les
+      agregar a los espacios restantes."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000068
+    m_Localized: Puedes recolectar fragmentos de habilidades bloqueadas. Alcanza
+      el nivel de jugador requerido para desbloquearlas.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000069
+    m_Localized: "La probabilidad cr\xEDtica determina la frecuencia de los golpes
+      cr\xEDticos y el da\xF1o cr\xEDtico determina su potencia. Revisa ambas estad\xEDsticas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000070
+    m_Localized: "Revisa tu h\xE9roe y sus runas antes de la batalla."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000002000
+    m_Localized: Recompensa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000002001
+    m_Localized: Has recibido una recompensa.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000002002
+    m_Localized: "Premio del ranking del jefe \xB7 T{0:00}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000002003
+    m_Localized: "Puesto final: {0} \xB7 nivel de recompensa: {1}. Recl\xE1mala antes
+      de que venza."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 33472905663733760
+    m_Localized: "\xA1Un regalo para agradecerte!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 33472905676316672
+    m_Localized: "\xA1Lleg\xF3 tu regalo del evento!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 33472905676316673
+    m_Localized: "\xA1Tu recompensa de mantenimiento!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 33472905676316674
+    m_Localized: Disculpa las molestias.
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

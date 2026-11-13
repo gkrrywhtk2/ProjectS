@@ -1,0 +1,178 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Skill_3_de
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: de
+  m_SharedData: {fileID: 11400000, guid: 4bfb7a9a38d64d58a7adf4273d7bb4b1, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 63000000000001
+    m_Localized: Feuerball
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63000000000002
+    m_Localized: Feuerball
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63000000000003
+    m_Localized: "Feuert einen Feuerball ab, der beim Aufprall explodiert und Gegnern
+      in der N\xE4he Schaden zuf\xFCgt."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63100000000101
+    m_Localized: "Verst\xE4rkter Feuerball"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63100000000102
+    m_Localized: Schaden {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63100000000201
+    m_Localized: "Verst\xE4rkter Feuerball"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63100000000202
+    m_Localized: Schaden {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63100000000301
+    m_Localized: "Verst\xE4rkter Feuerball"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63100000000302
+    m_Localized: Schaden {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63100000010101
+    m_Localized: Feuerball-Kombo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63100000010102
+    m_Localized: "Zus\xE4tzliche Feuerb\xE4lle {0}, Schaden {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63100000010201
+    m_Localized: Feuerball-Kombo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63100000010202
+    m_Localized: "Zus\xE4tzliche Feuerb\xE4lle {0}, Schaden {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63100000010301
+    m_Localized: Feuerball-Kombo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63100000010302
+    m_Localized: "Zus\xE4tzliche Feuerb\xE4lle {0}, Schaden {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63100000020101
+    m_Localized: Feuerball-Streuung
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63100000020102
+    m_Localized: Explosionsradius {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63100000020201
+    m_Localized: Feuerball-Streuung
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63100000020202
+    m_Localized: Explosionsradius {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63100000020301
+    m_Localized: Feuerball-Streuung
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63100000020302
+    m_Localized: Explosionsradius {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63100000030101
+    m_Localized: Verbrennung
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63100000030102
+    m_Localized: "Verursacht <color=#FF0000>[Verbrennung]</color> und f\xFCgt \xFCber
+      Zeit Schaden zu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63100000030201
+    m_Localized: "Verst\xE4rkte Verbrennung"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63100000030202
+    m_Localized: Verbrennungsschaden {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63100000030301
+    m_Localized: "Verst\xE4rkte Verbrennung"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63100000030302
+    m_Localized: Verbrennungsschaden {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63200000000001
+    m_Localized: Schaden +10 %
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63200000000002
+    m_Localized: Explosionreichweite +10%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63200000000003
+    m_Localized: Explosionsschaden +10 %
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63200000000004
+    m_Localized: Abklingzeitreduktion +5 %
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63200000000005
+    m_Localized: Globaler Krit.-Schaden +10 %
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63200000000006
+    m_Localized: Abklingzeitreduktion +5 %
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63200000000007
+    m_Localized: Explosionsschaden +10 %
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63200000000008
+    m_Localized: Explosionsschaden +10 %
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63200000000009
+    m_Localized: Explosionsschaden +10 %
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63200000000010
+    m_Localized: Globaler Krit.-Schaden +20 %
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63200000000011
+    m_Localized: "Der Feuerball explodiert bei dem ersten Aufprall und besch\xE4digt
+      mehrere Feinde."
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

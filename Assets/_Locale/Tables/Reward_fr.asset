@@ -1,0 +1,236 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Reward_fr
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: fr
+  m_SharedData: {fileID: 11400000, guid: 1b45b71592714abfbe3cad741d94f539, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 65000000000001
+    m_Localized: Or
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000002
+    m_Localized: "Monnaie utilis\xE9e pour monter de niveau."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000003
+    m_Localized: "\xE9nergie"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000004
+    m_Localized: "Ressource utilis\xE9e pour acc\xE9der aux niveaux."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000007
+    m_Localized: Gemme
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000008
+    m_Localized: "Monnaie premium utilis\xE9e pour les achats."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000009
+    m_Localized: "Cl\xE9 de donjon quotidien"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000010
+    m_Localized: "Cl\xE9 de coffre normal"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000011
+    m_Localized: Ouvre un coffre normal.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000012
+    m_Localized: "Cl\xE9 de coffre \xE9pique"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000013
+    m_Localized: "Ouvre un coffre \xE9pique."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000014
+    m_Localized: Fragment de Funky
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000015
+    m_Localized: "Augmente l\u2019EXP de h\xE9ros de Funky."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000005
+    m_Localized: 'Fragment : Shuriken'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000006
+    m_Localized: "Permet d\u2019am\xE9liorer Shuriken."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000101
+    m_Localized: 'Fragment : Boule disco'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000102
+    m_Localized: "Permet d\u2019am\xE9liorer Boule disco."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000301
+    m_Localized: 'Fragment : Boule de feu'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000302
+    m_Localized: "Permet d\u2019am\xE9liorer Boule de feu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000401
+    m_Localized: "Fragment : Boule contamin\xE9e collante"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000402
+    m_Localized: "Permet d\u2019am\xE9liorer Boule contamin\xE9e collante."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000501
+    m_Localized: "Fragment : \xC9clair en boule"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000502
+    m_Localized: "Permet d\u2019am\xE9liorer \xC9clair en boule."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000601
+    m_Localized: "Fragment : Canon \xE0 eau"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000602
+    m_Localized: "Permet d\u2019am\xE9liorer Canon \xE0 eau."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000701
+    m_Localized: 'Fragment : Explosion de flammes'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000702
+    m_Localized: "Permet d\u2019am\xE9liorer Explosion de flammes."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000801
+    m_Localized: 'Fragment : Lancer de tonneau'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000802
+    m_Localized: "Permet d\u2019am\xE9liorer Lancer de tonneau."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000901
+    m_Localized: 'Fragment : Tornade'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000902
+    m_Localized: "Permet d\u2019am\xE9liorer Tornade."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000001001
+    m_Localized: "Fragment : Cercle d'am\xE9lioration"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000001002
+    m_Localized: "Permet d\u2019am\xE9liorer Cercle d'am\xE9lioration."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42562740224
+    m_Localized: "r\xE9compense"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81985003520
+    m_Localized: Appuyez pour fermer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 335387116429312
+    m_Localized: Bonus de connexion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000016
+    m_Localized: EXP du joueur
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000000017
+    m_Localized: "L'exp\xE9rience gagn\xE9e en bataille qui augmente votre niveau
+      de joueur."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000005001
+    m_Localized: "Cl\xE9 pour acc\xE9der au donjon quotidien."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000002000
+    m_Localized: Fragment de Moki
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000002001
+    m_Localized: "Augmente l\u2019EXP de h\xE9ros de Moki."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000002002
+    m_Localized: Fragment de Dunk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000002003
+    m_Localized: "Augmente l\u2019EXP de h\xE9ros de Dunk."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000002006
+    m_Localized: Fragment de Igni
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000002007
+    m_Localized: "Augmente l\u2019EXP de h\xE9ros de Igni."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000002008
+    m_Localized: Fragment de Cannon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000002009
+    m_Localized: "Augmente l\u2019EXP de h\xE9ros de Cannon."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000002010
+    m_Localized: Fragment de Teco
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000002011
+    m_Localized: "Augmente l\u2019EXP de h\xE9ros de Teco."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000002012
+    m_Localized: Fragment de Suri
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000002013
+    m_Localized: "Augmente l\u2019EXP de h\xE9ros de Suri."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000002014
+    m_Localized: Fragment de Pico
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65000000002015
+    m_Localized: "Augmente l\u2019EXP de h\xE9ros de Pico."
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

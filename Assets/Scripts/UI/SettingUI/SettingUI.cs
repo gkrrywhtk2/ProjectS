@@ -108,6 +108,7 @@ public class SettingUI : MonoBehaviour
                if (selected && flag != null && button.countryFlag != null)
                {
                   flag.sprite = button.countryFlag.sprite;
+                  flag.gameObject.SetActive(flag.sprite != null);
                   if (!string.IsNullOrEmpty(ProjectSLanguageCatalog.Load()?.Find(code)?.FlagResourcePath))
                      flag.preserveAspect = true;
                }
@@ -124,6 +125,10 @@ public class SettingUI : MonoBehaviour
       {
          selectedLanguageLabel.text = ProjectSLanguageCatalog.Load()?.Find(code)?.PickerLabel
             ?? locale?.LocaleName ?? code;
+         // Its native-language typeface changes with the name itself.
+         var style = selectedLanguageLabel.GetComponent<UiTextStyle>();
+         if (style != null) style.SetNativeLabelLocale(
+            ProjectSLanguageCatalog.Load()?.GetReleasedCode(code) ?? ProjectSLocalization.SelectedCode);
       }
    }
 }

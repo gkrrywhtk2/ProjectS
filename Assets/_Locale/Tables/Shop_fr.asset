@@ -1,0 +1,280 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Shop_fr
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: fr
+  m_SharedData: {fileID: 11400000, guid: 962ebe2879acf4af19bddaafc75f773c, type: 2}
+  m_Metadata:
+    m_Items:
+    - rid: 8486289427247137002
+  m_TableData:
+  - m_Id: 18894850140135457
+    m_Localized: '{days}j {hours}h'
+    m_Metadata:
+      m_Items:
+      - rid: 8486289427247137002
+  - m_Id: 6810492928
+    m_Localized: Voulez-vous acheter ?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 484743045120
+    m_Localized: Fermer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 559850446848
+    m_Localized: Confirmer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18878857909100544
+    m_Localized: "Achat d'\xE9nergie"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965627654144
+    m_Localized: "Achat d'\xE9nergie"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965631848448
+    m_Localized: 'Restant : {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965631848449
+    m_Localized: Gratuit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965631848450
+    m_Localized: Traitement en cours...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965631848451
+    m_Localized: "R\xE9essayer"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965631848452
+    m_Localized: "Voir la r\xE9compense"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965631848453
+    m_Localized: "Limite journali\xE8re atteinte"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850131746816
+    m_Localized: magasin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135424
+    m_Localized: OFFRES QUOTIDIENNES
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135425
+    m_Localized: "BO\xCETES D\u2019OBJETS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135426
+    m_Localized: PACK DE GEMMES
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135427
+    m_Localized: "PACK D\u2019OR"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135428
+    m_Localized: OFFRES
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135429
+    m_Localized: Quotidien
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135430
+    m_Localized: Ressources
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135431
+    m_Localized: Offres
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135432
+    m_Localized: Gratuit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135433
+    m_Localized: "Achet\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135434
+    m_Localized: "R\xE9initialisation dans {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135435
+    m_Localized: "Bo\xEEte normale"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135436
+    m_Localized: "Ouvrez une bo\xEEte normale pour recevoir des r\xE9compenses."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135437
+    m_Localized: "Bo\xEEte \xE9pique"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135438
+    m_Localized: "Ouvrez une bo\xEEte \xE9pique pour recevoir des r\xE9compenses."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135439
+    m_Localized: Appuyez pour ouvrir !
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135440
+    m_Localized: Passer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135441
+    m_Localized: Annuler
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135442
+    m_Localized: Quelques gemmes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135443
+    m_Localized: "Une poign\xE9e de pierres pr\xE9cieuses"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135444
+    m_Localized: "Sachet de pierres pr\xE9cieuses"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135445
+    m_Localized: "Panier de pierres pr\xE9cieuses"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135446
+    m_Localized: "Coffre de pierres pr\xE9cieuses"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135447
+    m_Localized: Grotte des Gemmes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135448
+    m_Localized: Sachet d'or
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135449
+    m_Localized: Panier d'or
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135450
+    m_Localized: La crypte d'or
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135451
+    m_Localized: meilleur
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135452
+    m_Localized: "limit\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135453
+    m_Localized: valeur
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135454
+    m_Localized: SUPER PASS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135455
+    m_Localized: "D\xE9bloquez des r\xE9compenses exclusives de la saison !"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135456
+    m_Localized: "Pack de coffres sp\xE9cial"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18957399183319040
+    m_Localized: "R\xE9compenses possibles"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18957399200096256
+    m_Localized: "Chaque bo\xEEte accorde une r\xE9compense de cette liste."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18957399200096257
+    m_Localized: "Article / Quantit\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18957399200096258
+    m_Localized: "Probabilit\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18957399200096259
+    m_Localized: "Par bo\xEEte \xB7 Le contenu de chaque bo\xEEte est tir\xE9 ind\xE9pendamment.\nLa
+      somme des pourcentages arrondis peut diff\xE9rer de 100 %."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18957399200096260
+    m_Localized: "Aucune r\xE9compense n'est actuellement disponible."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18972640621355008
+    m_Localized: Indisponible
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965631848500
+    m_Localized: "Regarder la publicit\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965631848501
+    m_Localized: Chargement en cours...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965631848502
+    m_Localized: Traitement en cours...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965631848503
+    m_Localized: "Charger la publicit\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965631848504
+    m_Localized: Indisponible
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965631848505
+    m_Localized: "Limite journali\xE8re"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965631848506
+    m_Localized: Stockage plein
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965631848507
+    m_Localized: "R\xE9essayer d\u2019enregistrer"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965631848508
+    m_Localized: "R\xE9cup\xE9rer"
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds:
+    - rid: 8486289427247137002
+      type: {class: SmartFormatTag, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_Entries: 
+        m_SharedEntries:
+        - id: 18894850140135457

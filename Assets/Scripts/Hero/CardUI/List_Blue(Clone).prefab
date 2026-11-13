@@ -2161,6 +2161,66 @@ MonoBehaviour:
     alignment: 0
     multiline: 0
     maximumLines: 0
+  - locale: fr
+    pointSize: 19.5
+    minimumWidth: 0
+    size: {x: 174, y: 0}
+    positionOffset: {x: 8, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 0
+    maximumLines: 0
+  - locale: de
+    pointSize: 19.5
+    minimumWidth: 0
+    size: {x: 174, y: 0}
+    positionOffset: {x: 8, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 0
+    maximumLines: 0
+  - locale: ru
+    pointSize: 20
+    minimumWidth: 0
+    size: {x: 174, y: 0}
+    positionOffset: {x: 8, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 0
+    maximumLines: 0
+  - locale: es-419
+    pointSize: 19.5
+    minimumWidth: 0
+    size: {x: 174, y: 0}
+    positionOffset: {x: 8, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 0
+    maximumLines: 0
+  - locale: th
+    pointSize: 19
+    minimumWidth: 0
+    size: {x: 174, y: 0}
+    positionOffset: {x: 8, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 0
+    maximumLines: 0
+  - locale: vi
+    pointSize: 20
+    minimumWidth: 0
+    size: {x: 174, y: 0}
+    positionOffset: {x: 8, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 0
+    maximumLines: 0
 --- !u!114 &7046746310015962599
 MonoBehaviour:
   m_ObjectHideFlags: 0

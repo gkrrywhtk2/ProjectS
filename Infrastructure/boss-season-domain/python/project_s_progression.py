@@ -252,7 +252,10 @@ class ProgressionGame:
         return self.prepare_external_exp(player_id, target_total - current_total, now, progression)
 
     def dispatch(self, player_id, payload):
-        if not isinstance(payload, dict) or set(payload) - REQUEST_FIELDS:
+        # Extra client fields have no authority: the selected action reads only
+        # its known inputs. This permits forwards-compatible display/diagnostic
+        # metadata while the command, IDs, amounts and rewards remain validated.
+        if not isinstance(payload, dict):
             raise ProgressionError("BATTLE_REQUEST_INVALID", 422)
         identifier(payload.get("requestId"))
         if payload.get("action") == "dev-add-exp10" and self.environment != "dev":
@@ -308,7 +311,7 @@ class ProgressionGame:
         if content_id not in CONTENT_LEVELS or content_id not in progression["unlockedContentIds"]:
             raise ProgressionError("CONTENT_LEVEL_LOCKED", 403)
         stage_number = integer(payload.get("stageNumber", 0), 0, 999)
-        stage_level = integer(payload.get("stageLevel", 0), 0, 9)
+        stage_level = integer(payload.get("stageLevel", 0), 0, 99)
         state = self.read(player_id, "state")
         resources = self.read(player_id, "resource-state")
         stages = self.read(player_id, "stage-state")
@@ -322,7 +325,7 @@ class ProgressionGame:
             stage_number, stage_level = 0, 0
         else:
             expected_region = {"daily_gold": 101, "daily_gem": 102}.get(content_id)
-            if (expected_region and stage_number != expected_region) or (content_id == "main_stage" and not 1 <= stage_number <= 5):
+            if (expected_region and stage_number != expected_region) or (content_id == "main_stage" and stage_number in (101, 102)):
                 raise ProgressionError("BATTLE_CONTENT_MISMATCH", 422)
             stage_key = f"{stage_number}-{stage_level}"
             definition = self.stages.get(stage_key)

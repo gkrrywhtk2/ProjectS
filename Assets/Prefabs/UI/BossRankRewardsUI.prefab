@@ -308,8 +308,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -0.04, y: -27}
-  m_SizeDelta: {x: 136, y: 64.03}
+  m_AnchoredPosition: {x: 7.96, y: -27}
+  m_SizeDelta: {x: 120, y: 64.03}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &662785344315815088
 CanvasRenderer:
@@ -426,8 +426,9 @@ MonoBehaviour:
   role: 6
   legacyRole: 0
   pointSize: 0
-  minimumSizeRatio: 0
-  autoSizeInFixedRect: 0
+  minimumSizeRatio: 0.5
+  autoSizeInFixedRect: 1
+  preserveLocaleSizeInFixedRect: 1
   overrideColor: 0
   textColor: {r: 1, g: 1, b: 1, a: 1}
   koreanSurface: 0
@@ -1235,8 +1236,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -0.04, y: -27}
-  m_SizeDelta: {x: 136, y: 64.03}
+  m_AnchoredPosition: {x: 7.96, y: -27}
+  m_SizeDelta: {x: 120, y: 64.03}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &6574417312468576354
 CanvasRenderer:
@@ -1353,8 +1354,9 @@ MonoBehaviour:
   role: 6
   legacyRole: 0
   pointSize: 0
-  minimumSizeRatio: 0
-  autoSizeInFixedRect: 0
+  minimumSizeRatio: 0.5
+  autoSizeInFixedRect: 1
+  preserveLocaleSizeInFixedRect: 1
   overrideColor: 0
   textColor: {r: 1, g: 1, b: 1, a: 1}
   koreanSurface: 0
@@ -1539,8 +1541,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -0.04, y: -27}
-  m_SizeDelta: {x: 136, y: 64.03}
+  m_AnchoredPosition: {x: 7.96, y: -27}
+  m_SizeDelta: {x: 120, y: 64.03}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &8266750401679192143
 CanvasRenderer:
@@ -1657,8 +1659,9 @@ MonoBehaviour:
   role: 6
   legacyRole: 0
   pointSize: 0
-  minimumSizeRatio: 0
-  autoSizeInFixedRect: 0
+  minimumSizeRatio: 0.5
+  autoSizeInFixedRect: 1
+  preserveLocaleSizeInFixedRect: 1
   overrideColor: 0
   textColor: {r: 1, g: 1, b: 1, a: 1}
   koreanSurface: 0
@@ -2129,8 +2132,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -0.04, y: -27}
-  m_SizeDelta: {x: 136, y: 64.03}
+  m_AnchoredPosition: {x: 7.96, y: -27}
+  m_SizeDelta: {x: 120, y: 64.03}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &8231997386497202441
 CanvasRenderer:
@@ -2247,8 +2250,9 @@ MonoBehaviour:
   role: 6
   legacyRole: 0
   pointSize: 0
-  minimumSizeRatio: 0
-  autoSizeInFixedRect: 0
+  minimumSizeRatio: 0.5
+  autoSizeInFixedRect: 1
+  preserveLocaleSizeInFixedRect: 1
   overrideColor: 0
   textColor: {r: 1, g: 1, b: 1, a: 1}
   koreanSurface: 0
@@ -3434,8 +3438,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -0.04, y: -27}
-  m_SizeDelta: {x: 136, y: 64.03}
+  m_AnchoredPosition: {x: 7.96, y: -27}
+  m_SizeDelta: {x: 120, y: 64.03}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &6463748890352691076
 CanvasRenderer:
@@ -3552,8 +3556,9 @@ MonoBehaviour:
   role: 6
   legacyRole: 0
   pointSize: 0
-  minimumSizeRatio: 0
-  autoSizeInFixedRect: 0
+  minimumSizeRatio: 0.5
+  autoSizeInFixedRect: 1
+  preserveLocaleSizeInFixedRect: 1
   overrideColor: 0
   textColor: {r: 1, g: 1, b: 1, a: 1}
   koreanSurface: 0
@@ -4101,8 +4106,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -0.04, y: -27}
-  m_SizeDelta: {x: 136, y: 64.03}
+  m_AnchoredPosition: {x: 7.96, y: -27}
+  m_SizeDelta: {x: 120, y: 64.03}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7589442420462640363
 CanvasRenderer:
@@ -4219,8 +4224,9 @@ MonoBehaviour:
   role: 6
   legacyRole: 0
   pointSize: 0
-  minimumSizeRatio: 0
-  autoSizeInFixedRect: 0
+  minimumSizeRatio: 0.5
+  autoSizeInFixedRect: 1
+  preserveLocaleSizeInFixedRect: 1
   overrideColor: 0
   textColor: {r: 1, g: 1, b: 1, a: 1}
   koreanSurface: 0
@@ -4572,8 +4578,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -0.04, y: -27}
-  m_SizeDelta: {x: 136, y: 64.03}
+  m_AnchoredPosition: {x: 7.96, y: -27}
+  m_SizeDelta: {x: 120, y: 64.03}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &8456330111683755229
 CanvasRenderer:
@@ -4690,8 +4696,9 @@ MonoBehaviour:
   role: 6
   legacyRole: 0
   pointSize: 0
-  minimumSizeRatio: 0
-  autoSizeInFixedRect: 0
+  minimumSizeRatio: 0.5
+  autoSizeInFixedRect: 1
+  preserveLocaleSizeInFixedRect: 1
   overrideColor: 0
   textColor: {r: 1, g: 1, b: 1, a: 1}
   koreanSurface: 0
@@ -5825,8 +5832,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -0.04, y: -27}
-  m_SizeDelta: {x: 136, y: 64.03}
+  m_AnchoredPosition: {x: 7.96, y: -27}
+  m_SizeDelta: {x: 120, y: 64.03}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &8293019044724638630
 CanvasRenderer:
@@ -5943,8 +5950,9 @@ MonoBehaviour:
   role: 6
   legacyRole: 0
   pointSize: 0
-  minimumSizeRatio: 0
-  autoSizeInFixedRect: 0
+  minimumSizeRatio: 0.5
+  autoSizeInFixedRect: 1
+  preserveLocaleSizeInFixedRect: 1
   overrideColor: 0
   textColor: {r: 1, g: 1, b: 1, a: 1}
   koreanSurface: 0
@@ -6613,8 +6621,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -0.04, y: -27}
-  m_SizeDelta: {x: 136, y: 64.03}
+  m_AnchoredPosition: {x: 7.96, y: -27}
+  m_SizeDelta: {x: 120, y: 64.03}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2218237485076706498
 CanvasRenderer:
@@ -6731,8 +6739,9 @@ MonoBehaviour:
   role: 6
   legacyRole: 0
   pointSize: 0
-  minimumSizeRatio: 0
-  autoSizeInFixedRect: 0
+  minimumSizeRatio: 0.5
+  autoSizeInFixedRect: 1
+  preserveLocaleSizeInFixedRect: 1
   overrideColor: 0
   textColor: {r: 1, g: 1, b: 1, a: 1}
   koreanSurface: 0
@@ -7312,8 +7321,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -0.04, y: -27}
-  m_SizeDelta: {x: 136, y: 64.03}
+  m_AnchoredPosition: {x: 7.96, y: -27}
+  m_SizeDelta: {x: 120, y: 64.03}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2963390424877070025
 CanvasRenderer:
@@ -7430,8 +7439,9 @@ MonoBehaviour:
   role: 6
   legacyRole: 0
   pointSize: 0
-  minimumSizeRatio: 0
-  autoSizeInFixedRect: 0
+  minimumSizeRatio: 0.5
+  autoSizeInFixedRect: 1
+  preserveLocaleSizeInFixedRect: 1
   overrideColor: 0
   textColor: {r: 1, g: 1, b: 1, a: 1}
   koreanSurface: 0
@@ -8277,8 +8287,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -0.04, y: -27}
-  m_SizeDelta: {x: 136, y: 64.03}
+  m_AnchoredPosition: {x: 7.96, y: -27}
+  m_SizeDelta: {x: 120, y: 64.03}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &372558009788750978
 CanvasRenderer:
@@ -8395,8 +8405,9 @@ MonoBehaviour:
   role: 6
   legacyRole: 0
   pointSize: 0
-  minimumSizeRatio: 0
-  autoSizeInFixedRect: 0
+  minimumSizeRatio: 0.5
+  autoSizeInFixedRect: 1
+  preserveLocaleSizeInFixedRect: 1
   overrideColor: 0
   textColor: {r: 1, g: 1, b: 1, a: 1}
   koreanSurface: 0
@@ -8673,8 +8684,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -0.04, y: -27}
-  m_SizeDelta: {x: 136, y: 64.03}
+  m_AnchoredPosition: {x: 7.96, y: -27}
+  m_SizeDelta: {x: 120, y: 64.03}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &6970334644586159264
 CanvasRenderer:
@@ -8791,8 +8802,9 @@ MonoBehaviour:
   role: 6
   legacyRole: 0
   pointSize: 0
-  minimumSizeRatio: 0
-  autoSizeInFixedRect: 0
+  minimumSizeRatio: 0.5
+  autoSizeInFixedRect: 1
+  preserveLocaleSizeInFixedRect: 1
   overrideColor: 0
   textColor: {r: 1, g: 1, b: 1, a: 1}
   koreanSurface: 0
@@ -9095,8 +9107,9 @@ MonoBehaviour:
   role: 1
   legacyRole: 0
   pointSize: 0
-  minimumSizeRatio: 0
-  autoSizeInFixedRect: 0
+  minimumSizeRatio: 0.5
+  autoSizeInFixedRect: 1
+  preserveLocaleSizeInFixedRect: 1
   overrideColor: 0
   textColor: {r: 1, g: 1, b: 1, a: 1}
   koreanSurface: 0
@@ -9281,8 +9294,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -0.04, y: -27}
-  m_SizeDelta: {x: 136, y: 64.03}
+  m_AnchoredPosition: {x: 7.96, y: -27}
+  m_SizeDelta: {x: 120, y: 64.03}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &5914565317502217119
 CanvasRenderer:
@@ -9399,8 +9412,9 @@ MonoBehaviour:
   role: 6
   legacyRole: 0
   pointSize: 0
-  minimumSizeRatio: 0
-  autoSizeInFixedRect: 0
+  minimumSizeRatio: 0.5
+  autoSizeInFixedRect: 1
+  preserveLocaleSizeInFixedRect: 1
   overrideColor: 0
   textColor: {r: 1, g: 1, b: 1, a: 1}
   koreanSurface: 0
@@ -9585,8 +9599,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -0.04, y: -27}
-  m_SizeDelta: {x: 136, y: 64.03}
+  m_AnchoredPosition: {x: 7.96, y: -27}
+  m_SizeDelta: {x: 120, y: 64.03}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &4266217106020063722
 CanvasRenderer:
@@ -9703,8 +9717,9 @@ MonoBehaviour:
   role: 6
   legacyRole: 0
   pointSize: 0
-  minimumSizeRatio: 0
-  autoSizeInFixedRect: 0
+  minimumSizeRatio: 0.5
+  autoSizeInFixedRect: 1
+  preserveLocaleSizeInFixedRect: 1
   overrideColor: 0
   textColor: {r: 1, g: 1, b: 1, a: 1}
   koreanSurface: 0

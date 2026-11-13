@@ -1,4 +1,6 @@
-from project_s_localization import is_supported_language
+from project_s_locale_code import is_valid_locale_code
+from project_s_stage_ids import STAGE_IDS
+from project_s_progression import CONTENT_LEVELS, SKILL_LEVELS, MAX_LEVEL, grant
 """Audited, versioned business-data corrections; never a raw DynamoDB editor."""
 import copy
 import json
@@ -21,10 +23,6 @@ FIELDS = {
     "heroes": ("selectedHeroId", "heroes"), "skills": ("skills",), "stages": ("stages",),
     "box": ("level", "selectedSkinId", "skins"),
 }
-# Kept in parity with the versioned player-level-v2 game contract. This module
-# has no Lambda-layer import so existing admin stacks can load read projections.
-CONTENT_LEVELS = {"main_stage": 1, "daily_gold": 2, "daily_gem": 2, "season_boss": 5}
-SKILL_LEVELS = {0: 1, 1: 1, 3: 1, 4: 1, 5: 1, 6: 1, 9: 3, 7: 5, 8: 7, 10: 10}
 MAX_VALUE_BYTES = 100 * 1024
 MAX_ITEM_BYTES = 350 * 1024  # Headroom below DynamoDB's attribute-size 400 KiB limit.
 REQUIRED = {"state", "wallet", "resource-state", "hero-state", "skill-state", "stage-state", "box-state", "rune-state"}
@@ -69,14 +67,8 @@ def _size(value, maximum, label):
 
 
 def _normalize_level(level, exp):
-    level, remaining = max(1, int(level)), max(0, int(exp))
-    while level < 30:
-        required = 5 * level * level + 25 * level + 70
-        if remaining < required:
-            break
-        remaining -= required
-        level += 1
-    return level, 0 if level >= 30 else remaining
+    normalized_level, normalized_exp, _ = grant(max(1, int(level)), max(0, int(exp)), 0)
+    return normalized_level, normalized_exp
 
 
 def effective_rows(rows):
@@ -140,8 +132,8 @@ def _validate_value(section, value, rows, now):
     result = copy.deepcopy(value)
     if section == "profile":
         result["displayName"] = _text(value["displayName"], "displayName", 24)
-        if value["languageCode"] is not None and not is_supported_language(value["languageCode"]):
-            _invalid("languageCode must be a released canonical language code or null.")
+        if value["languageCode"] is not None and not is_valid_locale_code(value["languageCode"]):
+            _invalid("languageCode must be a valid locale tag or null.")
         country = value["countryCode"]
         if not isinstance(country, str) or (country and (len(country) != 2 or not country.isascii() or not country.isalpha())):
             _invalid("countryCode must be an ISO alpha-2 code or an empty string.")
@@ -159,7 +151,7 @@ def _validate_value(section, value, rows, now):
             _invalid("The equipped profile icon must be unlocked.")
     elif section == "progression":
         old_level = int(((rows.get("state") or {}).get("profile") or {}).get("level", 1))
-        level = _number(value["level"], "level", max(30, old_level), 1)
+        level = _number(value["level"], "level", max(MAX_LEVEL, old_level), 1)
         exp = _number(value["exp"], "exp")
         result["level"], result["exp"] = _normalize_level(level, exp)
     elif section in ("wallet", "resources"):
@@ -198,14 +190,14 @@ def _validate_value(section, value, rows, now):
         result[key] = sorted(source, key=lambda entry: entry[identity])
     elif section == "stages":
         source = value["stages"]
-        if not isinstance(source, list) or len(source) > 63:
-            _invalid("stages must contain at most 63 valid stage entries.")
+        if not isinstance(source, list) or len(source) > len(STAGE_IDS):
+            _invalid("stages exceeds the server's stage catalog.")
         seen = set()
         for entry in source:
             _object(entry, ("stageNumber", "stageLevel", "cleared", "rewardBoxes"), "stage")
-            number = _number(entry["stageNumber"], "stageNumber", 102, 1)
-            level = _number(entry["stageLevel"], "stageLevel", 9, 1)
-            if number not in (*range(1, 6), 101, 102) or (number, level) in seen:
+            number = _number(entry["stageNumber"], "stageNumber", 999, 1)
+            level = _number(entry["stageLevel"], "stageLevel", 99, 1)
+            if (number, level) not in STAGE_IDS or (number, level) in seen:
                 _invalid("Stage ID is unknown or repeated.")
             seen.add((number, level))
             _boolean(entry["cleared"], "cleared")

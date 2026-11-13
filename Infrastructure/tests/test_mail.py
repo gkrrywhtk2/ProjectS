@@ -187,6 +187,33 @@ class MailClaimTests(unittest.TestCase):
         self.dynamo = dynamo
         self.state = self.rows[("player#test", "state")]
 
+    def test_code_aware_mail_is_language_independent_and_legacy_content_survives(self):
+        item = self.rows[("mail#all", "mail#" + MAIL_ID)]
+        item.update(titleCode="MAIL_DEFAULT_TITLE", bodyCode="MAIL_DEFAULT_BODY")
+        public = self.ns["public_mail"]
+        coded = public(item, False, True)
+        self.assertEqual(coded["title"], {"code": "MAIL_DEFAULT_TITLE"})
+        self.assertEqual(coded["body"], {"code": "MAIL_DEFAULT_BODY"})
+        self.assertEqual(public(item, False, False)["title"]["ko"], "보상")
+        item.update(titleCode="MAIL_FUTURE_CAMPAIGN", bodyCode="MAIL_FUTURE_CAMPAIGN")
+        self.assertEqual(public(item, False, True)["title"], {"code": "MAIL_FUTURE_CAMPAIGN"})
+        self.assertEqual(public(item, False, True)["body"], {"code": "MAIL_FUTURE_CAMPAIGN"})
+        self.assertEqual(public(item, False, False)["title"]["ko"], "보상")
+        item.pop("titleCode")
+        item.pop("bodyCode")
+        self.assertEqual(public(item, False, True)["title"]["ko"], "보상")
+
+    def test_boss_mail_sends_codes_and_values_but_old_rows_keep_their_text(self):
+        item = self.rows[("mail#all", "mail#" + MAIL_ID)]
+        item.update(sourceType="BOSS_SEASON", seasonNumber=12, finalRank=17, rewardTier=3)
+        public = self.ns["public_mail"]
+        coded = public(item, False, True)
+        self.assertEqual(coded["title"], {"code": "BOSS_SEASON_REWARD_TITLE", "seasonNumber": 12})
+        self.assertEqual(coded["body"], {"code": "BOSS_SEASON_REWARD_BODY", "rank": 17, "tier": 3})
+        del item["seasonNumber"], item["rewardTier"]
+        self.assertEqual(public(item, False, True)["title"]["ko"], "보상")
+        self.assertEqual(public(item, False, True)["body"]["ko"], "본문")
+
     def test_global_claim_is_atomic_and_replay_does_not_grant_twice(self):
         result = self.ns["claim_mail"]("test", self.state, {
             "mailId": MAIL_ID, "requestId": "first", "expectedSnapshotVersion": 5})

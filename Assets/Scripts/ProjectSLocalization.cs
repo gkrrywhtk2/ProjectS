@@ -18,11 +18,28 @@ public static class ProjectSLocalization
     [Serializable] public sealed class Value { public string locale, text; public bool smart; }
 
     static Dictionary<(string, string), Entry> snapshot;
+    static uint snapshotRevision;
+    public static uint SnapshotRevision => snapshotRevision;
     static readonly SmartFormatter Formatter = ProjectSRegionalPluralFormatter.CreateFormatter();
+    // Some Unity/ICU combinations expose the Arabic percent glyph for neutral
+    // French despite French UI using the Latin percent sign. Keep all other
+    // culture formats intact and reuse a read-only copy for every label.
+    static readonly CultureInfo FrenchDisplayCulture = CreateFrenchDisplayCulture();
+
+    static CultureInfo CreateFrenchDisplayCulture()
+    {
+        var culture = (CultureInfo)CultureInfo.GetCultureInfo("fr").Clone();
+        culture.NumberFormat.PercentSymbol = "%";
+        return CultureInfo.ReadOnly(culture);
+    }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void Reset() => snapshot = null;
-    public static void ReloadLocalSnapshot() => snapshot = null;
+    static void Reset() => ReloadLocalSnapshot();
+    public static void ReloadLocalSnapshot()
+    {
+        snapshot = null;
+        unchecked { snapshotRevision++; }
+    }
 
     public static string SelectedCode
     {
@@ -42,6 +59,10 @@ public static class ProjectSLocalization
     public static CultureInfo CultureFor(string code = null)
     {
         code = UiTypographyTheme.ProfileCode(code ?? SelectedCode);
+        // ICU versions may collapse es-419 to neutral Spanish (Spain). Keep the
+        // language identity, but use a concrete Latin American display culture.
+        if (string.Equals(code, "es-419", StringComparison.OrdinalIgnoreCase)) code = "es-MX";
+        if (string.Equals(code, "fr", StringComparison.OrdinalIgnoreCase)) return FrenchDisplayCulture;
         try { return CultureInfo.GetCultureInfo(code); }
         catch (CultureNotFoundException)
         {

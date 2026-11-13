@@ -36,6 +36,7 @@ public sealed class BossRankRewardsTests
         var rows = source.transform.Find("Popup04_TopBar/ScrollView/Viewport/Content");
         Assert.That(Prefab.rowViews.Count, Is.EqualTo(7));
         Assert.That(((RectTransform)Prefab.transform.Find("Popup04_TopBar")).sizeDelta, Is.EqualTo(new Vector2(1020,1560)));
+        VerifySavedFallback(Prefab.title);
         for (int i = 0; i < 7; i++)
         {
             var original = rows.GetChild(i).Find("Text").GetComponent<TMP_Text>();
@@ -49,7 +50,17 @@ public sealed class BossRankRewardsTests
             Assert.That(rank.fontSizeMax, Is.EqualTo(original.fontSizeMax));
             Assert.That(ProjectSKoreanTypographyValidation.IsLanguageIndependentBossRewardRank(rank), Is.True);
             Assert.That(Prefab.rowViews[i].secondQuantity.GetComponent<UiTextStyle>().Role, Is.EqualTo(UiTextRole.Numeric));
+            VerifySavedFallback(Prefab.rowViews[i].firstQuantity);
+            VerifySavedFallback(Prefab.rowViews[i].secondQuantity);
         }
+    }
+
+    static void VerifySavedFallback(TMP_Text label)
+    {
+        var settings = new SerializedObject(label.GetComponent<UiTextStyle>());
+        Assert.That(settings.FindProperty("autoSizeInFixedRect").boolValue, Is.True);
+        Assert.That(settings.FindProperty("preserveLocaleSizeInFixedRect").boolValue, Is.True);
+        Assert.That(settings.FindProperty("minimumSizeRatio").floatValue, Is.EqualTo(.5f));
     }
 
     [Test]
@@ -143,21 +154,32 @@ public sealed class BossRankRewardsTests
 
     public static IEnumerator VerifyPlayerLoop()
     {
+        using var fontGuard = new FontPopulationFreeze();
         using var fixture = new Fixture();
         var live = Object.Instantiate(Table);
+        var missingGlyphs = new List<string>();
+        TMP_Text.MissingCharacterEventCallback missing = (unicode, _, __, font, text) => {
+            if (text != null && text.GetComponentInParent<BossRankRewardPopup>(true) == fixture.popup)
+                missingGlyphs.Add(text.name + "/U+" + unicode.ToString("X4") + "/" + font?.name);
+        };
+        TMP_Text.OnMissingCharacter += missing;
         try
         {
+            var locales = ProjectSLanguageCatalog.Load().Languages
+                .Where(language => language.State == ProjectSLanguageState.Released)
+                .Select(language => language.Code).ToArray();
             int closes = 0;
             fixture.popup.Initialize(live, () => { closes++; fixture.popup.gameObject.SetActive(false); });
             fixture.popup.gameObject.SetActive(true); fixture.root.SetActive(true);
             yield return null;
             var identities = fixture.popup.rowViews.Select(row => row.GetInstanceID()).ToArray();
             for (int cycle = 0; cycle < 2; cycle++)
-                foreach (string locale in new[] { "ko", "en", "ja", "pt-PT", "pt-BR", "ko" })
+                foreach (string locale in locales)
                 {
                     LocalizationSettings.SelectedLocale = LocalizationSettings.AvailableLocales.GetLocale(locale);
                     yield return null;
                     Assert.That(fixture.popup.title.text, Is.EqualTo(ProjectSLocalization.Runtime("boss.rewards_title")));
+                    VerifyTitle(fixture.popup, locale);
                     for (int i = 0; i < 7; i++)
                     {
                         var row = fixture.popup.rowViews[i]; var original = Prefab.rowViews[i].rankLabel;
@@ -165,12 +187,30 @@ public sealed class BossRankRewardsTests
                         Assert.That(row.rankLabel.font, Is.SameAs(original.font), locale);
                         Assert.That(row.rankLabel.fontSharedMaterial, Is.SameAs(original.fontSharedMaterial), locale);
                         Assert.That(row.secondQuantity.font, Is.SameAs(UiTypographyTheme.Current.GetFont(UiTextRole.Numeric, locale)));
+                        VerifyQuantities(row, locale, false);
                     }
                     fixture.popup.closeButton.onClick.Invoke(); yield return null;
                     fixture.popup.gameObject.SetActive(true); yield return null;
                     Assert.That(fixture.popup.rowViews.Select(row => row.GetInstanceID()), Is.EqualTo(identities));
+                    VerifyTitle(fixture.popup, locale);
+                    Assert.That(missingGlyphs, Is.Empty, locale);
                 }
-            Assert.That(closes, Is.EqualTo(12));
+            Assert.That(closes, Is.EqualTo(locales.Length * 2));
+            var maximumTiers = Table.Tiers.ToList();
+            maximumTiers[0] = RewardFixture(1000000, 1000000);
+            live.ReplaceImportedData("maximum-server-rewards", maximumTiers);
+            yield return null;
+            foreach (string locale in locales)
+            {
+                LocalizationSettings.SelectedLocale = LocalizationSettings.AvailableLocales.GetLocale(locale);
+                yield return null;
+                var row = fixture.popup.rowViews[0];
+                string expected = 1000000.ToString("N0", ProjectSLocalization.CultureFor(locale));
+                Assert.That(row.firstQuantity.text, Is.EqualTo(expected), locale);
+                Assert.That(row.secondQuantity.text, Is.EqualTo(expected), locale);
+                VerifyQuantities(row, locale, true);
+                Assert.That(missingGlyphs, Is.Empty, locale);
+            }
             foreach (int keys in new[] { 5, 0, 3, 0 })
             {
                 var tiers = Table.Tiers.ToList(); tiers[0] = RewardFixture(keys,1000);
@@ -196,7 +236,74 @@ public sealed class BossRankRewardsTests
             Assert.That(fixture.popup.rowViews[7].rankLabel.font, Is.SameAs(Prefab.rowViews[3].rankLabel.font));
             Assert.That(ProjectSKoreanTypographyValidation.IsLanguageIndependentBossRewardRank(fixture.popup.rowViews[7].rankLabel), Is.True);
         }
-        finally { Object.DestroyImmediate(live); }
+        finally
+        {
+            TMP_Text.OnMissingCharacter -= missing;
+            Object.DestroyImmediate(live);
+        }
+    }
+
+    static void VerifyTitle(BossRankRewardPopup popup, string locale)
+    {
+        Canvas.ForceUpdateCanvases();
+        var title = popup.title;
+        var header = (RectTransform)popup.transform.Find("Popup04_TopBar/Top");
+        var ink = ProjectSBossRankRewardsValidation.DrawingIn(title, header, out bool present);
+        Assert.That(present, Is.True, locale);
+        Assert.That(title.textInfo.lineCount, Is.EqualTo(1), locale);
+        Assert.That(title.isTextTruncated, Is.False, locale);
+        Assert.That(ProjectSBossRankRewardsValidation.Outside(ink, header.rect), Is.False, locale);
+        Assert.That(ink.Overlaps(ProjectSBossRankRewardsValidation.RectIn((RectTransform)header.Find("Icon_Deco_Leaf"), header)), Is.False, locale);
+        Assert.That(ink.Overlaps(ProjectSBossRankRewardsValidation.RectIn((RectTransform)header.Find("Icon_Deco_Right"), header)), Is.False, locale);
+        var titleInk = ProjectSBossRankRewardsValidation.DrawingIn(title, title.rectTransform, out present);
+        Assert.That(ProjectSBossRankRewardsValidation.Outside(titleInk, title.rectTransform.rect), Is.False, locale);
+        Assert.That(title.enableAutoSizing, Is.True, locale);
+        Assert.That(title.maxVisibleLines, Is.EqualTo(1), locale);
+        var unchanged = new Dictionary<string, float> {
+            { "ko", 56 }, { "en", 56 }, { "ja", 60 }, { "pt-PT", 58 },
+            { "pt-BR", 58 }, { "th", 64 }, { "vi", 60 }
+        };
+        if (unchanged.TryGetValue(locale, out float size))
+            Assert.That(title.fontSize, Is.EqualTo(size).Within(.01f), locale);
+    }
+
+    static void VerifyQuantities(BossRankRewardRow row, string locale, bool maximum)
+    {
+        var owner = (RectTransform)row.transform;
+        foreach (var quantity in new[] { row.firstQuantity, row.secondQuantity })
+        {
+            if (!quantity.gameObject.activeInHierarchy || string.IsNullOrEmpty(quantity.text)) continue;
+            var ink = ProjectSBossRankRewardsValidation.DrawingIn(quantity, quantity.rectTransform, out bool present);
+            Assert.That(present, Is.True, locale);
+            Assert.That(ProjectSBossRankRewardsValidation.Outside(ink, quantity.rectTransform.rect), Is.False, locale);
+            ink = ProjectSBossRankRewardsValidation.DrawingIn(quantity, owner, out present);
+            Assert.That(ProjectSBossRankRewardsValidation.Outside(ink, owner.rect), Is.False, locale);
+            Assert.That(quantity.textInfo.lineCount, Is.EqualTo(1), locale);
+            Assert.That(quantity.isTextTruncated, Is.False, locale);
+            Assert.That(quantity.font, Is.SameAs(UiTypographyTheme.Current.GetFont(UiTextRole.Numeric, locale)), locale);
+            if (maximum) Assert.That(quantity.fontSize, Is.LessThan(quantity.fontSizeMax), locale);
+            else
+            {
+                float expected = locale is "fr" or "de" or "es-419" or "th" ? 42 : 40;
+                Assert.That(quantity.fontSize, Is.EqualTo(expected).Within(.01f), locale);
+            }
+        }
+        if (row.firstQuantity.gameObject.activeInHierarchy && row.secondQuantity.gameObject.activeInHierarchy)
+        {
+            var first = ProjectSBossRankRewardsValidation.DrawingIn(row.firstQuantity, owner, out bool firstPresent);
+            var second = ProjectSBossRankRewardsValidation.DrawingIn(row.secondQuantity, owner, out bool secondPresent);
+            Assert.That(firstPresent && secondPresent && first.Overlaps(second), Is.False, locale);
+            Assert.That(first.xMax, Is.LessThanOrEqualTo(second.xMin - 10), locale);
+        }
+    }
+
+    sealed class FontPopulationFreeze : IDisposable
+    {
+        readonly List<(TMP_FontAsset font, AtlasPopulationMode mode)> modes = ProjectSAdditionalLanguageCapture.FreezeFontPopulation();
+        public void Dispose()
+        {
+            foreach (var (font, mode) in modes) if (font != null) font.atlasPopulationMode = mode;
+        }
     }
 
     sealed class Fixture : IDisposable

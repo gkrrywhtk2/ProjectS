@@ -73,7 +73,7 @@ public static class ProjectSTypographyFontBuilder
             if (missing.Length == 0) continue;
             if (font.atlasPopulationMode != AtlasPopulationMode.Dynamic)
                 throw new InvalidOperationException(font.name + ": ask the user to prepare missing glyphs in this approved static TMP asset.");
-            font.TryAddCharacters(missing, out _);
+            font.TryAddCharacters(missing, out _, profile.useMarkPositioning);
             missing = MissingCharacters(font, required);
             if (missing.Length > 0)
                 throw new InvalidOperationException(font.name + ": missing " + missing + ". Ask the user for a compatible font; the asset is not replaced.");
@@ -109,10 +109,16 @@ public static class ProjectSTypographyFontBuilder
                 if (char.IsSurrogatePair(text, i)) i++;
             }
         }
+        bool includeDecomposed = UiTypographyTheme.Current.GetProfile(locale).useMarkPositioning;
         foreach (var collection in LocalizationEditorSettings.GetStringTableCollections())
             foreach (var table in ProjectSLocalizationValidator.GetTablesWithoutRepair(collection))
                 if (table != null && table.LocaleIdentifier.Code == locale)
-                    foreach (var entry in table.Values) Include(entry.LocalizedValue);
+                    foreach (var entry in table.Values)
+                    {
+                        Include(entry.LocalizedValue);
+                        if (includeDecomposed && !string.IsNullOrEmpty(entry.LocalizedValue))
+                            Include(entry.LocalizedValue.Normalize(System.Text.NormalizationForm.FormD));
+                    }
         // Formatting creates separators/symbols not necessarily present in literal templates.
         var culture = ProjectSLocalization.CultureFor(locale);
         foreach (string format in new[] { "N0", "N1", "N2", "P1", "C2" })

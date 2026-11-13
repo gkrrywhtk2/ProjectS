@@ -47,6 +47,7 @@ task_request() {
     local task_path="$2"
     local task_output="$3"
     local task_body_file="${4:-}"
+    local task_text_protocol="${5:-}"
     local task_args=(
         --silent --show-error --connect-timeout 10 --max-time 30
         --request "$task_method"
@@ -63,6 +64,9 @@ task_request() {
     )
     if [[ -n "$task_body_file" ]]; then
         task_args+=(--data-binary "@${task_body_file}")
+    fi
+    if [[ -n "$task_text_protocol" ]]; then
+        task_args+=(--header "X-ProjectS-Text-Protocol: ${task_text_protocol}")
     fi
     curl "${task_args[@]}" "${task_api}${task_path}"
 }
@@ -108,15 +112,36 @@ task_expect "$task_status" 200 "$task_bootstrap" \
     'isolated guest baseline'
 task_player_id="$(jq -r '.state.playerId' "$task_bootstrap")"
 
+task_progression="$task_tmp_dir/progression.json"
+task_status="$(task_request GET /player-progression "$task_progression")"
+task_expect "$task_status" 200 "$task_progression" \
+    '.snapshot.profileState.profile.progressionVersion == .progression.version and .snapshot.wallet.gold == 0' \
+    'coherent progression snapshot for the isolated guest'
+
 task_save_body="$task_tmp_dir/save-body.json"
 jq -c --arg requestId "$(uuidgen | tr '[:upper:]' '[:lower:]')" \
-    '{requestId: $requestId, trigger: "ExplicitlyConfigured", expectedSnapshotVersion: (.economySnapshot.snapshotVersion // 0), snapshot: .economySnapshot}' \
-    "$task_bootstrap" > "$task_save_body"
+    '{requestId: $requestId, trigger: "ExplicitlyConfigured", expectedSnapshotVersion: (.snapshot.snapshotVersion // 0), snapshot: .snapshot}' \
+    "$task_progression" > "$task_save_body"
 task_save="$task_tmp_dir/save.json"
 task_status="$(task_request POST /save-all "$task_save" "$task_save_body")"
 task_expect "$task_status" 200 "$task_save" \
     '.snapshotVersion == .snapshot.snapshotVersion and .snapshot.wallet.gold == 0' \
     'full snapshot saved before mail claim'
+
+task_future_save_body="$task_tmp_dir/future-save-body.json"
+jq -c --arg requestId "$(uuidgen | tr '[:upper:]' '[:lower:]')" \
+    '{requestId:$requestId,trigger:"FutureDisplayReason",expectedSnapshotVersion:.snapshotVersion,snapshot:.snapshot}' \
+    "$task_save" > "$task_future_save_body"
+task_future_save="$task_tmp_dir/future-save.json"
+task_status="$(task_request POST /save-all "$task_future_save" "$task_future_save_body")"
+task_expect "$task_status" 200 "$task_future_save" \
+    '.replayed == false and .snapshotVersion == .snapshot.snapshotVersion and .snapshot.wallet.gold == 0' \
+    'new save reason is accepted without changing the wallet'
+task_future_save_replay="$task_tmp_dir/future-save-replay.json"
+task_status="$(task_request POST /save-all "$task_future_save_replay" "$task_future_save_body")"
+task_expect "$task_status" 200 "$task_future_save_replay" \
+    '.replayed == true and .snapshotVersion == .snapshot.snapshotVersion and .snapshot.wallet.gold == 0' \
+    'new save reason remains idempotent'
 
 task_expires_at="$(($(date +%s) + 3600))"
 task_send_body="$task_tmp_dir/send-body.json"
@@ -148,13 +173,13 @@ task_expect "$task_status" 200 "$task_list" \
 task_claim_body="$task_tmp_dir/claim-body.json"
 jq -nc --arg mailId "$task_mail_id" \
     --arg requestId "$(uuidgen | tr '[:upper:]' '[:lower:]')" \
-    --argjson version "$(jq '.snapshotVersion' "$task_save")" \
+    --argjson version "$(jq '.snapshotVersion' "$task_future_save")" \
     '{mailId:$mailId,requestId:$requestId,expectedSnapshotVersion:$version}' \
     > "$task_claim_body"
 task_claim="$task_tmp_dir/claim.json"
 task_status="$(task_request POST /mail/claim "$task_claim" "$task_claim_body")"
 task_expect "$task_status" 200 "$task_claim" \
-    '.replayed == false and .snapshot.wallet.gold == 7' \
+    '.replayed == false and .snapshot.wallet.gold == 7 and (.snapshot.snapshotVersion | type == "number")' \
     'mail claim credits seven gold'
 
 task_replay="$task_tmp_dir/replay.json"
@@ -254,7 +279,7 @@ task_expect "$task_status" 200 "$task_list_cancelled" \
 task_claim_cancelled_body="$task_tmp_dir/claim-cancelled-body.json"
 jq -nc --arg mailId "$task_second_mail_id" \
     --arg requestId "$(uuidgen | tr '[:upper:]' '[:lower:]')" \
-    --argjson version "$(jq '.snapshotVersion' "$task_claim")" \
+    --argjson version "$(jq '.snapshot.snapshotVersion' "$task_claim")" \
     '{mailId:$mailId,requestId:$requestId,expectedSnapshotVersion:$version}' \
     > "$task_claim_cancelled_body"
 task_claim_cancelled="$task_tmp_dir/claim-cancelled.json"
@@ -266,6 +291,61 @@ task_economy_after_cancel="$task_tmp_dir/economy-after-cancel.json"
 task_status="$(task_request GET /economy "$task_economy_after_cancel")"
 task_expect "$task_status" 200 "$task_economy_after_cancel" \
     '.wallet.gold == 7' 'cancellation preserves previously claimed reward'
+
+task_coded_send_body="$task_tmp_dir/coded-send-body.json"
+jq -nc --arg requestId "$(uuidgen | tr '[:upper:]' '[:lower:]')" \
+    --arg playerId "$task_player_id" --argjson expiresAt "$task_expires_at" \
+    '{requestId:$requestId,scope:"PLAYER",playerId:$playerId,itemId:"gold",quantity:7,
+      titleCode:"MAIL_GIFT_THANKS",bodyCode:"MAIL_GIFT_THANKS",
+      expiresAt:$expiresAt,reason:"Automated dev coded mail verification"}' \
+    > "$task_coded_send_body"
+task_coded_send="$task_tmp_dir/coded-send.json"
+task_admin_request POST /v1/mails "$task_coded_send_body" "$task_coded_send"
+task_expect "$(jq -r '.statusCode' "$task_coded_send")" 201 "$task_coded_send" \
+    '.statusCode == 201 and (.body | fromjson | .mail.titleCode == "MAIL_GIFT_THANKS" and .mail.bodyCode == "MAIL_GIFT_THANKS")' \
+    'admin accepted client-owned message code'
+task_coded_mail_id="$(jq -r '.body | fromjson | .mail.mailId' "$task_coded_send")"
+
+task_coded_list="$task_tmp_dir/coded-list.json"
+task_status="$(task_request GET /mail "$task_coded_list" '' keys-v1)"
+task_expect "$task_status" 200 "$task_coded_list" \
+    '.items | any(.[]; .mailId == $mailId and .title == {code:"MAIL_GIFT_THANKS"} and .body == {code:"MAIL_GIFT_THANKS"})' \
+    'code-aware client receives codes only' --arg mailId "$task_coded_mail_id"
+task_legacy_list="$task_tmp_dir/coded-legacy-list.json"
+task_status="$(task_request GET /mail "$task_legacy_list")"
+task_expect "$task_status" 200 "$task_legacy_list" \
+    '.items | any(.[]; .mailId == $mailId and (.title.ko | type == "string") and (.body.ko | type == "string"))' \
+    'legacy client receives a readable fallback' --arg mailId "$task_coded_mail_id"
+
+task_coded_claim_body="$task_tmp_dir/coded-claim-body.json"
+jq -nc --arg mailId "$task_coded_mail_id" \
+    --arg requestId "$(uuidgen | tr '[:upper:]' '[:lower:]')" \
+    --argjson version "$(jq '.snapshot.snapshotVersion' "$task_claim")" \
+    '{mailId:$mailId,requestId:$requestId,expectedSnapshotVersion:$version}' > "$task_coded_claim_body"
+task_coded_claim="$task_tmp_dir/coded-claim.json"
+task_status="$(task_request POST /mail/claim "$task_coded_claim" "$task_coded_claim_body" keys-v1)"
+task_expect "$task_status" 200 "$task_coded_claim" \
+    '.replayed == false and .snapshot.wallet.gold == 14' 'coded mail reward can be claimed'
+task_coded_replay="$task_tmp_dir/coded-replay.json"
+task_status="$(task_request POST /mail/claim "$task_coded_replay" "$task_coded_claim_body" keys-v1)"
+task_expect "$task_status" 200 "$task_coded_replay" \
+    '.replayed == true and .snapshot.wallet.gold == 14' 'coded mail claim remains idempotent'
+
+task_future_send_body="$task_tmp_dir/future-send-body.json"
+jq --arg requestId "$(uuidgen | tr '[:upper:]' '[:lower:]')" \
+    '.requestId = $requestId | .titleCode = "MAIL_FUTURE_DEV_VERIFICATION" | .bodyCode = "MAIL_FUTURE_DEV_VERIFICATION"' \
+    "$task_coded_send_body" > "$task_future_send_body"
+task_future_send="$task_tmp_dir/future-send.json"
+task_admin_request POST /v1/mails "$task_future_send_body" "$task_future_send"
+task_expect "$(jq -r '.statusCode' "$task_future_send")" 201 "$task_future_send" \
+    '.statusCode == 201 and (.body | fromjson | .mail.titleCode == "MAIL_FUTURE_DEV_VERIFICATION")' \
+    'future message code needs no server inventory'
+task_future_mail_id="$(jq -r '.body | fromjson | .mail.mailId' "$task_future_send")"
+task_future_list="$task_tmp_dir/future-list.json"
+task_status="$(task_request GET /mail "$task_future_list" '' keys-v1)"
+task_expect "$task_status" 200 "$task_future_list" \
+    '.items | any(.[]; .mailId == $mailId and .title == {code:"MAIL_FUTURE_DEV_VERIFICATION"})' \
+    'future message code reaches the client' --arg mailId "$task_future_mail_id"
 
 printf 'Dev mail smoke test completed for player %s, claimed mail %s, cancelled mail %s.\n' \
     "$task_player_id" "$task_mail_id" "$task_second_mail_id"

@@ -1,4 +1,5 @@
 #if UNITY_INCLUDE_TESTS
+using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
 using TMPro;
@@ -24,10 +25,30 @@ public sealed class ResultLocalizationTests
     TMP_Text title;
     Locale previousLocale;
     ITableProvider previousProvider;
+    ProjectSLanguageCatalog previousCatalog, testCatalog;
+    FieldInfo catalogCache;
+    (TMP_FontAsset font, AtlasPopulationMode mode)[] fontModes;
 
     [SetUp]
     public void SetUp()
     {
+        previousCatalog = ProjectSLanguageCatalog.Load();
+        testCatalog = ScriptableObject.CreateInstance<ProjectSLanguageCatalog>();
+        EditorJsonUtility.FromJsonOverwrite(EditorJsonUtility.ToJson(previousCatalog), testCatalog);
+        var serialized = new SerializedObject(testCatalog);
+        var languages = serialized.FindProperty("languages");
+        for (int i = 0; i < languages.arraySize; i++)
+        {
+            var row = languages.GetArrayElementAtIndex(i);
+            if (new[] { "fr", "de", "ru", "es-419", "th", "vi" }.Contains(row.FindPropertyRelative("code").stringValue))
+                row.FindPropertyRelative("state").enumValueIndex = 1;
+        }
+        serialized.ApplyModifiedPropertiesWithoutUndo();
+        catalogCache = typeof(ProjectSLanguageCatalog).GetField("cached", BindingFlags.Static | BindingFlags.NonPublic);
+        catalogCache.SetValue(null, testCatalog);
+        fontModes = UiTypographyTheme.Current.localeProfiles.SelectMany(p => p.Fonts).Where(f => f != null).Distinct()
+            .Select(font => (font, font.atlasPopulationMode)).ToArray();
+        foreach (var (font, _) in fontModes) font.atlasPopulationMode = AtlasPopulationMode.Static;
         previousLocale = LocalizationSettings.SelectedLocale;
         previousProvider = LocalizationSettings.StringDatabase.TableProvider;
         LocalizationSettings.StringDatabase.TableProvider = new Tables();
@@ -59,6 +80,9 @@ public sealed class ResultLocalizationTests
         }
         LocalizationSettings.StringDatabase.TableProvider = previousProvider;
         LocalizationSettings.SelectedLocale = previousLocale;
+        foreach (var (font, mode) in fontModes) if (font != null) font.atlasPopulationMode = mode;
+        catalogCache.SetValue(null, previousCatalog);
+        Object.DestroyImmediate(testCatalog);
     }
 
     [TestCase("en", ResultFinishReason.Clear, "VICTORY")]
@@ -76,6 +100,18 @@ public sealed class ResultLocalizationTests
     [TestCase("pt-BR", ResultFinishReason.Defeat, "DERROTA")]
     [TestCase("pt-PT", ResultFinishReason.GiveUp, "DERROTA")]
     [TestCase("pt-BR", ResultFinishReason.GiveUp, "DERROTA")]
+    [TestCase("fr", ResultFinishReason.Clear, "VICTOIRE")]
+    [TestCase("fr", ResultFinishReason.Defeat, "DÉFAITE")]
+    [TestCase("de", ResultFinishReason.Clear, "SIEG")]
+    [TestCase("de", ResultFinishReason.Defeat, "NIEDERLAGE")]
+    [TestCase("ru", ResultFinishReason.Clear, "ПОБЕДА")]
+    [TestCase("ru", ResultFinishReason.Defeat, "ПОРАЖЕНИЕ")]
+    [TestCase("es-419", ResultFinishReason.Clear, "VICTORIA")]
+    [TestCase("es-419", ResultFinishReason.Defeat, "DERROTA")]
+    [TestCase("th", ResultFinishReason.Clear, "ชัยชนะ")]
+    [TestCase("th", ResultFinishReason.Defeat, "พ่ายแพ้")]
+    [TestCase("vi", ResultFinishReason.Clear, "CHIẾN THẮNG")]
+    [TestCase("vi", ResultFinishReason.Defeat, "THẤT BẠI")]
     public void ClearDefeatAndGiveUpUseTheSelectedLanguageAndFitTheExistingRibbon(
         string code, ResultFinishReason reason, string expected)
     {

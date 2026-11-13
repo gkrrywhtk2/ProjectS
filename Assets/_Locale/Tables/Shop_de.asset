@@ -1,0 +1,280 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Shop_de
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: de
+  m_SharedData: {fileID: 11400000, guid: 962ebe2879acf4af19bddaafc75f773c, type: 2}
+  m_Metadata:
+    m_Items:
+    - rid: 8486289427247137004
+  m_TableData:
+  - m_Id: 18894850140135457
+    m_Localized: '{days}T {hours}Std.'
+    m_Metadata:
+      m_Items:
+      - rid: 8486289427247137004
+  - m_Id: 6810492928
+    m_Localized: "M\xF6chten Sie kaufen?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 484743045120
+    m_Localized: "Schlie\xDFen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 559850446848
+    m_Localized: "Best\xE4tigen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18878857909100544
+    m_Localized: Energiekauf
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965627654144
+    m_Localized: Energiekauf
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965631848448
+    m_Localized: 'Verbleibend: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965631848449
+    m_Localized: Gratis
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965631848450
+    m_Localized: Verarbeitung...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965631848451
+    m_Localized: Erneut versuchen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965631848452
+    m_Localized: Belohnung anzeigen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965631848453
+    m_Localized: "T\xE4gliches Limit erreicht"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850131746816
+    m_Localized: Laden
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135424
+    m_Localized: "T\xC4GLICHE ANGEBOTE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135425
+    m_Localized: ITEM-BOX
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135426
+    m_Localized: EDELSTEINPAKET
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135427
+    m_Localized: GOLDPAKET
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135428
+    m_Localized: ANGEBOTE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135429
+    m_Localized: "T\xE4glich"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135430
+    m_Localized: Ressourcen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135431
+    m_Localized: Angebote
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135432
+    m_Localized: Gratis
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135433
+    m_Localized: Gekauft
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135434
+    m_Localized: "Zur\xFCcksetzen in {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135435
+    m_Localized: Normale Box
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135436
+    m_Localized: "\xD6ffnen Sie eine normale Box, um Belohnungen zu erhalten."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135437
+    m_Localized: Epische Box
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135438
+    m_Localized: "\xD6ffne eine epische Box und erhalte Belohnungen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135439
+    m_Localized: "Tippen Sie, um zu \xF6ffnen!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135440
+    m_Localized: "\xDCberspringen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135441
+    m_Localized: Abbrechen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135442
+    m_Localized: Ein paar Edelsteine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135443
+    m_Localized: Handvoll Edelsteine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135444
+    m_Localized: Tasche mit Edelsteinen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135445
+    m_Localized: Korb voller Edelsteine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135446
+    m_Localized: Edelsteintruhe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135447
+    m_Localized: Schatzkammer der Edelsteine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135448
+    m_Localized: Tasche mit Gold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135449
+    m_Localized: Korb mit Gold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135450
+    m_Localized: Goldkammer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135451
+    m_Localized: Bestes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135452
+    m_Localized: begrenzt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135453
+    m_Localized: Wert
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135454
+    m_Localized: SUPERPASS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135455
+    m_Localized: Entsperren Sie saisonale exklusive Belohnungen!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18894850140135456
+    m_Localized: Spezialtruhen-Paket
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18957399183319040
+    m_Localized: "M\xF6gliche Belohnungen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18957399200096256
+    m_Localized: "Jede Box gew\xE4hrt eine Belohnung aus dieser Liste."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18957399200096257
+    m_Localized: Artikel / Menge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18957399200096258
+    m_Localized: Dropchance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18957399200096259
+    m_Localized: "Pro Kiste \xB7 Der Inhalt jeder Kiste wird unabh\xE4ngig gezogen.\nGerundete
+      Prozentwerte ergeben zusammen eventuell nicht 100 %."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18957399200096260
+    m_Localized: "Derzeit sind keine Belohnungen verf\xFCgbar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18972640621355008
+    m_Localized: "nicht erh\xE4ltlich"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965631848500
+    m_Localized: Werbung ansehen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965631848501
+    m_Localized: Laden...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965631848502
+    m_Localized: Verarbeitung...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965631848503
+    m_Localized: Werbung laden
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965631848504
+    m_Localized: "nicht erh\xE4ltlich"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965631848505
+    m_Localized: "T\xE4gliches Limit"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965631848506
+    m_Localized: Speicher voll
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965631848507
+    m_Localized: Speichern erneut versuchen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18883965631848508
+    m_Localized: Abholen
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds:
+    - rid: 8486289427247137004
+      type: {class: SmartFormatTag, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_Entries: 
+        m_SharedEntries:
+        - id: 18894850140135457

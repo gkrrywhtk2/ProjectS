@@ -1,0 +1,143 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: SkillStat_fr
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: fr
+  m_SharedData: {fileID: 11400000, guid: 5f897cd0b7c84125a2bc2fbc90f6a715, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 71000000000001
+    m_Localized: "D\xE9g\xE2ts"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000000002
+    m_Localized: Perforation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000000003
+    m_Localized: Recharge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000000004
+    m_Localized: "Dur\xE9e"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000000005
+    m_Localized: Tirs
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000000006
+    m_Localized: "Intervalle des d\xE9g\xE2ts"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000000007
+    m_Localized: '{0}%'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000000008
+    m_Localized: '{0}s'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000000009
+    m_Localized: '{0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000000010
+    m_Localized: Vitesse du projectile
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000000011
+    m_Localized: "Port\xE9e"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000000012
+    m_Localized: "D\xE9g\xE2ts d\u2019explosion"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000000013
+    m_Localized: Vitesse d'attaque
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000000014
+    m_Localized: Taux critique
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000000015
+    m_Localized: "D\xE9g\xE2ts critiques"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000000016
+    m_Localized: Attaque +
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000000017
+    m_Localized: Vit. ATQ +
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000000018
+    m_Localized: Taux crit. +
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000000019
+    m_Localized: "D\xE9g\xE2ts crit. +"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31164527306334208
+    m_Localized: "ATQ g\xE9n\xE9rale"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31164771108642816
+    m_Localized: "Vitesse d\u2019attaque g\xE9n\xE9rale"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31164910133043200
+    m_Localized: "Taux critique g\xE9n\xE9ral"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31165059320242176
+    m_Localized: "D\xE9g\xE2ts critiques g\xE9n\xE9raux"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31165205042946048
+    m_Localized: "comp\xE9\xADtence"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31166016464609280
+    m_Localized: "Stats g\xE9n\xE9rales"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31166564664336384
+    m_Localized: "Am\xE9liorer"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31167161358606336
+    m_Localized: Voulez-vous monter de niveau ?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31167229260193792
+    m_Localized: Annuler
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31167354284007424
+    m_Localized: Confirmer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000000020
+    m_Localized: "D\xE9bloqu\xE9 au\nniveau {0}"
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

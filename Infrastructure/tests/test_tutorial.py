@@ -74,6 +74,14 @@ class TutorialTests(unittest.TestCase):
         self.assertNotIn("checkpoint", self.game.read(self.player, "tutorial"))
         self.assertEqual(len(self.table.scan()["Items"]), 3)
 
+    def test_future_completion_metadata_does_not_block_or_change_retry(self):
+        payload = self.completion(clientDisplay={"locale": "future"})
+        result = self.game.dispatch(self.player, "complete", payload)
+        self.assertEqual(result["status"], "COMPLETED")
+        self.assertTrue(self.game.dispatch(self.player, "complete", payload)["replayed"])
+        with self.assertRaisesRegex(BossError, "TUTORIAL_REQUEST_MISMATCH"):
+            self.game.dispatch(self.player, "complete", {**payload, "clientDisplay": {"locale": "different"}})
+
     def test_local_completion_replaces_an_abandoned_legacy_run_and_choices(self):
         self.start()
         for wave in (1, 2):
@@ -169,7 +177,7 @@ class TutorialTests(unittest.TestCase):
     def test_storage_schema_rejects_malformed_choice_and_experience(self):
         self.start()
         self.game.dispatch(self.player, "checkpoint", self.command("checkpoint", self.progress(1)))
-        for field, value, error in [("choices", ["arbitrary-object"], "TUTORIAL_CHOICES_INVALID"),
+        for field, value, error in [("choices", [""], "TUTORIAL_CHOICES_INVALID"),
                                     ("exp", -1, "TUTORIAL_REQUEST_INVALID")]:
             checkpoint = self.progress(2)
             checkpoint[field] = value
@@ -182,12 +190,16 @@ class TutorialTests(unittest.TestCase):
         value = {"completedWave": 4, "choices": ["trait:72:9:12", "acquire:80", "trait:72:10:2"],
                  "level": 17, "exp": 777}
         self.assertEqual(checkpoint(value, 4), value)
-        for field, invalid in [("choices", ["trait:0:4:1"] * 65), ("choices", ["trait:0:-1:2"]),
+        for field, invalid in [("choices", ["trait:0:4:1"] * 65), ("choices", ["new\nchoice"]),
                                ("choices", [{}]), ("choices", None), ("level", True),
                                ("exp", "100"), ("exp", 2147483648)]:
             with self.subTest(field=field, invalid=invalid):
                 with self.assertRaises(BossError):
                     checkpoint({**value, field: invalid}, 4)
+
+        future = {**value, "choices": ["new-choice-type:72"], "visualMetadata": {"skin": "new"}}
+        self.assertEqual(checkpoint(future, 4)["choices"], ["new-choice-type:72"])
+        self.assertNotIn("visualMetadata", checkpoint(future, 4))
 
     def test_expanded_choice_saved_resumed_and_completed(self):
         self.start()

@@ -64,3 +64,58 @@ MonoBehaviour:
     aliases:
     - pt
     rightToLeft: 0
+  - code: fr
+    nativeName: "fran\xE7ais"
+    pickerLabel:
+    flagResourcePath: CountryFlags/FR
+    localeAssetGuid: c8c92317c098147988fdd82605e0414c
+    state: 1
+    fallbackCode: en
+    aliases: []
+    rightToLeft: 0
+  - code: de
+    nativeName: Deutsch
+    pickerLabel:
+    flagResourcePath: CountryFlags/DE
+    localeAssetGuid: dfb03d1de2dca4c3fae8de09b985e56d
+    state: 1
+    fallbackCode: en
+    aliases: []
+    rightToLeft: 0
+  - code: ru
+    nativeName: "\u0440\u0443\u0441\u0441\u043A\u0438\u0439"
+    pickerLabel:
+    flagResourcePath: CountryFlags/RU
+    localeAssetGuid: 1e77341c4c8d1494d9dccde032397ba2
+    state: 1
+    fallbackCode: en
+    aliases: []
+    rightToLeft: 0
+  - code: es-419
+    nativeName: "espa\xF1ol"
+    pickerLabel:
+    flagResourcePath: CountryFlags/MX
+    localeAssetGuid: f3b496a722ddc460985d2a91f67143f3
+    state: 1
+    fallbackCode: en
+    aliases:
+    - es
+    rightToLeft: 0
+  - code: th
+    nativeName: "\u0E44\u0E17\u0E22"
+    pickerLabel:
+    flagResourcePath: CountryFlags/TH
+    localeAssetGuid: 17d63715041af4914800cf0e2d6d223b
+    state: 1
+    fallbackCode: en
+    aliases: []
+    rightToLeft: 0
+  - code: vi
+    nativeName: "Ti\u1EBFng Vi\u1EC7t"
+    pickerLabel:
+    flagResourcePath: CountryFlags/VN
+    localeAssetGuid: 3fa569aac146a4c62a8d83eeac999433
+    state: 1
+    fallbackCode: en
+    aliases: []
+    rightToLeft: 0

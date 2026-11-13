@@ -15,8 +15,26 @@ MonoBehaviour:
   m_GroupName: Localization-Locales
   m_GUID: 91d6eb3c1906540488197e049c89a41c
   m_SerializeEntries:
+  - m_GUID: 17d63715041af4914800cf0e2d6d223b
+    m_Address: "\u0E44\u0E17\u0E22"
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 1e77341c4c8d1494d9dccde032397ba2
+    m_Address: "\u0440\u0443\u0441\u0441\u043A\u0438\u0439"
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 3620bccb1b07a4f45a6d51de719ecd5d
     m_Address: Japanese (ja)
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 3fa569aac146a4c62a8d83eeac999433
+    m_Address: "Ti\u1EBFng Vi\u1EC7t"
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale
@@ -35,6 +53,24 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 7e7f3893e6e0a432397da542a6905a6d
     m_Address: Korean (ko)
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c8c92317c098147988fdd82605e0414c
+    m_Address: "fran\xE7ais"
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: dfb03d1de2dca4c3fae8de09b985e56d
+    m_Address: Deutsch
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f3b496a722ddc460985d2a91f67143f3
+    m_Address: "espa\xF1ol"
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale

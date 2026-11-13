@@ -545,6 +545,37 @@ class BattleSettlementTests(unittest.TestCase):
         self.assertEqual(response["snapshot"]["wallet"]["gold"], 100)
         self.assertEqual(len(response["pendingReceipts"]), 1)
 
+    def test_future_request_metadata_does_not_block_battle_and_remains_non_authoritative(self):
+        run = self.start(futureMetadata={"locale": "future", "cosmetic": "new"})
+        self.request("begin", runId=run["runId"], futureMetadata={"display": 1})
+        result = self.request("settle", runId=run["runId"], finishReason="GiveUp",
+                              elapsedSeconds=0, completedWaves=0, healthPermille=1000,
+                              validDamageEvents=0, futureMetadata={"claimedGold": 999999})
+        self.assertEqual(result["receipt"]["finishReason"], "GiveUp")
+        self.assertEqual(self.row("wallet")["gold"], 0)
+
+    def test_new_main_stage_is_driven_by_server_content_catalog(self):
+        # New server-owned stage data is sufficient; no separate chapter/level
+        # allow-list must be updated to admit the newly configured stage.
+        self.game.stages["6-10"] = copy.deepcopy(self.game.stages["1-1"])
+        run = self.start(region=6, stage=10)
+        self.assertEqual((run["stageNumber"], run["stageLevel"]), (6, 10))
+
+    def test_future_snapshot_reason_saves_and_replays_without_special_effects(self):
+        self.game.ensure(self.player)
+        state = self.row("state")
+        snapshot = self.ns["economy_snapshot"](self.player, state)
+        legacy_run = {**self.ns["stage_run_key"](self.player), "status": "RUNNING"}
+        self.table.put_item(Item=legacy_run)
+        payload = {"requestId": uuid.uuid4().hex, "expectedSnapshotVersion": 0,
+                   "trigger": "FutureDisplayReason", "snapshot": snapshot}
+        saved = self.ns["save_all_snapshot"](self.player, state, payload)
+        self.assertEqual(self.row("player-snapshot")["trigger"], "FutureDisplayReason")
+        self.assertEqual(self.table.get_item(Key=self.ns["stage_run_key"](self.player))["Item"], legacy_run)
+        replay = self.ns["save_all_snapshot"](self.player, self.row("state"), payload)
+        self.assertTrue(replay["replayed"])
+        self.assertEqual(replay["snapshotVersion"], saved["snapshotVersion"])
+
     def test_expired_preparation_keeps_refundable_key_reservation_without_ttl_deletion(self):
         self.seed(self.player, level=3)
         run = self.start("daily_gold", 101)

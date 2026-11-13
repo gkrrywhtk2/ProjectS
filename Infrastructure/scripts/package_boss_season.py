@@ -24,6 +24,8 @@ def package(source, destination, prefix="", dependencies=None):
 
 if __name__ == "__main__":
     root = Path(__file__).resolve().parents[1]
+    subprocess.run([sys.executable, str(root / "scripts/sync_stage_ids.py"), "--check"], check=True)
+    subprocess.run([sys.executable, str(root / "scripts/sync_dev_iap_catalog.py"), "--check"], check=True)
     with TemporaryDirectory() as directory:
         subprocess.run([sys.executable, "-m", "pip", "install", "--disable-pip-version-check",
                         "--only-binary=:all:", "--no-deps", "--target", directory,

@@ -1,0 +1,133 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Tutorial_fr
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: fr
+  m_SharedData: {fileID: 11400000, guid: be32a703fb200412f9db5954c05a1440, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 607117312
+    m_Localized: "Entra\xEEnement"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 611311616
+    m_Localized: "Glisse pour viser les ennemis des deux c\xF4t\xE9s."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 611311617
+    m_Localized: "Bats les ennemis et am\xE9liore ton Shuriken."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 611311618
+    m_Localized: "Choisis une nouvelle comp\xE9tence et essaie-la au combat."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505920
+    m_Localized: "Arr\xEAte d\u2019abord les ennemis les plus proches de ta bo\xEEte."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505921
+    m_Localized: 'Tu connais les bases !
+
+      Bats maintenant le boss !'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505922
+    m_Localized: "D\xE9place ton doigt pour changer la direction du tir."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505923
+    m_Localized: "Touche un ennemi avec ton Shuriken am\xE9lior\xE9."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505924
+    m_Localized: "Ta nouvelle comp\xE9tence attaque automatiquement."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505925
+    m_Localized: "Arr\xEAte les ennemis proches pour prot\xE9ger ta bo\xEEte."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505926
+    m_Localized: "Choisis une des trois am\xE9liorations du Shuriken."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505927
+    m_Localized: "Choisis une nouvelle comp\xE9tence pour accompagner tes attaques."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505928
+    m_Localized: "Choisis l\u2019am\xE9lioration que tu pr\xE9f\xE8res."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505929
+    m_Localized: Aide
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505930
+    m_Localized: "R\xE9essayer"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505931
+    m_Localized: "R\xE9essaie depuis le d\xE9but de cette vague."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505932
+    m_Localized: "Enregistrement de ta progression\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505933
+    m_Localized: "V\xE9rifie ta connexion"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505934
+    m_Localized: Reconnecte-toi pour enregistrer et continuer.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505935
+    m_Localized: Reconnecter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505936
+    m_Localized: "Entra\xEEnement termin\xE9 ! Ton aventure t\u2019attend."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505937
+    m_Localized: "Entra\xEEnement termin\xE9. Reviens quand tu veux !"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505938
+    m_Localized: Retour au lobby
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505939
+    m_Localized: Retour au menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505940
+    m_Localized: "Retour \xE0 l\u2019\xE9cran titre"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615505941
+    m_Localized: "Touche le niveau pour commencer ta premi\xE8re aventure."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328892672892928
+    m_Localized: "ENTRA\xCENEMENT\nTERMIN\xC9"
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

@@ -3296,7 +3296,85 @@ MonoBehaviour:
     row: {x: 0, y: 0}
     size: {x: 0, y: 0}
     positionOffset: {x: 0, y: 0}
-  localeOverrides: []
+  localeOverrides:
+  - locale: fr
+    pointSize: 0
+    minimumWidth: 0
+    inlineTextPadding: 0
+    dividerTextWidth: 0
+    leftTextPadding: 0
+    size: {x: 572.2, y: 135}
+    positionOffset: {x: 0, y: -8}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 1
+    maximumLines: 3
+  - locale: de
+    pointSize: 0
+    minimumWidth: 0
+    inlineTextPadding: 0
+    dividerTextWidth: 0
+    leftTextPadding: 0
+    size: {x: 572.2, y: 135}
+    positionOffset: {x: 0, y: -8}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 1
+    maximumLines: 3
+  - locale: ru
+    pointSize: 0
+    minimumWidth: 0
+    inlineTextPadding: 0
+    dividerTextWidth: 0
+    leftTextPadding: 0
+    size: {x: 572.2, y: 135}
+    positionOffset: {x: 0, y: -8}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 1
+    maximumLines: 3
+  - locale: es-419
+    pointSize: 0
+    minimumWidth: 0
+    inlineTextPadding: 0
+    dividerTextWidth: 0
+    leftTextPadding: 0
+    size: {x: 572.2, y: 135}
+    positionOffset: {x: 0, y: -8}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 1
+    maximumLines: 3
+  - locale: th
+    pointSize: 0
+    minimumWidth: 0
+    inlineTextPadding: 0
+    dividerTextWidth: 0
+    leftTextPadding: 0
+    size: {x: 572.2, y: 135}
+    positionOffset: {x: 0, y: -8}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 1
+    maximumLines: 3
+  - locale: vi
+    pointSize: 0
+    minimumWidth: 0
+    inlineTextPadding: 0
+    dividerTextWidth: 0
+    leftTextPadding: 0
+    size: {x: 572.2, y: 135}
+    positionOffset: {x: 0, y: -8}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 1
+    maximumLines: 3
 --- !u!114 &7019941536311431566
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3331,7 +3409,85 @@ MonoBehaviour:
     row: {x: 0, y: 0}
     size: {x: 0, y: 0}
     positionOffset: {x: 0, y: 0}
-  localeOverrides: []
+  localeOverrides:
+  - locale: fr
+    pointSize: 0
+    minimumWidth: 0
+    inlineTextPadding: 0
+    dividerTextWidth: 0
+    leftTextPadding: 0
+    size: {x: 572.2, y: 105}
+    positionOffset: {x: 0, y: 8}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 4097
+    multiline: 1
+    maximumLines: 2
+  - locale: de
+    pointSize: 0
+    minimumWidth: 0
+    inlineTextPadding: 0
+    dividerTextWidth: 0
+    leftTextPadding: 0
+    size: {x: 572.2, y: 105}
+    positionOffset: {x: 0, y: 8}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 4097
+    multiline: 1
+    maximumLines: 2
+  - locale: ru
+    pointSize: 0
+    minimumWidth: 0
+    inlineTextPadding: 0
+    dividerTextWidth: 0
+    leftTextPadding: 0
+    size: {x: 572.2, y: 105}
+    positionOffset: {x: 0, y: 8}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 4097
+    multiline: 1
+    maximumLines: 2
+  - locale: es-419
+    pointSize: 0
+    minimumWidth: 0
+    inlineTextPadding: 0
+    dividerTextWidth: 0
+    leftTextPadding: 0
+    size: {x: 572.2, y: 105}
+    positionOffset: {x: 0, y: 8}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 4097
+    multiline: 1
+    maximumLines: 2
+  - locale: th
+    pointSize: 0
+    minimumWidth: 0
+    inlineTextPadding: 0
+    dividerTextWidth: 0
+    leftTextPadding: 10
+    size: {x: 572.2, y: 105}
+    positionOffset: {x: 0, y: 8}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 4097
+    multiline: 1
+    maximumLines: 2
+  - locale: vi
+    pointSize: 0
+    minimumWidth: 0
+    inlineTextPadding: 0
+    dividerTextWidth: 0
+    leftTextPadding: 0
+    size: {x: 572.2, y: 105}
+    positionOffset: {x: 0, y: 8}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 4097
+    multiline: 1
+    maximumLines: 2
 --- !u!114 &4984292575013080454
 MonoBehaviour:
   m_ObjectHideFlags: 0

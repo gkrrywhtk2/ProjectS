@@ -1,0 +1,176 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Skill_4_de
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: de
+  m_SharedData: {fileID: 11400000, guid: 5d479c7afdee4c0dbd7cb1f39f67119c, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 64000000000001
+    m_Localized: Klebrige verseuchte Kugel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64000000000002
+    m_Localized: Klebrige verseuchte Kugel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64000000000003
+    m_Localized: "Rollt eine Kugel, die Gegner zur\xFCckst\xF6\xDFt und verlangsamt."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64100000000101
+    m_Localized: Schnelle klebrige verseuchte Kugel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64100000000102
+    m_Localized: Abklingzeit {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64100000000201
+    m_Localized: Schnelle klebrige verseuchte Kugel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64100000000202
+    m_Localized: Abklingzeit {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64100000000301
+    m_Localized: Schnelle klebrige verseuchte Kugel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64100000000302
+    m_Localized: Abklingzeit {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64100000010101
+    m_Localized: Riesenkugel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64100000010102
+    m_Localized: "Gr\xF6\xDFe {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64100000010201
+    m_Localized: Riesenkugel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64100000010202
+    m_Localized: "Gr\xF6\xDFe {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64100000010301
+    m_Localized: Riesenkugel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64100000010302
+    m_Localized: "Gr\xF6\xDFe {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64100000020101
+    m_Localized: Virulentes Gift
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64100000020102
+    m_Localized: Gift bei Kontakt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64100000020201
+    m_Localized: "Verst\xE4rktes virulentes Gift"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64100000020202
+    m_Localized: Giftschaden {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64100000020301
+    m_Localized: "Verst\xE4rktes virulentes Gift"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64100000020302
+    m_Localized: Giftdauer {0} s
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64100000030101
+    m_Localized: Neurotoxin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64100000030102
+    m_Localized: Bonusschaden gegen vergiftete Gegner {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64100000030201
+    m_Localized: "Verst\xE4rktes Neurotoxin"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64100000030202
+    m_Localized: Bonusschaden gegen vergiftete Gegner {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64100000030301
+    m_Localized: "Verst\xE4rktes Neurotoxin"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64100000030302
+    m_Localized: Bonusschaden gegen vergiftete Gegner {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64200000000001
+    m_Localized: Schaden +10 %
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64200000000002
+    m_Localized: Reichweite +10 %
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64200000000003
+    m_Localized: Abklingzeitreduktion +5 %
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64200000000004
+    m_Localized: Schaden +10 %
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64200000000005
+    m_Localized: Globale Angriffsgeschwindigkeit +5 %
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64200000000006
+    m_Localized: Korruptionskugelgeschwindigkeit -5%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64200000000007
+    m_Localized: Abklingzeitreduktion +5 %
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64200000000008
+    m_Localized: Reichweite +10 %
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64200000000009
+    m_Localized: Schaden +15%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64200000000010
+    m_Localized: Globale Angriffsgeschwindigkeit +10 %
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64200000000011
+    m_Localized: "Rollt eine klebrige verseuchte Kugel, die Gegner zur\xFCckst\xF6\xDFt
+      und verlangsamt."
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

@@ -64,6 +64,8 @@ public sealed class UiTypographyTheme : ScriptableObject
         public bool useAuthoredSize;
         public bool reserveGlyphMetrics = true;
         public bool outlineKeyword = true;
+        [Tooltip("Enable mark positioning and prepare OpenType features for scripts with combining marks.")]
+        public bool useMarkPositioning;
         public bool allowUnregisteredRegionVariants;
         public float compactMinimum = 26, compactLabelMaximum = 30, compactControlMaximum = 36;
         public Color outlineColor = new Color32(21, 16, 24, 255);
@@ -195,14 +197,26 @@ public sealed class UiTypographyTheme : ScriptableObject
 
     public RoleStyle GetStyle(UiTextRole role, string locale)
     {
-        foreach (var style in GetProfile(locale).styles) if (style.role == role) return style;
-        throw new InvalidOperationException(ProfileCode(locale) + ": missing typography role " + role);
+        return GetStyleForProfile(role, GetProfile(locale));
+    }
+
+    internal RoleStyle GetStyleForProfile(UiTextRole role, LocaleProfile profile)
+    {
+        foreach (var style in profile.styles) if (style.role == role) return style;
+        throw new InvalidOperationException(profile.locale + ": missing typography role " + role);
     }
 
     public Material GetMaterial(TMP_FontAsset font, UiTextRole role, string locale = null, UiTextSurface surface = UiTextSurface.Default)
     {
         if (font == null || font.material == null) return null;
-        var settings = GetProfile(locale);
+        return GetMaterialForProfile(font, role, GetProfile(locale), surface);
+    }
+
+    // UiTextStyle has already resolved the locale. Reuse that profile rather
+    // than resolving aliases and searching the catalog again for each label.
+    internal Material GetMaterialForProfile(TMP_FontAsset font, UiTextRole role, LocaleProfile settings, UiTextSurface surface)
+    {
+        if (font == null || font.material == null) return null;
         string profile = settings.locale;
         var key = (font, role, profile, surface);
         if (materials.TryGetValue(key, out Material material) && material != null)
@@ -222,7 +236,7 @@ public sealed class UiTypographyTheme : ScriptableObject
         material.SetColor(ShaderUtilities.ID_FaceColor, Color.white);
         material.SetFloat(ShaderUtilities.ID_FaceDilate, 0f);
         material.SetColor(ShaderUtilities.ID_OutlineColor, settings.outlineColor);
-        float outline = surface == UiTextSurface.Light ? 0f : GetStyle(role, locale).outline;
+        float outline = surface == UiTextSurface.Light ? 0f : GetStyleForProfile(role, settings).outline;
         material.SetFloat(ShaderUtilities.ID_OutlineWidth, outline);
         // The mobile SDF shader compiles outlines as a keyword variant; a width alone
         // changes padding but otherwise leaves English/Japanese glyphs without an outline.

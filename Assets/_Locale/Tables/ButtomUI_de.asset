@@ -1,0 +1,485 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: ButtomUI_de
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: de
+  m_SharedData: {fileID: 11400000, guid: b9012bb6bc5e84399bc4e572b6dfc073, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 30072102912
+    m_Localized: Held
+    m_Metadata:
+      m_Items: []
+  - m_Id: 294850125824
+    m_Localized: Fertigkeit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 425188122624
+    m_Localized: Lobby
+    m_Metadata:
+      m_Items: []
+  - m_Id: 495065227264
+    m_Localized: Inhalte
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049921536
+    m_Localized: Shop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049921537
+    m_Localized: Tippe zum Starten
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049921538
+    m_Localized: "Tages\xADbonus"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049921539
+    m_Localized: Tagesquest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049921540
+    m_Localized: Optionen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049921541
+    m_Localized: Postfach
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004001
+    m_Localized: EINSTELLUNGEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004002
+    m_Localized: Musik
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004003
+    m_Localized: Soundeffekte
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004004
+    m_Localized: Sprache
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004005
+    m_Localized: Deutsch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004006
+    m_Localized: Mitteilungen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004007
+    m_Localized: Bildschirmwackeln
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004008
+    m_Localized: Hilfe und Support
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004009
+    m_Localized: Datenschutz
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004010
+    m_Localized: "Nutzungs\xADbedingungen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004011
+    m_Localized: Auto-Zielen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004012
+    m_Localized: AN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004013
+    m_Localized: AUS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004014
+    m_Localized: BELOHNUNGEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004015
+    m_Localized: Weiter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004016
+    m_Localized: Inventar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004017
+    m_Localized: Talente
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004020
+    m_Localized: TAG {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004021
+    m_Localized: Abgeschlossen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049921542
+    m_Localized: "Daten zur\xFCcksetzen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049921543
+    m_Localized: "Daten zur\xFCcksetzen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049921549
+    m_Localized: "Best\xE4tigen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049921550
+    m_Localized: Abbrechen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049921551
+    m_Localized: Erneut versuchen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922011
+    m_Localized: Bitte warten.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922016
+    m_Localized: Erneut versuchen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922017
+    m_Localized: Erneut verbinden
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171077107712
+    m_Localized: Mit Apple anmelden
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496320
+    m_Localized: Mit Google anmelden
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496321
+    m_Localized: Als Gast fortfahren
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496323
+    m_Localized: Konto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496324
+    m_Localized: Abmelden
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496325
+    m_Localized: "Schlie\xDFen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496336
+    m_Localized: "Konto l\xF6schen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496339
+    m_Localized: Gib die 4 Ziffern ein
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496340
+    m_Localized: "L\xF6schen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496341
+    m_Localized: Zum Titelbildschirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496342
+    m_Localized: Erneut versuchen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496343
+    m_Localized: Erneut versuchen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496345
+    m_Localized: Laden
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049921544
+    m_Localized: "Dein Konto und alle Spielerdaten werden gel\xF6scht.\nDies kann
+      nicht r\xFCckg\xE4ngig gemacht werden.\nDaten zur\xFCcksetzen?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049921545
+    m_Localized: "Zur\xFCcksetzen abgeschlossen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049921546
+    m_Localized: "Deine Daten wurden zur\xFCckgesetzt.\nBitte verbinde dich erneut."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049921547
+    m_Localized: "Zur\xFCcksetzen in Bearbeitung"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049921548
+    m_Localized: "Das Zur\xFCcksetzen konnte nicht abgeschlossen werden.\nPr\xFCfe
+      deine Verbindung und versuche es erneut."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004018
+    m_Localized: Box
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004019
+    m_Localized: BOSS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922000
+    m_Localized: Die Vorbereitung des Spiels
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922001
+    m_Localized: Bereit zum Spielen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922002
+    m_Localized: Verbindung zum Spielserver herstellen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922003
+    m_Localized: "Spieldaten \xFCberpr\xFCfen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922004
+    m_Localized: Vorbereitung des Bildschirms
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922005
+    m_Localized: "Das Spiel l\xE4dt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922006
+    m_Localized: Vorbereitung der Spielerdaten
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922007
+    m_Localized: "Gespeicherte Daten werden gepr\xFCft"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922008
+    m_Localized: Spiel vorbereiten
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922009
+    m_Localized: Verbindung zum Server herstellen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922010
+    m_Localized: "Spiel nicht verf\xFCgbar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922012
+    m_Localized: 'Deine gespeicherten Daten konnten nicht synchronisiert werden.
+
+      Lass
+      die App installiert und kontaktiere den Support.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922013
+    m_Localized: "Verbindung zum Server fehlgeschlagen.\nPr\xFCfe deine Verbindung
+      und versuche es erneut."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922014
+    m_Localized: "\xDCberpr\xFCfen Sie Ihre Verbindung und versuchen Sie es erneut."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922015
+    m_Localized: "Aktualisierungsseite \xF6ffnen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922018
+    m_Localized: Aktualisierung erforderlich
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922019
+    m_Localized: Nur-Lesemodus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922020
+    m_Localized: Serverwartung
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922021
+    m_Localized: "Serverstatus nicht verf\xFCgbar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922022
+    m_Localized: Aktualisieren Sie auf die neueste Version und starten Sie neu.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922023
+    m_Localized: "Das Spiel ist vor\xFCbergehend nicht verf\xFCgbar. Bitte versuchen
+      Sie es sp\xE4ter noch einmal."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922024
+    m_Localized: Bitte versuche es nach den Wartungsarbeiten erneut.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922025
+    m_Localized: "Der Spielzugang wurde aus Sicherheitsgr\xFCnden unterbrochen. Bitte
+      versuche es sp\xE4ter erneut."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922026
+    m_Localized: "Die aktuelle Aktion wurde aus Sicherheitsgr\xFCnden unterbrochen.
+      Bitte versuchen Sie es sp\xE4ter noch einmal."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496322
+    m_Localized: Apple- und Google-Anmeldungen kommen bald
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496326
+    m_Localized: Beim Ausloggen ist ein Fehler aufgetreten. Bitte versuchen Sie es
+      erneut.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496327
+    m_Localized: Tippen Sie erneut auf Apple, um ein neues Konto zu erstellen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496328
+    m_Localized: "Apple-Konto verkn\xFCpft"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496329
+    m_Localized: "Dieses Apple-Konto ist mit einem anderen Spielkonto verkn\xFCpft."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496330
+    m_Localized: Apple-Anmeldung fehlgeschlagen. Bitte versuchen Sie es erneut.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496331
+    m_Localized: "Melden Sie sich mit Apple an, um dieses Konto zu \xF6ffnen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496332
+    m_Localized: "Wenn du als Gast spielst, werden bei einer Neuinstallation oder
+      beim L\xF6schen der Spieldaten alle gespeicherten Daten gel\xF6scht. Sie k\xF6nnen
+      unter keinen Umst\xE4nden wiederhergestellt werden."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496333
+    m_Localized: "Best\xE4tigen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496334
+    m_Localized: "Verkn\xFCpft mit Apple"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496335
+    m_Localized: "Mit Google verkn\xFCpft"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496337
+    m_Localized: UID kopiert
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496338
+    m_Localized: "Nach 7 Tagen werden dein Konto, dein Spielfortschritt, deine Gegenst\xE4nde
+      und deine W\xE4hrung dauerhaft gel\xF6scht.\n\nMelde dich innerhalb von 7 Tagen
+      mit demselben Konto an, um die L\xF6schung abzubrechen. Einige Transaktionsdaten
+      werden gem\xE4\xDF den gesetzlichen Vorgaben aufbewahrt."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496344
+    m_Localized: "Deine L\xF6schanfrage ist eingegangen.\n\nDein Konto wird nach
+      dem {0} gel\xF6scht. Melde dich vorher mit demselben Konto an, um die L\xF6schung
+      abzubrechen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496346
+    m_Localized: "Die L\xF6schung eines Kontos ist auf diesem Server nicht verf\xFCgbar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000001000
+    m_Localized: Tippen Sie erneut auf Google, um ein neues Konto zu erstellen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000001001
+    m_Localized: "Dieses Google-Konto ist bereits mit einem Spielkonto verkn\xFCpft."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000001002
+    m_Localized: Die Google-Anmeldung ist fehlgeschlagen. Bitte versuche es erneut.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000001003
+    m_Localized: "Google-Konto verkn\xFCpft"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000001004
+    m_Localized: "Melden Sie sich mit Google an, um dieses Konto zu \xF6ffnen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31484557155885056
+    m_Localized: Laden...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31499900000000000
+    m_Localized: Serverhinweis
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31499900000000001
+    m_Localized: "Es konnte keine Verbindung zum Server hergestellt werden. Bitte
+      \xFCberpr\xFCfen Sie Ihre Internetverbindung."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31499900000000002
+    m_Localized: "Der Server ist besch\xE4ftigt. Bitte versuchen Sie es sp\xE4ter
+      noch einmal."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31499900000000003
+    m_Localized: "Ein Serverproblem ist aufgetreten. Bitte versuchen Sie es kurz
+      sp\xE4ter noch einmal."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31499900000000004
+    m_Localized: "Wir konnten das Ergebnis der Anfrage nicht best\xE4tigen. Bitte
+      schlie\xDFen Sie die Verbindung neu und \xFCberpr\xFCfen Sie den Status."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31499900000000005
+    m_Localized: "\xDCberpr\xFCfen Sie Ihren Anmeldestatus und schlie\xDFen Sie sich
+      erneut an."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31499900000000006
+    m_Localized: Lade die neuesten Spieldaten neu und versuche es erneut.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31499900000000007
+    m_Localized: OK
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

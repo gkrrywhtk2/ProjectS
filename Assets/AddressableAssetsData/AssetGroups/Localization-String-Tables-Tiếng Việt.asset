@@ -1,0 +1,186 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: "Localization-String-Tables-Ti\u1EBFng Vi\u1EC7t"
+  m_EditorClassIdentifier: Unity.Addressables.Editor::UnityEditor.AddressableAssets.Settings.AddressableAssetGroup
+  m_GroupName: "Localization-String-Tables-Ti\u1EBFng Vi\u1EC7t"
+  m_GUID: cce4df97223ae4702860184358f99dd7
+  m_SerializeEntries:
+  - m_GUID: 0dba34fcb9c9446c5a9551364e40eac3
+    m_Address: PublicProfile_vi
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-vi
+    - Preload
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 19eabe9358a2841bb8b46daf1d6656a7
+    m_Address: Skill_7_vi
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-vi
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 23c101d21deed43068f545eec36b94ed
+    m_Address: Skill_6_vi
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-vi
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 356b96ca0d30146ad8a861b669598646
+    m_Address: ToastMessage_vi
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-vi
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 3a2f26871ed44483f99e2f6698aec285
+    m_Address: Shop_vi
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-vi
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 42b97088b082749c684b62cdcc30e08a
+    m_Address: Skill_9_vi
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-vi
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 43fb51b4892784788b1db3e222cf01ae
+    m_Address: ButtomUI_vi
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-vi
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 598a6e05c159048d1879d0a55c380326
+    m_Address: MailBox_vi
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-vi
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 653c60e457f934ba0bc912144e685c42
+    m_Address: Hero_vi
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-vi
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6c5ec238f91d54a7e9632e2a08ed61e9
+    m_Address: Rune_vi
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-vi
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 73947988a8fcd4512b9f6574e6f164f4
+    m_Address: Reward_vi
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-vi
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 7e432e8153ef047a5a5b847f394f4591
+    m_Address: ProfileIcon_vi
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-vi
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 84a23636268b04b74a6c74d506a1d81b
+    m_Address: Skill_2_vi
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-vi
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8d6ee926d7dee440abde3042174b2d8d
+    m_Address: Skill_8_vi
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-vi
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 91f638cfbdead440caaed95f679d7ce2
+    m_Address: dailyquest_vi
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-vi
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9401c0d166e4a4388af2fc1761fa08ae
+    m_Address: RuntimeUI_vi
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-vi
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 96e559612b8394122a3a12c24f391ac4
+    m_Address: SkillStat_vi
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-vi
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 996707b46980c4e9abcea9b49b037537
+    m_Address: Skill_10_vi
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-vi
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9a0357087e8e347aeadb5861f9da059b
+    m_Address: Skill_1_vi
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-vi
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9c3efde2083f4459ba053d0ce79f1c37
+    m_Address: Stage_vi
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-vi
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a7444f4b56c434a9a995a93299909ff7
+    m_Address: Skill_0_vi
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-vi
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b0993f09685dc4eaea51920af49c7af4
+    m_Address: Skill_5_vi
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-vi
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b1fe544c06ca343568ef5cdfce096157
+    m_Address: Skill_3_vi
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-vi
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c347d91a2d0644a7a9aff8ef3a464ae3
+    m_Address: Skill_4_vi
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-vi
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d06cd4a0b6da84dec98c4ab6e3ed1da0
+    m_Address: Stat_vi
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-vi
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e341444d9e42c4bff822766b793af2d2
+    m_Address: Tutorial_vi
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-vi
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e862f9f1c1ed9495cb5061ab007d5bb5
+    m_Address: Monster_vi
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-vi
+    FlaggedDuringContentUpdateRestriction: 0
+  m_ReadOnly: 1
+  m_Settings: {fileID: 11400000, guid: 615b5e424bf584c7799bda127026062a, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: 43b1c2c45cd524975a71456ba999d640, type: 2}
+    - {fileID: 11400000, guid: 282d0f45cdc644c35a92cd62851b750b, type: 2}

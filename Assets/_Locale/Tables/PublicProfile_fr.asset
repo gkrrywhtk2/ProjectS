@@ -1,0 +1,252 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: PublicProfile_fr
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: fr
+  m_SharedData: {fileID: 11400000, guid: 7ce8ed5a5fa242d58aa9f58f28e5503f, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 1001001
+    m_Localized: PROFIL DU JOUEUR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001002
+    m_Localized: "juger \xE0 nouveau"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001003
+    m_Localized: HERO CHOISI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001004
+    m_Localized: "RUNES \xC9QUIP\xC9ES"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001005
+    m_Localized: BONUS RUNE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001006
+    m_Localized: Chargement du profil...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001007
+    m_Localized: Modifications en attente d'enregistrement
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001008
+    m_Localized: "Profil charg\xE9 pr\xE9c\xE9demment"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001009
+    m_Localized: Profil indisponible.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001010
+    m_Localized: "Impossible de charger. Veuillez r\xE9essayer."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001011
+    m_Localized: joueur
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001012
+    m_Localized: Joueur Lv. {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001013
+    m_Localized: "H\xE9ros Lv. {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001014
+    m_Localized: "Derni\xE8re configuration de chargement enregistr\xE9e"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001015
+    m_Localized: "Aucun h\xE9ros s\xE9lectionn\xE9."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001016
+    m_Localized: Chargement indisponible.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001017
+    m_Localized: "H\xE9ros inconnu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001018
+    m_Localized: "Pas de bonus de runes \xE9quip\xE9es."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001019
+    m_Localized: "Seuls les donn\xE9es de runes disponibles sont disponibles."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001020
+    m_Localized: Rune
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001021
+    m_Localized: Lv.{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001022
+    m_Localized: vide
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001023
+    m_Localized: Pays indisponible
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001024
+    m_Localized: "Cor\xE9e du Sud"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001025
+    m_Localized: "\xC9tats-Unis (d'Am\xE9rique)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001026
+    m_Localized: Japon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001027
+    m_Localized: Chine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001028
+    m_Localized: "Ta\xEFwan"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001029
+    m_Localized: Royaume-Uni (de Grande-Bretagne et d'Irlande du Nord)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001030
+    m_Localized: Allemagne
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001031
+    m_Localized: France
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001032
+    m_Localized: Canada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001033
+    m_Localized: Australie
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001034
+    m_Localized: "Br\xE9sil"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001035
+    m_Localized: Inde
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001036
+    m_Localized: Effet indisponible
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001037
+    m_Localized: Attaque
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001038
+    m_Localized: Bonus d'attaque
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001039
+    m_Localized: Vitesse d'attaque
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001040
+    m_Localized: Bonus de vitesse d'attaque
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001041
+    m_Localized: Taux critique
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001042
+    m_Localized: Bonus de taux critique
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001043
+    m_Localized: "D\xE9g\xE2ts critiques"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001044
+    m_Localized: "Bonus de d\xE9g\xE2ts critiques"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001045
+    m_Localized: "Tous les d\xE9g\xE2ts de comp\xE9tences"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001046
+    m_Localized: "Bonus de d\xE9g\xE2ts de comp\xE9tence {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001047
+    m_Localized: "R\xE9compense en or"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001048
+    m_Localized: "R\xE9compense EXP"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001049
+    m_Localized: HERO & COMPETENCES
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001050
+    m_Localized: "LES RUNE LES PLUS RECENTES ENSAV\xC9ES"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001051
+    m_Localized: "\xC0 ce enregistrement \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001052
+    m_Localized: "Le h\xE9ros le plus r\xE9cent sauvegard\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001053
+    m_Localized: "Les donn\xE9es de comp\xE9tences pour ce enregistrement ne sont
+      pas disponibles."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001054
+    m_Localized: "Comp\xE9tence inconnue"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001055
+    m_Localized: Lv.{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001056
+    m_Localized: "Runes sauvegard\xE9es \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11243135064596480
+    m_Localized: "Pas de donn\xE9es"
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

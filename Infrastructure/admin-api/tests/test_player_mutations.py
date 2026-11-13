@@ -277,6 +277,12 @@ class PlayerMutationTests(unittest.TestCase):
         self.assertEqual(self.row("wallet")["version"], 1)
         self.assertEqual(self.records(), [])
 
+    def test_profile_accepts_future_locale_without_server_catalog_update(self):
+        self.adjust("profile", languageCode="zz-XA")
+        self.assertEqual(self.row("state")["profile"]["languageCode"], "zz-XA")
+        with self.assertRaises(ApiError):
+            self.adjust("profile", languageCode="invalid/locale")
+
     def test_profile_edit_updates_existing_directory_and_preserves_login_metadata(self):
         self.directory.put_item(Item={"playerId": PLAYER, "displayName": "Previous", "updatedAt": NOW - 1,
             "recentSort": "2026#" + PLAYER, "lastLoginAt": NOW - 20, "lastDeviceModel": "iPhone", "totalLoginDays": 12})
@@ -365,6 +371,12 @@ class PlayerMutationTests(unittest.TestCase):
         self.assertIn("daily_gold", progression["unlockedContentIds"])
         self.assertTrue(next(skin for skin in self.row("box-state")["skins"] if skin["skinId"] == "4001")["isUnlocked"])
         self.assertEqual(self.row("player-snapshot")["snapshot"]["stages"]["stages"], [cleared_stage(1, 5)])
+
+    def test_admin_stage_correction_uses_the_shared_stage_catalog(self):
+        from player_mutations import STAGE_IDS
+        with patch("player_mutations.STAGE_IDS", STAGE_IDS | {(6, 10)}):
+            self.adjust("stages", stages=[cleared_stage(6, 10)])
+        self.assertEqual(self.row("stage-state")["stages"], [cleared_stage(6, 10)])
 
     def test_box_unlock_derivation_and_locked_selection_validation(self):
         self.assert_code("INVALID_REQUEST", lambda: self.adjust("box", selectedSkinId="4005"))

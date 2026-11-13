@@ -1,0 +1,481 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: ButtomUI_fr
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: fr
+  m_SharedData: {fileID: 11400000, guid: b9012bb6bc5e84399bc4e572b6dfc073, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 30072102912
+    m_Localized: "H\xE9ros"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 294850125824
+    m_Localized: "Comp\xE9tence"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 425188122624
+    m_Localized: Accueil
+    m_Metadata:
+      m_Items: []
+  - m_Id: 495065227264
+    m_Localized: Contenu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049921536
+    m_Localized: Boutique
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049921537
+    m_Localized: Touchez pour commencer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049921538
+    m_Localized: Bonus du jour
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049921539
+    m_Localized: "Qu\xEAte du jour"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049921540
+    m_Localized: Options
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049921541
+    m_Localized: Courrier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004001
+    m_Localized: "PARAM\xC8TRES"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004002
+    m_Localized: Musique
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004003
+    m_Localized: Effets sonores
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004004
+    m_Localized: Langue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004005
+    m_Localized: "fran\xE7ais"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004006
+    m_Localized: Notifications
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004007
+    m_Localized: "Tremblement d'\xE9cran"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004008
+    m_Localized: Aide et assistance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004009
+    m_Localized: "Confidentialit\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004010
+    m_Localized: Conditions d'utilisation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004011
+    m_Localized: "Vis\xE9e auto"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004012
+    m_Localized: OUI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004013
+    m_Localized: NON
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004014
+    m_Localized: "R\xC9COMPENSES"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004015
+    m_Localized: Continuer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004016
+    m_Localized: Inventaire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004017
+    m_Localized: "Ma\xEEtrise"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004020
+    m_Localized: JOUR {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004021
+    m_Localized: "Termin\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049921542
+    m_Localized: "R\xE9initialiser"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049921543
+    m_Localized: "R\xE9initialiser les donn\xE9es"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049921549
+    m_Localized: Confirmer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049921550
+    m_Localized: Annuler
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049921551
+    m_Localized: "R\xE9essayer"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922011
+    m_Localized: Veuillez patienter.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922016
+    m_Localized: "R\xE9essayer"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922017
+    m_Localized: Se reconnecter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171077107712
+    m_Localized: Se connecter avec Apple
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496320
+    m_Localized: Se connecter avec Google
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496321
+    m_Localized: "Continuer en invit\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496323
+    m_Localized: Compte
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496324
+    m_Localized: "Se d\xE9connecter"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496325
+    m_Localized: Fermer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496336
+    m_Localized: Supprimer le compte
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496339
+    m_Localized: Saisissez les 4 chiffres
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496340
+    m_Localized: Supprimer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496341
+    m_Localized: "Retour \xE0 l\u2019\xE9cran titre"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496342
+    m_Localized: "R\xE9essayer"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496343
+    m_Localized: "R\xE9essayez"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496345
+    m_Localized: Chargement
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049921544
+    m_Localized: "Votre compte et toutes les donn\xE9es du joueur seront supprim\xE9s.\nCette
+      action est irr\xE9versible.\nR\xE9initialiser vos donn\xE9es ?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049921545
+    m_Localized: "R\xE9initialisation termin\xE9e"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049921546
+    m_Localized: "Vos donn\xE9es ont \xE9t\xE9 r\xE9initialis\xE9es.\nVeuillez vous
+      reconnecter."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049921547
+    m_Localized: "R\xE9initialisation en attente"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049921548
+    m_Localized: "La r\xE9initialisation n\u2019a pas pu \xEAtre effectu\xE9e.\nV\xE9rifiez
+      votre connexion et r\xE9essayez."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004018
+    m_Localized: "bo\xEEte"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000004019
+    m_Localized: BOSS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922000
+    m_Localized: "Pr\xE9parer le jeu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922001
+    m_Localized: "Pr\xEAt \xE0 jouer"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922002
+    m_Localized: Connexion au serveur de jeu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922003
+    m_Localized: "V\xE9rification des donn\xE9es du jeu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922004
+    m_Localized: "Pr\xE9parer l'\xE9cran"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922005
+    m_Localized: Chargement du jeu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922006
+    m_Localized: "Pr\xE9paration des donn\xE9es des joueurs"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922007
+    m_Localized: "V\xE9rification des donn\xE9es enregistr\xE9es"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922008
+    m_Localized: "Pr\xE9paration du jeu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922009
+    m_Localized: Connexion au serveur
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922010
+    m_Localized: Jeu indisponible
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922012
+    m_Localized: "Impossible de synchroniser vos donn\xE9es sauvegard\xE9es.\nNe
+      d\xE9sinstallez pas l\u2019application et contactez l\u2019assistance."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922013
+    m_Localized: "Impossible de se connecter au serveur.\nV\xE9rifiez votre connexion
+      et r\xE9essayez."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922014
+    m_Localized: "V\xE9rifiez votre connexion et r\xE9essayez."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922015
+    m_Localized: "Ouvrir la page de mise \xE0 jour"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922018
+    m_Localized: "Mise \xE0 jour requise"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922019
+    m_Localized: Mode lecture seule
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922020
+    m_Localized: Maintenance du serveur
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922021
+    m_Localized: Statut du serveur indisponible
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922022
+    m_Localized: "Mettez \xE0 jour vers la derni\xE8re version et red\xE9marrez."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922023
+    m_Localized: "Le jeu n'est temporairement pas disponible. Veuillez r\xE9essayer
+      plus tard."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922024
+    m_Localized: "Veuillez r\xE9essayer apr\xE8s la maintenance."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922025
+    m_Localized: "L'entr\xE9e dans le jeu est suspendue pour des raisons de s\xE9curit\xE9.
+      Veuillez r\xE9essayer plus tard."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 573049922026
+    m_Localized: "L'action actuelle est mise en pause pour des raisons de s\xE9curit\xE9.
+      Veuillez r\xE9essayer plus tard."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496322
+    m_Localized: La connexion Apple et Google sera disponible prochainement.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496326
+    m_Localized: "Impossible de se d\xE9connecter. Veuillez r\xE9essayer."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496327
+    m_Localized: "Appuyez \xE0 nouveau sur Apple pour cr\xE9er un nouveau compte."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496328
+    m_Localized: "Compte Apple li\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496329
+    m_Localized: "Ce compte Apple est li\xE9 \xE0 un autre compte de jeu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496330
+    m_Localized: "La connexion Apple a \xE9chou\xE9. Veuillez r\xE9essayer."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496331
+    m_Localized: Connectez-vous avec Apple pour ouvrir ce compte.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496332
+    m_Localized: "Si vous jouez en tant qu\u2019invit\xE9, r\xE9installer le jeu
+      ou supprimer ses donn\xE9es effacera toutes les informations sauvegard\xE9es.
+      Elles ne pourront en aucun cas \xEAtre r\xE9cup\xE9r\xE9es."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496333
+    m_Localized: Confirmer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496334
+    m_Localized: "Li\xE9 \xE0 Apple"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496335
+    m_Localized: "Li\xE9 \xE0 Google"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496337
+    m_Localized: "UID copi\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496338
+    m_Localized: "Apr\xE8s 7 jours, votre compte, votre progression, vos objets et
+      vos ressources seront d\xE9finitivement supprim\xE9s.\n\nPour annuler, connectez-vous
+      avec le m\xEAme compte dans un d\xE9lai de 7 jours. Certains registres de transactions
+      sont conserv\xE9s conform\xE9ment \xE0 la loi."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496344
+    m_Localized: "Votre demande de suppression a \xE9t\xE9 re\xE7ue.\n\nVotre compte
+      sera supprim\xE9 apr\xE8s le {0}. Pour annuler, connectez-vous avec le m\xEAme
+      compte avant cette date."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30022171085496346
+    m_Localized: La suppression du compte n'est pas disponible sur ce serveur.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000001000
+    m_Localized: "Appuyez \xE0 nouveau sur Google pour cr\xE9er un nouveau compte."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000001001
+    m_Localized: "Ce compte Google est d\xE9j\xE0 li\xE9 \xE0 un compte de jeu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000001002
+    m_Localized: "La connexion \xE0 Google a \xE9chou\xE9. Veuillez r\xE9essayer."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000001003
+    m_Localized: "Compte Google li\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000001004
+    m_Localized: Connectez-vous avec Google pour ouvrir ce compte.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31484557155885056
+    m_Localized: Chargement en cours...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31499900000000000
+    m_Localized: Avis du serveur
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31499900000000001
+    m_Localized: "Impossible de se connecter au serveur. V\xE9rifiez votre connexion
+      Internet."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31499900000000002
+    m_Localized: "Le serveur est occup\xE9. Veuillez r\xE9essayer sous peu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31499900000000003
+    m_Localized: "Un probl\xE8me de serveur s'est produit. Veuillez r\xE9essayer
+      sous peu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31499900000000004
+    m_Localized: "Nous n'avons pas pu confirmer le r\xE9sultat de la demande. Reconnectez-vous
+      et v\xE9rifiez son statut."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31499900000000005
+    m_Localized: "V\xE9rifiez votre statut de connexion et reconnectez-vous."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31499900000000006
+    m_Localized: "Rechargez les derni\xE8res donn\xE9es du jeu et r\xE9essayez."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31499900000000007
+    m_Localized: OK
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

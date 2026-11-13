@@ -1,0 +1,186 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: "Localization-String-Tables-espa\xF1ol"
+  m_EditorClassIdentifier: Unity.Addressables.Editor::UnityEditor.AddressableAssets.Settings.AddressableAssetGroup
+  m_GroupName: "Localization-String-Tables-espa\xF1ol"
+  m_GUID: 502229c84fa1d42cea1344e62c3dca27
+  m_SerializeEntries:
+  - m_GUID: 04e8e279e94874620825e51d6e4c0f47
+    m_Address: RuntimeUI_es-419
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-es-419
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 0d7cff3c18c7440f2b8056cb6b2c065a
+    m_Address: ButtomUI_es-419
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-es-419
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 14fae9164355b44568c2b946a62ed303
+    m_Address: ProfileIcon_es-419
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-es-419
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 1f0b89d41ee0f4eaeb57ee0e640aa85e
+    m_Address: Rune_es-419
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-es-419
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 256a3e4c65e7645519836a05b9ad5476
+    m_Address: Skill_5_es-419
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-es-419
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 342bd042c67e34042a9c24a3f7acff3a
+    m_Address: ToastMessage_es-419
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-es-419
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 3646988c767514d119ac663073650579
+    m_Address: Shop_es-419
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-es-419
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4961e744af68543c683b7f1e9eab1b51
+    m_Address: Skill_0_es-419
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-es-419
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4ab2c1571f33d4c9cbd11d4bf54cc4b0
+    m_Address: Skill_8_es-419
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-es-419
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5f5b6c36631d14072b1fffe7e1b86d62
+    m_Address: MailBox_es-419
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-es-419
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 64f304c7caf6f45b8aaef077a84dabea
+    m_Address: Tutorial_es-419
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-es-419
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 7891aa2f4ee404972b876a4482975608
+    m_Address: Skill_6_es-419
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-es-419
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 7b4dc84f178c4427c960276bb28e1973
+    m_Address: dailyquest_es-419
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-es-419
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8119eb3e2dee444e4ae94e592ee6ef45
+    m_Address: Reward_es-419
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-es-419
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8767b7fb9c7e543a0b5db9eabd6775a8
+    m_Address: Stage_es-419
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-es-419
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 95496776294e44a48be49cb96f4396a2
+    m_Address: Skill_3_es-419
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-es-419
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9851152c14d9647db82d72c170f1a573
+    m_Address: PublicProfile_es-419
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-es-419
+    - Preload
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a4fc1c1c958304983bf6e8bc89c75e40
+    m_Address: Hero_es-419
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-es-419
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ae66ef8ef55e64375888cd88cf26a83a
+    m_Address: Skill_1_es-419
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-es-419
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c51f0c1cb89024038af4c1502eee3631
+    m_Address: Stat_es-419
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-es-419
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c9b3b38e48da744ea89873b54778d353
+    m_Address: Skill_2_es-419
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-es-419
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: cda68534465584a2395cf5194751cfff
+    m_Address: Skill_4_es-419
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-es-419
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e30247bb5c0214d588156629ba4bbe80
+    m_Address: Skill_9_es-419
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-es-419
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: efd93eadc7afe44a5947489f1ed2bbbb
+    m_Address: SkillStat_es-419
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-es-419
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f0904c224762d4d379bd1ce14de3978c
+    m_Address: Monster_es-419
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-es-419
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: fcbcae1a20e604019801c4f63ec27bf2
+    m_Address: Skill_7_es-419
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-es-419
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ff41e04a32ca34af4bba7f1c330a6792
+    m_Address: Skill_10_es-419
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-es-419
+    FlaggedDuringContentUpdateRestriction: 0
+  m_ReadOnly: 1
+  m_Settings: {fileID: 11400000, guid: 615b5e424bf584c7799bda127026062a, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: 2e3e5b85746444a36b7478f79688c494, type: 2}
+    - {fileID: 11400000, guid: 524e963c1e3744af09d6d8c0dfdda9c0, type: 2}

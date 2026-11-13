@@ -1,0 +1,143 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Monster_es-419
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: es-419
+  m_SharedData: {fileID: 11400000, guid: a27f414d101e4b0a95aa92fbd0e48001, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 66000000000001
+    m_Localized: "Huevo com\xFAn"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000002
+    m_Localized: "Un monstruo muy com\xFAn."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000003
+    m_Localized: Huevo de hierba
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000004
+    m_Localized: "Se mueve r\xE1pido. Es vulnerable a los ataques de fuego."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19628285952
+    m_Localized: Huevo de caracol
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48136970240
+    m_Localized: Un monstruo especial que ataca a distancia.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5797931390066688
+    m_Localized: Huevo de agua
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5799513326346240
+    m_Localized: "Un monstruo que ama el agua. Es r\xE1pido, pero tiene poca vida.
+      [Inmune a quemaduras]"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5812633486745600
+    m_Localized: Huevo clon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5812660955242496
+    m_Localized: "Se mueve lento. Al morir, se divide en 2 huevos clon peque\xF1os."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6059282767273984
+    m_Localized: Huevo corrupto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6059349523816448
+    m_Localized: Un monstruo con movimientos impredecibles.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6059948483010560
+    m_Localized: Huevo de roca
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6059970188533760
+    m_Localized: Un huevo resistente. Es lento, pero tiene mucha vida. Vulnerable
+      a los ataques de agua.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6074129080901632
+    m_Localized: "Huevo \xE1ngel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6074158021599232
+    m_Localized: "Un monstruo que se mueve en zigzag. \xA1Cuidado con su gran poder
+      de ataque!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6074204385435648
+    m_Localized: Huevo furioso
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6074229077303296
+    m_Localized: Su velocidad de movimiento puede aumentar mucho. Es vulnerable a
+      los ataques de viento.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8259714948259840
+    m_Localized: Huevo de diamante
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8259740827115520
+    m_Localized: "Su escudo bloquea el da\xF1o de los shuriken."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8592045890330624
+    m_Localized: Huevo escudo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8592071270064128
+    m_Localized: Bloquea hasta 5 ataques con su escudo.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000005
+    m_Localized: Huevo de dinero
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000006
+    m_Localized: "Un monstruo extra\xF1o que recolecta oro por instinto."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000006001
+    m_Localized: Jefe 01
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000006002
+    m_Localized: Jefe 05
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000006003
+    m_Localized: Jefe 04
+    m_Metadata:
+      m_Items: []
+  - m_Id: 32613661313851392
+    m_Localized: Huevo escudo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 32613661326434304
+    m_Localized: Bloquea hasta [5] ataques con su escudo.
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

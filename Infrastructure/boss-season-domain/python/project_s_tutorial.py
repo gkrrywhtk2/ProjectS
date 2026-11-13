@@ -6,7 +6,6 @@ All progress and command receipts commit together; account reset's guarded DB
 also prevents a retired session from recreating these rows.
 """
 import copy
-import re
 import time
 import uuid
 
@@ -17,7 +16,6 @@ TUTORIAL_ID = "first-battle"
 CONTENT_VERSION = 1
 # The client owns gameplay rules. The server stores bounded checkpoint data and
 # enforces account/run ownership and idempotency, not card balance.
-CHOICE_ID = re.compile(r"(?:acquire:[0-9]{1,6}|trait:[0-9]{1,6}:[0-9]{1,6}:[0-9]{1,6})\Z")
 
 
 def integer(value, low, high):
@@ -27,17 +25,18 @@ def integer(value, low, high):
 
 
 def checkpoint(value, wave):
-    if not isinstance(value, dict) or set(value) != {"completedWave", "choices", "level", "exp"}:
+    fields = {"completedWave", "choices", "level", "exp"}
+    if not isinstance(value, dict) or not fields.issubset(value):
         raise BossError("TUTORIAL_CHECKPOINT_INVALID", 422)
     if integer(value["completedWave"], 1, 5) != wave:
         raise BossError("TUTORIAL_WAVE_CONFLICT", 409)
     choices = value["choices"]
     if (not isinstance(choices, list) or len(choices) > 64
-            or any(not isinstance(c, str) or not CHOICE_ID.fullmatch(c) for c in choices)):
+            or any(not isinstance(c, str) or not c.strip() or len(c) > 128 or not c.isprintable() for c in choices)):
         raise BossError("TUTORIAL_CHOICES_INVALID", 422)
     integer(value["level"], 1, 100000)
     integer(value["exp"], 0, 2147483647)
-    return copy.deepcopy(value)
+    return {key: copy.deepcopy(value[key]) for key in fields}
 
 
 class TutorialGame:
@@ -67,11 +66,12 @@ class TutorialGame:
 
     def dispatch(self, player, operation, payload):
         completion_fields = {"requestId", "contentVersion", "tutorialId"}
-        completion_only = operation == "complete" and isinstance(payload, dict) and set(payload) == completion_fields
+        completion_only = (operation == "complete" and isinstance(payload, dict)
+                           and not {"runId", "expectedRevision", "checkpoint"}.intersection(payload))
         fields = completion_fields if completion_only else completion_fields | {"runId", "expectedRevision"}
         if not completion_only and operation in {"checkpoint", "complete"}:
             fields.add("checkpoint")
-        if operation not in {"start", "checkpoint", "complete"} or not isinstance(payload, dict) or set(payload) != fields:
+        if operation not in {"start", "checkpoint", "complete"} or not isinstance(payload, dict) or not fields.issubset(payload):
             raise BossError("TUTORIAL_REQUEST_INVALID", 422)
         try:
             request_id = str(uuid.UUID(payload["requestId"]))

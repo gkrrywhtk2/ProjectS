@@ -47,7 +47,7 @@ def policy_namespace():
         "CLIENT_ENVIRONMENT_HEADER_NAME",
         "CLIENT_DEVICE_MODEL_HEADER_NAME",
         "CLIENT_REGION_HEADER_NAME",
-        "KNOWN_CLIENT_PLATFORMS",
+        "CLIENT_TEXT_PROTOCOL_HEADER_NAME",
     }
     nodes = []
     for node in tree.body:
@@ -60,6 +60,7 @@ def policy_namespace():
     namespace = {
         "ClientError": Exception,
         "Decimal": Decimal,
+        "re": __import__("re"),
         "json": __import__("json"),
         "time": time,
         "EXPECTED_CLIENT_ENVIRONMENT": "dev",
@@ -143,6 +144,23 @@ class ServiceControlPolicyTests(unittest.TestCase):
             )
         )
 
+    def test_future_platform_is_not_rejected_by_an_unrelated_platform_policy(self):
+        metadata = self.policy["client_metadata_from_event"]({"headers": {
+            "X-ProjectS-Client-Platform": "Windows",
+            "X-ProjectS-Client-Version": "1.0.0",
+            "X-ProjectS-Client-Build": "1",
+            "X-ProjectS-Environment": "dev",
+        }})
+        self.assertEqual(metadata["platform"], "Windows")
+        self.assertTrue(metadata["isComplete"])
+        below = self.policy["client_is_below_minimum"]
+        self.assertFalse(below(metadata, self.control()["minimumClientBuilds"]))
+        policies = {**self.control()["minimumClientBuilds"], "Windows": {
+            "minimumVersion": "2.0.0", "minimumBuild": 1, "storeUrl": ""}}
+        self.assertTrue(below(metadata, policies))
+        self.assertEqual(self.policy["client_metadata_from_event"]({"headers": {
+            "X-ProjectS-Client-Platform": "../invalid"}})["platform"], "Unknown")
+
     def test_mode_priority_precedes_minimum_build(self):
         access = self.policy["service_access"]
         old_client = self.client(version="1.0.0", build=1)
@@ -180,6 +198,23 @@ class ServiceControlPolicyTests(unittest.TestCase):
         self.assertNotIn("updatedBy", projection)
         self.assertNotIn("reason", projection)
         self.assertEqual(projection["storeUrl"], "https://example.invalid/ios")
+
+    def test_new_protocol_uses_local_service_codes_and_keeps_custom_legacy_content(self):
+        client = {**self.client(), "textProtocol": "keys-v1"}
+        control = self.control("HARD_MAINTENANCE")
+        control["message"] = {"ko": "", "en": ""}
+        projection = self.policy["public_service_control"](control, client)
+        self.assertEqual(projection["message"], {"code": "SERVICE_MAINTENANCE"})
+        control["message"] = {"ko": "기존 공지", "fr": "Ancienne annonce"}
+        legacy = self.policy["public_service_control"](control, client)["message"]
+        self.assertEqual(legacy["ko"], "기존 공지")
+        self.assertEqual(next(entry["text"] for entry in legacy["entries"] if entry["locale"] == "fr"), "Ancienne annonce")
+
+    def test_only_explicitly_capable_client_gets_code_protocol(self):
+        metadata = self.policy["client_metadata_from_event"]({"headers": {"X-ProjectS-Text-Protocol": "keys-v1"}})
+        self.assertEqual(metadata["textProtocol"], "keys-v1")
+        self.assertEqual(self.policy["client_metadata_from_event"]({"headers": {}})["textProtocol"], "legacy")
+        self.assertEqual(self.policy["client_metadata_from_event"]({"headers": {"X-ProjectS-Text-Protocol": "unexpected"}})["textProtocol"], "legacy")
 
     def test_client_metadata_accepts_device_model_and_region(self):
         metadata = self.policy["client_metadata_from_event"]({"headers": {

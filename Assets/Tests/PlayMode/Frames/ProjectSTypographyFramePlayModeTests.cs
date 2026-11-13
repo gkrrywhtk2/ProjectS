@@ -12,6 +12,35 @@ using UnityEngine.TestTools;
 // Assembly-CSharp fixtures without adding test-runner references to game code.
 public sealed class ProjectSTypographyFramePlayModeTests
 {
+    [UnityTest] public IEnumerator InitialLocalizedLabelRecoversWhenItsLocalizerIsDisabledDuringLoad()
+    {
+        var helper = Type.GetType("ProjectSAdditionalLanguageCapture, Assembly-CSharp-Editor", true);
+        yield return (IEnumerator)helper.GetMethod("VerifyInitialLabelRecovery", BindingFlags.Public | BindingFlags.Static).Invoke(null, null);
+    }
+
+    [UnityTest] public IEnumerator InitialLocalizedLabelRecoversWhenItsLoadOperationReportsFailure()
+    {
+        var helper = Type.GetType("ProjectSAdditionalLanguageCapture, Assembly-CSharp-Editor", true);
+        yield return (IEnumerator)helper.GetMethod("VerifyInitialLabelLoadFailure", BindingFlags.Public | BindingFlags.Static).Invoke(null, null);
+    }
+
+    [UnityTest] public IEnumerator HiddenSettingsKeepThePreviousFontUntilTheNewStringArrives()
+    {
+        var helper = Type.GetType("ProjectSAdditionalLanguageCapture, Assembly-CSharp-Editor", true);
+        yield return (IEnumerator)helper.GetMethod("VerifyHiddenLocaleReactivation", BindingFlags.Public | BindingFlags.Static).Invoke(null, null);
+    }
+
+    [UnityTest] public IEnumerator ElevenLocalePickerCallbacksAndRoundTrips()
+    {
+        var helper = System.Type.GetType("ProjectSAdditionalLanguageCapture, Assembly-CSharp-Editor");
+        NUnit.Framework.Assert.That(helper, NUnit.Framework.Is.Not.Null);
+        yield return (IEnumerator)helper.GetMethod("VerifyElevenLocaleRuntimeRoundTrips", BindingFlags.Public | BindingFlags.Static).Invoke(null, null);
+    }
+    [UnityTest] public IEnumerator CodeMailFollowsActualLocaleCallbacks()
+    {
+        var helper = Type.GetType("ProjectSAdditionalLanguageCapture, Assembly-CSharp-Editor", true);
+        yield return (IEnumerator)helper.GetMethod("VerifyCodeMailLocaleCallbacks", BindingFlags.Public | BindingFlags.Static).Invoke(null, null);
+    }
     [UnityTest] public IEnumerator FiveLocalePickerCallbacksAndRoundTrips()
     {
         var fixture = Fixture("KoreanTypographyLifecyclePlayModeTests");

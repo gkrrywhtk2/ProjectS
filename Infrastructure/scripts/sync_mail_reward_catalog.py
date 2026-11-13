@@ -4,16 +4,16 @@ import argparse
 import json
 from pathlib import Path
 import re
-import sys
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "Infrastructure/boss-season-domain/python"))
-from project_s_localization import POLICY
 SOURCE = ROOT / "Docs/BackendContent/mail-rewards.v1.json"
 CONTENT = ROOT / "Docs/BackendContent/content.v1.json"
 GAME = ROOT / "Infrastructure/cloudformation/project-s-dev-guest-crud.yml"
 ADMIN = ROOT / "Infrastructure/admin-api/src/mail_catalog.py"
 SUPPORTED = {"Gold", "Gem", "Energe", "DungeonKey", "NormalKey", "EpicKey", "SkillPiece", "Rune", "HeroExp", "PlayerExp"}
+# Stable admin-only labels retained for existing portal clients; game clients
+# display item IDs using their own Unity Localization tables.
+ADMIN_DISPLAY_CODES = ("en", "ko", "ja", "pt-PT", "pt-BR")
 
 
 def build_catalog(document, content):
@@ -37,10 +37,12 @@ def build_catalog(document, content):
             target = entry["skillId"]
             if target not in skills: raise ValueError("Missing skill: " + identity)
         translated = entry["names"]
-        if set(translated) != set(POLICY.codes) or any(not isinstance(n, str) or not n.strip() for n in translated.values()):
+        if not isinstance(translated, dict) or any(
+                not isinstance(translated.get(code), str) or not translated[code].strip()
+                for code in ADMIN_DISPLAY_CODES):
             raise ValueError("Missing actual game translation: " + identity)
         items[identity] = (kind, target)
-        names[identity] = translated
+        names[identity] = {code: translated[code] for code in ADMIN_DISPLAY_CODES}
     if set(items) != expected:
         raise ValueError("Mail/catalog export mismatch: " + repr(sorted(set(items) ^ expected)))
     if {target for kind, target in items.values() if kind == "Rune"} != runes:

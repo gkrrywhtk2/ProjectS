@@ -17,7 +17,7 @@ using UnityEngine.Localization.Tables;
 
 public sealed class PortugueseLocalizationTests
 {
-    [TestCase(8, false), TestCase(14, true)]
+    [TestCase(8, false), TestCase(11, false), TestCase(14, true)]
     public void LanguageListAccommodatesGrowthAndScrollsOnlyWhenNeeded(int count, bool scrolling)
     {
         var actual = ProjectSLanguageCatalog.Load();
@@ -26,7 +26,7 @@ public sealed class PortugueseLocalizationTests
         EditorJsonUtility.FromJsonOverwrite(EditorJsonUtility.ToJson(actual), fixture);
         var data = new SerializedObject(fixture); var rows = data.FindProperty("languages");
         rows.arraySize = count;
-        string[] codes = { "en", "ko", "ja", "pt-PT", "pt-BR", "fr", "de", "es", "it", "nl", "sv", "pl", "fi", "da" };
+        string[] codes = { "en", "ko", "ja", "pt-PT", "pt-BR", "fr", "de", "es-419", "ru", "th", "vi", "it", "nl", "sv" };
         for (int i = 0; i < count; i++)
         {
             var row = rows.GetArrayElementAtIndex(i);
@@ -38,11 +38,22 @@ public sealed class PortugueseLocalizationTests
             row.FindPropertyRelative("state").enumValueIndex = 1;
         }
         data.ApplyModifiedPropertiesWithoutUndo();
+        // Synthetic future languages need explicit profiles too: production never
+        // silently guesses an unregistered locale's typography.
+        var themeCache = typeof(UiTypographyTheme).GetField("current", BindingFlags.Static | BindingFlags.NonPublic);
+        var actualTheme = UiTypographyTheme.Current;
+        var fixtureTheme = ScriptableObject.CreateInstance<UiTypographyTheme>();
+        fixtureTheme.localeProfiles = actualTheme.localeProfiles.ToList();
+        var english = actualTheme.GetProfile("en");
+        foreach (string code in codes.Take(count).Where(code => fixtureTheme.localeProfiles.All(p => p.locale != code)))
+            fixtureTheme.localeProfiles.Add(new UiTypographyTheme.LocaleProfile { locale = code,
+                fonts = english.fonts, roleFonts = english.roleFonts, styles = english.styles });
         var previousLocale = LocalizationSettings.SelectedLocale;
         var scene = EditorSceneManager.OpenPreviewScene("Assets/Scenes/Main.unity");
         try
         {
-            cache.SetValue(null, fixture); LocalizationSettings.SelectedLocale = actual.Find("en").Locale;
+            cache.SetValue(null, fixture); themeCache.SetValue(null, fixtureTheme);
+            LocalizationSettings.SelectedLocale = actual.Find("en").Locale;
             var settings = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<SettingUI>(true))
                 .First(s => s.selectedLanguageLabel != null);
             settings.EnsureLanguageRows(); settings.EnsureLanguageRows();
@@ -56,12 +67,22 @@ public sealed class PortugueseLocalizationTests
                 Assert.That(scroll.content.rect.height, Is.GreaterThan(scroll.viewport.rect.height));
                 Assert.That(scroll.GetComponent<RectMask2D>(), Is.Not.Null);
             }
+            else
+            {
+                var grid = settings.buttons[0].transform.parent.GetComponent<GridLayoutGroup>();
+                Assert.That(grid, Is.Not.Null);
+                int columns = grid.constraint == GridLayoutGroup.Constraint.FixedColumnCount ? grid.constraintCount
+                    : Mathf.Max(1, Mathf.FloorToInt((((RectTransform)grid.transform).rect.width - grid.padding.horizontal + grid.spacing.x) / (grid.cellSize.x + grid.spacing.x)));
+                float required = grid.padding.vertical + Mathf.CeilToInt((float)count / columns) * (grid.cellSize.y + grid.spacing.y) - grid.spacing.y;
+                Assert.That(required, Is.LessThanOrEqualTo(((RectTransform)grid.transform).rect.height), "Unscrolled language rows must fit the viewport.");
+            }
             foreach (var button in settings.buttons) Assert.That(((RectTransform)button.transform).rect.height, Is.GreaterThanOrEqualTo(85));
         }
         finally
         {
-            cache.SetValue(null, actual); LocalizationSettings.SelectedLocale = previousLocale;
+            cache.SetValue(null, actual); themeCache.SetValue(null, actualTheme); LocalizationSettings.SelectedLocale = previousLocale;
             EditorSceneManager.ClosePreviewScene(scene); UnityEngine.Object.DestroyImmediate(fixture);
+            UnityEngine.Object.DestroyImmediate(fixtureTheme);
         }
     }
     static IEnumerable<TestCaseData> Plurals()
@@ -122,7 +143,8 @@ public sealed class PortugueseLocalizationTests
             }
             count += collection.SharedData.Entries.Count;
         }
-        Assert.That(count, Is.EqualTo(991));
+        // Existing translations must cover the current baseline; later content may add keys.
+        Assert.That(count, Is.GreaterThanOrEqualTo(1001));
     }
     [Test]
     public void PortugueseRegionsRemainIndependentAndReuseExistingSenAssets()

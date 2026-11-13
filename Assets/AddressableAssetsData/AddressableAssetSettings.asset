@@ -15,7 +15,7 @@ MonoBehaviour:
   m_DefaultGroup: bf819ea023d464610932c83731cf4065
   m_currentHash:
     serializedVersion: 2
-    Hash: 00000000000000000000000000000000
+    Hash: 7dbcc346b4a653993c49276f9f98b33b
   m_OptimizeCatalogSize: 0
   m_BuildRemoteCatalog: 0
   m_CatalogRequestsTimeout: 0
@@ -63,11 +63,17 @@ MonoBehaviour:
   m_GroupAssets:
   - {fileID: 11400000, guid: 8614cee9fc6474bf7982abca21b69bee, type: 2}
   - {fileID: 11400000, guid: e70f81f00987f4b8c846688e6994f045, type: 2}
+  - {fileID: 11400000, guid: 26fd977e6ea3944fbb145a08e8a9478b, type: 2}
   - {fileID: 11400000, guid: 5c66c08d1ce804a59b464bf47fac6bb6, type: 2}
+  - {fileID: 11400000, guid: ed6da8edd4abc4163babd5b9efbdd1e5, type: 2}
   - {fileID: 11400000, guid: d99d5f95ea7614199a9a9995ba468772, type: 2}
+  - {fileID: 11400000, guid: e1b7f8be9bf354255b167fc047ac35c1, type: 2}
+  - {fileID: 11400000, guid: b3ee112b87c064b3ab18ed1825dee840, type: 2}
+  - {fileID: 11400000, guid: 725208e79aaf64406a9c8f0f052bd531, type: 2}
   - {fileID: 11400000, guid: b15426ec76e7d4e08b255ae3480a18de, type: 2}
   - {fileID: 11400000, guid: ba79cce65cb1c4927b5e853a93f76e3e, type: 2}
   - {fileID: 11400000, guid: 92d8c6495a81a4142b5f56f7f9e81e0e, type: 2}
+  - {fileID: 11400000, guid: d312edc1b4ab84091b0c0d1d3941bdff, type: 2}
   - {fileID: 11400000, guid: 8c7b35bac8f4f40f89d05147f3a8bfb4, type: 2}
   m_BuildSettings:
     m_LogResourceManagerExceptions: 1
@@ -115,6 +121,12 @@ MonoBehaviour:
     - Locale-ko
     - Locale-pt-PT
     - Locale-pt-BR
+    - Locale-fr
+    - Locale-de
+    - Locale-ru
+    - Locale-es-419
+    - Locale-th
+    - Locale-vi
   m_SchemaTemplates: []
   m_GroupTemplateObjects:
   - {fileID: 11400000, guid: 36872736f1efd40029e9325605ae7b63, type: 2}

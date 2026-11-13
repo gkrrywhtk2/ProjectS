@@ -303,6 +303,30 @@ MonoBehaviour:
     m_Key: mail.default_body
     m_Metadata:
       m_Items: []
+  - m_Id: 31000000000002002
+    m_Key: mail.boss_reward_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000002003
+    m_Key: mail.boss_reward_body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 33472905663733760
+    m_Key: mail.message_gift_thanks
+    m_Metadata:
+      m_Items: []
+  - m_Id: 33472905676316672
+    m_Key: mail.message_event_gift
+    m_Metadata:
+      m_Items: []
+  - m_Id: 33472905676316673
+    m_Key: mail.message_maintenance_gift
+    m_Metadata:
+      m_Items: []
+  - m_Id: 33472905676316674
+    m_Key: mail.message_compensation
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

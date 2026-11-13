@@ -59,8 +59,8 @@ class ProfileLanguageTests(unittest.TestCase):
         self.assertEqual(self.ns["public_state"](self.state)["profile"]["languageCode"], "ja")
         self.assertEqual(self.ns["user_directory_item"](self.state)["languageCode"], "ja")
 
-    def test_portuguese_region_preferences_survive_storage_and_older_client_updates(self):
-        for code in ("pt-PT", "pt-BR"):
+    def test_released_preferences_survive_storage_and_older_client_updates(self):
+        for code in ("en", "ko", "ja", "pt-PT", "pt-BR", "fr", "de", "ru", "es-419", "th", "vi", "it", "zh-Hans-CN", "zz-XA"):
             with self.subTest(code=code):
                 projection = self.ns["sanitized_profile_projection"]({"profile": {
                     "displayName": "Player", "equippedProfileIconId": "", "languageCode": code,
@@ -80,8 +80,8 @@ class ProfileLanguageTests(unittest.TestCase):
         self.state["profile"] = self.ns["profile_with_projection"](self.state, projection)
         self.assertEqual(self.state["profile"]["languageCode"], "ko")
 
-    def test_unsupported_language_is_rejected(self):
-        for code in ("fr", "EN", 1):
+    def test_malformed_language_is_rejected_without_a_supported_language_list(self):
+        for code in ("en/../../", "en--US", "a", "en-", "éé", "en-" + "x" * 33, 1, True, []):
             with self.subTest(code=code), self.assertRaises(CommandError):
                 self.ns["sanitized_profile_projection"]({"profile": {
                     "displayName": "Player", "equippedProfileIconId": "",

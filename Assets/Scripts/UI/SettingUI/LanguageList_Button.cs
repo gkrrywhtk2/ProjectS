@@ -26,8 +26,10 @@ public class LanguageList_Button : MonoBehaviour
       name = "Language " + language.Code;
       if (countryFlag != null)
       {
-         countryFlag.sprite = Resources.Load<Sprite>(language.FlagResourcePath);
+         countryFlag.sprite = string.IsNullOrEmpty(language.FlagResourcePath)
+            ? null : Resources.Load<Sprite>(language.FlagResourcePath);
          countryFlag.preserveAspect = true;
+         countryFlag.gameObject.SetActive(countryFlag.sprite != null);
       }
       if (countryName != null) countryName.gameObject.SetActive(false);
       var labelObject = new GameObject("Native language", typeof(RectTransform), typeof(TextMeshProUGUI));
@@ -39,15 +41,15 @@ public class LanguageList_Button : MonoBehaviour
       label.enableAutoSizing = false;
       label.rectTransform.anchorMin = new Vector2(0, 0);
       label.rectTransform.anchorMax = new Vector2(1, 1);
-      label.rectTransform.offsetMin = new Vector2(105, 8);
+      label.rectTransform.offsetMin = new Vector2(countryFlag != null && countryFlag.sprite != null ? 105 : 16, 8);
       label.rectTransform.offsetMax = new Vector2(-44, -8);
       var style = UiTextStyle.SetRole(label, UiTextRole.Label);
       style.SetAlignment(TextAlignmentOptions.Center);
-      foreach (var entry in ProjectSLanguageCatalog.Load().Languages)
-      {
-         var calibration = style.EditLocale(entry.Code);
-         calibration.multiline = true; calibration.maximumLines = 2;
-      }
+      var calibration = style.EditLocale(language.Code);
+      calibration.multiline = true; calibration.maximumLines = 2;
+      // A native language name keeps its own metrics and glyphs when the rest of
+      // the interface changes language, including two-line regional labels.
+      style.SetNativeLabelLocale(language.Code);
    }
 
    public void SelectLocale()

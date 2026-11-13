@@ -7,7 +7,7 @@ using UnityEditor;
 using UnityEditor.Localization;
 using UnityEngine;
 
-/// <summary>Explicitly exports derived bootstrap/deployment data; build validation never repairs it.</summary>
+/// <summary>Exports the local bootstrap snapshot; build validation never repairs it.</summary>
 public static class ProjectSLocalizationContentBuilder
 {
     public const string SnapshotPath = "Assets/Resources/Localization/ProjectSLocalizationFallbacks.json";
@@ -55,17 +55,24 @@ public static class ProjectSLocalizationContentBuilder
         }, true) + "\n";
     }
 
-    [MenuItem("Tools/ProjectS/Localization/Generate Bootstrap and Deployment Data")]
+    [MenuItem("Tools/ProjectS/Localization/Generate Local Bootstrap Data")]
     public static void Generate()
     {
         var catalog = ProjectSLanguageCatalog.Load();
         var snapshot = CreateSnapshot(catalog);
         ProjectSLocalizationBuildProcessor.WriteJson(SnapshotPath, JsonUtility.ToJson(snapshot, true) + "\n");
-        ProjectSLocalizationBuildProcessor.WriteJson(ContractPath, ProjectSLanguageContractExporter.CreateJson(catalog));
-        ProjectSLocalizationBuildProcessor.WriteJson(DefaultsPath, CreateDefaultsJson(snapshot));
         AssetDatabase.ImportAsset(SnapshotPath, ImportAssetOptions.ForceSynchronousImport);
         ProjectSLocalization.ReloadLocalSnapshot();
-        Debug.Log("[Localization] Generated bootstrap copy and the server/admin language contract from the catalog and String Tables.");
+        Debug.Log("[Localization] Generated the local bootstrap snapshot from Unity String Tables.");
+    }
+
+    // Optional administrative display data for legacy content, not a game/server contract.
+    [MenuItem("Tools/ProjectS/Localization/Generate Legacy Admin Display Data")]
+    public static void GenerateLegacyAdminData()
+    {
+        var catalog = ProjectSLanguageCatalog.Load();
+        ProjectSLocalizationBuildProcessor.WriteJson(ContractPath, ProjectSLanguageContractExporter.CreateJson(catalog));
+        ProjectSLocalizationBuildProcessor.WriteJson(DefaultsPath, CreateDefaultsJson(CreateSnapshot(catalog)));
     }
 
     public static IEnumerable<string> GetGeneratedDataErrors(ProjectSLanguageCatalog catalog)
@@ -81,14 +88,6 @@ public static class ProjectSLocalizationContentBuilder
                 if (!runtimeKeys.Contains(match.Groups["key"].Value))
                     errors.Add(path + ": missing explicit runtime copy key " + match.Groups["key"].Value);
         CheckSnapshot(SnapshotPath, expected, errors);
-        CheckSnapshot(DefaultsPath, JsonUtility.FromJson<ProjectSLocalization.Snapshot>(CreateDefaultsJson(expected)), errors);
-        try
-        {
-            // Parse as the same schema before comparing, so insignificant JSON whitespace is allowed.
-            if (!File.Exists(ContractPath) || !ProjectSLanguageContractExporter.MatchesJson(catalog, File.ReadAllText(ContractPath)))
-                errors.Add("Deployment language contract is stale: " + ContractPath);
-        }
-        catch (Exception e) { errors.Add("Invalid deployment language contract: " + e.Message); }
         return errors;
     }
 
@@ -98,7 +97,7 @@ public static class ProjectSLocalizationContentBuilder
         {
             var actual = File.Exists(path) ? JsonUtility.FromJson<ProjectSLocalization.Snapshot>(File.ReadAllText(path)) : null;
             if (actual == null || JsonUtility.ToJson(actual) != JsonUtility.ToJson(expected))
-                errors.Add("Generated localized data is stale. Run Generate Bootstrap and Deployment Data: " + path);
+                errors.Add("Generated localized data is stale. Run Generate Local Bootstrap Data: " + path);
         }
         catch (Exception e) { errors.Add(path + ": " + e.Message); }
     }

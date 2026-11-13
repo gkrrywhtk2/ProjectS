@@ -77,14 +77,14 @@ public class LocalizedFontManager : MonoBehaviour
             return;
 
         RefreshTargets();
-        ApplyFonts();
+        ApplyAutomaticFonts();
     }
 
     private void OnEnable()
     {
         LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
         RefreshTargets();
-        ApplyFonts();
+        ApplyAutomaticFonts();
     }
 
     private void OnDisable()
@@ -102,7 +102,13 @@ public class LocalizedFontManager : MonoBehaviour
     private void OnLocaleChanged(Locale locale)
     {
         RefreshTargets();
-        ApplyFonts();
+        // Styled texts update with their own localization lifecycle.
+        ApplyAutomaticFonts();
+    }
+
+    private void ApplyAutomaticFonts()
+    {
+        foreach (var text in textComponents) ApplyMappedFont(text, false);
     }
 
     public void ApplyFonts()
@@ -127,10 +133,10 @@ public class LocalizedFontManager : MonoBehaviour
             return;
 
         RefreshTargets();
-        ApplyFonts();
+        ApplyAutomaticFonts();
     }
 
-    private void ApplyMappedFont(TMP_Text text)
+    private void ApplyMappedFont(TMP_Text text, bool applyStyled = true)
     {
         if (text == null)
             return;
@@ -140,7 +146,7 @@ public class LocalizedFontManager : MonoBehaviour
         UiTextStyle style = text.GetComponent<UiTextStyle>();
         if (style != null && style.Role != UiTextRole.Unassigned)
         {
-            style.Apply(GetLocaleCode());
+            if (applyStyled) style.Apply(GetLocaleCode());
             return;
         }
 

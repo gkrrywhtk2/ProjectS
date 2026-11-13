@@ -1,0 +1,175 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Skill_1_es-419
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: es-419
+  m_SharedData: {fileID: 11400000, guid: c967301d7d13e46a49ee0cfddcefcdf3, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 920732557312
+    m_Localized: Bola disco
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1124831584256
+    m_Localized: Lanza una bola de disco que rebota y ataca a los enemigos.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3292347228160
+    m_Localized: Bola disco reforzada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3442792718336
+    m_Localized: "Da\xF1o {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3557859254272
+    m_Localized: Bola disco reforzada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3619645546496
+    m_Localized: "Da\xF1o {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3684518846464
+    m_Localized: Bola disco reforzada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3743352348672
+    m_Localized: "Da\xF1o {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3815402102784
+    m_Localized: "Bola disco m\xFAltiple"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3908268187648
+    m_Localized: "Bolas disco {0}, da\xF1o {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4013490692096
+    m_Localized: "Bola disco m\xFAltiple"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4069543370752
+    m_Localized: "Bolas disco {0}, da\xF1o {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4107887697920
+    m_Localized: "Bola disco m\xFAltiple"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4141916086272
+    m_Localized: "Bolas disco {0}, da\xF1o {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4175676039168
+    m_Localized: "Duraci\xF3n de bola disco"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4243372105728
+    m_Localized: "Duraci\xF3n: {0} s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4309554028544
+    m_Localized: "Duraci\xF3n de bola disco"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4362901381120
+    m_Localized: "Duraci\xF3n: {0} s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4427141341184
+    m_Localized: "Duraci\xF3n de bola disco"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4485173731328
+    m_Localized: "Duraci\xF3n: {0} s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62000000000021
+    m_Localized: Crescendo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62000000000022
+    m_Localized: "Cada rebote aumenta el da\xF1o de la bola disco en {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62000000000023
+    m_Localized: Crescendo mejorado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62000000000024
+    m_Localized: "Da\xF1o adicional de Crescendo {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62000000000025
+    m_Localized: Crescendo mejorado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62000000000026
+    m_Localized: "Da\xF1o adicional de Crescendo {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9378567736516608
+    m_Localized: Bola disco
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62000000000001
+    m_Localized: "Da\xF1o +10 %"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62000000000002
+    m_Localized: "Reducci\xF3n de recarga +5 %"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62000000000003
+    m_Localized: "Duraci\xF3n +1 s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62000000000004
+    m_Localized: "Da\xF1o +10 %"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62000000000005
+    m_Localized: "Prob. cr\xEDtica global +3 %"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62000000000006
+    m_Localized: "Da\xF1o +10 %"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62000000000007
+    m_Localized: Disparos +1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62000000000008
+    m_Localized: "Da\xF1o +10 %"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62000000000009
+    m_Localized: "Duraci\xF3n +1 s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62000000000010
+    m_Localized: "Prob. cr\xEDtica global +8 %"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62000000000011
+    m_Localized: Lanza una bola disco que rebota entre enemigos
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

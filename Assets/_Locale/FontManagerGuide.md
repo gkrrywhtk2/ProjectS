@@ -121,8 +121,9 @@ Numeric이나 다른 언어의 명시 역할을 막지 않는다.
 
 로딩·연결 오류·서비스 상태 문구는 `SystemUiLocalizedLabel`과 `ButtomUI/system.*` 키로 관리한다.
 `ProjectSLocalization`이 테이블 초기화 전에는 같은 테이블에서 생성한 로컬 snapshot을 쓴다. 열린 안내는 언어 변경에 갱신된다.
-서버가 제공한 메시지는 `SetRaw`로 별도 소유하며 `RemoteLocalizedText.entries`를 canonical code로 조회한다.
-기존 ko/en/ja 응답 필드도 읽으며 표시 fallback이 저장된 언어 선호를 변경하지 않는다.
+서버의 `keys-v1` 메시지 코드는 `RemoteLocalizedText`가 기존 String Table 키로 해석한다.
+운영자가 과거 직접 작성한 문구와 구형 서버의 `entries`/ko/en/ja 응답은 이관 전 호환 경로로 읽는다.
+표시 fallback이 저장된 언어 선호를 변경하지 않는다.
 
 ## 도구와 검증
 
@@ -207,18 +208,19 @@ iOS 내보내기는 생성된 Xcode 프로젝트에 `xcodebuild -list -json`도 
 `ProjectSLocalization.Runtime(key, arguments)` 또는 `Get(table, key, arguments)`를 호출한다.
 숫자·날짜와 Smart Strings는 선택 언어의 문화권으로 포맷하고 저장·통신 포맷과 구분한다.
 
-`Tools > ProjectS > Localization > Generate Bootstrap and Deployment Data`는 실제 테이블과
-카탈로그에서 아래 파생 자료를 만든다. 수동 번역 원본으로 편집하지 않는다.
+`Tools > ProjectS > Localization > Generate Local Bootstrap Data`는 실제 테이블과
+카탈로그에서 로컬 초기화용 자료를 만든다. 수동 번역 원본으로 편집하지 않는다.
 
 - `Assets/Resources/Localization/ProjectSLocalizationFallbacks.json`: 초기화 전 ButtomUI·RuntimeUI·Tutorial 문구.
-- `Infrastructure/boss-season-domain/python/project_s_languages.json`: 서버와 관리자 UI가 읽는 언어 계약.
-- 같은 폴더의 `project_s_localized_defaults.json`: 관리자 기본 보상 우편 문구.
+- 과거 관리자 표시 자료 `project_s_languages.json`과 `project_s_localized_defaults.json`은
+  별도 `Generate Legacy Admin Display Data` 메뉴로 갱신한다. 게임 서버의 언어 허용 목록이 아니다.
 
 빌드 전 검증은 파생 자료의 오래된 값, 출시 프로필 누락과 Runtime API의 명시적인 문자열 키 누락을
 오류로 보고하며 자동 보완하지 않는다. 동적 키의 소유자 바인딩·화면 검사는 별도로 유지한다.
-서버 공용 모듈은 데이터 계약의 출시 코드만 허용하고, 게임 응답은 `entries: [{ locale, text }]`와
-기존 메시지 필드를 함께 제공한다. 기존 서비스 요청의 ko/en 정규화 형식과 멱등 해시는 보존한다.
-새 서버 코드는 두 JSON을 포함한 공용 도메인 레이어와 함께 배포해야 한다.
+서버는 프로필의 locale 태그 형식만 검사한다. 새 언어 추가에 서버 언어 목록 배포가 필요하지 않다.
+새 클라이언트의 기본 서비스 안내·신규 기본 우편·신규 보스 보상은 메시지 코드와 수치로 전달한다.
+기존 클라이언트와 과거 임의 작성 문구는 기존 응답을 유지한다. 실제 배포 순서와 잔여 이관 범위는
+`Docs/LocalizationMessageCodes.md`를 따른다.
 
 새 언어는 Development Locale·카탈로그 항목과 명시 별칭을 먼저 등록하고, 실제 번역·승인된 프로필·
 필요한 화면 보정을 준비한다. 설정 화면의 버튼 행을 데이터로 연결하고 출시 언어와 행의 일치 테스트를

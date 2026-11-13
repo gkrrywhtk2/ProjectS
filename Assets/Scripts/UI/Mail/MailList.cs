@@ -89,7 +89,10 @@ public class MailList : MonoBehaviour
         if (itemName != null)
         {
             itemName.richText = false;
-            itemName.text = Mail.title?.Get(language) ?? Mail.itemId;
+            string title = Mail.title?.Get(language);
+            itemName.text = Mail.title == null ? Mail.itemId
+                : !string.IsNullOrWhiteSpace(title) ? title
+                : ProjectSLocalization.RuntimeForLocale("mail.default_title", language);
         }
         RefreshRemaining(serverNow, true);
         if (claimLabel != null && (Mail.claimed || RewardItem == null)) claimLabel.text = Mail.claimed

@@ -108,6 +108,13 @@ public static class ProjectSGlobalTypographyAudit
                 if (missing.Length > 0) errors.Add(font.name + ": unprepared codepoints " + string.Join(",", missing.Select(c => "U+" + ((int)c).ToString("X4"))));
             }
         }
+        // TMP also clears dynamic fallback assets during player builds and
+        // editor shutdown. Preserve already-prewarmed fallback glyphs, even
+        // when the font is not a primary font in a locale profile.
+        var roots = ProjectSTypographyFontBuilder.ReleasedProfiles(theme).SelectMany(p => p.Fonts)
+            .Concat(TMP_Settings.fallbackFontAssets ?? new List<TMP_FontAsset>());
+        if (TMP_Settings.defaultFontAsset != null) roots = roots.Append(TMP_Settings.defaultFontAsset);
+        errors.AddRange(PrewarmedFallbackBuildErrors(roots));
         var variants = AssetDatabase.LoadAssetAtPath<ShaderVariantCollection>(VariantsPath);
         if (variants == null || RequiredVariants(theme).Any(v => !variants.Contains(v)))
             errors.Add("TMP mobile outline / mask shader variants are not preserved for the build.");
@@ -118,6 +125,25 @@ public static class ProjectSGlobalTypographyAudit
                 errors.Add("TMP shader variant collection must be in Graphics > Preloaded Shaders.");
         }
         return errors;
+    }
+
+    internal static IEnumerable<string> PrewarmedFallbackBuildErrors(IEnumerable<TMP_FontAsset> roots)
+    {
+        var seen = new HashSet<TMP_FontAsset>();
+        var pending = new Queue<TMP_FontAsset>(roots.Where(font => font != null));
+        while (pending.Count > 0)
+        {
+            var font = pending.Dequeue();
+            if (font == null || !seen.Add(font)) continue;
+            foreach (var fallback in font.fallbackFontAssetTable ?? new List<TMP_FontAsset>())
+                if (fallback != null) pending.Enqueue(fallback);
+            if (font.atlasPopulationMode != AtlasPopulationMode.Dynamic && font.atlasPopulationMode != AtlasPopulationMode.DynamicOS)
+                continue;
+            if (font.characterTable == null || font.characterTable.Count == 0)
+                continue;
+            if (new SerializedObject(font).FindProperty("m_ClearDynamicDataOnBuild").boolValue)
+                yield return font.name + ": build or editor shutdown would discard prewarmed fallback glyphs.";
+        }
     }
 
     [MenuItem("Tools/ProjectS/Typography/Audit Global Font Readiness")]

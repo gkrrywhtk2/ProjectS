@@ -1,4 +1,4 @@
-from project_s_localization import POLICY, LEGACY_SERVICE_CODES
+from project_s_locale_code import LEGACY_SERVICE_CODES, is_valid_locale_code
 import base64
 import json
 import re
@@ -9,7 +9,6 @@ from urllib.parse import urlparse
 
 
 SEMANTIC_VERSION = re.compile(r"^[0-9]+(?:\.[0-9]+){0,2}$")
-PLATFORMS = ("iOS", "Android", "macOS")
 MODES = {
     "OPEN",
     "UPDATE_REQUIRED",
@@ -123,11 +122,10 @@ def validate_service_control_request(payload, now):
     message = payload.get("message")
     if not isinstance(message, dict):
         raise ApiError(422, "INVALID_REQUEST", "message must be an object.")
-    if any(not POLICY.supports(code) for code in message):
-        raise ApiError(422, "INVALID_REQUEST", "message contains an unreleased language.")
+    if any(not is_valid_locale_code(code) for code in message):
+        raise ApiError(422, "INVALID_REQUEST", "message contains an invalid locale tag.")
     # Keep the v1 normalized ko/en shape for old request hashes. New languages are opt-in fields.
-    codes = list(LEGACY_SERVICE_CODES) + [code for code in POLICY.codes
-            if code not in LEGACY_SERVICE_CODES and code in message]
+    codes = list(LEGACY_SERVICE_CODES) + sorted(code for code in message if code not in LEGACY_SERVICE_CODES)
     messages = {code: _plain_text(message.get(code, ""), "message." + code, 500, required=False)
                 for code in codes}
     retry_after = _integer(
@@ -138,14 +136,17 @@ def validate_service_control_request(payload, now):
     )
 
     builds = payload.get("minimumClientBuilds")
-    if not isinstance(builds, dict) or set(builds) != set(PLATFORMS):
+    if (not isinstance(builds, dict) or len(builds) > 16
+            or any(not isinstance(platform, str) or platform == "Unknown"
+                   or re.fullmatch(r"[A-Za-z][A-Za-z0-9_-]{0,31}", platform, flags=re.ASCII) is None
+                   for platform in builds)):
         raise ApiError(
             422,
             "INVALID_REQUEST",
-            "minimumClientBuilds must contain iOS, Android, and macOS.",
+            "minimumClientBuilds contains an invalid platform.",
         )
     normalized_builds = {}
-    for platform in PLATFORMS:
+    for platform in sorted(builds):
         policy = builds.get(platform)
         if not isinstance(policy, dict):
             raise ApiError(422, "INVALID_REQUEST", f"{platform} build policy must be an object.")

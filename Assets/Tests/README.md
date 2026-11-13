@@ -156,8 +156,8 @@ Development 항목이 languages에 있다는 이유로 서비스를 열면 안 �
 
 고정 런타임 문구는 `RuntimeUI`, 튜토리얼은 기존 `Tutorial`, 시스템 문구는 `ButtomUI`에서 읽는다.
 `ProjectSLocalization`은 선택 언어의 Culture와 Smart Strings를 사용하며 초기화 전에는 테이블에서
-생성한 로컬 snapshot을 읽는다. `Generate Bootstrap and Deployment Data` 메뉴로 snapshot과
-서버·관리자 공용 JSON을 함께 갱신한다. 빌드 검증은 오래된 파생 자료와 명시적인 Runtime API의
+생성한 로컬 snapshot을 읽는다. `Generate Local Bootstrap Data` 메뉴로 snapshot을 갱신한다.
+서버는 출시 언어 목록을 요구하지 않으며 이전 관리자 표시 자료는 별도 메뉴에서 관리한다. 빌드 검증은 오래된 로컬 자료와 명시적인 Runtime API의
 문자열 키 누락을 차단한다. 동적 키·화면의 실제 콜백·조판은 별도 검사 대상이다.
 
 `Editor/LocalizationGeneralizationTests.cs`는 다음 계약을 확인한다.
@@ -165,7 +165,7 @@ Development 항목이 languages에 있다는 이유로 서비스를 열면 안 �
 - 8개 프로필과 공유 머티리얼의 독립 선택, 새 보정과 영어/별칭의 구분, 출시 프로필 누락.
 - 미지원 선택 언어의 표시 fallback, OS 문화권과 다른 숫자 포맷 및 Smart plural.
 - 파생 자료의 원본 일치, Tutorial·TIP 문자 수집, 현재 세 언어 문구 보존.
-- JsonUtility의 새 `entries`와 구형 메시지 필드 호환, Main 선택 행과 출시 목록의 정확한 일치.
+- JsonUtility의 메시지 코드·수치·구형 메시지 필드 호환, 실제 우편 프리팹과 11개 출시 언어의 표시, Main 선택 행과 출시 목록의 정확한 일치.
 
 `ProjectSTypographyFontBuilder`는 모든 출시 프로필과 등록 컬렉션의 Unicode scalar를 순회한다.
 기존 TMP에 빠진 문자만 준비하며 GUID·폰트 굵기·fallback·기존 glyph와 화면 배치는 바꾸지 않는다.

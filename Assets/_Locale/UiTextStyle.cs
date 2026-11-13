@@ -2,7 +2,10 @@ using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Localization;
+using UnityEngine.Localization.Components;
 using UnityEngine.Localization.Settings;
+using UnityEngine.ResourceManagement.AsyncOperations;
+using UnityEngine.TextCore;
 using UnityEngine.UI;
 
 /// <summary>Semantic role, shared layout intent and independent locale overrides, retained by clones.</summary>
@@ -10,11 +13,15 @@ using UnityEngine.UI;
 public sealed class UiTextStyle : MonoBehaviour
 {
     [SerializeField] UiTextRole role;
+    // Native language names are written in the language they represent.
+    [SerializeField, HideInInspector] string nativeLabelLocale;
     [SerializeField, HideInInspector] UiTextRole legacyRole;
     [SerializeField, Min(0)] float pointSize;
     [SerializeField, Range(0f, 1f)] float minimumSizeRatio;
     [Tooltip("Keep the authored text rectangle and shrink long labels within it in every locale.")]
     [SerializeField] bool autoSizeInFixedRect;
+    [Tooltip("Keep explicitly calibrated locale point sizes as the auto-size maximum.")]
+    [SerializeField] bool preserveLocaleSizeInFixedRect;
     [SerializeField] bool overrideColor;
     [SerializeField] Color textColor = Color.white;
     [Header("Korean presentation")]
@@ -66,7 +73,7 @@ public sealed class UiTextStyle : MonoBehaviour
     public sealed class LocaleOverride
     {
         public string locale;
-        public float pointSize, minimumWidth, inlineTextPadding;
+        public float pointSize, minimumWidth, inlineTextPadding, dividerTextWidth, leftTextPadding;
         public Vector2 size, positionOffset;
         public bool overrideColumn;
         public Vector2 column;
@@ -120,7 +127,12 @@ public sealed class UiTextStyle : MonoBehaviour
     // Serialized so Instantiate while Korean is active can still restore the authored font/layout.
     [SerializeField, HideInInspector] TextState authored;
     [SerializeField, HideInInspector] TextState applied;
+    [SerializeField, HideInInspector] OTL_FeatureTag[] originalFontFeatures;
+    [SerializeField, HideInInspector] OTL_FeatureTag[] appliedFontFeatures;
     TMP_Text label;
+    [NonSerialized] bool localeLifecycleActive, listeningForLocale, awaitingInitialLocalizedText;
+    [NonSerialized] LocalizeStringEvent boundLocalizer;
+    [NonSerialized] AsyncOperationHandle<LocalizedStringDatabase.TableEntryResult> initialStringOperation;
     public UiTextRole Role => role;
     public TMP_FontAsset AuthoredFont => authored != null ? authored.font : GetComponent<TMP_Text>().font;
     public Material AuthoredMaterial => authored != null ? authored.material : GetComponent<TMP_Text>().fontSharedMaterial;
@@ -174,6 +186,36 @@ public sealed class UiTextStyle : MonoBehaviour
             rect.anchoredPosition = new Vector2(inset * (1 - rect.pivot.x), 0);
             text.margin = new Vector4(textPadding, 0, textPadding, 0); text.alignment = TextAlignmentOptions.Midline;
         }
+    }
+
+    [Serializable]
+    sealed class DividerState
+    {
+        public RectState left, right;
+        public float originalTextWidth;
+        public void Restore() { left?.Restore(); right?.Restore(); }
+        public void Apply(float textWidth)
+        {
+            float reduction = Mathf.Max(0, (textWidth - originalTextWidth) * .5f);
+            if (left?.rect == null || right?.rect == null) return;
+            float leftReduction = Mathf.Min(reduction, left.size.x);
+            float rightReduction = Mathf.Min(reduction, right.size.x);
+            left.rect.sizeDelta = new Vector2(left.size.x - leftReduction, left.size.y);
+            left.rect.anchoredPosition = left.position + new Vector2(-leftReduction * .5f, 0);
+            right.rect.sizeDelta = new Vector2(right.size.x - rightReduction, right.size.y);
+            right.rect.anchoredPosition = right.position + new Vector2(rightReduction * .5f, 0);
+        }
+    }
+    [SerializeField, HideInInspector] DividerState dividerState;
+
+    /// <summary>Explicitly associate decorative side lines with this title.</summary>
+    public void ConfigureDivider(RectTransform left, RectTransform right)
+    {
+        if (left == null || right == null) throw new ArgumentNullException(nameof(left));
+        if (dividerState != null && dividerState.left?.rect == left && dividerState.right?.rect == right) return;
+        var text = GetComponent<TMP_Text>();
+        dividerState = new DividerState { left = RectState.Read(left), right = RectState.Read(right),
+            originalTextWidth = text.rectTransform.rect.width };
     }
 
     [Serializable]
@@ -240,11 +282,149 @@ public sealed class UiTextStyle : MonoBehaviour
 
     void OnEnable()
     {
-        LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
+        localeLifecycleActive = true;
+        BindDirectLocalizer();
+        UpdateLocaleSubscription();
+        if (boundLocalizer != null && boundLocalizer.enabled)
+        {
+            // Unity can enable this style before its LocalizeStringEvent's
+            // OnEnable. Keep the previous text/font pair until that event has
+            // delivered a table value, even when its component is not yet
+            // active in the current activation sequence.
+            // A freshly instantiated label has no prior pair; keep its
+            // authored text from rendering in an unrelated authored font.
+            if ((applied == null || applied.font == null) && label.enabled)
+            {
+                awaitingInitialLocalizedText = true;
+                label.enabled = false;
+                // Observe the operation after LocalizeStringEvent.OnEnable has
+                // started it. This is scheduled once, not polled every frame.
+                if (Application.isPlaying) Invoke(nameof(ObserveInitialStringLoad), 0f);
+            }
+            if (boundLocalizer.isActiveAndEnabled) boundLocalizer.RefreshString();
+            return;
+        }
         Apply();
     }
-    void OnDisable() => LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
-    void OnLocaleChanged(Locale locale) => Apply();
+    void OnDisable()
+    {
+        localeLifecycleActive = false;
+        CancelInvoke(nameof(ObserveInitialStringLoad));
+        StopObservingInitialString();
+        if (awaitingInitialLocalizedText && label != null) label.enabled = true;
+        awaitingInitialLocalizedText = false;
+        if (boundLocalizer != null) boundLocalizer.OnUpdateString.RemoveListener(OnLocalizedString);
+        boundLocalizer = null;
+        if (!listeningForLocale) return;
+        LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
+        listeningForLocale = false;
+    }
+
+    // Wait for a directly bound Unity LocalizeStringEvent to write its new text
+    // before changing its font. Other owners retain their normal locale event.
+    void BindDirectLocalizer()
+    {
+        if (label == null) label = GetComponent<TMP_Text>();
+        var candidate = GetComponent<LocalizeStringEvent>();
+        if (label == null || candidate == null
+            || candidate.StringReference == null || candidate.StringReference.IsEmpty) return;
+        var update = candidate.OnUpdateString;
+        for (int i = 0; i < update.GetPersistentEventCount(); i++)
+        {
+            var method = update.GetPersistentMethodName(i);
+            if (update.GetPersistentTarget(i) != label || (method != "SetText" && method != "set_text")
+                || update.GetPersistentListenerState(i) == UnityEngine.Events.UnityEventCallState.Off) continue;
+            boundLocalizer = candidate;
+            update.AddListener(OnLocalizedString);
+            return;
+        }
+    }
+
+    void OnLocalizedString(string value)
+    {
+        if (label == null || label.text != value) return;
+        // A rapid change can still complete the previous table's operation.
+        // Use that table's typeface until Unity delivers the next string.
+        var reference = boundLocalizer != null ? boundLocalizer.StringReference : null;
+        var operation = reference != null ? reference.CurrentLoadingOperationHandle : default;
+        if (reference != null && operation.IsValid() && operation.IsDone
+            && operation.Status == UnityEngine.ResourceManagement.AsyncOperations.AsyncOperationStatus.Succeeded
+            && operation.Result.Table != null)
+            Apply(ProjectSLanguageCatalog.Load()?.Find(operation.Result.Table.LocaleIdentifier.Code)?.Code
+                ?? ProjectSLocalization.SelectedCode);
+        else
+            Apply();
+        if (awaitingInitialLocalizedText)
+        {
+            awaitingInitialLocalizedText = false;
+            CancelInvoke(nameof(ObserveInitialStringLoad));
+            StopObservingInitialString();
+            label.enabled = true;
+        }
+    }
+
+    void ObserveInitialStringLoad()
+    {
+        if (!awaitingInitialLocalizedText || label == null) return;
+        var reference = boundLocalizer != null && boundLocalizer.isActiveAndEnabled
+            ? boundLocalizer.StringReference : null;
+        var operation = reference != null ? reference.CurrentLoadingOperationHandle : default;
+        if (!operation.IsValid()) { RestoreInitialLabel(); return; }
+        if (operation.IsDone) { InitialStringLoadCompleted(operation); return; }
+        initialStringOperation = operation;
+        operation.Completed += InitialStringLoadCompleted;
+    }
+
+    void InitialStringLoadCompleted(AsyncOperationHandle<LocalizedStringDatabase.TableEntryResult> operation)
+    {
+        StopObservingInitialString();
+        if (!awaitingInitialLocalizedText) return;
+        // If Unity finished successfully, let its normal event deliver the
+        // string. A failed or disabled localizer must not hide a label forever.
+        if (operation.Status == AsyncOperationStatus.Succeeded && boundLocalizer != null && boundLocalizer.isActiveAndEnabled)
+            boundLocalizer.RefreshString();
+        if (awaitingInitialLocalizedText) RestoreInitialLabel();
+    }
+
+    void StopObservingInitialString()
+    {
+        if (initialStringOperation.IsValid() && !initialStringOperation.IsDone)
+            initialStringOperation.Completed -= InitialStringLoadCompleted;
+        initialStringOperation = default;
+    }
+
+    void RestoreInitialLabel()
+    {
+        if (!awaitingInitialLocalizedText || label == null) return;
+        awaitingInitialLocalizedText = false;
+        StopObservingInitialString();
+        Apply();
+        label.enabled = true;
+    }
+    void UpdateLocaleSubscription()
+    {
+        // Editing a preview object can call SetNativeLabelLocale without a Unity
+        // OnEnable/OnDisable lifecycle. Do not leave an editor event subscriber behind.
+        bool needed = localeLifecycleActive && isActiveAndEnabled && string.IsNullOrEmpty(nativeLabelLocale);
+        if (needed == listeningForLocale) return;
+        if (needed) LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
+        else LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
+        listeningForLocale = needed;
+    }
+    void OnLocaleChanged(Locale locale)
+    {
+        if (boundLocalizer != null && boundLocalizer.enabled)
+        {
+            if (awaitingInitialLocalizedText && Application.isPlaying)
+            {
+                CancelInvoke(nameof(ObserveInitialStringLoad));
+                StopObservingInitialString();
+                Invoke(nameof(ObserveInitialStringLoad), 0f);
+            }
+            return;
+        }
+        Apply();
+    }
 
     public static UiTextStyle SetRole(TMP_Text text, UiTextRole role, float pointSize = 0f)
     {
@@ -268,17 +448,28 @@ public sealed class UiTextStyle : MonoBehaviour
 
     public void Apply() => Apply(ProjectSLocalization.SelectedCode);
 
-    public void SetAutoSizeInFixedRect(float minimumRatio = .25f)
+    /// <summary>Keep a self-named language label readable across UI language changes.</summary>
+    public void SetNativeLabelLocale(string locale)
+    {
+        nativeLabelLocale = locale;
+        UpdateLocaleSubscription();
+        Apply();
+    }
+
+    public void SetAutoSizeInFixedRect(float minimumRatio = .25f, bool preserveLocaleSize = false)
     {
         minimumRatio = Mathf.Clamp(minimumRatio, .01f, 1f);
-        if (autoSizeInFixedRect && Mathf.Approximately(minimumSizeRatio, minimumRatio)) return;
+        if (autoSizeInFixedRect && Mathf.Approximately(minimumSizeRatio, minimumRatio)
+            && preserveLocaleSizeInFixedRect == preserveLocaleSize) return;
         autoSizeInFixedRect = true;
         minimumSizeRatio = minimumRatio;
+        preserveLocaleSizeInFixedRect = preserveLocaleSize;
         Apply();
     }
 
     public void Apply(string locale)
     {
+        if (!string.IsNullOrEmpty(nativeLabelLocale)) locale = nativeLabelLocale;
         if (role == UiTextRole.Unassigned) return;
         if (label == null) label = GetComponent<TMP_Text>();
         UiTypographyTheme theme = UiTypographyTheme.Current;
@@ -287,12 +478,14 @@ public sealed class UiTextStyle : MonoBehaviour
         else authored.Absorb(label, applied);
         authored.Write(label);
         inlineState?.Restore();
+        dividerState?.Restore();
         if (paddingGroup != null)
         {
             paddingGroup.padding.left = originalPaddingLeft;
             LayoutRebuilder.MarkLayoutForRebuild(paddingGroup.transform as RectTransform);
         }
-        bool korean = theme.GetProfile(locale).legacyKoreanPresentation;
+        var profile = theme.GetProfile(locale);
+        bool korean = profile.legacyKoreanPresentation;
         MigratePresentation();
         Presentation intent = korean ? ReadLegacyPresentation() : presentation;
         if (intent.symmetricPadding)
@@ -314,9 +507,45 @@ public sealed class UiTextStyle : MonoBehaviour
             if (heightConstraintCaptured) widthConstraint.minHeight = originalLayoutMinimumHeight;
             widthConstraint.enabled = !ownsWidthConstraint && originalLayoutEnabled;
         }
-        ApplyProfile(theme, locale, intent, korean || autoSizeInFixedRect ? null : FindOverride(locale));
+        ApplyMarkFeatures(label, profile.useMarkPositioning);
+        var calibration = korean || (autoSizeInFixedRect && !preserveLocaleSizeInFixedRect) ? null : FindOverride(locale);
+        ApplyProfile(theme, profile, intent, calibration);
+        if (calibration != null && calibration.dividerTextWidth > 0)
+            dividerState?.Apply(calibration.dividerTextWidth);
         label.UpdateMeshPadding();
         applied = TextState.Read(label);
+    }
+
+    // Capture only when a script actually needs marks. Original typography and
+    // feature lists are restored when returning to another locale or a clone.
+    void ApplyMarkFeatures(TMP_Text text, bool needsMarks)
+    {
+        if (!needsMarks && originalFontFeatures == null) return;
+        var current = text.fontFeatures;
+        if (originalFontFeatures == null) originalFontFeatures = current.ToArray();
+        else if (appliedFontFeatures != null && !SameFeatures(current, appliedFontFeatures))
+        {
+            var changed = new System.Collections.Generic.List<OTL_FeatureTag>(current);
+            // Do not absorb marks added by this style as authored settings.
+            if (System.Array.IndexOf(originalFontFeatures, OTL_FeatureTag.mark) < 0) changed.Remove(OTL_FeatureTag.mark);
+            if (System.Array.IndexOf(originalFontFeatures, OTL_FeatureTag.mkmk) < 0) changed.Remove(OTL_FeatureTag.mkmk);
+            originalFontFeatures = changed.ToArray();
+        }
+        if (appliedFontFeatures != null && SameFeatures(current, appliedFontFeatures)
+            && (current.Contains(OTL_FeatureTag.mark) == (needsMarks || System.Array.IndexOf(originalFontFeatures, OTL_FeatureTag.mark) >= 0))
+            && (current.Contains(OTL_FeatureTag.mkmk) == (needsMarks || System.Array.IndexOf(originalFontFeatures, OTL_FeatureTag.mkmk) >= 0))) return;
+        var wanted = new System.Collections.Generic.List<OTL_FeatureTag>(originalFontFeatures);
+        if (needsMarks && !wanted.Contains(OTL_FeatureTag.mark)) wanted.Add(OTL_FeatureTag.mark);
+        if (needsMarks && !wanted.Contains(OTL_FeatureTag.mkmk)) wanted.Add(OTL_FeatureTag.mkmk);
+        if (!SameFeatures(current, wanted)) text.fontFeatures = wanted;
+        appliedFontFeatures = wanted.ToArray();
+    }
+
+    static bool SameFeatures(System.Collections.Generic.IReadOnlyList<OTL_FeatureTag> a, System.Collections.Generic.IReadOnlyList<OTL_FeatureTag> b)
+    {
+        if (a == null || b == null || a.Count != b.Count) return false;
+        for (int i = 0; i < a.Count; i++) if (a[i] != b[i]) return false;
+        return true;
     }
 
     public void ConfigureKorean(UiTextSurface surface, bool keepAlignment = false, bool onlyKorean = false)
@@ -346,13 +575,12 @@ public sealed class UiTextStyle : MonoBehaviour
         authored.material = sourceStyle != null ? sourceStyle.AuthoredMaterial : source.fontSharedMaterial;
     }
 
-    void ApplyProfile(UiTypographyTheme theme, string locale, Presentation intent, LocaleOverride calibration)
+    void ApplyProfile(UiTypographyTheme theme, UiTypographyTheme.LocaleProfile profile, Presentation intent, LocaleOverride calibration)
     {
-        TMP_FontAsset font = theme.GetFont(role, locale);
+        TMP_FontAsset font = profile.GetFont(role);
         if (font == null) return;
-        var rule = theme.GetStyle(role, locale);
-        var profile = theme.GetProfile(locale);
-        label.font = font; label.fontSharedMaterial = theme.GetMaterial(font, role, locale, intent.surface);
+        var rule = theme.GetStyleForProfile(role, profile);
+        label.font = font; label.fontSharedMaterial = theme.GetMaterialForProfile(font, role, profile, intent.surface);
         label.fontStyle &= ~(FontStyles.Bold | FontStyles.Italic | FontStyles.UpperCase | FontStyles.SmallCaps);
         label.fontWeight = FontWeight.Regular;
         label.enableVertexGradient = false;
@@ -467,6 +695,12 @@ public sealed class UiTextStyle : MonoBehaviour
                 rect.anchoredPosition = new Vector2((.5f - rect.pivot.x) * 20, rect.anchoredPosition.y);
             }
             if (calibration.alignment != 0) label.alignment = calibration.alignment;
+            if (calibration.leftTextPadding > 0)
+            {
+                var margin = label.margin;
+                margin.x += calibration.leftTextPadding;
+                label.margin = margin;
+            }
             if (calibration.multiline) label.textWrappingMode = TextWrappingModes.Normal;
             if (calibration.maximumLines > 0) label.maxVisibleLines = calibration.maximumLines;
             label.rectTransform.anchoredPosition += calibration.positionOffset;

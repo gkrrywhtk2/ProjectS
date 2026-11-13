@@ -34940,6 +34940,142 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: -3.2999878
       objectReference: {fileID: 0}
+    - target: {fileID: 7059452171926121243, guid: 598e10e593d0644cc9bbe546b7716bb4, type: 3}
+      propertyPath: dividerState.left.rect
+      value:
+      objectReference: {fileID: 347806384}
+    - target: {fileID: 7059452171926121243, guid: 598e10e593d0644cc9bbe546b7716bb4, type: 3}
+      propertyPath: dividerState.right.rect
+      value:
+      objectReference: {fileID: 347806383}
+    - target: {fileID: 7059452171926121243, guid: 598e10e593d0644cc9bbe546b7716bb4, type: 3}
+      propertyPath: dividerState.left.size.x
+      value: 163.22
+      objectReference: {fileID: 0}
+    - target: {fileID: 7059452171926121243, guid: 598e10e593d0644cc9bbe546b7716bb4, type: 3}
+      propertyPath: dividerState.left.size.y
+      value: 18
+      objectReference: {fileID: 0}
+    - target: {fileID: 7059452171926121243, guid: 598e10e593d0644cc9bbe546b7716bb4, type: 3}
+      propertyPath: dividerState.left.pivot.x
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 7059452171926121243, guid: 598e10e593d0644cc9bbe546b7716bb4, type: 3}
+      propertyPath: dividerState.left.pivot.y
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 7059452171926121243, guid: 598e10e593d0644cc9bbe546b7716bb4, type: 3}
+      propertyPath: dividerState.right.size.x
+      value: 163.83002
+      objectReference: {fileID: 0}
+    - target: {fileID: 7059452171926121243, guid: 598e10e593d0644cc9bbe546b7716bb4, type: 3}
+      propertyPath: dividerState.right.size.y
+      value: 18
+      objectReference: {fileID: 0}
+    - target: {fileID: 7059452171926121243, guid: 598e10e593d0644cc9bbe546b7716bb4, type: 3}
+      propertyPath: dividerState.right.pivot.x
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 7059452171926121243, guid: 598e10e593d0644cc9bbe546b7716bb4, type: 3}
+      propertyPath: dividerState.right.pivot.y
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 7059452171926121243, guid: 598e10e593d0644cc9bbe546b7716bb4, type: 3}
+      propertyPath: localeOverrides.Array.size
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 7059452171926121243, guid: 598e10e593d0644cc9bbe546b7716bb4, type: 3}
+      propertyPath: dividerState.left.maximum.y
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 7059452171926121243, guid: 598e10e593d0644cc9bbe546b7716bb4, type: 3}
+      propertyPath: dividerState.left.minimum.y
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 7059452171926121243, guid: 598e10e593d0644cc9bbe546b7716bb4, type: 3}
+      propertyPath: dividerState.left.position.x
+      value: 94.06
+      objectReference: {fileID: 0}
+    - target: {fileID: 7059452171926121243, guid: 598e10e593d0644cc9bbe546b7716bb4, type: 3}
+      propertyPath: dividerState.left.position.y
+      value: -1.9999695
+      objectReference: {fileID: 0}
+    - target: {fileID: 7059452171926121243, guid: 598e10e593d0644cc9bbe546b7716bb4, type: 3}
+      propertyPath: dividerState.right.maximum.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7059452171926121243, guid: 598e10e593d0644cc9bbe546b7716bb4, type: 3}
+      propertyPath: dividerState.right.maximum.y
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 7059452171926121243, guid: 598e10e593d0644cc9bbe546b7716bb4, type: 3}
+      propertyPath: dividerState.right.minimum.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7059452171926121243, guid: 598e10e593d0644cc9bbe546b7716bb4, type: 3}
+      propertyPath: dividerState.right.minimum.y
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 7059452171926121243, guid: 598e10e593d0644cc9bbe546b7716bb4, type: 3}
+      propertyPath: dividerState.right.position.x
+      value: -91.97
+      objectReference: {fileID: 0}
+    - target: {fileID: 7059452171926121243, guid: 598e10e593d0644cc9bbe546b7716bb4, type: 3}
+      propertyPath: dividerState.right.position.y
+      value: -1.9999695
+      objectReference: {fileID: 0}
+    - target: {fileID: 7059452171926121243, guid: 598e10e593d0644cc9bbe546b7716bb4, type: 3}
+      propertyPath: dividerState.originalTextWidth
+      value: 316.37
+      objectReference: {fileID: 0}
+    - target: {fileID: 7059452171926121243, guid: 598e10e593d0644cc9bbe546b7716bb4, type: 3}
+      propertyPath: localeOverrides.Array.data[2].locale
+      value: fr
+      objectReference: {fileID: 0}
+    - target: {fileID: 7059452171926121243, guid: 598e10e593d0644cc9bbe546b7716bb4, type: 3}
+      propertyPath: localeOverrides.Array.data[2].size.x
+      value: 450
+      objectReference: {fileID: 0}
+    - target: {fileID: 7059452171926121243, guid: 598e10e593d0644cc9bbe546b7716bb4, type: 3}
+      propertyPath: localeOverrides.Array.data[3].locale
+      value: de
+      objectReference: {fileID: 0}
+    - target: {fileID: 7059452171926121243, guid: 598e10e593d0644cc9bbe546b7716bb4, type: 3}
+      propertyPath: localeOverrides.Array.data[3].size.x
+      value: 480
+      objectReference: {fileID: 0}
+    - target: {fileID: 7059452171926121243, guid: 598e10e593d0644cc9bbe546b7716bb4, type: 3}
+      propertyPath: localeOverrides.Array.data[4].locale
+      value: ru
+      objectReference: {fileID: 0}
+    - target: {fileID: 7059452171926121243, guid: 598e10e593d0644cc9bbe546b7716bb4, type: 3}
+      propertyPath: localeOverrides.Array.data[4].size.x
+      value: 400
+      objectReference: {fileID: 0}
+    - target: {fileID: 7059452171926121243, guid: 598e10e593d0644cc9bbe546b7716bb4, type: 3}
+      propertyPath: localeOverrides.Array.data[5].locale
+      value: vi
+      objectReference: {fileID: 0}
+    - target: {fileID: 7059452171926121243, guid: 598e10e593d0644cc9bbe546b7716bb4, type: 3}
+      propertyPath: localeOverrides.Array.data[5].size.x
+      value: 510
+      objectReference: {fileID: 0}
+    - target: {fileID: 7059452171926121243, guid: 598e10e593d0644cc9bbe546b7716bb4, type: 3}
+      propertyPath: localeOverrides.Array.data[2].dividerTextWidth
+      value: 450
+      objectReference: {fileID: 0}
+    - target: {fileID: 7059452171926121243, guid: 598e10e593d0644cc9bbe546b7716bb4, type: 3}
+      propertyPath: localeOverrides.Array.data[3].dividerTextWidth
+      value: 480
+      objectReference: {fileID: 0}
+    - target: {fileID: 7059452171926121243, guid: 598e10e593d0644cc9bbe546b7716bb4, type: 3}
+      propertyPath: localeOverrides.Array.data[4].dividerTextWidth
+      value: 400
+      objectReference: {fileID: 0}
+    - target: {fileID: 7059452171926121243, guid: 598e10e593d0644cc9bbe546b7716bb4, type: 3}
+      propertyPath: localeOverrides.Array.data[5].dividerTextWidth
+      value: 510
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -54829,7 +54965,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7023135536376307893, guid: 000b620beef724a089a641af6c076036, type: 3}
       propertyPath: localeOverrides.Array.size
-      value: 4
+      value: 9
       objectReference: {fileID: 0}
     - target: {fileID: 7023135536376307893, guid: 000b620beef724a089a641af6c076036, type: 3}
       propertyPath: presentation.inlineIconSize
@@ -54852,6 +54988,26 @@ PrefabInstance:
       value: pt-BR
       objectReference: {fileID: 0}
     - target: {fileID: 7023135536376307893, guid: 000b620beef724a089a641af6c076036, type: 3}
+      propertyPath: localeOverrides.Array.data[4].locale
+      value: fr
+      objectReference: {fileID: 0}
+    - target: {fileID: 7023135536376307893, guid: 000b620beef724a089a641af6c076036, type: 3}
+      propertyPath: localeOverrides.Array.data[5].locale
+      value: de
+      objectReference: {fileID: 0}
+    - target: {fileID: 7023135536376307893, guid: 000b620beef724a089a641af6c076036, type: 3}
+      propertyPath: localeOverrides.Array.data[6].locale
+      value: ru
+      objectReference: {fileID: 0}
+    - target: {fileID: 7023135536376307893, guid: 000b620beef724a089a641af6c076036, type: 3}
+      propertyPath: localeOverrides.Array.data[7].locale
+      value: es-419
+      objectReference: {fileID: 0}
+    - target: {fileID: 7023135536376307893, guid: 000b620beef724a089a641af6c076036, type: 3}
+      propertyPath: localeOverrides.Array.data[8].locale
+      value: vi
+      objectReference: {fileID: 0}
+    - target: {fileID: 7023135536376307893, guid: 000b620beef724a089a641af6c076036, type: 3}
       propertyPath: localeOverrides.Array.data[0].pointSize
       value: 26
       objectReference: {fileID: 0}
@@ -54865,6 +55021,26 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7023135536376307893, guid: 000b620beef724a089a641af6c076036, type: 3}
       propertyPath: localeOverrides.Array.data[3].pointSize
+      value: 30
+      objectReference: {fileID: 0}
+    - target: {fileID: 7023135536376307893, guid: 000b620beef724a089a641af6c076036, type: 3}
+      propertyPath: localeOverrides.Array.data[4].pointSize
+      value: 31
+      objectReference: {fileID: 0}
+    - target: {fileID: 7023135536376307893, guid: 000b620beef724a089a641af6c076036, type: 3}
+      propertyPath: localeOverrides.Array.data[5].pointSize
+      value: 31
+      objectReference: {fileID: 0}
+    - target: {fileID: 7023135536376307893, guid: 000b620beef724a089a641af6c076036, type: 3}
+      propertyPath: localeOverrides.Array.data[6].pointSize
+      value: 26
+      objectReference: {fileID: 0}
+    - target: {fileID: 7023135536376307893, guid: 000b620beef724a089a641af6c076036, type: 3}
+      propertyPath: localeOverrides.Array.data[7].pointSize
+      value: 31
+      objectReference: {fileID: 0}
+    - target: {fileID: 7023135536376307893, guid: 000b620beef724a089a641af6c076036, type: 3}
+      propertyPath: localeOverrides.Array.data[8].pointSize
       value: 30
       objectReference: {fileID: 0}
     - target: {fileID: 7023135536376307893, guid: 000b620beef724a089a641af6c076036, type: 3}
@@ -68361,6 +68537,18 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 810990464}
     m_Modifications:
+    - target: {fileID: 7042036584017558236, guid: dfb90fceb9aee4a65bf92996c9f40f97, type: 3}
+      propertyPath: localeOverrides.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7042036584017558236, guid: dfb90fceb9aee4a65bf92996c9f40f97, type: 3}
+      propertyPath: localeOverrides.Array.data[0].locale
+      value: de
+      objectReference: {fileID: 0}
+    - target: {fileID: 7042036584017558236, guid: dfb90fceb9aee4a65bf92996c9f40f97, type: 3}
+      propertyPath: localeOverrides.Array.data[0].pointSize
+      value: 31
+      objectReference: {fileID: 0}
     - target: {fileID: 8254488020521757847, guid: dfb90fceb9aee4a65bf92996c9f40f97, type: 3}
       propertyPath: m_Sprite
       value: 
@@ -81740,6 +81928,74 @@ PrefabInstance:
       propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
       value: 1801810542
       objectReference: {fileID: 0}
+    - target: {fileID: 7055009675213395884, guid: be2c5b5bf05d84abb90bf58c224824bf, type: 3}
+      propertyPath: localeOverrides.Array.size
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 7055009675213395884, guid: be2c5b5bf05d84abb90bf58c224824bf, type: 3}
+      propertyPath: localeOverrides.Array.data[2].locale
+      value: fr
+      objectReference: {fileID: 0}
+    - target: {fileID: 7055009675213395884, guid: be2c5b5bf05d84abb90bf58c224824bf, type: 3}
+      propertyPath: localeOverrides.Array.data[2].size.x
+      value: 195
+      objectReference: {fileID: 0}
+    - target: {fileID: 7055009675213395884, guid: be2c5b5bf05d84abb90bf58c224824bf, type: 3}
+      propertyPath: localeOverrides.Array.data[2].size.y
+      value: 100
+      objectReference: {fileID: 0}
+    - target: {fileID: 7055009675213395884, guid: be2c5b5bf05d84abb90bf58c224824bf, type: 3}
+      propertyPath: localeOverrides.Array.data[3].locale
+      value: de
+      objectReference: {fileID: 0}
+    - target: {fileID: 7055009675213395884, guid: be2c5b5bf05d84abb90bf58c224824bf, type: 3}
+      propertyPath: localeOverrides.Array.data[3].size.x
+      value: 195
+      objectReference: {fileID: 0}
+    - target: {fileID: 7055009675213395884, guid: be2c5b5bf05d84abb90bf58c224824bf, type: 3}
+      propertyPath: localeOverrides.Array.data[3].size.y
+      value: 100
+      objectReference: {fileID: 0}
+    - target: {fileID: 7055009675213395884, guid: be2c5b5bf05d84abb90bf58c224824bf, type: 3}
+      propertyPath: localeOverrides.Array.data[4].locale
+      value: es-419
+      objectReference: {fileID: 0}
+    - target: {fileID: 7055009675213395884, guid: be2c5b5bf05d84abb90bf58c224824bf, type: 3}
+      propertyPath: localeOverrides.Array.data[4].size.x
+      value: 195
+      objectReference: {fileID: 0}
+    - target: {fileID: 7055009675213395884, guid: be2c5b5bf05d84abb90bf58c224824bf, type: 3}
+      propertyPath: localeOverrides.Array.data[4].size.y
+      value: 100
+      objectReference: {fileID: 0}
+    - target: {fileID: 7055009675213395884, guid: be2c5b5bf05d84abb90bf58c224824bf, type: 3}
+      propertyPath: localeOverrides.Array.data[2].multiline
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7055009675213395884, guid: be2c5b5bf05d84abb90bf58c224824bf, type: 3}
+      propertyPath: localeOverrides.Array.data[2].pointSize
+      value: 40
+      objectReference: {fileID: 0}
+    - target: {fileID: 7055009675213395884, guid: be2c5b5bf05d84abb90bf58c224824bf, type: 3}
+      propertyPath: localeOverrides.Array.data[3].multiline
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7055009675213395884, guid: be2c5b5bf05d84abb90bf58c224824bf, type: 3}
+      propertyPath: localeOverrides.Array.data[3].pointSize
+      value: 40
+      objectReference: {fileID: 0}
+    - target: {fileID: 7055009675213395884, guid: be2c5b5bf05d84abb90bf58c224824bf, type: 3}
+      propertyPath: localeOverrides.Array.data[4].pointSize
+      value: 40
+      objectReference: {fileID: 0}
+    - target: {fileID: 7055009675213395884, guid: be2c5b5bf05d84abb90bf58c224824bf, type: 3}
+      propertyPath: localeOverrides.Array.data[2].maximumLines
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 7055009675213395884, guid: be2c5b5bf05d84abb90bf58c224824bf, type: 3}
+      propertyPath: localeOverrides.Array.data[3].maximumLines
+      value: 2
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -93379,6 +93635,74 @@ PrefabInstance:
     - target: {fileID: 6062177603978163635, guid: be2c5b5bf05d84abb90bf58c224824bf, type: 3}
       propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
       value: 1801810542
+      objectReference: {fileID: 0}
+    - target: {fileID: 7055009675213395884, guid: be2c5b5bf05d84abb90bf58c224824bf, type: 3}
+      propertyPath: localeOverrides.Array.size
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 7055009675213395884, guid: be2c5b5bf05d84abb90bf58c224824bf, type: 3}
+      propertyPath: localeOverrides.Array.data[2].locale
+      value: fr
+      objectReference: {fileID: 0}
+    - target: {fileID: 7055009675213395884, guid: be2c5b5bf05d84abb90bf58c224824bf, type: 3}
+      propertyPath: localeOverrides.Array.data[2].size.x
+      value: 195
+      objectReference: {fileID: 0}
+    - target: {fileID: 7055009675213395884, guid: be2c5b5bf05d84abb90bf58c224824bf, type: 3}
+      propertyPath: localeOverrides.Array.data[2].size.y
+      value: 100
+      objectReference: {fileID: 0}
+    - target: {fileID: 7055009675213395884, guid: be2c5b5bf05d84abb90bf58c224824bf, type: 3}
+      propertyPath: localeOverrides.Array.data[3].locale
+      value: de
+      objectReference: {fileID: 0}
+    - target: {fileID: 7055009675213395884, guid: be2c5b5bf05d84abb90bf58c224824bf, type: 3}
+      propertyPath: localeOverrides.Array.data[3].size.x
+      value: 195
+      objectReference: {fileID: 0}
+    - target: {fileID: 7055009675213395884, guid: be2c5b5bf05d84abb90bf58c224824bf, type: 3}
+      propertyPath: localeOverrides.Array.data[3].size.y
+      value: 100
+      objectReference: {fileID: 0}
+    - target: {fileID: 7055009675213395884, guid: be2c5b5bf05d84abb90bf58c224824bf, type: 3}
+      propertyPath: localeOverrides.Array.data[4].locale
+      value: es-419
+      objectReference: {fileID: 0}
+    - target: {fileID: 7055009675213395884, guid: be2c5b5bf05d84abb90bf58c224824bf, type: 3}
+      propertyPath: localeOverrides.Array.data[4].size.x
+      value: 195
+      objectReference: {fileID: 0}
+    - target: {fileID: 7055009675213395884, guid: be2c5b5bf05d84abb90bf58c224824bf, type: 3}
+      propertyPath: localeOverrides.Array.data[4].size.y
+      value: 100
+      objectReference: {fileID: 0}
+    - target: {fileID: 7055009675213395884, guid: be2c5b5bf05d84abb90bf58c224824bf, type: 3}
+      propertyPath: localeOverrides.Array.data[2].multiline
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7055009675213395884, guid: be2c5b5bf05d84abb90bf58c224824bf, type: 3}
+      propertyPath: localeOverrides.Array.data[2].pointSize
+      value: 40
+      objectReference: {fileID: 0}
+    - target: {fileID: 7055009675213395884, guid: be2c5b5bf05d84abb90bf58c224824bf, type: 3}
+      propertyPath: localeOverrides.Array.data[3].multiline
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7055009675213395884, guid: be2c5b5bf05d84abb90bf58c224824bf, type: 3}
+      propertyPath: localeOverrides.Array.data[3].pointSize
+      value: 40
+      objectReference: {fileID: 0}
+    - target: {fileID: 7055009675213395884, guid: be2c5b5bf05d84abb90bf58c224824bf, type: 3}
+      propertyPath: localeOverrides.Array.data[4].pointSize
+      value: 40
+      objectReference: {fileID: 0}
+    - target: {fileID: 7055009675213395884, guid: be2c5b5bf05d84abb90bf58c224824bf, type: 3}
+      propertyPath: localeOverrides.Array.data[2].maximumLines
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 7055009675213395884, guid: be2c5b5bf05d84abb90bf58c224824bf, type: 3}
+      propertyPath: localeOverrides.Array.data[3].maximumLines
+      value: 2
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -127828,6 +128152,26 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 11.680054
       objectReference: {fileID: 0}
+    - target: {fileID: 7070472958854399982, guid: 25c178920b6404dc9b8e664ca348b613, type: 3}
+      propertyPath: localeOverrides.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7070472958854399982, guid: 25c178920b6404dc9b8e664ca348b613, type: 3}
+      propertyPath: localeOverrides.Array.data[0].locale
+      value: th
+      objectReference: {fileID: 0}
+    - target: {fileID: 7070472958854399982, guid: 25c178920b6404dc9b8e664ca348b613, type: 3}
+      propertyPath: localeOverrides.Array.data[0].pointSize
+      value: 58
+      objectReference: {fileID: 0}
+    - target: {fileID: 7070472958854399982, guid: 25c178920b6404dc9b8e664ca348b613, type: 3}
+      propertyPath: localeOverrides.Array.data[0].size.y
+      value: 110
+      objectReference: {fileID: 0}
+    - target: {fileID: 7070472958854399982, guid: 25c178920b6404dc9b8e664ca348b613, type: 3}
+      propertyPath: localeOverrides.Array.data[0].positionOffset.y
+      value: -5
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -129737,7 +130081,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7023135536376307893, guid: 000b620beef724a089a641af6c076036, type: 3}
       propertyPath: localeOverrides.Array.size
-      value: 4
+      value: 9
       objectReference: {fileID: 0}
     - target: {fileID: 7023135536376307893, guid: 000b620beef724a089a641af6c076036, type: 3}
       propertyPath: presentation.inlineIconSize
@@ -129760,6 +130104,26 @@ PrefabInstance:
       value: pt-BR
       objectReference: {fileID: 0}
     - target: {fileID: 7023135536376307893, guid: 000b620beef724a089a641af6c076036, type: 3}
+      propertyPath: localeOverrides.Array.data[4].locale
+      value: fr
+      objectReference: {fileID: 0}
+    - target: {fileID: 7023135536376307893, guid: 000b620beef724a089a641af6c076036, type: 3}
+      propertyPath: localeOverrides.Array.data[5].locale
+      value: de
+      objectReference: {fileID: 0}
+    - target: {fileID: 7023135536376307893, guid: 000b620beef724a089a641af6c076036, type: 3}
+      propertyPath: localeOverrides.Array.data[6].locale
+      value: ru
+      objectReference: {fileID: 0}
+    - target: {fileID: 7023135536376307893, guid: 000b620beef724a089a641af6c076036, type: 3}
+      propertyPath: localeOverrides.Array.data[7].locale
+      value: es-419
+      objectReference: {fileID: 0}
+    - target: {fileID: 7023135536376307893, guid: 000b620beef724a089a641af6c076036, type: 3}
+      propertyPath: localeOverrides.Array.data[8].locale
+      value: vi
+      objectReference: {fileID: 0}
+    - target: {fileID: 7023135536376307893, guid: 000b620beef724a089a641af6c076036, type: 3}
       propertyPath: localeOverrides.Array.data[0].pointSize
       value: 26
       objectReference: {fileID: 0}
@@ -129773,6 +130137,26 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7023135536376307893, guid: 000b620beef724a089a641af6c076036, type: 3}
       propertyPath: localeOverrides.Array.data[3].pointSize
+      value: 30
+      objectReference: {fileID: 0}
+    - target: {fileID: 7023135536376307893, guid: 000b620beef724a089a641af6c076036, type: 3}
+      propertyPath: localeOverrides.Array.data[4].pointSize
+      value: 31
+      objectReference: {fileID: 0}
+    - target: {fileID: 7023135536376307893, guid: 000b620beef724a089a641af6c076036, type: 3}
+      propertyPath: localeOverrides.Array.data[5].pointSize
+      value: 31
+      objectReference: {fileID: 0}
+    - target: {fileID: 7023135536376307893, guid: 000b620beef724a089a641af6c076036, type: 3}
+      propertyPath: localeOverrides.Array.data[6].pointSize
+      value: 26
+      objectReference: {fileID: 0}
+    - target: {fileID: 7023135536376307893, guid: 000b620beef724a089a641af6c076036, type: 3}
+      propertyPath: localeOverrides.Array.data[7].pointSize
+      value: 31
+      objectReference: {fileID: 0}
+    - target: {fileID: 7023135536376307893, guid: 000b620beef724a089a641af6c076036, type: 3}
+      propertyPath: localeOverrides.Array.data[8].pointSize
       value: 30
       objectReference: {fileID: 0}
     - target: {fileID: 7023135536376307893, guid: 000b620beef724a089a641af6c076036, type: 3}
@@ -159858,6 +160242,346 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: -169.24
       objectReference: {fileID: 0}
+    - target: {fileID: 7002082972991193770, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7002082972991193770, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[0].locale
+      value: ru
+      objectReference: {fileID: 0}
+    - target: {fileID: 7002082972991193770, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[0].size.x
+      value: 350
+      objectReference: {fileID: 0}
+    - target: {fileID: 7002082972991193770, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[0].multiline
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7002082972991193770, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[0].pointSize
+      value: 40
+      objectReference: {fileID: 0}
+    - target: {fileID: 7002082972991193770, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[0].maximumLines
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 7027041028345947921, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.size
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 7027041028345947921, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[0].locale
+      value: de
+      objectReference: {fileID: 0}
+    - target: {fileID: 7027041028345947921, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[0].size.x
+      value: 350
+      objectReference: {fileID: 0}
+    - target: {fileID: 7027041028345947921, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[1].locale
+      value: ru
+      objectReference: {fileID: 0}
+    - target: {fileID: 7027041028345947921, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[1].size.x
+      value: 350
+      objectReference: {fileID: 0}
+    - target: {fileID: 7027041028345947921, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[2].locale
+      value: es-419
+      objectReference: {fileID: 0}
+    - target: {fileID: 7027041028345947921, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[2].size.x
+      value: 350
+      objectReference: {fileID: 0}
+    - target: {fileID: 7027041028345947921, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[0].multiline
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7027041028345947921, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[0].pointSize
+      value: 40
+      objectReference: {fileID: 0}
+    - target: {fileID: 7027041028345947921, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[1].multiline
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7027041028345947921, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[1].pointSize
+      value: 40
+      objectReference: {fileID: 0}
+    - target: {fileID: 7027041028345947921, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[2].multiline
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7027041028345947921, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[2].pointSize
+      value: 40
+      objectReference: {fileID: 0}
+    - target: {fileID: 7027041028345947921, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[0].maximumLines
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 7027041028345947921, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[1].maximumLines
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 7027041028345947921, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[2].maximumLines
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 7039444783633287736, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.size
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 7039444783633287736, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[2].locale
+      value: fr
+      objectReference: {fileID: 0}
+    - target: {fileID: 7039444783633287736, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[2].size.x
+      value: 360
+      objectReference: {fileID: 0}
+    - target: {fileID: 7039444783633287736, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[2].size.y
+      value: 64
+      objectReference: {fileID: 0}
+    - target: {fileID: 7039444783633287736, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[3].locale
+      value: de
+      objectReference: {fileID: 0}
+    - target: {fileID: 7039444783633287736, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[3].size.x
+      value: 360
+      objectReference: {fileID: 0}
+    - target: {fileID: 7039444783633287736, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[3].size.y
+      value: 64
+      objectReference: {fileID: 0}
+    - target: {fileID: 7039444783633287736, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[4].locale
+      value: es-419
+      objectReference: {fileID: 0}
+    - target: {fileID: 7039444783633287736, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[4].size.x
+      value: 360
+      objectReference: {fileID: 0}
+    - target: {fileID: 7039444783633287736, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[4].size.y
+      value: 64
+      objectReference: {fileID: 0}
+    - target: {fileID: 7039444783633287736, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[2].positionOffset.x
+      value: 72.83
+      objectReference: {fileID: 0}
+    - target: {fileID: 7039444783633287736, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[3].positionOffset.x
+      value: 72.83
+      objectReference: {fileID: 0}
+    - target: {fileID: 7039444783633287736, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[4].positionOffset.x
+      value: 72.83
+      objectReference: {fileID: 0}
+    - target: {fileID: 7041431711593844537, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.size
+      value: 10
+      objectReference: {fileID: 0}
+    - target: {fileID: 7041431711593844537, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[4].locale
+      value: fr
+      objectReference: {fileID: 0}
+    - target: {fileID: 7041431711593844537, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[4].size.x
+      value: 350
+      objectReference: {fileID: 0}
+    - target: {fileID: 7041431711593844537, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[5].locale
+      value: de
+      objectReference: {fileID: 0}
+    - target: {fileID: 7041431711593844537, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[5].size.x
+      value: 350
+      objectReference: {fileID: 0}
+    - target: {fileID: 7041431711593844537, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[6].locale
+      value: ru
+      objectReference: {fileID: 0}
+    - target: {fileID: 7041431711593844537, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[6].size.x
+      value: 350
+      objectReference: {fileID: 0}
+    - target: {fileID: 7041431711593844537, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[7].locale
+      value: es-419
+      objectReference: {fileID: 0}
+    - target: {fileID: 7041431711593844537, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[7].size.x
+      value: 350
+      objectReference: {fileID: 0}
+    - target: {fileID: 7041431711593844537, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[8].locale
+      value: th
+      objectReference: {fileID: 0}
+    - target: {fileID: 7041431711593844537, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[8].size.x
+      value: 350
+      objectReference: {fileID: 0}
+    - target: {fileID: 7041431711593844537, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[9].locale
+      value: vi
+      objectReference: {fileID: 0}
+    - target: {fileID: 7041431711593844537, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[9].size.x
+      value: 350
+      objectReference: {fileID: 0}
+    - target: {fileID: 7041431711593844537, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[4].multiline
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7041431711593844537, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[4].pointSize
+      value: 40
+      objectReference: {fileID: 0}
+    - target: {fileID: 7041431711593844537, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[5].multiline
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7041431711593844537, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[5].pointSize
+      value: 40
+      objectReference: {fileID: 0}
+    - target: {fileID: 7041431711593844537, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[6].multiline
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7041431711593844537, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[6].pointSize
+      value: 40
+      objectReference: {fileID: 0}
+    - target: {fileID: 7041431711593844537, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[7].multiline
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7041431711593844537, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[7].pointSize
+      value: 40
+      objectReference: {fileID: 0}
+    - target: {fileID: 7041431711593844537, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[8].pointSize
+      value: 42
+      objectReference: {fileID: 0}
+    - target: {fileID: 7041431711593844537, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[9].multiline
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7041431711593844537, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[9].pointSize
+      value: 40
+      objectReference: {fileID: 0}
+    - target: {fileID: 7041431711593844537, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[4].maximumLines
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 7041431711593844537, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[5].maximumLines
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 7041431711593844537, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[6].maximumLines
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 7041431711593844537, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[7].maximumLines
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 7041431711593844537, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[9].maximumLines
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 7046664976279299440, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.size
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 7046664976279299440, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[0].locale
+      value: fr
+      objectReference: {fileID: 0}
+    - target: {fileID: 7046664976279299440, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[0].size.x
+      value: 350
+      objectReference: {fileID: 0}
+    - target: {fileID: 7046664976279299440, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[1].locale
+      value: de
+      objectReference: {fileID: 0}
+    - target: {fileID: 7046664976279299440, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[1].size.x
+      value: 350
+      objectReference: {fileID: 0}
+    - target: {fileID: 7046664976279299440, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[2].locale
+      value: ru
+      objectReference: {fileID: 0}
+    - target: {fileID: 7046664976279299440, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[2].size.x
+      value: 350
+      objectReference: {fileID: 0}
+    - target: {fileID: 7046664976279299440, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[3].locale
+      value: vi
+      objectReference: {fileID: 0}
+    - target: {fileID: 7046664976279299440, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[3].size.x
+      value: 350
+      objectReference: {fileID: 0}
+    - target: {fileID: 7046664976279299440, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[0].multiline
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7046664976279299440, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[0].pointSize
+      value: 40
+      objectReference: {fileID: 0}
+    - target: {fileID: 7046664976279299440, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[1].multiline
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7046664976279299440, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[1].pointSize
+      value: 40
+      objectReference: {fileID: 0}
+    - target: {fileID: 7046664976279299440, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[2].multiline
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7046664976279299440, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[2].pointSize
+      value: 40
+      objectReference: {fileID: 0}
+    - target: {fileID: 7046664976279299440, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[3].multiline
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7046664976279299440, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[3].pointSize
+      value: 40
+      objectReference: {fileID: 0}
+    - target: {fileID: 7046664976279299440, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[0].maximumLines
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 7046664976279299440, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[1].maximumLines
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 7046664976279299440, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[2].maximumLines
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 7046664976279299440, guid: 1036a1191482c45b1869094fa234411e, type: 3}
+      propertyPath: localeOverrides.Array.data[3].maximumLines
+      value: 2
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects:
     - {fileID: 4611840456088193156, guid: 1036a1191482c45b1869094fa234411e, type: 3}
@@ -161532,6 +162256,18 @@ PrefabInstance:
     - target: {fileID: 5970954562143179775, guid: b26b95d9605564b50aafa358e89ab0de, type: 3}
       propertyPath: m_IsActive
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7055259163936266621, guid: b26b95d9605564b50aafa358e89ab0de, type: 3}
+      propertyPath: localeOverrides.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7055259163936266621, guid: b26b95d9605564b50aafa358e89ab0de, type: 3}
+      propertyPath: localeOverrides.Array.data[0].locale
+      value: th
+      objectReference: {fileID: 0}
+    - target: {fileID: 7055259163936266621, guid: b26b95d9605564b50aafa358e89ab0de, type: 3}
+      propertyPath: localeOverrides.Array.data[0].size.y
+      value: 110
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -169534,6 +170270,18 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1026080952}
     m_Modifications:
+    - target: {fileID: 7042036584017558236, guid: dfb90fceb9aee4a65bf92996c9f40f97, type: 3}
+      propertyPath: localeOverrides.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7042036584017558236, guid: dfb90fceb9aee4a65bf92996c9f40f97, type: 3}
+      propertyPath: localeOverrides.Array.data[0].locale
+      value: de
+      objectReference: {fileID: 0}
+    - target: {fileID: 7042036584017558236, guid: dfb90fceb9aee4a65bf92996c9f40f97, type: 3}
+      propertyPath: localeOverrides.Array.data[0].pointSize
+      value: 31
+      objectReference: {fileID: 0}
     - target: {fileID: 8254488020521757847, guid: dfb90fceb9aee4a65bf92996c9f40f97, type: 3}
       propertyPath: m_Sprite
       value: 
@@ -222817,6 +223565,58 @@ MonoBehaviour:
     pointSize: 0
     minimumWidth: 0
     inlineTextPadding: 0
+    size: {x: 414, y: 100}
+    positionOffset: {x: 0, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 1
+    maximumLines: 2
+  - locale: fr
+    pointSize: 0
+    minimumWidth: 0
+    inlineTextPadding: 0
+    dividerTextWidth: 0
+    leftTextPadding: 0
+    size: {x: 414, y: 100}
+    positionOffset: {x: 0, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 1
+    maximumLines: 2
+  - locale: de
+    pointSize: 0
+    minimumWidth: 0
+    inlineTextPadding: 0
+    dividerTextWidth: 0
+    leftTextPadding: 0
+    size: {x: 414, y: 100}
+    positionOffset: {x: 0, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 1
+    maximumLines: 2
+  - locale: ru
+    pointSize: 0
+    minimumWidth: 0
+    inlineTextPadding: 0
+    dividerTextWidth: 0
+    leftTextPadding: 0
+    size: {x: 414, y: 100}
+    positionOffset: {x: 0, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 1
+    maximumLines: 2
+  - locale: es-419
+    pointSize: 0
+    minimumWidth: 0
+    inlineTextPadding: 0
+    dividerTextWidth: 0
+    leftTextPadding: 0
     size: {x: 414, y: 100}
     positionOffset: {x: 0, y: 0}
     overrideColumn: 0
@@ -332083,6 +332883,45 @@ MonoBehaviour:
     alignment: 0
     multiline: 1
     maximumLines: 2
+  - locale: de
+    pointSize: 40
+    minimumWidth: 0
+    inlineTextPadding: 0
+    dividerTextWidth: 0
+    leftTextPadding: 0
+    size: {x: 350, y: 116}
+    positionOffset: {x: 0, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 1
+    maximumLines: 2
+  - locale: ru
+    pointSize: 40
+    minimumWidth: 0
+    inlineTextPadding: 0
+    dividerTextWidth: 0
+    leftTextPadding: 0
+    size: {x: 350, y: 116}
+    positionOffset: {x: 0, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 1
+    maximumLines: 2
+  - locale: es-419
+    pointSize: 40
+    minimumWidth: 0
+    inlineTextPadding: 0
+    dividerTextWidth: 0
+    leftTextPadding: 0
+    size: {x: 350, y: 116}
+    positionOffset: {x: 0, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 1
+    maximumLines: 2
   authored:
     font: {fileID: 0}
     material: {fileID: 0}
@@ -334034,7 +334873,27 @@ MonoBehaviour:
     row: {x: 0, y: 0}
     size: {x: 0, y: 0}
     positionOffset: {x: 0, y: 0}
-  localeOverrides: []
+  localeOverrides:
+  - locale: fr
+    pointSize: 26.5
+    minimumWidth: 0
+    size: {x: 0, y: 0}
+    positionOffset: {x: 0, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 0
+    maximumLines: 0
+  - locale: es-419
+    pointSize: 26
+    minimumWidth: 0
+    size: {x: 0, y: 0}
+    positionOffset: {x: 0, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 0
+    maximumLines: 0
   authored:
     font: {fileID: 0}
     material: {fileID: 0}
@@ -336873,6 +337732,17 @@ MonoBehaviour:
     alignment: 0
     multiline: 0
     maximumLines: 0
+  - locale: fr
+    pointSize: 0
+    minimumWidth: 0
+    inlineTextPadding: 0
+    size: {x: 580, y: 0}
+    positionOffset: {x: 0, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 0
+    maximumLines: 0
   authored:
     font: {fileID: 0}
     material: {fileID: 0}
@@ -337423,7 +338293,17 @@ MonoBehaviour:
     row: {x: 0, y: 0}
     size: {x: 0, y: 0}
     positionOffset: {x: 0, y: 0}
-  localeOverrides: []
+  localeOverrides:
+  - locale: vi
+    pointSize: 26
+    minimumWidth: 0
+    size: {x: 0, y: 0}
+    positionOffset: {x: 0, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 0
+    maximumLines: 0
   authored:
     font: {fileID: 0}
     material: {fileID: 0}
@@ -343383,6 +344263,84 @@ MonoBehaviour:
     alignment: 0
     multiline: 1
     maximumLines: 2
+  - locale: fr
+    pointSize: 19
+    minimumWidth: 0
+    inlineTextPadding: 0
+    dividerTextWidth: 0
+    leftTextPadding: 0
+    size: {x: 122, y: 46}
+    positionOffset: {x: 0, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 0
+    maximumLines: 1
+  - locale: de
+    pointSize: 19
+    minimumWidth: 0
+    inlineTextPadding: 0
+    dividerTextWidth: 0
+    leftTextPadding: 0
+    size: {x: 122, y: 46}
+    positionOffset: {x: 0, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 0
+    maximumLines: 1
+  - locale: ru
+    pointSize: 19
+    minimumWidth: 0
+    inlineTextPadding: 0
+    dividerTextWidth: 0
+    leftTextPadding: 0
+    size: {x: 122, y: 46}
+    positionOffset: {x: 0, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 0
+    maximumLines: 1
+  - locale: es-419
+    pointSize: 19
+    minimumWidth: 0
+    inlineTextPadding: 0
+    dividerTextWidth: 0
+    leftTextPadding: 0
+    size: {x: 122, y: 46}
+    positionOffset: {x: 0, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 0
+    maximumLines: 1
+  - locale: th
+    pointSize: 19
+    minimumWidth: 0
+    inlineTextPadding: 0
+    dividerTextWidth: 0
+    leftTextPadding: 0
+    size: {x: 122, y: 46}
+    positionOffset: {x: 0, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 0
+    maximumLines: 1
+  - locale: vi
+    pointSize: 17.5
+    minimumWidth: 0
+    inlineTextPadding: 0
+    dividerTextWidth: 0
+    leftTextPadding: 0
+    size: {x: 122, y: 46}
+    positionOffset: {x: 0, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 0
+    maximumLines: 1
   authored:
     font: {fileID: 0}
     material: {fileID: 0}
@@ -343759,7 +344717,19 @@ MonoBehaviour:
     row: {x: 0, y: 0}
     size: {x: 0, y: 0}
     positionOffset: {x: 0, y: 0}
-  localeOverrides: []
+  localeOverrides:
+  - locale: ru
+    pointSize: 40
+    minimumWidth: 0
+    inlineTextPadding: 0
+    dividerTextWidth: 0
+    size: {x: 350, y: 0}
+    positionOffset: {x: 0, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 1
+    maximumLines: 2
   authored:
     font: {fileID: 0}
     material: {fileID: 0}
@@ -344950,6 +345920,58 @@ MonoBehaviour:
     alignment: 0
     multiline: 0
     maximumLines: 0
+  - locale: fr
+    pointSize: 0
+    minimumWidth: 0
+    inlineTextPadding: 0
+    dividerTextWidth: 0
+    leftTextPadding: 0
+    size: {x: 720, y: 0}
+    positionOffset: {x: 0, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 0
+    maximumLines: 1
+  - locale: de
+    pointSize: 0
+    minimumWidth: 0
+    inlineTextPadding: 0
+    dividerTextWidth: 0
+    leftTextPadding: 0
+    size: {x: 720, y: 0}
+    positionOffset: {x: 0, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 0
+    maximumLines: 1
+  - locale: ru
+    pointSize: 0
+    minimumWidth: 0
+    inlineTextPadding: 0
+    dividerTextWidth: 0
+    leftTextPadding: 0
+    size: {x: 720, y: 0}
+    positionOffset: {x: 0, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 0
+    maximumLines: 1
+  - locale: es-419
+    pointSize: 0
+    minimumWidth: 0
+    inlineTextPadding: 0
+    dividerTextWidth: 0
+    leftTextPadding: 0
+    size: {x: 720, y: 0}
+    positionOffset: {x: 0, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 0
+    maximumLines: 1
   authored:
     font: {fileID: 0}
     material: {fileID: 0}
@@ -348756,6 +349778,45 @@ MonoBehaviour:
     alignment: 0
     multiline: 0
     maximumLines: 0
+  - locale: de
+    pointSize: 0
+    minimumWidth: 0
+    inlineTextPadding: 0
+    dividerTextWidth: 0
+    leftTextPadding: 0
+    size: {x: 650, y: 0}
+    positionOffset: {x: 0, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 0
+    maximumLines: 1
+  - locale: es-419
+    pointSize: 40
+    minimumWidth: 0
+    inlineTextPadding: 0
+    dividerTextWidth: 0
+    leftTextPadding: 0
+    size: {x: 650, y: 0}
+    positionOffset: {x: 0, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 0
+    maximumLines: 1
+  - locale: vi
+    pointSize: 40
+    minimumWidth: 0
+    inlineTextPadding: 0
+    dividerTextWidth: 0
+    leftTextPadding: 0
+    size: {x: 650, y: 0}
+    positionOffset: {x: 0, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 0
+    maximumLines: 1
   authored:
     font: {fileID: 0}
     material: {fileID: 0}
@@ -350607,7 +351668,43 @@ MonoBehaviour:
     row: {x: 0, y: 0}
     size: {x: 0, y: 0}
     positionOffset: {x: 0, y: 0}
-  localeOverrides: []
+  localeOverrides:
+  - locale: fr
+    pointSize: 0
+    minimumWidth: 0
+    inlineTextPadding: 0
+    dividerTextWidth: 0
+    size: {x: 360, y: 64}
+    positionOffset: {x: 72.83, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 0
+    maximumLines: 0
+  - locale: de
+    pointSize: 0
+    minimumWidth: 0
+    inlineTextPadding: 0
+    dividerTextWidth: 0
+    size: {x: 360, y: 64}
+    positionOffset: {x: 72.83, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 0
+    maximumLines: 0
+  - locale: es-419
+    pointSize: 0
+    minimumWidth: 0
+    inlineTextPadding: 0
+    dividerTextWidth: 0
+    size: {x: 360, y: 64}
+    positionOffset: {x: 72.83, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 0
+    maximumLines: 0
   authored:
     font: {fileID: 0}
     material: {fileID: 0}
@@ -351595,7 +352692,17 @@ MonoBehaviour:
     row: {x: 0, y: 0}
     size: {x: 0, y: 0}
     positionOffset: {x: 0, y: 0}
-  localeOverrides: []
+  localeOverrides:
+  - locale: vi
+    pointSize: 26
+    minimumWidth: 0
+    size: {x: 0, y: 0}
+    positionOffset: {x: 0, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 0
+    maximumLines: 0
   authored:
     font: {fileID: 0}
     material: {fileID: 0}
@@ -377308,7 +378415,27 @@ MonoBehaviour:
     row: {x: 0, y: 0}
     size: {x: 0, y: 0}
     positionOffset: {x: 0, y: 0}
-  localeOverrides: []
+  localeOverrides:
+  - locale: th
+    pointSize: 26
+    minimumWidth: 0
+    size: {x: 0, y: 0}
+    positionOffset: {x: 0, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 0
+    maximumLines: 0
+  - locale: vi
+    pointSize: 26
+    minimumWidth: 0
+    size: {x: 0, y: 0}
+    positionOffset: {x: 0, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 0
+    maximumLines: 0
   authored:
     font: {fileID: 0}
     material: {fileID: 0}
@@ -381537,6 +382664,84 @@ MonoBehaviour:
     alignment: 0
     multiline: 1
     maximumLines: 2
+  - locale: fr
+    pointSize: 19
+    minimumWidth: 0
+    inlineTextPadding: 0
+    dividerTextWidth: 0
+    leftTextPadding: 0
+    size: {x: 122, y: 46}
+    positionOffset: {x: 0, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 0
+    maximumLines: 1
+  - locale: de
+    pointSize: 19
+    minimumWidth: 0
+    inlineTextPadding: 0
+    dividerTextWidth: 0
+    leftTextPadding: 0
+    size: {x: 122, y: 46}
+    positionOffset: {x: 0, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 0
+    maximumLines: 1
+  - locale: ru
+    pointSize: 19
+    minimumWidth: 0
+    inlineTextPadding: 0
+    dividerTextWidth: 0
+    leftTextPadding: 0
+    size: {x: 122, y: 46}
+    positionOffset: {x: 0, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 0
+    maximumLines: 1
+  - locale: es-419
+    pointSize: 19
+    minimumWidth: 0
+    inlineTextPadding: 0
+    dividerTextWidth: 0
+    leftTextPadding: 0
+    size: {x: 122, y: 46}
+    positionOffset: {x: 0, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 0
+    maximumLines: 1
+  - locale: th
+    pointSize: 19
+    minimumWidth: 0
+    inlineTextPadding: 0
+    dividerTextWidth: 0
+    leftTextPadding: 0
+    size: {x: 122, y: 46}
+    positionOffset: {x: 0, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 0
+    maximumLines: 1
+  - locale: vi
+    pointSize: 16.5
+    minimumWidth: 0
+    inlineTextPadding: 0
+    dividerTextWidth: 0
+    leftTextPadding: 0
+    size: {x: 122, y: 46}
+    positionOffset: {x: 0, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 0
+    maximumLines: 1
   authored:
     font: {fileID: 0}
     material: {fileID: 0}
@@ -383422,7 +384627,43 @@ MonoBehaviour:
     row: {x: 0, y: 0}
     size: {x: 0, y: 0}
     positionOffset: {x: 0, y: 0}
-  localeOverrides: []
+  localeOverrides:
+  - locale: de
+    pointSize: 40
+    minimumWidth: 0
+    inlineTextPadding: 0
+    dividerTextWidth: 0
+    size: {x: 350, y: 0}
+    positionOffset: {x: 0, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 1
+    maximumLines: 2
+  - locale: ru
+    pointSize: 40
+    minimumWidth: 0
+    inlineTextPadding: 0
+    dividerTextWidth: 0
+    size: {x: 350, y: 0}
+    positionOffset: {x: 0, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 1
+    maximumLines: 2
+  - locale: es-419
+    pointSize: 40
+    minimumWidth: 0
+    inlineTextPadding: 0
+    dividerTextWidth: 0
+    size: {x: 350, y: 0}
+    positionOffset: {x: 0, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 1
+    maximumLines: 2
   authored:
     font: {fileID: 0}
     material: {fileID: 0}
@@ -393617,7 +394858,55 @@ MonoBehaviour:
     row: {x: 0, y: 0}
     size: {x: 0, y: 0}
     positionOffset: {x: 0, y: 0}
-  localeOverrides: []
+  localeOverrides:
+  - locale: fr
+    pointSize: 40
+    minimumWidth: 0
+    inlineTextPadding: 0
+    dividerTextWidth: 0
+    size: {x: 350, y: 0}
+    positionOffset: {x: 0, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 1
+    maximumLines: 2
+  - locale: de
+    pointSize: 40
+    minimumWidth: 0
+    inlineTextPadding: 0
+    dividerTextWidth: 0
+    size: {x: 350, y: 0}
+    positionOffset: {x: 0, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 1
+    maximumLines: 2
+  - locale: ru
+    pointSize: 40
+    minimumWidth: 0
+    inlineTextPadding: 0
+    dividerTextWidth: 0
+    size: {x: 350, y: 0}
+    positionOffset: {x: 0, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 1
+    maximumLines: 2
+  - locale: vi
+    pointSize: 40
+    minimumWidth: 0
+    inlineTextPadding: 0
+    dividerTextWidth: 0
+    size: {x: 350, y: 0}
+    positionOffset: {x: 0, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 1
+    maximumLines: 2
   authored:
     font: {fileID: 0}
     material: {fileID: 0}
@@ -395917,6 +397206,7 @@ MonoBehaviour:
     pointSize: 40
     minimumWidth: 0
     inlineTextPadding: 0
+    dividerTextWidth: 0
     size: {x: 0, y: 0}
     positionOffset: {x: 0, y: 0}
     overrideColumn: 0
@@ -395928,6 +397218,7 @@ MonoBehaviour:
     pointSize: 40
     minimumWidth: 0
     inlineTextPadding: 0
+    dividerTextWidth: 0
     size: {x: 0, y: 0}
     positionOffset: {x: 0, y: 0}
     overrideColumn: 0
@@ -395935,6 +397226,78 @@ MonoBehaviour:
     alignment: 0
     multiline: 0
     maximumLines: 0
+  - locale: fr
+    pointSize: 40
+    minimumWidth: 0
+    inlineTextPadding: 0
+    dividerTextWidth: 0
+    size: {x: 350, y: 0}
+    positionOffset: {x: 0, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 1
+    maximumLines: 2
+  - locale: de
+    pointSize: 40
+    minimumWidth: 0
+    inlineTextPadding: 0
+    dividerTextWidth: 0
+    size: {x: 350, y: 0}
+    positionOffset: {x: 0, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 1
+    maximumLines: 2
+  - locale: ru
+    pointSize: 40
+    minimumWidth: 0
+    inlineTextPadding: 0
+    dividerTextWidth: 0
+    size: {x: 350, y: 0}
+    positionOffset: {x: 0, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 1
+    maximumLines: 2
+  - locale: es-419
+    pointSize: 40
+    minimumWidth: 0
+    inlineTextPadding: 0
+    dividerTextWidth: 0
+    size: {x: 350, y: 0}
+    positionOffset: {x: 0, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 1
+    maximumLines: 2
+  - locale: th
+    pointSize: 42
+    minimumWidth: 0
+    inlineTextPadding: 0
+    dividerTextWidth: 0
+    size: {x: 350, y: 0}
+    positionOffset: {x: 0, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 0
+    maximumLines: 0
+  - locale: vi
+    pointSize: 40
+    minimumWidth: 0
+    inlineTextPadding: 0
+    dividerTextWidth: 0
+    size: {x: 350, y: 0}
+    positionOffset: {x: 0, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 1
+    maximumLines: 2
   authored:
     font: {fileID: 0}
     material: {fileID: 0}
@@ -397901,6 +399264,58 @@ MonoBehaviour:
     alignment: 0
     multiline: 0
     maximumLines: 0
+  - locale: fr
+    pointSize: 0
+    minimumWidth: 0
+    inlineTextPadding: 0
+    dividerTextWidth: 430
+    leftTextPadding: 0
+    size: {x: 430, y: 0}
+    positionOffset: {x: 0, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 0
+    maximumLines: 1
+  - locale: de
+    pointSize: 0
+    minimumWidth: 0
+    inlineTextPadding: 0
+    dividerTextWidth: 430
+    leftTextPadding: 0
+    size: {x: 430, y: 0}
+    positionOffset: {x: 0, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 0
+    maximumLines: 1
+  - locale: es-419
+    pointSize: 0
+    minimumWidth: 0
+    inlineTextPadding: 0
+    dividerTextWidth: 430
+    leftTextPadding: 0
+    size: {x: 430, y: 0}
+    positionOffset: {x: 0, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 0
+    maximumLines: 1
+  - locale: vi
+    pointSize: 0
+    minimumWidth: 0
+    inlineTextPadding: 0
+    dividerTextWidth: 430
+    leftTextPadding: 0
+    size: {x: 430, y: 0}
+    positionOffset: {x: 0, y: 0}
+    overrideColumn: 0
+    column: {x: 0, y: 0}
+    alignment: 0
+    multiline: 0
+    maximumLines: 1
   authored:
     font: {fileID: 0}
     material: {fileID: 0}
@@ -397945,6 +399360,22 @@ MonoBehaviour:
     anchorMin: {x: 0, y: 0}
     anchorMax: {x: 0, y: 0}
     position: {x: 0, y: 0}
+  dividerState:
+    left:
+      rect: {fileID: 1415824018411843322}
+      minimum: {x: 0.5, y: 0.5}
+      maximum: {x: 0.5, y: 0.5}
+      position: {x: -238.3, y: -1.9999695}
+      size: {x: 173.7, y: 42}
+      pivot: {x: 0.5, y: 0.5}
+    right:
+      rect: {fileID: 1415824018769934090}
+      minimum: {x: 0.5, y: 0.5}
+      maximum: {x: 0.5, y: 0.5}
+      position: {x: 238.3, y: -1.9999695}
+      size: {x: 173.7, y: 42}
+      pivot: {x: 0.5, y: 0.5}
+    originalTextWidth: 274.09
 --- !u!114 &7071420688235368313
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -447522,3 +448953,13 @@ SceneRoots:
   - {fileID: 326542441}
   - {fileID: 1846470220}
   - {fileID: 1429270396}
+--- !u!224 &347806383 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 3533886457748993536, guid: 598e10e593d0644cc9bbe546b7716bb4, type: 3}
+  m_PrefabInstance: {fileID: 347806379}
+  m_PrefabAsset: {fileID: 0}
+--- !u!224 &347806384 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 3533886458838167762, guid: 598e10e593d0644cc9bbe546b7716bb4, type: 3}
+  m_PrefabInstance: {fileID: 347806379}
+  m_PrefabAsset: {fileID: 0}

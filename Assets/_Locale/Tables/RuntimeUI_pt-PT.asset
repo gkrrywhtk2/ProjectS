@@ -318,6 +318,31 @@ MonoBehaviour:
     m_Localized: Recebeste uma recompensa.
     m_Metadata:
       m_Items: []
+  - m_Id: 31000000000002002
+    m_Localized: "Pr\xE9mio do ranking do chefe \xB7 T{0:00}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000002003
+    m_Localized: "Classifica\xE7\xE3o final: {0} \xB7 escal\xE3o de recompensa: {1}.
+      Recebe antes de expirar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 33472905663733760
+    m_Localized: Uma prenda para agradecer!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 33472905676316672
+    m_Localized: A tua prenda do evento chegou!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 33472905676316673
+    m_Localized: "A tua recompensa de manuten\xE7\xE3o!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 33472905676316674
+    m_Localized: "Pedimos desculpa pelo inc\xF3modo."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

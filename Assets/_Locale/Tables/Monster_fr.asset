@@ -1,0 +1,144 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Monster_fr
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: fr
+  m_SharedData: {fileID: 11400000, guid: a27f414d101e4b0a95aa92fbd0e48001, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 66000000000001
+    m_Localized: "\u0152uf commun"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000002
+    m_Localized: "Un monstre tr\xE8s commun."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000003
+    m_Localized: "\u0152uf d\u2019herbe"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000004
+    m_Localized: "Se d\xE9place rapidement. Vuln\xE9rable aux attaques de feu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19628285952
+    m_Localized: "\u0152uf d\u2019escargot"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48136970240
+    m_Localized: "Un monstre sp\xE9cial qui attaque \xE0 distance."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5797931390066688
+    m_Localized: "\u0152uf d\u2019eau"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5799513326346240
+    m_Localized: "Un monstre qui aime l\u2019eau. Rapide, mais avec peu de PV. [Immunit\xE9
+      aux br\xFBlures]"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5812633486745600
+    m_Localized: "\u0152uf clone"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5812660955242496
+    m_Localized: "Se d\xE9place lentement. \xC0 sa mort, se divise en 2 mini-\u0153ufs
+      clones."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6059282767273984
+    m_Localized: "\u0152uf corrompu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6059349523816448
+    m_Localized: "Un monstre aux mouvements impr\xE9visibles."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6059948483010560
+    m_Localized: "\u0152uf de roche"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6059970188533760
+    m_Localized: "Un \u0153uf robuste. Lent, mais avec beaucoup de PV. Vuln\xE9rable
+      aux attaques d\u2019eau."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6074129080901632
+    m_Localized: "\u0152uf d\u2019ange"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6074158021599232
+    m_Localized: "Un monstre qui se d\xE9place en zigzag. Attention \xE0 sa puissante
+      attaque !"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6074204385435648
+    m_Localized: "\u0152uf enrag\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6074229077303296
+    m_Localized: "Sa vitesse de d\xE9placement peut augmenter fortement. Vuln\xE9rable
+      aux attaques de vent."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8259714948259840
+    m_Localized: "\u0152uf de diamant"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8259740827115520
+    m_Localized: "Son bouclier annule les d\xE9g\xE2ts des shurikens."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8592045890330624
+    m_Localized: "\u0152uf bouclier"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8592071270064128
+    m_Localized: "Bloque jusqu\u2019\xE0 5 attaques avec son bouclier."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000005
+    m_Localized: "\u0152uf \xE0 pi\xE8ces"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66000000000006
+    m_Localized: "Un \xE9trange monstre qui collecte instinctivement de l\u2019or."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000006001
+    m_Localized: Boss 01
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000006002
+    m_Localized: Boss 05
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71000000006003
+    m_Localized: Boss 04
+    m_Metadata:
+      m_Items: []
+  - m_Id: 32613661313851392
+    m_Localized: "\u0152uf bouclier"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 32613661326434304
+    m_Localized: "Bloque jusqu\u2019\xE0 [5] attaques avec son bouclier."
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

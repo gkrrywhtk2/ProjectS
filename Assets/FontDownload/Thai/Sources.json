@@ -1,0 +1,12 @@
+{
+  "family": "Noto Sans Thai",
+  "version": "2.002",
+  "source": "https://github.com/notofonts/thai/releases/download/NotoSansThai-v2.002/NotoSansThai-v2.002.zip",
+  "archivePaths": "NotoSansThai/full/ttf/",
+  "license": "OFL.txt",
+  "files": [
+    {"name":"NotoSansThai-Medium.ttf", "weight":500, "sha256":"c985a1b03881f1b82777b2e6ead45f9233a32871430140d9c5444dbbfa41e38a"},
+    {"name":"NotoSansThai-Bold.ttf", "weight":700, "sha256":"dd99014fba00806b1d8da54afa978b37149b950b56c6b44b5e0b5c5dcd78f245"},
+    {"name":"NotoSansThai-ExtraBold.ttf", "weight":800, "sha256":"de5ecc06f7145d03130938abd704a3de8018e933fc82d3bc3142fd951fbe4ad2"}
+  ]
+}

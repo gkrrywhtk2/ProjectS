@@ -1,0 +1,75 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: ProfileIcon_vi
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: vi
+  m_SharedData: {fileID: 11400000, guid: 17fbdd0c04bc4b498110d8419af0385f, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 77000000000001
+    m_Localized: "\u0110\u1EA1t c\u1EA5p {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 77000000000002
+    m_Localized: "\u0110\u1EA1t {0} l\u1EF1c chi\u1EBFn"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 77000000000003
+    m_Localized: "V\u01B0\u1EE3t \u1EA3i {0}-{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 77000000000004
+    m_Localized: "\u0110\u1EA1t c\u1EA5p {0} cho C\u1EA7u disco"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 77000000000005
+    m_Localized: "\u0110\u1EA1t c\u1EA5p {0} cho Phi ti\xEAu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 77000000000101
+    m_Localized: "Trang b\u1ECB"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 77000000000102
+    m_Localized: "\u0110\xE3 trang b\u1ECB"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397160255315968
+    m_Localized: "Bi\u1EC3u t\u01B0\u1EE3ng h\u1ED3 s\u01A1"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 403825516077056
+    m_Localized: "S\u1EE9c m\u1EA1nh chi\u1EBFn \u0111\u1EA5u t\u1ED1t nh\u1EA5t"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 403918029840384
+    m_Localized: "\u1EA2i cao nh\u1EA5t"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 404417743413248
+    m_Localized: "H\u1ED3 s\u01A1"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 409897916162048
+    m_Localized: "\u0110\u1ED5i t\xEAn"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 410028249964544
+    m_Localized: "Nh\u1EADp t\xEAn c\u1EE7a b\u1EA1n \u1EDF \u0111\xE2y..."
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

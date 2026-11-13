@@ -1,0 +1,200 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Stage_fr
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: fr
+  m_SharedData: {fileID: 11400000, guid: 2c8fd52b0eb84d7f8a9c23e4b51607ad, type: 2}
+  m_Metadata:
+    m_Items:
+    - rid: 8486289427247137003
+  m_TableData:
+  - m_Id: 63000000000101
+    m_Localized: "BOSS DE SAISON \xB7 SAISON {0}"
+    m_Metadata:
+      m_Items:
+      - rid: 8486289427247137003
+  - m_Id: 63000000000102
+    m_Localized: SCORE ACTUEL {0}
+    m_Metadata:
+      m_Items:
+      - rid: 8486289427247137003
+  - m_Id: 36554768947077122
+    m_Localized: NIVEAU {0}
+    m_Metadata:
+      m_Items:
+      - rid: 8486289427247137003
+  - m_Id: 63000000000001
+    m_Localized: "For\xEAt des d\xE9buts"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63000000000002
+    m_Localized: Mer tranquille
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63000000000003
+    m_Localized: "D\xE9sert br\xFBlant"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16407060480
+    m_Localized: "Premi\xE8re victoire"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 72413601792
+    m_Localized: Terminer avec au moins 50 % de PV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 95343861760
+    m_Localized: Terminer avec tous ses PV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7934076618006528
+    m_Localized: Pause
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7937364419665920
+    m_Localized: "D\xE9g\xE2ts totaux"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7937974724452352
+    m_Localized: Reprendre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7938334981611520
+    m_Localized: Quitter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7938569950715904
+    m_Localized: "Vous ne recevrez aucune r\xE9compense pour cette partie. Retourner
+      au lobby quand m\xEAme ?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7938643745300480
+    m_Localized: Confirmer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7938778671865856
+    m_Localized: Annuler
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7942795900739584
+    m_Localized: "S\xE9lectionnez une comp\xE9tence"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7942932546969600
+    m_Localized: Relancer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7943013698363392
+    m_Localized: normal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7943039560441856
+    m_Localized: rare
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7943060569710592
+    m_Localized: "\xE9pique"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7943079267917824
+    m_Localized: "l\xE9gendaire"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12696509098221568
+    m_Localized: Ville des ombres
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12696526416502784
+    m_Localized: Citadelle de feu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13347962666082304
+    m_Localized: Donjon quotidien
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13366796902981632
+    m_Localized: "Donjon d\u2019or"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13366817941610496
+    m_Localized: "Battez les monstres \xE9chapp\xE9s du donjon pour obtenir vos r\xE9compenses"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13367304636063744
+    m_Localized: "Explorez des donjons myst\xE9rieux pour obtenir vos r\xE9compenses"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13367348747558912
+    m_Localized: Donjon de gemmes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13367804299304960
+    m_Localized: Entrer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 36554768938688512
+    m_Localized: NIVEAU
+    m_Metadata:
+      m_Items: []
+  - m_Id: 36554768947077120
+    m_Localized: Commencer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 36554768947077121
+    m_Localized: Jouer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 36554768980631552
+    m_Localized: NORMAL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 36554768980631553
+    m_Localized: DIFFICILE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 36554768980631554
+    m_Localized: "TR\xC8S DIFFICILE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63000000000201
+    m_Localized: VICTOIRE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63000000000202
+    m_Localized: "D\xC9FAITE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 37661513572409344
+    m_Localized: CETTE PARTIE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 37661513584992256
+    m_Localized: MEILLEUR SCORE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 37661513584992257
+    m_Localized: NOUVEAU RECORD !
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds:
+    - rid: 8486289427247137003
+      type: {class: SmartFormatTag, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_Entries: 
+        m_SharedEntries:
+        - id: 63000000000101
+        - id: 63000000000102
+        - id: 36554768947077122

@@ -407,6 +407,7 @@ public sealed class RemotePlayerBootstrapTests
         Assert.That(headers[ProjectSClientPlatform.DeviceModelHeaderName], Does.Not.Contain("\r"));
         Assert.That(headers[ProjectSClientPlatform.DeviceModelHeaderName], Does.Not.Contain("\n"));
         Assert.That(headers[ProjectSClientPlatform.RegionHeaderName], Is.Not.Empty);
+        Assert.That(headers[ProjectSClientPlatform.TextProtocolHeaderName], Is.EqualTo("keys-v1"));
     }
 
     [TestCase(0, true)]

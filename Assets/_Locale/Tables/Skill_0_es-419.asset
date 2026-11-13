@@ -1,0 +1,191 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Skill_0_es-419
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: es-419
+  m_SharedData: {fileID: 11400000, guid: 935431a2128c24bb4b25088b6abb90a6, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 481156915200
+    m_Localized: Shuriken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1912475738112
+    m_Localized: Shuriken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2017207508992
+    m_Localized: Ataca a los enemigos con shurikens.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2627336134656
+    m_Localized: Shuriken mejorado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3805482573824
+    m_Localized: "Da\xF1o {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4234727645184
+    m_Localized: Shuriken mejorado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4265559973888
+    m_Localized: "Da\xF1o {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4281913565184
+    m_Localized: Shuriken mejorado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4288246964224
+    m_Localized: "Da\xF1o {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17235346186240
+    m_Localized: Shuriken veloz
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17994422935552
+    m_Localized: Recarga {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18094352228352
+    m_Localized: Shuriken veloz
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18159850479616
+    m_Localized: Recarga {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18612839505920
+    m_Localized: "Shuriken m\xFAltiple"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18620200509440
+    m_Localized: "Shurikens {0}, da\xF1o {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18637904666624
+    m_Localized: "Shuriken m\xFAltiple"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18660394524672
+    m_Localized: "Shurikens {0}, da\xF1o {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18678887211008
+    m_Localized: "Shuriken m\xFAltiple"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18716426231808
+    m_Localized: "Shurikens {0}, da\xF1o {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20546984075264
+    m_Localized: Shuriken penetrante
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20569192914944
+    m_Localized: "Penetraci\xF3n {0}, da\xF1o {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20578600738816
+    m_Localized: Shuriken penetrante
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20601916874752
+    m_Localized: "Penetraci\xF3n {0}, da\xF1o {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20618413072384
+    m_Localized: Shuriken penetrante
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20638344404992
+    m_Localized: "Penetraci\xF3n {0}, da\xF1o {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62000000000001
+    m_Localized: Shuriken penetrante
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62000000000002
+    m_Localized: "Da\xF1o {0} por cada enemigo atravesado por el shuriken"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62000000000003
+    m_Localized: Shuriken penetrante mejorado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62000000000004
+    m_Localized: "Da\xF1o adicional por penetraci\xF3n {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62000000000005
+    m_Localized: Shuriken penetrante mejorado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62000000000006
+    m_Localized: "Da\xF1o adicional por penetraci\xF3n {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 61000000000001
+    m_Localized: "Da\xF1o +10 %"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 61000000000002
+    m_Localized: "Penetraci\xF3n +1"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 61000000000003
+    m_Localized: "Reducci\xF3n de recarga +5 %"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 61000000000004
+    m_Localized: "Da\xF1o +10 %"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 61000000000005
+    m_Localized: ATQ global +10
+    m_Metadata:
+      m_Items: []
+  - m_Id: 61000000000006
+    m_Localized: "Da\xF1o +10 %"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 61000000000007
+    m_Localized: "Reducci\xF3n de recarga +5 %"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 61000000000008
+    m_Localized: "Da\xF1o cr\xEDtico del shuriken +10 %"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 61000000000009
+    m_Localized: "Da\xF1o +10 %"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 61000000000010
+    m_Localized: ATQ global +20
+    m_Metadata:
+      m_Items: []
+  - m_Id: 61000000000011
+    m_Localized: Lanza un shuriken al objetivo
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

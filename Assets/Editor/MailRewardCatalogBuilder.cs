@@ -20,6 +20,9 @@ public sealed class MailRewardCatalogBuilder : IPreprocessBuildWithReport
     public const string ExportPath = "Docs/BackendContent/mail-rewards.v1.json";
     const string SkillFramePath = "Assets/Prefabs/UI/Ingame/SkillFrame_s.prefab";
     const string RewardItemFramePath = "Assets/Scripts/Stage/Result/ItemFrame02_Basic_OffWhite.prefab";
+    // Legacy admin catalog labels only; gameplay resolves item IDs locally.
+    // Releasing a client language must not require rebuilding or deploying this catalog.
+    static readonly string[] AdminDisplayLocales = { "en", "ko", "ja", "pt-PT", "pt-BR" };
 
     public int callbackOrder => 0;
 
@@ -138,9 +141,8 @@ public sealed class MailRewardCatalogBuilder : IPreprocessBuildWithReport
                     runeId = item.RuneData != null ? item.RuneData.RuneId : "",
                     skillId = item.SkillDefinition != null ? item.SkillDefinition.SkillId : -1,
                     maxQuantity = item.ItemType == RewardItemType.Rune ? 10 : item.ItemType == RewardItemType.Energe ? 30 : 1_000_000 };
-                foreach (var language in ProjectSLanguageCatalog.Load().Languages.Where(l => l.State == ProjectSLanguageState.Released))
+                foreach (string code in AdminDisplayLocales)
                 {
-                    string code = language.Code;
                     var locale = LocalizationSettings.AvailableLocales.GetLocale(code);
                     if (locale == null) throw new BuildFailedException("Missing mail catalog locale: " + code);
                     LocalizationSettings.SelectedLocale = locale;

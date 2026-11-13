@@ -1,0 +1,202 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Stage_vi
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: vi
+  m_SharedData: {fileID: 11400000, guid: 2c8fd52b0eb84d7f8a9c23e4b51607ad, type: 2}
+  m_Metadata:
+    m_Items:
+    - rid: 8486289427247137013
+  m_TableData:
+  - m_Id: 63000000000101
+    m_Localized: "BOSS M\xD9A GI\u1EA2I \xB7 M\xD9A {0}"
+    m_Metadata:
+      m_Items:
+      - rid: 8486289427247137013
+  - m_Id: 63000000000102
+    m_Localized: "\u0110I\u1EC2M HI\u1EC6N T\u1EA0I {0}"
+    m_Metadata:
+      m_Items:
+      - rid: 8486289427247137013
+  - m_Id: 36554768947077122
+    m_Localized: "C\u1EA4P {0}"
+    m_Metadata:
+      m_Items:
+      - rid: 8486289427247137013
+  - m_Id: 63000000000001
+    m_Localized: "R\u1EEBng c\u1EE7a nh\u1EEFng kh\u1EDFi \u0111\u1EA7u"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63000000000002
+    m_Localized: "Bi\u1EC3n y\xEAn b\xECnh"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63000000000003
+    m_Localized: "Sa m\u1EA1c n\xF3ng b\u1ECFng"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16407060480
+    m_Localized: "V\u01B0\u1EE3t \u1EA3i l\u1EA7n \u0111\u1EA7u"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 72413601792
+    m_Localized: "V\u01B0\u1EE3t \u1EA3i v\u1EDBi \xEDt nh\u1EA5t 50% HP"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 95343861760
+    m_Localized: "V\u01B0\u1EE3t \u1EA3i v\u1EDBi \u0111\u1EA7y HP"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7934076618006528
+    m_Localized: "T\u1EA1m d\u1EEBng"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7937364419665920
+    m_Localized: "T\u1ED5ng s\xE1t th\u01B0\u01A1ng"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7937974724452352
+    m_Localized: "Ti\u1EBFp t\u1EE5c"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7938334981611520
+    m_Localized: "Tho\xE1t"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7938569950715904
+    m_Localized: "B\u1EA1n s\u1EBD kh\xF4ng nh\u1EADn \u0111\u01B0\u1EE3c ph\u1EA7n
+      th\u01B0\u1EDFng c\u1EE7a tr\u1EADn n\xE0y. V\u1EABn quay v\u1EC1 s\u1EA3nh?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7938643745300480
+    m_Localized: "X\xE1c nh\u1EADn"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7938778671865856
+    m_Localized: "H\u1EE7y"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7942795900739584
+    m_Localized: "Ch\u1ECDn m\u1ED9t K\u1EF9 n\u0103ng"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7942932546969600
+    m_Localized: "Ch\u1ECDn l\u1EA1i ng\u1EABu nhi\xEAn"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7943013698363392
+    m_Localized: "b\xECnh th\u01B0\u1EDDng"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7943039560441856
+    m_Localized: "hi\u1EBFm"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7943060569710592
+    m_Localized: "s\u1EED thi"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7943079267917824
+    m_Localized: "truy\u1EC1n thuy\u1EBFt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12696509098221568
+    m_Localized: "Th\xE0nh ph\u1ED1 b\xF3ng t\u1ED1i"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12696526416502784
+    m_Localized: "Th\xE0nh l\u0169y l\u1EEDa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13347962666082304
+    m_Localized: "Ph\xF3 b\u1EA3n ng\xE0y"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13366796902981632
+    m_Localized: "Ph\xF3 b\u1EA3n v\xE0ng"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13366817941610496
+    m_Localized: "\u0110\xE1nh b\u1EA1i qu\xE1i v\u1EADt tr\u1ED1n kh\u1ECFi ph\xF3
+      b\u1EA3n \u0111\u1EC3 nh\u1EADn th\u01B0\u1EDFng"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13367304636063744
+    m_Localized: "Kh\xE1m ph\xE1 ph\xF3 b\u1EA3n b\xED \u1EA9n \u0111\u1EC3 nh\u1EADn
+      th\u01B0\u1EDFng"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13367348747558912
+    m_Localized: "Ph\xF3 b\u1EA3n \u0111\xE1 qu\xFD"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13367804299304960
+    m_Localized: "V\xE0o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 36554768938688512
+    m_Localized: "\u1EA2I"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 36554768947077120
+    m_Localized: "B\u1EAFt \u0111\u1EA7u"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 36554768947077121
+    m_Localized: "Ch\u01A1i"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 36554768980631552
+    m_Localized: "TH\u01AF\u1EDCNG"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 36554768980631553
+    m_Localized: "KH\xD3"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 36554768980631554
+    m_Localized: "R\u1EA4T KH\xD3"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63000000000201
+    m_Localized: "CHI\u1EBEN TH\u1EAENG"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63000000000202
+    m_Localized: "TH\u1EA4T B\u1EA0I"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 37661513572409344
+    m_Localized: "L\u1EA6N N\xC0Y"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 37661513584992256
+    m_Localized: "\u0110I\u1EC2M CAO NH\u1EA4T"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 37661513584992257
+    m_Localized: "K\u1EF6 L\u1EE4C M\u1EDAI!"
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds:
+    - rid: 8486289427247137013
+      type: {class: SmartFormatTag, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_Entries: 
+        m_SharedEntries:
+        - id: 63000000000101
+        - id: 63000000000102
+        - id: 36554768947077122

@@ -1,0 +1,251 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: PublicProfile_de
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: de
+  m_SharedData: {fileID: 11400000, guid: 7ce8ed5a5fa242d58aa9f58f28e5503f, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 1001001
+    m_Localized: SPIELERPROFIL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001002
+    m_Localized: neu verhandeln
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001003
+    m_Localized: "AUSGEW\xC4HLTER HELDEN"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001004
+    m_Localized: "AUSGEF\xDCHRTEN RUNEN"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001005
+    m_Localized: RUNE-BONUSSE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001006
+    m_Localized: "Profil l\xE4dt..."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001007
+    m_Localized: "\xC4nderungen warten auf die Speicherung"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001008
+    m_Localized: "Fr\xFCher geladenes Profil"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001009
+    m_Localized: "Profil nicht verf\xFCgbar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001010
+    m_Localized: Konnte nicht geladen werden. Bitte versuchen Sie es erneut.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001011
+    m_Localized: Spieler
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001012
+    m_Localized: Spieler Lv. {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001013
+    m_Localized: Helden Lv. {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001014
+    m_Localized: "Neueste gespeicherte Ausr\xFCstung"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001015
+    m_Localized: "Kein Held ausgew\xE4hlt."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001016
+    m_Localized: "Ausr\xFCstung nicht verf\xFCgbar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001017
+    m_Localized: Unbekannter Held
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001018
+    m_Localized: "Keine mitgef\xFChrten Runenboni."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001019
+    m_Localized: "Nur verf\xFCgbare Runen-Daten verf\xFCgbar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001020
+    m_Localized: Rune
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001021
+    m_Localized: Lv.{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001022
+    m_Localized: leer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001023
+    m_Localized: "Land nicht verf\xFCgbar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001024
+    m_Localized: "S\xFCdkorea"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001025
+    m_Localized: Vereinigte Staaten
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001026
+    m_Localized: Japan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001027
+    m_Localized: China
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001028
+    m_Localized: Taiwan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001029
+    m_Localized: "Vereinigtes K\xF6nigreich"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001030
+    m_Localized: Deutschland
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001031
+    m_Localized: Frankreich
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001032
+    m_Localized: Kanada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001033
+    m_Localized: Australien
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001034
+    m_Localized: Brasilien
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001035
+    m_Localized: Indien
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001036
+    m_Localized: "Effekt nicht verf\xFCgbar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001037
+    m_Localized: Angriff
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001038
+    m_Localized: Angriffsbonus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001039
+    m_Localized: Angriffsgeschwindigkeit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001040
+    m_Localized: Angriffsgeschwindigkeit Bonus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001041
+    m_Localized: Krit.-Chance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001042
+    m_Localized: Krit.-Chance-Bonus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001043
+    m_Localized: Krit.-Schaden
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001044
+    m_Localized: Krit.-Schaden-Bonus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001045
+    m_Localized: "Alle Fertigkeitssch\xE4den"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001046
+    m_Localized: "F\xE4higkeitsbonus {0} Schaden"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001047
+    m_Localized: Goldene Belohnung
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001048
+    m_Localized: EXP-Belohnung
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001049
+    m_Localized: "HELDEN & F\xC4HIGKEITEN"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001050
+    m_Localized: NEUEST GESPEICHERTE RUNEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001051
+    m_Localized: "Bei dieser Aufzeichnung \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001052
+    m_Localized: Neueste gespeicherte Held
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001053
+    m_Localized: "F\xE4higkeitsdaten f\xFCr diese Aufzeichnung sind nicht verf\xFCgbar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001054
+    m_Localized: "Unbekannte F\xE4higkeit"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001055
+    m_Localized: Lv.{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1001056
+    m_Localized: "Gespeicherte Runen \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11243135064596480
+    m_Localized: Keine Daten
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

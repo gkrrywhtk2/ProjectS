@@ -15,6 +15,8 @@ public static class ProjectSClientPlatform
     public const string EnvironmentHeaderName = "X-ProjectS-Environment";
     public const string DeviceModelHeaderName = "X-ProjectS-Device-Model";
     public const string RegionHeaderName = "X-ProjectS-Region";
+    public const string TextProtocolHeaderName = "X-ProjectS-Text-Protocol";
+    public const string TextProtocol = "keys-v1";
     public const string MacOS = "macOS";
     public const string IOS = "iOS";
     public const string Android = "Android";
@@ -38,7 +40,8 @@ public static class ProjectSClientPlatform
             [BuildHeaderName] = Mathf.Max(0, clientBuild).ToString(),
             [EnvironmentHeaderName] = NormalizeEnvironment(environment),
             [DeviceModelHeaderName] = CurrentDeviceModel,
-            [RegionHeaderName] = CurrentRegion
+            [RegionHeaderName] = CurrentRegion,
+            [TextProtocolHeaderName] = TextProtocol
         };
     }
 

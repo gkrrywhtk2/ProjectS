@@ -1,0 +1,191 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Skill_0_de
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: de
+  m_SharedData: {fileID: 11400000, guid: 935431a2128c24bb4b25088b6abb90a6, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 481156915200
+    m_Localized: Shuriken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1912475738112
+    m_Localized: Shuriken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2017207508992
+    m_Localized: Greift Gegner mit Shuriken an.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2627336134656
+    m_Localized: Shuriken verbessert
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3805482573824
+    m_Localized: Schaden {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4234727645184
+    m_Localized: Shuriken verbessert
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4265559973888
+    m_Localized: Schaden {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4281913565184
+    m_Localized: Shuriken verbessert
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4288246964224
+    m_Localized: Schaden {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17235346186240
+    m_Localized: Schneller Shuriken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17994422935552
+    m_Localized: Abklingzeit {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18094352228352
+    m_Localized: Schneller Shuriken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18159850479616
+    m_Localized: Abklingzeit {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18612839505920
+    m_Localized: Mehrfach-Shuriken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18620200509440
+    m_Localized: Shuriken {0}, Schaden {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18637904666624
+    m_Localized: Mehrfach-Shuriken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18660394524672
+    m_Localized: Shuriken {0}, Schaden {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18678887211008
+    m_Localized: Mehrfach-Shuriken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18716426231808
+    m_Localized: Shuriken {0}, Schaden {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20546984075264
+    m_Localized: Durchschlagender Shuriken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20569192914944
+    m_Localized: Durchschlag {0}, Schaden {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20578600738816
+    m_Localized: Durchschlagender Shuriken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20601916874752
+    m_Localized: Durchschlag {0}, Schaden {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20618413072384
+    m_Localized: Durchschlagender Shuriken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20638344404992
+    m_Localized: Durchschlag {0}, Schaden {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62000000000001
+    m_Localized: Durchschlagender Shuriken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62000000000002
+    m_Localized: Schaden {0} pro Gegner, den der Shuriken durchdringt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62000000000003
+    m_Localized: "Verst\xE4rkter durchschlagender Shuriken"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62000000000004
+    m_Localized: "Zus\xE4tzlicher Durchschlagsschaden {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62000000000005
+    m_Localized: "Verst\xE4rkter durchschlagender Shuriken"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62000000000006
+    m_Localized: "Zus\xE4tzlicher Durchschlagsschaden {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 61000000000001
+    m_Localized: Schaden +10 %
+    m_Metadata:
+      m_Items: []
+  - m_Id: 61000000000002
+    m_Localized: Durchschlag +1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 61000000000003
+    m_Localized: Abklingzeitreduktion +5 %
+    m_Metadata:
+      m_Items: []
+  - m_Id: 61000000000004
+    m_Localized: Schaden +10 %
+    m_Metadata:
+      m_Items: []
+  - m_Id: 61000000000005
+    m_Localized: Globaler ANG +10
+    m_Metadata:
+      m_Items: []
+  - m_Id: 61000000000006
+    m_Localized: Schaden +10 %
+    m_Metadata:
+      m_Items: []
+  - m_Id: 61000000000007
+    m_Localized: Abklingzeitreduktion +5 %
+    m_Metadata:
+      m_Items: []
+  - m_Id: 61000000000008
+    m_Localized: Shuriken-Krit.-Schaden +10 %
+    m_Metadata:
+      m_Items: []
+  - m_Id: 61000000000009
+    m_Localized: Schaden +10 %
+    m_Metadata:
+      m_Items: []
+  - m_Id: 61000000000010
+    m_Localized: Globaler ANG +20
+    m_Metadata:
+      m_Items: []
+  - m_Id: 61000000000011
+    m_Localized: Wirft einen Shuriken auf das Ziel
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

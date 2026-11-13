@@ -20,6 +20,7 @@ public static class ProjectSRegressionFailureValidation
     public const string Output = "Logs/LocalizationRegressionFix";
     const string Active = "ProjectS.RegressionFailure.Active";
     static double nextPoll;
+    static List<(TMP_FontAsset font, AtlasPopulationMode mode)> frozenEditFonts;
     [Serializable] public sealed class Request { public string mode, name; public string[] testNames; public bool play; }
     [Serializable] sealed class Manifest { public Binding[] bindings; }
     [Serializable] sealed class Binding { public string path, table, key; }
@@ -48,6 +49,10 @@ public static class ProjectSRegressionFailureValidation
     static ProjectSRegressionFailureValidation()
     {
         EditorApplication.update += Poll;
+        // The test runner can finish while exiting Play Mode. A domain reload
+        // drops delayCall callbacks, so resume a saved scene restoration after
+        // the editor domain has been rebuilt as well.
+        EditorApplication.delayCall += RestorePendingValidationScenes;
 #if UNITY_INCLUDE_TESTS
         ScriptableObject.CreateInstance<UnityEditor.TestTools.TestRunner.Api.TestRunnerApi>().RegisterCallbacks(new Results());
 #endif
@@ -57,6 +62,7 @@ public static class ProjectSRegressionFailureValidation
     {
         if (EditorApplication.timeSinceStartup < nextPoll) return;
         nextPoll = EditorApplication.timeSinceStartup + .5;
+        RestorePendingValidationScenes();
         if (!File.Exists(RequestPath) || EditorApplication.isCompiling || EditorApplication.isUpdating
             || EditorApplication.isPlayingOrWillChangePlaymode) return;
         string source = File.ReadAllText(RequestPath); File.Delete(RequestPath);
@@ -67,10 +73,68 @@ public static class ProjectSRegressionFailureValidation
             if (string.IsNullOrEmpty(request.name) || request.name.Any(c => !char.IsLetterOrDigit(c) && c != '-'))
                 throw new ArgumentException("A validation name may only contain letters, digits or hyphens.");
             if (request.mode == "audit") AuditFailures(request.name);
+            else if (request.mode == "refresh") UnityEditor.AssetDatabase.Refresh();
+            else if (request.mode == "additional-capture") ProjectSAdditionalLanguageCapture.Capture();
+            else if (request.mode == "additional-capture-applied") ProjectSAdditionalLanguageCapture.CaptureApplied();
+            else if (request.mode == "additional-capture-pause-pilot") ProjectSAdditionalLanguageCapture.CaptureReviewedPausePilot();
+            else if (request.mode == "additional-capture-pause-applied") ProjectSAdditionalLanguageCapture.CaptureReviewedPauseApplied();
+            else if (request.mode == "additional-capture-skill-pilot") ProjectSAdditionalLanguageCapture.CaptureReviewedSkillPilot();
+            else if (request.mode == "additional-capture-skill-applied") ProjectSAdditionalLanguageCapture.CaptureReviewedSkillApplied();
+            else if (request.mode == "additional-capture-skill-locked") ProjectSAdditionalLanguageCapture.CaptureLockedSkills();
+            else if (request.mode == "additional-capture-skills") ProjectSAdditionalLanguageCapture.CaptureSkills();
+            else if (request.mode == "additional-capture-choices") ProjectSAdditionalLanguageCapture.CaptureChoices();
+            else if (request.mode == "additional-capture-expanded") ProjectSAdditionalLanguageCapture.CaptureExpanded();
+            else if (request.mode == "additional-capture-expanded-applied") ProjectSAdditionalLanguageCapture.CaptureExpandedApplied();
+            else if (request.mode == "additional-capture-expanded-compact") ProjectSAdditionalLanguageCapture.CaptureExpandedCompact();
+            else if (request.mode == "additional-capture-core-compact") ProjectSAdditionalLanguageCapture.CaptureCoreCompact();
+            else if (request.mode == "capture-language-flags") ProjectSAdditionalLanguageCapture.CaptureLanguageFlags();
+            else if (request.mode == "additional-capture-focused") ProjectSAdditionalLanguageCapture.CaptureFocused();
+            else if (request.mode == "additional-capture-focused-applied") ProjectSAdditionalLanguageCapture.CaptureFocusedApplied();
+            else if (request.mode == "additional-capture-drop-detail") ProjectSAdditionalLanguageCapture.CaptureDropDetail();
+            else if (request.mode == "additional-reviewed-corrections") ProjectSAdditionalLanguagesOnboarding.ApplyReviewedCorrections();
+            else if (request.mode == "additional-font-diagnostics") ProjectSAdditionalFontSetup.DiagnoseCharacters();
+            else if (request.mode == "inspect-typography-variant")
+                File.WriteAllLines(Output + "/" + request.name + ".txt", AssetDatabase.LoadAllAssetsAtPath(ProjectSGlobalTypographyAudit.VariantsPath)
+                    .Where(a => a != null).Select(a => a.name + "; dirty=" + EditorUtility.IsDirty(a)));
+            else if (request.mode == "inspect-dirty-assets")
+                File.WriteAllLines(Output + "/" + request.name + ".txt", Resources.FindObjectsOfTypeAll<Object>()
+                    .Where(item => item != null && EditorUtility.IsPersistent(item) && EditorUtility.IsDirty(item))
+                    .Select(item => AssetDatabase.GetAssetPath(item) + "; " + item.GetType().Name + "; " + item.name)
+                    .Distinct().OrderBy(line => line));
+            else if (request.mode == "additional-font-prepare") ProjectSAdditionalFontSetup.Prepare();
+            else if (request.mode == "additional-font-prepare-locale") ProjectSTypographyFontBuilder.PrepareLocale(request.name);
+            else if (request.mode == "additional-capture-hero-pilot") ProjectSAdditionalLanguageCapture.CaptureHeroCardsPilot();
+            else if (request.mode == "additional-capture-hero-applied") ProjectSAdditionalLanguageCapture.CaptureHeroCardsApplied();
+            else if (request.mode == "additional-capture-reward-fusion") ProjectSAdditionalLanguageCapture.CaptureRewardAndFusion();
+            else if (request.mode == "additional-capture-ability-pilot") ProjectSAdditionalLanguageCapture.CaptureAbilityPilot();
+            else if (request.mode == "additional-capture-ability-applied") ProjectSAdditionalLanguageCapture.CaptureAbilityApplied();
+            else if (request.mode == "additional-capture-result-final-pilot") ProjectSAdditionalLanguageCapture.CaptureResultFinalPilot();
+            else if (request.mode == "additional-capture-result-final-applied") ProjectSAdditionalLanguageCapture.CaptureResultFinalApplied();
+            else if (request.mode == "additional-capture-actual-hud") ProjectSAdditionalLanguageCapture.CaptureActualStageHud();
+            else if (request.mode == "additional-capture-hud-pilot") ProjectSAdditionalLanguageCapture.CaptureActualStageHudPilot();
+            else if (request.mode == "additional-capture-hud-applied") ProjectSAdditionalLanguageCapture.CaptureActualStageHudApplied();
+            else if (request.mode == "inspect-open-scenes")
+                File.WriteAllLines(Output + "/" + request.name + ".txt", Enumerable.Range(0, UnityEngine.SceneManagement.SceneManager.sceneCount)
+                    .Select(UnityEngine.SceneManagement.SceneManager.GetSceneAt).SelectMany(s => new[] {
+                        "scene=" + s.path + "; dirty=" + s.isDirty + "; roots=" + s.rootCount }
+                        .Concat(s.GetRootGameObjects().Select(g => "root=" + g.name + "; hideFlags=" + g.hideFlags))));
             else if (request.mode == "tests") RunTests(request);
+            else if (request.mode == "tests-in-place" || request.mode == "tests-in-place-frozen") RunEditTestsInPlace(request);
             else if (request.mode == "validate") File.WriteAllText(Output + "/" + request.name + ".json",
                 ProjectSLocalizationBuildProcessor.CreateReportJson(ProjectSLocalizationValidator.Validate()));
-            else if (request.mode == "reload-main") EditorSceneManager.OpenScene("Assets/Scenes/Main.unity");
+            else if (request.mode == "reload-main")
+            {
+                var active = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+                if (active.isDirty || (string.IsNullOrEmpty(active.path) && active.rootCount != 0))
+                    throw new InvalidOperationException("Preserve the current scene before restoring Main.");
+                EditorSceneManager.OpenScene("Assets/Scenes/Main.unity");
+            }
+            else if (request.mode == "reload-main-after-validation")
+            {
+                if (!IsCleanValidationScene())
+                    throw new InvalidOperationException("The test scene changed; preserve it before restoring Main.");
+                EditorSceneManager.OpenScene("Assets/Scenes/Main.unity");
+            }
             else throw new ArgumentException("Unknown regression request mode.");
         }
         catch (Exception e) { File.WriteAllText(Output + "/request.error.txt", e.ToString()); Debug.LogException(e); }
@@ -232,7 +296,8 @@ public static class ProjectSRegressionFailureValidation
         // the test environment rather than suppressing duplicate-light errors.
         var setup = EditorSceneManager.GetSceneManagerSetup();
         if (Enumerable.Range(0, UnityEngine.SceneManagement.SceneManager.sceneCount)
-            .Select(UnityEngine.SceneManagement.SceneManager.GetSceneAt).Any(s => s.isDirty))
+            .Select(UnityEngine.SceneManagement.SceneManager.GetSceneAt)
+            .Any(s => s.isDirty || (string.IsNullOrEmpty(s.path) && s.rootCount != 0)))
             throw new InvalidOperationException("Preserve unsaved scenes before starting isolated validation.");
         var saved = new SavedScenes { runInBackground = PlayerSettings.runInBackground, scenes = setup.Select(s => new SavedScene {
             path = s.path, loaded = s.isLoaded, active = s.isActive }).ToArray() };
@@ -249,8 +314,55 @@ public static class ProjectSRegressionFailureValidation
 #endif
     }
 
+    // Selected Edit Mode fixtures can run without closing the current scene.
+    // This is intentionally separate from the isolated Play Mode workflow.
+    static void RunEditTestsInPlace(Request request)
+    {
+#if UNITY_INCLUDE_TESTS
+        if (request.play || request.testNames == null || request.testNames.Length == 0)
+            throw new InvalidOperationException("In-place validation requires explicit Edit Mode tests.");
+        try
+        {
+            if (request.mode == "tests-in-place-frozen")
+                frozenEditFonts = ProjectSAdditionalLanguageCapture.FreezeFontPopulation();
+            SessionState.SetString(Active, request.name);
+            var api = ScriptableObject.CreateInstance<UnityEditor.TestTools.TestRunner.Api.TestRunnerApi>();
+            api.Execute(new UnityEditor.TestTools.TestRunner.Api.ExecutionSettings(new UnityEditor.TestTools.TestRunner.Api.Filter {
+                testMode = UnityEditor.TestTools.TestRunner.Api.TestMode.EditMode, testNames = request.testNames
+            }));
+        }
+        catch { RestoreEditFonts(); throw; }
+#else
+        throw new InvalidOperationException("Enable test assemblies before validation.");
+#endif
+    }
+
+    static void RestoreEditFonts()
+    {
+        if (frozenEditFonts == null) return;
+        foreach (var (font, mode) in frozenEditFonts) if (font != null) font.atlasPopulationMode = mode;
+        frozenEditFonts = null;
+    }
+
     [Serializable] sealed class SavedScenes { public SavedScene[] scenes; public bool runInBackground; }
     [Serializable] sealed class SavedScene { public string path; public bool loaded, active; }
+    static void RestorePendingValidationScenes()
+    {
+        if (!string.IsNullOrEmpty(SessionState.GetString(Active, ""))) return;
+        if (string.IsNullOrEmpty(SessionState.GetString(Active + ".scenes", ""))) return;
+        if (EditorApplication.isPlayingOrWillChangePlaymode
+            || EditorApplication.timeSinceStartup < SessionState.GetFloat(Active + ".restoreAfter", 0)) return;
+        if (IsCleanValidationScene()) RestoreValidationScenes();
+    }
+    static bool IsCleanValidationScene()
+    {
+        if (UnityEngine.SceneManagement.SceneManager.sceneCount != 1) return false;
+        var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+        if (scene.isDirty || !string.IsNullOrEmpty(scene.path)) return false;
+        var roots = scene.GetRootGameObjects();
+        return roots.Length == 0 || (roots.Length == 1 && roots[0].name == "Main Camera"
+            && roots[0].GetComponent<Camera>() != null && roots[0].transform.childCount == 0);
+    }
     public static void CleanupValidationPreviews()
     {
         var scenes = Resources.FindObjectsOfTypeAll<UnityEngine.Rendering.Universal.Light2D>()
@@ -284,10 +396,13 @@ public static class ProjectSRegressionFailureValidation
         public void RunFinished(UnityEditor.TestTools.TestRunner.Api.ITestResultAdaptor result)
         {
             string name = SessionState.GetString(Active, ""); if (name.Length == 0) return;
+            RestoreEditFonts();
             UnityEditor.TestTools.TestRunner.Api.TestRunnerApi.SaveResultToFile(result, Output + "/" + name + ".xml");
             File.WriteAllText(Output + "/" + name + ".done", $"Passed {result.PassCount}; failed {result.FailCount}; skipped {result.SkipCount}; " + DateTime.UtcNow.ToString("O"));
             SessionState.EraseString(Active);
-            EditorApplication.delayCall += RestoreValidationScenes;
+            // The test runner restores its own temporary scene after this
+            // callback. Restore the user's scene only after that cleanup.
+            SessionState.SetFloat(Active + ".restoreAfter", (float)EditorApplication.timeSinceStartup + 3f);
         }
     }
 #endif

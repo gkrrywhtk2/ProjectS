@@ -176,6 +176,7 @@ class Settlement:
                         "mailId": ids[index], "scope": "PLAYER", "playerId": player_id, **reward,
                         "sentAt": job["deliveryEpoch"], "expiresAt": job["mailExpiresAt"],
                         "sourceType": "BOSS_SEASON", "seasonId": season["seasonId"], "finalRank": row["rank"],
+                        "seasonNumber": season["sequence"], "rewardTier": row["tierOrder"],
                         "awardId": f"{season['seasonId']}:{player_id}", "rewardTableHash": season["rewardTableHash"],
                         "title": {"ko": f"{season['displayName']} 보스 랭킹 보상", "en": f"{season['displayName']} boss ranking reward",
                                   "ja": f"{season['displayName']} ボスランキング報酬"},

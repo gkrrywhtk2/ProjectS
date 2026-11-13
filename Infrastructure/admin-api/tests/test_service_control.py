@@ -65,6 +65,19 @@ def payload():
 
 
 class ServiceControlTests(unittest.TestCase):
+    def test_new_platform_can_be_configured_and_old_admin_preserves_it(self):
+        windows = {"minimumVersion": "2.0.0", "minimumBuild": 12, "storeUrl": ""}
+        incoming = payload()
+        incoming["minimumClientBuilds"]["Windows"] = windows
+        self.assertEqual(validate_service_control_request(incoming, 1_000)["control"]
+                         ["minimumClientBuilds"]["Windows"], windows)
+        state = current()
+        state["minimumClientBuilds"]["Windows"] = windows
+        service = ServiceControlService(FakeTable("service", {("SERVICE_CONTROL", "CURRENT"): state}),
+                                        FakeTable("audit"), FakeClient(), clock=lambda: 1_000)
+        result = service.update(payload(), {"sub": "admin-sub", "username": "admin@example.com", "role": "admin"})
+        self.assertEqual(result["serviceControl"]["minimumClientBuilds"]["Windows"], windows)
+
     def test_update_writes_control_audit_and_ledger_in_one_transaction(self):
         service_table = FakeTable("service", {("SERVICE_CONTROL", "CURRENT"): current()})
         audit_table = FakeTable("audit")

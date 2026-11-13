@@ -6,7 +6,7 @@ import unittest
 SRC = pathlib.Path(__file__).resolve().parents[1] / "src"
 sys.path.insert(0, str(SRC))
 
-from mail import MailAdminService, validate_cancel_request, validate_mail_request, _mail_request_hash
+from mail import MailAdminService, validate_cancel_request, validate_mail_request, _mail_request_hash, DEFAULT_TITLE
 from service_control import _request_hash
 from mail_catalog import MAIL_ITEMS, public_catalog
 from validation import ApiError
@@ -66,7 +66,7 @@ class MailAdminTests(unittest.TestCase):
         self.assertEqual({k: wire[k] for k in ("ko", "en", "ja")}, payload()["title"])
         self.assertEqual(POLICY.resolve(title, "pt-PT"), "Recebeste uma recompensa")
         self.assertEqual(POLICY.resolve(title, "pt-BR"), "Você recebeu uma recompensa")
-        self.assertEqual({e["locale"] for e in wire["entries"]}, set(POLICY.codes))
+        self.assertEqual({e["locale"] for e in wire["entries"]}, {"ko", "en", "ja", "pt-PT", "pt-BR"})
 
     def test_language_rollout_preserves_legacy_mail_replay_hash_and_tracks_new_translations(self):
         request = payload()
@@ -128,11 +128,15 @@ class MailAdminTests(unittest.TestCase):
             request.pop(field)
         normalized = validate_mail_request(request, NOW)
         self.assertEqual(normalized["reason"], "")
-        self.assertEqual(normalized["title"], POLICY.default_text("mail.default_title"))
+        self.assertEqual(normalized["title"], DEFAULT_TITLE)
         for value in ("한 번 입력", {"en": "One message"}, {"ko": "제목", "en": ""}):
             normalized = validate_mail_request({**request, "title": value, "reason": "복구"}, NOW)
             self.assertEqual(len(set(normalized["title"].values())), 1)
             self.assertEqual(normalized["reason"], "복구")
+        for code in ("fr", "de", "ru", "es-419", "th", "vi"):
+            with self.subTest(language=code):
+                normalized = validate_mail_request({**request, "title": {code: "Title"}}, NOW)
+                self.assertEqual(normalized["title"][code], "Title")
         self.assertEqual(validate_cancel_request(MAIL_ID, {"requestId": REQUEST_ID})["reason"], "")
 
     def test_permissions_catalog_and_validation(self):
@@ -144,13 +148,75 @@ class MailAdminTests(unittest.TestCase):
         self.assertEqual(next(row for row in public_catalog() if row["itemId"] == "energe")["maxQuantity"], 30)
         for invalid in (
             {**payload(), "scope": []},
-            {**payload(), "title": {"fr": "Title"}},
+            {**payload(), "title": {"zz/INVALID": "Title"}},
             payload(item_id="not_registered"),
             payload(item_id="energe", quantity=31),
             {**payload(), "playerId": PLAYER_ID},
         ):
             with self.subTest(invalid=invalid), self.assertRaises(ApiError):
                 validate_mail_request(invalid, NOW)
+
+    def test_code_based_mail_keeps_only_legacy_copy_for_old_clients(self):
+        request = payload()
+        del request["title"], request["body"]
+        request.update(titleCode="MAIL_DEFAULT_TITLE", bodyCode="MAIL_DEFAULT_BODY")
+        result = self.service.send(request, ACTOR)["mail"]
+        self.assertEqual(result["titleCode"], "MAIL_DEFAULT_TITLE")
+        self.assertEqual(result["bodyCode"], "MAIL_DEFAULT_BODY")
+        self.assertEqual(set(result["title"]), {"ko", "en", "ja"})
+        with self.assertRaises(ApiError):
+            validate_mail_request({**request, "bodyCode": "UNKNOWN"}, NOW)
+        with self.assertRaises(ApiError):
+            validate_mail_request({**request, "title": "A custom message"}, NOW)
+
+    def test_new_client_message_codes_need_no_server_inventory(self):
+        request = payload()
+        del request["title"], request["body"]
+        request.update(titleCode="MAIL_GIFT_THANKS", bodyCode="MAIL_GIFT_THANKS")
+        result = self.service.send(request, ACTOR)["mail"]
+        self.assertEqual((result["titleCode"], result["bodyCode"]),
+                         ("MAIL_GIFT_THANKS", "MAIL_GIFT_THANKS"))
+        self.audit.rows[(f"OPERATION#{ACTOR['sub']}#{REQUEST_ID}", "RESULT")] = {
+            "requestHash": _mail_request_hash(request, validate_mail_request(request, NOW)),
+            "response": {"mail": result, "replayed": False}}
+        self.assertTrue(self.service.send(request, ACTOR)["replayed"])
+        future = {**request, "titleCode": "MAIL_FUTURE_CAMPAIGN", "bodyCode": "MAIL_FUTURE_CAMPAIGN"}
+        self.assertEqual(validate_mail_request(future, NOW)["titleCode"], "MAIL_FUTURE_CAMPAIGN")
+        for invalid in ("MAIL_", "MAIL_lowercase", "MAIL_" + "X" * 60, "../MAIL_GIFT_THANKS"):
+            with self.subTest(code=invalid), self.assertRaises(ApiError):
+                validate_mail_request({**request, "titleCode": invalid}, NOW)
+
+    def test_retry_of_a_previously_expanded_mail_uses_the_saved_hash_without_a_catalog(self):
+        request = payload()
+        request["title"]["pt-BR"] = "Recompensa especial"
+        normalized = validate_mail_request(request, NOW)
+        old = dict(normalized)
+        old["title"] = {**normalized["title"], "pt-PT": normalized["title"]["ko"]}
+        old["body"] = {**normalized["body"], "pt-PT": normalized["body"]["ko"],
+                       "pt-BR": normalized["body"]["ko"]}
+        saved = {"mail": {"title": old["title"], "body": old["body"]}, "replayed": False}
+        self.audit.rows[(f"OPERATION#{ACTOR['sub']}#{REQUEST_ID}", "RESULT")] = {
+            "requestHash": _request_hash(old), "response": saved}
+        self.assertTrue(self.service.send(request, ACTOR)["replayed"])
+        request["title"]["pt-BR"] = "Altered"
+        with self.assertRaises(ApiError) as error:
+            self.service.send(request, ACTOR)
+        self.assertEqual(error.exception.code, "REQUEST_ID_REUSED")
+
+    def test_replay_does_not_hide_a_removed_custom_translation(self):
+        request = payload()
+        request["title"]["fr"] = "Une traduction précise"
+        request["body"]["pt-BR"] = "Obrigado"
+        normalized = validate_mail_request(request, NOW)
+        old = dict(normalized)
+        old["title"] = {**normalized["title"], "pt-PT": normalized["title"]["ko"]}
+        old["body"] = {**normalized["body"], "pt-PT": normalized["body"]["ko"]}
+        self.audit.rows[(f"OPERATION#{ACTOR['sub']}#{REQUEST_ID}", "RESULT")] = {
+            "requestHash": _request_hash(old), "response": {"mail": {"title": old["title"], "body": old["body"]}}}
+        del request["title"]["fr"]
+        with self.assertRaises(ApiError) as error:
+            self.service.send(request, ACTOR)
+        self.assertEqual(error.exception.code, "REQUEST_ID_REUSED")
 
     def seed_mail(self, scope):
         player_id = PLAYER_ID if scope == "PLAYER" else ""

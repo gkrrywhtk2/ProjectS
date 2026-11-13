@@ -1,0 +1,554 @@
+{
+  "entries": [
+    {
+      "key": "buttom.hero",
+      "values": [
+        "Héros",
+        "Held",
+        "Герой",
+        "Héroe",
+        "ฮีโร่",
+        "Anh hùng"
+      ]
+    },
+    {
+      "key": "buttom.ability",
+      "values": [
+        "Compétence",
+        "Fertigkeit",
+        "Навык",
+        "Habilidad",
+        "สกิล",
+        "Kỹ năng"
+      ]
+    },
+    {
+      "key": "buttom.lobby",
+      "values": [
+        "Accueil",
+        "Lobby",
+        "Лобби",
+        "Inicio",
+        "ล็อบบี้",
+        "Sảnh"
+      ]
+    },
+    {
+      "key": "buttom.content",
+      "values": [
+        "Contenu",
+        "Inhalte",
+        "Разделы",
+        "Contenido",
+        "เนื้อหา",
+        "Nội dung"
+      ]
+    },
+    {
+      "key": "buttom.shop",
+      "values": [
+        "Boutique",
+        "Shop",
+        "Магазин",
+        "Tienda",
+        "ร้านค้า",
+        "Cửa hàng"
+      ]
+    },
+    {
+      "key": "startup.tapToStart",
+      "values": [
+        "Touchez pour commencer",
+        "Tippe zum Starten",
+        "Нажмите, чтобы начать",
+        "Toca para comenzar",
+        "แตะเพื่อเริ่ม",
+        "Chạm để bắt đầu"
+      ]
+    },
+    {
+      "key": "lobby.dailyBonus",
+      "values": [
+        "Bonus quotidien",
+        "Tagesbonus",
+        "Ежедневная награда",
+        "Bono diario",
+        "โบนัสรายวัน",
+        "Thưởng hằng ngày"
+      ]
+    },
+    {
+      "key": "lobby.dailyQuest",
+      "values": [
+        "Quêtes quotidiennes",
+        "Tagesaufgaben",
+        "Ежедневные задания",
+        "Misiones diarias",
+        "เควสต์รายวัน",
+        "Nhiệm vụ hằng ngày"
+      ]
+    },
+    {
+      "key": "lobby.settings",
+      "values": [
+        "Paramètres",
+        "Einstellungen",
+        "Настройки",
+        "Ajustes",
+        "ตั้งค่า",
+        "Cài đặt"
+      ]
+    },
+    {
+      "key": "lobby.postbox",
+      "values": [
+        "Courrier",
+        "Postfach",
+        "Почта",
+        "Correo",
+        "กล่องจดหมาย",
+        "Hộp thư"
+      ]
+    },
+    {
+      "key": "settings.title",
+      "values": [
+        "PARAMÈTRES",
+        "EINSTELLUNGEN",
+        "НАСТРОЙКИ",
+        "AJUSTES",
+        "ตั้งค่า",
+        "CÀI ĐẶT"
+      ]
+    },
+    {
+      "key": "settings.music",
+      "values": [
+        "Musique",
+        "Musik",
+        "Музыка",
+        "Música",
+        "เพลง",
+        "Nhạc"
+      ]
+    },
+    {
+      "key": "settings.sfx",
+      "values": [
+        "Effets sonores",
+        "Soundeffekte",
+        "Звуки",
+        "Efectos de sonido",
+        "เอฟเฟกต์เสียง",
+        "Hiệu ứng âm thanh"
+      ]
+    },
+    {
+      "key": "settings.language",
+      "values": [
+        "Langue",
+        "Sprache",
+        "Язык",
+        "Idioma",
+        "ภาษา",
+        "Ngôn ngữ"
+      ]
+    },
+    {
+      "key": "settings.currentLanguage",
+      "values": [
+        "français",
+        "Deutsch",
+        "русский",
+        "español",
+        "ไทย",
+        "Tiếng Việt"
+      ]
+    },
+    {
+      "key": "settings.notifications",
+      "values": [
+        "Notifications",
+        "Mitteilungen",
+        "Уведомления",
+        "Notificaciones",
+        "การแจ้งเตือน",
+        "Thông báo"
+      ]
+    },
+    {
+      "key": "settings.shake",
+      "values": [
+        "Tremblement d'écran",
+        "Bildschirmwackeln",
+        "Тряска экрана",
+        "Vibración de pantalla",
+        "หน้าจอสั่น",
+        "Rung màn hình"
+      ]
+    },
+    {
+      "key": "settings.help",
+      "values": [
+        "Aide et assistance",
+        "Hilfe und Support",
+        "Помощь и поддержка",
+        "Ayuda y soporte",
+        "ความช่วยเหลือ",
+        "Trợ giúp và hỗ trợ"
+      ]
+    },
+    {
+      "key": "settings.privacy",
+      "values": [
+        "Confidentialité",
+        "Datenschutz",
+        "Конфиденциальность",
+        "Privacidad",
+        "ความเป็นส่วนตัว",
+        "Quyền riêng tư"
+      ]
+    },
+    {
+      "key": "settings.terms",
+      "values": [
+        "Conditions d'utilisation",
+        "Nutzungsbedingungen",
+        "Условия использования",
+        "Términos de servicio",
+        "ข้อกำหนดการใช้งาน",
+        "Điều khoản dịch vụ"
+      ]
+    },
+    {
+      "key": "settings.autoAim",
+      "values": [
+        "Visée auto",
+        "Auto-Zielen",
+        "Автоприцел",
+        "Apuntado automático",
+        "เล็งอัตโนมัติ",
+        "Tự động ngắm"
+      ]
+    },
+    {
+      "key": "common.on",
+      "values": [
+        "ACTIVÉ",
+        "AN",
+        "ВКЛ.",
+        "ACTIVADO",
+        "เปิด",
+        "BẬT"
+      ]
+    },
+    {
+      "key": "common.off",
+      "values": [
+        "DÉSACTIVÉ",
+        "AUS",
+        "ВЫКЛ.",
+        "DESACTIVADO",
+        "ปิด",
+        "TẮT"
+      ]
+    },
+    {
+      "key": "result.rewards",
+      "values": [
+        "RÉCOMPENSES",
+        "BELOHNUNGEN",
+        "НАГРАДЫ",
+        "RECOMPENSAS",
+        "รางวัล",
+        "PHẦN THƯỞNG"
+      ]
+    },
+    {
+      "key": "result.continue",
+      "values": [
+        "Continuer",
+        "Weiter",
+        "Продолжить",
+        "Continuar",
+        "ดำเนินการต่อ",
+        "Tiếp tục"
+      ]
+    },
+    {
+      "key": "hero.inventory",
+      "values": [
+        "Inventaire",
+        "Inventar",
+        "Инвентарь",
+        "Inventario",
+        "คลัง",
+        "Túi đồ"
+      ]
+    },
+    {
+      "key": "hero.mastery",
+      "values": [
+        "Maîtrise",
+        "Meisterschaft",
+        "Мастерство",
+        "Dominio",
+        "ความชำนาญ",
+        "Thông thạo"
+      ]
+    },
+    {
+      "key": "daily.day",
+      "values": [
+        "JOUR {0}",
+        "TAG {0}",
+        "ДЕНЬ {0}",
+        "DÍA {0}",
+        "วันที่ {0}",
+        "NGÀY {0}"
+      ]
+    },
+    {
+      "key": "common.complete",
+      "values": [
+        "Terminé",
+        "Abgeschlossen",
+        "Готово",
+        "Completado",
+        "สำเร็จ",
+        "Hoàn thành"
+      ]
+    },
+    {
+      "key": "accountReset.button",
+      "values": [
+        "Réinitialiser",
+        "Daten zurücksetzen",
+        "Сбросить данные",
+        "Restablecer datos",
+        "รีเซ็ตข้อมูล",
+        "Đặt lại dữ liệu"
+      ]
+    },
+    {
+      "key": "accountReset.title",
+      "values": [
+        "Réinitialiser les données",
+        "Daten zurücksetzen",
+        "Сброс данных",
+        "Restablecer datos",
+        "รีเซ็ตข้อมูล",
+        "Đặt lại dữ liệu"
+      ]
+    },
+    {
+      "key": "accountReset.confirm",
+      "values": [
+        "Confirmer",
+        "Bestätigen",
+        "Подтвердить",
+        "Confirmar",
+        "ยืนยัน",
+        "Xác nhận"
+      ]
+    },
+    {
+      "key": "accountReset.cancel",
+      "values": [
+        "Annuler",
+        "Abbrechen",
+        "Отмена",
+        "Cancelar",
+        "ยกเลิก",
+        "Hủy"
+      ]
+    },
+    {
+      "key": "accountReset.retry",
+      "values": [
+        "Réessayer",
+        "Erneut versuchen",
+        "Повторить",
+        "Reintentar",
+        "ลองอีกครั้ง",
+        "Thử lại"
+      ]
+    },
+    {
+      "key": "system.please_wait",
+      "values": [
+        "Veuillez patienter.",
+        "Bitte warten.",
+        "Подождите.",
+        "Espera un momento.",
+        "โปรดรอสักครู่",
+        "Vui lòng chờ."
+      ]
+    },
+    {
+      "key": "system.action.retry",
+      "values": [
+        "Réessayer",
+        "Erneut versuchen",
+        "Повторить",
+        "Reintentar",
+        "ลองอีกครั้ง",
+        "Thử lại"
+      ]
+    },
+    {
+      "key": "system.action.reconnect",
+      "values": [
+        "Se reconnecter",
+        "Erneut verbinden",
+        "Подключиться снова",
+        "Reconectar",
+        "เชื่อมต่ออีกครั้ง",
+        "Kết nối lại"
+      ]
+    },
+    {
+      "key": "system.login.apple",
+      "values": [
+        "Se connecter avec Apple",
+        "Mit Apple anmelden",
+        "Войти с Apple",
+        "Iniciar sesión con Apple",
+        "ลงชื่อเข้าใช้ด้วย Apple",
+        "Đăng nhập bằng Apple"
+      ]
+    },
+    {
+      "key": "system.login.google",
+      "values": [
+        "Se connecter avec Google",
+        "Mit Google anmelden",
+        "Войти с Google",
+        "Iniciar sesión con Google",
+        "ลงชื่อเข้าใช้ด้วย Google",
+        "Đăng nhập bằng Google"
+      ]
+    },
+    {
+      "key": "system.login.guest",
+      "values": [
+        "Continuer en invité",
+        "Als Gast fortfahren",
+        "Продолжить как гость",
+        "Continuar como invitado",
+        "เล่นเป็นผู้เยี่ยมชม",
+        "Tiếp tục với tư cách khách"
+      ]
+    },
+    {
+      "key": "system.account.title",
+      "values": [
+        "Compte",
+        "Konto",
+        "Аккаунт",
+        "Cuenta",
+        "บัญชี",
+        "Tài khoản"
+      ]
+    },
+    {
+      "key": "system.account.logout",
+      "values": [
+        "Se déconnecter",
+        "Abmelden",
+        "Выйти",
+        "Cerrar sesión",
+        "ออกจากระบบ",
+        "Đăng xuất"
+      ]
+    },
+    {
+      "key": "system.account.close",
+      "values": [
+        "Fermer",
+        "Schließen",
+        "Закрыть",
+        "Cerrar",
+        "ปิด",
+        "Đóng"
+      ]
+    },
+    {
+      "key": "system.account.withdraw",
+      "values": [
+        "Supprimer le compte",
+        "Konto löschen",
+        "Удалить аккаунт",
+        "Eliminar cuenta",
+        "ลบบัญชี",
+        "Xóa tài khoản"
+      ]
+    },
+    {
+      "key": "system.withdrawal.input",
+      "values": [
+        "Saisissez les 4 chiffres",
+        "Gib die 4 Ziffern ein",
+        "Введите 4 цифры",
+        "Ingresa los 4 dígitos",
+        "กรอกตัวเลข 4 หลัก",
+        "Nhập 4 chữ số"
+      ]
+    },
+    {
+      "key": "system.withdrawal.confirm",
+      "values": [
+        "Supprimer",
+        "Löschen",
+        "Удалить",
+        "Eliminar",
+        "ลบ",
+        "Xóa"
+      ]
+    },
+    {
+      "key": "system.withdrawal.return",
+      "values": [
+        "Retour à l’écran titre",
+        "Zum Titelbildschirm",
+        "На главный экран",
+        "Volver al inicio",
+        "กลับไปหน้าชื่อเกม",
+        "Về màn hình chính"
+      ]
+    },
+    {
+      "key": "system.withdrawal.retry",
+      "values": [
+        "Réessayer",
+        "Erneut versuchen",
+        "Повторить",
+        "Reintentar",
+        "ลองอีกครั้ง",
+        "Thử lại"
+      ]
+    },
+    {
+      "key": "system.withdrawal.failed",
+      "values": [
+        "Réessayez",
+        "Erneut versuchen",
+        "Попробуйте снова",
+        "Inténtalo de nuevo",
+        "ลองอีกครั้ง",
+        "Thử lại"
+      ]
+    },
+    {
+      "key": "system.withdrawal.loading",
+      "values": [
+        "Chargement",
+        "Laden",
+        "Загрузка",
+        "Cargando",
+        "กำลังโหลด",
+        "Đang tải"
+      ]
+    }
+  ]
+}

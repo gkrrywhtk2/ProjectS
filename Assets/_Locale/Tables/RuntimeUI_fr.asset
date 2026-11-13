@@ -1,0 +1,354 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: RuntimeUI_fr
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: fr
+  m_SharedData: {fileID: 11400000, guid: 0f470b8bb5a14e4fa5f8679053788192, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 31000000000000001
+    m_Localized: CONNEXION
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000002
+    m_Localized: "FERM\xC9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000003
+    m_Localized: Mon score
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000004
+    m_Localized: "SAISON EN PR\xC9PARATION"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000005
+    m_Localized: Classement
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000006
+    m_Localized: "R\xC9COMPENSES"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000007
+    m_Localized: "R\xC9COMPENSES DU CLASSEMENT BOSS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000008
+    m_Localized: "Les d\xE9g\xE2ts inflig\xE9s au boss d\xE9terminent votre score"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000009
+    m_Localized: "Le score pr\xE9c\xE9dent a \xE9t\xE9 rejet\xE9 apr\xE8s la fermeture
+      ou la mod\xE9ration."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000010
+    m_Localized: '{0}d {1:00}:{2:00}:{3:00}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000011
+    m_Localized: FIN DE SAISON
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000012
+    m_Localized: 'SAISON '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000013
+    m_Localized: Commencer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000014
+    m_Localized: "Impossible de d\xE9marrer. V\xE9rifiez la saison et votre connexion,
+      puis r\xE9essayez."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000015
+    m_Localized: CONNEXION
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000016
+    m_Localized: BOSS DE SAISON
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000017
+    m_Localized: TOP {0}%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000018
+    m_Localized: "La saison est en cours de pr\xE9paration. Veuillez v\xE9rifier
+      \xE0 nouveau sous peu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000019
+    m_Localized: "MISE \xC0 JOUR OBLIGATOIRE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000020
+    m_Localized: EXP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000021
+    m_Localized: Plus tard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000022
+    m_Localized: OK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000023
+    m_Localized: Ouvrir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000024
+    m_Localized: "Entr\xE9e gratuite \xB7 V\xE9rifiez la disponibilit\xE9 de la saison"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000025
+    m_Localized: Affrontez le boss pendant 180 secondes et battez votre record
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000026
+    m_Localized: BOSS DE SAISON
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000027
+    m_Localized: "Entr\xE9e \xB7 1 cl\xE9 de donjon"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000028
+    m_Localized: "Collectez des pierres pr\xE9cieuses pour plus de moyens de croissance."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000029
+    m_Localized: DONJON DES GEMMES
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000030
+    m_Localized: "Collectez de l'or pour am\xE9liorer les h\xE9ros et les comp\xE9tences."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000031
+    m_Localized: "DONJON DE L\u2019OR"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000032
+    m_Localized: NIVEAUX
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000033
+    m_Localized: "D\xE9verrouillage au niveau du joueur {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000034
+    m_Localized: "Gagnez de l'EXP du joueur en combat pour d\xE9bloquer de nouveaux
+      contenus."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000035
+    m_Localized: EXP DU JOUEUR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000036
+    m_Localized: "NIVEAU SUP\xC9RIEUR !"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000037
+    m_Localized: NIVEAU MAXIMUM
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000038
+    m_Localized: "Votre prochain d\xE9fi vous attend"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000039
+    m_Localized: joueur
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000040
+    m_Localized: "PASSER L\u2019ANIMATION"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000041
+    m_Localized: "NOUVEAU CONTENU D\xC9BLOQU\xC9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000042
+    m_Localized: "V\xE9rification de la saison..."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000043
+    m_Localized: Connectez-vous pour afficher le classement.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000044
+    m_Localized: "Pas encore de scores. Soyez le premier \xE0 relever le d\xE9fi
+      !"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000045
+    m_Localized: "Impossible de charger le classement. Appuyez sur l'onglet pour
+      r\xE9essayer."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000046
+    m_Localized: Chargement du classement...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000047
+    m_Localized: "R\xC9COMPENSES"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000048
+    m_Localized: "La saison est en cours de pr\xE9paration. Veuillez v\xE9rifier
+      \xE0 nouveau sous peu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000049
+    m_Localized: CETTE SAISON
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000050
+    m_Localized: CLASSEMENT BOSS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000051
+    m_Localized: "D\xC9FAITE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000052
+    m_Localized: FIN DE PARTIE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000053
+    m_Localized: "R\xC9ESSAYER"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000054
+    m_Localized: Touche pour retourner au lobby
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000055
+    m_Localized: "Impossible de confirmer les r\xE9compenses.\nV\xE9rifiez votre
+      connexion et r\xE9essayez."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000056
+    m_Localized: VICTOIRE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000057
+    m_Localized: langue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000058
+    m_Localized: 'Fragments :
+
+      {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000059
+    m_Localized: "Comp\xE9tence initiale du h\xE9ros"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000060
+    m_Localized: "Se d\xE9bloque au niv. {0} du joueur"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000061
+    m_Localized: "D\xE9bloqu\xE9 au niv. {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000062
+    m_Localized: "Pr\xE9paration de la bataille..."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000063
+    m_Localized: "Chaque h\xE9ros poss\xE8de des comp\xE9tences de d\xE9part diff\xE9rentes.
+      Construis ta strat\xE9gie d\xE8s la premi\xE8re comp\xE9tence."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000064
+    m_Localized: "Les h\xE9ros ont des valeurs d\u2019attaque, de vitesse d\u2019attaque
+      et de taux critique diff\xE9rentes. V\xE9rifie leurs stats et leurs comp\xE9tences
+      de d\xE9part."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000065
+    m_Localized: "Chaque h\xE9ros a ses propres runes \xE9quip\xE9es. Apr\xE8s avoir
+      chang\xE9 de h\xE9ros, v\xE9rifie ses runes avant le combat."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000066
+    m_Localized: "Combine trois runes du m\xEAme type et du m\xEAme niveau pour cr\xE9er
+      une rune de niveau sup\xE9rieur."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000067
+    m_Localized: "Tu peux utiliser jusqu\u2019\xE0 cinq comp\xE9tences par combat.
+      Choisis celles \xE0 ajouter aux emplacements restants."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000068
+    m_Localized: "Tu peux collecter des fragments de comp\xE9tences verrouill\xE9es.
+      Atteins le niveau de joueur requis pour les d\xE9bloquer."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000069
+    m_Localized: "Le taux critique d\xE9termine la fr\xE9quence des coups critiques.
+      Les d\xE9g\xE2ts critiques d\xE9terminent leur puissance. V\xE9rifie les deux."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000000070
+    m_Localized: "V\xE9rifie ton h\xE9ros et ses runes avant le combat."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000002000
+    m_Localized: "R\xE9compense"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000002001
+    m_Localized: "Vous avez re\xE7u une r\xE9compense."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000002002
+    m_Localized: "R\xE9compense du classement du boss de la saison {0:00}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000002003
+    m_Localized: "Classement final : {0} \xB7 palier de r\xE9compense : {1}. R\xE9cup\xE9rez-la
+      avant expiration."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 33472905663733760
+    m_Localized: Un cadeau pour vous remercier !
+    m_Metadata:
+      m_Items: []
+  - m_Id: 33472905676316672
+    m_Localized: "Votre cadeau d\u2019\xE9v\xE9nement est arriv\xE9 !"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 33472905676316673
+    m_Localized: "Votre r\xE9compense de maintenance !"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 33472905676316674
+    m_Localized: "D\xE9sol\xE9 pour la g\xEAne occasionn\xE9e."
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

@@ -219,7 +219,7 @@ test("admin can save without entering an audit note", async ({ page }) => {
   expect(state.writes[0]).toMatchObject({ body: { reason: "", value: { gold: 123, gem: 2 } } });
 });
 
-test("admin sends mail using default messages and no audit note", async ({ page }) => {
+test("admin selects an appreciation message and sends codes without an audit note", async ({ page }) => {
   await mockPortal(page);
   let payload: Record<string, unknown> | undefined;
   await page.route("http://localhost:3000/v1/environments/dev/mails**", async route => {
@@ -231,7 +231,9 @@ test("admin sends mail using default messages and no audit note", async ({ page 
     let body: unknown;
     if (request.method() === "POST") {
       payload = request.postDataJSON();
-      body = { dataEnvironment: "dev", mail: { ...payload, playerId, mailId: "1793538000-0123456789abcdef0123456789abcdef", sentAt: Math.floor(Date.now() / 1000) }, replayed: false };
+      body = { dataEnvironment: "dev", mail: { ...payload, playerId, mailId: "1793538000-0123456789abcdef0123456789abcdef", sentAt: Math.floor(Date.now() / 1000),
+        title: { ko: "보상 지급", en: "Reward", ja: "報酬" },
+        body: { ko: "보상이 도착했습니다.", en: "You have received a reward.", ja: "報酬が届きました。" } }, replayed: false };
     } else if (request.url().includes("/catalog")) {
       const exported = JSON.parse(readFileSync(resolve("../Docs/BackendContent/mail-rewards.v1.json"), "utf8"));
       body = { items: exported.items.map((item: { names: { ko: string } }) => ({ ...item, displayName: item.names.ko })) };
@@ -246,11 +248,14 @@ test("admin sends mail using default messages and no audit note", async ({ page 
     await expect(rewards.locator(`option[value="${item.itemId}"]`)).toHaveText(item.names.ko);
   }
   await page.getByLabel("보상 아이템", { exact: true }).selectOption({ label: "골드" });
-  await expect(page.getByLabel("제목 (선택)", { exact: true })).toHaveValue("");
+  await page.getByLabel("우편 안내", { exact: true }).selectOption("thanks");
+  await expect(page.getByText(/감사의 마음을 담아 선물을 드립니다/)).toBeVisible();
   await page.getByRole("button", { name: "내용 확인", exact: true }).click();
   await expect(page.getByText("골드 × 1", { exact: true })).toBeVisible();
-  await page.screenshot({ path: resolve("../Logs/MailCatalog/admin-mail.png"), fullPage: true });
+  await page.screenshot({ path: resolve("../Logs/ServerValidationFix-2026-11-14/admin-code-mail.png"), fullPage: true });
   await page.getByRole("button", { name: "우편 발송 확정", exact: true }).click();
   await expect(page.getByText(/발송 완료\./)).toBeVisible();
-  expect(payload).toMatchObject({ reason: "", title: { ko: "보상 지급", en: "Reward", ja: "報酬" } });
+  expect(payload).toMatchObject({ reason: "", titleCode: "MAIL_GIFT_THANKS", bodyCode: "MAIL_GIFT_THANKS" });
+  expect(payload).not.toHaveProperty("title");
+  expect(payload).not.toHaveProperty("body");
 });

@@ -511,7 +511,7 @@ Resources:
           CLIENT_ENVIRONMENT_HEADER_NAME = "x-projects-environment"
           CLIENT_DEVICE_MODEL_HEADER_NAME = "x-projects-device-model"
           CLIENT_REGION_HEADER_NAME = "x-projects-region"
-          KNOWN_CLIENT_PLATFORMS = {"macOS", "iOS", "Android", "Unknown"}
+          CLIENT_TEXT_PROTOCOL_HEADER_NAME = "x-projects-text-protocol"
           SERVICE_CONTROL_MODES = {
               "OPEN", "UPDATE_REQUIRED", "SOFT_MAINTENANCE",
               "HARD_MAINTENANCE", "READ_ONLY",
@@ -799,9 +799,12 @@ Resources:
               raw_environment = header_from_event(event, CLIENT_ENVIRONMENT_HEADER_NAME)
               raw_device_model = header_from_event(event, CLIENT_DEVICE_MODEL_HEADER_NAME)
               raw_region = header_from_event(event, CLIENT_REGION_HEADER_NAME)
+              raw_text_protocol = header_from_event(event, CLIENT_TEXT_PROTOCOL_HEADER_NAME)
 
               platform = raw_platform.strip() if isinstance(raw_platform, str) else "Unknown"
-              if platform not in KNOWN_CLIENT_PLATFORMS:
+              # Platform policy is keyed by platform, not by a server release
+              # inventory. Retain new bounded platform names for policy lookup.
+              if re.fullmatch(r"[A-Za-z][A-Za-z0-9_-]{0,31}", platform, flags=re.ASCII) is None:
                   platform = "Unknown"
 
               version = raw_version.strip() if isinstance(raw_version, str) else "Unknown"
@@ -850,6 +853,7 @@ Resources:
                   "environmentMatches": environment == EXPECTED_CLIENT_ENVIRONMENT,
                   "deviceModel": device_model,
                   "region": region,
+                  "textProtocol": "keys-v1" if raw_text_protocol == "keys-v1" else "legacy",
                   "isComplete": (
                       platform != "Unknown"
                       and version != "Unknown"
@@ -944,11 +948,16 @@ Resources:
 
 
           def public_service_control(control, client_metadata):
-              from project_s_localization import localized_wire
+              from project_s_locale_code import legacy_localized_wire
               access = service_access(control, client_metadata)
               message = control.get("message")
               if not isinstance(message, dict):
                   message = {}
+              custom_message = any(isinstance(value, str) and value.strip() for value in message.values())
+              if client_metadata.get("textProtocol") == "keys-v1" and not custom_message:
+                  wire_message = {"code": "SERVICE_" + access} if access != "ALLOWED" else {}
+              else:
+                  wire_message = legacy_localized_wire(message)
               platform_policy = control.get("minimumClientBuilds", {}).get(
                   client_metadata.get("platform"), {})
               if not isinstance(platform_policy, dict):
@@ -956,7 +965,7 @@ Resources:
               return {
                   "mode": control["mode"],
                   "access": access,
-                  "message": localized_wire(message),
+                  "message": wire_message,
                   "retryAfterSeconds": int(control.get("retryAfterSeconds", 300)),
                   "storeUrl": platform_policy.get("storeUrl", ""),
                   "serverNow": int(time.time()),
@@ -1817,8 +1826,8 @@ Resources:
 
               language_code = profile.get("languageCode")
               if language_code not in (None, ""):
-                  from project_s_localization import is_supported_language
-                  if not is_supported_language(language_code):
+                  from project_s_locale_code import is_valid_locale_code
+                  if not is_valid_locale_code(language_code):
                       raise CommandError("PROFILE_LANGUAGE_INVALID")
                   projection["languageCode"] = language_code
 
@@ -2772,19 +2781,20 @@ Resources:
               return global_mail
 
 
-          def public_mail(item, claimed):
-              from project_s_localization import localized_wire
+          def public_mail(item, claimed, codes_enabled=False):
+              from project_s_locale_code import mail_text_wire
               return {
                   "mailId": item["mailId"], "scope": item["scope"],
                   "itemId": item["itemId"], "quantity": int(item["quantity"]),
-                  "title": localized_wire(item["title"]), "body": localized_wire(item["body"]),
+                  "title": mail_text_wire(item, "title", codes_enabled),
+                  "body": mail_text_wire(item, "body", codes_enabled),
                   "sentAt": int(item["sentAt"]),
                   "expiresAt": int(item["expiresAt"]),
                   "claimed": claimed,
               }
 
 
-          def list_mail(player_id, state):
+          def list_mail(player_id, state, codes_enabled=False):
               now = int(time.time())
               rows = []
               for partition in ("mail#all", "player#" + player_id):
@@ -2820,7 +2830,7 @@ Resources:
                       arguments["ExclusiveStartKey"] = last_key
               rows.sort(key=lambda entry: entry[0]["mailId"], reverse=True)
               rows = rows[:100]
-              items = [public_mail(row, claimed) for row, claimed in rows]
+              items = [public_mail(row, claimed, codes_enabled) for row, claimed in rows]
               return {"items": items, "serverNow": now}
 
 
@@ -3404,8 +3414,8 @@ Resources:
                   0,
               )
               trigger = required_string(payload.get("trigger"), "SNAPSHOT_TRIGGER_REQUIRED", 64)
-              if trigger not in {"ItemPurchased", "StageEnded", "ExplicitlyConfigured", "RewardedAd"}:
-                  raise CommandError("SNAPSHOT_TRIGGER_INVALID")
+              # Unknown reasons are ordinary snapshot saves. Only established
+              # reasons below can request their associated server-side effects.
 
               previous_snapshot = get_player_snapshot(player_id)
               current_snapshot_version = int(
@@ -7396,7 +7406,7 @@ Resources:
                       ))
 
                   if resource == "/mail" and method == "GET":
-                      return finish(200, list_mail(player_id, state))
+                      return finish(200, list_mail(player_id, state, client_metadata.get("textProtocol") == "keys-v1"))
 
                   if resource == "/boss-season" and method == "GET":
                       return finish(200, boss_game().seasons.game_current())
@@ -7424,12 +7434,13 @@ Resources:
                       if not isinstance(payload, dict) or set(payload) != {"signedTransaction", "expectedSnapshotVersion"}:
                           return finish(400, {"error": "APPLE_IAP_REQUEST_INVALID"})
                       from project_s_apple_iap import make_dev_sandbox_verifier, validate_signed_consumable, commit_consumable_grant
+                      from project_s_dev_iap_catalog import DEV_APPLE_IAP_PRODUCTS
                       verifier = make_dev_sandbox_verifier("/opt/python/project_s_apple_root_ca_g3.cer")
                       from appstoreserverlibrary.signed_data_verifier import VerificationException, VerificationStatus
                       try:
                           grant = validate_signed_consumable(payload["signedTransaction"], verifier,
                               expected_bundle_id="com.ninedragonsgames.shootshoothero.dev", expected_environment="Sandbox",
-                              expected_account_token=player_id, catalog={"projects.gems.handful": 120})
+                              expected_account_token=player_id, catalog=DEV_APPLE_IAP_PRODUCTS)
                       except VerificationException as error:
                           if error.status == VerificationStatus.RETRYABLE_VERIFICATION_FAILURE:
                               return finish(503, {"error": "APPLE_IAP_VERIFICATION_UNAVAILABLE"})

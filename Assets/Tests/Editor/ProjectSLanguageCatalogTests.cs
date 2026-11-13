@@ -129,16 +129,18 @@ public sealed class ProjectSLanguageCatalogTests
     public void AServerPreferenceFromANewerBuildSurvivesCacheProjectionAndOtherProfileChanges()
     {
         var local = new UserProfileData { languageCode = "ko" };
-        var server = new RemotePlayerProfile { languageCode = "fr", displayName = "Visitor" };
+        var server = new RemotePlayerProfile { languageCode = "it", displayName = "Visitor" };
         RemoteUserProfileProjection.ApplyToLocalCache(local, new RemotePlayerState { profile = server });
-        Assert.That(local.languageCode, Is.EqualTo("fr"), "Unsupported is different from unset.");
+        Assert.That(local.languageCode, Is.EqualTo("it"), "Unsupported is different from unset.");
         ProjectSLanguageCatalog actual = ProjectSLanguageCatalog.Load();
+        Assert.That(actual.GetReleasedCode(local.languageCode), Is.Null);
         ProjectSLanguageDefinition displayed = actual.ResolveDisplayLanguage(local.languageCode);
         Assert.That(displayed, Is.Not.Null);
-        Assert.That(local.languageCode, Is.EqualTo("fr"), "Resolving a display fallback must not rewrite the saved preference.");
+        Assert.That(displayed.Code, Is.EqualTo(actual.DefaultLanguageCode));
+        Assert.That(local.languageCode, Is.EqualTo("it"), "Resolving a display fallback must not rewrite the saved preference.");
         local.userName = "Changed name";
         RemotePlayerProfile upload = RemoteUserProfileProjection.FromLocal(local, server);
-        Assert.That(upload.languageCode, Is.EqualTo("fr"));
+        Assert.That(upload.languageCode, Is.EqualTo("it"));
         Assert.That(upload.displayName, Is.EqualTo("Changed name"));
         Assert.That(RemoteUserProfileProjection.IsEquivalent(
             new RemotePlayerProfile { languageCode = "fr" }, new RemotePlayerProfile { languageCode = "en" }), Is.False);

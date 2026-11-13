@@ -317,6 +317,31 @@ MonoBehaviour:
     m_Localized: "Voc\xEA recebeu uma recompensa."
     m_Metadata:
       m_Items: []
+  - m_Id: 31000000000002002
+    m_Localized: "Pr\xEAmio do ranking do chefe \xB7 T{0:00}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000002003
+    m_Localized: "Classifica\xE7\xE3o final: {0} \xB7 n\xEDvel de recompensa: {1}.
+      Resgate antes de expirar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 33472905663733760
+    m_Localized: Um presente para agradecer!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 33472905676316672
+    m_Localized: Seu presente do evento chegou!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 33472905676316673
+    m_Localized: "Sua recompensa pela manuten\xE7\xE3o!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 33472905676316674
+    m_Localized: Desculpe pelo inconveniente.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

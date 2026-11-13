@@ -1,5 +1,5 @@
 from account_guard import withdrawal_guard
-from project_s_localization import POLICY, LEGACY_CODES
+from project_s_locale_code import LEGACY_CODES, is_valid_locale_code, is_valid_mail_code
 import time
 import uuid
 import re
@@ -15,14 +15,16 @@ LEDGER_LIFETIME = 30 * 24 * 60 * 60
 MAIL_ID_PATTERN = re.compile(r"^[0-9]{10}-[0-9a-f]{32}$")
 
 
-DEFAULT_TITLE = POLICY.default_text("mail.default_title")
-DEFAULT_BODY = POLICY.default_text("mail.default_body")
+# These three values exist only for already released clients. New clients get
+# message codes and use their local Unity String Tables for every language.
+DEFAULT_TITLE = {"ko": "보상 지급", "en": "Reward", "ja": "報酬"}
+DEFAULT_BODY = {"ko": "보상이 도착했습니다.", "en": "You have received a reward.", "ja": "報酬が届きました。"}
 
 
 def _mail_request_hash(payload, normalized):
     # Pre-expansion requests were hashed after filling the three legacy locales.
     # A rollout must not turn a retry of an already-sent reward into a conflict.
-    uses_new_language = any(
+    uses_new_language = "titleCode" in normalized or any(
         isinstance(payload.get(field), dict)
         and any(code not in LEGACY_CODES for code in payload[field])
         for field in ("title", "body")
@@ -35,28 +37,66 @@ def _mail_request_hash(payload, normalized):
     return _request_hash(legacy)
 
 
+def _compatible_replay_hash(row, payload, normalized, request_hash):
+    """Recognize old expanded-locale hashes without consulting a language catalog."""
+    if row.get("requestHash") == request_hash or "titleCode" in normalized:
+        return request_hash
+    if not any(isinstance(payload.get(field), dict)
+               and any(code not in LEGACY_CODES for code in payload[field])
+               for field in ("title", "body")):
+        return request_hash
+    previous = (row.get("response") or {}).get("mail") or {}
+    candidate = dict(normalized)
+    for field in ("title", "body"):
+        old_values = previous.get(field)
+        if not isinstance(old_values, dict):
+            return request_hash
+        raw = payload.get(field)
+        if raw is None:
+            # There is no authoritative local copy of unknown old-language
+            # defaults, so accept only the three values we can prove equal.
+            defaults = DEFAULT_TITLE if field == "title" else DEFAULT_BODY
+            if old_values != defaults:
+                return request_hash
+        elif isinstance(raw, str):
+            if any(value != raw.strip() for value in old_values.values()):
+                return request_hash
+        elif isinstance(raw, dict):
+            explicit = {code: text.strip() for code, text in raw.items() if text.strip()}
+            if not explicit or any(old_values.get(code) != text for code, text in explicit.items()):
+                return request_hash
+            filled = {text for code, text in old_values.items() if code not in explicit}
+            if len(filled) > 1 or filled and next(iter(filled)) not in explicit.values():
+                return request_hash
+        else:
+            return request_hash
+        candidate[field] = old_values
+    old_hash = _request_hash(candidate)
+    return old_hash if old_hash == row.get("requestHash") else request_hash
+
+
 def _localized(value, field, maximum, defaults):
-    languages = POLICY.mail_codes
-    defaults = {code: POLICY.resolve(defaults, code) for code in languages}
     if value is None:
         return dict(defaults)
     if isinstance(value, str):
-        value = {POLICY.default: value}
-    if not isinstance(value, dict) or set(value) - set(languages):
+        value = {"en": value}
+    if not isinstance(value, dict) or any(not is_valid_locale_code(code) for code in value):
         raise ApiError(422, "INVALID_REQUEST", f"{field} must be text or a language map.")
+    languages = LEGACY_CODES + tuple(sorted(code for code in value if code not in LEGACY_CODES))
     texts = {}
     for language, text in value.items():
         if not isinstance(text, str) or len(text.strip()) > maximum:
             raise ApiError(422, "INVALID_REQUEST", f"{field}.{language} is invalid.")
         texts[language] = text.strip()
     fallback = next((texts.get(language) for language in languages if texts.get(language)), None)
-    return {language: texts.get(language) or fallback or defaults[language] for language in languages}
+    return {language: texts.get(language) or fallback or defaults.get(language, defaults["en"]) for language in languages}
 
 
 def validate_mail_request(payload, now):
     expected = {"requestId", "scope", "playerId", "itemId", "quantity",
                 "title", "body", "expiresAt", "reason"}
-    optional = {"reason", "title", "body"}
+    optional = {"reason", "title", "body", "titleCode", "bodyCode"}
+    expected |= {"titleCode", "bodyCode"}
     if not isinstance(payload, dict) or set(payload) - optional != expected - optional:
         raise ApiError(422, "INVALID_REQUEST", "Unexpected mail fields.")
     try:
@@ -84,11 +124,19 @@ def validate_mail_request(payload, now):
     if isinstance(expires_at, bool) or not isinstance(expires_at, int) or not now + 60 <= expires_at <= now + MAIL_LIFETIME_MAX:
         raise ApiError(422, "INVALID_REQUEST", "expiresAt must be within 90 days.")
     reason = optional_reason(payload.get("reason"))
-    return {"requestId": request_id, "scope": scope, "playerId": player_id,
+    coded = "titleCode" in payload or "bodyCode" in payload
+    if coded and (not is_valid_mail_code(payload.get("titleCode"))
+                  or not is_valid_mail_code(payload.get("bodyCode"))
+                  or "title" in payload or "body" in payload):
+        raise ApiError(422, "INVALID_REQUEST", "Mail message codes have an invalid format.")
+    result = {"requestId": request_id, "scope": scope, "playerId": player_id,
             "itemId": item_id, "quantity": quantity,
             "title": _localized(payload.get("title"), "title", 100, DEFAULT_TITLE),
             "body": _localized(payload.get("body"), "body", 1000, DEFAULT_BODY),
             "expiresAt": expires_at, "reason": reason.strip()}
+    if coded:
+        result.update(titleCode=payload["titleCode"], bodyCode=payload["bodyCode"])
+    return result
 
 
 def validate_cancel_request(mail_id, payload):
@@ -122,7 +170,7 @@ class MailAdminService:
         ledger_key = {"pk": f"OPERATION#{actor['sub']}#{value['requestId']}", "sk": "RESULT"}
         replay = self.audit_table.get_item(Key=ledger_key, ConsistentRead=True).get("Item")
         if replay is not None:
-            return self._replay(replay, request_hash)
+            return self._replay(replay, _compatible_replay_hash(replay, payload, value, request_hash))
 
         player_id = value["playerId"]
         if player_id is not None:
@@ -146,6 +194,8 @@ class MailAdminService:
             "sentAt": now,
             "expiresAt": value["expiresAt"],
         }
+        if "titleCode" in value:
+            mail.update(titleCode=value["titleCode"], bodyCode=value["bodyCode"])
         public_mail = {key: json_compatible(value) for key, value in mail.items()
                        if key not in {"pk", "sk"}}
         event_id = str(uuid.uuid4())
@@ -185,7 +235,7 @@ class MailAdminService:
                 raise
             replay = self.audit_table.get_item(Key=ledger_key, ConsistentRead=True).get("Item")
             if replay is not None:
-                return self._replay(replay, request_hash)
+                return self._replay(replay, _compatible_replay_hash(replay, payload, value, request_hash))
             if player_id is not None and self.player_table.get_item(
                     Key={"pk": f"player#{player_id}", "sk": "state"},
                     ConsistentRead=True).get("Item") is None:
