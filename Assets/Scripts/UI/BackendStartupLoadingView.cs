@@ -38,6 +38,7 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
     public bool IsFailed { get; private set; }
     public bool IsWaitingForStart { get; private set; }
     public bool IsVisible => !closed && this != null && gameObject.activeInHierarchy;
+    public bool IsPreparingMainEntry => IsVisible && mainObserved && !prepared && !IsFailed;
     public bool IsTitleAudioReady { get; private set; }
     public const string TapToStartTable = "ButtomUI";
     public const string TapToStartKey = "startup.tapToStart";

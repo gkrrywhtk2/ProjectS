@@ -181,6 +181,19 @@ PROJECT_S_CLOUDFORMATION_BUCKET="$task_template_bucket" \
     bash "$task_script_dir/deploy_country_lookup.sh"
 task_country_layer="$(stack_output "project-s-$task_environment-country-lookup" CountryLookupLayerArn)"
 task_boss_layer="$(stack_output "project-s-$task_environment-boss-season-domain" BossSeasonDomainLayerArn)"
+task_iap_parameters=()
+if [[ "$task_environment" == dev && "${PROJECT_S_ENABLE_APPLE_IAP_SANDBOX:-false}" == true ]]; then
+    PROJECT_S_ENVIRONMENT=dev PROJECT_S_AWS_PROFILE="$task_profile" \
+    PROJECT_S_AWS_REGION="$task_region" PROJECT_S_EXPECTED_ACCOUNT_ID="$task_expected_account_id" \
+    PROJECT_S_CLOUDFORMATION_BUCKET="$task_template_bucket" \
+        bash "$task_script_dir/deploy_apple_iap_layer.sh"
+    task_iap_layer="$(stack_output project-s-dev-apple-iap-layer AppleIapLayerArn)"
+    if [[ "$task_iap_layer" != arn:*:lambda:*:layer:* ]]; then
+        printf 'ERROR: Apple IAP layer deployment did not return a valid ARN.\n' >&2
+        exit 1
+    fi
+    task_iap_parameters+=(AppleIapSandboxLayerArn="$task_iap_layer")
+fi
 
 task_service_table="$(stack_output "$task_control_stack" ServiceControlTableName)"
 task_service_arn="$(stack_output "$task_control_stack" ServiceControlTableArn)"
@@ -203,6 +216,7 @@ fi
         EnvironmentName="$task_environment" \
         BossSeasonDomainLayerArn="$task_boss_layer" \
         CountryLookupLayerArn="$task_country_layer" \
+        ${task_iap_parameters[@]+"${task_iap_parameters[@]}"} \
         ServiceControlTableName="$task_service_table" \
         ServiceControlTableArn="$task_service_arn" \
         UserDirectoryTableName="$task_directory_table" \

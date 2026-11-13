@@ -16,6 +16,11 @@ Metadata:
           - UserDirectoryTableArn
 
 Parameters:
+  AppleIapSandboxLayerArn:
+    Type: String
+    Default: ""
+    AllowedPattern: '^$|^arn:[^:]+:lambda:[^:]+:[0-9]{12}:layer:.+:[0-9]+$'
+    Description: Optional isolated Apple transaction verification layer for development only.
   CountryLookupLayerArn:
     Type: String
     AllowedPattern: '^arn:[^:]+:lambda:[^:]+:[0-9]{12}:layer:.+:[0-9]+$'
@@ -67,6 +72,7 @@ Parameters:
     AllowedValues: ["true", "false"]
 
 Conditions:
+  EnableAppleIapSandbox: !And [!Equals [!Ref EnvironmentName, dev], !Not [!Equals [!Ref AppleIapSandboxLayerArn, ""]]]
   EnableAccountWithdrawal: !Equals [!Ref EnvironmentName, dev]
   EnableGoogleAuth: !And [!Equals [!Ref EnvironmentName, dev], !Not [!Equals [!Ref GoogleAuthAudience, ""]]]
   EnableAppleAuth: !And [!Equals [!Ref EnvironmentName, dev], !Not [!Equals [!Ref AppleAuthSecretArn, ""]]]
@@ -371,7 +377,10 @@ Resources:
       FunctionName: !Sub project-s-${EnvironmentName}-guest-crud
       Description: ProjectS guest bootstrap, full snapshot save, claim counters, and legacy command endpoint.
       Runtime: python3.12
-      Layers: [!Ref BossSeasonDomainLayerArn, !Ref CountryLookupLayerArn]
+      Layers: !If
+        - EnableAppleIapSandbox
+        - [!Ref BossSeasonDomainLayerArn, !Ref CountryLookupLayerArn, !Ref AppleIapSandboxLayerArn]
+        - [!Ref BossSeasonDomainLayerArn, !Ref CountryLookupLayerArn]
       Handler: index.lambda_handler
       Architectures:
         - arm64
@@ -385,6 +394,7 @@ Resources:
           SERVICE_CONTROL_TABLE_NAME: !Ref ServiceControlTableName
           USER_DIRECTORY_TABLE_NAME: !Ref UserDirectoryTableName
           EXPECTED_CLIENT_ENVIRONMENT: !Ref EnvironmentName
+          APPLE_IAP_SANDBOX_ENABLED: !If [EnableAppleIapSandbox, "true", "false"]
           APPLE_AUTH_SECRET_ARN: !If [EnableAppleAuth, !Ref AppleAuthSecretArn, ""]
           APPLE_WITHDRAWAL_KEY_ID: !If [EnableAppleAuth, !Ref AppleWithdrawalTokenKey, ""]
           APPLE_IDENTITY_POOL: !If [EnableAppleAuth, !Ref AppleIdentityPool, ""]
@@ -7298,6 +7308,7 @@ Resources:
                           "state": public_state(state),
                           "created": state_created,
                           "capabilities": {
+                              "appleIapSandbox": EXPECTED_CLIENT_ENVIRONMENT == "dev" and os.environ.get("APPLE_IAP_SANDBOX_ENABLED") == "true",
                               "accountWithdrawal": withdrawal_enabled,
                               "accountReset": not (apple_account or google_account),
                               "googleLink": bool(GOOGLE_AUTH.pool and GOOGLE_AUTH.allow_link and not (apple_account or google_account)),
@@ -7318,7 +7329,7 @@ Resources:
                       payload = parse_json_body(event)
                       command_name = metric_command_name(payload.get("command"))
                       client_attempt = metric_client_attempt(payload)
-                  elif resource in {"/tutorial/start", "/tutorial/checkpoint", "/tutorial/complete", "/battle-runs", "/save-all", "/daily-login/claim", "/daily-quest/claim-count", "/mail/claim", "/mail/claim-all", "/mail/dismiss-claimed", "/boss-ranking", "/boss-runs", "/boss-season"} and method == "POST":
+                  elif resource in {"/apple-iap/claim", "/tutorial/start", "/tutorial/checkpoint", "/tutorial/complete", "/battle-runs", "/save-all", "/daily-login/claim", "/daily-quest/claim-count", "/mail/claim", "/mail/claim-all", "/mail/dismiss-claimed", "/boss-ranking", "/boss-runs", "/boss-season"} and method == "POST":
                       payload = parse_json_body(event)
 
                   enforce_service_access(
@@ -7405,6 +7416,26 @@ Resources:
 
                   if resource == "/mail/claim" and method == "POST":
                       result = claim_mail(player_id, state, payload)
+                      return finish(200, result, bool(result.get("replayed", False)))
+
+                  if resource == "/apple-iap/claim" and method == "POST":
+                      if EXPECTED_CLIENT_ENVIRONMENT != "dev" or os.environ.get("APPLE_IAP_SANDBOX_ENABLED") != "true":
+                          return finish(503, {"error": "APPLE_IAP_UNAVAILABLE"})
+                      if not isinstance(payload, dict) or set(payload) != {"signedTransaction", "expectedSnapshotVersion"}:
+                          return finish(400, {"error": "APPLE_IAP_REQUEST_INVALID"})
+                      from project_s_apple_iap import make_dev_sandbox_verifier, validate_signed_consumable, commit_consumable_grant
+                      verifier = make_dev_sandbox_verifier("/opt/python/project_s_apple_root_ca_g3.cer")
+                      from appstoreserverlibrary.signed_data_verifier import VerificationException, VerificationStatus
+                      try:
+                          grant = validate_signed_consumable(payload["signedTransaction"], verifier,
+                              expected_bundle_id="com.ninedragonsgames.shootshoothero.dev", expected_environment="Sandbox",
+                              expected_account_token=player_id, catalog={"projects.gems.handful": 120})
+                      except VerificationException as error:
+                          if error.status == VerificationStatus.RETRYABLE_VERIFICATION_FAILURE:
+                              return finish(503, {"error": "APPLE_IAP_VERIFICATION_UNAVAILABLE"})
+                          return finish(400, {"error": "APPLE_IAP_VERIFICATION_FAILED"})
+                      result = commit_consumable_grant(TABLE, DYNAMODB, player_id=player_id, grant=grant,
+                          expected_snapshot_version=payload["expectedSnapshotVersion"], now=int(time.time()))
                       return finish(200, result, bool(result.get("replayed", False)))
 
                   if resource == "/mail/claim-all" and method == "POST":
@@ -7517,6 +7548,20 @@ Resources:
       RestApiId: !Ref GuestCrudApi
       ParentId: !GetAtt GuestCrudApi.RootResourceId
       PathPart: daily-login
+
+  AppleIapResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ParentId: !GetAtt GuestCrudApi.RootResourceId
+      PathPart: apple-iap
+
+  AppleIapClaimResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ParentId: !Ref AppleIapResource
+      PathPart: claim
 
   DailyLoginClaimResource:
     Type: AWS::ApiGateway::Resource
@@ -7754,6 +7799,20 @@ Resources:
     Properties:
       RestApiId: !Ref GuestCrudApi
       ResourceId: !Ref DailyLoginClaimResource
+      HttpMethod: POST
+      AuthorizationType: AWS_IAM
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub
+          - arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${FunctionArn}/invocations
+          - FunctionArn: !GetAtt GuestCrudFunction.Arn
+
+  AppleIapClaimPostMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ResourceId: !Ref AppleIapClaimResource
       HttpMethod: POST
       AuthorizationType: AWS_IAM
       Integration:
@@ -8162,6 +8221,7 @@ Resources:
       - PlayerProgressionGetMethod
       - BattleRunsPostMethod
       - DailyLoginClaimPostMethod
+      - AppleIapClaimPostMethod
       - DailyQuestClaimCountPostMethod
       - MailGetMethod
       - MailClaimPostMethod

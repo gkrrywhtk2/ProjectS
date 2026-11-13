@@ -138,7 +138,7 @@ AudioStateBridge는 씬 경계에서 GameStateManager·UserProfileManager를 연
 
 ## 타이틀·로비 BGM
 
-타이틀은 TitleMusic(25)에 BGMer 243 不合理スクランブル LONG(10:35), 로비는 LobbyMusic(20)에 BGMer 398 みんな旅人 LONG(10:52)을 연결했다. 각각 전용 문맥에서 재생한다. 두 뱅크 모두 명시적 사용권으로 로드하고 AudioImporter는 Streaming, Vorbis 75%, Preload OFF, Background ON이다. Gain은 각각 0.4, Loop ON이다. 두 곡의 상업적 이용은 BGMer 페이지에서 허용되며 크레딧 표기는 선택이다.
+타이틀은 TitleMusic(25)에 BGMer 243 不合理スクランブル LONG(10:35), 로비는 LobbyMusic(20)에 BGMer 398 みんな旅人 LONG(10:52)을 연결했다. 각각 전용 문맥에서 재생한다. 두 뱅크 모두 명시적 사용권으로 로드하고 AudioImporter는 Streaming, Vorbis 75%, Preload OFF, Background ON이다. Gain은 각각 0.4, Loop ON이다. 두 곡의 상업적 이용은 BGMer 페이지에서 허용되며 크레딧 표기는 선택이다. [BGM 출처 및 크레딧 기록](BGMCredits.md).
 
 시작 로딩 화면과 타이틀에서 로비로 넘어가는 로딩 화면에서는 모든 공통 오디오를 정지한다. 로딩 화면이 걷힌 로그인 선택 또는 시작 대기 타이틀에서 Title 문맥으로 타이틀 곡을 재생하고, 타이틀이 닫힌 뒤 Main의 Lobby 문맥에서 로비 곡을 재생한다. 타이틀 아래에서 Main을 미리 준비하는 동안에도 로비 곡은 시작하지 않는다. [음원 연결 기록](Reports/TitleLobbyBGMerMusic-2026-11-11.md).
 

@@ -133,6 +133,18 @@ public sealed partial class RemotePlayerDataStore : IRemotePlayerDataStore,
 
     internal const string WithdrawalRoute = "account-withdrawal";
 
+    internal Task<RemoteAppleIapClaimResponse> ClaimAppleIapAsync(
+        RemoteAppleIapClaimRequest request, CancellationToken token = default)
+    {
+        if (request == null || string.IsNullOrWhiteSpace(request.signedTransaction)
+            || request.signedTransaction.Length > 32768 || request.expectedSnapshotVersion < 0)
+            throw new ArgumentException("A signed Apple transaction and snapshot version are required.", nameof(request));
+        if (!string.Equals(settings.Environment, "dev", StringComparison.Ordinal)
+            || BackendSession.HandshakeResult?.Bootstrap?.capabilities?.appleIapSandbox != true)
+            throw new InvalidOperationException("Apple sandbox purchasing is unavailable for this session.");
+        return SendAsync<RemoteAppleIapClaimResponse>("POST", "apple-iap/claim", request, token);
+    }
+
     internal Task<AccountWithdrawalReply> SendWithdrawalAsync(AccountWithdrawalRequest request, CancellationToken token)
         => SendAsync<AccountWithdrawalReply>("POST", WithdrawalRoute, request, token, showLoading: false);
 

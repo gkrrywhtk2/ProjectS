@@ -61,7 +61,9 @@ public sealed class MainTutorialHost : MonoBehaviour, ITutorialHost, ITutorialMo
     public TutorialModule Module { get; } = new TutorialModule();
     public event Action ExitRequested;
     public bool CanBegin => !active && gameState != null && gameState.IsReady
-        && !StageEntryLoading.IsVisible && choices != null && !choices.IsChoiceEventOpen && !PlayerAccountReset.IsBlocking;
+        && (!StageEntryLoading.IsVisible
+            || BackendStartupLoadingView.Current?.IsPreparingMainEntry == true)
+        && choices != null && !choices.IsChoiceEventOpen && !PlayerAccountReset.IsBlocking;
     public bool IsAccountCurrent => this != null && !PlayerAccountReset.IsBlocking && (scope == null || scope == CurrentScope());
     public bool IsActive => active;
     public TutorialOverlayView View => view;

@@ -13,6 +13,7 @@ public sealed class RemotePlayerBootstrapResponse
 [Serializable]
 public sealed class RemotePlayerCapabilities
 {
+    public bool appleIapSandbox;
     public bool accountReset;
     public bool accountWithdrawal;
     public bool appleLinked;

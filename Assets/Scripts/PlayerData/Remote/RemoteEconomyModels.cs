@@ -67,6 +67,20 @@ public sealed class RemoteDailyLoginClaimResponse
 }
 
 [Serializable]
+public sealed class RemoteAppleIapClaimRequest
+{
+    public string signedTransaction;
+    public int expectedSnapshotVersion;
+}
+
+[Serializable]
+public sealed class RemoteAppleIapClaimResponse
+{
+    public bool replayed;
+    public RemoteEconomySnapshotResponse snapshot;
+}
+
+[Serializable]
 public sealed class RemoteDailyQuestClaimCountRequest
 {
     public string requestId;

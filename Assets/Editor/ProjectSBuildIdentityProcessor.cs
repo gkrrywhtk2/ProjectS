@@ -14,6 +14,7 @@ public sealed class ProjectSBuildIdentityProcessor : IPreprocessBuildWithReport
     public const string AppVersionEnvironmentVariable = "PROJECTS_APP_VERSION";
     public const string BuildNumberEnvironmentVariable = "PROJECTS_BUILD_NUMBER";
     public const string DeploymentEnvironmentVariable = "PROJECTS_ENVIRONMENT";
+    public const string ApplicationIdentityEnvironmentVariable = "PROJECTS_APPLICATION_IDENTITY";
     const string DevelopmentApplicationSuffix = ".dev";
     const string DevelopmentProductSuffix = " Dev";
 
@@ -46,6 +47,9 @@ public sealed class ProjectSBuildIdentityProcessor : IPreprocessBuildWithReport
             throw new BuildFailedException(
                 $"{DeploymentEnvironmentVariable} must be either 'dev' or 'live'.");
         }
+        string applicationIdentity = ResolveApplicationIdentity(
+            Environment.GetEnvironmentVariable(ApplicationIdentityEnvironmentVariable),
+            deploymentEnvironment);
         if (string.Equals(deploymentEnvironment, "live", StringComparison.Ordinal)
             && (report.summary.options & BuildOptions.Development) != 0)
         {
@@ -63,7 +67,7 @@ public sealed class ProjectSBuildIdentityProcessor : IPreprocessBuildWithReport
         PlayerSettings.bundleVersion = appVersion;
         PlayerSettings.iOS.buildNumber = buildNumber.ToString(CultureInfo.InvariantCulture);
         PlayerSettings.Android.bundleVersionCode = buildNumber;
-        ConfigureMobileApplicationIdentity(report.summary.platform, deploymentEnvironment);
+        ConfigureMobileApplicationIdentity(report.summary.platform, applicationIdentity);
         settings.SetGeneratedBuildIdentity(deploymentEnvironment, buildNumber);
         EditorUtility.SetDirty(settings);
         AssetDatabase.SaveAssets();
@@ -73,7 +77,7 @@ public sealed class ProjectSBuildIdentityProcessor : IPreprocessBuildWithReport
                 $"version={appVersion}, build={buildNumber}, environment={deploymentEnvironment}");
     }
 
-    static void ConfigureMobileApplicationIdentity(BuildTarget target, string environment)
+    public static void ConfigureMobileApplicationIdentity(BuildTarget target, string applicationIdentity)
     {
         if (target != BuildTarget.Android && target != BuildTarget.iOS)
         {
@@ -91,15 +95,35 @@ public sealed class ProjectSBuildIdentityProcessor : IPreprocessBuildWithReport
         }
 
         string baseIdentifier = StripDevelopmentSuffix(configuredIdentifier, DevelopmentApplicationSuffix);
-        string applicationIdentifier = string.Equals(environment, "dev", StringComparison.Ordinal)
+        string applicationIdentifier = string.Equals(applicationIdentity, "dev", StringComparison.Ordinal)
             ? baseIdentifier + DevelopmentApplicationSuffix
             : baseIdentifier;
         PlayerSettings.SetApplicationIdentifier(namedBuildTarget, applicationIdentifier);
 
         string baseProductName = StripDevelopmentSuffix(PlayerSettings.productName, DevelopmentProductSuffix);
-        PlayerSettings.productName = string.Equals(environment, "dev", StringComparison.Ordinal)
+        PlayerSettings.productName = string.Equals(applicationIdentity, "dev", StringComparison.Ordinal)
             ? baseProductName + DevelopmentProductSuffix
             : baseProductName;
+    }
+
+    static string ResolveApplicationIdentity(string configuredValue, string deploymentEnvironment)
+    {
+        string candidate = string.IsNullOrWhiteSpace(configuredValue)
+            ? (string.Equals(deploymentEnvironment, "dev", StringComparison.Ordinal) ? "dev" : "production")
+            : configuredValue.Trim();
+        if (!string.Equals(candidate, "dev", StringComparison.Ordinal)
+            && !string.Equals(candidate, "production", StringComparison.Ordinal))
+        {
+            throw new BuildFailedException(
+                $"{ApplicationIdentityEnvironmentVariable} must be either 'dev' or 'production'.");
+        }
+        if (string.Equals(deploymentEnvironment, "live", StringComparison.Ordinal)
+            && !string.Equals(candidate, "production", StringComparison.Ordinal))
+        {
+            throw new BuildFailedException("Live backend builds must use the production application identity.");
+        }
+
+        return candidate;
     }
 
     static string StripDevelopmentSuffix(string value, string suffix)
