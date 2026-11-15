@@ -41,30 +41,39 @@ archive_run() {
     fi
 
     local iconset="$xcode/Unity-iPhone/Images.xcassets/AppIcon.appiconset"
-    python3 - "$iconset" "$root/Tools/TestFlight/DevFallbackIcon.png" <<'PY'
+    python3 - "$iconset" "$root/Assets/OriginSprite/Logo/ShootShootHero_Logo.png" <<'PY'
 import json
-import shutil
 import subprocess
 import sys
 from pathlib import Path
 
-iconset, fallback = map(Path, sys.argv[1:])
+iconset, source = map(Path, sys.argv[1:])
 catalog = iconset / "Contents.json"
 data = json.loads(catalog.read_text())
 
-def valid(path):
-    if not path.is_file():
-        return False
+def image_info(path):
     info = subprocess.check_output(["sips", "-g", "pixelWidth", "-g", "pixelHeight", "-g", "hasAlpha", path], text=True)
-    return all(value in info.splitlines() for value in ("  pixelWidth: 1024", "  pixelHeight: 1024", "  hasAlpha: no"))
+    return {line.strip().split(": ", 1)[0]: line.strip().split(": ", 1)[1]
+            for line in info.splitlines() if ": " in line}
 
-if not any(entry.get("size") == "1024x1024" and not entry.get("appearances")
-           and valid(iconset / entry.get("filename", "")) for entry in data["images"]):
-    if not valid(fallback):
-        sys.exit(f"Missing approved opaque 1024px dev icon: {fallback}")
-    shutil.copyfile(fallback, iconset / "ShootShootHeroDev-1024.png")
-    data["images"] = [{"filename": "ShootShootHeroDev-1024.png", "idiom": "universal", "platform": "ios", "size": "1024x1024"}]
-    catalog.write_text(json.dumps(data, indent=2) + "\n")
+if not source.is_file():
+    sys.exit(f"Missing approved distribution icon: {source}")
+source_info = image_info(str(source))
+if (source_info.get("pixelWidth") != source_info.get("pixelHeight") or
+        source_info.get("hasAlpha") != "no"):
+    sys.exit(f"Distribution icon must be square and opaque: {source}")
+
+icon_name = "ShootShootHero-1024.png"
+icon_path = iconset / icon_name
+subprocess.check_call(["sips", "-s", "format", "png", "-z", "1024", "1024", str(source), "--out", str(icon_path)],
+                      stdout=subprocess.DEVNULL)
+icon_info = image_info(str(icon_path))
+if (icon_info.get("pixelWidth") != "1024" or icon_info.get("pixelHeight") != "1024" or
+        icon_info.get("hasAlpha") != "no"):
+    sys.exit(f"Could not create an opaque 1024px distribution icon: {icon_path}")
+
+data["images"] = [{"filename": icon_name, "idiom": "universal", "platform": "ios", "size": "1024x1024"}]
+catalog.write_text(json.dumps(data, indent=2) + "\n")
 PY
 
     local attempt

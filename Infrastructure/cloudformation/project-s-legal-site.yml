@@ -1,0 +1,213 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Public static Komopirates legal site through CloudFront and a private S3 origin.
+
+Resources:
+  LegalSiteBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BucketName: !Sub project-s-legal-site-${AWS::AccountId}-${AWS::Region}
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      VersioningConfiguration:
+        Status: Enabled
+      Tags:
+        - Key: Project
+          Value: ProjectS
+        - Key: Service
+          Value: KomopiratesLegalSite
+        - Key: ManagedBy
+          Value: CloudFormation
+
+  LegalSiteOriginAccessControl:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: project-s-legal-site-private-s3
+        Description: Signed CloudFront access to the private Komopirates legal site bucket.
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  LegalSiteResponseHeaders:
+    Type: AWS::CloudFront::ResponseHeadersPolicy
+    Properties:
+      ResponseHeadersPolicyConfig:
+        Name: project-s-legal-site-security-headers
+        SecurityHeadersConfig:
+          ContentSecurityPolicy:
+            ContentSecurityPolicy: >-
+              default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none';
+              form-action 'self'; img-src 'self' data:; style-src 'self'; script-src 'self';
+              font-src 'self'; connect-src 'self'
+            Override: true
+          ContentTypeOptions:
+            Override: true
+          FrameOptions:
+            FrameOption: DENY
+            Override: true
+          ReferrerPolicy:
+            ReferrerPolicy: no-referrer
+            Override: true
+          StrictTransportSecurity:
+            AccessControlMaxAgeSec: 63072000
+            IncludeSubdomains: false
+            Preload: false
+            Override: true
+        CustomHeadersConfig:
+          Items:
+            - Header: Permissions-Policy
+              Value: camera=(), microphone=(), geolocation=(), payment=()
+              Override: true
+
+  LegalSiteRewriteFunction:
+    Type: AWS::CloudFront::Function
+    Properties:
+      Name: project-s-legal-site-routes
+      AutoPublish: true
+      FunctionConfig:
+        Comment: Resolve privacy and terms paths to index.html objects.
+        Runtime: cloudfront-js-2.0
+      FunctionCode: |
+        function handler(event) {
+          var request = event.request;
+          var uri = request.uri;
+          if (uri === '/') {
+            request.uri = '/index.html';
+          } else if (uri.charAt(uri.length - 1) === '/') {
+            request.uri = uri + 'index.html';
+          } else if (uri.indexOf('.') === -1) {
+            request.uri = uri + '/index.html';
+          }
+          return request;
+        }
+
+  LegalSiteHtmlCachePolicy:
+    Type: AWS::CloudFront::CachePolicy
+    Properties:
+      CachePolicyConfig:
+        Name: project-s-legal-site-html-short-cache
+        Comment: Keep policy pages fresh after legal copy updates.
+        DefaultTTL: 300
+        MaxTTL: 1800
+        MinTTL: 0
+        ParametersInCacheKeyAndForwardedToOrigin:
+          EnableAcceptEncodingGzip: true
+          EnableAcceptEncodingBrotli: true
+          CookiesConfig:
+            CookieBehavior: none
+          HeadersConfig:
+            HeaderBehavior: none
+          QueryStringsConfig:
+            QueryStringBehavior: none
+
+  LegalSiteAssetsCachePolicy:
+    Type: AWS::CloudFront::CachePolicy
+    Properties:
+      CachePolicyConfig:
+        Name: project-s-legal-site-versioned-assets
+        Comment: Cache fingerprinted local CSS and JavaScript assets for one year.
+        DefaultTTL: 31536000
+        MaxTTL: 31536000
+        MinTTL: 31536000
+        ParametersInCacheKeyAndForwardedToOrigin:
+          EnableAcceptEncodingGzip: true
+          EnableAcceptEncodingBrotli: true
+          CookiesConfig:
+            CookieBehavior: none
+          HeadersConfig:
+            HeaderBehavior: none
+          QueryStringsConfig:
+            QueryStringBehavior: none
+
+  LegalSiteDistribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        Comment: Komopirates public legal pages.
+        DefaultRootObject: index.html
+        HttpVersion: http2and3
+        IPV6Enabled: true
+        PriceClass: PriceClass_200
+        Origins:
+          - Id: LegalSiteS3Origin
+            DomainName: !GetAtt LegalSiteBucket.RegionalDomainName
+            OriginAccessControlId: !Ref LegalSiteOriginAccessControl
+            S3OriginConfig:
+              OriginAccessIdentity: ''
+        DefaultCacheBehavior:
+          TargetOriginId: LegalSiteS3Origin
+          ViewerProtocolPolicy: redirect-to-https
+          AllowedMethods: [GET, HEAD]
+          CachedMethods: [GET, HEAD]
+          CachePolicyId: !Ref LegalSiteHtmlCachePolicy
+          Compress: true
+          ResponseHeadersPolicyId: !Ref LegalSiteResponseHeaders
+          FunctionAssociations:
+            - EventType: viewer-request
+              FunctionARN: !GetAtt LegalSiteRewriteFunction.FunctionARN
+        CacheBehaviors:
+          - PathPattern: assets/*
+            TargetOriginId: LegalSiteS3Origin
+            ViewerProtocolPolicy: redirect-to-https
+            AllowedMethods: [GET, HEAD]
+            CachedMethods: [GET, HEAD]
+            CachePolicyId: !Ref LegalSiteAssetsCachePolicy
+            Compress: true
+            ResponseHeadersPolicyId: !Ref LegalSiteResponseHeaders
+        CustomErrorResponses:
+          - ErrorCode: 403
+            ResponseCode: 404
+            ResponsePagePath: /404.html
+            ErrorCachingMinTTL: 0
+          - ErrorCode: 404
+            ResponseCode: 404
+            ResponsePagePath: /404.html
+            ErrorCachingMinTTL: 0
+      Tags:
+        - Key: Project
+          Value: ProjectS
+        - Key: Service
+          Value: KomopiratesLegalSite
+        - Key: ManagedBy
+          Value: CloudFormation
+
+  LegalSiteBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref LegalSiteBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: AllowCloudFrontReadOnly
+            Effect: Allow
+            Principal:
+              Service: cloudfront.amazonaws.com
+            Action: s3:GetObject
+            Resource: !Sub ${LegalSiteBucket.Arn}/*
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${LegalSiteDistribution}
+
+Outputs:
+  LegalSiteUrl:
+    Description: CloudFront public URL for the legal site.
+    Value: !Sub https://${LegalSiteDistribution.DomainName}
+  LegalSiteBucketName:
+    Description: Private bucket containing the generated static site.
+    Value: !Ref LegalSiteBucket
+  LegalSiteDistributionId:
+    Description: CloudFront distribution ID for cache invalidations.
+    Value: !Ref LegalSiteDistribution

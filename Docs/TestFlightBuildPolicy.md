@@ -16,7 +16,7 @@ bash Tools/TestFlight/build.sh build <App_Store_Connect에서_확인한_최고_�
 bash Tools/TestFlight/build.sh upload <출력된_버전-빌드번호>
 ```
 
-[빌드 명령](../Tools/TestFlight/build.sh)은 프로젝트에 지정된 Unity와 iOS 모듈, Mac에 로그인된 Xcode 팀, CocoaPods를 사용한다. 광고 Pods는 CDN으로 받고, Xcode 27.2에서 거부하는 Pods의 iOS 12.0 타깃은 생성된 프로젝트에서만 15.0으로 맞춘다. Unity 내보내기에 1024px 불투명 앱 아이콘이 없으면 기존 승인된 개발 아이콘을 사용한다.
+[빌드 명령](../Tools/TestFlight/build.sh)은 프로젝트에 지정된 Unity와 iOS 모듈, Mac에 로그인된 Xcode 팀, CocoaPods를 사용한다. 광고 Pods는 CDN으로 받고, Xcode 27.2에서 거부하는 Pods의 iOS 12.0 타깃은 생성된 프로젝트에서만 15.0으로 맞춘다. 배포용 앱 아이콘은 `Assets/OriginSprite/Logo/ShootShootHero_Logo.png`를 원본으로 사용한다. 아카이브 전에 이 정사각형·불투명 원본을 1024×1024 PNG로 축소해 Unity 내보내기의 아이콘을 교체한다.
 
 - **아카이브 실패:** Unity 내보내기가 성공했다면 실패 원인을 고친 뒤 `bash Tools/TestFlight/build.sh archive <버전-빌드번호>`로 이어간다.
 - **이동된 캐시 경로 오류:** 격리 작업본의 Unity 내보내기에서 `DirectoryNotFoundException`이 예전 임시 프로젝트의 `Library/Bee` 경로를 가리키면, 해당 Unity 프로세스 종료 후 `Builds/TestFlight/Support/UnityProject/Library/Bee` 생성 캐시만 비우고 다시 내보낸다. 원본 프로젝트의 `Library`와 전체 에셋 캐시는 보존한다.

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.Localization.Settings;
 using UnityEngine.UI;
 
@@ -33,6 +34,7 @@ public sealed class MainTutorialHost : MonoBehaviour, ITutorialHost, ITutorialMo
     [SerializeField] Image stageImage;
     [SerializeField] PauseController pause;
     [SerializeField] GameObject pauseExit;
+    [SerializeField] GameObject cheatUi;
     [SerializeField] BottomFlushMenuControl menu;
     [SerializeField] GameObject[] hiddenDuringTraining = Array.Empty<GameObject>();
 
@@ -52,6 +54,8 @@ public sealed class MainTutorialHost : MonoBehaviour, ITutorialHost, ITutorialMo
     int previousAutoAimRevision;
     float waveSeconds, previousSpeed;
     bool active, waitingForFirstPress, previousAutoAim, previousAimAllowed, restoring;
+    bool finishImmediatelyRequested, finishNetworkRetryPending;
+    event Action ImmediateFinishRequested;
     float previousBoxHealth;
     Sprite previousBackground;
     Vector3 previousBackgroundScale;
@@ -87,6 +91,7 @@ public sealed class MainTutorialHost : MonoBehaviour, ITutorialHost, ITutorialMo
     public async Task PrepareAsync(TutorialLaunchRequest launch, CancellationToken token)
     {
         Validate();
+        finishImmediatelyRequested = finishNetworkRetryPending = false;
         sessionStartedAt = Time.realtimeSinceStartup;
         scope = CurrentScope(); request = launch;
         await LocalizationSettings.InitializationOperation.Task;
@@ -105,7 +110,7 @@ public sealed class MainTutorialHost : MonoBehaviour, ITutorialHost, ITutorialMo
         active = true;
         view.BindGameState(gameState);
         view.GuidanceDismissed += GuidanceDismissed;
-        pauseExit.SetActive(true);
+        pauseExit.SetActive(false);
         aim.SetAutoAimEnabled(false); clock.ResetGameSpeed();
         waveHud.BindTutorialProgress();
         stageImage.sprite = sequence.background; stageImage.enabled = true;
@@ -167,7 +172,19 @@ public sealed class MainTutorialHost : MonoBehaviour, ITutorialHost, ITutorialMo
         waveCompletion = new TaskCompletionSource<TutorialCheckpoint>();
         using (token.Register(() => waveCompletion?.TrySetCanceled(token)))
         {
-            if (!view.WaitingForTap)
+            if (finishImmediatelyRequested)
+            {
+                waveCompletion.TrySetResult(CreateImmediateCompletionCheckpoint(waveDirector.Wave));
+            }
+            // The first-run entry can remain behind startup preparation after the
+            // wave was prepared. If its prompt was dismissed or hidden meanwhile,
+            // restore it before allowing the tutorial to enter combat.
+            else if (waveDirector.Wave == 1 && !view.WaitingForTap)
+            {
+                waitingForFirstPress = true;
+                view.ShowGoal(1);
+            }
+            if (!finishImmediatelyRequested && !view.WaitingForTap)
             { waitingForFirstPress = false; gameState.StartPreparedGame(); }
             try { return await waveCompletion.Task; }
             finally { waveCompletion = null; }
@@ -176,6 +193,10 @@ public sealed class MainTutorialHost : MonoBehaviour, ITutorialHost, ITutorialMo
 
     void Update()
     {
+#if UNITY_EDITOR
+        if (cheatUi != null && Keyboard.current?.equalsKey.wasPressedThisFrame == true)
+            cheatUi.SetActive(true);
+#endif
         if (!active || restoring || director == null || waveCompletion == null || waveCompletion.Task.IsCompleted) return;
         if (!IsAccountCurrent) { waveCompletion.TrySetCanceled(); return; }
         try
@@ -339,6 +360,34 @@ public sealed class MainTutorialHost : MonoBehaviour, ITutorialHost, ITutorialMo
     void SessionChanged(BackendSessionState state) { if (active && !IsAccountCurrent) ExitRequested?.Invoke(); }
     void Exit() { ExitRequested?.Invoke(); }
 
+    /// <summary>Completes the remaining tutorial waves through the normal checkpoint flow.</summary>
+    public void FinishTutorialImmediately()
+    {
+        if (!active) return;
+        finishImmediatelyRequested = true;
+        finishNetworkRetryPending = true;
+        ImmediateFinishRequested?.Invoke();
+        if (director != null && waveCompletion != null && !waveCompletion.Task.IsCompleted)
+            waveCompletion.TrySetResult(CreateImmediateCompletionCheckpoint(director.Wave));
+    }
+
+    static TutorialCheckpoint CreateImmediateCompletionCheckpoint(int wave)
+    {
+        int choiceCount = Mathf.Clamp(wave - 1, 0, 3);
+        var checkpoint = new TutorialCheckpoint
+        {
+            completedWave = wave,
+            choices = new string[choiceCount],
+            level = TutorialCatalog.CheckpointLevels[wave],
+            exp = TutorialCatalog.CheckpointExperience[wave]
+        };
+        if (choiceCount > 0) checkpoint.choices[0] = TutorialCatalog.FirstChoice;
+        if (choiceCount > 1) checkpoint.choices[1] = TutorialCatalog.AcquireChoices[0];
+        if (choiceCount > 2) checkpoint.choices[2] = TutorialCatalog.FinalChoices[1];
+        TutorialCatalog.Validate(checkpoint);
+        return checkpoint;
+    }
+
     public void ShowSaving() { view.ShowModal("saving", null); }
     public async Task WaitForRetryAsync(bool networkFailure, CancellationToken token)
     {
@@ -363,9 +412,28 @@ public sealed class MainTutorialHost : MonoBehaviour, ITutorialHost, ITutorialMo
         var completion = new TaskCompletionSource<bool>();
         int shownFrame = Time.frameCount;
         void Continue() { if (Time.frameCount > shownFrame) completion.TrySetResult(true); }
+        void FinishNow()
+        {
+            if (!network)
+            {
+                completion.TrySetResult(true);
+                return;
+            }
+            if (finishNetworkRetryPending)
+            {
+                finishNetworkRetryPending = false;
+                completion.TrySetResult(true);
+            }
+        }
         if (network) view.NetworkRetried += Continue; else view.Continued += Continue;
+        ImmediateFinishRequested += FinishNow;
+        if (finishImmediatelyRequested && (!network || finishNetworkRetryPending)) FinishNow();
         try { using (token.Register(() => completion.TrySetCanceled(token))) await completion.Task; }
-        finally { if (network) view.NetworkRetried -= Continue; else view.Continued -= Continue; }
+        finally
+        {
+            ImmediateFinishRequested -= FinishNow;
+            if (network) view.NetworkRetried -= Continue; else view.Continued -= Continue;
+        }
     }
 
     public void Restore(TutorialLaunchRequest launch, TutorialResult result)
@@ -376,6 +444,7 @@ public sealed class MainTutorialHost : MonoBehaviour, ITutorialHost, ITutorialMo
         bool sameAccount = IsAccountCurrent;
         Record("session_ended", result.ToString());
         active = false; restoring = true;
+        finishImmediatelyRequested = finishNetworkRetryPending = false;
         gameState.StateChanged -= GameStateChanged;
         aimPad.PointerPressed -= FirstPress; aim.ManualAimChanged -= ManualAim; box.Died -= BoxDied;
         choices.CandidateApplied -= CandidateApplied; choices.ChoiceEventResolved -= ChoiceResolved;

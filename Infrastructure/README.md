@@ -40,6 +40,12 @@ dev 앱은 base application ID 뒤에 `.dev`, 표시 이름 뒤에 ` Dev`를 붙
 - `scripts/deploy_admin_portal.sh`: dev/live 둘 다 연결하는 공용 관리자 포털 배포
 - `scripts/deploy_dev_admin_portal.sh`: 기존 dev 전용 관리자 API·UI를 같은 dev 스택에 배포
 
+## Komopirates 법률 문서 사이트
+
+`LegalSite/`은 개인정보 처리방침·이용약관만 안내하는 한국어 정적 사이트다. 관리자 화면, 로그인, 문의 양식, 분석 도구를 두지 않는다. 홈은 `/`, 문서는 `/privacy/`, `/terms/`에 제공한다. 스택은 `cloudformation/project-s-legal-site.yml`, 빌드와 배포는 `LegalSite/build_site.py` 및 `scripts/deploy_legal_site.sh`에 있다. 스택은 private S3와 CloudFront OAC를 사용하고, 한국 사용자를 고려해 `PriceClass_200`을 선택한다. 배포 스크립트는 현재 AWS 계정 ID와 전용 버킷 이름을 확인하고 명시적 공개 플래그를 요구한다.
+
+초기 공개 언어는 한국어다. 정식 스토어 출시 예정 동작으로 문안을 작성했으며, 현재 AWS 게임 백엔드는 dev만 있고 프로덕션 설정은 아직 없다. Google 테스트 광고 ID, UMP 동의 처리, live 계정 삭제와 로그 보관을 포함한 출시 전 대조 항목은 `Docs/Legal/DataFlowAudit-2026-11-15.md`에 기록했다. 게임 프로덕션 설정이 이 문안과 다르면 스토어 제출 전에 양쪽을 맞춘다.
+
 관리자 포털은 개발/라이브 탭으로 같은 화면을 두 환경에 연결한다. 데이터 API는
 `/v1/environments/{dev|live}/dashboard`, `service-control`, `users`,
 `users/{playerId}`, `users/{playerId}/runes`, `audit`와

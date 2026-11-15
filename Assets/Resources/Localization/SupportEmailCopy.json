@@ -1,0 +1,201 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "key": "support.email.subject",
+      "values": [
+        {
+          "locale": "de",
+          "text": "[Spiel-Support]"
+        },
+        {
+          "locale": "en",
+          "text": "[Game Support]"
+        },
+        {
+          "locale": "es-419",
+          "text": "[Ayuda del juego]"
+        },
+        {
+          "locale": "fr",
+          "text": "[Assistance du jeu]"
+        },
+        {
+          "locale": "ja",
+          "text": "[ゲームのお問い合わせ]"
+        },
+        {
+          "locale": "ko",
+          "text": "[게임 문의]"
+        },
+        {
+          "locale": "pt-BR",
+          "text": "[Suporte do jogo]"
+        },
+        {
+          "locale": "pt-PT",
+          "text": "[Suporte do jogo]"
+        },
+        {
+          "locale": "ru",
+          "text": "[Поддержка игры]"
+        },
+        {
+          "locale": "th",
+          "text": "[ติดต่อฝ่ายสนับสนุนเกม]"
+        },
+        {
+          "locale": "vi",
+          "text": "[Hỗ trợ trò chơi]"
+        }
+      ]
+    },
+    {
+      "key": "support.email.uid_label",
+      "values": [
+        {
+          "locale": "de",
+          "text": "Spieler-UID"
+        },
+        {
+          "locale": "en",
+          "text": "Player UID"
+        },
+        {
+          "locale": "es-419",
+          "text": "UID del jugador"
+        },
+        {
+          "locale": "fr",
+          "text": "UID du joueur"
+        },
+        {
+          "locale": "ja",
+          "text": "プレイヤーUID"
+        },
+        {
+          "locale": "ko",
+          "text": "플레이어 UID"
+        },
+        {
+          "locale": "pt-BR",
+          "text": "UID do jogador"
+        },
+        {
+          "locale": "pt-PT",
+          "text": "UID do jogador"
+        },
+        {
+          "locale": "ru",
+          "text": "UID игрока"
+        },
+        {
+          "locale": "th",
+          "text": "UID ผู้เล่น"
+        },
+        {
+          "locale": "vi",
+          "text": "UID người chơi"
+        }
+      ]
+    },
+    {
+      "key": "support.email.issue_label",
+      "values": [
+        {
+          "locale": "de",
+          "text": "Problembeschreibung"
+        },
+        {
+          "locale": "en",
+          "text": "Issue description"
+        },
+        {
+          "locale": "es-419",
+          "text": "Descripción del problema"
+        },
+        {
+          "locale": "fr",
+          "text": "Description du problème"
+        },
+        {
+          "locale": "ja",
+          "text": "お問い合わせ内容"
+        },
+        {
+          "locale": "ko",
+          "text": "문의 내용"
+        },
+        {
+          "locale": "pt-BR",
+          "text": "Descrição do problema"
+        },
+        {
+          "locale": "pt-PT",
+          "text": "Descrição do problema"
+        },
+        {
+          "locale": "ru",
+          "text": "Описание проблемы"
+        },
+        {
+          "locale": "th",
+          "text": "รายละเอียดปัญหา"
+        },
+        {
+          "locale": "vi",
+          "text": "Mô tả vấn đề"
+        }
+      ]
+    },
+    {
+      "key": "support.email.uid_unavailable",
+      "values": [
+        {
+          "locale": "de",
+          "text": "nicht verfügbar"
+        },
+        {
+          "locale": "en",
+          "text": "unavailable"
+        },
+        {
+          "locale": "es-419",
+          "text": "no disponible"
+        },
+        {
+          "locale": "fr",
+          "text": "indisponible"
+        },
+        {
+          "locale": "ja",
+          "text": "取得できません"
+        },
+        {
+          "locale": "ko",
+          "text": "확인할 수 없음"
+        },
+        {
+          "locale": "pt-BR",
+          "text": "indisponível"
+        },
+        {
+          "locale": "pt-PT",
+          "text": "indisponível"
+        },
+        {
+          "locale": "ru",
+          "text": "недоступен"
+        },
+        {
+          "locale": "th",
+          "text": "ไม่พร้อมใช้งาน"
+        },
+        {
+          "locale": "vi",
+          "text": "không khả dụng"
+        }
+      ]
+    }
+  ]
+}

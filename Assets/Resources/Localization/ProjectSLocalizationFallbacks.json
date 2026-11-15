@@ -1894,6 +1894,67 @@
         },
         {
             "table": "ButtomUI",
+            "key": "settings.discordCommunity",
+            "values": [
+                {
+                    "locale": "de",
+                    "text": "Discord-Community",
+                    "smart": false
+                },
+                {
+                    "locale": "en",
+                    "text": "Discord Community",
+                    "smart": false
+                },
+                {
+                    "locale": "es-419",
+                    "text": "Comunidad de Discord",
+                    "smart": false
+                },
+                {
+                    "locale": "fr",
+                    "text": "Communauté Discord",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "Discordコミュニティ",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "디스코드 커뮤니티",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Comunidade do Discord",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Comunidade do Discord",
+                    "smart": false
+                },
+                {
+                    "locale": "ru",
+                    "text": "Сообщество Discord",
+                    "smart": false
+                },
+                {
+                    "locale": "th",
+                    "text": "ชุมชน Discord",
+                    "smart": false
+                },
+                {
+                    "locale": "vi",
+                    "text": "Cộng đồng Discord",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
             "key": "settings.help",
             "values": [
                 {
