@@ -26,6 +26,7 @@ public static class BackendSession
     static RemoteGuestBootstrapResult handshakeResult;
     static string lastFailureMessage;
     static RemoteServiceControl serviceControl;
+    static RemoteLiveGemWalletProjection liveGemWallet;
 
     public static BackendSessionState State => state;
     public static RemoteGuestBootstrapResult HandshakeResult => handshakeResult;
@@ -38,6 +39,16 @@ public static class BackendSession
             StringComparison.Ordinal);
     public static bool IsFreshServerPlayer => UsesServerOnlyStorage
         && handshakeResult?.Bootstrap?.created == true;
+    // This capability is granted only by the development server to the
+    // configured IAP test account. Until gem commands are migrated, local
+    // gem changes must fail rather than appear to succeed and then vanish.
+    public static bool UsesGooglePlayTestServerOwnedGem => state == BackendSessionState.Ready
+        && handshakeResult?.Bootstrap?.capabilities?.googlePlayTestServerOwnedGem == true;
+    public static bool UsesGooglePlayLiveServerOwnedGem => state == BackendSessionState.Ready
+        && handshakeResult?.Bootstrap?.capabilities?.googlePlayLiveIap == true;
+    public static bool UsesServerOwnedGem => UsesGooglePlayTestServerOwnedGem
+        || (state == BackendSessionState.Ready && liveGemWallet != null);
+    public static RemoteLiveGemWalletProjection LiveGemWallet => state == BackendSessionState.Ready ? liveGemWallet : null;
     public static RemoteEconomySnapshotResponse EconomySnapshot => handshakeResult?.EconomySnapshot;
     public static BossRankingCache BossRankings { get; } = new();
     public static bool CanEnterGameplay => state == BackendSessionState.Ready
@@ -75,6 +86,7 @@ public static class BackendSession
         handshakeResult = null;
         lastFailureMessage = null;
         serviceControl = null;
+        liveGemWallet = null;
         StateChanged = null;
         BossRankings.Clear();
     }
@@ -84,6 +96,7 @@ public static class BackendSession
         handshakeResult = null;
         lastFailureMessage = null;
         serviceControl = null;
+        liveGemWallet = null;
         TransitionTo(BackendSessionState.NotStarted);
     }
 
@@ -92,12 +105,24 @@ public static class BackendSession
         handshakeResult = null;
         lastFailureMessage = null;
         serviceControl = null;
+        liveGemWallet = null;
         TransitionTo(BackendSessionState.Connecting);
     }
 
     internal static void MarkReady(RemoteGuestBootstrapResult result)
     {
-        handshakeResult = result ?? throw new ArgumentNullException(nameof(result));
+        if (result == null) throw new ArgumentNullException(nameof(result));
+        RemoteLiveGemWalletProjection nextLiveWallet = null;
+        if (result.Bootstrap.liveGemVersion > 0)
+        {
+            if (result.EconomySnapshot?.wallet == null) throw new InvalidOperationException("The live wallet is unavailable.");
+            nextLiveWallet = new RemoteLiveGemWalletProjection(result.Bootstrap.state?.playerId,
+                result.EconomySnapshot.wallet.gem, result.Bootstrap.liveGemVersion);
+        }
+        if (result.Bootstrap.capabilities?.googlePlayLiveIap == true && nextLiveWallet == null)
+            throw new InvalidOperationException("The live wallet revision is unavailable.");
+        handshakeResult = result;
+        liveGemWallet = nextLiveWallet;
         lastFailureMessage = null;
         serviceControl = result.Bootstrap.serviceControl;
         TransitionTo(BackendSessionState.Ready);
@@ -146,7 +171,10 @@ public static class BackendSession
     {
         state = nextState;
         if (nextState != BackendSessionState.Ready)
+        {
+            liveGemWallet = null;
             BossRankings.Clear();
+        }
         StateChanged?.Invoke(state);
     }
 }

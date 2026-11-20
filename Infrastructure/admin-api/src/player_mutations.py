@@ -236,10 +236,12 @@ def _validate_value(section, value, rows, now):
 
 
 class PlayerMutationService:
-    def __init__(self, player_table, audit_table, dynamodb_client, directory_table=None, clock=None, boss_table=None):
+    def __init__(self, player_table, audit_table, dynamodb_client, directory_table=None, clock=None, boss_table=None,
+                 *, environment="dev"):
         self.players, self.audit, self.db, self.directory = player_table, audit_table, dynamodb_client, directory_table
         self.boss_table = boss_table
         self.clock = clock or time.time
+        self.environment = environment
 
     def _get(self, player_id, sk):
         return self.players.get_item(Key={"pk": "player#" + player_id, "sk": sk}, ConsistentRead=True).get("Item")
@@ -269,6 +271,10 @@ class PlayerMutationService:
         player_id = validate_player_id(player_id)
         if section not in SECTIONS:
             raise ApiError(404, "PLAYER_DATA_SECTION_NOT_FOUND")
+        if self.environment == "live" and section == "wallet":
+            # The legacy editor writes a different row and would misleadingly
+            # report success without changing the canonical live gem wallet.
+            raise ApiError(409, "LIVE_GEM_WALLET_EDIT_UNAVAILABLE")
         if isinstance(payload, dict):
             payload = {"reason": "", **payload}
         _object(payload, ("requestId", "reason", "expectedVersion", "value"), "request")

@@ -39,13 +39,28 @@ public sealed class GuestAccountView : MonoBehaviour
         Refresh();
     }
 
-    void OnEnable() => lifetime = new CancellationTokenSource();
+    void OnEnable()
+    {
+        lifetime = new CancellationTokenSource();
+#if PROJECTS_INTERNAL_GOOGLE_BILLING_TEST
+        if (GooglePlayTestPurchaseService.Existing != null)
+            GooglePlayTestPurchaseService.Existing.Changed += OnPurchaseAvailabilityChanged;
+#endif
+    }
     void OnDisable()
     {
+#if PROJECTS_INTERNAL_GOOGLE_BILLING_TEST
+        if (GooglePlayTestPurchaseService.Existing != null)
+            GooglePlayTestPurchaseService.Existing.Changed -= OnPurchaseAvailabilityChanged;
+#endif
         lifetime?.Cancel();
         lifetime?.Dispose();
         lifetime = null;
     }
+
+#if PROJECTS_INTERNAL_GOOGLE_BILLING_TEST
+    void OnPurchaseAvailabilityChanged() { if (isActiveAndEnabled) Refresh(); }
+#endif
 
     void Refresh(string status = null)
     {

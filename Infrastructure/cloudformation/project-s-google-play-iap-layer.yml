@@ -1,0 +1,21 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Development-only Google Play test-card verification dependencies.
+Parameters:
+  CodeBucket:
+    Type: String
+  CodeKey:
+    Type: String
+Resources:
+  GooglePlayIapTestLayer:
+    Type: AWS::Lambda::LayerVersion
+    Properties:
+      LayerName: project-s-dev-google-play-iap-test
+      Description: Google Play test purchase verification for the development app only.
+      CompatibleArchitectures: [arm64]
+      CompatibleRuntimes: [python3.12]
+      Content:
+        S3Bucket: !Ref CodeBucket
+        S3Key: !Ref CodeKey
+Outputs:
+  GooglePlayIapTestLayerArn:
+    Value: !Ref GooglePlayIapTestLayer

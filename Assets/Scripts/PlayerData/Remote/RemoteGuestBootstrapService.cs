@@ -62,6 +62,9 @@ public sealed class RemoteGuestBootstrapService : IDisposable
     readonly IRemotePlayerDataStore remotePlayerDataStore;
     readonly IRemoteEconomyDataStore remoteEconomyDataStore;
     readonly RemoteSnapshotSaveOutbox snapshotSaveOutbox;
+    readonly RemoteGooglePlayIapOutbox googlePlayIapOutbox;
+    readonly RemoteHeroTestPurchaseOutbox heroTestPurchaseOutbox;
+    readonly RemoteEnergyTestPurchaseOutbox energyTestPurchaseOutbox;
     readonly IDisposable ownedPlayerDataStore;
     readonly IDisposable ownedEconomyDataStore;
 
@@ -72,20 +75,26 @@ public sealed class RemoteGuestBootstrapService : IDisposable
     }
 
     public RemoteGuestBootstrapService(RemotePlayerDataStore remoteDataStore)
-        : this(remoteDataStore, remoteDataStore)
+        : this(remoteDataStore, remoteDataStore, null, new RemoteGooglePlayIapOutbox(), new RemoteHeroTestPurchaseOutbox(), new RemoteEnergyTestPurchaseOutbox())
     {
     }
 
     public RemoteGuestBootstrapService(
         IRemotePlayerDataStore remotePlayerDataStore,
         IRemoteEconomyDataStore remoteEconomyDataStore,
-        RemoteSnapshotSaveOutbox snapshotSaveOutbox = null)
+        RemoteSnapshotSaveOutbox snapshotSaveOutbox = null,
+        RemoteGooglePlayIapOutbox googlePlayIapOutbox = null,
+        RemoteHeroTestPurchaseOutbox heroTestPurchaseOutbox = null,
+        RemoteEnergyTestPurchaseOutbox energyTestPurchaseOutbox = null)
     {
         this.remotePlayerDataStore = remotePlayerDataStore
             ?? throw new ArgumentNullException(nameof(remotePlayerDataStore));
         this.remoteEconomyDataStore = remoteEconomyDataStore
             ?? throw new ArgumentNullException(nameof(remoteEconomyDataStore));
         this.snapshotSaveOutbox = snapshotSaveOutbox ?? new RemoteSnapshotSaveOutbox();
+        this.googlePlayIapOutbox = googlePlayIapOutbox;
+        this.heroTestPurchaseOutbox = heroTestPurchaseOutbox;
+        this.energyTestPurchaseOutbox = energyTestPurchaseOutbox;
         ownedPlayerDataStore = remotePlayerDataStore as IDisposable;
         ownedEconomyDataStore = ReferenceEquals(remotePlayerDataStore, remoteEconomyDataStore)
             ? null
@@ -139,7 +148,49 @@ public sealed class RemoteGuestBootstrapService : IDisposable
         }
 
         string playerId = remoteBootstrap.state?.playerId;
-        if (snapshotSaveOutbox.LoadAll(playerId).Count > 0)
+        var pendingSnapshots = snapshotSaveOutbox.LoadAll(playerId);
+        var pendingPurchases = googlePlayIapOutbox?.LoadAll(playerId);
+        var pendingHero = heroTestPurchaseOutbox?.Load(playerId);
+        var pendingEnergy = energyTestPurchaseOutbox?.Load(playerId);
+        // A final revision rejection can leave both journals when the app
+        // exits while saving in-flight progress. Verify the permanent decision
+        // again before replaying the saved runtime: a generic 409 or a success
+        // must never authorize applying the snapshot over a purchase.
+        if (pendingSnapshots.Count > 0 && pendingHero != null && pendingEnergy == null
+            && googlePlayIapOutbox?.HasUnsettled(playerId) != true
+            && remoteBootstrap.capabilities?.googlePlayTestHeroPurchase == true
+            && remotePlayerDataStore is IRemoteHeroTestPurchaseDataStore heroRecovery)
+        {
+            try { await heroRecovery.PurchaseTestHeroAsync(pendingHero.request, cancellationToken); }
+            catch (RemotePlayerApiException error) when (error.StatusCode == 409
+                && error.ErrorCode == "TEST_HERO_FINAL_STATE_REVISION_CONFLICT")
+            {
+                heroTestPurchaseOutbox.Remove(playerId, pendingHero.request.requestId);
+                pendingHero = null;
+            }
+        }
+        if (pendingSnapshots.Count > 0 && pendingEnergy != null && pendingHero == null
+            && googlePlayIapOutbox?.HasUnsettled(playerId) != true
+            && remoteBootstrap.capabilities?.googlePlayTestEnergyPurchase == true
+            && remotePlayerDataStore is IRemoteEnergyTestPurchaseDataStore energyRecovery)
+        {
+            try { await energyRecovery.PurchaseTestEnergyAsync(pendingEnergy.request, cancellationToken); }
+            catch (RemotePlayerApiException error) when (error.StatusCode == 409
+                && error.ErrorCode == "TEST_ENERGY_FINAL_STATE_REVISION_CONFLICT")
+            {
+                energyTestPurchaseOutbox.Remove(playerId, pendingEnergy.request.requestId);
+                pendingEnergy = null;
+            }
+        }
+        if (pendingEnergy != null && (pendingHero != null || pendingSnapshots.Count > 0 || googlePlayIapOutbox?.HasUnsettled(playerId) == true))
+            throw new InvalidOperationException("Multiple purchases or saves need recovery before entry.");
+        if (pendingHero != null && (pendingSnapshots.Count > 0 || googlePlayIapOutbox?.HasUnsettled(playerId) == true))
+            throw new InvalidOperationException("Multiple purchases or saves need recovery before entry.");
+        if (pendingSnapshots.Count > 0 && pendingPurchases != null)
+            foreach (var purchase in pendingPurchases)
+                if (purchase.prepared && !purchase.granted)
+                    throw new InvalidOperationException("A purchase and a later snapshot both need recovery.");
+        if (pendingSnapshots.Count > 0)
         {
             if (remoteEconomyDataStore is not IRemotePlayerSnapshotDataStore snapshotStore)
                 throw new InvalidOperationException("A pending snapshot cannot be replayed by the bootstrap store.");
@@ -161,6 +212,162 @@ public sealed class RemoteGuestBootstrapService : IDisposable
             validation = RemoteBootstrapServerStateValidator.Validate(remoteBootstrap, economySnapshot);
             if (!validation.IsReady)
                 throw new InvalidOperationException(validation.FailureReason);
+        }
+
+        if (pendingPurchases != null)
+            foreach (PendingGooglePlayIap pendingPurchase in pendingPurchases)
+            {
+                var purchase = pendingPurchase;
+                if (purchase.granted) continue;
+                if (remoteBootstrap.capabilities?.googlePlayIapTest != true
+                    || remotePlayerDataStore is not IRemoteGooglePlayIapDataStore purchaseStore)
+                    throw new InvalidOperationException("The test purchase cannot be recovered for this account.");
+                bool finished = false;
+                for (int attempt = 0; attempt < 3 && !finished; attempt++)
+                {
+                    // The server receipt is the authority, including when a
+                    // previous grant succeeded but its response was lost and
+                    // Play later reports the purchase as cancelled/refunded.
+                    var status = await purchaseStore.GetGooglePlayIapStatusAsync(
+                        new RemoteGooglePlayIapStatusRequest { purchaseToken = purchase.purchaseToken }, cancellationToken);
+                    if (status == null) throw new InvalidOperationException("The test purchase status is unavailable.");
+                    if (status.granted)
+                    {
+                        if (!RemoteGooglePlayIapOutbox.MatchesReceipt(purchase, status.productId, status.gems))
+                            throw new InvalidOperationException("The recorded purchase does not match the pending product.");
+                        var granted = status.snapshot;
+                        if (granted?.wallet == null || granted.profileState?.playerId != playerId
+                            || granted.snapshotVersion < economySnapshot.snapshotVersion
+                            || (purchase.prepared && (granted.snapshotVersion < purchase.expectedSnapshotVersion
+                                || granted.wallet.version < purchase.baselineWalletVersion
+                                || (granted.snapshotVersion == purchase.expectedSnapshotVersion
+                                    && (granted.wallet.version != purchase.baselineWalletVersion
+                                        || granted.wallet.gold != purchase.baselineGold || granted.wallet.gem != purchase.baselineGem)))))
+                            throw new InvalidOperationException("The recorded purchase snapshot is invalid.");
+                        validation = RemoteBootstrapServerStateValidator.Validate(remoteBootstrap, granted);
+                        if (!validation.IsReady) throw new InvalidOperationException(validation.FailureReason);
+                        if (!purchase.prepared) googlePlayIapOutbox.Prepare(purchase, granted);
+                        googlePlayIapOutbox.MarkGranted(purchase);
+                        economySnapshot = granted;
+                        finished = true;
+                        continue;
+                    }
+                    if (!purchase.prepared) googlePlayIapOutbox.Prepare(purchase, economySnapshot);
+                    else if (economySnapshot.snapshotVersion > purchase.expectedSnapshotVersion)
+                        purchase = googlePlayIapOutbox.ReprepareAfterNewerSnapshot(purchase, economySnapshot);
+                    else if (economySnapshot.snapshotVersion < purchase.expectedSnapshotVersion)
+                        throw new InvalidOperationException("The server snapshot is older than the pending purchase.");
+
+                    RemoteGooglePlayIapClaimResponse recovered;
+                    try
+                    {
+                        recovered = await purchaseStore.ClaimGooglePlayIapAsync(new RemoteGooglePlayIapClaimRequest
+                        {
+                            purchaseToken = purchase.purchaseToken,
+                            expectedSnapshotVersion = purchase.expectedSnapshotVersion
+                        }, cancellationToken);
+                    }
+                    catch (RemotePlayerApiException error) when (error.StatusCode == 409 && error.ErrorCode == "PURCHASE_FINAL_CANCELLED")
+                    {
+                        // Only the server's atomically fenced final decision
+                        // permits deleting a not-yet-granted purchase journal.
+                        googlePlayIapOutbox.RemoveFinalCancelled(playerId, purchase.purchaseToken);
+                        finished = true;
+                        continue;
+                    }
+                    catch (RemotePlayerApiException error) when (error.StatusCode == 409
+                        && (error.ErrorCode == "SNAPSHOT_CONFLICT" || error.ErrorCode == "PURCHASE_ALREADY_GRANTED"))
+                    {
+                        var latest = await remoteEconomyDataStore.LoadEconomyAsync(cancellationToken);
+                        validation = RemoteBootstrapServerStateValidator.Validate(remoteBootstrap, latest);
+                        if (!validation.IsReady || latest?.profileState?.playerId != playerId
+                            || latest.snapshotVersion < economySnapshot.snapshotVersion
+                            || (error.ErrorCode == "SNAPSHOT_CONFLICT"
+                                && latest.snapshotVersion <= purchase.expectedSnapshotVersion))
+                            throw new InvalidOperationException("The purchase recovery baseline is not safely newer.", error);
+                        economySnapshot = latest;
+                        continue;
+                    }
+                    var snapshot = recovered?.snapshot;
+                    if (recovered == null || !RemoteGooglePlayIapOutbox.MatchesReceipt(purchase, recovered.productId, recovered.gems)
+                        || snapshot?.wallet == null || snapshot.profileState?.playerId != playerId
+                        || snapshot.snapshotVersion < purchase.expectedSnapshotVersion
+                        || (!recovered.replayed && (snapshot.snapshotVersion != (long)purchase.expectedSnapshotVersion + 1
+                            || snapshot.wallet.version != (long)purchase.baselineWalletVersion + 1
+                            || snapshot.wallet.gem != (long)purchase.baselineGem + RemoteGooglePlayIapOutbox.ExpectedGems(purchase)
+                            || snapshot.wallet.gold != purchase.baselineGold)))
+                        throw new InvalidOperationException("The recovered purchase response is invalid.");
+                    validation = RemoteBootstrapServerStateValidator.Validate(remoteBootstrap, snapshot);
+                    if (!validation.IsReady) throw new InvalidOperationException(validation.FailureReason);
+                    googlePlayIapOutbox.MarkGranted(purchase);
+                    economySnapshot = snapshot;
+                    finished = true;
+                }
+                if (!finished) throw new InvalidOperationException("The test purchase still needs recovery.");
+            }
+
+        if (pendingHero != null)
+        {
+            if (remoteBootstrap.capabilities?.googlePlayTestHeroPurchase != true
+                || remotePlayerDataStore is not IRemoteHeroTestPurchaseDataStore purchaseStore)
+                throw new InvalidOperationException("The test hero purchase cannot be recovered for this account.");
+            RemoteHeroTestPurchaseResponse recovered;
+            try { recovered = await purchaseStore.PurchaseTestHeroAsync(pendingHero.request, cancellationToken); }
+            catch (RemotePlayerApiException error) when (RemoteSnapshotSaveService.IsFinalHeroTestRejection(error))
+            {
+                if (error.ErrorCode != "TEST_HERO_FINAL_STATE_REVISION_CONFLICT")
+                {
+                    heroTestPurchaseOutbox.Remove(playerId, pendingHero.request.requestId);
+                    throw new InvalidOperationException("The test hero purchase was rejected; restart to refresh the account.", error);
+                }
+                var fresh = await remoteEconomyDataStore.LoadEconomyAsync(cancellationToken);
+                validation = RemoteBootstrapServerStateValidator.Validate(remoteBootstrap, fresh);
+                if (!validation.IsReady) throw new InvalidOperationException(validation.FailureReason);
+                economySnapshot = fresh;
+                remoteBootstrap.state = fresh.profileState;
+                heroTestPurchaseOutbox.Remove(playerId, pendingHero.request.requestId);
+                recovered = null;
+            }
+            if (recovered != null)
+            {
+                RemoteSnapshotSaveService.ValidateHeroTestResponse(playerId, pendingHero, recovered, null, startup: true);
+                validation = RemoteBootstrapServerStateValidator.Validate(remoteBootstrap, recovered.snapshot);
+                if (!validation.IsReady) throw new InvalidOperationException(validation.FailureReason);
+                economySnapshot = recovered.snapshot;
+                heroTestPurchaseOutbox.Remove(playerId, pendingHero.request.requestId);
+            }
+        }
+
+        if (pendingEnergy != null)
+        {
+            if (remoteBootstrap.capabilities?.googlePlayTestEnergyPurchase != true
+                || remotePlayerDataStore is not IRemoteEnergyTestPurchaseDataStore purchaseStore)
+                throw new InvalidOperationException("The test energy purchase cannot be recovered for this account.");
+            RemoteEnergyTestPurchaseResponse recovered;
+            try { recovered = await purchaseStore.PurchaseTestEnergyAsync(pendingEnergy.request, cancellationToken); }
+            catch (RemotePlayerApiException error) when (RemoteSnapshotSaveService.IsFinalEnergyTestRejection(error))
+            {
+                if (error.ErrorCode != "TEST_ENERGY_FINAL_STATE_REVISION_CONFLICT")
+                {
+                    energyTestPurchaseOutbox.Remove(playerId, pendingEnergy.request.requestId);
+                    throw new InvalidOperationException("The test energy purchase was rejected; restart to refresh the account.", error);
+                }
+                var fresh = await remoteEconomyDataStore.LoadEconomyAsync(cancellationToken);
+                validation = RemoteBootstrapServerStateValidator.Validate(remoteBootstrap, fresh);
+                if (!validation.IsReady) throw new InvalidOperationException(validation.FailureReason);
+                economySnapshot = fresh;
+                remoteBootstrap.state = fresh.profileState;
+                energyTestPurchaseOutbox.Remove(playerId, pendingEnergy.request.requestId);
+                recovered = null;
+            }
+            if (recovered != null)
+            {
+                RemoteSnapshotSaveService.ValidateEnergyTestResponse(playerId, pendingEnergy, recovered, null, startup: true);
+                validation = RemoteBootstrapServerStateValidator.Validate(remoteBootstrap, recovered.snapshot);
+                if (!validation.IsReady) throw new InvalidOperationException(validation.FailureReason);
+                economySnapshot = recovered.snapshot;
+                energyTestPurchaseOutbox.Remove(playerId, pendingEnergy.request.requestId);
+            }
         }
 
         remoteBootstrap.economySnapshot = economySnapshot;

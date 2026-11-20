@@ -5,6 +5,7 @@ import { Link, useParams } from "react-router-dom";
 import { useAdminEnvironment } from "../app/AdminEnvironmentContext";
 import { adminApi } from "../api/queries";
 import { useRuntimeConfig } from "../app/runtimeConfig";
+import { useAuth } from "../auth/AuthContext";
 import { ErrorState, LoadingState } from "../components/AsyncState";
 import { DataEnvironmentBadge } from "../components/DataEnvironmentBadge";
 import { DailyLoginCard } from "../components/DailyLoginCard";
@@ -16,13 +17,18 @@ import { formatLinkedProviders } from "../types/loginProvider";
 
 export function UserDetailPage() {
   const config = useRuntimeConfig();
-  const { environment } = useAdminEnvironment();
+  const { environment, readOnly } = useAdminEnvironment();
   const { playerId = "" } = useParams();
+  const { session } = useAuth();
   const [runeCursor, setRuneCursor] = useState<string | null>(null);
   const [runeHistory, setRuneHistory] = useState<(string | null)[]>([]);
+  const [purchaseCursor, setPurchaseCursor] = useState<string | null>(null);
+  const [purchaseHistory, setPurchaseHistory] = useState<(string | null)[]>([]);
   useEffect(() => {
     setRuneCursor(null);
     setRuneHistory([]);
+    setPurchaseCursor(null);
+    setPurchaseHistory([]);
   }, [environment, playerId]);
   const detail = useQuery({
     queryKey: ["environment", environment, "player", playerId],
@@ -33,6 +39,12 @@ export function UserDetailPage() {
     queryFn: () => adminApi.runes(config, environment, playerId, runeCursor),
     enabled: Boolean(detail.data),
   });
+  const canViewPurchases = environment === "live" && (session?.role === "operator" || session?.role === "admin");
+  const purchases = useQuery({
+    queryKey: ["environment", environment, "google-purchases", playerId, purchaseCursor],
+    queryFn: () => adminApi.googlePurchases(config, environment, playerId, purchaseCursor),
+    enabled: Boolean(detail.data) && canViewPurchases,
+  });
   if (detail.isLoading) return <LoadingState />;
   if (!detail.data) return <ErrorState error={detail.error} retry={() => void detail.refetch()} />;
   const { player, economy, dataEnvironment, editableData } = detail.data;
@@ -41,7 +53,7 @@ export function UserDetailPage() {
       playerId={playerId} section={section} editable={player.accountStatus === "ACTIVE" ? editableData?.[section] : undefined} />;
   return <div className="page">
     <div className="breadcrumb"><Link to={`/${environment}/users`}>유저</Link><span>/</span><span className="mono">{player.playerId}</span></div>
-    <header className="page-header"><div><span className="eyebrow">{environment.toUpperCase()} PLAYER DETAIL</span><h1>{player.displayName}</h1><p className="mono">{player.playerId}</p><DataEnvironmentBadge environment={dataEnvironment} /></div><div className="mail-user-actions"><span className="count-pill">{accountStatusLabel(player.accountStatus)}</span>{player.accountStatus === "ACTIVE" && <Link className="button primary" to={`/${environment}/mails?playerId=${encodeURIComponent(player.playerId)}`}>이 유저에게 우편</Link>}</div></header>
+    <header className="page-header"><div><span className="eyebrow">{environment.toUpperCase()} PLAYER DETAIL</span><h1>{player.displayName}</h1><p className="mono">{player.playerId}</p><DataEnvironmentBadge environment={dataEnvironment} /></div><div className="mail-user-actions"><span className="count-pill">{accountStatusLabel(player.accountStatus)}</span>{!readOnly && player.accountStatus === "ACTIVE" && <Link className="button primary" to={`/${environment}/mails?playerId=${encodeURIComponent(player.playerId)}`}>이 유저에게 우편</Link>}</div></header>
     {player.accountStatus === "ACTIVE" && <DailyLoginCard key={`${environment}:${playerId}`} playerId={playerId} status={detail.data.dailyLogin} onRefresh={() => { void detail.refetch(); }} />}
     <section className="detail-grid">
       <article className="panel"><h2>Profile</h2><dl className="key-values"><dt>데이터 서버</dt><dd><DataEnvironmentBadge environment={dataEnvironment} /></dd>{player.withdrawalRequestedAt && <><dt>탈퇴 신청</dt><dd><Time value={player.withdrawalRequestedAt} timeZone="Asia/Seoul" /> KST</dd></>}
@@ -62,6 +74,21 @@ export function UserDetailPage() {
     <section className="panel"><div className="section-header"><div><span className="eyebrow">PAGINATED</span><h2>Rune instances</h2></div></div>
       {runes.isLoading ? <LoadingState /> : runes.error || !runes.data ? <ErrorState error={runes.error} retry={() => void runes.refetch()} /> : <><div className="table-wrap"><table><thead><tr><th>Owned Rune ID</th><th>Definition</th><th>Location</th><th>장착</th></tr></thead><tbody>{runes.data.items.map((rune) => <tr key={rune.ownedRuneId}><td className="mono">{rune.ownedRuneId}</td><td>{rune.runeDefinitionId}</td><td>{rune.location}</td><td>{rune.equippedHeroId ? `${rune.equippedHeroId} / ${rune.equippedSlotIndex}` : "—"}</td></tr>)}</tbody></table></div><div className="pagination"><button className="button secondary" disabled={!runeHistory.length} type="button" onClick={() => { const previous = [...runeHistory]; setRuneCursor(previous.pop() ?? null); setRuneHistory(previous); }}>이전</button><button className="button secondary" disabled={!runes.data.nextCursor} type="button" onClick={() => { setRuneHistory((items) => [...items, runeCursor]); setRuneCursor(runes.data.nextCursor); }}>다음</button></div></>}
     </section>
+    {canViewPurchases && <section className="panel"><div className="section-header"><h2>Google Play 구매 내역</h2></div>
+      {purchases.isLoading ? <LoadingState /> : purchases.error || !purchases.data
+        ? <ErrorState error={purchases.error} retry={() => void purchases.refetch()} />
+        : <><div className="table-wrap"><table><thead><tr><th>구매 시각</th><th>주문 번호</th><th>앱 패키지</th><th>상품</th><th>젬</th><th>구매 상태</th><th>소비 상태</th><th>결제 구분</th></tr></thead><tbody>
+          {purchases.data.items.map((purchase, index) => <tr key={`${purchase.orderId ?? ""}-${purchase.grantedAt}-${index}`}>
+            <td><Time value={purchase.grantedAt} /></td><td className="mono">{purchase.orderId ?? "—"}</td><td className="mono">{purchase.packageName ?? "미확인"}</td>
+            <td>{purchase.productId}</td><td>{purchase.gems}</td>
+            <td>{purchase.status === "REVOKED" ? "환불·취소" : "지급"}</td>
+            <td>{purchase.consumeStatus === "CONSUMED" ? "완료" : purchase.consumeStatus === "CANCELLED" ? "취소" : "대기"}</td>
+            <td>{purchase.testPurchase ? "테스트" : "일반"}</td>
+          </tr>)}
+        </tbody></table></div>{purchases.data.items.length === 0 && <p className="muted">구매 내역이 없습니다.</p>}
+        <div className="pagination"><button className="button secondary" type="button" disabled={!purchaseHistory.length} onClick={() => { const previous = [...purchaseHistory]; setPurchaseCursor(previous.pop() ?? null); setPurchaseHistory(previous); }}>이전</button>
+          <button className="button secondary" type="button" disabled={!purchases.data.nextCursor} onClick={() => { setPurchaseHistory((items) => [...items, purchaseCursor]); setPurchaseCursor(purchases.data!.nextCursor); }}>다음</button></div></>}
+    </section>}
   </div>;
 }
 

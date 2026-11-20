@@ -93,6 +93,17 @@ class PlayerMutationTests(unittest.TestCase):
         self.assertEqual(events[0]["reason"], "")
         self.assertEqual(events[0]["actorSub"], ACTOR["sub"])
 
+    def test_live_legacy_wallet_editor_cannot_report_a_fake_gem_adjustment(self):
+        before = self.row("wallet")
+        request = self.edit("wallet", gem=120)
+        self.service.environment = "live"
+        with self.assertRaises(ApiError) as caught:
+            self.service.adjust(ACTOR, PLAYER, "wallet", request)
+        self.assertEqual((caught.exception.status_code, caught.exception.code),
+                         (409, "LIVE_GEM_WALLET_EDIT_UNAVAILABLE"))
+        self.assertEqual(self.row("wallet"), before)
+        self.assertFalse(any(item.get("eventType") == "PLAYER_DATA_ADJUSTED" for item in self.records()))
+
     def row(self, sk):
         return self.players.get_item(Key={"pk": "player#" + PLAYER, "sk": sk}, ConsistentRead=True).get("Item")
 

@@ -177,7 +177,8 @@ class MailClaimTests(unittest.TestCase):
             "wallet_key": lambda _id: {"pk": "player#test", "sk": "wallet"},
             "player_snapshot_key": lambda _id: {"pk": "player#test", "sk": "player-snapshot"},
             "state_key": lambda _id: {"pk": "player#test", "sk": "state"},
-            "checked_reward_add": lambda current, amount: current + amount,
+            "checked_reward_add": lambda current, amount, minimum=0: current + amount,
+            "MAX_RESOURCE_COUNT": 1_000_000_000,
             "public_wallet": lambda item: {"gold": item["gold"], "gem": item["gem"]},
             "LEGACY_WALLET_MIGRATION_VERSION": "test",
             "serialize_map": lambda value: value,
@@ -325,7 +326,7 @@ class MailClaimTests(unittest.TestCase):
                 "normalKey": 2, "epicKey": 1, "dungeonKey": 3,
                 "energy": 20, "energyUpdatedAt": self.now,
             },
-            "checked_reward_add": lambda current, amount: current + amount
+            "checked_reward_add": lambda current, amount, minimum=0: current + amount
             if amount > 0 else self.fail("zero passed to checked_reward_add"),
             "RESOURCE_MAX_ENERGY": 30,
         })

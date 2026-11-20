@@ -1,4 +1,6 @@
 import time
+import re
+from decimal import Decimal
 
 from daily_login import daily_login_projection
 from player_mutations import editable_data, effective_rows
@@ -20,12 +22,22 @@ RESOURCE_ENERGY_RECOVERY_SECONDS = 300
 USER_CURSOR_FIELDS = {"playerId", "recentPartition", "recentSort"}
 RUNE_CURSOR_FIELDS = {"pk", "sk"}
 LINKED_PROVIDERS = ("apple", "google")
+LIVE_GOOGLE_PACKAGE = "com.ninedragonsgames.shootshoothero"
+CURRENT_LIVE_GOOGLE_PACKAGE = "com.komopirates.shootshoothero"
+PURCHASE_SK = re.compile(r"^google-purchase#[0-9]{20}#(?:com\.komopirates\.shootshoothero#)?[0-9a-f]{64}$")
+
+
+def _valid_integer(value, minimum, maximum):
+    return (not isinstance(value, bool) and isinstance(value, (int, Decimal))
+            and (not isinstance(value, Decimal) or value.is_finite())
+            and minimum <= value <= maximum and value == int(value))
 
 
 class PlayerReader:
-    def __init__(self, player_table, directory_table):
+    def __init__(self, player_table, directory_table, *, environment="dev"):
         self.player_table = player_table
         self.directory_table = directory_table
+        self.environment = environment
 
     def list_users(self, limit, cursor=None, status=None):
         if status is not None and status != "withdrawal":
@@ -193,6 +205,20 @@ class PlayerReader:
             source = editable[section]
             return {**projected, **source["value"], "version": source["version"]}
 
+        wallet_view = economy_value("wallet", ("version", "gold", "gem", "createdAt", "updatedAt"))
+        if self.environment == "live":
+            # Live gems are not in the legacy wallet/snapshot. Do not show an
+            # old balance or offer an editor that cannot change the real one.
+            gem_wallet = self.player_table.get_item(
+                Key={"pk": f"player#{player_id}", "sk": "gem-wallet"}, ConsistentRead=True).get("Item")
+            if not isinstance(gem_wallet, dict):
+                raise ApiError(409, "LIVE_GEM_WALLET_INVALID", "Live gem wallet is unavailable.")
+            gem, version = gem_wallet.get("gem"), gem_wallet.get("version")
+            if not _valid_integer(gem, -1_000_000_000, 1_000_000_000) or not _valid_integer(version, 1, 2_147_483_647):
+                raise ApiError(409, "LIVE_GEM_WALLET_INVALID", "Live gem wallet is unavailable.")
+            wallet_view.update(gem=int(gem), gemVersion=int(version))
+            editable.pop("wallet", None)
+
         return {
             "editableData": editable,
             "player": {
@@ -219,8 +245,7 @@ class PlayerReader:
                 },
             },
             "economy": {
-                "wallet": economy_value("wallet", (
-                    "version", "gold", "gem", "createdAt", "updatedAt")),
+                "wallet": wallet_view,
                 "resources": _resource_projection(rows["resource-state"], now),
                 "heroes": economy_value("heroes", (
                     "version", "selectedHeroId", "heroes", "createdAt", "updatedAt")),
@@ -235,6 +260,61 @@ class PlayerReader:
             },
             "dailyLogin": daily_login_projection(rows.get("daily-login"), now),
         }
+
+    def list_live_google_purchases(self, player_id, limit, cursor=None):
+        """Read purchase history by player without exposing purchase tokens."""
+        if self.environment != "live":
+            raise ApiError(404, "NOT_FOUND")
+        pk = f"player#{player_id}"
+        if self.player_table.get_item(Key={"pk": pk, "sk": "state"}, ConsistentRead=True).get("Item") is None:
+            raise ApiError(404, "PLAYER_NOT_FOUND")
+        start = decode_cursor(cursor, required_fields={"pk", "sk"}, allowed_fields={"pk", "sk"})
+        if start and (start["pk"] != pk or not PURCHASE_SK.fullmatch(start["sk"])):
+            raise ApiError(422, "INVALID_CURSOR")
+        args = {"KeyConditionExpression": "pk = :pk AND begins_with(sk, :prefix)",
+                "ExpressionAttributeValues": {":pk": pk, ":prefix": "google-purchase#"},
+                "ConsistentRead": True, "ScanIndexForward": False, "Limit": limit}
+        if start: args["ExclusiveStartKey"] = start
+        page = self.player_table.query(**args)
+        result = []
+        for row in page.get("Items", []):
+            sort_key, digest = row.get("sk"), row.get("tokenHash")
+            if (not isinstance(sort_key, str) or not PURCHASE_SK.fullmatch(sort_key)
+                    or not isinstance(digest, str) or sort_key.rsplit("#", 1)[-1] != digest):
+                raise ApiError(409, "PURCHASE_RECORD_INVALID")
+            package = row.get("packageName", LIVE_GOOGLE_PACKAGE)
+            if package not in {LIVE_GOOGLE_PACKAGE, CURRENT_LIVE_GOOGLE_PACKAGE}:
+                raise ApiError(409, "PURCHASE_RECORD_INVALID")
+            expected_scope = "" if package == LIVE_GOOGLE_PACKAGE else package + "#"
+            if sort_key != f"google-purchase#{int(sort_key.split('#')[1]):020d}#{expected_scope}{digest}":
+                raise ApiError(409, "PURCHASE_RECORD_INVALID")
+            receipt = self.player_table.get_item(Key={"pk": f"google-iap#live#{package}#{digest}",
+                "sk": "receipt"}, ConsistentRead=True).get("Item")
+            product = receipt.get("productId") if isinstance(receipt, dict) else None
+            order = receipt.get("orderId") if isinstance(receipt, dict) else None
+            revoked_at = receipt.get("revokedAt") if isinstance(receipt, dict) else None
+            if (not isinstance(receipt, dict) or receipt.get("playerId") != player_id
+                    or receipt.get("packageName", LIVE_GOOGLE_PACKAGE) != package
+                    or receipt.get("tokenHash") != digest or receipt.get("historySk") != sort_key
+                    or not isinstance(product, str) or not 1 <= len(product) <= 128
+                    or (order is not None and (not isinstance(order, str) or not 1 <= len(order) <= 256))
+                    or not _valid_integer(receipt.get("gems"), 1, 1_000_000_000)
+                    or not _valid_integer(receipt.get("grantedAt"), 1, 2**63 - 1)
+                    or int(sort_key.split("#")[1]) != receipt.get("grantedAt")
+                    or receipt.get("productId") != row.get("productId") or receipt.get("gems") != row.get("gems")
+                    or receipt.get("grantedAt") != row.get("grantedAt")
+                    or receipt.get("status") not in {"GRANTED", "REVOKED"}
+                    or receipt.get("consumeStatus") not in {"PENDING", "CONSUMED", "CANCELLED"}
+                    or type(receipt.get("testPurchase")) is not bool or receipt.get("testPurchase") != row.get("testPurchase")
+                    or (receipt.get("status") == "REVOKED" and not _valid_integer(revoked_at, 1, 2**63 - 1))
+                    or (receipt.get("status") == "GRANTED" and revoked_at is not None)
+                    or (receipt.get("consumeStatus") == "CANCELLED" and receipt.get("status") != "REVOKED")):
+                raise ApiError(409, "PURCHASE_RECORD_INVALID")
+            # Status comes from the receipt read, not the earlier index read;
+            # a refund or consume may have committed between the two reads.
+            result.append({"packageName": package, **{key: receipt.get(key) for key in ("productId", "gems", "testPurchase", "orderId",
+                "status", "consumeStatus", "grantedAt", "revokedAt")}})
+        return {"items": result, "nextCursor": encode_cursor(page.get("LastEvaluatedKey"))}
 
     def list_runes(self, player_id, limit, cursor=None):
         if self.player_table.get_item(

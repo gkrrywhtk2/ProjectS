@@ -16,7 +16,7 @@ const links = [
 export function Layout() {
   const auth = useAuth();
   const config = useRuntimeConfig();
-  const { environment } = useAdminEnvironment();
+  const { environment, readOnly } = useAdminEnvironment();
   return (
     <div className="app-shell">
       <aside className="sidebar">
@@ -55,7 +55,7 @@ export function Layout() {
       <main className="main-content">
         <div className={`data-environment-banner ${environment}`} role="status">
           <strong>{dataEnvironmentName(environment)} ({environment.toUpperCase()})</strong>
-          <span>현재 화면은 이 서버의 데이터와 서비스 정책을 조회합니다.</span>
+          <span>{readOnly ? "라이브 데이터 조회 전용: 변경 기능은 준비 중입니다." : "현재 화면은 이 서버의 데이터와 서비스 정책을 조회합니다."}</span>
         </div>
         <Outlet />
       </main>

@@ -25,7 +25,7 @@ function toDraft(status: DailyLogin): Draft {
 
 export function DailyLoginCard({ playerId, status, onRefresh }: { playerId: string; status: DailyLogin; onRefresh: () => void }) {
   const config = useRuntimeConfig();
-  const { environment } = useAdminEnvironment();
+  const { environment, readOnly } = useAdminEnvironment();
   const { session } = useAuth();
   const client = useQueryClient();
   const [draft, setDraft] = useState<Draft>(() => toDraft(status));
@@ -48,7 +48,7 @@ export function DailyLoginCard({ playerId, status, onRefresh }: { playerId: stri
     setClientError(null);
   }, [environment, playerId, status.version, status.nextDay, status.lastClaimDayKey]);
 
-  const canChange = session?.role === "admin";
+  const canChange = session?.role === "admin" && !readOnly;
   const completedCycle = status.nextDay === 1 && !status.claimable
     && status.lastClaimDayKey === status.serverDayKey;
   const previewClaimable = draft.lastClaimDayKey < status.serverDayKey;
@@ -93,7 +93,7 @@ export function DailyLoginCard({ playerId, status, onRefresh }: { playerId: stri
       })}
     </div>
     <p className="muted daily-login-help">일차별 표시는 다음 수령 일차에서 계산한 현재 사이클 상태입니다. 7일차 수령 다음 한국 날짜에는 1일차부터 다시 시작합니다.</p>
-    {!canChange ? <div className="notice">조회만 가능합니다. 출석 상태 수정은 admin 역할이 필요합니다.</div> :
+    {!canChange ? <div className="notice">{readOnly ? "라이브 출석 상태는 현재 조회만 가능합니다." : "조회만 가능합니다. 출석 상태 수정은 admin 역할이 필요합니다."}</div> :
       <form className="daily-login-form" onSubmit={submit}>
         <div className="section-header"><h3>출석 상태 수정</h3><button className="text-button" type="button" onClick={() => { setDraft(toDraft(status)); mutation.reset(); setClientError(null); }}>현재 값으로 초기화</button></div>
         <div className="form-grid compact">

@@ -57,8 +57,20 @@ public sealed class BackendStartupGate : MonoBehaviour
     {
         if (GuestNoticeIsOpen || providerConnecting || isConnecting || isLoadingGameplayScene) return;
         bool serverLogin = settings != null && settings.RequiresSuccessfulHandshakeForCurrentBuild;
+#if PROJECTS_INTERNAL_BILLING_TEST || PROJECTS_INTERNAL_GOOGLE_BILLING_TEST
+        // A billing-only build must never enter via a local/offline session.
+        if (!serverLogin)
+        {
+            SetFailure(new InvalidOperationException("The internal billing test requires a live server handshake."));
+            return;
+        }
+#endif
+#if PROJECTS_INTERNAL_GOOGLE_BILLING_TEST
+        if (serverLogin && !GoogleLoginSession.CanResume(settings))
+#else
         if (serverLogin && !guestChosen && !AppleLoginSession.CanResume(settings) && !GoogleLoginSession.CanResume(settings)
             && !GuestLoginSession.ShouldResume(settings.IdentityPoolId))
+#endif
         {
             if (loginSelection == null)
             {
@@ -96,9 +108,13 @@ public sealed class BackendStartupGate : MonoBehaviour
 
     public void ShowGuestLoginNotice()
     {
+#if PROJECTS_INTERNAL_GOOGLE_BILLING_TEST
+        return;
+#else
         if (!CanChooseLogin || guestAccountPopup == null || GuestNoticeIsOpen) return;
         guestAccountPopup.SetActive(true);
         RefreshLoginButtons();
+#endif
     }
 
     public void CloseGuestLoginNotice()
@@ -110,12 +126,16 @@ public sealed class BackendStartupGate : MonoBehaviour
 
     public void ContinueAsGuest()
     {
+#if PROJECTS_INTERNAL_GOOGLE_BILLING_TEST
+        return;
+#else
         if (!CanChooseLogin || !GuestNoticeIsOpen) return;
         guestAccountPopup.SetActive(false);
         signupTicket = signupUser = null;
         googleSignupTicket = null;
         guestChosen = true;
         _ = BeginStartupAsync();
+#endif
     }
 
     void ShowLoginSelection(string statusKey = null)
@@ -130,9 +150,17 @@ public sealed class BackendStartupGate : MonoBehaviour
     void RefreshLoginButtons()
     {
         bool canChoose = CanChooseLogin && !GuestNoticeIsOpen;
-        if (appleButton != null) appleButton.interactable = canChoose && AppleLoginSession.IsSupported(settings);
+        if (appleButton != null) appleButton.interactable = canChoose && AppleLoginSession.IsSupported(settings)
+#if PROJECTS_INTERNAL_GOOGLE_BILLING_TEST
+            && false
+#endif
+            ;
         if (googleButton != null) googleButton.interactable = canChoose && GoogleLoginSession.IsSupported(settings);
-        if (guestButton != null) guestButton.interactable = canChoose;
+        if (guestButton != null) guestButton.interactable = canChoose
+#if PROJECTS_INTERNAL_GOOGLE_BILLING_TEST
+            && false
+#endif
+            ;
     }
 
     void SetLoginStatus(string key)
@@ -204,6 +232,7 @@ public sealed class BackendStartupGate : MonoBehaviour
             var reply = googleSignupTicket == null
                 ? await GoogleLoginSession.AuthenticateAsync(settings, null, token)
                 : await GoogleLoginSession.ConfirmSignupAsync(settings, googleSignupTicket, token);
+            token.ThrowIfCancellationRequested();
             googleSignupTicket = string.IsNullOrEmpty(reply.signupTicket) ? null : reply.signupTicket;
             if (googleSignupTicket != null)
                 status = "system.google.confirm_signup";
@@ -268,12 +297,32 @@ public sealed class BackendStartupGate : MonoBehaviour
             // admit a release client that cannot save its progress safely.
             if (string.Equals(settings.Environment, "live", StringComparison.Ordinal))
             {
+#if PROJECTS_INTERNAL_BILLING_TEST
+                // This build profile is limited by a fixed guest identity and
+                // must also be restricted by server and network policy.
+                ProjectSInternalBillingTestConfig.LoadRequired(settings);
+#elif PROJECTS_INTERNAL_GOOGLE_BILLING_TEST
+                if (!GoogleLoginSession.IsActive || !GoogleLoginSession.IsSupported(settings))
+                    throw new InvalidOperationException("An approved Google session is required for the billing trial.");
+#else
                 throw new InvalidOperationException(
                     "Live gameplay requires server-authoritative economy commands.");
+#endif
             }
 
             RemoteGuestBootstrapResult result = await HandshakeAsync(cancellationTokenSource.Token);
             cancellationTokenSource.Token.ThrowIfCancellationRequested();
+#if PROJECTS_INTERNAL_BILLING_TEST
+            if (!string.Equals(settings.Environment, "live", StringComparison.Ordinal)
+                || result.Bootstrap.capabilities?.googlePlayLiveIap != true)
+                throw new InvalidOperationException("The server has not enabled this internal billing test identity.");
+#elif PROJECTS_INTERNAL_GOOGLE_BILLING_TEST
+            if (!GoogleLiveBillingTestPolicy.AllowsEntry(true, Application.platform == RuntimePlatform.Android,
+                settings.Environment, Application.identifier, GoogleLoginSession.IsSupported(settings),
+                GoogleLoginSession.IsActive, result.Bootstrap.capabilities?.googlePlayLiveGoogleAccount == true,
+                GoogleLoginSession.PlayerId, result.Bootstrap.state?.playerId))
+                throw new InvalidOperationException("The server has not approved this Google billing test session.");
+#endif
             if (GoogleLoginSession.IsActive)
             {
                 if (result.Bootstrap.state?.playerId != GoogleLoginSession.PlayerId)

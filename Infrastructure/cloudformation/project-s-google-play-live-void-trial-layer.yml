@@ -1,0 +1,25 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Isolated dependency layer for the scoped live Google Play void trial.
+Parameters:
+  CodeBucket:
+    Type: String
+    MinLength: 3
+  CodeKey:
+    Type: String
+    AllowedPattern: '^project-s/live/google-play-void-trial/[0-9a-f]{64}\.zip$'
+Resources:
+  TrialLayer:
+    Type: AWS::Lambda::LayerVersion
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      LayerName: project-s-live-google-play-void-trial
+      Description: Scoped internal trial of Google-approved purchase reconciliation.
+      CompatibleArchitectures: [arm64]
+      CompatibleRuntimes: [python3.12]
+      Content:
+        S3Bucket: !Ref CodeBucket
+        S3Key: !Ref CodeKey
+Outputs:
+  TrialLayerArn:
+    Value: !Ref TrialLayer

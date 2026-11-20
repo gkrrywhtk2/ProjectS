@@ -1,0 +1,117 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  Disabled-by-default Google Play void reconciliation for ProjectS development
+  only. Review client conflict recovery, Google permissions and alert routing
+  before enabling. No production package or live environment is supported.
+Parameters:
+  GooglePlayIapTestLayerArn:
+    Type: String
+    AllowedPattern: '^arn:[^:]+:lambda:[^:]+:[0-9]{12}:layer:.+:[0-9]+$'
+    Description: Development Play IAP layer containing project_s_google_void_worker.
+  GooglePlayIapConfigSecretArn:
+    Type: String
+    AllowedPattern: '^arn:[^:]+:secretsmanager:[^:]+:[0-9]{12}:secret:.+$'
+  GuestCrudFunctionRoleArn:
+    Type: String
+    AllowedPattern: '^arn:[^:]+:iam::[0-9]{12}:role/project-s-dev-guest-crud-function$'
+    Description: Existing development guest CRUD role, trusted by the configured Google workload identity provider.
+  EnableVoidReconciliation:
+    Type: String
+    Default: 'false'
+    AllowedValues: ['true', 'false']
+    Description: Leave false until conflict handling, permissions and monitoring have been verified.
+  AlertTopicArn:
+    Type: String
+    Default: ''
+    AllowedPattern: '^$|^arn:[^:]+:sns:[^:]+:[0-9]{12}:[A-Za-z0-9_-]+$'
+    Description: Optional existing SNS topic ARN for failure and missed-run alerts; configure subscriptions before enabling.
+Conditions:
+  ReconciliationEnabled: !Equals [!Ref EnableVoidReconciliation, 'true']
+  HasAlertTopic: !Not [!Equals [!Ref AlertTopicArn, '']]
+Resources:
+  VoidWorker:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: project-s-dev-google-play-void-worker
+      Runtime: python3.12
+      Architectures: [arm64]
+      MemorySize: 256
+      Timeout: 300
+      Role: !Ref GuestCrudFunctionRoleArn
+      Layers: [!Ref GooglePlayIapTestLayerArn]
+      Handler: index.lambda_handler
+      Environment:
+        Variables:
+          PROJECT_S_ENVIRONMENT: dev
+          TABLE_NAME: project-s-dev-player-state
+          GOOGLE_PLAY_IAP_CONFIG_SECRET_ARN: !Ref GooglePlayIapConfigSecretArn
+          GOOGLE_VOID_RECONCILIATION_ENABLED: !Ref EnableVoidReconciliation
+      Code:
+        ZipFile: |
+          from project_s_google_void_worker import lambda_handler
+      Tags:
+        - Key: Project
+          Value: ProjectS
+        - Key: Environment
+          Value: dev
+        - Key: ManagedBy
+          Value: CloudFormation
+  VoidSchedule:
+    Type: AWS::Events::Rule
+    Properties:
+      ScheduleExpression: rate(1 hour)
+      State: !If [ReconciliationEnabled, ENABLED, DISABLED]
+      Targets:
+        - Arn: !GetAtt VoidWorker.Arn
+          Id: VoidWorker
+          RetryPolicy:
+            MaximumEventAgeInSeconds: 3600
+            MaximumRetryAttempts: 3
+  VoidSchedulePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref VoidWorker
+      Principal: events.amazonaws.com
+      SourceArn: !GetAtt VoidSchedule.Arn
+  VoidWorkerErrorAlarm:
+    Condition: ReconciliationEnabled
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: >-
+        Development Play void reconciliation failed, is incomplete, or has a
+        potential history gap. Configure an alert destination before enabling.
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref VoidWorker
+      Statistic: Sum
+      Period: 3600
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: !If [HasAlertTopic, [!Ref AlertTopicArn], !Ref 'AWS::NoValue']
+  VoidWorkerMissingAlarm:
+    Condition: ReconciliationEnabled
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: Development Play void worker has not run within one day.
+      Namespace: AWS/Lambda
+      MetricName: Invocations
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref VoidWorker
+      Statistic: Sum
+      Period: 86400
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: LessThanThreshold
+      TreatMissingData: breaching
+      AlarmActions: !If [HasAlertTopic, [!Ref AlertTopicArn], !Ref 'AWS::NoValue']
+Outputs:
+  VoidWorkerArn:
+    Value: !GetAtt VoidWorker.Arn
+  VoidScheduleArn:
+    Value: !GetAtt VoidSchedule.Arn

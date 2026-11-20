@@ -354,10 +354,14 @@ public sealed class RewardNotificationService : MonoBehaviour
                     : stack.Item.ItemType == RewardItemType.Energe ? 30 : 1_000_000;
                 if (stack.Count > maxQuantity) return false;
             }
+            // Gem debt is a legitimate wallet balance. Do not use negative
+            // numbers as the sentinel for a missing currency manager here.
+            if (stack.Item.ItemType == RewardItemType.Gem
+                && (currency == null || stack.Count <= 0 || (long)currency.Gem + stack.Count > 1_000_000_000))
+                return false;
             int current = stack.Item.ItemType switch
             {
                 RewardItemType.Gold => currency != null ? currency.Gold : -1,
-                RewardItemType.Gem => currency != null ? currency.Gem : -1,
                 RewardItemType.NormalKey => currency != null ? currency.NormalKey : -1,
                 RewardItemType.EpicKey => currency != null ? currency.EpicKey : -1,
                 RewardItemType.DungeonKey => currency != null ? currency.DungeonKey : -1,

@@ -56,6 +56,9 @@ public sealed class CognitoGuestCredentialProvider : IAwsCredentialProvider, IDi
     readonly int timeoutSeconds;
     readonly int retryCount;
     readonly bool persistIdentity;
+#if PROJECTS_INTERNAL_BILLING_TEST
+    readonly string fixedInternalBillingIdentity;
+#endif
     readonly SemaphoreSlim credentialGate = new(1, 1);
 
     AwsTemporaryCredentials cachedCredentials;
@@ -76,6 +79,9 @@ public sealed class CognitoGuestCredentialProvider : IAwsCredentialProvider, IDi
         timeoutSeconds = settings.RequestTimeoutSeconds;
         retryCount = settings.RequestRetryCount;
         this.persistIdentity = persistIdentity;
+#if PROJECTS_INTERNAL_BILLING_TEST
+        fixedInternalBillingIdentity = ProjectSInternalBillingTestConfig.LoadRequired(settings);
+#endif
     }
 
     public async Task<AwsTemporaryCredentials> GetCredentialsAsync(CancellationToken cancellationToken = default)
@@ -102,11 +108,16 @@ public sealed class CognitoGuestCredentialProvider : IAwsCredentialProvider, IDi
             catch (ProjectSHttpRequestException exception)
                 when (CognitoIdentityErrorClassifier.IsIdentityGone(exception.ResponseBody))
             {
+#if PROJECTS_INTERNAL_BILLING_TEST
+                // Never replace the selected paid-test account automatically.
+                throw new InvalidOperationException("The internal billing test identity is unavailable.");
+#else
                 // A stale or deleted identity is recoverable for a guest. Clear just
                 // this local identity and obtain a new guest identity once.
                 ClearCachedIdentity();
                 identityId = await GetOrCreateIdentityIdAsync(cancellationToken);
                 cachedCredentials = await RequestCredentialsAsync(identityId, cancellationToken);
+#endif
             }
 
             return cachedCredentials;
@@ -119,6 +130,17 @@ public sealed class CognitoGuestCredentialProvider : IAwsCredentialProvider, IDi
 
     async Task<string> GetOrCreateIdentityIdAsync(CancellationToken cancellationToken)
     {
+#if PROJECTS_INTERNAL_BILLING_TEST
+        if (persistIdentity)
+        {
+            string previous = CognitoGuestIdentityStorage.Load(IdentityStorageKey);
+            if (!string.IsNullOrEmpty(previous) && previous != fixedInternalBillingIdentity)
+                throw new InvalidOperationException("A different internal test identity is already stored.");
+            if (string.IsNullOrEmpty(previous)) CognitoGuestIdentityStorage.Save(IdentityStorageKey, fixedInternalBillingIdentity);
+        }
+        cachedIdentityId = fixedInternalBillingIdentity;
+        return cachedIdentityId;
+#else
         if (!string.IsNullOrWhiteSpace(cachedIdentityId))
         {
             return cachedIdentityId;
@@ -148,6 +170,7 @@ public sealed class CognitoGuestCredentialProvider : IAwsCredentialProvider, IDi
             CognitoGuestIdentityStorage.Save(IdentityStorageKey, cachedIdentityId);
         }
         return cachedIdentityId;
+#endif
     }
 
     async Task<AwsTemporaryCredentials> RequestCredentialsAsync(
@@ -158,6 +181,9 @@ public sealed class CognitoGuestCredentialProvider : IAwsCredentialProvider, IDi
             "GetCredentialsForIdentity",
             new CognitoGetCredentialsRequest { IdentityId = identityId },
             cancellationToken);
+#if PROJECTS_INTERNAL_BILLING_TEST
+        ProjectSInternalBillingTestConfig.ValidateReturnedIdentity(fixedInternalBillingIdentity, response?.IdentityId);
+#endif
         if (response?.Credentials == null
             || string.IsNullOrWhiteSpace(response.Credentials.AccessKeyId)
             || string.IsNullOrWhiteSpace(response.Credentials.SecretKey)
@@ -265,6 +291,7 @@ public sealed class CognitoGuestCredentialProvider : IAwsCredentialProvider, IDi
     [Serializable]
     sealed class CognitoGetCredentialsResponse
     {
+        public string IdentityId;
         public CognitoCredentials Credentials;
     }
 

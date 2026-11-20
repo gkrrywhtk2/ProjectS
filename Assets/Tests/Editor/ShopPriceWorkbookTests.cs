@@ -127,7 +127,7 @@ public sealed class ShopPriceWorkbookTests
         var product=(ShopCurrencyProduct)Asset("gems_handful");
         Assert.That(product.plannedPrices.Length,Is.EqualTo(4));
         Assert.That(product.PlannedPrice("DE").amountMinor,Is.EqualTo(179));
-        Assert.That(product.PlannedPrice("KR").amountMinor,Is.EqualTo(3000));
+        Assert.That(product.PlannedPrice("KR").amountMinor,Is.EqualTo(1500));
     }
     [Test] public void ExcelFloatingPointSerializationKeepsTheIntendedCents()
     {

@@ -94,9 +94,10 @@ python3 Infrastructure/scripts/backfill_user_directory.py \
 두 환경의 게임 stack을 먼저 배포한 뒤 공용 관리자 포털을 배포한다. AWS 계정 ID를 매 실행마다
 확인하며, WAF는 `us-east-1`, 나머지 리소스는 기본 `ap-northeast-2`에 배포한다.
 
-기존 개발 전용 포털의 화면만 갱신할 때는 게임/Lambda/CloudFormation 리소스를 변경하지 않는
-스크립트를 사용한다. 개발 전용 스택의 테이블 매핑을 확인한 뒤 DEV 표시와 비활성 라이브 탭을
-배포한다.
+기존 포털의 화면만 갱신할 때는 게임/Lambda/CloudFormation 리소스를 변경하지 않는 스크립트를
+사용한다. 개발 테이블 매핑을 확인하고 스택의 `EnableLiveAdminReadOnly` 설정을 유지한다.
+2026-11-20 현재 기존 포털은 라이브 데이터를 조회 전용으로 연결한다. 라이브 수정은 API와 IAM에서
+차단되며 라이브 젬 지갑·구매 내역을 표시한다. 전체 관리 기능과 정식 출시 준비 완료를 뜻하지 않는다.
 
 개발 전용 포털의 관리자 API와 화면을 함께 갱신할 때는 다음 명령을 사용한다. 기존 스택의
 dev 테이블 ARN과 AWS 계정을 확인하고, 같은 스택의 Lambda 코드·IAM·정적 화면을 갱신한다.

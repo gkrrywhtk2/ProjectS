@@ -1,0 +1,192 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  Disabled-by-default live Google Play consume retry. Purchase grants create
+  encrypted outbox entries atomically. The code also refuses activation until reviewed.
+Parameters:
+  GooglePlayIapLayerArn:
+    Type: String
+    AllowedPattern: '^arn:[^:]+:lambda:[^:]+:[0-9]{12}:layer:.+:[0-9]+$'
+  GooglePlayIapConfigSecretArn:
+    Type: String
+    AllowedPattern: '^arn:[^:]+:secretsmanager:[^:]+:[0-9]{12}:secret:.+$'
+  ConsumeKmsKeyArn:
+    Type: String
+    AllowedPattern: '^arn:[^:]+:kms:[^:]+:[0-9]{12}:key/[A-Za-z0-9-]+$'
+    Description: Existing symmetric KMS key for encrypted consume tokens; not created by this stack.
+  EnableConsumeRetry:
+    Type: String
+    Default: 'false'
+    AllowedValues: ['true', 'false']
+  EnableCurrentGooglePackageRecovery:
+    Type: String
+    Default: 'false'
+    AllowedValues: ['true', 'false']
+    Description: Add the current app's queue to the same scheduled worker while retaining legacy recovery.
+  ProvisionConsumeAlarms:
+    Type: String
+    Default: 'false'
+    AllowedValues: ['true', 'false']
+    Description: Prepare alarms without enabling schedules or email actions.
+  EnableInternalTestScope:
+    Type: String
+    Default: 'false'
+    AllowedValues: ['true', 'false']
+    Description: Temporary bounded test scope; also requires its disabled source-level readiness gate.
+  InternalTestPlayerId:
+    Type: String
+    Default: ''
+    AllowedPattern: '^$|^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+  InternalTestRecoveryPlayerIds:
+    Type: String
+    Default: ''
+    AllowedPattern: '^$|^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(,[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}){0,49}$'
+    Description: Up to 50 comma-separated player UUIDs whose already-granted purchases may be recovered.
+  AlertTopicArn:
+    Type: String
+    Default: ''
+    AllowedPattern: '^$|^arn:[^:]+:sns:[^:]+:[0-9]{12}:[A-Za-z0-9_-]+$'
+Rules:
+  InternalScopeRequiresPlayer:
+    RuleCondition: !Equals [!Ref EnableInternalTestScope, 'true']
+    Assertions:
+      - Assert: !Or [!Not [!Equals [!Ref InternalTestPlayerId, '']], !Not [!Equals [!Ref InternalTestRecoveryPlayerIds, '']]]
+        AssertDescription: Internal retry scope requires at least one recovery player UUID.
+  MultiRecoveryScopeExcludesLegacyPlayer:
+    RuleCondition: !Not [!Equals [!Ref InternalTestRecoveryPlayerIds, '']]
+    Assertions:
+      - Assert: !Equals [!Ref InternalTestPlayerId, '']
+        AssertDescription: Clear the legacy single-player scope when setting the recovery UUID set.
+  AlertsRequiredForEnabledWorker:
+    RuleCondition: !Or [!Equals [!Ref EnableConsumeRetry, 'true'], !Equals [!Ref ProvisionConsumeAlarms, 'true']]
+    Assertions:
+      - Assert: !Not [!Equals [!Ref AlertTopicArn, '']]
+        AssertDescription: An alert topic must be configured before enabling consumption retries.
+Conditions:
+  ConsumeRetryEnabled: !Equals [!Ref EnableConsumeRetry, 'true']
+  CreateConsumeAlarms: !Or [!Condition ConsumeRetryEnabled, !Equals [!Ref ProvisionConsumeAlarms, 'true']]
+Resources:
+  ConsumeWorkerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: project-s-live-google-consume-worker
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: live-consume-retry
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: [dynamodb:GetItem, dynamodb:Query, dynamodb:UpdateItem, dynamodb:DeleteItem, dynamodb:ConditionCheckItem]
+                Resource: !Sub arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/project-s-live-player-state
+              - Effect: Allow
+                Action: kms:Decrypt
+                Resource: !Ref ConsumeKmsKeyArn
+                Condition:
+                  StringEquals:
+                    kms:EncryptionContext:ProjectS: GooglePlayConsume
+              - Effect: Allow
+                Action: secretsmanager:GetSecretValue
+                Resource: !Ref GooglePlayIapConfigSecretArn
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !Sub arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/project-s-live-google-play-consume-worker:*
+  ConsumeWorkerLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/project-s-live-google-play-consume-worker
+      RetentionInDays: 30
+  ConsumeWorker:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: project-s-live-google-play-consume-worker
+      Runtime: python3.12
+      Architectures: [arm64]
+      MemorySize: 256
+      Timeout: 300
+      Role: !GetAtt ConsumeWorkerRole.Arn
+      Layers: [!Ref GooglePlayIapLayerArn]
+      Handler: index.lambda_handler
+      Environment:
+        Variables:
+          PROJECT_S_ENVIRONMENT: live
+          TABLE_NAME: project-s-live-player-state
+          GOOGLE_PLAY_IAP_CONFIG_SECRET_ARN: !Ref GooglePlayIapConfigSecretArn
+          GOOGLE_CONSUME_KMS_KEY_ARN: !Ref ConsumeKmsKeyArn
+          GOOGLE_CONSUME_RETRY_ENABLED: !Ref EnableConsumeRetry
+          GOOGLE_CONSUME_INCLUDE_CURRENT_PACKAGE: !Ref EnableCurrentGooglePackageRecovery
+          GOOGLE_CONSUME_INTERNAL_TEST: !Ref EnableInternalTestScope
+          GOOGLE_CONSUME_TEST_PLAYER_ID: !Ref InternalTestPlayerId
+          GOOGLE_CONSUME_TEST_RECOVERY_PLAYER_IDS: !Ref InternalTestRecoveryPlayerIds
+      Code:
+        ZipFile: |
+          from project_s_google_live_consume_worker import lambda_handler
+      Tags:
+        - Key: Project
+          Value: ProjectS
+        - Key: Environment
+          Value: live
+  ConsumeSchedule:
+    Type: AWS::Events::Rule
+    Properties:
+      ScheduleExpression: rate(15 minutes)
+      State: !If [ConsumeRetryEnabled, ENABLED, DISABLED]
+      Targets:
+        - Arn: !GetAtt ConsumeWorker.Arn
+          Id: ConsumeWorker
+          RetryPolicy:
+            MaximumEventAgeInSeconds: 900
+            MaximumRetryAttempts: 3
+  ConsumeSchedulePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref ConsumeWorker
+      Principal: events.amazonaws.com
+      SourceArn: !GetAtt ConsumeSchedule.Arn
+  ConsumeWorkerErrorAlarm:
+    Condition: CreateConsumeAlarms
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: Google Play consume retry failed or the bounded batch is saturated.
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref ConsumeWorker
+      Statistic: Sum
+      Period: 900
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      ActionsEnabled: !If [ConsumeRetryEnabled, true, false]
+      AlarmActions: [!Ref AlertTopicArn]
+  ConsumeWorkerMissingAlarm:
+    Condition: CreateConsumeAlarms
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: Google Play consume retry has not run within an hour.
+      Namespace: AWS/Lambda
+      MetricName: Invocations
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref ConsumeWorker
+      Statistic: Sum
+      Period: 3600
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: LessThanThreshold
+      TreatMissingData: !If [ConsumeRetryEnabled, breaching, notBreaching]
+      ActionsEnabled: !If [ConsumeRetryEnabled, true, false]
+      AlarmActions: [!Ref AlertTopicArn]
+Outputs:
+  ConsumeWorkerArn:
+    Value: !GetAtt ConsumeWorker.Arn
+  ConsumeWorkerRoleArn:
+    Value: !GetAtt ConsumeWorkerRole.Arn

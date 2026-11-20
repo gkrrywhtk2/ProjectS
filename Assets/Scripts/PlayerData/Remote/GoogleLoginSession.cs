@@ -1,6 +1,5 @@
 using System;
 using System.Runtime.InteropServices;
-using System.Security.Cryptography;
 using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine;
@@ -9,8 +8,10 @@ internal static class GoogleLoginSession
 {
     internal const string SessionHeader = "X-ProjectS-Google-Session";
     internal const string LinkRoute = "auth/google/link";
-    static readonly SemaphoreSlim RefreshGate = new(1, 1);
-    static SavedSession active;
+    static readonly GoogleSessionRefreshCoordinator RefreshGate = new();
+    static readonly object SessionStateGate = new();
+    static long sessionGeneration;
+    static GoogleRefreshSession active;
     static AwsTemporaryCredentials credentials;
     static string activePool;
 
@@ -22,27 +23,38 @@ internal static class GoogleLoginSession
 
     [Serializable] internal sealed class Reply
     {
-        public string challenge, nonce, signupTicket, playerId, refreshToken;
+        public string challenge, nonce, signupTicket, playerId, identityId, refreshToken;
         public string accessKeyId, secretKey, sessionToken;
         public long expiresAt;
         public bool linked;
     }
 
-    [Serializable] sealed class SavedSession
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void Reset()
     {
-        public string playerId, token, pendingToken;
+        lock (SessionStateGate)
+        {
+            sessionGeneration++;
+            active = null; credentials = null; activePool = null;
+        }
     }
 
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void Reset() { active = null; credentials = null; activePool = null; }
+    internal static bool IsActive { get { lock (SessionStateGate) return active != null; } }
+    internal static string PlayerId { get { lock (SessionStateGate) return active?.playerId; } }
+    internal static string Token { get { lock (SessionStateGate) return active?.token; } }
 
-    internal static bool IsActive => active != null;
-    internal static string PlayerId => active?.playerId;
-    internal static string Token => active?.token;
-
-    internal static bool IsSupported(ProjectSBackendSettings settings) =>
-        settings != null && settings.IsConfigured && settings.Environment == "dev"
-        && settings.RequiresSuccessfulHandshakeForCurrentBuild && GoogleIosBridge.IsConfigured;
+    internal static bool IsSupported(ProjectSBackendSettings settings)
+    {
+        if (settings == null || !settings.IsConfigured || !settings.RequiresSuccessfulHandshakeForCurrentBuild
+            || !GoogleIdentityPlatform.IsConfigured) return false;
+        if (settings.Environment == "dev") return true;
+#if PROJECTS_INTERNAL_GOOGLE_BILLING_TEST && PROJECTS_ANDROID_GOOGLE_AUTH
+        return settings.Environment == "live" && Application.platform == RuntimePlatform.Android
+            && Application.identifier == GoogleLiveBillingTestPolicy.ProductionPackage;
+#else
+        return false;
+#endif
+    }
 
     static string Key(ProjectSBackendSettings settings) => "google." + settings.IdentityPoolId;
     internal static bool CanResume(ProjectSBackendSettings settings) =>
@@ -63,7 +75,7 @@ internal static class GoogleLoginSession
             throw new GoogleLoginException("GOOGLE_RESPONSE_INVALID");
 
         request.challenge = challenge.challenge;
-        request.identityToken = await GoogleIosBridge.AuthorizeAsync(challenge.nonce, token);
+        request.identityToken = await GoogleIdentityPlatform.AuthorizeAsync(challenge.nonce, token);
         request.action = linking ? "link" : "sign-in";
         if (!linking) return await PublicRequest(settings, request, token);
 
@@ -90,68 +102,113 @@ internal static class GoogleLoginSession
         PublicRequest(settings, new Request { action = "signup", signupTicket = ticket }, token);
 
     internal static void Activate(ProjectSBackendSettings settings, Reply reply, string expectedPlayer = null,
-        string rotatedToken = null)
+        string rotatedToken = null, string expectedIdentity = null, long? expectedGeneration = null)
     {
+        if (reply == null) throw new GoogleLoginException("GOOGLE_RESPONSE_INVALID");
         string token = reply.refreshToken ?? rotatedToken;
         var next = new AwsTemporaryCredentials(reply.accessKeyId, reply.secretKey, reply.sessionToken,
             DateTimeOffset.FromUnixTimeSeconds(reply.expiresAt));
         if (!next.IsUsable(DateTimeOffset.UtcNow) || string.IsNullOrEmpty(reply.playerId)
             || string.IsNullOrEmpty(token) || expectedPlayer != null && reply.playerId != expectedPlayer)
             throw new GoogleLoginException("GOOGLE_ACCOUNT_CHANGED");
-        var saved = new SavedSession { playerId = reply.playerId, token = token };
-        Save(settings, saved);
-        PlayerPrefs.SetInt(Key(settings), 1);
-        PlayerPrefs.Save();
-        activePool = settings.IdentityPoolId;
-        active = saved;
-        credentials = next;
+#if PROJECTS_INTERNAL_GOOGLE_BILLING_TEST
+        if (settings.Environment == "live" && (!Guid.TryParse(reply.playerId, out _)
+            || !GoogleLiveBillingTestPolicy.IsValidIdentity(reply.identityId, settings.Region)
+            || expectedIdentity != null && !string.Equals(reply.identityId, expectedIdentity, StringComparison.Ordinal)))
+            throw new GoogleLoginException("GOOGLE_ACCOUNT_CHANGED");
+#endif
+        lock (SessionStateGate)
+        {
+            if (expectedGeneration.HasValue && expectedGeneration.Value != sessionGeneration)
+                throw new GoogleLoginException("GOOGLE_SESSION_EXPIRED");
+            // A fresh sign-in fences any late refresh response from the prior account.
+            if (!expectedGeneration.HasValue) sessionGeneration++;
+            var saved = new GoogleRefreshSession { playerId = reply.playerId, identityId = reply.identityId, token = token };
+            Save(settings, saved, authenticatedSignIn: !expectedGeneration.HasValue);
+            PlayerPrefs.SetInt(Key(settings), 1);
+            PlayerPrefs.Save();
+            activePool = settings.IdentityPoolId;
+            active = saved;
+            credentials = next;
+        }
     }
 
-    static void Save(ProjectSBackendSettings settings, SavedSession saved)
+    static void Save(ProjectSBackendSettings settings, GoogleRefreshSession saved, bool authenticatedSignIn = false)
     {
-        if (!AppleIosBridge.Write(Key(settings), JsonUtility.ToJson(saved)))
+        string json = JsonUtility.ToJson(saved);
+        bool written = authenticatedSignIn
+            ? GoogleIdentityPlatform.WriteAuthenticatedSession(Key(settings), json)
+            : GoogleIdentityPlatform.WriteSession(Key(settings), json);
+        if (!written)
             throw new GoogleLoginException("GOOGLE_KEYCHAIN_FAILED");
     }
 
     internal static async Task RestoreAsync(ProjectSBackendSettings settings, CancellationToken token)
     {
-        if (IsActive && activePool == settings.IdentityPoolId) return;
-        string json = AppleIosBridge.Read(Key(settings));
-        var saved = string.IsNullOrEmpty(json) ? null : JsonUtility.FromJson<SavedSession>(json);
-        if (saved == null || string.IsNullOrEmpty(saved.token) || string.IsNullOrEmpty(saved.playerId))
-            throw new GoogleLoginException("GOOGLE_SESSION_EXPIRED");
-        await RotateAsync(settings, saved, token);
+        await RefreshGate.ExecuteAsync(async () =>
+        {
+            long expectedGeneration;
+            lock (SessionStateGate)
+            {
+                if (active != null && activePool == settings.IdentityPoolId) return true;
+                expectedGeneration = sessionGeneration;
+            }
+            string json = GoogleIdentityPlatform.ReadSession(Key(settings));
+            var saved = string.IsNullOrEmpty(json) ? null : JsonUtility.FromJson<GoogleRefreshSession>(json);
+            if (saved == null || string.IsNullOrEmpty(saved.token) || string.IsNullOrEmpty(saved.playerId))
+                throw new GoogleLoginException("GOOGLE_SESSION_EXPIRED");
+#if PROJECTS_INTERNAL_GOOGLE_BILLING_TEST
+            if (settings.Environment == "live" && !GoogleLiveBillingTestPolicy.IsValidIdentity(saved.identityId, settings.Region))
+                throw new GoogleLoginException("GOOGLE_SESSION_EXPIRED");
+#endif
+            await RotateAsync(settings, saved, expectedGeneration, token);
+            return true;
+        }, token);
     }
 
     internal static async Task<AwsTemporaryCredentials> GetCredentialsAsync(ProjectSBackendSettings settings,
         CancellationToken token)
     {
-        await RefreshGate.WaitAsync(token);
-        try
+        return await RefreshGate.ExecuteAsync(async () =>
         {
-            if (!IsActive || activePool != settings.IdentityPoolId)
-                throw new GoogleLoginException("GOOGLE_SESSION_EXPIRED");
-            if (!credentials.IsUsable(DateTimeOffset.UtcNow))
-                await RotateAsync(settings, active, token);
-            return credentials;
-        }
-        finally { RefreshGate.Release(); }
+            long expectedGeneration;
+            GoogleRefreshSession saved;
+            lock (SessionStateGate)
+            {
+                if (active == null || activePool != settings.IdentityPoolId || credentials == null)
+                    throw new GoogleLoginException("GOOGLE_SESSION_EXPIRED");
+                if (credentials.IsUsable(DateTimeOffset.UtcNow)) return credentials;
+                expectedGeneration = sessionGeneration;
+                saved = active;
+            }
+            await RotateAsync(settings, saved, expectedGeneration, token);
+            lock (SessionStateGate)
+            {
+                if (sessionGeneration != expectedGeneration || active == null || credentials == null)
+                    throw new GoogleLoginException("GOOGLE_SESSION_EXPIRED");
+                return credentials;
+            }
+        }, token);
     }
 
-    static async Task RotateAsync(ProjectSBackendSettings settings, SavedSession saved, CancellationToken token)
+    static async Task RotateAsync(ProjectSBackendSettings settings, GoogleRefreshSession saved,
+        long expectedGeneration, CancellationToken token)
     {
-        if (string.IsNullOrEmpty(saved.pendingToken))
-        {
-            var bytes = new byte[32];
-            using var random = RandomNumberGenerator.Create();
-            random.GetBytes(bytes);
-            saved.pendingToken = Convert.ToBase64String(bytes).TrimEnd('=').Replace('+', '-').Replace('/', '_');
-        }
-        Save(settings, saved);
-        var reply = await PublicRequest(settings, new Request
-            { action = "refresh", refreshToken = saved.token, nextToken = saved.pendingToken }, token);
-        token.ThrowIfCancellationRequested();
-        Activate(settings, reply, saved.playerId, saved.pendingToken);
+        var reply = await GoogleRefreshExchange.ExecuteAsync(saved, value =>
+            {
+                lock (SessionStateGate)
+                {
+                    if (sessionGeneration != expectedGeneration) throw new GoogleLoginException("GOOGLE_SESSION_EXPIRED");
+                    Save(settings, value);
+                }
+            },
+            (current, next, cancellation) => PublicRequest(settings, new Request
+                { action = "refresh", refreshToken = current, nextToken = next }, cancellation), token);
+#if PROJECTS_INTERNAL_GOOGLE_BILLING_TEST
+        if (settings.Environment == "live" && reply?.refreshToken != null && reply.refreshToken != saved.pendingToken)
+            throw new GoogleLoginException("GOOGLE_ACCOUNT_CHANGED");
+#endif
+        Activate(settings, reply, saved.playerId, saved.pendingToken, saved.identityId, expectedGeneration);
     }
 
     internal static async Task RevokeSessionAsync(ProjectSBackendSettings settings)
@@ -162,11 +219,14 @@ internal static class GoogleLoginSession
 
     internal static void Clear(ProjectSBackendSettings settings)
     {
-        Reset();
-        GoogleIosBridge.SignOut();
-        AppleIosBridge.Write(Key(settings), null);
-        PlayerPrefs.SetInt(Key(settings), 0);
-        PlayerPrefs.Save();
+        lock (SessionStateGate)
+        {
+            Reset();
+            GoogleIdentityPlatform.SignOut();
+            GoogleIdentityPlatform.WriteSession(Key(settings), null);
+            PlayerPrefs.SetInt(Key(settings), 0);
+            PlayerPrefs.Save();
+        }
     }
 
     static async Task<Reply> PublicRequest(ProjectSBackendSettings settings, Request request, CancellationToken token)

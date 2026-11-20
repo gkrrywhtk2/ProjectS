@@ -16,11 +16,117 @@ Metadata:
           - UserDirectoryTableArn
 
 Parameters:
+  ProvisionGoogleLiveIdentityPool:
+    Type: String
+    Default: "false"
+    AllowedValues: ["true", "false"]
+    Description: Persistent Google identity infrastructure; do not disable after accounts are created without a migration plan.
+  GoogleLiveMultiTestEnabled:
+    Type: String
+    Default: "false"
+    AllowedValues: ["true", "false"]
+    Description: Isolated Google-authenticated internal testers; disabled by default and additionally source-gated.
+  GoogleLiveMultiTestAudience:
+    Type: String
+    Default: ""
+  GoogleLiveMultiTestApprovalSecretArn:
+    Type: String
+    Default: ""
+    AllowedPattern: '^$|^arn:[^:]+:secretsmanager:[^:]+:[0-9]{12}:secret:.+$'
+  GoogleLiveMultiRecoveryPlayerIds:
+    Type: String
+    Default: ""
+    AllowedPattern: '^$|^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(,[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}){0,49}$'
+    Description: Explicit bounded purchase recovery scope; must match the worker's retained recovery set.
+  EnableRestrictedLiveTest:
+    Type: String
+    Default: "false"
+    AllowedValues: ["true", "false"]
+    Description: Temporary internal test only; requires one identity and one exact public IPv4 address.
+  ExposeRestrictedLiveTestEndpoint:
+    Type: String
+    Default: "false"
+    AllowedValues: ["true", "false"]
+    Description: Enable only after the restricted test policy and stage are deployed and independently verified.
+  RestrictedLiveTestIdentityId:
+    Type: String
+    Default: ""
+    AllowedPattern: '^$|^[a-z0-9-]+:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+    Description: One pre-provisioned Cognito guest identity; this identifier is not a secret.
+  RestrictedLiveTestIpv4Cidr:
+    Type: String
+    Default: ""
+    NoEcho: true
+    AllowedPattern: '^$|^((25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])\.){3}(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])/32$'
+    Description: Exact public IPv4 of the tester's Wi-Fi, with /32 suffix.
   AppleIapSandboxLayerArn:
     Type: String
     Default: ""
     AllowedPattern: '^$|^arn:[^:]+:lambda:[^:]+:[0-9]{12}:layer:.+:[0-9]+$'
     Description: Optional isolated Apple transaction verification layer for development only.
+  GooglePlayIapTestLayerArn:
+    Type: String
+    Default: ""
+    AllowedPattern: '^$|^arn:[^:]+:lambda:[^:]+:[0-9]{12}:layer:.+:[0-9]+$'
+    Description: Optional Google Play test-card verification layer for development only.
+  GooglePlayLiveIapLayerArn:
+    Type: String
+    Default: ""
+    AllowedPattern: '^$|^arn:[^:]+:lambda:[^:]+:[0-9]{12}:layer:.+:[0-9]+$'
+    Description: Reviewed live Google Play purchase layer; disabled without the remaining live settings.
+  GooglePlayLiveIapSecretArn:
+    Type: String
+    Default: ""
+    AllowedPattern: '^$|^arn:[^:]+:secretsmanager:[^:]+:[0-9]{12}:secret:.+$'
+  GooglePlayLiveIapKmsKeyArn:
+    Type: String
+    Default: ""
+    AllowedPattern: '^$|^arn:[^:]+:kms:[^:]+:[0-9]{12}:key/[A-Za-z0-9-]+$'
+  GooglePlayLiveIapPlayerId:
+    Type: String
+    Default: ""
+    AllowedPattern: '^$|^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+    Description: One live guest player permitted to purchase and recover the first real payment.
+  GooglePlayLiveIapRecoveryEnabled:
+    Type: String
+    Default: "false"
+    AllowedValues: ["true", "false"]
+    Description: Permit scoped purchase verification and recovery. Keep enabled for existing purchases.
+  GooglePlayLiveIapCheckoutEnabled:
+    Type: String
+    Default: "false"
+    AllowedValues: ["true", "false"]
+    Description: Advertise new checkout separately from pending purchase recovery.
+  GooglePlayIapConfigSecretArn:
+    Type: String
+    Default: ""
+    AllowedPattern: '^$|^arn:[^:]+:secretsmanager:[^:]+:[0-9]{12}:secret:.+$'
+    Description: Workload identity federation configuration for the development Play API service account.
+  GooglePlayIapTestPlayerId:
+    Type: String
+    Default: ""
+    AllowedPattern: '^$|^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+    Description: Single isolated development player allowed to open the Play test purchase flow.
+  GooglePlayIapAllDevPlayers:
+    Type: String
+    Default: "false"
+    AllowedValues: ["true", "false"]
+    Description: Allow every development player to use the Google Play test purchase flow.
+  GooglePlayIapAllProductsTestEnabled:
+    Type: String
+    Default: "false"
+    AllowedValues: ["true", "false"]
+    Description: Expose the reviewed five-product catalog in development test clients. Pending test purchases remain recoverable when disabled.
+  GooglePlayAllHeroPurchasesTestEnabled:
+    Type: String
+    Default: "false"
+    AllowedValues: ["true", "false"]
+    Description: Expose the reviewed hero purchase catalog to development test clients.
+  GooglePlayServerOwnedGemTestEnabled:
+    Type: String
+    Default: "false"
+    AllowedValues: ["true", "false"]
+    Description: Explicitly opt the isolated Play test player into fail-closed server-owned gem testing.
   CountryLookupLayerArn:
     Type: String
     AllowedPattern: '^arn:[^:]+:lambda:[^:]+:[0-9]{12}:layer:.+:[0-9]+$'
@@ -71,8 +177,73 @@ Parameters:
     Default: "true"
     AllowedValues: ["true", "false"]
 
+Rules:
+  GoogleLiveMultiTestRequiresConfiguration:
+    RuleCondition: !Equals [!Ref GoogleLiveMultiTestEnabled, "true"]
+    Assertions:
+      - Assert: !Equals [!Ref EnvironmentName, live]
+        AssertDescription: Multi-tester Google admission is restricted to live.
+      - Assert: !Not [!Equals [!Ref GoogleLiveMultiTestAudience, ""]]
+        AssertDescription: Google admission requires its trusted audience.
+      - Assert: !Not [!Equals [!Ref GoogleLiveMultiTestApprovalSecretArn, ""]]
+        AssertDescription: Google admission requires its server-only approval configuration.
+      - Assert: !Equals [!Ref ProvisionGoogleLiveIdentityPool, "true"]
+        AssertDescription: Google admission requires the persistent live identity pool.
+  GoogleLiveIdentityPoolMustBeLive:
+    RuleCondition: !Equals [!Ref ProvisionGoogleLiveIdentityPool, "true"]
+    Assertions:
+      - Assert: !Equals [!Ref EnvironmentName, live]
+        AssertDescription: The persistent Google live identity pool is live-only.
+  GoogleLiveMultiRecoveryRequiresScope:
+    RuleCondition: !And [!Equals [!Ref GoogleLiveMultiTestEnabled, "true"], !Equals [!Ref GooglePlayLiveIapRecoveryEnabled, "true"]]
+    Assertions:
+      - Assert: !Not [!Equals [!Ref GoogleLiveMultiRecoveryPlayerIds, ""]]
+        AssertDescription: Multi-tester purchase recovery requires its explicit player UUID set.
+  LiveRecoveryRequiresConfiguredPlayerAndDependencies:
+    RuleCondition: !Equals [!Ref GooglePlayLiveIapRecoveryEnabled, "true"]
+    Assertions:
+      - Assert: !Equals [!Ref EnvironmentName, live]
+        AssertDescription: Live recovery is available only in live.
+      - Assert: !Not [!Equals [!Ref GooglePlayLiveIapLayerArn, ""]]
+        AssertDescription: Live recovery requires the live Google Play layer.
+      - Assert: !Not [!Equals [!Ref GooglePlayLiveIapSecretArn, ""]]
+        AssertDescription: Live recovery requires the live Google Play credential configuration.
+      - Assert: !Not [!Equals [!Ref GooglePlayLiveIapKmsKeyArn, ""]]
+        AssertDescription: Live recovery requires the token encryption key.
+  LegacyLiveRecoveryRequiresPlayer:
+    RuleCondition: !And [!Equals [!Ref GooglePlayLiveIapRecoveryEnabled, "true"], !Equals [!Ref GoogleLiveMultiTestEnabled, "false"]]
+    Assertions:
+      - Assert: !Not [!Equals [!Ref GooglePlayLiveIapPlayerId, ""]]
+        AssertDescription: Single-identity live recovery requires its approved player ID.
+  LiveCheckoutRequiresRecovery:
+    RuleCondition: !Equals [!Ref GooglePlayLiveIapCheckoutEnabled, "true"]
+    Assertions:
+      - Assert: !Equals [!Ref GooglePlayLiveIapRecoveryEnabled, "true"]
+        AssertDescription: Checkout requires purchase recovery for the approved player.
+  EndpointRequiresRestrictedTest:
+    RuleCondition: !Equals [!Ref ExposeRestrictedLiveTestEndpoint, "true"]
+    Assertions:
+      - Assert: !Equals [!Ref EnableRestrictedLiveTest, "true"]
+        AssertDescription: The endpoint can open only with restricted live test configuration.
+  RestrictedTestMustHaveIdentityAndIp:
+    RuleCondition: !Equals [!Ref EnableRestrictedLiveTest, "true"]
+    Assertions:
+      - Assert: !Equals [!Ref EnvironmentName, live]
+        AssertDescription: The restricted live test is available only in live.
+      - Assert: !Not [!Equals [!Ref RestrictedLiveTestIdentityId, ""]]
+        AssertDescription: The restricted live test requires one Cognito identity.
+      - Assert: !Not [!Equals [!Ref RestrictedLiveTestIpv4Cidr, ""]]
+        AssertDescription: The restricted live test requires one public IPv4 /32.
+
 Conditions:
+  ProvisionGoogleLiveIdentityPoolCondition: !And [!Equals [!Ref EnvironmentName, live], !Equals [!Ref ProvisionGoogleLiveIdentityPool, "true"]]
+  EnableGoogleLiveMultiTest: !And [!Equals [!Ref EnvironmentName, live], !Equals [!Ref GoogleLiveMultiTestEnabled, "true"], !Not [!Equals [!Ref GoogleLiveMultiTestAudience, ""]], !Not [!Equals [!Ref GoogleLiveMultiTestApprovalSecretArn, ""]]]
+  EnableRestrictedLiveTestCondition: !And [!Equals [!Ref EnvironmentName, live], !Equals [!Ref EnableRestrictedLiveTest, "true"]]
+  ExposeRestrictedLiveTestCondition: !And [!Condition EnableRestrictedLiveTestCondition, !Equals [!Ref ExposeRestrictedLiveTestEndpoint, "true"]]
+  DisableLiveDefaultApi: !And [!Equals [!Ref EnvironmentName, live], !Not [!Condition ExposeRestrictedLiveTestCondition]]
   EnableAppleIapSandbox: !And [!Equals [!Ref EnvironmentName, dev], !Not [!Equals [!Ref AppleIapSandboxLayerArn, ""]]]
+  EnableGooglePlayIapTest: !And [!Equals [!Ref EnvironmentName, dev], !Not [!Equals [!Ref GooglePlayIapTestLayerArn, ""]], !Not [!Equals [!Ref GooglePlayIapConfigSecretArn, ""]], !Or [!Equals [!Ref GooglePlayIapAllDevPlayers, "true"], !Not [!Equals [!Ref GooglePlayIapTestPlayerId, ""]]]]
+  EnableGooglePlayLiveIapDependencies: !And [!Equals [!Ref EnvironmentName, live], !Not [!Equals [!Ref GooglePlayLiveIapLayerArn, ""]], !Not [!Equals [!Ref GooglePlayLiveIapSecretArn, ""]], !Not [!Equals [!Ref GooglePlayLiveIapKmsKeyArn, ""]]]
   EnableAccountWithdrawal: !Equals [!Ref EnvironmentName, dev]
   EnableGoogleAuth: !And [!Equals [!Ref EnvironmentName, dev], !Not [!Equals [!Ref GoogleAuthAudience, ""]]]
   EnableAppleAuth: !And [!Equals [!Ref EnvironmentName, dev], !Not [!Equals [!Ref AppleAuthSecretArn, ""]]]
@@ -128,6 +299,25 @@ Resources:
     Type: AWS::ApiGateway::RestApi
     Properties:
       Name: !Sub project-s-${EnvironmentName}-guest-crud
+      # Initial live infrastructure is not reachable until release readiness
+      # is verified and this setting is deliberately changed and redeployed.
+      DisableExecuteApiEndpoint: !If [DisableLiveDefaultApi, true, false]
+      Policy: !If
+        - EnableRestrictedLiveTestCondition
+        - Version: '2012-10-17'
+          Statement:
+            - Effect: Allow
+              Principal: '*'
+              Action: execute-api:Invoke
+              Resource: execute-api:/*
+            - Effect: Deny
+              Principal: '*'
+              Action: execute-api:Invoke
+              Resource: execute-api:/*
+              Condition:
+                NotIpAddress:
+                  aws:SourceIp: [!Ref RestrictedLiveTestIpv4Cidr]
+        - !Ref 'AWS::NoValue'
       Description: ProjectS guest bootstrap, full snapshot save, claim counters, and legacy command API.
       EndpointConfiguration:
         Types:
@@ -248,6 +438,50 @@ Resources:
       Roles:
         unauthenticated: !GetAtt GuestRole.Arn
 
+  GoogleLiveTestIdentityPool:
+    Type: AWS::Cognito::IdentityPool
+    Condition: ProvisionGoogleLiveIdentityPoolCondition
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      IdentityPoolName: project-s-live-google
+      AllowUnauthenticatedIdentities: false
+      AllowClassicFlow: false
+      DeveloperProviderName: login.projects.google.live
+
+  GoogleLiveTestRole:
+    Type: AWS::IAM::Role
+    Condition: ProvisionGoogleLiveIdentityPoolCondition
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Federated: cognito-identity.amazonaws.com
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                cognito-identity.amazonaws.com:aud: !Ref GoogleLiveTestIdentityPool
+              ForAnyValue:StringLike:
+                cognito-identity.amazonaws.com:amr: authenticated
+      Policies:
+        - PolicyName: invoke-projects-api
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: execute-api:Invoke
+                Resource: !Sub arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${GuestCrudApi}/*/*/*
+
+  GoogleLiveTestIdentityPoolRoleAttachment:
+    Type: AWS::Cognito::IdentityPoolRoleAttachment
+    Condition: ProvisionGoogleLiveIdentityPoolCondition
+    Properties:
+      IdentityPoolId: !Ref GoogleLiveTestIdentityPool
+      Roles:
+        authenticated: !GetAtt GoogleLiveTestRole.Arn
+
   AppleIdentityPoolRoleAttachment:
     Type: AWS::Cognito::IdentityPoolRoleAttachment
     Condition: EnableAppleAuth
@@ -323,6 +557,45 @@ Resources:
                   Action: cognito-identity:GetOpenIdTokenForDeveloperIdentity
                   Resource: !Sub arn:${AWS::Partition}:cognito-identity:${AWS::Region}:${AWS::AccountId}:identitypool/${GoogleIdentityPool}
           - !Ref "AWS::NoValue"
+        - !If
+          - EnableGooglePlayIapTest
+          - PolicyName: google-play-iap-test-configuration
+            PolicyDocument:
+              Version: '2012-10-17'
+              Statement:
+                - Effect: Allow
+                  Action: secretsmanager:GetSecretValue
+                  Resource: !Ref GooglePlayIapConfigSecretArn
+          - !Ref "AWS::NoValue"
+        - !If
+          - EnableGoogleLiveMultiTest
+          - PolicyName: google-live-test-admission
+            PolicyDocument:
+              Version: '2012-10-17'
+              Statement:
+                - Effect: Allow
+                  Action: secretsmanager:GetSecretValue
+                  Resource: !Ref GoogleLiveMultiTestApprovalSecretArn
+                - Effect: Allow
+                  Action: cognito-identity:GetOpenIdTokenForDeveloperIdentity
+                  Resource: !Sub arn:${AWS::Partition}:cognito-identity:${AWS::Region}:${AWS::AccountId}:identitypool/${GoogleLiveTestIdentityPool}
+          - !Ref "AWS::NoValue"
+        - !If
+          - EnableGooglePlayLiveIapDependencies
+          - PolicyName: google-play-live-iap-configuration
+            PolicyDocument:
+              Version: '2012-10-17'
+              Statement:
+                - Effect: Allow
+                  Action: secretsmanager:GetSecretValue
+                  Resource: !Ref GooglePlayLiveIapSecretArn
+                - Effect: Allow
+                  Action: [kms:Encrypt, kms:Decrypt]
+                  Resource: !Ref GooglePlayLiveIapKmsKeyArn
+                  Condition:
+                    StringEquals:
+                      kms:EncryptionContext:ProjectS: GooglePlayConsume
+          - !Ref "AWS::NoValue"
         - PolicyName: player-state-and-logs
           PolicyDocument:
             Version: '2012-10-17'
@@ -377,10 +650,12 @@ Resources:
       FunctionName: !Sub project-s-${EnvironmentName}-guest-crud
       Description: ProjectS guest bootstrap, full snapshot save, claim counters, and legacy command endpoint.
       Runtime: python3.12
-      Layers: !If
-        - EnableAppleIapSandbox
-        - [!Ref BossSeasonDomainLayerArn, !Ref CountryLookupLayerArn, !Ref AppleIapSandboxLayerArn]
-        - [!Ref BossSeasonDomainLayerArn, !Ref CountryLookupLayerArn]
+      Layers:
+        - !Ref BossSeasonDomainLayerArn
+        - !Ref CountryLookupLayerArn
+        - !If [EnableAppleIapSandbox, !Ref AppleIapSandboxLayerArn, !Ref 'AWS::NoValue']
+        - !If [EnableGooglePlayIapTest, !Ref GooglePlayIapTestLayerArn, !Ref 'AWS::NoValue']
+        - !If [EnableGooglePlayLiveIapDependencies, !Ref GooglePlayLiveIapLayerArn, !Ref 'AWS::NoValue']
       Handler: index.lambda_handler
       Architectures:
         - arm64
@@ -394,7 +669,21 @@ Resources:
           SERVICE_CONTROL_TABLE_NAME: !Ref ServiceControlTableName
           USER_DIRECTORY_TABLE_NAME: !Ref UserDirectoryTableName
           EXPECTED_CLIENT_ENVIRONMENT: !Ref EnvironmentName
+          RESTRICTED_LIVE_TEST_ENABLED: !If [EnableRestrictedLiveTestCondition, "true", "false"]
+          RESTRICTED_LIVE_TEST_IDENTITY_ID: !If [EnableRestrictedLiveTestCondition, !Ref RestrictedLiveTestIdentityId, ""]
           APPLE_IAP_SANDBOX_ENABLED: !If [EnableAppleIapSandbox, "true", "false"]
+          GOOGLE_PLAY_IAP_TEST_ENABLED: !If [EnableGooglePlayIapTest, "true", "false"]
+          GOOGLE_PLAY_IAP_ALL_DEV_PLAYERS: !If [EnableGooglePlayIapTest, !Ref GooglePlayIapAllDevPlayers, "false"]
+          GOOGLE_PLAY_IAP_ALL_PRODUCTS_TEST_ENABLED: !If [EnableGooglePlayIapTest, !Ref GooglePlayIapAllProductsTestEnabled, "false"]
+          GOOGLE_PLAY_ALL_HERO_PURCHASES_TEST_ENABLED: !If [EnableGooglePlayIapTest, !Ref GooglePlayAllHeroPurchasesTestEnabled, "false"]
+          GOOGLE_PLAY_SERVER_OWNED_GEM_TEST_ENABLED: !Ref GooglePlayServerOwnedGemTestEnabled
+          GOOGLE_PLAY_IAP_CONFIG_SECRET_ARN: !If [EnableGooglePlayIapTest, !Ref GooglePlayIapConfigSecretArn, ""]
+          GOOGLE_PLAY_IAP_TEST_PLAYER_ID: !If [EnableGooglePlayIapTest, !Ref GooglePlayIapTestPlayerId, ""]
+          GOOGLE_PLAY_LIVE_IAP_RECOVERY_ENABLED: !If [EnableGooglePlayLiveIapDependencies, !Ref GooglePlayLiveIapRecoveryEnabled, "false"]
+          GOOGLE_PLAY_LIVE_IAP_CHECKOUT_ENABLED: !If [EnableGooglePlayLiveIapDependencies, !Ref GooglePlayLiveIapCheckoutEnabled, "false"]
+          GOOGLE_PLAY_LIVE_IAP_PLAYER_ID: !If [EnableGooglePlayLiveIapDependencies, !Ref GooglePlayLiveIapPlayerId, ""]
+          GOOGLE_PLAY_LIVE_IAP_SECRET_ARN: !If [EnableGooglePlayLiveIapDependencies, !Ref GooglePlayLiveIapSecretArn, ""]
+          GOOGLE_PLAY_LIVE_IAP_KMS_KEY_ARN: !If [EnableGooglePlayLiveIapDependencies, !Ref GooglePlayLiveIapKmsKeyArn, ""]
           APPLE_AUTH_SECRET_ARN: !If [EnableAppleAuth, !Ref AppleAuthSecretArn, ""]
           APPLE_WITHDRAWAL_KEY_ID: !If [EnableAppleAuth, !Ref AppleWithdrawalTokenKey, ""]
           APPLE_IDENTITY_POOL: !If [EnableAppleAuth, !Ref AppleIdentityPool, ""]
@@ -402,6 +691,11 @@ Resources:
           GOOGLE_IDENTITY_POOL: !If [EnableGoogleAuth, !Ref GoogleIdentityPool, ""]
           GOOGLE_AUTH_ALLOW_SIGNUP: !Ref GoogleAuthAllowSignup
           GOOGLE_AUTH_ALLOW_LINK: !Ref GoogleAuthAllowLink
+          GOOGLE_LIVE_MULTI_TEST_ENABLED: !If [EnableGoogleLiveMultiTest, "true", "false"]
+          GOOGLE_LIVE_TEST_IDENTITY_POOL: !If [EnableGoogleLiveMultiTest, !Ref GoogleLiveTestIdentityPool, ""]
+          GOOGLE_LIVE_TEST_AUDIENCE: !If [EnableGoogleLiveMultiTest, !Ref GoogleLiveMultiTestAudience, ""]
+          GOOGLE_LIVE_TEST_APPROVAL_SECRET_ARN: !If [EnableGoogleLiveMultiTest, !Ref GoogleLiveMultiTestApprovalSecretArn, ""]
+          GOOGLE_LIVE_MULTI_RECOVERY_PLAYER_IDS: !If [EnableGoogleLiveMultiTest, !Ref GoogleLiveMultiRecoveryPlayerIds, ""]
       Tags:
         - Key: Project
           Value: ProjectS
@@ -418,6 +712,7 @@ Resources:
           import re
           import time
           import uuid
+          from copy import deepcopy
           from datetime import datetime, timedelta, timezone
           from decimal import Decimal
 
@@ -457,6 +752,7 @@ Resources:
           SERVICE_CONTROL_CACHE = {"value": None, "expiresAt": 0.0}
           EXPECTED_CLIENT_ENVIRONMENT = os.environ["EXPECTED_CLIENT_ENVIRONMENT"]
           SERVER_ONLY_STORAGE_MODE = "SERVER_ONLY_V1"
+          AUTHORITATIVE_PREVIEW_STORAGE_MODE = "SERVER_AUTHORITATIVE_PREVIEW_V1"
           NEW_PLAYER_BASELINE_VERSION = 2
           NEW_PLAYER_DEFAULT_DISPLAY_NAME = "Player"
           PROFILE_NAME_SEQUENCE_KEY = {"pk": "system#profile-name", "sk": "sequence"}
@@ -569,6 +865,13 @@ Resources:
               "hero_opti": {"rank": "Rare", "purchaseGemPrice": 1500},
               "hero_shuri": {"rank": "Normal", "purchaseGemPrice": 0},
               "hero_soni": {"rank": "Normal", "purchaseGemPrice": 1000},
+          }
+          # Match the versioned Unity purchase contract. If the content catalog
+          # changes independently, fail the purchase rather than charge a
+          # different amount than the client displayed.
+          TEST_HERO_PURCHASE_PRICES = {
+              "hero_cozic": 1000, "hero_dunk": 1000, "hero_enerzen": 2000,
+              "hero_firero": 3000, "hero_hook": 1500, "hero_opti": 1500, "hero_soni": 1000,
           }
           HERO_MAX_LEVEL = 10
           HERO_EXP_PER_LEVEL = 100
@@ -694,7 +997,7 @@ Resources:
               # with a zero value would create needless CloudWatch series for
               # every command/route/status combination.
               route = resource if resource in {
-                  "/account-reset", "/account-withdrawal", "/bootstrap", "/player-progression", "/battle-runs", "/profile", "/profile/migrations/legacy-v1", "/economy", "/commands", "/save-all", "/daily-login/claim", "/daily-quest/claim-count", "/mail", "/mail/claim", "/mail/claim-all", "/mail/dismiss-claimed", "/boss-ranking", "/boss-runs", "/boss-season", "/players/{playerId}/public-profile"} else "Unknown"
+                  "/account-reset", "/account-withdrawal", "/bootstrap", "/player-progression", "/battle-runs", "/profile", "/profile/migrations/legacy-v1", "/economy", "/commands", "/save-all", "/google-play-iap/claim", "/google-play-iap/status", "/daily-login/claim", "/daily-quest/claim-count", "/mail", "/mail/claim", "/mail/claim-all", "/mail/dismiss-claimed", "/boss-ranking", "/boss-runs", "/boss-season", "/players/{playerId}/public-profile"} else "Unknown"
               request_method = method if method in {"GET", "POST", "PUT"} else "Unknown"
               metric_command = metric_command_name(command_name)
               status_class = str(status_code // 100) + "xx"
@@ -806,6 +1109,10 @@ Resources:
               # inventory. Retain new bounded platform names for policy lookup.
               if re.fullmatch(r"[A-Za-z][A-Za-z0-9_-]{0,31}", platform, flags=re.ASCII) is None:
                   platform = "Unknown"
+              else:
+                  # Android/iOS are emitted in canonical case by Unity. Keep
+                  # equivalent spellings on the same minimum-version policy.
+                  platform = {"android": "Android", "ios": "iOS"}.get(platform.lower(), platform)
 
               version = raw_version.strip() if isinstance(raw_version, str) else "Unknown"
               if parse_semantic_version(version) is None:
@@ -1015,6 +1322,102 @@ Resources:
               return {"pk": "player#" + player_id, "sk": "state"}
 
 
+          def google_play_test_player_enabled(player_id):
+              if (EXPECTED_CLIENT_ENVIRONMENT != "dev"
+                      or os.environ.get("GOOGLE_PLAY_IAP_TEST_ENABLED") != "true"
+                      or not player_id):
+                  return False
+              selected = os.environ.get("GOOGLE_PLAY_IAP_TEST_PLAYER_ID", "")
+              return (os.environ.get("GOOGLE_PLAY_IAP_ALL_DEV_PLAYERS") == "true"
+                      or (bool(selected) and player_id == selected))
+
+
+          # Source-level gate: leave closed until the app integration, scoped
+          # live environment, recovery worker and real Play configuration have
+          # all passed the release checks. Environment flags alone cannot open it.
+          LIVE_IAP_ROUTE_READY = False
+          # Independent internal-test gate. Even if reviewed and enabled it
+          # requires the restricted live identity and scoped player below.
+          LIVE_IAP_INTERNAL_TEST_READY = False
+
+          def google_play_live_player_enabled(player_id, *, identity_id=None, checkout=False):
+              restricted_ready = LIVE_IAP_INTERNAL_TEST_READY and restricted_live_test_identity(identity_id)
+              if (EXPECTED_CLIENT_ENVIRONMENT != "live" or not (LIVE_IAP_ROUTE_READY or restricted_ready)
+                      or os.environ.get("GOOGLE_PLAY_LIVE_IAP_RECOVERY_ENABLED") != "true"
+                      or not os.environ.get("GOOGLE_PLAY_LIVE_IAP_SECRET_ARN")
+                      or not os.environ.get("GOOGLE_PLAY_LIVE_IAP_KMS_KEY_ARN")
+                      or not player_id or player_id != os.environ.get("GOOGLE_PLAY_LIVE_IAP_PLAYER_ID")):
+                  return False
+              return not checkout or os.environ.get("GOOGLE_PLAY_LIVE_IAP_CHECKOUT_ENABLED") == "true"
+
+
+          def restricted_live_test_identity(identity_id):
+              return (EXPECTED_CLIENT_ENVIRONMENT == "live"
+                      and os.environ.get("RESTRICTED_LIVE_TEST_ENABLED") == "true"
+                      and bool(identity_id)
+                      and identity_id == os.environ.get("RESTRICTED_LIVE_TEST_IDENTITY_ID", ""))
+
+
+          # Overridden only by isolated unit tests; production always reads
+          # the server-owned keyed approval configuration from Secrets Manager.
+          GOOGLE_LIVE_TEST_AUTH_OVERRIDE = None
+
+          def google_live_test_auth():
+              if GOOGLE_LIVE_TEST_AUTH_OVERRIDE is not None:
+                  return GOOGLE_LIVE_TEST_AUTH_OVERRIDE
+              try:
+                  import base64
+                  from project_s_google_live_test_auth import GoogleLiveTestAuth
+                  from project_s_google_live_limits import MAX_INTERNAL_TEST_PLAYERS
+                  secret = boto3.client("secretsmanager").get_secret_value(
+                      SecretId=os.environ["GOOGLE_LIVE_TEST_APPROVAL_SECRET_ARN"])
+                  config = json.loads(secret["SecretString"])
+                  if not isinstance(config, dict) or set(config) != {"hmacKeyBase64", "approvedEmailDigests"}:
+                      raise ValueError()
+                  key = base64.b64decode(config["hmacKeyBase64"], validate=True)
+                  digests = config["approvedEmailDigests"]
+                  if (len(key) < 32 or not isinstance(digests, list) or not 1 <= len(digests) <= MAX_INTERNAL_TEST_PLAYERS
+                          or len(set(digests)) != len(digests) or any(not isinstance(x, str) or not re.fullmatch(r"[0-9a-f]{64}", x) for x in digests)):
+                      raise ValueError()
+                  return GoogleLiveTestAuth(TABLE.raw, RAW_DYNAMODB, os.environ["GOOGLE_LIVE_TEST_IDENTITY_POOL"],
+                      os.environ["GOOGLE_LIVE_TEST_AUDIENCE"], os.environ.get("AWS_REGION", "ap-northeast-2"),
+                      approval_key=key, approved_email_digests=frozenset(digests))
+              except Exception:
+                  raise CommandError("GOOGLE_TEST_CONFIGURATION_UNAVAILABLE", 503) from None
+
+
+          def authoritative_preview_enabled(state):
+              return (EXPECTED_CLIENT_ENVIRONMENT == "dev"
+                      and os.environ.get("AUTHORITATIVE_ECONOMY_PREVIEW_ENABLED") == "true"
+                      and state.get("storageMode") == AUTHORITATIVE_PREVIEW_STORAGE_MODE)
+
+
+          def google_play_test_server_owned_gem(player_id):
+              # Retain an activated authority marker even if a deployment
+              # later turns off Play testing or changes its player scope.
+              # No implicit downgrade may let an older client overwrite
+              # verified purchases or refund debt.
+              if EXPECTED_CLIENT_ENVIRONMENT != "dev":
+                  return False
+              key = {"pk": "player#" + player_id, "sk": "gem-authority"}
+              marker = TABLE.get_item(Key=key, ConsistentRead=True).get("Item")
+              activate = (google_play_test_player_enabled(player_id)
+                          and os.environ.get("GOOGLE_PLAY_SERVER_OWNED_GEM_TEST_ENABLED") == "true")
+              if marker is None and activate:
+                  try:
+                      TABLE.put_item(Item={**key, "mode": "SERVER_OWNED_GEM_TEST_V1", "createdAt": int(time.time())},
+                                     ConditionExpression="attribute_not_exists(pk)")
+                  except ClientError as error:
+                      if error.response.get("Error", {}).get("Code") != "ConditionalCheckFailedException":
+                          raise
+                  marker = TABLE.get_item(Key=key, ConsistentRead=True).get("Item")
+              if marker is None:
+                  return False
+              if marker.get("mode") != "SERVER_OWNED_GEM_TEST_V1":
+                  raise CommandError("GEM_AUTHORITY_STATE_INVALID", 409)
+              return True
+
+
           def player_snapshot_key(player_id):
               return {"pk": "player#" + player_id, "sk": "player-snapshot"}
 
@@ -1028,6 +1431,12 @@ Resources:
 
           def wallet_key(player_id):
               return {"pk": "player#" + player_id, "sk": "wallet"}
+
+
+          def live_gem_wallet_key(player_id):
+              # The dedicated balance must never be reconstructed from a
+              # client snapshot or a missing legacy wallet row.
+              return {"pk": "player#" + player_id, "sk": "gem-wallet"}
 
 
           def resource_state_key(player_id):
@@ -1602,23 +2011,29 @@ Resources:
               return "Player#" + chr(ord("A") + position // 1000) + f"{position % 1000:03d}"
 
 
-          def load_or_create_state(identity_id, allow_create=True, allow_repairs=True):
+          def load_or_create_state(identity_id, allow_create=True, allow_repairs=True, google_test_guard=None,
+                                   expected_player_id=None):
               mapping_key = {"pk": "identity#" + identity_id, "sk": "mapping"}
               mapping = TABLE.get_item(Key=mapping_key, ConsistentRead=True).get("Item")
               if mapping is None:
+                  if expected_player_id is not None:
+                      raise CommandError("GOOGLE_ACCOUNT_CHANGED", 409)
                   if not allow_create:
                       raise CommandError("PLAYER_STATE_NOT_FOUND", 404)
                   candidate_id = str(uuid.uuid4())
                   try:
                       DYNAMODB.transact_write_items(TransactItems=[
                           {"Put": {"TableName": TABLE.name, "Item": serialize_map({
-                              **mapping_key, "playerId": candidate_id, "createdAt": int(time.time())}),
+                              **mapping_key, "playerId": candidate_id, "createdAt": int(time.time()),
+                              **({"restrictedLiveTestNewAccount": True}
+                                 if restricted_live_test_identity(identity_id) else {})}),
                               "ConditionExpression": "attribute_not_exists(pk)"}},
                           {"ConditionCheck": {"TableName": TABLE.name,
                               "Key": serialize_map({"pk": "retired-identity#" + identity_id, "sk": "reset"}),
                               "ConditionExpression": "attribute_not_exists(pk)"}},
                       ])
-                      mapping = {"playerId": candidate_id}
+                      mapping = {"playerId": candidate_id, **({"restrictedLiveTestNewAccount": True}
+                          if restricted_live_test_identity(identity_id) else {})}
                   except ClientError as error:
                       if error.response["Error"]["Code"] != "TransactionCanceledException":
                           raise
@@ -1629,6 +2044,22 @@ Resources:
                           raise CommandError("RETRY_LATER", 503)
 
               player_id = mapping["playerId"]
+              if expected_player_id is not None and player_id != expected_player_id:
+                  raise CommandError("GOOGLE_ACCOUNT_CHANGED", 409)
+              if restricted_live_test_identity(identity_id):
+                  # Bind in-flight bootstrap writes to the exact mapping. A
+                  # reset/link/remap must win before state creation can commit.
+                  test_new_account = mapping.get("restrictedLiveTestNewAccount") is True
+                  AUTH_GUARD.set((mapping_key, "playerId = :testPlayer AND attribute_not_exists(appleLinked) "
+                      "AND attribute_not_exists(googleLinked) AND attribute_not_exists(appleSubject) "
+                      "AND attribute_not_exists(googleSubject)" +
+                      (" AND restrictedLiveTestNewAccount = :testNew" if test_new_account else ""),
+                      {":testPlayer": player_id, **({":testNew": True} if test_new_account else {})}))
+              else:
+                  test_new_account = False
+              google_test_new = bool(google_test_guard and mapping.get("googleLiveTestNewAccount") is True
+                                     and mapping.get("googleSubject") == google_test_guard.get("subject"))
+              test_new_account = test_new_account or google_test_new
               if EXPECTED_CLIENT_ENVIRONMENT == "dev" and WITHDRAWAL_GUARD.get() is None:
                   WITHDRAWAL_GUARD.set(WITHDRAWAL.authorize(player_id))
               getattr(DYNAMODB, "bind_player", lambda _: None)(player_id)
@@ -1647,7 +2078,9 @@ Resources:
                       "version": 1,
                       "storageMode": SERVER_ONLY_STORAGE_MODE,
                       "newPlayerBaselineVersion": NEW_PLAYER_BASELINE_VERSION,
-                      "tutorialEligibleVersion": TUTORIAL_CONTENT_VERSION,
+                      # Only the newly created, identity-fenced test account is
+                      # permanently exempt; existing mapped players are untouched.
+                      "tutorialEligibleVersion": 0 if test_new_account else TUTORIAL_CONTENT_VERSION,
                       "profile": {**DEFAULT_PROFILE},
                       "profileMigrationVersion": LEGACY_PROFILE_MIGRATION_VERSION,
                       "stateOrigin": "SERVER_DEFAULT",
@@ -1656,6 +2089,16 @@ Resources:
                   }
                   initial_items = [default_state] + default_server_aggregate_items(
                       player_id, now, is_new_player=True)
+                  if EXPECTED_CLIENT_ENVIRONMENT == "live":
+                      # Fresh live accounts start with their own gem balance.
+                      # Create it with the account, never via aggregate repair:
+                      # a missing paid balance is an error, not a zero balance.
+                      # This row is not yet exposed as the live balance;
+                      # live snapshot saves and builds remain disabled until
+                      # all gem writers and recovery paths use it.
+                      initial_items.append({**live_gem_wallet_key(player_id),
+                          "version": 1, "gem": NEW_PLAYER_INITIAL_GEM,
+                          "createdAt": now, "updatedAt": now})
                   for attempt in range(PROFILE_NAME_SEQUENCE_ATTEMPTS):
                       counter = TABLE.get_item(
                           Key=PROFILE_NAME_SEQUENCE_KEY, ConsistentRead=True).get("Item")
@@ -1740,6 +2183,10 @@ Resources:
 
 
           def record_login_country(player_id, state, event):
+              # Preview snapshots and profile state must advance together;
+              # the legacy country writer does not update the snapshot.
+              if state.get("storageMode") == AUTHORITATIVE_PREVIEW_STORAGE_MODE:
+                  return state
               country_code = country_from_event(event)
               if not country_code:
                   return state
@@ -2157,6 +2604,26 @@ Resources:
               }
 
 
+          def wallet_with_live_gems(player_id, wallet):
+              if EXPECTED_CLIENT_ENVIRONMENT != "live":
+                  return wallet
+              if not isinstance(wallet, dict):
+                  raise CommandError("LIVE_GEM_WALLET_INVALID", 500)
+              gem_wallet = TABLE.get_item(Key=live_gem_wallet_key(player_id), ConsistentRead=True).get("Item")
+              if not isinstance(gem_wallet, dict):
+                  raise CommandError("LIVE_GEM_WALLET_INVALID", 500)
+              gem, version = gem_wallet.get("gem"), gem_wallet.get("version")
+              for value, lower, upper in ((gem, -MAX_RESOURCE_COUNT, MAX_RESOURCE_COUNT),
+                                          (version, 1, 2_147_483_647)):
+                  if (isinstance(value, bool) or not isinstance(value, (int, Decimal))
+                          or (isinstance(value, Decimal) and not value.is_finite())
+                          or value != int(value) or value < lower or value > upper):
+                      raise CommandError("LIVE_GEM_WALLET_INVALID", 500)
+              # Keep ordinary wallet version/gold separate. Never mutate the
+              # saved snapshot when overlaying the authoritative gem balance.
+              return {**wallet, "gem": int(gem), "gemVersion": int(version)}
+
+
           def public_resource_state(item, now=None):
               if item is None:
                   return None
@@ -2386,6 +2853,41 @@ Resources:
           def economy_snapshot(player_id, profile_state=None, allow_repairs=True):
               if profile_state is None:
                   profile_state = get_state(player_id)
+              if profile_state.get("storageMode") == AUTHORITATIVE_PREVIEW_STORAGE_MODE:
+                  saved = get_player_snapshot(player_id)
+                  wallet = get_wallet(player_id)
+                  snapshot = deepcopy((saved or {}).get("snapshot"))
+                  if not isinstance(snapshot, dict) or not wallet:
+                      raise CommandError("STATE_REVISION_CONFLICT", 409)
+                  version = int(saved.get("snapshotVersion", -1))
+                  sw = snapshot.get("wallet")
+                  if (snapshot.get("snapshotVersion") != version or not isinstance(sw, dict)
+                          or not isinstance(snapshot.get("profileState"), dict)
+                          or snapshot["profileState"].get("profile") != public_state(profile_state).get("profile")
+                          or any(sw.get(k) != v for k, v in public_wallet(wallet).items())):
+                      raise CommandError("STATE_REVISION_CONFLICT", 409)
+                  guards = preview_snapshot_guards(player_id, snapshot)
+                  for guard in guards:
+                      check = guard["ConditionCheck"]
+                      if check["Key"]["sk"]["S"] == "state":
+                          check["ConditionExpression"] += " AND #mode = :mode"
+                          check["ExpressionAttributeNames"]["#mode"] = "storageMode"
+                          check["ExpressionAttributeValues"].update(serialize_map({":mode": AUTHORITATIVE_PREVIEW_STORAGE_MODE}))
+                  guards.extend([
+                      {"ConditionCheck": {"TableName": TABLE.name, "Key": serialize_map(player_snapshot_key(player_id)),
+                          "ConditionExpression": "attribute_exists(pk) AND #v = :v AND #s = :s",
+                          "ExpressionAttributeNames": {"#v": "snapshotVersion", "#s": "snapshot"},
+                          "ExpressionAttributeValues": serialize_map({":v": version, ":s": snapshot})}},
+                      preview_row_condition(wallet_key(player_id), wallet,
+                          ("version", "gem", "gold", "migrationVersion", "createdAt", "updatedAt")),
+                  ])
+                  try:
+                      DYNAMODB.transact_write_items(TransactItems=guards)
+                  except ClientError as error:
+                      if error.response.get("Error", {}).get("Code") != "TransactionCanceledException":
+                          raise
+                      raise CommandError("STATE_REVISION_CONFLICT", 409) from error
+                  return snapshot
               if allow_repairs:
                   ensure_server_aggregates(player_id, profile_state)
 
@@ -2417,6 +2919,7 @@ Resources:
                   result["dailyLogin"] = public_daily_login(get_daily_login(player_id))
                   result["activeStageRun"] = public_stage_run(get_stage_run(player_id))
                   result["runeInstances"] = result.get("runeInstances") or []
+                  result["wallet"] = wallet_with_live_gems(player_id, result.get("wallet"))
                   return result
 
               wallet = get_wallet(player_id)
@@ -2442,7 +2945,7 @@ Resources:
                   "stageContentVersion": STAGE_CONTENT_VERSION,
                   "boxContentVersion": BOX_CONTENT_VERSION,
                   "profileState": public_state(profile_state),
-                  "wallet": public_wallet(wallet),
+                  "wallet": wallet_with_live_gems(player_id, public_wallet(wallet)),
                   "resources": public_resource_state(resources),
                   "heroes": public_hero_state(heroes),
                   "skills": public_skill_state(skills),
@@ -2656,7 +3159,7 @@ Resources:
                       "version": snapshot_integer(wallet, "version", 0),
                       "migrationVersion": snapshot_text(wallet, "migrationVersion", 128),
                       "gold": snapshot_integer(wallet, "gold"),
-                      "gem": snapshot_integer(wallet, "gem"),
+                      "gem": snapshot_integer(wallet, "gem", -MAX_RESOURCE_COUNT),
                   },
                   "resources": {
                       "version": snapshot_integer(resources, "version", 0),
@@ -2883,7 +3386,8 @@ Resources:
                   field = "gold" if reward_type == "Gold" else "gem"
                   next_item = snapshot_aggregate_item(
                       wallet_key(player_id), current,
-                      {field: checked_reward_add(current.get(field, 0), quantity)},
+                      {field: checked_reward_add(current.get(field, 0), quantity,
+                                                 -MAX_RESOURCE_COUNT if field == "gem" else 0)},
                       LEGACY_WALLET_MIGRATION_VERSION, now)
                   snapshot["wallet"] = public_wallet(next_item)
               elif reward_type in {"Energe", "NormalKey", "EpicKey", "DungeonKey"}:
@@ -3220,7 +3724,8 @@ Resources:
                   original_item = wallet
                   changed_item = snapshot_aggregate_item(
                       wallet_key(player_id), wallet,
-                      {item_id: checked_reward_add(wallet.get(item_id, 0), amount)},
+                      {item_id: checked_reward_add(wallet.get(item_id, 0), amount,
+                                                   -MAX_RESOURCE_COUNT if item_id == "gem" else 0)},
                       LEGACY_WALLET_MIGRATION_VERSION, now)
               elif item_id in {"normal_key", "epic_key"}:
                   original_item = resources
@@ -3370,17 +3875,57 @@ Resources:
               return result
 
 
-          def save_all_snapshot(player_id, state, payload):
-              # A client-supplied snapshot can invent wallet, progress, and
-              # rewards. Keep this compatibility route off the live API until
-              # every gameplay mutation is backed by a server-owned command.
-              if EXPECTED_CLIENT_ENVIRONMENT != "dev":
+          def refund_rebase_validate_result(player_id, snapshot, committed_versions):
+              # Economy reads can project newer independently versioned
+              # aggregates without advancing the snapshot version. Never
+              # present that projection as this request's committed result.
+              for field, version in committed_versions.items():
+                  section = snapshot.get(field)
+                  if not isinstance(section, dict) or section.get("version") != version:
+                      raise CommandError("STATE_REVISION_CONFLICT", 409,
+                          {"snapshotVersion": snapshot.get("snapshotVersion")})
+              # Some economy projections use the stored snapshot rather than
+              # reading every aggregate, so also inspect their actual versions.
+              getters = {"profileState": get_state, "wallet": get_wallet,
+                         "resources": get_resource_state, "heroes": get_hero_state,
+                         "skills": get_skill_state, "stages": get_stage_state,
+                         "box": get_box_state, "runes": get_rune_state}
+              for field, getter in getters.items():
+                  current = getter(player_id)
+                  if current is None or current.get("version") != committed_versions[field]:
+                      raise CommandError("STATE_REVISION_CONFLICT", 409,
+                          {"snapshotVersion": snapshot.get("snapshotVersion")})
+
+
+          def save_all_snapshot(player_id, state, payload, *, _live_gem_mode=False):
+              # The public route remains disabled for live. The internal-only
+              # argument lets local integration tests exercise the new save
+              # boundary while its purchase and reward writers are unfinished.
+              if (EXPECTED_CLIENT_ENVIRONMENT != "dev"
+                      and not (EXPECTED_CLIENT_ENVIRONMENT == "live" and _live_gem_mode)):
                   raise CommandError("CLIENT_SNAPSHOT_WRITE_DISABLED", 403)
+              if _live_gem_mode and EXPECTED_CLIENT_ENVIRONMENT != "live":
+                  raise CommandError("CLIENT_SNAPSHOT_WRITE_DISABLED", 403)
+              if state.get("storageMode") == AUTHORITATIVE_PREVIEW_STORAGE_MODE:
+                  raise CommandError("AUTHORITATIVE_SNAPSHOT_WRITE_DISABLED", 403)
+              # The caller's state can predate a mode change. Check the
+              # current state before this dev route performs any mutation;
+              # the transaction below also fences a subsequent mode change.
+              state = get_state(player_id)
+              if not state:
+                  raise CommandError("STATE_REVISION_CONFLICT", 409)
+              if state.get("storageMode") == AUTHORITATIVE_PREVIEW_STORAGE_MODE:
+                  raise CommandError("AUTHORITATIVE_SNAPSHOT_WRITE_DISABLED", 403)
+              server_owned_gem = google_play_test_server_owned_gem(player_id)
 
               request_id = request_id_from(payload)
               dev_progression = payload.get("devProgression", False)
               if not isinstance(dev_progression, bool):
                   raise CommandError("SNAPSHOT_INVALID", 422)
+              if _live_gem_mode and (dev_progression or payload.get("mailIds")):
+                  raise CommandError("LIVE_SNAPSHOT_OPERATION_UNAVAILABLE", 403)
+              live_request_hash = (hashlib.sha256(json.dumps(payload, sort_keys=True,
+                  separators=(",", ":"), default=int).encode()).hexdigest() if _live_gem_mode else "")
               dev_hash = ""
               if dev_progression:
                   raw_snapshot = payload.get("snapshot")
@@ -3393,20 +3938,35 @@ Resources:
               if existing_operation is not None:
                   if existing_operation.get("command") != command:
                       raise CommandError("REQUEST_ID_REUSED", 409)
+                  if _live_gem_mode and existing_operation.get("liveRequestHash") != live_request_hash:
+                      raise CommandError("REQUEST_ID_REUSED", 409)
                   if (bool(existing_operation.get("devProgression", False)) != dev_progression
                           or existing_operation.get("devProfileHash", "") != dev_hash):
                       raise CommandError("REQUEST_ID_REUSED", 409)
+                  if existing_operation.get("refundRequestHash"):
+                      request_hash = hashlib.sha256(json.dumps(payload, sort_keys=True,
+                          separators=(",", ":"), default=int).encode()).hexdigest()
+                      if existing_operation["refundRequestHash"] != request_hash:
+                          raise CommandError("REQUEST_ID_REUSED", 409)
                   saved_snapshot = get_player_snapshot(player_id)
                   if saved_snapshot is None:
                       raise CommandError("PLAYER_SNAPSHOT_INVALID", 500)
                   latest_state = get_state(player_id) or state
-                  return {
+                  if latest_state.get("storageMode") == AUTHORITATIVE_PREVIEW_STORAGE_MODE:
+                      raise CommandError("AUTHORITATIVE_SNAPSHOT_WRITE_DISABLED", 403)
+                  response = {
                       "requestId": request_id,
                       "replayed": True,
                       "devProgression": dev_progression,
                       "snapshotVersion": int(saved_snapshot.get("snapshotVersion", 0)),
                       "snapshot": economy_snapshot(player_id, latest_state),
                   }
+                  if existing_operation.get("refundRequestHash"):
+                      response["refundGemAdjustment"] = int(existing_operation["refundGemAdjustment"])
+                      response["committedSnapshotVersion"] = int(existing_operation["response"]["snapshotVersion"])
+                      if response["snapshotVersion"] == response["committedSnapshotVersion"]:
+                          refund_rebase_validate_result(player_id, response["snapshot"], existing_operation["refundAggregateVersions"])
+                  return response
 
               expected_snapshot_version = integer_value(
                   payload.get("expectedSnapshotVersion"),
@@ -3420,7 +3980,11 @@ Resources:
               previous_snapshot = get_player_snapshot(player_id)
               current_snapshot_version = int(
                   (previous_snapshot or {}).get("snapshotVersion", 0))
-              if current_snapshot_version != expected_snapshot_version:
+              refund_rebase = current_snapshot_version != expected_snapshot_version
+              if refund_rebase and (_live_gem_mode or payload.get("allowRefundRebase") is not True
+                      or dev_progression or trigger not in ("ExplicitlyConfigured", "ItemPurchased", "RewardedAd", "StageEnded")
+                      or payload.get("mailIds") or current_snapshot_version <= expected_snapshot_version
+                      or current_snapshot_version - expected_snapshot_version > 32):
                   raise CommandError(
                       "STATE_REVISION_CONFLICT",
                       409,
@@ -3429,6 +3993,8 @@ Resources:
 
               progression = progression_game().ensure(player_id)
               state = get_state(player_id)
+              if not state or state.get("storageMode") == AUTHORITATIVE_PREVIEW_STORAGE_MODE:
+                  raise CommandError("AUTHORITATIVE_SNAPSHOT_WRITE_DISABLED", 403)
               raw_profile = ((payload.get("snapshot") or {}).get("profileState") or {}).get("profile") or {}
               if raw_profile.get("progressionVersion") != progression["version"]:
                   raise CommandError("PROGRESSION_REVISION_CONFLICT", 409,
@@ -3440,6 +4006,11 @@ Resources:
               snapshot = protect_snapshot(
                   normalize_player_snapshot(payload.get("snapshot")),
                   protected_profile, protected_progression, get_stage_state(player_id))
+              if _live_gem_mode:
+                  # The old wallet row is retained for ordinary gold storage.
+                  # Never persist a client-provided gem balance in it or the
+                  # saved snapshot; the separate live gem wallet is untouched.
+                  snapshot["wallet"]["gem"] = 0
               current_wallet = get_wallet(player_id)
               current_resources = get_resource_state(player_id)
               current_heroes = get_hero_state(player_id)
@@ -3448,6 +4019,168 @@ Resources:
               current_box = get_box_state(player_id)
               current_runes = get_rune_state(player_id)
               now = int(time.time())
+
+              refund_adjustment = 0
+              refund_rebase_guards = []
+              if refund_rebase:
+                  # Only a contiguous chain of committed refund transitions may
+                  # be applied to an older pending snapshot.  Any other change
+                  # or missing baseline keeps the original request in the outbox.
+                  raw = payload.get("snapshot") or {}
+                  def conflict():
+                      raise CommandError("STATE_REVISION_CONFLICT", 409,
+                          {"snapshotVersion": current_snapshot_version})
+                  if not isinstance(raw, dict) or raw.get("snapshotVersion") != expected_snapshot_version:
+                      conflict()
+                  if trigger == "StageEnded" and TABLE.get_item(
+                          Key=stage_run_key(player_id), ConsistentRead=True).get("Item") is not None:
+                      conflict()
+                  baseline = (("profileState", state), ("resources", current_resources),
+                              ("heroes", current_heroes), ("skills", current_skills),
+                              ("stages", current_stages), ("box", current_box), ("runes", current_runes))
+                  for field, current in baseline:
+                      source = raw.get(field)
+                      if (not isinstance(source, dict) or current is None
+                              or type(source.get("version")) is not int
+                              or source["version"] != int(current.get("version", 0))):
+                          conflict()
+                  source_wallet = raw.get("wallet")
+                  if not isinstance(source_wallet, dict) or type(source_wallet.get("version")) is not int:
+                      conflict()
+                  wallet_version = source_wallet["version"]
+                  previous_gem = None
+                  seen_refund_tokens = set()
+                  def valid_refund_number(value):
+                      return (not isinstance(value, bool) and isinstance(value, (int, Decimal))
+                              and (not isinstance(value, Decimal) or value.is_finite())
+                              and value == int(value))
+                  def refund_row_guard(item, fields):
+                      names = {"#f" + str(i): field for i, field in enumerate(fields)}
+                      values = {":v" + str(i): item[field] for i, field in enumerate(fields)}
+                      return {"ConditionCheck": {"TableName": TABLE.name,
+                          "Key": serialize_map({"pk": item["pk"], "sk": item["sk"]}),
+                          "ConditionExpression": " AND ".join("#f%d = :v%d" % (i, i) for i in range(len(fields))),
+                          "ExpressionAttributeNames": names, "ExpressionAttributeValues": serialize_map(values)}}
+                  for version in range(expected_snapshot_version + 1, current_snapshot_version + 1):
+                      event = TABLE.get_item(Key={"pk": "player#" + player_id,
+                          "sk": f"google-iap-refund#snapshot#{version:020d}"}, ConsistentRead=True).get("Item")
+                      adjustment = event.get("gemAdjustment") if event else None
+                      if (not event or event.get("fromSnapshotVersion") != version - 1
+                              or event.get("toSnapshotVersion") != version
+                              or event.get("fromWalletVersion") != wallet_version
+                              or event.get("toWalletVersion") != wallet_version + 1
+                              or not valid_refund_number(adjustment) or not -1_000_000 <= adjustment < 0
+                              or not valid_refund_number(event.get("fromGem"))
+                              or not valid_refund_number(event.get("toGem"))
+                              or event.get("toGem") != event.get("fromGem") + adjustment
+                              or (previous_gem is not None and event.get("fromGem") != previous_gem)):
+                          conflict()
+                      token_hash, product_id = event.get("purchaseTokenHash"), event.get("productId")
+                      if token_hash is None and product_id is None:
+                          # Existing one-product events precede receipt links.
+                          if adjustment != -120:
+                              conflict()
+                      else:
+                          if (not isinstance(token_hash, str) or len(token_hash) != 64
+                                  or any(c not in "0123456789abcdef" for c in token_hash)
+                                  or not isinstance(product_id, str) or not product_id
+                                  or EXPECTED_CLIENT_ENVIRONMENT != "dev" or token_hash in seen_refund_tokens):
+                              conflict()
+                          seen_refund_tokens.add(token_hash)
+                          receipt_key = {"pk": "google-iap#dev#com.ninedragonsgames.shootshoothero.dev#" + token_hash,
+                                         "sk": "receipt"}
+                          receipt = TABLE.get_item(Key=receipt_key, ConsistentRead=True).get("Item")
+                          if (not receipt or receipt.get("playerId") != player_id
+                                  or receipt.get("tokenHash") != token_hash or receipt.get("productId") != product_id
+                                  or receipt.get("revokedAt") is None
+                                  or not valid_refund_number(receipt.get("gems"))
+                                  or receipt.get("gems") != -adjustment
+                                  or receipt.get("revokedGems") != -adjustment):
+                              conflict()
+                          # Keep both pieces of evidence unchanged until the
+                          # rebased save commits. There are at most 32 events.
+                          refund_rebase_guards.append(refund_row_guard(event, (
+                              "fromSnapshotVersion", "toSnapshotVersion", "fromWalletVersion", "toWalletVersion",
+                              "fromGem", "toGem", "gemAdjustment", "purchaseTokenHash", "productId")))
+                          refund_rebase_guards.append(refund_row_guard(receipt, (
+                              "playerId", "tokenHash", "productId", "gems", "revokedGems", "revokedAt")))
+                      wallet_version += 1
+                      previous_gem = event["toGem"]
+                      refund_adjustment += int(adjustment)
+                  if (current_wallet is None or int(current_wallet.get("version", -1)) != wallet_version
+                          or int(current_wallet.get("gem", 0)) != previous_gem):
+                      conflict()
+                  adjusted = snapshot["wallet"]["gem"] + refund_adjustment
+                  if adjusted < -1_000_000_000 or adjusted > 1_000_000_000:
+                      conflict()
+                  snapshot["wallet"]["gem"] = adjusted
+
+              if server_owned_gem:
+                  # Until gem-related item/reward actions move to server-owned
+                  # transactions, never accept a client-computed gem change.
+                  # A mismatch is an explicit conflict, not a silent overwrite
+                  # or an implicit grant/spend. Preserve the durable request.
+                  if (current_wallet is None
+                          or snapshot["wallet"]["gem"] != int(current_wallet.get("gem", 0))):
+                      raise CommandError("SERVER_OWNED_GEM_CONFLICT", 409)
+                  # Even if the gem amount matches, an old client snapshot may
+                  # overwrite a server-granted item from a different aggregate.
+                  # In the isolated test mode, all independent aggregate
+                  # revisions must still match before any upload is accepted.
+                  raw = payload.get("snapshot") or {}
+                  baseline = (("profileState", state), ("resources", current_resources),
+                              ("heroes", current_heroes), ("skills", current_skills),
+                              ("stages", current_stages), ("box", current_box), ("runes", current_runes))
+                  for field, current in baseline:
+                      section = raw.get(field)
+                      if (not isinstance(section, dict) or current is None
+                              or type(section.get("version")) is not int
+                              or section["version"] != int(current.get("version", 0))):
+                          raise CommandError("STATE_REVISION_CONFLICT", 409,
+                              {"snapshotVersion": current_snapshot_version})
+                  # A refund-rebased wallet advances by the event count. In the
+                  # non-rebased path, the submitted wallet revision must match.
+                  if (not refund_rebase and (type(raw.get("wallet", {}).get("version")) is not int
+                          or raw["wallet"]["version"] != int(current_wallet.get("version", 0)))):
+                      raise CommandError("STATE_REVISION_CONFLICT", 409,
+                          {"snapshotVersion": current_snapshot_version})
+                  # The test energy purchase updates these fields atomically
+                  # with its debit. Full snapshots may update normal energy,
+                  # recovery and other resources, but cannot reset or forge
+                  # the server's KST purchase counter or protocol revision.
+                  raw_resources = raw.get("resources")
+                  server_purchase_day = current_resources.get("energyPurchaseDayKey", "")
+                  server_purchase_count = int(current_resources.get("energyPurchasesToday", 0))
+                  submitted_purchase_day = snapshot["resources"]["energyPurchaseDayKey"]
+                  submitted_purchase_count = snapshot["resources"]["energyPurchasesToday"]
+                  today = korean_day_key(now)
+                  same_purchase_state = (submitted_purchase_day == server_purchase_day
+                                         and submitted_purchase_count == server_purchase_count)
+                  # A new KST day may legitimately reset yesterday's count, but
+                  # neither a client clock nor an arbitrary future day can do so.
+                  valid_kst_rollover = (isinstance(server_purchase_day, str) and server_purchase_day < today
+                                        and submitted_purchase_day == today and submitted_purchase_count == 0)
+                  if (type(raw_resources.get("energyPurchaseVersion")) is not int
+                          or raw_resources["energyPurchaseVersion"] != 1
+                          or not (same_purchase_state or valid_kst_rollover)):
+                      raise CommandError("SERVER_OWNED_ENERGY_PURCHASE_CONFLICT", 409)
+                  # Purchasable hero ownership is granted atomically with its
+                  # gem debit. Levels, experience and the free starter retain
+                  # their existing snapshot path.
+                  canonical_heroes = current_heroes.get("heroes")
+                  if not isinstance(canonical_heroes, list):
+                      raise CommandError("HERO_STATE_CORRUPT", 500)
+                  for hero_id in TEST_HERO_PURCHASE_PRICES:
+                      canonical_hero = [hero for hero in canonical_heroes
+                                        if isinstance(hero, dict) and hero.get("heroId") == hero_id]
+                      client_hero = [hero for hero in snapshot["heroes"]["heroes"]
+                                     if hero.get("heroId") == hero_id]
+                      if (len(canonical_hero) != 1
+                              or not isinstance(canonical_hero[0].get("isOwned"), bool)):
+                          raise CommandError("HERO_STATE_CORRUPT", 500)
+                      if (len(client_hero) != 1
+                              or client_hero[0]["isOwned"] != canonical_hero[0]["isOwned"]):
+                          raise CommandError("SERVER_OWNED_HERO_CONFLICT", 409)
 
               profile_projection = sanitized_profile_projection({
                   "profile": snapshot["profileState"]["profile"],
@@ -3601,6 +4334,16 @@ Resources:
                   "createdAt": now,
                   "expiresAt": now + OPERATION_TTL_SECONDS,
               }
+              if _live_gem_mode:
+                  operation["liveRequestHash"] = live_request_hash
+              if refund_rebase:
+                  operation["refundRequestHash"] = hashlib.sha256(json.dumps(payload, sort_keys=True,
+                      separators=(",", ":"), default=int).encode()).hexdigest()
+                  operation["refundGemAdjustment"] = refund_adjustment
+                  operation["refundAggregateVersions"] = {
+                      field: int(snapshot[field]["version"])
+                      for field in ("profileState", "wallet", "resources", "heroes", "skills", "stages", "box", "runes")
+                  }
 
               snapshot_condition = (
                   "attribute_not_exists(pk)" if previous_snapshot is None
@@ -3618,18 +4361,28 @@ Resources:
                       "#snapshotVersion": "snapshotVersion",
                   }
                   snapshot_put["Put"]["ExpressionAttributeValues"] = serialize_map({
-                      ":expectedSnapshotVersion": expected_snapshot_version,
+                      ":expectedSnapshotVersion": current_snapshot_version,
                   })
 
               transaction_items = [
+                      {"ConditionCheck": {
+                          "TableName": TABLE.name,
+                          "Key": serialize_map({"pk": "player#" + player_id, "sk": "gem-authority"}),
+                          "ConditionExpression": ("#mode = :mode" if server_owned_gem else "attribute_not_exists(pk)"),
+                          **({"ExpressionAttributeNames": {"#mode": "mode"},
+                              "ExpressionAttributeValues": serialize_map({":mode": "SERVER_OWNED_GEM_TEST_V1"})}
+                             if server_owned_gem else {}),
+                      }},
                       {
                           "Put": {
                               "TableName": TABLE.name,
                               "Item": serialize_map(next_state),
-                              "ConditionExpression": "attribute_exists(pk) AND #version = :expectedVersion",
-                              "ExpressionAttributeNames": {"#version": "version"},
+                              "ConditionExpression": ("attribute_exists(pk) AND #version = :expectedVersion "
+                                                      "AND (attribute_not_exists(#storageMode) OR #storageMode <> :previewMode)"),
+                              "ExpressionAttributeNames": {"#version": "version", "#storageMode": "storageMode"},
                               "ExpressionAttributeValues": serialize_map({
                                   ":expectedVersion": int(state.get("version", 1)),
+                                  ":previewMode": AUTHORITATIVE_PREVIEW_STORAGE_MODE,
                               }),
                           }
                       },
@@ -3649,13 +4402,20 @@ Resources:
                       snapshot_conditional_put(box_state, current_box),
                       snapshot_conditional_put(rune_state, current_runes),
               ]
+              transaction_items.extend(refund_rebase_guards)
               if trigger == "StageEnded":
-                  transaction_items.append({
+                  stage_delete = {
                       "Delete": {
                           "TableName": TABLE.name,
                           "Key": serialize_map(stage_run_key(player_id)),
                       }
-                  })
+                  }
+                  # A rebase must not delete a run created on another client
+                  # after the preflight read. Other saves retain their current
+                  # behaviour; only this conflict-recovery path is narrowed.
+                  if refund_rebase:
+                      stage_delete["Delete"]["ConditionExpression"] = "attribute_not_exists(pk)"
+                  transaction_items.append(stage_delete)
 
               if dev_changes:
                   transaction_items.append(snapshot_conditional_put(dev_changes[0][0], dev_changes[0][1]))
@@ -3667,7 +4427,7 @@ Resources:
                       raise
                   existing_operation = get_operation(player_id, request_id)
                   if existing_operation is not None:
-                      return save_all_snapshot(player_id, state, payload)
+                      return save_all_snapshot(player_id, state, payload, _live_gem_mode=_live_gem_mode)
                   latest_snapshot = get_player_snapshot(player_id)
                   latest_snapshot_version = int((latest_snapshot or {}).get("snapshotVersion", 0))
                   if latest_snapshot_version != expected_snapshot_version:
@@ -3678,13 +4438,21 @@ Resources:
                       )
                   raise CommandError("RETRY_LATER", 503)
 
-              return {
+              response = {
                   "requestId": request_id,
                   "replayed": False,
                   "devProgression": dev_progression,
                   "snapshotVersion": current_snapshot_version + 1,
-                  "snapshot": economy_snapshot(player_id, next_state),
+                  "snapshot": economy_snapshot(player_id) if refund_rebase else economy_snapshot(player_id, next_state),
               }
+              if refund_rebase:
+                  response["refundGemAdjustment"] = refund_adjustment
+                  response["committedSnapshotVersion"] = current_snapshot_version + 1
+                  if response["snapshot"].get("snapshotVersion") != current_snapshot_version + 1:
+                      raise CommandError("STATE_REVISION_CONFLICT", 409,
+                          {"snapshotVersion": response["snapshot"].get("snapshotVersion")})
+                  refund_rebase_validate_result(player_id, response["snapshot"], operation["refundAggregateVersions"])
+              return response
 
 
           # A command response is a delta, not a second /economy snapshot.
@@ -4100,6 +4868,15 @@ Resources:
 
 
           def migration_wallet(player_id, profile_state, payload):
+              # Live starts with server-created balances; no client-declared
+              # development or legacy wallet is migrated into production.
+              if EXPECTED_CLIENT_ENVIRONMENT != "dev":
+                  raise CommandError("CLIENT_WALLET_MIGRATION_DISABLED", 403)
+              # A protected account may not import a client-declared gem
+              # balance through the old migration command. The marker check
+              # inside the transaction below also closes activation races.
+              if google_play_test_server_owned_gem(player_id):
+                  raise CommandError("SERVER_OWNED_GEM_MIGRATION_BLOCKED", 409)
               request_id = request_id_from(payload)
               command = "MigrateLegacyWalletV1"
               existing = get_existing_operation_or_none(player_id, request_id, command)
@@ -4140,6 +4917,13 @@ Resources:
               try:
                   DYNAMODB.transact_write_items(
                       TransactItems=[
+                          {
+                              "ConditionCheck": {
+                                  "TableName": TABLE.name,
+                                  "Key": serialize_map({"pk": "player#" + player_id, "sk": "gem-authority"}),
+                                  "ConditionExpression": "attribute_not_exists(pk)",
+                              }
+                          },
                           {
                               "Put": {
                                   "TableName": TABLE.name,
@@ -4628,6 +5412,444 @@ Resources:
                   raise CommandError("RETRY_LATER", 503)
 
 
+          def preview_row_condition(key, actual, possible_fields):
+              # New unknown fields are safe only when they cannot affect a
+              # public projection; all present and known inputs are fenced.
+              fields = sorted((set(actual) - {"pk", "sk"}) | set(possible_fields))
+              names = {"#f" + str(i): field for i, field in enumerate(fields)}
+              values = {}
+              terms = ["attribute_exists(pk)"]
+              for i, field in enumerate(fields):
+                  name = "#f" + str(i)
+                  if field in actual:
+                      value = ":f" + str(i)
+                      terms.append(name + " = " + value)
+                      values[value] = actual[field]
+                  else:
+                      terms.append("attribute_not_exists(" + name + ")")
+              check = {"TableName": TABLE.name, "Key": serialize_map(key),
+                       "ConditionExpression": " AND ".join(terms), "ExpressionAttributeNames": names}
+              if values:
+                  check["ExpressionAttributeValues"] = serialize_map(values)
+              return {"ConditionCheck": check}
+
+
+          def preview_snapshot_guards(player_id, snapshot):
+              # The preview never accepts a stale mixed aggregate/snapshot
+              # view. Keep checks independent of the dev-only Play layer.
+              if not isinstance(snapshot, dict):
+                  raise CommandError("STATE_REVISION_CONFLICT", 409)
+              checks = []
+
+              input_fields = {
+                  "state": ("version", "storageMode", "profile"),
+                  "resource-state": ("version", "migrationVersion", "normalKey", "epicKey", "dungeonKey",
+                      "energy", "energyUpdatedAt", "energyPurchaseDayKey", "energyPurchasesToday", "energyAdDayKey",
+                      "energyAdsClaimedToday", "rewardedAdClaims", "createdAt", "updatedAt"),
+                  "hero-state": ("version", "migrationVersion", "selectedHeroId", "heroes", "createdAt", "updatedAt"),
+                  "skill-state": ("version", "migrationVersion", "skills", "createdAt", "updatedAt"),
+                  "stage-state": ("version", "migrationVersion", "stages", "createdAt", "updatedAt"),
+                  "box-state": ("version", "migrationVersion", "level", "selectedSkinId", "skins", "createdAt", "updatedAt"),
+                  "rune-state": ("version", "migrationVersion", "migrationStatus", "migrationId", "sourceFingerprint",
+                      "expectedCount", "uploadedCount", "totalCount", "inventoryStackCount", "heroEligibility", "equipment"),
+              }
+              sections = (("profileState", "state"), ("resources", "resource-state"),
+                          ("heroes", "hero-state"), ("skills", "skill-state"),
+                          ("stages", "stage-state"), ("box", "box-state"), ("runes", "rune-state"))
+              for section, sk in sections:
+                  projection = snapshot.get(section)
+                  revision = projection.get("version") if isinstance(projection, dict) else None
+                  if isinstance(revision, bool) or not isinstance(revision, (int, Decimal)) or revision < 1 or revision != int(revision):
+                      raise CommandError("STATE_REVISION_CONFLICT", 409)
+                  key = {"pk": "player#" + player_id, "sk": sk}
+                  actual = TABLE.get_item(Key=key, ConsistentRead=True).get("Item")
+                  if not actual or int(actual.get("version", -1)) != int(revision):
+                      raise CommandError("STATE_REVISION_CONFLICT", 409)
+                  if section == "resources":
+                      at = projection.get("serverNow")
+                      if isinstance(at, bool) or not isinstance(at, (int, Decimal)):
+                          raise CommandError("STATE_REVISION_CONFLICT", 409)
+                      authoritative = public_resource_state(actual, int(at))
+                      fields = ("normalKey", "epicKey", "dungeonKey", "energy", "energyPurchaseDayKey",
+                                "energyPurchasesToday", "energyAdDayKey", "energyAdsClaimedToday",
+                                "rewardedAdClaims", "nextEnergyRecoveryAt")
+                      if any(projection.get(field) != authoritative.get(field) for field in fields):
+                          raise CommandError("STATE_REVISION_CONFLICT", 409)
+                  elif section != "profileState":
+                      projector = {"heroes": public_hero_state, "skills": public_skill_state,
+                                   "stages": public_stage_state, "box": public_box_state,
+                                   "runes": public_rune_state}[section]
+                      authoritative = projector(actual)
+                      if any(projection.get(field) != value for field, value in authoritative.items()):
+                          raise CommandError("STATE_REVISION_CONFLICT", 409)
+                  checks.append(preview_row_condition(key, actual, input_fields[sk]))
+              rune_items = get_runes(player_id)
+              rune_projection = sorted((public_rune(item) for item in rune_items), key=lambda item: item["ownedRuneId"])
+              if snapshot.get("runeInstances", []) != rune_projection:
+                  raise CommandError("STATE_REVISION_CONFLICT", 409)
+              # A query cannot fence unseen phantom inserts. Preview activation
+              # remains forbidden until all rune writers atomically advance the
+              # rune-state version (and any migration/worker is fenced).
+              if len(rune_items) > 75:
+                  raise CommandError("AUTHORITATIVE_PREVIEW_CAPACITY_EXCEEDED", 503)
+              for rune in rune_items:
+                  checks.append(preview_row_condition({"pk": rune["pk"], "sk": rune["sk"]}, rune,
+                      ("ownedRuneId", "runeDefinitionId", "location", "equippedHeroId", "equippedSlotIndex")))
+              profile = snapshot["profileState"].get("profile")
+              if not isinstance(profile, dict):
+                  raise CommandError("STATE_REVISION_CONFLICT", 409)
+              progression = profile.get("progressionVersion", 0)
+              if isinstance(progression, bool) or not isinstance(progression, (int, Decimal)) or progression < 0 or progression != int(progression):
+                  raise CommandError("STATE_REVISION_CONFLICT", 409)
+              key = {"pk": "player#" + player_id, "sk": "player-progression"}
+              row = TABLE.get_item(Key=key, ConsistentRead=True).get("Item")
+              if row:
+                  if int(row.get("version", -1)) != int(progression):
+                      raise CommandError("STATE_REVISION_CONFLICT", 409)
+                  checks.append(preview_row_condition(key, row, ("version",)))
+              elif int(progression) == 0:
+                  checks.append({"ConditionCheck": {"TableName": TABLE.name, "Key": serialize_map(key),
+                      "ConditionExpression": "attribute_not_exists(pk)"}})
+              else:
+                  raise CommandError("STATE_REVISION_CONFLICT", 409)
+              stage_key = {"pk": "player#" + player_id, "sk": "stage-run"}
+              if TABLE.get_item(Key=stage_key, ConsistentRead=True).get("Item"):
+                  raise CommandError("STATE_REVISION_CONFLICT", 409)
+              checks.append({"ConditionCheck": {"TableName": TABLE.name, "Key": serialize_map(stage_key),
+                  "ConditionExpression": "attribute_not_exists(pk)"}})
+              return checks
+
+
+          def purchase_energy_authoritative_preview(player_id, state, payload):
+              if not authoritative_preview_enabled(state):
+                  raise CommandError("AUTHORITATIVE_PREVIEW_UNAVAILABLE", 503)
+              fields = {"command", "requestId", "expectedSnapshotVersion",
+                        "expectedWalletVersion", "expectedResourceVersion"}
+              command = "PurchaseEnergyAuthoritative"
+              if not isinstance(payload, dict) or set(payload) != fields or payload.get("command") != command:
+                  raise CommandError("COMMAND_INVALID", 400)
+              request_id = request_id_from(payload)
+              request_hash = hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+              def latest_response(operation, replayed):
+                  if operation.get("command") != command or operation.get("requestHash") != request_hash:
+                      raise CommandError("REQUEST_ID_REUSED", 409)
+                  rejection = operation.get("rejectionCode")
+                  if rejection is not None:
+                      if rejection not in {"ENERGY_FINAL_INSUFFICIENT_CURRENCY", "ENERGY_FINAL_DAILY_LIMIT",
+                                           "ENERGY_FINAL_STATE_REVISION_CONFLICT"} or "response" in operation:
+                          raise CommandError("OPERATION_RECORD_INVALID", 500)
+                      raise CommandError(rejection, 409)
+                  result = operation.get("response")
+                  if not isinstance(result, dict):
+                      raise CommandError("OPERATION_RECORD_INVALID", 500)
+                  current = get_player_snapshot(player_id)
+                  wallet = get_wallet(player_id)
+                  current_state = get_state(player_id)
+                  if not current or not wallet or not current_state or not authoritative_preview_enabled(current_state):
+                      raise CommandError("STATE_REVISION_CONFLICT", 409)
+                  snapshot = deepcopy(current.get("snapshot"))
+                  if not isinstance(snapshot, dict):
+                      raise CommandError("STATE_REVISION_CONFLICT", 409)
+                  version = int(current.get("snapshotVersion", -1))
+                  sw = snapshot.get("wallet")
+                  if (version < int(result.get("committedSnapshotVersion", -1))
+                          or snapshot.get("snapshotVersion") != version or not isinstance(sw, dict)
+                          or not isinstance(snapshot.get("profileState"), dict)
+                          or snapshot["profileState"].get("profile") != public_state(current_state).get("profile")
+                          or any(sw.get(k) != v for k, v in public_wallet(wallet).items())):
+                      raise CommandError("STATE_REVISION_CONFLICT", 409)
+                  guards = preview_snapshot_guards(player_id, snapshot)
+                  for guard in guards:
+                      check = guard["ConditionCheck"]
+                      if check["Key"]["sk"]["S"] == "state":
+                          check["ConditionExpression"] += " AND #mode = :mode"
+                          check["ExpressionAttributeNames"]["#mode"] = "storageMode"
+                          check["ExpressionAttributeValues"].update(serialize_map({":mode": AUTHORITATIVE_PREVIEW_STORAGE_MODE}))
+                  guards.extend([
+                      {"ConditionCheck": {"TableName": TABLE.name, "Key": serialize_map(player_snapshot_key(player_id)),
+                          "ConditionExpression": "attribute_exists(pk) AND #v = :v AND #s = :s",
+                          "ExpressionAttributeNames": {"#v": "snapshotVersion", "#s": "snapshot"},
+                          "ExpressionAttributeValues": serialize_map({":v": version, ":s": snapshot})}},
+                      preview_row_condition(wallet_key(player_id), wallet,
+                          ("version", "gem", "gold", "migrationVersion", "createdAt", "updatedAt")),
+                      preview_row_condition(operation_key(player_id, request_id), operation,
+                          ("command", "requestHash", "response", "createdAt")),
+                  ])
+                  try:
+                      DYNAMODB.transact_write_items(TransactItems=guards)
+                  except ClientError as error:
+                      if error.response.get("Error", {}).get("Code") != "TransactionCanceledException":
+                          raise
+                      raise CommandError("STATE_REVISION_CONFLICT", 409) from error
+                  return {**result, "replayed": replayed, "snapshot": snapshot}
+
+              existing = get_operation(player_id, request_id)
+              if existing is not None:
+                  return latest_response(existing, True)
+              try:
+                  expected_snapshot = expected_aggregate_version(payload, "expectedSnapshotVersion")
+                  expected_wallet = expected_aggregate_version(payload, "expectedWalletVersion")
+                  expected_resource = expected_aggregate_version(payload, "expectedResourceVersion")
+                  old, wallet, resources = get_player_snapshot(player_id), get_wallet(player_id), get_resource_state(player_id)
+                  if not old or not wallet or not resources:
+                      raise CommandError("STATE_REVISION_CONFLICT", 409)
+                  snapshot = old.get("snapshot")
+                  sw = snapshot.get("wallet") if isinstance(snapshot, dict) else None
+                  actual_snapshot = int(old.get("snapshotVersion", -1))
+                  actual_wallet = int(wallet.get("version", -1))
+                  actual_resource = int(resources.get("version", -1))
+                  if (not isinstance(snapshot, dict) or snapshot.get("snapshotVersion") != actual_snapshot
+                          or not isinstance(snapshot.get("profileState"), dict)
+                          or snapshot["profileState"].get("profile") != public_state(state).get("profile")
+                          or not isinstance(sw, dict)
+                          or any(sw.get(k) != v for k, v in public_wallet(wallet).items())):
+                      raise CommandError("STATE_REVISION_CONFLICT", 409)
+                  guards = preview_snapshot_guards(player_id, snapshot)
+                  for guard in guards:
+                      check = guard["ConditionCheck"]
+                      if check["Key"]["sk"]["S"] == "state":
+                          check["ConditionExpression"] += " AND #mode = :mode"
+                          check["ExpressionAttributeNames"]["#mode"] = "storageMode"
+                          check["ExpressionAttributeValues"].update(serialize_map({":mode": AUTHORITATIVE_PREVIEW_STORAGE_MODE}))
+
+                  def finalize_rejection(code, decided_at):
+                      # The same durable key is required by the successful write.
+                      # Without this reservation every error is still uncertain.
+                      operation = {**operation_key(player_id, request_id), "command": command,
+                                   "requestHash": request_hash, "rejectionCode": code, "createdAt": decided_at}
+                      checks = [
+                          {"Put": {"TableName": TABLE.name, "Item": serialize_map(operation),
+                                   "ConditionExpression": "attribute_not_exists(pk)"}},
+                          {"ConditionCheck": {"TableName": TABLE.name, "Key": serialize_map(player_snapshot_key(player_id)),
+                              "ConditionExpression": "attribute_exists(pk) AND #v = :v AND #s = :s",
+                              "ExpressionAttributeNames": {"#v": "snapshotVersion", "#s": "snapshot"},
+                              "ExpressionAttributeValues": serialize_map({":v": actual_snapshot, ":s": snapshot})}},
+                          preview_row_condition(wallet_key(player_id), wallet,
+                              ("version", "gem", "gold", "migrationVersion", "createdAt", "updatedAt")), *guards]
+                      try:
+                          DYNAMODB.transact_write_items(TransactItems=checks)
+                      except ClientError as error:
+                          if error.response.get("Error", {}).get("Code") != "TransactionCanceledException":
+                              raise
+                          existing = get_operation(player_id, request_id)
+                          if existing is not None:
+                              return latest_response(existing, True)
+                          raise CommandError("STATE_REVISION_CONFLICT", 409) from error
+                      raise CommandError(code, 409)
+
+                  # Only a strictly older expected version is known stale. A
+                  # future version remains uncertain and cannot be finalized.
+                  if (actual_snapshot > expected_snapshot or actual_wallet > expected_wallet
+                          or actual_resource > expected_resource):
+                      return finalize_rejection("ENERGY_FINAL_STATE_REVISION_CONFLICT", int(time.time()))
+                  if (actual_snapshot != expected_snapshot or actual_wallet != expected_wallet
+                          or actual_resource != expected_resource):
+                      raise CommandError("STATE_REVISION_CONFLICT", 409)
+                  now = int(time.time())
+                  today = korean_day_key(now)
+                  prior_day = resources.get("energyPurchaseDayKey", "")
+                  if not isinstance(prior_day, str) or prior_day > today:
+                      raise CommandError("STATE_REVISION_CONFLICT", 409)
+                  count = integer_value(resources.get("energyPurchasesToday", 0), "RESOURCE_STATE_CORRUPT", 0, MAX_RESOURCE_COUNT)
+                  if prior_day < today:
+                      count = 0
+                  # The Korea day is evaluated at decided_at. Once finalized,
+                  # a new day requires a new requestId, even across midnight.
+                  if count >= 5:
+                      return finalize_rejection("ENERGY_FINAL_DAILY_LIMIT", now)
+                  if int(wallet.get("gem", 0)) < 100:
+                      return finalize_rejection("ENERGY_FINAL_INSUFFICIENT_CURRENCY", now)
+                  values = materialized_resource_values(resources, now)
+                  if values["energy"] > MAX_RESOURCE_COUNT - 20:
+                      raise CommandError("RESOURCE_STORAGE_LIMIT", 409)
+                  next_wallet = {**wallet, "gem": int(wallet["gem"]) - 100,
+                                 "version": expected_wallet + 1, "updatedAt": now}
+                  next_energy = values["energy"] + 20
+                  next_resources = {**resources, "energy": next_energy,
+                      "energyUpdatedAt": now if next_energy >= RESOURCE_MAX_ENERGY else values["energyUpdatedAt"],
+                      "energyPurchaseDayKey": today, "energyPurchasesToday": count + 1,
+                      "version": expected_resource + 1, "updatedAt": now}
+                  next_snapshot = deepcopy(snapshot)
+                  next_snapshot.update(wallet=public_wallet(next_wallet), resources=public_resource_state(next_resources, now),
+                                       snapshotVersion=expected_snapshot + 1)
+                  next_item = {**old, "snapshot": next_snapshot, "snapshotVersion": expected_snapshot + 1,
+                               "trigger": command, "updatedAt": now}
+                  result = {"requestId": request_id, "command": command, "replayed": False,
+                            "committedSnapshotVersion": expected_snapshot + 1, "gemCost": 100,
+                            "energyGranted": 20, "energyPurchaseDayKey": today, "energyPurchasesToday": count + 1}
+                  operation = {**operation_key(player_id, request_id), "command": command,
+                               "requestHash": request_hash, "response": result, "createdAt": now}
+                  guards = [g for g in guards if g["ConditionCheck"]["Key"]["sk"]["S"] != "resource-state"]
+                  def conditional_put(key, old_row, new_row, fields):
+                      condition = preview_row_condition(key, old_row, fields)["ConditionCheck"]
+                      return {"Put": {**{k: v for k, v in condition.items() if k != "Key"}, "Item": serialize_map(new_row)}}
+                  writes = [
+                      conditional_put(wallet_key(player_id), wallet, next_wallet,
+                          ("version", "gem", "gold", "migrationVersion", "createdAt", "updatedAt")),
+                      conditional_put({"pk": "player#" + player_id, "sk": "resource-state"}, resources, next_resources,
+                          ("version", "migrationVersion", "normalKey", "epicKey", "dungeonKey", "energy", "energyUpdatedAt",
+                           "energyPurchaseDayKey", "energyPurchasesToday", "energyAdDayKey", "energyAdsClaimedToday",
+                           "rewardedAdClaims", "createdAt", "updatedAt")),
+                      {"Put": {"TableName": TABLE.name, "Item": serialize_map(next_item),
+                          "ConditionExpression": "attribute_exists(pk) AND #v = :v AND #s = :s",
+                          "ExpressionAttributeNames": {"#v": "snapshotVersion", "#s": "snapshot"},
+                          "ExpressionAttributeValues": serialize_map({":v": expected_snapshot, ":s": snapshot})}},
+                      {"Put": {"TableName": TABLE.name, "Item": serialize_map(operation),
+                          "ConditionExpression": "attribute_not_exists(pk)"}}, *guards]
+                  try:
+                      DYNAMODB.transact_write_items(TransactItems=writes)
+                  except ClientError as error:
+                      if error.response.get("Error", {}).get("Code") != "TransactionCanceledException":
+                          raise
+                      existing = get_operation(player_id, request_id)
+                      if existing is not None:
+                          return latest_response(existing, True)
+                      raise CommandError("STATE_REVISION_CONFLICT", 409) from error
+                  return latest_response(operation, False)
+              except CommandError:
+                  # A concurrent identical request may have committed after the
+                  # first lookup and before any validation rejection. Replay it
+                  # if visible. A request may still commit after this lookup;
+                  # callers must retain the same request journal on every error.
+                  existing = get_operation(player_id, request_id)
+                  if existing is not None:
+                      return latest_response(existing, True)
+                  raise
+
+
+          def rename_profile_authoritative_preview(player_id, state, payload):
+              if not authoritative_preview_enabled(state):
+                  raise CommandError("AUTHORITATIVE_PREVIEW_UNAVAILABLE", 503)
+              fields = {"command", "requestId", "displayName", "expectedSnapshotVersion",
+                        "expectedProfileVersion", "expectedWalletVersion"}
+              command = "RenameProfileAuthoritative"
+              if not isinstance(payload, dict) or set(payload) != fields or payload.get("command") != command:
+                  raise CommandError("COMMAND_INVALID", 400)
+              request_id = request_id_from(payload)
+              request_hash = hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+              def latest_response(operation, replayed):
+                  if operation.get("command") != command or operation.get("requestHash") != request_hash:
+                      raise CommandError("REQUEST_ID_REUSED", 409)
+                  result = operation.get("response")
+                  if not isinstance(result, dict):
+                      raise CommandError("OPERATION_RECORD_INVALID", 500)
+                  current = get_player_snapshot(player_id)
+                  wallet = get_wallet(player_id)
+                  current_state = get_state(player_id)
+                  if not current or not wallet or not current_state or not authoritative_preview_enabled(current_state):
+                      raise CommandError("STATE_REVISION_CONFLICT", 409)
+                  snapshot = deepcopy(current.get("snapshot"))
+                  if not isinstance(snapshot, dict):
+                      raise CommandError("STATE_REVISION_CONFLICT", 409)
+                  version = int(current.get("snapshotVersion", -1))
+                  sw = snapshot.get("wallet")
+                  if (version < int(result.get("committedSnapshotVersion", -1))
+                          or snapshot.get("snapshotVersion") != version or not isinstance(sw, dict)
+                          or not isinstance(snapshot.get("profileState"), dict)
+                          or snapshot["profileState"].get("profile") != public_state(current_state).get("profile")
+                          or any(sw.get(k) != v for k, v in public_wallet(wallet).items())):
+                      raise CommandError("STATE_REVISION_CONFLICT", 409)
+                  guards = preview_snapshot_guards(player_id, snapshot)
+                  for guard in guards:
+                      check = guard["ConditionCheck"]
+                      if check["Key"]["sk"]["S"] == "state":
+                          check["ConditionExpression"] += " AND #mode = :mode"
+                          check["ExpressionAttributeNames"]["#mode"] = "storageMode"
+                          check["ExpressionAttributeValues"].update(serialize_map({":mode": AUTHORITATIVE_PREVIEW_STORAGE_MODE}))
+                  guards.extend([
+                      {"ConditionCheck": {"TableName": TABLE.name, "Key": serialize_map(player_snapshot_key(player_id)),
+                          "ConditionExpression": "attribute_exists(pk) AND #v = :v AND #s = :s",
+                          "ExpressionAttributeNames": {"#v": "snapshotVersion", "#s": "snapshot"},
+                          "ExpressionAttributeValues": serialize_map({":v": version, ":s": snapshot})}},
+                      preview_row_condition(wallet_key(player_id), wallet,
+                          ("version", "gem", "gold", "migrationVersion", "createdAt", "updatedAt")),
+                  ])
+                  try:
+                      DYNAMODB.transact_write_items(TransactItems=guards)
+                  except ClientError as error:
+                      if error.response.get("Error", {}).get("Code") != "TransactionCanceledException":
+                          raise
+                      raise CommandError("STATE_REVISION_CONFLICT", 409) from error
+                  return {**result, "replayed": replayed, "snapshot": snapshot}
+
+              existing = get_operation(player_id, request_id)
+              if existing is not None:
+                  return latest_response(existing, True)
+              expected_snapshot = expected_aggregate_version(payload, "expectedSnapshotVersion")
+              expected_profile = expected_aggregate_version(payload, "expectedProfileVersion")
+              expected_wallet = expected_aggregate_version(payload, "expectedWalletVersion")
+              display_name = profile_display_name_from_payload(payload)
+              old = get_player_snapshot(player_id)
+              wallet = get_wallet(player_id)
+              if not old or not wallet:
+                  raise CommandError("STATE_REVISION_CONFLICT", 409)
+              snapshot = old.get("snapshot")
+              sw = snapshot.get("wallet") if isinstance(snapshot, dict) else None
+              if (int(old.get("snapshotVersion", -1)) != expected_snapshot
+                      or not isinstance(snapshot, dict) or snapshot.get("snapshotVersion") != expected_snapshot
+                      or int(state.get("version", -1)) != expected_profile
+                      or int(wallet.get("version", -1)) != expected_wallet
+                      or not isinstance(snapshot.get("profileState"), dict)
+                      or snapshot["profileState"].get("profile") != public_state(state).get("profile")
+                      or not isinstance(sw, dict)
+                      or any(sw.get(k) != v for k, v in public_wallet(wallet).items())):
+                  raise CommandError("STATE_REVISION_CONFLICT", 409)
+              guards = preview_snapshot_guards(player_id, snapshot)
+              if int(wallet.get("gem", 0)) < PROFILE_RENAME_GEM_COST:
+                  raise CommandError("INSUFFICIENT_CURRENCY", 409)
+              profile = state.get("profile")
+              if not isinstance(profile, dict):
+                  raise CommandError("STATE_REVISION_CONFLICT", 409)
+              if profile.get("displayName") == display_name:
+                  raise CommandError("DISPLAY_NAME_UNCHANGED", 409)
+              now = int(time.time())
+              next_profile = {**profile, "displayName": display_name}
+              next_state = {**state, "profile": next_profile, "version": expected_profile + 1, "updatedAt": now}
+              next_wallet = {**wallet, "gem": int(wallet["gem"]) - PROFILE_RENAME_GEM_COST,
+                             "version": expected_wallet + 1, "updatedAt": now}
+              next_snapshot = deepcopy(snapshot)
+              next_snapshot.update(profileState=public_state(next_state), wallet=public_wallet(next_wallet),
+                                   snapshotVersion=expected_snapshot + 1)
+              next_item = {**old, "snapshot": next_snapshot, "snapshotVersion": expected_snapshot + 1,
+                           "trigger": command, "updatedAt": now}
+              result = {"requestId": request_id, "command": command, "replayed": False,
+                        "gemCost": PROFILE_RENAME_GEM_COST, "committedSnapshotVersion": expected_snapshot + 1}
+              operation = {**operation_key(player_id, request_id), "command": command,
+                           "requestHash": request_hash, "response": result, "createdAt": now}
+              guards = [g for g in guards if g["ConditionCheck"]["Key"]["sk"]["S"] != "state"]
+              wallet_condition = preview_row_condition(wallet_key(player_id), wallet,
+                  ("version", "gem", "gold", "migrationVersion", "createdAt", "updatedAt"))["ConditionCheck"]
+              wallet_condition = {k: v for k, v in wallet_condition.items() if k != "Key"}
+              wallet_condition["Item"] = serialize_map(next_wallet)
+              writes = [
+                  {"Update": {"TableName": TABLE.name, "Key": serialize_map(state_key(player_id)),
+                      "UpdateExpression": "SET #p = :p, #v = :next, #u = :now",
+                      "ConditionExpression": "attribute_exists(pk) AND #v = :expected AND #mode = :mode AND #p = :oldProfile",
+                      "ExpressionAttributeNames": {"#p": "profile", "#v": "version", "#u": "updatedAt", "#mode": "storageMode"},
+                      "ExpressionAttributeValues": serialize_map({":p": next_profile, ":next": expected_profile + 1,
+                          ":now": now, ":expected": expected_profile, ":mode": AUTHORITATIVE_PREVIEW_STORAGE_MODE,
+                          ":oldProfile": profile})}},
+                  {"Put": wallet_condition},
+                  {"Put": {"TableName": TABLE.name, "Item": serialize_map(next_item),
+                      "ConditionExpression": "attribute_exists(pk) AND #v = :v AND #s = :s",
+                      "ExpressionAttributeNames": {"#v": "snapshotVersion", "#s": "snapshot"},
+                      "ExpressionAttributeValues": serialize_map({":v": expected_snapshot, ":s": snapshot})}},
+                  {"Put": {"TableName": TABLE.name, "Item": serialize_map(operation),
+                      "ConditionExpression": "attribute_not_exists(pk)"}}, *guards]
+              try:
+                  DYNAMODB.transact_write_items(TransactItems=writes)
+              except ClientError as error:
+                  if error.response.get("Error", {}).get("Code") != "TransactionCanceledException":
+                      raise
+                  existing = get_operation(player_id, request_id)
+                  if existing is not None:
+                      return latest_response(existing, True)
+                  raise CommandError("STATE_REVISION_CONFLICT", 409) from error
+              return latest_response(operation, False)
+
+
           def rename_profile(player_id, profile_state, payload):
               request_id = request_id_from(payload)
               command = "RenameProfile"
@@ -4748,6 +5970,344 @@ Resources:
                   if int(latest_wallet.get("gem", 0)) < PROFILE_RENAME_GEM_COST:
                       raise CommandError("INSUFFICIENT_CURRENCY", 409)
                   raise CommandError("RETRY_LATER", 503)
+
+
+          def commit_final_test_purchase_rejection(player_id, request_id, request_hash, command, code,
+                                                   snapshot_version, wallet_version, checks, replay):
+              # A negative reply is final only after this operation owns the
+              # same requestId key a concurrent purchase must claim. Check the
+              # same aggregate revisions so a stale rejection cannot win.
+              operation = {**operation_key(player_id, request_id), "command": command,
+                           "requestHash": request_hash, "rejectionCode": code,
+                           "createdAt": int(time.time())}
+              items = [
+                  {"Put": {"TableName": TABLE.name, "Item": serialize_map(operation),
+                      "ConditionExpression": "attribute_not_exists(pk)"}},
+                  {"ConditionCheck": {"TableName": TABLE.name,
+                      "Key": serialize_map(player_snapshot_key(player_id)),
+                      "ConditionExpression": "attribute_exists(pk) AND #v = :v",
+                      "ExpressionAttributeNames": {"#v": "snapshotVersion"},
+                      "ExpressionAttributeValues": serialize_map({":v": snapshot_version})}},
+                  {"ConditionCheck": {"TableName": TABLE.name, "Key": serialize_map(wallet_key(player_id)),
+                      "ConditionExpression": "attribute_exists(pk) AND #v = :v",
+                      "ExpressionAttributeNames": {"#v": "version"},
+                      "ExpressionAttributeValues": serialize_map({":v": wallet_version})}},
+                  {"ConditionCheck": {"TableName": TABLE.name,
+                      "Key": serialize_map({"pk": "player#" + player_id, "sk": "gem-authority"}),
+                      "ConditionExpression": "#mode = :mode", "ExpressionAttributeNames": {"#mode": "mode"},
+                      "ExpressionAttributeValues": serialize_map({":mode": "SERVER_OWNED_GEM_TEST_V1"})}},
+                  *checks,
+              ]
+              try:
+                  DYNAMODB.transact_write_items(TransactItems=items)
+              except ClientError as error:
+                  if error.response.get("Error", {}).get("Code") != "TransactionCanceledException":
+                      raise
+                  existing = get_operation(player_id, request_id)
+                  if existing is not None:
+                      return replay(existing)
+                  raise CommandError("STATE_REVISION_CONFLICT", 409) from error
+              raise CommandError(code, 409)
+
+
+          def commit_final_test_stale_rejection(player_id, request_id, request_hash, command, code,
+                                               expected_snapshot_version, replay):
+              # A newer committed snapshot makes this request's CAS impossible.
+              # Atomically reserve the requestId as rejected; a concurrent
+              # purchase uses that same key, so one outcome wins exactly once.
+              # Future/unknown revisions are never finalized by this path.
+              operation = {**operation_key(player_id, request_id), "command": command,
+                           "requestHash": request_hash, "rejectionCode": code,
+                           "createdAt": int(time.time())}
+              items = [
+                  {"Put": {"TableName": TABLE.name, "Item": serialize_map(operation),
+                      "ConditionExpression": "attribute_not_exists(pk)"}},
+                  {"ConditionCheck": {"TableName": TABLE.name,
+                      "Key": serialize_map(player_snapshot_key(player_id)),
+                      "ConditionExpression": "attribute_exists(pk) AND #v > :v",
+                      "ExpressionAttributeNames": {"#v": "snapshotVersion"},
+                      "ExpressionAttributeValues": serialize_map({":v": expected_snapshot_version})}},
+                  {"ConditionCheck": {"TableName": TABLE.name,
+                      "Key": serialize_map({"pk": "player#" + player_id, "sk": "gem-authority"}),
+                      "ConditionExpression": "#mode = :mode", "ExpressionAttributeNames": {"#mode": "mode"},
+                      "ExpressionAttributeValues": serialize_map({":mode": "SERVER_OWNED_GEM_TEST_V1"})}},
+              ]
+              try:
+                  DYNAMODB.transact_write_items(TransactItems=items)
+              except ClientError as error:
+                  if error.response.get("Error", {}).get("Code") != "TransactionCanceledException":
+                      raise
+                  existing = get_operation(player_id, request_id)
+                  if existing is not None:
+                      return replay(existing)
+                  raise CommandError("STATE_REVISION_CONFLICT", 409) from error
+              raise CommandError(code, 409)
+
+
+          def purchase_test_energy(player_id, payload):
+              """Isolated dev purchase: 100 server-owned gems for 20 energy."""
+              if (not google_play_test_player_enabled(player_id)
+                      or not google_play_test_server_owned_gem(player_id)):
+                  raise CommandError("TEST_ENERGY_PURCHASE_UNAVAILABLE", 503)
+              fields = {"command", "requestId", "expectedSnapshotVersion", "expectedWalletVersion", "expectedResourceVersion"}
+              if not isinstance(payload, dict) or set(payload) != fields or payload.get("command") != "PurchaseEnergyTest":
+                  raise CommandError("COMMAND_INVALID", 400)
+              request_id = request_id_from(payload)
+              request_hash = hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+              command = "PurchaseEnergyTest"
+
+              def replay(existing):
+                  if existing.get("command") != command or existing.get("requestHash") != request_hash:
+                      raise CommandError("REQUEST_ID_REUSED", 409)
+                  rejection = existing.get("rejectionCode")
+                  if rejection is not None:
+                      if rejection not in {"TEST_ENERGY_FINAL_INSUFFICIENT_CURRENCY", "TEST_ENERGY_FINAL_DAILY_LIMIT",
+                                           "TEST_ENERGY_FINAL_STORAGE_LIMIT", "TEST_ENERGY_FINAL_STATE_REVISION_CONFLICT"}:
+                          raise CommandError("OPERATION_RECORD_INVALID", 500)
+                      raise CommandError(rejection, 409)
+                  result = existing.get("response")
+                  if not isinstance(result, dict):
+                      raise CommandError("OPERATION_RECORD_INVALID", 500)
+                  snapshot = economy_snapshot(player_id)
+                  if snapshot.get("snapshotVersion", -1) < int(result["committedSnapshotVersion"]):
+                      raise CommandError("STATE_REVISION_CONFLICT", 409)
+                  try:
+                      from project_s_google_iap import _snapshot_aggregate_guards, GooglePurchaseRejected
+                      _snapshot_aggregate_guards(TABLE, player_id, snapshot)
+                  except GooglePurchaseRejected as error:
+                      raise CommandError("STATE_REVISION_CONFLICT", 409) from error
+                  return {**result, "replayed": True, "snapshot": snapshot}
+
+              existing = get_operation(player_id, request_id)
+              if existing is not None:
+                  return replay(existing)
+              expected_snapshot_version = integer_value(payload.get("expectedSnapshotVersion"), "EXPECTED_VERSION_REQUIRED", 0)
+              expected_wallet_version = expected_aggregate_version(payload, "expectedWalletVersion")
+              expected_resource_version = expected_aggregate_version(payload, "expectedResourceVersion")
+              wallet, resources, old_item = get_wallet(player_id), get_resource_state(player_id), get_player_snapshot(player_id)
+              if old_item is not None and int(old_item.get("snapshotVersion", -1)) > expected_snapshot_version:
+                  return commit_final_test_stale_rejection(player_id, request_id, request_hash, command,
+                      "TEST_ENERGY_FINAL_STATE_REVISION_CONFLICT", expected_snapshot_version, replay)
+              if (wallet is None or resources is None or old_item is None
+                      or int(old_item.get("snapshotVersion", -1)) != expected_snapshot_version
+                      or int(wallet.get("version", -1)) != expected_wallet_version
+                      or int(resources.get("version", -1)) != expected_resource_version):
+                  raise CommandError("STATE_REVISION_CONFLICT", 409)
+              old_snapshot = old_item.get("snapshot")
+              if (not isinstance(old_snapshot, dict)
+                      or int(old_snapshot.get("snapshotVersion", -1)) != expected_snapshot_version
+                      or not isinstance(old_snapshot.get("wallet"), dict)
+                      or int(old_snapshot["wallet"].get("version", -1)) != expected_wallet_version
+                      or int(old_snapshot["wallet"].get("gem", -1)) != int(wallet.get("gem", -2))):
+                  raise CommandError("STATE_REVISION_CONFLICT", 409)
+              try:
+                  from project_s_google_iap import _snapshot_aggregate_guards, GooglePurchaseRejected
+                  checks = _snapshot_aggregate_guards(TABLE, player_id, old_snapshot)
+              except GooglePurchaseRejected as error:
+                  raise CommandError("STATE_REVISION_CONFLICT", 409) from error
+
+              def reject_once(code):
+                  return commit_final_test_purchase_rejection(player_id, request_id, request_hash, command, code,
+                      expected_snapshot_version, expected_wallet_version, checks, replay)
+
+              now = int(time.time())
+              today = korean_day_key(now)
+              prior_day = resources.get("energyPurchaseDayKey", "")
+              if not isinstance(prior_day, str) or prior_day > today:
+                  raise CommandError("STATE_REVISION_CONFLICT", 409)
+              count = integer_value(resources.get("energyPurchasesToday", 0), "RESOURCE_STATE_CORRUPT", 0, MAX_RESOURCE_COUNT)
+              if prior_day < today:
+                  count = 0
+              if count >= 5:
+                  return reject_once("TEST_ENERGY_FINAL_DAILY_LIMIT")
+              if int(wallet.get("gem", 0)) < 100:
+                  return reject_once("TEST_ENERGY_FINAL_INSUFFICIENT_CURRENCY")
+              values = materialized_resource_values(resources, now)
+              if values["energy"] > MAX_RESOURCE_COUNT - 20:
+                  return reject_once("TEST_ENERGY_FINAL_STORAGE_LIMIT")
+              next_wallet = {**wallet, "gem": int(wallet["gem"]) - 100,
+                             "version": expected_wallet_version + 1, "updatedAt": now}
+              next_energy = values["energy"] + 20
+              next_resources = {**resources, "energy": next_energy,
+                  "energyUpdatedAt": now if next_energy >= RESOURCE_MAX_ENERGY else values["energyUpdatedAt"],
+                  "energyPurchaseDayKey": today, "energyPurchasesToday": count + 1,
+                  "version": expected_resource_version + 1, "updatedAt": now}
+              next_snapshot = deepcopy(old_snapshot)
+              next_snapshot["wallet"] = public_wallet(next_wallet)
+              next_snapshot["resources"] = public_resource_state(next_resources, now)
+              next_snapshot["snapshotVersion"] = expected_snapshot_version + 1
+              next_item = {**old_item, "snapshot": next_snapshot, "snapshotVersion": expected_snapshot_version + 1,
+                           "trigger": "PurchaseEnergyTest", "updatedAt": now}
+              result = {"requestId": request_id, "command": command, "replayed": False,
+                        "committedSnapshotVersion": expected_snapshot_version + 1,
+                        "gemCost": 100, "energyGranted": 20, "energyPurchaseDayKey": today,
+                        "energyPurchasesToday": count + 1}
+              operation = {**operation_key(player_id, request_id), "command": command,
+                           "requestHash": request_hash, "response": result, "createdAt": now}
+              # The resource row is updated below and cannot have a second
+              # condition check in the same transaction.
+              checks = [check for check in checks
+                        if check["ConditionCheck"]["Key"]["sk"]["S"] != "resource-state"]
+              items = [
+                  {"ConditionCheck": {"TableName": TABLE.name,
+                      "Key": serialize_map({"pk": "player#" + player_id, "sk": "gem-authority"}),
+                      "ConditionExpression": "#mode = :mode", "ExpressionAttributeNames": {"#mode": "mode"},
+                      "ExpressionAttributeValues": serialize_map({":mode": "SERVER_OWNED_GEM_TEST_V1"})}},
+                  snapshot_conditional_put(next_wallet, wallet), snapshot_conditional_put(next_resources, resources),
+                  {"Put": {"TableName": TABLE.name, "Item": serialize_map(next_item),
+                      "ConditionExpression": "attribute_exists(pk) AND #v = :v",
+                      "ExpressionAttributeNames": {"#v": "snapshotVersion"},
+                      "ExpressionAttributeValues": serialize_map({":v": expected_snapshot_version})}},
+                  {"Put": {"TableName": TABLE.name, "Item": serialize_map(operation),
+                      "ConditionExpression": "attribute_not_exists(pk)"}},
+                  *checks,
+              ]
+              try:
+                  DYNAMODB.transact_write_items(TransactItems=items)
+              except ClientError as error:
+                  if error.response.get("Error", {}).get("Code") != "TransactionCanceledException":
+                      raise
+                  existing = get_operation(player_id, request_id)
+                  if existing is not None:
+                      return replay(existing)
+                  raise CommandError("STATE_REVISION_CONFLICT", 409) from error
+              return {**result, "snapshot": economy_snapshot(player_id)}
+
+
+          def purchase_test_hero(player_id, payload):
+              """One dev hero purchase, atomic with its full snapshot.
+
+              This is not a migration of the general game economy. The client
+              must durably replay the identical requestId/body and serialize
+              the operation with its snapshot and IAP outboxes.
+              """
+              if (not google_play_test_player_enabled(player_id)
+                      or not google_play_test_server_owned_gem(player_id)):
+                  raise CommandError("TEST_HERO_PURCHASE_UNAVAILABLE", 503)
+              fields = {"command", "requestId", "heroId", "contentVersion", "expectedSnapshotVersion",
+                        "expectedWalletVersion", "expectedHeroVersion"}
+              if not isinstance(payload, dict) or set(payload) != fields or payload.get("command") != "PurchaseHeroTest":
+                  raise CommandError("COMMAND_INVALID", 400)
+              request_id = request_id_from(payload)
+              request_hash = hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+              command = "PurchaseHeroTest"
+
+              def replay(existing):
+                  if existing.get("command") != command or existing.get("requestHash") != request_hash:
+                      raise CommandError("REQUEST_ID_REUSED", 409)
+                  rejection = existing.get("rejectionCode")
+                  if rejection is not None:
+                      if rejection not in {"TEST_HERO_FINAL_ALREADY_OWNED", "TEST_HERO_FINAL_PRICE_MISMATCH",
+                                           "TEST_HERO_FINAL_INSUFFICIENT_CURRENCY", "TEST_HERO_FINAL_STATE_REVISION_CONFLICT"}:
+                          raise CommandError("OPERATION_RECORD_INVALID", 500)
+                      raise CommandError(rejection, 409)
+                  result = existing.get("response")
+                  if not isinstance(result, dict):
+                      raise CommandError("OPERATION_RECORD_INVALID", 500)
+                  snapshot = economy_snapshot(player_id)
+                  if snapshot.get("snapshotVersion", -1) < int(result["committedSnapshotVersion"]):
+                      raise CommandError("STATE_REVISION_CONFLICT", 409)
+                  # A snapshot can retain old hero/rune/etc. rows after an
+                  # independent server mutation; never label it authoritative.
+                  try:
+                      from project_s_google_iap import _snapshot_aggregate_guards, GooglePurchaseRejected
+                      _snapshot_aggregate_guards(TABLE, player_id, snapshot)
+                  except GooglePurchaseRejected as error:
+                      raise CommandError("STATE_REVISION_CONFLICT", 409) from error
+                  return {**result, "replayed": True, "snapshot": snapshot}
+
+              existing = get_operation(player_id, request_id)
+              if existing is not None:
+                  return replay(existing)
+              require_content_version(payload)
+              hero_id = payload.get("heroId")
+              if not isinstance(hero_id, str) or hero_id not in TEST_HERO_PURCHASE_PRICES:
+                  raise CommandError("TEST_HERO_NOT_SUPPORTED", 400)
+              expected_snapshot_version = integer_value(payload.get("expectedSnapshotVersion"), "EXPECTED_VERSION_REQUIRED", 0)
+              expected_wallet_version = expected_aggregate_version(payload, "expectedWalletVersion")
+              expected_hero_version = expected_aggregate_version(payload, "expectedHeroVersion")
+              wallet = get_wallet(player_id)
+              heroes = get_hero_state(player_id)
+              old_item = get_player_snapshot(player_id)
+              if old_item is not None and int(old_item.get("snapshotVersion", -1)) > expected_snapshot_version:
+                  return commit_final_test_stale_rejection(player_id, request_id, request_hash, command,
+                      "TEST_HERO_FINAL_STATE_REVISION_CONFLICT", expected_snapshot_version, replay)
+              if (wallet is None or heroes is None or old_item is None
+                      or int(old_item.get("snapshotVersion", -1)) != expected_snapshot_version
+                      or int(wallet.get("version", -1)) != expected_wallet_version
+                      or int(heroes.get("version", -1)) != expected_hero_version):
+                  raise CommandError("STATE_REVISION_CONFLICT", 409)
+              old_snapshot = old_item.get("snapshot")
+              if (not isinstance(old_snapshot, dict)
+                      or int(old_snapshot.get("snapshotVersion", -1)) != expected_snapshot_version
+                      or not isinstance(old_snapshot.get("wallet"), dict)
+                      or int(old_snapshot["wallet"].get("version", -1)) != expected_wallet_version
+                      or int(old_snapshot["wallet"].get("gem", -1)) != int(wallet.get("gem", -2))):
+                  raise CommandError("STATE_REVISION_CONFLICT", 409)
+              try:
+                  from project_s_google_iap import _snapshot_aggregate_guards, GooglePurchaseRejected
+                  checks = _snapshot_aggregate_guards(TABLE, player_id, old_snapshot)
+              except GooglePurchaseRejected as error:
+                  raise CommandError("STATE_REVISION_CONFLICT", 409) from error
+
+              def reject_once(code):
+                  return commit_final_test_purchase_rejection(player_id, request_id, request_hash, command, code,
+                      expected_snapshot_version, expected_wallet_version, checks, replay)
+
+              heroes_by_id = normalized_hero_progress_by_id(heroes)
+              if heroes_by_id[hero_id]["isOwned"]:
+                  return reject_once("TEST_HERO_FINAL_ALREADY_OWNED")
+              price = int(HERO_CATALOG[hero_id]["purchaseGemPrice"])
+              if price != TEST_HERO_PURCHASE_PRICES[hero_id]:
+                  return reject_once("TEST_HERO_FINAL_PRICE_MISMATCH")
+              if int(wallet.get("gem", 0)) < price:
+                  return reject_once("TEST_HERO_FINAL_INSUFFICIENT_CURRENCY")
+              now = int(time.time())
+              next_wallet = {**wallet, "gem": int(wallet["gem"]) - price,
+                             "version": expected_wallet_version + 1, "updatedAt": now}
+              heroes_by_id[hero_id] = {**heroes_by_id[hero_id], "isOwned": True}
+              next_heroes = {**heroes, "heroes": hero_progress_list(heroes_by_id),
+                             "version": expected_hero_version + 1,
+                             "contentVersion": HERO_CONTENT_VERSION, "updatedAt": now}
+              next_snapshot = deepcopy(old_snapshot)
+              next_snapshot["wallet"] = public_wallet(next_wallet)
+              next_snapshot["heroes"] = public_hero_state(next_heroes)
+              next_snapshot["snapshotVersion"] = expected_snapshot_version + 1
+              next_item = {**old_item, "snapshot": next_snapshot, "snapshotVersion": expected_snapshot_version + 1,
+                           "trigger": "PurchaseHeroTest", "updatedAt": now}
+              result = {"requestId": request_id, "command": command, "replayed": False,
+                        "committedSnapshotVersion": expected_snapshot_version + 1, "heroId": hero_id, "gemCost": price}
+              operation = {**operation_key(player_id, request_id), "command": command,
+                           "requestHash": request_hash, "response": result, "createdAt": now}
+              # The hero row is updated below; DynamoDB disallows an additional
+              # condition check against that same item in one transaction.
+              checks = [check for check in checks
+                        if check["ConditionCheck"]["Key"]["sk"]["S"] != "hero-state"]
+              items = [
+                  {"ConditionCheck": {"TableName": TABLE.name,
+                      "Key": serialize_map({"pk": "player#" + player_id, "sk": "gem-authority"}),
+                      "ConditionExpression": "#mode = :mode", "ExpressionAttributeNames": {"#mode": "mode"},
+                      "ExpressionAttributeValues": serialize_map({":mode": "SERVER_OWNED_GEM_TEST_V1"})}},
+                  snapshot_conditional_put(next_wallet, wallet),
+                  snapshot_conditional_put(next_heroes, heroes),
+                  {"Put": {"TableName": TABLE.name, "Item": serialize_map(next_item),
+                      "ConditionExpression": "attribute_exists(pk) AND #v = :v",
+                      "ExpressionAttributeNames": {"#v": "snapshotVersion"},
+                      "ExpressionAttributeValues": serialize_map({":v": expected_snapshot_version})}},
+                  {"Put": {"TableName": TABLE.name, "Item": serialize_map(operation),
+                      "ConditionExpression": "attribute_not_exists(pk)"}},
+                  *checks,
+              ]
+              try:
+                  DYNAMODB.transact_write_items(TransactItems=items)
+              except ClientError as error:
+                  if error.response.get("Error", {}).get("Code") != "TransactionCanceledException":
+                      raise
+                  existing = get_operation(player_id, request_id)
+                  if existing is not None:
+                      return replay(existing)
+                  raise CommandError("STATE_REVISION_CONFLICT", 409) from error
+              return {**result, "snapshot": economy_snapshot(player_id)}
 
 
           def purchase_hero(player_id, profile_state, payload):
@@ -6058,8 +7618,8 @@ Resources:
               }
 
 
-          def checked_reward_add(current, count):
-              current = integer_value(current, "REWARD_STATE_CORRUPT", 0, MAX_RESOURCE_COUNT)
+          def checked_reward_add(current, count, minimum=0):
+              current = integer_value(current, "REWARD_STATE_CORRUPT", minimum, MAX_RESOURCE_COUNT)
               count = integer_value(count, "CONTENT_NOT_FOUND", 1, MAX_RESOURCE_COUNT)
               if current > MAX_RESOURCE_COUNT - count:
                   raise CommandError("REWARD_OVERFLOW", 409)
@@ -6116,7 +7676,7 @@ Resources:
                       next_wallet["gold"] = checked_reward_add(next_wallet.get("gold", 0), count)
                       wallet_changed = True
                   elif reward_type == "Gem":
-                      next_wallet["gem"] = checked_reward_add(next_wallet.get("gem", 0), count)
+                      next_wallet["gem"] = checked_reward_add(next_wallet.get("gem", 0), count, -MAX_RESOURCE_COUNT)
                       wallet_changed = True
                   elif reward_type == "NormalKey":
                       resource_deltas["normalKey"] = checked_reward_add(resource_deltas["normalKey"], count)
@@ -7147,8 +8707,44 @@ Resources:
               method = event.get("httpMethod")
               command_name = "None"
               client_attempt = 1
+              multi_test = False
+              google_test_guard = None
+              google_token = None
 
               def finish(status_code, body, replayed=False):
+                  if (multi_test and status_code == 200
+                          and ((method == "GET" and resource in {"/bootstrap", "/economy", "/player-progression"})
+                               or (method == "POST" and resource == "/save-all"))):
+                      # Linearize the final response against current account,
+                      # approval, session, lifecycle and wallet state.
+                      from project_s_google_live_session import LiveGoogleTestPurchaseDynamo
+                      from project_s_google_live_iap import LiveGooglePurchaseError, _decoded, _wallet_values
+                      if not google_test_guard:
+                          raise CommandError("GOOGLE_ACCOUNT_CHANGED", 409)
+                      expected = google_test_guard["playerId"]
+                      try:
+                          fence = LiveGoogleTestPurchaseDynamo(RAW_DYNAMODB, TABLE.name, identity_id, expected,
+                              google_test_guard["subject"], google_token, google_test_guard["approval"],
+                              google_test_guard["sessionEpoch"])
+                          checked = fence.transact_get_items(TransactItems=[
+                              {"Get": {"TableName": TABLE.name, "Key": serialize_map(state_key(expected))}},
+                              {"Get": {"TableName": TABLE.name, "Key": serialize_map(live_gem_wallet_key(expected))}},
+                          ])["Responses"]
+                          if not checked[0].get("Item") or not checked[1].get("Item"):
+                              raise LiveGooglePurchaseError("ACCOUNT_CHANGED")
+                          snapshot = (body.get("economySnapshot") if resource == "/bootstrap" else
+                                      body.get("snapshot") if resource in {"/player-progression", "/save-all"} else body)
+                          if isinstance(snapshot, dict) and isinstance(snapshot.get("wallet"), dict):
+                              gem, gem_version = _wallet_values(_decoded(checked[1]["Item"]))
+                              if (gem != snapshot["wallet"].get("gem") or gem_version != snapshot["wallet"].get("gemVersion")):
+                                  raise CommandError("STATE_REVISION_CONFLICT", 409)
+                      except LiveGooglePurchaseError:
+                          raise CommandError("GOOGLE_ACCOUNT_CHANGED", 409) from None
+                  if resource == "/auth/google" and status_code >= 400 and isinstance(body, dict):
+                      auth_error = body.get("error")
+                      if isinstance(auth_error, str) and re.fullmatch(r"[A-Z][A-Z0-9_]{0,79}", auth_error):
+                          print(json.dumps({"event": "google_auth_failure", "error": auth_error,
+                                            "httpStatus": status_code}))
                   emit_api_metrics(
                       resource,
                       method,
@@ -7160,6 +8756,49 @@ Resources:
 
               identity_id = current_identity_id(event)
               try:
+                  multi_test_requested = (EXPECTED_CLIENT_ENVIRONMENT == "live"
+                                          and os.environ.get("GOOGLE_LIVE_MULTI_TEST_ENABLED") == "true")
+                  active_google_auth = GOOGLE_AUTH
+                  if multi_test_requested:
+                      from project_s_google_live_test_gateway import LIVE_GOOGLE_MULTI_TEST_READY
+                      if not LIVE_GOOGLE_MULTI_TEST_READY:
+                          return finish(503, {"error": "GOOGLE_LIVE_TEST_UNAVAILABLE"})
+                      if read_service_control().get("mode") != "HARD_MAINTENANCE":
+                          return finish(503, {"error": "RESTRICTED_LIVE_MAINTENANCE_REQUIRED"})
+                      allowed_multi_routes = {("POST", "/auth/google"), ("GET", "/bootstrap"), ("POST", "/save-all"),
+                          ("GET", "/economy"), ("GET", "/player-progression"),
+                          ("POST", "/google-play-iap/claim"), ("POST", "/google-play-iap/status")}
+                      if (method, resource) not in allowed_multi_routes:
+                          return finish(403, {"error": "RESTRICTED_LIVE_ROUTE_UNAVAILABLE"})
+                      active_google_auth = google_live_test_auth()
+                      multi_test = True
+                  internal_live_test = (EXPECTED_CLIENT_ENVIRONMENT == "live"
+                                        and os.environ.get("RESTRICTED_LIVE_TEST_ENABLED") == "true"
+                                        and not multi_test)
+                  if internal_live_test:
+                      allowed_identity = os.environ.get("RESTRICTED_LIVE_TEST_IDENTITY_ID", "")
+                      allowed_routes = {("GET", "/bootstrap"), ("GET", "/economy"), ("GET", "/player-progression"),
+                                        ("POST", "/google-play-iap/claim"), ("POST", "/google-play-iap/status")}
+                      # Check the AWS IAM-authenticated identity before any
+                      # bootstrap read/creation. Source IP is separately fenced
+                      # by API Gateway policy; identity IDs are not secrets.
+                      if not allowed_identity or identity_id != allowed_identity:
+                          return finish(403, {"error": "RESTRICTED_LIVE_IDENTITY_REQUIRED"})
+                      if (method, resource) not in allowed_routes:
+                          return finish(403, {"error": "RESTRICTED_LIVE_ROUTE_UNAVAILABLE"})
+                  # These routes run before the common gameplay write gate.
+                  # Preview provisioning is intentionally unavailable in this
+                  # implementation; it requires separate fencing of in-flight
+                  # authentication and scheduled withdrawal before deployment.
+                  if (identity_id and method in {"POST", "PUT", "DELETE"}
+                          and resource in {"/account-withdrawal", "/account-reset", "/auth/apple",
+                                           "/auth/apple/link", "/auth/google", "/auth/google/link"}):
+                      preview_mapping = TABLE.get_item(Key={"pk": "identity#" + identity_id, "sk": "mapping"},
+                                                       ConsistentRead=True).get("Item")
+                      preview_player = (preview_mapping or {}).get("playerId")
+                      preview_state = get_state(preview_player) if preview_player else None
+                      if (preview_state or {}).get("storageMode") == AUTHORITATIVE_PREVIEW_STORAGE_MODE:
+                          raise CommandError("AUTHORITATIVE_PREVIEW_WRITE_UNAVAILABLE", 503)
                   guest_token = header_from_event(event, GUEST_HEADER)
                   guest_epoch = auth_digest(guest_token) if isinstance(guest_token, str) and 32 <= len(guest_token) <= 120 else None
                   withdrawal_action = None
@@ -7190,7 +8829,7 @@ Resources:
                           if not identity_id:
                               return finish(401, {"error": "guest_identity_required"})
                           mapping = APPLE_AUTH.authorize(identity_id, None)
-                          GOOGLE_AUTH.authorize_mapping(identity_id, None, mapping)
+                          active_google_auth.authorize_mapping(identity_id, None, mapping)
                           if not mapping:
                               return finish(403, {"error": "APPLE_ACCOUNT_CHANGED"})
                           enforce_service_access(read_service_control(), client_metadata, resource, method)
@@ -7214,39 +8853,44 @@ Resources:
                       return finish(400, {"error": "APPLE_REQUEST_INVALID"})
 
                   if resource in ("/auth/google", "/auth/google/link") and method == "POST":
-                      GOOGLE_AUTH.config()
+                      active_google_auth.config()
                       client_metadata = client_metadata_from_event(event)
                       if client_metadata.get("platform", "").upper() not in ("IOS", "ANDROID"):
                           return finish(403, {"error": "GOOGLE_MOBILE_REQUIRED"})
+                      if multi_test and client_metadata.get("platform") != "Android":
+                          return finish(403, {"error": "GOOGLE_ANDROID_REQUIRED"})
                       payload = parse_json_body(event)
                       action = payload.get("action")
                       if resource == "/auth/google" and action == "logout":
-                          return finish(200, GOOGLE_AUTH.logout(payload))
-                      enforce_service_access(read_service_control(), client_metadata, resource, method)
+                          return finish(200, active_google_auth.logout(payload))
+                      auth_control = read_service_control()
+                      if multi_test:
+                          auth_control = {**auth_control, "mode": "OPEN"}
+                      enforce_service_access(auth_control, client_metadata, resource, method)
                       if resource == "/auth/google/link":
                           if not identity_id:
                               return finish(401, {"error": "guest_identity_required"})
                           apple_token = header_from_event(event, SESSION_HEADER)
                           mapping = APPLE_AUTH.authorize(identity_id, apple_token)
-                          GOOGLE_AUTH.authorize_mapping(identity_id, None, mapping)
+                          active_google_auth.authorize_mapping(identity_id, None, mapping)
                           if not mapping:
                               return finish(403, {"error": "GOOGLE_ACCOUNT_CHANGED"})
                           if mapping.get("appleSubject"):
                               return finish(409, {"error": "GOOGLE_ACCOUNT_CHANGED"})
                           WITHDRAWAL.authorize(mapping["playerId"], guest_epoch)
                           if action == "challenge":
-                              return finish(200, GOOGLE_AUTH.challenge("link", identity_id))
+                              return finish(200, active_google_auth.challenge("link", identity_id))
                           if action == "link":
-                              return finish(200, GOOGLE_AUTH.link(identity_id, mapping, payload, guest_epoch))
+                              return finish(200, active_google_auth.link(identity_id, mapping, payload, guest_epoch))
                       else:
                           if action == "challenge":
-                              return finish(200, GOOGLE_AUTH.challenge("sign-in"))
+                              return finish(200, active_google_auth.challenge("sign-in"))
                           if action == "sign-in":
-                              return finish(200, GOOGLE_AUTH.sign_in(payload))
+                              return finish(200, active_google_auth.sign_in(payload))
                           if action == "signup":
-                              return finish(200, GOOGLE_AUTH.finish_signup(payload))
+                              return finish(200, active_google_auth.finish_signup(payload))
                           if action == "refresh":
-                              return finish(200, GOOGLE_AUTH.refresh(payload))
+                              return finish(200, active_google_auth.refresh(payload))
                       return finish(400, {"error": "GOOGLE_REQUEST_INVALID"})
 
                   if not identity_id:
@@ -7254,17 +8898,32 @@ Resources:
                   apple_token = header_from_event(event, SESSION_HEADER)
                   google_token = header_from_event(event, GOOGLE_SESSION_HEADER)
                   mapping = APPLE_AUTH.authorize(identity_id, apple_token)
-                  GOOGLE_AUTH.authorize_mapping(identity_id, google_token, mapping)
+                  active_google_auth.authorize_mapping(identity_id, google_token, mapping)
                   request_pool = (event.get("requestContext", {}).get("identity") or {}).get("cognitoIdentityPoolId")
-                  for provider in (APPLE_AUTH, GOOGLE_AUTH):
+                  for provider in (APPLE_AUTH, active_google_auth):
                       if provider.pool and request_pool == provider.pool and not (mapping and mapping.get(provider.subject_field)):
                           return finish(403, {"error": provider.prefix.upper() + "_ACCOUNT_CHANGED"})
                   if not mapping and (apple_token or google_token):
                       return finish(401, {"error": "APPLE_SESSION_EXPIRED" if apple_token else "GOOGLE_SESSION_EXPIRED"})
                   apple_account = bool(mapping and mapping.get("appleSubject"))
                   google_account = bool(mapping and mapping.get("googleSubject"))
+                  google_test_guard = None
+                  if multi_test and google_account:
+                      subject = mapping["googleSubject"]
+                      account = active_google_auth.read(active_google_auth.key("subject", subject))
+                      test_session = active_google_auth.session(google_token)
+                      google_test_guard = {"subject": subject, "approval": account["approvedEmailHash"],
+                                           "playerId": test_session["playerId"], "sessionEpoch": test_session.get("sessionEpoch")}
                   control = read_service_control()
                   client_metadata = client_metadata_from_event(event)
+                  if internal_live_test or multi_test:
+                      if control.get("mode") != "HARD_MAINTENANCE":
+                          return finish(503, {"error": "RESTRICTED_LIVE_MAINTENANCE_REQUIRED"})
+                      # Local request projection only; the persisted service
+                      # mode stays HARD_MAINTENANCE for every other identity.
+                      request_control = {**control, "mode": "OPEN"}
+                  else:
+                      request_control = control
 
                   if TABLE.get_item(Key={"pk": "retired-identity#" + identity_id, "sk": "reset"}, ConsistentRead=True).get("Item") is not None and resource != "/account-reset":
                       return finish(403, {"error": "ACCOUNT_RETIRED"})
@@ -7279,22 +8938,48 @@ Resources:
                   principal = "guest"
                   if mapping and withdrawal_enabled:
                       if apple_account or google_account:
-                          provider, token = (APPLE_AUTH, apple_token) if apple_account else (GOOGLE_AUTH, google_token)
+                          provider, token = (APPLE_AUTH, apple_token) if apple_account else (active_google_auth, google_token)
                           session = provider.session(token)
                           epoch = session.get("sessionEpoch")
                           principal = session.get("sessionFamily") or auth_digest(token)
                       WITHDRAWAL_GUARD.set(WITHDRAWAL.authorize(mapping["playerId"], epoch))
 
                   if resource == "/account-reset" and method == "POST":
+                      if mapping and (get_state(mapping.get("playerId")) or {}).get("storageMode") == AUTHORITATIVE_PREVIEW_STORAGE_MODE:
+                          raise CommandError("AUTHORITATIVE_PREVIEW_WRITE_UNAVAILABLE", 503)
                       if apple_account or google_account:
                           return finish(403, {"error": "APPLE_SIGN_IN_REQUIRED" if apple_account else "GOOGLE_SIGN_IN_REQUIRED"})
                       enforce_service_access(control, client_metadata, resource, method)
                       return finish(200, account_reset_service().reset(identity_id, parse_json_body(event), WITHDRAWAL_GUARD.get()))
 
                   if apple_account or google_account:
-                      provider, session_token = (APPLE_AUTH, apple_token) if apple_account else (GOOGLE_AUTH, google_token)
-                      AUTH_GUARD.set((provider.key("session", auth_digest(session_token)),
-                                      "expiresAt > :now AND attribute_not_exists(rotatedTo)", {":now": int(time.time())}))
+                      provider, session_token = (APPLE_AUTH, apple_token) if apple_account else (active_google_auth, google_token)
+                      if multi_test and google_test_guard:
+                          expected = google_test_guard["playerId"]
+                          subject, approval = google_test_guard["subject"], google_test_guard["approval"]
+                          marker = mapping.get("googleLiveTestNewAccount") is True
+                          marker_condition = (" AND googleLiveTestNewAccount = :yes" if marker else
+                              (" AND googleLiveTestNewAccount = :no" if "googleLiveTestNewAccount" in mapping else
+                               " AND attribute_not_exists(googleLiveTestNewAccount)"))
+                          mapping_condition = ("playerId = :player AND googleSubject = :subject "
+                              "AND attribute_not_exists(appleLinked) AND attribute_not_exists(googleLinked) "
+                              "AND attribute_not_exists(appleSubject)" + marker_condition)
+                          AUTH_GUARD.set([
+                              (provider.key("session", auth_digest(session_token)),
+                               "expiresAt > :now AND attribute_not_exists(rotatedTo) AND playerId = :player AND identityId = :identity AND subject = :subject",
+                               {":now": int(time.time()), ":player": expected, ":identity": identity_id, ":subject": subject}),
+                              ({"pk": "identity#" + identity_id, "sk": "mapping"}, mapping_condition,
+                               {":player": expected, ":subject": subject,
+                                **({":yes": True} if marker else ({":no": mapping["googleLiveTestNewAccount"]}
+                                    if "googleLiveTestNewAccount" in mapping else {}))}),
+                              (provider.key("subject", subject), "playerId = :player AND identityId = :identity AND approvedEmailHash = :approval",
+                               {":player": expected, ":identity": identity_id, ":approval": approval}),
+                              (provider.approval_key_for(approval), "#status = :active", {":active": "ACTIVE"}, {"#status": "status"}),
+                          ])
+                          WITHDRAWAL_GUARD.set(WITHDRAWAL.authorize(expected, google_test_guard["sessionEpoch"]))
+                      else:
+                          AUTH_GUARD.set((provider.key("session", auth_digest(session_token)),
+                                          "expiresAt > :now AND attribute_not_exists(rotatedTo)", {":now": int(time.time())}))
                   else:
                       AUTH_GUARD.set(({"pk": "identity#" + identity_id, "sk": "mapping"},
                                       "attribute_exists(pk) AND attribute_not_exists(appleLinked) AND attribute_not_exists(googleLinked)", None))
@@ -7308,30 +8993,64 @@ Resources:
                       return finish(200, WITHDRAWAL.submit(withdrawal_request, mapping["playerId"], epoch, principal, auth))
 
                   if resource == "/bootstrap" and method == "GET":
-                      player_id, state, state_created = load_or_create_state(identity_id)
+                      player_id, state, state_created = load_or_create_state(identity_id, google_test_guard=google_test_guard,
+                          expected_player_id=google_test_guard["playerId"] if google_test_guard else None)
                       state = record_client_login_metadata(
                           player_id, state, client_metadata)
                       state = record_login_country(player_id, state, event)
                       upsert_user_directory(player_id)
-                      service_control = public_service_control(control, client_metadata)
+                      service_control = public_service_control(request_control, client_metadata)
+                      if internal_live_test or multi_test:
+                          service_control = {**service_control, "mode": control["mode"], "internalTest": True}
+                      is_preview = state.get("storageMode") == AUTHORITATIVE_PREVIEW_STORAGE_MODE
+                      server_owned_gem = False if is_preview else google_play_test_server_owned_gem(player_id)
+                      multi_billing = {"recovery": False, "checkout": False}
+                      if multi_test and google_account and os.environ.get("GOOGLE_PLAY_LIVE_IAP_RECOVERY_ENABLED") == "true":
+                          from project_s_google_live_test_gateway import GoogleLiveTestGateway
+                          from project_s_google_live_iap import LiveGooglePurchaseError
+                          try:
+                              multi_billing = GoogleLiveTestGateway(active_google_auth, TABLE.raw, RAW_DYNAMODB).capabilities(
+                                  identity_id, google_token)
+                          except LiveGooglePurchaseError as error:
+                              if str(error) != "GOOGLE_LIVE_TEST_RECOVERY_SCOPE_REQUIRED":
+                                  raise
                       result = {
                           "state": public_state(state),
                           "created": state_created,
                           "capabilities": {
-                              "appleIapSandbox": EXPECTED_CLIENT_ENVIRONMENT == "dev" and os.environ.get("APPLE_IAP_SANDBOX_ENABLED") == "true",
-                              "accountWithdrawal": withdrawal_enabled,
-                              "accountReset": not (apple_account or google_account),
-                              "googleLink": bool(GOOGLE_AUTH.pool and GOOGLE_AUTH.allow_link and not (apple_account or google_account)),
+                              "authoritativeEconomyRename": authoritative_preview_enabled(state),
+                              "authoritativeEconomyEnergyPurchase": authoritative_preview_enabled(state),
+                              "appleIapSandbox": not is_preview and not server_owned_gem and EXPECTED_CLIENT_ENVIRONMENT == "dev" and os.environ.get("APPLE_IAP_SANDBOX_ENABLED") == "true",
+                              "googlePlayIapTest": server_owned_gem and google_play_test_player_enabled(player_id),
+                              "googlePlayIapTestAllProducts": (server_owned_gem and google_play_test_player_enabled(player_id)
+                                  and os.environ.get("GOOGLE_PLAY_IAP_ALL_PRODUCTS_TEST_ENABLED") == "true"),
+                              "googlePlayTestServerOwnedGem": server_owned_gem,
+                              "googlePlayTestHeroPurchase": server_owned_gem and google_play_test_player_enabled(player_id),
+                              "googlePlayTestHeroPurchaseAllHeroes": (server_owned_gem and google_play_test_player_enabled(player_id)
+                                  and os.environ.get("GOOGLE_PLAY_ALL_HERO_PURCHASES_TEST_ENABLED") == "true"),
+                              "googlePlayTestEnergyPurchase": server_owned_gem and google_play_test_player_enabled(player_id),
+                              "googlePlayLiveGoogleAccount": bool(multi_test and google_account),
+                              "googlePlayLiveIap": (multi_billing["recovery"] if multi_test else
+                                  not (apple_account or google_account) and google_play_live_player_enabled(player_id, identity_id=identity_id)),
+                              "googlePlayLiveIapCheckout": (multi_billing["checkout"] if multi_test else
+                                  not (apple_account or google_account) and google_play_live_player_enabled(player_id, identity_id=identity_id, checkout=True)),
+                              "accountWithdrawal": not is_preview and withdrawal_enabled,
+                              "accountReset": not is_preview and not (apple_account or google_account),
+                              "googleLink": bool(not is_preview and active_google_auth.pool and active_google_auth.allow_link and not (apple_account or google_account)),
                               "appleLinked": apple_account or bool(google_account and APPLE_AUTH.read(
                                   APPLE_AUTH.key("player", player_id))),
-                              "googleLinked": google_account or bool(apple_account and GOOGLE_AUTH.pool and GOOGLE_AUTH.read(
-                                  GOOGLE_AUTH.key("player", player_id))),
+                              "googleLinked": google_account or bool(apple_account and active_google_auth.pool and active_google_auth.read(
+                                  active_google_auth.key("player", player_id))),
                               "tutorialVersion": TUTORIAL_CONTENT_VERSION,
                           },
                           "serviceControl": service_control,
                       }
                       if service_control["access"] == "ALLOWED":
                           result["economySnapshot"] = economy_snapshot(player_id, state)
+                          if EXPECTED_CLIENT_ENVIRONMENT == "live":
+                              # Separate metadata: do not alter Unity's saved
+                              # snapshot journal serialization or replay hash.
+                              result["liveGemVersion"] = result["economySnapshot"]["wallet"]["gemVersion"]
                       return finish(200, result)
 
                   payload = None
@@ -7339,11 +9058,11 @@ Resources:
                       payload = parse_json_body(event)
                       command_name = metric_command_name(payload.get("command"))
                       client_attempt = metric_client_attempt(payload)
-                  elif resource in {"/apple-iap/claim", "/tutorial/start", "/tutorial/checkpoint", "/tutorial/complete", "/battle-runs", "/save-all", "/daily-login/claim", "/daily-quest/claim-count", "/mail/claim", "/mail/claim-all", "/mail/dismiss-claimed", "/boss-ranking", "/boss-runs", "/boss-season"} and method == "POST":
+                  elif resource in {"/apple-iap/claim", "/google-play-iap/claim", "/google-play-iap/status", "/tutorial/start", "/tutorial/checkpoint", "/tutorial/complete", "/battle-runs", "/save-all", "/daily-login/claim", "/daily-quest/claim-count", "/mail/claim", "/mail/claim-all", "/mail/dismiss-claimed", "/boss-ranking", "/boss-runs", "/boss-season"} and method == "POST":
                       payload = parse_json_body(event)
 
                   enforce_service_access(
-                      control,
+                      request_control,
                       client_metadata,
                       resource,
                       method,
@@ -7363,11 +9082,28 @@ Resources:
                       and method == "GET"
                       and resource in {"/profile", "/economy", "/mail", "/boss-ranking", "/boss-season", "/players/{playerId}/public-profile"}
                   )
+                  if (EXPECTED_CLIENT_ENVIRONMENT == "live" and not multi_test and resource in {"/google-play-iap/claim", "/google-play-iap/status"}
+                          and method == "POST" and (not mapping or apple_account or google_account)):
+                      # Initial scoped live rollout supports existing guests
+                      # only. Never create or remap a player while claiming.
+                      return finish(403, {"error": "LIVE_PURCHASE_ACCOUNT_REQUIRED"})
                   player_id, state, state_created = load_or_create_state(
                       identity_id,
                       allow_create=not read_only_display,
                       allow_repairs=not read_only_display,
+                      google_test_guard=google_test_guard,
+                      expected_player_id=google_test_guard["playerId"] if google_test_guard else None,
                   )
+
+                  if (state.get("storageMode") == AUTHORITATIVE_PREVIEW_STORAGE_MODE
+                          and method in {"POST", "PUT", "DELETE"}
+                          and resource not in {"/commands", "/save-all"}):
+                      raise CommandError("AUTHORITATIVE_PREVIEW_WRITE_UNAVAILABLE", 503)
+                  if (state.get("storageMode") == AUTHORITATIVE_PREVIEW_STORAGE_MODE
+                          and method == "GET" and resource not in {"/profile", "/economy"}):
+                      # Legacy GET handlers can repair or refresh state as a
+                      # side effect without updating the preview snapshot.
+                      raise CommandError("AUTHORITATIVE_PREVIEW_READ_UNAVAILABLE", 503)
 
                   if resource == "/profile" and method == "GET":
                       return finish(200, {"state": public_state(state)})
@@ -7431,6 +9167,10 @@ Resources:
                   if resource == "/apple-iap/claim" and method == "POST":
                       if EXPECTED_CLIENT_ENVIRONMENT != "dev" or os.environ.get("APPLE_IAP_SANDBOX_ENABLED") != "true":
                           return finish(503, {"error": "APPLE_IAP_UNAVAILABLE"})
+                      # The isolated Google test wallet is intentionally not
+                      # enabled for the legacy Apple sandbox grant path.
+                      if google_play_test_server_owned_gem(player_id):
+                          return finish(503, {"error": "APPLE_IAP_UNAVAILABLE_FOR_TEST_WALLET"})
                       if not isinstance(payload, dict) or set(payload) != {"signedTransaction", "expectedSnapshotVersion"}:
                           return finish(400, {"error": "APPLE_IAP_REQUEST_INVALID"})
                       from project_s_apple_iap import make_dev_sandbox_verifier, validate_signed_consumable, commit_consumable_grant
@@ -7449,6 +9189,142 @@ Resources:
                           expected_snapshot_version=payload["expectedSnapshotVersion"], now=int(time.time()))
                       return finish(200, result, bool(result.get("replayed", False)))
 
+                  if resource in {"/google-play-iap/claim", "/google-play-iap/status"} and method == "POST":
+                      if EXPECTED_CLIENT_ENVIRONMENT == "live":
+                          if multi_test:
+                              if not google_account:
+                                  return finish(403, {"error": "GOOGLE_TEST_SIGN_IN_REQUIRED"})
+                              if not isinstance(payload, dict) or set(payload) not in ({"purchaseToken"}, {"purchaseToken", "packageName"}):
+                                  return finish(400, {"error": "GOOGLE_PLAY_IAP_REQUEST_INVALID"})
+                              from project_s_google_live_iap import (LEGACY_PACKAGE, CURRENT_PACKAGE, LiveGooglePurchaseError,
+                                  LiveGoogleVerificationUnavailable)
+                              package = payload.get("packageName", LEGACY_PACKAGE)
+                              if not isinstance(package, str) or package not in {LEGACY_PACKAGE, CURRENT_PACKAGE}:
+                                  return finish(400, {"error": "GOOGLE_PLAY_IAP_REQUEST_INVALID"})
+                              from project_s_google_live_test_gateway import GoogleLiveTestGateway
+                              gateway = GoogleLiveTestGateway(active_google_auth, TABLE.raw, RAW_DYNAMODB)
+                              try:
+                                  if resource == "/google-play-iap/status":
+                                      return finish(200, gateway.status(identity_id, google_token, payload["purchaseToken"], package=package))
+                                  # Reject disabled or unauthorized claims before
+                                  # reading the billing credential configuration.
+                                  gateway.capabilities(identity_id, google_token)
+                                  try:
+                                      secret = boto3.client("secretsmanager").get_secret_value(
+                                          SecretId=os.environ["GOOGLE_PLAY_LIVE_IAP_SECRET_ARN"])
+                                      credentials_config = json.loads(secret["SecretString"])
+                                  except Exception:
+                                      raise LiveGoogleVerificationUnavailable("GOOGLE_CONFIGURATION_UNAVAILABLE") from None
+                                  result = gateway.claim(identity_id, google_token, payload["purchaseToken"],
+                                      credentials_config=credentials_config, kms=boto3.client("kms"),
+                                      kms_key_id=os.environ["GOOGLE_PLAY_LIVE_IAP_KMS_KEY_ARN"], now=int(time.time()), package=package)
+                                  return finish(200, result, bool(result.get("replayed")))
+                              except LiveGoogleVerificationUnavailable:
+                                  return finish(503, {"error": "GOOGLE_PLAY_IAP_VERIFICATION_UNAVAILABLE"})
+                              except LiveGooglePurchaseError as error:
+                                  code = str(error)
+                                  status = 503 if code in {"GOOGLE_LIVE_TEST_UNAVAILABLE", "GOOGLE_LIVE_TEST_RECOVERY_SCOPE_REQUIRED"} else (409 if code in {
+                                      "ACCOUNT_CHANGED", "ACCOUNT_INACTIVE", "STATE_CONFLICT", "PAYMENT_PENDING",
+                                      "PURCHASE_VOIDED", "TRANSACTION_ALREADY_BOUND", "CONSUMED_WITHOUT_LEDGER",
+                                      "PLAYER_STATE_INCOMPLETE"} else 400)
+                                  return finish(status, {"error": code})
+                          if not google_play_live_player_enabled(player_id, identity_id=identity_id):
+                              return finish(503, {"error": "GOOGLE_PLAY_LIVE_IAP_UNAVAILABLE"})
+                          if not isinstance(payload, dict) or set(payload) != {"purchaseToken"}:
+                              return finish(400, {"error": "GOOGLE_PLAY_IAP_REQUEST_INVALID"})
+                          from project_s_google_live_iap import LiveGooglePurchaseError, LiveGoogleVerificationUnavailable
+                          from project_s_google_live_session import LiveGuestPurchaseDynamo, live_google_purchase_status
+                          scoped_db = LiveGuestPurchaseDynamo(RAW_DYNAMODB, TABLE.name, identity_id, player_id)
+                          try:
+                              if resource == "/google-play-iap/status":
+                                  return finish(200, live_google_purchase_status(TABLE, scoped_db,
+                                      player_id=player_id, purchase_token=payload["purchaseToken"]))
+                              from project_s_google_live_consume import claim_and_consume_live_purchase
+                              try:
+                                  secret = boto3.client("secretsmanager").get_secret_value(
+                                      SecretId=os.environ["GOOGLE_PLAY_LIVE_IAP_SECRET_ARN"])
+                                  credentials_config = json.loads(secret["SecretString"])
+                              except Exception:
+                                  raise LiveGoogleVerificationUnavailable("GOOGLE_CONFIGURATION_UNAVAILABLE") from None
+                              result = claim_and_consume_live_purchase(TABLE, scoped_db, player_id=player_id,
+                                  purchase_token=payload["purchaseToken"], credentials_config=credentials_config,
+                                  kms=boto3.client("kms"), kms_key_id=os.environ["GOOGLE_PLAY_LIVE_IAP_KMS_KEY_ARN"],
+                                  now=int(time.time()), allowed_new_products=frozenset({"projects.gems.handful"}))
+                              return finish(200, result, bool(result.get("replayed")))
+                          except LiveGoogleVerificationUnavailable:
+                              return finish(503, {"error": "GOOGLE_PLAY_IAP_VERIFICATION_UNAVAILABLE"})
+                          except LiveGooglePurchaseError as error:
+                              code = str(error)
+                              status = 409 if code in {"ACCOUNT_CHANGED", "ACCOUNT_INACTIVE", "STATE_CONFLICT",
+                                  "PAYMENT_PENDING", "PURCHASE_VOIDED", "TRANSACTION_ALREADY_BOUND",
+                                  "CONSUMED_WITHOUT_LEDGER", "PLAYER_STATE_INCOMPLETE"} else 400
+                              return finish(status, {"error": code})
+                      if not google_play_test_player_enabled(player_id):
+                          return finish(503, {"error": "GOOGLE_PLAY_IAP_UNAVAILABLE"})
+                      if resource == "/google-play-iap/status":
+                          if not isinstance(payload, dict) or set(payload) != {"purchaseToken"}:
+                              return finish(400, {"error": "GOOGLE_PLAY_IAP_REQUEST_INVALID"})
+                          from project_s_google_iap import GooglePurchaseRejected, google_test_grant_status
+                          try:
+                              status = google_test_grant_status(TABLE, DYNAMODB, player_id=player_id,
+                                  purchase_token=payload["purchaseToken"])
+                          except GooglePurchaseRejected as error:
+                              code = str(error)
+                              status_code = 409 if code in {"SNAPSHOT_AGGREGATE_CONFLICT", "STATE_CONFLICT",
+                                  "WALLET_SNAPSHOT_MISMATCH", "PLAYER_STATE_INCOMPLETE", "GEM_AUTHORITY_REQUIRED"} else 400
+                              return finish(status_code, {"error": code})
+                          return finish(200, status)
+                      if not google_play_test_server_owned_gem(player_id):
+                          return finish(503, {"error": "SERVER_OWNED_GEM_REQUIRED"})
+                      if not isinstance(payload, dict) or set(payload) != {"purchaseToken", "expectedSnapshotVersion"}:
+                          return finish(400, {"error": "GOOGLE_PLAY_IAP_REQUEST_INVALID"})
+                      from project_s_google_iap import (GooglePurchaseRejected, GoogleVerificationUnavailable, PREPARED_DEV_PRODUCTS,
+                          fetch_google_purchase, validate_google_test_consumable, commit_google_test_grant,
+                          finalize_google_test_cancelled_purchase, finalize_google_test_recorded_void)
+                      try:
+                          secret = boto3.client("secretsmanager").get_secret_value(
+                              SecretId=os.environ["GOOGLE_PLAY_IAP_CONFIG_SECRET_ARN"])
+                          credentials_config = json.loads(secret["SecretString"])
+                          purchase = fetch_google_purchase(payload["purchaseToken"], credentials_config)
+                          purchase_state = purchase.get("purchaseStateContext") if isinstance(purchase, dict) else None
+                          if isinstance(purchase_state, dict) and purchase_state.get("purchaseState") == "CANCELLED":
+                              cancellation = finalize_google_test_cancelled_purchase(TABLE, DYNAMODB, player_id=player_id,
+                                  purchase_token=payload["purchaseToken"], purchase=purchase, now=int(time.time()))
+                              if cancellation.get("status") == "cancelled":
+                                  return finish(409, {"error": "PURCHASE_FINAL_CANCELLED"})
+                              if cancellation.get("status") == "already_granted":
+                                  return finish(409, {"error": "PURCHASE_ALREADY_GRANTED"})
+                              raise GoogleVerificationUnavailable("GOOGLE_CANCELLATION_UNCERTAIN")
+                          # The display flag only controls new checkout. Once a
+                          # test order exists, recovery must still work if the
+                          # flag was disabled before its response arrived.
+                          grant = validate_google_test_consumable(purchase, payload["purchaseToken"],
+                              player_id=player_id, catalog=PREPARED_DEV_PRODUCTS)
+                          try:
+                              result = commit_google_test_grant(TABLE, DYNAMODB, player_id=player_id, grant=grant,
+                                  expected_snapshot_version=payload["expectedSnapshotVersion"], now=int(time.time()),
+                                  guard_snapshot_aggregates=True)
+                          except GooglePurchaseRejected as error:
+                              if str(error) != "PURCHASE_VOIDED":
+                                  raise
+                              # A PURCHASED response can lag a previously
+                              # observed void. Only the durable tombstone and
+                              # receipt-absence transaction proves finality.
+                              resolution = finalize_google_test_recorded_void(TABLE, DYNAMODB,
+                                  player_id=player_id, grant=grant)
+                              if resolution.get("status") == "cancelled":
+                                  return finish(409, {"error": "PURCHASE_FINAL_CANCELLED"})
+                              if resolution.get("status") == "already_granted":
+                                  return finish(409, {"error": "PURCHASE_ALREADY_GRANTED"})
+                              raise GooglePurchaseRejected("STATE_CONFLICT")
+                      except GoogleVerificationUnavailable:
+                          return finish(503, {"error": "GOOGLE_PLAY_IAP_VERIFICATION_UNAVAILABLE"})
+                      except GooglePurchaseRejected as error:
+                          code = str(error)
+                          status = 409 if code in {"PAYMENT_PENDING", "SNAPSHOT_CONFLICT", "STATE_CONFLICT", "SNAPSHOT_AGGREGATE_CONFLICT"} else 400
+                          return finish(status, {"error": code})
+                      return finish(200, result, bool(result.get("replayed", False)))
+
                   if resource == "/mail/claim-all" and method == "POST":
                       result = claim_all_mail(player_id, state, payload)
                       return finish(200, result, bool(result.get("replayed", False)))
@@ -7457,6 +9333,21 @@ Resources:
                       return finish(200, dismiss_claimed_mail(player_id, payload))
 
                   if resource == "/commands" and method == "POST":
+                      if state.get("storageMode") == AUTHORITATIVE_PREVIEW_STORAGE_MODE:
+                          if isinstance(payload, dict) and payload.get("command") == "PurchaseEnergyAuthoritative":
+                              command_result = purchase_energy_authoritative_preview(player_id, state, payload)
+                          else:
+                              command_result = rename_profile_authoritative_preview(player_id, state, payload)
+                              upsert_user_directory(player_id)
+                          return finish(200, command_result, bool(command_result.get("replayed", False)))
+                      if isinstance(payload, dict) and payload.get("command") in {"RenameProfileAuthoritative", "PurchaseEnergyAuthoritative"}:
+                          raise CommandError("AUTHORITATIVE_PREVIEW_UNAVAILABLE", 503)
+                      if isinstance(payload, dict) and payload.get("command") == "PurchaseHeroTest":
+                          command_result = purchase_test_hero(player_id, payload)
+                          return finish(200, command_result, bool(command_result.get("replayed", False)))
+                      if isinstance(payload, dict) and payload.get("command") == "PurchaseEnergyTest":
+                          command_result = purchase_test_energy(player_id, payload)
+                          return finish(200, command_result, bool(command_result.get("replayed", False)))
                       if state.get("storageMode") == SERVER_ONLY_STORAGE_MODE or get_player_snapshot(player_id) is not None:
                           raise CommandError("SERVER_ONLY_FULL_SNAPSHOT_REQUIRED", 409)
                       command_result = dispatch_economy_command(player_id, state, payload)
@@ -7465,7 +9356,8 @@ Resources:
                       return finish(200, command_result, bool(command_result.get("replayed", False)))
 
                   if resource == "/save-all" and method == "POST":
-                      snapshot_result = save_all_snapshot(player_id, state, payload)
+                      snapshot_result = save_all_snapshot(player_id, state, payload,
+                          _live_gem_mode=bool(multi_test and google_account))
                       upsert_user_directory(player_id)
                       return finish(200, snapshot_result, bool(snapshot_result.get("replayed", False)))
 
@@ -7573,6 +9465,27 @@ Resources:
       RestApiId: !Ref GuestCrudApi
       ParentId: !Ref AppleIapResource
       PathPart: claim
+
+  GooglePlayIapResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ParentId: !GetAtt GuestCrudApi.RootResourceId
+      PathPart: google-play-iap
+
+  GooglePlayIapClaimResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ParentId: !Ref GooglePlayIapResource
+      PathPart: claim
+
+  GooglePlayIapStatusResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ParentId: !Ref GooglePlayIapResource
+      PathPart: status
 
   DailyLoginClaimResource:
     Type: AWS::ApiGateway::Resource
@@ -7824,6 +9737,34 @@ Resources:
     Properties:
       RestApiId: !Ref GuestCrudApi
       ResourceId: !Ref AppleIapClaimResource
+      HttpMethod: POST
+      AuthorizationType: AWS_IAM
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub
+          - arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${FunctionArn}/invocations
+          - FunctionArn: !GetAtt GuestCrudFunction.Arn
+
+  GooglePlayIapClaimPostMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ResourceId: !Ref GooglePlayIapClaimResource
+      HttpMethod: POST
+      AuthorizationType: AWS_IAM
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub
+          - arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${FunctionArn}/invocations
+          - FunctionArn: !GetAtt GuestCrudFunction.Arn
+
+  GooglePlayIapStatusPostMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref GuestCrudApi
+      ResourceId: !Ref GooglePlayIapStatusResource
       HttpMethod: POST
       AuthorizationType: AWS_IAM
       Integration:
@@ -8233,6 +10174,8 @@ Resources:
       - BattleRunsPostMethod
       - DailyLoginClaimPostMethod
       - AppleIapClaimPostMethod
+      - GooglePlayIapClaimPostMethod
+      - GooglePlayIapStatusPostMethod
       - DailyQuestClaimCountPostMethod
       - MailGetMethod
       - MailClaimPostMethod
@@ -8255,6 +10198,10 @@ Resources:
       Description: ProjectS guest profile, economy, full snapshot, daily login, mailbox, and boss ranking deployment v20 (development Apple auth).
 
 Outputs:
+  GoogleLiveIdentityPoolId:
+    Condition: ProvisionGoogleLiveIdentityPoolCondition
+    Description: Persistent Google developer-identity pool for the isolated live test and planned account continuity.
+    Value: !Ref GoogleLiveTestIdentityPool
   GuestCrudApiId:
     Description: API Gateway REST API ID, used to explicitly publish a new deployment after route changes.
     Value: !Ref GuestCrudApi

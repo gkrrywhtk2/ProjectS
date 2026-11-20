@@ -87,6 +87,12 @@ task_distribution_id="$(stack_output AdminPortalDistributionId)"
 task_user_pool="$(stack_output AdminUserPoolId)"
 task_client_id="$(stack_output AdminUserPoolClientId)"
 task_hosted_domain="$(stack_output AdminHostedUiDomain)"
+task_live_read_only="$(stack_parameter EnableLiveAdminReadOnly)"
+if [[ "$task_live_read_only" == "None" ]]; then task_live_read_only=false; fi
+if [[ "$task_live_read_only" != true && "$task_live_read_only" != false ]]; then
+    printf 'ERROR: unexpected live read-only portal configuration.\n' >&2
+    exit 1
+fi
 task_distribution_domain="$("${task_aws[@]}" cloudfront get-distribution \
     --id "$task_distribution_id" --query Distribution.DomainName --output text)"
 if [[ "$task_portal_url" != "https://${task_distribution_domain}" ]]; then
@@ -113,7 +119,8 @@ jq -n \
     --arg region "$task_region" \
     --arg redirectUri "${task_portal_url}/auth/callback" \
     --arg logoutUri "${task_portal_url}/login" \
-    '{apiBaseUrl:$apiBaseUrl,cognitoDomain:$cognitoDomain,clientId:$clientId,userPoolId:$userPoolId,region:$region,redirectUri:$redirectUri,logoutUri:$logoutUri,portalMode:"dev-only"}' \
+    --argjson liveReadOnly "$task_live_read_only" \
+    '{apiBaseUrl:$apiBaseUrl,cognitoDomain:$cognitoDomain,clientId:$clientId,userPoolId:$userPoolId,region:$region,redirectUri:$redirectUri,logoutUri:$logoutUri,portalMode:(if $liveReadOnly then "shared" else "dev-only" end),liveReadOnly:$liveReadOnly}' \
     > "$task_portal_dir/dist/runtime-config.json"
 
 "${task_aws[@]}" s3 sync "$task_portal_dir/dist" "s3://${task_portal_bucket}" \
@@ -129,4 +136,4 @@ jq -n \
 "${task_aws[@]}" cloudfront create-invalidation \
     --distribution-id "$task_distribution_id" --paths '/*' >/dev/null
 
-printf 'Dev-only AdminPortal UI deployed: %s\n' "$task_portal_url"
+printf 'AdminPortal UI deployed: %s (live read-only: %s)\n' "$task_portal_url" "$task_live_read_only"

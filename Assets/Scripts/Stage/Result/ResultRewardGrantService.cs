@@ -36,7 +36,6 @@ public class ResultRewardGrantService : MonoBehaviour
             switch (stack.Item.ItemType)
             {
                 case RewardItemType.Gold:
-                case RewardItemType.Gem:
                 case RewardItemType.Energe:
                 case RewardItemType.DungeonKey:
                 case RewardItemType.NormalKey:
@@ -47,6 +46,16 @@ public class ResultRewardGrantService : MonoBehaviour
                         return false;
                     }
 
+                    break;
+                case RewardItemType.Gem:
+                    // Until the server has a command for each reward source,
+                    // do not claim a mixed reward or report success after a
+                    // locally suppressed gem grant.
+                    if (currencyManager == null || BackendSession.UsesServerOwnedGem)
+                    {
+                        if (logWarnings) Debug.LogWarning("[ResultRewardGrantService] Gem reward is not available in the server-owned test mode.", this);
+                        return false;
+                    }
                     break;
                 case RewardItemType.SkillPiece:
                     if (stack.Item.SkillDefinition == null || skillProgressManager == null)

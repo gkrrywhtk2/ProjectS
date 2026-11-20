@@ -99,7 +99,7 @@ class DailyLoginClaimTests(unittest.TestCase):
                                     ("epic_key", 1), ("gold", 3000), ("gem", 300),
                                     ("hero_enerzen_exp", 50)),
             "HERO_CONTENT_VERSION": "test", "LEGACY_WALLET_MIGRATION_VERSION": "test",
-            "MAX_HERO_MIGRATION_EXP": 1_000_000,
+            "MAX_HERO_MIGRATION_EXP": 1_000_000, "MAX_RESOURCE_COUNT": 1_000_000_000,
             "MAIL_ITEM_CATALOG": {"hero_enerzen_exp": ("HeroExp", "hero_enerzen"),
                                   "hero_hook_exp": ("HeroExp", "hero_hook")},
             "RESOURCE_STATE_MIGRATION_VERSION": "test",
@@ -116,7 +116,7 @@ class DailyLoginClaimTests(unittest.TestCase):
             "resource_state_key": lambda _player: {"pk": pk, "sk": "resource-state"},
             "hero_state_key": lambda _player: {"pk": pk, "sk": "hero-state"},
             "player_snapshot_key": lambda _player: {"pk": pk, "sk": "player-snapshot"},
-            "checked_reward_add": lambda current, amount: current + amount,
+            "checked_reward_add": lambda current, amount, minimum=0: current + amount,
             "public_wallet": lambda item: {"gold": item["gold"], "gem": item["gem"]},
             "public_resource_state": lambda item, now=None: {
                 "normalKey": item["normalKey"], "epicKey": item["epicKey"]},
@@ -149,6 +149,16 @@ class DailyLoginClaimTests(unittest.TestCase):
         target = next(h for h in result["snapshot"]["heroes"]["heroes"] if h["heroId"] == "hero_hook")
         self.assertEqual(target, {"heroId": "hero_hook", "exp": 53, "isOwned": False, "level": 1})
         self.assertTrue(self.claim("other-hero")["replayed"])
+
+    def test_gem_login_reward_offsets_negative_balance_once(self):
+        self.rows[("player#test", "wallet")]["gem"] = -120
+        self.rows[("player#test", "daily-login")] = {
+            "pk": "player#test", "sk": "daily-login", "version": 1, "nextDay": 2}
+        result = self.claim("gem-debt")
+        self.assertEqual(result["snapshot"]["wallet"]["gem"], -20)
+        self.assertEqual(self.rows[("player#test", "wallet")]["gem"], -20)
+        self.assertTrue(self.claim("gem-debt")["replayed"])
+        self.assertEqual(self.rows[("player#test", "wallet")]["gem"], -20)
 
     def test_hero_overflow_keeps_seventh_day_claimable_without_partial_write(self):
         self.rows[("player#test", "daily-login")] = {

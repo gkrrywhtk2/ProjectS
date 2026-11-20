@@ -60,6 +60,7 @@ EXTRA_DOCUMENTS = {
                 ("Artículo 3. Servicio y contenido del juego", [
                     "El Servicio incluye las funciones descritas en el juego, como jugar, guardar la cuenta y el progreso, mostrar perfiles y clasificaciones, ver anuncios con recompensa y recibir recompensas por verlos. Las funciones disponibles pueden variar según el dispositivo, sistema operativo, región y estado del servicio.",
                     "Las monedas, ítems, héroes, runas, habilidades y demás contenido digital del juego se ofrecen para usarse dentro del Servicio. Salvo que se indique lo contrario, no tienen valor en efectivo y no pueden canjearse por dinero, transferirse a otra cuenta ni venderse. Si se ofrece contenido de pago, el precio, las condiciones de entrega y el método de reembolso o cancelación se indicarán en la pantalla de compra y conforme a las políticas de la tienda correspondiente, respetando los derechos que otorgue la ley.",
+                    "Cuando se confirma el reembolso de gemas compradas, se descuentan de tu cuenta las gemas otorgadas por esa compra. Si ya las has gastado y tu saldo es insuficiente, tu saldo de gemas puede quedar en negativo. Los reembolsos y los descuentos de gemas se rigen por la legislación aplicable y las políticas de la tienda correspondiente.",
                     "Las recompensas por ver anuncios dependen de la respuesta del proveedor de anuncios y de la verificación del Servicio. Si un anuncio no se reproduce o no recibe una recompensa, escriba a komopirates@gmail.com.",
                 ]),
                 ("Artículo 4. Obligaciones de las personas usuarias", [
@@ -148,6 +149,7 @@ EXTRA_DOCUMENTS = {
                 ("Article 3. Service et contenu du jeu", [
                     "Le Service comprend les fonctionnalités présentées dans le jeu, telles que le jeu lui-même, l’enregistrement du compte et de la progression, l’affichage des profils et classements, les publicités avec récompense et les récompenses associées. Les fonctionnalités disponibles peuvent varier selon l’appareil, le système d’exploitation, la région et l’état du service.",
                     "Les monnaies, objets, héros, runes, compétences et autres contenus numériques du jeu sont fournis pour être utilisés dans le Service. Sauf indication contraire, ils n’ont aucune valeur monétaire et ne peuvent être échangés contre de l’argent, transférés vers un autre compte ni vendus. Si des contenus payants sont proposés, leur prix, leurs conditions de livraison et les modalités de remboursement ou d’annulation seront indiqués sur l’écran d’achat et conformément aux règles de la boutique concernée, dans le respect des droits accordés par la loi.",
+                    "Lorsqu’un remboursement de gemmes achetées est confirmé, les gemmes attribuées pour cet achat sont déduites de votre compte. Si des gemmes ont déjà été dépensées et que votre solde est insuffisant, votre solde de gemmes peut devenir négatif. Les remboursements et les déductions de gemmes sont soumis à la loi applicable et aux règles de la boutique concernée.",
                     "Les récompenses liées au visionnage de publicités dépendent de la réponse du fournisseur publicitaire et de la vérification du Service. Si une publicité ne se lance pas ou si une récompense n’est pas attribuée, contactez komopirates@gmail.com.",
                 ]),
                 ("Article 4. Obligations des utilisateurs", [
@@ -236,6 +238,7 @@ EXTRA_DOCUMENTS = {
                 ("Artigo 3. Serviço e conteúdo do jogo", [
                     "O Serviço inclui os recursos descritos no jogo, como jogar, salvar a conta e o progresso, exibir perfis e classificações, anúncios com recompensa e recompensas por assistir a anúncios. Os recursos disponíveis podem variar conforme o dispositivo, o sistema operacional, a região e o estado do serviço.",
                     "Moedas, itens, heróis, runas, habilidades e outros conteúdos digitais do jogo são fornecidos para uso dentro do Serviço. Salvo indicação diferente, não têm valor em dinheiro e não podem ser trocados por dinheiro, transferidos para outra conta ou vendidos. Se houver conteúdo pago, o preço, as condições de entrega e o método de reembolso ou cancelamento serão informados na tela de compra e conforme as políticas da loja aplicável, respeitando os direitos previstos em lei.",
+                    "Quando o reembolso de gemas compradas for confirmado, as gemas concedidas por essa compra serão descontadas da conta. Se as gemas já tiverem sido gastas e o saldo for insuficiente, o saldo de gemas poderá ficar negativo. Os reembolsos e os descontos de gemas estão sujeitos à legislação aplicável e às políticas da loja correspondente.",
                     "As recompensas por assistir a anúncios dependem da resposta do provedor de anúncios e da verificação do Serviço. Se um anúncio não for exibido ou uma recompensa não for concedida, escreva para komopirates@gmail.com.",
                 ]),
                 ("Artigo 4. Obrigações dos usuários", [
@@ -361,6 +364,7 @@ EXTRA_DOCUMENTS["ru"] = {
             ("Статья 3. Сервис и игровой контент", [
                 "Сервис включает функции, описанные в игре: игровой процесс, сохранение учетной записи и прогресса, отображение профилей и рейтингов, рекламу с вознаграждением и награды за просмотр рекламы. Доступные функции могут различаться в зависимости от устройства, операционной системы, региона и состояния сервиса.",
                 "Игровая валюта, предметы, герои, руны, навыки и иной цифровой контент предоставляются для использования в Сервисе. Если не указано иное, они не имеют денежной стоимости, не обмениваются на деньги, не переносятся на другую учетную запись и не продаются. Если предлагается платный контент, его цена, условия предоставления и порядок возврата или отмены указываются на экране покупки и в соответствии с правилами соответствующего магазина с соблюдением прав, предоставленных законом.",
+                "После подтверждения возврата средств за купленные самоцветы самоцветы, начисленные за эту покупку, списываются с учетной записи. Если самоцветы уже потрачены и остатка недостаточно, баланс самоцветов может стать отрицательным. Возврат средств и списание самоцветов регулируются применимым законодательством и правилами соответствующего магазина.",
                 "Награды за просмотр рекламы зависят от ответа поставщика рекламы и проверки Сервисом. Если реклама не воспроизводится или награда не начислена, обратитесь по адресу komopirates@gmail.com.",
             ]),
             ("Статья 4. Обязанности пользователя", [
@@ -450,6 +454,7 @@ EXTRA_DOCUMENTS["th"] = {
             ("ข้อ 3 บริการและเนื้อหาเกม", [
                 "บริการประกอบด้วยฟีเจอร์ที่ระบุไว้ในเกม เช่น การเล่นเกม การบันทึกบัญชีและความคืบหน้า การแสดงโปรไฟล์และอันดับ โฆษณาที่ให้รางวัล และรางวัลจากการดูโฆษณา ฟีเจอร์ที่ใช้ได้อาจแตกต่างตามอุปกรณ์ ระบบปฏิบัติการ ภูมิภาค และสถานะของบริการ",
                 "เงินในเกม ไอเท็ม ฮีโร่ รูน ทักษะ และเนื้อหาดิจิทัลอื่นมีไว้ใช้ในบริการ เว้นแต่ระบุไว้เป็นอย่างอื่น สิ่งเหล่านี้ไม่มีมูลค่าเป็นเงินสด แลกเป็นเงินสด โอนไปบัญชีอื่น หรือขายไม่ได้ หากมีเนื้อหาที่ต้องชำระเงิน ราคาซื้อ เงื่อนไขการส่งมอบ และวิธีคืนเงินหรือยกเลิกจะแสดงบนหน้าซื้อและเป็นไปตามนโยบายของสโตร์ที่เกี่ยวข้อง โดยคำนึงถึงสิทธิที่กฎหมายรับรองแก่ผู้ใช้",
+                "เมื่อการคืนเงินสำหรับเจมที่ซื้อได้รับการยืนยัน เจมที่ได้รับจากการซื้อนั้นจะถูกหักออกจากบัญชี หากใช้เจมไปแล้วและยอดคงเหลือไม่เพียงพอ ยอดเจมอาจติดลบได้ การคืนเงินและการหักเจมเป็นไปตามกฎหมายที่ใช้บังคับและนโยบายของร้านค้าที่เกี่ยวข้อง",
                 "รางวัลจากการดูโฆษณาขึ้นอยู่กับการตอบกลับของผู้ให้บริการโฆษณาและการตรวจสอบของบริการ หากโฆษณาเล่นไม่ได้หรือไม่ได้รับรางวัล โปรดติดต่อ komopirates@gmail.com",
             ]),
             ("ข้อ 4 หน้าที่ของผู้ใช้", [
@@ -539,6 +544,7 @@ EXTRA_DOCUMENTS["vi"] = {
             ("Điều 3. Dịch vụ và nội dung trò chơi", [
                 "Dịch vụ bao gồm các tính năng được giới thiệu trong trò chơi, chẳng hạn chơi game, lưu tài khoản và tiến trình, hiển thị hồ sơ và xếp hạng, quảng cáo nhận thưởng và phần thưởng khi xem quảng cáo. Tính năng khả dụng có thể khác nhau tùy thiết bị, hệ điều hành, khu vực và trạng thái dịch vụ.",
                 "Tiền tệ, vật phẩm, anh hùng, rune, kỹ năng và nội dung số khác trong trò chơi được cung cấp để sử dụng trong Dịch vụ. Trừ khi có thông báo khác, nội dung này không có giá trị tiền mặt, không thể đổi thành tiền, chuyển sang tài khoản khác hoặc bán. Nếu có nội dung trả phí, giá, điều kiện cung cấp và cách hoàn tiền hoặc hủy sẽ được nêu trên màn hình mua hàng và theo chính sách của cửa hàng liên quan, đồng thời bảo đảm các quyền người dùng được luật quy định.",
+                "Khi việc hoàn tiền cho giao dịch mua ngọc được xác nhận, số ngọc đã cấp cho giao dịch đó sẽ được trừ khỏi tài khoản. Nếu bạn đã sử dụng ngọc và số dư không đủ, số dư ngọc có thể trở thành số âm. Việc hoàn tiền và trừ ngọc tuân theo pháp luật hiện hành và chính sách của cửa hàng tương ứng.",
                 "Phần thưởng khi xem quảng cáo tùy thuộc phản hồi của nhà cung cấp quảng cáo và việc Dịch vụ xác minh. Nếu quảng cáo không phát hoặc phần thưởng không được cấp, hãy liên hệ komopirates@gmail.com.",
             ]),
             ("Điều 4. Nghĩa vụ của người dùng", [

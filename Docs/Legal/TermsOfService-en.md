@@ -2,6 +2,8 @@
 
 **Effective date: November 15, 2026**
 
+**Revision date: November 16, 2026**
+
 These Terms set the conditions for using the mobile games and related online features provided by Komopirates, and the rights, duties, and responsibilities of users and Komopirates. They describe the planned store-release service; separate test notices may apply to internal test versions.
 
 ## Article 1. Purpose and Scope
@@ -23,6 +25,8 @@ You are responsible for managing your account and device. You may not share your
 The Service includes the features described in the game, such as gameplay, account and progress storage, profile and ranking displays, rewarded ads, and rewards for viewing ads. Available features may vary by device, operating system, region, and service status.
 
 In-game currency, items, heroes, runes, skills, and other digital content are provided for use within the Service. Unless stated otherwise, they have no cash value and may not be redeemed for cash, transferred to another account, or sold. If paid content is offered, its price, delivery terms, and refund or cancellation method will be shown on the purchase screen and under the applicable store policies, subject to rights provided by law.
+
+When a refund for purchased gems is confirmed, the gems granted for that purchase are deducted from your account. If gems have already been spent and your balance is insufficient, your gem balance may become negative. Refunds and gem deductions are subject to applicable law and the relevant store policies.
 
 Ad-view rewards depend on the ad provider's response and the Service's verification. If an ad does not play or a reward is missing, contact komopirates@gmail.com.
 

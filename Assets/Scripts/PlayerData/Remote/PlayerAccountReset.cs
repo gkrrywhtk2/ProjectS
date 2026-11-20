@@ -178,12 +178,16 @@ public static class PlayerAccountReset
 
     static async Task ResetCoreAsync(bool reconnecting, CancellationToken cancellationToken)
     {
+#if PROJECTS_INTERNAL_BILLING_TEST || PROJECTS_INTERNAL_GOOGLE_BILLING_TEST
+        throw new InvalidOperationException("Account reset is unavailable in the internal billing test build.");
+#else
         ProjectSBackendSettings settings = ProjectSBackendSettings.LoadFromResources();
         if (settings == null || !settings.IsConfigured) throw new InvalidOperationException("A configured game server is required.");
         var storage = JournalStore(settings);
         AccountResetJournal journal = storage.Load();
         if (journal == null)
         {
+            GuestLoginSession.ThrowIfGooglePlayPurchasePending();
             if (BackendSession.HandshakeResult?.Bootstrap?.capabilities?.accountReset != true)
                 throw new InvalidOperationException("This server does not support account reset yet.");
             string player = BackendSession.HandshakeResult?.Bootstrap?.state?.playerId;
@@ -210,6 +214,7 @@ public static class PlayerAccountReset
         storage.Remove();
         requests.Dispose(); requests = new();
         IsBlocking = false;
+#endif
     }
 
     static void ClearLocalData(AccountResetJournal journal)
@@ -236,6 +241,11 @@ public static class AccountResetLocalFiles
         string cache = PlayerDataCacheDirectory.GetSaveDirectoryPathForServerPlayer(playerId, persistentDirectory);
         if (Directory.Exists(cache)) Directory.Delete(cache, true);
         new RemoteSnapshotSaveOutbox(environment, Path.Combine(persistentDirectory, "ProjectS", "snapshot-outbox")).ClearForAccountReset(playerId);
+        if (environment == "dev")
+        {
+            new RemoteHeroTestPurchaseOutbox(Path.Combine(persistentDirectory, "ProjectS", "hero-test-outbox")).ClearForAccountReset(playerId);
+            new RemoteEnergyTestPurchaseOutbox(Path.Combine(persistentDirectory, "ProjectS", "energy-test-outbox")).ClearForAccountReset(playerId);
+        }
         new RemoteBattleCommandOutbox(Path.Combine(persistentDirectory, "ProjectS", "battle-outbox"), environment, playerId).ClearForAccountReset();
         new TutorialCommandOutbox(Path.Combine(persistentDirectory, "ProjectS", "tutorial-outbox"), environment, playerId).Clear();
         foreach (string file in LegacyFiles)

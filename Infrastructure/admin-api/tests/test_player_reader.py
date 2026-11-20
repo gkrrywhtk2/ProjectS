@@ -90,6 +90,108 @@ class PlayerReaderTests(unittest.TestCase):
         self.assertEqual(detail["player"]["languageCode"], "ja")
         self.assertEqual(detail["player"]["linkedProviders"], [])
 
+    def test_live_detail_uses_gem_wallet_and_omits_legacy_wallet_editor(self):
+        rows = player_rows()
+        rows["gem-wallet"] = {"pk": f"player#{PLAYER_ID}", "sk": "gem-wallet", "gem": -100, "version": 3}
+        detail = PlayerReader(FakeTable(rows), FakeTable(), environment="live").get_player_detail(PLAYER_ID)
+        self.assertEqual((detail["economy"]["wallet"]["gold"], detail["economy"]["wallet"]["gem"],
+                          detail["economy"]["wallet"]["gemVersion"]), (10, -100, 3))
+        self.assertNotIn("wallet", detail["editableData"])
+        self.assertIn("resources", detail["editableData"])
+        # Development detail retains the existing editable wallet contract.
+        dev = PlayerReader(FakeTable(rows), FakeTable()).get_player_detail(PLAYER_ID)
+        self.assertEqual(dev["economy"]["wallet"]["gem"], 2)
+        self.assertIn("wallet", dev["editableData"])
+
+    def test_live_detail_fails_closed_for_missing_or_invalid_gem_wallet(self):
+        for value in (None, {"gem": True, "version": 1}, {"gem": 1, "version": 0},
+                      {"gem": 1_000_000_001, "version": 1}, {"gem": "12", "version": 1}):
+            with self.subTest(value=value):
+                rows = player_rows()
+                if value is not None: rows["gem-wallet"] = value
+                with self.assertRaises(ApiError) as error:
+                    PlayerReader(FakeTable(rows), FakeTable(), environment="live").get_player_detail(PLAYER_ID)
+                self.assertEqual((error.exception.status_code, error.exception.code), (409, "LIVE_GEM_WALLET_INVALID"))
+
+    @mock_aws
+    def test_live_purchase_history_is_paginated_scoped_and_hides_sensitive_fields(self):
+        table = boto3.resource("dynamodb", region_name="ap-northeast-2").create_table(
+            TableName="purchase-reader", BillingMode="PAY_PER_REQUEST",
+            KeySchema=[{"AttributeName": "pk", "KeyType": "HASH"}, {"AttributeName": "sk", "KeyType": "RANGE"}],
+            AttributeDefinitions=[{"AttributeName": "pk", "AttributeType": "S"},
+                                  {"AttributeName": "sk", "AttributeType": "S"}])
+        table.put_item(Item={"pk": f"player#{PLAYER_ID}", "sk": "state"})
+        for i in range(3):
+            digest = f"{i:064x}"
+            granted = 100 + i
+            scope = "com.komopirates.shootshoothero#" if i == 1 else ""
+            sk = f"google-purchase#{granted:020d}#{scope}{digest}"
+            shared = {"tokenHash": digest, "productId": "projects.gems.handful", "gems": 120,
+                      "grantedAt": granted, "testPurchase": i == 0, "orderId": f"GPA.{i}"}
+            package = "com.komopirates.shootshoothero" if i == 1 else "com.ninedragonsgames.shootshoothero"
+            package_field = {"packageName": package} if i == 1 else {}
+            table.put_item(Item={"pk": f"player#{PLAYER_ID}", "sk": sk, **shared, **package_field, "status": "GRANTED"})
+            table.put_item(Item={"pk": f"google-iap#live#{package}#{digest}",
+                "sk": "receipt", **shared, **package_field, "playerId": PLAYER_ID, "historySk": sk,
+                "status": "REVOKED" if i == 2 else "GRANTED", "consumeStatus": "CONSUMED",
+                **({"revokedAt": 150} if i == 2 else {}), "sensitiveInternalField": "private-token"})
+        reader = PlayerReader(table, FakeTable(), environment="live")
+        first = reader.list_live_google_purchases(PLAYER_ID, 2)
+        self.assertEqual([row["grantedAt"] for row in first["items"]], [102, 101])
+        self.assertEqual([row["packageName"] for row in first["items"]],
+                         ["com.ninedragonsgames.shootshoothero", "com.komopirates.shootshoothero"])
+        self.assertEqual(first["items"][0]["status"], "REVOKED")
+        self.assertNotIn("private-token", repr(first))
+        self.assertNotIn("tokenHash", repr(first))
+        second = reader.list_live_google_purchases(PLAYER_ID, 2, first["nextCursor"])
+        self.assertEqual([row["grantedAt"] for row in second["items"]], [100])
+        self.assertIsNone(second["nextCursor"])
+        from validation import encode_cursor
+        wrong = encode_cursor({"pk": "player#someone-else", "sk": f"google-purchase#{100:020d}#{0:064x}"})
+        with self.assertRaises(ApiError) as caught: reader.list_live_google_purchases(PLAYER_ID, 2, wrong)
+        self.assertEqual(caught.exception.code, "INVALID_CURSOR")
+        table.delete_item(Key={"pk": f"google-iap#live#com.ninedragonsgames.shootshoothero#{2:064x}", "sk": "receipt"})
+        with self.assertRaises(ApiError) as caught: reader.list_live_google_purchases(PLAYER_ID, 2)
+        self.assertEqual(caught.exception.code, "PURCHASE_RECORD_INVALID")
+
+    @mock_aws
+    def test_live_history_reads_actual_purchase_consumption_and_refund_records(self):
+        import project_s_google_live_iap as live
+        from project_s_google_live_consume import claim_and_consume_live_purchase
+        from player_reader import LIVE_GOOGLE_PACKAGE
+        self.assertEqual(LIVE_GOOGLE_PACKAGE, live.LIVE_PACKAGE)
+        resource = boto3.resource("dynamodb", region_name="ap-northeast-2")
+        table = resource.create_table(TableName="purchase-integration", BillingMode="PAY_PER_REQUEST",
+            KeySchema=[{"AttributeName": "pk", "KeyType": "HASH"}, {"AttributeName": "sk", "KeyType": "RANGE"}],
+            AttributeDefinitions=[{"AttributeName": "pk", "AttributeType": "S"},
+                                  {"AttributeName": "sk", "AttributeType": "S"}])
+        db = boto3.client("dynamodb", region_name="ap-northeast-2")
+        kms = boto3.client("kms", region_name="ap-northeast-2")
+        key_id = kms.create_key()["KeyMetadata"]["KeyId"]
+        table.put_item(Item={"pk": f"player#{PLAYER_ID}", "sk": "state"})
+        table.put_item(Item={"pk": f"player#{PLAYER_ID}", "sk": "gem-wallet", "version": 1, "gem": 0})
+        class Response:
+            status_code = 200
+            def json(self):
+                return {"purchaseStateContext": {"purchaseState": "PURCHASED"}, "orderId": "GPA.111-222",
+                    "obfuscatedExternalAccountId": live.account_id_for_live_player(PLAYER_ID),
+                    "productLineItem": [{"productId": "projects.gems.handful", "productOfferDetails": {
+                        "quantity": 1, "consumptionState": "CONSUMPTION_STATE_YET_TO_BE_CONSUMED"}}]}
+        class Session:
+            def get(self, *args, **kwargs): return Response()
+            def post(self, *args, **kwargs): return Response()
+        token = "private-integration-token"
+        claim_and_consume_live_purchase(table, db, player_id=PLAYER_ID, purchase_token=token,
+            credentials_config={"type": "external_account"}, kms=kms, kms_key_id=key_id, now=1000,
+            session_factory=lambda _: Session())
+        live.revoke_live_google_purchase(table, db,
+            voided_purchase={"purchaseToken": token, "voidedTimeMillis": "1000100"}, now=1001)
+        rows = PlayerReader(table, FakeTable(), environment="live").list_live_google_purchases(PLAYER_ID, 25)["items"]
+        self.assertEqual(len(rows), 1)
+        self.assertEqual((rows[0]["orderId"], rows[0]["gems"], rows[0]["status"], rows[0]["consumeStatus"]),
+                         ("GPA.111-222", 120, "REVOKED", "CONSUMED"))
+        self.assertNotIn(token, repr(rows))
+
     @mock_aws
     def test_linked_providers_use_current_player_records_in_list_and_detail(self):
         table = boto3.resource("dynamodb", region_name="ap-northeast-2").create_table(

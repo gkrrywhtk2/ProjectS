@@ -12,6 +12,7 @@ import {
   PlayerDetailSchema,
   PlayerDataAdjustmentResponseSchema,
   RunePageSchema,
+  GooglePurchasePageSchema,
   MailCatalogSchema,
   SentMailPageSchema,
   SendMailResponseSchema,
@@ -117,6 +118,10 @@ export const adminApi = {
       `${environmentPath(config, environment, `/users/${encodeURIComponent(playerId)}/runes`)}${queryString({ limit: 50, cursor })}`,
       RunePageTransportSchema,
     ), environment, config),
+  googlePurchases: (config: RuntimeConfig, environment: AdminEnvironment, playerId: string, cursor?: string | null) =>
+    checkedEnvironment(apiRequest(config,
+      `${environmentPath(config, environment, `/users/${encodeURIComponent(playerId)}/google-purchases`)}${queryString({ limit: 25, cursor })}`,
+      GooglePurchasePageSchema), environment, config),
   audit: (config: RuntimeConfig, environment: AdminEnvironment, cursor?: string | null, actorSub?: string) =>
     apiRequest(config, `${environmentPath(config, environment, "/audit")}${queryString({ limit: 25, cursor, actorSub })}`, AuditPageSchema),
   mailCatalog: (config: RuntimeConfig, environment: AdminEnvironment) =>

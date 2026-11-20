@@ -36,8 +36,8 @@ const mailLabel: Record<string, string> = { UNCLAIMED: "수령 대기", CLAIMED:
 
 export function BossSeasonPanel({ onSeason }: { onSeason: (value: { season: BossSeason; serverNow: number } | null) => void }) {
   const config = useRuntimeConfig();
-  const { environment } = useAdminEnvironment();
-  const canWrite = useAuth().session?.role === "admin";
+  const { environment, readOnly } = useAdminEnvironment();
+  const canWrite = useAuth().session?.role === "admin" && !readOnly;
   const cache = useQueryClient();
   const [selected, setSelected] = useState<string | null>(null);
   const [notice, setNotice] = useState("");

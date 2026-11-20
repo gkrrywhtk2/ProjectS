@@ -29,6 +29,7 @@ LOGGER = logging.getLogger()
 LOGGER.setLevel(logging.INFO)
 USER_DETAIL_PATH = re.compile(r"^/v1/users/([^/]+)$")
 USER_RUNES_PATH = re.compile(r"^/v1/users/([^/]+)/runes$")
+USER_PURCHASES_PATH = re.compile(r"^/v1/users/([^/]+)/google-purchases$")
 USER_DAILY_LOGIN_PATH = re.compile(r"^/v1/users/([^/]+)/daily-login$")
 USER_DATA_PATH = re.compile(r"^/v1/users/([^/]+)/data/([^/]+)$")
 MAIL_CANCEL_PATH = re.compile(r"^/v1/mails/([^/]+)/cancel$")
@@ -41,10 +42,10 @@ _CONTEXTS = {}
 class AppContext:
     def __init__(self, player_table, directory_table, service_table, audit_table, dynamodb_client,
                  season_table, environment):
-        self.players = PlayerReader(player_table, directory_table)
+        self.players = PlayerReader(player_table, directory_table, environment=environment)
         self.player_data = PlayerMutationService(
             player_table, audit_table, dynamodb_client,
-            directory_table=directory_table, boss_table=season_table)
+            directory_table=directory_table, boss_table=season_table, environment=environment)
         self.daily_login = DailyLoginService(player_table, audit_table, dynamodb_client)
         self.boss_seasons = Seasons(season_table, player_table, audit_table, dynamodb_client, environment)
         self.boss_ranking = BossRankingService(player_table, audit_table, dynamodb_client, seasons=self.boss_seasons)
@@ -60,6 +61,8 @@ def lambda_handler(event, context):
         if method == "OPTIONS" and path.startswith("/v1/"):
             return _response(204, {}, correlation_id)
         actor = actor_from_event(event)
+        if environment == "live" and os.environ.get("LIVE_ADMIN_READ_ONLY") == "true" and method != "GET":
+            raise ApiError(403, "LIVE_ADMIN_READ_ONLY", "라이브 관리 기능은 현재 조회만 가능합니다.")
         query = event.get("queryStringParameters") or {}
         app = _context(environment)
 
@@ -141,6 +144,14 @@ def lambda_handler(event, context):
         if method == "POST" and cancel_match:
             result = app.mail.cancel(cancel_match.group(1), json_body(event), actor)
             return _response(200, {**result, "dataEnvironment": environment}, correlation_id)
+
+        purchase_match = USER_PURCHASES_PATH.fullmatch(path)
+        if method == "GET" and purchase_match:
+            if actor.get("role") not in {"operator", "admin"}:
+                raise ApiError(403, "ADMIN_ROLE_REQUIRED")
+            purchases = app.players.list_live_google_purchases(validate_player_id(purchase_match.group(1)),
+                parse_limit(query, default=25, maximum=50), query.get("cursor"))
+            return _response(200, {**purchases, "dataEnvironment": environment}, correlation_id)
 
         rune_match = USER_RUNES_PATH.fullmatch(path)
         if method == "GET" and rune_match:

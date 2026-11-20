@@ -37,6 +37,12 @@ class FakePlayers:
     def list_runes(self, player_id, limit, cursor=None):
         return {"items": [], "nextCursor": None}
 
+    def list_live_google_purchases(self, player_id, limit, cursor=None):
+        if self.environment != "live":
+            from validation import ApiError
+            raise ApiError(404, "NOT_FOUND")
+        return {"items": [{"productId": "projects.gems.handful"}], "nextCursor": None}
+
 
 class FakeAudit:
     pass
@@ -171,6 +177,17 @@ class HandlerTests(unittest.TestCase):
         response = handler.lambda_handler(event("/v1/environments/staging/users"), FakeContext())
         self.assertEqual(response["statusCode"], 404)
 
+    def test_purchase_history_requires_operator_and_live_environment(self):
+        player_id = "c392e8b7-c03e-4374-a0db-c383230e0e5a"
+        request = event(f"/v1/environments/live/users/{player_id}/google-purchases")
+        self.assertEqual(handler.lambda_handler(request, FakeContext())["statusCode"], 403)
+        request["requestContext"]["authorizer"]["jwt"]["claims"]["cognito:groups"] = "operator"
+        response = handler.lambda_handler(request, FakeContext())
+        self.assertEqual(response["statusCode"], 200)
+        self.assertEqual(json.loads(response["body"])["dataEnvironment"], "live")
+        request["rawPath"] = f"/v1/environments/dev/users/{player_id}/google-purchases"
+        self.assertEqual(handler.lambda_handler(request, FakeContext())["statusCode"], 404)
+
     def test_daily_login_update_routes_to_selected_environment(self):
         player_id = "c392e8b7-c03e-4374-a0db-c383230e0e5a"
         request = event(f"/v1/environments/live/users/{player_id}/daily-login")
@@ -181,6 +198,19 @@ class HandlerTests(unittest.TestCase):
         self.assertEqual(response["statusCode"], 200)
         self.assertEqual(body["dataEnvironment"], "live")
         self.assertEqual(body["dailyLogin"]["nextDay"], 2)
+
+    @patch.dict("os.environ", {"LIVE_ADMIN_READ_ONLY": "true"})
+    def test_read_only_gate_blocks_live_mutations_without_blocking_development(self):
+        player_id = "c392e8b7-c03e-4374-a0db-c383230e0e5a"
+        request = event(f"/v1/environments/live/users/{player_id}/daily-login")
+        request["requestContext"]["http"]["method"] = "PUT"
+        request["body"] = json.dumps({"expectedVersion": 1, "nextDay": 2, "lastClaimDayKey": "2026-10-06"})
+        live = handler.lambda_handler(request, FakeContext())
+        self.assertEqual(live["statusCode"], 403)
+        self.assertEqual(json.loads(live["body"])["error"], "LIVE_ADMIN_READ_ONLY")
+        request["rawPath"] = f"/v1/environments/dev/users/{player_id}/daily-login"
+        self.assertEqual(handler.lambda_handler(request, FakeContext())["statusCode"], 200)
+        self.assertEqual(handler.lambda_handler(event("/v1/environments/live/users"), FakeContext())["statusCode"], 200)
 
     def test_mail_routes_use_selected_environment(self):
         catalog = handler.lambda_handler(event("/v1/environments/live/mails/catalog"), FakeContext())

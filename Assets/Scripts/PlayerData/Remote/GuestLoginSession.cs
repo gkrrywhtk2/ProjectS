@@ -8,6 +8,7 @@ public static class GuestLoginSession
 {
     static bool signingOut;
     internal static bool BlocksRequests { get; private set; }
+    internal static bool IsChangingAccount => signingOut || BlocksRequests;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void Reset() { signingOut = false; BlocksRequests = false; }
@@ -43,9 +44,15 @@ public static class GuestLoginSession
         CognitoGuestIdentityStorage.Delete(CognitoGuestCredentialProvider.CreateIdentityStorageKey(poolId));
     }
 
-    public static bool CanSignOut => !signingOut && BackendSession.State == BackendSessionState.Ready
+    public static bool CanSignOut =>
+#if PROJECTS_INTERNAL_BILLING_TEST || PROJECTS_INTERNAL_GOOGLE_BILLING_TEST
+        // Trial purchases must remain bound to the original game account.
+        false;
+#else
+        !signingOut && BackendSession.State == BackendSessionState.Ready
         && !BlocksRequests && !PlayerAccountReset.IsBlocking && !CombatSessionContext.SuppressLobbyPresentation
         && !PlayerProgressionClient.HasActiveRun && !StageEntryLoading.IsVisible;
+#endif
 
     internal static async Task<long> PrepareAppleLinkAsync(System.Threading.CancellationToken token)
     {
@@ -58,8 +65,10 @@ public static class GuestLoginSession
     {
         if (!CanSignOut)
             throw new InvalidOperationException("The current account cannot be linked.");
+        ThrowIfGooglePlayPurchasePending();
         var saved = await RemoteEconomyCoordinator.GetOrCreate().SaveAllAtTriggerAsync(
             RemotePlayerSnapshotSaveTrigger.ExplicitlyConfigured, token);
+        ThrowIfGooglePlayPurchasePending();
         BlocksRequests = true;
         try { await PlayerAccountReset.DrainRequestsForSessionChangeAsync(); }
         catch { EndAppleLink(); throw; }
@@ -83,10 +92,15 @@ public static class GuestLoginSession
     internal static async Task<AccountWithdrawalReply> RequestWithdrawalAsync(ProjectSBackendSettings settings,
         AccountWithdrawalRequest request, bool retry, System.Threading.CancellationToken token)
     {
+#if PROJECTS_INTERNAL_GOOGLE_BILLING_TEST
+        throw new InvalidOperationException("Account withdrawal is unavailable in the Google billing trial.");
+#else
         if (!CanSignOut) throw new InvalidOperationException("The current session is not available.");
+        ThrowIfGooglePlayPurchasePending();
         if (!retry && RemoteEconomyCoordinator.IsDeferredSnapshotSaveEnabled)
             await RemoteEconomyCoordinator.GetOrCreate().SaveAllAtTriggerAsync(
                 RemotePlayerSnapshotSaveTrigger.ExplicitlyConfigured, token);
+        ThrowIfGooglePlayPurchasePending();
         BlocksRequests = true;
         try
         {
@@ -102,6 +116,7 @@ public static class GuestLoginSession
             return reply;
         }
         catch { BlocksRequests = false; throw; }
+#endif
     }
 
     internal static async Task ExitAfterWithdrawalAsync(ProjectSBackendSettings settings)
@@ -126,6 +141,7 @@ public static class GuestLoginSession
     public static async Task SignOutAsync()
     {
         if (!CanSignOut) return;
+        ThrowIfGooglePlayPurchasePending();
         var settings = ProjectSBackendSettings.LoadFromResources();
         if (settings == null || !settings.IsConfigured)
             throw new InvalidOperationException("Configured backend settings are required.");
@@ -136,11 +152,13 @@ public static class GuestLoginSession
             if (RemoteEconomyCoordinator.IsDeferredSnapshotSaveEnabled)
                 await RemoteEconomyCoordinator.GetOrCreate().SaveAllAtTriggerAsync(
                     RemotePlayerSnapshotSaveTrigger.ExplicitlyConfigured);
+            ThrowIfGooglePlayPurchasePending();
             if (PlayerAccountReset.IsBlocking || BackendSession.State != BackendSessionState.Ready)
                 throw new InvalidOperationException("The current guest session is no longer available.");
 
             BlocksRequests = true;
             await PlayerAccountReset.DrainRequestsForSessionChangeAsync();
+            ThrowIfGooglePlayPurchasePending();
             if (AppleLoginSession.IsActive) await AppleLoginSession.RevokeSessionAsync(settings);
             else if (GoogleLoginSession.IsActive) await GoogleLoginSession.RevokeSessionAsync(settings);
             await ReturnToTitleAsync(settings);
@@ -150,5 +168,28 @@ public static class GuestLoginSession
             BlocksRequests = false;
             signingOut = false;
         }
+    }
+
+    internal static void ThrowIfGooglePlayPurchasePending()
+    {
+        if (RemoteEconomyCoordinator.Existing?.TestGemCommandBlocksCheckout == true)
+            throw new InvalidOperationException("Finish the test game purchase before changing accounts.");
+        if (GooglePlayTestPurchaseService.Existing?.BlocksAccountChanges == true)
+            throw new InvalidOperationException("Finish the test purchase before changing accounts.");
+        string playerId = BackendSession.HandshakeResult?.Bootstrap?.state?.playerId;
+        string environment = ProjectSBackendSettings.LoadFromResources()?.Environment;
+        if (environment == "live")
+        {
+            if (Guid.TryParse(playerId, out _) && new RemoteLiveGooglePlayIapOutbox().LoadAll(playerId).Count > 0)
+                throw new InvalidOperationException("Finish live purchase recovery before changing accounts.");
+            return;
+        }
+        if (environment != "dev") return;
+        if (Guid.TryParse(playerId, out _) && new RemoteGooglePlayIapOutbox().LoadAll(playerId).Count > 0)
+            throw new InvalidOperationException("Finish the test purchase before changing accounts.");
+        if (Guid.TryParse(playerId, out _) && new RemoteHeroTestPurchaseOutbox().Load(playerId) != null)
+            throw new InvalidOperationException("Finish the test hero purchase before changing accounts.");
+        if (Guid.TryParse(playerId, out _) && new RemoteEnergyTestPurchaseOutbox().Load(playerId) != null)
+            throw new InvalidOperationException("Finish the test energy purchase before changing accounts.");
     }
 }

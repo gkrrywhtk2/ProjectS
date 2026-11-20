@@ -41,6 +41,24 @@ public sealed class EnergyPurchaseTransaction
         SettleAsync(amount, () => currency.TryPurchaseEnergy(gemCost, amount, dailyLimit,
             DailyDealsCalendar.GetDayKey(utcNow())));
 
+    public async Task<EnergyPurchaseResult> PurchaseServerAsync(int gemCost, int amount, int dailyLimit,
+        Func<int, int, int, Task<EnergyPurchaseResult>> purchase)
+    {
+        if (purchase == null) throw new ArgumentNullException(nameof(purchase));
+        if (IsBusy) return EnergyPurchaseResult.Busy;
+        if (HasPendingSave) return EnergyPurchaseResult.Unavailable;
+        IsBusy = true;
+        GrantedCount = 0;
+        try
+        {
+            await prepare();
+            EnergyPurchaseResult result = await purchase(gemCost, amount, dailyLimit);
+            if (result == EnergyPurchaseResult.Success) GrantedCount = amount;
+            return result;
+        }
+        finally { IsBusy = false; }
+    }
+
     public Task<EnergyPurchaseResult> ClaimAdAsync(int amount, int dailyLimit, string dayKey) =>
         SettleAsync(amount, () => currency.TryClaimAdEnergy(amount, dailyLimit, dayKey));
 

@@ -291,6 +291,524 @@ public sealed class RemotePlayerBootstrapTests
     }
 
     [Test]
+    public void Handshake_RecoversCommittedPlayPurchaseBeforeReturningWallet()
+    {
+        string directory = Path.Combine(Path.GetTempPath(), "project-s-play-bootstrap-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var bootstrap = CreateBootstrap("Player", false, 2,
+                RemotePlayerState.ServerOnlyStorageMode, RemoteUserProfileProjection.LegacyMigrationVersion);
+            bootstrap.state.playerId = "12345678-1234-4234-8234-123456789abc";
+            bootstrap.capabilities = new RemotePlayerCapabilities { googlePlayIapTest = true };
+            var before = CreateCompleteEconomySnapshot(bootstrap.state);
+            before.snapshotVersion = 3;
+            var after = CreateCompleteEconomySnapshot(bootstrap.state);
+            after.snapshotVersion = 4;
+            after.wallet.version++;
+            after.wallet.gem += 120;
+            var purchaseOutbox = new RemoteGooglePlayIapOutbox(Path.Combine(directory, "purchase"));
+            var entry = purchaseOutbox.GetOrCreate(bootstrap.state.playerId, "test-token");
+            purchaseOutbox.Prepare(entry, before);
+            var store = new BootstrapStore(bootstrap, after)
+            {
+                NextGoogleStatusResponse = new RemoteGooglePlayIapStatusResponse { granted = true, snapshot = after }
+            };
+            using var service = new RemoteGuestBootstrapService(store, store,
+                new RemoteSnapshotSaveOutbox(Path.Combine(directory, "snapshot")), purchaseOutbox);
+            var result = service.HandshakeAsync().GetAwaiter().GetResult();
+            Assert.That(store.OperationOrder, Is.Empty);
+            Assert.That(result.EconomySnapshot.wallet.gem, Is.EqualTo(before.wallet.gem + 120));
+            Assert.That(store.LastGooglePurchaseRequest, Is.Null);
+            Assert.That(purchaseOutbox.Find(bootstrap.state.playerId, "test-token").granted, Is.True);
+        }
+        finally { if (Directory.Exists(directory)) Directory.Delete(directory, true); }
+    }
+
+    [TestCase("projects.gems.pouch", 330)]
+    [TestCase("projects.gems.basket", 720)]
+    [TestCase("projects.gems.chest", 1560)]
+    [TestCase("projects.gems.vault", 4200)]
+    public void Handshake_RecoversTheCorrectProductEvenAfterCheckoutIsDisabled(string productId, int gems)
+    {
+        string directory = Path.Combine(Path.GetTempPath(), "project-s-play-bootstrap-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var bootstrap = CreateBootstrap("Player", false, 2, RemotePlayerState.ServerOnlyStorageMode,
+                RemoteUserProfileProjection.LegacyMigrationVersion);
+            bootstrap.state.playerId = "12345678-1234-4234-8234-123456789abc";
+            bootstrap.capabilities = new RemotePlayerCapabilities { googlePlayIapTest = true, googlePlayIapTestAllProducts = false };
+            var before = CreateCompleteEconomySnapshot(bootstrap.state); before.snapshotVersion = 3;
+            var after = CreateCompleteEconomySnapshot(bootstrap.state); after.snapshotVersion = 4;
+            after.wallet.version++; after.wallet.gem += gems;
+            var outbox = new RemoteGooglePlayIapOutbox(Path.Combine(directory, "purchase"));
+            outbox.Prepare(outbox.GetOrCreate(bootstrap.state.playerId, "multi-token", productId), before);
+            var wrong = new BootstrapStore(bootstrap, after)
+            { NextGoogleStatusResponse = new RemoteGooglePlayIapStatusResponse { granted = true,
+                productId = "projects.gems.handful", gems = 120, snapshot = after } };
+            using (var rejected = new RemoteGuestBootstrapService(wrong, wrong,
+                new RemoteSnapshotSaveOutbox(Path.Combine(directory, "snapshot")), outbox))
+                Assert.Throws<InvalidOperationException>(() => rejected.HandshakeAsync().GetAwaiter().GetResult());
+            Assert.That(outbox.Find(bootstrap.state.playerId, "multi-token").granted, Is.False);
+            var store = new BootstrapStore(bootstrap, after)
+            { NextGoogleStatusResponse = new RemoteGooglePlayIapStatusResponse { granted = true,
+                productId = productId, gems = gems, snapshot = after } };
+            using var service = new RemoteGuestBootstrapService(store, store,
+                new RemoteSnapshotSaveOutbox(Path.Combine(directory, "snapshot")), outbox);
+            var result = service.HandshakeAsync().GetAwaiter().GetResult();
+            Assert.That(result.EconomySnapshot.wallet.gem, Is.EqualTo(before.wallet.gem + gems));
+            Assert.That(outbox.Find(bootstrap.state.playerId, "multi-token").granted, Is.True);
+            Assert.That(store.LastGooglePurchaseRequest, Is.Null);
+        }
+        finally { if (Directory.Exists(directory)) Directory.Delete(directory, true); }
+    }
+
+    [Test]
+    public void Handshake_RebasesUnpaidPlayPurchaseOntoNewerRefundSnapshot()
+    {
+        string directory = Path.Combine(Path.GetTempPath(), "project-s-play-bootstrap-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var bootstrap = CreateBootstrap("Player", false, 2, RemotePlayerState.ServerOnlyStorageMode,
+                RemoteUserProfileProjection.LegacyMigrationVersion);
+            bootstrap.state.playerId = "12345678-1234-4234-8234-123456789abc";
+            bootstrap.capabilities = new RemotePlayerCapabilities { googlePlayIapTest = true };
+            var old = CreateCompleteEconomySnapshot(bootstrap.state); old.snapshotVersion = 3; old.wallet.gem = 40;
+            var latest = CreateCompleteEconomySnapshot(bootstrap.state); latest.snapshotVersion = 4;
+            latest.wallet.version = old.wallet.version + 1; latest.wallet.gem = -80;
+            var granted = CreateCompleteEconomySnapshot(bootstrap.state); granted.snapshotVersion = 5;
+            granted.wallet.version = latest.wallet.version + 1; granted.wallet.gem = 40;
+            var outbox = new RemoteGooglePlayIapOutbox(Path.Combine(directory, "purchase"));
+            outbox.Prepare(outbox.GetOrCreate(bootstrap.state.playerId, "test-token"), old);
+            var store = new BootstrapStore(bootstrap, latest)
+            { NextGooglePurchaseResponse = new RemoteGooglePlayIapClaimResponse { snapshot = granted } };
+            using var service = new RemoteGuestBootstrapService(store, store,
+                new RemoteSnapshotSaveOutbox(Path.Combine(directory, "snapshot")), outbox);
+            var result = service.HandshakeAsync().GetAwaiter().GetResult();
+            Assert.That(store.LastGooglePurchaseRequest.expectedSnapshotVersion, Is.EqualTo(4));
+            Assert.That(result.EconomySnapshot.wallet.gem, Is.EqualTo(40));
+            Assert.That(outbox.Find(bootstrap.state.playerId, "test-token").granted, Is.True);
+        }
+        finally { if (Directory.Exists(directory)) Directory.Delete(directory, true); }
+    }
+
+    [Test]
+    public void Handshake_RepreparedPlayPurchaseSurvivesLostResponseAndRestart()
+    {
+        string directory = Path.Combine(Path.GetTempPath(), "project-s-play-bootstrap-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var bootstrap = CreateBootstrap("Player", false, 2, RemotePlayerState.ServerOnlyStorageMode,
+                RemoteUserProfileProjection.LegacyMigrationVersion);
+            bootstrap.state.playerId = "12345678-1234-4234-8234-123456789abc";
+            bootstrap.capabilities = new RemotePlayerCapabilities { googlePlayIapTest = true };
+            var old = CreateCompleteEconomySnapshot(bootstrap.state); old.snapshotVersion = 3; old.wallet.gem = 40;
+            var latest = CreateCompleteEconomySnapshot(bootstrap.state); latest.snapshotVersion = 4;
+            latest.wallet.version = old.wallet.version + 1; latest.wallet.gem = -80;
+            var granted = CreateCompleteEconomySnapshot(bootstrap.state); granted.snapshotVersion = 5;
+            granted.wallet.version = latest.wallet.version + 1; granted.wallet.gem = 40;
+            var outbox = new RemoteGooglePlayIapOutbox(Path.Combine(directory, "purchase"));
+            outbox.Prepare(outbox.GetOrCreate(bootstrap.state.playerId, "test-token"), old);
+            var store = new BootstrapStore(bootstrap, latest) { NextGooglePurchaseFailure = new IOException("lost response") };
+            using (var service = new RemoteGuestBootstrapService(store, store,
+                new RemoteSnapshotSaveOutbox(Path.Combine(directory, "snapshot")), outbox))
+                Assert.Throws<IOException>(() => service.HandshakeAsync().GetAwaiter().GetResult());
+            Assert.That(outbox.Find(bootstrap.state.playerId, "test-token").expectedSnapshotVersion, Is.EqualTo(4));
+            var replayStore = new BootstrapStore(bootstrap, granted)
+            { NextGoogleStatusResponse = new RemoteGooglePlayIapStatusResponse { granted = true, snapshot = granted } };
+            using var recovery = new RemoteGuestBootstrapService(replayStore, replayStore,
+                new RemoteSnapshotSaveOutbox(Path.Combine(directory, "snapshot")), outbox);
+            var result = recovery.HandshakeAsync().GetAwaiter().GetResult();
+            Assert.That(result.EconomySnapshot.wallet.gem, Is.EqualTo(40));
+            Assert.That(replayStore.LastGooglePurchaseRequest, Is.Null);
+            Assert.That(outbox.Find(bootstrap.state.playerId, "test-token").granted, Is.True);
+        }
+        finally { if (Directory.Exists(directory)) Directory.Delete(directory, true); }
+    }
+
+    [Test]
+    public void Handshake_RecoversGrantedThenRefundedPlayPurchaseWithoutNewGrant()
+    {
+        string directory = Path.Combine(Path.GetTempPath(), "project-s-play-bootstrap-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var bootstrap = CreateBootstrap("Player", false, 2, RemotePlayerState.ServerOnlyStorageMode,
+                RemoteUserProfileProjection.LegacyMigrationVersion);
+            bootstrap.state.playerId = "12345678-1234-4234-8234-123456789abc";
+            bootstrap.capabilities = new RemotePlayerCapabilities { googlePlayIapTest = true };
+            var old = CreateCompleteEconomySnapshot(bootstrap.state); old.snapshotVersion = 3; old.wallet.gem = 40;
+            var refunded = CreateCompleteEconomySnapshot(bootstrap.state); refunded.snapshotVersion = 5;
+            refunded.wallet.version = old.wallet.version + 2; refunded.wallet.gem = 40;
+            var outbox = new RemoteGooglePlayIapOutbox(Path.Combine(directory, "purchase"));
+            outbox.Prepare(outbox.GetOrCreate(bootstrap.state.playerId, "test-token"), old);
+            var store = new BootstrapStore(bootstrap, refunded)
+            { NextGoogleStatusResponse = new RemoteGooglePlayIapStatusResponse { granted = true, revoked = true, snapshot = refunded } };
+            using var service = new RemoteGuestBootstrapService(store, store,
+                new RemoteSnapshotSaveOutbox(Path.Combine(directory, "snapshot")), outbox);
+            var result = service.HandshakeAsync().GetAwaiter().GetResult();
+            Assert.That(result.EconomySnapshot.wallet.gem, Is.EqualTo(40));
+            Assert.That(store.LastGooglePurchaseRequest, Is.Null);
+            Assert.That(outbox.Find(bootstrap.state.playerId, "test-token").granted, Is.True);
+        }
+        finally { if (Directory.Exists(directory)) Directory.Delete(directory, true); }
+    }
+
+    [TestCase("PURCHASE_FINAL_CANCELLED", true)]
+    [TestCase("PAYMENT_PENDING", false)]
+    public void Handshake_RemovesOnlyDefinitivelyCancelledPlayPurchase(string code, bool removed)
+    {
+        string directory = Path.Combine(Path.GetTempPath(), "project-s-play-bootstrap-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var bootstrap = CreateBootstrap("Player", false, 2, RemotePlayerState.ServerOnlyStorageMode,
+                RemoteUserProfileProjection.LegacyMigrationVersion);
+            bootstrap.state.playerId = "12345678-1234-4234-8234-123456789abc";
+            bootstrap.capabilities = new RemotePlayerCapabilities { googlePlayIapTest = true };
+            var baseline = CreateCompleteEconomySnapshot(bootstrap.state); baseline.snapshotVersion = 3;
+            var outbox = new RemoteGooglePlayIapOutbox(Path.Combine(directory, "purchase"));
+            outbox.Prepare(outbox.GetOrCreate(bootstrap.state.playerId, "test-token"), baseline);
+            var store = new BootstrapStore(bootstrap, baseline) { NextGooglePurchaseFailure = new RemotePlayerApiException(409, code, "") };
+            using var service = new RemoteGuestBootstrapService(store, store,
+                new RemoteSnapshotSaveOutbox(Path.Combine(directory, "snapshot")), outbox);
+            if (removed) Assert.That(service.HandshakeAsync().GetAwaiter().GetResult().EconomySnapshot.wallet.gem, Is.EqualTo(baseline.wallet.gem));
+            else Assert.Throws<RemotePlayerApiException>(() => service.HandshakeAsync().GetAwaiter().GetResult());
+            Assert.That(outbox.LoadAll(bootstrap.state.playerId).Count, Is.EqualTo(removed ? 0 : 1));
+        }
+        finally { if (Directory.Exists(directory)) Directory.Delete(directory, true); }
+    }
+
+    [Test]
+    public void Handshake_DoesNotReplaySnapshotAfterAnUnsettledPreparedPlayPurchase()
+    {
+        string directory = Path.Combine(Path.GetTempPath(), "project-s-play-bootstrap-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var bootstrap = CreateBootstrap("Player", false, 2,
+                RemotePlayerState.ServerOnlyStorageMode, RemoteUserProfileProjection.LegacyMigrationVersion);
+            bootstrap.state.playerId = "12345678-1234-4234-8234-123456789abc";
+            bootstrap.capabilities = new RemotePlayerCapabilities { googlePlayIapTest = true };
+            var snapshot = CreateCompleteEconomySnapshot(bootstrap.state);
+            snapshot.snapshotVersion = 3;
+            var purchaseOutbox = new RemoteGooglePlayIapOutbox(Path.Combine(directory, "purchase"));
+            purchaseOutbox.Prepare(purchaseOutbox.GetOrCreate(bootstrap.state.playerId, "test-token"), snapshot);
+            var snapshotOutbox = new RemoteSnapshotSaveOutbox(Path.Combine(directory, "snapshot"));
+            snapshotOutbox.Enqueue(bootstrap.state.playerId, new RemotePlayerSnapshotSaveRequest {
+                requestId = "pending-save", trigger = RemotePlayerSnapshotSaveTrigger.ItemPurchased.ToString(),
+                expectedSnapshotVersion = 3, snapshot = snapshot });
+            var store = new BootstrapStore(bootstrap, snapshot);
+            using var service = new RemoteGuestBootstrapService(store, store, snapshotOutbox, purchaseOutbox);
+            Assert.Throws<InvalidOperationException>(() => service.HandshakeAsync().GetAwaiter().GetResult());
+            Assert.That(store.LastSnapshotSaveRequestId, Is.Null);
+            Assert.That(store.LastGooglePurchaseRequest, Is.Null);
+            Assert.That(snapshotOutbox.LoadAll(bootstrap.state.playerId), Has.Count.EqualTo(1));
+        }
+        finally { if (Directory.Exists(directory)) Directory.Delete(directory, true); }
+    }
+
+    [TestCase(false)] [TestCase(true)]
+    public void Handshake_ReplaysPendingTestHeroBeforeGameplay(bool serverAdvanced)
+    {
+        string directory = Path.Combine(Path.GetTempPath(), "project-s-hero-bootstrap-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var bootstrap = CreateBootstrap("Player", false, 2, RemotePlayerState.ServerOnlyStorageMode,
+                RemoteUserProfileProjection.LegacyMigrationVersion);
+            bootstrap.state.playerId = "12345678-1234-4234-8234-123456789abc";
+            bootstrap.capabilities = new RemotePlayerCapabilities { googlePlayTestServerOwnedGem = true, googlePlayTestHeroPurchase = true };
+            var before = CreateCompleteEconomySnapshot(bootstrap.state);
+            before.snapshotVersion = 3; before.wallet.gem = 1500; before.wallet.gold = 15;
+            var after = CreateCompleteEconomySnapshot(bootstrap.state);
+            after.snapshotVersion = serverAdvanced ? 5 : 4;
+            after.wallet.version = 2; after.wallet.gem = serverAdvanced ? 380 : 500; after.wallet.gold = 15;
+            after.heroes.version = 2;
+            after.heroes.heroes = new[] { new RemoteHeroProgress { heroId = "hero_cozic", isOwned = true } };
+            var heroOutbox = new RemoteHeroTestPurchaseOutbox(Path.Combine(directory, "heroes"));
+            var request = new RemoteHeroTestPurchaseRequest { requestId = Guid.NewGuid().ToString("N"), heroId = "hero_cozic",
+                contentVersion = "test-v1", expectedSnapshotVersion = 3, expectedWalletVersion = 1, expectedHeroVersion = 1 };
+            heroOutbox.Save(bootstrap.state.playerId, request, before.wallet);
+            var store = new BootstrapStore(bootstrap, after)
+            {
+                NextHeroPurchaseResponse = new RemoteHeroTestPurchaseResponse { requestId = request.requestId,
+                    command = "PurchaseHeroTest", replayed = true, committedSnapshotVersion = 4, gemCost = 1000, snapshot = after }
+            };
+            using var service = new RemoteGuestBootstrapService(store, store,
+                new RemoteSnapshotSaveOutbox(Path.Combine(directory, "snapshot")), null, heroOutbox);
+            var result = service.HandshakeAsync().GetAwaiter().GetResult();
+            Assert.That(store.LastHeroPurchaseRequest.requestId, Is.EqualTo(request.requestId));
+            Assert.That(result.EconomySnapshot.wallet.gem, Is.EqualTo(serverAdvanced ? 380 : 500));
+            Assert.That(heroOutbox.Load(bootstrap.state.playerId), Is.Null);
+        }
+        finally { if (Directory.Exists(directory)) Directory.Delete(directory, true); }
+    }
+
+    [TestCase(false)] [TestCase(true)]
+    public void Handshake_ReplaysPendingTestEnergyBeforeGameplay(bool serverAdvanced)
+    {
+        string directory = Path.Combine(Path.GetTempPath(), "project-s-energy-bootstrap-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var bootstrap = CreateBootstrap("Player", false, 2, RemotePlayerState.ServerOnlyStorageMode,
+                RemoteUserProfileProjection.LegacyMigrationVersion);
+            bootstrap.state.playerId = "12345678-1234-4234-8234-123456789abc";
+            bootstrap.capabilities = new RemotePlayerCapabilities { googlePlayTestServerOwnedGem = true, googlePlayTestEnergyPurchase = true };
+            var before = CreateCompleteEconomySnapshot(bootstrap.state);
+            before.snapshotVersion = 3; before.wallet.gem = 120; before.wallet.gold = 15;
+            before.resources.energy = 25; before.resources.energyPurchaseDayKey = "2026-11-16"; before.resources.energyPurchasesToday = 0;
+            var after = CreateCompleteEconomySnapshot(bootstrap.state);
+            after.snapshotVersion = serverAdvanced ? 5 : 4;
+            after.wallet.version = serverAdvanced ? 3 : 2; after.wallet.gem = serverAdvanced ? -100 : 20; after.wallet.gold = 15;
+            after.resources.version = 2; after.resources.energy = 45;
+            after.resources.energyPurchaseDayKey = "2026-11-16"; after.resources.energyPurchasesToday = 1;
+            var energyOutbox = new RemoteEnergyTestPurchaseOutbox(Path.Combine(directory, "energy"));
+            var request = new RemoteEnergyTestPurchaseRequest { requestId = Guid.NewGuid().ToString("N"),
+                expectedSnapshotVersion = 3, expectedWalletVersion = 1, expectedResourceVersion = 1 };
+            energyOutbox.Save(bootstrap.state.playerId, request, before.wallet, before.resources);
+            var store = new BootstrapStore(bootstrap, after)
+            {
+                NextEnergyPurchaseResponse = new RemoteEnergyTestPurchaseResponse { requestId = request.requestId,
+                    command = "PurchaseEnergyTest", replayed = true, committedSnapshotVersion = 4, gemCost = 100,
+                    energyGranted = 20, energyPurchaseDayKey = "2026-11-16", energyPurchasesToday = 1, snapshot = after }
+            };
+            using var service = new RemoteGuestBootstrapService(store, store,
+                new RemoteSnapshotSaveOutbox(Path.Combine(directory, "snapshot")), null, null, energyOutbox);
+            var result = service.HandshakeAsync().GetAwaiter().GetResult();
+            Assert.That(store.LastEnergyPurchaseRequest.requestId, Is.EqualTo(request.requestId));
+            Assert.That(result.EconomySnapshot.wallet.gem, Is.EqualTo(serverAdvanced ? -100 : 20));
+            Assert.That(result.EconomySnapshot.resources.energy, Is.EqualTo(45));
+            Assert.That(energyOutbox.Load(bootstrap.state.playerId), Is.Null);
+        }
+        finally { if (Directory.Exists(directory)) Directory.Delete(directory, true); }
+    }
+
+    [TestCase("INSUFFICIENT_CURRENCY", false)] [TestCase("STATE_REVISION_CONFLICT", false)]
+    [TestCase("TEST_ENERGY_FINAL_INSUFFICIENT_CURRENCY", true)] [TestCase("TEST_ENERGY_FINAL_DAILY_LIMIT", true)]
+    [TestCase("TEST_ENERGY_FINAL_STORAGE_LIMIT", true)]
+    public void Handshake_OnlyClearsAtomicFinalEnergyRejection(string reason, bool final)
+    {
+        string directory = Path.Combine(Path.GetTempPath(), "project-s-energy-reject-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var bootstrap = CreateBootstrap("Player", false, 2, RemotePlayerState.ServerOnlyStorageMode,
+                RemoteUserProfileProjection.LegacyMigrationVersion);
+            bootstrap.state.playerId = "12345678-1234-4234-8234-123456789abc";
+            bootstrap.capabilities = new RemotePlayerCapabilities { googlePlayTestServerOwnedGem = true, googlePlayTestEnergyPurchase = true };
+            var snapshot = CreateCompleteEconomySnapshot(bootstrap.state);
+            snapshot.snapshotVersion = 3; snapshot.wallet.gem = 120;
+            snapshot.resources.energyPurchaseDayKey = "2026-11-16";
+            var energyOutbox = new RemoteEnergyTestPurchaseOutbox(Path.Combine(directory, "energy"));
+            var request = new RemoteEnergyTestPurchaseRequest { requestId = Guid.NewGuid().ToString("N"),
+                expectedSnapshotVersion = 3, expectedWalletVersion = 1, expectedResourceVersion = 1 };
+            energyOutbox.Save(bootstrap.state.playerId, request, snapshot.wallet, snapshot.resources);
+            var store = new BootstrapStore(bootstrap, snapshot) { NextEnergyPurchaseFailure = new RemotePlayerApiException(409, reason, "") };
+            using var service = new RemoteGuestBootstrapService(store, store,
+                new RemoteSnapshotSaveOutbox(Path.Combine(directory, "snapshot")), null, null, energyOutbox);
+            if (final) Assert.Throws<InvalidOperationException>(() => service.HandshakeAsync().GetAwaiter().GetResult());
+            else Assert.Throws<RemotePlayerApiException>(() => service.HandshakeAsync().GetAwaiter().GetResult());
+            Assert.That(energyOutbox.Load(bootstrap.state.playerId) == null, Is.EqualTo(final));
+        }
+        finally { if (Directory.Exists(directory)) Directory.Delete(directory, true); }
+    }
+
+    [TestCase(false, true, false)] [TestCase(true, true, false)]
+    [TestCase(false, false, false)] [TestCase(true, false, false)]
+    [TestCase(false, true, true)] [TestCase(true, true, true)]
+    public void Handshake_ReplaysProgressOnlyAfterDefinitivePurchaseConflict(bool hero, bool final, bool saveFails)
+    {
+        string directory = Path.Combine(Path.GetTempPath(), "project-s-command-save-recovery-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var bootstrap = CreateBootstrap("Player", false, 2, RemotePlayerState.ServerOnlyStorageMode,
+                RemoteUserProfileProjection.LegacyMigrationVersion);
+            bootstrap.state.playerId = "12345678-1234-4234-8234-123456789abc";
+            bootstrap.capabilities = new RemotePlayerCapabilities { googlePlayTestServerOwnedGem = true,
+                googlePlayTestHeroPurchase = true, googlePlayTestEnergyPurchase = true };
+            var before = CreateCompleteEconomySnapshot(bootstrap.state);
+            before.snapshotVersion = 3; before.wallet.gem = 1500;
+            before.resources.energyPurchaseDayKey = "2026-11-16";
+            var after = JsonUtility.FromJson<RemoteEconomySnapshotResponse>(JsonUtility.ToJson(before));
+            after.snapshotVersion = 4; after.resources.energy = 20;
+            var snapshots = new RemoteSnapshotSaveOutbox(Path.Combine(directory, "snapshots"));
+            var heroOutbox = new RemoteHeroTestPurchaseOutbox(Path.Combine(directory, "heroes"));
+            var energyOutbox = new RemoteEnergyTestPurchaseOutbox(Path.Combine(directory, "energy"));
+            string saveId = Guid.NewGuid().ToString("N");
+            snapshots.Enqueue(bootstrap.state.playerId, new RemotePlayerSnapshotSaveRequest
+            {
+                requestId = saveId, expectedSnapshotVersion = 3, snapshot = before,
+                trigger = RemotePlayerSnapshotSaveTrigger.ExplicitlyConfigured.ToString(), allowRefundRebase = true
+            });
+            var store = new BootstrapStore(bootstrap, before);
+            if (hero)
+            {
+                heroOutbox.Save(bootstrap.state.playerId, new RemoteHeroTestPurchaseRequest { requestId = Guid.NewGuid().ToString("N"),
+                    heroId = "hero_cozic", contentVersion = "test-v1", expectedSnapshotVersion = 3,
+                    expectedWalletVersion = before.wallet.version, expectedHeroVersion = before.heroes.version }, before.wallet);
+                store.NextHeroPurchaseFailure = new RemotePlayerApiException(409, final ? "TEST_HERO_FINAL_STATE_REVISION_CONFLICT" : "STATE_REVISION_CONFLICT", "");
+            }
+            else
+            {
+                energyOutbox.Save(bootstrap.state.playerId, new RemoteEnergyTestPurchaseRequest { requestId = Guid.NewGuid().ToString("N"),
+                    expectedSnapshotVersion = 3, expectedWalletVersion = before.wallet.version, expectedResourceVersion = before.resources.version }, before.wallet, before.resources);
+                store.NextEnergyPurchaseFailure = new RemotePlayerApiException(409, final ? "TEST_ENERGY_FINAL_STATE_REVISION_CONFLICT" : "STATE_REVISION_CONFLICT", "");
+            }
+            store.NextSnapshotSaveResponse = new RemotePlayerSnapshotSaveResponse { requestId = saveId, snapshotVersion = 4, snapshot = after };
+            if (saveFails) store.NextSnapshotSaveFailure = new IOException("Lost save response");
+            using var service = new RemoteGuestBootstrapService(store, store, snapshots, null, heroOutbox, energyOutbox);
+            if (final && saveFails)
+            {
+                Assert.Throws<IOException>(() => service.HandshakeAsync().GetAwaiter().GetResult());
+                Assert.That(snapshots.LoadAll(bootstrap.state.playerId).Count, Is.EqualTo(1));
+                Assert.That(heroOutbox.Load(bootstrap.state.playerId), Is.Null);
+                Assert.That(energyOutbox.Load(bootstrap.state.playerId), Is.Null);
+                Assert.That(store.LastSnapshotSaveRequestId, Is.EqualTo(saveId));
+            }
+            else if (final)
+            {
+                var result = service.HandshakeAsync().GetAwaiter().GetResult();
+                Assert.That(result.EconomySnapshot.resources.energy, Is.EqualTo(20));
+                Assert.That(snapshots.LoadAll(bootstrap.state.playerId), Is.Empty);
+                Assert.That(heroOutbox.Load(bootstrap.state.playerId), Is.Null);
+                Assert.That(energyOutbox.Load(bootstrap.state.playerId), Is.Null);
+            }
+            else
+            {
+                Assert.Throws<RemotePlayerApiException>(() => service.HandshakeAsync().GetAwaiter().GetResult());
+                Assert.That(snapshots.LoadAll(bootstrap.state.playerId).Count, Is.EqualTo(1));
+                Assert.That(hero ? heroOutbox.Load(bootstrap.state.playerId) != null : energyOutbox.Load(bootstrap.state.playerId) != null, Is.True);
+                Assert.That(store.LastSnapshotSaveRequestId, Is.Null);
+            }
+        }
+        finally { if (Directory.Exists(directory)) Directory.Delete(directory, true); }
+    }
+
+    [TestCase(false)] [TestCase(true)]
+    public void Handshake_RefreshesSnapshotAfterFinalPurchaseRevisionConflict(bool hero)
+    {
+        string directory = Path.Combine(Path.GetTempPath(), "project-s-command-refresh-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var bootstrap = CreateBootstrap("Player", false, 2, RemotePlayerState.ServerOnlyStorageMode,
+                RemoteUserProfileProjection.LegacyMigrationVersion);
+            bootstrap.state.playerId = "12345678-1234-4234-8234-123456789abc";
+            bootstrap.capabilities = new RemotePlayerCapabilities { googlePlayTestServerOwnedGem = true,
+                googlePlayTestHeroPurchase = true, googlePlayTestEnergyPurchase = true };
+            var before = CreateCompleteEconomySnapshot(bootstrap.state);
+            before.snapshotVersion = 3; before.wallet.gem = 1500; before.resources.energyPurchaseDayKey = "2026-11-16";
+            var fresh = JsonUtility.FromJson<RemoteEconomySnapshotResponse>(JsonUtility.ToJson(before));
+            fresh.snapshotVersion = 4; fresh.wallet.gem = 1380;
+            bootstrap.economySnapshot = before;
+            var heroOutbox = new RemoteHeroTestPurchaseOutbox(Path.Combine(directory, "heroes"));
+            var energyOutbox = new RemoteEnergyTestPurchaseOutbox(Path.Combine(directory, "energy"));
+            var store = new BootstrapStore(bootstrap, fresh);
+            if (hero)
+            {
+                heroOutbox.Save(bootstrap.state.playerId, new RemoteHeroTestPurchaseRequest { requestId = Guid.NewGuid().ToString("N"),
+                    heroId = "hero_cozic", contentVersion = "test-v1", expectedSnapshotVersion = 3,
+                    expectedWalletVersion = before.wallet.version, expectedHeroVersion = before.heroes.version }, before.wallet);
+                store.NextHeroPurchaseFailure = new RemotePlayerApiException(409, "TEST_HERO_FINAL_STATE_REVISION_CONFLICT", "");
+            }
+            else
+            {
+                energyOutbox.Save(bootstrap.state.playerId, new RemoteEnergyTestPurchaseRequest { requestId = Guid.NewGuid().ToString("N"),
+                    expectedSnapshotVersion = 3, expectedWalletVersion = before.wallet.version, expectedResourceVersion = before.resources.version }, before.wallet, before.resources);
+                store.NextEnergyPurchaseFailure = new RemotePlayerApiException(409, "TEST_ENERGY_FINAL_STATE_REVISION_CONFLICT", "");
+            }
+            using var service = new RemoteGuestBootstrapService(store, store,
+                new RemoteSnapshotSaveOutbox(Path.Combine(directory, "snapshots")), null, heroOutbox, energyOutbox);
+            var result = service.HandshakeAsync().GetAwaiter().GetResult();
+            Assert.That(result.EconomySnapshot.wallet.gem, Is.EqualTo(1380));
+            Assert.That(store.EconomyLoadCount, Is.EqualTo(1));
+            Assert.That(heroOutbox.Load(bootstrap.state.playerId), Is.Null);
+            Assert.That(energyOutbox.Load(bootstrap.state.playerId), Is.Null);
+        }
+        finally { if (Directory.Exists(directory)) Directory.Delete(directory, true); }
+    }
+
+    [Test]
+    public void Handshake_RetainsConflictingTestPurchaseJournals()
+    {
+        string directory = Path.Combine(Path.GetTempPath(), "project-s-test-conflict-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var bootstrap = CreateBootstrap("Player", false, 2, RemotePlayerState.ServerOnlyStorageMode,
+                RemoteUserProfileProjection.LegacyMigrationVersion);
+            bootstrap.state.playerId = "12345678-1234-4234-8234-123456789abc";
+            bootstrap.capabilities = new RemotePlayerCapabilities { googlePlayTestServerOwnedGem = true,
+                googlePlayTestEnergyPurchase = true, googlePlayTestHeroPurchase = true };
+            var snapshot = CreateCompleteEconomySnapshot(bootstrap.state);
+            snapshot.snapshotVersion = 3; snapshot.wallet.gem = 1500;
+            snapshot.resources.energyPurchaseDayKey = "2026-11-16";
+            var energyOutbox = new RemoteEnergyTestPurchaseOutbox(Path.Combine(directory, "energy"));
+            energyOutbox.Save(bootstrap.state.playerId, new RemoteEnergyTestPurchaseRequest { requestId = Guid.NewGuid().ToString("N"),
+                expectedSnapshotVersion = 3, expectedWalletVersion = 1, expectedResourceVersion = 1 }, snapshot.wallet, snapshot.resources);
+            var heroOutbox = new RemoteHeroTestPurchaseOutbox(Path.Combine(directory, "hero"));
+            heroOutbox.Save(bootstrap.state.playerId, new RemoteHeroTestPurchaseRequest { requestId = Guid.NewGuid().ToString("N"),
+                heroId = "hero_cozic", contentVersion = "test-v1", expectedSnapshotVersion = 3,
+                expectedWalletVersion = 1, expectedHeroVersion = 1 }, snapshot.wallet);
+            var store = new BootstrapStore(bootstrap, snapshot);
+            using var service = new RemoteGuestBootstrapService(store, store,
+                new RemoteSnapshotSaveOutbox(Path.Combine(directory, "snapshot")), null, heroOutbox, energyOutbox);
+            Assert.Throws<InvalidOperationException>(() => service.HandshakeAsync().GetAwaiter().GetResult());
+            Assert.That(heroOutbox.Load(bootstrap.state.playerId), Is.Not.Null);
+            Assert.That(energyOutbox.Load(bootstrap.state.playerId), Is.Not.Null);
+            Assert.That(store.LastHeroPurchaseRequest, Is.Null);
+            Assert.That(store.LastEnergyPurchaseRequest, Is.Null);
+        }
+        finally { if (Directory.Exists(directory)) Directory.Delete(directory, true); }
+    }
+
+    [TestCase("INSUFFICIENT_CURRENCY")] [TestCase("ALREADY_OWNED")] [TestCase("TEST_HERO_PRICE_MISMATCH")]
+    public void Handshake_RetainsRejectedTestHeroWithoutAtomicDecision(string reason)
+    {
+        string directory = Path.Combine(Path.GetTempPath(), "project-s-hero-reject-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var bootstrap = CreateBootstrap("Player", false, 2, RemotePlayerState.ServerOnlyStorageMode,
+                RemoteUserProfileProjection.LegacyMigrationVersion);
+            bootstrap.state.playerId = "12345678-1234-4234-8234-123456789abc";
+            bootstrap.capabilities = new RemotePlayerCapabilities { googlePlayTestServerOwnedGem = true, googlePlayTestHeroPurchase = true };
+            var snapshot = CreateCompleteEconomySnapshot(bootstrap.state);
+            snapshot.snapshotVersion = 3; snapshot.wallet.gem = 1500;
+            var heroOutbox = new RemoteHeroTestPurchaseOutbox(Path.Combine(directory, "heroes"));
+            var request = new RemoteHeroTestPurchaseRequest { requestId = Guid.NewGuid().ToString("N"), heroId = "hero_cozic",
+                contentVersion = "test-v1", expectedSnapshotVersion = 3, expectedWalletVersion = 1, expectedHeroVersion = 1 };
+            heroOutbox.Save(bootstrap.state.playerId, request, snapshot.wallet);
+            var store = new BootstrapStore(bootstrap, snapshot)
+                { NextHeroPurchaseFailure = new RemotePlayerApiException(409, reason, "") };
+            using var service = new RemoteGuestBootstrapService(store, store,
+                new RemoteSnapshotSaveOutbox(Path.Combine(directory, "snapshot")), null, heroOutbox);
+            Assert.Throws<RemotePlayerApiException>(() => service.HandshakeAsync().GetAwaiter().GetResult());
+            Assert.That(heroOutbox.Load(bootstrap.state.playerId), Is.Not.Null);
+        }
+        finally { if (Directory.Exists(directory)) Directory.Delete(directory, true); }
+    }
+
+    [TestCase("TEST_HERO_FINAL_INSUFFICIENT_CURRENCY")] [TestCase("TEST_HERO_FINAL_ALREADY_OWNED")]
+    [TestCase("TEST_HERO_FINAL_PRICE_MISMATCH")]
+    public void Handshake_RemovesAtomicFinalRejectionAndRequiresFreshEntry(string reason)
+    {
+        string directory = Path.Combine(Path.GetTempPath(), "project-s-hero-final-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var bootstrap = CreateBootstrap("Player", false, 2, RemotePlayerState.ServerOnlyStorageMode,
+                RemoteUserProfileProjection.LegacyMigrationVersion);
+            bootstrap.state.playerId = "12345678-1234-4234-8234-123456789abc";
+            bootstrap.capabilities = new RemotePlayerCapabilities { googlePlayTestServerOwnedGem = true, googlePlayTestHeroPurchase = true };
+            var snapshot = CreateCompleteEconomySnapshot(bootstrap.state);
+            snapshot.snapshotVersion = 3; snapshot.wallet.gem = 1500;
+            var heroOutbox = new RemoteHeroTestPurchaseOutbox(Path.Combine(directory, "heroes"));
+            var request = new RemoteHeroTestPurchaseRequest { requestId = Guid.NewGuid().ToString("N"), heroId = "hero_cozic",
+                contentVersion = "test-v1", expectedSnapshotVersion = 3, expectedWalletVersion = 1, expectedHeroVersion = 1 };
+            heroOutbox.Save(bootstrap.state.playerId, request, snapshot.wallet);
+            var store = new BootstrapStore(bootstrap, snapshot)
+                { NextHeroPurchaseFailure = new RemotePlayerApiException(409, reason, "") };
+            using var service = new RemoteGuestBootstrapService(store, store,
+                new RemoteSnapshotSaveOutbox(Path.Combine(directory, "snapshot")), null, heroOutbox);
+            Assert.Throws<InvalidOperationException>(() => service.HandshakeAsync().GetAwaiter().GetResult());
+            Assert.That(heroOutbox.Load(bootstrap.state.playerId), Is.Null);
+        }
+        finally { if (Directory.Exists(directory)) Directory.Delete(directory, true); }
+    }
+
+    [Test]
     public void Handshake_ObsoleteProgressionSnapshotRestoresServerStateWithoutBlockingEntry()
     {
         string directory = Path.Combine(Path.GetTempPath(), "project-s-bootstrap-" + Guid.NewGuid().ToString("N"));
@@ -617,7 +1135,7 @@ public sealed class RemotePlayerBootstrapTests
     }
 
     sealed class BootstrapStore : IRemotePlayerDataStore, IRemoteEconomyDataStore, IRemotePlayerSnapshotDataStore,
-        IRemotePlayerProgressionDataStore
+        IRemotePlayerProgressionDataStore, IRemoteGooglePlayIapDataStore, IRemoteHeroTestPurchaseDataStore, IRemoteEnergyTestPurchaseDataStore
     {
         readonly RemotePlayerBootstrapResponse bootstrap;
         readonly RemoteEconomySnapshotResponse economySnapshot;
@@ -628,6 +1146,49 @@ public sealed class RemotePlayerBootstrapTests
         public RemotePlayerSnapshotSaveResponse NextSnapshotSaveResponse { get; set; }
         public Exception NextSnapshotSaveFailure { get; set; }
         public RemotePlayerProgressionResponse NextProgressionResponse { get; set; }
+        public RemoteGooglePlayIapClaimRequest LastGooglePurchaseRequest { get; private set; }
+        public RemoteGooglePlayIapClaimResponse NextGooglePurchaseResponse { get; set; }
+        public RemoteGooglePlayIapStatusResponse NextGoogleStatusResponse { get; set; }
+        public Exception NextGooglePurchaseFailure { get; set; }
+        public Func<RemoteGooglePlayIapClaimRequest, Task<RemoteGooglePlayIapClaimResponse>> GooglePurchaseHandler { get; set; }
+        public Func<int, RemoteEconomySnapshotResponse> EconomyLoader { get; set; }
+        public RemoteHeroTestPurchaseRequest LastHeroPurchaseRequest { get; private set; }
+        public RemoteHeroTestPurchaseResponse NextHeroPurchaseResponse { get; set; }
+        public Exception NextHeroPurchaseFailure { get; set; }
+        public RemoteEnergyTestPurchaseRequest LastEnergyPurchaseRequest { get; private set; }
+        public RemoteEnergyTestPurchaseResponse NextEnergyPurchaseResponse { get; set; }
+        public Exception NextEnergyPurchaseFailure { get; set; }
+        public List<string> OperationOrder { get; } = new();
+
+        public Task<RemoteHeroTestPurchaseResponse> PurchaseTestHeroAsync(
+            RemoteHeroTestPurchaseRequest request, CancellationToken cancellationToken = default)
+        {
+            LastHeroPurchaseRequest = request;
+            if (NextHeroPurchaseFailure != null) return Task.FromException<RemoteHeroTestPurchaseResponse>(NextHeroPurchaseFailure);
+            return Task.FromResult(NextHeroPurchaseResponse ?? throw new NotSupportedException());
+        }
+
+        public Task<RemoteEnergyTestPurchaseResponse> PurchaseTestEnergyAsync(
+            RemoteEnergyTestPurchaseRequest request, CancellationToken cancellationToken = default)
+        {
+            LastEnergyPurchaseRequest = request;
+            if (NextEnergyPurchaseFailure != null) return Task.FromException<RemoteEnergyTestPurchaseResponse>(NextEnergyPurchaseFailure);
+            return Task.FromResult(NextEnergyPurchaseResponse ?? throw new NotSupportedException());
+        }
+
+        public Task<RemoteGooglePlayIapStatusResponse> GetGooglePlayIapStatusAsync(
+            RemoteGooglePlayIapStatusRequest request, CancellationToken cancellationToken = default)
+            => Task.FromResult(NextGoogleStatusResponse ?? new RemoteGooglePlayIapStatusResponse { granted = false });
+
+        public Task<RemoteGooglePlayIapClaimResponse> ClaimGooglePlayIapAsync(
+            RemoteGooglePlayIapClaimRequest request, CancellationToken cancellationToken = default)
+        {
+            OperationOrder.Add("purchase");
+            LastGooglePurchaseRequest = request;
+            if (GooglePurchaseHandler != null) return GooglePurchaseHandler(request);
+            if (NextGooglePurchaseFailure != null) return Task.FromException<RemoteGooglePlayIapClaimResponse>(NextGooglePurchaseFailure);
+            return Task.FromResult(NextGooglePurchaseResponse ?? throw new NotSupportedException());
+        }
 
         public Task<RemotePlayerProgressionResponse> LoadPlayerProgressionAsync(CancellationToken cancellationToken = default)
             => Task.FromResult(NextProgressionResponse);
@@ -654,7 +1215,7 @@ public sealed class RemotePlayerBootstrapTests
             CancellationToken cancellationToken = default)
         {
             EconomyLoadCount++;
-            return Task.FromResult(economySnapshot);
+            return Task.FromResult(EconomyLoader?.Invoke(EconomyLoadCount) ?? economySnapshot);
         }
 
         public Task<RemotePlayerProfileResponse> LoadProfileAsync(
@@ -681,6 +1242,7 @@ public sealed class RemotePlayerBootstrapTests
             RemotePlayerSnapshotSaveRequest request,
             CancellationToken cancellationToken = default)
         {
+            OperationOrder.Add("snapshot");
             LastSnapshotSaveRequestId = request.requestId;
             if (NextSnapshotSaveFailure != null)
                 return Task.FromException<RemotePlayerSnapshotSaveResponse>(NextSnapshotSaveFailure);

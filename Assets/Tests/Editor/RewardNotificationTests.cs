@@ -44,6 +44,26 @@ public sealed class RewardNotificationTests
     static object Get(object target, string field) => target.GetType().GetField(field, Private).GetValue(target);
     static object Call(object target, string method, params object[] args) => target.GetType().GetMethod(method, Private).Invoke(target, args);
 
+    [TestCase(-80)] [TestCase(-2)] [TestCase(-1)]
+    public void GemRewardsRemainClaimableWhileWalletHasRefundDebt(int balance)
+    {
+        var service = Component<RewardNotificationService>();
+        var grant = Component<ResultRewardGrantService>();
+        var wallet = Component<CurrencyManager>();
+        wallet.gem = balance;
+        Set(service, "grant", grant);
+        Set(service, "currency", wallet);
+        Set(grant, "currencyManager", wallet);
+        Set(grant, "skillManager", Component<SkillManager>());
+        Set(grant, "skillProgressManager", Component<SkillProgressManager>());
+        Set(grant, "runeManager", Component<RuneManager>());
+        Set(grant, "heroManager", Component<HeroManager>());
+        Set(grant, "heroProgressManager", Component<HeroProgressManager>());
+        var item = Asset<RewardItemData>();
+        Set(item, "itemType", RewardItemType.Gem);
+        Assert.That(service.CanReceive(new[] { new RewardItemStack(item, 1) }), Is.True);
+    }
+
     [TestCase(1, 1, 1)] [TestCase(1.5f, 1.5f, 1)] [TestCase(.8f, .8f, 1)]
     [TestCase(2, .6f, .5f)] [TestCase(.5f, 1.8f, 2)] [TestCase(1.5f, 1.5f, .37f)]
     public void EveryBadgeHasTheSameScreenSizeDespiteParentOrCanvasScale(float px, float py, float canvasScale)

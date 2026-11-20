@@ -299,7 +299,7 @@ public class HeroHomeController : MonoBehaviour
 
     public void PurchaseHero(string heroId)
     {
-        if (RemoteEconomyCoordinator.IsHeroProgressEnabledForCurrentBuild)
+        if (RemoteEconomyCoordinator.IsHeroProgressEnabledForCurrentBuild || IsTestServerHeroPurchase(heroId))
         {
             BeginRemoteHeroCommand(RemoteHeroCommand.Purchase, heroId, false);
             return;
@@ -430,7 +430,7 @@ public class HeroHomeController : MonoBehaviour
 
     private void PurchaseHeroFromDetail(string heroId)
     {
-        if (RemoteEconomyCoordinator.IsHeroProgressEnabledForCurrentBuild)
+        if (RemoteEconomyCoordinator.IsHeroProgressEnabledForCurrentBuild || IsTestServerHeroPurchase(heroId))
         {
             BeginRemoteHeroCommand(RemoteHeroCommand.Purchase, heroId, true);
             return;
@@ -489,6 +489,13 @@ public class HeroHomeController : MonoBehaviour
         ClearSelection
     }
 
+    static bool IsTestServerHeroPurchase(string heroId) =>
+        BackendSession.UsesGooglePlayTestServerOwnedGem
+        && BackendSession.HandshakeResult?.Bootstrap?.capabilities?.googlePlayTestHeroPurchase == true
+        && GooglePlayTestHeroCatalog.TryGetCost(heroId, GooglePlayTestHeroCatalog.CurrentVersion, out _)
+        && (heroId == "hero_cozic"
+            || BackendSession.HandshakeResult?.Bootstrap?.capabilities?.googlePlayTestHeroPurchaseAllHeroes == true);
+
     void BeginRemoteHeroCommand(RemoteHeroCommand command, string heroId, bool refreshOpenDetail)
     {
         if (isRemoteHeroCommandSubmitting)
@@ -511,7 +518,9 @@ public class HeroHomeController : MonoBehaviour
             RemoteEconomyCoordinator coordinator = RemoteEconomyCoordinator.GetOrCreate();
             RemoteEconomyCommandResult result = command switch
             {
-                RemoteHeroCommand.Purchase => await coordinator.PurchaseHeroAsync(heroId),
+                RemoteHeroCommand.Purchase => IsTestServerHeroPurchase(heroId)
+                    ? await coordinator.PurchaseTestHeroAsync(heroId)
+                    : await coordinator.PurchaseHeroAsync(heroId),
                 RemoteHeroCommand.Upgrade => await coordinator.UpgradeHeroAsync(heroId),
                 RemoteHeroCommand.Select => await coordinator.SelectHeroAsync(heroId),
                 RemoteHeroCommand.ClearSelection => await coordinator.SelectHeroAsync(string.Empty),

@@ -4,6 +4,20 @@ These are language versions of the Korean policy, not jurisdiction-specific
 legal adaptations. Keep section and paragraph order aligned with the Korean source.
 """
 
+TERMS_REVISED_DATES = {
+    "de": "Änderungsdatum: 16. November 2026",
+    "en": "Revision date: November 16, 2026",
+    "es-419": "Fecha de revisión: 16 de noviembre de 2026",
+    "fr": "Date de révision : 16 novembre 2026",
+    "ja": "改定日：2026年11月16日",
+    "ko": "개정일: 2026년 11월 16일",
+    "pt-BR": "Data de revisão: 16 de novembro de 2026",
+    "pt-PT": "Data de revisão: 16 de novembro de 2026",
+    "ru": "Дата изменения: 16 ноября 2026 г.",
+    "th": "วันที่แก้ไข: 16 พฤศจิกายน 2026",
+    "vi": "Ngày sửa đổi: 16 tháng 11 năm 2026",
+}
+
 UI_TRANSLATIONS = {
     "de": {"name": "Deutsch", "privacy": "Datenschutzerklärung", "terms": "Nutzungsbedingungen", "language": "Sprache", "home_title": "Rechtliche Dokumente", "home_intro": "Lesen Sie die Datenschutzerklärung und die Nutzungsbedingungen.", "brand_subtitle": "Datenschutzerklärung · Nutzungsbedingungen", "skip": "Zum Inhalt springen", "home_aria": "Startseite der rechtlichen Dokumente", "documents_aria": "Rechtliche Dokumente", "contact": "Kontakt", "page_kicker": "Rechtliche Dokumente", "date": "Gültig ab: 15. November 2026", "not_found": "Seite nicht gefunden", "not_found_message": "Die Adresse wurde geändert oder ist ungültig.", "back_home": "Zurück zu den rechtlichen Dokumenten", "google_privacy_link": "Google-Datenschutzerklärung"},
     "en": {"name": "English", "privacy": "Privacy Policy", "terms": "Terms of Service", "language": "Language", "home_title": "Legal documents", "home_intro": "Read the Privacy Policy and Terms of Service.", "brand_subtitle": "Privacy Policy · Terms of Service", "skip": "Skip to content", "home_aria": "Legal documents home", "documents_aria": "Legal documents", "contact": "Contact", "page_kicker": "Legal documents", "date": "Effective date: November 15, 2026", "not_found": "Page not found", "not_found_message": "The address may have changed or may be incorrect.", "back_home": "Back to legal documents", "google_privacy_link": "Google Privacy Policy"},
@@ -74,6 +88,7 @@ TRANSLATED_DOCUMENTS = {
                 ("Article 3. Service and Game Content", [
                     "The Service includes the features described in the game, such as gameplay, account and progress storage, profile and ranking displays, rewarded ads, and rewards for viewing ads. Available features may vary by device, operating system, region, and service status.",
                     "In-game currency, items, heroes, runes, skills, and other digital content are provided for use within the Service. Unless stated otherwise, they have no cash value and may not be redeemed for cash, transferred to another account, or sold. If paid content is offered, its price, delivery terms, and refund or cancellation method will be shown on the purchase screen and under the applicable store policies, subject to rights provided by law.",
+                    "When a refund for purchased gems is confirmed, the gems granted for that purchase are deducted from your account. If gems have already been spent and your balance is insufficient, your gem balance may become negative. Refunds and gem deductions are subject to applicable law and the relevant store policies.",
                     "Ad-view rewards depend on the ad provider's response and the Service's verification. If an ad does not play or a reward is missing, contact komopirates@gmail.com.",
                 ]),
                 ("Article 4. User Obligations", [
@@ -162,6 +177,7 @@ TRANSLATED_DOCUMENTS = {
                 ("Artikel 3. Dienst und Spielinhalte", [
                     "Der Dienst umfasst die im Spiel beschriebenen Funktionen, darunter Gameplay, Speicherung von Konto- und Spielfortschrittsdaten, Anzeige von Profilen und Ranglisten, Prämienanzeigen und Belohnungen für das Ansehen von Anzeigen. Der Funktionsumfang kann je nach Gerät, Betriebssystem, Region und Dienststatus variieren.",
                     "Spielwährungen, Gegenstände, Helden, Runen, Fähigkeiten und andere digitale Inhalte sind zur Nutzung innerhalb des Dienstes bestimmt. Soweit nicht anders angegeben, haben sie keinen Geldwert und dürfen weder gegen Bargeld eingelöst noch auf ein anderes Konto übertragen oder verkauft werden. Falls kostenpflichtige Inhalte angeboten werden, werden Preis, Bereitstellung sowie Rückgabe- oder Stornierungsverfahren auf dem Kaufbildschirm und nach den Richtlinien des jeweiligen Stores angezeigt; gesetzliche Nutzerrechte bleiben gewahrt.",
+                    "Wird die Erstattung eines Edelsteinkaufs bestätigt, werden die für diesen Kauf gewährten Edelsteine vom Konto abgezogen. Wurden bereits Edelsteine ausgegeben und reicht das Guthaben nicht aus, kann der Edelsteinstand negativ werden. Erstattungen und die Rückforderung von Edelsteinen richten sich nach dem anwendbaren Recht und den Richtlinien des jeweiligen Stores.",
                     "Belohnungen für angesehene Anzeigen hängen von der Antwort des Werbeanbieters und der Prüfung durch den Dienst ab. Wenn eine Anzeige nicht abgespielt oder eine Belohnung nicht gutgeschrieben wird, wenden Sie sich an komopirates@gmail.com.",
                 ]),
                 ("Artikel 4. Pflichten der Nutzer", [
@@ -250,6 +266,7 @@ TRANSLATED_DOCUMENTS = {
                 ("第3条（サービスとゲームコンテンツ）", [
                     "本サービスは、ゲームプレイ、アカウント・進行データの保存、プロフィール・ランキング表示、リワード広告および広告視聴報酬など、ゲーム内で案内する機能で構成されます。機能の提供範囲は端末、OS、地域、サービスの状態によって異なる場合があります。",
                     "ゲーム内通貨、アイテム、ヒーロー、ルーン、スキルなどのデジタルコンテンツは本サービス内で利用するために提供されます。別途表示がない限り、現金価値はなく、現金への交換、他のアカウントへの移転、販売はできません。有料コンテンツを提供する場合、価格、提供条件、返品・キャンセル方法を購入画面と各ストアのポリシーに従って案内し、法令上の利用者の権利を尊重します。",
+                    "購入したジェムの返金が確定した場合、その購入で付与されたジェムを回収します。ジェムを使用済みで残高が不足する場合、ジェムの残高がマイナスになることがあります。返金とジェムの回収は、適用法令および各ストアのポリシーに従います。",
                     "広告視聴報酬は広告提供者の応答と本サービスの確認に基づきます。広告が再生されない、または報酬が付与されない場合は、komopirates@gmail.comへお問い合わせください。",
                 ]),
                 ("第4条（利用者の義務）", [

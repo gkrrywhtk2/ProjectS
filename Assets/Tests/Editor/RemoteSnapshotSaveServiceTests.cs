@@ -502,6 +502,230 @@ public sealed class RemoteSnapshotSaveServiceTests
         wallet = new RemoteWalletState { gold = gold }
     };
 
+    [Test]
+    public async Task RefundRebasePreservesRuntimeChangesMadeWhileSaveWaits()
+    {
+        var release = new TaskCompletionSource<bool>();
+        RefundRebaseStore store = new() { Release = release };
+        int runtimeGem = 10, adjustmentCount = 0;
+        var baseline = Snapshot(0, 0);
+        var service = new RemoteSnapshotSaveService(store, outbox, projectRefundAdjustment: (_, delta) =>
+        {
+            runtimeGem += delta;
+            adjustmentCount++;
+        });
+        Task<RemotePlayerSnapshotSaveResponse> pending = service.SaveAsync(PlayerId,
+            RemotePlayerSnapshotSaveTrigger.ExplicitlyConfigured, () => baseline,
+            b => GemSnapshot(b.snapshotVersion, runtimeGem), s => baseline = s);
+        Assert.That(store.LastRequest.allowRefundRebase, Is.True);
+        runtimeGem -= 5;
+        release.SetResult(true);
+        var result = await pending;
+        Assert.That(result.snapshot.wallet.gem, Is.EqualTo(-110));
+        Assert.That(runtimeGem, Is.EqualTo(-115));
+        Assert.That(adjustmentCount, Is.EqualTo(1));
+        Assert.That(outbox.LoadAll(PlayerId), Is.Empty);
+    }
+
+    [Test]
+    public async Task LostRefundRebaseResponseReplaysAndProjectsOnlyOnce()
+    {
+        RefundRebaseStore store = new() { LoseFirstResponse = true };
+        int runtimeGem = 10, adjustmentCount = 0;
+        var baseline = Snapshot(0, 0);
+        var service = new RemoteSnapshotSaveService(store, outbox, projectRefundAdjustment: (_, delta) =>
+        {
+            runtimeGem += delta;
+            adjustmentCount++;
+        });
+        Assert.ThrowsAsync<IOException>(async () => await service.SaveAsync(PlayerId,
+            RemotePlayerSnapshotSaveTrigger.ExplicitlyConfigured, () => baseline,
+            b => GemSnapshot(b.snapshotVersion, runtimeGem), s => baseline = s));
+        runtimeGem -= 5;
+        await service.SaveAsync(PlayerId, RemotePlayerSnapshotSaveTrigger.ExplicitlyConfigured,
+            () => baseline, b => GemSnapshot(b.snapshotVersion, runtimeGem), s => baseline = s);
+        Assert.That(runtimeGem, Is.EqualTo(-115));
+        Assert.That(adjustmentCount, Is.EqualTo(1));
+        Assert.That(store.LastRequest.snapshot.wallet.gem, Is.EqualTo(-115));
+        Assert.That(outbox.LoadAll(PlayerId), Is.Empty);
+    }
+
+    [Test]
+    public async Task StartupReplaysRefundRebaseWithoutApplyingRuntimeDeltaAgain()
+    {
+        RefundRebaseStore store = new() { LoseFirstResponse = true };
+        var service = new RemoteSnapshotSaveService(store, outbox, projectRefundAdjustment: (_, _) => Assert.Fail());
+        Assert.ThrowsAsync<IOException>(async () => await service.SaveAsync(PlayerId,
+            RemotePlayerSnapshotSaveTrigger.ExplicitlyConfigured, () => Snapshot(0, 0),
+            b => GemSnapshot(b.snapshotVersion, 10), _ => { }));
+        var recovered = await new RemoteSnapshotSaveService(store, outbox).RecoverPendingAsync(PlayerId);
+        Assert.That(recovered.snapshot.wallet.gem, Is.EqualTo(-110));
+        Assert.That(outbox.LoadAll(PlayerId), Is.Empty);
+    }
+
+    [TestCase(RemotePlayerSnapshotSaveTrigger.ItemPurchased)]
+    [TestCase(RemotePlayerSnapshotSaveTrigger.RewardedAd)]
+    [TestCase(RemotePlayerSnapshotSaveTrigger.StageEnded)]
+    public async Task GameplayRebasePreservesSavedRuntimeState(RemotePlayerSnapshotSaveTrigger trigger)
+    {
+        RefundRebaseStore store = new();
+        int runtimeGem = 10;
+        var baseline = Snapshot(0, 0);
+        var service = new RemoteSnapshotSaveService(store, outbox,
+            projectRefundAdjustment: (_, delta) => runtimeGem += delta);
+        var result = await service.SaveAsync(PlayerId, trigger, () => baseline, b =>
+        {
+            var snapshot = GemSnapshot(b.snapshotVersion, runtimeGem);
+            snapshot.resources = new RemoteResourceState
+            {
+                energy = 7, energyAdVersion = 1, energyAdDayKey = "2026-11-16", energyAdsClaimedToday = 1
+            };
+            return snapshot;
+        }, s => baseline = s);
+        Assert.That(store.LastRequest.allowRefundRebase, Is.True);
+        Assert.That(runtimeGem, Is.EqualTo(-110));
+        Assert.That(result.snapshot.resources.energy, Is.EqualTo(7));
+        Assert.That(result.snapshot.resources.energyAdsClaimedToday, Is.EqualTo(1));
+        Assert.That(outbox.LoadAll(PlayerId), Is.Empty);
+    }
+
+    [Test]
+    public void StageEndedRefundRebaseFailsClosedWhenServerHasAnActiveRun()
+    {
+        RefundRebaseStore store = new() { HasStageRun = true };
+        var service = new RemoteSnapshotSaveService(store, outbox, projectRefundAdjustment: (_, _) => Assert.Fail());
+        Assert.ThrowsAsync<RemotePlayerApiException>(async () => await service.SaveAsync(PlayerId,
+            RemotePlayerSnapshotSaveTrigger.StageEnded, () => Snapshot(0, 0),
+            b => GemSnapshot(b.snapshotVersion, 10), _ => { }));
+        Assert.That(store.LastRequest.allowRefundRebase, Is.True);
+        Assert.That(outbox.LoadAll(PlayerId), Has.Count.EqualTo(1));
+    }
+
+    [Test]
+    public void FailedRuntimeRefundProjectionRetainsRequestAndRequiresRestart()
+    {
+        string playerId = PlayerId + "-projection-failure";
+        RefundRebaseStore store = new();
+        int projections = 0;
+        var service = new RemoteSnapshotSaveService(store, outbox, projectRefundAdjustment: (_, _) =>
+        {
+            projections++;
+            throw new IOException("runtime projection failed");
+        });
+        Assert.ThrowsAsync<IOException>(async () => await service.SaveAsync(playerId,
+            RemotePlayerSnapshotSaveTrigger.ExplicitlyConfigured, () => Snapshot(0, 0),
+            b => GemSnapshot(b.snapshotVersion, 10, playerId), _ => { }));
+        Assert.ThrowsAsync<InvalidOperationException>(async () => await service.SaveAsync(playerId,
+            RemotePlayerSnapshotSaveTrigger.ExplicitlyConfigured, () => Snapshot(0, 0),
+            b => GemSnapshot(b.snapshotVersion, 10, playerId), _ => { }));
+        Assert.That(projections, Is.EqualTo(1));
+        Assert.That(outbox.LoadAll(playerId), Has.Count.EqualTo(1));
+    }
+
+    [Test]
+    public void InvalidRefundAcknowledgementKeepsTheOriginalPendingRequest()
+    {
+        RefundRebaseStore store = new() { ReturnInvalidRefundGem = true };
+        int projections = 0;
+        var service = new RemoteSnapshotSaveService(store, outbox,
+            projectRefundAdjustment: (_, _) => projections++);
+        Assert.ThrowsAsync<InvalidOperationException>(async () => await service.SaveAsync(PlayerId,
+            RemotePlayerSnapshotSaveTrigger.ExplicitlyConfigured, () => Snapshot(0, 0),
+            b => GemSnapshot(b.snapshotVersion, 10), _ => { }));
+        Assert.That(projections, Is.Zero);
+        Assert.That(outbox.LoadAll(PlayerId), Has.Count.EqualTo(1));
+    }
+
+    [Test]
+    public void RefundAcknowledgementForAnotherAccountIsNotApplied()
+    {
+        RefundRebaseStore store = new() { ReturnWrongAccount = true };
+        var service = new RemoteSnapshotSaveService(store, outbox, projectRefundAdjustment: (_, _) => Assert.Fail());
+        Assert.ThrowsAsync<InvalidOperationException>(async () => await service.SaveAsync(PlayerId,
+            RemotePlayerSnapshotSaveTrigger.ExplicitlyConfigured, () => Snapshot(0, 0),
+            b => GemSnapshot(b.snapshotVersion, 10), _ => { }));
+        Assert.That(outbox.LoadAll(PlayerId), Has.Count.EqualTo(1));
+    }
+
+    [Test]
+    public void LegacyPendingRequestDoesNotOptInToARefundRebase()
+    {
+        var legacy = Request("legacy", 0, 0);
+        legacy.trigger = nameof(RemotePlayerSnapshotSaveTrigger.ExplicitlyConfigured);
+        legacy.snapshot.wallet.gem = 10;
+        outbox.Enqueue(PlayerId, legacy);
+        RefundRebaseStore store = new();
+        var service = new RemoteSnapshotSaveService(store, outbox, projectRefundAdjustment: (_, _) => Assert.Fail());
+        Assert.ThrowsAsync<RemotePlayerApiException>(async () => await service.SaveAsync(PlayerId,
+            RemotePlayerSnapshotSaveTrigger.ExplicitlyConfigured, () => Snapshot(0, 0),
+            b => GemSnapshot(b.snapshotVersion, 10), _ => { }));
+        Assert.That(outbox.LoadAll(PlayerId)[0].RequestId, Is.EqualTo("legacy"));
+    }
+
+    [Test]
+    public void UnsupportedRefundAwareConflictRetainsProgressInsteadOfProjectingServerState()
+    {
+        FakeSnapshotStore store = new() { RejectForState = true };
+        var service = new RemoteSnapshotSaveService(store, outbox, projectRefundAdjustment: (_, _) => Assert.Fail());
+        Assert.ThrowsAsync<RemotePlayerApiException>(async () => await service.SaveAsync(PlayerId,
+            RemotePlayerSnapshotSaveTrigger.ExplicitlyConfigured, () => Snapshot(0, 0),
+            b => GemSnapshot(b.snapshotVersion, 10), _ => Assert.Fail()));
+        Assert.That(store.ProgressionLoadCount, Is.Zero);
+        Assert.That(outbox.LoadAll(PlayerId), Has.Count.EqualTo(1));
+    }
+
+    static RemoteEconomySnapshotResponse GemSnapshot(int version, int gems, string playerId = PlayerId) => new()
+    {
+        snapshotVersion = version,
+        wallet = new RemoteWalletState { gem = gems },
+        profileState = new RemotePlayerState { playerId = playerId }
+    };
+
+    sealed class RefundRebaseStore : IRemotePlayerSnapshotDataStore
+    {
+        readonly Dictionary<string, RemotePlayerSnapshotSaveResponse> ledger = new();
+        int version = 1; // Refund already advanced snapshot 0 to 1.
+        public TaskCompletionSource<bool> Release;
+        public bool LoseFirstResponse;
+        public bool ReturnInvalidRefundGem;
+        public bool ReturnWrongAccount;
+        public bool HasStageRun;
+        public RemotePlayerSnapshotSaveRequest LastRequest;
+
+        public async Task<RemotePlayerSnapshotSaveResponse> SaveAllAsync(
+            RemotePlayerSnapshotSaveRequest request, CancellationToken cancellationToken = default)
+        {
+            LastRequest = request;
+            if (Release != null) { var waiting = Release; Release = null; await waiting.Task; }
+            if (ledger.TryGetValue(request.requestId, out var saved))
+                return new RemotePlayerSnapshotSaveResponse
+                {
+                    requestId = saved.requestId, replayed = true, snapshot = saved.snapshot,
+                    snapshotVersion = saved.snapshotVersion, committedSnapshotVersion = saved.committedSnapshotVersion,
+                    refundGemAdjustment = saved.refundGemAdjustment
+                };
+            bool rebased = request.expectedSnapshotVersion != version;
+            if (rebased && (!request.allowRefundRebase || (HasStageRun && request.trigger == nameof(RemotePlayerSnapshotSaveTrigger.StageEnded))))
+                throw new RemotePlayerApiException(409, "STATE_REVISION_CONFLICT", "");
+            int adjustment = rebased ? -120 : 0;
+            version++;
+            var response = new RemotePlayerSnapshotSaveResponse
+            {
+                requestId = request.requestId, snapshotVersion = version,
+                committedSnapshotVersion = rebased ? version : 0,
+                refundGemAdjustment = adjustment,
+                snapshot = GemSnapshot(version, request.snapshot.wallet.gem + adjustment)
+            };
+            response.snapshot.resources = request.snapshot.resources;
+            response.snapshot.profileState = request.snapshot.profileState;
+            if (rebased && ReturnInvalidRefundGem) response.snapshot.wallet.gem++;
+            if (rebased && ReturnWrongAccount) response.snapshot.profileState = new RemotePlayerState { playerId = "other-account" };
+            ledger.Add(request.requestId, response);
+            if (LoseFirstResponse) { LoseFirstResponse = false; throw new IOException("lost reply"); }
+            return response;
+        }
+    }
+
     sealed class FakeSnapshotStore : IRemotePlayerSnapshotDataStore, IRemotePlayerProgressionDataStore
     {
         readonly Dictionary<string, RemotePlayerSnapshotSaveResponse> ledger = new();
@@ -511,6 +735,7 @@ public sealed class RemoteSnapshotSaveServiceTests
         public RemoteEconomySnapshotResponse ReplayOverride;
         public TaskCompletionSource<bool> FirstSaveRelease;
         public bool RejectForProgression;
+        public bool RejectForState;
         public RemotePlayerProgressionResponse ProgressionResponse;
         public Exception ProgressionLoadFailure;
         public int ProgressionLoadCount;
@@ -533,6 +758,8 @@ public sealed class RemoteSnapshotSaveServiceTests
             RequestIds.Add(request.requestId);
             if (RejectForProgression)
                 throw new RemotePlayerApiException(409, "PROGRESSION_REVISION_CONFLICT", "");
+            if (RejectForState)
+                throw new RemotePlayerApiException(409, "STATE_REVISION_CONFLICT", "");
             if (FirstSaveRelease != null && !hasBlockedFirstSave)
             {
                 hasBlockedFirstSave = true;

@@ -1,0 +1,3 @@
+-keep class com.projects.auth.GoogleAuthBridge { public *; }
+-keep interface com.projects.auth.GoogleAuthBridge$Callback { *; }
+-keep class com.projects.auth.SecureSessionStore { public *; }

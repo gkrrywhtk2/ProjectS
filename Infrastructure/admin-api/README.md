@@ -8,6 +8,10 @@
 
 `PUT /v1/environments/{dev|live}/users/{playerId}/data/{section}`은 **admin 역할만** 사용할 수 있다. viewer와 operator는 상세를 조회할 수 있지만 데이터 수정은 403으로 거절한다. 한 요청은 한 section의 업무 데이터 전체를 교체한다. DynamoDB row, key, version, contentVersion 또는 임의 메타데이터를 편집하는 API는 제공하지 않는다.
 
+로컬 변경본의 live 플레이어 상세는 전용 `gem-wallet`에서 실제 젬과 `gemVersion`을 읽는다. 지갑이 없거나 유효하지 않으면 409로 표시한다. 기존 wallet 편집기는 이 전용 지갑을 수정하지 못하므로 live `wallet` 편집 원본과 수정 API는 잠시 차단한다. 이 기간에는 gold도 해당 편집기로 수정할 수 없다. dev 편집은 유지한다. 이 변경은 아직 배포되지 않았다.
+
+로컬 변경본의 `GET /v1/environments/live/users/{playerId}/google-purchases`는 operator·admin만 호출할 수 있다. 플레이어 구매 인덱스를 역순 페이지로 읽고 각 원장의 상품·주문 번호·지급량·테스트 여부·지급/환불 및 소비 상태를 반환한다. 구매 토큰과 암호문은 반환하지 않는다. 페이지 커서는 토큰 해시를 포함한 내부 키를 부호화하므로 민감한 운영 데이터로 취급한다. 조회나 페이지 이동은 환불을 실행하지 않는다. 계정당 상태 조회 1회, 페이지 질의 1회와 구매 건당 원장 조회 1회가 든다. 개발 구매 내역 조회 및 계정 삭제 후 원장 조회는 이 경로에 포함하지 않는다.
+
 | section | 수정하는 값 |
 | --- | --- |
 | `profile` | `displayName`, `languageCode`, `countryCode`, `equippedProfileIconId`, `tutorialComplete`, `highestCombatPower`, `unlockedProfileIconIds` |

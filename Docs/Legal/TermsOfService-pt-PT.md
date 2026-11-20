@@ -2,6 +2,8 @@
 
 **Entrada em vigor: 15 de novembro de 2026**
 
+**Data de revisão: 16 de novembro de 2026**
+
 Estes Termos definem as condições de uso dos jogos para dispositivos móveis e dos recursos on-line relacionados oferecidos pela Komopirates, além dos direitos, deveres e responsabilidades dos usuários e da Komopirates. Eles descrevem o serviço planejado para lançamento nas lojas; versões internas de teste podem estar sujeitas a avisos de teste separados.
 
 ## Artigo 1. Finalidade e âmbito
@@ -23,6 +25,8 @@ Você é responsável por administrar sua conta e seu dispositivo. Não pode com
 O Serviço inclui os recursos descritos no jogo, como jogar, salvar a conta e o progresso, exibir perfis e classificações, anúncios com recompensa e recompensas por assistir a anúncios. Os recursos disponíveis podem variar conforme o dispositivo, o sistema operacional, a região e o estado do serviço.
 
 Moedas, itens, heróis, runas, habilidades e outros conteúdos digitais do jogo são fornecidos para uso dentro do Serviço. Salvo indicação diferente, não têm valor em dinheiro e não podem ser trocados por dinheiro, transferidos para outra conta ou vendidos. Se houver conteúdo pago, o preço, as condições de entrega e o método de reembolso ou cancelamento serão informados na tela de compra e conforme as políticas da loja aplicável, respeitando os direitos previstos em lei.
+
+Quando o reembolso de gemas compradas for confirmado, as gemas concedidas por essa compra serão descontadas da conta. Se as gemas já tiverem sido gastas e o saldo for insuficiente, o saldo de gemas poderá ficar negativo. Os reembolsos e os descontos de gemas estão sujeitos à legislação aplicável e às políticas da loja correspondente.
 
 As recompensas por assistir a anúncios dependem da resposta do fornecedor de anúncios e da verificação do Serviço. Se um anúncio não for exibido ou uma recompensa não for concedida, escreva para komopirates@gmail.com.
 

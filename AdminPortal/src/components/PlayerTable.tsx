@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import type { AdminEnvironment } from "../app/AdminEnvironmentContext";
+import { useAdminEnvironment, type AdminEnvironment } from "../app/AdminEnvironmentContext";
 import type { PlayerListItem } from "../types/api";
 import { DataEnvironmentBadge } from "./DataEnvironmentBadge";
 import { Time } from "./Time";
@@ -13,6 +13,7 @@ export function accountStatusLabel(status: string) {
 }
 
 export function PlayerTable({ players, environment }: { players: PlayerListItem[]; environment: AdminEnvironment }) {
+  const { readOnly } = useAdminEnvironment();
   if (!players.length) return <div className="empty-state">표시할 유저가 없습니다.</div>;
   return (
     <div className="table-wrap">
@@ -33,7 +34,7 @@ export function PlayerTable({ players, environment }: { players: PlayerListItem[
               <td>{player.lastLoginPlatform ?? "—"}</td>
               <td>{player.lastClientVersion ?? "—"} <span className="muted">({player.lastClientBuild ?? 0})</span></td>
               <td><Time value={player.lastLoginAt} /></td>
-              <td>{player.accountStatus === "ACTIVE" && <Link className="text-link" to={`/${environment}/mails?playerId=${encodeURIComponent(player.playerId)}`}>발송</Link>}</td>
+              <td>{!readOnly && player.accountStatus === "ACTIVE" && <Link className="text-link" to={`/${environment}/mails?playerId=${encodeURIComponent(player.playerId)}`}>발송</Link>}</td>
             </tr>
           ))}
         </tbody>

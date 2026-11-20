@@ -2,6 +2,8 @@
 
 **Ngày có hiệu lực: 15 tháng 11 năm 2026**
 
+**Ngày sửa đổi: 16 tháng 11 năm 2026**
+
 Các Điều khoản này quy định điều kiện sử dụng trò chơi di động và tính năng trực tuyến liên quan do Komopirates cung cấp, cũng như quyền, nghĩa vụ và trách nhiệm của người dùng và Komopirates. Nội dung mô tả dịch vụ dự kiến phát hành trên cửa hàng ứng dụng; phiên bản thử nghiệm nội bộ có thể áp dụng thông báo thử nghiệm riêng.
 
 ## Điều 1. Mục đích và phạm vi
@@ -23,6 +25,8 @@ Bạn chịu trách nhiệm quản lý tài khoản và thiết bị của mình
 Dịch vụ bao gồm các tính năng được giới thiệu trong trò chơi, chẳng hạn chơi game, lưu tài khoản và tiến trình, hiển thị hồ sơ và xếp hạng, quảng cáo nhận thưởng và phần thưởng khi xem quảng cáo. Tính năng khả dụng có thể khác nhau tùy thiết bị, hệ điều hành, khu vực và trạng thái dịch vụ.
 
 Tiền tệ, vật phẩm, anh hùng, rune, kỹ năng và nội dung số khác trong trò chơi được cung cấp để sử dụng trong Dịch vụ. Trừ khi có thông báo khác, nội dung này không có giá trị tiền mặt, không thể đổi thành tiền, chuyển sang tài khoản khác hoặc bán. Nếu có nội dung trả phí, giá, điều kiện cung cấp và cách hoàn tiền hoặc hủy sẽ được nêu trên màn hình mua hàng và theo chính sách của cửa hàng liên quan, đồng thời bảo đảm các quyền người dùng được luật quy định.
+
+Khi việc hoàn tiền cho giao dịch mua ngọc được xác nhận, số ngọc đã cấp cho giao dịch đó sẽ được trừ khỏi tài khoản. Nếu bạn đã sử dụng ngọc và số dư không đủ, số dư ngọc có thể trở thành số âm. Việc hoàn tiền và trừ ngọc tuân theo pháp luật hiện hành và chính sách của cửa hàng tương ứng.
 
 Phần thưởng khi xem quảng cáo tùy thuộc phản hồi của nhà cung cấp quảng cáo và việc Dịch vụ xác minh. Nếu quảng cáo không phát hoặc phần thưởng không được cấp, hãy liên hệ komopirates@gmail.com.
 

@@ -24,12 +24,16 @@ Admin API 응답의 `dataEnvironment`를 확인해 실제 조회 서버를 표�
 다르면 데이터를 표시하지 않는다. 유저의 `lastClientEnvironment`는 클라이언트가 보고한 최근
 접속 정보이며 데이터 저장 서버를 뜻하지 않는다.
 
-기존 `project-s-dev-admin-portal`은 개발 데이터 테이블에만 연결된 별도 배포다. 이 배포에는
-`runtime-config.json`의 `portalMode: "dev-only"`를 사용한다. 기존 API 응답에는
-`dataEnvironment`가 없으므로, 포털은 배포 시 확인한 개발 전용 스택 설정을 근거로 DEV를
-표시하고 `/v1` API를 사용한다. 라이브 탭은 연결 전까지 비활성화한다. 기존 `/users/:id`
-링크는 `/dev/users/:id`로 이동한다. 공용 운영 포털은 `portalMode`를 생략하거나 `shared`로
-설정하고, API 응답의 환경 표시를 반드시 검증한다.
+기존 `project-s-dev-admin-portal`은 2026-11-20부터 같은 주소·로그인을 유지하면서 개발 데이터와
+라이브 데이터의 **조회 전용** 연결을 제공한다. `EnableLiveAdminReadOnly=true`일 때 UI 배포는
+`portalMode: "shared"`, `liveReadOnly: true`를 설정한다. 라이브는 API에서 GET 외 요청을
+거부하고 IAM도 라이브 테이블에 읽기 권한만 부여한다. 구매 내역은 operator·admin에게 표시하며
+젬 잔액은 라이브 지갑을 읽는다. 기존 개발 데이터의 수정 권한은 유지된다. 정식 라이브 운영의
+수정 기능을 사용할 준비가 됐다는 뜻은 아니다.
+
+연결을 사용하지 않는 기존 개발 전용 배포에는 `portalMode: "dev-only"`를 사용하고 `/v1` API의
+데이터 환경을 DEV로 표시한다. 기존 `/users/:id` 링크는 `/dev/users/:id`로 이동한다. 공유 모드에서는
+API 응답의 환경 표시를 검증한다.
 
 ## 인증
 

@@ -1,0 +1,175 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  Disabled-by-default live reconciliation of Google-approved purchase voids.
+  The worker code also refuses activation until its release checks are complete.
+Parameters:
+  GooglePlayIapLayerArn:
+    Type: String
+    AllowedPattern: '^arn:[^:]+:lambda:[^:]+:[0-9]{12}:layer:.+:[0-9]+$'
+    Description: Reviewed layer containing the live purchase and void worker code.
+  GooglePlayIapConfigSecretArn:
+    Type: String
+    AllowedPattern: '^arn:[^:]+:secretsmanager:[^:]+:[0-9]{12}:secret:.+$'
+    Description: Server-controlled workload identity configuration for the live Play app.
+  EnableVoidReconciliation:
+    Type: String
+    Default: 'false'
+    AllowedValues: ['true', 'false']
+    Description: Keep false until live billing, lifecycle guards and alert routing pass verification.
+  EnableCurrentGooglePackageReconciliation:
+    Type: String
+    Default: 'false'
+    AllowedValues: ['true', 'false']
+    Description: Also reconcile the current Android package using its own lease and status.
+  ProvisionVoidAlarms:
+    Type: String
+    Default: 'false'
+    AllowedValues: ['true', 'false']
+    Description: Prepare alarms without enabling schedules or email actions.
+  EnableInternalTestScope:
+    Type: String
+    Default: 'false'
+    AllowedValues: ['true', 'false']
+    Description: Isolated bounded test scope; the source-level test readiness gate must also be reviewed.
+  InternalTestRecoveryPlayerIds:
+    Type: String
+    Default: ''
+    AllowedPattern: '^$|^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(,[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}){0,49}$'
+    Description: Up to 50 players whose recorded test orders may be reversed after a Google void.
+  AlertTopicArn:
+    Type: String
+    Default: ''
+    AllowedPattern: '^$|^arn:[^:]+:sns:[^:]+:[0-9]{12}:[A-Za-z0-9_-]+$'
+    Description: SNS topic for failed or missed reconciliation; required when enabling.
+Rules:
+  InternalVoidScopeRequiresPlayers:
+    RuleCondition: !Equals [!Ref EnableInternalTestScope, 'true']
+    Assertions:
+      - Assert: !Not [!Equals [!Ref InternalTestRecoveryPlayerIds, '']]
+        AssertDescription: Internal reconciliation requires its explicit recovery player UUID set.
+  AlertsRequiredForEnabledWorker:
+    RuleCondition: !Or [!Equals [!Ref EnableVoidReconciliation, 'true'], !Equals [!Ref ProvisionVoidAlarms, 'true']]
+    Assertions:
+      - Assert: !Not [!Equals [!Ref AlertTopicArn, '']]
+        AssertDescription: An alert topic must be configured before enabling reconciliation.
+Conditions:
+  ReconciliationEnabled: !Equals [!Ref EnableVoidReconciliation, 'true']
+  CreateVoidAlarms: !Or [!Condition ReconciliationEnabled, !Equals [!Ref ProvisionVoidAlarms, 'true']]
+Resources:
+  VoidWorkerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: project-s-live-google-void-worker
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: live-void-reconciliation
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:UpdateItem, dynamodb:ConditionCheckItem]
+                Resource: !Sub arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/project-s-live-player-state
+              - Effect: Allow
+                Action: secretsmanager:GetSecretValue
+                Resource: !Ref GooglePlayIapConfigSecretArn
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !Sub arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/project-s-live-google-play-void-worker:*
+  VoidWorkerLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/project-s-live-google-play-void-worker
+      RetentionInDays: 30
+  VoidWorker:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: project-s-live-google-play-void-worker
+      Runtime: python3.12
+      Architectures: [arm64]
+      MemorySize: 256
+      Timeout: 300
+      Role: !GetAtt VoidWorkerRole.Arn
+      Layers: [!Ref GooglePlayIapLayerArn]
+      Handler: index.lambda_handler
+      Environment:
+        Variables:
+          PROJECT_S_ENVIRONMENT: live
+          TABLE_NAME: project-s-live-player-state
+          GOOGLE_PLAY_IAP_CONFIG_SECRET_ARN: !Ref GooglePlayIapConfigSecretArn
+          GOOGLE_VOID_RECONCILIATION_ENABLED: !Ref EnableVoidReconciliation
+          GOOGLE_VOID_INCLUDE_CURRENT_PACKAGE: !Ref EnableCurrentGooglePackageReconciliation
+          GOOGLE_VOID_INTERNAL_TEST: !Ref EnableInternalTestScope
+          GOOGLE_VOID_TEST_RECOVERY_PLAYER_IDS: !Ref InternalTestRecoveryPlayerIds
+      Code:
+        ZipFile: |
+          from project_s_google_live_void_worker import lambda_handler
+      Tags:
+        - Key: Project
+          Value: ProjectS
+        - Key: Environment
+          Value: live
+  VoidSchedule:
+    Type: AWS::Events::Rule
+    Properties:
+      ScheduleExpression: rate(1 hour)
+      State: !If [ReconciliationEnabled, ENABLED, DISABLED]
+      Targets:
+        - Arn: !GetAtt VoidWorker.Arn
+          Id: VoidWorker
+          RetryPolicy:
+            MaximumEventAgeInSeconds: 3600
+            MaximumRetryAttempts: 3
+  VoidSchedulePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref VoidWorker
+      Principal: events.amazonaws.com
+      SourceArn: !GetAtt VoidSchedule.Arn
+  VoidWorkerErrorAlarm:
+    Condition: CreateVoidAlarms
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: Live Google void reconciliation failed or encountered an unmatched transaction.
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref VoidWorker
+      Statistic: Sum
+      Period: 3600
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      ActionsEnabled: !If [ReconciliationEnabled, true, false]
+      AlarmActions: [!Ref AlertTopicArn]
+  VoidWorkerMissingAlarm:
+    Condition: CreateVoidAlarms
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: Live Google void reconciliation has not run within one day.
+      Namespace: AWS/Lambda
+      MetricName: Invocations
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref VoidWorker
+      Statistic: Sum
+      Period: 86400
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: LessThanThreshold
+      TreatMissingData: !If [ReconciliationEnabled, breaching, notBreaching]
+      ActionsEnabled: !If [ReconciliationEnabled, true, false]
+      AlarmActions: [!Ref AlertTopicArn]
+Outputs:
+  VoidWorkerArn:
+    Value: !GetAtt VoidWorker.Arn
+  VoidWorkerRoleArn:
+    Value: !GetAtt VoidWorkerRole.Arn

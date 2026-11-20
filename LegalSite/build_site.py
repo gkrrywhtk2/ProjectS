@@ -10,7 +10,7 @@ import shutil
 from pathlib import Path
 
 from content import COMPANY, DOCUMENTS as KOREAN_DOCUMENTS, UI as KOREAN_UI
-from translations import TRANSLATED_DOCUMENTS, UI_TRANSLATIONS
+from translations import TERMS_REVISED_DATES, TRANSLATED_DOCUMENTS, UI_TRANSLATIONS
 from translations_extra import EXTRA_DOCUMENTS
 
 ROOT = Path(__file__).resolve().parent
@@ -134,6 +134,8 @@ def render_doc(locale: str, kind: str, css: str, script: str) -> str:
     email = esc(COMPANY["email"])
     address = esc(COMPANY["address"] if locale == "ko" else ADDRESS_LATIN)
     registered_name = esc(COMPANY["registered_name"] if locale == "ko" else f'{COMPANY["brand_en"]} (코모파이러츠)')
+    revised_date = (f'\n      <p class="effective-date">{esc(TERMS_REVISED_DATES[locale])}</p>'
+                    if kind == "terms" else "")
     return f'''<!doctype html>
 <html lang="{esc(locale)}">
 <head>
@@ -158,7 +160,7 @@ def render_doc(locale: str, kind: str, css: str, script: str) -> str:
     <article class="document-card">
       <div class="eyebrow">{brand} · {esc(ui['page_kicker'])}</div>
       <h1>{esc(document['title'])}</h1>
-      <p class="effective-date">{esc(ui['date'])}</p>
+      <p class="effective-date">{esc(ui['date'])}</p>{revised_date}
       <p class="lead">{esc(document['intro'])}</p>
       <div class="rule"></div>
       {sections}
@@ -238,7 +240,10 @@ def render_404(css: str, script: str) -> str:
 def render_markdown(locale: str, kind: str) -> str:
     ui = UI[locale]
     document = DOCUMENTS[kind][locale]
-    lines = [f"# {document['title']}", "", f"**{ui['date']}**", "", document["intro"], ""]
+    lines = [f"# {document['title']}", "", f"**{ui['date']}**", ""]
+    if kind == "terms":
+        lines.extend([f"**{TERMS_REVISED_DATES[locale]}**", ""])
+    lines.extend([document["intro"], ""])
     for heading, paragraphs in document["sections"]:
         lines.extend([f"## {heading}", ""])
         for paragraph in paragraphs:
@@ -258,6 +263,8 @@ def validate_content() -> None:
     expected_locales = set(LOCALE_CODES)
     if set(UI) != expected_locales:
         raise SystemExit(f"UI language coverage mismatch: expected {sorted(expected_locales)}, got {sorted(UI)}")
+    if set(TERMS_REVISED_DATES) != expected_locales or not all(TERMS_REVISED_DATES.values()):
+        raise SystemExit("Terms revision date coverage mismatch.")
     for kind in DOCUMENT_KINDS:
         if set(DOCUMENTS[kind]) != expected_locales:
             raise SystemExit(

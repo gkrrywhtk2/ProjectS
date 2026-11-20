@@ -53,7 +53,7 @@ public static class ProjectSShopCurrencyInstaller
         var seeds = new[]
         {
             Seed("gems_free_daily", "gem.tiny", "A Few Gems", ShopCurrencyReward.Gem, ShopCurrencyPayment.Free, 5, 0),
-            Seed("gems_handful", "gem.fistful", "Handful of Gems", ShopCurrencyReward.Gem, ShopCurrencyPayment.Store, 120, 0, 0, 199, 3000, 300),
+            Seed("gems_handful", "gem.fistful", "Handful of Gems", ShopCurrencyReward.Gem, ShopCurrencyPayment.Store, 120, 0, 0, 199, 1500, 300),
             Seed("gems_pouch", "gem.pouch", "Pouch of Gems", ShopCurrencyReward.Gem, ShopCurrencyPayment.Store, 300, 30, 0, 499, 7500, 750),
             Seed("gems_basket", "gem.basket", "Basket of Gems", ShopCurrencyReward.Gem, ShopCurrencyPayment.Store, 600, 120, 0, 999, 15000, 1500),
             Seed("gems_chest", "gem.chest", "Chest of Gems", ShopCurrencyReward.Gem, ShopCurrencyPayment.Store, 1200, 360, 0, 1999, 30000, 3000),

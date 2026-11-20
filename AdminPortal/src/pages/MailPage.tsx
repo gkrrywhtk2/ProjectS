@@ -84,7 +84,7 @@ function cancelErrorMessage(error: unknown): string {
 
 export function MailPage() {
   const config = useRuntimeConfig();
-  const { environment } = useAdminEnvironment();
+  const { environment, readOnly } = useAdminEnvironment();
   const { session } = useAuth();
   const client = useQueryClient();
   const [search] = useSearchParams();
@@ -158,7 +158,7 @@ export function MailPage() {
       setError(cause instanceof Error ? cause.message : "입력값을 확인해 주세요.");
     }
   };
-  const canSend = session?.role === "admin";
+  const canSend = session?.role === "admin" && !readOnly;
   const selectForCancellation = (mail: SentMail) => {
     setCancelSelection({ target: environment, mail });
     setCancelReason("");
@@ -194,7 +194,7 @@ export function MailPage() {
     <header className="page-header"><div><span className="eyebrow">{environment.toUpperCase()} MAILBOX</span><h1>우편 발송</h1></div></header>
     <form className="panel control-form" onSubmit={submit}>
       <div className="section-header"><div><span className="eyebrow">COMPOSE</span><h2>새 우편</h2></div></div>
-      {!canSend && <div className="notice">우편 발송은 admin 역할만 사용할 수 있습니다.</div>}
+      {!canSend && <div className="notice">{readOnly ? "라이브 우편은 현재 조회만 가능합니다." : "우편 발송은 admin 역할만 사용할 수 있습니다."}</div>}
       {catalog.isLoading ? <LoadingState /> : catalog.error ? <ErrorState error={catalog.error} retry={() => void catalog.refetch()} /> : null}
       <fieldset disabled={!canSend || !catalog.data || mutation.isPending}>
         <legend>발송 대상</legend>

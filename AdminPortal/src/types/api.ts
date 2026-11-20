@@ -199,6 +199,18 @@ export const RunePageSchema = z.object({
   nextCursor: z.string().nullable(),
 });
 
+export const GooglePurchasePageSchema = z.object({
+  dataEnvironment: DataEnvironmentSchema,
+  items: z.array(z.object({
+    packageName: z.string().optional(),
+    productId: z.string(), gems: z.number().int().positive(), testPurchase: z.boolean(),
+    orderId: z.string().nullable(), status: z.enum(["GRANTED", "REVOKED"]),
+    consumeStatus: z.enum(["PENDING", "CONSUMED", "CANCELLED"]),
+    grantedAt: z.number().int().positive(), revokedAt: z.number().int().positive().nullable(),
+  })),
+  nextCursor: z.string().nullable(),
+});
+
 export const AuditPageSchema = z.object({
   items: z.array(z.object({
     eventId: z.string(),

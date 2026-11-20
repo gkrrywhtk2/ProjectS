@@ -2,6 +2,8 @@
 
 **Date d’entrée en vigueur : 15 novembre 2026**
 
+**Date de révision : 16 novembre 2026**
+
 Les présentes conditions définissent les règles d’utilisation des jeux mobiles et des fonctionnalités en ligne associées fournis par Komopirates, ainsi que les droits, obligations et responsabilités des utilisateurs et de Komopirates. Elles décrivent le service prévu pour sa sortie sur les boutiques d’applications ; des avis de test distincts peuvent s’appliquer aux versions de test internes.
 
 ## Article 1. Objet et champ d’application
@@ -23,6 +25,8 @@ Vous êtes responsable de la gestion de votre compte et de votre appareil. Vous 
 Le Service comprend les fonctionnalités présentées dans le jeu, telles que le jeu lui-même, l’enregistrement du compte et de la progression, l’affichage des profils et classements, les publicités avec récompense et les récompenses associées. Les fonctionnalités disponibles peuvent varier selon l’appareil, le système d’exploitation, la région et l’état du service.
 
 Les monnaies, objets, héros, runes, compétences et autres contenus numériques du jeu sont fournis pour être utilisés dans le Service. Sauf indication contraire, ils n’ont aucune valeur monétaire et ne peuvent être échangés contre de l’argent, transférés vers un autre compte ni vendus. Si des contenus payants sont proposés, leur prix, leurs conditions de livraison et les modalités de remboursement ou d’annulation seront indiqués sur l’écran d’achat et conformément aux règles de la boutique concernée, dans le respect des droits accordés par la loi.
+
+Lorsqu’un remboursement de gemmes achetées est confirmé, les gemmes attribuées pour cet achat sont déduites de votre compte. Si des gemmes ont déjà été dépensées et que votre solde est insuffisant, votre solde de gemmes peut devenir négatif. Les remboursements et les déductions de gemmes sont soumis à la loi applicable et aux règles de la boutique concernée.
 
 Les récompenses liées au visionnage de publicités dépendent de la réponse du fournisseur publicitaire et de la vérification du Service. Si une publicité ne se lance pas ou si une récompense n’est pas attribuée, contactez komopirates@gmail.com.
 

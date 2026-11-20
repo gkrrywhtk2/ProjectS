@@ -26,7 +26,7 @@ export function BossRankingPage() {
 
 function BossRankingContent() {
   const config = useRuntimeConfig();
-  const { environment } = useAdminEnvironment();
+  const { environment, readOnly } = useAdminEnvironment();
   const auth = useAuth();
   const queryClient = useQueryClient();
   const [seasonInfo, setSeasonInfo] = useState<{ season: BossSeason; serverNow: number } | null>(null);
@@ -80,7 +80,7 @@ function BossRankingContent() {
   });
 
   const entry = detail.data?.entry;
-  const canEdit = auth.session?.role === "admin" && seasonInfo?.season.status === "ACTIVE" && seasonInfo.season.endsAt > serverNow;
+  const canEdit = !readOnly && auth.session?.role === "admin" && seasonInfo?.season.status === "ACTIVE" && seasonInfo.season.endsAt > serverNow;
   const validLookup = z.string().uuid().safeParse(lookup.trim()).success;
   const parsedScore = Number(score);
   const validScore = Number.isSafeInteger(parsedScore) && parsedScore >= 1 && parsedScore <= maxScore;

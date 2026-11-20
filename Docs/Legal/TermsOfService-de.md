@@ -2,6 +2,8 @@
 
 **Gültig ab: 15. November 2026**
 
+**Änderungsdatum: 16. November 2026**
+
 Diese Bedingungen regeln die Nutzung der von Komopirates bereitgestellten mobilen Spiele und zugehörigen Online-Funktionen sowie die Rechte, Pflichten und Verantwortlichkeiten der Nutzer und von Komopirates. Sie beziehen sich auf den geplanten Store-Release; für interne Testversionen können gesonderte Testhinweise gelten.
 
 ## Artikel 1. Zweck und Geltungsbereich
@@ -23,6 +25,8 @@ Sie sind für die Verwaltung Ihres Kontos und Geräts verantwortlich. Sie dürfe
 Der Dienst umfasst die im Spiel beschriebenen Funktionen, darunter Gameplay, Speicherung von Konto- und Spielfortschrittsdaten, Anzeige von Profilen und Ranglisten, Prämienanzeigen und Belohnungen für das Ansehen von Anzeigen. Der Funktionsumfang kann je nach Gerät, Betriebssystem, Region und Dienststatus variieren.
 
 Spielwährungen, Gegenstände, Helden, Runen, Fähigkeiten und andere digitale Inhalte sind zur Nutzung innerhalb des Dienstes bestimmt. Soweit nicht anders angegeben, haben sie keinen Geldwert und dürfen weder gegen Bargeld eingelöst noch auf ein anderes Konto übertragen oder verkauft werden. Falls kostenpflichtige Inhalte angeboten werden, werden Preis, Bereitstellung sowie Rückgabe- oder Stornierungsverfahren auf dem Kaufbildschirm und nach den Richtlinien des jeweiligen Stores angezeigt; gesetzliche Nutzerrechte bleiben gewahrt.
+
+Wird die Erstattung eines Edelsteinkaufs bestätigt, werden die für diesen Kauf gewährten Edelsteine vom Konto abgezogen. Wurden bereits Edelsteine ausgegeben und reicht das Guthaben nicht aus, kann der Edelsteinstand negativ werden. Erstattungen und die Rückforderung von Edelsteinen richten sich nach dem anwendbaren Recht und den Richtlinien des jeweiligen Stores.
 
 Belohnungen für angesehene Anzeigen hängen von der Antwort des Werbeanbieters und der Prüfung durch den Dienst ab. Wenn eine Anzeige nicht abgespielt oder eine Belohnung nicht gutgeschrieben wird, wenden Sie sich an komopirates@gmail.com.
 

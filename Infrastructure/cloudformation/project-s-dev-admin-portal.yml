@@ -37,6 +37,13 @@ Parameters:
     Type: String
   AdminAuditTableArn:
     Type: String
+  EnableLiveAdminReadOnly:
+    Type: String
+    Default: 'false'
+    AllowedValues: ['true', 'false']
+
+Conditions:
+  LiveAdminReadOnlyEnabled: !Equals [!Ref EnableLiveAdminReadOnly, 'true']
 
 Resources:
   AdminUserPool:
@@ -345,6 +352,20 @@ Resources:
                 Action: [dynamodb:GetItem, dynamodb:Query, dynamodb:PutItem, dynamodb:DeleteItem, dynamodb:ConditionCheckItem]
                 Resource:
                   - !Sub arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/project-s-dev-boss-season
+              - !If
+                - LiveAdminReadOnlyEnabled
+                - Sid: ReadLiveAdminData
+                  Effect: Allow
+                  Action: [dynamodb:GetItem, dynamodb:BatchGetItem, dynamodb:Query]
+                  Resource:
+                    - !Sub arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/project-s-live-player-state
+                    - !Sub arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/project-s-live-user-directory
+                    - !Sub arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/project-s-live-user-directory/index/*
+                    - !Sub arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/project-s-live-service-control
+                    - !Sub arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/project-s-live-admin-audit
+                    - !Sub arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/project-s-live-admin-audit/index/*
+                    - !Sub arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/project-s-live-boss-season
+                - !Ref AWS::NoValue
               - Sid: WriteLogs
                 Effect: Allow
                 Action:
@@ -376,6 +397,12 @@ Resources:
           SERVICE_CONTROL_TABLE_NAME: !Ref ServiceControlTableName
           USER_DIRECTORY_TABLE_NAME: !Ref UserDirectoryTableName
           ADMIN_AUDIT_TABLE_NAME: !Ref AdminAuditTableName
+          LIVE_ADMIN_READ_ONLY: !If [LiveAdminReadOnlyEnabled, 'true', !Ref 'AWS::NoValue']
+          LIVE_PLAYER_STATE_TABLE_NAME: !If [LiveAdminReadOnlyEnabled, project-s-live-player-state, !Ref 'AWS::NoValue']
+          LIVE_SERVICE_CONTROL_TABLE_NAME: !If [LiveAdminReadOnlyEnabled, project-s-live-service-control, !Ref 'AWS::NoValue']
+          LIVE_USER_DIRECTORY_TABLE_NAME: !If [LiveAdminReadOnlyEnabled, project-s-live-user-directory, !Ref 'AWS::NoValue']
+          LIVE_ADMIN_AUDIT_TABLE_NAME: !If [LiveAdminReadOnlyEnabled, project-s-live-admin-audit, !Ref 'AWS::NoValue']
+          LIVE_BOSS_SEASON_TABLE_NAME: !If [LiveAdminReadOnlyEnabled, project-s-live-boss-season, !Ref 'AWS::NoValue']
       Tags:
         - Key: Project
           Value: ProjectS

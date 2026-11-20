@@ -81,6 +81,83 @@ public sealed class RemoteAppleIapClaimResponse
 }
 
 [Serializable]
+public sealed class RemoteGooglePlayIapClaimRequest
+{
+    public string purchaseToken;
+    public int expectedSnapshotVersion;
+}
+
+[Serializable]
+public sealed class RemoteGooglePlayIapClaimResponse
+{
+    public bool replayed;
+    public string productId;
+    public int gems;
+    public RemoteEconomySnapshotResponse snapshot;
+}
+
+[Serializable]
+public sealed class RemoteGooglePlayIapStatusRequest { public string purchaseToken; }
+
+[Serializable]
+public sealed class RemoteGooglePlayIapStatusResponse
+{
+    public bool granted;
+    public bool revoked;
+    public string productId;
+    public int gems;
+    public RemoteEconomySnapshotResponse snapshot;
+}
+
+[Serializable]
+public sealed class RemoteHeroTestPurchaseRequest
+{
+    public string command = "PurchaseHeroTest";
+    public string requestId;
+    public string heroId;
+    public string contentVersion;
+    public int expectedSnapshotVersion;
+    public int expectedWalletVersion;
+    public int expectedHeroVersion;
+}
+
+[Serializable]
+public sealed class RemoteHeroTestPurchaseResponse
+{
+    public string requestId;
+    public string command;
+    public bool replayed;
+    public int committedSnapshotVersion;
+    public string heroId;
+    public int gemCost;
+    public RemoteEconomySnapshotResponse snapshot;
+}
+
+[Serializable]
+public sealed class RemoteEnergyTestPurchaseRequest
+{
+    public string command = "PurchaseEnergyTest";
+    public string requestId;
+    public int expectedSnapshotVersion;
+    public int expectedWalletVersion;
+    public int expectedResourceVersion;
+}
+
+[Serializable]
+public sealed class RemoteEnergyTestPurchaseResponse
+{
+    public string requestId;
+    public string command;
+    public bool replayed;
+    public int committedSnapshotVersion;
+    public int gemCost;
+    public int energyGranted;
+    public string energyPurchaseDayKey;
+    public int energyPurchasesToday;
+    public RemoteEconomySnapshotResponse snapshot;
+}
+
+[Serializable]
 public sealed class RemoteDailyQuestClaimCountRequest
 {
     public string requestId;
@@ -113,6 +190,8 @@ public sealed class RemotePlayerSnapshotSaveRequest
     // Present only for the combined runtime-save and mailbox batch claim.
     public string[] mailIds;
     public bool devProgression;
+    // Old persisted requests omit this and must never be silently rebased.
+    public bool allowRefundRebase;
 }
 
 [Serializable]
@@ -123,6 +202,9 @@ public sealed class RemotePlayerSnapshotSaveResponse
     public int snapshotVersion;
     public RemoteEconomySnapshotResponse snapshot;
     public int committedSnapshotVersion;
+    // Immutable adjustment applied to the saved request by a refund-only
+    // rebase. A replay returns the same value, not a new debit.
+    public int refundGemAdjustment;
     public string[] claimedMailIds;
     public RemoteMailClaimFailure[] skippedMails;
     public long serverNow;

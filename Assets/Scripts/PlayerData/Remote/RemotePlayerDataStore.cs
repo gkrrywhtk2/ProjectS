@@ -44,6 +44,26 @@ public interface IRemotePlayerSnapshotDataStore
         CancellationToken cancellationToken = default);
 }
 
+public interface IRemoteGooglePlayIapDataStore
+{
+    Task<RemoteGooglePlayIapStatusResponse> GetGooglePlayIapStatusAsync(
+        RemoteGooglePlayIapStatusRequest request, CancellationToken cancellationToken = default);
+    Task<RemoteGooglePlayIapClaimResponse> ClaimGooglePlayIapAsync(
+        RemoteGooglePlayIapClaimRequest request, CancellationToken cancellationToken = default);
+}
+
+public interface IRemoteHeroTestPurchaseDataStore
+{
+    Task<RemoteHeroTestPurchaseResponse> PurchaseTestHeroAsync(
+        RemoteHeroTestPurchaseRequest request, CancellationToken cancellationToken = default);
+}
+
+public interface IRemoteEnergyTestPurchaseDataStore
+{
+    Task<RemoteEnergyTestPurchaseResponse> PurchaseTestEnergyAsync(
+        RemoteEnergyTestPurchaseRequest request, CancellationToken cancellationToken = default);
+}
+
 /// <summary>
 /// A typed API failure returned by the command boundary. Callers use
 /// <see cref="ErrorCode"/> to distinguish a retryable transport failure from a
@@ -84,6 +104,10 @@ public sealed partial class RemotePlayerDataStore : IRemotePlayerDataStore,
     IRemoteEconomyDataStore,
     IRemoteAccountResetDataStore,
     IRemotePlayerSnapshotDataStore,
+    IRemoteGooglePlayIapDataStore,
+    IRemoteLiveGooglePlayIapStore,
+    IRemoteHeroTestPurchaseDataStore,
+    IRemoteEnergyTestPurchaseDataStore,
     IRemoteBossRankingReader,
     IRemotePublicProfileReader,
     IDisposable
@@ -133,6 +157,30 @@ public sealed partial class RemotePlayerDataStore : IRemotePlayerDataStore,
 
     internal const string WithdrawalRoute = "account-withdrawal";
 
+    public Task<RemoteEnergyTestPurchaseResponse> PurchaseTestEnergyAsync(
+        RemoteEnergyTestPurchaseRequest request, CancellationToken cancellationToken = default)
+    {
+        if (!string.Equals(settings.Environment, "dev", StringComparison.Ordinal))
+            throw new InvalidOperationException("The test energy purchase is restricted to development.");
+        if (request == null || request.command != "PurchaseEnergyTest" || string.IsNullOrWhiteSpace(request.requestId)
+            || request.expectedSnapshotVersion < 0 || request.expectedWalletVersion < 0 || request.expectedResourceVersion < 0)
+            throw new ArgumentException("A complete test energy purchase request is required.", nameof(request));
+        return SendAsync<RemoteEnergyTestPurchaseResponse>("POST", "commands", request, cancellationToken);
+    }
+
+    public Task<RemoteHeroTestPurchaseResponse> PurchaseTestHeroAsync(
+        RemoteHeroTestPurchaseRequest request, CancellationToken cancellationToken = default)
+    {
+        if (!string.Equals(settings.Environment, "dev", StringComparison.Ordinal))
+            throw new InvalidOperationException("The test hero purchase is restricted to development.");
+        if (request == null || request.command != "PurchaseHeroTest"
+            || !GooglePlayTestHeroCatalog.TryGetCost(request.heroId, GooglePlayTestHeroCatalog.CurrentVersion, out _)
+            || string.IsNullOrWhiteSpace(request.requestId) || string.IsNullOrWhiteSpace(request.contentVersion)
+            || request.expectedSnapshotVersion < 0 || request.expectedWalletVersion < 0 || request.expectedHeroVersion < 0)
+            throw new ArgumentException("A complete test hero purchase request is required.", nameof(request));
+        return SendAsync<RemoteHeroTestPurchaseResponse>("POST", "commands", request, cancellationToken);
+    }
+
     internal Task<RemoteAppleIapClaimResponse> ClaimAppleIapAsync(
         RemoteAppleIapClaimRequest request, CancellationToken token = default)
     {
@@ -143,6 +191,40 @@ public sealed partial class RemotePlayerDataStore : IRemotePlayerDataStore,
             || BackendSession.HandshakeResult?.Bootstrap?.capabilities?.appleIapSandbox != true)
             throw new InvalidOperationException("Apple sandbox purchasing is unavailable for this session.");
         return SendAsync<RemoteAppleIapClaimResponse>("POST", "apple-iap/claim", request, token);
+    }
+
+    public Task<RemoteGooglePlayIapClaimResponse> ClaimGooglePlayIapAsync(
+        RemoteGooglePlayIapClaimRequest request, CancellationToken cancellationToken = default)
+    {
+        if (request == null || string.IsNullOrWhiteSpace(request.purchaseToken)
+            || request.purchaseToken.Length > 4096 || request.expectedSnapshotVersion < 0)
+            throw new ArgumentException("A Play purchase token and snapshot version are required.", nameof(request));
+        if (!string.Equals(settings.Environment, "dev", StringComparison.Ordinal))
+            throw new InvalidOperationException("Google Play test purchasing is restricted to development.");
+        return SendAsync<RemoteGooglePlayIapClaimResponse>(
+            "POST", "google-play-iap/claim", request, cancellationToken);
+    }
+
+    public Task<RemoteLiveGooglePlayClaimResponse> ClaimLiveGooglePlayIapAsync(
+        RemoteLiveGooglePlayClaimRequest request, CancellationToken cancellationToken = default)
+    {
+        if (request == null || string.IsNullOrWhiteSpace(request.purchaseToken) || request.purchaseToken.Length > 4096)
+            throw new ArgumentException("A Play purchase token is required.", nameof(request));
+        if (!string.Equals(settings.Environment, "live", StringComparison.Ordinal)
+            || BackendSession.HandshakeResult?.Bootstrap?.capabilities?.googlePlayLiveIap != true)
+            throw new InvalidOperationException("Live Play purchase recovery is unavailable for this session.");
+        return SendAsync<RemoteLiveGooglePlayClaimResponse>("POST", "google-play-iap/claim", request, cancellationToken);
+    }
+
+    public Task<RemoteGooglePlayIapStatusResponse> GetGooglePlayIapStatusAsync(
+        RemoteGooglePlayIapStatusRequest request, CancellationToken cancellationToken = default)
+    {
+        if (request == null || string.IsNullOrWhiteSpace(request.purchaseToken) || request.purchaseToken.Length > 4096)
+            throw new ArgumentException("A Play purchase token is required.", nameof(request));
+        if (!string.Equals(settings.Environment, "dev", StringComparison.Ordinal))
+            throw new InvalidOperationException("Google Play test purchasing is restricted to development.");
+        return SendAsync<RemoteGooglePlayIapStatusResponse>(
+            "POST", "google-play-iap/status", request, cancellationToken);
     }
 
     internal Task<AccountWithdrawalReply> SendWithdrawalAsync(AccountWithdrawalRequest request, CancellationToken token)
@@ -440,6 +522,11 @@ public sealed partial class RemotePlayerDataStore : IRemotePlayerDataStore,
         using IDisposable requestScope = PlayerAccountReset.BeginRequest(relativePath, cancellationToken, out CancellationToken requestToken);
         cancellationToken = requestToken;
         additionalSignedHeaders ??= clientHeaders;
+#if PROJECTS_INTERNAL_GOOGLE_BILLING_TEST
+        if (useActiveProviderSession && settings.Environment == "live"
+            && (!GoogleLoginSession.IsActive || AppleLoginSession.IsActive))
+            throw new InvalidOperationException("A Google session is required for the live billing trial.");
+#endif
         AwsTemporaryCredentials credentials;
         if (useActiveProviderSession && AppleLoginSession.IsActive)
         {

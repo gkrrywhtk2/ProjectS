@@ -41,6 +41,14 @@ class ApplePurchaseCommitTests(unittest.TestCase):
         self.assertTrue(self.commit()["replayed"])
         self.assertEqual(self.table.get_item(Key=self.wallet_key)["Item"]["gem"], 220)
 
+    def test_new_purchase_offsets_existing_negative_balance(self):
+        self.wallet["gem"] = -80
+        self.snapshot["wallet"]["gem"] = -80
+        self.table.put_item(Item=self.wallet)
+        self.table.put_item(Item={**self.snapshot_key, "snapshotVersion": 7, "snapshot": self.snapshot})
+        self.commit()
+        self.assertEqual(self.table.get_item(Key=self.wallet_key)["Item"]["gem"], 40)
+
     def test_other_account_cannot_replay_transaction(self):
         self.commit()
         other = str(uuid4())

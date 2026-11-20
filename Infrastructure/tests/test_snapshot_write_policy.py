@@ -37,6 +37,9 @@ class SnapshotWritePolicyTests(unittest.TestCase):
         self.save = snapshot_save_function()
         self.globals = self.save.__globals__
         self.globals["CommandError"] = SnapshotWriteError
+        self.globals["AUTHORITATIVE_PREVIEW_STORAGE_MODE"] = "SERVER_AUTHORITATIVE_PREVIEW_V1"
+        self.globals["google_play_test_server_owned_gem"] = lambda _player: False
+        self.globals["get_state"] = lambda _player: {"storageMode": "SERVER_ONLY_V1"}
 
     def test_live_rejects_client_snapshot_before_any_read_or_write(self):
         self.globals["EXPECTED_CLIENT_ENVIRONMENT"] = "live"
@@ -65,6 +68,23 @@ class SnapshotWritePolicyTests(unittest.TestCase):
 
         with self.assertRaises(StopHere):
             self.save("player-a", {}, {})
+
+    def test_preview_mode_rejects_snapshot_before_existing_dev_path(self):
+        self.globals["EXPECTED_CLIENT_ENVIRONMENT"] = "dev"
+        self.globals["google_play_test_server_owned_gem"] = lambda _player: self.fail("wallet read")
+        with self.assertRaises(SnapshotWriteError) as caught:
+            self.save("player-a", {"storageMode": "SERVER_AUTHORITATIVE_PREVIEW_V1"}, {})
+        self.assertEqual((caught.exception.code, caught.exception.status),
+                         ("AUTHORITATIVE_SNAPSHOT_WRITE_DISABLED", 403))
+
+    def test_dev_uses_current_mode_to_reject_stale_caller_state(self):
+        self.globals["EXPECTED_CLIENT_ENVIRONMENT"] = "dev"
+        self.globals["get_state"] = lambda _player: {"storageMode": "SERVER_AUTHORITATIVE_PREVIEW_V1"}
+        self.globals["google_play_test_server_owned_gem"] = lambda _player: self.fail("wallet read")
+        with self.assertRaises(SnapshotWriteError) as caught:
+            self.save("player-a", {"storageMode": "SERVER_ONLY_V1"}, {})
+        self.assertEqual((caught.exception.code, caught.exception.status),
+                         ("AUTHORITATIVE_SNAPSHOT_WRITE_DISABLED", 403))
 
 
 class StopHere(Exception):

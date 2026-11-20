@@ -76,6 +76,17 @@ it("shows the server that supplied user data and keeps it in the detail link", a
   expect(fetchMock.mock.calls[0][0]).toContain("/v1/environments/live/users");
 });
 
+it("opens the live tab and clearly marks a read-only live connection", async () => {
+  vi.stubGlobal("fetch", vi.fn(async () => response(userList("live"))));
+  render(<RuntimeConfigProvider value={{ ...config, liveReadOnly: true }}>
+    <MemoryRouter initialEntries={["/live/users"]}><App /></MemoryRouter>
+  </RuntimeConfigProvider>);
+  await screen.findByRole("link", { name: "Live player" });
+  expect(screen.getByText("라이브 데이터 조회 전용: 변경 기능은 준비 중입니다.")).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: /라이브/ })).toHaveAttribute("href", "/live");
+  expect(screen.queryByRole("link", { name: "발송" })).not.toBeInTheDocument();
+});
+
 it("rejects user data if the API reports a different server", async () => {
   vi.stubGlobal("fetch", vi.fn(async () => response(userList("dev"))));
   await expect(adminApi.users(config, "live")).rejects.toMatchObject({ code: "DATA_ENVIRONMENT_MISMATCH" });
@@ -246,6 +257,46 @@ it("identifies the live data server separately from the client's reported enviro
   for (const link of screen.getAllByRole("link", { name: "유저" })) {
     expect(link).toHaveAttribute("href", "/live/users");
   }
+  expect(fetchMock.mock.calls.some(([url]) => String(url).includes("/google-purchases"))).toBe(false);
+});
+
+it("shows read-only live Google purchase history to an operator", async () => {
+  sessionStorage.setItem("project-s-admin-session", JSON.stringify({
+    accessToken: "test-access-token", idToken: "test-id-token", expiresAt: Math.floor(Date.now() / 1000) + 3600,
+    sub: "operator-one", email: "operator@example.com", groups: ["operator"], role: "operator",
+  }));
+  const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+    const url = String(input);
+    if (url.includes("/google-purchases?")) return response({ dataEnvironment: "live", nextCursor: null, items: [{
+      orderId: "GPA.1111-2222", productId: "projects.gems.handful", gems: 120,
+      testPurchase: true, status: "REVOKED", consumeStatus: "CONSUMED", grantedAt: 1000, revokedAt: 2000,
+    }, {
+      packageName: "com.komopirates.shootshoothero", orderId: "GPA.3333-4444",
+      productId: "projects.gems.handful", gems: 120, testPurchase: false,
+      status: "GRANTED", consumeStatus: "CONSUMED", grantedAt: 3000, revokedAt: null,
+    }] });
+    if (url.includes("/runes?")) return response({ dataEnvironment: "live", items: [], nextCursor: null });
+    return response({ dataEnvironment: "live", player: { playerId, displayName: "Live player", accountStatus: "ACTIVE",
+      storageMode: "SERVER_ONLY_V1", newPlayerBaselineVersion: 1, createdAt: 1,
+      firstLogin: { platform: "Android", at: 1 },
+      lastLogin: { platform: "Android", clientVersion: "1.0.0", clientBuild: 1, environment: "live",
+        deviceModel: "Unknown", region: "KR", at: 1 } },
+      economy: { wallet: { gem: -100, gemVersion: 3 }, resources: {}, heroes: {}, skills: {}, stages: {},
+        activeStageRun: null, box: {}, runeSummary: {} },
+      dailyLogin: { version: 0, nextDay: 1, lastClaimDayKey: "", serverDayKey: "2026-10-07",
+        claimable: true, updatedAt: null, hasRecord: false } });
+  });
+  vi.stubGlobal("fetch", fetchMock);
+  render(<RuntimeConfigProvider value={config}>
+    <MemoryRouter initialEntries={[`/live/users/${playerId}`]}><App /></MemoryRouter>
+  </RuntimeConfigProvider>);
+  expect(await screen.findByText("GPA.1111-2222")).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: "Google Play 구매 내역" })).toBeInTheDocument();
+  expect(screen.getByText("환불·취소")).toBeInTheDocument();
+  expect(screen.getByText("com.komopirates.shootshoothero")).toBeInTheDocument();
+  expect(screen.getByText("미확인")).toBeInTheDocument();
+  expect(screen.getByText("테스트")).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: /환불/ })).not.toBeInTheDocument();
 });
 
 it("keeps only internal dev/live paths for the login return", () => {

@@ -71,7 +71,7 @@ public class CurrencyManager : MonoBehaviour
     }
 
     public int Gold => Mathf.Max(0, gold);
-    public int Gem => Mathf.Max(0, gem);
+    public int Gem => Mathf.Max(-MaxStoredEnergy, gem);
     public int NormalKey => Mathf.Max(0, normalKey);
     public int EpicKey => Mathf.Max(0, epicKey);
     public int DungeonKey => Mathf.Max(0, dungeonKey);
@@ -186,6 +186,7 @@ public class CurrencyManager : MonoBehaviour
         if (gemCost <= 0 || amount <= 0 || dailyLimit <= 0
             || !DateTime.TryParseExact(dayKey, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture,
                 System.Globalization.DateTimeStyles.None, out _)
+            || BackendSession.UsesServerOwnedGem
             || RejectLocalMutation(nameof(TryPurchaseEnergy)))
             return EnergyPurchaseResult.Unavailable;
         if (GetEnergyPurchasesRemaining(dayKey, dailyLimit) == 0)
@@ -331,12 +332,12 @@ public class CurrencyManager : MonoBehaviour
 
     public void SetGem(int value)
     {
-        if (RejectLocalMutation(nameof(SetGem)))
+        if (BackendSession.UsesServerOwnedGem || RejectLocalMutation(nameof(SetGem)))
         {
             return;
         }
 
-        int nextGem = Mathf.Max(0, value);
+        int nextGem = Mathf.Max(-MaxStoredEnergy, value);
         if (gem == nextGem)
         {
             return;
@@ -355,7 +356,7 @@ public class CurrencyManager : MonoBehaviour
             return;
         }
 
-        SetGem(gem + amount);
+        SetGem((int)Math.Clamp((long)gem + amount, -MaxStoredEnergy, int.MaxValue));
     }
 
     public void Grant300Gems()
@@ -378,7 +379,7 @@ public class CurrencyManager : MonoBehaviour
             return true;
         }
 
-        if (RejectLocalMutation(nameof(TrySpendGem)))
+        if (BackendSession.UsesServerOwnedGem || RejectLocalMutation(nameof(TrySpendGem)))
         {
             return false;
         }
@@ -739,10 +740,86 @@ public class CurrencyManager : MonoBehaviour
         }
 
         gold = Mathf.Max(0, wallet.gold);
-        gem = Mathf.Max(0, wallet.gem);
+        // A generic snapshot may predate an independent live purchase or
+        // refund. Only the separate monotonic wallet projection owns gems.
+        gem = BackendSession.LiveGemWallet != null ? BackendSession.LiveGemWallet.Gem
+            : Mathf.Max(-MaxStoredEnergy, wallet.gem);
         isLoaded = true;
         hasUnsavedCurrencyChanges = !BackendSession.UsesServerOnlyStorage;
         NotifyAllChanged();
+    }
+
+    /// <summary>
+    /// Projects a server-verified dev test purchase without replacing runtime
+    /// currency changes made after the pre-purchase snapshot was captured.
+    /// The caller must validate the server wallet revision and grant first.
+    /// </summary>
+    internal void ApplyVerifiedLiveGemBalance(int balance)
+    {
+        if (!BackendSession.UsesGooglePlayLiveServerOwnedGem || balance < -MaxStoredEnergy || balance > MaxStoredEnergy)
+            throw new InvalidOperationException("The live gem balance is invalid for this session.");
+        gem = balance;
+        lastNotifiedGem = gem;
+        GemChanged?.Invoke(Gem);
+    }
+
+    internal void ApplyVerifiedGooglePlayTestGemDelta(int delta)
+    {
+        // The purchase service already matched this delta to the durable
+        // product journal and the verified server receipt.
+        if (!GooglePlayTestGemCatalog.IsKnownGrantAmount(delta) || Gem > MaxStoredEnergy - delta)
+            throw new InvalidOperationException("The verified test purchase amount is invalid.");
+        gem = Gem + delta;
+        lastNotifiedGem = gem;
+        hasUnsavedCurrencyChanges = true;
+        GemChanged?.Invoke(Gem);
+    }
+
+    internal void ApplyVerifiedTestHeroPurchase(string heroId, int serverGem)
+    {
+        if (!BackendSession.UsesGooglePlayTestServerOwnedGem
+            || !GooglePlayTestHeroCatalog.TryGetCost(heroId, GooglePlayTestHeroCatalog.CurrentVersion, out int cost)
+            || (long)Gem - cost != serverGem || serverGem < 0)
+            throw new InvalidOperationException("The verified test hero purchase balance is invalid.");
+        gem = serverGem;
+        lastNotifiedGem = gem;
+        hasUnsavedCurrencyChanges = true;
+        GemChanged?.Invoke(Gem);
+    }
+
+    internal void ApplyVerifiedTestEnergyPurchase(RemoteEnergyTestPurchaseResponse response, PendingRemoteEnergyTestPurchase entry)
+    {
+        if (!BackendSession.UsesGooglePlayTestServerOwnedGem || response?.snapshot?.wallet == null || entry == null
+            || response.gemCost != 100 || response.energyGranted != 20
+            || (long)Gem - response.gemCost != response.snapshot.wallet.gem
+            || response.snapshot.wallet.gem < 0 || NowEnerge > MaxStoredEnergy - response.energyGranted
+            || (energyPurchaseDayKey ?? "") != entry.baselinePurchaseDayKey
+            || energyPurchasesToday != entry.baselinePurchasesToday)
+            throw new InvalidOperationException("The verified test energy purchase runtime changed.");
+        gem = response.snapshot.wallet.gem;
+        nowEnerge = NowEnerge + response.energyGranted;
+        energyPurchaseDayKey = response.energyPurchaseDayKey;
+        energyPurchasesToday = response.energyPurchasesToday;
+        EnsureEnergeRecoveryTimerState();
+        lastNotifiedGem = gem;
+        lastNotifiedEnerge = nowEnerge;
+        MarkCurrencyDirty();
+        GemChanged?.Invoke(Gem);
+        EnergeChanged?.Invoke(NowEnerge, MaxEnerge);
+        EnergyPurchaseStateChanged?.Invoke();
+    }
+
+    // Applies only a server-validated adjustment to the current runtime, so
+    // currency changes made while the snapshot request was in flight survive.
+    internal void ApplyVerifiedRefundGemAdjustment(int delta)
+    {
+        long adjusted = (long)Gem + delta;
+        if (delta >= 0 || adjusted < -MaxStoredEnergy || adjusted > MaxStoredEnergy)
+            throw new InvalidOperationException("The verified refund adjustment is invalid.");
+        gem = (int)adjusted;
+        lastNotifiedGem = gem;
+        hasUnsavedCurrencyChanges = true;
+        GemChanged?.Invoke(Gem);
     }
 
     /// <summary>
@@ -1078,7 +1155,7 @@ public class CurrencyManager : MonoBehaviour
         maxEnerge = Mathf.Max(1, maxEnerge);
         energyRecoverySeconds = Mathf.Max(1f, energyRecoverySeconds);
         gold = Mathf.Max(0, gold);
-        gem = Mathf.Max(0, gem);
+        gem = Mathf.Max(-MaxStoredEnergy, gem);
         normalKey = Mathf.Max(0, normalKey);
         epicKey = Mathf.Max(0, epicKey);
         dungeonKey = Mathf.Max(0, dungeonKey);

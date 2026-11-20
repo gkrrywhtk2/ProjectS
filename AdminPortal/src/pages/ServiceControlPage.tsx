@@ -29,7 +29,7 @@ interface Draft {
 
 export function ServiceControlPage() {
   const config = useRuntimeConfig();
-  const { environment } = useAdminEnvironment();
+  const { environment, readOnly } = useAdminEnvironment();
   const client = useQueryClient();
   const serviceControlKey = ["environment", environment, "service-control"];
   const query = useQuery({
@@ -77,7 +77,7 @@ export function ServiceControlPage() {
   if (!draft || draftEnvironment !== environment) return <LoadingState />;
   const current = query.data.serviceControl;
   const permissions = query.data.permissions;
-  const canChange = Boolean(permissions?.canChangeServiceControl);
+  const canChange = !readOnly && Boolean(permissions?.canChangeServiceControl);
   const allowed = new Set(permissions?.allowedServiceControlModes ?? []);
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -94,7 +94,7 @@ export function ServiceControlPage() {
     <section className="current-strip"><div><span>현재 정책</span><strong>{current.mode}</strong></div><div><span>Version</span><strong>v{current.version}</strong></div><div><span>마지막 사유</span><strong>{current.reason || "—"}</strong></div></section>
     <form className="panel control-form" onSubmit={submit}>
       <div className="section-header"><div><span className="eyebrow">DRAFT</span><h2>변경안</h2></div><button className="text-button" type="button" onClick={() => setDraft(toDraft(current))}>현재 값으로 초기화</button></div>
-      {!canChange && <div className="notice">현재 역할({permissions?.role ?? "viewer"})은 이 정책을 변경할 수 없습니다.</div>}
+      {!canChange && <div className="notice">{readOnly ? "라이브 서비스 정책은 현재 조회만 가능합니다." : `현재 역할(${permissions?.role ?? "viewer"})은 이 정책을 변경할 수 없습니다.`}</div>}
       <div className="field"><label htmlFor="mode">Mode</label><select id="mode" value={draft.mode} disabled={!canChange} onChange={(event) => setDraft({ ...draft, mode: event.target.value as ServiceMode })}>{MODES.map((mode) => <option key={mode} value={mode} disabled={!allowed.has(mode)}>{mode}</option>)}</select></div>
       <div className="field"><label htmlFor="message-source">점검 및 업데이트 안내</label><select id="message-source" value={draft.useLegacyMessage ? "legacy" : "local"} disabled={!canChange} onChange={(event) => setDraft({ ...draft, useLegacyMessage: event.target.value === "legacy" })}><option value="local">게임의 기본 안내 사용</option>{Object.values(draft.messages).some((text) => text.trim()) && <option value="legacy">기존 사용자 지정 안내 유지</option>}</select><small>기본 안내는 각 유저의 게임 언어에 따라 표시됩니다. 기존 사용자 지정 안내는 기본 안내로 전환하기 전까지 유지됩니다.</small></div>
       {draft.useLegacyMessage && <div className="form-grid">{Object.entries(draft.messages).filter(([, text]) => text.trim()).map(([code, text]) => <div className="field" key={code}><label>{code}</label><textarea value={text} readOnly /></div>)}</div>}

@@ -19,6 +19,13 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
     RemotePlayerDataStore snapshotStore;
     RemoteSnapshotSaveOutbox snapshotSaveOutbox;
     RemoteSnapshotSaveService snapshotSaveService;
+    RemoteGooglePlayIapOutbox googlePlayIapOutbox;
+    RemoteHeroTestPurchaseOutbox heroTestPurchaseOutbox;
+    RemoteEnergyTestPurchaseOutbox energyTestPurchaseOutbox;
+    RemoteLiveGooglePlayIapOutbox liveGooglePlayOutbox;
+    RemoteLiveGooglePlayIapRecovery liveGooglePlayRecovery;
+    bool testGemCommandActive;
+    bool testGemCommandRecoveryPending;
     string pendingDailyLoginRequestId;
     int pendingDailyLoginSnapshotVersion;
     string pendingMailId;
@@ -134,6 +141,7 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
 
     public RemoteStageRun ActiveStageRun => syncService?.CurrentSnapshot?.activeStageRun;
     public RemoteEconomySnapshotResponse CurrentSnapshot => syncService?.CurrentSnapshot;
+    public bool TestGemCommandBlocksCheckout => testGemCommandActive || testGemCommandRecoveryPending;
     public static RemoteEconomyCoordinator Existing => instance;
     public bool HasPendingDevProgression => userProfileManager != null && userProfileManager.HasPendingDevProgression;
     public bool HasUnacknowledgedSnapshot => HasPendingSnapshotSave();
@@ -503,7 +511,11 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
                 "Full snapshot saving requires a ready backend session with its bootstrap snapshot.");
         }
 
+        var requestedSession = BackendSession.HandshakeResult;
+        string playerId = GetSnapshotPlayerId();
         await PlayerProgressionClient.GetOrCreate().EnsureInitializedAsync();
+        if (!IsSameSnapshotSession(requestedSession, playerId))
+            throw new InvalidOperationException("The snapshot account changed while initializing.");
 
         CacheReferences();
         EnsureRequiredManagers();
@@ -511,11 +523,13 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
         if (settings == null || !settings.IsConfigured)
             throw new InvalidOperationException("Configured backend settings are required for snapshot saving.");
 
-        string playerId = GetSnapshotPlayerId();
         snapshotStore ??= new RemotePlayerDataStore(settings);
         snapshotSaveOutbox ??= new RemoteSnapshotSaveOutbox();
+        googlePlayIapOutbox ??= new RemoteGooglePlayIapOutbox();
+        if (settings.Environment == "dev") heroTestPurchaseOutbox ??= new RemoteHeroTestPurchaseOutbox();
+        if (settings.Environment == "dev") energyTestPurchaseOutbox ??= new RemoteEnergyTestPurchaseOutbox();
         snapshotSaveService ??= new RemoteSnapshotSaveService(snapshotStore, snapshotSaveOutbox,
-            ApplySnapshotAndPersistAsync);
+            ApplySnapshotAndPersistAsync, googlePlayIapOutbox, ApplyVerifiedRefundAdjustment, heroTestPurchaseOutbox, energyTestPurchaseOutbox);
         syncService ??= new RemoteEconomySyncService(settings);
 
         RemotePlayerSnapshotSaveResponse response;
@@ -525,10 +539,13 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
         {
             response = await snapshotSaveService.SaveAsync(
                 playerId, trigger, () => CurrentSnapshot ?? BackendSession.EconomySnapshot,
-                CreateRuntimeSnapshot, snapshot => syncService.AdoptServerBootstrapSnapshot(snapshot), cancellationToken, mailIds, devProgression);
+                CreateRuntimeSnapshot, snapshot => syncService.AdoptServerBootstrapSnapshot(snapshot), cancellationToken, mailIds, devProgression,
+                () => IsSameSnapshotSession(requestedSession, playerId));
         }
         catch (RemoteSnapshotProgressionConflictException exception)
         {
+            if (!IsSameSnapshotSession(requestedSession, playerId))
+                throw new InvalidOperationException("The snapshot account changed before conflict recovery.", exception);
             await ApplyProgressionSnapshotAsync(exception.Snapshot, cancellationToken);
             throw;
         }
@@ -545,6 +562,257 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
             $"gold={response.snapshot.wallet?.gold}, replayed={response.replayed}.",
             this);
         return response;
+    }
+
+    public async Task<RemoteGooglePlayIapClaimResponse> ClaimGooglePlayTestAsync(
+        string purchaseToken, string productId, CancellationToken cancellationToken = default)
+    {
+        if (!IsDeferredSnapshotSaveEnabled || BackendSession.HandshakeResult?.Bootstrap?.capabilities?.googlePlayIapTest != true)
+            throw new InvalidOperationException("Google Play test purchasing is unavailable for this session.");
+        var purchaseSession = BackendSession.HandshakeResult;
+        string playerId = GetSnapshotPlayerId();
+        await PlayerProgressionClient.GetOrCreate().EnsureInitializedAsync();
+        if (!IsSameSnapshotSession(purchaseSession, playerId))
+            throw new InvalidOperationException("The purchase account changed while initializing.");
+        CacheReferences();
+        EnsureRequiredManagers();
+        settings ??= ProjectSBackendSettings.LoadFromResources();
+        if (settings == null || settings.Environment != "dev")
+            throw new InvalidOperationException("Google Play test purchasing is restricted to development.");
+        snapshotStore ??= new RemotePlayerDataStore(settings);
+        snapshotSaveOutbox ??= new RemoteSnapshotSaveOutbox();
+        googlePlayIapOutbox ??= new RemoteGooglePlayIapOutbox();
+        if (settings.Environment == "dev") heroTestPurchaseOutbox ??= new RemoteHeroTestPurchaseOutbox();
+        if (settings.Environment == "dev") energyTestPurchaseOutbox ??= new RemoteEnergyTestPurchaseOutbox();
+        snapshotSaveService ??= new RemoteSnapshotSaveService(snapshotStore, snapshotSaveOutbox,
+            ApplySnapshotAndPersistAsync, googlePlayIapOutbox, ApplyVerifiedRefundAdjustment, heroTestPurchaseOutbox, energyTestPurchaseOutbox);
+        syncService ??= new RemoteEconomySyncService(settings);
+        bool devProgression = userProfileManager.HasPendingDevProgression;
+        if (devProgression) userProfileManager.BeginDevProgressionSave();
+        try
+        {
+            var response = await snapshotSaveService.ClaimGooglePlayTestAsync(playerId, purchaseToken, snapshotStore,
+                () => CurrentSnapshot ?? BackendSession.EconomySnapshot, CreateRuntimeSnapshot,
+                snapshot => syncService.AdoptServerBootstrapSnapshot(snapshot),
+                currencyManager.ApplyVerifiedGooglePlayTestGemDelta,
+                () => IsSameSnapshotSession(purchaseSession, playerId),
+                cancellationToken, devProgression, productId);
+            initialized = true;
+            return response;
+        }
+        finally
+        {
+            if (devProgression && userProfileManager != null) userProfileManager.EndDevProgressionSave();
+        }
+    }
+
+    public async Task<RemoteLiveGooglePlayClaimResponse> ClaimGooglePlayLiveAsync(
+        string purchaseToken, CancellationToken cancellationToken = default)
+    {
+        if (!BackendSession.UsesGooglePlayLiveServerOwnedGem || BackendSession.LiveGemWallet == null)
+            throw new InvalidOperationException("Live Google Play purchase recovery is unavailable.");
+        var purchaseSession = BackendSession.HandshakeResult;
+        string playerId = GetSnapshotPlayerId();
+        settings ??= ProjectSBackendSettings.LoadFromResources();
+        if (settings == null || settings.Environment != "live")
+            throw new InvalidOperationException("Live purchasing requires the live server.");
+        CacheReferences();
+        if (currencyManager == null) throw new InvalidOperationException("The currency manager is unavailable.");
+        snapshotStore ??= new RemotePlayerDataStore(settings);
+        liveGooglePlayOutbox ??= new RemoteLiveGooglePlayIapOutbox();
+        liveGooglePlayRecovery ??= new RemoteLiveGooglePlayIapRecovery(liveGooglePlayOutbox);
+        var wallet = BackendSession.LiveGemWallet;
+        return await liveGooglePlayRecovery.ClaimAsync(playerId, purchaseToken, snapshotStore, wallet,
+            () => IsSameSnapshotSession(purchaseSession, playerId) && ReferenceEquals(BackendSession.LiveGemWallet, wallet),
+            balance =>
+            {
+                if (!IsSameSnapshotSession(purchaseSession, playerId) || currencyManager == null)
+                    throw new InvalidOperationException("The purchase account changed before projection.");
+                currencyManager.ApplyVerifiedLiveGemBalance(balance);
+                // Keep the in-memory snapshot coherent; no outbox request is
+                // rewritten and ordinary live saves never own this balance.
+                RemoteEconomySnapshotResponse snapshot = CurrentSnapshot ?? BackendSession.EconomySnapshot;
+                if (snapshot?.wallet != null) snapshot.wallet.gem = balance;
+            }, cancellationToken);
+    }
+
+    void ApplyVerifiedRefundAdjustment(string playerId, int adjustment)
+    {
+        if (BackendSession.State != BackendSessionState.Ready
+            || !string.Equals(BackendSession.HandshakeResult?.Bootstrap?.state?.playerId, playerId, StringComparison.Ordinal)
+            || currencyManager == null)
+            throw new InvalidOperationException("The refund account changed before its runtime adjustment.");
+        currencyManager.ApplyVerifiedRefundGemAdjustment(adjustment);
+    }
+
+    bool TryBeginTestGemCommand()
+    {
+        if (TestGemCommandBlocksCheckout || GuestLoginSession.IsChangingAccount || PlayerAccountReset.IsBlocking)
+            return false;
+        var play = GooglePlayTestPurchaseService.Existing;
+        if (play?.BlocksAccountChanges == true) return false;
+        if (Application.platform == RuntimePlatform.Android
+            && BackendSession.HandshakeResult?.Bootstrap?.capabilities?.googlePlayIapTest == true
+            && (play == null || !play.ReadyForTestGameCommands)) return false;
+        testGemCommandActive = true;
+        return true;
+    }
+
+    void EndTestGemCommand(string playerId)
+    {
+        try
+        {
+            testGemCommandRecoveryPending = Guid.TryParse(playerId, out _)
+                && (heroTestPurchaseOutbox?.Load(playerId) != null || energyTestPurchaseOutbox?.Load(playerId) != null);
+        }
+        catch
+        {
+            // A corrupt journal must block a second purchase until repaired.
+            testGemCommandRecoveryPending = true;
+        }
+        finally { testGemCommandActive = false; }
+    }
+
+    public async Task<RemoteEconomyCommandResult> PurchaseTestHeroAsync(string heroId, CancellationToken cancellationToken = default)
+    {
+        if (!IsDeferredSnapshotSaveEnabled || !BackendSession.UsesGooglePlayTestServerOwnedGem
+            || BackendSession.HandshakeResult?.Bootstrap?.capabilities?.googlePlayTestHeroPurchase != true
+            || !GooglePlayTestHeroCatalog.TryGetCost(heroId, GooglePlayTestHeroCatalog.CurrentVersion, out _)
+            || (heroId != "hero_cozic"
+                && BackendSession.HandshakeResult?.Bootstrap?.capabilities?.googlePlayTestHeroPurchaseAllHeroes != true))
+            return RemoteEconomyCommandResult.Failure("TEST_HERO_PURCHASE_UNAVAILABLE", null);
+        if (!TryBeginTestGemCommand()) return RemoteEconomyCommandResult.Failure("TEST_HERO_PURCHASE_UNAVAILABLE", null);
+        string owner = BackendSession.HandshakeResult?.Bootstrap?.state?.playerId;
+        try { return await PurchaseTestHeroCoreAsync(heroId, cancellationToken); }
+        finally { EndTestGemCommand(owner); }
+    }
+
+    async Task<RemoteEconomyCommandResult> PurchaseTestHeroCoreAsync(string heroId, CancellationToken cancellationToken)
+    {
+        var purchaseSession = BackendSession.HandshakeResult;
+        string playerId = GetSnapshotPlayerId();
+        await PlayerProgressionClient.GetOrCreate().EnsureInitializedAsync();
+        if (!IsSameSnapshotSession(purchaseSession, playerId))
+            throw new InvalidOperationException("The test hero purchase account changed while initializing.");
+        CacheReferences();
+        EnsureRequiredManagers();
+        if (!GooglePlayTestHeroCatalog.TryGetCost(heroId, GooglePlayTestHeroCatalog.CurrentVersion, out int cost))
+            return RemoteEconomyCommandResult.Failure("TEST_HERO_PURCHASE_UNAVAILABLE", null);
+        var heroData = Array.Find(heroManager.HeroDataSO ?? Array.Empty<HeroData>(),
+            item => item != null && item.HeroId == heroId);
+        if (heroData == null || heroData.price != cost)
+            return RemoteEconomyCommandResult.Failure("TEST_HERO_PURCHASE_UNAVAILABLE", null);
+        if (currencyManager.Gem < cost)
+            return RemoteEconomyCommandResult.Failure("INSUFFICIENT_CURRENCY", null);
+        settings ??= ProjectSBackendSettings.LoadFromResources();
+        if (settings == null || settings.Environment != "dev" || userProfileManager.HasPendingDevProgression)
+            return RemoteEconomyCommandResult.Failure("TEST_HERO_PURCHASE_UNAVAILABLE", null);
+        snapshotStore ??= new RemotePlayerDataStore(settings);
+        snapshotSaveOutbox ??= new RemoteSnapshotSaveOutbox();
+        googlePlayIapOutbox ??= new RemoteGooglePlayIapOutbox();
+        heroTestPurchaseOutbox ??= new RemoteHeroTestPurchaseOutbox();
+        energyTestPurchaseOutbox ??= new RemoteEnergyTestPurchaseOutbox();
+        snapshotSaveService ??= new RemoteSnapshotSaveService(snapshotStore, snapshotSaveOutbox,
+            ApplySnapshotAndPersistAsync, googlePlayIapOutbox, ApplyVerifiedRefundAdjustment, heroTestPurchaseOutbox, energyTestPurchaseOutbox);
+        syncService ??= new RemoteEconomySyncService(settings);
+        try
+        {
+            var response = await snapshotSaveService.PurchaseTestHeroAsync(playerId, heroId, snapshotStore,
+                () => CurrentSnapshot ?? BackendSession.EconomySnapshot, CreateRuntimeSnapshot,
+                snapshot => syncService.AdoptServerBootstrapSnapshot(snapshot), snapshot =>
+                {
+                    if (BackendSession.State != BackendSessionState.Ready
+                        || !ReferenceEquals(BackendSession.HandshakeResult, purchaseSession)
+                        || BackendSession.HandshakeResult?.Bootstrap?.state?.playerId != playerId)
+                        throw new InvalidOperationException("The test hero purchase account changed.");
+                    var heroes = heroManager.HeroDataSO;
+                    var progress = heroProgressManager.GetProgress(heroes, heroId);
+                    if (progress == null || progress.isOwned || (long)currencyManager.Gem - cost != snapshot.wallet.gem)
+                        throw new InvalidOperationException("The test hero purchase runtime changed.");
+                    if (!heroProgressManager.TrySetOwned(heroes, heroId, true))
+                        throw new InvalidOperationException("The test hero purchase could not be projected.");
+                    currencyManager.ApplyVerifiedTestHeroPurchase(heroId, snapshot.wallet.gem);
+                }, () => BackendSession.State == BackendSessionState.Ready
+                    && ReferenceEquals(BackendSession.HandshakeResult, purchaseSession)
+                    && BackendSession.HandshakeResult?.Bootstrap?.state?.playerId == playerId, cancellationToken);
+            return RemoteEconomyCommandResult.Success(response.snapshot, response.replayed);
+        }
+        catch (RemotePlayerApiException error) when (error.StatusCode == 409 && error.ErrorCode == "TEST_HERO_FINAL_INSUFFICIENT_CURRENCY")
+        {
+            return RemoteEconomyCommandResult.Failure(error.ErrorCode, null);
+        }
+    }
+
+    public async Task<EnergyPurchaseResult> PurchaseTestEnergyAsync(int gemCost, int amount, int dailyLimit,
+        CancellationToken cancellationToken = default)
+    {
+        if (!IsDeferredSnapshotSaveEnabled || !BackendSession.UsesGooglePlayTestServerOwnedGem
+            || BackendSession.HandshakeResult?.Bootstrap?.capabilities?.googlePlayTestEnergyPurchase != true
+            || gemCost != 100 || amount != 20 || dailyLimit != 5)
+            return EnergyPurchaseResult.Unavailable;
+        if (!TryBeginTestGemCommand()) return EnergyPurchaseResult.Unavailable;
+        string owner = BackendSession.HandshakeResult?.Bootstrap?.state?.playerId;
+        try { return await PurchaseTestEnergyCoreAsync(gemCost, cancellationToken); }
+        finally { EndTestGemCommand(owner); }
+    }
+
+    async Task<EnergyPurchaseResult> PurchaseTestEnergyCoreAsync(int gemCost, CancellationToken cancellationToken)
+    {
+        var purchaseSession = BackendSession.HandshakeResult;
+        string playerId = GetSnapshotPlayerId();
+        await PlayerProgressionClient.GetOrCreate().EnsureInitializedAsync();
+        if (!IsSameSnapshotSession(purchaseSession, playerId))
+            throw new InvalidOperationException("The test energy purchase account changed while initializing.");
+        CacheReferences();
+        EnsureRequiredManagers();
+        if (currencyManager.Gem < gemCost)
+        {
+            currencyManager.NotifyInsufficientCurrency(CurrencyKind.Gem);
+            return EnergyPurchaseResult.InsufficientGems;
+        }
+        settings ??= ProjectSBackendSettings.LoadFromResources();
+        if (settings == null || settings.Environment != "dev" || userProfileManager.HasPendingDevProgression)
+            return EnergyPurchaseResult.Unavailable;
+        snapshotStore ??= new RemotePlayerDataStore(settings);
+        snapshotSaveOutbox ??= new RemoteSnapshotSaveOutbox();
+        googlePlayIapOutbox ??= new RemoteGooglePlayIapOutbox();
+        heroTestPurchaseOutbox ??= new RemoteHeroTestPurchaseOutbox();
+        energyTestPurchaseOutbox ??= new RemoteEnergyTestPurchaseOutbox();
+        snapshotSaveService ??= new RemoteSnapshotSaveService(snapshotStore, snapshotSaveOutbox,
+            ApplySnapshotAndPersistAsync, googlePlayIapOutbox, ApplyVerifiedRefundAdjustment, heroTestPurchaseOutbox, energyTestPurchaseOutbox);
+        syncService ??= new RemoteEconomySyncService(settings);
+        try
+        {
+            await snapshotSaveService.PurchaseTestEnergyAsync(playerId, snapshotStore,
+                () => CurrentSnapshot ?? BackendSession.EconomySnapshot, CreateRuntimeSnapshot,
+                snapshot => syncService.AdoptServerBootstrapSnapshot(snapshot), (response, entry) =>
+                {
+                    if (BackendSession.State != BackendSessionState.Ready
+                        || !ReferenceEquals(BackendSession.HandshakeResult, purchaseSession)
+                        || BackendSession.HandshakeResult?.Bootstrap?.state?.playerId != playerId)
+                        throw new InvalidOperationException("The test energy purchase account changed.");
+                    currencyManager.ApplyVerifiedTestEnergyPurchase(response, entry);
+                }, () => BackendSession.State == BackendSessionState.Ready
+                    && ReferenceEquals(BackendSession.HandshakeResult, purchaseSession)
+                    && BackendSession.HandshakeResult?.Bootstrap?.state?.playerId == playerId, cancellationToken);
+            return EnergyPurchaseResult.Success;
+        }
+        catch (RemotePlayerApiException error) when (error.StatusCode == 409
+            && error.ErrorCode == "TEST_ENERGY_FINAL_INSUFFICIENT_CURRENCY")
+        {
+            currencyManager.NotifyInsufficientCurrency(CurrencyKind.Gem);
+            return EnergyPurchaseResult.InsufficientGems;
+        }
+        catch (RemotePlayerApiException error) when (error.StatusCode == 409
+            && error.ErrorCode == "TEST_ENERGY_FINAL_DAILY_LIMIT")
+        {
+            return EnergyPurchaseResult.DailyLimitReached;
+        }
+        catch (RemotePlayerApiException error) when (error.StatusCode == 409
+            && error.ErrorCode == "TEST_ENERGY_FINAL_STORAGE_LIMIT")
+        {
+            return EnergyPurchaseResult.StorageLimitReached;
+        }
     }
 
     internal async Task PrepareRewardedAdAsync(CancellationToken cancellationToken)
@@ -572,6 +840,11 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
             throw new InvalidOperationException("The backend session has no player ID for snapshot saving.");
         return playerId;
     }
+
+    static bool IsSameSnapshotSession(RemoteGuestBootstrapResult expected, string playerId) =>
+        expected != null && BackendSession.State == BackendSessionState.Ready
+        && ReferenceEquals(BackendSession.HandshakeResult, expected)
+        && string.Equals(BackendSession.HandshakeResult?.Bootstrap?.state?.playerId, playerId, StringComparison.Ordinal);
 
     RemoteEconomySnapshotResponse CreateRuntimeSnapshot(RemoteEconomySnapshotResponse previous)
     {
@@ -606,7 +879,7 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
                 version = previous.wallet?.version ?? 0,
                 migrationVersion = previous.wallet?.migrationVersion,
                 gold = Math.Max(0, currency.gold),
-                gem = Math.Max(0, currency.gem)
+                gem = currency.gem
             },
             resources = new RemoteResourceState
             {

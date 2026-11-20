@@ -154,7 +154,7 @@ def commit_consumable_grant(table, dynamodb, *, player_id, grant, expected_snaps
     ):
         raise ApplePurchaseRejected("WALLET_SNAPSHOT_MISMATCH")
     old_gems = int(wallet.get("gem", -1))
-    if old_gems < 0 or old_gems > 1_000_000_000 - grant.gems:
+    if old_gems < -1_000_000_000 or old_gems > 1_000_000_000 - grant.gems:
         raise ApplePurchaseRejected("WALLET_LIMIT")
     updated_wallet = dict(wallet)
     updated_wallet.update(gem=old_gems + grant.gems, version=int(wallet["version"]) + 1, updatedAt=now)

@@ -162,6 +162,8 @@ public sealed class RemoteEconomySyncService : IDisposable
         EnsureBoxStateComplete(snapshot);
         EnsureResourceStateComplete(snapshot);
         snapshot.runeInstances ??= Array.Empty<RemoteRuneInstance>();
+        if (BackendSession.LiveGemWallet != null && snapshot.wallet != null)
+            snapshot.wallet.gem = BackendSession.LiveGemWallet.Gem;
         currentSnapshot = snapshot;
         return new RemoteEconomySyncResult(RemoteEconomySyncStatus.Ready, currentSnapshot, false);
     }
@@ -252,6 +254,10 @@ public sealed class RemoteEconomySyncService : IDisposable
 
             if (!RemoteEconomyProjection.IsWalletMigrationComplete(currentSnapshot.wallet))
             {
+                // A negative balance is a server-owned refund debt, not a
+                // legacy local balance that may be migrated as zero.
+                if (localWallet.gem < 0)
+                    throw new InvalidOperationException("A negative gem balance requires authoritative wallet recovery.");
                 if (currentSnapshot.wallet != null)
                 {
                     throw new InvalidOperationException(

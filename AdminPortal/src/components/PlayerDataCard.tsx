@@ -19,7 +19,7 @@ interface Props {
 
 export function PlayerDataCard({ title, value, playerId, section, editable }: Props) {
   const config = useRuntimeConfig();
-  const { environment } = useAdminEnvironment();
+  const { environment, readOnly } = useAdminEnvironment();
   const { session } = useAuth();
   const client = useQueryClient();
   const [base, setBase] = useState<EditablePlayerDataSection | null>(null);
@@ -28,7 +28,7 @@ export function PlayerDataCard({ title, value, playerId, section, editable }: Pr
   const [clientError, setClientError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const request = useRef<{ signature: string; body: PlayerDataAdjustment } | null>(null);
-  const canChange = session?.role === "admin";
+  const canChange = session?.role === "admin" && !readOnly;
   const queryKey = ["environment", environment, "player", playerId];
   const mutation = useMutation({
     mutationFn: (body: PlayerDataAdjustment) => adminApi.updatePlayerData(config, environment, playerId, section, body),

@@ -8,12 +8,25 @@ public sealed class RemotePlayerBootstrapResponse
     public RemotePlayerCapabilities capabilities;
     public RemoteServiceControl serviceControl;
     public RemoteEconomySnapshotResponse economySnapshot;
+    // Response-only sideband: never add this to the serialized wallet/snapshot
+    // journal, whose request body must remain byte-compatible across updates.
+    public int liveGemVersion;
 }
 
 [Serializable]
 public sealed class RemotePlayerCapabilities
 {
     public bool appleIapSandbox;
+    public bool googlePlayIapTest;
+    public bool googlePlayIapTestAllProducts;
+    // Restricted to development accounts configured for test purchases.
+    public bool googlePlayTestServerOwnedGem;
+    public bool googlePlayTestHeroPurchase;
+    public bool googlePlayTestHeroPurchaseAllHeroes;
+    public bool googlePlayTestEnergyPurchase;
+    public bool googlePlayLiveIap;
+    public bool googlePlayLiveIapCheckout;
+    public bool googlePlayLiveGoogleAccount;
     public bool accountReset;
     public bool accountWithdrawal;
     public bool appleLinked;

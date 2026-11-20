@@ -142,7 +142,10 @@ public sealed class EnergyPurchaseUI : MonoBehaviour
         {
             transaction ??= new EnergyPurchaseTransaction(currency, PrepareAsync, SaveAsync,
                 () => currency.ResourceUtcNow);
-            EnergyPurchaseResult result = await transaction.PurchaseAsync(gemCost, energyAmount, dailyPurchaseLimit);
+            EnergyPurchaseResult result = BackendSession.UsesGooglePlayTestServerOwnedGem
+                ? await transaction.PurchaseServerAsync(gemCost, energyAmount, dailyPurchaseLimit,
+                    (cost, amount, limit) => RemoteEconomyCoordinator.GetOrCreate().PurchaseTestEnergyAsync(cost, amount, limit))
+                : await transaction.PurchaseAsync(gemCost, energyAmount, dailyPurchaseLimit);
             if (this == null) return;
             switch (result)
             {

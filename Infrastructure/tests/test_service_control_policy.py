@@ -155,11 +155,24 @@ class ServiceControlPolicyTests(unittest.TestCase):
         self.assertTrue(metadata["isComplete"])
         below = self.policy["client_is_below_minimum"]
         self.assertFalse(below(metadata, self.control()["minimumClientBuilds"]))
+        self.assertFalse(below(metadata, {}))
         policies = {**self.control()["minimumClientBuilds"], "Windows": {
             "minimumVersion": "2.0.0", "minimumBuild": 1, "storeUrl": ""}}
         self.assertTrue(below(metadata, policies))
         self.assertEqual(self.policy["client_metadata_from_event"]({"headers": {
             "X-ProjectS-Client-Platform": "../invalid"}})["platform"], "Unknown")
+
+    def test_android_and_ios_case_variants_share_minimum_policy(self):
+        policies = {"Android": {"minimumVersion": "1.0.0", "minimumBuild": 1},
+                    "iOS": {"minimumVersion": "2.0.0", "minimumBuild": 1}}
+        for raw, expected in (("Android", "Android"), ("ANDROID", "Android"), ("android", "Android"),
+                              ("iOS", "iOS"), ("IOS", "iOS"), ("ios", "iOS")):
+            with self.subTest(platform=raw):
+                metadata = self.policy["client_metadata_from_event"]({"headers": {
+                    "X-ProjectS-Client-Platform": raw, "X-ProjectS-Client-Version": "0.1.0",
+                    "X-ProjectS-Client-Build": "1", "X-ProjectS-Environment": "dev"}})
+                self.assertEqual(metadata["platform"], expected)
+                self.assertTrue(self.policy["client_is_below_minimum"](metadata, policies))
 
     def test_mode_priority_precedes_minimum_build(self):
         access = self.policy["service_access"]

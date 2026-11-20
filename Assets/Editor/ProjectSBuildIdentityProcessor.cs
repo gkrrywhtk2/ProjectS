@@ -17,6 +17,7 @@ public sealed class ProjectSBuildIdentityProcessor : IPreprocessBuildWithReport
     public const string ApplicationIdentityEnvironmentVariable = "PROJECTS_APPLICATION_IDENTITY";
     const string DevelopmentApplicationSuffix = ".dev";
     const string DevelopmentProductSuffix = " Dev";
+    const string DevelopmentAndroidPackage = "com.ninedragonsgames.shootshoothero.dev";
 
     static readonly DateTime BuildNumberEpochUtc =
         new(2020, 1, 1, 0, 0, 0, DateTimeKind.Utc);
@@ -41,6 +42,24 @@ public sealed class ProjectSBuildIdentityProcessor : IPreprocessBuildWithReport
         string deploymentEnvironment = ResolveDeploymentEnvironment(
             Environment.GetEnvironmentVariable(DeploymentEnvironmentVariable),
             settings.MobileBuildEnvironment == ProjectSBackendEnvironment.Live ? "live" : "dev");
+        bool internalBillingBuild = ProjectSInternalBillingBuild.IsBuilding;
+        bool internalGoogleBillingBuild = ProjectSInternalGoogleBillingBuild.IsBuilding;
+        if (internalBillingBuild && internalGoogleBillingBuild)
+            throw new BuildFailedException("Billing trial build modes cannot be combined.");
+        if (internalBillingBuild)
+            throw new BuildFailedException("The legacy fixed-identity Android trial is retired; use the Google-account trial for the current live app.");
+        else if (internalGoogleBillingBuild)
+            ProjectSInternalGoogleBillingBuild.ValidatePreprocess(report, settings, deploymentEnvironment);
+        else
+        {
+            EnsureInternalBillingTestNotPackaged(
+                PlayerSettings.GetScriptingDefineSymbols(NamedBuildTarget.Android),
+                System.IO.File.Exists("Assets/Resources/ProjectSInternalBillingTest.json")
+                || AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Resources/ProjectSInternalBillingTest.json") != null);
+            if (System.IO.File.Exists("Assets/Resources/ProjectSAndroidGoogleAuth.json")
+                || System.IO.Directory.Exists("Assets/Plugins/Android/ProjectSAndroidGoogleAuth.androidlib"))
+                throw new BuildFailedException("Remove Google billing trial resources before a normal build.");
+        }
         if (!string.Equals(deploymentEnvironment, "dev", StringComparison.Ordinal)
             && !string.Equals(deploymentEnvironment, "live", StringComparison.Ordinal))
         {
@@ -56,7 +75,7 @@ public sealed class ProjectSBuildIdentityProcessor : IPreprocessBuildWithReport
             throw new BuildFailedException(
                 "Live backend builds must be release builds. Development builds are restricted to dev.");
         }
-        EnsureServerAuthoritativeEconomyReady(deploymentEnvironment);
+        if (!internalBillingBuild && !internalGoogleBillingBuild) EnsureServerAuthoritativeEconomyReady(deploymentEnvironment);
         if (!settings.IsEnvironmentConfigured(deploymentEnvironment))
         {
             throw new BuildFailedException(
@@ -94,16 +113,23 @@ public sealed class ProjectSBuildIdentityProcessor : IPreprocessBuildWithReport
                 $"An application identifier is required for the {target} build target.");
         }
 
-        string baseIdentifier = StripDevelopmentSuffix(configuredIdentifier, DevelopmentApplicationSuffix);
-        string applicationIdentifier = string.Equals(applicationIdentity, "dev", StringComparison.Ordinal)
-            ? baseIdentifier + DevelopmentApplicationSuffix
-            : baseIdentifier;
+        string applicationIdentifier = ResolveMobileApplicationIdentifier(target, applicationIdentity, configuredIdentifier);
         PlayerSettings.SetApplicationIdentifier(namedBuildTarget, applicationIdentifier);
 
         string baseProductName = StripDevelopmentSuffix(PlayerSettings.productName, DevelopmentProductSuffix);
         PlayerSettings.productName = string.Equals(applicationIdentity, "dev", StringComparison.Ordinal)
             ? baseProductName + DevelopmentProductSuffix
             : baseProductName;
+    }
+
+    internal static string ResolveMobileApplicationIdentifier(BuildTarget target, string applicationIdentity, string configuredIdentifier)
+    {
+        if (target == BuildTarget.Android)
+            return string.Equals(applicationIdentity, "dev", StringComparison.Ordinal)
+                ? DevelopmentAndroidPackage : GoogleLiveBillingTestPolicy.ProductionPackage;
+        string baseIdentifier = StripDevelopmentSuffix(configuredIdentifier, DevelopmentApplicationSuffix);
+        return string.Equals(applicationIdentity, "dev", StringComparison.Ordinal)
+            ? baseIdentifier + DevelopmentApplicationSuffix : baseIdentifier;
     }
 
     static string ResolveApplicationIdentity(string configuredValue, string deploymentEnvironment)
@@ -207,5 +233,17 @@ public sealed class ProjectSBuildIdentityProcessor : IPreprocessBuildWithReport
         if (string.Equals(deploymentEnvironment, "live", StringComparison.Ordinal))
             throw new BuildFailedException(
                 "Live build blocked: migrate gameplay writes from /save-all to server-authoritative commands.");
+    }
+
+    public static void EnsureInternalBillingTestNotPackaged(string androidSymbols, bool internalConfigExists)
+    {
+        // A future restricted test build requires a separately reviewed build
+        // path, verified API/IP fence and teardown. A symbol alone must never
+        // turn this draft into a distributable build.
+        foreach (string symbol in (androidSymbols ?? string.Empty).Split(';'))
+            if (symbol.Trim() == "PROJECTS_INTERNAL_BILLING_TEST" || symbol.Trim() == "PROJECTS_INTERNAL_GOOGLE_BILLING_TEST")
+                throw new BuildFailedException("Internal billing test builds are not yet approved for distribution.");
+        if (internalConfigExists)
+            throw new BuildFailedException("Remove the internal billing test configuration before a normal build.");
     }
 }

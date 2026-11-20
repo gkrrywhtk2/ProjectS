@@ -1,0 +1,55 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: ProjectS live Google Play purchase token encryption and operational alerts.
+Parameters:
+  AlertEmail:
+    Type: String
+    MinLength: 3
+    MaxLength: 254
+    AllowedPattern: '^[^@\s]+@[^@\s]+\.[^@\s]+$'
+Resources:
+  ConsumeTokenKey:
+    Type: AWS::KMS::Key
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      Description: Encrypts ProjectS live Google Play purchase tokens pending consumption.
+      EnableKeyRotation: true
+      KeyPolicy:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: EnableAccountIAMPolicies
+            Effect: Allow
+            Principal:
+              AWS: !Sub arn:${AWS::Partition}:iam::${AWS::AccountId}:root
+            Action: 'kms:*'
+            Resource: '*'
+      Tags:
+        - Key: Project
+          Value: ProjectS
+        - Key: Environment
+          Value: live
+  ConsumeTokenKeyAlias:
+    Type: AWS::KMS::Alias
+    Properties:
+      AliasName: alias/project-s-live-google-play-consume
+      TargetKeyId: !Ref ConsumeTokenKey
+  Alerts:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: project-s-live-google-play-alerts
+      Tags:
+        - Key: Project
+          Value: ProjectS
+        - Key: Environment
+          Value: live
+  AlertSubscription:
+    Type: AWS::SNS::Subscription
+    Properties:
+      Endpoint: !Ref AlertEmail
+      Protocol: email
+      TopicArn: !Ref Alerts
+Outputs:
+  ConsumeTokenKeyArn:
+    Value: !GetAtt ConsumeTokenKey.Arn
+  AlertTopicArn:
+    Value: !Ref Alerts
