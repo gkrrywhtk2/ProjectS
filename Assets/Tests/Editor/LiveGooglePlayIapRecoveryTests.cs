@@ -106,9 +106,98 @@ public sealed class LiveGooglePlayIapRecoveryTests
         Assert.That(journal.LoadAll(Player).Count, Is.EqualTo(1));
     }
 
+    static readonly (string Product, int Gems)[] Packs =
+    {
+        ("projects.gems.handful", 120), ("projects.gems.pouch", 330), ("projects.gems.basket", 720),
+        ("projects.gems.chest", 1560), ("projects.gems.vault", 4200),
+    };
+
+    [Test]
+    public async Task EveryPackSettlesItsOwnAmountExactlyOnceAndClearsItsJournal()
+    {
+        foreach (var (product, gems) in Packs)
+        {
+            string token = "token-" + product;
+            var store = new FakeStore { Product = product, Gems = gems, Pending = true };
+            var wallet = new RemoteLiveGemWalletProjection(Player, 0, 1);
+            var recovery = new RemoteLiveGooglePlayIapRecovery(journal);
+            int runtime = 0, projections = 0;
+            var first = await recovery.ClaimAsync(Player, token, store, wallet, () => true,
+                value => { runtime = value; projections++; }, default, product);
+            Assert.That(first.consumePending, Is.True, product);
+            Assert.That(runtime, Is.EqualTo(gems), product);
+            Assert.That(journal.LoadAll(Player).Count, Is.EqualTo(1), product);
+            Assert.That(journal.LoadAll(Player)[0].productId, Is.EqualTo(product));
+            store.Pending = false;
+            await recovery.ClaimAsync(Player, token, store, wallet, () => true,
+                value => { runtime = value; projections++; }, default, product);
+            Assert.That(runtime, Is.EqualTo(gems), product);
+            Assert.That(projections, Is.EqualTo(1), product);
+            Assert.That(journal.LoadAll(Player), Is.Empty, product);
+        }
+    }
+
+    [Test]
+    public void ReceiptForAnotherPackOrAmountIsNeverProjectedOrDiscarded()
+    {
+        foreach (var (product, gems) in Packs)
+        {
+            foreach (var (otherProduct, otherGems) in Packs)
+            {
+                if (otherProduct == product) continue;
+                string token = "mismatch-" + product + "-" + otherProduct;
+                // The server named a different pack, or the right pack with a wrong amount.
+                foreach (var store in new[] { new FakeStore { Product = otherProduct, Gems = otherGems },
+                                              new FakeStore { Product = product, Gems = otherGems } })
+                {
+                    var recovery = new RemoteLiveGooglePlayIapRecovery(journal);
+                    var wallet = new RemoteLiveGemWalletProjection(Player, 0, 1);
+                    Assert.ThrowsAsync<InvalidOperationException>(async () => await recovery.ClaimAsync(Player, token,
+                        store, wallet, () => true, _ => Assert.Fail("unexpected projection"), default, product));
+                    Assert.That(journal.LoadAll(Player).Count, Is.EqualTo(1));
+                    journal.RemoveAfterSettlement(Player, token);
+                }
+            }
+        }
+    }
+
+    [Test]
+    public void JournalKeepsItsProductAndOnlyOnePurchaseAwaitsRecovery()
+    {
+        journal.GetOrCreate(Player, "pouch-token", "projects.gems.pouch");
+        Assert.That(journal.GetOrCreate(Player, "pouch-token", "projects.gems.pouch").productId, Is.EqualTo("projects.gems.pouch"));
+        Assert.Throws<InvalidOperationException>(() => journal.GetOrCreate(Player, "pouch-token", "projects.gems.vault"));
+        Assert.Throws<InvalidOperationException>(() => journal.GetOrCreate(Player, "other-token", "projects.gems.vault"));
+        Assert.Throws<ArgumentException>(() => new RemoteLiveGooglePlayIapOutbox(directory + "-x").GetOrCreate(Player, "t", "projects.gems.unknown"));
+        Assert.That(RemoteLiveGooglePlayIapOutbox.IsSupportedProduct("projects.gems.vault"), Is.True);
+        Assert.That(RemoteLiveGooglePlayIapOutbox.IsSupportedProduct("projects.gems.unknown"), Is.False);
+        Assert.That(RemoteLiveGooglePlayIapOutbox.IsSupportedProduct(null), Is.False);
+    }
+
+    [Test]
+    public void JournalWrittenBeforeTheOtherPacksExistedIsStillRecoverable()
+    {
+        // The earlier build stored exactly these fields with the first pack.
+        string playerDirectory = Path.Combine(directory, "live", Sha256Hex(Player));
+        Directory.CreateDirectory(playerDirectory);
+        string json = "{\"schemaVersion\":1,\"environment\":\"live\",\"playerId\":\"" + Player
+            + "\",\"purchaseToken\":\"legacy-token\",\"productId\":\"projects.gems.handful\"}";
+        File.WriteAllText(Path.Combine(playerDirectory, Sha256Hex("legacy-token") + ".json"), json);
+        var entries = journal.LoadAll(Player);
+        Assert.That(entries.Count, Is.EqualTo(1));
+        Assert.That(entries[0].productId, Is.EqualTo("projects.gems.handful"));
+    }
+
+    static string Sha256Hex(string value)
+    {
+        using var hash = System.Security.Cryptography.SHA256.Create();
+        return BitConverter.ToString(hash.ComputeHash(System.Text.Encoding.UTF8.GetBytes(value))).Replace("-", string.Empty).ToLowerInvariant();
+    }
+
     sealed class FakeStore : IRemoteLiveGooglePlayIapStore
     {
         public bool LoseReply, Pending, OmitConsumeState;
+        public int Gems = 120;
         public string Product = RemoteLiveGooglePlayIapOutbox.ProductId;
         public string LastPackage;
         public Action OnClaim;
@@ -119,7 +208,7 @@ public sealed class LiveGooglePlayIapRecoveryTests
             OnClaim?.Invoke();
             if (LoseReply) { LoseReply = false; throw new IOException("lost response"); }
             return Task.FromResult(new RemoteLiveGooglePlayClaimResponse { replayed = true, productId = Product,
-                gems = 120, gem = 120, gemVersion = 2, consumePending = Pending,
+                gems = Gems, gem = Gems, gemVersion = 2, consumePending = Pending,
                 consumeState = OmitConsumeState ? null : Pending ? "PENDING" : "SETTLED" });
         }
     }

@@ -6347,7 +6347,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 2111037070}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
-  m_Enabled: 0
+  m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d247ba06193faa74d9335f5481b2b56c, type: 3}
   m_Name: 
@@ -231275,17 +231275,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UiSoundEmitter
   sound: 1
---- !u!114 &910270000000003001 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 4611840456645744141, guid: 1036a1191482c45b1869094fa234411e, type: 3}
-  m_PrefabInstance: {fileID: 1731974094}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1731974096}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!114 &910270000000003002 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 4611840456132574048, guid: 1036a1191482c45b1869094fa234411e, type: 3}
@@ -231310,6 +231299,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UiSoundEmitter
   sound: 4
+--- !u!114 &910270000000003004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1731974096}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 34e1c4fb52e344469e0ee7a8d17769b8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CustomerSupportEmailButton
 --- !u!223 &910270000000004001
 Canvas:
   m_ObjectHideFlags: 0
@@ -281996,7 +281997,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Vault of Gold
+  m_text: "\uACE8\uB4DC \uAE08\uACE0"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 4f2e61aa058994b56ac549e269b63037, type: 2}
   m_sharedMaterial: {fileID: 0}
@@ -282364,7 +282365,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u20A93,000"
+  m_text: "\u20A91,500"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 4f2e61aa058994b56ac549e269b63037, type: 2}
   m_sharedMaterial: {fileID: 0}
@@ -283292,7 +283293,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u20A97,500"
+  m_text: "\u20A93,000"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 4f2e61aa058994b56ac549e269b63037, type: 2}
   m_sharedMaterial: {fileID: 0}
@@ -284631,7 +284632,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Free
+  m_text: "\uBB34\uB8CC"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 4f2e61aa058994b56ac549e269b63037, type: 2}
   m_sharedMaterial: {fileID: 0}
@@ -285379,7 +285380,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Basket of Gold
+  m_text: "\uACE8\uB4DC \uBC14\uAD6C\uB2C8"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 4f2e61aa058994b56ac549e269b63037, type: 2}
   m_sharedMaterial: {fileID: 0}
@@ -285594,7 +285595,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u20A930,000"
+  m_text: "\u20A912,000"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 4f2e61aa058994b56ac549e269b63037, type: 2}
   m_sharedMaterial: {fileID: 0}
@@ -286183,7 +286184,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u20A915,000"
+  m_text: "\u20A96,000"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 4f2e61aa058994b56ac549e269b63037, type: 2}
   m_sharedMaterial: {fileID: 0}
@@ -289887,7 +289888,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Handful of Gems
+  m_text: "\uC82C \uD55C \uC90C"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 4f2e61aa058994b56ac549e269b63037, type: 2}
   m_sharedMaterial: {fileID: 0}
@@ -290257,7 +290258,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Pouch of Gold
+  m_text: "\uACE8\uB4DC \uC8FC\uBA38\uB2C8"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 4f2e61aa058994b56ac549e269b63037, type: 2}
   m_sharedMaterial: {fileID: 0}
@@ -291871,7 +291872,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Chest of Gems
+  m_text: "\uC82C \uC0C1\uC790"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 4f2e61aa058994b56ac549e269b63037, type: 2}
   m_sharedMaterial: {fileID: 0}
@@ -293888,7 +293889,7 @@ MonoBehaviour:
   itemFrameShowTrigger: Play
   popup: {fileID: 1574704712}
   currencyManager: {fileID: 1827672050}
-  rewardGrantService: {fileID: 0}
+  rewardGrantService: {fileID: 1415824018413187939}
   normalBoxAdButton: {fileID: 1306066041}
   epicBoxAdButton: {fileID: 1930563795}
 --- !u!114 &4362540541812093707
@@ -294797,7 +294798,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Pouch of Gems
+  m_text: "\uC82C \uC8FC\uBA38\uB2C8"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 4f2e61aa058994b56ac549e269b63037, type: 2}
   m_sharedMaterial: {fileID: 0}
@@ -295483,7 +295484,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Vault of Gems
+  m_text: "\uC82C \uAE08\uACE0"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 4f2e61aa058994b56ac549e269b63037, type: 2}
   m_sharedMaterial: {fileID: 0}
@@ -297253,7 +297254,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u20A975,000"
+  m_text: "\u20A936,000"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 4f2e61aa058994b56ac549e269b63037, type: 2}
   m_sharedMaterial: {fileID: 0}
@@ -297822,7 +297823,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: A Few Gems
+  m_text: "\uC18C\uB7C9\uC758 \uC82C"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 4f2e61aa058994b56ac549e269b63037, type: 2}
   m_sharedMaterial: {fileID: 0}
@@ -298444,7 +298445,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Basket of Gems
+  m_text: "\uC82C \uBC14\uAD6C\uB2C8"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 4f2e61aa058994b56ac549e269b63037, type: 2}
   m_sharedMaterial: {fileID: 0}
@@ -461895,18 +461896,6 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!114 &910270000000003004
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1731974096}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 34e1c4fb52e344469e0ee7a8d17769b8, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::CustomerSupportEmailButton
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

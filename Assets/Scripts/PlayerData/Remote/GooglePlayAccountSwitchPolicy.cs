@@ -13,7 +13,7 @@ public static class GooglePlayAccountSwitchPolicy
 
     public static GooglePlayOrderOwnership Classify(string product, string token, string orderAccount, string currentAccount)
     {
-        if (product != RemoteLiveGooglePlayIapOutbox.ProductId || string.IsNullOrEmpty(token) || token.Length > 4096
+        if (!RemoteLiveGooglePlayIapOutbox.IsSupportedProduct(product) || string.IsNullOrEmpty(token) || token.Length > 4096
             || !IsHash(orderAccount) || !IsHash(currentAccount)) return GooglePlayOrderOwnership.Unknown;
         foreach (char c in token) if (c < 33 || c > 126) return GooglePlayOrderOwnership.Unknown;
         return string.Equals(orderAccount, currentAccount, StringComparison.Ordinal)

@@ -188,6 +188,12 @@ class GoogleLiveTestApiTests(unittest.TestCase):
                     self.assertEqual(status, 200, reply)
                     self.assertEqual(reply["economySnapshot"]["wallet"]["gem"], 0)
                     self.assertTrue(reply["capabilities"]["googlePlayLiveIapCheckout"])
+                    self.assertFalse(reply["capabilities"]["googlePlayLiveIapAllProducts"])
+                with patch.dict(os.environ, GOOGLE_PLAY_LIVE_IAP_ALL_PRODUCTS_ENABLED="true"):
+                    status, reply = self.request("/bootstrap", players[0]["identityId"], platform="Android",
+                                                 google_session=players[0]["refreshToken"])
+                    self.assertEqual(status, 200, reply)
+                    self.assertTrue(reply["capabilities"]["googlePlayLiveIapAllProducts"])
 
     def test_multi_test_does_not_open_nonmaintenance_or_gameplay_routes(self):
         with patch("project_s_google_live_test_gateway.LIVE_GOOGLE_MULTI_TEST_READY", True):

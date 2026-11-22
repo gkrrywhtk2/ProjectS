@@ -24,6 +24,13 @@ public sealed class GooglePlayAccountSwitchTests
             Is.EqualTo(GooglePlayOrderOwnership.Unknown));
         Assert.That(GooglePlayAccountSwitchPolicy.Classify(Product, "token", "not-verified", current),
             Is.EqualTo(GooglePlayOrderOwnership.Unknown));
+        foreach (string pack in new[] { "projects.gems.pouch", "projects.gems.basket", "projects.gems.chest", "projects.gems.vault" })
+        {
+            Assert.That(GooglePlayAccountSwitchPolicy.Classify(pack, "token", current, current),
+                Is.EqualTo(GooglePlayOrderOwnership.CurrentPlayer), pack);
+            Assert.That(GooglePlayAccountSwitchPolicy.Classify(pack, "token", other, current),
+                Is.EqualTo(GooglePlayOrderOwnership.OtherPlayer), pack);
+        }
         Assert.That(GooglePlayAccountSwitchPolicy.Classify("another.product", "token", other, current),
             Is.EqualTo(GooglePlayOrderOwnership.Unknown));
         Assert.That(GooglePlayAccountSwitchPolicy.Classify(Product, "bad token", other, current),

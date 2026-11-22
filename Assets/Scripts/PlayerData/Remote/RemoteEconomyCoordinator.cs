@@ -607,7 +607,8 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
     }
 
     public async Task<RemoteLiveGooglePlayClaimResponse> ClaimGooglePlayLiveAsync(
-        string purchaseToken, CancellationToken cancellationToken = default)
+        string purchaseToken, string productId = RemoteLiveGooglePlayIapOutbox.ProductId,
+        CancellationToken cancellationToken = default)
     {
         if (!BackendSession.UsesGooglePlayLiveServerOwnedGem || BackendSession.LiveGemWallet == null)
             throw new InvalidOperationException("Live Google Play purchase recovery is unavailable.");
@@ -633,7 +634,7 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
                 // rewritten and ordinary live saves never own this balance.
                 RemoteEconomySnapshotResponse snapshot = CurrentSnapshot ?? BackendSession.EconomySnapshot;
                 if (snapshot?.wallet != null) snapshot.wallet.gem = balance;
-            }, cancellationToken);
+            }, cancellationToken, productId);
     }
 
     void ApplyVerifiedRefundAdjustment(string playerId, int adjustment)

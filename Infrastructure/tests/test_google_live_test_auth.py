@@ -124,12 +124,12 @@ class GoogleLiveTestAuthTests(unittest.TestCase):
             with patch("project_s_google_live_test_gateway.LIVE_GOOGLE_MULTI_TEST_READY", False):
                 with self.assertRaises(LiveGooglePurchaseError): gateway.capabilities(identity, reply["refreshToken"])
             with patch("project_s_google_live_test_gateway.LIVE_GOOGLE_MULTI_TEST_READY", True):
-                self.assertEqual(gateway.capabilities(identity, reply["refreshToken"]), {"recovery": True, "checkout": True})
+                self.assertEqual(gateway.capabilities(identity, reply["refreshToken"]), {"recovery": True, "checkout": True, "allProducts": False})
                 with self.assertRaises(BossError): gateway.capabilities(identity, "z" * 40)
                 with self.assertRaises(BossError): gateway.capabilities("unknown-identity", reply["refreshToken"])
                 self.assertEqual(gateway.status(identity, reply["refreshToken"], "test-token"), {"granted": False})
                 with patch.dict(os.environ, GOOGLE_PLAY_LIVE_IAP_CHECKOUT_ENABLED="false"):
-                    self.assertEqual(gateway.capabilities(identity, reply["refreshToken"]), {"recovery": True, "checkout": False})
+                    self.assertEqual(gateway.capabilities(identity, reply["refreshToken"]), {"recovery": True, "checkout": False, "allProducts": False})
                 with patch.dict(os.environ, GOOGLE_PLAY_LIVE_IAP_RECOVERY_ENABLED="false"):
                     with self.assertRaises(LiveGooglePurchaseError): gateway.capabilities(identity, reply["refreshToken"])
 
@@ -154,6 +154,65 @@ class GoogleLiveTestAuthTests(unittest.TestCase):
         self.assertEqual(error.exception.args[0], "TRANSACTION_ALREADY_BOUND")
         self.assertEqual((first["gem"], replay["gem"], replay["replayed"], play.posts), (120, 120, True, 1))
         self.assertEqual(self.auth.table.get_item(Key={"pk": "player#" + two["playerId"], "sk": "gem-wallet"})["Item"]["gem"], 0)
+
+    def test_all_product_switch_gates_new_checkout_and_each_pack_grants_and_revokes_exactly_once(self):
+        from project_s_google_live_iap import LIVE_PRODUCTS, revoke_live_google_purchase
+        one = self.signup("google-one", "one@gmail.com")
+        player = one["playerId"]
+        self.auth.table.put_item(Item={"pk": "player#" + player, "sk": "gem-wallet", "gem": 0, "version": 1})
+        gateway = GoogleLiveTestGateway(self.auth, self.auth.table, self.ns["RAW_DYNAMODB"])
+        kms = boto3.client("kms", region_name="ap-northeast-2")
+        key = kms.create_key()["KeyMetadata"]["KeyId"]
+        kwargs = dict(credentials_config={"type": "external_account"}, kms=kms, kms_key_id=key, now=int(time.time()))
+        base = {"GOOGLE_LIVE_MULTI_TEST_ENABLED": "true", "GOOGLE_PLAY_LIVE_IAP_RECOVERY_ENABLED": "true",
+                "GOOGLE_PLAY_LIVE_IAP_CHECKOUT_ENABLED": "true", "GOOGLE_LIVE_MULTI_RECOVERY_PLAYER_IDS": player}
+
+        def wallet():
+            return int(self.auth.table.get_item(Key={"pk": "player#" + player, "sk": "gem-wallet"})["Item"]["gem"])
+
+        # Switch off: only the first pack is a new checkout; paid-for packs are not accepted.
+        play = FakePlay(player, "projects.gems.pouch")
+        with patch.dict(os.environ, base), patch("project_s_google_live_test_gateway.LIVE_GOOGLE_MULTI_TEST_READY", True), \
+             patch("project_s_google_live_iap._google_session", return_value=play), \
+             patch("project_s_google_live_consume._google_session", return_value=play):
+            with self.assertRaises(LiveGooglePurchaseError) as error:
+                gateway.claim(one["identityId"], one["refreshToken"], "pouch-token-off", **kwargs)
+            self.assertEqual(error.exception.args[0], "PRODUCT_NOT_ENABLED")
+            self.assertEqual((wallet(), play.posts), (0, 0))
+        # Switch on: every pack grants its own amount once, replays without a second grant or consume, and
+        # a Google void recovers exactly the amount in the original ledger entry.
+        expected, tokens = 0, {}
+        with patch.dict(os.environ, {**base, "GOOGLE_PLAY_LIVE_IAP_ALL_PRODUCTS_ENABLED": "true"}), \
+             patch("project_s_google_live_test_gateway.LIVE_GOOGLE_MULTI_TEST_READY", True):
+            self.assertEqual(gateway.capabilities(one["identityId"], one["refreshToken"]),
+                             {"recovery": True, "checkout": True, "allProducts": True})
+            for product, gems in LIVE_PRODUCTS.items():
+                token = "token-" + product.split(".")[-1]
+                tokens[product] = token
+                play = FakePlay(player, product)
+                with patch("project_s_google_live_iap._google_session", return_value=play), \
+                     patch("project_s_google_live_consume._google_session", return_value=play):
+                    first = gateway.claim(one["identityId"], one["refreshToken"], token, **kwargs)
+                    replay = gateway.claim(one["identityId"], one["refreshToken"], token, **kwargs)
+                expected += gems
+                self.assertEqual((first["productId"], first["gems"], first["replayed"]), (product, gems, False))
+                self.assertEqual((replay["productId"], replay["gems"], replay["replayed"]), (product, gems, True))
+                self.assertEqual((wallet(), play.posts), (expected, 1), product)
+            # Checkout requires the checkout switch even when all packs are enabled.
+            with patch.dict(os.environ, GOOGLE_PLAY_LIVE_IAP_CHECKOUT_ENABLED="false"):
+                self.assertEqual(gateway.capabilities(one["identityId"], one["refreshToken"]),
+                                 {"recovery": True, "checkout": False, "allProducts": False})
+        self.assertEqual(expected, 120 + 330 + 720 + 1560 + 4200)
+        for index, (product, gems) in enumerate(LIVE_PRODUCTS.items()):
+            outcome = revoke_live_google_purchase(self.auth.table, self.ns["RAW_DYNAMODB"],
+                voided_purchase={"purchaseToken": tokens[product], "voidedTimeMillis": "1790000000000"},
+                now=1790000000 + index, allowed_player_ids={player})
+            again = revoke_live_google_purchase(self.auth.table, self.ns["RAW_DYNAMODB"],
+                voided_purchase={"purchaseToken": tokens[product], "voidedTimeMillis": "1790000000000"},
+                now=1790000100 + index, allowed_player_ids={player})
+            expected -= gems
+            self.assertEqual(wallet(), expected, (product, outcome, again))
+        self.assertEqual(wallet(), 0)
 
     def test_committed_purchase_consumes_after_tester_approval_is_revoked(self):
         one = self.signup("google-one", "one@gmail.com")

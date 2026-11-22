@@ -85,6 +85,8 @@ public sealed class PendingLiveGooglePlayPurchase
 /// <summary>Account-scoped durable recovery. Never put raw tokens in paths or logs.</summary>
 public sealed class RemoteLiveGooglePlayIapOutbox
 {
+    // The first live pack. Journals written before the other packs existed
+    // carry this product ID and remain readable.
     public const string ProductId = "projects.gems.handful";
     const int MaximumBytes = 32 * 1024;
     readonly string root;
@@ -95,6 +97,9 @@ public sealed class RemoteLiveGooglePlayIapOutbox
     {
         root = string.IsNullOrWhiteSpace(directory) ? throw new ArgumentException("Outbox directory is required.") : directory;
     }
+
+    public static bool IsSupportedProduct(string productId) => !string.IsNullOrEmpty(productId)
+        && GooglePlayTestGemCatalog.TryGetGems(productId, GooglePlayTestGemCatalog.CurrentVersion, out _);
 
     public static string CanonicalPlayerId(string value) => Guid.TryParse(value, out Guid player)
         ? player.ToString("D") : throw new ArgumentException("A valid player ID is required.");
@@ -118,23 +123,25 @@ public sealed class RemoteLiveGooglePlayIapOutbox
         return result;
     }
 
-    public PendingLiveGooglePlayPurchase GetOrCreate(string playerId, string token)
+    public PendingLiveGooglePlayPurchase GetOrCreate(string playerId, string token, string productId = ProductId)
     {
         PlayerAccountReset.ThrowIfBlocked();
-        return GetOrCreateCore(playerId, token);
+        return GetOrCreateCore(playerId, token, productId);
     }
 
-    PendingLiveGooglePlayPurchase GetOrCreateCore(string playerId, string token)
+    PendingLiveGooglePlayPurchase GetOrCreateCore(string playerId, string token, string productId)
     {
         string owner = CanonicalPlayerId(playerId);
-        var candidate = new PendingLiveGooglePlayPurchase { playerId = owner, purchaseToken = token };
+        var candidate = new PendingLiveGooglePlayPurchase { playerId = owner, purchaseToken = token, productId = productId };
         if (!Valid(candidate, owner)) throw new ArgumentException("A valid purchase token is required.");
         IReadOnlyList<PendingLiveGooglePlayPurchase> pending = LoadAll(owner);
         if (pending.Count > 1) throw new InvalidDataException("Multiple live purchase journals require recovery.");
         foreach (var existing in pending)
         {
-            if (existing.purchaseToken == token) return existing;
-            throw new InvalidOperationException("A live purchase is awaiting recovery.");
+            if (existing.purchaseToken != token) throw new InvalidOperationException("A live purchase is awaiting recovery.");
+            // A token belongs to exactly one product; a different claim never rewrites it.
+            if (existing.productId != productId) throw new InvalidOperationException("The live purchase journal belongs to another product.");
+            return existing;
         }
         Write(candidate);
         return candidate;
@@ -170,7 +177,7 @@ public sealed class RemoteLiveGooglePlayIapOutbox
     static bool Valid(PendingLiveGooglePlayPurchase entry, string owner)
     {
         if (entry == null || entry.schemaVersion != 1 || entry.environment != "live" || entry.playerId != owner
-            || entry.productId != ProductId || string.IsNullOrEmpty(entry.purchaseToken) || entry.purchaseToken.Length > 4096)
+            || !IsSupportedProduct(entry.productId) || string.IsNullOrEmpty(entry.purchaseToken) || entry.purchaseToken.Length > 4096)
             return false;
         foreach (char c in entry.purchaseToken) if (c < 33 || c > 126) return false;
         return true;
@@ -195,7 +202,8 @@ public sealed class RemoteLiveGooglePlayIapRecovery
 
     public async Task<RemoteLiveGooglePlayClaimResponse> ClaimAsync(string playerId, string token,
         IRemoteLiveGooglePlayIapStore store, RemoteLiveGemWalletProjection wallet,
-        Func<bool> sessionStillMatches, Action<int> project, CancellationToken cancellationToken = default)
+        Func<bool> sessionStillMatches, Action<int> project, CancellationToken cancellationToken = default,
+        string productId = RemoteLiveGooglePlayIapOutbox.ProductId)
     {
         if (store == null || wallet == null || sessionStillMatches == null || project == null)
             throw new ArgumentNullException("Live purchase dependencies are required.");
@@ -205,11 +213,13 @@ public sealed class RemoteLiveGooglePlayIapRecovery
             if (!sessionStillMatches()) throw new InvalidOperationException("The purchase account changed.");
             if (wallet.PlayerId != RemoteLiveGooglePlayIapOutbox.CanonicalPlayerId(playerId))
                 throw new InvalidOperationException("The purchase wallet belongs to a different account.");
-            journal.GetOrCreate(playerId, token);
+            if (!GooglePlayTestGemCatalog.TryGetGems(productId, GooglePlayTestGemCatalog.CurrentVersion, out int expectedGems))
+                throw new InvalidOperationException("The live purchase product is not supported.");
+            journal.GetOrCreate(playerId, token, productId);
             RemoteLiveGooglePlayClaimResponse receipt = await store.ClaimLiveGooglePlayIapAsync(
                 new RemoteLiveGooglePlayClaimRequest { purchaseToken = token, packageName = GoogleLiveBillingTestPolicy.ProductionPackage }, cancellationToken);
             if (!sessionStillMatches()) throw new InvalidOperationException("The purchase account changed.");
-            if (receipt == null || receipt.productId != RemoteLiveGooglePlayIapOutbox.ProductId || receipt.gems != 120
+            if (receipt == null || receipt.productId != productId || receipt.gems != expectedGems
                 || (receipt.consumeState != "PENDING" && receipt.consumeState != "SETTLED")
                 || receipt.consumePending != (receipt.consumeState == "PENDING"))
                 throw new InvalidOperationException("The live purchase receipt is invalid.");

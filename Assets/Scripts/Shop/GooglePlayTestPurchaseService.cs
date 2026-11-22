@@ -89,11 +89,16 @@ public sealed class GooglePlayTestPurchaseService : MonoBehaviour
         || (IsAuthorized && string.Equals(activeProductId, productId, StringComparison.Ordinal)
             && ((State == GooglePlayTestPurchaseState.Retry && pendingOrder != null)
                 || State == GooglePlayTestPurchaseState.Deferred))
-        || (IsLiveAuthorized && liveJournalPending && pendingOrder == null && productId == ProductId
+        || (IsLiveAuthorized && liveJournalPending && pendingOrder == null
+            && string.Equals(activeProductId, productId, StringComparison.Ordinal)
             && State == GooglePlayTestPurchaseState.Retry);
+    // The live server advertises the larger packs separately, so a new app never opens
+    // a checkout that an older or switched-off server would reject after payment.
+    bool LiveAllProductsEnabled => IsLiveAuthorized
+        && BackendSession.HandshakeResult?.Bootstrap?.capabilities?.googlePlayLiveIapAllProducts == true;
     bool IsCheckoutProductEnabled(string productId) => GooglePlayTestGemCatalog.TryGetGems(
         productId, GooglePlayTestGemCatalog.CurrentVersion, out _)
-        && (productId == ProductId || (!IsLiveAuthorized && AllProductsEnabled));
+        && (productId == ProductId || (IsLiveAuthorized ? LiveAllProductsEnabled : AllProductsEnabled));
     public bool ReadyForTestGameCommands => !IsLiveAuthorized && CanStartTestGameCommands(IsAuthorized, purchasesFetched,
         checkoutInProgress, processing, pendingOrder != null, State);
     internal static bool CanStartTestGameCommands(bool authorized, bool fetched, bool checkout, bool processing,
@@ -259,7 +264,7 @@ public sealed class GooglePlayTestPurchaseService : MonoBehaviour
     {
         if (!IsAuthorized || store == null) return;
         if (IsLiveAuthorized && liveJournalPending && pendingOrder == null
-            && State == GooglePlayTestPurchaseState.Retry && productId == ProductId)
+            && State == GooglePlayTestPurchaseState.Retry && string.Equals(activeProductId, productId, StringComparison.Ordinal))
         {
             RecoverLiveJournal();
             return;
@@ -496,8 +501,7 @@ public sealed class GooglePlayTestPurchaseService : MonoBehaviour
 #endif
         if (productId == null
             || string.IsNullOrEmpty(order.Info.Google.PurchaseToken)
-            || order.Info.Google.ObfuscatedAccountId != AccountIdForPlayer(ownerPlayerId)
-            || (IsLiveAuthorized && productId != ProductId))
+            || order.Info.Google.ObfuscatedAccountId != AccountIdForPlayer(ownerPlayerId))
         {
             SetState(GooglePlayTestPurchaseState.Unavailable);
             return;
@@ -539,7 +543,7 @@ public sealed class GooglePlayTestPurchaseService : MonoBehaviour
     {
         if (IsLiveAuthorized)
         {
-            await ProcessLiveTokenAsync(order.Info.Google.PurchaseToken, expectedGeneration, playerId);
+            await ProcessLiveTokenAsync(order.Info.Google.PurchaseToken, expectedGeneration, playerId, ProductIdForOrder(order));
             return;
         }
         if (processing || store == null || !IsAuthorized) return;
@@ -661,7 +665,7 @@ public sealed class GooglePlayTestPurchaseService : MonoBehaviour
             if (entries.Count > 1) throw new InvalidOperationException("Multiple live purchases require recovery.");
             if (liveJournalPending)
             {
-                activeProductId = ProductId;
+                activeProductId = entries[0].productId;
                 SetState(GooglePlayTestPurchaseState.Retry);
                 if (SceneManager.GetSceneByName("Main").isLoaded) RecoverLiveJournal();
                 return;
@@ -686,7 +690,7 @@ public sealed class GooglePlayTestPurchaseService : MonoBehaviour
         {
             var entries = new RemoteLiveGooglePlayIapOutbox().LoadAll(ownerPlayerId);
             if (entries.Count != 1) throw new InvalidOperationException("A single live purchase journal is required.");
-            _ = ProcessLiveTokenAsync(entries[0].purchaseToken, generation, ownerPlayerId);
+            _ = ProcessLiveTokenAsync(entries[0].purchaseToken, generation, ownerPlayerId, entries[0].productId);
         }
         catch (Exception exception)
         {
@@ -696,9 +700,15 @@ public sealed class GooglePlayTestPurchaseService : MonoBehaviour
         }
     }
 
-    async System.Threading.Tasks.Task ProcessLiveTokenAsync(string token, int expectedGeneration, string playerId)
+    async System.Threading.Tasks.Task ProcessLiveTokenAsync(string token, int expectedGeneration, string playerId, string productId)
     {
         if (processing || store == null || !IsLiveAuthorized) return;
+        if (!RemoteLiveGooglePlayIapOutbox.IsSupportedProduct(productId))
+        {
+            liveJournalPending = true;
+            SetState(GooglePlayTestPurchaseState.Unavailable);
+            return;
+        }
         processing = true;
         bool refresh = false;
         try
@@ -706,13 +716,13 @@ public sealed class GooglePlayTestPurchaseService : MonoBehaviour
             liveJournalPending = true;
             RemoteLiveGooglePlayClaimResponse receipt;
             using (PlayLoading.BeginBackendRequest())
-                receipt = await RemoteEconomyCoordinator.GetOrCreate().ClaimGooglePlayLiveAsync(token);
+                receipt = await RemoteEconomyCoordinator.GetOrCreate().ClaimGooglePlayLiveAsync(token, productId);
             if (this == null || expectedGeneration != generation || !IsLiveAuthorized
                 || BackendSession.HandshakeResult?.Bootstrap?.state?.playerId != playerId) return;
             liveJournalPending = receipt.consumePending;
             if (receipt.consumePending)
             {
-                activeProductId = ProductId;
+                activeProductId = productId;
                 SetState(GooglePlayTestPurchaseState.Retry);
             }
             else

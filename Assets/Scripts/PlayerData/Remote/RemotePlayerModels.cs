@@ -26,6 +26,8 @@ public sealed class RemotePlayerCapabilities
     public bool googlePlayTestEnergyPurchase;
     public bool googlePlayLiveIap;
     public bool googlePlayLiveIapCheckout;
+    // Server switch for new checkout of the four larger live gem packs.
+    public bool googlePlayLiveIapAllProducts;
     public bool googlePlayLiveGoogleAccount;
     public bool accountReset;
     public bool accountWithdrawal;

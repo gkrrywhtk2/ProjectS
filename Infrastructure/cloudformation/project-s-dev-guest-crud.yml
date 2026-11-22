@@ -97,6 +97,11 @@ Parameters:
     Default: "false"
     AllowedValues: ["true", "false"]
     Description: Advertise new checkout separately from pending purchase recovery.
+  GooglePlayLiveIapAllProductsEnabled:
+    Type: String
+    Default: "false"
+    AllowedValues: ["true", "false"]
+    Description: Permit new checkout of all five paid gem packs. When false only the first pack (projects.gems.handful) can be newly bought; receipts of every sold pack remain recoverable.
   GooglePlayIapConfigSecretArn:
     Type: String
     Default: ""
@@ -220,6 +225,11 @@ Rules:
     Assertions:
       - Assert: !Equals [!Ref GooglePlayLiveIapRecoveryEnabled, "true"]
         AssertDescription: Checkout requires purchase recovery for the approved player.
+  LiveAllProductsRequiresCheckout:
+    RuleCondition: !Equals [!Ref GooglePlayLiveIapAllProductsEnabled, "true"]
+    Assertions:
+      - Assert: !Equals [!Ref GooglePlayLiveIapCheckoutEnabled, "true"]
+        AssertDescription: All-product checkout requires the checkout switch.
   EndpointRequiresRestrictedTest:
     RuleCondition: !Equals [!Ref ExposeRestrictedLiveTestEndpoint, "true"]
     Assertions:
@@ -681,6 +691,7 @@ Resources:
           GOOGLE_PLAY_IAP_TEST_PLAYER_ID: !If [EnableGooglePlayIapTest, !Ref GooglePlayIapTestPlayerId, ""]
           GOOGLE_PLAY_LIVE_IAP_RECOVERY_ENABLED: !If [EnableGooglePlayLiveIapDependencies, !Ref GooglePlayLiveIapRecoveryEnabled, "false"]
           GOOGLE_PLAY_LIVE_IAP_CHECKOUT_ENABLED: !If [EnableGooglePlayLiveIapDependencies, !Ref GooglePlayLiveIapCheckoutEnabled, "false"]
+          GOOGLE_PLAY_LIVE_IAP_ALL_PRODUCTS_ENABLED: !If [EnableGooglePlayLiveIapDependencies, !Ref GooglePlayLiveIapAllProductsEnabled, "false"]
           GOOGLE_PLAY_LIVE_IAP_PLAYER_ID: !If [EnableGooglePlayLiveIapDependencies, !Ref GooglePlayLiveIapPlayerId, ""]
           GOOGLE_PLAY_LIVE_IAP_SECRET_ARN: !If [EnableGooglePlayLiveIapDependencies, !Ref GooglePlayLiveIapSecretArn, ""]
           GOOGLE_PLAY_LIVE_IAP_KMS_KEY_ARN: !If [EnableGooglePlayLiveIapDependencies, !Ref GooglePlayLiveIapKmsKeyArn, ""]
@@ -9004,7 +9015,7 @@ Resources:
                           service_control = {**service_control, "mode": control["mode"], "internalTest": True}
                       is_preview = state.get("storageMode") == AUTHORITATIVE_PREVIEW_STORAGE_MODE
                       server_owned_gem = False if is_preview else google_play_test_server_owned_gem(player_id)
-                      multi_billing = {"recovery": False, "checkout": False}
+                      multi_billing = {"recovery": False, "checkout": False, "allProducts": False}
                       if multi_test and google_account and os.environ.get("GOOGLE_PLAY_LIVE_IAP_RECOVERY_ENABLED") == "true":
                           from project_s_google_live_test_gateway import GoogleLiveTestGateway
                           from project_s_google_live_iap import LiveGooglePurchaseError
@@ -9034,6 +9045,7 @@ Resources:
                                   not (apple_account or google_account) and google_play_live_player_enabled(player_id, identity_id=identity_id)),
                               "googlePlayLiveIapCheckout": (multi_billing["checkout"] if multi_test else
                                   not (apple_account or google_account) and google_play_live_player_enabled(player_id, identity_id=identity_id, checkout=True)),
+                              "googlePlayLiveIapAllProducts": bool(multi_test and multi_billing["allProducts"]),
                               "accountWithdrawal": not is_preview and withdrawal_enabled,
                               "accountReset": not is_preview and not (apple_account or google_account),
                               "googleLink": bool(not is_preview and active_google_auth.pool and active_google_auth.allow_link and not (apple_account or google_account)),

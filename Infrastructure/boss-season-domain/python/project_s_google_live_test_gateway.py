@@ -7,7 +7,8 @@ gates remain independent.
 import os
 
 from project_s_google_live_consume import claim_and_consume_live_purchase
-from project_s_google_live_iap import LEGACY_PACKAGE, LiveGooglePurchaseError, _player_id, live_package_scope
+from project_s_google_live_iap import (LEGACY_PACKAGE, LIVE_PRODUCTS, LiveGooglePurchaseError, _player_id,
+    live_package_scope)
 from project_s_google_live_session import LiveGoogleTestPurchaseDynamo, live_google_purchase_status
 from project_s_google_live_limits import MAX_INTERNAL_TEST_PLAYERS
 
@@ -15,6 +16,17 @@ from project_s_google_live_limits import MAX_INTERNAL_TEST_PLAYERS
 # environment flag and network policy are enabled. General live billing and
 # the purchase/recovery flags remain independently disabled by default.
 LIVE_GOOGLE_MULTI_TEST_READY = True
+
+# New checkout is limited to the first product unless this separately managed
+# flag is enabled. Existing receipts of every historical SKU stay recoverable
+# regardless of the flag, so turning it off never strands a paid purchase.
+FIRST_LIVE_PRODUCTS = frozenset({"projects.gems.handful"})
+
+
+def new_checkout_products():
+    if os.environ.get("GOOGLE_PLAY_LIVE_IAP_ALL_PRODUCTS_ENABLED") == "true":
+        return frozenset(LIVE_PRODUCTS)
+    return FIRST_LIVE_PRODUCTS
 
 
 class GoogleLiveTestGateway:
@@ -47,7 +59,9 @@ class GoogleLiveTestGateway:
 
     def capabilities(self, identity, session_token):
         self._guard(identity, session_token)
-        return {"recovery": True, "checkout": os.environ.get("GOOGLE_PLAY_LIVE_IAP_CHECKOUT_ENABLED") == "true"}
+        checkout = os.environ.get("GOOGLE_PLAY_LIVE_IAP_CHECKOUT_ENABLED") == "true"
+        return {"recovery": True, "checkout": checkout,
+                "allProducts": checkout and new_checkout_products() == frozenset(LIVE_PRODUCTS)}
 
     def status(self, identity, session_token, purchase_token, package=LEGACY_PACKAGE):
         guard, player = self._guard(identity, session_token)
@@ -63,4 +77,4 @@ class GoogleLiveTestGateway:
         with live_package_scope(package):
             return claim_and_consume_live_purchase(self.table, guard, player_id=player, purchase_token=purchase_token,
                 credentials_config=credentials_config, kms=kms, kms_key_id=kms_key_id, now=now,
-                session_factory=session_factory, allowed_new_products={"projects.gems.handful"}, guard_test_void=True)
+                session_factory=session_factory, allowed_new_products=new_checkout_products(), guard_test_void=True)

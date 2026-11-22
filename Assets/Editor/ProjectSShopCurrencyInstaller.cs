@@ -54,10 +54,10 @@ public static class ProjectSShopCurrencyInstaller
         {
             Seed("gems_free_daily", "gem.tiny", "A Few Gems", ShopCurrencyReward.Gem, ShopCurrencyPayment.Free, 5, 0),
             Seed("gems_handful", "gem.fistful", "Handful of Gems", ShopCurrencyReward.Gem, ShopCurrencyPayment.Store, 120, 0, 0, 199, 1500, 300),
-            Seed("gems_pouch", "gem.pouch", "Pouch of Gems", ShopCurrencyReward.Gem, ShopCurrencyPayment.Store, 300, 30, 0, 499, 7500, 750),
-            Seed("gems_basket", "gem.basket", "Basket of Gems", ShopCurrencyReward.Gem, ShopCurrencyPayment.Store, 600, 120, 0, 999, 15000, 1500),
-            Seed("gems_chest", "gem.chest", "Chest of Gems", ShopCurrencyReward.Gem, ShopCurrencyPayment.Store, 1200, 360, 0, 1999, 30000, 3000),
-            Seed("gems_vault", "gem.vault", "Vault of Gems", ShopCurrencyReward.Gem, ShopCurrencyPayment.Store, 3000, 1200, 0, 4999, 75000, 7500),
+            Seed("gems_pouch", "gem.pouch", "Pouch of Gems", ShopCurrencyReward.Gem, ShopCurrencyPayment.Store, 300, 30, 0, 499, 3000, 750),
+            Seed("gems_basket", "gem.basket", "Basket of Gems", ShopCurrencyReward.Gem, ShopCurrencyPayment.Store, 600, 120, 0, 999, 6000, 1500),
+            Seed("gems_chest", "gem.chest", "Chest of Gems", ShopCurrencyReward.Gem, ShopCurrencyPayment.Store, 1200, 360, 0, 1999, 12000, 3000),
+            Seed("gems_vault", "gem.vault", "Vault of Gems", ShopCurrencyReward.Gem, ShopCurrencyPayment.Store, 3000, 1200, 0, 4999, 36000, 7500),
             Seed("gold_pouch", "gold.pouch", "Pouch of Gold", ShopCurrencyReward.Gold, ShopCurrencyPayment.Gem, 600, 0, 30),
             Seed("gold_basket", "gold.basket", "Basket of Gold", ShopCurrencyReward.Gold, ShopCurrencyPayment.Gem, 3000, 300, 150),
             Seed("gold_vault", "gold.vault", "Vault of Gold", ShopCurrencyReward.Gold, ShopCurrencyPayment.Gem, 12000, 2400, 600)
