@@ -676,7 +676,7 @@ public static class ProjectSAdditionalLanguageCapture
             yield return null;
             provider.Finish();
             yield return null; yield return null;
-            NUnit.Framework.Assert.That(label.text, NUnit.Framework.Is.EqualTo("도움말"));
+            NUnit.Framework.Assert.That(label.text, NUnit.Framework.Is.EqualTo("고객지원"));
             NUnit.Framework.Assert.That(label.enabled, NUnit.Framework.Is.True);
         }
         finally

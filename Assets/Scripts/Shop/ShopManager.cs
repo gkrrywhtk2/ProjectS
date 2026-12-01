@@ -27,6 +27,12 @@ public class ShopManager : MonoBehaviour
     [SerializeField] private ItemReward_Popup itemRewardPopup;
     [SerializeField] private string itemFrameShowTrigger = "Play";
 
+    [Header("Gold Packs (paid with gems)")]
+    [SerializeField] private RewardItemData goldRewardItem;
+
+    [Header("Free Gems (daily)")]
+    [SerializeField] private RewardItemData gemRewardItem;
+
     [Header("Services")]
     [SerializeField] private CurrencyManager currencyManager;
     [SerializeField] private ResultRewardGrantService rewardGrantService;
@@ -39,6 +45,7 @@ public class ShopManager : MonoBehaviour
     private IDailyDealsStateStore stateStore;
     private DailyDealsStateData dailyDealsState;
     private DailyDealItemDefinition pendingPurchase;
+    private ShopCurrencyProduct pendingGoldPack;
     private string currentDayKey;
     private float nextDayKeyCheckTime;
     private bool hasAppliedRemoteDailyDealsSnapshot;
@@ -224,7 +231,92 @@ public class ShopManager : MonoBehaviour
         }
 
         pendingPurchase = item;
+        pendingGoldPack = null;
 
+        if (confirmUI == null)
+        {
+            Debug.LogWarning("[ShopManager] Confirm UI reference is missing.", this);
+            return;
+        }
+
+        confirmUI.SetActive(true);
+        confirmUI.transform.SetAsLastSibling();
+    }
+
+    public static bool IsGemGoldPack(ShopCurrencyProduct product) => product != null && product.isEnabled
+        && product.payment == ShopCurrencyPayment.Gem && product.rewardCurrency == ShopCurrencyReward.Gold
+        && product.gemCost > 0 && product.TotalAmount > 0;
+
+    public static bool IsFreeGemProduct(ShopCurrencyProduct product) => product != null && product.isEnabled
+        && product.payment == ShopCurrencyPayment.Free && product.rewardCurrency == ShopCurrencyReward.Gem
+        && product.dailyPurchaseLimit > 0 && product.TotalAmount > 0
+        && !string.IsNullOrWhiteSpace(product.productId);
+
+    // Claims reuse the server-validated per-placement daily counters of the rewarded ads (KST day key).
+    public static string FreeGemPlacementId(ShopCurrencyProduct product) => "shop_free_" + product.productId;
+
+    string TodayKey => DailyDealsCalendar.GetDayKey(currencyManager != null ? currencyManager.ResourceUtcNow : DateTimeOffset.UtcNow);
+
+    public bool IsFreeGemClaimed(ShopCurrencyProduct product)
+    {
+        if (!IsFreeGemProduct(product)) return false;
+        CacheReferences();
+        return currencyManager != null
+            && currencyManager.GetRewardedAdsRemaining(FreeGemPlacementId(product), TodayKey, product.dailyPurchaseLimit) == 0;
+    }
+
+    bool claimingFreeGems;
+
+    public async void ClaimFreeGems(ShopCurrencyProduct product)
+    {
+        if (claimingFreeGems || !IsFreeGemProduct(product)) return;
+        CacheReferences();
+        if (currencyManager == null || rewardGrantService == null || gemRewardItem == null)
+        {
+            Debug.LogWarning("[ShopManager] Free gem references are missing.", this);
+            return;
+        }
+
+        string placement = FreeGemPlacementId(product);
+        string day = TodayKey;
+        var reward = new RewardItemStack(gemRewardItem, product.TotalAmount);
+        if (!reward.IsValid || !currencyManager.CanRecordRewardedAdClaim(placement, day, product.dailyPurchaseLimit)
+            || !rewardGrantService.CanGrant(new[] { reward })) return;
+
+        claimingFreeGems = true;
+        UiAudioTicket audioTicket = UiAudioFeedback.Begin();
+        try
+        {
+            if (!rewardGrantService.TryGrant(new[] { reward }, requestSave: false)) return;
+            if (!currencyManager.TryRecordRewardedAdClaim(placement, day, product.dailyPurchaseLimit))
+            {
+                Debug.LogError($"[ShopManager] Free gem claim could not be recorded: {product.productId}", this);
+                return;
+            }
+
+            RewardNotificationService.Invalidate();
+            try
+            {
+                await PlayerDataCoordinator.RequestServerSnapshotSaveAsync(RemotePlayerSnapshotSaveTrigger.ItemPurchased);
+            }
+            catch (Exception exception)
+            {
+                // The reward and today's claim are already applied locally; a later save carries them.
+                Debug.LogWarning($"[ShopManager] Snapshot save failed: {exception.Message}", this);
+            }
+
+            if (this == null) return;
+            ShowPurchaseResult(reward);
+            if (isActiveAndEnabled) UiAudioFeedback.Present(ProjectS.Audio.SoundId.PurchaseSuccess, audioTicket);
+        }
+        finally { claimingFreeGems = false; }
+    }
+
+    public void OpenGoldPackConfirmation(ShopCurrencyProduct product)
+    {
+        if (!IsGemGoldPack(product)) return;
+        pendingPurchase = null;
+        pendingGoldPack = product;
         if (confirmUI == null)
         {
             Debug.LogWarning("[ShopManager] Confirm UI reference is missing.", this);
@@ -238,6 +330,7 @@ public class ShopManager : MonoBehaviour
     public void CloseDailyDealConfirmation()
     {
         pendingPurchase = null;
+        pendingGoldPack = null;
 
         if (confirmUI != null)
         {
@@ -248,6 +341,12 @@ public class ShopManager : MonoBehaviour
     public async void ConfirmDailyDealPurchase()
     {
         UiAudioTicket audioTicket = UiAudioFeedback.Begin();
+        if (pendingGoldPack != null)
+        {
+            await ConfirmGoldPackPurchaseAsync(audioTicket);
+            return;
+        }
+
         DailyDealItemDefinition item = pendingPurchase;
         if (item == null)
         {
@@ -317,6 +416,62 @@ public class ShopManager : MonoBehaviour
             return;
         }
 
+        ShowPurchaseResult(reward);
+        if (isActiveAndEnabled) UiAudioFeedback.Present(ProjectS.Audio.SoundId.PurchaseSuccess, audioTicket);
+    }
+
+    private async System.Threading.Tasks.Task ConfirmGoldPackPurchaseAsync(UiAudioTicket audioTicket)
+    {
+        ShopCurrencyProduct product = pendingGoldPack;
+        if (!IsGemGoldPack(product))
+        {
+            CloseDailyDealConfirmation();
+            return;
+        }
+
+        CacheReferences();
+        if (currencyManager == null || rewardGrantService == null || goldRewardItem == null)
+        {
+            Debug.LogWarning("[ShopManager] Gold pack purchase references are missing.", this);
+            return;
+        }
+
+        var reward = new RewardItemStack(goldRewardItem, product.TotalAmount);
+        if (!reward.IsValid || !rewardGrantService.CanGrant(new[] { reward }))
+        {
+            Debug.LogWarning($"[ShopManager] Gold pack reward cannot be granted: {product.productId}", this);
+            return;
+        }
+
+        int cost = product.gemCost;
+        if (!currencyManager.TrySpendGem(cost))
+        {
+            ToastMessage.Instance?.ShowNotEnoughCurrency();
+            Debug.Log($"[ShopManager] Not enough gems for gold pack: {product.productId}", this);
+            return;
+        }
+
+        if (!rewardGrantService.TryGrant(new[] { reward }))
+        {
+            currencyManager.AddGem(cost);
+            Debug.LogError($"[ShopManager] Gold pack grant failed after payment. Payment was refunded: {product.productId}", this);
+            return;
+        }
+
+        RewardNotificationService.Invalidate();
+        CloseDailyDealConfirmation();
+
+        try
+        {
+            await PlayerDataCoordinator.RequestServerSnapshotSaveAsync(RemotePlayerSnapshotSaveTrigger.ItemPurchased);
+        }
+        catch (Exception exception)
+        {
+            // The payment and reward are already applied. Keep the result visible if saving fails.
+            Debug.LogWarning($"[ShopManager] Snapshot save failed: {exception.Message}", this);
+        }
+
+        if (this == null) return;
         ShowPurchaseResult(reward);
         if (isActiveAndEnabled) UiAudioFeedback.Present(ProjectS.Audio.SoundId.PurchaseSuccess, audioTicket);
     }

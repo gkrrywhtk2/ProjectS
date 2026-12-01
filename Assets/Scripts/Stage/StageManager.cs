@@ -21,6 +21,31 @@ public class StageProfileGroup
         return levelProfiles[index];
     }
 
+    /// <summary>Lowest and highest positive recommended combat power among this stage's levels.</summary>
+    public bool TryGetRecommendedCombatPowerRange(out int min, out int max)
+    {
+        min = 0;
+        max = 0;
+        if (levelProfiles == null)
+        {
+            return false;
+        }
+
+        foreach (StageSpawnProfile levelProfile in levelProfiles)
+        {
+            int power = levelProfile != null ? levelProfile.RecommendedCombatPower : 0;
+            if (power <= 0)
+            {
+                continue;
+            }
+
+            min = max == 0 ? power : Mathf.Min(min, power);
+            max = Mathf.Max(max, power);
+        }
+
+        return max > 0;
+    }
+
     public StageSpawnProfile GetFirstProfile()
     {
         if (levelProfiles == null)
@@ -53,6 +78,9 @@ public class StageManager : MonoBehaviour
     [SerializeField] private GameStartSetupManager gameStartSetupManager;
     [SerializeField] private StageProgressManager stageProgressManager;
 
+    // Daily dungeons use stage numbers from 101 and never pick the lobby theme.
+    const int StoryStageNumberLimit = 100;
+
     private int currentStageIndex = -1;
     private int currentStageNumber = 1;
     private int currentStageLevel = 1;
@@ -77,7 +105,21 @@ public class StageManager : MonoBehaviour
     // Home UI button entry point.
     public void StageButton()
     {
-        ShowStage(firstStageIndex);
+        ShowStage(ResolveEntryStageIndex());
+    }
+
+    // Opens the theme of the furthest cleared story stage; falls back to the first stage.
+    int ResolveEntryStageIndex()
+    {
+        EnsureStageProgressManager();
+        if (stageProgressManager != null
+            && stageProgressManager.TryGetLatestClearedStageNumber(StoryStageNumberLimit, out int clearedStageNumber)
+            && TryFindStageIndexById(clearedStageNumber, out int clearedStageIndex))
+        {
+            return clearedStageIndex;
+        }
+
+        return firstStageIndex;
     }
 
     public void ShowPreviousStage()

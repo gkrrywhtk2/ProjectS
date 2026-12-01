@@ -5,6 +5,7 @@ import re
 import uuid
 
 from audit import AuditReader
+from tables import TableService
 from authz import actor_from_event, actor_permissions
 from boss_ranking import BossRankingService
 from boss_seasons import route as route_boss_seasons
@@ -33,6 +34,9 @@ USER_PURCHASES_PATH = re.compile(r"^/v1/users/([^/]+)/google-purchases$")
 USER_DAILY_LOGIN_PATH = re.compile(r"^/v1/users/([^/]+)/daily-login$")
 USER_DATA_PATH = re.compile(r"^/v1/users/([^/]+)/data/([^/]+)$")
 MAIL_CANCEL_PATH = re.compile(r"^/v1/mails/([^/]+)/cancel$")
+TABLE_PATH = re.compile(r"^/v1/tables/([a-z0-9_]+)(?:/(preview|rollback|copy-preview|copy-from-dev))?$")
+TABLE_PREVIEW_PATH = re.compile(r"^/v1/tables/[a-z0-9_]+/(?:preview|copy-preview)$")
+TABLE_COPY_PATH = re.compile(r"^/v1/tables/[a-z0-9_]+/copy-from-dev$")
 ENVIRONMENT_PATH = re.compile(r"^/v1/environments/(dev|live)(?P<path>/.*)?$")
 BOSS_ENTRY_PATH = re.compile(r"^/v1/boss-ranking/([^/]+)/players/([^/]+)$")
 _CONTEXT = None
@@ -47,6 +51,7 @@ class AppContext:
             player_table, audit_table, dynamodb_client,
             directory_table=directory_table, boss_table=season_table, environment=environment)
         self.daily_login = DailyLoginService(player_table, audit_table, dynamodb_client)
+        self.tables = TableService(player_table, audit_table, dynamodb_client)
         self.boss_seasons = Seasons(season_table, player_table, audit_table, dynamodb_client, environment)
         self.boss_ranking = BossRankingService(player_table, audit_table, dynamodb_client, seasons=self.boss_seasons)
         self.mail = MailAdminService(player_table, audit_table, dynamodb_client)
@@ -61,7 +66,16 @@ def lambda_handler(event, context):
         if method == "OPTIONS" and path.startswith("/v1/"):
             return _response(204, {}, correlation_id)
         actor = actor_from_event(event)
-        if environment == "live" and os.environ.get("LIVE_ADMIN_READ_ONLY") == "true" and method != "GET":
+        is_read_only_call = method == "GET" or (method == "POST" and bool(TABLE_PREVIEW_PATH.fullmatch(path)))
+        is_table_copy = (method == "POST" and bool(TABLE_COPY_PATH.fullmatch(path))
+                         and os.environ.get("LIVE_TABLE_COPY_ENABLED") == "true")
+        is_service_toggle = (method == "PUT" and path == "/v1/service-control"
+                             and os.environ.get("LIVE_SERVICE_TOGGLE_ENABLED") == "true")
+        is_mail_write = (method == "POST" and (path == "/v1/mails" or bool(MAIL_CANCEL_PATH.fullmatch(path)))
+                         and os.environ.get("LIVE_MAIL_ENABLED") == "true")
+        if (environment == "live" and os.environ.get("LIVE_ADMIN_READ_ONLY") == "true"
+                and not is_read_only_call and not is_table_copy and not is_service_toggle
+                and not is_mail_write):
             raise ApiError(403, "LIVE_ADMIN_READ_ONLY", "라이브 관리 기능은 현재 조회만 가능합니다.")
         query = event.get("queryStringParameters") or {}
         app = _context(environment)
@@ -69,6 +83,31 @@ def lambda_handler(event, context):
         if path == "/v1/boss-seasons" or path.startswith("/v1/boss-seasons/"):
             result = route_boss_seasons(app.boss_seasons, method, path, query, event, actor)
             if result is None:
+                raise ApiError(404, "NOT_FOUND")
+            return _response(200, {**result, "dataEnvironment": environment}, correlation_id)
+
+        if path == "/v1/tables" and method == "GET":
+            return _response(200, {**app.tables.list_tables(), "dataEnvironment": environment}, correlation_id)
+        table_match = TABLE_PATH.fullmatch(path)
+        if table_match:
+            table_id, action = table_match.groups()
+            if method == "GET" and action is None:
+                result = app.tables.get(table_id)
+            elif method == "POST" and action == "preview":
+                result = app.tables.preview(table_id, json_body(event))
+            elif method == "PUT" and action is None:
+                result = app.tables.publish(table_id, json_body(event), actor)
+            elif method == "POST" and action == "rollback":
+                result = app.tables.rollback(table_id, json_body(event), actor)
+            elif method == "POST" and action in ("copy-preview", "copy-from-dev"):
+                if environment != "live":
+                    raise ApiError(404, "NOT_FOUND")
+                source = _context("dev").tables
+                if action == "copy-preview":
+                    result = app.tables.copy_preview(source, table_id)
+                else:
+                    result = app.tables.copy_from(source, table_id, json_body(event), actor)
+            else:
                 raise ApiError(404, "NOT_FOUND")
             return _response(200, {**result, "dataEnvironment": environment}, correlation_id)
 
@@ -97,7 +136,14 @@ def lambda_handler(event, context):
             }, correlation_id)
 
         if method == "PUT" and path == "/v1/service-control":
-            result = app.service.update(json_body(event), actor)
+            body = json_body(event)
+            if environment == "live" and os.environ.get("LIVE_ADMIN_READ_ONLY") == "true":
+                # Live is only allowed to flip between open and hard maintenance, by admins.
+                if not isinstance(actor, dict) or actor.get("role") != "admin":
+                    raise ApiError(403, "ADMIN_ROLE_REQUIRED")
+                if not isinstance(body, dict) or body.get("mode") not in ("OPEN", "HARD_MAINTENANCE"):
+                    raise ApiError(403, "LIVE_ADMIN_READ_ONLY", "라이브에서는 서버 활성화/점검중 전환만 가능합니다.")
+            result = app.service.update(body, actor)
             return _response(200, result, correlation_id)
 
         if method == "GET" and path == "/v1/users":

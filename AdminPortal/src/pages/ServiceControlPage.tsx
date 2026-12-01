@@ -79,6 +79,7 @@ export function ServiceControlPage() {
   const permissions = query.data.permissions;
   const canChange = !readOnly && Boolean(permissions?.canChangeServiceControl);
   const allowed = new Set(permissions?.allowedServiceControlModes ?? []);
+  const canToggle = permissions?.role === "admin" && (!readOnly || config.liveServiceToggle === true);
   const submit = (event: FormEvent) => {
     event.preventDefault();
     try {
@@ -92,6 +93,16 @@ export function ServiceControlPage() {
   return <div className="page">
     <header className="page-header"><div><span className="eyebrow">{environment.toUpperCase()} SERVICE POLICY</span><h1>서비스 제어</h1></div><StatusBadge mode={current.mode} /></header>
     <section className="current-strip"><div><span>현재 정책</span><strong>{current.mode}</strong></div><div><span>Version</span><strong>v{current.version}</strong></div><div><span>마지막 사유</span><strong>{current.reason || "—"}</strong></div></section>
+    <ServerStateToggle current={current} environment={environment} canToggle={canToggle} readOnly={readOnly}
+      pending={mutation.isPending} error={mutation.error ? mutationMessage(mutation.error) : null}
+      onToggle={(mode, reason) => {
+        try {
+          setClientError(null);
+          mutation.mutate({ environment, value: requestFromDraft({ ...toDraft(current), mode, reason, confirmation: mode }, current.version) });
+        } catch (error) {
+          setClientError(error instanceof Error ? error.message : "입력값을 확인해 주세요.");
+        }
+      }} />
     <form className="panel control-form" onSubmit={submit}>
       <div className="section-header"><div><span className="eyebrow">DRAFT</span><h2>변경안</h2></div><button className="text-button" type="button" onClick={() => setDraft(toDraft(current))}>현재 값으로 초기화</button></div>
       {!canChange && <div className="notice">{readOnly ? "라이브 서비스 정책은 현재 조회만 가능합니다." : `현재 역할(${permissions?.role ?? "viewer"})은 이 정책을 변경할 수 없습니다.`}</div>}
@@ -116,6 +127,42 @@ export function ServiceControlPage() {
       <div className="form-actions"><span>expectedVersion: <strong>{current.version}</strong></span><button className="button danger" type="submit" disabled={!canChange || mutation.isPending}>{mutation.isPending ? "적용 중…" : "정책 적용"}</button></div>
     </form>
   </div>;
+}
+
+function ServerStateToggle(props: {
+  current: ServiceControl;
+  environment: AdminEnvironment;
+  canToggle: boolean;
+  readOnly: boolean;
+  pending: boolean;
+  error: string | null;
+  onToggle: (mode: ServiceMode, reason: string) => void;
+}) {
+  const { current, environment, canToggle, pending } = props;
+  const [confirmText, setConfirmText] = useState("");
+  const isLive = environment === "live";
+  const maintenance = current.mode === "HARD_MAINTENANCE";
+  const open = current.mode === "OPEN";
+  const target: ServiceMode = maintenance ? "OPEN" : "HARD_MAINTENANCE";
+  const label = maintenance ? "서버 활성화" : "서버 점검중으로 전환";
+  useEffect(() => setConfirmText(""), [environment, current.version]);
+  const confirmed = !isLive || confirmText === "LIVE";
+  return <section className="panel">
+    <div className="section-header"><div><span className="eyebrow">SERVER STATE</span><h2>서버 상태</h2></div>
+      <StatusBadge mode={current.mode} /></div>
+    <p>{maintenance ? "서버 점검중: 모든 서버 요청이 차단되고, 앱은 안내 팝업 후 종료됩니다."
+      : open ? "서버 활성화: 정상 서비스 중입니다."
+      : `현재 정책은 ${current.mode} 입니다. 아래 버튼으로 활성화/점검중으로 전환할 수 있습니다.`}</p>
+    {!canToggle && <div className="notice">{props.readOnly ? "라이브 서버 상태 전환이 비활성화되어 있습니다." : "서버 상태 전환은 admin만 할 수 있습니다."}</div>}
+    {canToggle && isLive && <div className="field danger-field"><label htmlFor="toggle-confirm">LIVE 서버 상태를 바꾸려면 <strong>LIVE</strong> 입력</label>
+      <input id="toggle-confirm" value={confirmText} onChange={(event) => setConfirmText(event.target.value)} /></div>}
+    {props.error && <div className="notice error-text" role="alert">{props.error}</div>}
+    <div className="form-actions"><span>변경은 즉시 적용되며 감사 로그에 기록됩니다.</span>
+      <button type="button" className={maintenance ? "button primary" : "button danger"}
+        disabled={!canToggle || pending || !confirmed}
+        onClick={() => props.onToggle(target, maintenance ? "서버 활성화" : "서버 점검 시작")}>
+        {pending ? "적용 중…" : label}</button></div>
+  </section>;
 }
 
 function toDraft(control: ServiceControl): Draft {

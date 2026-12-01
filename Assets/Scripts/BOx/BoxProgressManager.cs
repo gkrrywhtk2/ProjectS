@@ -415,6 +415,11 @@ public class BoxProgressManager : MonoBehaviour
             return 0;
         }
 
+        if (ServerBalanceCache.TryGetBoxUpgradeGold(clampedLevel, out int serverCost))
+        {
+            return serverCost;
+        }
+
         return BaseUpgradeCost + ((clampedLevel - MinLevel) * UpgradeCostIncreasePerLevel);
     }
 

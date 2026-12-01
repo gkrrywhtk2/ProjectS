@@ -1277,7 +1277,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 4611840454942480280}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 4611840499000000001}
+        m_TargetAssemblyTypeName: LegalDocumentsSettingsLinks, Assembly-CSharp
+        m_MethodName: OpenPrivacyPolicy
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!1 &4611840454981161676
 GameObject:
   m_ObjectHideFlags: 0
@@ -2477,6 +2489,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4611840455555936384}
+  - component: {fileID: 4611840499000000001}
+  - component: {fileID: 4611840499000000002}
   m_Layer: 0
   m_Name: Settings
   m_TagString: Untagged
@@ -5222,7 +5236,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 4611840456721257987}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 4611840499000000001}
+        m_TargetAssemblyTypeName: LegalDocumentsSettingsLinks, Assembly-CSharp
+        m_MethodName: OpenTermsOfService
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!1 &4611840456787828413
 GameObject:
   m_ObjectHideFlags: 0
@@ -5993,3 +6019,29 @@ MonoBehaviour:
     size: {x: 0, y: 0}
     positionOffset: {x: 0, y: 0}
   localeOverrides: []
+--- !u!114 &4611840499000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4611840455555936387}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c8a6638e48114225aac34b84d4659bc1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LegalDocumentsSettingsLinks
+  privacyPolicyUrl: https://d2wx9yigc6yy84.cloudfront.net/privacy/
+  termsOfServiceUrl: https://d2wx9yigc6yy84.cloudfront.net/terms/
+--- !u!114 &4611840499000000002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4611840455555936387}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f9a7e6d816304adab7a80a509e3409f4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SettingsSwitchVisuals

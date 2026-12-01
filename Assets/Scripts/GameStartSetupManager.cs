@@ -12,8 +12,12 @@ public class GameStartSetupManager : MonoBehaviour
     static readonly ProfilerMarker OwnershipMarker = new("ProjectS.StageEntry.ApplyLoadout");
     static readonly ProfilerMarker PlayUiMarker = new("ProjectS.StageEntry.ActivatePlayUI");
     // Match the entry costs in the server battle-start contract.
-    const int StageEntryEnergyCost = 5;
-    const int DailyDungeonEntryKeyCost = 1;
+    const int DefaultStageEntryEnergyCost = 5;
+    static int StageEntryEnergyCost =>
+        ServerBalanceCache.GetSetting(ServerBalanceCache.StageEntryEnergyCostKey, DefaultStageEntryEnergyCost);
+    const int DefaultDailyDungeonEntryKeyCost = 1;
+    static int DailyDungeonEntryKeyCost =>
+        ServerBalanceCache.GetSetting(ServerBalanceCache.DailyDungeonKeyCostKey, DefaultDailyDungeonEntryKeyCost);
 
     [SerializeField] private HeroManager heroManager;
     [SerializeField] private SkillManager skillManager;

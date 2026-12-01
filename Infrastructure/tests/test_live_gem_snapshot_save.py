@@ -1,7 +1,8 @@
-"""Exercise the unfinished live save internally against a mock database.
+"""Live save with client-owned gems and a server purchase/refund ledger.
 
-Gem writes below are injected test actions, not verified Play purchases. The
-public live /save-all route remains disabled until all gem actions are wired.
+Gems behave like gold: the client saves its own balance. The server owns only
+the net purchased-gem ledger (``gem-wallet``) and records how much of it the
+client's saved balance already includes (``purchasedGemApplied``).
 """
 import copy
 import unittest
@@ -35,20 +36,18 @@ class LiveGemSnapshotSaveTests(unittest.TestCase):
         return self.table.get_item(Key={"pk": "player#" + self.player, "sk": kind},
                                    ConsistentRead=True).get("Item")
 
-    def request(self, *, gold=17, gem=99999):
-        snapshot = copy.deepcopy(self.snapshot)
+    def request(self, *, gold=17, gem=777, ack=0, version=0, base=None):
+        snapshot = copy.deepcopy(base or self.snapshot)
         snapshot["wallet"].update(gold=gold, gem=gem)
-        return {"requestId": uuid.uuid4().hex, "expectedSnapshotVersion": 0,
-                "trigger": "ExplicitlyConfigured", "snapshot": snapshot}
+        snapshot["snapshotVersion"] = version
+        return {"requestId": uuid.uuid4().hex, "expectedSnapshotVersion": version,
+                "trigger": "ExplicitlyConfigured", "snapshot": snapshot, "purchasedGemApplied": ack}
 
     def save(self, request):
         return self.ns["save_all_snapshot"](self.player, self.state, request, _live_gem_mode=True)
 
-    def update_gem(self, balance, version):
-        self.table.update_item(Key={"pk": "player#" + self.player, "sk": "gem-wallet"},
-                               UpdateExpression="SET gem = :gem, #v = :v",
-                               ExpressionAttributeNames={"#v": "version"},
-                               ExpressionAttributeValues={":gem": balance, ":v": version})
+    def next_request(self, saved, **kwargs):
+        return self.request(base=saved["snapshot"], version=saved["snapshotVersion"], **kwargs)
 
     def play_claim(self, token):
         player = self.player
@@ -61,12 +60,9 @@ class LiveGemSnapshotSaveTests(unittest.TestCase):
                             "quantity": 1, "consumptionState": "CONSUMPTION_STATE_YET_TO_BE_CONSUMED"}}]}
         class Session:
             def get(self, url, timeout): return Response()
-        # The internal live domain supplies its own lifecycle checks; the
-        # eventual API must separately fence the authenticated session.
         return live_iap.claim_live_google_purchase(self.ns["TABLE"], self.ns["RAW_DYNAMODB"], player_id=player,
             purchase_token=token, credentials_config={"type": "external_account"}, now=1790000000,
-            kms=self.kms, kms_key_id=self.kms_key_id,
-            session_factory=lambda _: Session())
+            kms=self.kms, kms_key_id=self.kms_key_id, session_factory=lambda _: Session())
 
     def play_void(self, token):
         return live_iap.revoke_live_google_purchase(self.ns["TABLE"], self.ns["RAW_DYNAMODB"],
@@ -77,85 +73,92 @@ class LiveGemSnapshotSaveTests(unittest.TestCase):
         return any(action.get("Put", {}).get("Item", {}).get("sk", {}).get("S") == "player-snapshot"
                    for action in actions)
 
-    def test_saved_client_balance_never_changes_server_gems(self):
-        self.update_gem(120, 2)
-        result = self.save(self.request(gold=37, gem=99999))
-        self.assertEqual((result["snapshot"]["wallet"]["gold"],
-                          result["snapshot"]["wallet"]["gem"]), (37, 120))
-        self.assertEqual(self.row("wallet")["gem"], 0)
-        self.assertEqual(self.row("player-snapshot")["snapshot"]["wallet"]["gem"], 0)
-        self.assertEqual((self.row("gem-wallet")["gem"], self.row("gem-wallet")["version"]), (120, 2))
+    def test_client_gem_balance_is_saved_like_gold(self):
+        saved = self.save(self.request(gold=37, gem=777))
+        wallet = saved["snapshot"]["wallet"]
+        self.assertEqual((wallet["gold"], wallet["gem"]), (37, 777))
+        self.assertEqual((wallet["purchasedGem"], wallet["purchasedGemApplied"]), (0, 0))
+        self.assertEqual(self.row("wallet")["gem"], 777)
+        self.assertEqual(self.row("player-snapshot")["snapshot"]["wallet"]["gem"], 777)
+        self.assertEqual((self.row("gem-wallet")["gem"], self.row("gem-wallet")["version"]), (0, 1))
 
-    def test_gem_change_during_save_preserves_both_results(self):
+    def test_purchase_is_pending_until_the_client_applies_and_acknowledges_it(self):
+        self.play_claim("pending-token")
+        first = self.save(self.request(gem=50, ack=0))
+        wallet = first["snapshot"]["wallet"]
+        self.assertEqual((wallet["gem"], wallet["purchasedGem"], wallet["purchasedGemApplied"]), (50, 120, 0))
+        second = self.save(self.next_request(first, gem=50 + 120, ack=120))
+        wallet = second["snapshot"]["wallet"]
+        self.assertEqual((wallet["gem"], wallet["purchasedGem"], wallet["purchasedGemApplied"]), (170, 120, 120))
+        self.assertEqual(self.row("wallet")["purchasedGemApplied"], 120)
+        self.assertEqual(self.row("gem-wallet")["gem"], 120)
+
+    def test_missing_or_out_of_range_acknowledgement_is_rejected(self):
+        self.play_claim("ack-token")
+        request = self.request()
+        del request["purchasedGemApplied"]
+        with self.assertRaises(self.ns["CommandError"]) as caught:
+            self.save(request)
+        self.assertEqual(caught.exception.code, "PURCHASED_GEM_ACK_REQUIRED")
+        for ack in (self.ns["MAX_RESOURCE_COUNT"] + 1, -self.ns["MAX_RESOURCE_COUNT"] - 1):
+            with self.assertRaises(self.ns["CommandError"]) as caught:
+                self.save(self.request(ack=ack))
+            self.assertEqual(caught.exception.code, "PURCHASED_GEM_ACK_INVALID")
+        self.assertIsNone(self.row("player-snapshot"))
+
+    def test_partial_acknowledgement_is_stored_and_the_rest_stays_pending(self):
+        self.play_claim("partial-token")
+        saved = self.save(self.request(gem=80, ack=60))
+        wallet = saved["snapshot"]["wallet"]
+        self.assertEqual((wallet["gem"], wallet["purchasedGem"], wallet["purchasedGemApplied"]), (80, 120, 60))
+
+    def test_refund_after_the_client_applied_the_purchase_goes_negative_and_is_acknowledged(self):
+        self.play_claim("refund-token")
+        first = self.save(self.request(gem=120, ack=120))
+        self.play_void("refund-token")
+        self.assertEqual(self.row("gem-wallet")["gem"], 0)
+        spent = self.save(self.next_request(first, gem=20, ack=120))
+        self.assertEqual(spent["snapshot"]["wallet"]["purchasedGem"], 0)
+        self.assertEqual(spent["snapshot"]["wallet"]["purchasedGemApplied"], 120)
+        refunded = self.save(self.next_request(spent, gem=20 - 120, ack=0))
+        wallet = refunded["snapshot"]["wallet"]
+        self.assertEqual((wallet["gem"], wallet["purchasedGem"], wallet["purchasedGemApplied"]), (-100, 0, 0))
+
+    def test_purchase_committing_during_a_save_stays_pending_for_the_client(self):
         send = self.ns["DYNAMODB"].transact_write_items
-        interleaved = []
-
-        def commit(**kwargs):
-            if not interleaved and self.writes_snapshot(kwargs["TransactItems"]):
-                interleaved.append(True)
-                self.update_gem(120, 2)
-            return send(**kwargs)
-
-        with patch.object(self.ns["DYNAMODB"], "transact_write_items", side_effect=commit):
-            saved = self.save(self.request(gold=37, gem=99999))
-        self.assertEqual(interleaved, [True])
-        self.assertEqual((saved["snapshot"]["wallet"]["gold"], saved["snapshot"]["wallet"]["gem"]), (37, 120))
-        self.update_gem(-100, 3)
-        latest = self.ns["economy_snapshot"](self.player)
-        self.assertEqual((latest["wallet"]["gold"], latest["wallet"]["gem"]), (37, -100))
-
-    def test_google_grant_and_snapshot_save_both_interleavings(self):
-        send = self.ns["RAW_DYNAMODB"].transact_write_items
         raced = []
-        def grant_before_save(**kwargs):
-            if not raced and self.writes_snapshot(kwargs["TransactItems"]):
-                raced.append(None)
-                raced[0] = self.play_claim("grant-before-save")
-            return send(**kwargs)
-        with patch.object(self.ns["RAW_DYNAMODB"], "transact_write_items", side_effect=grant_before_save):
-            saved = self.save(self.request(gold=37))
-        self.assertEqual((raced[0]["gem"], saved["snapshot"]["wallet"]["gold"],
-                          saved["snapshot"]["wallet"]["gem"]), (120, 37, 120))
 
-        request = self.request(gold=45)
-        request["expectedSnapshotVersion"] = 1
-        request["snapshot"]["snapshotVersion"] = 1
-        request["snapshot"]["profileState"] = saved["snapshot"]["profileState"]
-        request["snapshot"]["wallet"] = {**saved["snapshot"]["wallet"], "gold": 45}
-        # The live save still updates other aggregates; use the acknowledged
-        # versions instead of copying the initial pre-save baseline.
-        for section in ("resources", "heroes", "skills", "stages", "box", "runes"):
-            request["snapshot"][section] = copy.deepcopy(saved["snapshot"][section])
-        raced.clear()
-        def save_before_grant(**kwargs):
-            if not raced and any(item.get("Put", {}).get("Item", {}).get("sk", {}).get("S") == "receipt"
-                                 for item in kwargs["TransactItems"]):
-                raced.append(None)
-                raced[0] = self.save(request)
-            return send(**kwargs)
-        with patch.object(self.ns["RAW_DYNAMODB"], "transact_write_items", side_effect=save_before_grant):
-            granted = self.play_claim("save-before-grant")
-        latest = self.ns["economy_snapshot"](self.player)
-        self.assertEqual((granted["gem"], raced[0]["snapshot"]["wallet"]["gold"],
-                          latest["wallet"]["gold"], latest["wallet"]["gem"]), (240, 45, 45, 240))
-
-    def test_refund_during_snapshot_save_preserves_non_gem_progress(self):
-        self.play_claim("refund-race")
-        self.update_gem(20, 3)  # Represents a previously verified 100-gem spend.
-        send = self.ns["RAW_DYNAMODB"].transact_write_items
-        raced = []
-        def refund_before_save(**kwargs):
+        def purchase_before_commit(**kwargs):
             if not raced and self.writes_snapshot(kwargs["TransactItems"]):
-                raced.append(None)
-                raced[0] = self.play_void("refund-race")
+                raced.append(self.play_claim("race-token"))
             return send(**kwargs)
-        with patch.object(self.ns["RAW_DYNAMODB"], "transact_write_items", side_effect=refund_before_save):
-            saved = self.save(self.request(gold=37, gem=120))
-        self.assertEqual((raced[0]["status"], saved["snapshot"]["wallet"]["gold"],
-                          saved["snapshot"]["wallet"]["gem"]), ("revoked", 37, -100))
+
+        with patch.object(self.ns["DYNAMODB"], "transact_write_items", side_effect=purchase_before_commit):
+            saved = self.save(self.request(gem=300, ack=0))
+        self.assertEqual((raced[0]["gem"], self.row("gem-wallet")["gem"]), (120, 120))
+        self.assertEqual(self.row("wallet")["gem"], 300)
+        self.assertEqual(self.row("wallet")["purchasedGemApplied"], 0)
+        followed = self.save(self.next_request(saved, gem=300 + 120, ack=120))
+        wallet = followed["snapshot"]["wallet"]
+        self.assertEqual((wallet["gem"], wallet["purchasedGem"], wallet["purchasedGemApplied"]), (420, 120, 120))
+
+    def test_server_granted_daily_login_gems_are_saved_like_gold_in_live(self):
+        saved = self.save(self.request(gem=50, ack=0))
+        first = self.ns["claim_daily_login"](self.player, self.state, {
+            "requestId": uuid.uuid4().hex, "expectedSnapshotVersion": saved["snapshotVersion"]})
+        self.assertEqual(first["snapshot"]["wallet"]["gem"], 50)
+        # Pretend a day passed so the next reward (100 gems) is claimable.
+        self.table.update_item(Key={"pk": "player#" + self.player, "sk": "daily-login"},
+                               UpdateExpression="SET lastClaimDayKey = :d", ExpressionAttributeValues={":d": ""})
+        result = self.ns["claim_daily_login"](self.player, self.state, {
+            "requestId": uuid.uuid4().hex, "expectedSnapshotVersion": first["snapshot"]["snapshotVersion"]})
+        wallet = result["snapshot"]["wallet"]
+        self.assertEqual(wallet["gem"], 50 + 100)
+        self.assertEqual((wallet["purchasedGem"], wallet["purchasedGemApplied"]), (0, 0))
+        self.assertEqual(self.row("wallet")["gem"], 150)
 
     def test_lost_save_response_replays_only_identical_request(self):
-        request = self.request()
+        request = self.request(gem=300)
         send = self.ns["DYNAMODB"].transact_write_items
 
         def lose_reply(**kwargs):
@@ -167,17 +170,16 @@ class LiveGemSnapshotSaveTests(unittest.TestCase):
         with patch.object(self.ns["DYNAMODB"], "transact_write_items", side_effect=lose_reply):
             with self.assertRaises(ConnectionError):
                 self.save(request)
-        self.update_gem(120, 2)
         replayed = self.save(request)
         self.assertTrue(replayed["replayed"])
-        self.assertEqual((replayed["snapshotVersion"], replayed["snapshot"]["wallet"]["gem"]), (1, 120))
+        self.assertEqual((replayed["snapshotVersion"], replayed["snapshot"]["wallet"]["gem"]), (1, 300))
         changed = copy.deepcopy(request)
         changed["snapshot"]["wallet"]["gold"] += 1
         with self.assertRaises(self.ns["CommandError"]) as caught:
             self.save(changed)
         self.assertEqual(caught.exception.code, "REQUEST_ID_REUSED")
 
-    def test_live_public_save_route_remains_disabled(self):
+    def test_live_public_save_route_remains_disabled_without_the_live_flag(self):
         with self.assertRaises(self.ns["CommandError"]) as caught:
             self.ns["save_all_snapshot"](self.player, self.state, self.request())
         self.assertEqual(caught.exception.code, "CLIENT_SNAPSHOT_WRITE_DISABLED")
@@ -188,7 +190,7 @@ class LiveGemSnapshotSaveTests(unittest.TestCase):
         with self.assertRaises(self.ns["CommandError"]) as caught:
             self.save(self.request(gold=99))
         self.assertEqual(caught.exception.code, "STATE_REVISION_CONFLICT")
-        for extra in ({"devProgression": True}, {"mailIds": ["mail-1"]}):
+        for extra in ({"devProgression": True},):
             request = self.request()
             request.update(extra)
             with self.assertRaises(self.ns["CommandError"]) as caught:

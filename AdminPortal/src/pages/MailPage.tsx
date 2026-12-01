@@ -84,7 +84,7 @@ function cancelErrorMessage(error: unknown): string {
 
 export function MailPage() {
   const config = useRuntimeConfig();
-  const { environment, readOnly } = useAdminEnvironment();
+  const { environment, mailReadOnly: readOnly } = useAdminEnvironment();
   const { session } = useAuth();
   const client = useQueryClient();
   const [search] = useSearchParams();

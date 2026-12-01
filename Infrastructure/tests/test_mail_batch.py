@@ -201,9 +201,18 @@ class MailBatchTests(unittest.TestCase):
             self.claim(changed)
         self.assertEqual(error.exception.code, "REQUEST_ID_REUSED")
 
-    def test_live_remains_closed_to_client_snapshot_uploads(self):
+    def test_live_claim_all_uses_the_live_save_boundary(self):
+        # Live is open to the batch claim, but it goes through the live save
+        # route, which refuses a request that omits the purchased-gem ack.
         request = self.request([self.mail()])
         self.ns["EXPECTED_CLIENT_ENVIRONMENT"] = "live"
+        with self.assertRaises(self.ns["CommandError"]) as error:
+            self.claim(request)
+        self.assertEqual(error.exception.code, "PURCHASED_GEM_ACK_REQUIRED")
+
+    def test_unknown_environments_stay_closed_to_client_snapshot_uploads(self):
+        request = self.request([self.mail()])
+        self.ns["EXPECTED_CLIENT_ENVIRONMENT"] = "staging"
         with self.assertRaises(self.ns["CommandError"]) as error:
             self.claim(request)
         self.assertEqual(error.exception.code, "CLIENT_SNAPSHOT_WRITE_DISABLED")

@@ -11,6 +11,9 @@ export const RuntimeConfigSchema = z.object({
   logoutUri: z.string().url(),
   portalMode: z.enum(["shared", "dev-only"]).optional(),
   liveReadOnly: z.boolean().optional(),
+  liveTableCopy: z.boolean().optional(),
+  liveServiceToggle: z.boolean().optional(),
+  liveMail: z.boolean().optional(),
 });
 
 export type RuntimeConfig = z.infer<typeof RuntimeConfigSchema>;

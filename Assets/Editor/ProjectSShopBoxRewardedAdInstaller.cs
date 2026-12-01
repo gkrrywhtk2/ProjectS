@@ -58,8 +58,9 @@ public static class ProjectSShopBoxRewardedAdInstaller
         if (ad == null) ad = Undo.AddComponent<RewardedAdButton>(free.gameObject);
         var box = free.GetComponent<ShopBoxAdButton>();
         if (box == null) box = Undo.AddComponent<ShopBoxAdButton>(free.gameObject);
-        ad.Configure(placement, Array.Empty<RewardItemStack>(), 1);
+        ad.Configure(placement, Array.Empty<RewardItemStack>(), 0);
         var settings = new SerializedObject(ad);
+        settings.FindProperty("cooldownSeconds").intValue = placement == EpicPlacement ? 7200 : 3600;
         settings.FindProperty("connectButtonAutomatically").boolValue = false;
         settings.FindProperty("button").objectReferenceValue = free;
         settings.FindProperty("currency").objectReferenceValue = shop.currencyManager;

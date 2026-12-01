@@ -39,7 +39,6 @@ public sealed class InternalBillingTestConfigTests
         Assert.Throws<BuildFailedException>(() => ProjectSBuildIdentityProcessor.EnsureInternalBillingTestNotPackaged(
             "PROJECTS_INTERNAL_GOOGLE_BILLING_TEST", false));
         Assert.Throws<BuildFailedException>(() => ProjectSBuildIdentityProcessor.EnsureInternalBillingTestNotPackaged("", true));
-        Assert.Throws<BuildFailedException>(() => ProjectSBuildIdentityProcessor.EnsureServerAuthoritativeEconomyReady("live"));
     }
 
     [Test] public void TrialBuildOnlyAcceptsAnIsolatedProjectAndNewSiblingOutput()

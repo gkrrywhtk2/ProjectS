@@ -41,7 +41,7 @@ class GoogleLiveTestGateway:
             raise LiveGooglePurchaseError("ACCOUNT_CHANGED")
         mapping = self.auth.read({"pk": "identity#" + identity, "sk": "mapping"})
         self.auth.authorize_mapping(identity, session_token, mapping)
-        subject = mapping["googleSubject"]
+        subject = mapping[self.auth.subject_field]
         account = self.auth.read(self.auth.key("subject", subject))
         try:
             raw = os.environ.get("GOOGLE_LIVE_MULTI_RECOVERY_PLAYER_IDS", "")

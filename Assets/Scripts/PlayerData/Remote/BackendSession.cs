@@ -46,8 +46,10 @@ public static class BackendSession
         && handshakeResult?.Bootstrap?.capabilities?.googlePlayTestServerOwnedGem == true;
     public static bool UsesGooglePlayLiveServerOwnedGem => state == BackendSessionState.Ready
         && handshakeResult?.Bootstrap?.capabilities?.googlePlayLiveIap == true;
-    public static bool UsesServerOwnedGem => UsesGooglePlayTestServerOwnedGem
-        || (state == BackendSessionState.Ready && liveGemWallet != null);
+    // Only the isolated development test wallet owns gems on the server. In
+    // LIVE gems are client-owned like gold; the server keeps just a
+    // purchase/refund ledger that the client reconciles (see LiveGemWallet).
+    public static bool UsesServerOwnedGem => UsesGooglePlayTestServerOwnedGem;
     public static RemoteLiveGemWalletProjection LiveGemWallet => state == BackendSessionState.Ready ? liveGemWallet : null;
     public static RemoteEconomySnapshotResponse EconomySnapshot => handshakeResult?.EconomySnapshot;
     public static BossRankingCache BossRankings { get; } = new();
@@ -117,7 +119,7 @@ public static class BackendSession
         {
             if (result.EconomySnapshot?.wallet == null) throw new InvalidOperationException("The live wallet is unavailable.");
             nextLiveWallet = new RemoteLiveGemWalletProjection(result.Bootstrap.state?.playerId,
-                result.EconomySnapshot.wallet.gem, result.Bootstrap.liveGemVersion);
+                result.EconomySnapshot.wallet.purchasedGem, result.Bootstrap.liveGemVersion);
         }
         if (result.Bootstrap.capabilities?.googlePlayLiveIap == true && nextLiveWallet == null)
             throw new InvalidOperationException("The live wallet revision is unavailable.");

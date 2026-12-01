@@ -49,7 +49,7 @@ public static class ServerNoticeVisualFixture
                     ("server", "system.notice.title", "system.notice.server", "system.notice.ok"),
                     ("auth", "system.notice.title", "system.notice.auth", "system.notice.ok"),
                     ("conflict", "system.notice.title", "system.notice.conflict", "system.notice.ok"),
-                    ("maintenance", "system.service.maintenance.title", "system.service.maintenance.message", "system.action.reconnect"),
+                    ("maintenance", "system.service.maintenance.title", "system.service.maintenance.message", "system.notice.ok"),
                     ("update", "system.service.update.title", "system.service.update.message", "system.action.update") })
                 {
                     SystemUiLocalizedLabel.Bind(title, entry.Item2);

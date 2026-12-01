@@ -48,7 +48,9 @@ internal static class GoogleLoginSession
         if (settings == null || !settings.IsConfigured || !settings.RequiresSuccessfulHandshakeForCurrentBuild
             || !GoogleIdentityPlatform.IsConfigured) return false;
         if (settings.Environment == "dev") return true;
-#if PROJECTS_INTERNAL_GOOGLE_BILLING_TEST && PROJECTS_ANDROID_GOOGLE_AUTH
+#if PROJECTS_ANDROID_GOOGLE_AUTH
+        // The public production build ships the Android bridge and OAuth
+        // config only when production-live is built with a web client ID.
         return settings.Environment == "live" && Application.platform == RuntimePlatform.Android
             && Application.identifier == GoogleLiveBillingTestPolicy.ProductionPackage;
 #else

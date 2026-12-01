@@ -69,11 +69,12 @@ public sealed class BackendStartupGateTests
     }
 
     [Test]
-    public void LiveBuild_FailsWhileGameplayStillUsesClientSnapshots()
+    public void LiveBuild_IsAllowedToUseClientOwnedSnapshotsOnceItsBackendIsConfigured()
     {
         Assert.DoesNotThrow(() => ProjectSBuildIdentityProcessor.EnsureServerAuthoritativeEconomyReady("dev"));
+        Assert.DoesNotThrow(() => ProjectSBuildIdentityProcessor.EnsureServerAuthoritativeEconomyReady("live"));
         Assert.Throws<BuildFailedException>(() =>
-            ProjectSBuildIdentityProcessor.EnsureServerAuthoritativeEconomyReady("live"));
+            ProjectSBuildIdentityProcessor.EnsureServerAuthoritativeEconomyReady("staging"));
     }
 
     [Test]

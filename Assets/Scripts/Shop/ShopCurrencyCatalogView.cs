@@ -12,6 +12,7 @@ public sealed class ShopCurrencyCatalogView : MonoBehaviour
     public ShopCurrencyCatalog catalog;
     public ShopStorePriceFeed storePrices;
     public ShopCurrencyProductView[] cards = Array.Empty<ShopCurrencyProductView>();
+    [SerializeField] ShopManager shopManager;
     float nextRefresh;
     ShopStorePriceFeed subscribedPrices;
     GooglePlayTestPurchaseService purchaseService;
@@ -22,6 +23,7 @@ public sealed class ShopCurrencyCatalogView : MonoBehaviour
         public string ProductId;
     }
     readonly Dictionary<ShopCurrencyProductView, TestPurchaseBinding> testPurchaseButtons = new();
+    readonly Dictionary<ShopCurrencyProductView, TestPurchaseBinding> gemPurchaseButtons = new();
 
     void OnEnable()
     {
@@ -44,6 +46,9 @@ public sealed class ShopCurrencyCatalogView : MonoBehaviour
                 binding.Button.interactable = false;
             }
         testPurchaseButtons.Clear();
+        foreach (var binding in gemPurchaseButtons.Values)
+            if (binding.Button != null) binding.Button.onClick.RemoveListener(binding.Handler);
+        gemPurchaseButtons.Clear();
         if (subscribedPrices != null) subscribedPrices.Changed -= Refresh;
         subscribedPrices = null;
     }
@@ -63,6 +68,7 @@ public sealed class ShopCurrencyCatalogView : MonoBehaviour
             subscribedPrices = storePrices;
             if (subscribedPrices != null) subscribedPrices.Changed += Refresh;
         }
+        if (Application.isPlaying) BindGemPurchase();
         nextRefresh = Time.realtimeSinceStartup + .25f;
         bool preview = false;
 #if UNITY_EDITOR
@@ -77,6 +83,14 @@ public sealed class ShopCurrencyCatalogView : MonoBehaviour
         {
             if (card == null) continue;
             card.Refresh(storePrices, store, preview, catalog != null ? catalog.previewCountryCode : string.Empty);
+            if (Application.isPlaying && shopManager != null && ShopManager.IsFreeGemProduct(card.product))
+            {
+                bool claimed = shopManager.IsFreeGemClaimed(card.product);
+                if (claimed && card.priceText != null)
+                    card.priceText.text = ShopLocalization.Get("energy_ad.limit", "오늘 완료");
+                if (gemPurchaseButtons.TryGetValue(card, out var freeBinding) && freeBinding.Button != null)
+                    freeBinding.Button.interactable = !claimed;
+            }
             if (!testPurchaseButtons.TryGetValue(card, out var binding) || binding.Button == null) continue;
             binding.Button.interactable = purchaseService != null && purchaseService.CanInteractWithProduct(binding.ProductId);
             if (purchaseService == null) continue;
@@ -86,6 +100,33 @@ public sealed class ShopCurrencyCatalogView : MonoBehaviour
                 card.priceText.text = state == GooglePlayTestPurchaseState.Processing
                     ? ShopLocalization.Get("energy_purchase.processing", "Processing")
                     : ShopLocalization.Get("energy_purchase.retry", "Retry");
+        }
+    }
+
+    // Gem-priced gold packs open the shared purchase confirmation, like the daily deals.
+    void BindGemPurchase()
+    {
+        if (!isActiveAndEnabled) return;
+        foreach (var card in cards ?? Array.Empty<ShopCurrencyProductView>())
+        {
+            if (card?.product == null || gemPurchaseButtons.ContainsKey(card)
+                || !(ShopManager.IsGemGoldPack(card.product) || ShopManager.IsFreeGemProduct(card.product))) continue;
+            if (shopManager == null)
+                shopManager = GetComponentInParent<ShopManager>(true) ?? FindFirstObjectByType<ShopManager>(FindObjectsInactive.Include);
+            if (shopManager == null) return;
+            var button = card.GetComponent<Button>();
+            if (button == null)
+            {
+                button = card.gameObject.AddComponent<Button>();
+                button.transition = Selectable.Transition.None;
+            }
+            ShopCurrencyProduct product = card.product;
+            UnityAction handler = ShopManager.IsFreeGemProduct(product)
+                ? () => shopManager.ClaimFreeGems(product)
+                : () => shopManager.OpenGoldPackConfirmation(product);
+            button.onClick.AddListener(handler);
+            button.interactable = true;
+            gemPurchaseButtons.Add(card, new TestPurchaseBinding { Button = button, Handler = handler, ProductId = product.productId });
         }
     }
 

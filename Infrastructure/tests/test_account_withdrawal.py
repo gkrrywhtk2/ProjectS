@@ -192,3 +192,12 @@ class WithdrawalTests(unittest.TestCase):
         self.assertEqual(self.request("/auth/apple", body={"action": "refresh",
             "refreshToken": first_token, "nextToken": rotated})[0], 200)
         self.submit(identity, confirmation, session=rotated)
+
+
+@mock_aws
+class WithdrawalLiveEnvironmentTests(WithdrawalTests):
+    """Play requires in-app account deletion; the same flows must work in live."""
+
+    def setUp(self):
+        super().setUp()
+        self.ns["EXPECTED_CLIENT_ENVIRONMENT"] = "live"

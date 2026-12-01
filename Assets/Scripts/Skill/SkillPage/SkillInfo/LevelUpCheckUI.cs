@@ -57,6 +57,16 @@ public class LevelUpCheckUI : MonoBehaviour
         }
     }
 
+    /// <summary>Gold-only confirmation (the experience cell is left empty), e.g. for hero level-up.</summary>
+    public void RefreshGoldCost(
+        Sprite icon,
+        Color borderColor,
+        int requiredGold,
+        Action confirmedCallback)
+    {
+        RefreshSell(icon, borderColor, requiredGold, confirmedCallback);
+    }
+
     public void RefreshSell(
         Sprite icon,
         Color borderColor,

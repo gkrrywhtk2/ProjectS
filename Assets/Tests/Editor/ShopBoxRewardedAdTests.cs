@@ -69,7 +69,8 @@ public sealed class ShopBoxRewardedAdTests
                 Transform card = canvas.Find(ProjectSShopBoxDropInfoInstaller.BoxCards + item.Item1);
                 RewardedAdButton ad = card.GetComponentsInChildren<RewardedAdButton>(true).Single();
                 Assert.That(ad.PlacementId, Is.EqualTo(item.Item2));
-                Assert.That(ad.DailyLimit, Is.EqualTo(1));
+                Assert.That(ad.DailyLimit, Is.EqualTo(0));
+                Assert.That(ad.CooldownSeconds, Is.EqualTo(item.Item2 == ProjectSShopBoxRewardedAdInstaller.EpicPlacement ? 7200 : 3600));
                 Assert.That(ad.GetComponent<ShopBoxAdButton>().BoxData, Is.SameAs(item.Item3));
                 var button = ad.GetComponent<Button>();
                 Assert.That(button.onClick.GetPersistentEventCount(), Is.EqualTo(1));

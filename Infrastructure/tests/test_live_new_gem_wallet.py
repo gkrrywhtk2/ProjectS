@@ -58,7 +58,10 @@ class NewLiveGemWalletTests(unittest.TestCase):
                                    ExpressionAttributeNames={"#v": "version"},
                                    ExpressionAttributeValues={":gem": 120, ":v": 2})
             fresh = self.ns["economy_snapshot"](player, state)
-            self.assertEqual((fresh["wallet"]["gem"], fresh["wallet"]["gemVersion"]), (120, 2))
+            # Gems are client-owned; the gem-wallet row is the purchase ledger.
+            self.assertEqual((fresh["wallet"]["gem"], fresh["wallet"]["purchasedGem"],
+                              fresh["wallet"]["purchasedGemVersion"], fresh["wallet"]["purchasedGemApplied"]),
+                             (0, 120, 2, 0))
             stale = copy.deepcopy(fresh)
             stale["wallet"]["gem"] = 99999
             stale["wallet"]["gold"] = 42
@@ -66,8 +69,9 @@ class NewLiveGemWalletTests(unittest.TestCase):
             self.table.put_item(Item={"pk": "player#" + player, "sk": "player-snapshot",
                                       "snapshotVersion": 1, "snapshot": stale})
             projected = self.ns["economy_snapshot"](player, state)
-            self.assertEqual((projected["wallet"]["gem"], projected["wallet"]["gemVersion"],
-                              projected["wallet"]["gold"]), (120, 2, 42))
+            self.assertEqual((projected["wallet"]["gem"], projected["wallet"]["purchasedGem"],
+                              projected["wallet"]["purchasedGemVersion"], projected["wallet"]["gold"]),
+                             (99999, 120, 2, 42))
             self.assertEqual(self.row(player, "player-snapshot")["snapshot"]["wallet"]["gem"], 99999)
             self.assertEqual(self.row(player, "gem-wallet")["gem"], 120)
             # A refund may leave debt; a later read must preserve it.
@@ -76,7 +80,8 @@ class NewLiveGemWalletTests(unittest.TestCase):
                                    ExpressionAttributeNames={"#v": "version"},
                                    ExpressionAttributeValues={":gem": -100, ":v": 3})
             projected = self.ns["economy_snapshot"](player, state)
-            self.assertEqual((projected["wallet"]["gem"], projected["wallet"]["gemVersion"]), (-100, 3))
+            self.assertEqual((projected["wallet"]["purchasedGem"], projected["wallet"]["purchasedGemVersion"]),
+                             (-100, 3))
 
     def test_corrupt_live_balance_is_not_returned_or_replaced(self):
         with patch.dict(self.ns, EXPECTED_CLIENT_ENVIRONMENT="live"):
@@ -95,10 +100,12 @@ class NewLiveGemWalletTests(unittest.TestCase):
             table = self.ns["TABLE"]
             with patch.object(table, "get_item", wraps=table.get_item) as reads:
                 actual = self.ns["wallet_with_live_gems"](player, {"gold": 42, "gem": 99})
-            self.assertEqual((actual["gold"], actual["gem"]), (42, 0))
-            self.assertEqual(reads.call_count, 1)
-            self.assertEqual(reads.call_args.kwargs, {
-                "Key": {"pk": "player#" + player, "sk": "gem-wallet"}, "ConsistentRead": True})
+            self.assertEqual((actual["gold"], actual["gem"], actual["purchasedGem"]), (42, 99, 0))
+            # One consistent read of the ledger row and one of the legacy wallet row.
+            self.assertEqual(reads.call_count, 2)
+            self.assertEqual([call.kwargs for call in reads.call_args_list], [
+                {"Key": {"pk": "player#" + player, "sk": "gem-wallet"}, "ConsistentRead": True},
+                {"Key": {"pk": "player#" + player, "sk": "wallet"}, "ConsistentRead": True}])
 
     def test_live_account_and_wallet_are_one_atomic_creation(self):
         real_transaction = self.ns["DYNAMODB"].transact_write_items

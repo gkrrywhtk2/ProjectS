@@ -101,6 +101,9 @@ task_api_key="project-s/dev/admin-api/${task_api_hash}.zip"
         UserDirectoryTableArn="$(stack_parameter UserDirectoryTableArn)" \
         AdminAuditTableName="$(stack_parameter AdminAuditTableName)" \
         AdminAuditTableArn="$(stack_parameter AdminAuditTableArn)" \
+        EnableLiveTableCopy="${PROJECT_S_ENABLE_LIVE_TABLE_COPY:-true}" \
+        EnableLiveServiceToggle="${PROJECT_S_ENABLE_LIVE_SERVICE_TOGGLE:-true}" \
+        EnableLiveMail="${PROJECT_S_ENABLE_LIVE_MAIL:-true}" \
     --capabilities CAPABILITY_NAMED_IAM \
     --region "$task_region" \
     --no-fail-on-empty-changeset

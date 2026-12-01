@@ -21,6 +21,11 @@ public class CurrencyManager : MonoBehaviour
     double resourceServerTimeReceivedAt;
     public int gold;
     public int gem;
+    // LIVE only: the purchase-ledger total already included in `gem`. Gems are
+    // client-owned like gold; this reports to the server how much of the
+    // server's purchase/refund ledger the balance has absorbed.
+    int purchasedGemApplied;
+    public int PurchasedGemApplied => purchasedGemApplied;
     public int normalKey;
     public int epicKey;
     public int dungeonKey;
@@ -102,6 +107,17 @@ public class CurrencyManager : MonoBehaviour
         return Mathf.Max(0, dailyLimit - used);
     }
 
+    // 쿨타임 광고: 마지막 시청 시각(unix 초) 기준 남은 시간. 기록이 없거나 시계가 되감겨 비정상이면 0/최대 쿨타임으로 제한.
+    public int GetRewardedAdCooldownRemainingSeconds(string placementId, int cooldownSeconds)
+    {
+        if (cooldownSeconds <= 0) return 0;
+        RewardedAdClaimState state = rewardedAdClaims.Find(item => item.placementId == placementId);
+        if (state == null || state.lastClaimedAt <= 0) return 0;
+        long elapsed = ResourceUtcNow.ToUnixTimeSeconds() - state.lastClaimedAt;
+        if (elapsed < 0) return cooldownSeconds;
+        return (int)Math.Max(0, cooldownSeconds - elapsed);
+    }
+
     public bool CanRecordRewardedAdClaim(string placementId, string dayKey, int dailyLimit)
     {
         if (!RewardedAdClaimTransaction.IsValidPlacementId(placementId) || dailyLimit < 0 || dailyLimit > MaxStoredEnergy
@@ -141,6 +157,7 @@ public class CurrencyManager : MonoBehaviour
                 state.claimedToday = 0;
             }
             state.claimedToday = (int)Math.Min(MaxStoredEnergy, (long)state.claimedToday + 1);
+            state.lastClaimedAt = ResourceUtcNow.ToUnixTimeSeconds();
         }
         MarkCurrencyDirty();
         RewardedAdStateChanged?.Invoke();
@@ -153,7 +170,7 @@ public class CurrencyManager : MonoBehaviour
         if (claims == null) return;
         foreach (RewardedAdClaimState state in claims)
             if (state != null && RewardedAdClaimTransaction.IsValidPlacementId(state.placementId)
-                && state.placementId != EnergyAdPlacementId && state.claimedToday >= 0
+                && state.placementId != EnergyAdPlacementId && state.claimedToday >= 0 && state.lastClaimedAt >= 0
                 && !rewardedAdClaims.Exists(item => item.placementId == state.placementId)
                 && rewardedAdClaims.Count < 64)
                 rewardedAdClaims.Add(state.Copy());
@@ -740,10 +757,17 @@ public class CurrencyManager : MonoBehaviour
         }
 
         gold = Mathf.Max(0, wallet.gold);
-        // A generic snapshot may predate an independent live purchase or
-        // refund. Only the separate monotonic wallet projection owns gems.
-        gem = BackendSession.LiveGemWallet != null ? BackendSession.LiveGemWallet.Gem
-            : Mathf.Max(-MaxStoredEnergy, wallet.gem);
+        gem = Mathf.Max(-MaxStoredEnergy, wallet.gem);
+        purchasedGemApplied = 0;
+        if (wallet.purchasedGemVersion > 0)
+        {
+            // Purchases and refunds the saved balance does not include yet
+            // (ledger total minus what the server recorded as applied).
+            // A refund makes this negative and may leave the balance below zero.
+            long adjusted = (long)gem + wallet.purchasedGem - wallet.purchasedGemApplied;
+            gem = (int)Math.Max(-MaxStoredEnergy, Math.Min(MaxStoredEnergy, adjusted));
+            purchasedGemApplied = wallet.purchasedGem;
+        }
         isLoaded = true;
         hasUnsavedCurrencyChanges = !BackendSession.UsesServerOnlyStorage;
         NotifyAllChanged();
@@ -754,12 +778,18 @@ public class CurrencyManager : MonoBehaviour
     /// currency changes made after the pre-purchase snapshot was captured.
     /// The caller must validate the server wallet revision and grant first.
     /// </summary>
-    internal void ApplyVerifiedLiveGemBalance(int balance)
+    internal void ApplyVerifiedLivePurchasedGemTotal(int total)
     {
-        if (!BackendSession.UsesGooglePlayLiveServerOwnedGem || balance < -MaxStoredEnergy || balance > MaxStoredEnergy)
-            throw new InvalidOperationException("The live gem balance is invalid for this session.");
-        gem = balance;
+        if (!BackendSession.UsesGooglePlayLiveServerOwnedGem
+            || total < -RemoteLiveGemWalletProjection.BalanceLimit || total > RemoteLiveGemWalletProjection.BalanceLimit)
+            throw new InvalidOperationException("The live purchased-gem total is invalid for this session.");
+        // The server's ledger is a running total. Add only the part this
+        // runtime balance has not absorbed yet; the next save reports it.
+        long adjusted = (long)gem + total - purchasedGemApplied;
+        gem = (int)Math.Max(-MaxStoredEnergy, Math.Min(MaxStoredEnergy, adjusted));
+        purchasedGemApplied = total;
         lastNotifiedGem = gem;
+        hasUnsavedCurrencyChanges = true;
         GemChanged?.Invoke(Gem);
     }
 

@@ -17,13 +17,9 @@ public sealed class GooglePlayTestPurchaseService : MonoBehaviour
     public const string ProductId = GooglePlayTestGemCatalog.Handful;
     const string DevelopmentPackage = "com.ninedragonsgames.shootshoothero.dev";
     const string LivePackage = GoogleLiveBillingTestPolicy.ProductionPackage;
-    // The restricted Google-account trial can use the package-aware live API.
-    // Ordinary live builds remain fenced until the wider release is ready.
-#if PROJECTS_INTERNAL_GOOGLE_BILLING_TEST
+    // Public launch: the package-aware live purchase API is open to every
+    // account; the server still decides per session via bootstrap capabilities.
     static readonly bool LivePackageBillingReady = true;
-#else
-    static readonly bool LivePackageBillingReady = false;
-#endif
     static GooglePlayTestPurchaseService instance;
     StoreController store;
     ShopStorePriceFeed priceFeed;

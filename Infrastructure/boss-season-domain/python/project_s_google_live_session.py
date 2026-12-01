@@ -74,6 +74,94 @@ class LiveGuestPurchaseDynamo:
         return {**response, "Responses": rows[:len(requested)]}
 
 
+class LiveGoogleAccountPurchaseDynamo(LiveGuestPurchaseDynamo):
+    """Fence public purchases to the authenticated Google account session.
+
+    The generic guest adapter intentionally rejects linked mappings. Public
+    Android billing may use a Google-linked identity, so it gets a separate
+    adapter that checks the identity mapping, session, Google subject, and
+    account lifecycle in the same transaction as the purchase write.
+    Apple-only and dual-provider mappings are rejected.
+    """
+    def __init__(self, raw, table_name, identity_id, player_id, subject, session_token, session_epoch=None):
+        super().__init__(raw, table_name, identity_id, player_id)
+        if (not isinstance(subject, str) or not re.fullmatch(r"[0-9a-f]{64}", subject)
+                or not isinstance(session_token, str) or not 32 <= len(session_token) <= 120
+                or not session_token.isascii()):
+            raise LiveGooglePurchaseError("ACCOUNT_CHANGED")
+        self.subject = subject
+        self.session_epoch = session_epoch
+        self.session_key = {"pk": "google-session#" + hashlib.sha256(session_token.encode()).hexdigest(), "sk": "auth"}
+        self.subject_key = {"pk": "google-subject#" + subject, "sk": "auth"}
+
+    def _guards(self):
+        now = int(time.time())
+        mapping = {"ConditionCheck": {"TableName": self.table_name, "Key": _encoded(self.mapping_key),
+            "ConditionExpression": "playerId = :player AND googleSubject = :subject "
+                "AND attribute_not_exists(googleLinked) AND attribute_not_exists(appleLinked) "
+                "AND attribute_not_exists(appleSubject)",
+            "ExpressionAttributeValues": _encoded({":player": self.player_id, ":subject": self.subject})}}
+        epoch = "attribute_not_exists(sessionEpoch)" if self.session_epoch is None else "sessionEpoch = :epoch"
+        session_values = {":player": self.player_id, ":identity": self.identity_id,
+                          ":subject": self.subject, ":now": now}
+        if self.session_epoch is not None:
+            session_values[":epoch"] = self.session_epoch
+        session = {"ConditionCheck": {"TableName": self.table_name, "Key": _encoded(self.session_key),
+            "ConditionExpression": "playerId = :player AND identityId = :identity AND subject = :subject "
+                "AND expiresAt > :now AND attribute_not_exists(rotatedTo) AND " + epoch,
+            "ExpressionAttributeValues": _encoded(session_values)}}
+        subject = {"ConditionCheck": {"TableName": self.table_name, "Key": _encoded(self.subject_key),
+            "ConditionExpression": "playerId = :player AND identityId = :identity",
+            "ExpressionAttributeValues": _encoded({":player": self.player_id, ":identity": self.identity_id})}}
+        withdrawal_condition, withdrawal_values = active_condition(self.session_epoch)
+        lifecycle = _lifecycle_guards(self.table_name, self.player_id)
+        lifecycle[-1] = {"ConditionCheck": {"TableName": self.table_name,
+            "Key": _encoded(self.withdrawal_key), "ConditionExpression": withdrawal_condition,
+            "ExpressionAttributeValues": _encoded(withdrawal_values)}}
+        return [mapping, session, subject,
+            {"ConditionCheck": {"TableName": self.table_name, "Key": _encoded(self.retired_identity_key),
+                "ConditionExpression": "attribute_not_exists(pk)"}}, *lifecycle]
+
+    def transact_write_items(self, **kwargs):
+        items = list(kwargs["TransactItems"])
+        # The domain supplies the basic lifecycle guards. Replace its weaker
+        # withdrawal check with the authenticated session epoch fence.
+        weak = _lifecycle_guards(self.table_name, self.player_id)[-1]
+        if items.count(weak) > 1:
+            raise LiveGooglePurchaseError("SESSION_GUARD_CONFLICT")
+        if weak in items:
+            items.remove(weak)
+        return super().transact_write_items(**{**kwargs, "TransactItems": items})
+
+    def transact_get_items(self, **kwargs):
+        requested = kwargs["TransactItems"]
+        checks = [self.mapping_key, self.session_key, self.subject_key, self.retired_identity_key,
+                  self.retired_player_key, self.withdrawal_key]
+        extra = [{"Get": {"TableName": self.table_name, "Key": _encoded(key)}} for key in checks]
+        response = self.raw.transact_get_items(**{**kwargs, "TransactItems": [*requested, *extra]})
+        rows = response.get("Responses") or []
+        if len(rows) != len(requested) + len(checks):
+            raise LiveGooglePurchaseError("ACCOUNT_CHANGED")
+        def unpack(row):
+            value = row.get("Item")
+            return _decoded(value) if isinstance(value, dict) and value else None
+        mapping, session, account, retired_identity, retired_player, withdrawal = map(unpack, rows[-len(checks):])
+        if (not mapping or mapping.get("playerId") != self.player_id
+                or mapping.get("googleSubject") != self.subject
+                or any(field in mapping for field in ("googleLinked", "appleLinked", "appleSubject"))
+                or not session or session.get("playerId") != self.player_id
+                or session.get("identityId") != self.identity_id or session.get("subject") != self.subject
+                or session.get("expiresAt", 0) <= int(time.time()) or "rotatedTo" in session
+                or session.get("sessionEpoch") != self.session_epoch
+                or not account or account.get("playerId") != self.player_id
+                or account.get("identityId") != self.identity_id
+                or retired_identity is not None or retired_player is not None
+                or (withdrawal or {}).get("withdrawalStatus", "ACTIVE") != "ACTIVE"
+                or (withdrawal or {}).get("sessionEpoch") != self.session_epoch):
+            raise LiveGooglePurchaseError("ACCOUNT_CHANGED")
+        return {**response, "Responses": rows[:len(requested)]}
+
+
 class LiveGoogleTestPurchaseDynamo(LiveGuestPurchaseDynamo):
     """Fence an approved Google tester, session and player atomically.
 
@@ -90,15 +178,17 @@ class LiveGoogleTestPurchaseDynamo(LiveGuestPurchaseDynamo):
             raise LiveGooglePurchaseError("ACCOUNT_CHANGED")
         self.subject_digest, self.approval_digest = subject_digest, approval_digest
         self.session_epoch = session_epoch
-        self.session_key = {"pk": "google-session#" + hashlib.sha256(session_token.encode()).hexdigest(), "sk": "auth"}
-        self.subject_key = {"pk": "google-subject#" + subject_digest, "sk": "auth"}
+        self.session_key = {"pk": "google-live-test-session#" + hashlib.sha256(session_token.encode()).hexdigest(), "sk": "auth"}
+        self.subject_key = {"pk": "google-live-test-subject#" + subject_digest, "sk": "auth"}
         self.approval_key = {"pk": "google-live-test-approval#" + approval_digest, "sk": "auth"}
 
     def _guards(self):
         now = int(time.time())
         mapping = {"ConditionCheck": {"TableName": self.table_name, "Key": _encoded(self.mapping_key),
-            "ConditionExpression": "playerId = :player AND googleSubject = :subject AND attribute_not_exists(googleLinked) "
-                "AND attribute_not_exists(appleLinked) AND attribute_not_exists(appleSubject)",
+            "ConditionExpression": "playerId = :player AND googleLiveTestSubject = :subject "
+                "AND attribute_not_exists(googleLiveTestLinked) AND attribute_not_exists(googleLinked) "
+                "AND attribute_not_exists(googleSubject) AND attribute_not_exists(appleLinked) "
+                "AND attribute_not_exists(appleSubject)",
             "ExpressionAttributeValues": _encoded({":player": self.player_id, ":subject": self.subject_digest})}}
         epoch_expression = "attribute_not_exists(sessionEpoch)" if self.session_epoch is None else "sessionEpoch = :epoch"
         session_values = {":player": self.player_id, ":identity": self.identity_id,
@@ -148,8 +238,10 @@ class LiveGoogleTestPurchaseDynamo(LiveGuestPurchaseDynamo):
             value = row.get("Item")
             return _decoded(value) if isinstance(value, dict) and value else None
         mapping, session, subject, approval, retired_identity, retired_player, withdrawal = map(unpack, rows[-len(checks):])
-        if (not mapping or mapping.get("playerId") != self.player_id or mapping.get("googleSubject") != self.subject_digest
-                or any(field in mapping for field in ("appleLinked", "googleLinked", "appleSubject"))
+        if (not mapping or mapping.get("playerId") != self.player_id
+                or mapping.get("googleLiveTestSubject") != self.subject_digest
+                or any(field in mapping for field in ("googleLiveTestLinked", "googleLinked", "googleSubject",
+                                                      "appleLinked", "appleSubject"))
                 or not session or session.get("playerId") != self.player_id or session.get("identityId") != self.identity_id
                 or session.get("subject") != self.subject_digest or session.get("expiresAt", 0) <= int(time.time())
                 or session.get("sessionEpoch") != self.session_epoch

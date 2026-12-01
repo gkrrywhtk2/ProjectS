@@ -96,7 +96,7 @@ public sealed class ProjectSBackendSettings : ScriptableObject
     {
         get
         {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD || PROJECTS_CLOSED_TEST_BUILD
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || PROJECTS_CLOSED_TEST_BUILD || PROJECTS_BACKEND_BUILD
             return enableForInternalTesters && IsConfigured;
 #else
             return false;
@@ -107,14 +107,15 @@ public sealed class ProjectSBackendSettings : ScriptableObject
     /// <summary>
     /// Production builds always fail closed: Main cannot load until a guest
     /// handshake succeeds. Editor, development, and explicitly tagged closed-
-    /// test builds opt in through the internal-tester flag so ordinary
-    /// production releases retain their configured behavior.
+    /// test builds and the isolated Google-account live trial opt in through
+    /// the internal-tester flag so ordinary production releases retain their
+    /// configured behavior.
     /// </summary>
     public bool RequiresSuccessfulHandshakeForCurrentBuild
     {
         get
         {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD || PROJECTS_CLOSED_TEST_BUILD
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || PROJECTS_CLOSED_TEST_BUILD || PROJECTS_BACKEND_BUILD || PROJECTS_INTERNAL_GOOGLE_BILLING_TEST
             return BackendEntryGatePolicy.RequiresSuccessfulHandshake(
                 true,
                 enableForInternalTesters,
@@ -134,7 +135,7 @@ public sealed class ProjectSBackendSettings : ScriptableObject
     {
         get
         {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD || PROJECTS_CLOSED_TEST_BUILD
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || PROJECTS_CLOSED_TEST_BUILD || PROJECTS_BACKEND_BUILD
             return enableForInternalTesters
                 && enableUserProfileRemoteOwnershipForInternalTesters
                 // Once RenameProfile is enabled, profile writes must be
@@ -157,7 +158,7 @@ public sealed class ProjectSBackendSettings : ScriptableObject
     {
         get
         {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD || PROJECTS_CLOSED_TEST_BUILD
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || PROJECTS_CLOSED_TEST_BUILD || PROJECTS_BACKEND_BUILD
             return enableForInternalTesters
                 && enableWalletAndRuneRemoteOwnershipForInternalTesters
                 && IsConfigured;
@@ -177,7 +178,7 @@ public sealed class ProjectSBackendSettings : ScriptableObject
     {
         get
         {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD || PROJECTS_CLOSED_TEST_BUILD
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || PROJECTS_CLOSED_TEST_BUILD || PROJECTS_BACKEND_BUILD
             return enableHeroProgressRemoteOwnershipForInternalTesters
                 && IsRemoteWalletAndRuneOwnershipEnabledForCurrentBuild;
 #else
@@ -194,7 +195,7 @@ public sealed class ProjectSBackendSettings : ScriptableObject
     {
         get
         {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD || PROJECTS_CLOSED_TEST_BUILD
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || PROJECTS_CLOSED_TEST_BUILD || PROJECTS_BACKEND_BUILD
             return enableSkillProgressRemoteOwnershipForInternalTesters
                 && IsRemoteWalletAndRuneOwnershipEnabledForCurrentBuild;
 #else
@@ -211,7 +212,7 @@ public sealed class ProjectSBackendSettings : ScriptableObject
     {
         get
         {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD || PROJECTS_CLOSED_TEST_BUILD
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || PROJECTS_CLOSED_TEST_BUILD || PROJECTS_BACKEND_BUILD
             return enableStageProgressRemoteOwnershipForInternalTesters
                 && IsRemoteSkillProgressOwnershipEnabledForCurrentBuild;
 #else
@@ -229,7 +230,7 @@ public sealed class ProjectSBackendSettings : ScriptableObject
     {
         get
         {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD || PROJECTS_CLOSED_TEST_BUILD
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || PROJECTS_CLOSED_TEST_BUILD || PROJECTS_BACKEND_BUILD
             return enableBoxProgressRemoteOwnershipForInternalTesters
                 && IsRemoteStageProgressOwnershipEnabledForCurrentBuild;
 #else

@@ -239,6 +239,24 @@ class BattleSettlementTests(unittest.TestCase):
                                      before["dungeonKey"] - (1 if region else 0))
                     self.game.dispatch(player, {"action": "cancel", "requestId": str(uuid.uuid4()), "runId": run["runId"]})
 
+    def test_daily_dungeon_settlement_uses_the_published_reward_table(self):
+        self.seed(self.player, level=2)
+        self.game = ProgressionGame(self.table, self.db, "dev", self.ns["STAGE_CATALOG"],
+            self.ns["materialized_resource_values"], self.ns["apply_reward_grant"],
+            boss_ticket=lambda *_: 180, clock=lambda: self.clock[0], stage_rewards=self.ns["stage_reward_pairs"])
+        self.table.put_item(Item={"pk": "system#table#gold_dungeon", "sk": "CURRENT", "version": 1,
+                                  "values": {"gold_dungeon.clear.1": 640, "gold_dungeon.perfect.1": 1000}})
+        self.ns["TABLE_CACHE"]["value"] = None
+        gold = self.row("wallet")["gold"]
+        perfect = self.finish(self.start(content="daily_gold", region=101, stage=1), health=1000)
+        self.assertEqual(perfect["receipt"]["grantedRewards"], [{"itemId": "gold", "count": 1000}])
+        self.assertEqual(self.row("wallet")["gold"], gold + 1000)
+        self.table.update_item(Key={"pk": "player#" + self.player, "sk": "resource-state"},
+                               UpdateExpression="SET dungeonKey = :keys", ExpressionAttributeValues={":keys": 5})
+        cleared = self.finish(self.start(content="daily_gold", region=101, stage=1), health=999)
+        self.assertEqual(cleared["receipt"]["grantedRewards"], [{"itemId": "gold", "count": 640}])
+        self.assertEqual(self.row("wallet")["gold"], gold + 1640)
+
     def test_existing_v1_accounts_refresh_rights_without_changing_progress_or_rewards(self):
         for level in (2, 5):
             player = f"legacy-{level}"
@@ -1789,6 +1807,26 @@ class BattleSettlementTests(unittest.TestCase):
             "requestId": uuid.uuid4().hex, "expectedSnapshotVersion": saved["snapshotVersion"],
             "trigger": "ItemPurchased", "snapshot": legacy})
         self.assertEqual(final["snapshot"]["resources"]["rewardedAdClaims"], claims)
+
+    def test_rewarded_placement_cooldown_timestamp_round_trips_and_is_bounded(self):
+        self.game.ensure(self.player)
+        snapshot = self.ns["economy_snapshot"](self.player, self.row("state"))
+        claims = [
+            {"placementId": "shop_box_normal", "dayKey": "2026-11-26", "claimedToday": 2, "lastClaimedAt": 1795689600},
+            {"placementId": "shop_box_epic", "dayKey": "2026-11-26", "claimedToday": 1},
+        ]
+        snapshot["resources"]["rewardedAdClaims"] = copy.deepcopy(claims)
+        save = self.ns["save_all_snapshot"]
+        saved = save(self.player, self.row("state"), {
+            "requestId": uuid.uuid4().hex, "expectedSnapshotVersion": 0,
+            "trigger": "RewardedAd", "snapshot": snapshot})
+        self.assertEqual(saved["snapshot"]["resources"]["rewardedAdClaims"], claims)
+        bad = copy.deepcopy(saved["snapshot"])
+        bad["resources"]["rewardedAdClaims"][0]["lastClaimedAt"] = -1
+        with self.assertRaises(self.ns["CommandError"]):
+            save(self.player, self.row("state"), {
+                "requestId": uuid.uuid4().hex, "expectedSnapshotVersion": saved["snapshotVersion"],
+                "trigger": "RewardedAd", "snapshot": bad})
 
     def test_rewarded_placements_reject_malformed_or_duplicate_counters(self):
         snapshot = self.ns["economy_snapshot"](self.player, self.row("state"))

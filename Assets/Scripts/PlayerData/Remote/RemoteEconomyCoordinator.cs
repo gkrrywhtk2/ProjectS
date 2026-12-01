@@ -625,15 +625,13 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
         var wallet = BackendSession.LiveGemWallet;
         return await liveGooglePlayRecovery.ClaimAsync(playerId, purchaseToken, snapshotStore, wallet,
             () => IsSameSnapshotSession(purchaseSession, playerId) && ReferenceEquals(BackendSession.LiveGemWallet, wallet),
-            balance =>
+            purchasedGemTotal =>
             {
                 if (!IsSameSnapshotSession(purchaseSession, playerId) || currencyManager == null)
                     throw new InvalidOperationException("The purchase account changed before projection.");
-                currencyManager.ApplyVerifiedLiveGemBalance(balance);
-                // Keep the in-memory snapshot coherent; no outbox request is
-                // rewritten and ordinary live saves never own this balance.
-                RemoteEconomySnapshotResponse snapshot = CurrentSnapshot ?? BackendSession.EconomySnapshot;
-                if (snapshot?.wallet != null) snapshot.wallet.gem = balance;
+                // The receipt carries the server's purchase-ledger total; the
+                // runtime gem balance only absorbs the part it lacks.
+                currencyManager.ApplyVerifiedLivePurchasedGemTotal(purchasedGemTotal);
             }, cancellationToken, productId);
     }
 
@@ -880,7 +878,8 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
                 version = previous.wallet?.version ?? 0,
                 migrationVersion = previous.wallet?.migrationVersion,
                 gold = Math.Max(0, currency.gold),
-                gem = currency.gem
+                gem = currency.gem,
+                purchasedGemApplied = currencyManager.PurchasedGemApplied
             },
             resources = new RemoteResourceState
             {

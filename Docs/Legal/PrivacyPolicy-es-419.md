@@ -1,8 +1,8 @@
 # Política de privacidad
 
-**Fecha de entrada en vigor: 15 de noviembre de 2026**
+**Última actualización: 27 de noviembre de 2026**
 
-Komopirates valora su privacidad y cumple las leyes de protección de datos aplicables. Esta política explica qué datos personales se tratan mediante los juegos móviles y funciones en línea de Komopirates, así como este sitio de documentos legales, con qué fines, durante cuánto tiempo y qué derechos tiene usted. Describe el servicio previsto para su lanzamiento en tiendas. La versión de prueba interna actual usa un entorno de desarrollo y ajustes de anuncios de prueba, por lo que algunas funciones y prácticas de conservación pueden diferir de la versión de lanzamiento.
+Komopirates respeta su privacidad y cumple las leyes de protección de datos aplicables. Esta Política explica qué datos personales trata nuestro juego móvil y sus funciones en línea actuales, así como este sitio de documentos legales; también describe los fines, plazos de conservación y sus derechos.
 
 ## 1. Responsable y contacto
 
@@ -18,15 +18,19 @@ Tratamos un identificador de cuenta de invitado y un ID de jugador del servidor 
 
 Usamos la plataforma de la aplicación (iOS o Android), la versión y compilación, el modelo del dispositivo, el código de país o región enviado por la aplicación, la hora de acceso y la información de red necesaria para atender solicitudes, con el fin de prestar el servicio, comprobar compatibilidad, diagnosticar errores, mantener la seguridad y prevenir abusos. El servidor puede usar la dirección IP de una solicitud para calcular un código de país; el código de consulta de país no guarda por sí mismo la dirección IP.
 
-Cuando haya anuncios con recompensa, Google Mobile Ads SDK gestiona las solicitudes y la reproducción de anuncios. El SDK puede recopilar y transmitir automáticamente la dirección IP, interacciones con anuncios dentro de la aplicación (como abrirla, tocar la pantalla o ver anuncios), datos de diagnóstico e identificadores del dispositivo o de la cuenta, como el ID de publicidad y el App Set ID. Google puede usar estos datos para mostrar anuncios, medir el rendimiento de los anuncios y de la aplicación, realizar análisis y prevenir abusos. Las recompensas publicitarias se registran en los datos de progreso del juego.
+Si elige iniciar sesión con Google, la aplicación envía un token de ID de Google al servidor del juego para autenticar la cuenta. El token puede incluir un identificador de la cuenta de Google y datos como el correo electrónico si Google los proporciona. Tras validar la firma, la audiencia y la solicitud, el servidor usa únicamente un hash del identificador estable de Google para vincular la cuenta; no conserva el token original ni los datos de correo o nombre como datos de la cuenta.
+
+Para verificar y recuperar compras de Google Play, tratamos el token de compra, el nombre del paquete de la aplicación, el ID del producto, el ID del pedido, la fecha y el estado de compra, y la cantidad de gemas otorgada. El token se guarda temporalmente en un registro de recuperación del dispositivo hasta que se liquide la compra. El servidor la verifica con Google Play Developer API y conserva un hash del token y los estados de transacción, entrega, consumo y reembolso. El token original pendiente de consumo se cifra en el servidor y se elimina de la cola después del consumo. Google Play procesa los datos de tarjetas o cuentas bancarias; el servidor del juego no los recibe.
+
+En Android, la aplicación actualiza la información de consentimiento mediante Google User Messaging Platform (UMP) en cada inicio y muestra los mensajes de privacidad requeridos antes de solicitar anuncios. Cuando Google lo exige, Ajustes ofrece una opción para volver a abrir las opciones de privacidad. UMP puede guardar la elección en el dispositivo y enviar a Google las señales de consentimiento necesarias. Google Mobile Ads SDK puede tratar la dirección IP y la ubicación aproximada, interacciones con la aplicación y anuncios, datos de diagnóstico, el ID de publicidad y otros identificadores del dispositivo. No solicitamos anuncios hasta que el flujo de consentimiento lo permite.
 
 Si se comunica con nosotros, usamos la dirección de correo electrónico y el mensaje que proporcione para responder y atender su solicitud. No envíe datos sensibles ni datos personales de otra persona salvo que sea necesario.
-
-Si el servicio de lanzamiento añade inicio de sesión de terceros, pagos u otra función de terceros, actualizaremos esta política con los datos, finalidades, proveedores y períodos de conservación correspondientes antes de ofrecerla. Si se ofrecen pagos, Apple App Store o Google Play procesa la información de pago; Komopirates solo trata los identificadores de transacción necesarios para verificar el pago y entregar el artículo comprado.
 
 ## 3. Encargados y tratamiento internacional
 
 Las cuentas y los datos de juego se tratan en servidores operados con Amazon Web Services (AWS), incluidos Cognito, API Gateway, Lambda y DynamoDB. La región principal de almacenamiento del juego es Seúl, República de Corea (ap-northeast-2). AWS trata datos como proveedor de infraestructura en la medida necesaria para operar el servicio.
+
+Google trata la información necesaria para autenticar el token de inicio de sesión y verificar datos de compras de Google Play. Los datos de publicidad y de elección de consentimiento pueden enviarse a Google mediante Google Mobile Ads y UMP. Google puede tratarlos en Estados Unidos y otros países conforme a sus políticas y prácticas de conservación. Más información: https://policies.google.com/privacy.
 
 Los datos publicitarios enviados mediante Google Mobile Ads SDK se transfieren a los servicios de publicidad de Google. Las solicitudes de anuncios se transmiten por Internet mediante cifrado. Google puede tratar información relacionada en Estados Unidos y otros países donde opera sus servicios. La información transferida es la información publicitaria descrita en la sección 2 y se usa para mostrar y medir anuncios, realizar análisis y prevenir abusos. El tratamiento ocurre al solicitar un anuncio; la conservación y eliminación se rigen por las políticas y ajustes de Google. Más información: https://policies.google.com/privacy.
 
@@ -38,7 +42,7 @@ Conservamos la información de cuenta, perfil y progreso mientras la cuenta est�
 
 Podemos conservar por separado una cantidad mínima de datos identificativos para proteger el servicio y evitar volver a vincular una cuenta eliminada. Solo los usamos cuando es necesario para impedir la recuperación o el nuevo registro de la cuenta o para prevenir abusos, y los eliminamos cuando termina esa finalidad. La información que debamos conservar por ley se guarda separada durante el período legal correspondiente.
 
-Recopilamos registros de operación del servidor para investigar errores e incidentes de seguridad y, según la configuración actual del servidor del juego, se eliminan automáticamente en un máximo de 14 días. Eliminamos las consultas por correo después del tiempo necesario para atenderlas y resolver disputas relacionadas, salvo que la ley exija conservarlas durante más tiempo.
+Los registros operativos se conservan según la configuración de retención de AWS de cada servicio. Actualmente, los registros de la API de autenticación de invitados en producción se conservan 14 días; los de la API de temporada de jefes, 90 días; y los del procesamiento de compras de Google Play, 30 días. Algunos grupos temporales de registros de diagnóstico no tienen vencimiento automático y requieren revisión y limpieza manuales. Las consultas por correo se conservan durante el tiempo necesario para atenderlas y resolver disputas relacionadas, salvo que la ley exija un plazo mayor.
 
 Cuando vence el período de conservación o los datos dejan de ser necesarios para su finalidad, los destruimos sin demora de forma que no puedan recuperarse. La información que debamos conservar por ley se almacena y gestiona separada de los demás datos personales.
 
@@ -46,7 +50,7 @@ Cuando vence el período de conservación o los datos dejan de ser necesarios pa
 
 Puede solicitar acceso, rectificación o eliminación de sus datos personales, o limitar su tratamiento. Puede solicitar la eliminación de la cuenta en el juego o enviar su solicitud a komopirates@gmail.com. Es posible que pidamos los datos mínimos necesarios para verificar su identidad y responderemos conforme a los procedimientos y plazos de la legislación aplicable.
 
-Cuando la ley exija consentimiento para tratar datos personales de menores de 14 años, obtendremos y verificaremos el consentimiento de su representante legal. Este podrá ejercer en nombre del menor los derechos de acceso, rectificación, eliminación y limitación. La clasificación de todas las edades de una tienda no sustituye el consentimiento del representante legal para el tratamiento de datos personales.
+El juego está destinado a usuarios de 13 años o más. La aplicación actual no recopila fechas de nacimiento ni verifica la edad, y no ofrece un proceso dentro de la aplicación para verificar el consentimiento de representantes legales. En Corea del Sur, el tratamiento de datos personales de menores de 14 años puede requerir dicho consentimiento, lo que también podría aplicarse a usuarios de 13 años. La configuración de audiencia o la clasificación para todas las edades no sustituye ese consentimiento.
 
 ## 6. Medidas de seguridad
 

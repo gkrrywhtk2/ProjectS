@@ -39,6 +39,8 @@ public class HeroDetail : MonoBehaviour
     public TMP_Text priceText_purchaseButton;
     public GameObject Button_Lock;
     public GameObject finalCheckUI;
+    [Tooltip("Optional level-up confirmation popup (same component the skill screen uses). Empty = upgrade immediately, as before.")]
+    public LevelUpCheckUI upgradeCheckUI;
 
     HeroDetailViewData currentViewData;
     Button selectHeroButton;
@@ -85,6 +87,7 @@ public class HeroDetail : MonoBehaviour
     private void OnDisable()
     {
         LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
+        HideUpgradeCheck();
     }
 
     public void Open(HeroDetailViewData viewData)
@@ -117,6 +120,7 @@ public class HeroDetail : MonoBehaviour
         BindUpgradeButton(onUpgraded);
         BindPurchaseButton(onPurchased);
         ClosePurchaseFinalCheck();
+        HideUpgradeCheck();
         HideRuneInfo();
         ResetStatsScroll();
         Refresh(viewData);
@@ -534,8 +538,47 @@ public class HeroDetail : MonoBehaviour
             ShowUpgradeCurrencyFeedback();
             return;
         }
+
+        if (upgradeCheckUI != null && currentViewData.isOwned && !currentViewData.isMaxLevel)
+        {
+            string heroId = currentViewData.heroId;
+            Sprite icon = currentViewData.skillIcon != null ? currentViewData.skillIcon : currentViewData.characterImage;
+            Color border = currentViewData.hasSkillPresentation ? currentViewData.skillBorderColor : Color.white;
+            upgradeCheckUI.RefreshGoldCost(
+                icon, border, Mathf.Max(0, currentViewData.upgradeGoldCost), () => ConfirmUpgrade(heroId));
+            return;
+        }
+
         upgraded?.Invoke(currentViewData.heroId);
     }
+
+    void ConfirmUpgrade(string heroId)
+    {
+        HideUpgradeCheck();
+        // The detail may have moved to another hero or lost gold while the popup was open.
+        if (currentViewData == null || currentViewData.heroId != heroId
+            || !currentViewData.isOwned || currentViewData.isMaxLevel)
+        {
+            return;
+        }
+
+        if (!currentViewData.hasEnoughUpgradeGold)
+        {
+            ShowUpgradeCurrencyFeedback();
+            return;
+        }
+
+        upgraded?.Invoke(heroId);
+    }
+
+    void HideUpgradeCheck()
+    {
+        if (upgradeCheckUI != null)
+        {
+            upgradeCheckUI.Hide();
+        }
+    }
+
 
     void ShowUpgradeCurrencyFeedback()
     {

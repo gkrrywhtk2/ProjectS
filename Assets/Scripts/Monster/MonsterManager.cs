@@ -802,6 +802,7 @@ public class MonsterManager : MonoBehaviour
 
         gameStateManager?.PauseGame();
         int healthPermille = CalculateHealthPermille(heroHealth.CurrentHealth, heroHealth.MaxHealth);
+        Debug.Log($"[MonsterManager] Sending stage clear {spawnProfile.StageNumber}-{spawnProfile.StageLevel}. HP {heroHealth.CurrentHealth:0.####}/{heroHealth.MaxHealth:0.####}, healthPermille={healthPermille}", this);
         try
         {
             RemoteEconomyCommandResult result = await coordinator.CompleteStageAsync(

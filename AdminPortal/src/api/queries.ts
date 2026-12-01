@@ -1,5 +1,6 @@
 import { BossAwardsSchema, BossCatalogSchema, BossCurrentSchema, BossMutationSchema, BossSeasonDetailSchema,
   BossSeasonListSchema, BossSettlementSchema, type BossSeasonMutation } from "../types/bossSeason";
+import { TableCommitSchema, TableCopyPreviewSchema, TableListSchema, TablePreviewSchema, TableStateSchema } from "../types/tables";
 import type { RuntimeConfig } from "../app/runtimeConfig";
 import type { AdminEnvironment } from "../app/AdminEnvironmentContext";
 import {
@@ -59,6 +60,28 @@ export const adminApi = {
     checkedEnvironment(apiRequest(config, environmentPath(config, environment, action === "automation" ? "/boss-seasons/automation" :
       `/boss-seasons/${encodeURIComponent(seasonId!)}/${action === "retry" ? "settlement/retry" : action}`), BossMutationSchema,
       { method: action === "retry" ? "POST" : "PATCH", body: JSON.stringify(payload) }), environment, config),
+  tables: (config: RuntimeConfig, environment: AdminEnvironment) =>
+    checkedEnvironment(apiRequest(config, environmentPath(config, environment, "/tables"), TableListSchema), environment, config),
+  table: (config: RuntimeConfig, environment: AdminEnvironment, tableId: string) =>
+    checkedEnvironment(apiRequest(config, environmentPath(config, environment, `/tables/${encodeURIComponent(tableId)}`), TableStateSchema), environment, config),
+  previewTable: (config: RuntimeConfig, environment: AdminEnvironment, tableId: string, csv: string) =>
+    checkedEnvironment(apiRequest(config, environmentPath(config, environment, `/tables/${encodeURIComponent(tableId)}/preview`),
+      TablePreviewSchema, { method: "POST", body: JSON.stringify({ csv }) }), environment, config),
+  publishTable: (config: RuntimeConfig, environment: AdminEnvironment, tableId: string,
+    body: { requestId: string; expectedVersion: number; csv: string; reason: string }) =>
+    checkedEnvironment(apiRequest(config, environmentPath(config, environment, `/tables/${encodeURIComponent(tableId)}`),
+      TableCommitSchema, { method: "PUT", body: JSON.stringify(body) }), environment, config),
+  copyPreviewTable: (config: RuntimeConfig, environment: AdminEnvironment, tableId: string) =>
+    checkedEnvironment(apiRequest(config, environmentPath(config, environment, `/tables/${encodeURIComponent(tableId)}/copy-preview`),
+      TableCopyPreviewSchema, { method: "POST", body: JSON.stringify({}) }), environment, config),
+  copyTableFromDev: (config: RuntimeConfig, environment: AdminEnvironment, tableId: string,
+    body: { requestId: string; expectedVersion: number; sourceVersion: number; reason: string }) =>
+    checkedEnvironment(apiRequest(config, environmentPath(config, environment, `/tables/${encodeURIComponent(tableId)}/copy-from-dev`),
+      TableCommitSchema, { method: "POST", body: JSON.stringify(body) }), environment, config),
+  rollbackTable: (config: RuntimeConfig, environment: AdminEnvironment, tableId: string,
+    body: { requestId: string; expectedVersion: number; targetVersion: number; reason: string }) =>
+    checkedEnvironment(apiRequest(config, environmentPath(config, environment, `/tables/${encodeURIComponent(tableId)}/rollback`),
+      TableCommitSchema, { method: "POST", body: JSON.stringify(body) }), environment, config),
   dashboard: (config: RuntimeConfig, environment: AdminEnvironment) =>
     checkedEnvironment(apiRequest(config, environmentPath(config, environment, "/dashboard"), DashboardTransportSchema), environment, config),
   serviceControl: (config: RuntimeConfig, environment: AdminEnvironment) =>

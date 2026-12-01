@@ -25,9 +25,10 @@ public sealed class RewardedAdClaimState
     public string placementId;
     public string dayKey;
     public int claimedToday;
+    public long lastClaimedAt;
 
     public RewardedAdClaimState Copy() => new()
     {
-        placementId = placementId, dayKey = dayKey, claimedToday = claimedToday
+        placementId = placementId, dayKey = dayKey, claimedToday = claimedToday, lastClaimedAt = lastClaimedAt
     };
 }

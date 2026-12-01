@@ -20,7 +20,8 @@ with TemporaryDirectory() as directory:
     python = Path(directory) / "python"
     subprocess.run([sys.executable, "-m", "pip", "install", "--disable-pip-version-check",
                     "--only-binary=:all:", "--platform", "manylinux2014_aarch64",
-                    "--python-version", "3.12", "--implementation", "cp", "--target", str(python),
+                    "--python-version", "3.12", "--implementation", "cp", "--ignore-requires-python",
+                    "--target", str(python),
                     "-r", str(args.requirements)], check=True)
     shutil.copyfile(root / "boss-season-domain/python/project_s_google_iap.py", python / "project_s_google_iap.py")
     shutil.copyfile(root / "boss-season-domain/python/project_s_google_live_limits.py", python / "project_s_google_live_limits.py")

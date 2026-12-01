@@ -106,7 +106,7 @@ class GoogleLiveTestApiTests(unittest.TestCase):
         with patch("project_s_google_live_test_gateway.LIVE_GOOGLE_MULTI_TEST_READY", True):
             status, denied = self.request("/auth/google", body=self.proof("outsider", "other@gmail.com"), platform="Android")
             self.assertEqual((status, denied["error"]), (403, "GOOGLE_TEST_NOT_APPROVED"))
-            self.assertFalse(any(row["pk"].startswith("google-subject#") for row in self.auth.table.scan()["Items"]))
+            self.assertFalse(any(row["pk"].startswith("google-live-test-subject#") for row in self.auth.table.scan()["Items"]))
             one = self.signup("google-one", "one@gmail.com")
             key = self.auth.approval_key_for(approval_digest("one@gmail.com", b"k" * 32))
             self.auth.table.update_item(Key=key, UpdateExpression="SET #s = :v",
@@ -132,12 +132,15 @@ class GoogleLiveTestApiTests(unittest.TestCase):
             snapshot["wallet"]["gold"] = 37
             snapshot["wallet"]["gem"] = 99999
             payload = {"requestId": uuid.uuid4().hex, "expectedSnapshotVersion": snapshot["snapshotVersion"],
-                       "trigger": "ExplicitlyConfigured", "snapshot": snapshot}
+                       "trigger": "ExplicitlyConfigured", "snapshot": snapshot, "purchasedGemApplied": 0}
             def save():
                 return self.request("/save-all", one["identityId"], payload, platform="Android", google_session=one["refreshToken"])
             status, saved = save()
             self.assertEqual(status, 200, saved)
-            self.assertEqual((saved["snapshot"]["wallet"]["gold"], saved["snapshot"]["wallet"]["gem"]), (37, 120))
+            wallet = saved["snapshot"]["wallet"]
+            # The client's gem balance is saved like gold; the ledger stays server-owned.
+            self.assertEqual((wallet["gold"], wallet["gem"], wallet["purchasedGem"], wallet["purchasedGemApplied"]),
+                             (37, 99999, 120, 0))
             status, replay = save()
             self.assertEqual(status, 200, replay)
             self.assertTrue(replay["replayed"])
@@ -153,7 +156,7 @@ class GoogleLiveTestApiTests(unittest.TestCase):
             snapshot = copy.deepcopy(progression["snapshot"])
             snapshot["snapshotVersion"] = 0
             payload = {"requestId": uuid.uuid4().hex, "expectedSnapshotVersion": snapshot["snapshotVersion"],
-                       "trigger": "ExplicitlyConfigured", "snapshot": snapshot}
+                       "trigger": "ExplicitlyConfigured", "snapshot": snapshot, "purchasedGemApplied": 0}
             key = self.auth.approval_key_for(approval_digest("one@gmail.com", b"k" * 32))
             raw = self.ns["RAW_DYNAMODB"]
             original = raw.transact_write_items
@@ -201,7 +204,7 @@ class GoogleLiveTestApiTests(unittest.TestCase):
             status, denied = self.request("/auth/google", body={"action": "challenge"}, platform="Android")
             self.assertEqual((status, denied["error"]), (503, "RESTRICTED_LIVE_MAINTENANCE_REQUIRED"))
             self.ns["read_service_control"] = lambda: {"mode": "HARD_MAINTENANCE"}
-            status, denied = self.request("/commands", "unauth-guest", {}, platform="Android")
+            status, denied = self.request("/account-reset", "unauth-guest", {}, platform="Android")
             self.assertEqual((status, denied["error"]), (403, "RESTRICTED_LIVE_ROUTE_UNAVAILABLE"))
             status, denied = self.request("/save-all", "unauth-guest", {}, platform="Android")
             self.assertEqual((status, denied["error"]), (403, "GOOGLE_TEST_SIGN_IN_REQUIRED"))
@@ -301,7 +304,7 @@ class GoogleLiveTestApiTests(unittest.TestCase):
                 status, restored = self.request("/auth/google", body=self.proof("google-one", "one@gmail.com"), platform="Android")
                 self.assertEqual((status, restored["playerId"]), (200, one["playerId"]))
                 status, resumed = self.request("/bootstrap", restored["identityId"], platform="Android", google_session=restored["refreshToken"])
-                self.assertEqual((status, resumed["state"]["playerId"], resumed["economySnapshot"]["wallet"]["gem"]),
+                self.assertEqual((status, resumed["state"]["playerId"], resumed["economySnapshot"]["wallet"]["purchasedGem"]),
                                  (200, one["playerId"], 120))
                 status, second = self.request("/bootstrap", two["identityId"], platform="Android", google_session=two["refreshToken"])
                 self.assertEqual((status, second["economySnapshot"]["wallet"]["gem"]), (200, 0))

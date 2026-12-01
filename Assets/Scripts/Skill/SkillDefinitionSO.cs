@@ -172,11 +172,22 @@ public class SkillDefinitionSO : ScriptableObject
 
     public int GetUpgradeExpCostForLevel(int level)
     {
+        // Operator-published cost (admin "스킬 레벨업 비용" table); the formula is the fallback.
+        if (ServerBalanceCache.TryGetSkillUpgradeCost(level, out _, out int publishedExp))
+        {
+            return publishedExp;
+        }
+
         return Mathf.Max(0, level + 1) * 50;
     }
 
     public int GetUpgradeGoldCostForLevel(int level, int fallbackGoldCost)
     {
+        if (ServerBalanceCache.TryGetSkillUpgradeCost(level, out int publishedGold, out _))
+        {
+            return publishedGold;
+        }
+
         return Mathf.Max(0, level + 1) * 500;
     }
 

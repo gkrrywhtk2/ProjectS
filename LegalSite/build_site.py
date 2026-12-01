@@ -12,6 +12,7 @@ from pathlib import Path
 from content import COMPANY, DOCUMENTS as KOREAN_DOCUMENTS, UI as KOREAN_UI
 from translations import TERMS_REVISED_DATES, TRANSLATED_DOCUMENTS, UI_TRANSLATIONS
 from translations_extra import EXTRA_DOCUMENTS
+from privacy_live_overrides import PRIVACY_REVISED_DATES, PRIVACY_OVERRIDES
 
 ROOT = Path(__file__).resolve().parent
 REPO = ROOT.parent
@@ -71,6 +72,24 @@ for locale, documents in TRANSLATED_DOCUMENTS.items():
     for kind, document in documents.items():
         DOCUMENTS[kind][locale] = document
 
+# Keep privacy disclosures aligned with the Android live client. The source
+# translations above predate Google sign-in, live Play billing, and UMP.
+for locale, override in PRIVACY_OVERRIDES.items():
+    document = DOCUMENTS["privacy"][locale]
+    document["intro"] = override["intro"]
+    sections = document["sections"]
+    data_heading, data = sections[1]
+    sections[1] = (data_heading, [data[0], data[1], override["sign_in"],
+                                 override["purchases"], override["ads"], data[3]])
+    provider_heading, providers = sections[2]
+    sections[2] = (provider_heading, [providers[0], override["google_services"],
+                                     providers[1], providers[2]])
+    retention_heading, retention = sections[3]
+    retention[2] = override["logs"]
+    sections[3] = (retention_heading, retention)
+    rights_heading, rights = sections[4]
+    sections[4] = (rights_heading, [rights[0], override["age"]])
+
 
 def esc(value: str) -> str:
     return html.escape(str(value), quote=True)
@@ -118,6 +137,7 @@ def render_site_footer(locale: str, kind: str, ui: dict[str, str], details: str)
 def render_doc(locale: str, kind: str, css: str, script: str) -> str:
     ui = UI[locale]
     document = DOCUMENTS[kind][locale]
+    document_date = PRIVACY_REVISED_DATES[locale] if kind == "privacy" else ui["date"]
     links = []
     for nav_kind in DOCUMENT_KINDS:
         selected = ' aria-current="page"' if nav_kind == kind else ""
@@ -160,7 +180,7 @@ def render_doc(locale: str, kind: str, css: str, script: str) -> str:
     <article class="document-card">
       <div class="eyebrow">{brand} · {esc(ui['page_kicker'])}</div>
       <h1>{esc(document['title'])}</h1>
-      <p class="effective-date">{esc(ui['date'])}</p>{revised_date}
+      <p class="effective-date">{esc(document_date)}</p>{revised_date}
       <p class="lead">{esc(document['intro'])}</p>
       <div class="rule"></div>
       {sections}
@@ -240,7 +260,8 @@ def render_404(css: str, script: str) -> str:
 def render_markdown(locale: str, kind: str) -> str:
     ui = UI[locale]
     document = DOCUMENTS[kind][locale]
-    lines = [f"# {document['title']}", "", f"**{ui['date']}**", ""]
+    document_date = PRIVACY_REVISED_DATES[locale] if kind == "privacy" else ui["date"]
+    lines = [f"# {document['title']}", "", f"**{document_date}**", ""]
     if kind == "terms":
         lines.extend([f"**{TERMS_REVISED_DATES[locale]}**", ""])
     lines.extend([document["intro"], ""])
@@ -265,6 +286,8 @@ def validate_content() -> None:
         raise SystemExit(f"UI language coverage mismatch: expected {sorted(expected_locales)}, got {sorted(UI)}")
     if set(TERMS_REVISED_DATES) != expected_locales or not all(TERMS_REVISED_DATES.values()):
         raise SystemExit("Terms revision date coverage mismatch.")
+    if set(PRIVACY_REVISED_DATES) != expected_locales or set(PRIVACY_OVERRIDES) != expected_locales:
+        raise SystemExit("Privacy update coverage mismatch.")
     for kind in DOCUMENT_KINDS:
         if set(DOCUMENTS[kind]) != expected_locales:
             raise SystemExit(

@@ -74,10 +74,11 @@ public class PauseController : MonoBehaviour
     /// <summary>Button callback that settles the current stage through the normal clear flow.</summary>
     public void ClearCurrentStageFromButton()
     {
+        if (TestToolsManager.IsReleaseBuild) return;
         if (CombatSessionContext.IsTutorial) return;
         CacheReferences();
 
-        if (gameStateManager == null || !gameStateManager.IsPaused || monsterManager == null)
+        if (gameStateManager == null || (!gameStateManager.IsPaused && !gameStateManager.IsPlaying) || monsterManager == null)
         {
             return;
         }

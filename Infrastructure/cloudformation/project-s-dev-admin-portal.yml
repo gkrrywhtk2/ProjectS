@@ -41,9 +41,41 @@ Parameters:
     Type: String
     Default: 'false'
     AllowedValues: ['true', 'false']
+  EnableLiveTableCopy:
+    Type: String
+    Default: 'false'
+    AllowedValues: ['true', 'false']
+    Description: >-
+      Lets admins copy the dev game-table values (costs, energy) to live. Grants write access only to the
+      live system#table# rows and the live audit/idempotency rows. Requires EnableLiveAdminReadOnly=true.
+  EnableLiveServiceToggle:
+    Type: String
+    Default: 'false'
+    AllowedValues: ['true', 'false']
+    Description: >-
+      Lets admins switch the live server between OPEN and HARD_MAINTENANCE. Grants UpdateItem only on the
+      live SERVICE_CONTROL row and PutItem on the live audit/idempotency rows. Requires EnableLiveAdminReadOnly=true.
+
+  EnableLiveMail:
+    Type: String
+    Default: 'false'
+    AllowedValues: ['true', 'false']
+    Description: >-
+      Lets admins send and cancel live mail. Grants PutItem/ConditionCheckItem only on the live mail#all,
+      mail#admin and player# rows of the live player table, and PutItem on the live audit/idempotency rows.
+      Requires EnableLiveAdminReadOnly=true.
 
 Conditions:
+  LiveMailEnabled: !And
+    - !Equals [!Ref EnableLiveAdminReadOnly, 'true']
+    - !Equals [!Ref EnableLiveMail, 'true']
+  LiveServiceToggleEnabled: !And
+    - !Equals [!Ref EnableLiveAdminReadOnly, 'true']
+    - !Equals [!Ref EnableLiveServiceToggle, 'true']
   LiveAdminReadOnlyEnabled: !Equals [!Ref EnableLiveAdminReadOnly, 'true']
+  LiveTableCopyEnabled: !And
+    - !Equals [!Ref EnableLiveAdminReadOnly, 'true']
+    - !Equals [!Ref EnableLiveTableCopy, 'true']
 
 Resources:
   AdminUserPool:
@@ -366,6 +398,76 @@ Resources:
                     - !Sub arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/project-s-live-admin-audit/index/*
                     - !Sub arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/project-s-live-boss-season
                 - !Ref AWS::NoValue
+              - !If
+                - LiveTableCopyEnabled
+                - Sid: WriteLiveGameTablesOnly
+                  Effect: Allow
+                  Action: [dynamodb:PutItem]
+                  Resource: !Sub arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/project-s-live-player-state
+                  Condition:
+                    ForAllValues:StringLike:
+                      dynamodb:LeadingKeys: ['system#table#*']
+                - !Ref AWS::NoValue
+              - !If
+                - LiveTableCopyEnabled
+                - Sid: WriteLiveTableCopyAudit
+                  Effect: Allow
+                  Action: [dynamodb:PutItem]
+                  Resource: !Sub arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/project-s-live-admin-audit
+                  Condition:
+                    ForAllValues:StringLike:
+                      dynamodb:LeadingKeys: ['GLOBAL', 'OPERATION#*']
+                - !Ref AWS::NoValue
+              - !If
+                - LiveMailEnabled
+                - Sid: WriteLiveMailOnly
+                  Effect: Allow
+                  Action: [dynamodb:PutItem]
+                  Resource: !Sub arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/project-s-live-player-state
+                  Condition:
+                    ForAllValues:StringLike:
+                      dynamodb:LeadingKeys: ['mail#all', 'mail#admin', 'player#*']
+                - !Ref AWS::NoValue
+              - !If
+                - LiveMailEnabled
+                - Sid: CheckLiveMailRowsOnly
+                  Effect: Allow
+                  Action: [dynamodb:ConditionCheckItem]
+                  Resource: !Sub arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/project-s-live-player-state
+                  Condition:
+                    ForAllValues:StringLike:
+                      dynamodb:LeadingKeys: ['player#*', 'account-withdrawal#*']
+                - !Ref AWS::NoValue
+              - !If
+                - LiveMailEnabled
+                - Sid: WriteLiveMailAudit
+                  Effect: Allow
+                  Action: [dynamodb:PutItem]
+                  Resource: !Sub arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/project-s-live-admin-audit
+                  Condition:
+                    ForAllValues:StringLike:
+                      dynamodb:LeadingKeys: ['GLOBAL', 'OPERATION#*']
+                - !Ref AWS::NoValue
+              - !If
+                - LiveServiceToggleEnabled
+                - Sid: WriteLiveServiceControlOnly
+                  Effect: Allow
+                  Action: [dynamodb:UpdateItem]
+                  Resource: !Sub arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/project-s-live-service-control
+                  Condition:
+                    ForAllValues:StringEquals:
+                      dynamodb:LeadingKeys: ['SERVICE_CONTROL']
+                - !Ref AWS::NoValue
+              - !If
+                - LiveServiceToggleEnabled
+                - Sid: WriteLiveServiceToggleAudit
+                  Effect: Allow
+                  Action: [dynamodb:PutItem]
+                  Resource: !Sub arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/project-s-live-admin-audit
+                  Condition:
+                    ForAllValues:StringLike:
+                      dynamodb:LeadingKeys: ['GLOBAL', 'OPERATION#*']
+                - !Ref AWS::NoValue
               - Sid: WriteLogs
                 Effect: Allow
                 Action:
@@ -398,6 +500,9 @@ Resources:
           USER_DIRECTORY_TABLE_NAME: !Ref UserDirectoryTableName
           ADMIN_AUDIT_TABLE_NAME: !Ref AdminAuditTableName
           LIVE_ADMIN_READ_ONLY: !If [LiveAdminReadOnlyEnabled, 'true', !Ref 'AWS::NoValue']
+          LIVE_TABLE_COPY_ENABLED: !If [LiveTableCopyEnabled, 'true', !Ref 'AWS::NoValue']
+          LIVE_SERVICE_TOGGLE_ENABLED: !If [LiveServiceToggleEnabled, 'true', !Ref 'AWS::NoValue']
+          LIVE_MAIL_ENABLED: !If [LiveMailEnabled, 'true', !Ref 'AWS::NoValue']
           LIVE_PLAYER_STATE_TABLE_NAME: !If [LiveAdminReadOnlyEnabled, project-s-live-player-state, !Ref 'AWS::NoValue']
           LIVE_SERVICE_CONTROL_TABLE_NAME: !If [LiveAdminReadOnlyEnabled, project-s-live-service-control, !Ref 'AWS::NoValue']
           LIVE_USER_DIRECTORY_TABLE_NAME: !If [LiveAdminReadOnlyEnabled, project-s-live-user-directory, !Ref 'AWS::NoValue']

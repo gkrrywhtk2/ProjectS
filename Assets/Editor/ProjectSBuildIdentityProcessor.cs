@@ -56,8 +56,9 @@ public sealed class ProjectSBuildIdentityProcessor : IPreprocessBuildWithReport
                 PlayerSettings.GetScriptingDefineSymbols(NamedBuildTarget.Android),
                 System.IO.File.Exists("Assets/Resources/ProjectSInternalBillingTest.json")
                 || AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Resources/ProjectSInternalBillingTest.json") != null);
-            if (System.IO.File.Exists("Assets/Resources/ProjectSAndroidGoogleAuth.json")
-                || System.IO.Directory.Exists("Assets/Plugins/Android/ProjectSAndroidGoogleAuth.androidlib"))
+            bool googleAuthPresent = System.IO.File.Exists("Assets/Resources/ProjectSAndroidGoogleAuth.json")
+                || System.IO.Directory.Exists("Assets/Plugins/Android/ProjectSAndroidGoogleAuth.androidlib");
+            if (googleAuthPresent && !IsProductionLiveGoogleAuthBuild(deploymentEnvironment))
                 throw new BuildFailedException("Remove Google billing trial resources before a normal build.");
         }
         if (!string.Equals(deploymentEnvironment, "dev", StringComparison.Ordinal)
@@ -210,6 +211,27 @@ public sealed class ProjectSBuildIdentityProcessor : IPreprocessBuildWithReport
         return checked((int)Math.Floor(elapsedSeconds));
     }
 
+    // The public production-live flavor ships the Android Google sign-in
+    // bridge on purpose. Any other build must not contain it, and the bundled
+    // OAuth audience must be exactly the one the build was started with.
+    static bool IsProductionLiveGoogleAuthBuild(string deploymentEnvironment)
+    {
+        if (!string.Equals(deploymentEnvironment, "live", StringComparison.Ordinal)
+            || Environment.GetEnvironmentVariable("PROJECTS_GOOGLEPLAY_BUILD_FLAVOR") != "production-live"
+            || Environment.GetEnvironmentVariable(ApplicationIdentityEnvironmentVariable) != "production")
+            return false;
+        const string resource = "Assets/Resources/ProjectSAndroidGoogleAuth.json";
+        const string plugin = "Assets/Plugins/Android/ProjectSAndroidGoogleAuth.androidlib";
+        if (!System.IO.File.Exists(resource) || !System.IO.Directory.Exists(plugin)) return false;
+        try
+        {
+            var config = JsonUtility.FromJson<GoogleAndroidAuthConfiguration>(System.IO.File.ReadAllText(resource));
+            return config?.IsValid() == true
+                && config.serverClientId == Environment.GetEnvironmentVariable("PROJECTS_GOOGLE_WEB_CLIENT_ID");
+        }
+        catch (Exception) { return false; }
+    }
+
     public static string ResolveDeploymentEnvironment(string configuredValue, string fallbackValue)
     {
         string candidate = string.IsNullOrWhiteSpace(configuredValue)
@@ -227,12 +249,14 @@ public sealed class ProjectSBuildIdentityProcessor : IPreprocessBuildWithReport
 
     public static void EnsureServerAuthoritativeEconomyReady(string deploymentEnvironment)
     {
-        // /save-all still accepts client-authored currency and rewards in dev.
-        // A live build cannot safely save progress until gameplay uses the
-        // server-owned command contracts. Fail before mutating build identity.
-        if (string.Equals(deploymentEnvironment, "live", StringComparison.Ordinal))
-            throw new BuildFailedException(
-                "Live build blocked: migrate gameplay writes from /save-all to server-authoritative commands.");
+        // Launch decision (2026-11-24): LIVE saves progress through the public
+        // /save-all like dev. Gold and gems are client-owned; the server only
+        // keeps the purchase/refund ledger that guarantees paid gems. A live
+        // build is still refused until its endpoint/identity pool are set (see
+        // IsEnvironmentConfigured) and until the server's LIVE gates are open.
+        if (!string.Equals(deploymentEnvironment, "dev", StringComparison.Ordinal)
+            && !string.Equals(deploymentEnvironment, "live", StringComparison.Ordinal))
+            throw new BuildFailedException("The deployment environment must be dev or live.");
     }
 
     public static void EnsureInternalBillingTestNotPackaged(string androidSymbols, bool internalConfigExists)

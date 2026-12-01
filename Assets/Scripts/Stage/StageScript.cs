@@ -14,6 +14,7 @@ public class StageScript : MonoBehaviour
     [SerializeField] private Button backButton;
     public StageVisualUI[] stageVisuals;
     public TMP_Text StageNameText;
+    [SerializeField] private TMP_Text recommendedCombatPowerText;
 
     private StageManager stageManager;
     private int stageListIndex = -1;
@@ -59,12 +60,14 @@ public class StageScript : MonoBehaviour
         stageListIndex = index;
         BindButtons();
         RefreshStageVisuals();
+        RefreshRecommendedCombatPower();
     }
 
     public void ApplyStageIndex(int index)
     {
         stageListIndex = Mathf.Max(0, index);
         RefreshStageVisuals();
+        RefreshRecommendedCombatPower();
     }
 
     public void ApplyStageProfileVisual(StageSpawnProfile stageProfile)
@@ -83,6 +86,7 @@ public class StageScript : MonoBehaviour
         gameObject.SetActive(true);
         ApplyStageImage(GetActiveStageImageProfile());
         RefreshStageVisuals();
+        RefreshRecommendedCombatPower();
         SetNavigationButtons(canMoveLeft, canMoveRight);
         RefreshStartButton(canStart);
     }
@@ -235,6 +239,29 @@ public class StageScript : MonoBehaviour
         }
 
         RefreshStageName();
+    }
+
+    // Shows the lowest recommended combat power of this stage's levels ("at least this much").
+    private void RefreshRecommendedCombatPower()
+    {
+        if (recommendedCombatPowerText == null || !TryGetStageManager())
+        {
+            return;
+        }
+
+        int stageNumber = StageId;
+        string text = "-";
+        foreach (StageProfileGroup group in stageManager.ProfileGroups)
+        {
+            if (group != null && group.StageNumber == stageNumber
+                && group.TryGetRecommendedCombatPowerRange(out int min, out _))
+            {
+                text = min.ToString();
+                break;
+            }
+        }
+
+        recommendedCombatPowerText.text = text;
     }
 
     private void RefreshStageName()

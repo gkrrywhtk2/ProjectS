@@ -13,7 +13,7 @@ import test_google_auth_api as fixture
 from project_s_boss.domain import BossError
 from project_s_google_live_test_auth import GoogleLiveTestAuth
 from project_s_google_live_test_identity import approval_digest
-from project_s_apple_auth import digest
+from project_s_apple_auth import digest, identity_key
 from project_s_google_live_consume import claim_and_consume_live_purchase
 from project_s_google_live_consume_worker import run_live_consume_worker
 from project_s_google_live_iap import LiveGooglePurchaseError
@@ -57,6 +57,59 @@ class GoogleLiveTestAuthTests(unittest.TestCase):
         self.assertEqual(self.auth.authorize_mapping(one["identityId"], one["refreshToken"], mapping)["playerId"], one["playerId"])
         self.assertNotIn("gmail.com", repr(self.auth.table.scan()["Items"]))
 
+    def test_test_auth_uses_separate_production_keys_and_identity_fields(self):
+        reply = self.signup("google-one", "one@gmail.com")
+        subject = digest("google-one")
+        test_account = self.auth.read(self.auth.key("subject", subject))
+        mapping = self.auth.read(identity_key(reply["identityId"]))
+        session = next(row for row in self.auth.table.scan()["Items"]
+                       if row.get("pk", "").startswith("google-live-test-session#"))
+        self.assertTrue(self.auth.key("subject", subject)["pk"].startswith("google-live-test-subject#"))
+        self.assertIsNone(self.google.read(self.google.key("subject", subject)))
+        self.assertEqual(test_account["identityId"], reply["identityId"])
+        self.assertEqual(mapping["googleLiveTestSubject"], subject)
+        self.assertNotIn("googleSubject", mapping)
+        self.assertTrue(session["pk"].startswith("google-live-test-session#"))
+
+    def test_live_google_login_migrates_only_marked_legacy_account_and_preserves_purchase_rows(self):
+        subject = digest("legacy-live-test-user")
+        player, old_identity = "player-for-migration", "test-pool:legacy-identity"
+        approval = "a" * 64
+        subject_key = {"pk": "google-subject#" + subject, "sk": "auth"}
+        old_mapping_key = identity_key(old_identity)
+        legacy_package = "com.ninedragonsgames.shootshoothero"
+        receipt_key = {"pk": "google-iap#live#" + legacy_package + "#receipt-hash", "sk": "receipt"}
+        history_key = {"pk": "player#" + player, "sk": "google-purchase#legacy-entry"}
+        for row in (
+            {**subject_key, "playerId": player, "identityId": old_identity, "approvedEmailHash": approval},
+            {**old_mapping_key, "playerId": player, "googleSubject": subject, "googleLiveTestNewAccount": True},
+            {"pk": "google-player#" + player, "sk": "auth", "subject": subject},
+            {**receipt_key, "playerId": player, "productId": "projects.gems.handful", "status": "CONSUMED"},
+            {**history_key, "packageName": legacy_package, "productId": "projects.gems.handful"},
+        ):
+            self.auth.table.put_item(Item=row)
+        self.google.cognito = lambda value: (self.cognito, {"IdentityId": "live-" + value, "Token": "cognito"})
+        challenge = self.google.challenge("sign-in")
+        payload = {"iss": "https://accounts.google.com", "aud": "dev-client", "exp": int(time.time()) + 60,
+                   "sub": "legacy-live-test-user", "nonce": challenge["nonce"]}
+        data = fixture.b64(b'{"alg":"RS256","kid":"key"}') + "." + fixture.b64(json.dumps(payload).encode())
+        token = data + "." + fixture.b64(rsa.sign(data.encode("ascii"), self.private, "SHA-256"))
+        status, reply = fixture.GoogleAuthApiTests.request(self, "/auth/google", body={
+            "action": "sign-in", "challenge": challenge["challenge"], "identityToken": token}, platform="Android")
+        self.assertEqual(status, 200, reply)
+        self.assertEqual(reply["playerId"], player)
+        self.assertEqual(reply["identityId"], "live-" + subject)
+        migrated = self.google.read(subject_key)
+        new_mapping = self.google.read(identity_key(reply["identityId"]))
+        self.assertEqual(migrated["identityId"], reply["identityId"])
+        self.assertNotIn("approvedEmailHash", migrated)
+        self.assertIsNone(self.google.read(old_mapping_key))
+        self.assertIsNone(self.google.read({"pk": "google-player#" + player, "sk": "auth"}))
+        self.assertEqual(new_mapping["googleSubject"], subject)
+        self.assertNotIn("googleLiveTestNewAccount", new_mapping)
+        self.assertIsNotNone(self.google.read(receipt_key))
+        self.assertIsNotNone(self.google.read(history_key))
+
     def test_unapproved_and_unverified_are_rejected(self):
         for email, verified in (("other@gmail.com", True), ("one@gmail.com", False)):
             with self.subTest(email=email, verified=verified), self.assertRaises(BossError) as error:
@@ -89,7 +142,7 @@ class GoogleLiveTestAuthTests(unittest.TestCase):
         with patch.object(raw, "transact_write_items", side_effect=revoke), self.assertRaises(BossError):
             self.auth.finish_signup({"signupTicket": ticket})
         self.assertTrue(changed)
-        self.assertFalse(any(row["pk"].startswith("google-subject#") for row in self.auth.table.scan()["Items"]))
+        self.assertFalse(any(row["pk"].startswith("google-live-test-subject#") for row in self.auth.table.scan()["Items"]))
 
     def test_approved_google_session_receives_one_grant_and_revocation_blocks_recovery(self):
         reply = self.signup("google-one", "one@gmail.com")

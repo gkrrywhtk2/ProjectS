@@ -8,7 +8,6 @@ using UnityEngine.UI;
 
 public class GameManager : MonoBehaviour
 {
-    const int TargetFrameRate = 60;
     const string LocalePreferenceKey = "selected-locale";
 
     [SerializeField] private GameObject dailyBonus7Day;
@@ -21,9 +20,6 @@ public class GameManager : MonoBehaviour
 
     async void Start()
     {
-        QualitySettings.vSyncCount = 0;
-        Application.targetFrameRate = TargetFrameRate;
-
         if (settingUI == null)
             return;
 

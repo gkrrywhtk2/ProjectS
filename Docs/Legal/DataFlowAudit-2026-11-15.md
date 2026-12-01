@@ -1,6 +1,6 @@
 # Komopirates Legal Copy — Internal Data-Flow Audit
 
-Status: implementation evidence for the planned Korean store-release policy. This is not a legal review. It separates verified repository/AWS facts from release behavior that still needs production configuration.
+Status: implementation evidence for the Korean legal documents and Android Google Play release. This is not a legal review. It separates verified repository/AWS facts from Play Console and AdMob settings that still need confirmation.
 
 ## Confirmed company and service details
 
@@ -51,5 +51,30 @@ Status: implementation evidence for the planned Korean store-release policy. Thi
 - `Infrastructure/cloudformation/project-s-dev-guest-crud.yml`
 - `Infrastructure/boss-season-domain/python/project_s_country.py`
 - `Infrastructure/boss-season-domain/python/project_s_account_withdrawal.py`
+
+## Addendum — local Android live-source review on 2026-11-27
+
+This addendum records the current local repository only. It does not verify the built AAB, Play Console answers, AdMob messages, or deployed AWS configuration.
+
+- The local Unity project references Google Mobile Ads Unity Plugin `11.6.0`. Its Android dependencies declare Google Mobile Ads SDK `25.5.0` and UMP `4.0.0`. UMP is present as a plugin dependency, but the game currently has no UMP consent update, consent form, `CanRequestAds()`, or privacy-options call.
+- `RewardedAdPipeline.Prepare()` initializes Mobile Ads and calls `RewardedAd.Load()` with a default `AdRequest`. `RewardedAdButton` and the skill reroll adapter can call `Prepare()` automatically when their existing eligibility checks pass. There is no consent gate or child-age request configuration in this path.
+- Android Google authentication sends an identity token to the game API for signature, audience, and nonce verification. The server uses a digest of the Google subject for account mapping; the checked server path does not persist the raw identity token or Google email/name claims.
+- The live Android Google Play purchase path journals a purchase token on the device for recovery, submits it and the package name to the server, verifies the purchase through Google Play Developer API, records a token hash plus product/order/grant state, and keeps the raw token encrypted for pending consumption. Google Play handles the payment instrument; the game does not receive card or bank details.
+- The current Data Safety draft previously saved in Play Console declares approximate location, name, email, user IDs, purchase history, app interactions, other actions, crash logs, diagnostics, performance data, and device/other IDs. Its sharing answers disclose approximate location, app interactions, diagnostics/performance, and device/other IDs to SDK providers. The public policy must describe the Google sign-in token's transient authentication use, the Play transaction data used for verification/consumption/refund handling, and UMP/GMA processing before that draft is submitted.
+- The local Play target-audience choice includes children under 13 and older users. Google Play Families policy requires a neutral age-screening measure for a mixed audience, and child/unknown-age ad requests need child-safe treatment and a `G` maximum ad rating. The local code does not currently provide that age screen. The current Android Google Mobile Ads SDK dependency is newer than the minimum `19.0.0` Google AdMob version on Play's Families self-certified SDK list, but the current status should be checked again before release.
+
+The dated 2026-11-15 observations above remain a snapshot of the repository and AWS checks made on that date; this addendum supersedes them only for the local code facts listed here.
+
+## Implementation follow-up — local Android client and policy on 2026-11-27
+
+This follow-up records local source changes made after the user selected a Play target audience that excludes children under 13. It does not establish that the target-audience change was saved in Play Console, that an AdMob privacy message is configured, or that the updated legal site is deployed.
+
+- Added an Android launch-time UMP update and required-form flow. Every rewarded-ad initialization, load, and show path is gated by `ConsentInformation.CanRequestAds()`. The app applies Teen age-restricted treatment and a G maximum ad rating before Google Mobile Ads initialization. Consent flow completion is separate from ad permission so a later privacy-options choice can enable ads in the same session.
+- Added a Settings privacy-options entry point that is shown and interactive only when UMP reports it is required. The label has fallback translations for the released game locales.
+- Rebuilt the local legal-site output and policy Markdown for all 11 released locales. The updated text describes Google sign-in token verification and the hashed subject mapping, live Google Play purchase-token recovery and server verification/consumption records, Android UMP choices and ad processing, and the absence of an in-app age/guardian-consent verification flow.
+- The saved Data Safety answers must still be reviewed against current SDK behavior. In particular, the draft declares crash logs although no Crashlytics, Sentry, or similar crash-reporting SDK was found in the checked package manifest and source paths. Confirm whether any platform or Play SDK transmission is included before changing that answer. Name/email are described in the policy only as possible transient ID-token claims; confirm the Android sign-in bridge's actual token scopes before final submission.
+- Play Console shows the target-audience task as complete, but its dashboard does not expose the saved age groups. The user selected excluding children under 13; the saved value still needs to be opened and verified. This selection does not verify a user's age or satisfy South Korean requirements when processing a child's data requires guardian consent. The Korean Personal Information Protection Act requires guardian consent and verification for consent-based processing of under-14 children's data (Article 22-2); 13-year-olds may therefore need a separate compliant flow or exclusion from that processing.
+- Read-only AWS checks on 2026-11-27 found current log retention of 14 days for live guest-authentication API logs, 90 days for the boss-season API, and 30 days for Google Play purchase workers. Separate temporary network/WIF probe log groups have no automatic expiration. The policy now discloses these service-specific periods and the probe-log cleanup gap.
+- The local privacy-site build was generated; the dedicated site stack exists in AWS account `820697997074`, but this follow-up has not yet published the new pages. No Unity build, device test, AdMob UMP message configuration, or Play Console submission was performed.
 - `Infrastructure/boss-season-domain/python/project_s_apple_iap.py`
 - `Packages/manifest.json`

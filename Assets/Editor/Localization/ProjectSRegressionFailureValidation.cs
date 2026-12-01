@@ -249,7 +249,7 @@ public static class ProjectSRegressionFailureValidation
             root.SetActive(true); copy.SetActive(true);
             const string path = "Popup08_Topbar_Divided/Button_Help/Text (TMP)";
             var text = copy.transform.Find(path).GetComponent<TMP_Text>();
-            foreach (var sample in new[] { ("en", "Help & Support"), ("ko", "도움말"), ("ja", "ヘルプ"), ("en", "Help & Support") })
+            foreach (var sample in new[] { ("en", "Customer Support"), ("ko", "고객지원"), ("ja", "カスタマーサポート"), ("en", "Customer Support") })
             {
                 // No manual text assignment or callback invocation: use the real locale and activation events.
                 LocalizationSettings.SelectedLocale = LocalizationSettings.AvailableLocales.GetLocale(sample.Item1);

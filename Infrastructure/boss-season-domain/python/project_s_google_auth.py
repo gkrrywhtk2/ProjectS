@@ -24,6 +24,55 @@ class GoogleAuth(ProviderAuth):
             raise self.error("UNAVAILABLE", 503)
         return {"allowSignup": self.allow_signup, "allowLink": self.allow_link}
 
+    def reconcile_identity_change(self, subject, account, identity):
+        """Move only explicitly marked legacy live-test accounts to the live pool."""
+        old_identity, player, approval = (account.get("identityId"), account.get("playerId"),
+                                           account.get("approvedEmailHash"))
+        if not all(isinstance(value, str) and value for value in (old_identity, player, approval)):
+            return None
+        old_key, new_key = identity_key(old_identity), identity_key(identity)
+        old_mapping, new_mapping = self.read(old_key), self.read(new_key)
+        legacy_player_key = self.key("player", player)
+        legacy_player = self.read(legacy_player_key)
+        if (not old_mapping or old_mapping.get("playerId") != player
+                or old_mapping.get("googleSubject") != subject
+                or old_mapping.get("googleLiveTestNewAccount") is not True
+                or any(field in old_mapping for field in ("appleSubject", "appleLinked", "googleLinked"))):
+            return None
+        if legacy_player and legacy_player.get("subject") != subject:
+            return None
+        if new_mapping and (new_mapping.get("playerId") != player
+                or new_mapping.get("googleSubject") != subject
+                or new_mapping.get("googleLiveTestNewAccount") is True
+                or any(field in new_mapping for field in ("appleSubject", "appleLinked", "googleLinked"))):
+            return None
+
+        actions = [
+            {"Update": {"TableName": self.table.name, "Key": encoded(self.key("subject", subject)),
+                "UpdateExpression": "SET identityId = :identity REMOVE approvedEmailHash, signupTicket",
+                "ConditionExpression": "playerId = :player AND identityId = :old AND approvedEmailHash = :approval",
+                "ExpressionAttributeValues": encoded({":identity": identity, ":player": player,
+                    ":old": old_identity, ":approval": approval})}},
+            {"Delete": {"TableName": self.table.name, "Key": encoded(old_key),
+                "ConditionExpression": "playerId = :player AND googleSubject = :subject AND googleLiveTestNewAccount = :yes",
+                "ExpressionAttributeValues": encoded({":player": player, ":subject": subject, ":yes": True})}},
+            self.check(retired_player_key(player), "attribute_not_exists(pk)"),
+            self.check({"pk": "retired-identity#" + old_identity, "sk": "reset"}, "attribute_not_exists(pk)"),
+            self.check({"pk": "retired-identity#" + identity, "sk": "reset"}, "attribute_not_exists(pk)"),
+        ]
+        if legacy_player:
+            actions.append({"Delete": {"TableName": self.table.name, "Key": encoded(legacy_player_key),
+                "ConditionExpression": "subject = :subject",
+                "ExpressionAttributeValues": encoded({":subject": subject})}})
+        if new_mapping:
+            actions.append(self.check(new_key,
+                "playerId = :player AND googleSubject = :subject AND attribute_not_exists(googleLiveTestNewAccount)",
+                {":player": player, ":subject": subject}))
+        else:
+            actions.append(self.put({**new_key, "playerId": player, "googleSubject": subject}))
+        self.commit(actions)
+        return {**account, "identityId": identity, "approvedEmailHash": None}
+
     def public_keys(self):
         if time.time() < self.keys_expire:
             return self.keys

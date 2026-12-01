@@ -293,9 +293,22 @@ public class SelectLevel_DailyDungeon : MonoBehaviour
     static IReadOnlyList<RewardItemStack> GetExpectedRewards(StageSpawnProfile profile)
     {
         StageResultReward resultReward = profile != null ? profile.ResultReward : null;
-        return resultReward != null
-            ? resultReward.PerfectClearRewards
-            : System.Array.Empty<RewardItemStack>();
+        if (resultReward == null)
+            return System.Array.Empty<RewardItemStack>();
+
+        // The server settles with the published reward table; show that amount when it has been sent.
+        IReadOnlyList<RewardItemStack> local = resultReward.PerfectClearRewards;
+        if (!ServerBalanceCache.TryGetDungeonReward(profile.StageNumber, profile.StageLevel, true, out string itemId, out int count))
+            return local;
+
+        List<RewardItemStack> published = new(local.Count);
+        for (int index = 0; index < local.Count; index++)
+        {
+            RewardItemStack reward = local[index];
+            published.Add(reward.IsValid && reward.Item.ItemId == itemId ? new RewardItemStack(reward.Item, count) : reward);
+        }
+
+        return published;
     }
 
     void ClearExpectedRewardFrames()

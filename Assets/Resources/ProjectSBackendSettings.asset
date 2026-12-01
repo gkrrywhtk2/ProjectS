@@ -26,8 +26,8 @@ MonoBehaviour:
   developmentIdentityPoolId: ap-northeast-2:2df02497-eb5d-4915-a787-70b703f97bb3
   developmentApiEndpoint: https://f9rkt66j08.execute-api.ap-northeast-2.amazonaws.com/dev
   liveRegion: ap-northeast-2
-  liveIdentityPoolId: 
-  liveApiEndpoint: 
+  liveIdentityPoolId: ap-northeast-2:59ba66c2-7ec6-4535-a1ee-602398a66d41
+  liveApiEndpoint: https://u0iowotsdl.execute-api.ap-northeast-2.amazonaws.com/live
   clientBuild: 215704570
   requestTimeoutSeconds: 10
   requestRetryCount: 2

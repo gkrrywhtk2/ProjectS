@@ -7,6 +7,8 @@ export type AdminEnvironment = "dev" | "live";
 interface AdminEnvironmentContextValue {
   environment: AdminEnvironment;
   readOnly: boolean;
+  /** Mail send/cancel is writable even while the rest of live is read-only. */
+  mailReadOnly: boolean;
 }
 
 const AdminEnvironmentContext = createContext<AdminEnvironmentContextValue | null>(null);
@@ -28,7 +30,7 @@ export function AdminEnvironmentRoute() {
       <Link className="button primary" to="/dev">개발 서버로 이동</Link>
     </section></main>;
   }
-  return <AdminEnvironmentContext.Provider value={{ environment, readOnly: environment === "live" && config.liveReadOnly === true }}><Outlet key={environment} /></AdminEnvironmentContext.Provider>;
+  return <AdminEnvironmentContext.Provider value={{ environment, readOnly: environment === "live" && config.liveReadOnly === true, mailReadOnly: environment === "live" && config.liveReadOnly === true && config.liveMail !== true }}><Outlet key={environment} /></AdminEnvironmentContext.Provider>;
 }
 
 export function useAdminEnvironment(): AdminEnvironmentContextValue {

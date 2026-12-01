@@ -164,7 +164,9 @@ class ProviderAuth:
     def open_account(self, subject, account, explicit=True, fields=None):
         cognito, value = self.cognito(subject)
         if value["IdentityId"] != account["identityId"]:
-            raise self.error("ACCOUNT_CHANGED", 409)
+            account = self.reconcile_identity_change(subject, account, value["IdentityId"])
+            if not account:
+                raise self.error("ACCOUNT_CHANGED", 409)
         player = account["playerId"]
         prepared = self.prepare_session(subject, player, cognito, value)
         if explicit:
@@ -179,6 +181,10 @@ class ProviderAuth:
                 "ExpressionAttributeValues": encoded({":token": fields["revocationCiphertext"], ":p": player})}})
         self.commit([*session, *guards, self.check(retired_player_key(player), "attribute_not_exists(pk)")])
         return reply
+
+    def reconcile_identity_change(self, subject, account, identity):
+        """Provider-specific identity migrations are denied unless explicitly implemented."""
+        return None
 
     def finish_signup(self, payload):
         if not self.config().get("allowSignup", False):

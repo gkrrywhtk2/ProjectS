@@ -1,8 +1,8 @@
 """Scheduled reconciliation of Google-approved live purchase voids.
 
-The Lambda remains hard-disabled until the live purchase flow, account
-lifecycle guards, alert routing, and server-side consumption are integrated.
-It does not approve or initiate a customer's monetary refund.
+The production schedule scans every current and legacy package receipt and
+relies on the stack's alert topic for failures. It does not approve or initiate
+a customer's monetary refund.
 """
 import json
 import os
@@ -15,9 +15,8 @@ from project_s_google_void_worker import run_reconciliation
 
 
 STATUS_KEY = {"pk": "google-iap#live#" + LIVE_PACKAGE + "#void-worker", "sk": "status"}
-LIVE_WORKER_READY = False
-# Only the explicitly scoped internal trial may be enabled. The unrestricted
-# live worker remains gated until the broader launch checks are complete.
+# Public live sales require refund reconciliation for every live player.
+LIVE_WORKER_READY = True
 LIVE_VOID_INTERNAL_TEST_READY = True
 
 

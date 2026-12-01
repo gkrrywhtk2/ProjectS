@@ -13,9 +13,10 @@ from project_s_google_void_worker import _LeaseDynamo, LEASE_SECONDS
 
 
 STATUS_KEY = {"pk": "google-iap#live#" + LIVE_PACKAGE + "#consume-worker", "sk": "status"}
-# This is a code-level gate in addition to the default-disabled schedule. It
-# cannot be enabled before live API/session integration and operational tests.
-LIVE_CONSUME_WORKER_READY = False
+# Public live checkout requires consumption recovery for every current and
+# legacy package receipt. The handler still requires live environment, an
+# enabled schedule, configured Google auth/KMS, and a lease-fenced queue.
+LIVE_CONSUME_WORKER_READY = True
 # The bounded internal-test worker may be enabled with its separate schedule,
 # player scope and alerts. General live consumption remains source-gated.
 LIVE_CONSUME_INTERNAL_TEST_READY = True

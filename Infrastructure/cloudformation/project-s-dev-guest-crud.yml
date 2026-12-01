@@ -25,7 +25,7 @@ Parameters:
     Type: String
     Default: "false"
     AllowedValues: ["true", "false"]
-    Description: Isolated Google-authenticated internal testers; disabled by default and additionally source-gated.
+    Description: Isolated Google-authenticated internal testers; disabled by default and requires server-side approval.
   GoogleLiveMultiTestAudience:
     Type: String
     Default: ""
@@ -42,7 +42,12 @@ Parameters:
     Type: String
     Default: "false"
     AllowedValues: ["true", "false"]
-    Description: Temporary internal test only; requires one identity and one exact public IPv4 address.
+    Description: Temporary internal test only; requires one identity and an IPv4 /32 or explicit all-network mode.
+  PublicLiveApiEnabled:
+    Type: String
+    Default: "false"
+    AllowedValues: ["true", "false"]
+    Description: Public launch switch. When true the live default API endpoint is reachable by every client; ServiceControl still decides who may play.
   ExposeRestrictedLiveTestEndpoint:
     Type: String
     Default: "false"
@@ -58,7 +63,12 @@ Parameters:
     Default: ""
     NoEcho: true
     AllowedPattern: '^$|^((25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])\.){3}(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])/32$'
-    Description: Exact public IPv4 of the tester's Wi-Fi, with /32 suffix.
+    Description: Optional exact public IPv4 of the tester's Wi-Fi, with /32 suffix, when all-network access is disabled.
+  RestrictedLiveTestAllowAllNetworks:
+    Type: String
+    Default: "false"
+    AllowedValues: ["true", "false"]
+    Description: Remove the source-IP fence for an intentionally Internet-reachable live Google internal test.
   AppleIapSandboxLayerArn:
     Type: String
     Default: ""
@@ -87,6 +97,11 @@ Parameters:
     Default: ""
     AllowedPattern: '^$|^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
     Description: One live guest player permitted to purchase and recover the first real payment.
+  GooglePlayLiveIapAllPlayers:
+    Type: String
+    Default: "false"
+    AllowedValues: ["true", "false"]
+    Description: Public launch scope - every existing live player (guest or linked) may purchase. Leave false for the single-player rollout.
   GooglePlayLiveIapRecoveryEnabled:
     Type: String
     Default: "false"
@@ -166,13 +181,13 @@ Parameters:
   AppleAuthSecretArn:
     Type: String
     Default: ""
-    Description: ARN of the development Apple auth secret. Empty disables Apple authentication.
+    Description: ARN of the Apple auth secret for this environment. Empty disables Apple authentication.
 
   GoogleAuthAudience:
     Type: String
     Default: ""
     AllowedPattern: '^$|^[A-Za-z0-9-]+[.]apps[.]googleusercontent[.]com$'
-    Description: Web OAuth client ID of the development Google project.
+    Description: Web OAuth client ID of this environment's Google project. Empty disables Google authentication.
   GoogleAuthAllowSignup:
     Type: String
     Default: "true"
@@ -216,7 +231,7 @@ Rules:
       - Assert: !Not [!Equals [!Ref GooglePlayLiveIapKmsKeyArn, ""]]
         AssertDescription: Live recovery requires the token encryption key.
   LegacyLiveRecoveryRequiresPlayer:
-    RuleCondition: !And [!Equals [!Ref GooglePlayLiveIapRecoveryEnabled, "true"], !Equals [!Ref GoogleLiveMultiTestEnabled, "false"]]
+    RuleCondition: !And [!Equals [!Ref GooglePlayLiveIapRecoveryEnabled, "true"], !Equals [!Ref GoogleLiveMultiTestEnabled, "false"], !Equals [!Ref GooglePlayLiveIapAllPlayers, "false"]]
     Assertions:
       - Assert: !Not [!Equals [!Ref GooglePlayLiveIapPlayerId, ""]]
         AssertDescription: Single-identity live recovery requires its approved player ID.
@@ -242,21 +257,34 @@ Rules:
         AssertDescription: The restricted live test is available only in live.
       - Assert: !Not [!Equals [!Ref RestrictedLiveTestIdentityId, ""]]
         AssertDescription: The restricted live test requires one Cognito identity.
-      - Assert: !Not [!Equals [!Ref RestrictedLiveTestIpv4Cidr, ""]]
-        AssertDescription: The restricted live test requires one public IPv4 /32.
+      - Assert: !Or [!Equals [!Ref RestrictedLiveTestAllowAllNetworks, "true"], !Not [!Equals [!Ref RestrictedLiveTestIpv4Cidr, ""]]]
+        AssertDescription: The restricted live test requires one public IPv4 /32 unless all-network access is explicitly enabled.
+  AllNetworkAccessRequiresGoogleInternalTest:
+    RuleCondition: !Equals [!Ref RestrictedLiveTestAllowAllNetworks, "true"]
+    Assertions:
+      - Assert: !Equals [!Ref EnvironmentName, live]
+        AssertDescription: All-network access is available only in live.
+      - Assert: !Equals [!Ref EnableRestrictedLiveTest, "true"]
+        AssertDescription: All-network access requires the restricted live test configuration.
+      - Assert: !Equals [!Ref ExposeRestrictedLiveTestEndpoint, "true"]
+        AssertDescription: All-network access requires the live test endpoint to be exposed.
+      - Assert: !Equals [!Ref GoogleLiveMultiTestEnabled, "true"]
+        AssertDescription: All-network access requires the Google internal tester approval gate.
 
 Conditions:
+  IsLiveEnvironment: !Equals [!Ref EnvironmentName, live]
   ProvisionGoogleLiveIdentityPoolCondition: !And [!Equals [!Ref EnvironmentName, live], !Equals [!Ref ProvisionGoogleLiveIdentityPool, "true"]]
   EnableGoogleLiveMultiTest: !And [!Equals [!Ref EnvironmentName, live], !Equals [!Ref GoogleLiveMultiTestEnabled, "true"], !Not [!Equals [!Ref GoogleLiveMultiTestAudience, ""]], !Not [!Equals [!Ref GoogleLiveMultiTestApprovalSecretArn, ""]]]
   EnableRestrictedLiveTestCondition: !And [!Equals [!Ref EnvironmentName, live], !Equals [!Ref EnableRestrictedLiveTest, "true"]]
   ExposeRestrictedLiveTestCondition: !And [!Condition EnableRestrictedLiveTestCondition, !Equals [!Ref ExposeRestrictedLiveTestEndpoint, "true"]]
-  DisableLiveDefaultApi: !And [!Equals [!Ref EnvironmentName, live], !Not [!Condition ExposeRestrictedLiveTestCondition]]
+  RestrictedLiveTestAllowAllNetworksCondition: !And [!Condition EnableRestrictedLiveTestCondition, !Equals [!Ref RestrictedLiveTestAllowAllNetworks, "true"]]
+  DisableLiveDefaultApi: !And [!Equals [!Ref EnvironmentName, live], !Not [!Condition ExposeRestrictedLiveTestCondition], !Equals [!Ref PublicLiveApiEnabled, "false"]]
   EnableAppleIapSandbox: !And [!Equals [!Ref EnvironmentName, dev], !Not [!Equals [!Ref AppleIapSandboxLayerArn, ""]]]
   EnableGooglePlayIapTest: !And [!Equals [!Ref EnvironmentName, dev], !Not [!Equals [!Ref GooglePlayIapTestLayerArn, ""]], !Not [!Equals [!Ref GooglePlayIapConfigSecretArn, ""]], !Or [!Equals [!Ref GooglePlayIapAllDevPlayers, "true"], !Not [!Equals [!Ref GooglePlayIapTestPlayerId, ""]]]]
   EnableGooglePlayLiveIapDependencies: !And [!Equals [!Ref EnvironmentName, live], !Not [!Equals [!Ref GooglePlayLiveIapLayerArn, ""]], !Not [!Equals [!Ref GooglePlayLiveIapSecretArn, ""]], !Not [!Equals [!Ref GooglePlayLiveIapKmsKeyArn, ""]]]
-  EnableAccountWithdrawal: !Equals [!Ref EnvironmentName, dev]
-  EnableGoogleAuth: !And [!Equals [!Ref EnvironmentName, dev], !Not [!Equals [!Ref GoogleAuthAudience, ""]]]
-  EnableAppleAuth: !And [!Equals [!Ref EnvironmentName, dev], !Not [!Equals [!Ref AppleAuthSecretArn, ""]]]
+  EnableAccountWithdrawal: !Or [!Equals [!Ref EnvironmentName, dev], !Equals [!Ref EnvironmentName, live]]
+  EnableGoogleAuth: !Not [!Equals [!Ref GoogleAuthAudience, ""]]
+  EnableAppleAuth: !Not [!Equals [!Ref AppleAuthSecretArn, ""]]
 
 Resources:
   PlayerStateTable:
@@ -314,24 +342,33 @@ Resources:
       DisableExecuteApiEndpoint: !If [DisableLiveDefaultApi, true, false]
       Policy: !If
         - EnableRestrictedLiveTestCondition
-        - Version: '2012-10-17'
-          Statement:
-            - Effect: Allow
-              Principal: '*'
-              Action: execute-api:Invoke
-              Resource: execute-api:/*
-            - Effect: Deny
-              Principal: '*'
-              Action: execute-api:Invoke
-              Resource: execute-api:/*
-              Condition:
-                NotIpAddress:
-                  aws:SourceIp: [!Ref RestrictedLiveTestIpv4Cidr]
+        - !If
+          - RestrictedLiveTestAllowAllNetworksCondition
+          - Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Principal: '*'
+                Action: execute-api:Invoke
+                Resource: execute-api:/*
+          - Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Principal: '*'
+                Action: execute-api:Invoke
+                Resource: execute-api:/*
+              - Effect: Deny
+                Principal: '*'
+                Action: execute-api:Invoke
+                Resource: execute-api:/*
+                Condition:
+                  NotIpAddress:
+                    aws:SourceIp: [!Ref RestrictedLiveTestIpv4Cidr]
         - !Ref 'AWS::NoValue'
       Description: ProjectS guest bootstrap, full snapshot save, claim counters, and legacy command API.
       EndpointConfiguration:
         Types:
           - REGIONAL
+        IpAddressType: !If [IsLiveEnvironment, dualstack, ipv4]
       Tags:
         - Key: Project
           Value: ProjectS
@@ -377,7 +414,7 @@ Resources:
     Type: AWS::Cognito::IdentityPool
     Condition: EnableAppleAuth
     Properties:
-      IdentityPoolName: project-s-dev-apple
+      IdentityPoolName: !Sub project-s-${EnvironmentName}-apple
       AllowUnauthenticatedIdentities: false
       AllowClassicFlow: false
       DeveloperProviderName: login.projects.apple
@@ -411,7 +448,7 @@ Resources:
     Type: AWS::Cognito::IdentityPool
     Condition: EnableGoogleAuth
     Properties:
-      IdentityPoolName: project-s-dev-google
+      IdentityPoolName: !Sub project-s-${EnvironmentName}-google
       AllowUnauthenticatedIdentities: false
       AllowClassicFlow: false
       DeveloperProviderName: login.projects.google
@@ -693,6 +730,7 @@ Resources:
           GOOGLE_PLAY_LIVE_IAP_CHECKOUT_ENABLED: !If [EnableGooglePlayLiveIapDependencies, !Ref GooglePlayLiveIapCheckoutEnabled, "false"]
           GOOGLE_PLAY_LIVE_IAP_ALL_PRODUCTS_ENABLED: !If [EnableGooglePlayLiveIapDependencies, !Ref GooglePlayLiveIapAllProductsEnabled, "false"]
           GOOGLE_PLAY_LIVE_IAP_PLAYER_ID: !If [EnableGooglePlayLiveIapDependencies, !Ref GooglePlayLiveIapPlayerId, ""]
+          GOOGLE_PLAY_LIVE_IAP_ALL_PLAYERS: !If [EnableGooglePlayLiveIapDependencies, !Ref GooglePlayLiveIapAllPlayers, "false"]
           GOOGLE_PLAY_LIVE_IAP_SECRET_ARN: !If [EnableGooglePlayLiveIapDependencies, !Ref GooglePlayLiveIapSecretArn, ""]
           GOOGLE_PLAY_LIVE_IAP_KMS_KEY_ARN: !If [EnableGooglePlayLiveIapDependencies, !Ref GooglePlayLiveIapKmsKeyArn, ""]
           APPLE_AUTH_SECRET_ARN: !If [EnableAppleAuth, !Ref AppleAuthSecretArn, ""]
@@ -761,6 +799,35 @@ Resources:
           DESERIALIZER = TypeDeserializer()
           SERVICE_CONTROL_CACHE_SECONDS = 5
           SERVICE_CONTROL_CACHE = {"value": None, "expiresAt": 0.0}
+          # Operator-editable tables (uploaded through the admin portal) live in one system row
+          # each (system#table#<id>). A missing row => the compiled defaults stay in force.
+          TABLE_IDS = ("hero_upgrade", "box_upgrade", "skill_upgrade", "gold_dungeon", "gem_dungeon", "stage_box", "costs", "energy")
+          # Stage-clear reward boxes: item types the stage reward grant supports, and the per-box item limit.
+          STAGE_BOX_ITEM_TYPES = {"Gold", "Gem", "NormalKey", "EpicKey", "DungeonKey", "Energe", "SkillPiece", "HeroExp"}
+          STAGE_BOX_MAX_ITEMS = 8
+          STAGE_BOX_MAX_COUNT = 1_000_000
+          # Skill level-up costs: one shared curve for every skill, upgrading from level 1..9.
+          SKILL_UPGRADE_MAX_LEVEL = 10
+          SKILL_UPGRADE_GOLD_STEP = 500
+          SKILL_UPGRADE_PIECE_STEP = 50
+          SKILL_UPGRADE_MAX_PIECES = 1_000_000
+          # Daily dungeon reward tables: table id -> (stage number, reward item, max amount). Levels 1-9.
+          DUNGEON_REWARD_TABLES = {
+              "gold_dungeon": (101, "gold", 100_000_000),
+              "gem_dungeon": (102, "gem", 1_000_000),
+          }
+          DUNGEON_MAX_LEVEL = 9
+          TABLE_CACHE_SECONDS = 5
+          TABLE_CACHE = {"value": None, "expiresAt": 0.0}
+          TABLE_MAX_GOLD_COST = 100_000_000
+          # key -> (default, min, max). Keep in sync with admin-api tables.py (contract test).
+          SETTING_SPECS = {
+              "profile_rename_gem_cost": (300, 0, 100_000, "costs"),
+              "stage_entry_energy_cost": (5, 0, 100, "costs"),
+              "daily_dungeon_key_cost": (1, 0, 100, "costs"),
+              "energy_max": (30, 1, 1000, "energy"),
+              "energy_recovery_seconds": (300, 1, 86_400, "energy"),
+          }
           EXPECTED_CLIENT_ENVIRONMENT = os.environ["EXPECTED_CLIENT_ENVIRONMENT"]
           SERVER_ONLY_STORAGE_MODE = "SERVER_ONLY_V1"
           AUTHORITATIVE_PREVIEW_STORAGE_MODE = "SERVER_AUTHORITATIVE_PREVIEW_V1"
@@ -957,7 +1024,7 @@ Resources:
           #                    perfectClearRewards, clearRewards]
           STAGE_CATALOG = json.loads(r'''{"1-1":[400,true,[],[["gold",500]],[["gold",100]]],"1-2":[400,true,[[1,1]],[["gold",500]],[["gold",100]]],"1-3":[400,true,[[1,2]],[["gold",500]],[["gold",100]]],"1-4":[400,true,[[1,3]],[["gold",500]],[["gold",100]]],"1-5":[400,true,[[1,4]],[["gold",500]],[["gold",100]]],"1-6":[400,true,[[1,5]],[["gold",500]],[["gold",100]]],"1-7":[400,true,[[1,6]],[["gold",500]],[["gold",100]]],"1-8":[400,true,[[1,7]],[["gold",500]],[["gold",100]]],"1-9":[400,true,[[1,8]],[["gold",500]],[["gold",100]]],"2-1":[400,true,[[1,9]],[["gold",600]],[["gold",200]]],"2-2":[400,true,[[2,1]],[["gold",600]],[["gold",200]]],"2-3":[400,true,[[2,2]],[["gold",600]],[["gold",200]]],"2-4":[400,true,[[2,3]],[["gold",600]],[["gold",200]]],"2-5":[400,true,[[2,4]],[["gold",600]],[["gold",200]]],"2-6":[400,true,[[2,5]],[["gold",600]],[["gold",200]]],"2-7":[400,true,[[2,6]],[["gold",600]],[["gold",200]]],"2-8":[400,true,[[2,7]],[["gold",600]],[["gold",200]]],"2-9":[400,true,[[2,8]],[["gold",600]],[["gold",200]]],"3-1":[400,true,[[2,9]],[["gold",700]],[["gold",300]]],"3-2":[400,true,[[3,1]],[["gold",700]],[["gold",300]]],"3-3":[400,true,[[3,2]],[["gold",700]],[["gold",300]]],"3-4":[400,true,[[3,3]],[["gold",700]],[["gold",300]]],"3-5":[400,true,[[3,4]],[["gold",700]],[["gold",300]]],"3-6":[400,true,[[3,5]],[["gold",700]],[["gold",300]]],"3-7":[400,true,[[3,6]],[["gold",700]],[["gold",300]]],"3-8":[400,true,[[3,7]],[["gold",700]],[["gold",300]]],"3-9":[400,true,[[3,8]],[["gold",700]],[["gold",300]]],"4-1":[400,true,[[3,9]],[["gold",800]],[["gold",400]]],"4-2":[400,true,[[4,1]],[["gold",800]],[["gold",400]]],"4-3":[400,true,[[4,2]],[["gold",800]],[["gold",400]]],"4-4":[400,true,[[4,3]],[["gold",800]],[["gold",400]]],"4-5":[400,true,[[4,4]],[["gold",800]],[["gold",400]]],"4-6":[400,true,[[4,5]],[["gold",800]],[["gold",400]]],"4-7":[400,true,[[4,6]],[["gold",800]],[["gold",400]]],"4-8":[400,true,[[4,7]],[["gold",800]],[["gold",400]]],"4-9":[400,true,[[4,8]],[["gold",800]],[["gold",400]]],"5-1":[400,true,[[4,9]],[["gold",1000]],[["gold",500]]],"5-2":[400,true,[[5,1]],[["gold",1000]],[["gold",500]]],"5-3":[400,true,[[5,2]],[["gold",1000]],[["gold",500]]],"5-4":[400,true,[[5,3]],[["gold",1000]],[["gold",500]]],"5-5":[400,true,[[5,4]],[["gold",1000]],[["gold",500]]],"5-6":[400,true,[[5,5]],[["gold",1000]],[["gold",500]]],"5-7":[400,true,[[5,6]],[["gold",1000]],[["gold",500]]],"5-8":[400,true,[[5,7]],[["gold",1000]],[["gold",500]]],"5-9":[400,true,[[5,8]],[["gold",1000]],[["gold",500]]],"101-1":[200,true,[],[["gold",500]],[["gold",500]]],"101-2":[200,true,[[101,1]],[["gold",600]],[["gold",600]]],"101-3":[200,true,[[101,2]],[["gold",700]],[["gold",700]]],"101-4":[200,true,[[101,3]],[["gold",800]],[["gold",800]]],"101-5":[200,true,[[101,4]],[["gold",900]],[["gold",900]]],"101-6":[200,true,[[101,5]],[["gold",1000]],[["gold",1000]]],"101-7":[200,true,[[101,6]],[["gold",1100]],[["gold",1100]]],"101-8":[200,true,[[101,7]],[["gold",1200]],[["gold",1200]]],"101-9":[200,true,[[101,8]],[["gold",1300]],[["gold",1300]]],"102-1":[200,true,[],[["gem",50]],[["gem",50]]],"102-2":[200,true,[[102,1]],[["gem",60]],[["gem",60]]],"102-3":[200,true,[[102,2]],[["gem",70]],[["gem",70]]],"102-4":[200,true,[[102,3]],[["gem",80]],[["gem",80]]],"102-5":[200,true,[[102,4]],[["gem",90]],[["gem",90]]],"102-6":[200,true,[[102,5]],[["gem",100]],[["gem",100]]],"102-7":[200,true,[[102,6]],[["gem",110]],[["gem",110]]],"102-8":[200,true,[[102,7]],[["gem",120]],[["gem",120]]],"102-9":[200,true,[[102,8]],[["gem",130]],[["gem",130]]]}''')
           # Stage reward box: stageId-boxIndex -> rewards.
-          STAGE_REWARD_BOX_CATALOG = json.loads(r'''{"1-1-1":[["gold",1000]],"1-1-2":[["gold",1000]],"1-1-3":[["gold",1000],["skill_0_piece",50]],"1-2-1":[["gold",1000]],"1-2-2":[["gold",1000]],"1-2-3":[["gold",1000]],"1-3-1":[["gold",1000]],"1-3-2":[["gold",1000]],"1-3-3":[["gold",1000]],"1-4-1":[["gold",1000]],"1-4-2":[["gold",1000]],"1-4-3":[["gold",1000]],"1-5-1":[["gold",1000]],"1-5-2":[["gold",1000]],"1-5-3":[["gold",1000]],"1-6-1":[["gold",1000]],"1-6-2":[["gold",1000]],"1-6-3":[["gold",1000]],"1-7-1":[["gold",1000]],"1-7-2":[["gold",1000]],"1-7-3":[["gold",1000]],"1-8-1":[["gold",1000]],"1-8-2":[["gold",1000]],"1-8-3":[["gold",1000]],"1-9-1":[["gold",1000]],"1-9-2":[["gold",1000]],"1-9-3":[["gold",1000]]}''')
+          STAGE_REWARD_BOX_CATALOG = json.loads(r'''{"1-1-1":[["gold",1000]],"1-1-2":[["gold",1000]],"1-1-3":[["gold",1000],["skill_0_piece",50]],"1-2-1":[["gold",1000]],"1-2-2":[["gold",1000]],"1-2-3":[["gold",1000]],"1-3-1":[["gold",1000]],"1-3-2":[["gold",1000]],"1-3-3":[["gold",1000]],"1-4-1":[["gold",1000]],"1-4-2":[["gold",1000]],"1-4-3":[["gold",1000]],"1-5-1":[["gold",1000]],"1-5-2":[["gold",1000]],"1-5-3":[["gold",1000]],"1-6-1":[["gold",1000]],"1-6-2":[["gold",1000]],"1-6-3":[["gold",1000]],"1-7-1":[["gold",1000]],"1-7-2":[["gold",1000]],"1-7-3":[["gold",1000]],"1-8-1":[["gold",1000]],"1-8-2":[["gold",1000]],"1-8-3":[["gold",1000]],"1-9-1":[["gold",1000]],"1-9-2":[["gold",1000]],"1-9-3":[["gold",1000]],"2-1-1":[["gold",1000]],"2-1-2":[["gold",1000]],"2-1-3":[["gold",1000]],"2-2-1":[["gold",1000]],"2-2-2":[["gold",1000]],"2-2-3":[["gold",1000]],"2-3-1":[["gold",1000]],"2-3-2":[["gold",1000]],"2-3-3":[["gold",1000]],"2-4-1":[["gold",1000]],"2-4-2":[["gold",1000]],"2-4-3":[["gold",1000]],"2-5-1":[["gold",1000]],"2-5-2":[["gold",1000]],"2-5-3":[["gold",1000]],"2-6-1":[["gold",1000]],"2-6-2":[["gold",1000]],"2-6-3":[["gold",1000]],"2-7-1":[["gold",1000]],"2-7-2":[["gold",1000]],"2-7-3":[["gold",1000]],"2-8-1":[["gold",1000]],"2-8-2":[["gold",1000]],"2-8-3":[["gold",1000]],"2-9-1":[["gold",1000]],"2-9-2":[["gold",1000]],"2-9-3":[["gold",1000]],"3-1-1":[["gold",1000]],"3-1-2":[["gold",1000]],"3-1-3":[["gold",1000]],"3-2-1":[["gold",1000]],"3-2-2":[["gold",1000]],"3-2-3":[["gold",1000]],"3-3-1":[["gold",1000]],"3-3-2":[["gold",1000]],"3-3-3":[["gold",1000]],"3-4-1":[["gold",1000]],"3-4-2":[["gold",1000]],"3-4-3":[["gold",1000]],"3-5-1":[["gold",1000]],"3-5-2":[["gold",1000]],"3-5-3":[["gold",1000]],"3-6-1":[["gold",1000]],"3-6-2":[["gold",1000]],"3-6-3":[["gold",1000]],"3-7-1":[["gold",1000]],"3-7-2":[["gold",1000]],"3-7-3":[["gold",1000]],"3-8-1":[["gold",1000]],"3-8-2":[["gold",1000]],"3-8-3":[["gold",1000]],"3-9-1":[["gold",1000]],"3-9-2":[["gold",1000]],"3-9-3":[["gold",1000]],"4-1-1":[["gold",1000]],"4-1-2":[["gold",1000]],"4-1-3":[["gold",1000]],"4-2-1":[["gold",1000]],"4-2-2":[["gold",1000]],"4-2-3":[["gold",1000]],"4-3-1":[["gold",1000]],"4-3-2":[["gold",1000]],"4-3-3":[["gold",1000]],"4-4-1":[["gold",1000]],"4-4-2":[["gold",1000]],"4-4-3":[["gold",1000]],"4-5-1":[["gold",1000]],"4-5-2":[["gold",1000]],"4-5-3":[["gold",1000]],"4-6-1":[["gold",1000]],"4-6-2":[["gold",1000]],"4-6-3":[["gold",1000]],"4-7-1":[["gold",1000]],"4-7-2":[["gold",1000]],"4-7-3":[["gold",1000]],"4-8-1":[["gold",1000]],"4-8-2":[["gold",1000]],"4-8-3":[["gold",1000]],"4-9-1":[["gold",1000]],"4-9-2":[["gold",1000]],"4-9-3":[["gold",1000]],"5-1-1":[["gold",1000]],"5-1-2":[["gold",1000]],"5-1-3":[["gold",1000]],"5-2-1":[["gold",1000]],"5-2-2":[["gold",1000]],"5-2-3":[["gold",1000]],"5-3-1":[["gold",1000]],"5-3-2":[["gold",1000]],"5-3-3":[["gold",1000]],"5-4-1":[["gold",1000]],"5-4-2":[["gold",1000]],"5-4-3":[["gold",1000]],"5-5-1":[["gold",1000]],"5-5-2":[["gold",1000]],"5-5-3":[["gold",1000]],"5-6-1":[["gold",1000]],"5-6-2":[["gold",1000]],"5-6-3":[["gold",1000]],"5-7-1":[["gold",1000]],"5-7-2":[["gold",1000]],"5-7-3":[["gold",1000]],"5-8-1":[["gold",1000]],"5-8-2":[["gold",1000]],"5-8-3":[["gold",1000]],"5-9-1":[["gold",1000]],"5-9-2":[["gold",1000]],"5-9-3":[["gold",1000]]}''')
           # Box level -> upgrade Gold cost. The max-level entry is zero.
           BOX_LEVEL_CATALOG = json.loads(r'''{"1":1000,"2":1100,"3":1200,"4":1300,"5":1400,"6":1500,"7":1600,"8":1700,"9":1800,"10":1900,"11":2000,"12":2100,"13":2200,"14":2300,"15":2400,"16":2500,"17":2600,"18":2700,"19":2800,"20":2900,"21":3000,"22":3100,"23":3200,"24":3300,"25":3400,"26":3500,"27":3600,"28":3700,"29":3800,"30":0}''')
           # Box skin ID -> server-side unlock condition. A default skin is
@@ -1343,10 +1410,10 @@ Resources:
                       or (bool(selected) and player_id == selected))
 
 
-          # Source-level gate: leave closed until the app integration, scoped
-          # live environment, recovery worker and real Play configuration have
-          # all passed the release checks. Environment flags alone cannot open it.
-          LIVE_IAP_ROUTE_READY = False
+          # Source-level gate, opened for the public launch. Purchases still
+          # require every deployment switch: GOOGLE_PLAY_LIVE_IAP_ALL_PLAYERS=true
+          # (or a scoped player ID), recovery enabled, and the live secret/KMS key.
+          LIVE_IAP_ROUTE_READY = True
           # Independent internal-test gate. Even if reviewed and enabled it
           # requires the restricted live identity and scoped player below.
           LIVE_IAP_INTERNAL_TEST_READY = False
@@ -1357,7 +1424,9 @@ Resources:
                       or os.environ.get("GOOGLE_PLAY_LIVE_IAP_RECOVERY_ENABLED") != "true"
                       or not os.environ.get("GOOGLE_PLAY_LIVE_IAP_SECRET_ARN")
                       or not os.environ.get("GOOGLE_PLAY_LIVE_IAP_KMS_KEY_ARN")
-                      or not player_id or player_id != os.environ.get("GOOGLE_PLAY_LIVE_IAP_PLAYER_ID")):
+                      or not player_id
+                      or (os.environ.get("GOOGLE_PLAY_LIVE_IAP_ALL_PLAYERS") != "true"
+                          and player_id != os.environ.get("GOOGLE_PLAY_LIVE_IAP_PLAYER_ID"))):
                   return False
               return not checkout or os.environ.get("GOOGLE_PLAY_LIVE_IAP_CHECKOUT_ENABLED") == "true"
 
@@ -2069,9 +2138,9 @@ Resources:
               else:
                   test_new_account = False
               google_test_new = bool(google_test_guard and mapping.get("googleLiveTestNewAccount") is True
-                                     and mapping.get("googleSubject") == google_test_guard.get("subject"))
+                                     and mapping.get("googleLiveTestSubject") == google_test_guard.get("subject"))
               test_new_account = test_new_account or google_test_new
-              if EXPECTED_CLIENT_ENVIRONMENT == "dev" and WITHDRAWAL_GUARD.get() is None:
+              if EXPECTED_CLIENT_ENVIRONMENT in ("dev", "live") and WITHDRAWAL_GUARD.get() is None:
                   WITHDRAWAL_GUARD.set(WITHDRAWAL.authorize(player_id))
               getattr(DYNAMODB, "bind_player", lambda _: None)(player_id)
               key = state_key(player_id)
@@ -2630,9 +2699,13 @@ Resources:
                           or (isinstance(value, Decimal) and not value.is_finite())
                           or value != int(value) or value < lower or value > upper):
                       raise CommandError("LIVE_GEM_WALLET_INVALID", 500)
-              # Keep ordinary wallet version/gold separate. Never mutate the
-              # saved snapshot when overlaying the authoritative gem balance.
-              return {**wallet, "gem": int(gem), "gemVersion": int(version)}
+              # Gems are client-owned like gold. This row is only the server's
+              # purchase/refund ledger (net purchased gems). The client adds
+              # the part of it that its saved balance does not include yet.
+              legacy = TABLE.get_item(Key=wallet_key(player_id), ConsistentRead=True).get("Item") or {}
+              applied = int(legacy.get("purchasedGemApplied", 0))
+              return {**wallet, "purchasedGem": int(gem), "purchasedGemVersion": int(version),
+                      "purchasedGemApplied": applied}
 
 
           def public_resource_state(item, now=None):
@@ -2651,13 +2724,13 @@ Resources:
                   "energyPurchaseVersion": 1,
                   "energyPurchaseDayKey": item.get("energyPurchaseDayKey", ""),
                   "energyPurchasesToday": int(item.get("energyPurchasesToday", 0)),
-                  "energyAdVersion": int(EXPECTED_CLIENT_ENVIRONMENT == "dev"),
+                  "energyAdVersion": 1,
                   "energyAdDayKey": item.get("energyAdDayKey", ""),
                   "energyAdsClaimedToday": int(item.get("energyAdsClaimedToday", 0)),
-                  "rewardedAdVersion": int(EXPECTED_CLIENT_ENVIRONMENT == "dev"),
+                  "rewardedAdVersion": 1,
                   "rewardedAdClaims": item.get("rewardedAdClaims", []),
-                  "maxEnergy": RESOURCE_MAX_ENERGY,
-                  "energyRecoverySeconds": RESOURCE_ENERGY_RECOVERY_SECONDS,
+                  "maxEnergy": energy_max(),
+                  "energyRecoverySeconds": energy_recovery_seconds(),
                   "nextEnergyRecoveryAt": values["nextEnergyRecoveryAt"],
                   "serverNow": now,
                   "createdAt": item.get("createdAt"),
@@ -2914,6 +2987,7 @@ Resources:
                   result["skillContentVersion"] = SKILL_CONTENT_VERSION
                   result["stageContentVersion"] = STAGE_CONTENT_VERSION
                   result["boxContentVersion"] = BOX_CONTENT_VERSION
+                  result["balance"] = public_balance()
                   result["profileState"] = public_state(profile_state)
                   if profile_state.get("profile", {}).get("progressionVersion", 0):
                       # Combat settlements update canonical aggregates, not the old dev snapshot.
@@ -2955,6 +3029,7 @@ Resources:
                   "skillContentVersion": SKILL_CONTENT_VERSION,
                   "stageContentVersion": STAGE_CONTENT_VERSION,
                   "boxContentVersion": BOX_CONTENT_VERSION,
+                  "balance": public_balance(),
                   "profileState": public_state(profile_state),
                   "wallet": wallet_with_live_gems(player_id, public_wallet(wallet)),
                   "resources": public_resource_state(resources),
@@ -3050,8 +3125,12 @@ Resources:
                       count = snapshot_integer(claim, "claimedToday")
                       if count and not day:
                           raise CommandError("SNAPSHOT_INVALID", 400, {"field": "rewardedAdClaims.dayKey"})
+                      last_claimed_at = snapshot_integer(claim, "lastClaimedAt", 0, 4102444800)
                       placement_ids.add(placement)
-                      normalized_claims.append({"placementId": placement, "dayKey": day, "claimedToday": count})
+                      normalized_claim = {"placementId": placement, "dayKey": day, "claimedToday": count}
+                      if last_claimed_at:
+                          normalized_claim["lastClaimedAt"] = last_claimed_at
+                      normalized_claims.append(normalized_claim)
                   ad_state["rewardedAdClaims"] = normalized_claims
               heroes = snapshot_record(source.get("heroes"), "heroes")
               skills = snapshot_record(source.get("skills"), "skills")
@@ -3183,8 +3262,8 @@ Resources:
                       "energyPurchaseDayKey": purchase_day,
                       "energyPurchasesToday": snapshot_integer(resources, "energyPurchasesToday", 0, MAX_RESOURCE_COUNT),
                       **ad_state,
-                      "maxEnergy": snapshot_integer(resources, "maxEnergy", 1, RESOURCE_MAX_ENERGY, RESOURCE_MAX_ENERGY),
-                      "energyRecoverySeconds": snapshot_integer(resources, "energyRecoverySeconds", 1, 86400, RESOURCE_ENERGY_RECOVERY_SECONDS),
+                      "maxEnergy": snapshot_integer(resources, "maxEnergy", 1, energy_max(), energy_max()),
+                      "energyRecoverySeconds": snapshot_integer(resources, "energyRecoverySeconds", 1, 86400, energy_recovery_seconds()),
                       "nextEnergyRecoveryAt": snapshot_integer(resources, "nextEnergyRecoveryAt", 0, 9_999_999_999),
                       "serverNow": snapshot_integer(resources, "serverNow", 0, 9_999_999_999),
                   },
@@ -3409,7 +3488,7 @@ Resources:
                             "EpicKey": "epicKey", "DungeonKey": "dungeonKey"}
                   field = fields[reward_type]
                   values = materialized_resource_values(current, now)
-                  if field == "energy" and values["energy"] + quantity > RESOURCE_MAX_ENERGY:
+                  if field == "energy" and values["energy"] + quantity > energy_max():
                       raise CommandError("MAIL_REWARD_FULL", 409)
                   deltas = {"normalKey": 0, "epicKey": 0,
                             "dungeonKey": 0, "energy": 0}
@@ -3622,10 +3701,11 @@ Resources:
               # One client request saves its runtime once, then uses the same
               # atomic receipt/grant transaction as individual mail. A timeout
               # can resume safely; no committed reward is uploaded over again.
-              if EXPECTED_CLIENT_ENVIRONMENT != "dev":
+              if EXPECTED_CLIENT_ENVIRONMENT not in ("dev", "live"):
                   raise CommandError("CLIENT_SNAPSHOT_WRITE_DISABLED", 403)
               if (not isinstance(payload, dict)
-                      or set(payload) - {"requestId", "trigger", "expectedSnapshotVersion", "snapshot", "mailIds", "devProgression"}
+                      or set(payload) - {"requestId", "trigger", "expectedSnapshotVersion", "snapshot", "mailIds", "devProgression",
+                                         "allowRefundRebase", "purchasedGemApplied"}
                       or not {"requestId", "trigger", "expectedSnapshotVersion", "snapshot", "mailIds"}.issubset(payload)
                       or payload.get("trigger") != "ExplicitlyConfigured"):
                   raise CommandError("MAIL_REQUEST_INVALID", 400)
@@ -3652,7 +3732,8 @@ Resources:
                   raise CommandError("REQUEST_ID_REUSED", 409)
               replayed = "completedSnapshotVersion" in batch
               if not replayed:
-                  saved = save_all_snapshot(player_id, state, payload)
+                  saved = save_all_snapshot(player_id, state, payload,
+                      _live_gem_mode=EXPECTED_CLIENT_ENVIRONMENT == "live")
                   version = saved["snapshotVersion"]
                   claimed, skipped = [], []
                   for mail_id in mail_ids:
@@ -3933,7 +4014,7 @@ Resources:
               dev_progression = payload.get("devProgression", False)
               if not isinstance(dev_progression, bool):
                   raise CommandError("SNAPSHOT_INVALID", 422)
-              if _live_gem_mode and (dev_progression or payload.get("mailIds")):
+              if _live_gem_mode and dev_progression:
                   raise CommandError("LIVE_SNAPSHOT_OPERATION_UNAVAILABLE", 403)
               live_request_hash = (hashlib.sha256(json.dumps(payload, sort_keys=True,
                   separators=(",", ":"), default=int).encode()).hexdigest() if _live_gem_mode else "")
@@ -4017,11 +4098,13 @@ Resources:
               snapshot = protect_snapshot(
                   normalize_player_snapshot(payload.get("snapshot")),
                   protected_profile, protected_progression, get_stage_state(player_id))
+              purchased_ack = None
               if _live_gem_mode:
-                  # The old wallet row is retained for ordinary gold storage.
-                  # Never persist a client-provided gem balance in it or the
-                  # saved snapshot; the separate live gem wallet is untouched.
-                  snapshot["wallet"]["gem"] = 0
+                  # Gems are client-owned like gold. The client reports which
+                  # purchase-ledger total its saved gem balance already includes.
+                  purchased_ack = payload.get("purchasedGemApplied")
+                  if isinstance(purchased_ack, bool) or not isinstance(purchased_ack, int):
+                      raise CommandError("PURCHASED_GEM_ACK_REQUIRED", 422)
               current_wallet = get_wallet(player_id)
               current_resources = get_resource_state(player_id)
               current_heroes = get_hero_state(player_id)
@@ -4030,6 +4113,13 @@ Resources:
               current_box = get_box_state(player_id)
               current_runes = get_rune_state(player_id)
               now = int(time.time())
+              if _live_gem_mode:
+                  # The ack only records how much of the purchase ledger the
+                  # saved gem balance already includes. A purchase or refund
+                  # that commits meanwhile simply stays pending for the client
+                  # (ledger total minus this value), so no conflict can lose it.
+                  if purchased_ack < -MAX_RESOURCE_COUNT or purchased_ack > MAX_RESOURCE_COUNT:
+                      raise CommandError("PURCHASED_GEM_ACK_INVALID", 422)
 
               refund_adjustment = 0
               refund_rebase_guards = []
@@ -4207,7 +4297,8 @@ Resources:
               wallet = snapshot_aggregate_item(
                   wallet_key(player_id),
                   current_wallet,
-                  {"gold": snapshot["wallet"]["gold"], "gem": snapshot["wallet"]["gem"]},
+                  {"gold": snapshot["wallet"]["gold"], "gem": snapshot["wallet"]["gem"],
+                   **({"purchasedGemApplied": purchased_ack} if _live_gem_mode else {})},
                   LEGACY_WALLET_MIGRATION_VERSION,
                   now,
               )
@@ -4217,16 +4308,16 @@ Resources:
                           if key in resource_values}
               if trigger == "RewardedAd" and not ad_state:
                   raise CommandError("SNAPSHOT_INVALID", 400, {"field": "energyAdVersion"})
-              max_energy = min(RESOURCE_MAX_ENERGY, resource_values["maxEnergy"])
+              max_energy = min(energy_max(), resource_values["maxEnergy"])
               energy = resource_values["energy"]
               remaining = max(
                   0,
                   min(
-                      RESOURCE_ENERGY_RECOVERY_SECONDS,
+                      energy_recovery_seconds(),
                       resource_values["nextEnergyRecoveryAt"] - resource_values["serverNow"],
                   ),
               )
-              energy_updated_at = now if energy >= max_energy else now - (RESOURCE_ENERGY_RECOVERY_SECONDS - remaining)
+              energy_updated_at = now if energy >= max_energy else now - (energy_recovery_seconds() - remaining)
               resource_state = snapshot_aggregate_item(
                   resource_state_key(player_id),
                   current_resources,
@@ -4523,6 +4614,7 @@ Resources:
                   "skillContentVersion": SKILL_CONTENT_VERSION,
                   "stageContentVersion": STAGE_CONTENT_VERSION,
                   "boxContentVersion": BOX_CONTENT_VERSION,
+                  "balance": public_balance(),
               }
               if "profileState" in patch_fields:
                   result["includesProfileState"] = True
@@ -4743,8 +4835,7 @@ Resources:
               return heroes_by_id
 
 
-          def hero_upgrade_gold_cost(hero_id, level):
-              rank = HERO_CATALOG[hero_id]["rank"]
+          def default_hero_upgrade_gold_cost(rank, level):
               costs = HERO_RANK_UPGRADE_COSTS.get(rank)
               if costs is None:
                   raise CommandError("CONTENT_NOT_FOUND", 409)
@@ -4752,6 +4843,219 @@ Resources:
                   int(costs["baseGoldCost"])
                   + int(costs["increaseGoldCostPerLevel"]) * max(0, level - 1)
               )
+
+
+          def normalize_table(table_id, item):
+              """Keep only well-formed, in-range entries; anything else falls back to defaults."""
+              table = {"version": 0, "values": {}}
+              if not isinstance(item, dict):
+                  return table
+              try:
+                  table["version"] = max(0, int(item.get("version", 0)))
+              except (TypeError, ValueError):
+                  return {"version": 0, "values": {}}
+              source = item.get("values")
+              if not isinstance(source, dict):
+                  return table
+              for key, raw in source.items():
+                  if isinstance(raw, bool) or not isinstance(key, str):
+                      continue
+                  try:
+                      amount = int(raw)
+                  except (TypeError, ValueError):
+                      continue
+                  if table_id == "hero_upgrade":
+                      parts = key.split(".")
+                      if (len(parts) != 3 or parts[0] != "hero_upgrade" or parts[1] not in HERO_RANK_UPGRADE_COSTS
+                              or not parts[2].isdigit() or not 1 <= int(parts[2]) < HERO_MAX_LEVEL
+                              or not 0 <= amount <= TABLE_MAX_GOLD_COST):
+                          continue
+                  elif table_id == "box_upgrade":
+                      parts = key.split(".")
+                      if (len(parts) != 2 or parts[0] != "box_upgrade" or parts[1] not in BOX_LEVEL_CATALOG
+                              or int(BOX_LEVEL_CATALOG[parts[1]]) <= 0 or not 0 <= amount <= TABLE_MAX_GOLD_COST):
+                          continue
+                  elif table_id == "stage_box":
+                      parts = key.split(".")
+                      meta = REWARD_ITEM_CATALOG.get(parts[3]) if len(parts) == 4 else None
+                      limit = TABLE_MAX_GOLD_COST if meta is not None and meta[0] == "Gold" else STAGE_BOX_MAX_COUNT
+                      if (len(parts) != 4 or parts[0] != "stage_box" or parts[1] not in STAGE_REWARD_BOX_CATALOG
+                              or not parts[2].isdigit() or meta is None or meta[0] not in STAGE_BOX_ITEM_TYPES
+                              or not 1 <= amount <= limit):
+                          continue
+                  elif table_id == "skill_upgrade":
+                      parts = key.split(".")
+                      limit = TABLE_MAX_GOLD_COST if len(parts) == 3 and parts[1] == "gold" else SKILL_UPGRADE_MAX_PIECES
+                      if (len(parts) != 3 or parts[0] != "skill_upgrade" or parts[1] not in ("gold", "exp")
+                              or not parts[2].isdigit() or not 1 <= int(parts[2]) < SKILL_UPGRADE_MAX_LEVEL
+                              or not 1 <= amount <= limit):
+                          continue
+                  elif table_id in DUNGEON_REWARD_TABLES:
+                      parts = key.split(".")
+                      if (len(parts) != 3 or parts[0] != table_id or parts[1] not in ("clear", "perfect")
+                              or not parts[2].isdigit() or not 1 <= int(parts[2]) <= DUNGEON_MAX_LEVEL
+                              or not 1 <= amount <= DUNGEON_REWARD_TABLES[table_id][2]):
+                          continue
+                  else:
+                      spec = SETTING_SPECS.get(key)
+                      if spec is None or spec[3] != table_id or not spec[1] <= amount <= spec[2]:
+                          continue
+                  table["values"][key] = amount
+              return table
+
+
+          def read_tables():
+              now = time.time()
+              if TABLE_CACHE["value"] is not None and now < TABLE_CACHE["expiresAt"]:
+                  return TABLE_CACHE["value"]
+              tables = {}
+              try:
+                  for table_id in TABLE_IDS:
+                      item = TABLE.get_item(
+                          Key={"pk": "system#table#" + table_id, "sk": "CURRENT"}, ConsistentRead=True).get("Item")
+                      tables[table_id] = normalize_table(table_id, item)
+              except ClientError as error:
+                  print(json.dumps({
+                      "event": "tables_read_failed",
+                      "awsError": error.response.get("Error", {}).get("Code", "Unknown"),
+                  }))
+                  if TABLE_CACHE["value"] is not None:
+                      return TABLE_CACHE["value"]
+                  raise CommandError("BALANCE_UNAVAILABLE", 503)
+              TABLE_CACHE["value"] = tables
+              TABLE_CACHE["expiresAt"] = now + TABLE_CACHE_SECONDS
+              return tables
+
+
+          def table_setting(key):
+              spec = SETTING_SPECS[key]
+              return read_tables()[spec[3]]["values"].get(key, spec[0])
+
+
+          def energy_max():
+              return table_setting("energy_max")
+
+
+          def energy_recovery_seconds():
+              return table_setting("energy_recovery_seconds")
+
+
+          def profile_rename_gem_cost():
+              return table_setting("profile_rename_gem_cost")
+
+
+          def hero_upgrade_gold_cost(hero_id, level):
+              rank = HERO_CATALOG[hero_id]["rank"]
+              override = read_tables()["hero_upgrade"]["values"].get("hero_upgrade.%s.%d" % (rank, int(level)))
+              return default_hero_upgrade_gold_cost(rank, level) if override is None else override
+
+
+          def box_upgrade_gold_cost(box_level):
+              """Gold to upgrade from box_level; 0 (or less) marks the max level, which is not editable."""
+              default_cost = int(BOX_LEVEL_CATALOG[str(box_level)])
+              if default_cost <= 0:
+                  return default_cost
+              override = read_tables()["box_upgrade"]["values"].get("box_upgrade.%d" % int(box_level))
+              return default_cost if override is None else override
+
+
+          def stage_box_reward_pairs(box_id):
+              """Items in a stage-clear box: the published table when it defines the box, else the compiled default."""
+              default = STAGE_REWARD_BOX_CATALOG.get(box_id)
+              if default is None:
+                  return None
+              prefix = "stage_box.%s." % box_id
+              entries = []
+              for key, amount in read_tables()["stage_box"]["values"].items():
+                  if key.startswith(prefix):
+                      _, _, position, item_id = key.split(".")
+                      entries.append((int(position), item_id, amount))
+              pairs, seen = [], set()
+              for _position, item_id, amount in sorted(entries):
+                  if item_id not in seen and len(pairs) < STAGE_BOX_MAX_ITEMS:
+                      seen.add(item_id)
+                      pairs.append([item_id, amount])
+              return pairs or default
+
+
+          def skill_upgrade_cost(kind, level):
+              """Gold ('gold') or skill pieces ('exp') to raise any skill from `level` to level + 1."""
+              step = SKILL_UPGRADE_GOLD_STEP if kind == "gold" else SKILL_UPGRADE_PIECE_STEP
+              override = read_tables()["skill_upgrade"]["values"].get("skill_upgrade.%s.%d" % (kind, int(level)))
+              return step * (int(level) + 1) if override is None else override
+
+
+          def stage_reward_pairs(identifier, perfect):
+              """Reward pairs for a stage; daily dungeons use the published table when it overrides the default."""
+              base = STAGE_CATALOG[identifier][3 if perfect else 4]
+              number, _, level = identifier.partition("-")
+              for table_id, (stage_number, item_id, _max) in DUNGEON_REWARD_TABLES.items():
+                  if number == str(stage_number) and level.isdigit() and len(base) == 1 and base[0][0] == item_id:
+                      override = read_tables()[table_id]["values"].get(
+                          "%s.%s.%d" % (table_id, "perfect" if perfect else "clear", int(level)))
+                      if override is not None:
+                          return [[item_id, override]]
+              return base
+
+
+          def public_balance():
+              """Effective values sent to clients for display. Never blocks a bootstrap."""
+              try:
+                  tables = read_tables()
+              except CommandError:
+                  return None
+              # Arrays (not maps) so Unity's JsonUtility can read them: costs[i] is the gold cost
+              # to upgrade from level i + 1 to level i + 2.
+              hero_costs = []
+              hero_values = tables["hero_upgrade"]["values"]
+              for rank in HERO_RANK_UPGRADE_COSTS:
+                  hero_costs.append({
+                      "rank": rank,
+                      "costs": [
+                          hero_values.get("hero_upgrade.%s.%d" % (rank, level),
+                                          default_hero_upgrade_gold_cost(rank, level))
+                          for level in range(1, HERO_MAX_LEVEL)
+                      ],
+                  })
+              box_max = max(int(level) for level in BOX_LEVEL_CATALOG)
+              box_costs = [box_upgrade_gold_cost(level) for level in range(1, box_max)]
+              skill_gold = [skill_upgrade_cost("gold", level) for level in range(1, SKILL_UPGRADE_MAX_LEVEL)]
+              skill_exp = [skill_upgrade_cost("exp", level) for level in range(1, SKILL_UPGRADE_MAX_LEVEL)]
+              stage_box_rewards = []
+              for box_id in STAGE_REWARD_BOX_CATALOG:
+                  stage_id, _, box_number = box_id.rpartition("-")
+                  stage_box_rewards.append({
+                      "stageId": stage_id, "box": int(box_number),
+                      "items": [{"itemId": item_id, "count": int(count)}
+                                for item_id, count in stage_box_reward_pairs(box_id)],
+                  })
+              dungeon_rewards = []
+              for table_id, (stage_number, item_id, _max) in DUNGEON_REWARD_TABLES.items():
+                  entry = {"dungeon": stage_number, "itemId": item_id, "clear": [], "perfect": []}
+                  for level in range(1, DUNGEON_MAX_LEVEL + 1):
+                      identifier = "%d-%d" % (stage_number, level)
+                      if identifier not in STAGE_CATALOG:
+                          entry["clear"].append(0)
+                          entry["perfect"].append(0)
+                          continue
+                      for field, perfect in (("clear", False), ("perfect", True)):
+                          pairs = stage_reward_pairs(identifier, perfect)
+                          entry[field].append(next((int(count) for item, count in pairs if item == item_id), 0))
+                  dungeon_rewards.append(entry)
+              settings = [
+                  {"key": key, "value": tables[spec[3]]["values"].get(key, spec[0])}
+                  for key, spec in SETTING_SPECS.items()
+              ]
+              return {
+                  "version": sum(table["version"] for table in tables.values()),
+                  "heroUpgradeGold": hero_costs,
+                  "boxUpgradeGold": box_costs,
+                  "dungeonRewards": dungeon_rewards,
+                  "stageBoxRewards": stage_box_rewards,
+                  "skillUpgradeGold": skill_gold,
+                  "skillUpgradeExp": skill_exp,
+                  "settings": settings,
+              }
 
 
           def slot_is_unlocked(hero_level, slot_index):
@@ -5678,7 +5982,7 @@ Resources:
                                  "version": expected_wallet + 1, "updatedAt": now}
                   next_energy = values["energy"] + 20
                   next_resources = {**resources, "energy": next_energy,
-                      "energyUpdatedAt": now if next_energy >= RESOURCE_MAX_ENERGY else values["energyUpdatedAt"],
+                      "energyUpdatedAt": now if next_energy >= energy_max() else values["energyUpdatedAt"],
                       "energyPurchaseDayKey": today, "energyPurchasesToday": count + 1,
                       "version": expected_resource + 1, "updatedAt": now}
                   next_snapshot = deepcopy(snapshot)
@@ -5730,6 +6034,7 @@ Resources:
 
 
           def rename_profile_authoritative_preview(player_id, state, payload):
+              rename_gem_cost = profile_rename_gem_cost()
               if not authoritative_preview_enabled(state):
                   raise CommandError("AUTHORITATIVE_PREVIEW_UNAVAILABLE", 503)
               fields = {"command", "requestId", "displayName", "expectedSnapshotVersion",
@@ -5808,7 +6113,7 @@ Resources:
                       or any(sw.get(k) != v for k, v in public_wallet(wallet).items())):
                   raise CommandError("STATE_REVISION_CONFLICT", 409)
               guards = preview_snapshot_guards(player_id, snapshot)
-              if int(wallet.get("gem", 0)) < PROFILE_RENAME_GEM_COST:
+              if int(wallet.get("gem", 0)) < rename_gem_cost:
                   raise CommandError("INSUFFICIENT_CURRENCY", 409)
               profile = state.get("profile")
               if not isinstance(profile, dict):
@@ -5818,7 +6123,7 @@ Resources:
               now = int(time.time())
               next_profile = {**profile, "displayName": display_name}
               next_state = {**state, "profile": next_profile, "version": expected_profile + 1, "updatedAt": now}
-              next_wallet = {**wallet, "gem": int(wallet["gem"]) - PROFILE_RENAME_GEM_COST,
+              next_wallet = {**wallet, "gem": int(wallet["gem"]) - rename_gem_cost,
                              "version": expected_wallet + 1, "updatedAt": now}
               next_snapshot = deepcopy(snapshot)
               next_snapshot.update(profileState=public_state(next_state), wallet=public_wallet(next_wallet),
@@ -5826,7 +6131,7 @@ Resources:
               next_item = {**old, "snapshot": next_snapshot, "snapshotVersion": expected_snapshot + 1,
                            "trigger": command, "updatedAt": now}
               result = {"requestId": request_id, "command": command, "replayed": False,
-                        "gemCost": PROFILE_RENAME_GEM_COST, "committedSnapshotVersion": expected_snapshot + 1}
+                        "gemCost": rename_gem_cost, "committedSnapshotVersion": expected_snapshot + 1}
               operation = {**operation_key(player_id, request_id), "command": command,
                            "requestHash": request_hash, "response": result, "createdAt": now}
               guards = [g for g in guards if g["ConditionCheck"]["Key"]["sk"]["S"] != "state"]
@@ -5862,6 +6167,7 @@ Resources:
 
 
           def rename_profile(player_id, profile_state, payload):
+              rename_gem_cost = profile_rename_gem_cost()
               request_id = request_id_from(payload)
               command = "RenameProfile"
               existing = get_existing_operation_or_none(player_id, request_id, command)
@@ -5880,7 +6186,7 @@ Resources:
                   raise CommandError("STATE_REVISION_CONFLICT", 409)
               if int(wallet.get("version", 0)) != expected_wallet_version:
                   raise CommandError("STATE_REVISION_CONFLICT", 409)
-              if int(wallet.get("gem", 0)) < PROFILE_RENAME_GEM_COST:
+              if int(wallet.get("gem", 0)) < rename_gem_cost:
                   raise CommandError("INSUFFICIENT_CURRENCY", 409)
 
               now = int(time.time())
@@ -5895,7 +6201,7 @@ Resources:
               next_profile_state["version"] = expected_profile_version + 1
               next_profile_state["updatedAt"] = now
               next_wallet = dict(wallet)
-              next_wallet["gem"] = int(wallet.get("gem", 0)) - PROFILE_RENAME_GEM_COST
+              next_wallet["gem"] = int(wallet.get("gem", 0)) - rename_gem_cost
               next_wallet["version"] = expected_wallet_version + 1
               next_wallet["updatedAt"] = now
               result = economy_command_response(
@@ -5949,7 +6255,7 @@ Resources:
                                       ":updatedAt": now,
                                       ":expectedVersion": expected_wallet_version,
                                       ":migrationVersion": LEGACY_WALLET_MIGRATION_VERSION,
-                                      ":cost": PROFILE_RENAME_GEM_COST,
+                                      ":cost": rename_gem_cost,
                                   }),
                               }
                           },
@@ -5978,7 +6284,7 @@ Resources:
                       or int(latest_wallet.get("version", 0)) != expected_wallet_version
                   ):
                       raise CommandError("STATE_REVISION_CONFLICT", 409)
-                  if int(latest_wallet.get("gem", 0)) < PROFILE_RENAME_GEM_COST:
+                  if int(latest_wallet.get("gem", 0)) < rename_gem_cost:
                       raise CommandError("INSUFFICIENT_CURRENCY", 409)
                   raise CommandError("RETRY_LATER", 503)
 
@@ -6140,7 +6446,7 @@ Resources:
                              "version": expected_wallet_version + 1, "updatedAt": now}
               next_energy = values["energy"] + 20
               next_resources = {**resources, "energy": next_energy,
-                  "energyUpdatedAt": now if next_energy >= RESOURCE_MAX_ENERGY else values["energyUpdatedAt"],
+                  "energyUpdatedAt": now if next_energy >= energy_max() else values["energyUpdatedAt"],
                   "energyPurchaseDayKey": today, "energyPurchasesToday": count + 1,
                   "version": expected_resource_version + 1, "updatedAt": now}
               next_snapshot = deepcopy(old_snapshot)
@@ -6469,6 +6775,15 @@ Resources:
               if hero["exp"] < required_exp:
                   raise CommandError("INSUFFICIENT_EXP", 409)
               upgrade_cost = hero_upgrade_gold_cost(hero_id, hero["level"])
+              expected_gold_cost = payload.get("expectedGoldCost")
+              if expected_gold_cost is not None and (
+                  isinstance(expected_gold_cost, bool)
+                  or not isinstance(expected_gold_cost, int)
+                  # 0 means "client did not send a price" (Unity's JsonUtility always emits ints).
+                  or (expected_gold_cost != 0 and expected_gold_cost != upgrade_cost)
+              ):
+                  # The price shown to the player is stale (balance changed). Client re-bootstraps.
+                  raise CommandError("COST_CHANGED", 409)
               if int(wallet.get("gold", 0)) < upgrade_cost:
                   raise CommandError("INSUFFICIENT_CURRENCY", 409)
 
@@ -7378,7 +7693,7 @@ Resources:
                   or int(box.get("version", 0)) != expected_box_version
               ):
                   raise CommandError("STATE_REVISION_CONFLICT", 409)
-              upgrade_cost = int(BOX_LEVEL_CATALOG[str(box_level)])
+              upgrade_cost = box_upgrade_gold_cost(box_level)
               if upgrade_cost <= 0:
                   raise CommandError("BOX_MAX_LEVEL", 409)
               if int(wallet.get("gold", 0)) < upgrade_cost:
@@ -7590,13 +7905,15 @@ Resources:
 
 
           def materialized_resource_values(resources, now):
+              max_energy_value = energy_max()
+              recovery_seconds = energy_recovery_seconds()
               require_resource_state(resources)
               normal_key = integer_value(resources.get("normalKey"), "RESOURCE_STATE_CORRUPT", 0, MAX_RESOURCE_COUNT)
               epic_key = integer_value(resources.get("epicKey"), "RESOURCE_STATE_CORRUPT", 0, MAX_RESOURCE_COUNT)
               dungeon_key = integer_value(resources.get("dungeonKey"), "RESOURCE_STATE_CORRUPT", 0, MAX_RESOURCE_COUNT)
               stored_energy = integer_value(resources.get("energy"), "RESOURCE_STATE_CORRUPT", 0, MAX_RESOURCE_COUNT)
               energy_updated_at = integer_value(resources.get("energyUpdatedAt"), "RESOURCE_STATE_CORRUPT", 1)
-              if stored_energy >= RESOURCE_MAX_ENERGY:
+              if stored_energy >= max_energy_value:
                   return {
                       "normalKey": normal_key,
                       "epicKey": epic_key,
@@ -7606,18 +7923,18 @@ Resources:
                       "nextEnergyRecoveryAt": 0,
                   }
               elapsed = max(0, now - energy_updated_at)
-              recovered = elapsed // RESOURCE_ENERGY_RECOVERY_SECONDS
-              energy = min(RESOURCE_MAX_ENERGY, stored_energy + recovered)
-              if energy >= RESOURCE_MAX_ENERGY:
+              recovered = elapsed // recovery_seconds
+              energy = min(max_energy_value, stored_energy + recovered)
+              if energy >= max_energy_value:
                   return {
                       "normalKey": normal_key,
                       "epicKey": epic_key,
                       "dungeonKey": dungeon_key,
-                      "energy": RESOURCE_MAX_ENERGY,
+                      "energy": max_energy_value,
                       "energyUpdatedAt": now,
                       "nextEnergyRecoveryAt": 0,
                   }
-              remainder = elapsed % RESOURCE_ENERGY_RECOVERY_SECONDS
+              remainder = elapsed % recovery_seconds
               canonical_updated_at = now - remainder
               return {
                   "normalKey": normal_key,
@@ -7625,7 +7942,7 @@ Resources:
                   "dungeonKey": dungeon_key,
                   "energy": energy,
                   "energyUpdatedAt": canonical_updated_at,
-                  "nextEnergyRecoveryAt": canonical_updated_at + RESOURCE_ENERGY_RECOVERY_SECONDS,
+                  "nextEnergyRecoveryAt": canonical_updated_at + recovery_seconds,
               }
 
 
@@ -7654,7 +7971,7 @@ Resources:
               next_resources["dungeonKey"] = dungeon_key
               next_resources["energy"] = energy
               next_resources["energyUpdatedAt"] = (
-                  now if energy >= RESOURCE_MAX_ENERGY else values["energyUpdatedAt"])
+                  now if energy >= energy_max() else values["energyUpdatedAt"])
               next_resources["updatedAt"] = now
               return next_resources
 
@@ -8110,7 +8427,7 @@ Resources:
               progress["cleared"] = True
               progress["rewardBoxes"] = boxes
               stages_by_id[identifier] = progress
-              reward_pairs = STAGE_CATALOG[identifier][3] if health_permille == 1000 else STAGE_CATALOG[identifier][4]
+              reward_pairs = stage_reward_pairs(identifier, health_permille == 1000)
               granted_rewards = reward_pairs_as_public(reward_pairs)
               (
                   next_wallet,
@@ -8430,7 +8747,7 @@ Resources:
                   raise CommandError("REWARD_BOX_LOCKED", 409)
               if box["claimed"]:
                   raise CommandError("REWARD_BOX_ALREADY_CLAIMED", 409)
-              reward_pairs = STAGE_REWARD_BOX_CATALOG.get(identifier + "-" + str(box_index))
+              reward_pairs = stage_box_reward_pairs(identifier + "-" + str(box_index))
               if reward_pairs is None:
                   raise CommandError("REWARD_NOT_AVAILABLE", 409)
 
@@ -8663,7 +8980,7 @@ Resources:
               return ProgressionGame(TABLE, DYNAMODB, EXPECTED_CLIENT_ENVIRONMENT,
                   STAGE_CATALOG, materialized_resource_values, apply_reward_grant,
                   box_after_clear=box_after_clear, boss_ticket=boss_ticket,
-                  legacy_boss_rights=legacy_boss_rights)
+                  legacy_boss_rights=legacy_boss_rights, stage_rewards=stage_reward_pairs)
 
 
           def progression_response(player_id, payload=None):
@@ -8708,7 +9025,7 @@ Resources:
               PLAYER.set(None)
               AUTH_GUARD.set(None)
               WITHDRAWAL_GUARD.set(None)
-              withdrawal_enabled = EXPECTED_CLIENT_ENVIRONMENT == "dev"
+              withdrawal_enabled = EXPECTED_CLIENT_ENVIRONMENT in ("dev", "live")
               if event.get("source") == "aws.events" and event.get("detail-type") == "Scheduled Event":
                   if withdrawal_enabled:
                       WITHDRAWAL.sweep(boto3.resource("dynamodb").Table(os.environ["BOSS_SEASON_TABLE_NAME"]),
@@ -8747,7 +9064,8 @@ Resources:
                                       body.get("snapshot") if resource in {"/player-progression", "/save-all"} else body)
                           if isinstance(snapshot, dict) and isinstance(snapshot.get("wallet"), dict):
                               gem, gem_version = _wallet_values(_decoded(checked[1]["Item"]))
-                              if (gem != snapshot["wallet"].get("gem") or gem_version != snapshot["wallet"].get("gemVersion")):
+                              if (gem != snapshot["wallet"].get("purchasedGem")
+                                      or gem_version != snapshot["wallet"].get("purchasedGemVersion")):
                                   raise CommandError("STATE_REVISION_CONFLICT", 409)
                       except LiveGooglePurchaseError:
                           raise CommandError("GOOGLE_ACCOUNT_CHANGED", 409) from None
@@ -8778,6 +9096,15 @@ Resources:
                           return finish(503, {"error": "RESTRICTED_LIVE_MAINTENANCE_REQUIRED"})
                       allowed_multi_routes = {("POST", "/auth/google"), ("GET", "/bootstrap"), ("POST", "/save-all"),
                           ("GET", "/economy"), ("GET", "/player-progression"),
+                          ("GET", "/profile"), ("PUT", "/profile"), ("POST", "/commands"),
+                          ("POST", "/battle-runs"), ("GET", "/tutorial"),
+                          ("POST", "/tutorial/start"), ("POST", "/tutorial/checkpoint"),
+                          ("POST", "/tutorial/complete"), ("POST", "/daily-login/claim"),
+                          ("POST", "/daily-quest/claim-count"), ("GET", "/mail"),
+                          ("POST", "/mail/claim"), ("POST", "/mail/claim-all"),
+                          ("POST", "/mail/dismiss-claimed"), ("GET", "/boss-ranking"),
+                          ("POST", "/boss-ranking"), ("POST", "/boss-runs"),
+                          ("GET", "/boss-season"),
                           ("POST", "/google-play-iap/claim"), ("POST", "/google-play-iap/status")}
                       if (method, resource) not in allowed_multi_routes:
                           return finish(403, {"error": "RESTRICTED_LIVE_ROUTE_UNAVAILABLE"})
@@ -8829,7 +9156,7 @@ Resources:
                       elif withdrawal_action not in ("challenge", "guest-sign-in"):
                           return finish(400, {"error": "WITHDRAWAL_REQUEST_INVALID"})
                   if resource in ("/auth/apple", "/auth/apple/link") and method == "POST":
-                      if not APPLE_AUTH.secret_arn or EXPECTED_CLIENT_ENVIRONMENT != "dev":
+                      if not APPLE_AUTH.secret_arn:
                           return finish(503, {"error": "APPLE_UNAVAILABLE"})
                       client_metadata = client_metadata_from_event(event)
                       if client_metadata.get("platform", "").upper() != "IOS":
@@ -8917,10 +9244,10 @@ Resources:
                   if not mapping and (apple_token or google_token):
                       return finish(401, {"error": "APPLE_SESSION_EXPIRED" if apple_token else "GOOGLE_SESSION_EXPIRED"})
                   apple_account = bool(mapping and mapping.get("appleSubject"))
-                  google_account = bool(mapping and mapping.get("googleSubject"))
+                  google_account = bool(mapping and mapping.get(active_google_auth.subject_field))
                   google_test_guard = None
                   if multi_test and google_account:
-                      subject = mapping["googleSubject"]
+                      subject = mapping[active_google_auth.subject_field]
                       account = active_google_auth.read(active_google_auth.key("subject", subject))
                       test_session = active_google_auth.session(google_token)
                       google_test_guard = {"subject": subject, "approval": account["approvedEmailHash"],
@@ -8972,9 +9299,9 @@ Resources:
                           marker_condition = (" AND googleLiveTestNewAccount = :yes" if marker else
                               (" AND googleLiveTestNewAccount = :no" if "googleLiveTestNewAccount" in mapping else
                                " AND attribute_not_exists(googleLiveTestNewAccount)"))
-                          mapping_condition = ("playerId = :player AND googleSubject = :subject "
+                          mapping_condition = ("playerId = :player AND #googleSubject = :subject "
                               "AND attribute_not_exists(appleLinked) AND attribute_not_exists(googleLinked) "
-                              "AND attribute_not_exists(appleSubject)" + marker_condition)
+                              "AND attribute_not_exists(appleSubject) AND attribute_not_exists(googleSubject)" + marker_condition)
                           AUTH_GUARD.set([
                               (provider.key("session", auth_digest(session_token)),
                                "expiresAt > :now AND attribute_not_exists(rotatedTo) AND playerId = :player AND identityId = :identity AND subject = :subject",
@@ -8982,7 +9309,8 @@ Resources:
                               ({"pk": "identity#" + identity_id, "sk": "mapping"}, mapping_condition,
                                {":player": expected, ":subject": subject,
                                 **({":yes": True} if marker else ({":no": mapping["googleLiveTestNewAccount"]}
-                                    if "googleLiveTestNewAccount" in mapping else {}))}),
+                                    if "googleLiveTestNewAccount" in mapping else {}))},
+                               {"#googleSubject": active_google_auth.subject_field}),
                               (provider.key("subject", subject), "playerId = :player AND identityId = :identity AND approvedEmailHash = :approval",
                                {":player": expected, ":identity": identity_id, ":approval": approval}),
                               (provider.approval_key_for(approval), "#status = :active", {":active": "ACTIVE"}, {"#status": "status"}),
@@ -9025,6 +9353,11 @@ Resources:
                           except LiveGooglePurchaseError as error:
                               if str(error) != "GOOGLE_LIVE_TEST_RECOVERY_SCOPE_REQUIRED":
                                   raise
+                      public_live_iap = (EXPECTED_CLIENT_ENVIRONMENT == "live" and not multi_test
+                          and not apple_account
+                          and google_play_live_player_enabled(player_id, identity_id=identity_id))
+                      public_live_checkout = (public_live_iap
+                          and google_play_live_player_enabled(player_id, identity_id=identity_id, checkout=True))
                       result = {
                           "state": public_state(state),
                           "created": state_created,
@@ -9041,11 +9374,10 @@ Resources:
                                   and os.environ.get("GOOGLE_PLAY_ALL_HERO_PURCHASES_TEST_ENABLED") == "true"),
                               "googlePlayTestEnergyPurchase": server_owned_gem and google_play_test_player_enabled(player_id),
                               "googlePlayLiveGoogleAccount": bool(multi_test and google_account),
-                              "googlePlayLiveIap": (multi_billing["recovery"] if multi_test else
-                                  not (apple_account or google_account) and google_play_live_player_enabled(player_id, identity_id=identity_id)),
-                              "googlePlayLiveIapCheckout": (multi_billing["checkout"] if multi_test else
-                                  not (apple_account or google_account) and google_play_live_player_enabled(player_id, identity_id=identity_id, checkout=True)),
-                              "googlePlayLiveIapAllProducts": bool(multi_test and multi_billing["allProducts"]),
+                              "googlePlayLiveIap": (multi_billing["recovery"] if multi_test else public_live_iap),
+                              "googlePlayLiveIapCheckout": (multi_billing["checkout"] if multi_test else public_live_checkout),
+                              "googlePlayLiveIapAllProducts": (multi_billing["allProducts"] if multi_test else
+                                  bool(public_live_checkout and os.environ.get("GOOGLE_PLAY_LIVE_IAP_ALL_PRODUCTS_ENABLED") == "true")),
                               "accountWithdrawal": not is_preview and withdrawal_enabled,
                               "accountReset": not is_preview and not (apple_account or google_account),
                               "googleLink": bool(not is_preview and active_google_auth.pool and active_google_auth.allow_link and not (apple_account or google_account)),
@@ -9062,7 +9394,7 @@ Resources:
                           if EXPECTED_CLIENT_ENVIRONMENT == "live":
                               # Separate metadata: do not alter Unity's saved
                               # snapshot journal serialization or replay hash.
-                              result["liveGemVersion"] = result["economySnapshot"]["wallet"]["gemVersion"]
+                              result["liveGemVersion"] = result["economySnapshot"]["wallet"]["purchasedGemVersion"]
                       return finish(200, result)
 
                   payload = None
@@ -9095,9 +9427,13 @@ Resources:
                       and resource in {"/profile", "/economy", "/mail", "/boss-ranking", "/boss-season", "/players/{playerId}/public-profile"}
                   )
                   if (EXPECTED_CLIENT_ENVIRONMENT == "live" and not multi_test and resource in {"/google-play-iap/claim", "/google-play-iap/status"}
-                          and method == "POST" and (not mapping or apple_account or google_account)):
-                      # Initial scoped live rollout supports existing guests
-                      # only. Never create or remap a player while claiming.
+                          and method == "POST"
+                          and (not mapping
+                               or ((apple_account or google_account)
+                                   and os.environ.get("GOOGLE_PLAY_LIVE_IAP_ALL_PLAYERS") != "true"))):
+                      # Never create or remap a player while claiming. The
+                      # single-player rollout supports guests only; the public
+                      # launch scope also admits linked accounts.
                       return finish(403, {"error": "LIVE_PURCHASE_ACCOUNT_REQUIRED"})
                   player_id, state, state_created = load_or_create_state(
                       identity_id,
@@ -9242,27 +9578,51 @@ Resources:
                                   return finish(status, {"error": code})
                           if not google_play_live_player_enabled(player_id, identity_id=identity_id):
                               return finish(503, {"error": "GOOGLE_PLAY_LIVE_IAP_UNAVAILABLE"})
-                          if not isinstance(payload, dict) or set(payload) != {"purchaseToken"}:
+                          if apple_account or not mapping:
+                              return finish(403, {"error": "LIVE_PURCHASE_ACCOUNT_REQUIRED"})
+                          if not isinstance(payload, dict) or set(payload) != {"purchaseToken", "packageName"}:
                               return finish(400, {"error": "GOOGLE_PLAY_IAP_REQUEST_INVALID"})
-                          from project_s_google_live_iap import LiveGooglePurchaseError, LiveGoogleVerificationUnavailable
+                          from project_s_google_live_iap import (CURRENT_PACKAGE, LIVE_PRODUCTS, LiveGooglePurchaseError,
+                              LiveGoogleVerificationUnavailable, live_package_scope)
+                          package = payload.get("packageName")
+                          if not isinstance(package, str) or package != CURRENT_PACKAGE:
+                              return finish(400, {"error": "GOOGLE_PLAY_IAP_REQUEST_INVALID"})
                           from project_s_google_live_session import LiveGuestPurchaseDynamo, live_google_purchase_status
-                          scoped_db = LiveGuestPurchaseDynamo(RAW_DYNAMODB, TABLE.name, identity_id, player_id)
-                          try:
-                              if resource == "/google-play-iap/status":
-                                  return finish(200, live_google_purchase_status(TABLE, scoped_db,
-                                      player_id=player_id, purchase_token=payload["purchaseToken"]))
-                              from project_s_google_live_consume import claim_and_consume_live_purchase
+                          if google_account:
+                              if apple_account or not google_token:
+                                  return finish(403, {"error": "LIVE_PURCHASE_ACCOUNT_REQUIRED"})
                               try:
-                                  secret = boto3.client("secretsmanager").get_secret_value(
-                                      SecretId=os.environ["GOOGLE_PLAY_LIVE_IAP_SECRET_ARN"])
-                                  credentials_config = json.loads(secret["SecretString"])
+                                  account_session = active_google_auth.session(google_token)
+                                  from project_s_google_live_session import LiveGoogleAccountPurchaseDynamo
+                                  scoped_db = LiveGoogleAccountPurchaseDynamo(RAW_DYNAMODB, TABLE.name,
+                                      identity_id, player_id, mapping["googleSubject"], google_token,
+                                      account_session.get("sessionEpoch"))
                               except Exception:
-                                  raise LiveGoogleVerificationUnavailable("GOOGLE_CONFIGURATION_UNAVAILABLE") from None
-                              result = claim_and_consume_live_purchase(TABLE, scoped_db, player_id=player_id,
-                                  purchase_token=payload["purchaseToken"], credentials_config=credentials_config,
-                                  kms=boto3.client("kms"), kms_key_id=os.environ["GOOGLE_PLAY_LIVE_IAP_KMS_KEY_ARN"],
-                                  now=int(time.time()), allowed_new_products=frozenset({"projects.gems.handful"}))
-                              return finish(200, result, bool(result.get("replayed")))
+                                  return finish(403, {"error": "LIVE_PURCHASE_ACCOUNT_REQUIRED"})
+                          else:
+                              scoped_db = LiveGuestPurchaseDynamo(RAW_DYNAMODB, TABLE.name, identity_id, player_id)
+                          try:
+                              with live_package_scope(package):
+                                  if resource == "/google-play-iap/status":
+                                      return finish(200, live_google_purchase_status(TABLE, scoped_db,
+                                          player_id=player_id, purchase_token=payload["purchaseToken"]))
+                                  from project_s_google_live_consume import claim_and_consume_live_purchase
+                                  try:
+                                      secret = boto3.client("secretsmanager").get_secret_value(
+                                          SecretId=os.environ["GOOGLE_PLAY_LIVE_IAP_SECRET_ARN"])
+                                      credentials_config = json.loads(secret["SecretString"])
+                                  except Exception:
+                                      raise LiveGoogleVerificationUnavailable("GOOGLE_CONFIGURATION_UNAVAILABLE") from None
+                                  checkout_enabled = os.environ.get("GOOGLE_PLAY_LIVE_IAP_CHECKOUT_ENABLED") == "true"
+                                  all_products = (checkout_enabled and
+                                      os.environ.get("GOOGLE_PLAY_LIVE_IAP_ALL_PRODUCTS_ENABLED") == "true")
+                                  allowed_products = (frozenset(LIVE_PRODUCTS) if all_products else
+                                      (frozenset({"projects.gems.handful"}) if checkout_enabled else frozenset()))
+                                  result = claim_and_consume_live_purchase(TABLE, scoped_db, player_id=player_id,
+                                      purchase_token=payload["purchaseToken"], credentials_config=credentials_config,
+                                      kms=boto3.client("kms"), kms_key_id=os.environ["GOOGLE_PLAY_LIVE_IAP_KMS_KEY_ARN"],
+                                      now=int(time.time()), allowed_new_products=allowed_products)
+                                  return finish(200, result, bool(result.get("replayed")))
                           except LiveGoogleVerificationUnavailable:
                               return finish(503, {"error": "GOOGLE_PLAY_IAP_VERIFICATION_UNAVAILABLE"})
                           except LiveGooglePurchaseError as error:
@@ -9369,7 +9729,7 @@ Resources:
 
                   if resource == "/save-all" and method == "POST":
                       snapshot_result = save_all_snapshot(player_id, state, payload,
-                          _live_gem_mode=bool(multi_test and google_account))
+                          _live_gem_mode=EXPECTED_CLIENT_ENVIRONMENT == "live")
                       upsert_user_directory(player_id)
                       return finish(200, snapshot_result, bool(snapshot_result.get("replayed", False)))
 

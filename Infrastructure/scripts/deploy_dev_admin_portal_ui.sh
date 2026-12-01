@@ -87,6 +87,12 @@ task_distribution_id="$(stack_output AdminPortalDistributionId)"
 task_user_pool="$(stack_output AdminUserPoolId)"
 task_client_id="$(stack_output AdminUserPoolClientId)"
 task_hosted_domain="$(stack_output AdminHostedUiDomain)"
+task_live_table_copy="$(stack_parameter EnableLiveTableCopy)"
+task_live_service_toggle="$(stack_parameter EnableLiveServiceToggle)"
+task_live_mail="$(stack_parameter EnableLiveMail)"
+if [[ "$task_live_table_copy" != true ]]; then task_live_table_copy=false; fi
+if [[ "$task_live_service_toggle" != true ]]; then task_live_service_toggle=false; fi
+if [[ "$task_live_mail" != true ]]; then task_live_mail=false; fi
 task_live_read_only="$(stack_parameter EnableLiveAdminReadOnly)"
 if [[ "$task_live_read_only" == "None" ]]; then task_live_read_only=false; fi
 if [[ "$task_live_read_only" != true && "$task_live_read_only" != false ]]; then
@@ -120,7 +126,10 @@ jq -n \
     --arg redirectUri "${task_portal_url}/auth/callback" \
     --arg logoutUri "${task_portal_url}/login" \
     --argjson liveReadOnly "$task_live_read_only" \
-    '{apiBaseUrl:$apiBaseUrl,cognitoDomain:$cognitoDomain,clientId:$clientId,userPoolId:$userPoolId,region:$region,redirectUri:$redirectUri,logoutUri:$logoutUri,portalMode:(if $liveReadOnly then "shared" else "dev-only" end),liveReadOnly:$liveReadOnly}' \
+    --argjson liveTableCopy "$task_live_table_copy" \
+    --argjson liveServiceToggle "$task_live_service_toggle" \
+    --argjson liveMail "$task_live_mail" \
+    '{apiBaseUrl:$apiBaseUrl,cognitoDomain:$cognitoDomain,clientId:$clientId,userPoolId:$userPoolId,region:$region,redirectUri:$redirectUri,logoutUri:$logoutUri,portalMode:(if $liveReadOnly then "shared" else "dev-only" end),liveReadOnly:$liveReadOnly,liveTableCopy:$liveTableCopy,liveServiceToggle:$liveServiceToggle,liveMail:$liveMail}' \
     > "$task_portal_dir/dist/runtime-config.json"
 
 "${task_aws[@]}" s3 sync "$task_portal_dir/dist" "s3://${task_portal_bucket}" \

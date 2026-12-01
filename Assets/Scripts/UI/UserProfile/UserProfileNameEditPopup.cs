@@ -7,7 +7,9 @@ using UnityEngine;
 /// </summary>
 public sealed class UserProfileNameEditPopup : MonoBehaviour
 {
-    const int NameChangeGemCost = 300;
+    const int DefaultNameChangeGemCost = 300;
+    static int NameChangeGemCost =>
+        ServerBalanceCache.GetSetting(ServerBalanceCache.ProfileRenameGemCostKey, DefaultNameChangeGemCost);
     const string NameInputPath = "Popup_OutTitle/Top/InputField01_Name";
     const string GemTextPath = "Dimmed/ResourceBar_Gem (2)/Text";
 

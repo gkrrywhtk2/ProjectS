@@ -34,7 +34,6 @@ public static class RewardedAdPipeline
     static RewardedAd cachedAd;
     static RewardedAdPlacement preparedPlacement;
     static object loadRequest;
-    static Task<bool> initialization;
     static TaskCompletionSource<bool> activeShow;
     static double loadedAt;
     static double retryAfter;
@@ -49,7 +48,6 @@ public static class RewardedAdPipeline
         cachedAd = null;
         preparedPlacement = null;
         loadRequest = null;
-        initialization = null;
         activeShow?.TrySetResult(false);
         activeShow = null;
         loadedAt = retryAfter = 0;
@@ -58,6 +56,7 @@ public static class RewardedAdPipeline
 
     public static RewardedAdAvailability GetAvailability(RewardedAdPlacement placement)
     {
+        if (!RewardedAdConsentCoordinator.CanRequestAds) return RewardedAdAvailability.Idle;
         if (activeShow != null) return RewardedAdAvailability.Showing;
         if (!MatchesPreparedUnit(placement)) return RewardedAdAvailability.Idle;
         if (loadRequest != null) return RewardedAdAvailability.Loading;
@@ -82,8 +81,7 @@ public static class RewardedAdPipeline
         Changed?.Invoke();
         try
         {
-            initialization ??= InitializeAsync();
-            bool initialized = await initialization;
+            bool initialized = await RewardedAdConsentCoordinator.EnsureReadyForAdsAsync();
             if (!ReferenceEquals(loadRequest, request)) return;
             if (!initialized || !canLoad())
             {
@@ -94,7 +92,8 @@ public static class RewardedAdPipeline
             RewardedAd.Load(placement.AdUnitId, new AdRequest(), (ad, error) =>
                 MobileAdsEventExecutor.ExecuteInUpdate(() =>
                 {
-                    bool eligible = ReferenceEquals(loadRequest, request) && canLoad();
+                    bool eligible = ReferenceEquals(loadRequest, request) && canLoad()
+                        && RewardedAdConsentCoordinator.CanRequestAds;
                     if (eligible && error != null)
                         Debug.LogWarning($"[RewardedAd] {placement.Id} load failed: {error.GetCode()}");
                     if (!eligible || error != null)
@@ -112,13 +111,6 @@ public static class RewardedAdPipeline
         }
     }
 
-    static Task<bool> InitializeAsync()
-    {
-        var completion = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
-        MobileAds.Initialize(status => completion.TrySetResult(status != null));
-        return completion.Task;
-    }
-
     static bool MatchesPreparedUnit(RewardedAdPlacement placement) => placement != null && preparedPlacement != null
         && !string.IsNullOrEmpty(placement.AdUnitId)
         && string.Equals(preparedPlacement.AdUnitId, placement.AdUnitId, StringComparison.Ordinal);
@@ -133,9 +125,23 @@ public static class RewardedAdPipeline
         Changed?.Invoke();
     }
 
+    internal static void InvalidateForPrivacyChange()
+    {
+        cachedAd?.Destroy();
+        cachedAd = null;
+        preparedPlacement = null;
+        loadRequest = null;
+        loadedAt = 0;
+        retryAfter = 0;
+        Changed?.Invoke();
+    }
+
+    internal static void NotifyPrivacyChoiceUpdated() => Changed?.Invoke();
+
     public static async Task TryShowAsync(RewardedAdPlacement placement, Func<Task> onEarned)
     {
-        if (GetAvailability(placement) != RewardedAdAvailability.Ready) return;
+        if (!RewardedAdConsentCoordinator.CanRequestAds
+            || GetAvailability(placement) != RewardedAdAvailability.Ready) return;
 
         RewardedAd ad = cachedAd;
         cachedAd = null;

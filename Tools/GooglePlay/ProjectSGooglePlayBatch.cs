@@ -5,6 +5,7 @@ using System.Text.RegularExpressions;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 
 // Copied into an isolated Unity project by Tools/GooglePlay/build.sh.
@@ -16,6 +17,9 @@ public static class ProjectSGooglePlayBatch
     const string DeploymentEnvironmentVariable = "PROJECTS_ENVIRONMENT";
     const string ApplicationIdentityEnvironmentVariable = "PROJECTS_APPLICATION_IDENTITY";
     const string ClosedTestScriptingDefine = "PROJECTS_CLOSED_TEST_BUILD";
+    // Every Play flavor talks to its backend (dev for closed-test, live for
+    // production-live). Without it a release build runs fully offline.
+    const string BackendScriptingDefine = "PROJECTS_BACKEND_BUILD";
     const int RequiredTargetApi = 36;
 
     public static void Build()
@@ -93,6 +97,16 @@ public static class ProjectSGooglePlayBatch
         // Keep the upload-key secret out of Unity's generated Gradle files. The
         // outer build script signs the unsigned release bundle with jarsigner.
         ConfigureClosedTestScriptingDefine(closedTestBackend);
+        // Store builds hide the "=" test tools. This runs in the isolated copy,
+        // so the developer's own scenes keep their editor test tools.
+        // PROJECTS_KEEP_TEST_TOOLS=1 is an explicit opt-out for builds whose test tools
+        // (the Button_Menu cheat UI) the developer manages by hand in the scene.
+        bool keepTestTools = Environment.GetEnvironmentVariable("PROJECTS_KEEP_TEST_TOOLS") == "1";
+        if (keepTestTools)
+            Debug.LogWarning("PROJECTS_KEEP_TEST_TOOLS=1: this bundle ships WITH the in-game test tools/cheats.");
+        else if (!string.Equals(buildFlavor, "dev", StringComparison.Ordinal)) ForceReleaseBuildInScenes();
+        bool googleAuth = string.Equals(buildFlavor, "production-live", StringComparison.Ordinal)
+            && PrepareAndroidGoogleAuth();
         PlayerSettings.Android.useCustomKeystore = false;
         EditorUserBuildSettings.buildAppBundle = true;
 
@@ -111,7 +125,8 @@ public static class ProjectSGooglePlayBatch
             $"[ProjectSGooglePlay] export={summary.result}; errors={summary.totalErrors}; " +
             $"package={packageName}; version={PlayerSettings.bundleVersion}; " +
             $"versionCode={PlayerSettings.Android.bundleVersionCode}; targetApi={targetApi}; " +
-            $"closedTestBackend={closedTestBackend.ToString().ToLowerInvariant()}; output={outputPath}");
+            $"closedTestBackend={closedTestBackend.ToString().ToLowerInvariant()}; " +
+            $"googleAuth={googleAuth.ToString().ToLowerInvariant()}; output={outputPath}");
         if (summary.result != BuildResult.Succeeded || summary.totalErrors != 0 || !File.Exists(outputPath))
             throw new BuildFailedException("Google Play Android App Bundle build failed.");
     }
@@ -124,12 +139,71 @@ public static class ProjectSGooglePlayBatch
         return preserveWhitespace ? value : value.Trim();
     }
 
+    static void ForceReleaseBuildInScenes()
+    {
+        int found = 0;
+        foreach (EditorBuildSettingsScene buildScene in EditorBuildSettings.scenes.Where(scene => scene.enabled))
+        {
+            var scene = EditorSceneManager.OpenScene(buildScene.path, OpenSceneMode.Single);
+            bool changed = false;
+            foreach (TestToolsManager manager in UnityEngine.Object.FindObjectsByType<TestToolsManager>(
+                         FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                var serialized = new SerializedObject(manager);
+                SerializedProperty release = serialized.FindProperty("releaseBuild");
+                if (release == null) throw new BuildFailedException("TestToolsManager.releaseBuild is missing.");
+                release.boolValue = true;
+                serialized.ApplyModifiedPropertiesWithoutUndo();
+                EditorUtility.SetDirty(manager);
+                found++;
+                changed = true;
+            }
+            if (changed && !EditorSceneManager.SaveScene(scene))
+                throw new BuildFailedException($"Could not save {buildScene.path} with release test tools off.");
+        }
+        if (found == 0)
+            throw new BuildFailedException("No TestToolsManager was found; refusing a store build with test tools.");
+    }
+
+    // Adds the Android Google sign-in bridge and OAuth web client ID to the
+    // isolated copy. Without PROJECTS_GOOGLE_WEB_CLIENT_ID the build has no
+    // Google login (guest only), exactly like before.
+    static bool PrepareAndroidGoogleAuth()
+    {
+        string clientId = Environment.GetEnvironmentVariable("PROJECTS_GOOGLE_WEB_CLIENT_ID");
+        if (string.IsNullOrWhiteSpace(clientId))
+            throw new BuildFailedException("Set PROJECTS_GOOGLE_WEB_CLIENT_ID for a production-live Google Play build.");
+        var config = new GoogleAndroidAuthConfiguration { enabled = true, serverClientId = clientId.Trim() };
+        if (!config.IsValid())
+            throw new BuildFailedException("PROJECTS_GOOGLE_WEB_CLIENT_ID is not a valid Web OAuth client ID.");
+        const string resource = "Assets/Resources/ProjectSAndroidGoogleAuth.json";
+        const string plugin = "Assets/Plugins/Android/ProjectSAndroidGoogleAuth.androidlib";
+        const string source = "Tools/AndroidGoogleAuth/auth";
+        File.WriteAllText(resource, JsonUtility.ToJson(config));
+        string[] files = { "build.gradle", "consumer-rules.pro", "src/main/AndroidManifest.xml",
+            "src/main/java/com/projects/auth/GoogleAuthBridge.java", "src/main/java/com/projects/auth/SecureSessionStore.java" };
+        foreach (string file in files)
+        {
+            string destination = Path.Combine(plugin, file);
+            Directory.CreateDirectory(Path.GetDirectoryName(destination));
+            File.Copy(Path.Combine(source, file), destination, true);
+        }
+        AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+        string existing = PlayerSettings.GetScriptingDefineSymbols(NamedBuildTarget.Android);
+        if (!existing.Split(';').Contains("PROJECTS_ANDROID_GOOGLE_AUTH"))
+            PlayerSettings.SetScriptingDefineSymbols(NamedBuildTarget.Android,
+                string.IsNullOrEmpty(existing) ? "PROJECTS_ANDROID_GOOGLE_AUTH" : existing + ";PROJECTS_ANDROID_GOOGLE_AUTH");
+        return true;
+    }
+
     static void ConfigureClosedTestScriptingDefine(bool enabled)
     {
         string existing = PlayerSettings.GetScriptingDefineSymbols(NamedBuildTarget.Android);
         string[] symbols = existing.Split(';')
             .Where(symbol => !string.Equals(symbol, ClosedTestScriptingDefine, StringComparison.Ordinal))
             .ToArray();
+        symbols = symbols.Where(symbol => !string.Equals(symbol, BackendScriptingDefine, StringComparison.Ordinal))
+            .Concat(new[] { BackendScriptingDefine }).ToArray();
         if (enabled)
             symbols = symbols.Concat(new[] { ClosedTestScriptingDefine }).ToArray();
 

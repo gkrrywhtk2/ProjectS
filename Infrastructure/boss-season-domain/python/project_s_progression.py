@@ -94,11 +94,14 @@ def protect_snapshot(snapshot, profile, progression, current_stages=None):
 
 class ProgressionGame:
     def __init__(self, table, db, environment, stages, materialize_resources, reward_grant,
-                 box_after_clear=None, boss_ticket=None, clock=None, legacy_boss_rights=None):
+                 box_after_clear=None, boss_ticket=None, clock=None, legacy_boss_rights=None,
+                 stage_rewards=None):
         self.table, self.db, self.environment, self.stages = table, db, environment, stages
         self.materialize_resources, self.reward_grant = materialize_resources, reward_grant
         self.box_after_clear, self.boss_ticket = box_after_clear, boss_ticket
         self.legacy_boss_rights = legacy_boss_rights
+        # Optional (stage_id, perfect) -> reward pairs, so operator-edited tables apply at settlement time.
+        self.stage_rewards = stage_rewards
         self.clock = clock or time.time
 
     @staticmethod
@@ -472,7 +475,8 @@ class ProgressionGame:
         rows = [(run, next_run), (progression, next_progression),
                 (state, self.state_projection(state, next_progression, now)), (None, receipt_row)]
         if clear and run["contentId"] != "season_boss":
-            reward_pairs = run["stageDefinition"][3 if health == 1000 else 4]
+            reward_pairs = (self.stage_rewards(f'{run["stageNumber"]}-{run["stageLevel"]}', health == 1000)
+                            if self.stage_rewards else run["stageDefinition"][3 if health == 1000 else 4])
             next_wallet, next_resources, next_skills, wc, rc, sc, next_heroes, hc = self.reward_grant(
                 wallet, resources, next_skills, reward_pairs, now, heroes)
             if hc:

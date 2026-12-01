@@ -208,14 +208,16 @@ public sealed class RemoteSnapshotSaveService
             }
 
             RequireOriginalSession();
+            RemoteEconomySnapshotResponse capturedSnapshot = captureRuntime(latest);
             RemotePlayerSnapshotSaveRequest current = new()
             {
                 requestId = Guid.NewGuid().ToString("N"),
                 trigger = trigger.ToString(),
                 expectedSnapshotVersion = latest.snapshotVersion,
-                snapshot = captureRuntime(latest),
+                snapshot = capturedSnapshot,
                 mailIds = mailIds == null ? null : (string[])mailIds.Clone(),
                 devProgression = devProgression,
+                purchasedGemApplied = capturedSnapshot?.wallet?.purchasedGemApplied ?? 0,
                 allowRefundRebase = projectRefundAdjustment != null
                     && SupportsRefundRebase(trigger.ToString())
                     && !devProgression && (mailIds == null || mailIds.Length == 0)
@@ -655,6 +657,7 @@ public sealed class RemoteSnapshotSaveService
                 var actualClaims = actual.rewardedAdClaims ?? Array.Empty<RewardedAdClaimState>();
                 if (actual.rewardedAdVersion < 1 || expectedClaims.Length != actualClaims.Length)
                     throw new InvalidOperationException("The snapshot API did not acknowledge the rewarded ad limits.");
+                // lastClaimedAt is a soft cooldown hint: servers or replayed responses that predate it may omit it.
                 for (int index = 0; index < expectedClaims.Length; index++)
                     if (expectedClaims[index].placementId != actualClaims[index].placementId
                         || expectedClaims[index].dayKey != actualClaims[index].dayKey

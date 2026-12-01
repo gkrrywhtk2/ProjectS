@@ -3,6 +3,23 @@
     "entries": [
         {
             "table": "ButtomUI",
+            "key": "system.privacy.options",
+            "values": [
+                { "locale": "de", "text": "Datenschutzoptionen", "smart": false },
+                { "locale": "en", "text": "Privacy options", "smart": false },
+                { "locale": "es-419", "text": "Opciones de privacidad", "smart": false },
+                { "locale": "fr", "text": "Options de confidentialité", "smart": false },
+                { "locale": "ja", "text": "プライバシー設定", "smart": false },
+                { "locale": "ko", "text": "개인정보 설정", "smart": false },
+                { "locale": "pt-BR", "text": "Opções de privacidade", "smart": false },
+                { "locale": "pt-PT", "text": "Opções de privacidade", "smart": false },
+                { "locale": "ru", "text": "Настройки конфиденциальности", "smart": false },
+                { "locale": "th", "text": "ตัวเลือกความเป็นส่วนตัว", "smart": false },
+                { "locale": "vi", "text": "Tùy chọn quyền riêng tư", "smart": false }
+            ]
+        },
+        {
+            "table": "ButtomUI",
             "key": "ability.box",
             "values": [
                 {
@@ -1959,57 +1976,57 @@
             "values": [
                 {
                     "locale": "de",
-                    "text": "Hilfe und Support",
+                    "text": "Kundensupport",
                     "smart": false
                 },
                 {
                     "locale": "en",
-                    "text": "Help & Support",
+                    "text": "Customer Support",
                     "smart": false
                 },
                 {
                     "locale": "es-419",
-                    "text": "Ayuda y soporte",
+                    "text": "Atención al cliente",
                     "smart": false
                 },
                 {
                     "locale": "fr",
-                    "text": "Aide et assistance",
+                    "text": "Service client",
                     "smart": false
                 },
                 {
                     "locale": "ja",
-                    "text": "ヘルプ",
+                    "text": "カスタマーサポート",
                     "smart": false
                 },
                 {
                     "locale": "ko",
-                    "text": "도움말",
+                    "text": "고객지원",
                     "smart": false
                 },
                 {
                     "locale": "pt-BR",
-                    "text": "Ajuda",
+                    "text": "Suporte ao cliente",
                     "smart": false
                 },
                 {
                     "locale": "pt-PT",
-                    "text": "Ajuda",
+                    "text": "Apoio ao cliente",
                     "smart": false
                 },
                 {
                     "locale": "ru",
-                    "text": "Помощь и поддержка",
+                    "text": "Служба поддержки",
                     "smart": false
                 },
                 {
                     "locale": "th",
-                    "text": "ความช่วยเหลือ",
+                    "text": "ฝ่ายสนับสนุนลูกค้า",
                     "smart": false
                 },
                 {
                     "locale": "vi",
-                    "text": "Trợ giúp và hỗ trợ",
+                    "text": "Hỗ trợ khách hàng",
                     "smart": false
                 }
             ]

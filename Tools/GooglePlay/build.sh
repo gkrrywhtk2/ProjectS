@@ -47,6 +47,13 @@ case $flavor in
         die "Build flavor must be dev, closed-test, or production-live."
         ;;
 esac
+if [[ "$flavor" == production-live ]]; then
+    [[ -n "${PROJECTS_GOOGLE_WEB_CLIENT_ID:-}" ]] \
+        || die "Set PROJECTS_GOOGLE_WEB_CLIENT_ID to the live server's Web OAuth audience before a production-live build."
+    [[ "$PROJECTS_GOOGLE_WEB_CLIENT_ID" =~ ^[0-9]+-[A-Za-z0-9_-]+\.apps\.googleusercontent\.com$ ]] \
+        || die "PROJECTS_GOOGLE_WEB_CLIENT_ID is not a valid Web OAuth client ID."
+    export PROJECTS_GOOGLE_WEB_CLIENT_ID
+fi
 play_max_version_code=2100000000
 (( previous < play_max_version_code )) \
     || die "The previous Play version code has reached Google Play's maximum of $play_max_version_code."
@@ -139,6 +146,7 @@ run_unity_build() {
     PROJECTS_ENVIRONMENT="$environment" \
     PROJECTS_APPLICATION_IDENTITY="$application_identity" \
     PROJECTS_GOOGLEPLAY_BUILD_FLAVOR="$flavor" \
+    PROJECTS_GOOGLE_WEB_CLIENT_ID="${PROJECTS_GOOGLE_WEB_CLIENT_ID:-}" \
     PROJECTS_APP_VERSION="$version" \
     PROJECTS_BUILD_NUMBER="$build" \
     PROJECTS_GOOGLEPLAY_AAB_PATH="$aab" \
@@ -155,6 +163,8 @@ for input in "$workbook" "${localization_inputs[@]}"; do
     cp -p "$input" "$work/$input"
 done
 cp -p Tools/GooglePlay/ProjectSGooglePlayBatch.cs "$work/Assets/Editor/"
+mkdir -p "$work/Tools/AndroidGoogleAuth"
+rsync -a --delete Tools/AndroidGoogleAuth/ "$work/Tools/AndroidGoogleAuth/"
 
 printf 'Build output: %s\n' "$aab"
 if [[ "$burst_mode" == disabled ]]; then
@@ -163,8 +173,14 @@ else
     run_unity_build
 fi
 
-grep -Fq "[ProjectSGooglePlay] export=Succeeded; errors=0; package=$package; version=$version; versionCode=$build; targetApi=36; closedTestBackend=$closed_test_backend; output=$aab" \
-    "$run/unity.log" || die "Unity did not confirm a successful API 36 AAB build; inspect $run/unity.log"
+if [[ "$flavor" == production-live ]]; then
+    expected_google_auth=true
+else
+    expected_google_auth=false
+fi
+grep -F "[ProjectSGooglePlay] export=Succeeded; errors=0; package=$package; version=$version; versionCode=$build; targetApi=36; closedTestBackend=$closed_test_backend; " \
+    "$run/unity.log" | grep -Fq "googleAuth=$expected_google_auth; output=" \
+    && grep -Fq "; output=$aab" "$run/unity.log" || die "Unity did not confirm a successful API 36 AAB build; inspect $run/unity.log"
 [[ -s "$aab" ]] || die "AAB is missing or empty: $aab"
 keytool="$unity_home/PlaybackEngines/AndroidPlayer/OpenJDK/bin/keytool"
 jarsigner="$unity_home/PlaybackEngines/AndroidPlayer/OpenJDK/bin/jarsigner"

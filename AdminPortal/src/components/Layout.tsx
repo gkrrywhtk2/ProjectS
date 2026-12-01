@@ -8,6 +8,7 @@ const links = [
   ["", "대시보드"],
   ["/service-control", "서비스 제어"],
   ["/users", "유저"],
+  ["/tables", "테이블"],
   ["/boss-ranking", "보스 랭킹"],
   ["/mails", "우편 발송"],
   ["/audit", "감사 로그"],

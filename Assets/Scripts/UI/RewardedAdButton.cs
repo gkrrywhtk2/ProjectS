@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Localization;
+using UnityEngine.Localization.Components;
 using UnityEngine.Localization.Settings;
 using UnityEngine.UI;
 
@@ -20,6 +21,10 @@ public sealed class RewardedAdButton : MonoBehaviour
     [Header("Rewards and daily limit (0 = unlimited)")]
     [SerializeField] RewardItemStack[] rewards = Array.Empty<RewardItemStack>();
     [SerializeField, Min(0)] int dailyLimit = 5;
+
+    [Header("Cooldown (0 = none)")]
+    [SerializeField, Min(0)] int cooldownSeconds;
+    [SerializeField] TMP_Text cooldownLabel;
 
     [Header("Scene references")]
     [SerializeField] Button button;
@@ -48,10 +53,16 @@ public sealed class RewardedAdButton : MonoBehaviour
     bool rewardAwaitingPresentation;
     UiAudioTicket rewardAudioTicket;
     Coroutine resetTimer;
+    Coroutine cooldownTimer;
+    int shownCooldown = -1;
+    string cooldownRestoreText;
 
     public event Action Changed;
     public string PlacementId => placementId;
     public int DailyLimit => dailyLimit;
+    public int CooldownSeconds => cooldownSeconds;
+    public int CooldownRemaining => currency != null && cooldownSeconds > 0
+        ? currency.GetRewardedAdCooldownRemainingSeconds(placementId, cooldownSeconds) : 0;
     public IReadOnlyList<RewardItemStack> Rewards => rewards;
     public bool IsBusy { get; private set; }
     public bool HasPendingSave => transaction?.HasPendingSave == true;
@@ -65,7 +76,8 @@ public sealed class RewardedAdButton : MonoBehaviour
     bool IsLobby => gameState != null && gameState.IsReady && !StageEntryLoading.IsVisible
         && !CombatSessionContext.SuppressLobbyPresentation;
     bool CanPresentReward => rewardOpenView == null || !rewardOpenView.gameObject.activeSelf;
-    bool CanStart => this != null && Application.isPlaying && isActiveAndEnabled && IsLobby
+    bool CanStart => CanStartIgnoringCooldown && CooldownRemaining == 0;
+    bool CanStartIgnoringCooldown => this != null && Application.isPlaying && isActiveAndEnabled && IsLobby
         && HasStorage && !IsBusy && !HasOtherClaim && !HasPendingSave && !HasPendingReward
         && CanPresentReward && (interactionGuard?.Invoke() ?? true)
         && currency != null && rewardGrantService != null && HasValidConfiguration
@@ -81,6 +93,7 @@ public sealed class RewardedAdButton : MonoBehaviour
     bool HasAdUnitId => !string.IsNullOrWhiteSpace(Placement.AdUnitId);
     bool HasValidConfiguration => RewardedAdClaimTransaction.IsValidPlacementId(placementId)
         && dailyLimit >= 0 && dailyLimit <= CurrencyManager.MaxStoredEnergy
+        && cooldownSeconds >= 0 && cooldownSeconds <= 86400
         && (rewardOpenView == null || rewardFramePrefab != null)
         && (rewardProvider != null || (rewards != null && rewards.Length > 0 && rewards.All(reward => reward.IsValid
             && reward.Item.ItemType != RewardItemType.PlayerExp)));
@@ -92,14 +105,10 @@ public sealed class RewardedAdButton : MonoBehaviour
             if (PlayerAccountReset.IsBlocking || GuestLoginSession.BlocksRequests) return false;
             if (Application.isEditor && BackendSession.State is BackendSessionState.Bypassed or BackendSessionState.NotStarted)
                 return true;
-#if UNITY_EDITOR || (DEVELOPMENT_BUILD && (UNITY_ANDROID || UNITY_IOS))
             var resources = BackendSession.EconomySnapshot?.resources;
-            return backendSettings != null && backendSettings.Environment == "dev"
+            return backendSettings != null && (backendSettings.Environment == "dev" || backendSettings.Environment == "live")
                 && RemoteEconomyCoordinator.IsDeferredSnapshotSaveEnabled && resources?.energyAdVersion >= 1
                 && (placementId == CurrencyManager.EnergyAdPlacementId || resources.rewardedAdVersion >= 1);
-#else
-            return false;
-#endif
         }
     }
 
@@ -159,6 +168,8 @@ public sealed class RewardedAdButton : MonoBehaviour
     void OnDisable()
     {
         if (resetTimer != null) { StopCoroutine(resetTimer); resetTimer = null; }
+        if (cooldownTimer != null) { StopCoroutine(cooldownTimer); cooldownTimer = null; }
+        RestoreCooldownLabel();
         if (button != null) button.onClick.RemoveListener(WatchAd);
         ClaimStateChanged -= RefreshAndNotify;
         RewardedAdPipeline.Changed -= RefreshAndNotify;
@@ -260,6 +271,7 @@ public sealed class RewardedAdButton : MonoBehaviour
                 accountState = BackendSession.State;
                 string earnedPlacement = placementId;
                 int earnedLimit = dailyLimit;
+                int earnedCooldown = cooldownSeconds;
                 var source = rewardProvider;
                 var fixedRewards = rewards?.ToArray();
                 if (account != null)
@@ -288,7 +300,8 @@ public sealed class RewardedAdButton : MonoBehaviour
                 {
                     string day = Today;
                     if (!RewardsFit(earnedRewards) || !rewardGrantService.CanGrant(earnedRewards)
-                        || !currency.CanRecordRewardedAdClaim(earnedPlacement, day, earnedLimit)) return false;
+                        || !currency.CanRecordRewardedAdClaim(earnedPlacement, day, earnedLimit)
+                        || currency.GetRewardedAdCooldownRemainingSeconds(earnedPlacement, earnedCooldown) > 0) return false;
                     if (!rewardGrantService.TryGrant(earnedRewards, requestSave: false)) return false;
                     if (!currency.TryRecordRewardedAdClaim(earnedPlacement, day, earnedLimit))
                         throw new InvalidOperationException("The ad claim changed during reward granting.");
@@ -392,12 +405,75 @@ public sealed class RewardedAdButton : MonoBehaviour
         }
     }
 
+    IEnumerator TickCooldown()
+    {
+        var wait = new WaitForSecondsRealtime(1f);
+        bool prepared = false;
+        while (true)
+        {
+            int remaining = CooldownRemaining;
+            if (remaining <= 0) break;
+            if (remaining != shownCooldown) ApplyCooldownLabel(remaining);
+            if (!prepared && remaining <= 60)
+            {
+                prepared = true;
+                if (!CanSkipAd && CanStartIgnoringCooldown)
+                    RewardedAdPipeline.Prepare(Placement, () => !CanSkipAd && CanStartIgnoringCooldown);
+            }
+            yield return wait;
+        }
+        cooldownTimer = null;
+        RefreshAndNotify();
+        PrepareAd();
+    }
+
+    void ApplyCooldownLabel(int remaining)
+    {
+        shownCooldown = remaining;
+        string text = FormatCooldown(remaining);
+        if (buttonText != null) buttonText.text = text;
+        if (cooldownLabel == null) return;
+        if (cooldownRestoreText == null)
+        {
+            cooldownRestoreText = cooldownLabel.text ?? string.Empty;
+            if (cooldownLabel.TryGetComponent(out LocalizeStringEvent localized)) localized.enabled = false;
+        }
+        cooldownLabel.text = text;
+    }
+
+    void RestoreCooldownLabel()
+    {
+        shownCooldown = -1;
+        if (cooldownLabel == null || cooldownRestoreText == null) return;
+        if (cooldownLabel.TryGetComponent(out LocalizeStringEvent localized))
+        {
+            localized.enabled = true;
+            localized.RefreshString();
+        }
+        else cooldownLabel.text = cooldownRestoreText;
+        cooldownRestoreText = null;
+    }
+
+    static string FormatCooldown(int seconds)
+        => seconds >= 3600
+            ? $"{seconds / 3600}:{seconds % 3600 / 60:00}:{seconds % 60:00}"
+            : $"{seconds / 60:00}:{seconds % 60:00}";
+
     public void Refresh()
     {
         DiscardStaleClaim();
+        int cooldown = Application.isPlaying && isActiveAndEnabled ? CooldownRemaining : 0;
+        bool pending = HasPendingSave || HasPendingReward;
         if (button != null) button.interactable = CanInteract;
         if (exhaustedVisual != null)
-            exhaustedVisual.alpha = RemainingToday == 0 && !HasPendingSave && !HasPendingReward ? exhaustedAlpha : 1f;
+            exhaustedVisual.alpha = (RemainingToday == 0 || cooldown > 0) && !pending ? exhaustedAlpha : 1f;
+        if (cooldown > 0 && !pending)
+        {
+            if (cooldown != shownCooldown) ApplyCooldownLabel(cooldown);
+            if (cooldownTimer == null) cooldownTimer = StartCoroutine(TickCooldown());
+            return;
+        }
+        if (shownCooldown >= 0) RestoreCooldownLabel();
         if (buttonText == null) return;
         var availability = RewardedAdPipeline.GetAvailability(Placement);
         buttonText.text = IsBusy ? Localized("energy_ad.processing", "처리 중…")

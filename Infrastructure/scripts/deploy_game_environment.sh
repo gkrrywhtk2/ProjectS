@@ -13,21 +13,48 @@ task_control_stack="project-s-${task_environment}-admin-control-plane"
 task_game_stack="project-s-${task_environment}-guest-crud"
 task_apple_secret="${PROJECT_S_DEV_APPLE_SECRET_ARN:-}"
 task_google_audience="${PROJECT_S_DEV_GOOGLE_WEB_CLIENT_ID:-}"
+if [[ "$task_environment" == "live" ]]; then
+    # Live uses its own credentials; the dev variables never leak into live.
+    task_apple_secret="${PROJECT_S_LIVE_APPLE_SECRET_ARN:-}"
+    task_google_audience="${PROJECT_S_LIVE_GOOGLE_WEB_CLIENT_ID:-}"
+fi
 task_apple_parameters=()
 task_google_parameters=()
+task_live_parameters=()
 if [[ -n "$task_apple_secret" ]]; then
-    if [[ "$task_environment" != "dev" ]]; then
-        printf 'ERROR: Apple auth is enabled only in dev.\n' >&2
-        exit 1
-    fi
     task_apple_parameters=(AppleAuthSecretArn="$task_apple_secret")
 fi
 if [[ -n "$task_google_audience" ]]; then
-    if [[ "$task_environment" != "dev" ]]; then
-        printf 'ERROR: Google auth is enabled only in dev.\n' >&2
-        exit 1
-    fi
     task_google_parameters=(GoogleAuthAudience="$task_google_audience")
+fi
+if [[ "$task_environment" == "live" ]]; then
+    # Keep the approved live sale settings stable across routine deployments.
+    # Set an explicit false value only when intentionally closing a capability.
+    task_live_parameters=(
+        PublicLiveApiEnabled="${PROJECT_S_LIVE_PUBLIC_API:-true}"
+        GooglePlayLiveIapAllPlayers="${PROJECT_S_LIVE_IAP_ALL_PLAYERS:-true}"
+        GooglePlayLiveIapRecoveryEnabled="${PROJECT_S_LIVE_IAP_RECOVERY:-true}"
+        GooglePlayLiveIapCheckoutEnabled="${PROJECT_S_LIVE_IAP_CHECKOUT:-true}"
+        GooglePlayLiveIapAllProductsEnabled="${PROJECT_S_LIVE_IAP_ALL_PRODUCTS:-true}"
+    )
+    if [[ "${PROJECT_S_LIVE_PUBLIC_API:-true}" == "true" ]]; then
+        # Public launch. The restricted tester modes treat EVERY request as a
+        # fenced test request (maintenance-only, one identity, few routes), so
+        # they must be switched off or guest and normal Google sign-in fail.
+        if [[ "${PROJECT_S_LIVE_IAP_ALL_PLAYERS:-true}" != "true" \
+            || "${PROJECT_S_LIVE_IAP_RECOVERY:-true}" != "true" \
+            || "${PROJECT_S_LIVE_IAP_CHECKOUT:-true}" != "true" \
+            || "${PROJECT_S_LIVE_IAP_ALL_PRODUCTS:-true}" != "true" ]]; then
+            printf 'ERROR: Public gem sales require all-player scope, purchase recovery, checkout, and all five products.\n' >&2
+            exit 1
+        fi
+        task_live_parameters+=(
+            GoogleLiveMultiTestEnabled=false
+            EnableRestrictedLiveTest=false
+            ExposeRestrictedLiveTestEndpoint=false
+            RestrictedLiveTestAllowAllNetworks=false
+        )
+    fi
 fi
 task_player_table="project-s-${task_environment}-player-state"
 
@@ -223,6 +250,8 @@ fi
         UserDirectoryTableArn="$task_directory_arn" \
         ${task_apple_parameters[@]+"${task_apple_parameters[@]}"} \
         ${task_google_parameters[@]+"${task_google_parameters[@]}"} \
+        GooglePlayServerOwnedGemTestEnabled=false \
+        ${task_live_parameters[@]+"${task_live_parameters[@]}"} \
     --capabilities CAPABILITY_NAMED_IAM \
     --region "$task_region" \
     --no-fail-on-empty-changeset

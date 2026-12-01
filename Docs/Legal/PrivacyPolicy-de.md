@@ -1,8 +1,8 @@
 # Datenschutzerklärung
 
-**Gültig ab: 15. November 2026**
+**Zuletzt aktualisiert: 27. November 2026**
 
-Komopirates respektiert Ihre Privatsphäre und beachtet die anwendbaren Datenschutzgesetze. Diese Erklärung beschreibt die personenbezogenen Daten, die bei den mobilen Spielen und Online-Funktionen von Komopirates sowie auf dieser Website mit rechtlichen Dokumenten verarbeitet werden, die Zwecke und Aufbewahrungsfristen sowie Ihre Rechte. Sie bezieht sich auf den geplanten Store-Release. Die aktuelle interne Testversion verwendet eine Entwicklungsumgebung und Testanzeigen; einzelne Funktionen und Aufbewahrungspraktiken können daher von der Store-Version abweichen.
+Komopirates respektiert Ihre Privatsphäre und beachtet die anwendbaren Datenschutzgesetze. Diese Erklärung beschreibt personenbezogene Daten, die unser aktuelles mobiles Spiel und seine Online-Funktionen sowie diese Website mit rechtlichen Dokumenten verarbeiten, die Zwecke, Aufbewahrungsfristen und Ihre Rechte.
 
 ## 1. Verantwortlicher und Kontakt
 
@@ -18,15 +18,19 @@ Wir verarbeiten eine Kennung des Gastkontos und eine serverseitige Spieler-ID, u
 
 Plattform der App (iOS oder Android), App-Version und Build, Gerätemodell, von der App übermittelter Länder- oder Regionscode, Zugriffszeit und für Serviceanfragen benötigte Netzwerkinformationen verwenden wir zur Bereitstellung des Dienstes, Kompatibilitätsprüfung, Fehleranalyse, Sicherheit und Missbrauchsverhinderung. Der Server kann eine IP-Adresse aus einer Anfrage zur Ermittlung eines Ländercodes verwenden; der Code zur Länderermittlung selbst speichert die IP-Adresse nicht.
 
-Wenn Prämienanzeigen angeboten werden, verarbeitet das Google Mobile Ads SDK Anzeigenanfragen und die Wiedergabe. Das SDK kann automatisch IP-Adresse, Interaktionen mit Anzeigen in der App (z. B. App-Starts, Bildschirmberührungen und angesehene Anzeigen), Diagnoseinformationen sowie Geräte- oder Kontokennungen wie Werbe-ID und App-Set-ID erheben und übermitteln. Google kann diese Informationen für die Anzeigenschaltung, Messung der Anzeigen- und App-Leistung, Analysen und Missbrauchsverhinderung verwenden. Anzeigenprämien werden in den Spieldaten erfasst.
+Wenn Sie Google-Anmeldung wählen, sendet die App ein Google-ID-Token zur Kontoauthentifizierung an den Spielserver. Das Token kann eine Google-Konto-ID und, sofern von Google bereitgestellt, Angaben wie Ihre E-Mail-Adresse enthalten. Nach Prüfung von Signatur, Zielgruppe und Anfrage verwendet der Server nur einen Hash der stabilen Google-Kennung zur Kontoverknüpfung; das rohe Token sowie E-Mail- und Namensangaben werden nicht als Kontodaten gespeichert.
+
+Zur Prüfung und Wiederherstellung von Google-Play-Käufen verarbeiten wir das Kauftoken, App-Paketnamen, Produkt-ID, Bestell-ID, Kaufzeitpunkt und -status sowie die gutgeschriebene Edelsteinmenge. Das Token bleibt bis zum Abschluss vorübergehend in einem Wiederherstellungsprotokoll auf dem Gerät. Der Server prüft den Kauf über die Google Play Developer API und speichert einen Token-Hash sowie Transaktions-, Gutschrift-, Verbrauchs- und Erstattungsstatus. Ein noch nicht verbrauchtes Roh-Token wird serverseitig verschlüsselt und nach dem Verbrauch aus der Warteschlange entfernt. Zahlungsdaten wie Karten- oder Bankdaten verarbeitet Google Play; der Spielserver erhält sie nicht.
+
+Unter Android aktualisiert die App bei jedem Start die Einwilligungsinformationen über Google User Messaging Platform (UMP) und zeigt erforderliche Datenschutzhinweise vor Anzeigenanfragen an. Wo Google es verlangt, bietet die Einstellungen einen Einstieg zum erneuten Öffnen der Datenschutzoptionen. UMP kann die Auswahl auf dem Gerät speichern und erforderliche Einwilligungssignale an Google senden. Google Mobile Ads SDK kann IP-Adresse und ungefähren Standort, App- und Anzeigeninteraktionen, Diagnosedaten, Werbe-ID und Gerätekennungen verarbeiten. Anzeigen werden erst angefragt, wenn der Einwilligungsablauf sie zulässt.
 
 Wenn Sie sich an uns wenden, verwenden wir die von Ihnen angegebene E-Mail-Adresse und Nachricht, um zu antworten und Ihr Anliegen zu bearbeiten. Bitte senden Sie keine sensiblen Daten oder personenbezogenen Daten anderer Personen, sofern dies nicht erforderlich ist.
-
-Falls der Store-Release eine Anmeldung über Dritte, Zahlungen oder andere Drittanbieterfunktionen hinzufügt, ergänzen wir diese Erklärung vor ihrer Bereitstellung um die betreffenden Daten, Zwecke, Anbieter und Aufbewahrungsfristen. Bei angebotenen Zahlungsfunktionen verarbeitet Apple App Store oder Google Play die Zahlungsdaten; Komopirates verarbeitet nur Transaktionskennungen, die zur Zahlungsprüfung und Bereitstellung des gekauften Inhalts erforderlich sind.
 
 ## 3. Dienstleister und Verarbeitung im Ausland
 
 Spielkonten und Spieldaten werden auf Servern verarbeitet, die mit Amazon Web Services (AWS) betrieben werden, darunter Cognito, API Gateway, Lambda und DynamoDB. Die primäre Speicherregion des Spiels ist Seoul, Republik Korea (ap-northeast-2). AWS verarbeitet Daten als Infrastrukturanbieter, soweit dies für den Betrieb des Dienstes erforderlich ist.
+
+Google verarbeitet Informationen, die zur Authentifizierung des Anmeldetokens und zur Prüfung von Google-Play-Käufen erforderlich sind. Werbe- und Einwilligungsdaten können über Google Mobile Ads und UMP an Google übermittelt werden. Google kann sie in den USA und anderen Ländern gemäß seinen Richtlinien und Aufbewahrungspraktiken verarbeiten. Weitere Informationen: https://policies.google.com/privacy.
 
 Werbedaten, die über das Google Mobile Ads SDK übermittelt werden, gehen an die Werbedienste von Google. Anzeigenanfragen werden verschlüsselt über das Internet übertragen. Google kann die Informationen in den Vereinigten Staaten und anderen Ländern verarbeiten, in denen Google Dienste betreibt. Übermittelt werden die in Abschnitt 2 beschriebenen Werbedaten zum Zweck der Anzeigenschaltung, Messung, Analyse und Missbrauchsverhinderung. Die Verarbeitung erfolgt bei einer Anzeigenanfrage; Aufbewahrung und Löschung richten sich nach den Richtlinien und Einstellungen von Google. Weitere Informationen: https://policies.google.com/privacy.
 
@@ -38,7 +42,7 @@ Konto-, Profil- und Spielfortschrittsdaten speichern wir, solange das Konto best
 
 Zum Schutz des Dienstes und zur Verhinderung einer erneuten Verknüpfung eines gelöschten Kontos können minimale Kennungsdaten getrennt gespeichert werden. Wir verwenden sie nur, soweit dies zur Verhinderung der Wiederherstellung, erneuten Registrierung oder des Missbrauchs erforderlich ist, und löschen sie, sobald dieser Zweck entfällt. Gesetzlich aufzubewahrende Informationen werden für die gesetzlich vorgeschriebene Dauer getrennt von anderen Daten gespeichert.
 
-Serverbetriebsprotokolle werden zur Untersuchung von Fehlern und Sicherheitsproblemen erhoben und nach der aktuellen Spiele-Servereinstellung automatisch nach höchstens 14 Tagen gelöscht. E-Mail-Anfragen werden nach der für ihre Bearbeitung und damit verbundene Streitigkeiten erforderlichen Dauer gelöscht, sofern kein Gesetz eine längere Aufbewahrung verlangt.
+Betriebsprotokolle werden entsprechend den AWS-Aufbewahrungseinstellungen der einzelnen Dienste gespeichert. Aktuelle Protokolle der Live-Gastkonto-Authentifizierungs-API werden 14 Tage, Protokolle der Boss-Saison-API 90 Tage und Protokolle der Google-Play-Kaufverarbeitung 30 Tage aufbewahrt. Für einige temporäre Diagnose-Protokollgruppen ist keine automatische Löschung eingestellt; sie müssen manuell geprüft und bereinigt werden. E-Mail-Anfragen werden so lange aufbewahrt, wie es für ihre Bearbeitung und damit verbundene Streitigkeiten erforderlich ist, sofern das Gesetz keine längere Aufbewahrung verlangt.
 
 Wenn eine Aufbewahrungsfrist abläuft oder Daten für ihren Zweck nicht mehr erforderlich sind, vernichten wir sie unverzüglich so, dass sie nicht wiederhergestellt werden können. Gesetzlich aufzubewahrende Daten werden getrennt von anderen personenbezogenen Daten gespeichert und verwaltet.
 
@@ -46,7 +50,7 @@ Wenn eine Aufbewahrungsfrist abläuft oder Daten für ihren Zweck nicht mehr erf
 
 Sie können Auskunft, Berichtigung oder Löschung Ihrer personenbezogenen Daten sowie die Einschränkung ihrer Verarbeitung verlangen. Einen Antrag auf Kontolöschung können Sie im Spiel stellen oder an komopirates@gmail.com senden. Wir können die zur Identitätsprüfung minimal erforderlichen Informationen anfordern und antworten nach den Verfahren und Fristen des anwendbaren Rechts.
 
-Wenn für die Verarbeitung personenbezogener Daten eines Kindes unter 14 Jahren eine Einwilligung erforderlich ist, holen wir die Einwilligung des gesetzlichen Vertreters ein und überprüfen sie. Ein gesetzlicher Vertreter kann die Rechte auf Auskunft, Berichtigung, Löschung und Einschränkung im Namen des Kindes ausüben. Die Altersfreigabe „ab 3 Jahren“ ersetzt keine gesetzliche Einwilligung zur Verarbeitung personenbezogener Daten.
+Das Spiel richtet sich an Nutzer ab 13 Jahren. Die App erhebt derzeit keine Geburtsdaten, prüft kein Alter und bietet kein In-App-Verfahren zur Prüfung der Einwilligung gesetzlicher Vertreter. In Südkorea kann die Verarbeitung personenbezogener Daten von Kindern unter 14 Jahren eine Einwilligung gesetzlicher Vertreter erfordern; dies kann auch 13-Jährige betreffen. Eine Store-Zielgruppeneinstellung oder Altersfreigabe für alle ersetzt diese Einwilligung nicht.
 
 ## 6. Sicherheitsmaßnahmen
 

@@ -21,6 +21,10 @@ public static class GuestLoginSession
     internal static void SaveGuestToken(string poolId, string token) =>
         CognitoGuestIdentityStorage.Save(GuestTokenKey(poolId), token);
 
+    /// <summary>True only before any login choice was ever stored on this install (explicit logout stores 0).</summary>
+    public static bool IsFirstLaunch(string poolId) =>
+        !string.IsNullOrWhiteSpace(poolId) && !PlayerPrefs.HasKey(PreferenceKey(poolId));
+
     public static bool ShouldResume(string poolId)
     {
         if (string.IsNullOrWhiteSpace(poolId)) return false;

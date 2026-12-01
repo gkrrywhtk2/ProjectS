@@ -1,16 +1,16 @@
 # 운영 Google 결제 내부시험: 권한 종료와 복구
 
-이 문서는 서버가 승인한 Google 계정들이 같은 Wi-Fi에서 하나의 공통 운영 앱 빌드로 내부 테스트에 참여하는 제한된 시험을 위한 절차다. 2026-11-19 기준 새 도메인·결제 레이어를 API와 소비·환불 worker에 연결했지만 내부시험 소스 게이트, 결제와 worker 일정은 꺼져 있다. API endpoint도 닫혀 있다. 사용자는 환불 조회 전용 Google 서비스 계정과 WIF 연결을 지금 만들지 않기로 했으며, 환불 worker 활성화와 실제 기기 결제·환불 검증도 보류 중이다.
+이 문서는 서버가 승인한 Google 계정들이 공통 운영 앱 빌드로 내부 테스트에 참여하는 시험을 위한 절차다. 현재 live 스택은 Google 내부시험 승인 게이트와 identity pool이 활성화되어 있고 API endpoint가 노출되어 있다. 2026-11-22에는 사용자의 요청으로 API Gateway 소스 IP 제한을 해제하고 endpoint를 IPv4·IPv6 듀얼스택으로 바꿔 모든 인터넷 네트워크에서 endpoint에 연결 가능하도록 설정했다. Google 로그인 검증, 승인 계정 검사와 보호 API의 IAM 서명은 계속 적용하며 `HARD_MAINTENANCE`도 유지한다. 결제는 허용 플레이어 ID가 비어 있어 내부 결제 준비 게이트를 통과하지 못하고, 소비·환불 worker 일정과 환불 전용 Google 서비스 계정/WIF 연결도 비활성 상태다. 실제 기기 결제·환불 검증은 보류 중이다.
 
-승인된 두 Gmail 계정의 HMAC을 담은 서버 전용 Secret과 `ACTIVE` 승인 행 두 개는 미리 생성하고 확인했다. Secret은 아직 API에 연결하지 않았고 다중 계정 시험과 identity pool도 꺼져 있어 이 행만으로는 접속이나 결제가 가능하지 않다. 기존 플레이어·거래 데이터는 변경하지 않았다.
+승인된 두 Gmail 계정의 HMAC을 담은 서버 전용 Secret과 `ACTIVE` 승인 행 두 개는 생성·확인되어 현재 live 스택 설정에 연결되어 있다. 이 승인만으로 결제가 가능해지는 것은 아니다. 실제 네트워크 연결과 Google 로그인은 별도로 확인해야 한다. 기존 플레이어·거래 데이터는 변경하지 않았다.
 
 - 승인 Secret ARN: `arn:aws:secretsmanager:ap-northeast-2:820697997074:secret:project-s/live/google-live-test-admission-H5qnnI`
 - 운영 Google ID 토큰의 Web OAuth audience: `539488297113-kaq6n5777i37412v3719aj6k284bkjc1.apps.googleusercontent.com`
-- 두 값을 단독으로 스택 파라미터에 반영하는 변경 세트는 리소스 변경이 없다는 이유로 CloudFormation이 생성하지 않았다. 현재 스택 값은 비어 있다. 기기가 준비되면 실제 필요한 제한 시험 설정 변경과 함께 두 값을 반영하고 변경 세트를 검토한다. ARN과 audience는 Secret의 내용이나 비밀번호가 아니다.
+- 승인 Secret ARN과 OAuth audience는 현재 live 스택의 파라미터에 반영되어 있다. 이를 단독으로 적용하려 했을 때 CloudFormation이 리소스 변경이 없다고 판단한 이력이 있지만, 이후 내부시험 구성 변경과 함께 연결됐다. ARN과 audience는 Secret의 내용이나 비밀번호가 아니다.
 
 ## 시험 접근
 
-- API Gateway는 시험 장소의 공개 IPv4 하나를 `/32`로 제한한다. 장소나 네트워크가 바뀌면 실제 주소를 다시 확인하고 정책과 stage를 갱신한 다음, 허용된 네트워크의 승인 계정과 다른 네트워크·미승인 계정의 차단을 실측한다.
+- API Gateway endpoint는 IPv4·IPv6 듀얼스택이며 모든 인터넷 주소에서 도달 가능하다. 네트워크 경계는 접근 제한으로 쓰이지 않는다. 테스트를 끝내면 `RestrictedLiveTestAllowAllNetworks=false`로 바꾸고 공개 IPv4 `/32` 제한을 복구한다. 계정 승인과 IAM 권한 검사는 별도로 유지한다.
 - Google ID 토큰의 서명, 발급자, 대상, 만료, 서버 nonce와 `email_verified`를 검증한다. 현재 구현은 Google이 소유권을 확인하는 Gmail 주소만 허용한다. 승인 목록은 서버 설정에서 1~50개를 관리하며 참여자 변경에 앱 재빌드가 필요하지 않다. 원문 이메일은 구매 원장에 저장하지 않는다.
 - Play 내부 테스트 참여자 목록은 이 서버 인증으로 증명되지 않는다. Play Console 참여자 관리와 서버 승인 목록을 각각 확인하고 추가·철회해야 한다. Gmail 외 Google 계정의 안전한 승인 방식은 아직 지원되지 않는다.
 - Google 로그인 계정과 폰의 Play 스토어 결제 계정이 같다는 사실은 Google 로그인 토큰만으로 확인할 수 없다. 실제 청구 여부는 각 참여자의 Google 결제창에서 확인한다.
@@ -31,10 +31,10 @@
 
 ## 남은 활성화 준비 순서
 
-1. 완료: 기존 live 스택을 확인하고 CloudFormation 변경 세트를 검토·적용했다. 최신 도메인 및 결제 레이어의 파일 중복과 Python 3.12 ARM64 실제 로딩을 검증했다. 연결 후에도 endpoint, checkout, recovery, worker 스케줄과 각 시험용 소스 게이트는 모두 닫힌 상태다. 일반 라이브 및 일반 환불 게이트도 닫혀 있다.
+1. 완료: live 스택과 API endpoint를 확인했다. Google 내부시험 gate, endpoint 노출, 승인 Secret과 identity pool이 설정되어 있다. 사용자의 요청으로 네트워크 제한을 모든 인터넷 주소에 열었으며, 보호 API의 IAM 서명과 Google 승인 계정 검사는 유지한다. `HARD_MAINTENANCE`는 유지한다. 결제 준비 게이트는 허용 플레이어 ID가 비어 있어 닫혀 있고, 소비·환불 worker 일정과 일반 결제·환불 게이트도 비활성이다.
 2. 준비된 승인 구성 Secret과 각 계정의 `ACTIVE` 승인 행을 확인한다. 이후 참여자 변경 시 Secret은 32바이트 이상 HMAC 키와 승인 이메일 HMAC 1~50개를 담고, 같은 HMAC의 승인 행은 DynamoDB에 개별 `ACTIVE`로 관리한다. 이메일과 키 원문을 출력하거나 원장에 저장하지 않는다. 지속 사용할 Google 시험 identity pool과 Android/Web OAuth 설정은 현재 운영 앱·서명과 맞는지 확인한다. 시험 참가자의 Play 접근과 Google 로그인 승인 목록은 각각 별도 확인한다.
 3. 소비·void worker에 동일한 별도 복구 UUID 집합을 설정하고 기존 단일 플레이어 파라미터는 비운다. 처음 Google 로그인과 bootstrap으로 실제 각 플레이어 UUID를 확인하기 전에는 구매 복구와 checkout을 켜지 않는다. 소비 worker의 KMS 복호화 및 Play 권한, 신규 void worker의 별도 IAM 역할에 대한 Google WIF·Play 조회 권한, SNS 구독과 오류·미실행 경보를 확인한다. 기존 API·소비 역할의 Play 조회 성공을 신규 void 역할의 권한 검증으로 취급하지 않는다.
-4. 기기가 준비된 뒤 그 장소의 IPv4 `/32`를 확인하고 endpoint 정책을 stage에 반영해 다른 네트워크와 미승인 계정의 차단을 실측한다. `HARD_MAINTENANCE`는 유지한다. 테스트 앱의 Google 계정별 독립 0젬 지갑·세션 복구, 소비·void worker 및 경보, 무료 테스트 구매의 지급·재시도·환불 회수를 확인한 후에만 실제 구매 단계를 검토한다. 실패하면 checkout을 끄고 대기 구매의 복구 범위는 보존한다.
+4. 전체 네트워크 접속이 필요한 동안 `RestrictedLiveTestAllowAllNetworks=true`를 사용한다. 이 설정은 live 내부시험 endpoint에만 허용되고 Google 다중 테스터 승인 게이트를 요구한다. `HARD_MAINTENANCE`는 유지한다. 테스트 앱의 Google 계정별 독립 0젬 지갑·세션 복구, 소비·void worker 및 경보, 무료 테스트 구매의 지급·재시도·환불 회수를 확인한 후에만 실제 구매 단계를 검토한다. 실패하면 checkout을 끄고 대기 구매의 복구 범위는 보존한다.
 
 경보 선구성은 로컬 템플릿에만 준비됐다. `ProvisionConsumeAlarms` 또는 `ProvisionVoidAlarms`를 켜고 해당 worker 스케줄을 끄면 경보 리소스를 만들 수 있지만 알림 액션은 비활성이며 미실행 결측도 정상으로 처리한다. 따라서 이 단계에서는 경보의 설정만 확인할 수 있고 실제 이메일 전달은 검증한 것으로 간주하지 않는다. 스케줄 활성화 시 액션과 미실행 감시가 함께 켜진다.
 

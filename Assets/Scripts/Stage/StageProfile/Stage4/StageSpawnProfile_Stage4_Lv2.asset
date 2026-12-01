@@ -19,6 +19,7 @@ MonoBehaviour:
   backgroundMusic: 21
   stageNumber: 4
   stageLevel: 2
+  recommendedCombatPower: 2950
   unlockRequirements:
   - requiredStageNumber: 4
     requiredStageLevel: 1
@@ -29,7 +30,7 @@ MonoBehaviour:
   playMode: 1
   targetWaveCount: 20
   waveDurationSeconds: 20
-  skillChoiceRerollCount: 100
+  skillChoiceRerollCount: 3
   stageDifficultyMultiplier: 2.55
   baseMonsterHealthMultiplier: 1
   baseMonsterHealthPlus: 200

@@ -35,12 +35,8 @@ public sealed class SkillChoiceRewardedReroll : MonoBehaviour
 #if UNITY_EDITOR
             if (BackendSession.State is BackendSessionState.Bypassed or BackendSessionState.NotStarted) return true;
 #endif
-#if UNITY_EDITOR || (DEVELOPMENT_BUILD && (UNITY_ANDROID || UNITY_IOS))
-            return backendSettings != null && backendSettings.Environment == "dev"
+            return backendSettings != null && (backendSettings.Environment == "dev" || backendSettings.Environment == "live")
                 && backendSettings.IsEnabledForCurrentBuild && BackendSession.State == BackendSessionState.Ready;
-#else
-            return false;
-#endif
         }
     }
 

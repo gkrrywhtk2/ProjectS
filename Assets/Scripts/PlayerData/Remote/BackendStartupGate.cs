@@ -51,7 +51,13 @@ public sealed class BackendStartupGate : MonoBehaviour
         EnsureBootCamera();
     }
 
-    async void Start() => await BeginStartupAsync();
+    async void Start()
+    {
+#if UNITY_ANDROID && !UNITY_EDITOR
+        RewardedAdConsentCoordinator.GatherConsentAtLaunch();
+#endif
+        await BeginStartupAsync();
+    }
 
     async Task BeginStartupAsync()
     {
@@ -64,6 +70,14 @@ public sealed class BackendStartupGate : MonoBehaviour
             SetFailure(new InvalidOperationException("The internal billing test requires a live server handshake."));
             return;
         }
+#endif
+#if !PROJECTS_INTERNAL_BILLING_TEST && !PROJECTS_INTERNAL_GOOGLE_BILLING_TEST
+        // Live launch: a brand-new install starts as a guest without the login screen.
+        // Account linking (Google/Apple) lives in Settings; explicit logout still shows the selection.
+        if (serverLogin && !guestChosen && settings.Environment == "live"
+            && GuestLoginSession.IsFirstLaunch(settings.IdentityPoolId)
+            && !AppleLoginSession.CanResume(settings) && !GoogleLoginSession.CanResume(settings))
+            guestChosen = true;
 #endif
 #if PROJECTS_INTERNAL_GOOGLE_BILLING_TEST
         if (serverLogin && !GoogleLoginSession.CanResume(settings))
@@ -292,9 +306,6 @@ public sealed class BackendStartupGate : MonoBehaviour
                 throw new InvalidOperationException("The backend startup settings are incomplete.");
             }
 
-            // The live API rejects client-authored full snapshots. Until the
-            // remaining gameplay writes move to server-owned commands, do not
-            // admit a release client that cannot save its progress safely.
             if (string.Equals(settings.Environment, "live", StringComparison.Ordinal))
             {
 #if PROJECTS_INTERNAL_BILLING_TEST
@@ -305,8 +316,8 @@ public sealed class BackendStartupGate : MonoBehaviour
                 if (!GoogleLoginSession.IsActive || !GoogleLoginSession.IsSupported(settings))
                     throw new InvalidOperationException("An approved Google session is required for the billing trial.");
 #else
-                throw new InvalidOperationException(
-                    "Live gameplay requires server-authoritative economy commands.");
+                // Public launch: gems are client-owned like gold, and the live
+                // API now accepts the client's save with a purchased-gem ack.
 #endif
             }
 
@@ -339,6 +350,15 @@ public sealed class BackendStartupGate : MonoBehaviour
             Debug.Log(result.ToLogMessage(), this);
             string languageCode = result.EconomySnapshot?.profileState?.profile?.languageCode
                 ?? result.Bootstrap?.state?.profile?.languageCode;
+            if (string.IsNullOrWhiteSpace(languageCode))
+            {
+                // First run for this profile only: choose the language once. GameManager stores the
+                // prepared locale in the profile, so later launches use the saved language.
+                string countryCode = result.Bootstrap?.state?.profile?.countryCode;
+                if (string.IsNullOrWhiteSpace(countryCode))
+                    countryCode = result.EconomySnapshot?.profileState?.profile?.countryCode;
+                languageCode = ProjectSInitialLanguageResolver.ResolveForNewProfile(countryCode);
+            }
             loadingView?.SetProgressKey(55f, "system.loading.info");
             await PreloadBossRankingAsync();
             loadingView?.SetProgressKey(65f, "system.loading.screen");

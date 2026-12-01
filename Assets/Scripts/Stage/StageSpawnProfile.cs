@@ -33,6 +33,8 @@ public class StageSpawnProfile : ScriptableObject
     [Header("Stage Identity")]
     [SerializeField, Min(1)] private int stageNumber = 1;
     [SerializeField, Range(1, 10)] private int stageLevel = 1;
+    [SerializeField, Min(0), Tooltip("Shown on the stage list. Dungeon levels use DailyDungeonLevelEntry instead.")]
+    private int recommendedCombatPower;
     [SerializeField] private StageUnlockRequirement[] unlockRequirements;
     [SerializeField] private bool recordStageClearProgress = true;
     [SerializeField] private bool localOnlyResult;
@@ -76,6 +78,7 @@ public class StageSpawnProfile : ScriptableObject
     public TraitLocalizationEntry StageName => stageName;
     public int StageNumber => stageNumber;
     public int StageLevel => stageLevel;
+    public int RecommendedCombatPower => Mathf.Max(0, recommendedCombatPower);
     public IReadOnlyList<StageUnlockRequirement> UnlockRequirements => unlockRequirements;
     public bool RecordStageClearProgress => recordStageClearProgress;
     public bool LocalOnlyResult => localOnlyResult;

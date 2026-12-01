@@ -13,7 +13,7 @@ export function accountStatusLabel(status: string) {
 }
 
 export function PlayerTable({ players, environment }: { players: PlayerListItem[]; environment: AdminEnvironment }) {
-  const { readOnly } = useAdminEnvironment();
+  const { mailReadOnly: readOnly } = useAdminEnvironment();
   if (!players.length) return <div className="empty-state">표시할 유저가 없습니다.</div>;
   return (
     <div className="table-wrap">

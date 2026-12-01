@@ -19,6 +19,8 @@ public class HeroHomeController : MonoBehaviour
     [SerializeField, Min(1)] private int debugExpAmount = 10;
 
     [Header("Upgrade Gold Cost")]
+    [Tooltip("Excel-editable table (rank, baseGoldCost, increaseGoldCostPerLevel). Empty = Resources/Tables/HeroUpgradeGoldCost. The values below are only a fallback when the table is missing or invalid.")]
+    [SerializeField] private TextAsset upgradeGoldCostCsv;
     [SerializeField, Min(0)] private int normalUpgradeGoldBase = 100;
     [SerializeField, Min(0)] private int normalUpgradeGoldIncreasePerLevel = 20;
     [SerializeField, Min(0)] private int rareUpgradeGoldBase = 150;
@@ -28,6 +30,8 @@ public class HeroHomeController : MonoBehaviour
     [SerializeField, Min(0)] private int legendUpgradeGoldBase = 300;
     [SerializeField, Min(0)] private int legendUpgradeGoldIncreasePerLevel = 50;
 
+    Dictionary<string, HeroUpgradeGoldCostTable.Entry> upgradeGoldCostByRank;
+    bool upgradeGoldCostTableLoaded;
     readonly List<HeroHome_HeroCard> spawnedCards = new();
     [SerializeField, FormerlySerializedAs("HeroDetail_UI")] private GameObject heroDetailRoot;
     [SerializeField] private HeroDetail heroDetail;
@@ -37,6 +41,7 @@ public class HeroHomeController : MonoBehaviour
     private void Awake()
     {
         CacheReferences();
+        LoadUpgradeGoldCostTable();
     }
 
     public void Open()
@@ -51,6 +56,7 @@ public class HeroHomeController : MonoBehaviour
     public void RefreshHeroCards()
     {
         CacheReferences();
+        LoadUpgradeGoldCostTable(); // picks up CSV edits whenever the hero screen is rebuilt
         EnsureHeroProgressManager();
         ClearHeroCards();
 
@@ -806,12 +812,48 @@ public class HeroHomeController : MonoBehaviour
     private int GetUpgradeGoldCost(HeroData.Rank rank, int level)
     {
         int safeLevel = Mathf.Max(1, level);
+        // Server-published value wins: the server is what actually charges, this keeps the UI honest.
+        if (ServerBalanceCache.TryGetHeroUpgradeGold(rank.ToString(), safeLevel, out int serverCost))
+        {
+            return Mathf.Max(0, serverCost);
+        }
+
         GetUpgradeGoldCostParameters(rank, out int baseCost, out int increasePerLevel);
         return Mathf.Max(0, baseCost + increasePerLevel * (safeLevel - 1));
     }
 
+    private void LoadUpgradeGoldCostTable()
+    {
+        upgradeGoldCostTableLoaded = true;
+        TextAsset source = upgradeGoldCostCsv != null ? upgradeGoldCostCsv : HeroUpgradeGoldCostTable.LoadDefaultAsset();
+        if (source == null)
+        {
+            upgradeGoldCostByRank = null;
+            return;
+        }
+
+        if (!HeroUpgradeGoldCostTable.TryParse(source.text, out upgradeGoldCostByRank))
+        {
+            Debug.LogWarning($"[HeroHomeController] Failed to parse hero upgrade gold cost CSV: {source.name}. Using inspector fallback values.", this);
+            upgradeGoldCostByRank = null;
+        }
+    }
+
     private void GetUpgradeGoldCostParameters(HeroData.Rank rank, out int baseCost, out int increasePerLevel)
     {
+        if (!upgradeGoldCostTableLoaded)
+        {
+            LoadUpgradeGoldCostTable();
+        }
+
+        if (upgradeGoldCostByRank != null
+            && upgradeGoldCostByRank.TryGetValue(rank.ToString(), out HeroUpgradeGoldCostTable.Entry entry))
+        {
+            baseCost = entry.BaseGoldCost;
+            increasePerLevel = entry.IncreaseGoldCostPerLevel;
+            return;
+        }
+
         switch (rank)
         {
             case HeroData.Rank.Rare:

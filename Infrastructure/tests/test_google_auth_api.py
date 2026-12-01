@@ -173,3 +173,31 @@ class GoogleAuthApiTests(unittest.TestCase):
         self.assertEqual(login["playerId"], signup["playerId"])
         self.assertEqual(self.request(route, body={"action": "challenge"}, platform="EDITOR"),
                          (403, {"error": "GOOGLE_MOBILE_REQUIRED"}))
+
+
+@mock_aws
+class GoogleAuthLiveEnvironmentTests(GoogleAuthApiTests):
+    """Public launch: the same Google link and sign-in flow works against the live environment."""
+
+    def setUp(self):
+        super().setUp()
+        self.ns["EXPECTED_CLIENT_ENVIRONMENT"] = "live"
+
+    def test_guest_links_google_and_signs_in_again_with_live_gem_ledger(self):
+        uid = self.make_guest("guest")
+        route = "/auth/google/link"
+        proof = self.google_proof(route, "user-live", "guest")
+        status, linked = self.request(route, "guest", {"action": "link", "snapshotVersion": 7, **proof})
+        self.assertEqual(status, 200, linked)
+        self.assertEqual(linked["playerId"], uid)
+        proof = self.google_proof("/auth/google", "user-live")
+        status, android = self.request("/auth/google", body={"action": "sign-in", **proof}, platform="Android")
+        self.assertEqual(status, 200, android)
+        status, state = self.request("/bootstrap", android["identityId"], platform="Android",
+                                     google_session=android["refreshToken"])
+        self.assertEqual(status, 200, state)
+        self.assertEqual(state["state"]["playerId"], uid)
+        self.assertTrue(state["capabilities"]["googleLinked"])
+        wallet = state["economySnapshot"]["wallet"]
+        self.assertEqual((wallet["purchasedGem"], wallet["purchasedGemVersion"]), (0, 1))
+        self.assertGreaterEqual(state["liveGemVersion"], 1)

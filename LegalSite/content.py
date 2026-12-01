@@ -1,4 +1,4 @@
-"""Korean policy text for the planned Komopirates store release."""
+"""Korean legal-document source text for the Komopirates service."""
 
 COMPANY = {
     "brand_ko": "코모파이러츠",

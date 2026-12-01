@@ -95,7 +95,7 @@ public static class BackendContentExporter
             schemaVersion = Mathf.Max(1, settings.contentSchemaVersion),
             releaseId = settings.releaseId?.Trim() ?? string.Empty,
             newPlayerBaseline = CopyNewPlayerBaseline(settings.newPlayerBaseline),
-            heroProgression = CopyHeroProgression(settings.heroProgression),
+            heroProgression = ApplyHeroUpgradeGoldCostCsv(CopyHeroProgression(settings.heroProgression)),
             boxProgression = BuildBoxProgression(),
             boxSkins = BuildBoxSkins(),
             heroes = BuildHeroes(),
@@ -435,6 +435,41 @@ public static class BackendContentExporter
                 reward = BuildRewardStack(deal.CreateRewardStack())
             });
         }
+    }
+
+    // HeroUpgradeGoldCost.csv is the single source of truth for hero level-up gold costs (client + server).
+    static HeroProgressionExport ApplyHeroUpgradeGoldCostCsv(HeroProgressionExport progression)
+    {
+        TextAsset csv = HeroUpgradeGoldCostTable.LoadDefaultAsset();
+        if (csv == null)
+        {
+            return progression;
+        }
+
+        if (!HeroUpgradeGoldCostTable.TryParse(csv.text, out Dictionary<string, HeroUpgradeGoldCostTable.Entry> entries))
+        {
+            throw new InvalidOperationException("HeroUpgradeGoldCost.csv could not be parsed. Expected rows: rank,baseGoldCost,increaseGoldCostPerLevel.");
+        }
+
+        progression.rankUpgradeCosts.Clear();
+        foreach (HeroData.Rank rank in Enum.GetValues(typeof(HeroData.Rank)))
+        {
+            // Always export the enum spelling so the server's rank lookup matches regardless of CSV casing.
+            if (!entries.TryGetValue(rank.ToString(), out HeroUpgradeGoldCostTable.Entry entry))
+            {
+                throw new InvalidOperationException($"HeroUpgradeGoldCost.csv is missing a row for rank '{rank}'.");
+            }
+
+            progression.rankUpgradeCosts.Add(new HeroRankUpgradeCostExport
+            {
+                rank = rank.ToString(),
+                baseGoldCost = entry.BaseGoldCost,
+                increaseGoldCostPerLevel = entry.IncreaseGoldCostPerLevel
+            });
+        }
+
+        progression.rankUpgradeCosts.Sort((left, right) => string.CompareOrdinal(left.rank, right.rank));
+        return progression;
     }
 
     static HeroProgressionExport CopyHeroProgression(HeroProgressionExport source)

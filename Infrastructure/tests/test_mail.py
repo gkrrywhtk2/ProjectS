@@ -329,6 +329,7 @@ class MailClaimTests(unittest.TestCase):
             "checked_reward_add": lambda current, amount, minimum=0: current + amount
             if amount > 0 else self.fail("zero passed to checked_reward_add"),
             "RESOURCE_MAX_ENERGY": 30,
+            "energy_max": lambda: 30,
         })
         next_row = self.ns["next_resource_state_after_grant"](
             {"version": 2}, 2, self.now, {"normalKey": 1, "epicKey": 0,
@@ -367,6 +368,7 @@ class MailClaimTests(unittest.TestCase):
                 "normalKey": 2, "epicKey": 1, "dungeonKey": 0,
                 "energy": 20, "energyUpdatedAt": self.now},
             "RESOURCE_MAX_ENERGY": 30,
+            "energy_max": lambda: 30,
             "public_resource_state": lambda row, _now: {"normalKey": row["normalKey"]},
             "get_skill_state": lambda _id: skill,
             "normalized_skill_progress_by_id": lambda _row: {

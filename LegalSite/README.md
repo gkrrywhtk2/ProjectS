@@ -18,7 +18,7 @@ The site follows the game's released language catalog: `de`, `en`, `es-419`, `fr
 - AWS template: `../Infrastructure/cloudformation/project-s-legal-site.yml`
 - Deployment script: `../Infrastructure/scripts/deploy_legal_site.sh`
 
-The translated documents preserve the Korean policy's data flow and section structure. They are language versions of the Korean documents, not separate legal reviews or jurisdiction-specific adaptations. The legal copy is based on the planned store-release service and should be reconciled with production account, advertising, and deletion behavior before release.
+The translated documents preserve the Korean policy's data flow and section structure. They are language versions of the Korean documents, not separate legal reviews or jurisdiction-specific adaptations. The privacy copy now reflects the Android live sign-in, Google Play purchase, rewarded-ad consent, and currently verified AWS log-retention paths. Play Console age-group values and AdMob UMP message configuration still require account-side confirmation before public advertising begins.
 
 ## AWS deployment
 
@@ -34,4 +34,4 @@ PROJECT_S_LEGAL_PUBLICATION_APPROVED=YES \
 bash Infrastructure/scripts/deploy_legal_site.sh
 ```
 
-The current AWS account has a development game backend. The documents describe the planned store-release service selected by the user. Before release, reconcile production backend, advertising, and account-deletion behavior with `Docs/Legal/DataFlowAudit-2026-11-15.md` and update the policy and implementation together.
+The game backend and the legal site are separate AWS services. The documents describe the current Android live-service source paths and verified live log-retention settings; they do not establish that AdMob consent messages or Play Console declarations are saved. Reconcile those account-side settings and account-deletion behavior with `Docs/Legal/DataFlowAudit-2026-11-15.md` before public advertising or release.

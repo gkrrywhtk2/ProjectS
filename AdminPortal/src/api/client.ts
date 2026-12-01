@@ -29,6 +29,15 @@ const playerDataErrorMessages: Record<string, string> = {
   PLAYER_DATA_NO_CHANGES: "원본과 같은 값입니다. 변경할 값을 입력해 주세요.",
 };
 
+const tableErrorMessages: Record<string, string> = {
+  TABLE_VERSION_CONFLICT: "다른 관리자가 먼저 값을 변경했습니다. 최신 표를 다시 불러온 뒤 시도해 주세요.",
+  TABLE_NO_CHANGES: "현재 게시된 값과 같습니다. 변경할 값이 없습니다.",
+  TABLE_VERSION_NOT_FOUND: "되돌릴 버전을 찾을 수 없습니다.",
+  TABLE_INVALID: "CSV 내용을 확인해 주세요.",
+  TABLE_NOT_FOUND: "존재하지 않는 표입니다.",
+  TABLE_SOURCE_CHANGED: "미리보기 이후 DEV 값이 바뀌었습니다. 다시 비교한 뒤 적용해 주세요.",
+};
+
 export class AdminApiError extends Error {
   constructor(
     public readonly status: number,
@@ -71,7 +80,7 @@ export async function apiRequest<T>(
     throw new AdminApiError(
       response.status,
       parsed.success ? parsed.data.error : "ADMIN_API_ERROR",
-      parsed.success ? (parsed.data.message ?? playerDataErrorMessages[parsed.data.error] ?? bossErrorMessages[parsed.data.error] ?? parsed.data.error) : `관리자 API 오류 (${response.status})`,
+      parsed.success ? (parsed.data.message ?? playerDataErrorMessages[parsed.data.error] ?? bossErrorMessages[parsed.data.error] ?? tableErrorMessages[parsed.data.error] ?? parsed.data.error) : `관리자 API 오류 (${response.status})`,
       parsed.success ? parsed.data.correlationId : undefined,
     );
   }

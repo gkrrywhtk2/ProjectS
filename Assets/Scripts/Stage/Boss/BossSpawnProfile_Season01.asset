@@ -31,7 +31,7 @@ MonoBehaviour:
   waveDurationSeconds: 30
   targetDurationSeconds: 180
   endImmediatelyAtDuration: 1
-  skillChoiceRerollCount: 100
+  skillChoiceRerollCount: 3
   stageDifficultyMultiplier: 1.65
   baseMonsterHealthMultiplier: 1
   baseMonsterHealthPlus: 150

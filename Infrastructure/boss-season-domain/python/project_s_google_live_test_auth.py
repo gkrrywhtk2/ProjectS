@@ -4,13 +4,14 @@ Approved email identities are HMAC digests stored in server-controlled ACTIVE
 approval rows. Existing development Google/Apple sign-in classes are unchanged.
 """
 import hmac
+import json
 import re
 import secrets
 import time
 import uuid
 
 from project_s_account_reset import encoded, retired_player_key
-from project_s_apple_auth import CHALLENGE_SECONDS, digest, identity_key, valid_secret
+from project_s_apple_auth import CHALLENGE_SECONDS, digest, identity_key, item_key, valid_secret
 from project_s_google_auth import GoogleAuth
 from project_s_google_live_test_identity import verify_live_test_identity
 
@@ -19,8 +20,15 @@ class GoogleLiveTestAuth(GoogleAuth):
     def __init__(self, table, db, pool, audience, region, *, approval_key, approved_email_digests):
         super().__init__(table, db, pool, audience, region, allow_signup=True, allow_link=False)
         self.provider = "login.projects.google.live"
+        # Keep tester challenges, subjects, signups, and sessions out of the
+        # production Google key space while preserving stable API errors.
+        self.subject_field = "googleLiveTestSubject"
+        self.linked_field = "googleLiveTestLinked"
         self.approval_key = approval_key
         self.approved_email_digests = approved_email_digests
+
+    def key(self, kind, value):
+        return item_key("google-live-test-" + kind, value)
 
     @staticmethod
     def approval_key_for(value):
@@ -38,9 +46,11 @@ class GoogleLiveTestAuth(GoogleAuth):
 
     def _approval(self, value):
         if not isinstance(value, str) or not re.fullmatch(r"[0-9a-f]{64}", value) or value not in self.approved_email_digests:
+            print(json.dumps({"event": "google_live_test_rejected", "stage": "approval", "reason": "digest_not_in_secret_list"}))
             raise self.error("TEST_NOT_APPROVED", 403)
         record = self.read(self.approval_key_for(value))
         if not record or record.get("status") != "ACTIVE":
+            print(json.dumps({"event": "google_live_test_rejected", "stage": "approval", "reason": "approval_row_missing_or_inactive"}))
             raise self.error("TEST_NOT_APPROVED", 403)
 
     def proof(self, payload, mode, identity, config):
@@ -76,6 +86,7 @@ class GoogleLiveTestAuth(GoogleAuth):
 
     def _open_test_account(self, subject, account, approval, explicit=True):
         if account.get("approvedEmailHash") != approval:
+            print(json.dumps({"event": "google_live_test_rejected", "stage": "account", "reason": "existing_subject_approval_mismatch"}))
             raise self.error("TEST_NOT_APPROVED", 403)
         self._approval(approval)
         cognito, value = self.cognito(subject)

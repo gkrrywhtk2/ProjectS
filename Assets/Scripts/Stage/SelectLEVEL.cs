@@ -531,7 +531,45 @@ public class SelectLEVEL : MonoBehaviour
             return System.Array.Empty<RewardItemStack>();
         }
 
-        return rewardBoxTable.GetRewards(stageProfile.StageNumber, stageProfile.StageLevel, boxIndex);
+        RewardItemStack[] local = rewardBoxTable.GetRewards(stageProfile.StageNumber, stageProfile.StageLevel, boxIndex);
+        // The server pays the published box table (admin "스테이지 클리어 상자 보상"); show that when it has been sent.
+        if (!ServerBalanceCache.TryGetStageBoxRewards(
+                stageProfile.StageNumber, stageProfile.StageLevel, boxIndex, out RemoteStageBoxItem[] published))
+        {
+            return local;
+        }
+
+        MailRewardCatalog catalog = Resources.Load<MailRewardCatalog>("MailRewardCatalog");
+        List<RewardItemStack> shown = new(published.Length);
+        foreach (RemoteStageBoxItem entry in published)
+        {
+            if (entry == null || entry.count <= 0)
+            {
+                continue;
+            }
+
+            RewardItemData item = null;
+            foreach (RewardItemStack candidate in local)
+            {
+                if (candidate.Item != null && candidate.Item.ItemId == entry.itemId)
+                {
+                    item = candidate.Item;
+                    break;
+                }
+            }
+
+            item ??= catalog != null ? catalog.Find(entry.itemId) : null;
+            if (item != null)
+            {
+                shown.Add(new RewardItemStack(item, entry.count));
+            }
+            else
+            {
+                Debug.LogWarning($"[SelectLEVEL] No display asset for box reward {entry.itemId}.", this);
+            }
+        }
+
+        return shown.ToArray();
     }
 
     BoxFrame GetBoxFrame(int boxIndex)

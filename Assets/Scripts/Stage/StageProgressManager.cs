@@ -107,6 +107,32 @@ public class StageProgressManager : MonoBehaviour
         return stageProgress;
     }
 
+    /// <summary>
+    /// Highest cleared stage number below <paramref name="exclusiveUpperStageNumber"/>
+    /// (daily dungeons use 101 and above, so they never decide the story theme).
+    /// </summary>
+    public bool TryGetLatestClearedStageNumber(int exclusiveUpperStageNumber, out int stageNumber)
+    {
+        stageNumber = 0;
+        UserStageProgressData data = EnsureLoaded();
+        if (data?.stages == null)
+        {
+            return false;
+        }
+
+        foreach (StageLevelProgressData stage in data.stages)
+        {
+            if (stage != null && stage.cleared
+                && stage.stageNumber < exclusiveUpperStageNumber
+                && stage.stageNumber > stageNumber)
+            {
+                stageNumber = stage.stageNumber;
+            }
+        }
+
+        return stageNumber > 0;
+    }
+
     public bool IsStageCleared(int stageNumber, int stageLevel)
     {
         StageLevelProgressData stageProgress = GetProgress(stageNumber, stageLevel);

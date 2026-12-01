@@ -4,6 +4,7 @@ import { AuthProvider, useAuth } from "../auth/AuthContext";
 import { AdminEnvironmentRoute } from "./AdminEnvironmentContext";
 import { Layout } from "../components/Layout";
 import { AuditPage } from "../pages/AuditPage";
+import { TableDetailPage, TablesPage } from "../pages/TablesPage";
 import { BossRankingPage } from "../pages/BossRankingPage";
 import { AuthCallbackPage } from "../pages/AuthCallbackPage";
 import { DashboardPage } from "../pages/DashboardPage";
@@ -38,6 +39,8 @@ export function App() {
         <Route element={<Layout />}>
           <Route index element={<DashboardPage />} />
           <Route path="service-control" element={<ServiceControlPage />} />
+          <Route path="tables" element={<TablesPage />} />
+          <Route path="tables/:tableId" element={<TableDetailPage />} />
           <Route path="users" element={<UsersPage />} />
           <Route path="mails" element={<MailPage />} />
           <Route path="boss-ranking" element={<BossRankingPage />} />

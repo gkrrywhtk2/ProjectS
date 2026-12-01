@@ -17,7 +17,7 @@ import { formatLinkedProviders } from "../types/loginProvider";
 
 export function UserDetailPage() {
   const config = useRuntimeConfig();
-  const { environment, readOnly } = useAdminEnvironment();
+  const { environment, mailReadOnly: readOnly } = useAdminEnvironment();
   const { playerId = "" } = useParams();
   const { session } = useAuth();
   const [runeCursor, setRuneCursor] = useState<string | null>(null);

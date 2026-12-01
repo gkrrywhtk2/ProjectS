@@ -44,6 +44,16 @@ public sealed class BackendServiceControlOverlay : MonoBehaviour
     {
         if (instance == null || BackendSession.State != BackendSessionState.Ready
             || (BackendStartupLoadingView.Current != null && BackendStartupLoadingView.Current.IsVisible)) return;
+        // Maintenance switched on while playing: show the maintenance notice (whose action quits the app).
+        if (TryGetMaintenanceRejection(error, out RemoteServiceControl control))
+        {
+            BackendSession.MarkServiceBlocked(control ?? new RemoteServiceControl
+            {
+                access = RemoteServiceControl.AccessMaintenance,
+                mode = "HARD_MAINTENANCE",
+            });
+            return;
+        }
         string key = ServerNoticePolicy.BodyKey(error, write);
         if (key == null) return;
         // An uncertain write outcome takes priority over a read-only failure.
@@ -103,7 +113,35 @@ public sealed class BackendServiceControlOverlay : MonoBehaviour
         }
         SystemUiLocalizedLabel.Bind(title, BackendStartupGate.ServiceBlockedTitleKey());
         SystemUiLocalizedLabel.SetRaw(body, BackendStartupGate.ServiceBlockedMessage());
-        SystemUiLocalizedLabel.Bind(actionLabel, CanOpenStore() ? "system.action.update" : "system.action.reconnect");
+        SystemUiLocalizedLabel.Bind(actionLabel, CanOpenStore() ? "system.action.update"
+            : BackendSession.State == BackendSessionState.Maintenance ? "system.notice.ok" : "system.action.reconnect");
+    }
+
+    static bool TryGetMaintenanceRejection(System.Exception error, out RemoteServiceControl control)
+    {
+        control = null;
+        while (error != null)
+        {
+            if (error is RemotePlayerApiException api
+                && string.Equals(api.ErrorCode, "SERVICE_MAINTENANCE", System.StringComparison.Ordinal))
+            {
+                control = api.ServiceControl;
+                return true;
+            }
+
+            error = error.InnerException;
+        }
+
+        return false;
+    }
+
+    static void QuitApplication()
+    {
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#else
+        Application.Quit();
+#endif
     }
 
     static bool CanOpenStore() => BackendSession.State == BackendSessionState.UpdateRequired
@@ -113,6 +151,8 @@ public sealed class BackendServiceControlOverlay : MonoBehaviour
     {
         if (requestNotice) { requestNotice = false; popup.SetActive(false); return; }
         if (CanOpenStore()) { Application.OpenURL(BackendSession.ServiceControl.storeUrl); return; }
+        // Maintenance: acknowledge and close the app; the player returns after maintenance ends.
+        if (BackendSession.State == BackendSessionState.Maintenance) { QuitApplication(); return; }
         ReleasePause();
         SceneManager.LoadScene(BackendStartupGate.StartupSceneName, LoadSceneMode.Single);
     }

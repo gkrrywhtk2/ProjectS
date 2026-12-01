@@ -25,6 +25,7 @@ public sealed class RemoteEconomySnapshotResponse
     public string skillContentVersion;
     public string stageContentVersion;
     public string boxContentVersion;
+    public RemoteBalanceSnapshot balance;
     public RemotePlayerState profileState;
     public RemoteWalletState wallet;
     public RemoteResourceState resources;
@@ -37,6 +38,63 @@ public sealed class RemoteEconomySnapshotResponse
     public RemoteRuneInstance[] runeInstances;
     public RemoteDailyDealsState dailyDeals;
     public RemoteDailyLoginState dailyLogin;
+}
+
+/// <summary>Server-published tunable costs. Arrays (not maps) so JsonUtility can read them.</summary>
+[Serializable]
+public sealed class RemoteBalanceSnapshot
+{
+    public int version;
+    public RemoteHeroUpgradeGoldTable[] heroUpgradeGold;
+    // boxUpgradeGold[i] = gold to upgrade the box from level i + 1 to level i + 2.
+    public int[] boxUpgradeGold;
+    public RemoteDungeonRewardTable[] dungeonRewards;
+    public RemoteStageBoxReward[] stageBoxRewards;
+    // skillUpgradeGold[i] / skillUpgradeExp[i] = cost to raise any skill from level i + 1 to level i + 2.
+    public int[] skillUpgradeGold;
+    public int[] skillUpgradeExp;
+    public RemoteBalanceSetting[] settings;
+}
+
+/// <summary>Items in one stage-clear reward box. stageId is "stageNumber-stageLevel", box is 1-3.</summary>
+[Serializable]
+public sealed class RemoteStageBoxReward
+{
+    public string stageId;
+    public int box;
+    public RemoteStageBoxItem[] items;
+}
+
+[Serializable]
+public sealed class RemoteStageBoxItem
+{
+    public string itemId;
+    public int count;
+}
+
+/// <summary>Daily dungeon (stage 101 = gold, 102 = gem) rewards; clear[i] / perfect[i] is the amount for level i + 1.</summary>
+[Serializable]
+public sealed class RemoteDungeonRewardTable
+{
+    public int dungeon;
+    public string itemId;
+    public int[] clear;
+    public int[] perfect;
+}
+
+[Serializable]
+public sealed class RemoteBalanceSetting
+{
+    public string key;
+    public int value;
+}
+
+[Serializable]
+public sealed class RemoteHeroUpgradeGoldTable
+{
+    public string rank;
+    // costs[i] = gold to upgrade from level i + 1 to level i + 2.
+    public int[] costs;
 }
 
 [Serializable]
@@ -192,6 +250,10 @@ public sealed class RemotePlayerSnapshotSaveRequest
     public bool devProgression;
     // Old persisted requests omit this and must never be silently rebased.
     public bool allowRefundRebase;
+    // LIVE only: the purchase-ledger total that the saved gem balance already
+    // includes. Gems are client-owned like gold; this is what lets the server
+    // guarantee purchases and refunds without owning the balance.
+    public int purchasedGemApplied;
 }
 
 [Serializable]
@@ -218,6 +280,12 @@ public sealed class RemoteWalletState
     public string migrationVersion;
     public int gold;
     public int gem;
+    // LIVE only, server-written: net purchased gems (purchases minus refunds),
+    // its revision, and how much of it the saved gem balance already includes.
+    // All are zero outside LIVE.
+    public int purchasedGem;
+    public int purchasedGemVersion;
+    public int purchasedGemApplied;
     public long createdAt;
     public long updatedAt;
 }
@@ -430,6 +498,7 @@ public sealed class RemoteEconomyCommandResponse
     public string skillContentVersion;
     public string stageContentVersion;
     public string boxContentVersion;
+    public RemoteBalanceSnapshot balance;
     // JsonUtility can turn omitted nested objects into empty instances. Each
     // aggregate therefore has an explicit presence bit; only marked fields
     // are authoritative patches for the cached snapshot.

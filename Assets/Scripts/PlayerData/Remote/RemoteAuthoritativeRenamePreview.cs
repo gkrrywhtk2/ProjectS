@@ -66,7 +66,9 @@ public sealed class RemoteAuthoritativeRenamePreview
 {
     public const string StorageMode = "SERVER_AUTHORITATIVE_PREVIEW_V1";
     public const string Command = "RenameProfileAuthoritative";
-    public const int GemCost = 300;
+    public const int DefaultGemCost = 300;
+    public static int GemCost =>
+        ServerBalanceCache.GetSetting(ServerBalanceCache.ProfileRenameGemCostKey, DefaultGemCost);
     const int MaxBytes = 16384;
     readonly string root;
     readonly IRemoteAuthoritativeRenamePreviewStore store;
@@ -199,7 +201,7 @@ public sealed class RemoteAuthoritativeRenamePreview
         var request = pending.request;
         var snapshot = response?.snapshot;
         if (response == null || response.requestId != request.requestId || response.command != Command
-            || response.gemCost != GemCost || response.committedSnapshotVersion != (long)request.expectedSnapshotVersion + 1
+            || response.gemCost < 0 || response.committedSnapshotVersion != (long)request.expectedSnapshotVersion + 1
             || snapshot?.profileState?.profile == null || snapshot.wallet == null
             || snapshot.profileState.playerId != pending.playerId || snapshot.profileState.storageMode != StorageMode
             || snapshot.snapshotVersion < response.committedSnapshotVersion
@@ -208,7 +210,7 @@ public sealed class RemoteAuthoritativeRenamePreview
             throw new InvalidDataException("The authoritative rename response is invalid.");
         if (snapshot.snapshotVersion == response.committedSnapshotVersion
             && (snapshot.profileState.profile.displayName != request.displayName
-                || snapshot.wallet.gem != (long)pending.baselineGem - GemCost || snapshot.wallet.gold != pending.baselineGold))
+                || snapshot.wallet.gem != (long)pending.baselineGem - response.gemCost || snapshot.wallet.gold != pending.baselineGold))
             throw new InvalidDataException("The authoritative rename result does not match the original command.");
     }
 }

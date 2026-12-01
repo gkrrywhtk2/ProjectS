@@ -162,9 +162,8 @@ public sealed class RemoteEconomySyncService : IDisposable
         EnsureBoxStateComplete(snapshot);
         EnsureResourceStateComplete(snapshot);
         snapshot.runeInstances ??= Array.Empty<RemoteRuneInstance>();
-        if (BackendSession.LiveGemWallet != null && snapshot.wallet != null)
-            snapshot.wallet.gem = BackendSession.LiveGemWallet.Gem;
         currentSnapshot = snapshot;
+        ServerBalanceCache.Apply(snapshot.balance);
         return new RemoteEconomySyncResult(RemoteEconomySyncStatus.Ready, currentSnapshot, false);
     }
 
@@ -961,6 +960,8 @@ public sealed class RemoteEconomySyncService : IDisposable
             currentSnapshot.contentVersion = response.contentVersion;
         }
 
+        ServerBalanceCache.Apply(response.balance);
+
         if (!string.IsNullOrWhiteSpace(response.heroContentVersion))
         {
             currentSnapshot.heroContentVersion = response.heroContentVersion;
@@ -1300,6 +1301,7 @@ public sealed class RemoteEconomySyncService : IDisposable
             throw new InvalidOperationException("The economy API returned an empty snapshot.");
         }
 
+        ServerBalanceCache.Apply(currentSnapshot.balance);
         EnsureValidProfileState(currentSnapshot.profileState);
         // JsonUtility has historically represented a JSON `null` nested
         // serializable object as a default instance on some Unity runtimes.
