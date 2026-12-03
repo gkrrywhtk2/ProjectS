@@ -2,6 +2,7 @@
 using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
+using TMPro;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
@@ -93,6 +94,16 @@ public sealed class BossRankingIdentityTests
         Assert.That(row.Find("UserProfileIcon").GetComponent<UserIcon>().Definition, Is.SameAs(selectedIcon));
         Bind(new BossRankingEntry { playerId = "other", profileIconId = defaultIcon.IconId });
         Assert.That(row.Find("UserProfileIcon").GetComponent<UserIcon>().Definition, Is.SameAs(defaultIcon));
+    }
+
+    [Test]
+    public void OwnRowUsesTheCurrentNameWhileOtherRowsUseTheRankingResponse()
+    {
+        Set(popup, "viewerProfile", new UserProfileData { uid = "self", userName = "New name" });
+        Bind(new BossRankingEntry { playerId = "self", displayName = "Old name" });
+        Assert.That(row.Find("Text_Name").GetComponent<TMP_Text>().text, Is.EqualTo("New name"));
+        Bind(new BossRankingEntry { playerId = "other", displayName = "Other player" });
+        Assert.That(row.Find("Text_Name").GetComponent<TMP_Text>().text, Is.EqualTo("Other player"));
     }
 
     [Test]

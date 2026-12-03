@@ -30,6 +30,9 @@ public class RuneFusionPage : MonoBehaviour
     OwnedRuneData targetRune;
     OwnedRuneData ingredientRune1;
     OwnedRuneData ingredientRune2;
+    bool isSubmitting;
+    bool costsReady;
+    int costRefreshVersion;
 
     //
     public RuneFusion_Popup runeFusion_Popup;
@@ -44,6 +47,12 @@ public class RuneFusionPage : MonoBehaviour
     void OnEnable()
     {
         Open(runeManager, ownerRunePage);
+    }
+
+    void OnDisable()
+    {
+        costRefreshVersion++;
+        costsReady = false;
     }
 
     void OnDestroy()
@@ -75,6 +84,34 @@ public class RuneFusionPage : MonoBehaviour
         BindButtons();
         runeFusion_ResultPage?.Close();
         ResetSelection();
+        if (isActiveAndEnabled && RemoteEconomyCoordinator.IsDeferredSnapshotSaveEnabled)
+        {
+            costsReady = false;
+            RefreshFusionButton();
+            _ = LoadFusionCostsAsync(++costRefreshVersion);
+        }
+    }
+
+    async System.Threading.Tasks.Task LoadFusionCostsAsync(int version)
+    {
+        try
+        {
+            int[] costs = await RemoteEconomyCoordinator.GetOrCreate().LoadRuneFusionCostsAsync();
+            if (this != null && isActiveAndEnabled && version == costRefreshVersion)
+            {
+                ServerBalanceCache.ApplyRuneFusionGold(costs);
+                costsReady = true;
+            }
+        }
+        catch (Exception exception)
+        {
+            if (this != null && version == costRefreshVersion)
+            {
+                BackendServiceControlOverlay.ShowRequestFailure(exception, false);
+                Debug.LogWarning("[RuneFusion] Could not load fusion costs.\n" + exception, this);
+            }
+        }
+        finally { if (this != null && version == costRefreshVersion) RefreshFusionButton(); }
     }
 
     public void CancelTargetRune()
@@ -84,28 +121,70 @@ public class RuneFusionPage : MonoBehaviour
 
     public void FuseRunes()
     {
-        if (runeManager == null || !IsReadyToFuse())
+        if (runeManager == null || isSubmitting || !RemoteEconomyCoordinator.IsDeferredSnapshotSaveEnabled)
         {
             return;
         }
 
-        bool didFuse = runeManager.TryFuseRunes(
-            targetRune.ownedRuneId,
-            ingredientRune1.ownedRuneId,
-            ingredientRune2.ownedRuneId,
-            out OwnedRuneData resultRune);
+        var coordinator = RemoteEconomyCoordinator.GetOrCreate();
+        if (!coordinator.HasPendingRuneFusion && (!costsReady || !IsReadyToFuse())) return;
+        _ = SaveFusionAsync(coordinator);
+    }
 
-        if (!didFuse)
+    async System.Threading.Tasks.Task SaveFusionAsync(RemoteEconomyCoordinator coordinator)
+    {
+        isSubmitting = true;
+        RefreshFusionButton();
+        try
         {
-            Refresh();
-            return;
+            OwnedRuneData resultRune;
+            using (PlayLoading.BeginBackendRequest())
+            {
+                if (!coordinator.HasPendingRuneFusion)
+                {
+                    if (targetRune == null || targetRune.runeData == null
+                        || !ServerBalanceCache.TryGetRuneFusionGold((int)targetRune.runeData.Grade, out int displayedCost)) return;
+                    string targetId = targetRune.ownedRuneId;
+                    string firstId = ingredientRune1.ownedRuneId;
+                    string secondId = ingredientRune2.ownedRuneId;
+                    int level = (int)targetRune.runeData.Grade;
+                    int[] costs = await coordinator.LoadRuneFusionCostsAsync();
+                    if (this == null || !isActiveAndEnabled || !IsReadyToFuse()
+                        || targetRune.ownedRuneId != targetId || ingredientRune1.ownedRuneId != firstId
+                        || ingredientRune2.ownedRuneId != secondId) return;
+                    ServerBalanceCache.ApplyRuneFusionGold(costs);
+                    if (!ServerBalanceCache.TryGetRuneFusionGold(level, out int currentCost)
+                        || currentCost != displayedCost) return; // Show the refreshed price before accepting it.
+                    var wallet = FindFirstObjectByType<CurrencyManager>();
+                    if (wallet == null || wallet.Gold < currentCost)
+                    {
+                        ToastMessage.Instance?.ShowNotEnoughCurrency();
+                        return;
+                    }
+                    if (!coordinator.BeginRuneFusion(targetId, firstId, secondId, currentCost)) return;
+                }
+                resultRune = await coordinator.SavePendingRuneFusionAsync();
+            }
+            if (resultRune == null || this == null) return;
+            ownerRunePage?.RunePageRefresh();
+            ResetSelection();
+            if (isActiveAndEnabled)
+            {
+                UiAudioFeedback.Present(ProjectS.Audio.SoundId.UpgradeSuccess, UiAudioFeedback.Begin());
+                runeFusion_ResultPage?.Open(resultRune.runeData, runeManager);
+            }
         }
-
-        PlayerDataCoordinator.TryRequestSave(PlayerDataDomain.Runes);
-        UiAudioFeedback.Present(ProjectS.Audio.SoundId.UpgradeSuccess, UiAudioFeedback.Begin());
-        ownerRunePage?.RunePageRefresh();
-        ResetSelection();
-        runeFusion_ResultPage?.Open(resultRune != null ? resultRune.runeData : null, runeManager);
+        catch (Exception exception)
+        {
+            BackendServiceControlOverlay.ShowRequestFailure(exception, true);
+            Debug.LogWarning("[RuneFusion] Fusion has not been confirmed; retry the pending save.\n" + exception, this);
+            if (this != null && !coordinator.HasPendingRuneFusion) ResetSelection();
+        }
+        finally
+        {
+            isSubmitting = false;
+            if (this != null) Refresh();
+        }
     }
 
     void ResetSelection()
@@ -180,7 +259,13 @@ public class RuneFusionPage : MonoBehaviour
 
     void RefreshFusionButton()
     {
-        bool isReady = IsReadyToFuse();
+        var coordinator = RemoteEconomyCoordinator.Existing;
+        bool pending = coordinator != null && coordinator.HasPendingRuneFusion;
+        int cost = pending ? coordinator.PendingRuneFusionGoldCost : 0;
+        bool hasCost = pending || targetRune?.runeData != null
+            && ServerBalanceCache.TryGetRuneFusionGold((int)targetRune.runeData.Grade, out cost);
+        bool isReady = !isSubmitting && RemoteEconomyCoordinator.IsDeferredSnapshotSaveEnabled
+            && (pending || costsReady && IsReadyToFuse() && hasCost);
         if (fusionButton != null)
         {
             fusionButton.interactable = isReady;
@@ -188,7 +273,7 @@ public class RuneFusionPage : MonoBehaviour
 
         if (fusionCost != null)
         {
-            fusionCost.text = isReady ? "0" : string.Empty;
+            fusionCost.text = (pending || costsReady && IsReadyToFuse() && hasCost) ? cost.ToString("N0") : string.Empty;
         }
     }
 
@@ -273,7 +358,8 @@ public class RuneFusionPage : MonoBehaviour
 
     void HandleInventorySlotClicked(RunePageInvenSlot slot, OwnedRuneData ownedRuneData)
     {
-        if (slot == null || !slot.HasRune || ownedRuneData == null || ownedRuneData.runeData == null)
+        if (isSubmitting || RemoteEconomyCoordinator.Existing != null && RemoteEconomyCoordinator.Existing.HasPendingRuneFusion
+            || slot == null || !slot.HasRune || ownedRuneData == null || ownedRuneData.runeData == null)
         {
             return;
         }

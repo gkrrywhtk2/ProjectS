@@ -30,6 +30,62 @@ public class UserProfileManager : MonoBehaviour
     internal void EndDevProgressionSave() => devProgressionSaveDepth = Mathf.Max(0, devProgressionSaveDepth - 1);
     RemoteUserProfileSyncService remoteProfileSyncService;
 
+    // Shared across scene-owned managers, but never across backend sessions.
+    sealed class PendingIconState
+    {
+        public RemoteGuestBootstrapResult session;
+        public string playerId;
+        public string equippedId;
+        public List<string> unlockedIds;
+        public int highestCombatPower;
+    }
+
+    static PendingIconState pendingIconState;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetPendingIconState() => pendingIconState = null;
+
+    static PendingIconState CurrentPendingIconState()
+    {
+        if (pendingIconState != null && !ReferenceEquals(pendingIconState.session, BackendSession.HandshakeResult))
+            pendingIconState = null;
+        return pendingIconState;
+    }
+
+    static void PreservePendingIcons(UserProfileData data, string playerId)
+    {
+        PendingIconState pending = CurrentPendingIconState();
+        if (pending == null || data == null || (!string.IsNullOrEmpty(playerId)
+            && !string.Equals(playerId, pending.playerId, StringComparison.Ordinal))) return;
+        data.equippedProfileIconId = pending.equippedId;
+        data.unlockedProfileIconIds ??= new List<string>();
+        foreach (string id in pending.unlockedIds)
+            if (!data.unlockedProfileIconIds.Contains(id)) data.unlockedProfileIconIds.Add(id);
+        data.highestCombatPower = Math.Max(data.highestCombatPower, pending.highestCombatPower);
+        // Retain server additions when a different snapshot is projected before saving.
+        pending.unlockedIds = new List<string>(data.unlockedProfileIconIds);
+        pending.highestCombatPower = data.highestCombatPower;
+    }
+
+    static bool ContainsPendingIcons(RemotePlayerProfile profile, PendingIconState pending)
+    {
+        if (profile == null || pending == null
+            || !string.Equals(profile.equippedProfileIconId ?? string.Empty, pending.equippedId ?? string.Empty, StringComparison.Ordinal)
+            || profile.highestCombatPower < pending.highestCombatPower) return false;
+        var ids = new HashSet<string>(profile.unlockedProfileIconIds ?? Array.Empty<string>(), StringComparer.Ordinal);
+        foreach (string id in pending.unlockedIds) if (!ids.Contains(id)) return false;
+        return true;
+    }
+
+    public static void ConfirmSavedProfileIcons(RemoteEconomySnapshotResponse sent, RemoteEconomySnapshotResponse acknowledged)
+    {
+        PendingIconState pending = CurrentPendingIconState();
+        if (pending == null || !string.Equals(sent?.profileState?.playerId, pending.playerId, StringComparison.Ordinal)
+            || !string.Equals(acknowledged?.profileState?.playerId, pending.playerId, StringComparison.Ordinal)) return;
+        if (ContainsPendingIcons(sent.profileState.profile, pending)
+            && ContainsPendingIcons(acknowledged.profileState.profile, pending)) pendingIconState = null;
+    }
+
     public event Action<UserProfileData> ProfileChanged;
 
     public bool HasUnsavedChanges => hasUnsavedChanges;
@@ -264,8 +320,9 @@ public class UserProfileManager : MonoBehaviour
 
         data = cachedData;
         RemoteUserProfileProjection.ApplyToLocalCache(data, state);
+        PreservePendingIcons(data, state.playerId);
         NormalizeProfileLevelExp(data);
-        hasUnsavedChanges = !BackendSession.UsesServerOnlyStorage;
+        hasUnsavedChanges = !BackendSession.UsesServerOnlyStorage || CurrentPendingIconState() != null;
         NotifyProfileChanged();
     }
 
@@ -710,6 +767,7 @@ public class UserProfileManager : MonoBehaviour
         hasUnsavedChanges = false;
         hasInitializedProfileIconState = false;
         RemoteUserProfileProjection.ApplyToLocalCache(cachedData, state);
+        PreservePendingIcons(cachedData, state.playerId);
         NormalizeProfileLevelExp(cachedData);
         InitializeProfileIconState();
     }
@@ -842,7 +900,19 @@ public class UserProfileManager : MonoBehaviour
     void SaveProfileIconChanges()
     {
         MarkDirty();
-        RequestSave();
+        if (RemoteEconomyCoordinator.IsDeferredSnapshotSaveEnabled)
+        {
+            UserProfileData data = EnsureLoaded();
+            pendingIconState = new PendingIconState
+            {
+                session = BackendSession.HandshakeResult,
+                playerId = BackendSession.HandshakeResult?.Bootstrap?.state?.playerId,
+                equippedId = data.equippedProfileIconId,
+                unlockedIds = new List<string>(data.unlockedProfileIconIds ?? new List<string>()),
+                highestCombatPower = data.highestCombatPower
+            };
+        }
+        else RequestSave();
         NotifyProfileChanged();
     }
 

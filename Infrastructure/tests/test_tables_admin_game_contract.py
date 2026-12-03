@@ -74,6 +74,17 @@ class TablesAdminGameContractTests(unittest.TestCase):
             self.assertEqual(item["costs"], [hero_view[f"hero_upgrade.{item['rank']}.{l}"] for l in tables.TABLES["hero_upgrade"].levels])
         self.assertEqual(public["boxUpgradeGold"][2], 3333)
 
+    def test_rune_fusion_table_defaults_validation_and_published_levels(self):
+        table = tables.TABLES["rune_fusion"]
+        self.assertEqual(list(table.levels), [1, 2, 3, 4, 5])
+        self.assertEqual(table.defaults(), {f"rune_fusion.{level}": 0 for level in range(1, 6)})
+        self.assertEqual(table.parse_csv(table.to_csv(table.defaults()))[1], [])
+        bad = table.to_csv(table.defaults()).replace("rune_fusion,gold,1,0", "rune_fusion,gold,1,-1")
+        self.assertTrue(table.parse_csv(bad)[1])
+        self.publish("rune_fusion", {"rune_fusion.1": 100, "rune_fusion.3": 500, "rune_fusion.5": 1000})
+        self.ns["TABLE_CACHE"]["value"] = None
+        self.assertEqual(self.ns["public_balance"]()["runeFusionGold"], [100, 0, 500, 0, 1000])
+
     def test_dungeon_reward_defaults_match_the_exported_stage_catalog_and_publish_overrides_settlement(self):
         catalog = self.ns["STAGE_CATALOG"]
         for table_id, (stage_number, item_id, max_amount) in self.ns["DUNGEON_REWARD_TABLES"].items():

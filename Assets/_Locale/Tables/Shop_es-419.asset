@@ -269,6 +269,34 @@ MonoBehaviour:
     m_Localized: Reclamar
     m_Metadata:
       m_Items: []
+  - m_Id: 18972640621355009
+    m_Localized: "Quitar anuncios"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18972640621355010
+    m_Localized: "Omite permanentemente todos los anuncios con recompensa y recibe las mismas recompensas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18972640621355011
+    m_Localized: "Comprado"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18972640621355012
+    m_Localized: "Comprobando\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18972640621355013
+    m_Localized: "Procesando\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18972640621355014
+    m_Localized: "Reintentar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18972640621355015
+    m_Localized: "No disponible"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

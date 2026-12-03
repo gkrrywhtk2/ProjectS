@@ -269,6 +269,34 @@ MonoBehaviour:
     m_Localized: "Claim"
     m_Metadata:
       m_Items: []
+  - m_Id: 18972640621355009
+    m_Localized: "Remove Ads"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18972640621355010
+    m_Localized: "Permanently skip every rewarded ad and still receive the same reward."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18972640621355011
+    m_Localized: "Purchased"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18972640621355012
+    m_Localized: "Checking\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18972640621355013
+    m_Localized: "Processing\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18972640621355014
+    m_Localized: "Retry"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18972640621355015
+    m_Localized: "Unavailable"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

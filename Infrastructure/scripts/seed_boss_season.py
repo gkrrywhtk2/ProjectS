@@ -20,8 +20,11 @@ def main():
     parser.add_argument("--minimum-client-build", required=True, type=int)
     parser.add_argument("--starts-at", type=int)
     parser.add_argument("--ends-at", type=int)
-    parser.add_argument("--rewards", type=Path, default=Path(__file__).resolve().parents[1] / "boss-season-domain/catalog/boss-rank-v1.json")
+    parser.add_argument("--rewards", type=Path, help="Reward catalog JSON (default: v3 for live, v1 for dev)")
     args = parser.parse_args()
+    if args.rewards is None:
+        version = "v3" if args.environment == "live" else "v1"
+        args.rewards = Path(__file__).resolve().parents[1] / f"boss-season-domain/catalog/boss-rank-{version}.json"
     session = boto3.Session(profile_name=args.profile, region_name=args.region)
     identity = session.client("sts").get_caller_identity()
     if identity["Account"] != args.expected_account:

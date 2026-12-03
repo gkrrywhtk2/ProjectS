@@ -153,7 +153,7 @@ class TableServiceTests(unittest.TestCase):
         self.publish("energy", make_csv(ENERGY, {"energy_max": 40}))
         self.publish("costs", make_csv(COSTS, {"profile_rename_gem_cost": 500}), request=R2)
         versions = {t["tableId"]: t["version"] for t in self.service.list_tables()["tables"]}
-        self.assertEqual(versions, {"hero_upgrade": 0, "box_upgrade": 0, "skill_upgrade": 0, "gold_dungeon": 0, "gem_dungeon": 0, "stage_box": 0, "costs": 1, "energy": 1})
+        self.assertEqual(versions, {"hero_upgrade": 0, "box_upgrade": 0, "skill_upgrade": 0, "rune_fusion": 0, "gold_dungeon": 0, "gem_dungeon": 0, "stage_box": 0, "costs": 1, "energy": 1})
         self.assertEqual(self.service.get("energy")["view"]["items"][0]["value"], 40)
 
     def test_box_table_publish(self):

@@ -36,6 +36,7 @@ def lambda_handler(event, context):
             current = seasons.current()
         except BossError as error:
             if error.code == "BOSS_SEASON_NOT_CONFIGURED":
+                metric("SeasonAutomationDisabled", 1)
                 return {"enabled": False, "configured": False}
             raise
         # Pausing new transitions must not strand rewards for an already closed season.
@@ -44,6 +45,7 @@ def lambda_handler(event, context):
                 if not seasons.advance():
                     break
         current = seasons.current()
+        metric("SeasonAutomationDisabled", int(not current["automationEnabled"]))
         metric("SeasonTransitionOverdue", int(current["automationEnabled"] and current["current"]["endsAt"] + 120 < seasons.now()))
         started, cursor, stalled = 0, None, 0
         client = boto3.client("stepfunctions")

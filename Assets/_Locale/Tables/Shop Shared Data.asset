@@ -263,6 +263,34 @@ MonoBehaviour:
     m_Key: rewarded_ad.claim
     m_Metadata:
       m_Items: []
+  - m_Id: 18972640621355009
+    m_Key: adfree.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18972640621355010
+    m_Key: adfree.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18972640621355011
+    m_Key: adfree.owned
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18972640621355012
+    m_Key: adfree.checking
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18972640621355013
+    m_Key: adfree.processing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18972640621355014
+    m_Key: adfree.retry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18972640621355015
+    m_Key: adfree.unavailable
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

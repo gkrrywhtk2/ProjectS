@@ -94,6 +94,8 @@ public class RuneInfo_Inven_EquipModule : MonoBehaviour
 
    void HandleActionClicked()
    {
+      if (RemoteEconomyCoordinator.Existing != null && RemoteEconomyCoordinator.Existing.HasPendingRuneFusion)
+         return;
       if (RemoteEconomyCoordinator.IsEnabledForCurrentBuild)
       {
          if (!isSubmitting)
@@ -126,7 +128,8 @@ public class RuneInfo_Inven_EquipModule : MonoBehaviour
          return;
       }
 
-      PlayerDataCoordinator.TryRequestSave(PlayerDataDomain.Runes);
+      if (!RemoteEconomyCoordinator.IsDeferredSnapshotSaveEnabled)
+         PlayerDataCoordinator.TryRequestSave(PlayerDataDomain.Runes);
       runePage?.CloseRuneInfoInven();
       runePage?.RunePageRefresh();
    }

@@ -352,12 +352,9 @@ public sealed class BackendStartupGate : MonoBehaviour
                 ?? result.Bootstrap?.state?.profile?.languageCode;
             if (string.IsNullOrWhiteSpace(languageCode))
             {
-                // First run for this profile only: choose the language once. GameManager stores the
-                // prepared locale in the profile, so later launches use the saved language.
-                string countryCode = result.Bootstrap?.state?.profile?.countryCode;
-                if (string.IsNullOrWhiteSpace(countryCode))
-                    countryCode = result.EconomySnapshot?.profileState?.profile?.countryCode;
-                languageCode = ProjectSInitialLanguageResolver.ResolveForNewProfile(countryCode);
+                // First run for this profile only: follow the device language once. GameManager
+                // stores the prepared locale in the profile, so later launches use the saved language.
+                languageCode = ProjectSInitialLanguageResolver.ResolveForNewProfile();
             }
             loadingView?.SetProgressKey(55f, "system.loading.info");
             await PreloadBossRankingAsync();

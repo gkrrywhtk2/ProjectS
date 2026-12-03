@@ -93,6 +93,31 @@ public sealed class CoreManagerRuleTests
     }
 
     [Test]
+    public void RuneFusionChargesGoldOnlyWhenTheRecipeSucceeds()
+    {
+        RuneData gradeOne = CreateRune("cost-grade-1", RuneGrade.Grade1, 0, RuneEffectType.AttackFlat);
+        RuneData gradeTwo = CreateRune("cost-grade-2", RuneGrade.Grade2, 0, RuneEffectType.AttackFlat);
+        RuneInventoryCollectionData inventory = new();
+        inventory.ownedRunes[0] = new OwnedRuneSaveData { ownedRuneId = "cost-a", runeId = gradeOne.RuneId };
+        inventory.ownedRunes[1] = new OwnedRuneSaveData { ownedRuneId = "cost-b", runeId = gradeOne.RuneId };
+        inventory.ownedRunes[2] = new OwnedRuneSaveData { ownedRuneId = "cost-c", runeId = gradeOne.RuneId };
+        RuneManager manager = CreateComponent<RuneManager>();
+        manager.runeDatas = new[] { gradeOne, gradeTwo };
+        manager.SetDataStores(new InMemoryRuneEquipDataStore(new RuneEquipCollectionData()), new InMemoryRuneInventoryDataStore(inventory));
+        manager.Load();
+        CurrencyManager wallet = CreateWallet(gem: 0, gold: 100);
+
+        Assert.IsFalse(manager.TryFuseRunesWithGold("cost-a", "cost-b", "cost-c", wallet, 101, out _));
+        Assert.AreEqual(100, wallet.Gold);
+        Assert.IsFalse(manager.TryFuseRunesWithGold("cost-a", "cost-b", "missing", wallet, 40, out _));
+        Assert.AreEqual(100, wallet.Gold);
+        Assert.IsTrue(manager.TryFuseRunesWithGold("cost-a", "cost-b", "cost-c", wallet, 40, out var result));
+        Assert.AreEqual(60, wallet.Gold);
+        Assert.That(result.runeData, Is.SameAs(gradeTwo));
+        Assert.AreEqual(1, manager.GetInventoryOwnedRunesSnapshot().Count);
+    }
+
+    [Test]
     public void StageClearAndClaim_UnlockOnlyEligibleBoxesAndPreventDuplicateClaims()
     {
         InMemoryStageProgressDataStore store = new(new UserStageProgressData());

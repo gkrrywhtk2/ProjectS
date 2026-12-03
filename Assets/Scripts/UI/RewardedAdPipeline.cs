@@ -56,8 +56,11 @@ public static class RewardedAdPipeline
 
     public static RewardedAdAvailability GetAvailability(RewardedAdPlacement placement)
     {
-        if (!RewardedAdConsentCoordinator.CanRequestAds) return RewardedAdAvailability.Idle;
         if (activeShow != null) return RewardedAdAvailability.Showing;
+        if (placement != null && RewardedAdEntitlements.CanSkipAd(placement.Id))
+            return RewardedAdAvailability.Ready;
+        if (!RewardedAdEntitlements.CanRequestRewardedAds || !RewardedAdConsentCoordinator.CanRequestAds)
+            return RewardedAdAvailability.Idle;
         if (!MatchesPreparedUnit(placement)) return RewardedAdAvailability.Idle;
         if (loadRequest != null) return RewardedAdAvailability.Loading;
         if (cachedAd != null && Time.realtimeSinceStartupAsDouble - loadedAt < AdLifetimeSeconds)
@@ -67,7 +70,7 @@ public static class RewardedAdPipeline
 
     public static async void Prepare(RewardedAdPlacement placement, Func<bool> canLoad)
     {
-        if (activeShow != null || loadRequest != null || !canLoad()
+        if (activeShow != null || loadRequest != null || !RewardedAdEntitlements.CanRequestRewardedAds || !canLoad()
             || GetAvailability(placement) == RewardedAdAvailability.Ready
             || (MatchesPreparedUnit(placement) && Time.realtimeSinceStartupAsDouble < retryAfter))
             return;
@@ -83,7 +86,7 @@ public static class RewardedAdPipeline
         {
             bool initialized = await RewardedAdConsentCoordinator.EnsureReadyForAdsAsync();
             if (!ReferenceEquals(loadRequest, request)) return;
-            if (!initialized || !canLoad())
+            if (!initialized || !RewardedAdEntitlements.CanRequestRewardedAds || !canLoad())
             {
                 FinishLoad(request, null, !initialized);
                 return;
@@ -92,7 +95,7 @@ public static class RewardedAdPipeline
             RewardedAd.Load(placement.AdUnitId, new AdRequest(), (ad, error) =>
                 MobileAdsEventExecutor.ExecuteInUpdate(() =>
                 {
-                    bool eligible = ReferenceEquals(loadRequest, request) && canLoad()
+                    bool eligible = ReferenceEquals(loadRequest, request) && RewardedAdEntitlements.CanRequestRewardedAds && canLoad()
                         && RewardedAdConsentCoordinator.CanRequestAds;
                     if (eligible && error != null)
                         Debug.LogWarning($"[RewardedAd] {placement.Id} load failed: {error.GetCode()}");
@@ -136,11 +139,31 @@ public static class RewardedAdPipeline
         Changed?.Invoke();
     }
 
+    internal static void InvalidateForEntitlementChange()
+    {
+        cachedAd?.Destroy();
+        cachedAd = null;
+        preparedPlacement = null;
+        loadRequest = null;
+        loadedAt = 0;
+        retryAfter = 0;
+        Changed?.Invoke();
+    }
+
     internal static void NotifyPrivacyChoiceUpdated() => Changed?.Invoke();
 
     public static async Task TryShowAsync(RewardedAdPlacement placement, Func<Task> onEarned)
     {
-        if (!RewardedAdConsentCoordinator.CanRequestAds
+        if (placement == null || onEarned == null || activeShow != null) return;
+        // Keep ad-free behavior at the shared rewarded-ad boundary. Every
+        // current and future placement that uses this pipeline keeps its
+        // original reward callback without issuing an ad request.
+        if (RewardedAdEntitlements.CanSkipAd(placement.Id))
+        {
+            await onEarned();
+            return;
+        }
+        if (!RewardedAdEntitlements.CanRequestRewardedAds || !RewardedAdConsentCoordinator.CanRequestAds
             || GetAvailability(placement) != RewardedAdAvailability.Ready) return;
 
         RewardedAd ad = cachedAd;

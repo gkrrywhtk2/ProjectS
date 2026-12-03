@@ -216,6 +216,66 @@ public sealed partial class RemotePlayerDataStore : IRemotePlayerDataStore,
         return SendAsync<RemoteLiveGooglePlayClaimResponse>("POST", "google-play-iap/claim", request, cancellationToken);
     }
 
+    public Task<RemoteLiveGoogleNoAdsEntitlementResponse> GetLiveGoogleNoAdsEntitlementAsync(
+        RemoteLiveGoogleNoAdsStatusRequest request, CancellationToken cancellationToken = default)
+    {
+        if (request == null || request.productType != "noAds" || request.entitlementOnly != true
+            || request.packageName != GoogleLiveBillingTestPolicy.ProductionPackage)
+            throw new ArgumentException("A valid no-ads entitlement request is required.", nameof(request));
+        if (!string.Equals(settings.Environment, "live", StringComparison.Ordinal)
+            || BackendSession.HandshakeResult?.Bootstrap?.capabilities?.googlePlayLiveNoAds != true)
+            throw new InvalidOperationException("Live ad-removal recovery is unavailable for this session.");
+        return SendAsync<RemoteLiveGoogleNoAdsEntitlementResponse>(
+            "POST", "google-play-iap/status", request, cancellationToken);
+    }
+
+    public Task<RemoteLiveGoogleNoAdsEntitlementResponse> GetDevGoogleNoAdsEntitlementAsync(
+        RemoteLiveGoogleNoAdsStatusRequest request, CancellationToken cancellationToken = default)
+    {
+        const string developmentPackage = "com.ninedragonsgames.shootshoothero.dev";
+        if (request == null || request.productType != "noAds" || request.entitlementOnly != true
+            || request.packageName != developmentPackage)
+            throw new ArgumentException("A valid development no-ads entitlement request is required.", nameof(request));
+        if (!string.Equals(settings.Environment, "dev", StringComparison.Ordinal)
+            || BackendSession.HandshakeResult?.Bootstrap?.capabilities?.googlePlayDevNoAds != true)
+            throw new InvalidOperationException("Development ad-removal recovery is unavailable for this session.");
+        return SendAsync<RemoteLiveGoogleNoAdsEntitlementResponse>(
+            "POST", "google-play-iap/status", request, cancellationToken);
+    }
+
+    public Task<RemoteLiveGoogleNoAdsClaimResponse> ClaimLiveGoogleNoAdsAsync(
+        RemoteLiveGoogleNoAdsClaimRequest request, CancellationToken cancellationToken = default)
+    {
+        if (request == null || string.IsNullOrWhiteSpace(request.purchaseToken) || request.purchaseToken.Length > 4096
+            || request.productType != "noAds" || request.packageName != GoogleLiveBillingTestPolicy.ProductionPackage)
+            throw new ArgumentException("A valid no-ads purchase is required.", nameof(request));
+        if (!string.Equals(settings.Environment, "live", StringComparison.Ordinal)
+            || BackendSession.HandshakeResult?.Bootstrap?.capabilities?.googlePlayLiveNoAds != true)
+            throw new InvalidOperationException("Live ad-removal recovery is unavailable for this session.");
+        if (!request.restore
+            && BackendSession.HandshakeResult?.Bootstrap?.capabilities?.googlePlayLiveNoAdsCheckout != true)
+            throw new InvalidOperationException("Live ad-removal checkout is unavailable for this session.");
+        return SendAsync<RemoteLiveGoogleNoAdsClaimResponse>(
+            "POST", "google-play-iap/claim", request, cancellationToken);
+    }
+
+    public Task<RemoteLiveGoogleNoAdsClaimResponse> ClaimDevGoogleNoAdsAsync(
+        RemoteLiveGoogleNoAdsClaimRequest request, CancellationToken cancellationToken = default)
+    {
+        const string developmentPackage = "com.ninedragonsgames.shootshoothero.dev";
+        if (request == null || string.IsNullOrWhiteSpace(request.purchaseToken) || request.purchaseToken.Length > 4096
+            || request.productType != "noAds" || request.packageName != developmentPackage)
+            throw new ArgumentException("A valid development no-ads purchase is required.", nameof(request));
+        if (!string.Equals(settings.Environment, "dev", StringComparison.Ordinal)
+            || BackendSession.HandshakeResult?.Bootstrap?.capabilities?.googlePlayDevNoAds != true)
+            throw new InvalidOperationException("Development ad-removal recovery is unavailable for this session.");
+        if (!request.restore
+            && BackendSession.HandshakeResult?.Bootstrap?.capabilities?.googlePlayDevNoAdsCheckout != true)
+            throw new InvalidOperationException("Development ad-removal checkout is unavailable for this session.");
+        return SendAsync<RemoteLiveGoogleNoAdsClaimResponse>(
+            "POST", "google-play-iap/claim", request, cancellationToken);
+    }
+
     public Task<RemoteGooglePlayIapStatusResponse> GetGooglePlayIapStatusAsync(
         RemoteGooglePlayIapStatusRequest request, CancellationToken cancellationToken = default)
     {

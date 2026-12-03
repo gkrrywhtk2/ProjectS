@@ -40,6 +40,18 @@ class WorkerOrchestrationTests(unittest.TestCase):
             job["leaseUntil"] = 2000
             self.assertEqual(worker.lambda_handler({"action": "coordinate"}, self.context)["started"], 0)
 
+    def test_automation_state_is_published_for_monitoring(self):
+        with patch.object(worker, "services", return_value=(self.seasons, self.settlement)), \
+             patch.object(worker, "query", return_value={"Items": []}), \
+             patch.object(worker, "metric") as metric, patch.object(worker.boto3, "client"), \
+             patch.dict(worker.os.environ, {"WORKFLOW_ARN": "test-workflow"}):
+            worker.lambda_handler({"action": "coordinate"}, self.context)
+            metric.assert_any_call("SeasonAutomationDisabled", 1)
+            self.seasons.current.return_value["automationEnabled"] = True
+            self.seasons.advance.return_value = False
+            worker.lambda_handler({"action": "coordinate"}, self.context)
+            metric.assert_any_call("SeasonAutomationDisabled", 0)
+
     def test_permanent_error_is_recorded_and_signals_workflow_failure(self):
         self.settlement.step.side_effect = BossError("BOSS_AWARD_PROGRESS_INCONSISTENT")
         with patch.object(worker, "services", return_value=(self.seasons, self.settlement)), patch.object(worker, "metric"):

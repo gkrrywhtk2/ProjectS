@@ -41,6 +41,11 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
     int loadoutTransitionDepth;
     double loadoutSaveAt;
     Task<bool> loadoutSaveTask;
+    object runeFusionSession;
+    string[] runeFusionIngredients;
+    OwnedRuneData pendingRuneFusionResult;
+    bool runeFusionSaving;
+    int pendingRuneFusionGoldCost;
 
     CurrencyManager currencyManager;
     HeroManager heroManager;
@@ -145,6 +150,120 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
     public static RemoteEconomyCoordinator Existing => instance;
     public bool HasPendingDevProgression => userProfileManager != null && userProfileManager.HasPendingDevProgression;
     public bool HasUnacknowledgedSnapshot => HasPendingSnapshotSave();
+    public bool HasPendingRuneFusion => runeFusionIngredients != null
+        && ReferenceEquals(runeFusionSession, BackendSession.HandshakeResult);
+    public int PendingRuneFusionGoldCost => HasPendingRuneFusion ? pendingRuneFusionGoldCost : 0;
+
+    public async Task<int[]> LoadRuneFusionCostsAsync(CancellationToken cancellationToken = default)
+    {
+        if (!IsDeferredSnapshotSaveEnabled) throw new InvalidOperationException("Rune fusion requires a connected session.");
+        var session = BackendSession.HandshakeResult;
+        string playerId = GetSnapshotPlayerId();
+        settings ??= ProjectSBackendSettings.LoadFromResources();
+        snapshotStore ??= new RemotePlayerDataStore(settings);
+        var snapshot = await snapshotStore.LoadEconomyAsync(cancellationToken);
+        if (!IsSameSnapshotSession(session, playerId))
+            throw new InvalidOperationException("The account changed while loading rune fusion costs.");
+        if (snapshot?.balance == null)
+            throw new InvalidOperationException("The server did not provide rune fusion costs.");
+        return snapshot.balance.runeFusionGold;
+    }
+
+    public bool BeginRuneFusion(string targetId, string ingredient1, string ingredient2, int goldCost)
+    {
+        if (!IsDeferredSnapshotSaveEnabled || HasPendingRuneFusion
+            || string.IsNullOrWhiteSpace(targetId) || string.IsNullOrWhiteSpace(ingredient1)
+            || string.IsNullOrWhiteSpace(ingredient2) || goldCost < 0 || goldCost > 100_000_000) return false;
+        runeFusionSession = BackendSession.HandshakeResult;
+        runeFusionIngredients = new[] { targetId, ingredient1, ingredient2 };
+        pendingRuneFusionResult = null;
+        pendingRuneFusionGoldCost = goldCost;
+        return true;
+    }
+
+    public async Task<OwnedRuneData> SavePendingRuneFusionAsync()
+    {
+        if (!IsDeferredSnapshotSaveEnabled || !HasPendingRuneFusion || runeFusionSaving)
+            return null;
+        runeFusionSaving = true;
+        var session = runeFusionSession;
+        try
+        {
+            var response = await SaveAllAtTriggerAsync(RemotePlayerSnapshotSaveTrigger.ExplicitlyConfigured,
+                beforeCapture: () =>
+                {
+                    if (!HasPendingRuneFusion || !ReferenceEquals(session, runeFusionSession))
+                        throw new InvalidOperationException("The rune fusion account changed before saving.");
+                    if (pendingRuneFusionResult == null)
+                    {
+                        if (!runeManager.TryFuseRunesWithGold(runeFusionIngredients[0], runeFusionIngredients[1],
+                            runeFusionIngredients[2], currencyManager, pendingRuneFusionGoldCost, out pendingRuneFusionResult))
+                            throw new InvalidOperationException("The runes or gold for fusion are no longer available.");
+                    }
+                    if (!HasRuneFusionResult(runeManager.GetInventoryOwnedRunesSnapshot(), pendingRuneFusionResult, runeFusionIngredients))
+                        throw new InvalidOperationException("The pending rune fusion no longer matches the runtime inventory.");
+                });
+            if (!HasPendingRuneFusion || !ReferenceEquals(session, runeFusionSession))
+                throw new InvalidOperationException("The rune fusion account changed before acknowledgement.");
+            if (!HasRuneFusionResult(response?.snapshot?.runeInstances, pendingRuneFusionResult, runeFusionIngredients))
+                throw new InvalidOperationException("The server did not acknowledge the rune fusion.");
+            if (!HasRuneFusionResult(runeManager.GetInventoryOwnedRunesSnapshot(), pendingRuneFusionResult, runeFusionIngredients))
+                throw new InvalidOperationException("The confirmed rune fusion is missing from the runtime inventory.");
+            OwnedRuneData result = pendingRuneFusionResult;
+            runeFusionIngredients = null;
+            pendingRuneFusionResult = null;
+            runeFusionSession = null;
+            return result;
+        }
+        catch (RemoteSnapshotProgressionConflictException)
+        {
+            // SaveAllAtTriggerAsync has already restored the authoritative snapshot;
+            // this request was definitively rejected rather than left uncertain.
+            if (ReferenceEquals(session, runeFusionSession))
+            {
+                runeFusionIngredients = null;
+                pendingRuneFusionResult = null;
+                runeFusionSession = null;
+            }
+            throw;
+        }
+        finally
+        {
+            if (pendingRuneFusionResult == null && ReferenceEquals(session, runeFusionSession))
+            {
+                runeFusionIngredients = null;
+                runeFusionSession = null;
+            }
+            runeFusionSaving = false;
+        }
+    }
+
+    static bool HasRuneFusionResult(IReadOnlyList<OwnedRuneData> runes, OwnedRuneData result, string[] ingredients)
+    {
+        if (runes == null || result?.runeData == null || ingredients == null) return false;
+        bool found = false;
+        foreach (var rune in runes)
+        {
+            if (rune == null) continue;
+            if (Array.IndexOf(ingredients, rune.ownedRuneId) >= 0) return false;
+            if (rune.ownedRuneId == result.ownedRuneId && rune.runeData == result.runeData) found = true;
+        }
+        return found;
+    }
+
+    static bool HasRuneFusionResult(RemoteRuneInstance[] runes, OwnedRuneData result, string[] ingredients)
+    {
+        if (runes == null || result?.runeData == null || ingredients == null) return false;
+        bool found = false;
+        foreach (var rune in runes)
+        {
+            if (rune == null) continue;
+            if (Array.IndexOf(ingredients, rune.ownedRuneId) >= 0) return false;
+            if (rune.ownedRuneId == result.ownedRuneId && rune.runeDefinitionId == result.runeData.RuneId
+                && rune.location == RemoteRuneLocation.Inventory) found = true;
+        }
+        return found;
+    }
 
     public Task FlushPendingDevProgressionAsync(CancellationToken token = default) => HasPendingDevProgression
         ? SaveAllAtTriggerAsync(RemotePlayerSnapshotSaveTrigger.ExplicitlyConfigured, token) : Task.CompletedTask;
@@ -503,7 +622,8 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
     public async Task<RemotePlayerSnapshotSaveResponse> SaveAllAtTriggerAsync(
         RemotePlayerSnapshotSaveTrigger trigger,
         CancellationToken cancellationToken = default,
-        string[] mailIds = null)
+        string[] mailIds = null,
+        Action beforeCapture = null)
     {
         if (!IsDeferredSnapshotSaveEnabled)
         {
@@ -529,7 +649,8 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
         if (settings.Environment == "dev") heroTestPurchaseOutbox ??= new RemoteHeroTestPurchaseOutbox();
         if (settings.Environment == "dev") energyTestPurchaseOutbox ??= new RemoteEnergyTestPurchaseOutbox();
         snapshotSaveService ??= new RemoteSnapshotSaveService(snapshotStore, snapshotSaveOutbox,
-            ApplySnapshotAndPersistAsync, googlePlayIapOutbox, ApplyVerifiedRefundAdjustment, heroTestPurchaseOutbox, energyTestPurchaseOutbox);
+            ApplySnapshotAndPersistAsync, googlePlayIapOutbox, ApplyVerifiedRefundAdjustment, heroTestPurchaseOutbox, energyTestPurchaseOutbox,
+            UserProfileManager.ConfirmSavedProfileIcons);
         syncService ??= new RemoteEconomySyncService(settings);
 
         RemotePlayerSnapshotSaveResponse response;
@@ -540,7 +661,7 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
             response = await snapshotSaveService.SaveAsync(
                 playerId, trigger, () => CurrentSnapshot ?? BackendSession.EconomySnapshot,
                 CreateRuntimeSnapshot, snapshot => syncService.AdoptServerBootstrapSnapshot(snapshot), cancellationToken, mailIds, devProgression,
-                () => IsSameSnapshotSession(requestedSession, playerId));
+                () => IsSameSnapshotSession(requestedSession, playerId), beforeCapture);
         }
         catch (RemoteSnapshotProgressionConflictException exception)
         {
@@ -585,7 +706,8 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
         if (settings.Environment == "dev") heroTestPurchaseOutbox ??= new RemoteHeroTestPurchaseOutbox();
         if (settings.Environment == "dev") energyTestPurchaseOutbox ??= new RemoteEnergyTestPurchaseOutbox();
         snapshotSaveService ??= new RemoteSnapshotSaveService(snapshotStore, snapshotSaveOutbox,
-            ApplySnapshotAndPersistAsync, googlePlayIapOutbox, ApplyVerifiedRefundAdjustment, heroTestPurchaseOutbox, energyTestPurchaseOutbox);
+            ApplySnapshotAndPersistAsync, googlePlayIapOutbox, ApplyVerifiedRefundAdjustment, heroTestPurchaseOutbox, energyTestPurchaseOutbox,
+            UserProfileManager.ConfirmSavedProfileIcons);
         syncService ??= new RemoteEconomySyncService(settings);
         bool devProgression = userProfileManager.HasPendingDevProgression;
         if (devProgression) userProfileManager.BeginDevProgressionSave();
@@ -634,6 +756,102 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
                 currencyManager.ApplyVerifiedLivePurchasedGemTotal(purchasedGemTotal);
             }, cancellationToken, productId);
     }
+
+    public async Task<RemoteLiveGoogleNoAdsEntitlementResponse> GetLiveGoogleNoAdsEntitlementAsync(
+        CancellationToken cancellationToken = default)
+    {
+        if (!IsLiveNoAdsSession())
+            throw new InvalidOperationException("Live ad-removal recovery is unavailable for this session.");
+        var purchaseSession = BackendSession.HandshakeResult;
+        string playerId = GetSnapshotPlayerId();
+        settings ??= ProjectSBackendSettings.LoadFromResources();
+        snapshotStore ??= new RemotePlayerDataStore(settings);
+        var entitlement = await snapshotStore.GetLiveGoogleNoAdsEntitlementAsync(
+            new RemoteLiveGoogleNoAdsStatusRequest { packageName = GoogleLiveBillingTestPolicy.ProductionPackage },
+            cancellationToken);
+        if (!IsSameSnapshotSession(purchaseSession, playerId))
+            throw new InvalidOperationException("The account changed while checking ad-removal ownership.");
+        if (entitlement == null || (entitlement.owned && entitlement.productId != GooglePlayNoAdsCatalog.ProductId))
+            throw new InvalidOperationException("The ad-removal entitlement response is invalid.");
+        return entitlement;
+    }
+
+    public async Task<RemoteLiveGoogleNoAdsEntitlementResponse> GetDevGoogleNoAdsEntitlementAsync(
+        CancellationToken cancellationToken = default)
+    {
+        if (!IsDevNoAdsSession())
+            throw new InvalidOperationException("Development ad-removal recovery is unavailable for this session.");
+        var purchaseSession = BackendSession.HandshakeResult;
+        string playerId = GetSnapshotPlayerId();
+        settings ??= ProjectSBackendSettings.LoadFromResources();
+        snapshotStore ??= new RemotePlayerDataStore(settings);
+        var entitlement = await snapshotStore.GetDevGoogleNoAdsEntitlementAsync(
+            new RemoteLiveGoogleNoAdsStatusRequest { packageName = "com.ninedragonsgames.shootshoothero.dev" },
+            cancellationToken);
+        if (!IsSameSnapshotSession(purchaseSession, playerId))
+            throw new InvalidOperationException("The account changed while checking development ad-removal ownership.");
+        if (entitlement == null || (entitlement.owned && entitlement.productId != GooglePlayNoAdsCatalog.ProductId))
+            throw new InvalidOperationException("The development ad-removal entitlement response is invalid.");
+        return entitlement;
+    }
+
+    public async Task<RemoteLiveGoogleNoAdsClaimResponse> ClaimLiveGoogleNoAdsAsync(string purchaseToken,
+        bool restore, CancellationToken cancellationToken = default)
+    {
+        if (!IsLiveNoAdsSession())
+            throw new InvalidOperationException("Live ad-removal recovery is unavailable for this session.");
+        var purchaseSession = BackendSession.HandshakeResult;
+        string playerId = GetSnapshotPlayerId();
+        settings ??= ProjectSBackendSettings.LoadFromResources();
+        snapshotStore ??= new RemotePlayerDataStore(settings);
+        var receipt = await snapshotStore.ClaimLiveGoogleNoAdsAsync(new RemoteLiveGoogleNoAdsClaimRequest
+        {
+            purchaseToken = purchaseToken,
+            packageName = GoogleLiveBillingTestPolicy.ProductionPackage,
+            productType = "noAds",
+            restore = restore
+        }, cancellationToken);
+        if (!IsSameSnapshotSession(purchaseSession, playerId))
+            throw new InvalidOperationException("The account changed while restoring ad-removal ownership.");
+        if (receipt == null || !receipt.granted || !receipt.owned
+            || receipt.productId != GooglePlayNoAdsCatalog.ProductId)
+            throw new InvalidOperationException("The ad-removal purchase receipt is invalid.");
+        return receipt;
+    }
+
+    public async Task<RemoteLiveGoogleNoAdsClaimResponse> ClaimDevGoogleNoAdsAsync(string purchaseToken,
+        bool restore, CancellationToken cancellationToken = default)
+    {
+        if (!IsDevNoAdsSession())
+            throw new InvalidOperationException("Development ad-removal recovery is unavailable for this session.");
+        var purchaseSession = BackendSession.HandshakeResult;
+        string playerId = GetSnapshotPlayerId();
+        settings ??= ProjectSBackendSettings.LoadFromResources();
+        snapshotStore ??= new RemotePlayerDataStore(settings);
+        var receipt = await snapshotStore.ClaimDevGoogleNoAdsAsync(new RemoteLiveGoogleNoAdsClaimRequest
+        {
+            purchaseToken = purchaseToken,
+            packageName = "com.ninedragonsgames.shootshoothero.dev",
+            productType = "noAds",
+            restore = restore
+        }, cancellationToken);
+        if (!IsSameSnapshotSession(purchaseSession, playerId))
+            throw new InvalidOperationException("The account changed while restoring development ad-removal ownership.");
+        if (receipt == null || !receipt.granted || !receipt.owned
+            || receipt.productId != GooglePlayNoAdsCatalog.ProductId)
+            throw new InvalidOperationException("The development ad-removal purchase receipt is invalid.");
+        return receipt;
+    }
+
+    bool IsLiveNoAdsSession() => BackendSession.State == BackendSessionState.Ready
+        && BackendSession.HandshakeResult?.Bootstrap?.capabilities?.googlePlayLiveNoAds == true
+        && !string.IsNullOrWhiteSpace(BackendSession.HandshakeResult?.Bootstrap?.state?.playerId)
+        && ProjectSBackendSettings.LoadFromResources()?.Environment == "live";
+
+    bool IsDevNoAdsSession() => BackendSession.State == BackendSessionState.Ready
+        && BackendSession.HandshakeResult?.Bootstrap?.capabilities?.googlePlayDevNoAds == true
+        && !string.IsNullOrWhiteSpace(BackendSession.HandshakeResult?.Bootstrap?.state?.playerId)
+        && ProjectSBackendSettings.LoadFromResources()?.Environment == "dev";
 
     void ApplyVerifiedRefundAdjustment(string playerId, int adjustment)
     {
@@ -712,7 +930,8 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
         heroTestPurchaseOutbox ??= new RemoteHeroTestPurchaseOutbox();
         energyTestPurchaseOutbox ??= new RemoteEnergyTestPurchaseOutbox();
         snapshotSaveService ??= new RemoteSnapshotSaveService(snapshotStore, snapshotSaveOutbox,
-            ApplySnapshotAndPersistAsync, googlePlayIapOutbox, ApplyVerifiedRefundAdjustment, heroTestPurchaseOutbox, energyTestPurchaseOutbox);
+            ApplySnapshotAndPersistAsync, googlePlayIapOutbox, ApplyVerifiedRefundAdjustment, heroTestPurchaseOutbox, energyTestPurchaseOutbox,
+            UserProfileManager.ConfirmSavedProfileIcons);
         syncService ??= new RemoteEconomySyncService(settings);
         try
         {
@@ -778,7 +997,8 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
         heroTestPurchaseOutbox ??= new RemoteHeroTestPurchaseOutbox();
         energyTestPurchaseOutbox ??= new RemoteEnergyTestPurchaseOutbox();
         snapshotSaveService ??= new RemoteSnapshotSaveService(snapshotStore, snapshotSaveOutbox,
-            ApplySnapshotAndPersistAsync, googlePlayIapOutbox, ApplyVerifiedRefundAdjustment, heroTestPurchaseOutbox, energyTestPurchaseOutbox);
+            ApplySnapshotAndPersistAsync, googlePlayIapOutbox, ApplyVerifiedRefundAdjustment, heroTestPurchaseOutbox, energyTestPurchaseOutbox,
+            UserProfileManager.ConfirmSavedProfileIcons);
         syncService ??= new RemoteEconomySyncService(settings);
         try
         {

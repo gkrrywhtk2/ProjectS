@@ -165,6 +165,8 @@ public sealed class RewardedAdEntitlementsTests
         public bool Owned = true;
         public string Placement;
         public event Action Changed;
+        public bool IsResolved => true;
+        public bool IsOwned => Owned;
         public bool CanSkipAd(string placementId) => Owned && (Placement == null || Placement == placementId);
         public void Notify() => Changed?.Invoke();
     }

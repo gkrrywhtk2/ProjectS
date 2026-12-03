@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 public class PauseController : MonoBehaviour
 {
@@ -10,6 +11,7 @@ public class PauseController : MonoBehaviour
     [SerializeField] private DamageCheck damageCheck;
     [SerializeField] private bool hidePauseRootOnAwake = true;
     [SerializeField] private GameOverUIController lobbyReturn;
+    private HorizontalLayoutGroup pauseButtonLayout;
 
     private void Awake()
     {
@@ -177,6 +179,23 @@ public class PauseController : MonoBehaviour
     {
         if (pauseRoot != null)
         {
+            if (isActive)
+            {
+                if (pauseButtonLayout == null)
+                {
+                    Transform buttonLayout = pauseRoot.transform.Find("PauseLayoutRoot/ButtomLayout");
+                    if (buttonLayout != null)
+                        pauseButtonLayout = buttonLayout.GetComponent<HorizontalLayoutGroup>();
+                }
+
+                if (pauseButtonLayout != null)
+                {
+                    RectOffset padding = pauseButtonLayout.padding;
+                    int right = CombatSessionContext.IsTutorial ? 0 : 250;
+                    if (padding.right != right)
+                        pauseButtonLayout.padding = new RectOffset(padding.left, right, padding.top, padding.bottom);
+                }
+            }
             pauseRoot.SetActive(isActive);
         }
     }

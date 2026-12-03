@@ -29,6 +29,10 @@ public sealed class RemotePlayerCapabilities
     // Server switch for new checkout of the four larger live gem packs.
     public bool googlePlayLiveIapAllProducts;
     public bool googlePlayLiveGoogleAccount;
+    public bool googlePlayLiveNoAds;
+    public bool googlePlayLiveNoAdsCheckout;
+    public bool googlePlayDevNoAds;
+    public bool googlePlayDevNoAdsCheckout;
     public bool accountReset;
     public bool accountWithdrawal;
     public bool appleLinked;

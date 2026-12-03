@@ -14,12 +14,12 @@ The build script rejects values above Google Play's `2,100,000,000` limit. A fai
 
 ## Current Google Play baseline
 
-Version codes are tracked independently for each package. The first internal test App Bundle currently uploaded for `com.ninedragonsgames.shootshoothero.dev` has version code `216559269`. The next dev build should therefore use:
+Version codes are tracked independently for each package. Play Console currently shows `216559271` as the latest internal-test release for `com.ninedragonsgames.shootshoothero.dev`. The next dev build should therefore use:
 
 ```sh
-bash Tools/GooglePlay/build.sh 216559269
+bash Tools/GooglePlay/build.sh 216559271
 ```
-This produces version code `216559270`. The `.dev` release AAB includes the internal-tester networking define, so the guest handshake is active in the Play-installed build while it continues to use the dev backend. Future uploads should always use the newest version code displayed in Play Console as the input.
+This produces version code `216559272`. The `.dev` release AAB includes the internal-tester networking define, so the guest handshake is active in the Play-installed build while it continues to use the dev backend. Future uploads should always use the newest version code displayed in Play Console as the input.
 
 If Unity reports a successful build but the outer build script stops before signing because its log check fails, the built `.dev` bundle can be signed without rebuilding:
 

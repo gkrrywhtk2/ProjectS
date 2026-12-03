@@ -63,6 +63,8 @@ public class RuneInfo_SellModule : MonoBehaviour
 
     void ConfirmSell()
     {
+        if (RemoteEconomyCoordinator.Existing != null && RemoteEconomyCoordinator.Existing.HasPendingRuneFusion)
+            return;
         EnsureReferences();
         if (!CanSell())
         {

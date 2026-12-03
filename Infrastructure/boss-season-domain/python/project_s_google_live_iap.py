@@ -426,6 +426,10 @@ def revoke_live_google_purchase(table, dynamodb, *, voided_purchase, now, allowe
     receipt_key = _purchase_key(digest, "receipt")
     void_key = _test_void_key(digest) if scope is not None else _purchase_key(digest, "void")
     receipt = _read(table, receipt_key)
+    if receipt and receipt.get("productType") == "NON_CONSUMABLE_NO_ADS":
+        from project_s_google_no_ads import revoke_live_no_ads_purchase
+        return revoke_live_no_ads_purchase(table, dynamodb, voided_purchase=voided_purchase, now=now,
+                                           allowed_player_ids=allowed_player_ids)
     if not receipt:
         tombstone = {**void_key, "tokenHash": digest, "voidedTimeMillis": timestamp, "observedAt": now}
         if scope is not None:

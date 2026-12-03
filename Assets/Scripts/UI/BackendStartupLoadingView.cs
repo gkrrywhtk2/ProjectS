@@ -21,6 +21,10 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
     [SerializeField] TMP_FontAsset messageFont;
     [SerializeField] TMP_FontAsset startPromptFont;
     [SerializeField] TMP_FontAsset japanesePromptFont;
+    [SerializeField] Sprite settingsIcon;
+    [SerializeField, Min(56f)] float settingsTouchSize = 144f;
+    [SerializeField, Min(32f)] float settingsIconSize = 88f;
+    [SerializeField, Min(0f)] float settingsInset = 24f;
     [SerializeField, Range(1f, 1.15f)] float promptPulseScale = 1.06f;
     [SerializeField, Min(0.1f)] float promptPulseSeconds = 1.6f;
     [SerializeField, Min(0f)] float rotationDegreesPerSecond = 240f;
@@ -52,6 +56,7 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
     TMP_Text actionText;
     TMP_Text tapPrompt;
     Button tapButton;
+    RectTransform settingsButtonRect;
     TaskCompletionSource<bool> startCompletion;
     int readyFrame;
     float promptPulseElapsed;
@@ -626,6 +631,72 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
         tapButton.onClick.AddListener(() => TryStartGame());
         HideTapPrompt();
         ApplySafeArea();
+        BuildTitleSettingsButton(tapRect);
+    }
+
+    void BuildTitleSettingsButton(RectTransform tapSurface)
+    {
+        var buttonObject = new GameObject("TitleSettingsButton", typeof(RectTransform), typeof(Image), typeof(Button));
+        buttonObject.transform.SetParent(tapSurface, false);
+        settingsButtonRect = (RectTransform)buttonObject.transform;
+        settingsButtonRect.anchorMin = settingsButtonRect.anchorMax = safeArea.anchorMax;
+        settingsButtonRect.pivot = Vector2.one;
+        settingsButtonRect.sizeDelta = Vector2.one * settingsTouchSize;
+        settingsButtonRect.anchoredPosition = new Vector2(-settingsInset, -settingsInset);
+
+        Image hitTarget = buttonObject.GetComponent<Image>();
+        hitTarget.color = Color.clear;
+        hitTarget.canvasRenderer.cullTransparentMesh = false;
+        hitTarget.raycastTarget = true;
+
+        var shadowObject = new GameObject("IconShadow", typeof(RectTransform), typeof(Image));
+        shadowObject.transform.SetParent(buttonObject.transform, false);
+        RectTransform shadowRect = (RectTransform)shadowObject.transform;
+        shadowRect.anchorMin = shadowRect.anchorMax = Vector2.one * 0.5f;
+        shadowRect.pivot = Vector2.one * 0.5f;
+        shadowRect.sizeDelta = Vector2.one * (settingsIconSize + 5f);
+        shadowRect.anchoredPosition = new Vector2(1f, -2f);
+        Image shadow = shadowObject.GetComponent<Image>();
+        shadow.sprite = settingsIcon;
+        shadow.preserveAspect = true;
+        shadow.raycastTarget = false;
+        shadow.color = new Color(0.03f, 0.08f, 0.20f, 0.85f);
+
+        var iconObject = new GameObject("Icon", typeof(RectTransform), typeof(Image));
+        iconObject.transform.SetParent(buttonObject.transform, false);
+        RectTransform iconRect = (RectTransform)iconObject.transform;
+        iconRect.anchorMin = iconRect.anchorMax = Vector2.one * 0.5f;
+        iconRect.pivot = Vector2.one * 0.5f;
+        iconRect.sizeDelta = Vector2.one * settingsIconSize;
+        Image icon = iconObject.GetComponent<Image>();
+        icon.sprite = settingsIcon;
+        icon.preserveAspect = true;
+        icon.raycastTarget = false;
+        // The supplied gear artwork is pale, so tint it for contrast against the title sky.
+        icon.color = new Color(0.38f, 0.52f, 0.70f, 1f);
+
+        Button button = buttonObject.GetComponent<Button>();
+        button.targetGraphic = hitTarget;
+        button.transition = Selectable.Transition.None;
+        button.navigation = new Navigation { mode = Navigation.Mode.None };
+        button.onClick.AddListener(OpenTitleSettings);
+        UiSoundEmitter.Bind(button);
+    }
+
+    async void OpenTitleSettings()
+    {
+        if (!IsWaitingForStart) return;
+        GameManager manager = FindFirstObjectByType<GameManager>(FindObjectsInactive.Include);
+        if (manager == null)
+        {
+            Debug.LogWarning("[Title] Settings are unavailable until the main scene is ready.", this);
+            return;
+        }
+        try
+        {
+            await manager.OpenSettingsAboveAsync(rootCanvas, lifetimeCancellation.Token);
+        }
+        catch (OperationCanceledException) { }
     }
 
     TMP_Text CreateText(string name, Transform parent, float size, UiTextRole role = UiTextRole.Body)
@@ -663,5 +734,7 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
         safeArea.anchorMin = new Vector2(safe.xMin / Screen.width, safe.yMin / Screen.height);
         safeArea.anchorMax = new Vector2(safe.xMax / Screen.width, safe.yMax / Screen.height);
         safeArea.offsetMin = safeArea.offsetMax = Vector2.zero;
+        if (settingsButtonRect != null)
+            settingsButtonRect.anchorMin = settingsButtonRect.anchorMax = safeArea.anchorMax;
     }
 }

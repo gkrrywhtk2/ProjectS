@@ -72,6 +72,63 @@ class SeasonIntegrationTests(unittest.TestCase):
             expectedRewardTableHash=REWARDS["rewardTableHash"], expectedNextVersion=current["next"]["version"],
             rewards=json.loads((ROOT / "boss-season-domain/catalog/boss-rank-v2.json").read_text()))
 
+    def test_live_overdue_reward_recovery_and_monthly_transition(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        from recover_live_boss_rewards import recover
+        self.service.environment = "live"
+        self.service.mutate(None, "automation", self.request(enabled=False), ACTOR)
+        player, _ = self.player(score=500)
+        before = self.service.current()
+        self.clock[0] = before["current"]["endsAt"] + 1
+        rewards = json.loads((ROOT / "boss-season-domain/catalog/boss-rank-v3.json").read_text())
+        request = str(uuid.uuid4())
+        args = (self.service, "season-01", before["version"], 1, 1,
+                REWARDS["rewardTableHash"], rewards, ACTOR, request)
+        self.assertFalse(recover(*args)["applied"])
+        self.assertEqual(self.service.current()["current"]["rewardTableVersion"], "boss-rank-v1")
+        self.assertTrue(recover(*args, apply=True)["applied"])
+        self.assertTrue(recover(*args, apply=True)["replayed"])
+        self.assertEqual(self.service.current()["next"]["rewardTableVersion"], "boss-rank-v3")
+        self.service.mutate(None, "automation", self.request(version=before["version"], enabled=True), ACTOR)
+        self.assertTrue(self.service.advance())
+        self.assertEqual(self.service.current()["current"]["seasonId"], "season-02")
+        self.assertEqual(self.service.current()["next"]["rewardTableVersion"], "boss-rank-v3")
+        while self.worker.step("season-01", "test-worker"):
+            pass
+        award = self.service.award("season-01", player)
+        self.assertEqual(award["rewards"], [{"itemId": "gem", "quantity": 1000}])
+        self.assertEqual(self.service.settlement("season-01")["phase"], "COMPLETED")
+
+    def test_live_overdue_recovery_rejects_started_settlement_or_enabled_automation(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        from recover_live_boss_rewards import recover
+        self.service.environment = "live"
+        before = self.service.current()
+        self.clock[0] = before["current"]["endsAt"] + 1
+        rewards = json.loads((ROOT / "boss-season-domain/catalog/boss-rank-v3.json").read_text())
+        def args(version):
+            return (self.service, "season-01", version, 1, 1, REWARDS["rewardTableHash"],
+                    rewards, ACTOR, str(uuid.uuid4()))
+        with self.assertRaises(BossError):
+            recover(*args(before["version"]), apply=True)
+        self.service.mutate(None, "automation", self.request(version=before["version"], enabled=False), ACTOR)
+        pointer_version = self.service.current()["version"]
+        self.tables["seasons"].put_item(Item={**season_key("season-01", "JOB"), "phase": "SNAPSHOTTING"})
+        with self.assertRaises(BossError):
+            recover(*args(pointer_version), apply=True)
+        self.assertEqual(self.service.current()["current"]["rewardTableVersion"], "boss-rank-v1")
+
+        self.tables["seasons"].delete_item(Key=season_key("season-01", "JOB"))
+        transact = self.db.transact_write_items
+        def start_settlement(**kwargs):
+            self.tables["seasons"].put_item(Item={**season_key("season-01", "JOB"), "phase": "SNAPSHOTTING"})
+            return transact(**kwargs)
+        with patch.object(self.db, "transact_write_items", side_effect=start_settlement), self.assertRaises(BossError):
+            recover(*args(pointer_version), apply=True)
+        self.assertEqual(self.service.current()["current"]["rewardTableVersion"], "boss-rank-v1")
+        self.assertEqual(self.service.current()["next"]["rewardTableVersion"], "boss-rank-v1")
+        self.assertIsNone(get(self.tables["seasons"], {"pk": "REWARD_TABLE#boss-rank-v3", "sk": "META"}))
+
     def test_dev_rewards_migration_preview_apply_replay_preserves_scores_and_schedule(self):
         from project_s_boss.reward_migration import migrate_current_rewards
         player_id, _ = self.player(score=500)
@@ -656,12 +713,13 @@ class SeasonIntegrationTests(unittest.TestCase):
         self.assertEqual(ranking["entries"][0]["displayName"], "Player 1")
         self.assertEqual(ranking["myEntry"]["rank"], 1)
 
-    def test_ranking_uses_latest_country_and_equipped_profile_without_new_score(self):
+    def test_ranking_uses_latest_profile_without_new_score(self):
         player, state = self.player(score=100)
-        state["profile"].update(countryCode="KR", languageCode="en", equippedProfileIconId="7")
+        state["profile"].update(displayName="Renamed Player", countryCode="KR", languageCode="en", equippedProfileIconId="7")
         self.tables["players"].put_item(Item=state)
         ranking = self.game.ranking(player)
         for entry in (ranking["entries"][0], ranking["myEntry"]):
+            self.assertEqual(entry["displayName"], "Renamed Player")
             self.assertEqual(entry["countryCode"], "KR")
             self.assertEqual(entry["profileIconId"], "7")
             self.assertEqual(entry["languageCode"], "en")

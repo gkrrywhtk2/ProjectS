@@ -53,6 +53,8 @@ public sealed class RemoteBalanceSnapshot
     // skillUpgradeGold[i] / skillUpgradeExp[i] = cost to raise any skill from level i + 1 to level i + 2.
     public int[] skillUpgradeGold;
     public int[] skillUpgradeExp;
+    // runeFusionGold[i] is the cost to fuse level i + 1 into level i + 2.
+    public int[] runeFusionGold;
     public RemoteBalanceSetting[] settings;
 }
 

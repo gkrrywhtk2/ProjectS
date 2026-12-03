@@ -18,9 +18,9 @@ Parameters:
     Description: Keep false until live billing, lifecycle guards and alert routing pass verification.
   EnableCurrentGooglePackageReconciliation:
     Type: String
-    Default: 'false'
+    Default: 'true'
     AllowedValues: ['true', 'false']
-    Description: Also reconcile the current Android package using its own lease and status.
+    Description: Reconcile both legacy and current Android packages using separate leases and status records.
   ProvisionVoidAlarms:
     Type: String
     Default: 'false'

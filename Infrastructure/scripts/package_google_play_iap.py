@@ -26,6 +26,7 @@ with TemporaryDirectory() as directory:
     shutil.copyfile(root / "boss-season-domain/python/project_s_google_iap.py", python / "project_s_google_iap.py")
     shutil.copyfile(root / "boss-season-domain/python/project_s_google_live_limits.py", python / "project_s_google_live_limits.py")
     shutil.copyfile(root / "boss-season-domain/python/project_s_google_live_iap.py", python / "project_s_google_live_iap.py")
+    shutil.copyfile(root / "boss-season-domain/python/project_s_google_no_ads.py", python / "project_s_google_no_ads.py")
     shutil.copyfile(root / "boss-season-domain/python/project_s_google_live_session.py", python / "project_s_google_live_session.py")
     shutil.copyfile(root / "boss-season-domain/python/project_s_google_live_consume.py", python / "project_s_google_live_consume.py")
     shutil.copyfile(root / "boss-season-domain/python/project_s_google_live_consume_worker.py", python / "project_s_google_live_consume_worker.py")

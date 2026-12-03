@@ -21,6 +21,7 @@ fi
 task_apple_parameters=()
 task_google_parameters=()
 task_live_parameters=()
+task_dev_parameters=()
 if [[ -n "$task_apple_secret" ]]; then
     task_apple_parameters=(AppleAuthSecretArn="$task_apple_secret")
 fi
@@ -36,6 +37,7 @@ if [[ "$task_environment" == "live" ]]; then
         GooglePlayLiveIapRecoveryEnabled="${PROJECT_S_LIVE_IAP_RECOVERY:-true}"
         GooglePlayLiveIapCheckoutEnabled="${PROJECT_S_LIVE_IAP_CHECKOUT:-true}"
         GooglePlayLiveIapAllProductsEnabled="${PROJECT_S_LIVE_IAP_ALL_PRODUCTS:-true}"
+        GooglePlayLiveNoAdsCheckoutEnabled="${PROJECT_S_LIVE_NO_ADS_CHECKOUT:-false}"
     )
     if [[ "${PROJECT_S_LIVE_PUBLIC_API:-true}" == "true" ]]; then
         # Public launch. The restricted tester modes treat EVERY request as a
@@ -55,6 +57,11 @@ if [[ "$task_environment" == "live" ]]; then
             RestrictedLiveTestAllowAllNetworks=false
         )
     fi
+fi
+if [[ "$task_environment" == "dev" ]]; then
+    task_dev_parameters=(
+        GooglePlayDevNoAdsCheckoutEnabled="${PROJECT_S_DEV_NO_ADS_CHECKOUT:-false}"
+    )
 fi
 task_player_table="project-s-${task_environment}-player-state"
 
@@ -251,6 +258,7 @@ fi
         ${task_apple_parameters[@]+"${task_apple_parameters[@]}"} \
         ${task_google_parameters[@]+"${task_google_parameters[@]}"} \
         GooglePlayServerOwnedGemTestEnabled=false \
+        ${task_dev_parameters[@]+"${task_dev_parameters[@]}"} \
         ${task_live_parameters[@]+"${task_live_parameters[@]}"} \
     --capabilities CAPABILITY_NAMED_IAM \
     --region "$task_region" \

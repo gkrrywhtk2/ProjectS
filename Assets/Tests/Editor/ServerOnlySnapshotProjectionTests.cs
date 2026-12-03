@@ -126,6 +126,70 @@ public sealed class ServerOnlySnapshotProjectionTests
         Assert.That(exception.Message, Does.Contain("server-only"));
     }
 
+    [Test]
+    public void ProfileIconEditsRemainLocalAndSurviveOlderSnapshotsUntilConfirmed()
+    {
+        var manager = CreateComponent<UserProfileManager>();
+        var coordinatorBefore = RemoteEconomyCoordinator.Existing;
+        manager.CurrentProfile.unlockedProfileIconIds.Add("0");
+        Assert.That(manager.UnlockProfileIcon("7"), Is.True);
+        Assert.That(manager.EquipProfileIcon("7"), Is.True);
+        Assert.That(RemoteEconomyCoordinator.Existing, Is.SameAs(coordinatorBefore),
+            "An icon edit must not start an immediate snapshot save.");
+
+        RemoteEconomySnapshotResponse sent = IconSnapshot(manager.CurrentProfile);
+        Assert.That(manager.UnlockProfileIcon("8"), Is.True);
+        Assert.That(manager.EquipProfileIcon("8"), Is.True);
+        UserProfileManager.ConfirmSavedProfileIcons(sent, sent);
+
+        var olderState = IconSnapshot(new UserProfileData
+        {
+            equippedProfileIconId = "0", unlockedProfileIconIds = new List<string> { "0", "9" },
+            highestCombatPower = 50
+        }).profileState;
+        manager.ApplyAuthoritativeProfile(olderState);
+        Assert.That(manager.EquippedProfileIconId, Is.EqualTo("8"));
+        Assert.That(manager.CurrentProfile.unlockedProfileIconIds, Is.EquivalentTo(new[] { "0", "7", "8", "9" }));
+        Assert.That(manager.CurrentProfile.highestCombatPower, Is.EqualTo(50));
+
+        // A scene-owned replacement manager must recover the same pending edits.
+        var replacement = CreateComponent<UserProfileManager>();
+        Assert.That(replacement.EquippedProfileIconId, Is.EqualTo("8"));
+        Assert.That(replacement.CurrentProfile.unlockedProfileIconIds, Does.Contain("9"));
+
+        var latest = IconSnapshot(replacement.CurrentProfile);
+        UserProfileManager.ConfirmSavedProfileIcons(latest, new RemoteEconomySnapshotResponse { profileState = olderState });
+        replacement.ApplyAuthoritativeProfile(olderState);
+        Assert.That(replacement.EquippedProfileIconId, Is.EqualTo("8"),
+            "A response that does not contain the edit must not acknowledge it.");
+        UserProfileManager.ConfirmSavedProfileIcons(latest, latest);
+        replacement.ApplyAuthoritativeProfile(olderState);
+        Assert.That(replacement.EquippedProfileIconId, Is.EqualTo("0"),
+            "After confirmation, a later authoritative snapshot may be applied.");
+    }
+
+    [Test]
+    public void ProfileIconEditsNeverCarryOverToAnotherSession()
+    {
+        var manager = CreateComponent<UserProfileManager>();
+        Assert.That(manager.UnlockProfileIcon("7"), Is.True);
+        Assert.That(manager.EquipProfileIcon("7"), Is.True);
+
+        MarkServerOnlySessionReady(CreateServerOnlyHandshakeResult());
+        var replacement = CreateComponent<UserProfileManager>();
+        Assert.That(replacement.EquippedProfileIconId, Is.Not.EqualTo("7"));
+        Assert.That(replacement.CurrentProfile.unlockedProfileIconIds, Does.Not.Contain("7"));
+    }
+
+    static RemoteEconomySnapshotResponse IconSnapshot(UserProfileData profile) => new()
+    {
+        profileState = new RemotePlayerState
+        {
+            playerId = "server-only-test-player",
+            profile = RemoteUserProfileProjection.FromLocal(profile, null)
+        }
+    };
+
     [TestCase(false)]
     [TestCase(true)]
     public async Task ServerBootstrapCoordinator_ProjectsSnapshotWithoutWritingLocalStores(bool previousSceneUnloaded)

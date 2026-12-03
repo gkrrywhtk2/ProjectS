@@ -1,9 +1,11 @@
 using System;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-/// <summary>Opens the public Korean legal pages from the settings screen.</summary>
+/// <summary>Opens the public legal pages in the currently selected game language.</summary>
 public sealed class LegalDocumentsSettingsLinks : MonoBehaviour
 {
     [SerializeField] string privacyPolicyUrl;
@@ -12,7 +14,11 @@ public sealed class LegalDocumentsSettingsLinks : MonoBehaviour
 
     void Awake()
     {
-        if (privacyOptionsEntryPoint != null) return;
+        if (privacyOptionsEntryPoint != null)
+        {
+            privacyOptionsEntryPoint.gameObject.SetActive(false);
+            return;
+        }
         Button source = null;
         foreach (Button candidate in GetComponentsInChildren<Button>(true))
             if (candidate != null && candidate.gameObject.name == "Button_Privacy")
@@ -20,6 +26,7 @@ public sealed class LegalDocumentsSettingsLinks : MonoBehaviour
         if (source == null) return;
 
         GameObject copy = Instantiate(source.gameObject, source.transform.parent, false);
+        copy.SetActive(false);
         copy.name = "Button_PrivacyOptions";
         RectTransform rect = copy.GetComponent<RectTransform>();
         if (rect != null)
@@ -32,19 +39,20 @@ public sealed class LegalDocumentsSettingsLinks : MonoBehaviour
         }
 
         Button oldButton = copy.GetComponent<Button>();
-        Graphic targetGraphic = oldButton != null ? oldButton.targetGraphic : copy.GetComponent<Graphic>();
-        if (oldButton != null) oldButton.enabled = false;
-        Button optionsButton = copy.AddComponent<Button>();
-        optionsButton.targetGraphic = targetGraphic;
-        if (oldButton != null)
+        Graphic hitGraphic = oldButton != null ? oldButton.targetGraphic : null;
+        if (hitGraphic == null || (hitGraphic.transform != copy.transform && !hitGraphic.transform.IsChildOf(copy.transform)))
+            hitGraphic = copy.GetComponent<Graphic>() ?? copy.GetComponentInChildren<Image>(true);
+        if (hitGraphic == null)
         {
-            optionsButton.transition = oldButton.transition;
-            optionsButton.colors = oldButton.colors;
-            optionsButton.spriteState = oldButton.spriteState;
-            optionsButton.animationTriggers = oldButton.animationTriggers;
-            optionsButton.navigation = oldButton.navigation;
-            Destroy(oldButton);
+            Debug.LogWarning("Could not create the Ad privacy options button because its graphic is missing.", this);
+            Destroy(copy);
+            return;
         }
+
+        hitGraphic.raycastTarget = true;
+        if (oldButton != null) oldButton.enabled = false;
+        UiSoundEmitter soundEmitter = copy.GetComponent<UiSoundEmitter>();
+        if (soundEmitter != null) soundEmitter.enabled = false;
 
         TMP_Text label = copy.GetComponentInChildren<TMP_Text>(true);
         if (label != null)
@@ -57,15 +65,43 @@ public sealed class LegalDocumentsSettingsLinks : MonoBehaviour
 
     // Assign these in each button's OnClick list (Inspector). No listeners are added in code,
     // so the buttons never fire twice.
-    public void OpenPrivacyPolicy() => OpenHttpsPage(privacyPolicyUrl);
-    public void OpenTermsOfService() => OpenHttpsPage(termsOfServiceUrl);
+    public void OpenPrivacyPolicy() => OpenLocalizedHttpsPage(privacyPolicyUrl, "privacy");
+    public void OpenTermsOfService() => OpenLocalizedHttpsPage(termsOfServiceUrl, "terms");
 
-    static void OpenHttpsPage(string url)
+    static void OpenLocalizedHttpsPage(string url, string documentKind)
     {
         if (Uri.TryCreate(url?.Trim(), UriKind.Absolute, out Uri address)
             && address.Scheme == Uri.UriSchemeHttps)
         {
-            Application.OpenURL(address.AbsoluteUri);
+            ProjectSLanguageCatalog catalog = ProjectSLanguageCatalog.Load();
+            string locale = catalog?.GetReleasedCode(ProjectSLocalization.SelectedCode)
+                ?? catalog?.GetReleasedCode(catalog.DefaultLanguageCode)
+                ?? "en";
+
+            var pathSegments = new List<string>();
+            foreach (string segment in address.AbsolutePath.Split('/'))
+                if (!string.IsNullOrEmpty(segment)) pathSegments.Add(segment);
+
+            if (pathSegments.Count == 0 || !string.Equals(pathSegments[pathSegments.Count - 1], documentKind,
+                StringComparison.OrdinalIgnoreCase))
+            {
+                Debug.LogWarning($"The configured legal-document URL must end in '/{documentKind}/'.", null);
+                return;
+            }
+
+            // Replace an existing locale segment, or insert one before the document
+            // route when the configured URL points at the Korean default route.
+            pathSegments.RemoveAt(pathSegments.Count - 1);
+            if (pathSegments.Count > 0 && catalog?.GetReleasedCode(pathSegments[pathSegments.Count - 1]) != null)
+                pathSegments.RemoveAt(pathSegments.Count - 1);
+            pathSegments.Add(locale);
+            pathSegments.Add(documentKind);
+
+            var localizedAddress = new UriBuilder(address)
+            {
+                Path = "/" + string.Join("/", pathSegments) + "/"
+            };
+            Application.OpenURL(localizedAddress.Uri.AbsoluteUri);
         }
         else
         {
@@ -75,17 +111,22 @@ public sealed class LegalDocumentsSettingsLinks : MonoBehaviour
 }
 
 [DisallowMultipleComponent]
-sealed class AdPrivacyOptionsEntryPoint : MonoBehaviour
+sealed class AdPrivacyOptionsEntryPoint : MonoBehaviour, IPointerClickHandler
 {
-    Button button;
+    Graphic hitGraphic;
     CanvasGroup canvasGroup;
 
     void Awake()
     {
-        Button[] buttons = GetComponents<Button>();
-        button = buttons.Length == 0 ? null : buttons[buttons.Length - 1];
+        hitGraphic = GetComponent<Graphic>() ?? GetComponentInChildren<Image>(true);
         canvasGroup = GetComponent<CanvasGroup>() ?? gameObject.AddComponent<CanvasGroup>();
-        button?.onClick.AddListener(RewardedAdConsentCoordinator.ShowPrivacyOptionsForm);
+    }
+
+    public void OnPointerClick(PointerEventData eventData)
+    {
+        if (eventData.button == PointerEventData.InputButton.Left
+            && RewardedAdConsentCoordinator.IsPrivacyOptionsRequired)
+            RewardedAdConsentCoordinator.ShowPrivacyOptionsForm();
     }
 
     void OnEnable()
@@ -99,7 +140,7 @@ sealed class AdPrivacyOptionsEntryPoint : MonoBehaviour
     void Refresh()
     {
         bool required = RewardedAdConsentCoordinator.IsPrivacyOptionsRequired;
-        if (button != null) button.interactable = required;
+        if (hitGraphic != null) hitGraphic.raycastTarget = required;
         if (canvasGroup != null)
         {
             canvasGroup.alpha = required ? 1f : 0f;

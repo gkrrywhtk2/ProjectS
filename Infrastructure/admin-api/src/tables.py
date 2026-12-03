@@ -63,7 +63,7 @@ class LevelTable:
     kind = "levels"
 
     def __init__(self, table_id, title, description, groups, levels, currency="gold", max_amount=MAX_GOLD,
-                 noun="비용", caption=None, group_labels=None, group_currencies=None, group_max=None):
+                 noun="비용", caption=None, group_labels=None, group_currencies=None, group_max=None, min_amount=1):
         self.table_id, self.title, self.description = table_id, title, description
         self.noun, self.caption, self.group_labels = noun, caption, group_labels or {}
         self.group_currencies, self.group_max = group_currencies or {}, group_max or {}
@@ -71,6 +71,7 @@ class LevelTable:
         self.levels = tuple(levels)
         self.currency = currency
         self.max_amount = max_amount
+        self.min_amount = min_amount
 
     def key(self, cost_id, level):
         return f"{cost_id}.{level}"
@@ -124,8 +125,8 @@ class LevelTable:
                 errors.append(f"{line}행: level은 {self.levels[0]}~{self.levels[-1]} 이어야 합니다 ({level}).")
                 continue
             max_amount = self.group_max.get(cost_id, self.max_amount)
-            if not 1 <= amount <= max_amount:
-                errors.append(f"{line}행: amount는 1~{max_amount:,} 이어야 합니다 ({amount}).")
+            if not self.min_amount <= amount <= max_amount:
+                errors.append(f"{line}행: amount는 {self.min_amount}~{max_amount:,} 이어야 합니다 ({amount}).")
                 continue
             key = self.key(cost_id, level)
             if key in seen:
@@ -460,6 +461,11 @@ TABLES = {table.table_id: table for table in (
         group_labels={"skill_upgrade.gold": "골드", "skill_upgrade.exp": "스킬 조각"},
         group_currencies={"skill_upgrade.gold": "gold", "skill_upgrade.exp": "piece"},
         group_max={"skill_upgrade.exp": MAX_SKILL_PIECES}),
+    LevelTable(
+        "rune_fusion", "룬 합성 비용",
+        "룬 합성에 드는 골드. 모든 룬에 같은 값이 적용되며 현재 레벨 → 다음 레벨 기준입니다.",
+        {"rune_fusion": lambda level: 0}, range(1, 6), min_amount=0,
+        caption="값은 각 룬을 해당 레벨에서 다음 레벨로 합성할 때 드는 골드입니다. 6레벨은 합성할 수 없습니다."),
     _dungeon_table("gold_dungeon", "골드 던전 보상", "gold", DUNGEON_GOLD_BASE, DUNGEON_GOLD_STEP, MAX_GOLD, "골드"),
     _dungeon_table("gem_dungeon", "젬 던전 보상", "gem", DUNGEON_GEM_BASE, DUNGEON_GEM_STEP, MAX_DUNGEON_GEM, "젬"),
     RewardBoxTable(

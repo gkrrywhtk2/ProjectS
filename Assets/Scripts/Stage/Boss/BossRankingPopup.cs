@@ -158,7 +158,8 @@ public sealed class BossRankingPopup : MonoBehaviour
         BindButton(transform.Find("Button_Back"), close);
         BindButton(transform.Find("Top_TapMenu/Tap_Right"), showRewards);
         BindButton(transform.Find("Top_TapMenu/Tap_Focus_Left"), () => Refresh(forceRefresh: true));
-        Refresh();
+        // A new opening must reflect profile changes made by other players.
+        Refresh(forceRefresh: true);
         return true;
     }
 
@@ -250,8 +251,11 @@ public sealed class BossRankingPopup : MonoBehaviour
         Image medal = row.Find("Icon_Medal")?.GetComponent<Image>();
         if (medal != null)
             medal.enabled = entry.rank >= 1 && entry.rank <= 3;
-        SetText(row.Find("Text_Name"), string.IsNullOrWhiteSpace(entry.displayName)
-            ? "Player" : entry.displayName);
+        bool isViewer = viewerProfile != null && !string.IsNullOrEmpty(viewerProfile.uid)
+            && string.Equals(entry.playerId, viewerProfile.uid, StringComparison.Ordinal);
+        string displayName = isViewer && !string.IsNullOrWhiteSpace(viewerProfile.userName)
+            ? viewerProfile.userName : entry.displayName;
+        SetText(row.Find("Text_Name"), string.IsNullOrWhiteSpace(displayName) ? "Player" : displayName);
         SetText(row.Find("Text_Score"), entry.score.ToString("N0", ProjectSLocalization.CultureFor()));
         Image flag = row.Find("Icon_Flag")?.GetComponent<Image>();
         if (flag != null)
@@ -261,9 +265,7 @@ public sealed class BossRankingPopup : MonoBehaviour
             flag.gameObject.SetActive(false);
         }
         // The viewer's freshly selected profile can be ahead of the ranking cache/save response.
-        string iconId = viewerProfile != null && !string.IsNullOrEmpty(viewerProfile.uid)
-            && string.Equals(entry.playerId, viewerProfile.uid, StringComparison.Ordinal)
-            ? viewerProfile.equippedProfileIconId : entry.profileIconId;
+        string iconId = isViewer ? viewerProfile.equippedProfileIconId : entry.profileIconId;
         BindProfile(row, iconId);
         TMP_Text nickname = row.Find("Text_Name")?.GetComponent<TMP_Text>();
         if (nickname != null) nickname.richText = false;

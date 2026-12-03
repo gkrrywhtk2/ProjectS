@@ -253,6 +253,8 @@ public sealed class SkillChoiceRewardedRerollPlayModeTests
     sealed class AdRemoval : IRewardedAdEntitlementProvider
     {
         public event Action Changed { add { } remove { } }
+        public bool IsResolved => true;
+        public bool IsOwned => true;
         public bool CanSkipAd(string placementId) => placementId == SkillChoiceRewardedReroll.PlacementId;
     }
 }

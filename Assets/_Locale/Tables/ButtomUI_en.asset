@@ -23,7 +23,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 294850125824
-    m_Localized: "Skill"
+    m_Localized: Skill
     m_Metadata:
       m_Items: []
   - m_Id: 425188122624
@@ -39,91 +39,101 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 573049921537
-    m_Localized: "Tap anywhere to start"
+    m_Localized: Tap anywhere to start
     m_Metadata:
       m_Items: []
   - m_Id: 573049921538
-    m_Localized: "Daily Bonus"
+    m_Localized: Daily Bonus
     m_Metadata:
       m_Items: []
   - m_Id: 573049921539
-    m_Localized: "Daily Quest"
+    m_Localized: Daily Quest
     m_Metadata:
       m_Items: []
   - m_Id: 573049921540
-    m_Localized: "Settings"
+    m_Localized: Settings
     m_Metadata:
       m_Items: []
   - m_Id: 573049921541
-    m_Localized: "Postbox"
+    m_Localized: Postbox
     m_Metadata:
       m_Items: []
   - m_Id: 573049921542
-    m_Localized: "Reset Data"
+    m_Localized: Reset Data
     m_Metadata:
       m_Items: []
   - m_Id: 573049921543
-    m_Localized: "Reset Data"
+    m_Localized: Reset Data
     m_Metadata:
       m_Items: []
   - m_Id: 573049921544
-    m_Localized: "Your account and all player data will be deleted.\nThis cannot be undone.\nReset your data?"
+    m_Localized: 'Your account and all player data will be deleted.
+
+      This cannot
+      be undone.
+
+      Reset your data?'
     m_Metadata:
       m_Items: []
   - m_Id: 573049921545
-    m_Localized: "Reset Complete"
+    m_Localized: Reset Complete
     m_Metadata:
       m_Items: []
   - m_Id: 573049921546
-    m_Localized: "Your data has been reset.\nPlease reconnect."
+    m_Localized: 'Your data has been reset.
+
+      Please reconnect.'
     m_Metadata:
       m_Items: []
   - m_Id: 573049921547
-    m_Localized: "Reset Pending"
+    m_Localized: Reset Pending
     m_Metadata:
       m_Items: []
   - m_Id: 573049921548
-    m_Localized: "The reset could not be completed.\nCheck your connection and try again."
+    m_Localized: 'The reset could not be completed.
+
+      Check your connection
+      and try again.'
     m_Metadata:
       m_Items: []
   - m_Id: 573049921549
-    m_Localized: "Confirm"
+    m_Localized: Confirm
     m_Metadata:
       m_Items: []
   - m_Id: 573049921550
-    m_Localized: "Cancel"
+    m_Localized: Cancel
     m_Metadata:
       m_Items: []
   - m_Id: 573049921551
-    m_Localized: "Retry"
+    m_Localized: Retry
     m_Metadata:
       m_Items: []
   - m_Id: 71000000004001
-    m_Localized: "SETTINGS"
+    m_Localized: SETTINGS
     m_Metadata:
       m_Items: []
   - m_Id: 71000000004002
-    m_Localized: "Music"
+    m_Localized: Music
     m_Metadata:
       m_Items: []
   - m_Id: 71000000004003
-    m_Localized: "SFX"
+    m_Localized: SFX
     m_Metadata:
       m_Items: []
   - m_Id: 71000000004004
-    m_Localized: "Language"
+    m_Localized: Language
     m_Metadata:
       m_Items: []
   - m_Id: 71000000004005
-    m_Localized: "English"
+    m_Localized: English
     m_Metadata:
       m_Items: []
   - m_Id: 71000000004006
-    m_Localized: "Notification"
+    m_Localized: Notification
     m_Metadata:
       m_Items: []
   - m_Id: 71000000004007
-    m_Localized: "Screenshake"
+    m_Localized: Screenshake
     m_Metadata:
       m_Items: []
   - m_Id: 71000000004008
@@ -131,163 +141,169 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 71000000004009
-    m_Localized: "Privacy"
+    m_Localized: Privacy
     m_Metadata:
       m_Items: []
   - m_Id: 71000000004010
-    m_Localized: "Terms of Service"
+    m_Localized: Terms of Service
     m_Metadata:
       m_Items: []
   - m_Id: 71000000004011
-    m_Localized: "AUTO Aim"
+    m_Localized: AUTO Aim
     m_Metadata:
       m_Items: []
   - m_Id: 71000000004012
-    m_Localized: "ON"
+    m_Localized: ON
     m_Metadata:
       m_Items: []
   - m_Id: 71000000004013
-    m_Localized: "OFF"
+    m_Localized: OFF
     m_Metadata:
       m_Items: []
   - m_Id: 71000000004014
-    m_Localized: "REWARDS"
+    m_Localized: REWARDS
     m_Metadata:
       m_Items: []
   - m_Id: 71000000004015
-    m_Localized: "Continue"
+    m_Localized: Continue
     m_Metadata:
       m_Items: []
   - m_Id: 71000000004016
-    m_Localized: "Inventory"
+    m_Localized: Inventory
     m_Metadata:
       m_Items: []
   - m_Id: 71000000004017
-    m_Localized: "Mastery"
+    m_Localized: Mastery
     m_Metadata:
       m_Items: []
   - m_Id: 71000000004018
-    m_Localized: "BOX"
+    m_Localized: BOX
     m_Metadata:
       m_Items: []
   - m_Id: 71000000004019
-    m_Localized: "BOSS"
+    m_Localized: BOSS
     m_Metadata:
       m_Items: []
   - m_Id: 71000000004020
-    m_Localized: "DAY {0}"
+    m_Localized: DAY {0}
     m_Metadata:
       m_Items: []
   - m_Id: 71000000004021
-    m_Localized: "Complete"
+    m_Localized: Complete
     m_Metadata:
       m_Items: []
   - m_Id: 573049922000
-    m_Localized: "Preparing the game"
+    m_Localized: Preparing the game
     m_Metadata:
       m_Items: []
   - m_Id: 573049922001
-    m_Localized: "Ready to play"
+    m_Localized: Ready to play
     m_Metadata:
       m_Items: []
   - m_Id: 573049922002
-    m_Localized: "Connecting to the game server"
+    m_Localized: Connecting to the game server
     m_Metadata:
       m_Items: []
   - m_Id: 573049922003
-    m_Localized: "Checking game data"
+    m_Localized: Checking game data
     m_Metadata:
       m_Items: []
   - m_Id: 573049922004
-    m_Localized: "Preparing the screen"
+    m_Localized: Preparing the screen
     m_Metadata:
       m_Items: []
   - m_Id: 573049922005
-    m_Localized: "Loading the game"
+    m_Localized: Loading the game
     m_Metadata:
       m_Items: []
   - m_Id: 573049922006
-    m_Localized: "Preparing player data"
+    m_Localized: Preparing player data
     m_Metadata:
       m_Items: []
   - m_Id: 573049922007
-    m_Localized: "Checking Saved Data"
+    m_Localized: Checking Saved Data
     m_Metadata:
       m_Items: []
   - m_Id: 573049922008
-    m_Localized: "Preparing Game"
+    m_Localized: Preparing Game
     m_Metadata:
       m_Items: []
   - m_Id: 573049922009
-    m_Localized: "Connecting to Server"
+    m_Localized: Connecting to Server
     m_Metadata:
       m_Items: []
   - m_Id: 573049922010
-    m_Localized: "Game Unavailable"
+    m_Localized: Game Unavailable
     m_Metadata:
       m_Items: []
   - m_Id: 573049922011
-    m_Localized: "Please wait."
+    m_Localized: Please wait.
     m_Metadata:
       m_Items: []
   - m_Id: 573049922012
-    m_Localized: "Could not sync your saved data.\nPlease keep the app installed and contact support."
+    m_Localized: 'Could not sync your saved data.
+
+      Please keep the app installed
+      and contact support.'
     m_Metadata:
       m_Items: []
   - m_Id: 573049922013
-    m_Localized: "Could not connect to the server.\nCheck your connection and try again."
+    m_Localized: 'Could not connect to the server.
+
+      Check your connection and
+      try again.'
     m_Metadata:
       m_Items: []
   - m_Id: 573049922014
-    m_Localized: "Check your connection and try again."
+    m_Localized: Check your connection and try again.
     m_Metadata:
       m_Items: []
   - m_Id: 573049922015
-    m_Localized: "Open Update Page"
+    m_Localized: Open Update Page
     m_Metadata:
       m_Items: []
   - m_Id: 573049922016
-    m_Localized: "Retry"
+    m_Localized: Retry
     m_Metadata:
       m_Items: []
   - m_Id: 573049922017
-    m_Localized: "Reconnect"
+    m_Localized: Reconnect
     m_Metadata:
       m_Items: []
   - m_Id: 573049922018
-    m_Localized: "Update Required"
+    m_Localized: Update Required
     m_Metadata:
       m_Items: []
   - m_Id: 573049922019
-    m_Localized: "Read-only Mode"
+    m_Localized: Read-only Mode
     m_Metadata:
       m_Items: []
   - m_Id: 573049922020
-    m_Localized: "Server Maintenance"
+    m_Localized: Server Maintenance
     m_Metadata:
       m_Items: []
   - m_Id: 573049922021
-    m_Localized: "Server Status Unavailable"
+    m_Localized: Server Status Unavailable
     m_Metadata:
       m_Items: []
   - m_Id: 573049922022
-    m_Localized: "Update to the latest version and restart."
+    m_Localized: Update to the latest version and restart.
     m_Metadata:
       m_Items: []
   - m_Id: 573049922023
-    m_Localized: "The game is temporarily unavailable. Please try again later."
+    m_Localized: The game is temporarily unavailable. Please try again later.
     m_Metadata:
       m_Items: []
   - m_Id: 573049922024
-    m_Localized: "Please try again after maintenance."
+    m_Localized: Please try again after maintenance.
     m_Metadata:
       m_Items: []
   - m_Id: 573049922025
-    m_Localized: "Game entry is paused for safety. Please try again later."
+    m_Localized: Game entry is paused for safety. Please try again later.
     m_Metadata:
       m_Items: []
   - m_Id: 573049922026
-    m_Localized: "The current action is paused for safety. Please try again later."
+    m_Localized: The current action is paused for safety. Please try again later.
     m_Metadata:
       m_Items: []
   - m_Id: 30022171077107712
@@ -323,103 +339,114 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 30022171085496327
-    m_Localized: "Tap Apple again to create a new account."
+    m_Localized: Tap Apple again to create a new account.
     m_Metadata:
       m_Items: []
   - m_Id: 30022171085496328
-    m_Localized: "Apple account linked"
+    m_Localized: Apple account linked
     m_Metadata:
       m_Items: []
   - m_Id: 30022171085496329
-    m_Localized: "This Apple Account is linked to another game account."
+    m_Localized: This Apple Account is linked to another game account.
     m_Metadata:
       m_Items: []
   - m_Id: 30022171085496330
-    m_Localized: "Apple sign-in failed. Please try again."
+    m_Localized: Apple sign-in failed. Please try again.
     m_Metadata:
       m_Items: []
   - m_Id: 30022171085496331
-    m_Localized: "Sign in with Apple to open this account."
+    m_Localized: Sign in with Apple to open this account.
     m_Metadata:
       m_Items: []
   - m_Id: 30022171085496332
-    m_Localized: "If you sign in as a guest, reinstalling the game or deleting its data will erase all saved information. Please note that it cannot be recovered under any circumstances."
+    m_Localized: If you sign in as a guest, reinstalling the game or deleting its
+      data will erase all saved information. Please note that it cannot be recovered
+      under any circumstances.
     m_Metadata:
       m_Items: []
   - m_Id: 30022171085496333
-    m_Localized: "Confirm"
+    m_Localized: Confirm
     m_Metadata:
       m_Items: []
   - m_Id: 30022171085496334
-    m_Localized: "Linked with Apple"
+    m_Localized: Linked with Apple
     m_Metadata:
       m_Items: []
   - m_Id: 30022171085496335
-    m_Localized: "Linked with Google"
+    m_Localized: Linked with Google
     m_Metadata:
       m_Items: []
   - m_Id: 30022171085496336
-    m_Localized: "Delete account"
+    m_Localized: Delete account
     m_Metadata:
       m_Items: []
   - m_Id: 30022171085496337
-    m_Localized: "UID copied"
+    m_Localized: UID copied
     m_Metadata:
       m_Items: []
   - m_Id: 30022171085496338
-    m_Localized: "After 7 days, your account, game progress, items, and currency will be permanently deleted.\n\nSign in with the same account within 7 days to cancel. Some transaction records are kept as required by law."
+    m_Localized: 'After 7 days, your account, game progress, items, and currency
+      will be permanently deleted.
+
+
+      Sign in with the same account within 7
+      days to cancel. Some transaction records are kept as required by law.'
     m_Metadata:
       m_Items: []
   - m_Id: 30022171085496339
-    m_Localized: "Enter the 4 digits"
+    m_Localized: Enter the 4 digits
     m_Metadata:
       m_Items: []
   - m_Id: 30022171085496340
-    m_Localized: "Delete"
+    m_Localized: Delete
     m_Metadata:
       m_Items: []
   - m_Id: 30022171085496341
-    m_Localized: "To title"
+    m_Localized: To title
     m_Metadata:
       m_Items: []
   - m_Id: 30022171085496342
-    m_Localized: "Retry"
+    m_Localized: Retry
     m_Metadata:
       m_Items: []
   - m_Id: 30022171085496343
-    m_Localized: "Try again"
+    m_Localized: Try again
     m_Metadata:
       m_Items: []
   - m_Id: 30022171085496344
-    m_Localized: "Your deletion request was received.\n\nYour account will be deleted after {0}. Sign in with the same account before then to cancel."
+    m_Localized: 'Your deletion request was received.
+
+
+      Your account will be
+      deleted after {0}. Sign in with the same account before then to cancel.'
     m_Metadata:
       m_Items: []
   - m_Id: 30022171085496345
-    m_Localized: "Loading"
+    m_Localized: Loading
     m_Metadata:
       m_Items: []
   - m_Id: 30022171085496346
-    m_Localized: "Account deletion is unavailable on this server."
+    m_Localized: Account deletion is unavailable on this server.
     m_Metadata:
       m_Items: []
   - m_Id: 31000000000001000
-    m_Localized: "Tap Google again to create a new account."
+    m_Localized: Tap Google again to create a new account.
     m_Metadata:
       m_Items: []
   - m_Id: 31000000000001001
-    m_Localized: "This Google Account is already linked to a game account."
+    m_Localized: This Google Account is already linked to a game account.
     m_Metadata:
       m_Items: []
   - m_Id: 31000000000001002
-    m_Localized: "Google sign-in failed. Please try again."
+    m_Localized: Google sign-in failed. Please try again.
     m_Metadata:
       m_Items: []
   - m_Id: 31000000000001003
-    m_Localized: "Google account linked"
+    m_Localized: Google account linked
     m_Metadata:
       m_Items: []
   - m_Id: 31000000000001004
-    m_Localized: "Sign in with Google to open this account."
+    m_Localized: Sign in with Google to open this account.
     m_Metadata:
       m_Items: []
   - m_Id: 31484557155885056
@@ -427,39 +454,52 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31499900000000000
-    m_Localized: "Server notice"
+    m_Localized: Server notice
     m_Metadata:
       m_Items: []
   - m_Id: 31499900000000001
-    m_Localized: "Could not connect to the server. Check your internet connection."
+    m_Localized: Could not connect to the server. Check your internet connection.
     m_Metadata:
       m_Items: []
   - m_Id: 31499900000000002
-    m_Localized: "The server is busy. Please try again shortly."
+    m_Localized: The server is busy. Please try again shortly.
     m_Metadata:
       m_Items: []
   - m_Id: 31499900000000003
-    m_Localized: "A server problem occurred. Please try again shortly."
+    m_Localized: A server problem occurred. Please try again shortly.
     m_Metadata:
       m_Items: []
   - m_Id: 31499900000000004
-    m_Localized: "We could not confirm the request result. Reconnect and check its status."
+    m_Localized: We could not confirm the request result. Reconnect and check its
+      status.
     m_Metadata:
       m_Items: []
   - m_Id: 31499900000000005
-    m_Localized: "Check your sign-in status and reconnect."
+    m_Localized: Check your sign-in status and reconnect.
     m_Metadata:
       m_Items: []
   - m_Id: 31499900000000006
-    m_Localized: "Reload the latest game data and try again."
+    m_Localized: Reload the latest game data and try again.
     m_Metadata:
       m_Items: []
   - m_Id: 31499900000000007
-    m_Localized: "OK"
+    m_Localized: OK
     m_Metadata:
       m_Items: []
   - m_Id: 31499900000000008
-    m_Localized: "Discord Community"
+    m_Localized: Discord Community
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39864311286325248
+    m_Localized: Privacy options
+    m_Metadata:
+      m_Items: []
+  - m_Id: 40228458322714624
+    m_Localized: AD-Free
+    m_Metadata:
+      m_Items: []
+  - m_Id: 40228458322714625
+    m_Localized: "Ad-Free"
     m_Metadata:
       m_Items: []
   references:

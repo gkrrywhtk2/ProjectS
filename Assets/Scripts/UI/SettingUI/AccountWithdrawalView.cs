@@ -20,6 +20,8 @@ public sealed class AccountWithdrawalView : MonoBehaviour
     ProjectSBackendSettings settings;
     GuestAccountView owner;
     AccountWithdrawalReply challenge;
+    SettingUI overlayHost;
+    RectTransform overlayRect;
     long due;
     bool busy, failed, serverUnavailable;
     Vector2 panelHome;
@@ -40,6 +42,17 @@ public sealed class AccountWithdrawalView : MonoBehaviour
         else _ = FetchChallengeAsync();
     }
 
+    public void ShowAbove(SettingUI host)
+    {
+        if (host == null) return;
+        RectTransform rect = transform as RectTransform;
+        if (rect != null && host.ShowPopupAbove(rect))
+        {
+            overlayHost = host;
+            overlayRect = rect;
+        }
+    }
+
     void OnEnable()
     {
         lifetime = new CancellationTokenSource();
@@ -57,6 +70,10 @@ public sealed class AccountWithdrawalView : MonoBehaviour
 
     void OnDisable()
     {
+        if (overlayHost != null && overlayRect != null)
+            overlayHost.DeferRestorePopup(overlayRect);
+        overlayHost = null;
+        overlayRect = null;
         LocalizationSettings.SelectedLocaleChanged -= LocaleChanged;
         input.onValueChanged.RemoveListener(InputChanged);
         confirm.onClick.RemoveListener(Confirm);
@@ -188,8 +205,17 @@ public sealed class AccountWithdrawalView : MonoBehaviour
     void Close()
     {
         if (busy || due > 0) return;
+        RestoreOverlayPlacement();
         gameObject.SetActive(false);
         owner?.EndWithdrawal();
         owner = null;
+    }
+
+    void RestoreOverlayPlacement()
+    {
+        if (overlayHost != null && overlayRect != null)
+            overlayHost.RestorePopup(overlayRect);
+        overlayHost = null;
+        overlayRect = null;
     }
 }

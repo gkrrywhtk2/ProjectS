@@ -5,6 +5,8 @@ using UnityEngine;
 public interface IRewardedAdEntitlementProvider
 {
     event Action Changed;
+    bool IsResolved { get; }
+    bool IsOwned { get; }
     bool CanSkipAd(string placementId);
 }
 
@@ -19,10 +21,38 @@ public static class RewardedAdEntitlements
 
     public static event Action Changed;
 
+    public static bool CanRequestRewardedAds
+    {
+        get
+        {
+            bool livePackage = Application.identifier == GoogleLiveBillingTestPolicy.ProductionPackage;
+            bool devPackage = Application.identifier == "com.ninedragonsgames.shootshoothero.dev";
+            if (!livePackage && !devPackage) return true;
+            // Wait for the environment's bootstrap before deciding whether
+            // this account has a server-owned ad-removal entitlement.
+            if (BackendSession.State != BackendSessionState.Ready) return false;
+            bool entitlementApplies = livePackage
+                ? BackendSession.HandshakeResult?.Bootstrap?.capabilities?.googlePlayLiveNoAds == true
+                : BackendSession.HandshakeResult?.Bootstrap?.capabilities?.googlePlayDevNoAds == true;
+            if (!entitlementApplies) return true;
+            return IsCurrentProvider && provider.IsResolved && !provider.IsOwned;
+        }
+    }
+
+    public static bool IsLiveOwnershipUnresolved => Application.identifier == GoogleLiveBillingTestPolicy.ProductionPackage
+        && (BackendSession.State != BackendSessionState.Ready
+            || (BackendSession.HandshakeResult?.Bootstrap?.capabilities?.googlePlayLiveNoAds == true
+                && (!IsCurrentProvider || !provider.IsResolved)));
+
     public static bool CanSkipAd(string placementId) => provider != null
         && !(provider is UnityEngine.Object owner && owner == null)
         && accountState == BackendSession.State && ReferenceEquals(account, BackendSession.HandshakeResult)
+        && provider.IsResolved && provider.IsOwned
         && RewardedAdClaimTransaction.IsValidPlacementId(placementId) && provider.CanSkipAd(placementId);
+
+    static bool IsCurrentProvider => provider != null
+        && !(provider is UnityEngine.Object owner && owner == null)
+        && accountState == BackendSession.State && ReferenceEquals(account, BackendSession.HandshakeResult);
 
     // Register after login/ownership verification. Account transitions require a fresh registration.
     public static void SetProvider(IRewardedAdEntitlementProvider next)
@@ -42,10 +72,15 @@ public static class RewardedAdEntitlements
             };
             BackendSession.StateChanged += accountChanged;
         }
+        RewardedAdPipeline.InvalidateForEntitlementChange();
         Changed?.Invoke();
     }
 
-    static void OnProviderChanged() => Changed?.Invoke();
+    static void OnProviderChanged()
+    {
+        RewardedAdPipeline.InvalidateForEntitlementChange();
+        Changed?.Invoke();
+    }
 
     static void DetachProvider()
     {

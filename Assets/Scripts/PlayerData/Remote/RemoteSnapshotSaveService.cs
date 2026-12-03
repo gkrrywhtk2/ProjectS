@@ -35,6 +35,7 @@ public sealed class RemoteSnapshotSaveService
     readonly RemoteHeroTestPurchaseOutbox heroTestOutbox;
     readonly RemoteEnergyTestPurchaseOutbox energyTestOutbox;
     readonly Action<string, int> projectRefundAdjustment;
+    readonly Action<RemoteEconomySnapshotResponse, RemoteEconomySnapshotResponse> snapshotConfirmed;
     static readonly HashSet<string> googlePlayProjectionNeedsRestart = new(StringComparer.Ordinal);
     // If anything fails after runtime projection starts, never apply the same
     // adjustment again in this process. Bootstrap will project the server state.
@@ -58,7 +59,8 @@ public sealed class RemoteSnapshotSaveService
         RemoteGooglePlayIapOutbox googlePlayOutbox = null,
         Action<string, int> projectRefundAdjustment = null,
         RemoteHeroTestPurchaseOutbox heroTestOutbox = null,
-        RemoteEnergyTestPurchaseOutbox energyTestOutbox = null)
+        RemoteEnergyTestPurchaseOutbox energyTestOutbox = null,
+        Action<RemoteEconomySnapshotResponse, RemoteEconomySnapshotResponse> snapshotConfirmed = null)
     {
         this.store = store ?? throw new ArgumentNullException(nameof(store));
         this.outbox = outbox ?? throw new ArgumentNullException(nameof(outbox));
@@ -67,6 +69,7 @@ public sealed class RemoteSnapshotSaveService
         this.projectRefundAdjustment = projectRefundAdjustment;
         this.heroTestOutbox = heroTestOutbox;
         this.energyTestOutbox = energyTestOutbox;
+        this.snapshotConfirmed = snapshotConfirmed;
     }
 
     public async Task<RemotePlayerSnapshotSaveResponse> RecoverPendingAsync(
@@ -109,7 +112,8 @@ public sealed class RemoteSnapshotSaveService
         CancellationToken cancellationToken = default,
         string[] mailIds = null,
         bool devProgression = false,
-        Func<bool> sessionStillMatches = null)
+        Func<bool> sessionStillMatches = null,
+        Action beforeCapture = null)
     {
         if (readBaseline == null) throw new ArgumentNullException(nameof(readBaseline));
         if (captureRuntime == null) throw new ArgumentNullException(nameof(captureRuntime));
@@ -125,7 +129,7 @@ public sealed class RemoteSnapshotSaveService
             if (energyTestOutbox?.Load(playerId) != null || energyProjectionNeedsRestart.Contains(playerId))
                 throw new InvalidOperationException("A test energy purchase must be recovered before saving again.");
             return await SaveWithinGateAsync(playerId, trigger, readBaseline, captureRuntime,
-                adoptAcknowledgement, cancellationToken, mailIds, devProgression, sessionStillMatches);
+                adoptAcknowledgement, cancellationToken, mailIds, devProgression, sessionStillMatches, beforeCapture);
         }
         finally { gate.Release(); }
     }
@@ -136,7 +140,8 @@ public sealed class RemoteSnapshotSaveService
         Func<RemoteEconomySnapshotResponse, RemoteEconomySnapshotResponse> captureRuntime,
         Action<RemoteEconomySnapshotResponse> adoptAcknowledgement,
         CancellationToken cancellationToken, string[] mailIds, bool devProgression,
-        Func<bool> sessionStillMatches = null)
+        Func<bool> sessionStillMatches = null,
+        Action beforeCapture = null)
     {
             void RequireOriginalSession()
             {
@@ -208,6 +213,7 @@ public sealed class RemoteSnapshotSaveService
             }
 
             RequireOriginalSession();
+            beforeCapture?.Invoke();
             RemoteEconomySnapshotResponse capturedSnapshot = captureRuntime(latest);
             RemotePlayerSnapshotSaveRequest current = new()
             {
@@ -235,6 +241,9 @@ public sealed class RemoteSnapshotSaveService
             RequireExclusiveRevision(saved, current);
             BeginRefundProjection(playerId, saved, current, latest);
             adoptAcknowledgement(saved.snapshot);
+            // The outbox freezes the actual request before the network wait;
+            // the caller's captured object may have changed in the meantime.
+            snapshotConfirmed?.Invoke(current.snapshot, saved.snapshot);
             if (IsServerGrant(current))
             {
                 await ProjectGrantedSnapshotAsync(saved.snapshot, cancellationToken);

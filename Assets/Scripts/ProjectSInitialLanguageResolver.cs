@@ -4,43 +4,41 @@ using UnityEngine;
 
 /// <summary>
 /// Chooses the display language for a profile that has never stored one (first run).
-/// Priority: this device's earlier in-app choice, then the device language, then the
-/// server's IP-derived country, then the catalog default. The result is always a
-/// released catalog language. Callers must only use it while the profile language is
-/// empty; a stored language is never re-evaluated.
+/// Priority: an explicit language-button choice on this device, then the device
+/// language and culture, then the catalog default. The result is always a released
+/// catalog language. Callers must only use it while the profile language is empty;
+/// a stored language is never re-evaluated.
 /// </summary>
 public static class ProjectSInitialLanguageResolver
 {
+    // Unity's PlayerPrefLocaleSelector and ProjectSLocalization use this key for the
+    // currently displayed locale. It can contain an automatic choice, so it is not a
+    // reliable record of an explicit user preference.
     public const string LocalePreferenceKey = "selected-locale";
+    public const string ExplicitLocalePreferenceKey = "project_s.explicit-locale";
 
     static readonly HashSet<string> PortugalCountries = new(StringComparer.Ordinal)
     {
         "PT", "AO", "MZ", "CV", "GW", "ST", "TL"
     };
 
-    static readonly Dictionary<string, string> CountryLanguages = BuildCountryLanguages();
-
-    /// <summary>Entry point for the startup flow. <paramref name="countryCode"/> comes from the login response.</summary>
-    public static string ResolveForNewProfile(string countryCode)
+    /// <summary>Entry point for startup when the server profile has no saved language.</summary>
+    public static string ResolveForNewProfile()
     {
         ProjectSLanguageCatalog catalog = ProjectSLanguageCatalog.Load();
-        string saved = catalog?.GetReleasedCode(PlayerPrefs.GetString(LocalePreferenceKey, ""));
-        if (saved != null) return saved;
-        return Resolve(catalog, Application.systemLanguage, CurrentCultureName(), countryCode);
+        string explicitChoice = catalog?.GetReleasedCode(PlayerPrefs.GetString(ExplicitLocalePreferenceKey, ""));
+        if (explicitChoice != null) return explicitChoice;
+        return Resolve(catalog, Application.systemLanguage, CurrentCultureName());
     }
 
     /// <summary>Pure resolver used by tests. Never returns null.</summary>
-    public static string Resolve(ProjectSLanguageCatalog catalog, SystemLanguage systemLanguage,
-        string cultureName, string countryCode)
+    public static string Resolve(ProjectSLanguageCatalog catalog, SystemLanguage systemLanguage, string cultureName)
     {
-        string country = NormalizeCountry(countryCode);
-        string code = FromSystemLanguage(catalog, systemLanguage, cultureName, country)
-            ?? FromCountry(catalog, country);
+        string code = FromSystemLanguage(catalog, systemLanguage, cultureName);
         return code ?? catalog?.DefaultLanguageCode ?? "en";
     }
 
-    static string FromSystemLanguage(ProjectSLanguageCatalog catalog, SystemLanguage language,
-        string cultureName, string country)
+    static string FromSystemLanguage(ProjectSLanguageCatalog catalog, SystemLanguage language, string cultureName)
     {
         switch (language)
         {
@@ -55,16 +53,10 @@ public static class ProjectSInitialLanguageResolver
             // Latin American Spanish is the only released Spanish, including for Spain.
             case SystemLanguage.Spanish: return Released(catalog, "es-419");
             case SystemLanguage.Portuguese:
-                string region = PortugueseRegion(cultureName) ?? country;
+                string region = PortugueseRegion(cultureName);
                 return Released(catalog, region != null && PortugalCountries.Contains(region) ? "pt-PT" : "pt-BR");
             default: return null;
         }
-    }
-
-    static string FromCountry(ProjectSLanguageCatalog catalog, string country)
-    {
-        return country != null && CountryLanguages.TryGetValue(country, out string code)
-            ? Released(catalog, code) : null;
     }
 
     static string Released(ProjectSLanguageCatalog catalog, string code) => catalog?.GetReleasedCode(code);
@@ -76,7 +68,7 @@ public static class ProjectSInitialLanguageResolver
         if (string.IsNullOrWhiteSpace(cultureName)) return null;
         string[] parts = cultureName.Trim().Replace('_', '-').Split('-');
         if (parts.Length < 2 || !string.Equals(parts[0], "pt", StringComparison.OrdinalIgnoreCase)) return null;
-        return NormalizeCountry(parts[parts.Length - 1]);
+        return NormalizeRegion(parts[parts.Length - 1]);
     }
 
     static string CurrentCultureName()
@@ -85,31 +77,11 @@ public static class ProjectSInitialLanguageResolver
         catch (Exception) { return null; }
     }
 
-    static string NormalizeCountry(string countryCode)
+    static string NormalizeRegion(string regionCode)
     {
-        if (string.IsNullOrWhiteSpace(countryCode)) return null;
-        string value = countryCode.Trim().ToUpperInvariant();
+        if (string.IsNullOrWhiteSpace(regionCode)) return null;
+        string value = regionCode.Trim().ToUpperInvariant();
         return value.Length == 2 && value[0] >= 'A' && value[0] <= 'Z' && value[1] >= 'A' && value[1] <= 'Z'
             ? value : null;
-    }
-
-    static Dictionary<string, string> BuildCountryLanguages()
-    {
-        var map = new Dictionary<string, string>(StringComparer.Ordinal);
-        void Add(string language, string countries)
-        {
-            foreach (string country in countries.Split(' ')) map[country] = language;
-        }
-        Add("ko", "KR");
-        Add("ja", "JP");
-        Add("pt-BR", "BR");
-        Add("pt-PT", "PT AO MZ");
-        Add("fr", "FR BE LU MC SN CI ML BF NE TG BJ GA CG CD MG");
-        Add("de", "DE AT LI");
-        Add("ru", "RU BY");
-        Add("th", "TH");
-        Add("vi", "VN");
-        Add("es-419", "ES MX AR CL CO PE VE EC GT CU BO DO HN PY SV NI CR PA UY PR");
-        return map;
     }
 }

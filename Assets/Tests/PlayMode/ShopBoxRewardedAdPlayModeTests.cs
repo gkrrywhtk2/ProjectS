@@ -255,6 +255,8 @@ public sealed class ShopBoxRewardedAdPlayModeTests
     sealed class AdRemovalProvider : IRewardedAdEntitlementProvider
     {
         public event Action Changed { add { } remove { } }
+        public bool IsResolved => true;
+        public bool IsOwned => true;
         public bool CanSkipAd(string placementId) => true;
     }
 

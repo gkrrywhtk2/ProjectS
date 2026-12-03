@@ -81,7 +81,7 @@ public sealed class RewardedAdButton : MonoBehaviour
         && HasStorage && !IsBusy && !HasOtherClaim && !HasPendingSave && !HasPendingReward
         && CanPresentReward && (interactionGuard?.Invoke() ?? true)
         && currency != null && rewardGrantService != null && HasValidConfiguration
-        && (CanSkipAd || HasAdUnitId)
+        && (CanSkipAd || (RewardedAdEntitlements.CanRequestRewardedAds && HasAdUnitId))
         && currency.CanRecordRewardedAdClaim(placementId, Today, dailyLimit)
         && (rewardProvider != null || RewardsFit(rewards));
     public bool CanInteract => this != null && Application.isPlaying && isActiveAndEnabled && IsLobby
@@ -307,8 +307,7 @@ public sealed class RewardedAdButton : MonoBehaviour
                         throw new InvalidOperationException("The ad claim changed during reward granting.");
                     return true;
                 }, SaveAsync);
-                if (skipAd) await transaction.ClaimAsync();
-                else await RewardedAdPipeline.TryShowAsync(Placement, async () => { await transaction.ClaimAsync(); });
+                await RewardedAdPipeline.TryShowAsync(Placement, async () => { await transaction.ClaimAsync(); });
             }
             if (transaction?.IsCompleted == true && IsAccountCurrent && this != null)
             {

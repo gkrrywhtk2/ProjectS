@@ -75,6 +75,42 @@ public sealed class MultilingualTypographyTests
     [TestCase("ko")]
     [TestCase("en")]
     [TestCase("ja")]
+    public void RuneFusionMaximumGoldCostFitsItsLabelAndButton(string locale)
+    {
+        var scene = EditorSceneManager.OpenPreviewScene("Assets/Scenes/Main.unity");
+        try
+        {
+            var page = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<RuneFusionPage>(true)).Single();
+            root.SetActive(false);
+            var copy = Object.Instantiate(page.fusionButton.gameObject, root.transform, false);
+            foreach (var behaviour in copy.GetComponentsInChildren<MonoBehaviour>(true))
+                if (!(behaviour is UnityEngine.EventSystems.UIBehaviour) && !(behaviour is UiTextStyle)) behaviour.enabled = false;
+            copy.SetActive(true); root.SetActive(true);
+            var label = copy.GetComponentsInChildren<TMP_Text>(true).Single(t => t.name == "Text_Cost");
+            LocalizationSettings.SelectedLocale = LocalizationSettings.AvailableLocales.GetLocale(locale);
+            label.GetComponent<UiTextStyle>().Apply(locale);
+            label.text = "100,000,000";
+            Canvas.ForceUpdateCanvases(); label.ForceMeshUpdate(true, true);
+            Assert.That(label.isTextOverflowing || label.isTextTruncated, Is.False, locale);
+            Assert.That(ProjectSKoreanTypographyValidation.TryDrawingBounds(label, out var ink), Is.True, locale);
+            Assert.That(ProjectSKoreanTypographyValidation.Outside(ink, label.rectTransform.rect), Is.False, "Text area: " + locale);
+            Assert.That(ProjectSKoreanTypographyValidation.TryControlBounds(label, ink, out var button, out var buttonInk), Is.True, locale);
+            Assert.That(ProjectSKoreanTypographyValidation.Outside(buttonInk, button.rect), Is.False, "Button: " + locale);
+            var icon = (RectTransform)label.transform.parent.Find("Icon");
+            Assert.That(icon, Is.Not.Null, locale);
+            var iconCorners = new Vector3[4];
+            icon.GetWorldCorners(iconCorners);
+            float iconRight = button.InverseTransformPoint(iconCorners[2]).x;
+            float inkLeft = button.InverseTransformPoint(label.transform.TransformPoint(ink.min)).x;
+            Assert.That(inkLeft, Is.GreaterThanOrEqualTo(iconRight), "Gold icon: " + locale);
+            Assert.That(label.textInfo.lineCount, Is.EqualTo(1), locale);
+        }
+        finally { EditorSceneManager.ClosePreviewScene(scene); }
+    }
+
+    [TestCase("ko")]
+    [TestCase("en")]
+    [TestCase("ja")]
     public void RealFusionResultFitsEveryAuthoredRuneAndGrade(string locale)
     {
         var scene = EditorSceneManager.OpenPreviewScene("Assets/Scenes/Main.unity");

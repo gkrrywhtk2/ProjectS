@@ -102,6 +102,24 @@ public sealed class HeroUpgradeGoldCostTests
     }
 
     [Test]
+    public void RuneFusionCostsUseFiveSourceLevelsAndAllowZero()
+    {
+        ServerBalanceCache.Apply(JsonUtility.FromJson<RemoteBalanceSnapshot>(
+            "{\"runeFusionGold\":[0,100,250,500,1000]}"));
+        for (int level = 1; level <= 5; level++)
+        {
+            Assert.IsTrue(ServerBalanceCache.TryGetRuneFusionGold(level, out int gold));
+            Assert.AreEqual(new[] { 0, 100, 250, 500, 1000 }[level - 1], gold);
+        }
+        Assert.IsFalse(ServerBalanceCache.TryGetRuneFusionGold(0, out _));
+        Assert.IsFalse(ServerBalanceCache.TryGetRuneFusionGold(6, out _));
+        Assert.Throws<System.ArgumentException>(() => ServerBalanceCache.ApplyRuneFusionGold(new[] { 1, -1, 3, 4, 5 }));
+        ServerBalanceCache.ApplyRuneFusionGold(null);
+        Assert.IsTrue(ServerBalanceCache.TryGetRuneFusionGold(5, out int oldServerCost));
+        Assert.AreEqual(0, oldServerCost);
+    }
+
+    [Test]
     public void PartialBalanceUpdateKeepsOtherKnownTables()
     {
         ServerBalanceCache.Apply(new RemoteBalanceSnapshot

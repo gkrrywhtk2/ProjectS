@@ -7,6 +7,11 @@ using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine;
 
+public static class GooglePlayNoAdsCatalog
+{
+    public const string ProductId = "projects.noads.permanent";
+}
+
 /// <summary>A server response to an authenticated live purchase claim.</summary>
 [Serializable]
 public sealed class RemoteLiveGooglePlayClaimResponse
@@ -24,10 +29,48 @@ public sealed class RemoteLiveGooglePlayClaimResponse
 [Serializable]
 public sealed class RemoteLiveGooglePlayClaimRequest { public string purchaseToken; public string packageName; }
 
+[Serializable]
+public sealed class RemoteLiveGoogleNoAdsEntitlementResponse
+{
+    public bool owned;
+    public string productId;
+}
+
+[Serializable]
+public sealed class RemoteLiveGoogleNoAdsClaimRequest
+{
+    public string purchaseToken;
+    public string packageName;
+    public string productType = "noAds";
+    public bool restore;
+}
+
+[Serializable]
+public sealed class RemoteLiveGoogleNoAdsStatusRequest
+{
+    public string packageName;
+    public string productType = "noAds";
+    public bool entitlementOnly = true;
+}
+
+[Serializable]
+public sealed class RemoteLiveGoogleNoAdsClaimResponse
+{
+    public bool granted;
+    public bool owned;
+    public bool replayed;
+    public bool transferred;
+    public string productId;
+}
+
 public interface IRemoteLiveGooglePlayIapStore
 {
     Task<RemoteLiveGooglePlayClaimResponse> ClaimLiveGooglePlayIapAsync(
         RemoteLiveGooglePlayClaimRequest request, CancellationToken cancellationToken = default);
+    Task<RemoteLiveGoogleNoAdsEntitlementResponse> GetLiveGoogleNoAdsEntitlementAsync(
+        RemoteLiveGoogleNoAdsStatusRequest request, CancellationToken cancellationToken = default);
+    Task<RemoteLiveGoogleNoAdsClaimResponse> ClaimLiveGoogleNoAdsAsync(
+        RemoteLiveGoogleNoAdsClaimRequest request, CancellationToken cancellationToken = default);
 }
 
 /// <summary>

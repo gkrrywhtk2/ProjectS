@@ -93,6 +93,51 @@ public sealed class RemoteSnapshotSaveServiceTests
     }
 
     [Test]
+    public async Task BeforeCaptureRunsAfterPendingReplayAndUsesItsAcknowledgedVersion()
+    {
+        FakeSnapshotStore store = new() { LoseNextAcknowledgement = true };
+        RemoteSnapshotSaveService service = new(store, outbox);
+        RemoteEconomySnapshotResponse baseline = Snapshot(0, 0);
+        Assert.ThrowsAsync<IOException>(async () => await service.SaveAsync(
+            PlayerId, RemotePlayerSnapshotSaveTrigger.ItemPurchased,
+            () => baseline, state => Snapshot(state.snapshotVersion, 10), state => baseline = state));
+
+        int calls = 0;
+        RemotePlayerSnapshotSaveResponse saved = await service.SaveAsync(
+            PlayerId, RemotePlayerSnapshotSaveTrigger.ExplicitlyConfigured,
+            () => baseline, state => Snapshot(state.snapshotVersion, 20), state => baseline = state,
+            beforeCapture: () => { calls++; Assert.That(baseline.snapshotVersion, Is.EqualTo(1)); });
+
+        Assert.That(calls, Is.EqualTo(1));
+        Assert.That(saved.snapshotVersion, Is.EqualTo(2));
+        Assert.That(outbox.LoadAll(PlayerId), Is.Empty);
+        Assert.That(store.RequestIds, Has.Count.EqualTo(3));
+        Assert.That(store.RequestIds[0], Is.EqualTo(store.RequestIds[1]));
+    }
+
+    [Test]
+    public async Task RetryingAfterLostAcknowledgementDoesNotRepeatPendingMutation()
+    {
+        FakeSnapshotStore store = new() { LoseNextAcknowledgement = true };
+        RemoteSnapshotSaveService service = new(store, outbox);
+        RemoteEconomySnapshotResponse baseline = Snapshot(0, 0);
+        bool applied = false;
+        int mutations = 0;
+        Action prepare = () => { if (!applied) { applied = true; mutations++; } };
+        Assert.ThrowsAsync<IOException>(async () => await service.SaveAsync(
+            PlayerId, RemotePlayerSnapshotSaveTrigger.ExplicitlyConfigured,
+            () => baseline, state => Snapshot(state.snapshotVersion, 20), state => baseline = state,
+            beforeCapture: prepare));
+        Assert.That(outbox.LoadAll(PlayerId), Has.Count.EqualTo(1));
+        await service.SaveAsync(PlayerId, RemotePlayerSnapshotSaveTrigger.ExplicitlyConfigured,
+            () => baseline, state => Snapshot(state.snapshotVersion, 20), state => baseline = state,
+            beforeCapture: prepare);
+        Assert.That(mutations, Is.EqualTo(1));
+        Assert.That(store.RequestIds[0], Is.EqualTo(store.RequestIds[1]));
+        Assert.That(outbox.LoadAll(PlayerId), Is.Empty);
+    }
+
+    [Test]
     public void CorruptOutboxFailsClosedAndRetainsTheFile()
     {
         outbox.Enqueue(PlayerId, Request("corrupt-request", 0, 30));
@@ -206,6 +251,47 @@ public sealed class RemoteSnapshotSaveServiceTests
         store.FirstSaveRelease.SetResult(true);
         RemotePlayerSnapshotSaveResponse response = await save;
         Assert.That(response.snapshot.wallet.gold, Is.EqualTo(10));
+    }
+
+    [Test]
+    public async Task SnapshotConfirmationUsesTheDurableRequestOnlyAfterServerAcknowledgement()
+    {
+        FakeSnapshotStore store = new()
+        {
+            FirstSaveRelease = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously)
+        };
+        RemoteEconomySnapshotResponse runtime = Snapshot(0, 10);
+        int confirmations = 0;
+        RemoteSnapshotSaveService service = new(store, outbox, snapshotConfirmed: (sent, acknowledged) =>
+        {
+            confirmations++;
+            Assert.That(sent.wallet.gold, Is.EqualTo(10));
+            Assert.That(acknowledged.wallet.gold, Is.EqualTo(10));
+        });
+        Task<RemotePlayerSnapshotSaveResponse> save = service.SaveAsync(
+            PlayerId, RemotePlayerSnapshotSaveTrigger.ItemPurchased,
+            () => Snapshot(0, 0), _ => runtime, _ => { });
+        runtime.wallet.gold = 999;
+        Assert.That(confirmations, Is.Zero);
+        store.FirstSaveRelease.SetResult(true);
+        await save;
+        Assert.That(confirmations, Is.EqualTo(1));
+    }
+
+    [Test]
+    public async Task UncertainSaveDoesNotConfirmUntilARecoveredSaveIsAcknowledged()
+    {
+        FakeSnapshotStore store = new() { LoseNextAcknowledgement = true };
+        int confirmations = 0;
+        RemoteSnapshotSaveService service = new(store, outbox, snapshotConfirmed: (_, _) => confirmations++);
+        RemoteEconomySnapshotResponse baseline = Snapshot(0, 0);
+        Assert.ThrowsAsync<IOException>(async () => await service.SaveAsync(
+            PlayerId, RemotePlayerSnapshotSaveTrigger.ItemPurchased, () => baseline,
+            state => Snapshot(state.snapshotVersion, 10), state => baseline = state));
+        Assert.That(confirmations, Is.Zero);
+        await service.SaveAsync(PlayerId, RemotePlayerSnapshotSaveTrigger.StageEnded, () => baseline,
+            state => Snapshot(state.snapshotVersion, 10), state => baseline = state);
+        Assert.That(confirmations, Is.EqualTo(1));
     }
 
     [Test]

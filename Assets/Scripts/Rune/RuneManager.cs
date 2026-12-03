@@ -812,6 +812,16 @@ public class RuneManager : MonoBehaviour
         return null;
     }
 
+    public bool TryFuseRunesWithGold(string targetOwnedRuneId, string ingredientOwnedRuneId1,
+        string ingredientOwnedRuneId2, CurrencyManager currency, int goldCost, out OwnedRuneData resultRune)
+    {
+        resultRune = null;
+        if (currency == null || goldCost < 0 || !currency.TrySpendGold(goldCost)) return false;
+        if (TryFuseRunes(targetOwnedRuneId, ingredientOwnedRuneId1, ingredientOwnedRuneId2, out resultRune)) return true;
+        currency.AddGold(goldCost);
+        return false;
+    }
+
     public bool TryFuseRunes(string targetOwnedRuneId, string ingredientOwnedRuneId1, string ingredientOwnedRuneId2, out OwnedRuneData resultRune)
     {
         resultRune = null;

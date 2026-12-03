@@ -22,6 +22,7 @@ public static class ServerBalanceCache
     static RemoteStageBoxReward[] stageBoxRewards = Array.Empty<RemoteStageBoxReward>();
     static int[] skillUpgradeGold = Array.Empty<int>();
     static int[] skillUpgradeExp = Array.Empty<int>();
+    static int[] runeFusionGold = Array.Empty<int>();
     static Dictionary<string, int> settings = new(StringComparer.Ordinal);
 
     public static int Version { get; private set; }
@@ -40,7 +41,9 @@ public static class ServerBalanceCache
         bool hasSkill = balance.skillUpgradeGold != null && balance.skillUpgradeGold.Length > 0
             && balance.skillUpgradeExp != null && balance.skillUpgradeExp.Length > 0;
         bool hasStageBox = balance.stageBoxRewards != null && balance.stageBoxRewards.Length > 0;
-        if (!hasHero && !hasBox && !hasSettings && !hasDungeon && !hasSkill && !hasStageBox)
+        bool hasRuneFusion = balance.runeFusionGold != null && balance.runeFusionGold.Length == 5
+            && Array.TrueForAll(balance.runeFusionGold, amount => amount >= 0 && amount <= 100_000_000);
+        if (!hasHero && !hasBox && !hasSettings && !hasDungeon && !hasSkill && !hasStageBox && !hasRuneFusion)
         {
             return; // Never replace known values with an absent/failed read.
         }
@@ -72,6 +75,9 @@ public static class ServerBalanceCache
                 skillUpgradeGold = balance.skillUpgradeGold;
                 skillUpgradeExp = balance.skillUpgradeExp;
             }
+
+            if (hasRuneFusion)
+                runeFusionGold = (int[])balance.runeFusionGold.Clone();
 
             if (hasSettings)
             {
@@ -192,6 +198,27 @@ public static class ServerBalanceCache
         }
     }
 
+    public static bool TryGetRuneFusionGold(int level, out int gold)
+    {
+        gold = 0;
+        if (level < 1 || level > 5) return false;
+        lock (Gate)
+        {
+            if (runeFusionGold.Length != 5) return false;
+            gold = runeFusionGold[level - 1];
+            return true;
+        }
+    }
+
+    public static void ApplyRuneFusionGold(int[] values)
+    {
+        // Older servers have no fusion table and use the original free recipe.
+        values ??= new int[5];
+        if (values.Length != 5 || !Array.TrueForAll(values, amount => amount >= 0 && amount <= 100_000_000))
+            throw new ArgumentException("The server returned an invalid rune fusion cost table.", nameof(values));
+        lock (Gate) runeFusionGold = (int[])values.Clone();
+    }
+
     /// <summary>
     /// Published daily-dungeon reward for stage <paramref name="stageNumber"/> (101 gold, 102 gem) at
     /// <paramref name="level"/>. False when the server has not sent it, so callers keep the local asset value.
@@ -243,6 +270,7 @@ public static class ServerBalanceCache
             stageBoxRewards = Array.Empty<RemoteStageBoxReward>();
             skillUpgradeGold = Array.Empty<int>();
             skillUpgradeExp = Array.Empty<int>();
+            runeFusionGold = Array.Empty<int>();
             settings = new Dictionary<string, int>(StringComparer.Ordinal);
             Version = 0;
         }

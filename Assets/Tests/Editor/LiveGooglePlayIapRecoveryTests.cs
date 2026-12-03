@@ -211,6 +211,18 @@ public sealed class LiveGooglePlayIapRecoveryTests
                 gems = Gems, gem = Gems, gemVersion = 2, consumePending = Pending,
                 consumeState = OmitConsumeState ? null : Pending ? "PENDING" : "SETTLED" });
         }
+
+        public Task<RemoteLiveGoogleNoAdsEntitlementResponse> GetLiveGoogleNoAdsEntitlementAsync(
+            RemoteLiveGoogleNoAdsStatusRequest request, CancellationToken cancellationToken = default)
+        {
+            throw new NotSupportedException("This fake only supports gem-purchase recovery tests.");
+        }
+
+        public Task<RemoteLiveGoogleNoAdsClaimResponse> ClaimLiveGoogleNoAdsAsync(
+            RemoteLiveGoogleNoAdsClaimRequest request, CancellationToken cancellationToken = default)
+        {
+            throw new NotSupportedException("This fake only supports gem-purchase recovery tests.");
+        }
     }
 }
 #endif

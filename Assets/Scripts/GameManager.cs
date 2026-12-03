@@ -11,6 +11,7 @@ public class GameManager : MonoBehaviour
     const string LocalePreferenceKey = "selected-locale";
 
     [SerializeField] private GameObject dailyBonus7Day;
+    [SerializeField] private AdFreeShopPopup adFreeShopPopup;
     public SettingUI settingUI;
     public DailyQuest_Root dailyQuest_Root;
     private bool languageButtonsRegistered;
@@ -155,7 +156,15 @@ public class GameManager : MonoBehaviour
             cancellationToken.ThrowIfCancellationRequested();
 
             if (saveSelection)
+            {
+                string explicitChoice = ProjectSLanguageCatalog.Load()?.GetReleasedCode(code);
+                if (explicitChoice != null)
+                {
+                    PlayerPrefs.SetString(ProjectSInitialLanguageResolver.ExplicitLocalePreferenceKey, explicitChoice);
+                    PlayerPrefs.Save();
+                }
                 userProfileManager?.SetLanguageCode(code);
+            }
 
             OnLocaleChanged(LocalizationSettings.SelectedLocale);
         }
@@ -208,6 +217,29 @@ public class GameManager : MonoBehaviour
             settingUI.gameObject.SetActive(true);
     }
 
+    public Task OpenSettingsAboveAsync(Canvas referenceCanvas, CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        if (settingUI == null)
+        {
+            Debug.LogError("Cannot open the title settings because GameManager has no SettingUI reference.", this);
+            return Task.CompletedTask;
+        }
+
+        if (referenceCanvas == null)
+        {
+            Debug.LogError("Cannot open the title settings because the title Canvas reference is missing.", this);
+            return Task.CompletedTask;
+        }
+
+        // Show the panel immediately. Locale initialization can finish afterward and
+        // register the language row buttons without delaying the settings window.
+        settingUI.ShowAbove(referenceCanvas);
+        OpenSettings();
+        return Task.CompletedTask;
+    }
+
     public void OpenDailyBonus7Day()
     {
         if (dailyBonus7Day != null)
@@ -225,5 +257,25 @@ public class GameManager : MonoBehaviour
         }
 
         dailyQuest_Root.gameObject.SetActive(true);
+    }
+
+    public void OpenAdFreeShop()
+    {
+        if (adFreeShopPopup == null && gameObject.scene.IsValid() && gameObject.scene.isLoaded)
+        {
+            foreach (GameObject root in gameObject.scene.GetRootGameObjects())
+            {
+                adFreeShopPopup = root.GetComponentInChildren<AdFreeShopPopup>(true);
+                if (adFreeShopPopup != null)
+                    break;
+            }
+        }
+
+        if (adFreeShopPopup == null)
+        {
+            Debug.LogWarning("[GameManager] AdFreeShopPopup is not assigned and was not found in the current scene.", this);
+            return;
+        }
+        adFreeShopPopup.Open();
     }
 }

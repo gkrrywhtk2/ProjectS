@@ -117,6 +117,11 @@ Parameters:
     Default: "false"
     AllowedValues: ["true", "false"]
     Description: Permit new checkout of all five paid gem packs. When false only the first pack (projects.gems.handful) can be newly bought; receipts of every sold pack remain recoverable.
+  GooglePlayLiveNoAdsCheckoutEnabled:
+    Type: String
+    Default: "false"
+    AllowedValues: ["true", "false"]
+    Description: Permit new checkout of the permanent ad-free product independently from gem-pack checkout.
   GooglePlayIapConfigSecretArn:
     Type: String
     Default: ""
@@ -137,6 +142,11 @@ Parameters:
     Default: "false"
     AllowedValues: ["true", "false"]
     Description: Expose the reviewed five-product catalog in development test clients. Pending test purchases remain recoverable when disabled.
+  GooglePlayDevNoAdsCheckoutEnabled:
+    Type: String
+    Default: "false"
+    AllowedValues: ["true", "false"]
+    Description: Permit test-card checkout of the non-consumable ad-removal product only in the development environment.
   GooglePlayAllHeroPurchasesTestEnabled:
     Type: String
     Default: "false"
@@ -245,6 +255,24 @@ Rules:
     Assertions:
       - Assert: !Equals [!Ref GooglePlayLiveIapCheckoutEnabled, "true"]
         AssertDescription: All-product checkout requires the checkout switch.
+  LiveNoAdsCheckoutRequiresRecovery:
+    RuleCondition: !Equals [!Ref GooglePlayLiveNoAdsCheckoutEnabled, "true"]
+    Assertions:
+      - Assert: !Equals [!Ref EnvironmentName, live]
+        AssertDescription: Ad-free checkout is available only in live.
+      - Assert: !Equals [!Ref GooglePlayLiveIapRecoveryEnabled, "true"]
+        AssertDescription: Ad-free checkout requires live purchase recovery and Google Play credentials.
+  DevNoAdsCheckoutRequiresDevIap:
+    RuleCondition: !Equals [!Ref GooglePlayDevNoAdsCheckoutEnabled, "true"]
+    Assertions:
+      - Assert: !Equals [!Ref EnvironmentName, dev]
+        AssertDescription: Development ad-removal checkout is available only in dev.
+      - Assert: !Not [!Equals [!Ref GooglePlayIapTestLayerArn, ""]]
+        AssertDescription: Development ad-removal checkout requires the development Google Play verification layer.
+      - Assert: !Not [!Equals [!Ref GooglePlayIapConfigSecretArn, ""]]
+        AssertDescription: Development ad-removal checkout requires the development Google Play API credentials.
+      - Assert: !Or [!Equals [!Ref GooglePlayIapAllDevPlayers, "true"], !Not [!Equals [!Ref GooglePlayIapTestPlayerId, ""]]]
+        AssertDescription: Development ad-removal checkout requires an explicitly scoped test-player policy.
   EndpointRequiresRestrictedTest:
     RuleCondition: !Equals [!Ref ExposeRestrictedLiveTestEndpoint, "true"]
     Assertions:
@@ -724,11 +752,13 @@ Resources:
           GOOGLE_PLAY_IAP_ALL_PRODUCTS_TEST_ENABLED: !If [EnableGooglePlayIapTest, !Ref GooglePlayIapAllProductsTestEnabled, "false"]
           GOOGLE_PLAY_ALL_HERO_PURCHASES_TEST_ENABLED: !If [EnableGooglePlayIapTest, !Ref GooglePlayAllHeroPurchasesTestEnabled, "false"]
           GOOGLE_PLAY_SERVER_OWNED_GEM_TEST_ENABLED: !Ref GooglePlayServerOwnedGemTestEnabled
+          GOOGLE_PLAY_DEV_NO_ADS_CHECKOUT_ENABLED: !If [EnableGooglePlayIapTest, !Ref GooglePlayDevNoAdsCheckoutEnabled, "false"]
           GOOGLE_PLAY_IAP_CONFIG_SECRET_ARN: !If [EnableGooglePlayIapTest, !Ref GooglePlayIapConfigSecretArn, ""]
           GOOGLE_PLAY_IAP_TEST_PLAYER_ID: !If [EnableGooglePlayIapTest, !Ref GooglePlayIapTestPlayerId, ""]
           GOOGLE_PLAY_LIVE_IAP_RECOVERY_ENABLED: !If [EnableGooglePlayLiveIapDependencies, !Ref GooglePlayLiveIapRecoveryEnabled, "false"]
           GOOGLE_PLAY_LIVE_IAP_CHECKOUT_ENABLED: !If [EnableGooglePlayLiveIapDependencies, !Ref GooglePlayLiveIapCheckoutEnabled, "false"]
           GOOGLE_PLAY_LIVE_IAP_ALL_PRODUCTS_ENABLED: !If [EnableGooglePlayLiveIapDependencies, !Ref GooglePlayLiveIapAllProductsEnabled, "false"]
+          GOOGLE_PLAY_LIVE_NO_ADS_CHECKOUT_ENABLED: !If [EnableGooglePlayLiveIapDependencies, !Ref GooglePlayLiveNoAdsCheckoutEnabled, "false"]
           GOOGLE_PLAY_LIVE_IAP_PLAYER_ID: !If [EnableGooglePlayLiveIapDependencies, !Ref GooglePlayLiveIapPlayerId, ""]
           GOOGLE_PLAY_LIVE_IAP_ALL_PLAYERS: !If [EnableGooglePlayLiveIapDependencies, !Ref GooglePlayLiveIapAllPlayers, "false"]
           GOOGLE_PLAY_LIVE_IAP_SECRET_ARN: !If [EnableGooglePlayLiveIapDependencies, !Ref GooglePlayLiveIapSecretArn, ""]
@@ -801,7 +831,7 @@ Resources:
           SERVICE_CONTROL_CACHE = {"value": None, "expiresAt": 0.0}
           # Operator-editable tables (uploaded through the admin portal) live in one system row
           # each (system#table#<id>). A missing row => the compiled defaults stay in force.
-          TABLE_IDS = ("hero_upgrade", "box_upgrade", "skill_upgrade", "gold_dungeon", "gem_dungeon", "stage_box", "costs", "energy")
+          TABLE_IDS = ("hero_upgrade", "box_upgrade", "skill_upgrade", "rune_fusion", "gold_dungeon", "gem_dungeon", "stage_box", "costs", "energy")
           # Stage-clear reward boxes: item types the stage reward grant supports, and the per-box item limit.
           STAGE_BOX_ITEM_TYPES = {"Gold", "Gem", "NormalKey", "EpicKey", "DungeonKey", "Energe", "SkillPiece", "HeroExp"}
           STAGE_BOX_MAX_ITEMS = 8
@@ -4890,6 +4920,11 @@ Resources:
                               or not parts[2].isdigit() or not 1 <= int(parts[2]) < SKILL_UPGRADE_MAX_LEVEL
                               or not 1 <= amount <= limit):
                           continue
+                  elif table_id == "rune_fusion":
+                      parts = key.split(".")
+                      if (len(parts) != 2 or parts[0] != "rune_fusion" or not parts[1].isdigit()
+                              or not 1 <= int(parts[1]) <= 5 or not 0 <= amount <= TABLE_MAX_GOLD_COST):
+                          continue
                   elif table_id in DUNGEON_REWARD_TABLES:
                       parts = key.split(".")
                       if (len(parts) != 3 or parts[0] != table_id or parts[1] not in ("clear", "perfect")
@@ -5021,6 +5056,8 @@ Resources:
               box_costs = [box_upgrade_gold_cost(level) for level in range(1, box_max)]
               skill_gold = [skill_upgrade_cost("gold", level) for level in range(1, SKILL_UPGRADE_MAX_LEVEL)]
               skill_exp = [skill_upgrade_cost("exp", level) for level in range(1, SKILL_UPGRADE_MAX_LEVEL)]
+              rune_fusion = [tables["rune_fusion"]["values"].get("rune_fusion.%d" % level, 0)
+                             for level in range(1, 6)]
               stage_box_rewards = []
               for box_id in STAGE_REWARD_BOX_CATALOG:
                   stage_id, _, box_number = box_id.rpartition("-")
@@ -5054,6 +5091,7 @@ Resources:
                   "stageBoxRewards": stage_box_rewards,
                   "skillUpgradeGold": skill_gold,
                   "skillUpgradeExp": skill_exp,
+                  "runeFusionGold": rune_fusion,
                   "settings": settings,
               }
 
@@ -9373,11 +9411,20 @@ Resources:
                               "googlePlayTestHeroPurchaseAllHeroes": (server_owned_gem and google_play_test_player_enabled(player_id)
                                   and os.environ.get("GOOGLE_PLAY_ALL_HERO_PURCHASES_TEST_ENABLED") == "true"),
                               "googlePlayTestEnergyPurchase": server_owned_gem and google_play_test_player_enabled(player_id),
+                              "googlePlayDevNoAds": (EXPECTED_CLIENT_ENVIRONMENT == "dev"
+                                  and google_play_test_player_enabled(player_id)
+                                  and os.environ.get("GOOGLE_PLAY_IAP_TEST_ENABLED") == "true"),
+                              "googlePlayDevNoAdsCheckout": (EXPECTED_CLIENT_ENVIRONMENT == "dev"
+                                  and google_play_test_player_enabled(player_id)
+                                  and os.environ.get("GOOGLE_PLAY_DEV_NO_ADS_CHECKOUT_ENABLED") == "true"),
                               "googlePlayLiveGoogleAccount": bool(multi_test and google_account),
                               "googlePlayLiveIap": (multi_billing["recovery"] if multi_test else public_live_iap),
                               "googlePlayLiveIapCheckout": (multi_billing["checkout"] if multi_test else public_live_checkout),
                               "googlePlayLiveIapAllProducts": (multi_billing["allProducts"] if multi_test else
                                   bool(public_live_checkout and os.environ.get("GOOGLE_PLAY_LIVE_IAP_ALL_PRODUCTS_ENABLED") == "true")),
+                              "googlePlayLiveNoAds": bool(public_live_iap),
+                              "googlePlayLiveNoAdsCheckout": bool(public_live_iap and
+                                  os.environ.get("GOOGLE_PLAY_LIVE_NO_ADS_CHECKOUT_ENABLED") == "true"),
                               "accountWithdrawal": not is_preview and withdrawal_enabled,
                               "accountReset": not is_preview and not (apple_account or google_account),
                               "googleLink": bool(not is_preview and active_google_auth.pool and active_google_auth.allow_link and not (apple_account or google_account)),
@@ -9580,7 +9627,20 @@ Resources:
                               return finish(503, {"error": "GOOGLE_PLAY_LIVE_IAP_UNAVAILABLE"})
                           if apple_account or not mapping:
                               return finish(403, {"error": "LIVE_PURCHASE_ACCOUNT_REQUIRED"})
-                          if not isinstance(payload, dict) or set(payload) != {"purchaseToken", "packageName"}:
+                          if not isinstance(payload, dict):
+                              return finish(400, {"error": "GOOGLE_PLAY_IAP_REQUEST_INVALID"})
+                          no_ads_product = payload.get("productType") == "noAds"
+                          no_ads_status_only = (resource == "/google-play-iap/status" and no_ads_product
+                              and payload.get("entitlementOnly") is True
+                              and set(payload) == {"packageName", "productType", "entitlementOnly"})
+                          no_ads_claim_shape = (resource == "/google-play-iap/claim" and no_ads_product
+                              and set(payload) in (
+                                  {"purchaseToken", "packageName", "productType"},
+                                  {"purchaseToken", "packageName", "productType", "restore"}))
+                          gem_shape = set(payload) == {"purchaseToken", "packageName"}
+                          if not (no_ads_status_only or no_ads_claim_shape or gem_shape):
+                              return finish(400, {"error": "GOOGLE_PLAY_IAP_REQUEST_INVALID"})
+                          if no_ads_claim_shape and "restore" in payload and type(payload["restore"]) is not bool:
                               return finish(400, {"error": "GOOGLE_PLAY_IAP_REQUEST_INVALID"})
                           from project_s_google_live_iap import (CURRENT_PACKAGE, LIVE_PRODUCTS, LiveGooglePurchaseError,
                               LiveGoogleVerificationUnavailable, live_package_scope)
@@ -9603,9 +9663,26 @@ Resources:
                               scoped_db = LiveGuestPurchaseDynamo(RAW_DYNAMODB, TABLE.name, identity_id, player_id)
                           try:
                               with live_package_scope(package):
+                                  if resource == "/google-play-iap/status" and no_ads_status_only:
+                                      from project_s_google_no_ads import live_no_ads_entitlement
+                                      return finish(200, live_no_ads_entitlement(TABLE, scoped_db, player_id=player_id))
                                   if resource == "/google-play-iap/status":
                                       return finish(200, live_google_purchase_status(TABLE, scoped_db,
                                           player_id=player_id, purchase_token=payload["purchaseToken"]))
+                                  if no_ads_claim_shape:
+                                      restore = payload.get("restore", False)
+                                      try:
+                                          secret = boto3.client("secretsmanager").get_secret_value(
+                                              SecretId=os.environ["GOOGLE_PLAY_LIVE_IAP_SECRET_ARN"])
+                                          credentials_config = json.loads(secret["SecretString"])
+                                      except Exception:
+                                          raise LiveGoogleVerificationUnavailable("GOOGLE_CONFIGURATION_UNAVAILABLE") from None
+                                      from project_s_google_no_ads import claim_live_no_ads_purchase
+                                      result = claim_live_no_ads_purchase(TABLE, scoped_db, player_id=player_id,
+                                          purchase_token=payload["purchaseToken"], credentials_config=credentials_config,
+                                          now=int(time.time()), restore=restore,
+                                          checkout_enabled=os.environ.get("GOOGLE_PLAY_LIVE_NO_ADS_CHECKOUT_ENABLED") == "true")
+                                      return finish(200, result, bool(result.get("replayed")))
                                   from project_s_google_live_consume import claim_and_consume_live_purchase
                                   try:
                                       secret = boto3.client("secretsmanager").get_secret_value(
@@ -9633,6 +9710,56 @@ Resources:
                               return finish(status, {"error": code})
                       if not google_play_test_player_enabled(player_id):
                           return finish(503, {"error": "GOOGLE_PLAY_IAP_UNAVAILABLE"})
+                      dev_no_ads_status = (resource == "/google-play-iap/status"
+                          and isinstance(payload, dict)
+                          and payload.get("productType") == "noAds"
+                          and payload.get("entitlementOnly") is True
+                          and set(payload) == {"packageName", "productType", "entitlementOnly"})
+                      dev_no_ads_claim = (resource == "/google-play-iap/claim"
+                          and isinstance(payload, dict)
+                          and payload.get("productType") == "noAds"
+                          and set(payload) in (
+                              {"purchaseToken", "packageName", "productType"},
+                              {"purchaseToken", "packageName", "productType", "restore"}))
+                      if dev_no_ads_status or dev_no_ads_claim:
+                          if (EXPECTED_CLIENT_ENVIRONMENT != "dev"
+                                  or payload.get("packageName") != "com.ninedragonsgames.shootshoothero.dev"
+                                  or os.environ.get("GOOGLE_PLAY_IAP_TEST_ENABLED") != "true"
+                                  or not os.environ.get("GOOGLE_PLAY_IAP_CONFIG_SECRET_ARN")):
+                              return finish(503, {"error": "GOOGLE_PLAY_NO_ADS_UNAVAILABLE"})
+                          if dev_no_ads_status:
+                              from project_s_google_no_ads import dev_no_ads_entitlement
+                              from project_s_google_iap import GooglePurchaseRejected
+                              try:
+                                  return finish(200, dev_no_ads_entitlement(TABLE, player_id=player_id))
+                              except GooglePurchaseRejected as error:
+                                  code = str(error)
+                                  status_code = 409 if code == "STATE_CONFLICT" else 400
+                                  return finish(status_code, {"error": code})
+                          restore = payload.get("restore", False)
+                          if type(restore) is not bool:
+                              return finish(400, {"error": "GOOGLE_PLAY_IAP_REQUEST_INVALID"})
+                          checkout_enabled = os.environ.get("GOOGLE_PLAY_DEV_NO_ADS_CHECKOUT_ENABLED") == "true"
+                          try:
+                              secret = boto3.client("secretsmanager").get_secret_value(
+                                  SecretId=os.environ["GOOGLE_PLAY_IAP_CONFIG_SECRET_ARN"])
+                              credentials_config = json.loads(secret["SecretString"])
+                          except Exception:
+                              return finish(503, {"error": "GOOGLE_PLAY_IAP_VERIFICATION_UNAVAILABLE"})
+                          from project_s_google_iap import GooglePurchaseRejected, GoogleVerificationUnavailable
+                          from project_s_google_no_ads import claim_dev_no_ads_purchase
+                          try:
+                              result = claim_dev_no_ads_purchase(TABLE, DYNAMODB, player_id=player_id,
+                                  purchase_token=payload["purchaseToken"], credentials_config=credentials_config,
+                                  now=int(time.time()), restore=restore, checkout_enabled=checkout_enabled)
+                              return finish(200, result, bool(result.get("replayed")))
+                          except GoogleVerificationUnavailable:
+                              return finish(503, {"error": "GOOGLE_PLAY_IAP_VERIFICATION_UNAVAILABLE"})
+                          except GooglePurchaseRejected as error:
+                              code = str(error)
+                              status_code = 409 if code in {"PAYMENT_PENDING", "STATE_CONFLICT",
+                                  "PURCHASE_VOIDED", "TRANSACTION_ALREADY_BOUND"} else 400
+                              return finish(status_code, {"error": code})
                       if resource == "/google-play-iap/status":
                           if not isinstance(payload, dict) or set(payload) != {"purchaseToken"}:
                               return finish(400, {"error": "GOOGLE_PLAY_IAP_REQUEST_INVALID"})

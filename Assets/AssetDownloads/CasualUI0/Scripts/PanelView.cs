@@ -8,31 +8,12 @@ namespace LayerLab.CasualGame
 
         public void OnEnable()
         {
-            SetPanelsActive(true);
+            for (int i = 0; i < otherPanels.Length; i++) otherPanels[i].SetActive(true);
         }
 
         public void OnDisable()
         {
-            SetPanelsActive(false);
-        }
-
-        private void SetPanelsActive(bool isActive)
-        {
-            if (otherPanels == null)
-            {
-                return;
-            }
-
-            for (int i = 0; i < otherPanels.Length; i++)
-            {
-                GameObject targetPanel = otherPanels[i];
-                if (targetPanel == null)
-                {
-                    continue;
-                }
-
-                targetPanel.SetActive(isActive);
-            }
+            for (int i = 0; i < otherPanels.Length; i++) otherPanels[i].SetActive(false);
         }
     }
 }

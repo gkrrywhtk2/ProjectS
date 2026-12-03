@@ -11,7 +11,9 @@ public static class RewardedAdConsentCoordinator
     static Task<bool> consentFlow;
     static Task<bool> adsInitialization;
     static bool privacyOptionsRequired;
+#if UNITY_ANDROID && !UNITY_EDITOR
     static bool showingPrivacyOptions;
+#endif
 
     public static event Action PrivacyOptionsRequirementChanged;
 
@@ -35,7 +37,9 @@ public static class RewardedAdConsentCoordinator
         consentFlow = null;
         adsInitialization = null;
         privacyOptionsRequired = false;
+#if UNITY_ANDROID && !UNITY_EDITOR
         showingPrivacyOptions = false;
+#endif
         PrivacyOptionsRequirementChanged = null;
     }
 
@@ -114,13 +118,14 @@ public static class RewardedAdConsentCoordinator
 
     static void RefreshPrivacyOptionsRequirement()
     {
+        bool required = false;
 #if UNITY_ANDROID && !UNITY_EDITOR
-        bool required = ConsentInformation.PrivacyOptionsRequirementStatus
+        required = ConsentInformation.PrivacyOptionsRequirementStatus
             == PrivacyOptionsRequirementStatus.Required;
+#endif
         if (privacyOptionsRequired == required) return;
         privacyOptionsRequired = required;
         PrivacyOptionsRequirementChanged?.Invoke();
-#endif
     }
 
     public static void ShowPrivacyOptionsForm()

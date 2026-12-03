@@ -23,7 +23,7 @@ def verify(domain_path, google_path, domain_source=None, other_layers=()):
                 if name not in domain_names or domain.read(name) != source.read_bytes():
                     raise ValueError("Deployed domain layer is stale or missing source: " + name)
         required = {"python/" + name for name in (
-            "project_s_google_iap.py", "project_s_google_live_limits.py", "project_s_google_live_iap.py", "project_s_google_live_session.py",
+            "project_s_google_iap.py", "project_s_google_live_limits.py", "project_s_google_live_iap.py", "project_s_google_no_ads.py", "project_s_google_live_session.py",
             "project_s_google_live_consume.py", "project_s_google_live_consume_worker.py",
             "project_s_google_live_void_worker.py")}
         if not required.issubset(google_names):

@@ -719,6 +719,9 @@ def commit_google_test_voided_purchase(table, dynamodb, *, voided_purchase, now,
                 if read(marker_key):
                     return {"status": "unmatched"}
                 raise GooglePurchaseRejected("STATE_CONFLICT") from error
+    if receipt.get("productType") == "NON_CONSUMABLE_NO_ADS":
+        from project_s_google_no_ads import revoke_dev_no_ads_purchase
+        return revoke_dev_no_ads_purchase(table, dynamodb, voided_purchase=voided_purchase, now=now)
     gems = _recorded_receipt_gems(receipt, digest)
     try:
         player_id = str(UUID(str(receipt.get("playerId"))))

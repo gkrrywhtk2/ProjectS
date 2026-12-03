@@ -212,6 +212,20 @@ Resources:
       ComparisonOperator: GreaterThanOrEqualToThreshold
       TreatMissingData: notBreaching
       AlarmActions: [!Ref Alerts]
+  AutomationDisabledAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub project-s-${EnvironmentName}-boss-automation-disabled
+      Namespace: ProjectS/BossSeasons
+      MetricName: SeasonAutomationDisabled
+      Dimensions: [{Name: Environment, Value: !Ref EnvironmentName}]
+      Statistic: Maximum
+      Period: 60
+      EvaluationPeriods: 3
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: breaching
+      AlarmActions: [!Ref Alerts]
   SettlementFailedAlarm:
     Type: AWS::CloudWatch::Alarm
     Properties:

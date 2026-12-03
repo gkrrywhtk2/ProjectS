@@ -23,6 +23,8 @@ public sealed class GuestAccountView : MonoBehaviour
     bool submitting, withdrawalOpen;
     ProjectSBackendSettings settings;
     CancellationTokenSource lifetime;
+    SettingUI overlayHost;
+    RectTransform overlayRect;
 
     static RemotePlayerBootstrapResponse Account => BackendSession.HandshakeResult?.Bootstrap;
     static bool HasApple => Account?.capabilities?.appleLinked == true || AppleLoginSession.IsActive;
@@ -34,6 +36,13 @@ public sealed class GuestAccountView : MonoBehaviour
     {
         if (submitting) return;
         settings ??= ProjectSBackendSettings.LoadFromResources();
+        overlayHost = null;
+        overlayRect = transform as RectTransform;
+        GameManager manager = FindFirstObjectByType<GameManager>(FindObjectsInactive.Include);
+        if (manager?.settingUI != null && manager.settingUI.ShowPopupAbove(overlayRect))
+            overlayHost = manager.settingUI;
+        else
+            overlayRect = null;
         gameObject.SetActive(true);
         transform.SetAsLastSibling();
         Refresh();
@@ -49,6 +58,10 @@ public sealed class GuestAccountView : MonoBehaviour
     }
     void OnDisable()
     {
+        if (overlayHost != null && overlayRect != null)
+            overlayHost.DeferRestorePopup(overlayRect);
+        overlayHost = null;
+        overlayRect = null;
 #if PROJECTS_INTERNAL_GOOGLE_BILLING_TEST
         if (GooglePlayTestPurchaseService.Existing != null)
             GooglePlayTestPurchaseService.Existing.Changed -= OnPurchaseAvailabilityChanged;
@@ -166,6 +179,7 @@ public sealed class GuestAccountView : MonoBehaviour
         if (withdrawalButton == null || !withdrawalButton.interactable || withdrawalOpen) return;
         withdrawalOpen = true;
         Refresh();
+        withdrawal.ShowAbove(overlayHost);
         withdrawal.Open(this, Account?.capabilities?.accountWithdrawal == true);
     }
 
@@ -177,7 +191,17 @@ public sealed class GuestAccountView : MonoBehaviour
 
     public void Close()
     {
-        if (!submitting && !withdrawalOpen) gameObject.SetActive(false);
+        if (submitting || withdrawalOpen) return;
+        RestoreOverlayPlacement();
+        gameObject.SetActive(false);
+    }
+
+    void RestoreOverlayPlacement()
+    {
+        if (overlayHost != null && overlayRect != null)
+            overlayHost.RestorePopup(overlayRect);
+        overlayHost = null;
+        overlayRect = null;
     }
 
     public async void SignOut()

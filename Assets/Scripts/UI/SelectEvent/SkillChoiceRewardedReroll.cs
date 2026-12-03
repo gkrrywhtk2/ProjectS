@@ -23,7 +23,8 @@ public sealed class SkillChoiceRewardedReroll : MonoBehaviour
         && accountState == BackendSession.State && ReferenceEquals(account, BackendSession.HandshakeResult)
         && HasAccess;
     public bool CanInteract => Application.isPlaying && HasContext && !IsBusy
-        && (CanSkipAd || !string.IsNullOrWhiteSpace(Placement.AdUnitId))
+        && (CanSkipAd || (RewardedAdEntitlements.CanRequestRewardedAds
+            && !string.IsNullOrWhiteSpace(Placement.AdUnitId)))
         && RewardedAdPipeline.GetAvailability(Placement) != RewardedAdAvailability.Showing
         && (CanSkipAd || RewardedAdPipeline.GetAvailability(Placement) != RewardedAdAvailability.Loading);
 
@@ -84,7 +85,8 @@ public sealed class SkillChoiceRewardedReroll : MonoBehaviour
 
     public void PrepareAd()
     {
-        if (!Application.isPlaying || !HasContext || IsBusy || CanSkipAd || string.IsNullOrWhiteSpace(Placement.AdUnitId)) return;
+        if (!Application.isPlaying || !HasContext || IsBusy || CanSkipAd
+            || !RewardedAdEntitlements.CanRequestRewardedAds || string.IsNullOrWhiteSpace(Placement.AdUnitId)) return;
         int version = contextVersion;
         StageSpawnProfile profile = choice.RerollProfile;
         RewardedAdPipeline.Prepare(Placement, () => !IsBusy && !CanSkipAd && IsCurrent(version, profile));
@@ -109,13 +111,12 @@ public sealed class SkillChoiceRewardedReroll : MonoBehaviour
         try
         {
             bool skipAd = CanSkipAd;
-            bool earned = skipAd;
-            if (!skipAd)
-                await RewardedAdPipeline.TryShowAsync(Placement, () =>
-                {
-                    earned = true;
-                    return Task.CompletedTask;
-                });
+            bool earned = false;
+            await RewardedAdPipeline.TryShowAsync(Placement, () =>
+            {
+                earned = true;
+                return Task.CompletedTask;
+            });
             if (earned && IsCurrent(version, profile) && (!skipAd || CanSkipAd))
                 choice.TryRerollAfterAd(version, profile);
         }
