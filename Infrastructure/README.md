@@ -465,6 +465,14 @@ fields @timestamp, Route, Method, Command, StatusClass, clientAttempt, replayed
 현재 dev는 기존 데이터를 그대로 유지하며, live 최초 생성은 기존 stack이나 보존된 live PlayerState
 table이 없을 때만 진행한다. 모든 배포와 seed는 현재 AWS 계정 ID가 지정한 값과 일치하는지 확인한다.
 
+기존 스택의 결제·공개 기능 플래그는 일반 배포 시 값을 전달하지 않아 기존 값을 유지한다.
+플래그 값을 의도적으로 바꾸려면 해당 `PROJECT_S_*` 값을 명시하고
+`PROJECT_S_ALLOW_CAPABILITY_CHANGES=true`, `PROJECT_S_CAPABILITY_CHANGE_REASON=<사유>`를 함께
+설정한다. 기존 값, 변경값과 사유는 표준 오류에 출력되므로 배포 기록에 보관한다. 기존 파라미터를
+읽을 수 없거나 값이 유효하지 않으면 변경 전에 종료한다. DEV 관리자 API 배포의 LIVE 운영 기능
+플래그에도 같은 규칙이 적용된다. 최초 게임 스택의 이 플래그들은 템플릿의 `false` 기본값을 사용한다.
+이 보호는 해당 스크립트를 통하지 않는 콘솔·다른 배포 도구의 변경을 막지는 않는다.
+
 ```sh
 PROJECT_S_ENVIRONMENT=dev \
 PROJECT_S_AWS_PROFILE=easy-calendar-dev \
@@ -481,9 +489,10 @@ bash Infrastructure/scripts/deploy_game_environment.sh
 
 기존 live 스택을 갱신할 때에는 먼저 공용 Admin Portal의 라이브 탭에서
 `SOFT_MAINTENANCE` grace를 운영하고, 정산을 마친 뒤 `HARD_MAINTENANCE`로 바꾼다.
-배포 스크립트는 현재 mode를 일관 읽기로 확인하고, 5초 service cache와 최대 10초 game Lambda
-요청이 끝나도록 16초 기다린 뒤 다시 확인한다. 두 번 중 한 번이라도 HARD가 아니면 게임 stack을
-변경하지 않고 종료한다.
+배포 스크립트는 현재 mode를 일관 읽기로 확인하고 배포된 게임 Lambda의 timeout에 10초를 더해
+기다린 후 다시 확인한다. 10초는 현재 코드의 5초 service cache와 여유 5초를 반영한다.
+이 대기는 별도의 예약 워커 종료를 보장하지 않으며, 점검 모드 변경과 예약 작업의 경합은 별도로
+확인해야 한다. 확인 중 HARD가 아니거나 timeout을 읽지 못하면 종료한다.
 게임 stack 업데이트 후 API stage를 명시적으로 다시 게시한다. 배포 뒤 앱과 API를 확인한 다음
 관리자 포털에서 서비스를 `OPEN`으로 되돌린다.
 

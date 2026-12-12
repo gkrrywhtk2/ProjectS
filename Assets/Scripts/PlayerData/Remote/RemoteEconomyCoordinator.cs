@@ -20,6 +20,7 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
     RemoteSnapshotSaveOutbox snapshotSaveOutbox;
     RemoteSnapshotSaveService snapshotSaveService;
     RemoteGooglePlayIapOutbox googlePlayIapOutbox;
+    RemoteAppleIapOutbox appleIapOutbox;
     RemoteHeroTestPurchaseOutbox heroTestPurchaseOutbox;
     RemoteEnergyTestPurchaseOutbox energyTestPurchaseOutbox;
     RemoteLiveGooglePlayIapOutbox liveGooglePlayOutbox;
@@ -646,11 +647,12 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
         snapshotStore ??= new RemotePlayerDataStore(settings);
         snapshotSaveOutbox ??= new RemoteSnapshotSaveOutbox();
         googlePlayIapOutbox ??= new RemoteGooglePlayIapOutbox();
+        if (settings.Environment == "dev") appleIapOutbox ??= new RemoteAppleIapOutbox();
         if (settings.Environment == "dev") heroTestPurchaseOutbox ??= new RemoteHeroTestPurchaseOutbox();
         if (settings.Environment == "dev") energyTestPurchaseOutbox ??= new RemoteEnergyTestPurchaseOutbox();
         snapshotSaveService ??= new RemoteSnapshotSaveService(snapshotStore, snapshotSaveOutbox,
             ApplySnapshotAndPersistAsync, googlePlayIapOutbox, ApplyVerifiedRefundAdjustment, heroTestPurchaseOutbox, energyTestPurchaseOutbox,
-            UserProfileManager.ConfirmSavedProfileIcons);
+            UserProfileManager.ConfirmSavedProfileIcons, appleIapOutbox);
         syncService ??= new RemoteEconomySyncService(settings);
 
         RemotePlayerSnapshotSaveResponse response;
@@ -703,11 +705,12 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
         snapshotStore ??= new RemotePlayerDataStore(settings);
         snapshotSaveOutbox ??= new RemoteSnapshotSaveOutbox();
         googlePlayIapOutbox ??= new RemoteGooglePlayIapOutbox();
+        if (settings.Environment == "dev") appleIapOutbox ??= new RemoteAppleIapOutbox();
         if (settings.Environment == "dev") heroTestPurchaseOutbox ??= new RemoteHeroTestPurchaseOutbox();
         if (settings.Environment == "dev") energyTestPurchaseOutbox ??= new RemoteEnergyTestPurchaseOutbox();
         snapshotSaveService ??= new RemoteSnapshotSaveService(snapshotStore, snapshotSaveOutbox,
             ApplySnapshotAndPersistAsync, googlePlayIapOutbox, ApplyVerifiedRefundAdjustment, heroTestPurchaseOutbox, energyTestPurchaseOutbox,
-            UserProfileManager.ConfirmSavedProfileIcons);
+            UserProfileManager.ConfirmSavedProfileIcons, appleIapOutbox);
         syncService ??= new RemoteEconomySyncService(settings);
         bool devProgression = userProfileManager.HasPendingDevProgression;
         if (devProgression) userProfileManager.BeginDevProgressionSave();
@@ -737,8 +740,8 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
         var purchaseSession = BackendSession.HandshakeResult;
         string playerId = GetSnapshotPlayerId();
         settings ??= ProjectSBackendSettings.LoadFromResources();
-        if (settings == null || settings.Environment != "live")
-            throw new InvalidOperationException("Live purchasing requires the live server.");
+        if (settings == null || (settings.Environment != "live" && settings.Environment != "dev"))
+            throw new InvalidOperationException("Google Play purchasing requires a configured server.");
         CacheReferences();
         if (currencyManager == null) throw new InvalidOperationException("The currency manager is unavailable.");
         snapshotStore ??= new RemotePlayerDataStore(settings);
@@ -755,6 +758,107 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
                 // runtime gem balance only absorbs the part it lacks.
                 currencyManager.ApplyVerifiedLivePurchasedGemTotal(purchasedGemTotal);
             }, cancellationToken, productId);
+    }
+
+    public async Task<RemoteAppleIapClaimResponse> ClaimAppleSandboxAsync(string signedTransaction,
+        string productId, CancellationToken cancellationToken = default)
+    {
+        if (!IsDeferredSnapshotSaveEnabled || BackendSession.HandshakeResult?.Bootstrap?.capabilities?.appleIapSandbox != true)
+            throw new InvalidOperationException("Apple Sandbox purchasing is unavailable for this session.");
+        var purchaseSession = BackendSession.HandshakeResult;
+        string playerId = GetSnapshotPlayerId();
+        await PlayerProgressionClient.GetOrCreate().EnsureInitializedAsync();
+        if (!IsSameSnapshotSession(purchaseSession, playerId))
+            throw new InvalidOperationException("The purchase account changed while initializing.");
+        CacheReferences();
+        EnsureRequiredManagers();
+        settings ??= ProjectSBackendSettings.LoadFromResources();
+        if (settings == null || settings.Environment != "dev")
+            throw new InvalidOperationException("Apple Sandbox purchases are restricted to development.");
+        snapshotStore ??= new RemotePlayerDataStore(settings);
+        snapshotSaveOutbox ??= new RemoteSnapshotSaveOutbox();
+        googlePlayIapOutbox ??= new RemoteGooglePlayIapOutbox();
+        appleIapOutbox ??= new RemoteAppleIapOutbox();
+        heroTestPurchaseOutbox ??= new RemoteHeroTestPurchaseOutbox();
+        energyTestPurchaseOutbox ??= new RemoteEnergyTestPurchaseOutbox();
+        snapshotSaveService ??= new RemoteSnapshotSaveService(snapshotStore, snapshotSaveOutbox,
+            ApplySnapshotAndPersistAsync, googlePlayIapOutbox, ApplyVerifiedRefundAdjustment, heroTestPurchaseOutbox,
+            energyTestPurchaseOutbox, UserProfileManager.ConfirmSavedProfileIcons, appleIapOutbox);
+        syncService ??= new RemoteEconomySyncService(settings);
+        bool devProgression = userProfileManager.HasPendingDevProgression;
+        if (devProgression) userProfileManager.BeginDevProgressionSave();
+        try
+        {
+            var response = await snapshotSaveService.ClaimAppleSandboxAsync(playerId, signedTransaction, productId, snapshotStore,
+                () => CurrentSnapshot ?? BackendSession.EconomySnapshot, CreateRuntimeSnapshot,
+                snapshot => syncService.AdoptServerBootstrapSnapshot(snapshot),
+                currencyManager.ApplyVerifiedGooglePlayTestGemDelta,
+                () => IsSameSnapshotSession(purchaseSession, playerId), cancellationToken, devProgression);
+            initialized = true;
+            return response;
+        }
+        finally { if (devProgression && userProfileManager != null) userProfileManager.EndDevProgressionSave(); }
+    }
+
+    public async Task<RemoteAppleLedgerClaimResponse> ClaimAppleSandboxLedgerAsync(string signedTransaction,
+        string productId, CancellationToken cancellationToken = default)
+    {
+        if (!BackendSession.UsesGooglePlayLiveServerOwnedGem || BackendSession.LiveGemWallet == null
+            || !(BackendSession.HandshakeResult?.Bootstrap?.capabilities?.appleIapSandbox == true
+                || BackendSession.HandshakeResult?.Bootstrap?.capabilities?.appleIapLive == true)
+            || !GooglePlayTestGemCatalog.TryGetGems(productId, GooglePlayTestGemCatalog.CurrentVersion, out int expectedGems))
+            throw new InvalidOperationException("The shared Apple purchase ledger is unavailable.");
+        var session = BackendSession.HandshakeResult;
+        string playerId = GetSnapshotPlayerId();
+        var wallet = BackendSession.LiveGemWallet;
+        CacheReferences();
+        if (currencyManager == null) throw new InvalidOperationException("The currency manager is unavailable.");
+        settings ??= ProjectSBackendSettings.LoadFromResources();
+        snapshotStore ??= new RemotePlayerDataStore(settings);
+        var result = await snapshotStore.ClaimAppleLedgerAsync(signedTransaction, cancellationToken);
+        if (!IsSameSnapshotSession(session, playerId) || !ReferenceEquals(BackendSession.LiveGemWallet, wallet)
+            || result == null || result.productId != productId || result.gems != expectedGems)
+            throw new InvalidOperationException("The Apple purchase account or receipt changed.");
+        wallet.Apply(playerId, result.gem, result.gemVersion, total =>
+        {
+            if (!IsSameSnapshotSession(session, playerId) || currencyManager == null)
+                throw new InvalidOperationException("The Apple purchase account changed before projection.");
+            currencyManager.ApplyVerifiedLivePurchasedGemTotal(total);
+        });
+        return result;
+    }
+
+    public async Task<RemoteAppleNoAdsResponse> GetAppleSandboxNoAdsAsync(CancellationToken cancellationToken = default)
+    {
+        if (!(BackendSession.HandshakeResult?.Bootstrap?.capabilities?.appleIapSandbox == true
+            || BackendSession.HandshakeResult?.Bootstrap?.capabilities?.appleIapLive == true))
+            throw new InvalidOperationException("Apple Sandbox entitlement is unavailable.");
+        var session = BackendSession.HandshakeResult;
+        string playerId = GetSnapshotPlayerId();
+        settings ??= ProjectSBackendSettings.LoadFromResources();
+        snapshotStore ??= new RemotePlayerDataStore(settings);
+        var result = await snapshotStore.GetAppleNoAdsAsync(cancellationToken);
+        if (!IsSameSnapshotSession(session, playerId) || result == null
+            || (result.owned && result.productId != GooglePlayNoAdsCatalog.ProductId))
+            throw new InvalidOperationException("The Apple Sandbox entitlement response is invalid.");
+        return result;
+    }
+
+    public async Task<RemoteAppleNoAdsResponse> ClaimAppleSandboxNoAdsAsync(string signedTransaction,
+        CancellationToken cancellationToken = default)
+    {
+        if (!(BackendSession.HandshakeResult?.Bootstrap?.capabilities?.appleIapSandbox == true
+            || BackendSession.HandshakeResult?.Bootstrap?.capabilities?.appleIapLive == true))
+            throw new InvalidOperationException("Apple Sandbox entitlement is unavailable.");
+        var session = BackendSession.HandshakeResult;
+        string playerId = GetSnapshotPlayerId();
+        settings ??= ProjectSBackendSettings.LoadFromResources();
+        snapshotStore ??= new RemotePlayerDataStore(settings);
+        var result = await snapshotStore.ClaimAppleNoAdsAsync(signedTransaction, cancellationToken);
+        if (!IsSameSnapshotSession(session, playerId) || result == null || !result.owned
+            || result.productId != GooglePlayNoAdsCatalog.ProductId)
+            throw new InvalidOperationException("The Apple Sandbox entitlement receipt is invalid.");
+        return result;
     }
 
     public async Task<RemoteLiveGoogleNoAdsEntitlementResponse> GetLiveGoogleNoAdsEntitlementAsync(
@@ -927,11 +1031,12 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
         snapshotStore ??= new RemotePlayerDataStore(settings);
         snapshotSaveOutbox ??= new RemoteSnapshotSaveOutbox();
         googlePlayIapOutbox ??= new RemoteGooglePlayIapOutbox();
+        appleIapOutbox ??= new RemoteAppleIapOutbox();
         heroTestPurchaseOutbox ??= new RemoteHeroTestPurchaseOutbox();
         energyTestPurchaseOutbox ??= new RemoteEnergyTestPurchaseOutbox();
         snapshotSaveService ??= new RemoteSnapshotSaveService(snapshotStore, snapshotSaveOutbox,
             ApplySnapshotAndPersistAsync, googlePlayIapOutbox, ApplyVerifiedRefundAdjustment, heroTestPurchaseOutbox, energyTestPurchaseOutbox,
-            UserProfileManager.ConfirmSavedProfileIcons);
+            UserProfileManager.ConfirmSavedProfileIcons, appleIapOutbox);
         syncService ??= new RemoteEconomySyncService(settings);
         try
         {
@@ -994,11 +1099,12 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
         snapshotStore ??= new RemotePlayerDataStore(settings);
         snapshotSaveOutbox ??= new RemoteSnapshotSaveOutbox();
         googlePlayIapOutbox ??= new RemoteGooglePlayIapOutbox();
+        appleIapOutbox ??= new RemoteAppleIapOutbox();
         heroTestPurchaseOutbox ??= new RemoteHeroTestPurchaseOutbox();
         energyTestPurchaseOutbox ??= new RemoteEnergyTestPurchaseOutbox();
         snapshotSaveService ??= new RemoteSnapshotSaveService(snapshotStore, snapshotSaveOutbox,
             ApplySnapshotAndPersistAsync, googlePlayIapOutbox, ApplyVerifiedRefundAdjustment, heroTestPurchaseOutbox, energyTestPurchaseOutbox,
-            UserProfileManager.ConfirmSavedProfileIcons);
+            UserProfileManager.ConfirmSavedProfileIcons, appleIapOutbox);
         syncService ??= new RemoteEconomySyncService(settings);
         try
         {

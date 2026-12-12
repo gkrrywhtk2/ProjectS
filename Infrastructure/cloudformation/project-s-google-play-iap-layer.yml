@@ -8,6 +8,8 @@ Parameters:
 Resources:
   GooglePlayIapTestLayer:
     Type: AWS::Lambda::LayerVersion
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
     Properties:
       LayerName: project-s-dev-google-play-iap-test
       Description: Google Play test purchase verification for the development app only.

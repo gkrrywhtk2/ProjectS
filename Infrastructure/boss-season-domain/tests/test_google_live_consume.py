@@ -244,12 +244,16 @@ class LiveConsumeTests(unittest.TestCase):
                 self.assertEqual(self.receipt(token)["consumeStatus"], "CONSUMED")
                 self.assertTrue(self.claim(token)["replayed"])
 
-    def test_worker_is_hard_disabled_until_explicitly_implemented_and_enabled(self):
+    def test_unready_worker_fails_before_making_external_calls(self):
         env = {"PROJECT_S_ENVIRONMENT": "live", "TABLE_NAME": "project-s-live-player-state",
                "GOOGLE_CONSUME_RETRY_ENABLED": "true"}
-        with patch.dict(os.environ, env, clear=True):
+        with patch.dict(os.environ, env, clear=True), \
+             patch("project_s_google_live_consume_worker.LIVE_CONSUME_WORKER_READY", False), \
+             patch("boto3.client") as client, patch("boto3.resource") as resource:
             with self.assertRaisesRegex(RuntimeError, "^GOOGLE_LIVE_CONSUME_WORKER_NOT_READY$"):
                 lambda_handler({}, None)
+            client.assert_not_called()
+            resource.assert_not_called()
         with patch.dict(os.environ, {}, clear=True):
             self.assertEqual(lambda_handler({}, None), {"status": "disabled"})
         with patch.dict(os.environ, {**env, "GOOGLE_CONSUME_INTERNAL_TEST": "true",

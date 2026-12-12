@@ -7,11 +7,19 @@ using UnityEngine.SceneManagement;
 public static class GuestLoginSession
 {
     static bool signingOut;
+    static string pendingSessionNotice;
     internal static bool BlocksRequests { get; private set; }
     internal static bool IsChangingAccount => signingOut || BlocksRequests;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void Reset() { signingOut = false; BlocksRequests = false; }
+    static void Reset() { signingOut = false; BlocksRequests = false; pendingSessionNotice = null; }
+
+    internal static string ConsumePendingSessionNotice()
+    {
+        string notice = pendingSessionNotice;
+        pendingSessionNotice = null;
+        return notice;
+    }
 
     static string PreferenceKey(string poolId) => "ProjectS.GuestSession." + poolId;
     static string GuestTokenKey(string poolId) => "ProjectS.GuestWithdrawalSession." +
@@ -142,6 +150,32 @@ public static class GuestLoginSession
         await SceneManager.LoadSceneAsync(BackendStartupGate.StartupSceneName, LoadSceneMode.Single);
     }
 
+    internal static async Task EndExpiredProviderSessionAsync(RemoteGuestBootstrapResult expectedSession)
+    {
+        if (signingOut || BlocksRequests || BackendSession.State != BackendSessionState.Ready
+            || !ReferenceEquals(BackendSession.HandshakeResult, expectedSession)
+            || (!GoogleLoginSession.IsActive && !AppleLoginSession.IsActive)) return;
+        var settings = ProjectSBackendSettings.LoadFromResources();
+        if (settings == null) return;
+        signingOut = true;
+        BlocksRequests = true;
+        try
+        {
+            // Never upload an invalidated device's local progress. Pending
+            // purchase journals remain available for a later sign-in.
+            await PlayerAccountReset.DrainRequestsForSessionChangeAsync();
+            if (ReferenceEquals(BackendSession.HandshakeResult, expectedSession))
+            {
+                // Expiry can also be caused by a rollout or an old credential,
+                // so do not claim that every expired session was a conflict.
+                pendingSessionNotice = "system.account.session_ended";
+                try { await ReturnToTitleAsync(settings); }
+                catch { pendingSessionNotice = null; throw; }
+            }
+        }
+        finally { BlocksRequests = false; signingOut = false; }
+    }
+
     public static async Task SignOutAsync()
     {
         if (!CanSignOut) return;
@@ -176,10 +210,16 @@ public static class GuestLoginSession
 
     internal static void ThrowIfGooglePlayPurchasePending()
     {
+#if UNITY_IOS && !UNITY_EDITOR && PROJECTS_IOS_REFUND_QA
+        if (ProjectSRefundQA.IsBusy)
+            throw new InvalidOperationException("Finish the Sandbox refund request before changing accounts.");
+#endif
         if (RemoteEconomyCoordinator.Existing?.TestGemCommandBlocksCheckout == true)
             throw new InvalidOperationException("Finish the test game purchase before changing accounts.");
         if (GooglePlayTestPurchaseService.Existing?.BlocksAccountChanges == true)
             throw new InvalidOperationException("Finish the test purchase before changing accounts.");
+        if (AppleSandboxPurchaseService.Existing?.BlocksAccountChanges == true)
+            throw new InvalidOperationException("Finish the Apple Sandbox purchase before changing accounts.");
         string playerId = BackendSession.HandshakeResult?.Bootstrap?.state?.playerId;
         string environment = ProjectSBackendSettings.LoadFromResources()?.Environment;
         if (environment == "live")
@@ -189,6 +229,8 @@ public static class GuestLoginSession
             return;
         }
         if (environment != "dev") return;
+        if (Guid.TryParse(playerId, out _) && new RemoteAppleIapOutbox().LoadAll(playerId).Count > 0)
+            throw new InvalidOperationException("Finish Apple Sandbox purchase recovery before changing accounts.");
         if (Guid.TryParse(playerId, out _) && new RemoteGooglePlayIapOutbox().LoadAll(playerId).Count > 0)
             throw new InvalidOperationException("Finish the test purchase before changing accounts.");
         if (Guid.TryParse(playerId, out _) && new RemoteHeroTestPurchaseOutbox().Load(playerId) != null)

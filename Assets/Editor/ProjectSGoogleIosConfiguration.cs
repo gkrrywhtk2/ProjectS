@@ -11,12 +11,14 @@ using UnityEngine;
 public sealed class ProjectSGoogleIosConfiguration : IPostprocessBuildWithReport
 {
     const string DevelopmentConfiguration = "ProjectSettings/ProjectSGoogleOAuth.json";
+    const string LiveConfiguration = "ProjectSettings/ProjectSLiveGoogleOAuth.json";
 
     [Serializable]
     sealed class OAuthClients
     {
         public string iosClientId;
         public string webClientId;
+        public string iosServerClientId;
     }
 
     public int callbackOrder => 910;
@@ -29,20 +31,27 @@ public sealed class ProjectSGoogleIosConfiguration : IPostprocessBuildWithReport
         string environment = ProjectSBuildIdentityProcessor.ResolveDeploymentEnvironment(
             Environment.GetEnvironmentVariable(ProjectSBuildIdentityProcessor.DeploymentEnvironmentVariable),
             settings.MobileBuildEnvironment == ProjectSBackendEnvironment.Live ? "live" : "dev");
-        if (environment != "dev") return;
-
-        string ios = Environment.GetEnvironmentVariable("PROJECT_S_DEV_GOOGLE_IOS_CLIENT_ID");
-        string server = Environment.GetEnvironmentVariable("PROJECT_S_DEV_GOOGLE_WEB_CLIENT_ID");
+        if (environment != "dev" && environment != "live")
+            throw new BuildFailedException("iOS Google sign-in requires a recognized environment.");
+        bool live = environment == "live";
+        string configurationPath = live ? LiveConfiguration : DevelopmentConfiguration;
+        string variablePrefix = live ? "PROJECT_S_LIVE_GOOGLE_" : "PROJECT_S_DEV_GOOGLE_";
+        string ios = Environment.GetEnvironmentVariable(variablePrefix + "IOS_CLIENT_ID");
+        string server = Environment.GetEnvironmentVariable(variablePrefix + "WEB_CLIENT_ID");
         if (string.IsNullOrEmpty(ios) && string.IsNullOrEmpty(server))
         {
-            if (!File.Exists(DevelopmentConfiguration)) return;
-            var clients = JsonUtility.FromJson<OAuthClients>(File.ReadAllText(DevelopmentConfiguration));
+            if (!File.Exists(configurationPath))
+                throw new BuildFailedException($"{environment} iOS builds require Google OAuth configuration in {configurationPath} or the {variablePrefix}* environment variables.");
+            var clients = JsonUtility.FromJson<OAuthClients>(File.ReadAllText(configurationPath));
             ios = clients?.iosClientId;
-            server = clients?.webClientId;
+            // Android LIVE keeps its existing web audience during migration.
+            // iOS uses the web client in the same project as its iOS client.
+            server = live ? clients?.iosServerClientId : clients?.webClientId;
         }
-        const string clientIdPattern = @"^[A-Za-z0-9-]+\.apps\.googleusercontent\.com$";
-        if (!Regex.IsMatch(ios ?? "", clientIdPattern) || !Regex.IsMatch(server ?? "", clientIdPattern) || ios == server)
-            throw new BuildFailedException("Set distinct development iOS and Web Google OAuth client IDs.");
+        const string clientIdPattern = @"^[0-9]+-[A-Za-z0-9_-]+\.apps\.googleusercontent\.com$";
+        if (!Regex.IsMatch(ios ?? "", clientIdPattern) || !Regex.IsMatch(server ?? "", clientIdPattern) || ios == server
+            || ios.Split('-')[0] != server.Split('-')[0])
+            throw new BuildFailedException($"Set distinct {environment} iOS and Web Google OAuth client IDs from the same project.");
 
         string projectPath = PBXProject.GetPBXProjectPath(report.summary.outputPath);
         var project = new PBXProject();

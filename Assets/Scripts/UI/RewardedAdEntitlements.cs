@@ -31,18 +31,34 @@ public static class RewardedAdEntitlements
             // Wait for the environment's bootstrap before deciding whether
             // this account has a server-owned ad-removal entitlement.
             if (BackendSession.State != BackendSessionState.Ready) return false;
-            bool entitlementApplies = livePackage
-                ? BackendSession.HandshakeResult?.Bootstrap?.capabilities?.googlePlayLiveNoAds == true
-                : BackendSession.HandshakeResult?.Bootstrap?.capabilities?.googlePlayDevNoAds == true;
-            if (!entitlementApplies) return true;
-            return IsCurrentProvider && provider.IsResolved && !provider.IsOwned;
+            return CanRequestForPlatform(Application.platform, livePackage, devPackage,
+                BackendSession.HandshakeResult?.Bootstrap?.capabilities?.googlePlayLiveNoAds == true,
+                BackendSession.HandshakeResult?.Bootstrap?.capabilities?.googlePlayDevNoAds == true,
+                BackendSession.HandshakeResult?.Bootstrap?.capabilities?.appleIapSandbox == true,
+                IsCurrentProvider, provider?.IsResolved == true, provider?.IsOwned == true);
         }
     }
 
-    public static bool IsLiveOwnershipUnresolved => Application.identifier == GoogleLiveBillingTestPolicy.ProductionPackage
+    public static bool IsLiveOwnershipUnresolved => Application.platform == RuntimePlatform.Android
+        && Application.identifier == GoogleLiveBillingTestPolicy.ProductionPackage
         && (BackendSession.State != BackendSessionState.Ready
             || (BackendSession.HandshakeResult?.Bootstrap?.capabilities?.googlePlayLiveNoAds == true
                 && (!IsCurrentProvider || !provider.IsResolved)));
+
+    internal static bool CanRequestForPlatform(RuntimePlatform platform, bool livePackage, bool devPackage,
+        bool googleLiveNoAds, bool googleDevNoAds, bool appleSandbox, bool currentProvider, bool resolved, bool owned)
+    {
+        // Android and iOS can have the same application identifier. Google
+        // Play's capability only requires a provider on Android; an iOS
+        // provider, when installed, still controls its own entitlement.
+        bool googleEntitlement = platform == RuntimePlatform.Android
+            && (livePackage ? googleLiveNoAds : devPackage && googleDevNoAds);
+        if (googleEntitlement) return currentProvider && resolved && !owned;
+        if (platform == RuntimePlatform.IPhonePlayer && (devPackage || appleSandbox))
+            return appleSandbox && currentProvider && resolved && !owned;
+        if (platform == RuntimePlatform.IPhonePlayer && currentProvider) return resolved && !owned;
+        return true;
+    }
 
     public static bool CanSkipAd(string placementId) => provider != null
         && !(provider is UnityEngine.Object owner && owner == null)

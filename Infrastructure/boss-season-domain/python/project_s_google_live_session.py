@@ -83,7 +83,8 @@ class LiveGoogleAccountPurchaseDynamo(LiveGuestPurchaseDynamo):
     account lifecycle in the same transaction as the purchase write.
     Apple-only and dual-provider mappings are rejected.
     """
-    def __init__(self, raw, table_name, identity_id, player_id, subject, session_token, session_epoch=None):
+    def __init__(self, raw, table_name, identity_id, player_id, subject, session_token, session_epoch=None,
+                 presence_family=None):
         super().__init__(raw, table_name, identity_id, player_id)
         if (not isinstance(subject, str) or not re.fullmatch(r"[0-9a-f]{64}", subject)
                 or not isinstance(session_token, str) or not 32 <= len(session_token) <= 120
@@ -91,6 +92,10 @@ class LiveGoogleAccountPurchaseDynamo(LiveGuestPurchaseDynamo):
             raise LiveGooglePurchaseError("ACCOUNT_CHANGED")
         self.subject = subject
         self.session_epoch = session_epoch
+        if presence_family is not None and (not isinstance(presence_family, str)
+                or not re.fullmatch(r"[0-9a-f]{64}", presence_family)):
+            raise LiveGooglePurchaseError("ACCOUNT_CHANGED")
+        self.presence_family = presence_family
         self.session_key = {"pk": "google-session#" + hashlib.sha256(session_token.encode()).hexdigest(), "sk": "auth"}
         self.subject_key = {"pk": "google-subject#" + subject, "sk": "auth"}
 
@@ -118,7 +123,14 @@ class LiveGoogleAccountPurchaseDynamo(LiveGuestPurchaseDynamo):
         lifecycle[-1] = {"ConditionCheck": {"TableName": self.table_name,
             "Key": _encoded(self.withdrawal_key), "ConditionExpression": withdrawal_condition,
             "ExpressionAttributeValues": _encoded(withdrawal_values)}}
-        return [mapping, session, subject,
+        presence = []
+        if self.presence_family is not None:
+            from project_s_single_session import SingleSession
+            key, condition, values, names = SingleSession.guard(self.player_id, self.presence_family)
+            presence.append({"ConditionCheck": {"TableName": self.table_name, "Key": _encoded(key),
+                "ConditionExpression": condition, "ExpressionAttributeValues": _encoded(values),
+                "ExpressionAttributeNames": names}})
+        return [mapping, session, subject, *presence,
             {"ConditionCheck": {"TableName": self.table_name, "Key": _encoded(self.retired_identity_key),
                 "ConditionExpression": "attribute_not_exists(pk)"}}, *lifecycle]
 
@@ -137,6 +149,9 @@ class LiveGoogleAccountPurchaseDynamo(LiveGuestPurchaseDynamo):
         requested = kwargs["TransactItems"]
         checks = [self.mapping_key, self.session_key, self.subject_key, self.retired_identity_key,
                   self.retired_player_key, self.withdrawal_key]
+        if self.presence_family is not None:
+            from project_s_single_session import presence_key
+            checks.append(presence_key(self.player_id))
         extra = [{"Get": {"TableName": self.table_name, "Key": _encoded(key)}} for key in checks]
         response = self.raw.transact_get_items(**{**kwargs, "TransactItems": [*requested, *extra]})
         rows = response.get("Responses") or []
@@ -145,7 +160,9 @@ class LiveGoogleAccountPurchaseDynamo(LiveGuestPurchaseDynamo):
         def unpack(row):
             value = row.get("Item")
             return _decoded(value) if isinstance(value, dict) and value else None
-        mapping, session, account, retired_identity, retired_player, withdrawal = map(unpack, rows[-len(checks):])
+        records = list(map(unpack, rows[-len(checks):]))
+        mapping, session, account, retired_identity, retired_player, withdrawal = records[:6]
+        presence = records[6] if self.presence_family is not None else None
         if (not mapping or mapping.get("playerId") != self.player_id
                 or mapping.get("googleSubject") != self.subject
                 or any(field in mapping for field in ("googleLinked", "appleLinked", "appleSubject"))
@@ -156,6 +173,8 @@ class LiveGoogleAccountPurchaseDynamo(LiveGuestPurchaseDynamo):
                 or not account or account.get("playerId") != self.player_id
                 or account.get("identityId") != self.identity_id
                 or retired_identity is not None or retired_player is not None
+                or (self.presence_family is not None and (not presence or presence.get("status") != "ACTIVE"
+                    or presence.get("family") != self.presence_family))
                 or (withdrawal or {}).get("withdrawalStatus", "ACTIVE") != "ACTIVE"
                 or (withdrawal or {}).get("sessionEpoch") != self.session_epoch):
             raise LiveGooglePurchaseError("ACCOUNT_CHANGED")

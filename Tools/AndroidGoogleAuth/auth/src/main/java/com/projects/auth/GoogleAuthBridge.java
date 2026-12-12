@@ -5,6 +5,7 @@ import android.content.MutableContextWrapper;
 import android.os.CancellationSignal;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.Log;
 import androidx.annotation.NonNull;
 import androidx.credentials.ClearCredentialStateRequest;
 import androidx.credentials.Credential;
@@ -28,6 +29,11 @@ public final class GoogleAuthBridge {
     private static final Executor mainExecutor = command -> new Handler(Looper.getMainLooper()).post(command);
     private GoogleAuthBridge() { }
 
+    private static void devTrace(Activity activity, String stage) {
+        if (activity != null && "com.ninedragonsgames.shootshoothero.dev".equals(activity.getPackageName()))
+            Log.i("ProjectSGoogleAuth", stage);
+    }
+
     public static boolean isAvailable() { return true; }
 
     public static void begin(Activity activity, String serverClientId, String nonce, String requestId, Callback callback) {
@@ -49,23 +55,31 @@ public final class GoogleAuthBridge {
                         signal, mainExecutor, new CredentialManagerCallback<GetCredentialResponse, GetCredentialException>() {
                             @Override public void onResult(GetCredentialResponse result) {
                                 if (!requests.remove(requestId, signal)) return;
+                                devTrace(activity, "credential_result");
                                 try {
                                     Credential credential = result.getCredential();
                                     if (!(credential instanceof CustomCredential)
                                             || !GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL.equals(credential.getType())) {
+                                        devTrace(activity, "unexpected_credential_type");
                                         callback.failure(); return;
                                     }
                                     String token = GoogleIdTokenCredential.createFrom(credential.getData()).getIdToken();
-                                    if (token == null || token.isEmpty()) callback.failure(); else callback.success(token);
-                                } catch (Exception error) { callback.failure(); }
+                                    if (token == null || token.isEmpty()) {
+                                        devTrace(activity, "empty_token"); callback.failure();
+                                    } else {
+                                        devTrace(activity, "token_received"); callback.success(token);
+                                    }
+                                } catch (Exception error) { devTrace(activity, "credential_result_failed"); callback.failure(); }
                             }
                             @Override public void onError(@NonNull GetCredentialException error) {
                                 if (!requests.remove(requestId, signal)) return;
+                                devTrace(activity, error instanceof GetCredentialCancellationException
+                                        ? "credential_cancelled" : "credential_failed");
                                 if (error instanceof GetCredentialCancellationException) callback.cancelled(); else callback.failure();
                             }
                         });
             } catch (Exception error) {
-                if (requests.remove(requestId, signal)) callback.failure();
+                if (requests.remove(requestId, signal)) { devTrace(activity, "credential_start_failed"); callback.failure(); }
             }
         });
     }

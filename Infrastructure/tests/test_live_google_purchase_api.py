@@ -117,6 +117,20 @@ class LiveGooglePurchaseApiTests(unittest.TestCase):
             self.assertEqual(self.api("claim", token="unsubmitted-new-purchase"),
                              (400, {"error": "PRODUCT_NOT_ENABLED"}))
 
+    def test_no_ads_checkout_can_close_without_changing_live_purchase_recovery(self):
+        with patch.dict(os.environ, GOOGLE_PLAY_LIVE_NO_ADS_CHECKOUT_ENABLED="true"):
+            status, opened = self.request("/bootstrap", "guest-one")
+            self.assertEqual(status, 200)
+            self.assertTrue(opened["capabilities"]["googlePlayLiveIap"])
+            self.assertTrue(opened["capabilities"]["googlePlayLiveNoAds"])
+            self.assertTrue(opened["capabilities"]["googlePlayLiveNoAdsCheckout"])
+        with patch.dict(os.environ, GOOGLE_PLAY_LIVE_NO_ADS_CHECKOUT_ENABLED="false"):
+            status, closed = self.request("/bootstrap", "guest-one")
+            self.assertEqual(status, 200)
+            self.assertTrue(closed["capabilities"]["googlePlayLiveIap"])
+            self.assertTrue(closed["capabilities"]["googlePlayLiveNoAds"])
+            self.assertFalse(closed["capabilities"]["googlePlayLiveNoAdsCheckout"])
+
     def test_disabled_source_gate_and_other_player_never_verify_or_purchase(self):
         self.ns["LIVE_IAP_ROUTE_READY"] = False
         self.assertEqual(self.api("claim"), (503, {"error": "GOOGLE_PLAY_LIVE_IAP_UNAVAILABLE"}))

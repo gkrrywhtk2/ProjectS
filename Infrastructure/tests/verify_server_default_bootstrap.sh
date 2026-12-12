@@ -155,18 +155,32 @@ task_bootstrap_file="$task_tmp_dir/bootstrap.json"
 task_status="$(task_get /bootstrap "$task_bootstrap_file" "$task_initial_platform")"
 task_expect_status "$task_status" 200 'first guest bootstrap'
 task_expect_json "$task_bootstrap_file" \
-    ".created == true and .serviceControl.access == \"ALLOWED\" and .state.version == 1 and .state.storageMode == \"SERVER_ONLY_V1\" and .state.newPlayerBaselineVersion == 2 and .state.profileMigrationVersion == \"legacy-user-profile-v1\" and (.state.profile.displayName | test(\"^Player#[A-Z][0-9]{3}$\")) and .economySnapshot.profileState.profile.displayName == .state.profile.displayName and .state.profile.equippedProfileIconId == \"\" and .state.firstLoginPlatform == \"${task_initial_platform}\" and .state.lastLoginPlatform == \"${task_initial_platform}\" and .state.lastClientVersion == \"${task_client_version}\" and .state.lastClientBuild == ${task_client_build} and .state.lastClientEnvironment == \"${task_client_environment}\" and .economySnapshot.profileState.playerId == .state.playerId and .economySnapshot.wallet.version == 1 and .economySnapshot.resources.version == 1 and .economySnapshot.heroes.version == 1 and .economySnapshot.skills.version == 1 and .economySnapshot.stages.version == 1 and .economySnapshot.box.version == 1 and .economySnapshot.runes.version == 1 and (.state.firstLoginAt | type == \"number\") and (.state.lastLoginAt | type == \"number\")" \
+    ".created == true and .serviceControl.access == \"ALLOWED\" and .state.storageMode == \"SERVER_ONLY_V1\" and .state.newPlayerBaselineVersion == 2 and .state.profileMigrationVersion == \"legacy-user-profile-v1\" and (.state.profile.displayName | test(\"^Player#[A-Z][0-9]{3}$\")) and .economySnapshot.profileState.profile.displayName == .state.profile.displayName and .state.profile.equippedProfileIconId == \"\" and .state.firstLoginPlatform == \"${task_initial_platform}\" and .state.lastLoginPlatform == \"${task_initial_platform}\" and .state.lastClientVersion == \"${task_client_version}\" and .state.lastClientBuild == ${task_client_build} and .state.lastClientEnvironment == \"${task_client_environment}\" and .economySnapshot.profileState.playerId == .state.playerId and .economySnapshot.wallet.version == 1 and .economySnapshot.resources.version == 1 and .economySnapshot.heroes.version == 1 and .economySnapshot.skills.version == 1 and .economySnapshot.stages.version == 1 and .economySnapshot.box.version == 1 and .economySnapshot.runes.version == 1 and (.state.firstLoginAt | type == \"number\") and (.state.lastLoginAt | type == \"number\")" \
     'NewPlayerBaselineV2 state and first login platform'
 task_player_id="$(jq -r '.state.playerId // empty' "$task_bootstrap_file")"
 [[ -n "$task_player_id" ]] || task_fail 'The bootstrap response did not include a player ID.'
 task_display_name="$(jq -r '.state.profile.displayName' "$task_bootstrap_file")"
+# The first login may persist a server-resolved IP country, which advances the
+# newly-created profile from version 1 to 2. No country leaves it at version 1.
+task_country="$(jq -r '.state.profile.countryCode // ""' "$task_bootstrap_file")"
+task_profile_version="$(jq -r '.state.version' "$task_bootstrap_file")"
+if [[ -z "$task_country" ]]; then
+    [[ "$task_profile_version" == 1 ]] || task_fail 'Unexpected profile version without a resolved country.'
+else
+    [[ "$task_country" =~ ^[A-Z]{2}$ && "$task_profile_version" == 2 ]] \
+        || task_fail 'Unexpected country or version after the first country update.'
+fi
+[[ "$(jq -r '.economySnapshot.profileState.version' "$task_bootstrap_file")" == "$task_profile_version" ]] \
+    || task_fail 'Bootstrap state and profile snapshot versions differ.'
 
 task_economy_file="$task_tmp_dir/economy.json"
 task_status="$(task_get /economy "$task_economy_file")"
 task_expect_status "$task_status" 200 'server baseline economy read'
 task_expect_json "$task_economy_file" \
-    '.profileState.version == 1 and .profileState.newPlayerBaselineVersion == 2 and (.profileState.profile.displayName | test("^Player#[A-Z][0-9]{3}$")) and .wallet.version == 1 and .wallet.migrationVersion == "legacy-wallet-v1" and .wallet.gold == 0 and .wallet.gem == 0 and .resources.version == 1 and .resources.migrationVersion == "server-resource-state-v1" and .resources.normalKey == 0 and .resources.epicKey == 0 and .resources.dungeonKey == 1 and .resources.energy == 30 and .resources.maxEnergy == 30 and .resources.energyRecoverySeconds == 300 and (.resources.nextEnergyRecoveryAt == 0) and (.resources.serverNow | type == "number") and .heroes.version == 1 and .heroes.migrationVersion == "legacy-hero-progress-v1" and .heroes.selectedHeroId == "hero_shuri" and (.heroes.heroes | type == "array" and length > 0 and ([.[] | select(.heroId == "hero_shuri" and .isOwned == true and .level == 1)] | length == 1) and ([.[] | select(.heroId != "hero_shuri" and .isOwned == true)] | length == 0)) and .skills.version == 1 and .skills.migrationVersion == "legacy-skills-v1" and (.skills.skills | type == "array" and length > 0 and all(.[]; .level == 1)) and .stages.version == 1 and .stages.migrationVersion == "legacy-stage-progress-v1" and .stages.stages == [] and .box.version == 1 and .box.migrationVersion == "server-box-state-v1" and .box.contentVersion == .boxContentVersion and .box.level == 1 and .box.selectedSkinId == "4000" and ([.box.skins[] | select(.skinId == "4000" and .isUnlocked == true)] | length == 1) and ([.box.skins[] | select(.skinId != "4000" and .isUnlocked == true)] | length == 0) and .runes.version == 1 and .runes.migrationVersion == "legacy-runes-v1" and .runes.migrationStatus == "COMPLETE" and .runes.totalCount == 0 and .runeInstances == []' \
+    '.profileState.newPlayerBaselineVersion == 2 and (.profileState.profile.displayName | test("^Player#[A-Z][0-9]{3}$")) and .wallet.version == 1 and .wallet.migrationVersion == "legacy-wallet-v1" and .wallet.gold == 0 and .wallet.gem == 0 and .resources.version == 1 and .resources.migrationVersion == "server-resource-state-v1" and .resources.normalKey == 0 and .resources.epicKey == 0 and .resources.dungeonKey == 1 and .resources.energy == 30 and .resources.maxEnergy == 30 and .resources.energyRecoverySeconds == 300 and (.resources.nextEnergyRecoveryAt == 0) and (.resources.serverNow | type == "number") and .heroes.version == 1 and .heroes.migrationVersion == "legacy-hero-progress-v1" and .heroes.selectedHeroId == "hero_shuri" and (.heroes.heroes | type == "array" and length > 0 and ([.[] | select(.heroId == "hero_shuri" and .isOwned == true and .level == 1)] | length == 1) and ([.[] | select(.heroId != "hero_shuri" and .isOwned == true)] | length == 0)) and .skills.version == 1 and .skills.migrationVersion == "legacy-skills-v1" and (.skills.skills | type == "array" and length > 0 and all(.[]; .level == 1)) and .stages.version == 1 and .stages.migrationVersion == "legacy-stage-progress-v1" and .stages.stages == [] and .box.version == 1 and .box.migrationVersion == "server-box-state-v1" and .box.contentVersion == .boxContentVersion and .box.level == 1 and .box.selectedSkinId == "4000" and ([.box.skins[] | select(.skinId == "4000" and .isUnlocked == true)] | length == 1) and ([.box.skins[] | select(.skinId != "4000" and .isUnlocked == true)] | length == 0) and .runes.version == 1 and .runes.migrationVersion == "legacy-runes-v1" and .runes.migrationStatus == "COMPLETE" and .runes.totalCount == 0 and .runeInstances == []' \
     'complete NewPlayerBaselineV2 aggregates'
+[[ "$(jq -r '.profileState.version' "$task_economy_file")" == "$task_profile_version" ]] \
+    || task_fail 'Economy profile version differs from bootstrap.'
 [[ "$(jq -r '.profileState.playerId // empty' "$task_economy_file")" == "$task_player_id" ]] \
     || task_fail 'The economy snapshot belongs to a different player.'
 [[ "$(jq -r '.profileState.profile.displayName' "$task_economy_file")" == "$task_display_name" ]] \
@@ -193,42 +207,42 @@ task_expect_json "$task_android_bootstrap_file" \
     || task_fail 'The Android bootstrap changed the assigned profile name.'
 
 task_profile_request_id="$(task_uuid)"
-task_profile_payload="$(jq -cn --arg requestId "$task_profile_request_id" '{
+task_profile_payload="$(jq -cn --arg requestId "$task_profile_request_id" --argjson profileVersion "$task_profile_version" '{
     requestId: $requestId,
-    expectedVersion: 1,
+    expectedVersion: $profileVersion,
     profile: {displayName: "legacy-must-not-import", equippedProfileIconId: "legacy-icon"}
 }')"
 task_profile_migration_file="$task_tmp_dir/profile-migration.json"
 task_status="$(task_post_json /profile/migrations/legacy-v1 "$task_profile_payload" "$task_profile_migration_file")"
-task_expect_status "$task_status" 200 'legacy profile migration rejected as no-op'
+task_expect_status "$task_status" 409 'legacy profile migration blocked for server-only account'
 task_expect_json "$task_profile_migration_file" \
-    '.migrationStatus == "alreadyMigrated" and .state.version == 1 and (.state.profile.displayName | test("^Player#[A-Z][0-9]{3}$")) and .state.profile.equippedProfileIconId == ""' \
-    'legacy profile payload did not overwrite baseline'
-[[ "$(jq -r '.state.profile.displayName' "$task_profile_migration_file")" == "$task_display_name" ]] \
-    || task_fail 'Legacy migration changed the assigned profile name.'
+    '.error == "SERVER_ONLY_FULL_SNAPSHOT_REQUIRED"' \
+    'legacy profile payload was rejected by the server-only boundary'
 
 task_wallet_request_id="$(task_uuid)"
-task_wallet_payload="$(jq -cn --arg requestId "$task_wallet_request_id" '{
+task_wallet_payload="$(jq -cn --arg requestId "$task_wallet_request_id" --argjson profileVersion "$task_profile_version" '{
     requestId: $requestId,
     command: "MigrateLegacyWalletV1",
-    expectedProfileVersion: 1,
+    expectedProfileVersion: $profileVersion,
     expectedWalletVersion: 0,
     expectedRuneVersion: 0,
     payload: {gold: 999999, gem: 999999}
 }')"
 task_wallet_migration_file="$task_tmp_dir/wallet-migration.json"
 task_status="$(task_post_json /commands "$task_wallet_payload" "$task_wallet_migration_file")"
-task_expect_status "$task_status" 200 'legacy wallet migration rejected as no-op'
+task_expect_status "$task_status" 409 'legacy wallet migration blocked for server-only account'
 task_expect_json "$task_wallet_migration_file" \
-    '.migrationStatus == "alreadyMigrated" and .includesWallet == true and .wallet.version == 1 and .wallet.gold == 0 and .wallet.gem == 0' \
-    'legacy wallet payload did not overwrite baseline'
+    '.error == "SERVER_ONLY_FULL_SNAPSHOT_REQUIRED"' \
+    'legacy wallet payload was rejected by the server-only boundary'
 
 task_final_economy_file="$task_tmp_dir/economy-final.json"
 task_status="$(task_get /economy "$task_final_economy_file")"
 task_expect_status "$task_status" 200 'final server baseline economy read'
 task_expect_json "$task_final_economy_file" \
-    '.profileState.version == 1 and .profileState.newPlayerBaselineVersion == 2 and (.profileState.profile.displayName | test("^Player#[A-Z][0-9]{3}$")) and .wallet.version == 1 and .wallet.gold == 0 and .wallet.gem == 0 and .resources.version == 1 and .resources.migrationVersion == "server-resource-state-v1" and .resources.normalKey == 0 and .resources.epicKey == 0 and .resources.dungeonKey == 1 and .resources.energy == 30 and .resources.maxEnergy == 30 and .resources.energyRecoverySeconds == 300 and .heroes.version == 1 and .heroes.selectedHeroId == "hero_shuri" and ([.heroes.heroes[] | select(.heroId == "hero_shuri" and .isOwned == true and .level == 1)] | length == 1) and .skills.version == 1 and all(.skills.skills[]; .level == 1) and .stages.version == 1 and .box.version == 1 and .box.level == 1 and .box.selectedSkinId == "4000" and ([.box.skins[] | select(.skinId == "4000" and .isUnlocked == true)] | length == 1) and .runes.version == 1 and .runeInstances == []' \
+    '.profileState.newPlayerBaselineVersion == 2 and (.profileState.profile.displayName | test("^Player#[A-Z][0-9]{3}$")) and .wallet.version == 1 and .wallet.gold == 0 and .wallet.gem == 0 and .resources.version == 1 and .resources.migrationVersion == "server-resource-state-v1" and .resources.normalKey == 0 and .resources.epicKey == 0 and .resources.dungeonKey == 1 and .resources.energy == 30 and .resources.maxEnergy == 30 and .resources.energyRecoverySeconds == 300 and .heroes.version == 1 and .heroes.selectedHeroId == "hero_shuri" and ([.heroes.heroes[] | select(.heroId == "hero_shuri" and .isOwned == true and .level == 1)] | length == 1) and .skills.version == 1 and all(.skills.skills[]; .level == 1) and .stages.version == 1 and .box.version == 1 and .box.level == 1 and .box.selectedSkinId == "4000" and ([.box.skins[] | select(.skinId == "4000" and .isUnlocked == true)] | length == 1) and .runes.version == 1 and .runeInstances == []' \
     'NewPlayerBaselineV2 remains unchanged after legacy migration attempts'
+[[ "$(jq -r '.profileState.version' "$task_final_economy_file")" == "$task_profile_version" ]] \
+    || task_fail 'Final profile version changed unexpectedly.'
 [[ "$(jq -r '.profileState.profile.displayName' "$task_final_economy_file")" == "$task_display_name" ]] \
     || task_fail 'The final economy snapshot changed the assigned profile name.'
 

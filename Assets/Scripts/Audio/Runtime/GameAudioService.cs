@@ -11,6 +11,7 @@ namespace ProjectS.Audio
     public sealed class GameAudioService : MonoBehaviour
     {
         public const string ResourcePath = "Audio/GameAudioRoot";
+        const float LobbyDuckGain = .7f, LobbyDuckSeconds = .3f;
         static readonly ProfilerMarker TickMarker = new("ProjectS.Audio.Tick");
         static readonly ProfilerMarker RequestMarker = new("ProjectS.Audio.Request");
         public static GameAudioService Instance { get; private set; }
@@ -51,6 +52,8 @@ namespace ProjectS.Audio
         AudioContext context = AudioContext.Lobby;
         float combatRate, combatTokens, fadeSeconds, pausedGain, previousMusicGain;
         int combatBurst, combatFrame = -1, combatFrameStarts, presentationCursor, suspensionCount;
+        int lobbyMusicPauseCount, lobbyMusicDuckCount;
+        float lobbyMusicGain = 1f;
         double tokenTime;
         bool initialized, appPaused, focusLost, externalSuspended;
         SoundId requestedMusic;
@@ -63,6 +66,7 @@ namespace ProjectS.Audio
         public AudioContext Context => context;
         public AudioSettingsModel Settings => settings;
         public bool IsSuspended => appPaused || focusLost || externalSuspended || suspensionCount > 0;
+        public bool IsLobbyMusicPaused => context == AudioContext.Lobby && lobbyMusicPauseCount > 0;
         public int ActiveVoiceCount { get { int count = 0; for (int i = 0; i < voices.Length; i++) if (voices[i] != null && voices[i].Active) count++; return count; } }
         public int BankCount => banks == null ? 0 : banks.Length;
         public AudioRuntimeConfigSO Configuration => configuration;
@@ -239,7 +243,7 @@ namespace ProjectS.Audio
         }
         bool Allowed(Cue cue) => !IsSuspended && (cue.Definition.allowedContexts & context) != 0
             && (cue.Definition.group != SoundGroup.Combat || context == AudioContext.Playing)
-            && (cue.Definition.group != SoundGroup.Music || context != AudioContext.Result);
+            && (cue.Definition.group != SoundGroup.Music || (context != AudioContext.Result && !IsLobbyMusicPaused));
 
         bool Play(Cue cue, SoundId id, float intensity, Component owner, out AudioHandle handle)
         {
@@ -365,9 +369,10 @@ namespace ProjectS.Audio
         float Volume(Voice voice)
         {
             var cue = cues[(int)voice.Id];
-            float user = voice.Group == SoundGroup.Music ? settings.MusicGain : settings.SfxGain;
-            float state = voice.Group == SoundGroup.Music && context == AudioContext.Paused ? pausedGain : 1;
-            return cue.Gain * voice.Intensity * voice.Weight * user * state;
+            float gain = cue.Gain * voice.Intensity * voice.Weight;
+            if (voice.Group != SoundGroup.Music) return gain * settings.SfxGain;
+            float state = context == AudioContext.Lobby ? lobbyMusicGain : context == AudioContext.Paused ? pausedGain : 1f;
+            return gain * settings.MusicGain * state;
         }
 
         void Update() { if (initialized) Tick(Time.unscaledDeltaTime); }
@@ -377,6 +382,10 @@ namespace ProjectS.Audio
             {
                 registry.Tick();
                 accumulator.Flush(this);
+                // Both music voices share one fade. Resume from the pre-video level when playback continues.
+                if (!IsLobbyMusicPaused && (lobbyMusicDuckCount > 0 || lobbyMusicGain < 1f))
+                    lobbyMusicGain = Mathf.MoveTowards(lobbyMusicGain, lobbyMusicDuckCount > 0 ? LobbyDuckGain : 1f,
+                        Mathf.Max(0f, unscaledDelta) * (1f - LobbyDuckGain) / LobbyDuckSeconds);
                 for (int i = 0; i < voices.Length; i++)
                 {
                     var voice = voices[i];
@@ -405,7 +414,7 @@ namespace ProjectS.Audio
                     || voice.Group == SoundGroup.Combat && context != AudioContext.Playing
                     || voice.Group == SoundGroup.Music && context == AudioContext.Result))
             { StopSlot(slot); return false; }
-            bool pause = IsSuspended || retainPausedLoop;
+            bool pause = IsSuspended || retainPausedLoop || (voice.Group == SoundGroup.Music && IsLobbyMusicPaused);
             if (pause && !voice.Source.loop) { StopSlot(slot); return false; }
             if (pause && !voice.Paused) { voice.Source.Pause(); voice.Paused = true; }
             else if (!pause && voice.Paused) { voice.Source.UnPause(); voice.Paused = false; }
@@ -422,6 +431,8 @@ namespace ProjectS.Audio
         public void ResetSession()
         {
             if (++sessionVersion == 0) ++sessionVersion;
+            lobbyMusicPauseCount = lobbyMusicDuckCount = 0;
+            lobbyMusicGain = 1f;
             StopAll(); requestedMusic = SoundId.None;
             Array.Clear(presentations, 0, presentations.Length); presentationCursor = 0;
             Array.Clear(familyNext, 0, familyNext.Length);
@@ -429,6 +440,35 @@ namespace ProjectS.Audio
             combatTokens = combatBurst; tokenTime = Now; combatFrame = -1; combatFrameStarts = 0;
         }
         public void SetExternalSuspended(bool value) { externalSuspended = value; ReconcileAll(); }
+        // Pause both sides of a lobby crossfade without suspending UI or video audio.
+        public IDisposable AcquireLobbyMusicPause()
+        {
+            if (!initialized || context != AudioContext.Lobby) return null;
+            if (++lobbyMusicPauseCount == 1) ReconcileAll();
+            return new LobbyMusicScope(this, pause: true);
+        }
+        public IDisposable AcquireLobbyMusicDuck()
+        {
+            if (!initialized || context != AudioContext.Lobby) return null;
+            lobbyMusicDuckCount++;
+            return new LobbyMusicScope(this, pause: false);
+        }
+        sealed class LobbyMusicScope : IDisposable
+        {
+            GameAudioService owner;
+            readonly uint session;
+            readonly bool pause;
+            internal LobbyMusicScope(GameAudioService owner, bool pause)
+            { this.owner = owner; session = owner.SessionVersion; this.pause = pause; }
+            public void Dispose()
+            {
+                var target = owner;
+                owner = null;
+                if (target == null || target.SessionVersion != session) return;
+                if (!pause) target.lobbyMusicDuckCount--;
+                else if (--target.lobbyMusicPauseCount == 0 && target.context == AudioContext.Lobby) target.ReconcileAll();
+            }
+        }
         public IDisposable AcquireSuspension()
         { suspensionCount++; ReconcileAll(); return new Suspension(this); }
         sealed class Suspension : IDisposable
@@ -443,7 +483,7 @@ namespace ProjectS.Audio
             accumulator.Clear();
             if (IsSuspended) ClearUiFeedback();
             for (int i = 0; i < voices.Length; i++) if (voices[i].Active) ReconcileVoice(i);
-            if (!IsSuspended && requestedMusic != SoundId.None && settings.MusicGain > 0 && !voices[0].Active && !voices[1].Active)
+            if (!IsSuspended && !IsLobbyMusicPaused && requestedMusic != SoundId.None && settings.MusicGain > 0 && !voices[0].Active && !voices[1].Active)
                 TryPlay(requestedMusic);
         }
         internal void AudioConfigurationChanged(bool deviceChanged)

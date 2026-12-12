@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "profiles": [
+    {
+      "id": "android-dev",
+      "platform": "android",
+      "environment": "dev",
+      "applicationIdentity": "dev",
+      "applicationId": "com.ninedragonsgames.shootshoothero.dev",
+      "version": "0.1.0",
+      "distribution": "google-play",
+      "flavor": "dev",
+      "adMode": "test",
+      "developmentBuild": false,
+      "backendEnabled": true
+    },
+    {
+      "id": "android-live",
+      "platform": "android",
+      "environment": "live",
+      "applicationIdentity": "production",
+      "applicationId": "com.komopirates.shootshoothero",
+      "version": "1.0.9",
+      "distribution": "google-play",
+      "flavor": "production-live",
+      "adMode": "production",
+      "developmentBuild": false,
+      "backendEnabled": true
+    },
+    {
+      "id": "ios-live",
+      "platform": "ios",
+      "environment": "live",
+      "applicationIdentity": "production",
+      "applicationId": "com.komopirates.shootshoothero",
+      "version": "1.0.9",
+      "distribution": "app-store",
+      "flavor": "app-store",
+      "adMode": "production",
+      "developmentBuild": false,
+      "backendEnabled": true,
+      "appleTeamId": "YDGXWNJW5L"
+    },
+    {
+      "id": "ios-dev",
+      "platform": "ios",
+      "environment": "dev",
+      "applicationIdentity": "dev",
+      "applicationId": "com.ninedragonsgames.shootshoothero.dev",
+      "version": "0.1.0",
+      "distribution": "testflight-internal-only",
+      "flavor": "dev-internal",
+      "adMode": "test",
+      "developmentBuild": true,
+      "backendEnabled": true,
+      "appleTeamId": "YDGXWNJW5L"
+    },
+    {
+      "id": "ios-live-testflight",
+      "platform": "ios",
+      "environment": "live",
+      "applicationIdentity": "production",
+      "applicationId": "com.komopirates.shootshoothero",
+      "version": "1.0.10",
+      "distribution": "testflight-internal-only",
+      "flavor": "live-internal",
+      "adMode": "test",
+      "developmentBuild": false,
+      "backendEnabled": true,
+      "appleTeamId": "YDGXWNJW5L"
+    },
+    {
+      "id": "ios-live-refund-qa",
+      "platform": "ios",
+      "environment": "live",
+      "applicationIdentity": "production",
+      "applicationId": "com.komopirates.shootshoothero",
+      "version": "1.0.10",
+      "distribution": "testflight-internal-only",
+      "flavor": "live-refund-qa",
+      "adMode": "test",
+      "developmentBuild": false,
+      "backendEnabled": true,
+      "appleTeamId": "YDGXWNJW5L"
+    }
+  ]
+}

@@ -492,6 +492,47 @@ MonoBehaviour:
     m_Localized: "Sans publicit\u00e9"
     m_Metadata:
       m_Items: []
+  - m_Id: 31000000000001005
+    m_Localized: "Ce compte est utilis\u00e9 sur un autre appareil."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000001006
+    m_Localized: "Session termin\u00e9e. Reconnectez-vous."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43850164215996416
+    m_Localized: "Conditions et confidentialit\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43850164224385024
+    m_Localized: "<color=#FFE458>[Requis]</color> J\u2019accepte les conditions d\u2019utilisation"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43850164224385025
+    m_Localized: "<color=#FFE458>[Requis]</color> J\u2019accepte la collecte et l\u2019utilisation
+      de mes\ndonn\xE9es personnelles"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43850164224385026
+    m_Localized: Tout accepter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43850164224385027
+    m_Localized: Voir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43850164224385028
+    m_Localized: Annuler
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43850164224385029
+    m_Localized: Confirmer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43850164224385030
+    m_Localized: Lire les conditions
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

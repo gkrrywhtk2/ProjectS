@@ -1,4 +1,4 @@
-#if UNITY_INCLUDE_TESTS
+#if UNITY_EDITOR && UNITY_INCLUDE_TESTS
 using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
@@ -16,12 +16,11 @@ public sealed class StartupInputGuardPlayModeTests
 #if ENABLE_INPUT_SYSTEM
     readonly List<GameObject> owned = new();
     readonly List<InputDevice> disabledPointers = new();
+    StartupInputGuard inputGuard;
     EventSystem eventSystem;
     EventSystem previousEventSystem;
     InputSettings.BackgroundBehavior previousBackgroundBehavior;
-#if UNITY_EDITOR
     InputSettings.EditorInputBehaviorInPlayMode previousEditorInputBehavior;
-#endif
     Mouse mouse;
     Touchscreen touchscreen;
     float previousTimeScale;
@@ -31,14 +30,15 @@ public sealed class StartupInputGuardPlayModeTests
     {
         if (!Application.isPlaying) Assert.Ignore("Run startup input checks in Play Mode.");
         StartupInputGuard.Current?.Release();
+        var title = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Scenes/Title_Loading.prefab");
+        inputGuard = Object.Instantiate(title.GetComponentInChildren<StartupInputGuard>(true));
+        Own(inputGuard.gameObject);
         previousTimeScale = Time.timeScale;
         previousEventSystem = EventSystem.current;
         previousBackgroundBehavior = InputSystem.settings.backgroundBehavior;
         InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
-#if UNITY_EDITOR
         previousEditorInputBehavior = InputSystem.settings.editorInputBehaviorInPlayMode;
         InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
-#endif
         foreach (InputDevice device in InputSystem.devices)
         {
             if (device is UnityEngine.InputSystem.Pointer && device.enabled)
@@ -69,9 +69,7 @@ public sealed class StartupInputGuardPlayModeTests
             if (device.added) InputSystem.EnableDevice(device);
         disabledPointers.Clear();
         InputSystem.settings.backgroundBehavior = previousBackgroundBehavior;
-#if UNITY_EDITOR
         InputSystem.settings.editorInputBehaviorInPlayMode = previousEditorInputBehavior;
-#endif
         Time.timeScale = previousTimeScale;
         mouse = null;
         touchscreen = null;
@@ -85,7 +83,7 @@ public sealed class StartupInputGuardPlayModeTests
         var selected = Own(new GameObject("Selected hero control"));
         eventSystem.SetSelectedGameObject(selected);
 
-        StartupInputGuard guard = StartupInputGuard.BlockFor(0.5f);
+        StartupInputGuard guard = inputGuard.BlockFor(0.5f);
         Assert.That(eventSystem.currentSelectedGameObject, Is.Null);
         Assert.That(eventSystem.sendNavigationEvents, Is.False);
         Assert.That(guard.GetComponent<Canvas>().sortingOrder, Is.GreaterThan(32765));
@@ -127,7 +125,7 @@ public sealed class StartupInputGuardPlayModeTests
     {
         Time.timeScale = 0f;
         touchscreen = InputSystem.AddDevice<Touchscreen>("Startup guard test touchscreen");
-        StartupInputGuard guard = StartupInputGuard.BlockFor(0.5f);
+        StartupInputGuard guard = inputGuard.BlockFor(0.5f);
         SendTouch(1, UnityEngine.InputSystem.TouchPhase.Began);
         SendTouch(2, UnityEngine.InputSystem.TouchPhase.Began);
         SendTouch(1, UnityEngine.InputSystem.TouchPhase.Ended);
@@ -151,13 +149,13 @@ public sealed class StartupInputGuardPlayModeTests
         eventSystem.sendNavigationEvents = false;
         double before = Time.realtimeSinceStartupAsDouble;
 
-        StartupInputGuard guard = StartupInputGuard.BlockFor(0.5f);
+        StartupInputGuard guard = inputGuard.BlockFor(0.5f);
         double deadline = ReadDeadline(guard);
 
         Assert.That(deadline, Is.InRange(before + 0.5d, Time.realtimeSinceStartupAsDouble + 0.5d));
-        Assert.That(StartupInputGuard.BlockFor(0.1f), Is.SameAs(guard));
+        Assert.That(inputGuard.BlockFor(0.1f), Is.SameAs(guard));
         Assert.That(ReadDeadline(guard), Is.GreaterThanOrEqualTo(deadline), "A repeated request must not shorten the guard.");
-        Assert.That(StartupInputGuard.BlockFor(2f), Is.SameAs(guard));
+        Assert.That(inputGuard.BlockFor(2f), Is.SameAs(guard));
         Assert.That(ReadDeadline(guard), Is.GreaterThan(deadline));
         Expire(guard);
         UpdateInput();

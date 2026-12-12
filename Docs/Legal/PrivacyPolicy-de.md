@@ -1,64 +1,144 @@
-# Datenschutzerklärung
+# Shoot Shoot Hero — Datenschutzerklärung
 
-**Zuletzt aktualisiert: 27. November 2026**
+**Gültig ab 12. Dezember 2026**
 
-Komopirates respektiert Ihre Privatsphäre und beachtet die anwendbaren Datenschutzgesetze. Diese Erklärung beschreibt personenbezogene Daten, die unser aktuelles mobiles Spiel und seine Online-Funktionen sowie diese Website mit rechtlichen Dokumenten verarbeiten, die Zwecke, Aufbewahrungsfristen und Ihre Rechte.
+Komopirates verarbeitet personenbezogene Daten zur Identifizierung von Shoot Shoot Hero-Konten und zur Speicherung des Fortschritts. Abschnitt 1 erläutert die erste Einwilligung. Weitere Abschnitte behandeln Verknüpfung, Zahlung, Werbung und Anfragen getrennt.
 
-## 1. Verantwortlicher und Kontakt
+## 1. Einwilligung in Erhebung und Nutzung beim ersten Start
 
-Verantwortlicher: Komopirates (코모파이러츠)
+**Zwecke** sind die Erstellung eines Gastkontos, Anmeldeprüfung, Speicherung und Wiederherstellung von Fortschritt, Währungen und Gegenständen sowie Profile und Ranglisten.
 
-Anschrift: 93 Hopyeong-ro, Namyangju-si, Gyeonggi-do, Republik Korea
+**Erhobene Daten** umfassen Gastkennung, Spielerkennung (UID), Sitzungskennungen für Anmeldung und Verbindung, Anzeigenamen, Profilbild, Sprache, Region, Fortschritt und Belohnungen. Dazu zählen Einführung, Stufen, Helden, Runen, Fähigkeiten, Währungen, Gegenstände, abgerufene Belohnungen und Ranglisten.
 
-Datenschutzanfragen und Rechteanträge: komopirates@gmail.com
+**Wir speichern und nutzen diese Daten während des Bestehens des Kontos.** Nach dem Schließungsantrag warten wir 7 Tage vor Beginn der Löschung. Bei Widerruf beenden wir die darauf beruhende Verarbeitung und vernichten Daten ohne andere Speichergrundlage unverzüglich. Ausnahmen und gesetzliche Aufzeichnungen siehe Abschnitt 9.
 
-## 2. Verarbeitete personenbezogene Daten und Zwecke
+**Du darfst die Einwilligung verweigern.** Dann sind Anmeldung und Serverspeicherung nicht möglich und **du kannst das Spiel nicht starten.** Über Verknüpfung, Käufe und Anfragen entscheidest du gesondert. Werbeoptionen siehe Abschnitt 5.
 
-Wir verarbeiten eine Kennung des Gastkontos und eine serverseitige Spieler-ID, um Ihr Konto zuzuordnen und die Nutzung des Spiels zu authentifizieren. Der von Ihnen gewählte Anzeigename und das Profilbild, Sprach- und Regionsangaben sowie Spieldaten – darunter Tutorial- und Level-Fortschritt, Helden, Runen, Fähigkeiten, vorhandene Währungen und Gegenstände, eingelöste Belohnungen und Ranglistenaufzeichnungen – dienen dazu, den Spielstand zu speichern und wiederherzustellen sowie Profil- und Ranglistenfunktionen bereitzustellen.
+Wer in Korea unter 14 ist, sollte vor der Einwilligung Abschnitt 13 zur gesetzlichen Vertretung lesen.
 
-Plattform der App (iOS oder Android), App-Version und Build, Gerätemodell, von der App übermittelter Länder- oder Regionscode, Zugriffszeit und für Serviceanfragen benötigte Netzwerkinformationen verwenden wir zur Bereitstellung des Dienstes, Kompatibilitätsprüfung, Fehleranalyse, Sicherheit und Missbrauchsverhinderung. Der Server kann eine IP-Adresse aus einer Anfrage zur Ermittlung eines Ländercodes verwenden; der Code zur Länderermittlung selbst speichert die IP-Adresse nicht.
+Grundlage ist die Einwilligung nach Art. 15 Abs. 1 Nr. 1 des koreanischen Datenschutzgesetzes. Nachfolgend unterscheiden wir Vertragserfüllung und gesetzliche Pflichten von Verarbeitungen mit gesonderter Einwilligung.
 
-Wenn Sie Google-Anmeldung wählen, sendet die App ein Google-ID-Token zur Kontoauthentifizierung an den Spielserver. Das Token kann eine Google-Konto-ID und, sofern von Google bereitgestellt, Angaben wie Ihre E-Mail-Adresse enthalten. Nach Prüfung von Signatur, Zielgruppe und Anfrage verwendet der Server nur einen Hash der stabilen Google-Kennung zur Kontoverknüpfung; das rohe Token sowie E-Mail- und Namensangaben werden nicht als Kontodaten gespeichert.
+## 2. Verbindung und sichtbare Daten
 
-Zur Prüfung und Wiederherstellung von Google-Play-Käufen verarbeiten wir das Kauftoken, App-Paketnamen, Produkt-ID, Bestell-ID, Kaufzeitpunkt und -status sowie die gutgeschriebene Edelsteinmenge. Das Token bleibt bis zum Abschluss vorübergehend in einem Wiederherstellungsprotokoll auf dem Gerät. Der Server prüft den Kauf über die Google Play Developer API und speichert einen Token-Hash sowie Transaktions-, Gutschrift-, Verbrauchs- und Erstattungsstatus. Ein noch nicht verbrauchtes Roh-Token wird serverseitig verschlüsselt und nach dem Verbrauch aus der Warteschlange entfernt. Zahlungsdaten wie Karten- oder Bankdaten verarbeitet Google Play; der Spielserver erhält sie nicht.
+Für Kompatibilität, Verbindung, Sitzungserhalt, Steuerung gleichzeitiger Zugriffe und Übertragungsfehler verarbeiten wir die für den Dienst erforderlichen Angaben zu Plattform (iOS/Android), App-Version und Build, Gerätemodell, Zugriffszeit, Länder- oder Regionscode, IP-Adresse und sonstigen Netzwerkdaten sowie Anfrageergebnissen (Art. 15 Abs. 1 Nr. 4).
 
-Unter Android aktualisiert die App bei jedem Start die Einwilligungsinformationen über Google User Messaging Platform (UMP) und zeigt erforderliche Datenschutzhinweise vor Anzeigenanfragen an. Wo Google es verlangt, bietet die Einstellungen einen Einstieg zum erneuten Öffnen der Datenschutzoptionen. UMP kann die Auswahl auf dem Gerät speichern und erforderliche Einwilligungssignale an Google senden. Google Mobile Ads SDK kann IP-Adresse und ungefähren Standort, App- und Anzeigeninteraktionen, Diagnosedaten, Werbe-ID und Gerätekennungen verarbeiten. Anzeigen werden erst angefragt, wenn der Einwilligungsablauf sie zulässt.
+Der Server kann das Land aus der IP-Adresse ableiten. Die Abfragefunktion selbst speichert die IP-Adresse nicht. Betriebsprotokolle und Netzwerkdaten für Werbung beschreiben wir unten.
 
-Wenn Sie sich an uns wenden, verwenden wir die von Ihnen angegebene E-Mail-Adresse und Nachricht, um zu antworten und Ihr Anliegen zu bearbeiten. Bitte senden Sie keine sensiblen Daten oder personenbezogenen Daten anderer Personen, sofern dies nicht erforderlich ist.
+Andere Spieler können Namen, Symbol, Rang und Punkte in Profilen und Ranglisten sehen. Vermeide Kontaktdaten, Klarnamen, Anschrift und andere identifizierende Angaben im Namen.
 
-## 3. Dienstleister und Verarbeitung im Ausland
+Das Gerät speichert Sprache, Anmeldestatus und die bestätigten Versionen der Bedingungen und Datenschutzeinwilligung für spätere Starts. Deinstallation oder Gerätewechsel allein löschen das Serverkonto nicht und widerrufen keine Einwilligung.
 
-Spielkonten und Spieldaten werden auf Servern verarbeitet, die mit Amazon Web Services (AWS) betrieben werden, darunter Cognito, API Gateway, Lambda und DynamoDB. Die primäre Speicherregion des Spiels ist Seoul, Republik Korea (ap-northeast-2). AWS verarbeitet Daten als Infrastrukturanbieter, soweit dies für den Betrieb des Dienstes erforderlich ist.
+## 3. Verknüpfung und Anmeldung mit Google oder Apple
 
-Google verarbeitet Informationen, die zur Authentifizierung des Anmeldetokens und zur Prüfung von Google-Play-Käufen erforderlich sind. Werbe- und Einwilligungsdaten können über Google Mobile Ads und UMP an Google übermittelt werden. Google kann sie in den USA und anderen Ländern gemäß seinen Richtlinien und Aufbewahrungspraktiken verarbeiten. Weitere Informationen: https://policies.google.com/privacy.
+Auf Wunsch verarbeiten wir zur Authentifizierung und Spielfortsetzung erforderliche Daten (Art. 15 Abs. 1 Nr. 4). Ohne Verknüpfung können Gerätewechsel und Wiederherstellung über diesen Zugang schwierig sein.
 
-Werbedaten, die über das Google Mobile Ads SDK übermittelt werden, gehen an die Werbedienste von Google. Anzeigenanfragen werden verschlüsselt über das Internet übertragen. Google kann die Informationen in den Vereinigten Staaten und anderen Ländern verarbeiten, in denen Google Dienste betreibt. Übermittelt werden die in Abschnitt 2 beschriebenen Werbedaten zum Zweck der Anzeigenschaltung, Messung, Analyse und Missbrauchsverhinderung. Die Verarbeitung erfolgt bei einer Anzeigenanfrage; Aufbewahrung und Löschung richten sich nach den Richtlinien und Einstellungen von Google. Weitere Informationen: https://policies.google.com/privacy.
+Bei Google übermittelt die App ein ID-Token mit eindeutiger Kennung und gegebenenfalls E-Mail-Adresse an den Server. Nach Prüfung verknüpfen wir den Hashwert der Kennung. Originaltoken, E-Mail-Adresse und Name werden nicht als Spielkontodaten gespeichert.
 
-Diese Website mit rechtlichen Dokumenten verwendet kein separates Konto, Kontaktformular, keine Werbung, Analysewerkzeuge oder Cookies. Zur Auslieferung einer Seite kann AWS CloudFront IP-Adresse, Anfragezeit, Anfragepfad und Browserinformationen verarbeiten. Die Speicherung von Standard-Zugriffsprotokollen ist für diese Website nicht aktiviert.
+Bei Apple übermitteln und prüfen wir Identitätstoken und Autorisierungscode und verknüpfen den Hashwert der Apple-Kennung. Ein Aktualisierungstoken kann verschlüsselt gespeichert werden, um bei Kontoschließung die Autorisierung aufzuheben.
 
-## 4. Aufbewahrung und Löschung
+Verknüpfungsdaten bleiben so lange wie zur Pflege oder Trennung erforderlich. Anmeldedaten können im sicheren Gerätespeicher, etwa im iOS-Schlüsselbund, liegen. Nicht mehr benötigte Sitzungen laufen ab oder werden ungültig. Bei Schließung entfernen wir Verknüpfungsdaten und widerrufen erforderliche Autorisierungen.
 
-Konto-, Profil- und Spielfortschrittsdaten speichern wir, solange das Konto besteht. Nach einem Antrag auf Kontolöschung gilt eine Widerrufsfrist von sieben Tagen. Eine Anmeldung mit demselben Konto innerhalb dieser Frist hebt den Antrag auf. Nach sieben Tagen beginnt das Löschverfahren für das Konto, die Spieldaten und Ranglistenaufzeichnungen.
+## 4. Kauf, Lieferung, Wiederherstellung und Erstattung
 
-Zum Schutz des Dienstes und zur Verhinderung einer erneuten Verknüpfung eines gelöschten Kontos können minimale Kennungsdaten getrennt gespeichert werden. Wir verwenden sie nur, soweit dies zur Verhinderung der Wiederherstellung, erneuten Registrierung oder des Missbrauchs erforderlich ist, und löschen sie, sobald dieser Zweck entfällt. Gesetzlich aufzubewahrende Informationen werden für die gesetzlich vorgeschriebene Dauer getrennt von anderen Daten gespeichert.
+Wir verbinden UID und Store-Transaktion zur Zahlungsprüfung, Lieferung, Wiederherstellung und Vermeidung doppelter Gutschriften oder Erstattungsfehler (Art. 15 Abs. 1 Nr. 4). Der Spielserver erhält keine Karten- oder Bankkontonummern.
 
-Betriebsprotokolle werden entsprechend den AWS-Aufbewahrungseinstellungen der einzelnen Dienste gespeichert. Aktuelle Protokolle der Live-Gastkonto-Authentifizierungs-API werden 14 Tage, Protokolle der Boss-Saison-API 90 Tage und Protokolle der Google-Play-Kaufverarbeitung 30 Tage aufbewahrt. Für einige temporäre Diagnose-Protokollgruppen ist keine automatische Löschung eingestellt; sie müssen manuell geprüft und bereinigt werden. E-Mail-Anfragen werden so lange aufbewahrt, wie es für ihre Bearbeitung und damit verbundene Streitigkeiten erforderlich ist, sofern das Gesetz keine längere Aufbewahrung verlangt.
+Bei Google Play prüfen wir Kauftoken, Paketname, Produkt- und Bestell-ID, Kontozuordnungswert, Zeitpunkt und Status. Offene Token können vorübergehend auf dem Gerät bleiben. Der Server speichert nach Prüfung den Hashwert, verschlüsselt Originale bis zur Verbrauchsbestätigung des Edelsteinkaufs und entfernt sie danach aus der Warteschlange.
 
-Wenn eine Aufbewahrungsfrist abläuft oder Daten für ihren Zweck nicht mehr erforderlich sind, vernichten wir sie unverzüglich so, dass sie nicht wiederhergestellt werden können. Gesetzlich aufzubewahrende Daten werden getrennt von anderen personenbezogenen Daten gespeichert und verwaltet.
+Beim Apple App Store können wir signierte Transaktionsdaten, Transaktions- und Originaltransaktions-ID, App- und Produkt-ID, Zeitpunkt, Status und Kontozuordnungstoken verarbeiten. Auch bei Wiederherstellung, Erstattung und deren Rücknahme prüfen wir Transaktionen.
 
-## 5. Ihre Rechte und Rechte gesetzlicher Vertreter
+Je Transaktion erfassen wir gutgeschriebene Edelsteine, Zuordnung, Wiederherstellung oder Entzug der Werbefreiheit und Erstattungen. Wir nutzen sie so lange wie für Prüfung und Rechteerhalt erforderlich. Gesetzliche Aufzeichnungen folgen Abschnitt 9.
 
-Sie können Auskunft, Berichtigung oder Löschung Ihrer personenbezogenen Daten sowie die Einschränkung ihrer Verarbeitung verlangen. Einen Antrag auf Kontolöschung können Sie im Spiel stellen oder an komopirates@gmail.com senden. Wir können die zur Identitätsprüfung minimal erforderlichen Informationen anfordern und antworten nach den Verfahren und Fristen des anwendbaren Rechts.
+## 5. Werbebelohnungen und Datenschutzoptionen
 
-Das Spiel richtet sich an Nutzer ab 13 Jahren. Die App erhebt derzeit keine Geburtsdaten, prüft kein Alter und bietet kein In-App-Verfahren zur Prüfung der Einwilligung gesetzlicher Vertreter. In Südkorea kann die Verarbeitung personenbezogener Daten von Kindern unter 14 Jahren eine Einwilligung gesetzlicher Vertreter erfordern; dies kann auch 13-Jährige betreffen. Eine Store-Zielgruppeneinstellung oder Altersfreigabe für alle ersetzt diese Einwilligung nicht.
+Unter Android und iOS prüft Googles User Messaging Platform (UMP) regionale Anforderungen und ob Anzeigen angefordert werden dürfen. Beim Start oder Vorbereiten von Werbung können Einwilligungsdaten aktualisiert, Optionen lokal gespeichert und Signale an Google übermittelt werden.
 
-## 6. Sicherheitsmaßnahmen
+Soweit Anzeigenanfragen erlaubt sind, kann das Google Mobile Ads SDK zur Auslieferung, Messung, Analyse und Missbrauchsprävention IP-Adresse, daraus geschätzten Standort, Geräte- und Werbekennungen, App-Starts, Interaktionen, Einblendungen, Wiedergaben, Leistungs- und Diagnosedaten verarbeiten. Der Umfang hängt von System, Einstellungen und Auswahl ab.
 
-Komopirates beschränkt Zugriffsrechte auf das erforderliche Maß, verschlüsselt die Serverkommunikation und setzt Verschlüsselungs- und Zugriffskontrollen für Cloud-Datenspeicher ein. Verantwortliche verwalten den Zugriff auf personenbezogene Daten und Diensteinstellungen und führen notwendige Prüfungen zur Vermeidung von Sicherheitsvorfällen durch.
+Bei Bedarf erscheinen Datenschutzoptionen vor der Anfrage. Verlangt Google eine erneute Auswahlmöglichkeit, öffnest du sie über die Spieleinstellungen. Auch in den Geräteeinstellungen lassen sich Werbekennungen verwalten.
 
-## 7. Änderungen dieser Erklärung
+Das Grundspiel ist ohne Werbevideos möglich. Deine Auswahl kann Anzeigen ändern oder Wiedergabe und Belohnung verhindern. Für angeforderte Belohnungen und gegen Doppelbezug speichern wir Art, Abrufzeit, Anzahl und Ergebnis im Spielstand.
 
-Wenn sich Gesetze, der Dienst oder unsere Datenverarbeitung ändern, veröffentlichen wir die geänderte Erklärung auf dieser Website. Wesentliche Änderungen teilen wir den Nutzern außerdem auf angemessene Weise mit, etwa durch eine Mitteilung im Spiel.
+## 6. Anfragen und Streitfälle
+
+Im E-Mail-Entwurf des Supports kann die UID vorausgefüllt sein. Erst beim Absenden erhalten wir Absenderadresse, UID, Nachricht und Anhänge. Das Öffnen allein versendet nichts.
+
+Wir verwenden nur erforderliche Angaben für Antwort, Kontoprüfung, Zahlung, Wiederherstellung und Streitbeilegung. Vertragsanfragen beruhen auf Art. 15 Abs. 1 Nr. 4, gesetzliche Aufbewahrung auf Nr. 2 desselben Absatzes. Fehlende Angaben können die Bearbeitung verhindern.
+
+Gewöhnliche Anfragen vernichten wir unverzüglich nach Antwort und Nachbearbeitung. Bei Streitfällen oder Aufbewahrungspflicht gilt die jeweilige Zweck- und Zeitbindung. Sende keine Passwörter, Zahlungsnummern, vollständigen Ausweiskopien oder personenbezogenen Daten Dritter.
+
+## 7. Auftragsverarbeitung und externe Dienste
+
+Amazon Web Services (AWS) übernimmt Authentifizierung, Anfragen, Speicherung, Protokollverwaltung und Auslieferung dieser Website. Wir nutzen unter anderem Cognito, API Gateway, Lambda und DynamoDB. Konten und Fortschritt liegen hauptsächlich in Seoul, Korea. Wir legen Umfang und Schutzmaßnahmen fest und überwachen die Verarbeitung.
+
+Daten geben wir nur bei entsprechender Erlaubnis, etwa durch Gesetz oder gesonderte Einwilligung, an Dritte weiter. Bei externen Anmeldungen, Käufen und Werbung können Daten aus den Abschnitten 3 bis 5 ausgetauscht werden. Für eigenständige Verarbeitung gelten auch die Erklärungen der Anbieter.
+
+Diese Website verwendet keine Registrierung, Formulare, Anzeigen, Analysewerkzeuge oder Cookies. AWS CloudFront kann IP, Anfragezeit und -pfad sowie Browserdaten zur Auslieferung verarbeiten. Die standardmäßige Zugriffsprotokollierung ist deaktiviert.
+
+## 8. Verarbeitung im Ausland
+
+Trotz Hauptspeicherung in Korea können externe Anmeldungen, Kaufprüfungen, Anzeigen und E-Mails eine Verarbeitung im Ausland einschließlich der USA auslösen. Bei Anfragen oder Ergebnisbenachrichtigungen können Daten über verschlüsselte Internetverbindungen übertragen werden.
+
+Google und Google Play können Kennungen aus Abschnitt 3 und 4 bei Anmeldung, Prüfung, Wiederherstellung und Erstattung verarbeiten. UMP und Google Mobile Ads können Daten aus Abschnitt 5 bei Einwilligungsänderungen, Anfragen und Anzeigen verarbeiten. Gmail kann Daten aus Abschnitt 6 zur Zustellung und Speicherung nutzen. Siehe [Google-Datenschutz und Kontakt](https://policies.google.com/privacy?hl=ko).
+
+Apple und der App Store können bei Anmeldung, Trennung, Kaufprüfung, Wiederherstellung und Erstattung Daten aus Abschnitt 3 und 4 verarbeiten. Eigene Verarbeitung und Speicherdauer siehe [Apple-Datenschutz und Kontakt](https://www.apple.com/kr/legal/privacy/).
+
+Bei Auslandsübermittlungen beachten wir Art. 28-8 des koreanischen Datenschutzgesetzes. Vor einer erforderlichen gesonderten Einwilligung nennen wir Daten, Land, Zeitpunkt, Verfahren, Empfänger und Kontakt, Zweck, Speicher- und Nutzungsdauer sowie Ablehnungsweg und Folgen.
+
+Du kannst auf Verknüpfung oder Kauf verzichten oder gesonderte Einwilligung verweigern. Betroffene Konto-, Kauf- oder Werbefunktionen können dann entfallen. Zur Einstellung der Verarbeitung oder für den Widerruf schreibe an [komopirates@gmail.com](mailto:komopirates@gmail.com).
+
+## 9. Speicherdauer und gesetzliche Aufbewahrung
+
+Konten, Profile, Fortschritt, Belohnungen und Ranglisten bleiben für die Kontolaufzeit gespeichert und werden nach Abschnitt 10 gelöscht. Pflichtaufzeichnungen halten wir gesondert und zweckgebunden vor.
+
+Nach Art. 6 des koreanischen Verbraucherschutzgesetzes für elektronischen Handel und Art. 6 seiner Durchführungsverordnung speichern wir aufbewahrungspflichtige Vertrags- und Widerrufsdaten sowie Zahlungs- und Lieferdaten jeweils 5 Jahre, Beschwerden und Streitfälle 3 Jahre und Aufzeichnungen über Produktdarstellungen und Werbung 6 Monate (Datenschutzgesetz Art. 15 Abs. 1 Nr. 2).
+
+Automatische Löschung erfolgt bei produktiven Gastanmelde-API-Protokollen nach 14 Tagen, bei der Bosssaison-API nach 90 Tagen und bei Google Play-Kaufprozessen nach 30 Tagen. Temporäre Diagnoseprotokolle ohne automatischen Ablauf prüfen wir gesondert und löschen sie, sobald sie unnötig sind.
+
+Zum Schutz vor versehentlicher Wiederanmeldung oder erneuter Verknüpfung können wir minimale Kennungen und Schließungszeit gesondert speichern. Sie dienen nur der Verhinderung von Wiederverbindungen und Missbrauch und werden bei Wegfall des Bedarfs vernichtet.
+
+## 10. Löschung eines Shoot Shoot Hero-Kontos beantragen
+
+Wähle in den Einstellungen unter Konto die Löschung und folge den Hinweisen. Auch nach Deinstallation oder bei fehlendem Zugang ist der Antrag per E-Mail möglich.
+
+**Für die Löschung per E-Mail** schreibe mit dem Betreff „Shoot Shoot Hero – Kontolöschung“ an [komopirates@gmail.com](mailto:komopirates@gmail.com) und nenne möglichst die UID. Andernfalls beschreibe etwa die verknüpfte Anmeldemethode, damit wir die Prüfung erklären können. Sende keine Passwörter oder Bestätigungscodes.
+
+Nach Prüfung und Registrierung gelten 7 Tage Wartefrist. **Eine erneute Anmeldung mit demselben Konto in dieser Zeit hebt den Antrag auf.** Deinstallation oder externe Abmeldung allein stellen keinen Antrag dar.
+
+Danach beginnt die Löschung von Konto, Verknüpfungen, Profil, Fortschritt und Ranglisten. Gelöschte Daten und Währung sind nicht wiederherstellbar. Gesonderte Aufzeichnungen aus Abschnitt 9 und von Stores oder externen Anbietern selbst verwaltete Daten sind separat zu betrachten.
+
+Frage bei Verzögerungen oder zur Bestätigung per E-Mail nach. Wir nennen den überprüfbaren Stand und das Ergebnis. Google- und Apple-Konten bleiben bestehen. Erstattungen beantragst du separat nach Abschnitt 9 der Nutzungsbedingungen.
+
+## 11. Vernichtung und Sicherheit
+
+Bei Fristablauf oder Zweckerfüllung bestimmen wir nicht mehr benötigte Daten, trennen Pflichtaufzeichnungen und vernichten den Rest unverzüglich. Elektronische Daten löschen wir unwiederbringlich, Papier schreddern oder verbrennen wir.
+
+Zugriffe beschränken wir auf dienstlich notwendige Berechtigungen. Wir verschlüsseln Serverkommunikation und Cloud-Speicher, kontrollieren Zugriffe und prüfen Berechtigungen und Betriebseinstellungen.
+
+## 12. Rechte der Spieler und ihrer Vertretung
+
+Du, deine gesetzliche Vertretung oder Bevollmächtigte können bei [komopirates@gmail.com](mailto:komopirates@gmail.com) Auskunft, Berichtigung, Löschung, Verarbeitungseinschränkung oder Widerruf verlangen. Nenne Anliegen und betroffene Daten. Wir fordern minimale Identitäts- oder Vollmachtsnachweise an.
+
+Widerruf und Kontoschließung sind getrennt möglich. Ein Widerruf für notwendige Anmeldung und Speicherung kann die weitere Nutzung verhindern. Werbeoptionen änderst du auch nach Abschnitt 5.
+
+Wir antworten innerhalb der gesetzlichen Fristen. Verhindern Aufbewahrungspflichten oder andere Gründe die vollständige Erfüllung, erklären wir Umfang, Gründe und Einspruchswege. Eine erneute Prüfung ist über denselben Kanal möglich.
+
+## 13. Kinder
+
+Das Spiel ist ab 13 Jahren vorgesehen. Die App erhebt derzeit keine Geburtsdaten und prüft weder das Alter noch die Zustimmung der gesetzlichen Vertretung.
+
+In Korea zählen 13-Jährige zu Kindern unter 14 Jahren. Ist eine Einwilligung erforderlich, müssen wir die der gesetzlichen Vertretung einholen und prüfen. Store-Altersfreigabe oder Bestätigung des Kindes reichen nicht.
+
+Warte mit der Registrierung, bis eine erforderliche Prüfung abgeschlossen ist. Bei Verdacht auf Verarbeitung ohne wirksame Zustimmung melde dich bei [komopirates@gmail.com](mailto:komopirates@gmail.com). Wir prüfen und ergreifen nötige Maßnahmen wie Einstellung der Verarbeitung oder Löschung.
+
+## 14. Datenschutzkontakt und Abhilfe
+
+Verantwortlich ist Komopirates, 93 Hopyeong-ro, Namyangju-si, Gyeonggi-do, Republic of Korea. Datenschutzfragen und Anträge zur Rechteausübung gehen an [komopirates@gmail.com](mailto:komopirates@gmail.com).
+
+In Korea berät die [Meldestelle für Datenschutzverletzungen](https://privacy.kisa.or.kr/) (118 ohne Vorwahl) und nimmt Meldungen entgegen. Für Schlichtung ist die [Schlichtungskommission für Datenschutzstreitigkeiten](https://www.kopico.go.kr/) (1833-6972) erreichbar.
+
+## 15. Änderung der Erklärung
+
+Bei Änderungen von Recht, Dienst oder Verarbeitung veröffentlichen wir hier Anpassungen und Geltungsbeginn. Wesentliche Auswirkungen auf Rechte kündigen wir unter anderem im Spiel vorab an und holen erforderliche zusätzliche Einwilligungen vor der geänderten Verarbeitung ein.
 
 ---
 

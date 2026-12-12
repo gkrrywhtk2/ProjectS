@@ -1134,8 +1134,67 @@ public sealed class RemotePlayerBootstrapTests
         };
     }
 
+    [Test]
+    public void HandshakeRecoversCommittedApplePurchaseBeforeProjectingTheWallet()
+    {
+        string directory = Path.Combine(Path.GetTempPath(), "project-s-apple-bootstrap-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var bootstrap = CreateBootstrap("Player", false, 2, RemotePlayerState.ServerOnlyStorageMode,
+                RemoteUserProfileProjection.LegacyMigrationVersion);
+            bootstrap.state.playerId = "12345678-1234-4234-8234-123456789abc";
+            bootstrap.capabilities = new RemotePlayerCapabilities { appleIapSandbox = true };
+            var before = CreateCompleteEconomySnapshot(bootstrap.state); before.snapshotVersion = 3;
+            var after = CreateCompleteEconomySnapshot(bootstrap.state); after.snapshotVersion = 4;
+            after.wallet.version++; after.wallet.gem += 330;
+            var purchases = new RemoteAppleIapOutbox(Path.Combine(directory, "purchases"));
+            var entry = purchases.GetOrCreate(bootstrap.state.playerId, "signed.transaction", "projects.gems.pouch");
+            purchases.Prepare(entry, before);
+            var store = new BootstrapStore(bootstrap, after) { NextAppleStatusResponse = new RemoteAppleIapStatusResponse
+                { granted = true, productId = "projects.gems.pouch", gems = 330, snapshot = after } };
+            using var service = new RemoteGuestBootstrapService(store, store,
+                new RemoteSnapshotSaveOutbox(Path.Combine(directory, "snapshot")), appleIapOutbox: purchases);
+            var result = service.HandshakeAsync().GetAwaiter().GetResult();
+            Assert.That(result.EconomySnapshot.wallet.gem, Is.EqualTo(before.wallet.gem + 330));
+            Assert.That(store.LastApplePurchaseRequest, Is.Null);
+            Assert.That(purchases.Find(bootstrap.state.playerId, "signed.transaction").granted, Is.True);
+        }
+        finally { if (Directory.Exists(directory)) Directory.Delete(directory, true); }
+    }
+
+    [Test]
+    public void HandshakeClaimsUnpreparedApplePurchaseUsingTheCurrentServerSnapshot()
+    {
+        string directory = Path.Combine(Path.GetTempPath(), "project-s-apple-bootstrap-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var bootstrap = CreateBootstrap("Player", false, 2, RemotePlayerState.ServerOnlyStorageMode,
+                RemoteUserProfileProjection.LegacyMigrationVersion);
+            bootstrap.state.playerId = "12345678-1234-4234-8234-123456789abc";
+            bootstrap.capabilities = new RemotePlayerCapabilities { appleIapSandbox = true };
+            var before = CreateCompleteEconomySnapshot(bootstrap.state); before.snapshotVersion = 3;
+            var after = CreateCompleteEconomySnapshot(bootstrap.state); after.snapshotVersion = 4;
+            after.wallet.version++; after.wallet.gem += 330;
+            var purchases = new RemoteAppleIapOutbox(Path.Combine(directory, "purchases"));
+            purchases.GetOrCreate(bootstrap.state.playerId, "signed.transaction", "projects.gems.pouch");
+            var store = new BootstrapStore(bootstrap, before)
+            {
+                NextAppleStatusResponse = new RemoteAppleIapStatusResponse { productId = "projects.gems.pouch", gems = 330 },
+                NextApplePurchaseResponse = new RemoteAppleIapClaimResponse { productId = "projects.gems.pouch", gems = 330, snapshot = after }
+            };
+            using var service = new RemoteGuestBootstrapService(store, store,
+                new RemoteSnapshotSaveOutbox(Path.Combine(directory, "snapshot")), appleIapOutbox: purchases);
+            var result = service.HandshakeAsync().GetAwaiter().GetResult();
+            Assert.That(store.LastApplePurchaseRequest.expectedSnapshotVersion, Is.EqualTo(3));
+            Assert.That(result.EconomySnapshot.wallet.gem, Is.EqualTo(before.wallet.gem + 330));
+            Assert.That(purchases.Find(bootstrap.state.playerId, "signed.transaction").granted, Is.True);
+        }
+        finally { if (Directory.Exists(directory)) Directory.Delete(directory, true); }
+    }
+
     sealed class BootstrapStore : IRemotePlayerDataStore, IRemoteEconomyDataStore, IRemotePlayerSnapshotDataStore,
-        IRemotePlayerProgressionDataStore, IRemoteGooglePlayIapDataStore, IRemoteHeroTestPurchaseDataStore, IRemoteEnergyTestPurchaseDataStore
+        IRemotePlayerProgressionDataStore, IRemoteGooglePlayIapDataStore, IRemoteAppleIapDataStore,
+        IRemoteHeroTestPurchaseDataStore, IRemoteEnergyTestPurchaseDataStore
     {
         readonly RemotePlayerBootstrapResponse bootstrap;
         readonly RemoteEconomySnapshotResponse economySnapshot;
@@ -1150,6 +1209,9 @@ public sealed class RemotePlayerBootstrapTests
         public RemoteGooglePlayIapClaimResponse NextGooglePurchaseResponse { get; set; }
         public RemoteGooglePlayIapStatusResponse NextGoogleStatusResponse { get; set; }
         public Exception NextGooglePurchaseFailure { get; set; }
+        public RemoteAppleIapClaimRequest LastApplePurchaseRequest { get; private set; }
+        public RemoteAppleIapClaimResponse NextApplePurchaseResponse { get; set; }
+        public RemoteAppleIapStatusResponse NextAppleStatusResponse { get; set; }
         public Func<RemoteGooglePlayIapClaimRequest, Task<RemoteGooglePlayIapClaimResponse>> GooglePurchaseHandler { get; set; }
         public Func<int, RemoteEconomySnapshotResponse> EconomyLoader { get; set; }
         public RemoteHeroTestPurchaseRequest LastHeroPurchaseRequest { get; private set; }
@@ -1179,6 +1241,17 @@ public sealed class RemotePlayerBootstrapTests
         public Task<RemoteGooglePlayIapStatusResponse> GetGooglePlayIapStatusAsync(
             RemoteGooglePlayIapStatusRequest request, CancellationToken cancellationToken = default)
             => Task.FromResult(NextGoogleStatusResponse ?? new RemoteGooglePlayIapStatusResponse { granted = false });
+
+        public Task<RemoteAppleIapStatusResponse> GetAppleIapStatusAsync(
+            RemoteAppleIapStatusRequest request, CancellationToken cancellationToken = default)
+            => Task.FromResult(NextAppleStatusResponse ?? throw new NotSupportedException());
+
+        public Task<RemoteAppleIapClaimResponse> ClaimAppleIapAsync(
+            RemoteAppleIapClaimRequest request, CancellationToken cancellationToken = default)
+        {
+            LastApplePurchaseRequest = request;
+            return Task.FromResult(NextApplePurchaseResponse ?? throw new NotSupportedException());
+        }
 
         public Task<RemoteGooglePlayIapClaimResponse> ClaimGooglePlayIapAsync(
             RemoteGooglePlayIapClaimRequest request, CancellationToken cancellationToken = default)

@@ -28,9 +28,10 @@ class LayerVerificationTests(unittest.TestCase):
             archive.writestr("python/shared.py", b"same")
         with ZipFile(self.google, "w") as archive:
             archive.writestr("python/shared.py", shared)
-            for name in ("project_s_google_iap.py", "project_s_google_live_limits.py", "project_s_google_live_iap.py", "project_s_google_live_session.py",
+            for name in ("project_s_google_iap.py", "project_s_google_live_limits.py", "project_s_google_live_iap.py", "project_s_google_no_ads.py", "project_s_google_live_session.py",
                          "project_s_google_live_consume.py", "project_s_google_live_consume_worker.py",
-                         "project_s_google_live_void_worker.py"):
+                         "project_s_google_live_void_worker.py", "project_s_google_dev_mixed_voids.py",
+                         "project_s_google_dev_parity_consume_worker.py"):
                 archive.writestr("python/" + name, b"")
             archive.writestr("python/native.cpython-312-aarch64-linux-gnu.so", native or self.elf)
 
@@ -53,6 +54,24 @@ class LayerVerificationTests(unittest.TestCase):
         self.write(native=self.elf[:18] + (62).to_bytes(2, "little"))
         with self.assertRaisesRegex(ValueError, "Non-Linux ARM64"):
             module.verify(self.domain, self.google, self.source)
+
+    def test_other_layers_must_match_each_other(self):
+        self.write()
+        other_a, other_b = self.path / "a.zip", self.path / "b.zip"
+        with ZipFile(other_a, "w") as archive:
+            archive.writestr("python/other.py", b"first")
+        with ZipFile(other_b, "w") as archive:
+            archive.writestr("python/other.py", b"second")
+        with self.assertRaisesRegex(ValueError, "Conflicting layer files"):
+            module.verify(self.domain, self.google, self.source, [other_a, other_b])
+
+    def test_other_layers_must_also_use_arm64(self):
+        self.write()
+        other = self.path / "apple.zip"
+        with ZipFile(other, "w") as archive:
+            archive.writestr("python/native.abi3.so", self.elf[:18] + (62).to_bytes(2, "little"))
+        with self.assertRaisesRegex(ValueError, "Non-Linux ARM64"):
+            module.verify(self.domain, self.google, self.source, [other])
 
 
 if __name__ == "__main__":

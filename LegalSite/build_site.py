@@ -9,10 +9,9 @@ import json
 import shutil
 from pathlib import Path
 
-from content import COMPANY, DOCUMENTS as KOREAN_DOCUMENTS, UI as KOREAN_UI
-from translations import TERMS_REVISED_DATES, TRANSLATED_DOCUMENTS, UI_TRANSLATIONS
-from translations_extra import EXTRA_DOCUMENTS
-from privacy_live_overrides import PRIVACY_REVISED_DATES, PRIVACY_OVERRIDES
+from content import COMPANY, UI as KOREAN_UI
+from translations import UI_TRANSLATIONS
+from edition import ADDRESS_LATIN, EFFECTIVE_DATE, edition, render_sections, validate_date, validate_paragraph
 
 ROOT = Path(__file__).resolve().parent
 REPO = ROOT.parent
@@ -20,13 +19,11 @@ OUT = ROOT / "dist"
 LANGUAGE_CATALOG = REPO / "Infrastructure/boss-season-domain/python/project_s_languages.json"
 DOCUMENT_KINDS = ("privacy", "terms")
 
-TRANSLATED_DOCUMENTS.update(EXTRA_DOCUMENTS)
 UI_TRANSLATIONS["pt-PT"].update({
     "terms": "Termos de Utilização",
     "home_intro": "Consulte a Política de Privacidade e os Termos de Utilização.",
     "brand_subtitle": "Política de Privacidade · Termos de Utilização",
 })
-ADDRESS_LATIN = "93 Hopyeong-ro, Namyangju-si, Gyeonggi-do, Republic of Korea"
 
 
 def load_languages() -> list[dict[str, object]]:
@@ -64,31 +61,10 @@ UI = {
         "google_privacy_link": "Google 개인정보처리방침",
     },
 }
-DOCUMENTS = {
-    "privacy": {"ko": KOREAN_DOCUMENTS["privacy"]["ko"]},
-    "terms": {"ko": KOREAN_DOCUMENTS["terms"]["ko"]},
-}
-for locale, documents in TRANSLATED_DOCUMENTS.items():
-    for kind, document in documents.items():
+DOCUMENTS = {kind: {} for kind in DOCUMENT_KINDS}
+for locale in LOCALE_CODES:
+    for kind, document in edition(locale, UI[locale]).items():
         DOCUMENTS[kind][locale] = document
-
-# Keep privacy disclosures aligned with the Android live client. The source
-# translations above predate Google sign-in, live Play billing, and UMP.
-for locale, override in PRIVACY_OVERRIDES.items():
-    document = DOCUMENTS["privacy"][locale]
-    document["intro"] = override["intro"]
-    sections = document["sections"]
-    data_heading, data = sections[1]
-    sections[1] = (data_heading, [data[0], data[1], override["sign_in"],
-                                 override["purchases"], override["ads"], data[3]])
-    provider_heading, providers = sections[2]
-    sections[2] = (provider_heading, [providers[0], override["google_services"],
-                                     providers[1], providers[2]])
-    retention_heading, retention = sections[3]
-    retention[2] = override["logs"]
-    sections[3] = (retention_heading, retention)
-    rights_heading, rights = sections[4]
-    sections[4] = (rights_heading, [rights[0], override["age"]])
 
 
 def esc(value: str) -> str:
@@ -99,13 +75,6 @@ def route(locale: str, kind: str | None = None) -> str:
     if kind:
         return f"/{locale}/{kind}/"
     return f"/{locale}/"
-
-
-def render_paragraph(value: str, ui: dict[str, str]) -> str:
-    escaped = esc(value)
-    url = "https://policies.google.com/privacy"
-    link = f'<a href="{url}">{esc(ui["google_privacy_link"])}</a>'
-    return escaped.replace(url, link)
 
 
 def asset_name(name: str) -> str:
@@ -137,7 +106,7 @@ def render_site_footer(locale: str, kind: str, ui: dict[str, str], details: str)
 def render_doc(locale: str, kind: str, css: str, script: str) -> str:
     ui = UI[locale]
     document = DOCUMENTS[kind][locale]
-    document_date = PRIVACY_REVISED_DATES[locale] if kind == "privacy" else ui["date"]
+    document_date = ui["date"]
     links = []
     for nav_kind in DOCUMENT_KINDS:
         selected = ' aria-current="page"' if nav_kind == kind else ""
@@ -145,17 +114,11 @@ def render_doc(locale: str, kind: str, css: str, script: str) -> str:
             f'<a class="nav-link" href="{route(locale, nav_kind)}"{selected}>'
             f'{esc(ui[nav_kind])}</a>'
         )
-    sections = "".join(
-        f'<section class="legal-section"><h2>{esc(heading)}</h2>'
-        f'{"".join(f"<p>{render_paragraph(paragraph, ui)}</p>" for paragraph in paragraphs)}</section>'
-        for heading, paragraphs in document["sections"]
-    )
+    sections = render_sections(kind, document, ui)
     brand = esc(COMPANY["brand_en"])
     email = esc(COMPANY["email"])
     address = esc(COMPANY["address"] if locale == "ko" else ADDRESS_LATIN)
     registered_name = esc(COMPANY["registered_name"] if locale == "ko" else f'{COMPANY["brand_en"]} (코모파이러츠)')
-    revised_date = (f'\n      <p class="effective-date">{esc(TERMS_REVISED_DATES[locale])}</p>'
-                    if kind == "terms" else "")
     return f'''<!doctype html>
 <html lang="{esc(locale)}">
 <head>
@@ -180,9 +143,8 @@ def render_doc(locale: str, kind: str, css: str, script: str) -> str:
     <article class="document-card">
       <div class="eyebrow">{brand} · {esc(ui['page_kicker'])}</div>
       <h1>{esc(document['title'])}</h1>
-      <p class="effective-date">{esc(document_date)}</p>{revised_date}
+      <p class="effective-date"><time datetime="{EFFECTIVE_DATE}">{esc(document_date)}</time></p>
       <p class="lead">{esc(document['intro'])}</p>
-      <div class="rule"></div>
       {sections}
       <footer class="document-footer">
         <span>{registered_name} · {address}</span>
@@ -260,10 +222,8 @@ def render_404(css: str, script: str) -> str:
 def render_markdown(locale: str, kind: str) -> str:
     ui = UI[locale]
     document = DOCUMENTS[kind][locale]
-    document_date = PRIVACY_REVISED_DATES[locale] if kind == "privacy" else ui["date"]
+    document_date = ui["date"]
     lines = [f"# {document['title']}", "", f"**{document_date}**", ""]
-    if kind == "terms":
-        lines.extend([f"**{TERMS_REVISED_DATES[locale]}**", ""])
     lines.extend([document["intro"], ""])
     for heading, paragraphs in document["sections"]:
         lines.extend([f"## {heading}", ""])
@@ -284,10 +244,11 @@ def validate_content() -> None:
     expected_locales = set(LOCALE_CODES)
     if set(UI) != expected_locales:
         raise SystemExit(f"UI language coverage mismatch: expected {sorted(expected_locales)}, got {sorted(UI)}")
-    if set(TERMS_REVISED_DATES) != expected_locales or not all(TERMS_REVISED_DATES.values()):
-        raise SystemExit("Terms revision date coverage mismatch.")
-    if set(PRIVACY_REVISED_DATES) != expected_locales or set(PRIVACY_OVERRIDES) != expected_locales:
-        raise SystemExit("Privacy update coverage mismatch.")
+    for locale in LOCALE_CODES:
+        ui = UI[locale]
+        validate_date(locale, ui["date"])
+        if len(ui["shortcuts"]) != 6 or not all(ui["shortcuts"]):
+            raise ValueError(f"Missing shortcuts: {locale}")
     for kind in DOCUMENT_KINDS:
         if set(DOCUMENTS[kind]) != expected_locales:
             raise SystemExit(
@@ -300,11 +261,13 @@ def validate_content() -> None:
                 raise SystemExit(f"Missing {kind} title or introduction for {locale}.")
             if len(document["sections"]) != len(korean_sections):
                 raise SystemExit(f"{kind} section count differs from Korean for {locale}.")
-            for index, ((_, korean_paragraphs), (_, translated_paragraphs)) in enumerate(
+            for index, ((_, korean_paragraphs), (heading, translated_paragraphs)) in enumerate(
                 zip(korean_sections, document["sections"]), start=1
             ):
-                if len(korean_paragraphs) != len(translated_paragraphs):
+                if not heading.strip() or len(korean_paragraphs) != len(translated_paragraphs):
                     raise SystemExit(f"{kind} section {index} paragraph count differs from Korean for {locale}.")
+                for number, (source, target) in enumerate(zip(korean_paragraphs, translated_paragraphs), 1):
+                    validate_paragraph(source, target, f"{locale}/{kind}/{index}/{number}")
 
 
 def main() -> None:

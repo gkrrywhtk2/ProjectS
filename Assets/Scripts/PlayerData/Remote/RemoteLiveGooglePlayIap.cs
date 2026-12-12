@@ -133,12 +133,22 @@ public sealed class RemoteLiveGooglePlayIapOutbox
     public const string ProductId = "projects.gems.handful";
     const int MaximumBytes = 32 * 1024;
     readonly string root;
+    readonly string environment;
+    static string SessionEnvironment => BackendSession.HandshakeResult?.Bootstrap?.capabilities?.googlePlayDevParityIap == true
+        ? "dev" : "live";
+    public string PackageName => environment == "dev"
+        ? "com.ninedragonsgames.shootshoothero.dev" : GoogleLiveBillingTestPolicy.ProductionPackage;
 
     public RemoteLiveGooglePlayIapOutbox()
-        : this(Path.Combine(Application.persistentDataPath, "ProjectS", "google-iap-live-outbox")) { }
+        : this(Path.Combine(Application.persistentDataPath, "ProjectS",
+            SessionEnvironment == "dev" ? "google-iap-dev-parity-outbox" : "google-iap-live-outbox"), SessionEnvironment) { }
     public RemoteLiveGooglePlayIapOutbox(string directory)
+        : this(directory, "live") { }
+    public RemoteLiveGooglePlayIapOutbox(string directory, string selectedEnvironment)
     {
         root = string.IsNullOrWhiteSpace(directory) ? throw new ArgumentException("Outbox directory is required.") : directory;
+        environment = selectedEnvironment == "live" || selectedEnvironment == "dev"
+            ? selectedEnvironment : throw new ArgumentException("A supported outbox environment is required.");
     }
 
     public static bool IsSupportedProduct(string productId) => !string.IsNullOrEmpty(productId)
@@ -175,7 +185,7 @@ public sealed class RemoteLiveGooglePlayIapOutbox
     PendingLiveGooglePlayPurchase GetOrCreateCore(string playerId, string token, string productId)
     {
         string owner = CanonicalPlayerId(playerId);
-        var candidate = new PendingLiveGooglePlayPurchase { playerId = owner, purchaseToken = token, productId = productId };
+        var candidate = new PendingLiveGooglePlayPurchase { environment = environment, playerId = owner, purchaseToken = token, productId = productId };
         if (!Valid(candidate, owner)) throw new ArgumentException("A valid purchase token is required.");
         IReadOnlyList<PendingLiveGooglePlayPurchase> pending = LoadAll(owner);
         if (pending.Count > 1) throw new InvalidDataException("Multiple live purchase journals require recovery.");
@@ -215,11 +225,11 @@ public sealed class RemoteLiveGooglePlayIapOutbox
         finally { if (File.Exists(temporary)) File.Delete(temporary); }
     }
 
-    string PlayerDirectory(string owner) => Path.Combine(root, "live", Hash(owner));
+    string PlayerDirectory(string owner) => Path.Combine(root, environment, Hash(owner));
     string EntryPath(string owner, string token) => Path.Combine(PlayerDirectory(owner), Hash(token) + ".json");
-    static bool Valid(PendingLiveGooglePlayPurchase entry, string owner)
+    bool Valid(PendingLiveGooglePlayPurchase entry, string owner)
     {
-        if (entry == null || entry.schemaVersion != 1 || entry.environment != "live" || entry.playerId != owner
+        if (entry == null || entry.schemaVersion != 1 || entry.environment != environment || entry.playerId != owner
             || !IsSupportedProduct(entry.productId) || string.IsNullOrEmpty(entry.purchaseToken) || entry.purchaseToken.Length > 4096)
             return false;
         foreach (char c in entry.purchaseToken) if (c < 33 || c > 126) return false;
@@ -260,7 +270,7 @@ public sealed class RemoteLiveGooglePlayIapRecovery
                 throw new InvalidOperationException("The live purchase product is not supported.");
             journal.GetOrCreate(playerId, token, productId);
             RemoteLiveGooglePlayClaimResponse receipt = await store.ClaimLiveGooglePlayIapAsync(
-                new RemoteLiveGooglePlayClaimRequest { purchaseToken = token, packageName = GoogleLiveBillingTestPolicy.ProductionPackage }, cancellationToken);
+                new RemoteLiveGooglePlayClaimRequest { purchaseToken = token, packageName = journal.PackageName }, cancellationToken);
             if (!sessionStillMatches()) throw new InvalidOperationException("The purchase account changed.");
             if (receipt == null || receipt.productId != productId || receipt.gems != expectedGems
                 || (receipt.consumeState != "PENDING" && receipt.consumeState != "SETTLED")

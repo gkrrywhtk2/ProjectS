@@ -43,9 +43,10 @@ def action(table, kind, **args):
                                         for k, v in args.items()}}}
 
 
-def check(table, item_key, condition, values=None):
+def check(table, item_key, condition, values=None, names=None):
     return action(table, "ConditionCheck", Key=item_key, ConditionExpression=condition,
-                  **({"ExpressionAttributeValues": values} if values else {}))
+                  **({"ExpressionAttributeValues": values} if values else {}),
+                  **({"ExpressionAttributeNames": names} if names else {}))
 
 
 class Withdrawal:
@@ -152,8 +153,9 @@ class Withdrawal:
         row = {"pk": "withdrawal-request#" + request, "sk": "request", "playerId": player,
                "identity": identity, "epoch": epoch or "", "principal": principal, "codeHash": digest(request + code),
                "expiresAt": self.now() + 600}
+        auth_checks = auth_check if isinstance(auth_check, list) else [auth_check]
         self.commit([action(self.name, "Put", Item=row, ConditionExpression="attribute_not_exists(pk)"),
-                     check(self.name, key(player), *active_condition(epoch)), auth_check], player=player, fence=fence)
+                     check(self.name, key(player), *active_condition(epoch)), *auth_checks], player=player, fence=fence)
         return {"requestId": request, "confirmationCode": code}
 
     def request(self, payload, identity):
@@ -184,13 +186,14 @@ class Withdrawal:
         condition, values = active_condition(epoch)
         receipt = {"withdrawalRequestedAt": now, "deletionDueAt": due}
         queue_put = {"ConditionExpression": "attribute_not_exists(pk)"} if self.fence_provider is not None else {}
+        auth_checks = auth_check if isinstance(auth_check, list) else [auth_check]
         try:
             self.commit([
                 action(self.name, "Put", Item=pending, ConditionExpression=condition, ExpressionAttributeValues=values),
                 action(self.name, "Put", Item={**queue_key(due, request), "playerId": player, "requestId": request}, **queue_put),
                 action(self.name, "Put", Item={**row, **receipt, "expiresAt": now + 3600},
                        ConditionExpression="attribute_exists(pk) AND attribute_not_exists(deletionDueAt)"),
-                auth_check,
+                *auth_checks,
                 check(self.name, retired_player_key(player), "attribute_not_exists(pk)"),
             ], player=player, fence=fence)
         except BossError:

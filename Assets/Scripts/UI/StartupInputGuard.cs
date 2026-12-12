@@ -19,12 +19,12 @@ public sealed class StartupInputGuard : GraphicRaycaster
     bool pointerActiveLastFrame;
     bool released;
     Canvas inputCanvas;
-    Image inputSurface;
+    [SerializeField] Image inputSurface;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void ResetStatics() => Current = null;
 
-    public static StartupInputGuard BlockFor(float seconds)
+    public StartupInputGuard BlockFor(float seconds)
     {
         if (seconds <= 0f) return null;
         double deadline = Time.realtimeSinceStartupAsDouble + seconds;
@@ -35,36 +35,22 @@ public sealed class StartupInputGuard : GraphicRaycaster
             return Current;
         }
 
-        var root = new GameObject("StartupInputGuard", typeof(RectTransform), typeof(Canvas));
-        Canvas canvas = root.GetComponent<Canvas>();
-        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 32766;
-        var surface = new GameObject("ConsumeStartupTaps", typeof(RectTransform), typeof(Image));
-        RectTransform rect = (RectTransform)surface.transform;
-        rect.SetParent(root.transform, false);
-        rect.anchorMin = Vector2.zero;
-        rect.anchorMax = Vector2.one;
-        rect.offsetMin = rect.offsetMax = Vector2.zero;
-        Image image = surface.GetComponent<Image>();
-        image.color = Color.clear;
-        image.raycastTarget = true;
-        image.canvasRenderer.cullTransparentMesh = false;
-
-        StartupInputGuard guard = root.AddComponent<StartupInputGuard>();
-        guard.inputCanvas = canvas;
-        guard.inputSurface = image;
-        Current = guard;
-        guard.releaseAfter = deadline;
-        guard.BlockNavigation();
-        guard.pointerActiveLastFrame = HasPointerActivityThisFrame();
-        DontDestroyOnLoad(root);
-        return guard;
+        // Only the input guard outlives the title canvas after a successful tap.
+        transform.SetParent(null, false);
+        DontDestroyOnLoad(gameObject);
+        inputCanvas = GetComponent<Canvas>();
+        releaseAfter = deadline;
+        Current = this;
+        gameObject.SetActive(true);
+        BlockNavigation();
+        pointerActiveLastFrame = HasPointerActivityThisFrame();
+        return this;
     }
 
     public override void Raycast(PointerEventData eventData, List<RaycastResult> resultAppendList)
     {
         if (released || !isActiveAndEnabled || inputSurface == null) return;
-        // A newly created Image has native depth -1 until its first render, so
+        // A newly enabled Image has native depth -1 until its first render, so
         // the default GraphicRaycaster would miss another tap in this update.
         // This guard always covers the entire screen and can report its hit now.
         resultAppendList.Add(new RaycastResult

@@ -16,6 +16,16 @@ Metadata:
           - UserDirectoryTableArn
 
 Parameters:
+  DevSingleSessionEnabled:
+    Type: String
+    Default: "false"
+    AllowedValues: ["true", "false"]
+    Description: DEV-only provider-session presence protection; enable after compatible Android and iOS clients are distributed.
+  LiveSingleSessionEnabled:
+    Type: String
+    Default: "false"
+    AllowedValues: ["true", "false"]
+    Description: LIVE-wide provider-session protection; enable after compatible clients are available and checked.
   ProvisionGoogleLiveIdentityPool:
     Type: String
     Default: "false"
@@ -73,7 +83,27 @@ Parameters:
     Type: String
     Default: ""
     AllowedPattern: '^$|^arn:[^:]+:lambda:[^:]+:[0-9]{12}:layer:.+:[0-9]+$'
-    Description: Optional isolated Apple transaction verification layer for development only.
+    Description: Apple transaction verification layer; LIVE Sandbox remains disabled unless explicitly scoped below.
+  AppleIapLiveSandboxEnabled:
+    Type: String
+    Default: "false"
+    AllowedValues: ["true", "false"]
+    Description: Allow official-app Sandbox receipts for explicitly approved LIVE test players or a time-limited all-player policy.
+  AppleIapLiveRecoveryEnabled:
+    Type: String
+    Default: "false"
+    AllowedValues: ["true", "false"]
+    Description: Enable verified Apple production purchase recovery only after refund monitoring is ready.
+  AppleIapLiveCheckoutEnabled:
+    Type: String
+    Default: "false"
+    AllowedValues: ["true", "false"]
+    Description: Advertise new Apple production checkout separately from purchase recovery.
+  AppleIapLiveSecretArn:
+    Type: String
+    Default: ""
+    AllowedPattern: '^$|^arn:[^:]+:secretsmanager:[^:]+:[0-9]{12}:secret:.+$'
+    Description: App Store Server API credentials; never supplied by a client.
   GooglePlayIapTestLayerArn:
     Type: String
     Default: ""
@@ -157,6 +187,42 @@ Parameters:
     Default: "false"
     AllowedValues: ["true", "false"]
     Description: Explicitly opt the isolated Play test player into fail-closed server-owned gem testing.
+  GooglePlayDevParityRecoveryEnabled:
+    Type: String
+    Default: "false"
+    AllowedValues: ["true", "false"]
+    Description: Enable the shared purchase-ledger recovery contract for one enrolled DEV player.
+  GooglePlayDevParityCheckoutEnabled:
+    Type: String
+    Default: "false"
+    AllowedValues: ["true", "false"]
+    Description: Permit new verified test-purchase checkout for the enrolled DEV player.
+  GooglePlayDevParityAllProductsEnabled:
+    Type: String
+    Default: "false"
+    AllowedValues: ["true", "false"]
+    Description: Permit all reviewed gem packs in DEV parity checkout.
+  GooglePlayDevParityAllNewPlayersEnabled:
+    Type: String
+    Default: "false"
+    AllowedValues: ["true", "false"]
+    Description: Enroll newly created compatible DEV Android accounts; existing accounts are never migrated implicitly.
+  GooglePlayDevParityMinimumAndroidBuild:
+    Type: Number
+    Default: 0
+    MinValue: 0
+    MaxValue: 2100000000
+    Description: First compatible DEV Android build; stored on every newly enrolled account.
+  GooglePlayDevParityPlayerId:
+    Type: String
+    Default: ""
+    AllowedPattern: '^$|^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+    Description: Player UUID explicitly enrolled for DEV parity recovery.
+  GooglePlayDevParityKmsKeyArn:
+    Type: String
+    Default: ""
+    AllowedPattern: '^$|^arn:[^:]+:kms:[^:]+:[0-9]{12}:key/[A-Za-z0-9-]+$'
+    Description: DEV-only token encryption key for pending test-purchase consumption.
   CountryLookupLayerArn:
     Type: String
     AllowedPattern: '^arn:[^:]+:lambda:[^:]+:[0-9]{12}:layer:.+:[0-9]+$'
@@ -198,6 +264,11 @@ Parameters:
     Default: ""
     AllowedPattern: '^$|^[A-Za-z0-9-]+[.]apps[.]googleusercontent[.]com$'
     Description: Web OAuth client ID of this environment's Google project. Empty disables Google authentication.
+  GoogleAuthAdditionalAudience:
+    Type: String
+    Default: ""
+    AllowedPattern: '^$|^[A-Za-z0-9-]+[.]apps[.]googleusercontent[.]com$'
+    Description: Optional second explicitly trusted web client during Google OAuth project migration.
   GoogleAuthAllowSignup:
     Type: String
     Default: "true"
@@ -250,6 +321,22 @@ Rules:
     Assertions:
       - Assert: !Equals [!Ref GooglePlayLiveIapRecoveryEnabled, "true"]
         AssertDescription: Checkout requires purchase recovery for the approved player.
+  AppleLiveRecoveryRequiresDependencies:
+    RuleCondition: !Equals [!Ref AppleIapLiveRecoveryEnabled, "true"]
+    Assertions:
+      - Assert: !Equals [!Ref EnvironmentName, live]
+        AssertDescription: Apple production recovery is live-only.
+      - Assert: !Not [!Equals [!Ref AppleIapSandboxLayerArn, ""]]
+        AssertDescription: Apple recovery requires the verified Apple library layer.
+      - Assert: !Not [!Equals [!Ref GooglePlayLiveIapLayerArn, ""]]
+        AssertDescription: Apple recovery requires the shared live wallet and Google entitlement layer.
+      - Assert: !Not [!Equals [!Ref AppleIapLiveSecretArn, ""]]
+        AssertDescription: Apple recovery requires the App Store Server API secret.
+  AppleLiveCheckoutRequiresRecovery:
+    RuleCondition: !Equals [!Ref AppleIapLiveCheckoutEnabled, "true"]
+    Assertions:
+      - Assert: !Equals [!Ref AppleIapLiveRecoveryEnabled, "true"]
+        AssertDescription: Apple checkout requires recovery to stay enabled.
   LiveAllProductsRequiresCheckout:
     RuleCondition: !Equals [!Ref GooglePlayLiveIapAllProductsEnabled, "true"]
     Assertions:
@@ -273,6 +360,40 @@ Rules:
         AssertDescription: Development ad-removal checkout requires the development Google Play API credentials.
       - Assert: !Or [!Equals [!Ref GooglePlayIapAllDevPlayers, "true"], !Not [!Equals [!Ref GooglePlayIapTestPlayerId, ""]]]
         AssertDescription: Development ad-removal checkout requires an explicitly scoped test-player policy.
+  DevParityRecoveryRequiresConfiguration:
+    RuleCondition: !Equals [!Ref GooglePlayDevParityRecoveryEnabled, "true"]
+    Assertions:
+      - Assert: !Equals [!Ref EnvironmentName, dev]
+        AssertDescription: Development parity recovery is DEV-only.
+      - Assert: !Equals [!Ref GooglePlayServerOwnedGemTestEnabled, "false"]
+        AssertDescription: Legacy server-owned gem activation cannot overlap parity recovery.
+      - Assert: !Or [!Equals [!Ref GooglePlayDevParityAllNewPlayersEnabled, "true"], !Not [!Equals [!Ref GooglePlayDevParityPlayerId, ""]]]
+        AssertDescription: Parity recovery requires explicitly enrolled players or new-player enrollment.
+      - Assert: !Not [!Equals [!Ref GooglePlayDevParityKmsKeyArn, ""]]
+        AssertDescription: Parity recovery requires a DEV token encryption key.
+      - Assert: !Not [!Equals [!Ref GooglePlayIapTestLayerArn, ""]]
+        AssertDescription: Parity recovery requires the DEV Google Play layer.
+      - Assert: !Not [!Equals [!Ref GooglePlayIapConfigSecretArn, ""]]
+        AssertDescription: Parity recovery requires DEV Google Play credentials.
+      - Assert: !Or [!Equals [!Ref GooglePlayIapAllDevPlayers, "true"], !And [!Equals [!Ref GooglePlayDevParityAllNewPlayersEnabled, "false"], !Equals [!Ref GooglePlayIapTestPlayerId, !Ref GooglePlayDevParityPlayerId]]]
+        AssertDescription: The enrolled player must be within the existing DEV Play policy.
+  DevParityNewPlayersRequireRecoveryAndBuild:
+    RuleCondition: !Equals [!Ref GooglePlayDevParityAllNewPlayersEnabled, "true"]
+    Assertions:
+      - Assert: !Equals [!Ref GooglePlayDevParityRecoveryEnabled, "true"]
+        AssertDescription: New DEV parity accounts require purchase recovery.
+      - Assert: !Not [!Equals [!Ref GooglePlayDevParityMinimumAndroidBuild, "0"]]
+        AssertDescription: New DEV parity accounts require a compatible Android build.
+  DevParityCheckoutRequiresRecovery:
+    RuleCondition: !Equals [!Ref GooglePlayDevParityCheckoutEnabled, "true"]
+    Assertions:
+      - Assert: !Equals [!Ref GooglePlayDevParityRecoveryEnabled, "true"]
+        AssertDescription: DEV parity checkout requires purchase recovery.
+  DevParityAllProductsRequiresCheckout:
+    RuleCondition: !Equals [!Ref GooglePlayDevParityAllProductsEnabled, "true"]
+    Assertions:
+      - Assert: !Equals [!Ref GooglePlayDevParityCheckoutEnabled, "true"]
+        AssertDescription: All DEV parity products require checkout.
   EndpointRequiresRestrictedTest:
     RuleCondition: !Equals [!Ref ExposeRestrictedLiveTestEndpoint, "true"]
     Assertions:
@@ -308,8 +429,13 @@ Conditions:
   RestrictedLiveTestAllowAllNetworksCondition: !And [!Condition EnableRestrictedLiveTestCondition, !Equals [!Ref RestrictedLiveTestAllowAllNetworks, "true"]]
   DisableLiveDefaultApi: !And [!Equals [!Ref EnvironmentName, live], !Not [!Condition ExposeRestrictedLiveTestCondition], !Equals [!Ref PublicLiveApiEnabled, "false"]]
   EnableAppleIapSandbox: !And [!Equals [!Ref EnvironmentName, dev], !Not [!Equals [!Ref AppleIapSandboxLayerArn, ""]]]
+  EnableAppleIapVerificationLayer: !Not [!Equals [!Ref AppleIapSandboxLayerArn, ""]]
+  EnableAppleIapLiveSandbox: !And [!Equals [!Ref EnvironmentName, live], !Equals [!Ref AppleIapLiveSandboxEnabled, "true"], !Not [!Equals [!Ref AppleIapSandboxLayerArn, ""]]]
+  EnableAppleIapLiveRecovery: !And [!Equals [!Ref EnvironmentName, live], !Equals [!Ref AppleIapLiveRecoveryEnabled, "true"], !Not [!Equals [!Ref AppleIapSandboxLayerArn, ""]], !Not [!Equals [!Ref GooglePlayLiveIapLayerArn, ""]], !Not [!Equals [!Ref AppleIapLiveSecretArn, ""]]]
   EnableGooglePlayIapTest: !And [!Equals [!Ref EnvironmentName, dev], !Not [!Equals [!Ref GooglePlayIapTestLayerArn, ""]], !Not [!Equals [!Ref GooglePlayIapConfigSecretArn, ""]], !Or [!Equals [!Ref GooglePlayIapAllDevPlayers, "true"], !Not [!Equals [!Ref GooglePlayIapTestPlayerId, ""]]]]
+  EnableGooglePlayDevParityDependencies: !And [!Condition EnableGooglePlayIapTest, !Equals [!Ref GooglePlayDevParityRecoveryEnabled, "true"], !Not [!Equals [!Ref GooglePlayDevParityKmsKeyArn, ""]]]
   EnableGooglePlayLiveIapDependencies: !And [!Equals [!Ref EnvironmentName, live], !Not [!Equals [!Ref GooglePlayLiveIapLayerArn, ""]], !Not [!Equals [!Ref GooglePlayLiveIapSecretArn, ""]], !Not [!Equals [!Ref GooglePlayLiveIapKmsKeyArn, ""]]]
+  IncludeGooglePlayLiveLayer: !Or [!Condition EnableGooglePlayLiveIapDependencies, !Condition EnableAppleIapLiveRecovery]
   EnableAccountWithdrawal: !Or [!Equals [!Ref EnvironmentName, dev], !Equals [!Ref EnvironmentName, live]]
   EnableGoogleAuth: !Not [!Equals [!Ref GoogleAuthAudience, ""]]
   EnableAppleAuth: !Not [!Equals [!Ref AppleAuthSecretArn, ""]]
@@ -440,6 +566,8 @@ Resources:
 
   AppleIdentityPool:
     Type: AWS::Cognito::IdentityPool
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
     Condition: EnableAppleAuth
     Properties:
       IdentityPoolName: !Sub project-s-${EnvironmentName}-apple
@@ -604,6 +732,16 @@ Resources:
             Action: sts:AssumeRole
       Policies:
         - !If
+          - EnableAppleIapLiveRecovery
+          - PolicyName: apple-iap-live-configuration
+            PolicyDocument:
+              Version: '2012-10-17'
+              Statement:
+                - Effect: Allow
+                  Action: secretsmanager:GetSecretValue
+                  Resource: !Ref AppleIapLiveSecretArn
+          - !Ref "AWS::NoValue"
+        - !If
           - EnableAppleAuth
           - PolicyName: apple-auth
             PolicyDocument:
@@ -654,6 +792,19 @@ Resources:
                 - Effect: Allow
                   Action: cognito-identity:GetOpenIdTokenForDeveloperIdentity
                   Resource: !Sub arn:${AWS::Partition}:cognito-identity:${AWS::Region}:${AWS::AccountId}:identitypool/${GoogleLiveTestIdentityPool}
+          - !Ref "AWS::NoValue"
+        - !If
+          - EnableGooglePlayDevParityDependencies
+          - PolicyName: google-play-dev-parity-consume-key
+            PolicyDocument:
+              Version: '2012-10-17'
+              Statement:
+                - Effect: Allow
+                  Action: [kms:Encrypt, kms:Decrypt]
+                  Resource: !Ref GooglePlayDevParityKmsKeyArn
+                  Condition:
+                    StringEquals:
+                      kms:EncryptionContext:ProjectS: GooglePlayConsume
           - !Ref "AWS::NoValue"
         - !If
           - EnableGooglePlayLiveIapDependencies
@@ -728,9 +879,9 @@ Resources:
       Layers:
         - !Ref BossSeasonDomainLayerArn
         - !Ref CountryLookupLayerArn
-        - !If [EnableAppleIapSandbox, !Ref AppleIapSandboxLayerArn, !Ref 'AWS::NoValue']
+        - !If [EnableAppleIapVerificationLayer, !Ref AppleIapSandboxLayerArn, !Ref 'AWS::NoValue']
         - !If [EnableGooglePlayIapTest, !Ref GooglePlayIapTestLayerArn, !Ref 'AWS::NoValue']
-        - !If [EnableGooglePlayLiveIapDependencies, !Ref GooglePlayLiveIapLayerArn, !Ref 'AWS::NoValue']
+        - !If [IncludeGooglePlayLiveLayer, !Ref GooglePlayLiveIapLayerArn, !Ref 'AWS::NoValue']
       Handler: index.lambda_handler
       Architectures:
         - arm64
@@ -744,14 +895,26 @@ Resources:
           SERVICE_CONTROL_TABLE_NAME: !Ref ServiceControlTableName
           USER_DIRECTORY_TABLE_NAME: !Ref UserDirectoryTableName
           EXPECTED_CLIENT_ENVIRONMENT: !Ref EnvironmentName
+          PROJECT_S_SINGLE_SESSION: !If [IsLiveEnvironment, !Ref LiveSingleSessionEnabled, !Ref DevSingleSessionEnabled]
           RESTRICTED_LIVE_TEST_ENABLED: !If [EnableRestrictedLiveTestCondition, "true", "false"]
           RESTRICTED_LIVE_TEST_IDENTITY_ID: !If [EnableRestrictedLiveTestCondition, !Ref RestrictedLiveTestIdentityId, ""]
           APPLE_IAP_SANDBOX_ENABLED: !If [EnableAppleIapSandbox, "true", "false"]
+          APPLE_IAP_LIVE_SANDBOX_ENABLED: !If [EnableAppleIapLiveSandbox, "true", "false"]
+          APPLE_IAP_LIVE_RECOVERY_ENABLED: !If [EnableAppleIapLiveRecovery, "true", "false"]
+          APPLE_IAP_LIVE_CHECKOUT_ENABLED: !If [EnableAppleIapLiveRecovery, !Ref AppleIapLiveCheckoutEnabled, "false"]
+          APPLE_IAP_LIVE_SECRET_ARN: !If [EnableAppleIapLiveRecovery, !Ref AppleIapLiveSecretArn, ""]
           GOOGLE_PLAY_IAP_TEST_ENABLED: !If [EnableGooglePlayIapTest, "true", "false"]
           GOOGLE_PLAY_IAP_ALL_DEV_PLAYERS: !If [EnableGooglePlayIapTest, !Ref GooglePlayIapAllDevPlayers, "false"]
           GOOGLE_PLAY_IAP_ALL_PRODUCTS_TEST_ENABLED: !If [EnableGooglePlayIapTest, !Ref GooglePlayIapAllProductsTestEnabled, "false"]
           GOOGLE_PLAY_ALL_HERO_PURCHASES_TEST_ENABLED: !If [EnableGooglePlayIapTest, !Ref GooglePlayAllHeroPurchasesTestEnabled, "false"]
           GOOGLE_PLAY_SERVER_OWNED_GEM_TEST_ENABLED: !Ref GooglePlayServerOwnedGemTestEnabled
+          GOOGLE_PLAY_DEV_LIVE_PARITY_ENABLED: !If [EnableGooglePlayDevParityDependencies, "true", "false"]
+          GOOGLE_PLAY_DEV_PARITY_CHECKOUT_ENABLED: !If [EnableGooglePlayDevParityDependencies, !Ref GooglePlayDevParityCheckoutEnabled, "false"]
+          GOOGLE_PLAY_DEV_PARITY_ALL_PRODUCTS_ENABLED: !If [EnableGooglePlayDevParityDependencies, !Ref GooglePlayDevParityAllProductsEnabled, "false"]
+          GOOGLE_PLAY_DEV_PARITY_ALL_NEW_PLAYERS: !If [EnableGooglePlayDevParityDependencies, !Ref GooglePlayDevParityAllNewPlayersEnabled, "false"]
+          GOOGLE_PLAY_DEV_PARITY_MIN_ANDROID_BUILD: !Ref GooglePlayDevParityMinimumAndroidBuild
+          GOOGLE_PLAY_DEV_PARITY_PLAYER_ID: !If [EnableGooglePlayDevParityDependencies, !Ref GooglePlayDevParityPlayerId, ""]
+          GOOGLE_PLAY_DEV_PARITY_KMS_KEY_ARN: !If [EnableGooglePlayDevParityDependencies, !Ref GooglePlayDevParityKmsKeyArn, ""]
           GOOGLE_PLAY_DEV_NO_ADS_CHECKOUT_ENABLED: !If [EnableGooglePlayIapTest, !Ref GooglePlayDevNoAdsCheckoutEnabled, "false"]
           GOOGLE_PLAY_IAP_CONFIG_SECRET_ARN: !If [EnableGooglePlayIapTest, !Ref GooglePlayIapConfigSecretArn, ""]
           GOOGLE_PLAY_IAP_TEST_PLAYER_ID: !If [EnableGooglePlayIapTest, !Ref GooglePlayIapTestPlayerId, ""]
@@ -767,6 +930,7 @@ Resources:
           APPLE_WITHDRAWAL_KEY_ID: !If [EnableAppleAuth, !Ref AppleWithdrawalTokenKey, ""]
           APPLE_IDENTITY_POOL: !If [EnableAppleAuth, !Ref AppleIdentityPool, ""]
           GOOGLE_AUTH_AUDIENCE: !If [EnableGoogleAuth, !Ref GoogleAuthAudience, ""]
+          GOOGLE_AUTH_ADDITIONAL_AUDIENCE: !If [EnableGoogleAuth, !Ref GoogleAuthAdditionalAudience, ""]
           GOOGLE_IDENTITY_POOL: !If [EnableGoogleAuth, !Ref GoogleIdentityPool, ""]
           GOOGLE_AUTH_ALLOW_SIGNUP: !Ref GoogleAuthAllowSignup
           GOOGLE_AUTH_ALLOW_LINK: !Ref GoogleAuthAllowLink
@@ -821,10 +985,37 @@ Resources:
           GOOGLE_AUTH = GoogleAuth(TABLE, RAW_DYNAMODB, os.environ.get("GOOGLE_IDENTITY_POOL"),
                                   os.environ.get("GOOGLE_AUTH_AUDIENCE"), os.environ.get("AWS_REGION", "ap-northeast-2"),
                                   os.environ.get("GOOGLE_AUTH_ALLOW_SIGNUP") == "true",
-                                  os.environ.get("GOOGLE_AUTH_ALLOW_LINK") == "true")
+                                  os.environ.get("GOOGLE_AUTH_ALLOW_LINK") == "true",
+                                  os.environ.get("GOOGLE_AUTH_ADDITIONAL_AUDIENCE", ""))
           WITHDRAWAL = Withdrawal(TABLE, RAW_DYNAMODB)
           TABLE = GuardedTable(TABLE, DYNAMODB)
           USER_DIRECTORY_TABLE = GuardedTable(USER_DIRECTORY_TABLE, DYNAMODB)
+
+          class DevNoAdsGuardedDynamo:
+              """Keep the domain's old-owner guards and the request's current-owner fences."""
+              def __init__(self, player_id):
+                  self.player_id = player_id
+
+              def transact_write_items(self, **kwargs):
+                  from project_s_google_iap import GooglePurchaseRejected
+                  from project_s_google_live_iap import _lifecycle_guards
+                  weak = _lifecycle_guards(TABLE.name, self.player_id)
+                  withdrawal = WITHDRAWAL_GUARD.get()
+                  check = withdrawal.get("ConditionCheck", {}) if isinstance(withdrawal, dict) else {}
+                  if (PLAYER.get() != self.player_id or not AUTH_GUARD.get()
+                          or check.get("TableName") != TABLE.name
+                          or check.get("Key") != weak[-1]["ConditionCheck"]["Key"]):
+                      raise GooglePurchaseRejected("STATE_CONFLICT")
+                  items = list(kwargs["TransactItems"])
+                  # The domain supplies these checks for raw DB callers; the
+                  # request wrapper supplies retirement and the stronger
+                  # authenticated withdrawal/session-epoch condition itself.
+                  for guard in weak:
+                      if items.count(guard) != 1:
+                          raise GooglePurchaseRejected("STATE_CONFLICT")
+                      items.remove(guard)
+                  return DYNAMODB.transact_write_items(**{**kwargs, "TransactItems": items})
+
           SERIALIZER = TypeSerializer()
           DESERIALIZER = TypeDeserializer()
           SERVICE_CONTROL_CACHE_SECONDS = 5
@@ -1440,6 +1631,76 @@ Resources:
                       or (bool(selected) and player_id == selected))
 
 
+          def dev_google_parity_marker(player_id):
+              if EXPECTED_CLIENT_ENVIRONMENT != "dev" or not player_id:
+                  return None
+              marker = TABLE.get_item(Key={"pk": "player#" + player_id, "sk": "google-parity-ledger"},
+                                      ConsistentRead=True).get("Item")
+              if marker is None:
+                  return None
+              build = marker.get("minimumAndroidBuild")
+              if (marker.get("mode") != "PURCHASE_LEDGER_V1" or isinstance(build, bool)
+                      or not isinstance(build, (int, Decimal))
+                      or (isinstance(build, Decimal) and not build.is_finite()) or int(build) != build
+                      or not 1 <= int(build) <= 2_100_000_000):
+                  raise CommandError("DEV_PARITY_LEDGER_INVALID", 500)
+              return marker
+
+
+          def enforce_dev_single_session_client(client_metadata):
+              if EXPECTED_CLIENT_ENVIRONMENT != "dev" or os.environ.get("PROJECT_S_SINGLE_SESSION") != "true":
+                  return
+              minimum = {"Android": 216559275, "iOS": 218536662}.get(client_metadata.get("platform"))
+              if (minimum is None or client_metadata.get("environment") != "dev"
+                      or client_metadata.get("build", 0) < minimum):
+                  raise CommandError("CLIENT_UPDATE_REQUIRED", 426)
+
+
+          def enforce_dev_google_parity_client(player_id, client_metadata):
+              marker = dev_google_parity_marker(player_id)
+              if marker:
+                  platform = client_metadata.get("platform")
+                  # The earlier iOS TestFlight binary does not implement the
+                  # shared ledger contract. Keep it fenced from these accounts.
+                  compatible = ((platform == "Android" and client_metadata.get("build", 0) >= int(marker["minimumAndroidBuild"]))
+                                or (platform == "iOS" and client_metadata.get("build", 0) >= 218536662))
+                  if client_metadata.get("environment") != "dev" or not compatible:
+                      raise CommandError("CLIENT_UPDATE_REQUIRED", 426)
+              return marker
+
+
+          def google_play_dev_parity_player_enabled(player_id, *, checkout=False):
+              marker = dev_google_parity_marker(player_id)
+              if (EXPECTED_CLIENT_ENVIRONMENT != "dev" or not google_play_test_player_enabled(player_id)
+                      or os.environ.get("GOOGLE_PLAY_DEV_LIVE_PARITY_ENABLED") != "true"
+                      or not os.environ.get("GOOGLE_PLAY_IAP_CONFIG_SECRET_ARN")
+                      or not os.environ.get("GOOGLE_PLAY_DEV_PARITY_KMS_KEY_ARN")
+                      or not marker or (player_id != os.environ.get("GOOGLE_PLAY_DEV_PARITY_PLAYER_ID")
+                          and marker.get("enrollment") != "NEW_ACCOUNT")):
+                  return False
+              return not checkout or os.environ.get("GOOGLE_PLAY_DEV_PARITY_CHECKOUT_ENABLED") == "true"
+
+
+          def new_dev_parity_minimum_build(client_metadata):
+              if (EXPECTED_CLIENT_ENVIRONMENT != "dev"
+                      or os.environ.get("GOOGLE_PLAY_DEV_LIVE_PARITY_ENABLED") != "true"
+                      or os.environ.get("GOOGLE_PLAY_DEV_PARITY_ALL_NEW_PLAYERS") != "true"):
+                  return 0
+              try:
+                  minimum = int(os.environ.get("GOOGLE_PLAY_DEV_PARITY_MIN_ANDROID_BUILD", "0"))
+              except (TypeError, ValueError):
+                  raise CommandError("DEV_PARITY_CONFIGURATION_INVALID", 503) from None
+              if not 1 <= minimum <= 2_100_000_000:
+                  raise CommandError("DEV_PARITY_CONFIGURATION_INVALID", 503)
+              if (not isinstance(client_metadata, dict) or client_metadata.get("platform") != "Android"
+                      or client_metadata.get("environment") != "dev" or client_metadata.get("build", 0) < minimum):
+                  return 0
+              # This is a compatibility opt-in, not purchase authority: the
+              # route still requires a server-authenticated player and a Play
+              # verified test purchase scoped to the DEV package.
+              return minimum
+
+
           # Source-level gate, opened for the public launch. Purchases still
           # require every deployment switch: GOOGLE_PLAY_LIVE_IAP_ALL_PLAYERS=true
           # (or a scoped player ID), recovery enabled, and the live secret/KMS key.
@@ -1447,6 +1708,49 @@ Resources:
           # Independent internal-test gate. Even if reviewed and enabled it
           # requires the restricted live identity and scoped player below.
           LIVE_IAP_INTERNAL_TEST_READY = False
+
+          def apple_live_sandbox_approval(player_id, client_metadata):
+              # A platform header is not an authorization boundary. Approval
+              # can be per player or an explicitly enabled, expiring policy
+              # for the internal TestFlight; Apple receipts are independently
+              # checked for the official bundle and Sandbox environment.
+              if not (EXPECTED_CLIENT_ENVIRONMENT == "live"
+                  and os.environ.get("APPLE_IAP_LIVE_SANDBOX_ENABLED") == "true"
+                  and player_id and isinstance(client_metadata, dict) and client_metadata.get("platform") == "iOS"
+                  and client_metadata.get("environment") == "live"):
+                  return None
+              now = int(time.time())
+              key = apple_live_sandbox_approval_key(player_id)
+              approval = TABLE.get_item(Key=key, ConsistentRead=True).get("Item")
+              if (approval and approval.get("playerId") == player_id and approval.get("status") == "ACTIVE"
+                      and isinstance(approval.get("expiresAt"), (int, Decimal)) and approval["expiresAt"] > now):
+                  return (key, "player")
+              key = apple_live_sandbox_all_approval_key()
+              approval = TABLE.get_item(Key=key, ConsistentRead=True).get("Item")
+              if (approval and approval.get("scope") == "ALL" and approval.get("status") == "ACTIVE"
+                      and isinstance(approval.get("expiresAt"), (int, Decimal)) and approval["expiresAt"] > now):
+                  return (key, "all")
+              return None
+
+
+          def apple_live_sandbox_player_enabled(player_id, client_metadata):
+              return apple_live_sandbox_approval(player_id, client_metadata) is not None
+
+          def apple_live_production_enabled(client_metadata):
+              # The platform header is only a client-compatibility check: a
+              # signed Production transaction and Apple's current API state
+              # are independently required before any purchase can be granted.
+              return (EXPECTED_CLIENT_ENVIRONMENT == "live"
+                  and os.environ.get("APPLE_IAP_LIVE_RECOVERY_ENABLED") == "true"
+                  and client_metadata.get("platform") == "iOS"
+                  and client_metadata.get("environment") == "live")
+
+          def apple_live_sandbox_approval_key(player_id):
+              return {"pk": "apple-testflight-player#" + player_id, "sk": "approval"}
+
+
+          def apple_live_sandbox_all_approval_key():
+              return {"pk": "apple-testflight-policy#all", "sk": "approval"}
 
           def google_play_live_player_enabled(player_id, *, identity_id=None, checkout=False):
               restricted_ready = LIVE_IAP_INTERNAL_TEST_READY and restricted_live_test_identity(identity_id)
@@ -1511,16 +1815,31 @@ Resources:
                   return False
               key = {"pk": "player#" + player_id, "sk": "gem-authority"}
               marker = TABLE.get_item(Key=key, ConsistentRead=True).get("Item")
+              parity_marker = dev_google_parity_marker(player_id)
+              if parity_marker:
+                  if marker is not None:
+                      raise CommandError("GEM_AUTHORITY_STATE_INVALID", 409)
+                  return False
               activate = (google_play_test_player_enabled(player_id)
                           and os.environ.get("GOOGLE_PLAY_SERVER_OWNED_GEM_TEST_ENABLED") == "true")
               if marker is None and activate:
                   try:
-                      TABLE.put_item(Item={**key, "mode": "SERVER_OWNED_GEM_TEST_V1", "createdAt": int(time.time())},
-                                     ConditionExpression="attribute_not_exists(pk)")
+                      DYNAMODB.transact_write_items(TransactItems=[
+                          {"ConditionCheck": {"TableName": TABLE.name,
+                              "Key": serialize_map({"pk": "player#" + player_id, "sk": "google-parity-ledger"}),
+                              "ConditionExpression": "attribute_not_exists(pk)"}},
+                          {"Put": {"TableName": TABLE.name,
+                              "Item": serialize_map({**key, "mode": "SERVER_OWNED_GEM_TEST_V1", "createdAt": int(time.time())}),
+                              "ConditionExpression": "attribute_not_exists(pk)"}},
+                      ])
                   except ClientError as error:
-                      if error.response.get("Error", {}).get("Code") != "ConditionalCheckFailedException":
+                      if error.response.get("Error", {}).get("Code") != "TransactionCanceledException":
                           raise
                   marker = TABLE.get_item(Key=key, ConsistentRead=True).get("Item")
+                  if dev_google_parity_marker(player_id):
+                      if marker is not None:
+                          raise CommandError("GEM_AUTHORITY_STATE_INVALID", 409)
+                      return False
               if marker is None:
                   return False
               if marker.get("mode") != "SERVER_OWNED_GEM_TEST_V1":
@@ -2122,7 +2441,7 @@ Resources:
 
 
           def load_or_create_state(identity_id, allow_create=True, allow_repairs=True, google_test_guard=None,
-                                   expected_player_id=None):
+                                   expected_player_id=None, client_metadata=None):
               mapping_key = {"pk": "identity#" + identity_id, "sk": "mapping"}
               mapping = TABLE.get_item(Key=mapping_key, ConsistentRead=True).get("Item")
               if mapping is None:
@@ -2199,7 +2518,8 @@ Resources:
                   }
                   initial_items = [default_state] + default_server_aggregate_items(
                       player_id, now, is_new_player=True)
-                  if EXPECTED_CLIENT_ENVIRONMENT == "live":
+                  dev_parity_minimum = new_dev_parity_minimum_build(client_metadata)
+                  if EXPECTED_CLIENT_ENVIRONMENT == "live" or dev_parity_minimum:
                       # Fresh live accounts start with their own gem balance.
                       # Create it with the account, never via aggregate repair:
                       # a missing paid balance is an error, not a zero balance.
@@ -2209,6 +2529,10 @@ Resources:
                       initial_items.append({**live_gem_wallet_key(player_id),
                           "version": 1, "gem": NEW_PLAYER_INITIAL_GEM,
                           "createdAt": now, "updatedAt": now})
+                  if dev_parity_minimum:
+                      initial_items.append({"pk": "player#" + player_id, "sk": "google-parity-ledger",
+                          "mode": "PURCHASE_LEDGER_V1", "enrollment": "NEW_ACCOUNT",
+                          "minimumAndroidBuild": dev_parity_minimum, "createdAt": now})
                   for attempt in range(PROFILE_NAME_SEQUENCE_ATTEMPTS):
                       counter = TABLE.get_item(
                           Key=PROFILE_NAME_SEQUENCE_KEY, ConsistentRead=True).get("Item")
@@ -2715,7 +3039,7 @@ Resources:
 
 
           def wallet_with_live_gems(player_id, wallet):
-              if EXPECTED_CLIENT_ENVIRONMENT != "live":
+              if EXPECTED_CLIENT_ENVIRONMENT != "live" and not dev_google_parity_marker(player_id):
                   return wallet
               if not isinstance(wallet, dict):
                   raise CommandError("LIVE_GEM_WALLET_INVALID", 500)
@@ -3763,7 +4087,7 @@ Resources:
               replayed = "completedSnapshotVersion" in batch
               if not replayed:
                   saved = save_all_snapshot(player_id, state, payload,
-                      _live_gem_mode=EXPECTED_CLIENT_ENVIRONMENT == "live")
+                      _live_gem_mode=EXPECTED_CLIENT_ENVIRONMENT == "live" or bool(dev_google_parity_marker(player_id)))
                   version = saved["snapshotVersion"]
                   claimed, skipped = [], []
                   for mail_id in mail_ids:
@@ -4026,7 +4350,10 @@ Resources:
               if (EXPECTED_CLIENT_ENVIRONMENT != "dev"
                       and not (EXPECTED_CLIENT_ENVIRONMENT == "live" and _live_gem_mode)):
                   raise CommandError("CLIENT_SNAPSHOT_WRITE_DISABLED", 403)
-              if _live_gem_mode and EXPECTED_CLIENT_ENVIRONMENT != "live":
+              parity_marker = dev_google_parity_marker(player_id)
+              if _live_gem_mode and EXPECTED_CLIENT_ENVIRONMENT != "live" and not parity_marker:
+                  raise CommandError("CLIENT_SNAPSHOT_WRITE_DISABLED", 403)
+              if parity_marker and not _live_gem_mode:
                   raise CommandError("CLIENT_SNAPSHOT_WRITE_DISABLED", 403)
               if state.get("storageMode") == AUTHORITATIVE_PREVIEW_STORAGE_MODE:
                   raise CommandError("AUTHORITATIVE_SNAPSHOT_WRITE_DISABLED", 403)
@@ -4534,6 +4861,15 @@ Resources:
                       snapshot_conditional_put(box_state, current_box),
                       snapshot_conditional_put(rune_state, current_runes),
               ]
+              if EXPECTED_CLIENT_ENVIRONMENT == "dev":
+                  transaction_items.append({"ConditionCheck": {
+                      "TableName": TABLE.name,
+                      "Key": serialize_map({"pk": "player#" + player_id, "sk": "google-parity-ledger"}),
+                      "ConditionExpression": "#mode = :mode" if parity_marker else "attribute_not_exists(pk)",
+                      **({"ExpressionAttributeNames": {"#mode": "mode"},
+                          "ExpressionAttributeValues": serialize_map({":mode": "PURCHASE_LEDGER_V1"})}
+                         if parity_marker else {}),
+                  }})
               transaction_items.extend(refund_rebase_guards)
               if trigger == "StageEnded":
                   stage_delete = {
@@ -9201,6 +9537,8 @@ Resources:
                           return finish(403, {"error": "APPLE_IOS_REQUIRED"})
                       payload = parse_json_body(event)
                       action = payload.get("action")
+                      if action != "logout":
+                          enforce_dev_single_session_client(client_metadata)
                       if resource == "/auth/apple/link":
                           if not identity_id:
                               return finish(401, {"error": "guest_identity_required"})
@@ -9237,6 +9575,8 @@ Resources:
                           return finish(403, {"error": "GOOGLE_ANDROID_REQUIRED"})
                       payload = parse_json_body(event)
                       action = payload.get("action")
+                      if action != "logout":
+                          enforce_dev_single_session_client(client_metadata)
                       if resource == "/auth/google" and action == "logout":
                           return finish(200, active_google_auth.logout(payload))
                       auth_control = read_service_control()
@@ -9328,9 +9668,11 @@ Resources:
                       enforce_service_access(control, client_metadata, resource, method)
                       return finish(200, account_reset_service().reset(identity_id, parse_json_body(event), WITHDRAWAL_GUARD.get()))
 
+                  provider_session = None
                   if apple_account or google_account:
                       provider, session_token = (APPLE_AUTH, apple_token) if apple_account else (active_google_auth, google_token)
                       if multi_test and google_test_guard:
+                          provider_session = test_session
                           expected = google_test_guard["playerId"]
                           subject, approval = google_test_guard["subject"], google_test_guard["approval"]
                           marker = mapping.get("googleLiveTestNewAccount") is True
@@ -9355,8 +9697,12 @@ Resources:
                           ])
                           WITHDRAWAL_GUARD.set(WITHDRAWAL.authorize(expected, google_test_guard["sessionEpoch"]))
                       else:
-                          AUTH_GUARD.set((provider.key("session", auth_digest(session_token)),
-                                          "expiresAt > :now AND attribute_not_exists(rotatedTo)", {":now": int(time.time())}))
+                          session = provider.session(session_token)
+                          provider_session = session
+                          auth_guard = (provider.key("session", auth_digest(session_token)),
+                                        "expiresAt > :now AND attribute_not_exists(rotatedTo)", {":now": int(time.time())})
+                          presence_guard = provider.presence_guard(session)
+                          AUTH_GUARD.set([auth_guard, presence_guard] if presence_guard else auth_guard)
                   else:
                       AUTH_GUARD.set(({"pk": "identity#" + identity_id, "sk": "mapping"},
                                       "attribute_exists(pk) AND attribute_not_exists(appleLinked) AND attribute_not_exists(googleLinked)", None))
@@ -9364,14 +9710,18 @@ Resources:
                       if not mapping:
                           return finish(409, {"error": "WITHDRAWAL_ACCOUNT_CHANGED"})
                       enforce_service_access(control, client_metadata, resource, method)
-                      auth = withdrawal_check(TABLE.name, *AUTH_GUARD.get())
+                      guards = AUTH_GUARD.get()
+                      auth = ([withdrawal_check(TABLE.name, *entry) for entry in guards]
+                              if isinstance(guards, list) else withdrawal_check(TABLE.name, *guards))
                       if withdrawal_action == "challenge":
                           return finish(200, WITHDRAWAL.challenge(mapping["playerId"], identity_id, epoch, principal, auth))
                       return finish(200, WITHDRAWAL.submit(withdrawal_request, mapping["playerId"], epoch, principal, auth))
 
                   if resource == "/bootstrap" and method == "GET":
                       player_id, state, state_created = load_or_create_state(identity_id, google_test_guard=google_test_guard,
-                          expected_player_id=google_test_guard["playerId"] if google_test_guard else None)
+                          expected_player_id=google_test_guard["playerId"] if google_test_guard else None,
+                          client_metadata=client_metadata)
+                      parity_marker = enforce_dev_google_parity_client(player_id, client_metadata)
                       state = record_client_login_metadata(
                           player_id, state, client_metadata)
                       state = record_login_country(player_id, state, event)
@@ -9396,13 +9746,28 @@ Resources:
                           and google_play_live_player_enabled(player_id, identity_id=identity_id))
                       public_live_checkout = (public_live_iap
                           and google_play_live_player_enabled(player_id, identity_id=identity_id, checkout=True))
+                      dev_parity_iap = (bool(parity_marker) and not is_preview and not server_owned_gem
+                          and not apple_account and google_play_dev_parity_player_enabled(player_id))
+                      dev_parity_checkout = (dev_parity_iap
+                          and google_play_dev_parity_player_enabled(player_id, checkout=True))
+                      apple_live_sandbox = (not is_preview and not server_owned_gem
+                          and apple_live_sandbox_player_enabled(player_id, client_metadata))
+                      apple_live_production = (not is_preview and not server_owned_gem
+                          and apple_live_production_enabled(client_metadata))
                       result = {
                           "state": public_state(state),
                           "created": state_created,
                           "capabilities": {
                               "authoritativeEconomyRename": authoritative_preview_enabled(state),
                               "authoritativeEconomyEnergyPurchase": authoritative_preview_enabled(state),
-                              "appleIapSandbox": not is_preview and not server_owned_gem and EXPECTED_CLIENT_ENVIRONMENT == "dev" and os.environ.get("APPLE_IAP_SANDBOX_ENABLED") == "true",
+                              "appleIapSandbox": (apple_live_sandbox or (not is_preview and not server_owned_gem
+                                  and (not parity_marker or (client_metadata.get("platform") == "iOS" and dev_parity_iap))
+                                  and EXPECTED_CLIENT_ENVIRONMENT == "dev" and os.environ.get("APPLE_IAP_SANDBOX_ENABLED") == "true")),
+                              "appleIapLiveSandbox": apple_live_sandbox,
+                              "appleIapLive": apple_live_production,
+                              "appleIapLiveCheckout": bool(apple_live_production
+                                  and os.environ.get("APPLE_IAP_LIVE_CHECKOUT_ENABLED") == "true"),
+                              "singleSession": bool(provider_session and provider_session.get("presenceRequired") is True),
                               "googlePlayIapTest": server_owned_gem and google_play_test_player_enabled(player_id),
                               "googlePlayIapTestAllProducts": (server_owned_gem and google_play_test_player_enabled(player_id)
                                   and os.environ.get("GOOGLE_PLAY_IAP_ALL_PRODUCTS_TEST_ENABLED") == "true"),
@@ -9417,6 +9782,10 @@ Resources:
                               "googlePlayDevNoAdsCheckout": (EXPECTED_CLIENT_ENVIRONMENT == "dev"
                                   and google_play_test_player_enabled(player_id)
                                   and os.environ.get("GOOGLE_PLAY_DEV_NO_ADS_CHECKOUT_ENABLED") == "true"),
+                              "googlePlayDevParityIap": dev_parity_iap,
+                              "googlePlayDevParityIapCheckout": dev_parity_checkout,
+                              "googlePlayDevParityIapAllProducts": (dev_parity_checkout
+                                  and os.environ.get("GOOGLE_PLAY_DEV_PARITY_ALL_PRODUCTS_ENABLED") == "true"),
                               "googlePlayLiveGoogleAccount": bool(multi_test and google_account),
                               "googlePlayLiveIap": (multi_billing["recovery"] if multi_test else public_live_iap),
                               "googlePlayLiveIapCheckout": (multi_billing["checkout"] if multi_test else public_live_checkout),
@@ -9438,7 +9807,7 @@ Resources:
                       }
                       if service_control["access"] == "ALLOWED":
                           result["economySnapshot"] = economy_snapshot(player_id, state)
-                          if EXPECTED_CLIENT_ENVIRONMENT == "live":
+                          if EXPECTED_CLIENT_ENVIRONMENT == "live" or parity_marker:
                               # Separate metadata: do not alter Unity's saved
                               # snapshot journal serialization or replay hash.
                               result["liveGemVersion"] = result["economySnapshot"]["wallet"]["purchasedGemVersion"]
@@ -9488,7 +9857,9 @@ Resources:
                       allow_repairs=not read_only_display,
                       google_test_guard=google_test_guard,
                       expected_player_id=google_test_guard["playerId"] if google_test_guard else None,
+                      client_metadata=client_metadata,
                   )
+                  enforce_dev_google_parity_client(player_id, client_metadata)
 
                   if (state.get("storageMode") == AUTHORITATIVE_PREVIEW_STORAGE_MODE
                           and method in {"POST", "PUT", "DELETE"}
@@ -9560,31 +9931,198 @@ Resources:
                       return finish(200, result, bool(result.get("replayed", False)))
 
                   if resource == "/apple-iap/claim" and method == "POST":
-                      if EXPECTED_CLIENT_ENVIRONMENT != "dev" or os.environ.get("APPLE_IAP_SANDBOX_ENABLED") != "true":
+                      sandbox_approval = apple_live_sandbox_approval(player_id, client_metadata)
+                      live_sandbox = sandbox_approval is not None
+                      live_production = apple_live_production_enabled(client_metadata)
+                      if not live_sandbox and not live_production and (EXPECTED_CLIENT_ENVIRONMENT != "dev" or os.environ.get("APPLE_IAP_SANDBOX_ENABLED") != "true"):
                           return finish(503, {"error": "APPLE_IAP_UNAVAILABLE"})
-                      # The isolated Google test wallet is intentionally not
-                      # enabled for the legacy Apple sandbox grant path.
+                      # The older isolated Google wallet remains incompatible.
                       if google_play_test_server_owned_gem(player_id):
                           return finish(503, {"error": "APPLE_IAP_UNAVAILABLE_FOR_TEST_WALLET"})
-                      if not isinstance(payload, dict) or set(payload) != {"signedTransaction", "expectedSnapshotVersion"}:
+                      if not isinstance(payload, dict):
                           return finish(400, {"error": "APPLE_IAP_REQUEST_INVALID"})
-                      from project_s_apple_iap import make_dev_sandbox_verifier, validate_signed_consumable, commit_consumable_grant
-                      from project_s_dev_iap_catalog import DEV_APPLE_IAP_PRODUCTS
-                      verifier = make_dev_sandbox_verifier("/opt/python/project_s_apple_root_ca_g3.cer")
+                      from project_s_apple_iap import (make_dev_sandbox_verifier, make_live_sandbox_verifier, validate_signed_consumable,
+                          commit_consumable_grant, consumable_grant_status, validate_signed_no_ads,
+                          commit_no_ads_grant, no_ads_status, commit_ledger_consumable_grant, ApplePurchaseRejected,
+                          LIVE_APPLE_IAP_PRODUCTS, LIVE_NO_ADS_PRODUCT, LIVE_BUNDLE)
+                      parity = live_sandbox or live_production or bool(dev_google_parity_marker(player_id))
+                      if parity and client_metadata.get("platform") != "iOS":
+                          return finish(503, {"error": "APPLE_IAP_UNAVAILABLE_FOR_TEST_WALLET"})
+                      if payload == {"entitlementOnly": True}:
+                          apple_owned = (no_ads_status(TABLE, player_id=player_id, live_sandbox=live_sandbox)["owned"]
+                              if not live_production or live_sandbox else False)
+                          google_owned = False
+                          if live_production:
+                              from project_s_cross_store_no_ads import live_cross_store_no_ads
+                              google_owned = live_cross_store_no_ads(TABLE, RAW_DYNAMODB, player_id=player_id)["owned"]
+                          elif live_sandbox:
+                              from project_s_google_no_ads import live_no_ads_entitlement
+                              google_owned = live_no_ads_entitlement(TABLE, RAW_DYNAMODB, player_id=player_id)["owned"]
+                          elif os.environ.get("GOOGLE_PLAY_IAP_TEST_ENABLED") == "true":
+                              from project_s_google_no_ads import dev_no_ads_entitlement
+                              google_owned = dev_no_ads_entitlement(TABLE, player_id=player_id)["owned"]
+                          owned = apple_owned or google_owned
+                          return finish(200, {"owned": owned, "productId": "projects.noads.permanent" if owned else None})
+                      no_ads = set(payload) == {"signedTransaction", "productType"} and payload.get("productType") == "noAds"
+                      status_only = set(payload) == {"signedTransaction", "statusOnly"} and payload.get("statusOnly") is True
+                      consumable = set(payload) == {"signedTransaction", "expectedSnapshotVersion"}
+                      ledger = set(payload) == {"signedTransaction", "ledgerMode"} and payload.get("ledgerMode") is True
+                      if not (no_ads or status_only or consumable or ledger):
+                          return finish(400, {"error": "APPLE_IAP_REQUEST_INVALID"})
+                      if (parity and (status_only or consumable)) or (ledger and not parity):
+                          return finish(409, {"error": "APPLE_IAP_WALLET_MODE_MISMATCH"})
                       from appstoreserverlibrary.signed_data_verifier import VerificationException, VerificationStatus
+                      if live_production:
+                          from project_s_apple_iap import make_production_verifier, AppleVerificationUnavailable
+                          from project_s_apple_purchase_routing import verified_transaction_environment
+                          try:
+                              prod_verifier = make_production_verifier("/opt/python/project_s_apple_root_ca_g3.cer")
+                              sandbox_verifier = (make_live_sandbox_verifier("/opt/python/project_s_apple_root_ca_g3.cer")
+                                                  if live_sandbox else None)
+                              verified_env, prod_verifier = verified_transaction_environment(payload["signedTransaction"],
+                                  production_verifier=prod_verifier, sandbox_verifier=sandbox_verifier)
+                          except VerificationException as error:
+                              status = 503 if error.status == VerificationStatus.RETRYABLE_VERIFICATION_FAILURE else 400
+                              return finish(status, {"error": "APPLE_IAP_VERIFICATION_UNAVAILABLE" if status == 503 else "APPLE_IAP_VERIFICATION_FAILED"})
+                          if verified_env == "Production":
+                              if not (no_ads or ledger):
+                                  return finish(409, {"error": "APPLE_IAP_WALLET_MODE_MISMATCH"})
+                              try:
+                                  from project_s_apple_server_api import make_app_store_client
+                                  secret = boto3.client("secretsmanager").get_secret_value(SecretId=os.environ["APPLE_IAP_LIVE_SECRET_ARN"])
+                                  api_client = make_app_store_client(secret["SecretString"], environment="Production")
+                              except Exception:
+                                  return finish(503, {"error": "APPLE_IAP_CONFIGURATION_UNAVAILABLE"})
+                              try:
+                                  if no_ads:
+                                      from project_s_apple_live_no_ads import claim_live_no_ads
+                                      result = claim_live_no_ads(TABLE, DYNAMODB, player_id=player_id,
+                                          signed_transaction=payload["signedTransaction"], verifier=prod_verifier,
+                                          api_client=api_client, now=int(time.time()))
+                                  else:
+                                      from project_s_apple_live_consumable import claim_live_consumable
+                                      result = claim_live_consumable(TABLE, DYNAMODB, player_id=player_id,
+                                          signed_transaction=payload["signedTransaction"], verifier=prod_verifier,
+                                          api_client=api_client, now=int(time.time()))
+                              except AppleVerificationUnavailable:
+                                  return finish(503, {"error": "APPLE_TRANSACTION_LOOKUP_UNAVAILABLE"})
+                              except VerificationException as error:
+                                  status = 503 if error.status == VerificationStatus.RETRYABLE_VERIFICATION_FAILURE else 400
+                                  return finish(status, {"error": "APPLE_IAP_VERIFICATION_UNAVAILABLE" if status == 503 else "APPLE_IAP_VERIFICATION_FAILED"})
+                              except ApplePurchaseRejected as error:
+                                  status = 409 if str(error) in {"STATE_CONFLICT", "TRANSACTION_REVOKED", "TRANSACTION_REQUIRES_RECONCILIATION"} else 400
+                                  return finish(status, {"error": str(error)})
+                              return finish(200, result, bool(result.get("replayed", False)))
+                      if live_sandbox:
+                          # Apply the TestFlight approval fence only to a
+                          # Sandbox grant, never to an actual paid purchase.
+                          existing_guards = AUTH_GUARD.get()
+                          approval_key, approval_scope = sandbox_approval
+                          approval_guard = (approval_key,
+                              ("playerId = :approvedValue" if approval_scope == "player" else "#approvalScope = :approvedValue")
+                                  + " AND #approvalStatus = :active AND expiresAt > :approvalNow",
+                              {":approvedValue": player_id if approval_scope == "player" else "ALL",
+                               ":active": "ACTIVE", ":approvalNow": int(time.time())},
+                              ({"#approvalStatus": "status"} if approval_scope == "player" else
+                               {"#approvalStatus": "status", "#approvalScope": "scope"}))
+                          AUTH_GUARD.set([*(existing_guards if isinstance(existing_guards, list) else [existing_guards]), approval_guard])
+                      from project_s_dev_iap_catalog import DEV_APPLE_IAP_PRODUCTS
+                      verifier_factory = make_live_sandbox_verifier if live_sandbox else make_dev_sandbox_verifier
+                      # If Production classification already verified this as
+                      # Sandbox, reuse its verifier and online certificate cache.
+                      verifier = (prod_verifier if live_production and live_sandbox
+                                  else verifier_factory("/opt/python/project_s_apple_root_ca_g3.cer"))
                       try:
-                          grant = validate_signed_consumable(payload["signedTransaction"], verifier,
-                              expected_bundle_id="com.ninedragonsgames.shootshoothero.dev", expected_environment="Sandbox",
-                              expected_account_token=player_id, catalog=DEV_APPLE_IAP_PRODUCTS)
+                          args = dict(expected_bundle_id=LIVE_BUNDLE if live_sandbox else "com.ninedragonsgames.shootshoothero.dev",
+                                      expected_environment="Sandbox", expected_account_token=player_id)
+                          if no_ads:
+                              grant = validate_signed_no_ads(payload["signedTransaction"], verifier,
+                                  expected_product_id=LIVE_NO_ADS_PRODUCT if live_sandbox else "projects.noads.permanent", **args)
+                          else:
+                              grant = validate_signed_consumable(payload["signedTransaction"], verifier,
+                                  catalog=LIVE_APPLE_IAP_PRODUCTS if live_sandbox else DEV_APPLE_IAP_PRODUCTS, **args)
                       except VerificationException as error:
                           if error.status == VerificationStatus.RETRYABLE_VERIFICATION_FAILURE:
                               return finish(503, {"error": "APPLE_IAP_VERIFICATION_UNAVAILABLE"})
                           return finish(400, {"error": "APPLE_IAP_VERIFICATION_FAILED"})
-                      result = commit_consumable_grant(TABLE, DYNAMODB, player_id=player_id, grant=grant,
-                          expected_snapshot_version=payload["expectedSnapshotVersion"], now=int(time.time()))
+                      try:
+                          if no_ads:
+                              result = commit_no_ads_grant(TABLE, DYNAMODB, player_id=player_id, grant=grant,
+                                  now=int(time.time()), live_sandbox=live_sandbox)
+                          elif ledger:
+                              result = commit_ledger_consumable_grant(TABLE, DYNAMODB, player_id=player_id,
+                                  grant=grant, now=int(time.time()), live_sandbox=live_sandbox)
+                          elif status_only:
+                              return finish(200, consumable_grant_status(TABLE, player_id=player_id, grant=grant))
+                          else:
+                              result = commit_consumable_grant(TABLE, DYNAMODB, player_id=player_id, grant=grant,
+                                  expected_snapshot_version=payload["expectedSnapshotVersion"], now=int(time.time()))
+                      except ApplePurchaseRejected as error:
+                          if str(error) in ("SNAPSHOT_CONFLICT", "STATE_CONFLICT", "TRANSACTION_REVOKED"):
+                              return finish(409, {"error": str(error)})
+                          raise
                       return finish(200, result, bool(result.get("replayed", False)))
 
                   if resource in {"/google-play-iap/claim", "/google-play-iap/status"} and method == "POST":
+                      # The parity request shape is separate from the legacy
+                      # DEV gem and ad-removal contracts. It shares LIVE's
+                      # ledger and consume code, but only under the DEV package,
+                      # DEV credentials, DEV key and enrolled player.
+                      if (EXPECTED_CLIENT_ENVIRONMENT == "dev" and isinstance(payload, dict)
+                              and "packageName" in payload and "productType" not in payload):
+                          if (set(payload) != {"purchaseToken", "packageName"}
+                                  or payload.get("packageName") != "com.ninedragonsgames.shootshoothero.dev"):
+                              return finish(400, {"error": "GOOGLE_PLAY_IAP_REQUEST_INVALID"})
+                          if not google_play_dev_parity_player_enabled(player_id):
+                              return finish(503, {"error": "GOOGLE_PLAY_DEV_PARITY_UNAVAILABLE"})
+                          if apple_account or not mapping:
+                              return finish(403, {"error": "DEV_PURCHASE_ACCOUNT_REQUIRED"})
+                          from project_s_google_live_iap import (DEV_TEST_PACKAGE, LIVE_PRODUCTS, LiveGooglePurchaseError,
+                              LiveGoogleVerificationUnavailable, live_package_scope)
+                          from project_s_google_live_session import LiveGuestPurchaseDynamo, live_google_purchase_status
+                          if google_account:
+                              if not google_token:
+                                  return finish(403, {"error": "DEV_PURCHASE_ACCOUNT_REQUIRED"})
+                              try:
+                                  account_session = active_google_auth.session(google_token)
+                                  from project_s_google_live_session import LiveGoogleAccountPurchaseDynamo
+                                  scoped_db = LiveGoogleAccountPurchaseDynamo(RAW_DYNAMODB, TABLE.name,
+                                      identity_id, player_id, mapping["googleSubject"], google_token,
+                                      account_session.get("sessionEpoch"),
+                                      account_session.get("sessionFamily") if account_session.get("presenceRequired") is True else None)
+                              except Exception:
+                                  return finish(403, {"error": "DEV_PURCHASE_ACCOUNT_REQUIRED"})
+                          else:
+                              scoped_db = LiveGuestPurchaseDynamo(RAW_DYNAMODB, TABLE.name, identity_id, player_id)
+                          try:
+                              with live_package_scope(DEV_TEST_PACKAGE):
+                                  if resource == "/google-play-iap/status":
+                                      return finish(200, live_google_purchase_status(TABLE, scoped_db,
+                                          player_id=player_id, purchase_token=payload["purchaseToken"]))
+                                  try:
+                                      secret = boto3.client("secretsmanager").get_secret_value(
+                                          SecretId=os.environ["GOOGLE_PLAY_IAP_CONFIG_SECRET_ARN"])
+                                      credentials_config = json.loads(secret["SecretString"])
+                                  except Exception:
+                                      raise LiveGoogleVerificationUnavailable("GOOGLE_CONFIGURATION_UNAVAILABLE") from None
+                                  from project_s_google_live_consume import claim_and_consume_live_purchase
+                                  checkout = google_play_dev_parity_player_enabled(player_id, checkout=True)
+                                  all_products = checkout and os.environ.get("GOOGLE_PLAY_DEV_PARITY_ALL_PRODUCTS_ENABLED") == "true"
+                                  allowed_products = (frozenset(LIVE_PRODUCTS) if all_products else
+                                      (frozenset({"projects.gems.handful"}) if checkout else frozenset()))
+                                  result = claim_and_consume_live_purchase(TABLE, scoped_db, player_id=player_id,
+                                      purchase_token=payload["purchaseToken"], credentials_config=credentials_config,
+                                      kms=boto3.client("kms"), kms_key_id=os.environ["GOOGLE_PLAY_DEV_PARITY_KMS_KEY_ARN"],
+                                      now=int(time.time()), allowed_new_products=allowed_products)
+                                  return finish(200, result, bool(result.get("replayed")))
+                          except LiveGoogleVerificationUnavailable:
+                              return finish(503, {"error": "GOOGLE_PLAY_IAP_VERIFICATION_UNAVAILABLE"})
+                          except LiveGooglePurchaseError as error:
+                              code = str(error)
+                              status = 409 if code in {"ACCOUNT_CHANGED", "ACCOUNT_INACTIVE", "STATE_CONFLICT",
+                                  "PAYMENT_PENDING", "PURCHASE_VOIDED", "TRANSACTION_ALREADY_BOUND",
+                                  "CONSUMED_WITHOUT_LEDGER", "PLAYER_STATE_INCOMPLETE"} else 400
+                              return finish(status, {"error": code})
                       if EXPECTED_CLIENT_ENVIRONMENT == "live":
                           if multi_test:
                               if not google_account:
@@ -9656,7 +10194,8 @@ Resources:
                                   from project_s_google_live_session import LiveGoogleAccountPurchaseDynamo
                                   scoped_db = LiveGoogleAccountPurchaseDynamo(RAW_DYNAMODB, TABLE.name,
                                       identity_id, player_id, mapping["googleSubject"], google_token,
-                                      account_session.get("sessionEpoch"))
+                                      account_session.get("sessionEpoch"),
+                                      account_session.get("sessionFamily") if account_session.get("presenceRequired") is True else None)
                               except Exception:
                                   return finish(403, {"error": "LIVE_PURCHASE_ACCOUNT_REQUIRED"})
                           else:
@@ -9664,6 +10203,9 @@ Resources:
                           try:
                               with live_package_scope(package):
                                   if resource == "/google-play-iap/status" and no_ads_status_only:
+                                      if os.environ.get("APPLE_IAP_LIVE_RECOVERY_ENABLED") == "true":
+                                          from project_s_cross_store_no_ads import live_cross_store_no_ads
+                                          return finish(200, live_cross_store_no_ads(TABLE, scoped_db, player_id=player_id))
                                       from project_s_google_no_ads import live_no_ads_entitlement
                                       return finish(200, live_no_ads_entitlement(TABLE, scoped_db, player_id=player_id))
                                   if resource == "/google-play-iap/status":
@@ -9731,7 +10273,12 @@ Resources:
                               from project_s_google_no_ads import dev_no_ads_entitlement
                               from project_s_google_iap import GooglePurchaseRejected
                               try:
-                                  return finish(200, dev_no_ads_entitlement(TABLE, player_id=player_id))
+                                  result = dev_no_ads_entitlement(TABLE, player_id=player_id)
+                                  if os.environ.get("APPLE_IAP_SANDBOX_ENABLED") == "true":
+                                      from project_s_apple_iap import no_ads_status
+                                      if no_ads_status(TABLE, player_id=player_id)["owned"]:
+                                          result = {"owned": True, "productId": "projects.noads.permanent"}
+                                  return finish(200, result)
                               except GooglePurchaseRejected as error:
                                   code = str(error)
                                   status_code = 409 if code == "STATE_CONFLICT" else 400
@@ -9749,7 +10296,7 @@ Resources:
                           from project_s_google_iap import GooglePurchaseRejected, GoogleVerificationUnavailable
                           from project_s_google_no_ads import claim_dev_no_ads_purchase
                           try:
-                              result = claim_dev_no_ads_purchase(TABLE, DYNAMODB, player_id=player_id,
+                              result = claim_dev_no_ads_purchase(TABLE, DevNoAdsGuardedDynamo(player_id), player_id=player_id,
                                   purchase_token=payload["purchaseToken"], credentials_config=credentials_config,
                                   now=int(time.time()), restore=restore, checkout_enabled=checkout_enabled)
                               return finish(200, result, bool(result.get("replayed")))
@@ -9856,7 +10403,7 @@ Resources:
 
                   if resource == "/save-all" and method == "POST":
                       snapshot_result = save_all_snapshot(player_id, state, payload,
-                          _live_gem_mode=EXPECTED_CLIENT_ENVIRONMENT == "live")
+                          _live_gem_mode=EXPECTED_CLIENT_ENVIRONMENT == "live" or bool(dev_google_parity_marker(player_id)))
                       upsert_user_directory(player_id)
                       return finish(200, snapshot_result, bool(snapshot_result.get("replayed", False)))
 

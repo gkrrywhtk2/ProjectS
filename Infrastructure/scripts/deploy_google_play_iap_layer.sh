@@ -20,9 +20,22 @@ if [[ "$("${task_aws[@]}" sts get-caller-identity --query Account --output text)
 fi
 task_work="$(mktemp -d)"
 trap 'rm -rf "$task_work"' EXIT
-task_zip="$task_work/google-play-iap-layer.zip"
-"$task_python" "$task_dir/package_google_play_iap.py" --output "$task_zip"
+task_zip="${PROJECT_S_CANDIDATE_GOOGLE_IAP_ZIP:-}"
+task_expected_hash="${PROJECT_S_EXPECTED_GOOGLE_IAP_SHA256:-}"
+if [[ -n "$task_zip" || -n "$task_expected_hash" ]]; then
+    if [[ ! -f "$task_zip" || ! "$task_expected_hash" =~ ^[0-9a-f]{64}$ ]]; then
+        printf 'A Google IAP candidate archive and its SHA-256 are both required.\n' >&2
+        exit 1
+    fi
+else
+    task_zip="$task_work/google-play-iap-layer.zip"
+    "$task_python" "$task_dir/package_google_play_iap.py" --output "$task_zip"
+fi
 task_hash="$(shasum -a 256 "$task_zip" | awk '{print $1}')"
+if [[ -n "$task_expected_hash" && "$task_hash" != "$task_expected_hash" ]]; then
+    printf 'Google IAP candidate archive hash mismatch.\n' >&2
+    exit 1
+fi
 task_key="project-s/dev/google-play-iap/$task_hash.zip"
 "${task_aws[@]}" s3 cp "$task_zip" "s3://$task_bucket/$task_key" --only-show-errors
 "${task_aws[@]}" cloudformation deploy --stack-name project-s-dev-google-play-iap-layer \

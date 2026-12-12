@@ -65,16 +65,30 @@ public sealed class LegalDocumentsSettingsLinks : MonoBehaviour
 
     // Assign these in each button's OnClick list (Inspector). No listeners are added in code,
     // so the buttons never fire twice.
-    public void OpenPrivacyPolicy() => OpenLocalizedHttpsPage(privacyPolicyUrl, "privacy");
-    public void OpenTermsOfService() => OpenLocalizedHttpsPage(termsOfServiceUrl, "terms");
+    public void OpenPrivacyPolicy() => LegalDocumentLinks.OpenPrivacyPolicy(privacyPolicyUrl);
+    public void OpenTermsOfService() => LegalDocumentLinks.OpenTermsOfService(termsOfServiceUrl);
+}
+
+// Shared with the startup dialog, which has no dependency on the settings or ad options UI.
+public static class LegalDocumentLinks
+{
+    const string Site = "https://d2wx9yigc6yy84.cloudfront.net/";
+    public static void OpenPrivacyPolicy(string url = Site + "privacy/") => OpenLocalizedHttpsPage(url, "privacy");
+    public static void OpenTermsOfService(string url = Site + "terms/") => OpenLocalizedHttpsPage(url, "terms");
 
     static void OpenLocalizedHttpsPage(string url, string documentKind)
+    {
+        string page = LocalizedUrl(url, documentKind, ProjectSLocalization.SelectedCode);
+        if (page != null) Application.OpenURL(page);
+    }
+
+    public static string LocalizedUrl(string url, string documentKind, string language)
     {
         if (Uri.TryCreate(url?.Trim(), UriKind.Absolute, out Uri address)
             && address.Scheme == Uri.UriSchemeHttps)
         {
             ProjectSLanguageCatalog catalog = ProjectSLanguageCatalog.Load();
-            string locale = catalog?.GetReleasedCode(ProjectSLocalization.SelectedCode)
+            string locale = catalog?.GetReleasedCode(language)
                 ?? catalog?.GetReleasedCode(catalog.DefaultLanguageCode)
                 ?? "en";
 
@@ -86,7 +100,7 @@ public sealed class LegalDocumentsSettingsLinks : MonoBehaviour
                 StringComparison.OrdinalIgnoreCase))
             {
                 Debug.LogWarning($"The configured legal-document URL must end in '/{documentKind}/'.", null);
-                return;
+                return null;
             }
 
             // Replace an existing locale segment, or insert one before the document
@@ -101,11 +115,12 @@ public sealed class LegalDocumentsSettingsLinks : MonoBehaviour
             {
                 Path = "/" + string.Join("/", pathSegments) + "/"
             };
-            Application.OpenURL(localizedAddress.Uri.AbsoluteUri);
+            return localizedAddress.Uri.AbsoluteUri;
         }
         else
         {
             Debug.LogWarning("A valid HTTPS legal-document URL is not configured.");
+            return null;
         }
     }
 }

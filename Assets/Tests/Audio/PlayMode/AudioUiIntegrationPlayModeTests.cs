@@ -33,6 +33,8 @@ public sealed class AudioUiIntegrationPlayModeTests
             { cue.allowedContexts = AudioContext.Result; cue.group = SoundGroup.Important; }
         cues.Add(new SoundCueDefinition { id = SoundId.CombatMusic, clips = new[] { clip }, group = SoundGroup.Music,
             allowedContexts = AudioContext.All, loop = true, maxConcurrent = 2 });
+        cues.Add(new SoundCueDefinition { id = SoundId.LobbyMusic, clips = new[] { clip }, group = SoundGroup.Music,
+            allowedContexts = AudioContext.Lobby, loop = true });
         bank.cues = cues.ToArray();
         var config = Own(ScriptableObject.CreateInstance<AudioRuntimeConfigSO>()); config.banks = new[] { bank };
         var root = Own(new GameObject("UI integration audio")); root.SetActive(false);
@@ -191,7 +193,33 @@ public sealed class AudioUiIntegrationPlayModeTests
         epic = Player("Epic", "Assets/OriginMp4/epicfull.mp4");
         manager.GetType().GetField("boxVideoPlayer").SetValue(manager, normal);
         manager.GetType().GetField("epicBoxVideoPlayer").SetValue(manager, epic);
+        void Cover(string field, string name)
+        {
+            var cover = new GameObject(name, typeof(RectTransform), typeof(Button));
+            cover.transform.SetParent(root.transform, false);
+            cover.SetActive(false);
+            manager.GetType().GetField(field).SetValue(manager, cover);
+        }
+        Cover("tapitnow", "Reward_NormalBox");
+        Cover("epicTapitnow", "Reward_Chest_Special");
         return manager;
+    }
+    [TestCase("tapitnow")] [TestCase("epicTapitnow")]
+    public void ClosingShopWhileWaitingForBoxTapRestoresMusic(string field)
+    {
+        var manager = BoxVideoFixture(out _, out _);
+        var cover = (GameObject)manager.GetType().GetField(field).GetValue(manager);
+        manager.gameObject.SetActive(true);
+        Assert.That(service.TryPlay(SoundId.LobbyMusic, out var music), Is.True);
+        float original = service.VoiceInfo(music.Slot).Volume;
+        manager.GetType().GetMethod("ShowTapCover", Private).Invoke(manager, new object[] { cover, true });
+        service.Tick(.3f);
+        Assert.That(cover.activeInHierarchy, Is.True);
+        Assert.That(service.VoiceInfo(music.Slot).Volume, Is.EqualTo(original * .7f).Within(.0001f));
+        manager.gameObject.SetActive(false);
+        service.Tick(.3f);
+        Assert.That(service.VoiceInfo(music.Slot).Volume, Is.EqualTo(original).Within(.0001f));
+        Assert.That(service.Statistics(SoundId.LobbyMusic).Plays, Is.EqualTo(1));
     }
     [Test] public void OriginalNormalAndEpicSoundtracksFollowSfxMuteAndSessionLifetime()
     {
@@ -217,6 +245,81 @@ public sealed class AudioUiIntegrationPlayModeTests
         Assert.That(normal.GetDirectAudioMute(0), Is.True); Assert.That(epic.GetDirectAudioMute(0), Is.True);
         Assert.That(manager.GetComponentsInChildren<AudioSource>(true), Is.Empty);
     }
+#if UNITY_EDITOR
+    static readonly (string grade, string ending)[] BoxVideoEndings = {
+        ("Normal", "finished"), ("Epic", "finished"), ("Normal", "skipDuringSave"),
+        ("Epic", "error"), ("Normal", "timeout"), ("Epic", "disable")
+    };
+    [UnityTest]
+    public IEnumerator ShopBoxPausesOnlyMusicUntilVideoStops(
+        [ValueSource(nameof(BoxVideoEndings))] (string grade, string ending) scenario)
+    {
+        var (grade, ending) = scenario;
+        var manager = BoxVideoFixture(out var normal, out var epic);
+        var player = grade == "Epic" ? epic : normal;
+        player.renderMode = VideoRenderMode.APIOnly;
+        var image = new GameObject("Video", typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
+        image.transform.SetParent(manager.transform, false);
+        manager.GetType().GetField(grade == "Epic" ? "epicBoxAnim" : "boxAnim").SetValue(manager, image);
+        manager.gameObject.SetActive(true);
+        var type = manager.GetType();
+        void Call(string name, params object[] args) => type.GetMethod(name, Private).Invoke(manager, args);
+        service.Settings.SetMusicVolume(.6f);
+        service.Settings.SetSfxVolume(.35f);
+        Assert.That(service.TryPlay(SoundId.LobbyMusic, out var music), Is.True);
+        float original = service.VoiceInfo(music.Slot).Volume;
+        var cover = (GameObject)type.GetField(grade == "Epic" ? "epicTapitnow" : "tapitnow").GetValue(manager);
+        Call("ShowTapCover", cover, true);
+        player.Prepare();
+        double deadline = Time.realtimeSinceStartupAsDouble + 8;
+        while (!player.isPrepared && Time.realtimeSinceStartupAsDouble < deadline) yield return null;
+        Assert.That(player.isPrepared, Is.True, grade);
+        Assert.That(service.VoiceInfo(music.Slot).Paused, Is.False, "Preparation must not interrupt music.");
+        service.Tick(.3f);
+        Assert.That(service.VoiceInfo(music.Slot).Volume, Is.EqualTo(original * .7f).Within(.0001f));
+        Call("HideTapCovers");
+        Call("PlayBoxAnimation", Enum.Parse(GameType("ShopBoxGrade"), grade), image, player, cover);
+        Call("StartPreparedVideo");
+        service.Tick(.1f);
+        Assert.That(service.VoiceInfo(music.Slot).Paused, Is.True);
+        Assert.That(service.IsSuspended, Is.False);
+        Assert.That(service.Settings.MusicGain, Is.EqualTo(.6f));
+        Assert.That(player.GetDirectAudioMute(0), Is.False);
+        Assert.That(player.GetDirectAudioVolume(0), Is.EqualTo(.35f));
+        Assert.That(service.TryPlay(SoundId.RewardClaim), Is.True);
+        switch (ending)
+        {
+            case "finished":
+                bool finished = false;
+                player.loopPointReached += _ => finished = true;
+                deadline = Time.realtimeSinceStartupAsDouble + player.clip.length + 5;
+                while (!finished && Time.realtimeSinceStartupAsDouble < deadline)
+                {
+                    Assert.That(service.VoiceInfo(music.Slot).Paused, Is.True);
+                    yield return null;
+                }
+                Assert.That(finished, Is.True, grade);
+                break;
+            case "skipDuringSave":
+                type.GetField("purchaseInProgress", Private).SetValue(manager, true);
+                type.GetMethod("SkipBoxAnim").Invoke(manager, null);
+                Assert.That(type.GetField("videoFinishedWhileSaving", Private).GetValue(manager), Is.True);
+                break;
+            case "error": Call("OnBoxVideoError", player, "Test decode failure"); break;
+            case "timeout":
+                type.GetField("firstFrameDeadline", Private).SetValue(manager, -1f);
+                Call("LateUpdate");
+                break;
+            case "disable": manager.gameObject.SetActive(false); break;
+            default: Assert.Fail(ending); break;
+        }
+        Assert.That(service.IsAlive(music), Is.True);
+        Assert.That(service.VoiceInfo(music.Slot).Paused, Is.False);
+        service.Tick(.3f);
+        Assert.That(service.VoiceInfo(music.Slot).Volume, Is.EqualTo(original).Within(.0001f));
+        Assert.That(service.Statistics(SoundId.LobbyMusic).Plays, Is.EqualTo(1));
+    }
+#endif
     [Test] public void OriginalBoxVideoDoesNotAlsoRequestTheGenericCrateSound()
     {
         var manager = BoxVideoFixture(out var normal, out var epic);

@@ -1,74 +1,152 @@
-# Conditions d’utilisation
+# Shoot Shoot Hero — Conditions d’utilisation
 
-**Date d’entrée en vigueur : 15 novembre 2026**
+**Entrée en vigueur le 12 décembre 2026**
 
-**Date de révision : 16 novembre 2026**
+Ces conditions régissent l’utilisation de Shoot Shoot Hero proposé par Komopirates (« nous »). Supprimer l’application sans associer votre compte peut entraîner la perte de votre progression. Avant de payer, vérifiez le compte actif, le contenu du produit et les conditions de rétractation.
 
-Les présentes conditions définissent les règles d’utilisation des jeux mobiles et des fonctionnalités en ligne associées fournis par Komopirates, ainsi que les droits, obligations et responsabilités des utilisateurs et de Komopirates. Elles décrivent le service prévu pour sa sortie sur les boutiques d’applications ; des avis de test distincts peuvent s’appliquer aux versions de test internes.
+## 1. Champ d’application et formation du contrat
 
-## Article 1. Objet et champ d’application
+Ces conditions couvrent le jeu, les comptes, la sauvegarde et la récupération de la progression, les classements, la boutique, les récompenses publicitaires et l’assistance. La compatibilité et les fonctions varient selon le système, le pays, la boutique et la version.
 
-Les présentes conditions s’appliquent à l’utilisation des jeux mobiles et des services en ligne associés (le « Service ») fournis par Komopirates (코모파이러츠, la « Société »).
+Le contrat est conclu lorsque vous prenez connaissance des conditions, les acceptez et que nous acceptons votre demande d’accès. Vous pouvez commencer en mode invité et consulter les conditions à tout moment dans les paramètres.
 
-Avant d’installer ou d’utiliser le Service, veuillez lire les présentes conditions et la Politique de confidentialité. Si vous continuez à utiliser le Service, vous êtes réputé les avoir acceptées dans la mesure autorisée par la loi applicable. Si un écran vous demande séparément de les accepter, vous devez terminer cette étape pour utiliser le Service.
+Si des conditions particulières de test existent, nous précisons séparément les participants concernés, la durée, les modalités de paiement et le traitement des données. La participation ne limite pas vos droits légaux.
 
-## Article 2. Conditions d’accès et comptes
+## 2. Âge et mineurs
 
-La classification d’âge du Service dans les boutiques est « tous publics » (3+). Cette classification concerne le contenu proposé dans la boutique ; elle ne détermine pas la capacité juridique de l’utilisateur et ne remplace pas le consentement éventuellement requis d’un représentant légal pour le traitement des données personnelles. Les mineurs doivent obtenir tout consentement de leur représentant légal exigé par la loi applicable avant d’utiliser le Service.
+Le jeu s’adresse aux personnes de 13 ans et plus. La classification du contenu en boutique peut différer des conditions d’âge pour contracter ou autoriser le traitement de données.
 
-Le Service peut utiliser un compte invité pour vous identifier et enregistrer vos données de jeu. Comme les identifiants du compte invité peuvent être conservés sur votre appareil, la suppression de l’application, la réinitialisation de l’appareil ou le changement d’appareil peut rendre le compte ou la progression irrécupérable. Si une fonction de liaison de compte permettant la récupération est proposée, suivez ses instructions.
+Si la loi l’exige, les mineurs doivent obtenir l’accord de leur représentant légal avant de jouer. En Corée, si le traitement des données d’un enfant de moins de 14 ans exige un consentement, celui du représentant doit être recueilli et vérifié. Une case cochée par l’enfant ne suffit pas.
 
-Vous êtes responsable de la gestion de votre compte et de votre appareil. Vous ne pouvez pas partager votre compte avec une autre personne ni l’utiliser de manière abusive.
+Le mineur ou son représentant peut annuler un achat effectué sans cet accord. Des exceptions légales existent, par exemple si le mineur utilise des fonds dont il est autorisé à disposer. Voir l’article 9.
 
-## Article 3. Service et contenu du jeu
+## 3. Compte invité et association
 
-Le Service comprend les fonctionnalités présentées dans le jeu, telles que le jeu lui-même, l’enregistrement du compte et de la progression, l’affichage des profils et classements, les publicités avec récompense et les récompenses associées. Les fonctionnalités disponibles peuvent varier selon l’appareil, le système d’exploitation, la région et l’état du service.
+Nous attribuons un identifiant (UID) à chaque joueur et enregistrons sa progression. L’appareil conserve les accès du compte invité. Effacer l’application ou ses données, réinitialiser ou remplacer l’appareil peut empêcher de retrouver ce compte.
 
-Les monnaies, objets, héros, runes, compétences et autres contenus numériques du jeu sont fournis pour être utilisés dans le Service. Sauf indication contraire, ils n’ont aucune valeur monétaire et ne peuvent être échangés contre de l’argent, transférés vers un autre compte ni vendus. Si des contenus payants sont proposés, leur prix, leurs conditions de livraison et les modalités de remboursement ou d’annulation seront indiqués sur l’écran d’achat et conformément aux règles de la boutique concernée, dans le respect des droits accordés par la loi.
+Avant de changer d’appareil, vérifiez l’association à Google ou Apple dans les paramètres. Utilisez le même mode de connexion et le même compte externe sur le nouvel appareil. Certains modes, dont Apple, sont limités à certaines plateformes.
 
-Lorsqu’un remboursement de gemmes achetées est confirmé, les gemmes attribuées pour cet achat sont déduites de votre compte. Si des gemmes ont déjà été dépensées et que votre solde est insuffisant, votre solde de gemmes peut devenir négatif. Les remboursements et les déductions de gemmes sont soumis à la loi applicable et aux règles de la boutique concernée.
+Choisir un compte externe déjà associé à un autre compte de jeu peut entraîner un refus ou afficher une autre progression. Progression, monnaies et achats ne fusionnent pas automatiquement. En cas d’écart, vérifiez votre UID et contactez-nous avant tout nouveau paiement.
 
-Les récompenses liées au visionnage de publicités dépendent de la réponse du fournisseur publicitaire et de la vérification du Service. Si une publicité ne se lance pas ou si une récompense n’est pas attribuée, contactez komopirates@gmail.com.
+Pour prévenir les conflits de sauvegarde et les abus, nous pouvons limiter les connexions simultanées. Une connexion sur un autre appareil peut fermer la première session et bloquer temporairement la nouvelle. Déconnectez l’autre appareil et réessayez.
 
-## Article 4. Obligations des utilisateurs
+## 4. Sécurité et obligations
 
-Vous devez respecter la loi applicable, les présentes conditions et les avis publiés dans le jeu. Il est interdit de porter atteinte aux droits ou à la vie privée d’autrui, d’utiliser des triches, logiciels modifiés ou moyens automatisés, d’exploiter des comptes, classements, récompenses ou systèmes de paiement, ou de perturber les serveurs ou l’accès d’autres utilisateurs au Service.
+Protégez les accès au compte et à l’appareil. Sont interdits l’usurpation d’identité, le partage ou le commerce de comptes, les transactions fictives et l’utilisation non autorisée du compte ou du moyen de paiement d’autrui. En cas de doute, sécurisez le compte associé et prévenez-nous.
 
-N’incluez pas dans votre nom de profil ou dans d’autres informations visibles par les utilisateurs des données personnelles, telles que des coordonnées ou une adresse permettant de vous identifier ou d’identifier une autre personne. Si la Société constate une violation, elle peut prendre les mesures nécessaires à la protection du Service.
+Il est interdit d’utiliser des logiciels non autorisés ou des automatismes, de modifier l’application, les communications ou les sauvegardes, d’exploiter des erreurs pour obtenir des monnaies, d’abuser des récompenses ou remboursements, de manipuler les classements, de perturber le service ou de violer les droits d’autrui.
 
-## Article 5. Modifications et interruption du Service
+D’autres joueurs peuvent voir votre nom de profil. Évitez les coordonnées, adresses ou autres données personnelles, les vôtres comme celles de tiers, les insultes et l’usurpation d’identité.
 
-La Société peut modifier ou suspendre temporairement tout ou partie du Service pour des mises à jour, opérations de maintenance, mesures de sécurité, interventions en cas d’incident, problèmes de communication ou de plateforme, ou besoins opérationnels. Si une modification ou une fermeture prévue a des conséquences importantes pour les utilisateurs, la Société les en informera à l’avance, dans la mesure du possible, par une annonce dans le jeu ou sur l’écran du Service.
+## 5. Progression et monnaies
 
-En cas de fin du Service, la Société indiquera le traitement des contenus payants et des monnaies restantes conformément à la loi applicable et aux règles de la boutique concernée.
+Utilisez héros, runes, compétences, monnaies et objets selon les indications du jeu. Sauf autorisation légale ou expresse de notre part, leur conversion en argent, leur transfert ou leur vente à autrui sont interdits.
 
-## Article 6. Restrictions de compte et résiliation
+Les gemmes proviennent d’achats, d’événements ou de récompenses. Chaque attribution payante est enregistrée par transaction. Un solde unique regroupe les gemmes de toute origine et diminue du montant dépensé. Vous ne choisissez pas l’ordre de consommation.
 
-Vous pouvez demander la suppression de votre compte dans les paramètres du jeu ou à komopirates@gmail.com. Une période de grâce de sept jours s’applique après la demande ; à son expiration, la procédure de suppression du compte, des données de progression et des résultats de classement commence. Une connexion au même compte pendant cette période annule la demande. Une fois la suppression terminée, le compte et les données de jeu ne peuvent pas être restaurés. Les informations dont la conservation est imposée par la loi et le minimum nécessaire à la sécurité et à la prévention des abus peuvent être conservés séparément.
+Consultez les dates, critères de participation et de classement, prix et délais de retrait sur l’écran de chaque événement ou saison. Nous corrigeons les erreurs vérifiées et expliquons tout crédit ou retrait de récompense.
 
-Si vous enfreignez les présentes conditions ou la loi applicable, ou créez un risque grave pour le fonctionnement ou la sécurité du Service, la Société peut, selon la gravité et l’urgence, émettre un avertissement, limiter certaines fonctions, suspendre le compte ou résilier le contrat d’utilisation. Lorsque cela est possible, elle indiquera le motif et la procédure de contestation.
+## 6. Achat et livraison
 
-## Article 7. Propriété intellectuelle
+Utilisez Google Play ou l’App Store d’Apple selon votre appareil. Avant de payer, vérifiez le compte de jeu, le produit, la quantité ou les avantages, le prix final et la devise, la durée et les limites du droit de rétractation.
 
-Les droits relatifs au Service et à ses codes de jeu, écrans, personnages, graphismes, musiques, textes et marques appartiennent à la Société ou à leurs titulaires légitimes. Vous ne pouvez utiliser le Service et son contenu que dans la mesure nécessaire à un usage personnel du jeu. Toute copie, distribution, modification ou vente est interdite sans l’autorisation préalable du titulaire ou en dehors des exceptions prévues par la loi.
+Nous créditons le compte concerné après vérification de la transaction en boutique. Les gemmes sont consommables. La suppression permanente des publicités de l’article 7 est non consommable. Une nouvelle vérification ne double pas la livraison.
 
-## Article 8. Protection des données personnelles
+En cas de retard, reconnectez-vous avec les mêmes comptes de jeu et de boutique. Un nouvel achat avant récupération peut entraîner une autre facturation. Voir l’article 9 en cas de non-livraison ou de double débit.
 
-La Société traite les données personnelles conformément à la Politique de confidentialité et à la loi applicable. Vous pouvez consulter la Politique de confidentialité avant d’utiliser le Service.
+## 7. Publicités avec récompense et suppression permanente
 
-## Article 9. Responsabilité et droit applicable
+Le visionnage est facultatif. La récompense est accordée après confirmation du visionnage complet par le fournisseur et vérification des conditions dans le jeu. La disponibilité dépend des annonces disponibles, du réseau, de la région et des choix de confidentialité.
 
-La Société s’efforce de fournir le Service de manière stable dans les limites autorisées par la loi applicable. Les présentes conditions ne limitent ni la responsabilité de la Société pour les dommages causés intentionnellement ou par négligence ni les droits garantis aux consommateurs par la loi.
+La suppression permanente permet de réclamer les récompenses concernées sans regarder les annonces correspondantes pendant toute la durée du service, sans frais de renouvellement. Vous devez toujours les réclamer. Les plafonds, délais d’attente et autres conditions restent en vigueur.
 
-Les présentes conditions sont interprétées conformément au droit de la République de Corée. Tout litige relatif au Service sera porté devant l’autorité ou le tribunal compétent conformément à la loi applicable.
+Après réinstallation ou changement d’appareil, utilisez le compte de boutique d’origine et le compte de jeu associé. Consultez l’historique ou utilisez la restauration disponible. Le serveur applique l’avantage au compte dont il vérifie l’achat. La consultation et la restauration entre boutiques peuvent être limitées.
 
-## Article 10. Société et contact
+Si la restauration via Google Play transfère le droit à un autre compte de jeu vérifié, le précédent peut perdre cet avantage. Un achat ne couvre pas deux comptes à la fois. Vérifiez votre compte au préalable.
 
-Société : Komopirates (코모파이러츠)
+## 8. Récompenses aléatoires et probabilités
 
-Adresse : 93 Hopyeong-ro, Namyangju-si, Gyeonggi-do, République de Corée
+La Boîte normale, la Boîte épique et d’autres produits de la boutique offrent des récompenses aléatoires contre des gemmes, des clés ou d’autres ressources. Consultez les types, quantités et chances sur l’écran des probabilités avant ouverture.
 
-Contact : komopirates@gmail.com
+Sauf garantie expresse, les chances concernent un tirage et ne garantissent aucun résultat précis après un nombre donné d’essais. Nous annonçons à l’avance les modifications des probabilités ou du contenu et leur date d’application et publions les mentions requises par la loi.
+
+Si le calcul semble différer des indications, précisez le type de boîte, l’heure d’ouverture et votre UID. Nous examinerons les règles applicables alors et les traces disponibles et communiquerons nos conclusions et mesures.
+
+## 9. Rétractation et questions de paiement
+
+Lorsque la loi coréenne sur le commerce électronique s’applique, vous disposez en principe de **7 jours** après réception du contrat écrit, y compris électronique, pour vous rétracter. Si la livraison ou son commencement intervient plus tard, le délai court à cette date. En cas de document manquant, d’entrave ou d’autre exception, le point de départ légal s’applique.
+
+La loi peut limiter la rétractation si l’usage a fortement diminué la valeur du produit, comme pour des gemmes dépensées, ou si la livraison du contenu numérique a commencé. Les parties divisibles non encore fournies sont examinées séparément. Nous indiquons les restrictions avant l’achat et prenons les mesures légales requises, notamment un essai ou une présentation du contenu et des fonctions.
+
+En cas de non-conformité à la description, à la publicité ou au contrat, vous pouvez vous rétracter malgré ces limites dans les 3 mois suivant la livraison et les 30 jours suivant la date à laquelle vous avez constaté ou auriez pu constater l’écart.
+
+Pour vous rétracter, annuler un achat de mineur ou signaler une erreur, un double débit ou un produit manquant, écrivez à [komopirates@gmail.com](mailto:komopirates@gmail.com). Précisez si possible UID, boutique, produit, numéro de commande ou de transaction, date, heure et demande. Ne communiquez ni numéro de carte, ni mot de passe, ni code de vérification.
+
+Vous pouvez aussi saisir la boutique. Consultez les [remboursements Google Play](https://support.google.com/googleplay/answer/2479637?hl=ko) et les [demandes de remboursement Apple](https://support.apple.com/ko-kr/118223). Ces démarches ne limitent pas les droits légaux des consommateurs.
+
+## 10. Remboursement et régularisation
+
+Nous rapprochons commandes et livraisons, fournissons les achats manquants ou remboursons les débits indus et communiquons le résultat. Si la boutique doit vérifier, nous indiquons la démarche et les renseignements supplémentaires nécessaires.
+
+Si la loi coréenne sur le commerce électronique nous impose le remboursement d’un contenu numérique, nous remboursons dans les 3 jours ouvrés suivant la rétractation. Nous demandons sans délai au prestataire de suspendre ou d’annuler le débit si nécessaire et versons les indemnités légales en cas de retard.
+
+Une fois le remboursement confirmé, nous retirons les gemmes ou le droit de supprimer les annonces à hauteur du remboursement. Un solde négatif est possible si les gemmes ont déjà été dépensées. Les droits liés à d’autres achats valides subsistent.
+
+En cas d’annulation du remboursement ou de déduction contestée, demandez un réexamen selon l’article 9. Nous vérifierons la transaction et les retraits et corrigerons les erreurs.
+
+## 11. Restrictions et recours
+
+Selon la gravité, la répétition, le préjudice et l’intention, nous pouvons avertir, rectifier un nom ou un rang, retirer un gain indu, limiter certaines fonctions, suspendre temporairement l’accès ou résilier pour manquement grave ou répété.
+
+Nous prévenons dans le jeu ou par les moyens disponibles des motifs, de la portée, de la durée et des recours. Si un vol, un abus en cours ou un risque urgent impose une restriction immédiate, nous expliquons les motifs et les démarches dès la fin du danger.
+
+Pour contester, envoyez à [komopirates@gmail.com](mailto:komopirates@gmail.com) votre UID, la date de constat et vos motifs. Nous examinons traces et pièces, motivons notre décision, indiquons le délai prévu en cas de retard et levons les mesures erronées ou rétablissons les données.
+
+## 12. Clôture du compte et délai de grâce
+
+Demandez la clôture sous Compte dans les paramètres. Si l’application est inaccessible, notamment après perte de l’appareil, écrivez à [komopirates@gmail.com](mailto:komopirates@gmail.com) avec l’objet « Suppression du compte Shoot Shoot Hero ». Nous pouvons demander le minimum nécessaire à la vérification.
+
+Un délai de 7 jours suit l’enregistrement de la demande. **Se reconnecter au même compte de jeu pendant ce délai annule la demande.** Désinstaller ou se déconnecter ne vaut pas demande.
+
+Nous commençons ensuite à supprimer compte, progression et classements. Les enregistrements et monnaies supprimés sont irrécupérables. La clôture ne vaut ni annulation de paiement ni demande de remboursement. Gardez les numéros de commande des livraisons ou remboursements en attente.
+
+Les droits légaux au remboursement et au règlement des différends subsistent. La Politique de confidentialité détaille les traces de transactions et litiges et les identifiants minimaux conservés pour empêcher une reconnexion.
+
+## 13. Modifications et incidents
+
+Nous pouvons modifier ou suspendre temporairement le service pour mises à jour, équilibrage, maintenance, corrections ou sécurité. Nous annonçons à l’avance, notamment en jeu, les changements majeurs, motifs et dates.
+
+Si un incident urgent ou une panne de réseau ou de plateforme empêche un préavis, nous précisons dès que possible les conséquences et le rétablissement. Pour les achats affectés, nous examinons causes et utilisation et procédons à la restauration, au remboursement ou à l’indemnisation conformément au contrat et à la loi.
+
+## 14. Arrêt du service et achats restants
+
+En principe, au moins 30 jours avant l’arrêt, nous annonçons en jeu et sur notre site les motifs, la date et l’heure, la fin des ventes, le sort des achats, la procédure de remboursement et le contact. En cas d’empêchement inévitable, nous précisons sans délai motifs et solutions.
+
+Nous régularisons les gemmes payées non utilisées et produits encore valides selon les traces d’achat, livraison et utilisation, leurs caractéristiques et la loi. Nous expliquons les calculs et recours et répondons aux demandes de remboursement au moins 30 jours après l’arrêt sans raccourcir les délais légaux.
+
+## 15. Propriété intellectuelle et confidentialité
+
+Le code, les personnages, graphismes, musiques, écrans, textes et marques appartiennent à la société ou aux titulaires concernés. L’usage personnel pour jouer est permis. Reproduction, distribution, modification ou vente exigent l’autorisation de la loi ou du titulaire.
+
+Nous respectons la législation et détaillons données, finalités, conservation et exercice des droits dans la Politique de confidentialité. Nous demandons un consentement distinct si nécessaire.
+
+## 16. Révision et notification
+
+Nous annonçons les changements, leurs motifs, la date d’effet et les modalités d’opposition dans le jeu et sur notre site au moins 7 jours avant. Pour les modifications majeures ou défavorables, nous fournissons une comparaison au moins 30 jours avant et utilisons aussi les moyens individuels disponibles.
+
+Nous recueillons un accord distinct si la loi l’impose. En cas de désaccord, vous pouvez contester ou résilier avant la prise d’effet. Nous réglons les achats restants selon leurs conditions et la loi.
+
+## 17. Responsabilité et litiges
+
+Nous prenons des mesures pour assurer la stabilité du service et répondons selon la loi des dommages causés intentionnellement ou par négligence de notre part. Ces conditions ne limitent pas les droits légaux du consommateur.
+
+Adressez-vous à nous ou au [centre coréen de conseil aux consommateurs 1372](https://www.kca.go.kr/odr/pg/ma/cnsutInfo.do). Le droit coréen s’applique et les tribunaux compétents sont déterminés par la loi. Les protections impératives de votre lieu de résidence subsistent.
+
+## 18. Exploitant et assistance
+
+Le siège de Komopirates se situe au 93 Hopyeong-ro, Namyangju-si, Gyeonggi-do, Republic of Korea.
+
+Pour les comptes, récompenses publicitaires, paiements et conditions, utilisez l’assistance du jeu ou écrivez à [komopirates@gmail.com](mailto:komopirates@gmail.com), même sans accès au compte.
 
 ---
 

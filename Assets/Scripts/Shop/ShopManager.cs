@@ -45,6 +45,7 @@ public class ShopManager : MonoBehaviour
     private IDailyDealsStateStore stateStore;
     private DailyDealsStateData dailyDealsState;
     private DailyDealItemDefinition pendingPurchase;
+    private Action pendingBoxPurchase;
     private ShopCurrencyProduct pendingGoldPack;
     private string currentDayKey;
     private float nextDayKeyCheckTime;
@@ -173,6 +174,7 @@ public class ShopManager : MonoBehaviour
 
     private void OnDisable()
     {
+        CloseDailyDealConfirmation();
         LocalizationSettings.SelectedLocaleChanged -= HandleLocaleChanged;
         UnsubscribeConfirmationButtons();
     }
@@ -181,6 +183,7 @@ public class ShopManager : MonoBehaviour
 
     private void OnDestroy()
     {
+        pendingBoxPurchase = null;
         UnsubscribeConfirmationButtons();
     }
 
@@ -232,6 +235,7 @@ public class ShopManager : MonoBehaviour
 
         pendingPurchase = item;
         pendingGoldPack = null;
+        pendingBoxPurchase = null;
 
         if (confirmUI == null)
         {
@@ -317,6 +321,7 @@ public class ShopManager : MonoBehaviour
         if (!IsGemGoldPack(product)) return;
         pendingPurchase = null;
         pendingGoldPack = product;
+        pendingBoxPurchase = null;
         if (confirmUI == null)
         {
             Debug.LogWarning("[ShopManager] Confirm UI reference is missing.", this);
@@ -327,10 +332,26 @@ public class ShopManager : MonoBehaviour
         confirmUI.transform.SetAsLastSibling();
     }
 
+    public void OpenBoxPurchaseConfirmation(Action confirmPurchase)
+    {
+        if (!isActiveAndEnabled || confirmPurchase == null || confirmUI == null)
+        {
+            Debug.LogWarning("[ShopManager] Box purchase confirmation is unavailable.", this);
+            return;
+        }
+
+        pendingPurchase = null;
+        pendingGoldPack = null;
+        pendingBoxPurchase = confirmPurchase;
+        confirmUI.SetActive(true);
+        confirmUI.transform.SetAsLastSibling();
+    }
+
     public void CloseDailyDealConfirmation()
     {
         pendingPurchase = null;
         pendingGoldPack = null;
+        pendingBoxPurchase = null;
 
         if (confirmUI != null)
         {
@@ -340,6 +361,14 @@ public class ShopManager : MonoBehaviour
 
     public async void ConfirmDailyDealPurchase()
     {
+        if (pendingBoxPurchase != null)
+        {
+            Action confirmPurchase = pendingBoxPurchase;
+            CloseDailyDealConfirmation();
+            confirmPurchase();
+            return;
+        }
+
         UiAudioTicket audioTicket = UiAudioFeedback.Begin();
         if (pendingGoldPack != null)
         {

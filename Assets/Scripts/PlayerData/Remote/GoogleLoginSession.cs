@@ -48,7 +48,10 @@ internal static class GoogleLoginSession
         if (settings == null || !settings.IsConfigured || !settings.RequiresSuccessfulHandshakeForCurrentBuild
             || !GoogleIdentityPlatform.IsConfigured) return false;
         if (settings.Environment == "dev") return true;
-#if PROJECTS_ANDROID_GOOGLE_AUTH
+#if UNITY_IOS && !UNITY_EDITOR
+        return settings.Environment == "live" && Application.platform == RuntimePlatform.IPhonePlayer
+            && Application.identifier == GoogleLiveBillingTestPolicy.ProductionPackage;
+#elif PROJECTS_ANDROID_GOOGLE_AUTH
         // The public production build ships the Android bridge and OAuth
         // config only when production-live is built with a web client ID.
         return settings.Environment == "live" && Application.platform == RuntimePlatform.Android
@@ -77,27 +80,61 @@ internal static class GoogleLoginSession
             throw new GoogleLoginException("GOOGLE_RESPONSE_INVALID");
 
         request.challenge = challenge.challenge;
-        request.identityToken = await GoogleIdentityPlatform.AuthorizeAsync(challenge.nonce, token);
+        try { request.identityToken = await GoogleIdentityPlatform.AuthorizeAsync(challenge.nonce, token); }
+        catch (Exception error) { TraceDevLinkFailure(settings, linking, "native", error); throw; }
+        TraceDevLink(settings, linking, "native_complete");
         request.action = linking ? "link" : "sign-in";
         if (!linking) return await PublicRequest(settings, request, token);
 
-        request.snapshotVersion = await GuestLoginSession.PrepareProviderLinkAsync(token);
+        try { request.snapshotVersion = await GuestLoginSession.PrepareProviderLinkAsync(token); }
+        catch (Exception error) { TraceDevLinkFailure(settings, true, "prepare", error); throw; }
+        TraceDevLink(settings, true, "prepare_complete");
         try
         {
             var bootstrap = BackendSession.HandshakeResult?.Bootstrap;
             if (BackendSession.State != BackendSessionState.Ready || bootstrap?.state?.playerId != player
                 || AppleLoginSession.IsActive || IsActive)
                 throw new GoogleLoginException("GOOGLE_ACCOUNT_CHANGED");
-            var linked = await currentAccount.SendGoogleLinkAsync(request, token);
+            Reply linked;
+            try { linked = await currentAccount.SendGoogleLinkAsync(request, token); }
+            catch (Exception error) { TraceDevLinkFailure(settings, true, "server", error); throw; }
             if (!linked.linked || linked.playerId != player)
                 throw new GoogleLoginException("GOOGLE_ACCOUNT_CHANGED");
-            Activate(settings, linked, player);
+            try { Activate(settings, linked, player); }
+            catch (Exception error) { TraceDevLinkFailure(settings, true, "activate", error); throw; }
             GuestLoginSession.ForgetLinkedGuest(settings.IdentityPoolId);
             bootstrap.capabilities.googleLinked = true;
             bootstrap.capabilities.accountReset = false;
             return linked;
         }
         finally { GuestLoginSession.EndAppleLink(); }
+    }
+
+    static void TraceDevLink(ProjectSBackendSettings settings, bool linking, string stage)
+    {
+#if UNITY_ANDROID && !UNITY_EDITOR
+        if (linking && settings.Environment == "dev") Debug.Log("[GoogleAuthDev] " + stage);
+#endif
+    }
+
+    static void TraceDevLinkFailure(ProjectSBackendSettings settings, bool linking, string stage, Exception error)
+    {
+#if UNITY_ANDROID && !UNITY_EDITOR
+        if (!linking || settings.Environment != "dev") return;
+        // Only fixed categories go to logcat. Do not log tokens, subjects or arbitrary exception messages.
+        string reason = error switch
+        {
+            GoogleLoginException google when google.Code == "GOOGLE_PROOF_INVALID" => "native_proof_invalid",
+            RemotePlayerApiException api when api.ErrorCode == "GOOGLE_ALREADY_LINKED" => "already_linked",
+            RemotePlayerApiException api when api.ErrorCode == "GOOGLE_PROOF_INVALID" => "server_proof_invalid",
+            InvalidOperationException invalid when invalid.Message == "Finish the test purchase before changing accounts." => "pending_purchase",
+            InvalidOperationException invalid when invalid.Message == "Finish live purchase recovery before changing accounts." => "pending_purchase",
+            InvalidOperationException invalid when invalid.Message == "The current account cannot be linked." => "account_unavailable",
+            OperationCanceledException => "cancelled",
+            _ => "other"
+        };
+        Debug.LogWarning("[GoogleAuthDev] stage=" + stage + " reason=" + reason + " type=" + error.GetType().Name);
+#endif
     }
 
     internal static Task<Reply> ConfirmSignupAsync(ProjectSBackendSettings settings, string ticket, CancellationToken token) =>
@@ -263,6 +300,7 @@ internal sealed class GoogleLoginException : Exception
         return code switch
         {
             "GOOGLE_ALREADY_LINKED" => "system.google.conflict",
+            "GOOGLE_DUPLICATE_SESSION" => "system.account.duplicate_session",
             "GOOGLE_SIGN_IN_REQUIRED" or "GOOGLE_SESSION_EXPIRED" => "system.google.sign_in_required",
             _ => "system.google.failed"
         };

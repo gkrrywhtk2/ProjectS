@@ -5,6 +5,7 @@ The caller must authenticate the player and fetch the purchase from Play.
 """
 from copy import deepcopy
 from dataclasses import dataclass
+from decimal import Decimal
 from typing import Optional
 from botocore.exceptions import ClientError
 
@@ -93,6 +94,10 @@ def _entitlement(table, player_id):
     if not isinstance(tokens, (set, list, tuple)) or any(not isinstance(value, str) for value in tokens):
         raise LiveGooglePurchaseError("NO_ADS_ENTITLEMENT_INVALID")
     version = item.get("version", 0)
+    # DynamoDB's resource API returns numbers as Decimal, including versions
+    # that were originally written as integers. Do not accept fractional values.
+    if isinstance(version, Decimal) and version.is_finite() and version == version.to_integral_value():
+        version = int(version)
     if type(version) is not int or version < 0 or version >= 2_147_483_647:
         raise LiveGooglePurchaseError("NO_ADS_ENTITLEMENT_INVALID")
     return {"exists": True, "tokens": set(tokens), "version": version}

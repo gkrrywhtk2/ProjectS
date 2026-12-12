@@ -2,6 +2,10 @@
   "schemaVersion": 1,
   "environment": "dev",
   "products": {
-    "projects.gems.handful": 120
+    "projects.gems.handful": 120,
+    "projects.gems.pouch": 330,
+    "projects.gems.basket": 720,
+    "projects.gems.chest": 1560,
+    "projects.gems.vault": 4200
   }
 }

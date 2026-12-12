@@ -22,6 +22,7 @@ public sealed class BackendStartupGate : MonoBehaviour
     [SerializeField] private string gameplaySceneName = DefaultGameplaySceneName;
     [SerializeField] private Font messageFont;
     [SerializeField] private BackendStartupLoadingView loadingView;
+    [SerializeField] private TermsAgreementPopup termsAgreement;
     [SerializeField] private GameObject loginSelection;
     [SerializeField] private GameObject guestAccountPopup;
     [SerializeField] private Button appleButton;
@@ -33,6 +34,7 @@ public sealed class BackendStartupGate : MonoBehaviour
     CancellationTokenSource cancellationTokenSource;
     RemoteGuestBootstrapService bootstrapService;
     Exception lastFailure;
+    bool startupAllowed;
     bool isConnecting;
     bool guestChosen;
     bool providerConnecting;
@@ -40,7 +42,7 @@ public sealed class BackendStartupGate : MonoBehaviour
     bool isLoadingGameplayScene;
     AsyncOperation gameplayLoadOperation;
     bool GuestNoticeIsOpen => guestAccountPopup != null && guestAccountPopup.activeInHierarchy;
-    bool CanChooseLogin => loginSelection != null && loginSelection.activeInHierarchy
+    bool CanChooseLogin => startupAllowed && loginSelection != null && loginSelection.activeInHierarchy
         && !providerConnecting && !isConnecting && !isLoadingGameplayScene;
 
     void Awake()
@@ -48,20 +50,66 @@ public sealed class BackendStartupGate : MonoBehaviour
         settings = ProjectSBackendSettings.LoadFromResources();
         cancellationTokenSource = new CancellationTokenSource();
         if (loadingView == null) loadingView = FindFirstObjectByType<BackendStartupLoadingView>();
+        // A designer can leave the dialog visible while editing the startup scene.
+        if (termsAgreement != null) termsAgreement.gameObject.SetActive(false);
         EnsureBootCamera();
     }
 
     async void Start()
     {
+        // Gate the automatic live guest path, provider login and pending sign-out notices alike.
+        if (!TermsAgreementStore.IsCurrent)
+        {
+            CancellationToken token = cancellationTokenSource.Token;
+            try
+            {
+                if (termsAgreement == null || loadingView == null)
+                    throw new InvalidOperationException("BackendStartup requires the title and terms dialog.");
+                if (loginSelection != null) loginSelection.SetActive(false);
+                await PrepareAgreementLanguageAsync(token);
+                loadingView.ShowTitleForInput();
+                await termsAgreement.WaitForAgreementAsync(token);
+                token.ThrowIfCancellationRequested();
+                TermsAgreementStore.Accept();
+            }
+            catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
+            catch (Exception error)
+            {
+                if (this != null) SetFailure(error);
+                return;
+            }
+        }
+        startupAllowed = true;
 #if UNITY_ANDROID && !UNITY_EDITOR
         RewardedAdConsentCoordinator.GatherConsentAtLaunch();
 #endif
+        string sessionNotice = GuestLoginSession.ConsumePendingSessionNotice();
+        if (!string.IsNullOrEmpty(sessionNotice))
+        {
+            ShowLoginSelection(sessionNotice);
+            return;
+        }
         await BeginStartupAsync();
+    }
+
+    async Task PrepareAgreementLanguageAsync(CancellationToken token)
+    {
+        // A fresh install has no profile yet. Unity's default startup locale is English.
+        bool firstLaunch = !PlayerPrefs.HasKey(ProjectSInitialLanguageResolver.LocalePreferenceKey)
+            || (settings != null && GuestLoginSession.IsFirstLaunch(settings.IdentityPoolId));
+        await LocalizationSettings.InitializationOperation.Task;
+        token.ThrowIfCancellationRequested();
+        if (!firstLaunch) return;
+        var locale = LocalizationSettings.AvailableLocales.GetLocale(ProjectSInitialLanguageResolver.ResolveForNewProfile());
+        if (locale == null || locale == LocalizationSettings.SelectedLocale) return;
+        LocalizationSettings.SelectedLocale = locale;
+        await LocalizationSettings.InitializationOperation.Task;
+        token.ThrowIfCancellationRequested();
     }
 
     async Task BeginStartupAsync()
     {
-        if (GuestNoticeIsOpen || providerConnecting || isConnecting || isLoadingGameplayScene) return;
+        if (!startupAllowed || GuestNoticeIsOpen || providerConnecting || isConnecting || isLoadingGameplayScene) return;
         bool serverLogin = settings != null && settings.RequiresSuccessfulHandshakeForCurrentBuild;
 #if PROJECTS_INTERNAL_BILLING_TEST || PROJECTS_INTERNAL_GOOGLE_BILLING_TEST
         // A billing-only build must never enter via a local/offline session.
@@ -155,7 +203,7 @@ public sealed class BackendStartupGate : MonoBehaviour
     void ShowLoginSelection(string statusKey = null)
     {
         if (loginSelection == null) return;
-        loadingView?.ShowLoginSelection();
+        loadingView?.ShowTitleForInput();
         loginSelection.SetActive(true);
         SetLoginStatus(statusKey);
         RefreshLoginButtons();
@@ -180,9 +228,14 @@ public sealed class BackendStartupGate : MonoBehaviour
     void SetLoginStatus(string key)
     {
         if (loginStatus == null) return;
-        string message = string.IsNullOrEmpty(key) ? string.Empty : SystemUiCopy.GetEnglish(key);
-        loginStatus.text = message;
-        loginStatus.gameObject.SetActive(message.Length != 0);
+        if (string.IsNullOrEmpty(key))
+        {
+            SystemUiLocalizedLabel.SetRaw(loginStatus, string.Empty);
+            loginStatus.gameObject.SetActive(false);
+            return;
+        }
+        loginStatus.gameObject.SetActive(true);
+        SystemUiLocalizedLabel.Bind(loginStatus, key);
     }
 
     public async void ContinueWithApple()
@@ -737,7 +790,9 @@ public sealed class BackendStartupGate : MonoBehaviour
         cameraObject.transform.SetParent(transform, false);
         Camera bootCamera = cameraObject.AddComponent<Camera>();
         bootCamera.clearFlags = CameraClearFlags.SolidColor;
-        bootCamera.backgroundColor = new Color(0.035f, 0.055f, 0.09f, 1f);
+        // Keep the first scene frame the same color as the native and Unity splash screens;
+        // the existing hero loading cover then fades in over this background.
+        bootCamera.backgroundColor = new Color32(254, 254, 254, 255);
         bootCamera.orthographic = true;
     }
 

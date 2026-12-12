@@ -52,6 +52,12 @@ public interface IRemoteGooglePlayIapDataStore
         RemoteGooglePlayIapClaimRequest request, CancellationToken cancellationToken = default);
 }
 
+public interface IRemoteAppleIapDataStore
+{
+    Task<RemoteAppleIapStatusResponse> GetAppleIapStatusAsync(RemoteAppleIapStatusRequest request, CancellationToken token = default);
+    Task<RemoteAppleIapClaimResponse> ClaimAppleIapAsync(RemoteAppleIapClaimRequest request, CancellationToken token = default);
+}
+
 public interface IRemoteHeroTestPurchaseDataStore
 {
     Task<RemoteHeroTestPurchaseResponse> PurchaseTestHeroAsync(
@@ -105,6 +111,7 @@ public sealed partial class RemotePlayerDataStore : IRemotePlayerDataStore,
     IRemoteAccountResetDataStore,
     IRemotePlayerSnapshotDataStore,
     IRemoteGooglePlayIapDataStore,
+    IRemoteAppleIapDataStore,
     IRemoteLiveGooglePlayIapStore,
     IRemoteHeroTestPurchaseDataStore,
     IRemoteEnergyTestPurchaseDataStore,
@@ -181,16 +188,75 @@ public sealed partial class RemotePlayerDataStore : IRemotePlayerDataStore,
         return SendAsync<RemoteHeroTestPurchaseResponse>("POST", "commands", request, cancellationToken);
     }
 
-    internal Task<RemoteAppleIapClaimResponse> ClaimAppleIapAsync(
+    public Task<RemoteAppleIapClaimResponse> ClaimAppleIapAsync(
         RemoteAppleIapClaimRequest request, CancellationToken token = default)
     {
         if (request == null || string.IsNullOrWhiteSpace(request.signedTransaction)
             || request.signedTransaction.Length > 32768 || request.expectedSnapshotVersion < 0)
             throw new ArgumentException("A signed Apple transaction and snapshot version are required.", nameof(request));
-        if (!string.Equals(settings.Environment, "dev", StringComparison.Ordinal)
-            || BackendSession.HandshakeResult?.Bootstrap?.capabilities?.appleIapSandbox != true)
-            throw new InvalidOperationException("Apple sandbox purchasing is unavailable for this session.");
+        RequireAppleSandboxAccess();
         return SendAsync<RemoteAppleIapClaimResponse>("POST", "apple-iap/claim", request, token);
+    }
+
+    public Task<RemoteAppleIapStatusResponse> GetAppleIapStatusAsync(RemoteAppleIapStatusRequest request,
+        CancellationToken token = default)
+    {
+        if (request == null || !request.statusOnly || string.IsNullOrWhiteSpace(request.signedTransaction)
+            || request.signedTransaction.Length > 32768)
+            throw new ArgumentException("A signed Apple transaction is required.", nameof(request));
+        RequireAppleSandboxAccess();
+        return SendAsync<RemoteAppleIapStatusResponse>("POST", "apple-iap/claim", request, token);
+    }
+
+    public Task<RemoteAppleLedgerClaimResponse> ClaimAppleLedgerAsync(string signedTransaction,
+        CancellationToken token = default)
+    {
+        if (string.IsNullOrWhiteSpace(signedTransaction) || signedTransaction.Length > 32768)
+            throw new ArgumentException("A signed Apple transaction is required.", nameof(signedTransaction));
+        RequireAppleSandboxAccess();
+        return SendAsync<RemoteAppleLedgerClaimResponse>("POST", "apple-iap/claim",
+            new RemoteAppleLedgerClaimRequest { signedTransaction = signedTransaction }, token);
+    }
+
+    public Task<RemoteAppleNoAdsResponse> GetAppleNoAdsAsync(CancellationToken token = default)
+    {
+        RequireAppleSandboxAccess();
+        return SendAsync<RemoteAppleNoAdsResponse>("POST", "apple-iap/claim", new RemoteAppleNoAdsStatusRequest(), token);
+    }
+
+    public Task<RemoteAppleNoAdsResponse> ClaimAppleNoAdsAsync(string signedTransaction, CancellationToken token = default)
+    {
+        if (string.IsNullOrWhiteSpace(signedTransaction) || signedTransaction.Length > 32768)
+            throw new ArgumentException("A signed Apple transaction is required.", nameof(signedTransaction));
+        RequireAppleSandboxAccess();
+        return SendAsync<RemoteAppleNoAdsResponse>("POST", "apple-iap/claim",
+            new RemoteAppleNoAdsClaimRequest { signedTransaction = signedTransaction }, token);
+    }
+
+    internal static bool CanUseAppleSandbox(string environment, string applicationId, RuntimePlatform platform,
+        bool liveSandboxCapability) => CanUseApplePurchase(environment, applicationId, platform, liveSandboxCapability, false);
+
+    internal static bool CanUseApplePurchase(string environment, string applicationId, RuntimePlatform platform,
+        bool liveSandboxCapability, bool liveProductionCapability)
+    {
+        // DEV snapshot recovery can run before BackendSession is ready. The
+        // LIVE path requires the official iOS app and a server-issued scope;
+        // the server still independently verifies the signed Sandbox receipt.
+        if (string.Equals(environment, "dev", StringComparison.Ordinal)) return true;
+        return string.Equals(environment, "live", StringComparison.Ordinal)
+            && platform == RuntimePlatform.IPhonePlayer
+            && string.Equals(applicationId, "com.komopirates.shootshoothero", StringComparison.Ordinal)
+            && (liveSandboxCapability || liveProductionCapability);
+    }
+
+    void RequireAppleSandboxAccess()
+    {
+        bool liveSandbox = BackendSession.State == BackendSessionState.Ready
+            && BackendSession.HandshakeResult?.Bootstrap?.capabilities?.appleIapLiveSandbox == true;
+        bool liveProduction = BackendSession.State == BackendSessionState.Ready
+            && BackendSession.HandshakeResult?.Bootstrap?.capabilities?.appleIapLive == true;
+        if (!CanUseApplePurchase(settings.Environment, Application.identifier, Application.platform, liveSandbox, liveProduction))
+            throw new InvalidOperationException("Apple purchase recovery is unavailable for this session.");
     }
 
     public Task<RemoteGooglePlayIapClaimResponse> ClaimGooglePlayIapAsync(
@@ -210,8 +276,13 @@ public sealed partial class RemotePlayerDataStore : IRemotePlayerDataStore,
     {
         if (request == null || string.IsNullOrWhiteSpace(request.purchaseToken) || request.purchaseToken.Length > 4096)
             throw new ArgumentException("A Play purchase token is required.", nameof(request));
-        if (!string.Equals(settings.Environment, "live", StringComparison.Ordinal)
-            || BackendSession.HandshakeResult?.Bootstrap?.capabilities?.googlePlayLiveIap != true)
+        bool live = string.Equals(settings.Environment, "live", StringComparison.Ordinal)
+            && request.packageName == GoogleLiveBillingTestPolicy.ProductionPackage
+            && BackendSession.HandshakeResult?.Bootstrap?.capabilities?.googlePlayLiveIap == true;
+        bool dev = string.Equals(settings.Environment, "dev", StringComparison.Ordinal)
+            && request.packageName == "com.ninedragonsgames.shootshoothero.dev"
+            && BackendSession.HandshakeResult?.Bootstrap?.capabilities?.googlePlayDevParityIap == true;
+        if (!live && !dev)
             throw new InvalidOperationException("Live Play purchase recovery is unavailable for this session.");
         return SendAsync<RemoteLiveGooglePlayClaimResponse>("POST", "google-play-iap/claim", request, cancellationToken);
     }
@@ -311,6 +382,9 @@ public sealed partial class RemotePlayerDataStore : IRemotePlayerDataStore,
     {
         return SendAsync<RemotePlayerProfileResponse>("GET", "profile", null, cancellationToken);
     }
+
+    internal Task<RemotePlayerProfileResponse> CheckProviderSessionAsync(CancellationToken cancellationToken = default)
+        => SendAsync<RemotePlayerProfileResponse>("GET", "profile", null, cancellationToken, showLoading: false);
 
     public Task<PlayerPublicProfileResponse> LoadPublicProfileAsync(
         string playerId, CancellationToken cancellationToken = default)
@@ -579,6 +653,7 @@ public sealed partial class RemotePlayerDataStore : IRemotePlayerDataStore,
         bool showLoading = true)
         where TResponse : class
     {
+        var requestSession = BackendSession.HandshakeResult;
         using IDisposable requestScope = PlayerAccountReset.BeginRequest(relativePath, cancellationToken, out CancellationToken requestToken);
         cancellationToken = requestToken;
         additionalSignedHeaders ??= clientHeaders;
@@ -588,28 +663,43 @@ public sealed partial class RemotePlayerDataStore : IRemotePlayerDataStore,
             throw new InvalidOperationException("A Google session is required for the live billing trial.");
 #endif
         AwsTemporaryCredentials credentials;
-        if (useActiveProviderSession && AppleLoginSession.IsActive)
+        try
         {
-            credentials = await AppleLoginSession.GetCredentialsAsync(settings, cancellationToken);
-            additionalSignedHeaders = new Dictionary<string, string>(additionalSignedHeaders)
-                { [AppleLoginSession.SessionHeader] = AppleLoginSession.Token };
-        }
-        else if (useActiveProviderSession && GoogleLoginSession.IsActive)
-        {
-            credentials = await GoogleLoginSession.GetCredentialsAsync(settings, cancellationToken);
-            additionalSignedHeaders = new Dictionary<string, string>(additionalSignedHeaders)
-                { [GoogleLoginSession.SessionHeader] = GoogleLoginSession.Token };
-        }
-        else
-        {
-            credentials = await credentialProvider.GetCredentialsAsync(cancellationToken);
-            if (useActiveProviderSession)
+            if (useActiveProviderSession && AppleLoginSession.IsActive)
             {
-                string guestSession = GuestLoginSession.GuestToken(settings.IdentityPoolId);
-                if (!string.IsNullOrEmpty(guestSession))
-                    additionalSignedHeaders = new Dictionary<string, string>(additionalSignedHeaders)
-                        { ["x-projects-guest-session"] = guestSession };
+                credentials = await AppleLoginSession.GetCredentialsAsync(settings, cancellationToken);
+                additionalSignedHeaders = new Dictionary<string, string>(additionalSignedHeaders)
+                    { [AppleLoginSession.SessionHeader] = AppleLoginSession.Token };
             }
+            else if (useActiveProviderSession && GoogleLoginSession.IsActive)
+            {
+                credentials = await GoogleLoginSession.GetCredentialsAsync(settings, cancellationToken);
+                additionalSignedHeaders = new Dictionary<string, string>(additionalSignedHeaders)
+                    { [GoogleLoginSession.SessionHeader] = GoogleLoginSession.Token };
+            }
+            else
+            {
+                credentials = await credentialProvider.GetCredentialsAsync(cancellationToken);
+                if (useActiveProviderSession)
+                {
+                    string guestSession = GuestLoginSession.GuestToken(settings.IdentityPoolId);
+                    if (!string.IsNullOrEmpty(guestSession))
+                        additionalSignedHeaders = new Dictionary<string, string>(additionalSignedHeaders)
+                            { ["x-projects-guest-session"] = guestSession };
+                }
+            }
+        }
+        catch (GoogleLoginException error) when (ShouldEndExpiredProviderSession(requestSession,
+                   BackendSession.HandshakeResult, useActiveProviderSession && GoogleLoginSession.IsActive, error.Code))
+        {
+            _ = GuestLoginSession.EndExpiredProviderSessionAsync(requestSession);
+            throw;
+        }
+        catch (AppleLoginException error) when (ShouldEndExpiredProviderSession(requestSession,
+                   BackendSession.HandshakeResult, useActiveProviderSession && AppleLoginSession.IsActive, error.Code))
+        {
+            _ = GuestLoginSession.EndExpiredProviderSessionAsync(requestSession);
+            throw;
         }
         Uri requestUri = new($"{apiEndpoint.AbsoluteUri.TrimEnd('/')}/{relativePath.TrimStart('/')}");
         string jsonBody = body == null ? string.Empty : JsonUtility.ToJson(body);
@@ -675,7 +765,11 @@ public sealed partial class RemotePlayerDataStore : IRemotePlayerDataStore,
                 error?.serviceControl,
                 exception);
             ApplyServiceControlRejection(apiException);
-            if (showLoading && apiException.StatusCode != 409 && !cancellationToken.IsCancellationRequested)
+            bool expiredProvider = ShouldEndExpiredProviderSession(requestSession, BackendSession.HandshakeResult,
+                useActiveProviderSession && (GoogleLoginSession.IsActive || AppleLoginSession.IsActive), apiException.ErrorCode);
+            if (expiredProvider)
+                _ = GuestLoginSession.EndExpiredProviderSessionAsync(requestSession);
+            if (showLoading && !expiredProvider && apiException.StatusCode != 409 && !cancellationToken.IsCancellationRequested)
                 BackendServiceControlOverlay.ShowRequestFailure(apiException, method != "GET");
             throw apiException;
         }
@@ -687,6 +781,11 @@ public sealed partial class RemotePlayerDataStore : IRemotePlayerDataStore,
 
         return result;
     }
+
+    internal static bool ShouldEndExpiredProviderSession(RemoteGuestBootstrapResult requestSession,
+        RemoteGuestBootstrapResult currentSession, bool providerActive, string errorCode)
+        => providerActive && requestSession != null && ReferenceEquals(requestSession, currentSession)
+           && (errorCode is "GOOGLE_SESSION_EXPIRED" or "APPLE_SESSION_EXPIRED" or "ACCOUNT_SESSION_EXPIRED");
 
     static string NormalizeRequestId(string requestId)
     {

@@ -63,6 +63,7 @@ public sealed class RemoteGuestBootstrapService : IDisposable
     readonly IRemoteEconomyDataStore remoteEconomyDataStore;
     readonly RemoteSnapshotSaveOutbox snapshotSaveOutbox;
     readonly RemoteGooglePlayIapOutbox googlePlayIapOutbox;
+    readonly RemoteAppleIapOutbox appleIapOutbox;
     readonly RemoteHeroTestPurchaseOutbox heroTestPurchaseOutbox;
     readonly RemoteEnergyTestPurchaseOutbox energyTestPurchaseOutbox;
     readonly IDisposable ownedPlayerDataStore;
@@ -75,7 +76,8 @@ public sealed class RemoteGuestBootstrapService : IDisposable
     }
 
     public RemoteGuestBootstrapService(RemotePlayerDataStore remoteDataStore)
-        : this(remoteDataStore, remoteDataStore, null, new RemoteGooglePlayIapOutbox(), new RemoteHeroTestPurchaseOutbox(), new RemoteEnergyTestPurchaseOutbox())
+        : this(remoteDataStore, remoteDataStore, null, new RemoteGooglePlayIapOutbox(), new RemoteHeroTestPurchaseOutbox(),
+            new RemoteEnergyTestPurchaseOutbox(), new RemoteAppleIapOutbox())
     {
     }
 
@@ -85,7 +87,8 @@ public sealed class RemoteGuestBootstrapService : IDisposable
         RemoteSnapshotSaveOutbox snapshotSaveOutbox = null,
         RemoteGooglePlayIapOutbox googlePlayIapOutbox = null,
         RemoteHeroTestPurchaseOutbox heroTestPurchaseOutbox = null,
-        RemoteEnergyTestPurchaseOutbox energyTestPurchaseOutbox = null)
+        RemoteEnergyTestPurchaseOutbox energyTestPurchaseOutbox = null,
+        RemoteAppleIapOutbox appleIapOutbox = null)
     {
         this.remotePlayerDataStore = remotePlayerDataStore
             ?? throw new ArgumentNullException(nameof(remotePlayerDataStore));
@@ -93,6 +96,7 @@ public sealed class RemoteGuestBootstrapService : IDisposable
             ?? throw new ArgumentNullException(nameof(remoteEconomyDataStore));
         this.snapshotSaveOutbox = snapshotSaveOutbox ?? new RemoteSnapshotSaveOutbox();
         this.googlePlayIapOutbox = googlePlayIapOutbox;
+        this.appleIapOutbox = appleIapOutbox;
         this.heroTestPurchaseOutbox = heroTestPurchaseOutbox;
         this.energyTestPurchaseOutbox = energyTestPurchaseOutbox;
         ownedPlayerDataStore = remotePlayerDataStore as IDisposable;
@@ -150,8 +154,17 @@ public sealed class RemoteGuestBootstrapService : IDisposable
         string playerId = remoteBootstrap.state?.playerId;
         var pendingSnapshots = snapshotSaveOutbox.LoadAll(playerId);
         var pendingPurchases = googlePlayIapOutbox?.LoadAll(playerId);
+        var pendingApplePurchases = appleIapOutbox?.LoadAll(playerId);
         var pendingHero = heroTestPurchaseOutbox?.Load(playerId);
         var pendingEnergy = energyTestPurchaseOutbox?.Load(playerId);
+        if (pendingApplePurchases?.Count > 1
+            || (appleIapOutbox?.HasUnsettled(playerId) == true
+                && (googlePlayIapOutbox?.HasUnsettled(playerId) == true || pendingHero != null || pendingEnergy != null)))
+            throw new InvalidOperationException("Multiple purchases need recovery before entry.");
+        if (pendingSnapshots.Count > 0 && pendingApplePurchases != null)
+            foreach (var purchase in pendingApplePurchases)
+                if (purchase.prepared && !purchase.granted)
+                    throw new InvalidOperationException("An Apple purchase and a later snapshot both need recovery.");
         // A final revision rejection can leave both journals when the app
         // exits while saving in-flight progress. Verify the permanent decision
         // again before replaying the saved runtime: a generic 409 or a success
@@ -213,6 +226,85 @@ public sealed class RemoteGuestBootstrapService : IDisposable
             if (!validation.IsReady)
                 throw new InvalidOperationException(validation.FailureReason);
         }
+
+        if (pendingApplePurchases != null)
+            foreach (var pendingApple in pendingApplePurchases)
+            {
+                var purchase = pendingApple;
+                if (purchase.granted) continue;
+                if (remoteBootstrap.capabilities?.appleIapSandbox != true
+                    || remotePlayerDataStore is not IRemoteAppleIapDataStore purchaseStore)
+                    throw new InvalidOperationException("The Apple Sandbox purchase cannot be recovered for this account.");
+                bool finished = false;
+                for (int attempt = 0; attempt < 3 && !finished; attempt++)
+                {
+                    var status = await purchaseStore.GetAppleIapStatusAsync(
+                        new RemoteAppleIapStatusRequest { signedTransaction = purchase.signedTransaction }, cancellationToken);
+                    if (status == null || status.productId != purchase.productId || status.gems != purchase.expectedGems)
+                        throw new InvalidOperationException("The Apple Sandbox purchase status is invalid.");
+                    if (status.granted)
+                    {
+                        var granted = status.snapshot;
+                        if (granted?.wallet == null || granted.profileState?.playerId != playerId
+                            || granted.snapshotVersion < economySnapshot.snapshotVersion
+                            || (purchase.prepared && (granted.snapshotVersion < purchase.expectedSnapshotVersion
+                                || granted.wallet.version < purchase.baselineWalletVersion
+                                || (granted.snapshotVersion == purchase.expectedSnapshotVersion
+                                    && (granted.wallet.version != purchase.baselineWalletVersion
+                                        || granted.wallet.gold != purchase.baselineGold || granted.wallet.gem != purchase.baselineGem)))))
+                            throw new InvalidOperationException("The Apple purchase snapshot is invalid.");
+                        validation = RemoteBootstrapServerStateValidator.Validate(remoteBootstrap, granted);
+                        if (!validation.IsReady) throw new InvalidOperationException(validation.FailureReason);
+                        if (!purchase.prepared) appleIapOutbox.Prepare(purchase, granted);
+                        appleIapOutbox.MarkGranted(purchase);
+                        economySnapshot = granted;
+                        finished = true;
+                        continue;
+                    }
+                    if (!purchase.prepared) appleIapOutbox.Prepare(purchase, economySnapshot);
+                    else if (economySnapshot.snapshotVersion > purchase.expectedSnapshotVersion)
+                        purchase = appleIapOutbox.ReprepareAfterNewerSnapshot(purchase, economySnapshot);
+                    else if (economySnapshot.snapshotVersion < purchase.expectedSnapshotVersion)
+                        throw new InvalidOperationException("The server snapshot is older than the pending Apple purchase.");
+                    else if (economySnapshot.wallet == null || economySnapshot.wallet.version != purchase.baselineWalletVersion
+                        || economySnapshot.wallet.gold != purchase.baselineGold || economySnapshot.wallet.gem != purchase.baselineGem)
+                        throw new InvalidOperationException("The pending Apple purchase baseline does not match the server.");
+                    RemoteAppleIapClaimResponse recovered;
+                    try
+                    {
+                        recovered = await purchaseStore.ClaimAppleIapAsync(new RemoteAppleIapClaimRequest
+                        { signedTransaction = purchase.signedTransaction, expectedSnapshotVersion = purchase.expectedSnapshotVersion },
+                            cancellationToken);
+                    }
+                    catch (RemotePlayerApiException error) when (error.StatusCode == 409
+                        && (error.ErrorCode == "SNAPSHOT_CONFLICT" || error.ErrorCode == "STATE_CONFLICT"))
+                    {
+                        var latest = await remoteEconomyDataStore.LoadEconomyAsync(cancellationToken);
+                        validation = RemoteBootstrapServerStateValidator.Validate(remoteBootstrap, latest);
+                        if (!validation.IsReady || latest?.profileState?.playerId != playerId
+                            || latest.snapshotVersion < economySnapshot.snapshotVersion)
+                            throw new InvalidOperationException("The Apple purchase recovery baseline is invalid.", error);
+                        economySnapshot = latest;
+                        continue;
+                    }
+                    var snapshot = recovered?.snapshot;
+                    if (recovered == null || recovered.productId != purchase.productId || recovered.gems != purchase.expectedGems
+                        || snapshot?.wallet == null || snapshot.profileState?.playerId != playerId
+                        || snapshot.snapshotVersion < economySnapshot.snapshotVersion
+                        || snapshot.wallet.version < purchase.baselineWalletVersion
+                        || (!recovered.replayed && (snapshot.snapshotVersion != (long)purchase.expectedSnapshotVersion + 1
+                            || snapshot.wallet.version != (long)purchase.baselineWalletVersion + 1
+                            || snapshot.wallet.gem != (long)purchase.baselineGem + purchase.expectedGems
+                            || snapshot.wallet.gold != purchase.baselineGold)))
+                        throw new InvalidOperationException("The recovered Apple purchase response is invalid.");
+                    validation = RemoteBootstrapServerStateValidator.Validate(remoteBootstrap, snapshot);
+                    if (!validation.IsReady) throw new InvalidOperationException(validation.FailureReason);
+                    appleIapOutbox.MarkGranted(purchase);
+                    economySnapshot = snapshot;
+                    finished = true;
+                }
+                if (!finished) throw new InvalidOperationException("The Apple Sandbox purchase still needs recovery.");
+            }
 
         if (pendingPurchases != null)
             foreach (PendingGooglePlayIap pendingPurchase in pendingPurchases)

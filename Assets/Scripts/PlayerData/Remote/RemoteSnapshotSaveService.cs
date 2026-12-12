@@ -32,11 +32,13 @@ public sealed class RemoteSnapshotSaveService
     readonly SemaphoreSlim gate = new(1, 1);
     readonly Func<RemoteEconomySnapshotResponse, CancellationToken, Task> projectGrantedSnapshot;
     readonly RemoteGooglePlayIapOutbox googlePlayOutbox;
+    readonly RemoteAppleIapOutbox appleIapOutbox;
     readonly RemoteHeroTestPurchaseOutbox heroTestOutbox;
     readonly RemoteEnergyTestPurchaseOutbox energyTestOutbox;
     readonly Action<string, int> projectRefundAdjustment;
     readonly Action<RemoteEconomySnapshotResponse, RemoteEconomySnapshotResponse> snapshotConfirmed;
     static readonly HashSet<string> googlePlayProjectionNeedsRestart = new(StringComparer.Ordinal);
+    static readonly HashSet<string> appleProjectionNeedsRestart = new(StringComparer.Ordinal);
     // If anything fails after runtime projection starts, never apply the same
     // adjustment again in this process. Bootstrap will project the server state.
     static readonly HashSet<string> refundProjectionNeedsRestart = new(StringComparer.Ordinal);
@@ -47,6 +49,7 @@ public sealed class RemoteSnapshotSaveService
     static void ResetGooglePlayProjectionState()
     {
         googlePlayProjectionNeedsRestart.Clear();
+        appleProjectionNeedsRestart.Clear();
         refundProjectionNeedsRestart.Clear();
         heroProjectionNeedsRestart.Clear();
         energyProjectionNeedsRestart.Clear();
@@ -60,12 +63,14 @@ public sealed class RemoteSnapshotSaveService
         Action<string, int> projectRefundAdjustment = null,
         RemoteHeroTestPurchaseOutbox heroTestOutbox = null,
         RemoteEnergyTestPurchaseOutbox energyTestOutbox = null,
-        Action<RemoteEconomySnapshotResponse, RemoteEconomySnapshotResponse> snapshotConfirmed = null)
+        Action<RemoteEconomySnapshotResponse, RemoteEconomySnapshotResponse> snapshotConfirmed = null,
+        RemoteAppleIapOutbox appleIapOutbox = null)
     {
         this.store = store ?? throw new ArgumentNullException(nameof(store));
         this.outbox = outbox ?? throw new ArgumentNullException(nameof(outbox));
         this.projectGrantedSnapshot = projectGrantedSnapshot;
         this.googlePlayOutbox = googlePlayOutbox;
+        this.appleIapOutbox = appleIapOutbox;
         this.projectRefundAdjustment = projectRefundAdjustment;
         this.heroTestOutbox = heroTestOutbox;
         this.energyTestOutbox = energyTestOutbox;
@@ -124,6 +129,8 @@ public sealed class RemoteSnapshotSaveService
         {
             if (googlePlayOutbox?.HasUnsettled(playerId) == true)
                 throw new InvalidOperationException("A test purchase must be recovered before saving again.");
+            if (appleIapOutbox?.HasUnsettled(playerId) == true || appleProjectionNeedsRestart.Contains(playerId))
+                throw new InvalidOperationException("An Apple Sandbox purchase must be recovered before saving again.");
             if (heroTestOutbox?.Load(playerId) != null || heroProjectionNeedsRestart.Contains(playerId))
                 throw new InvalidOperationException("A test hero purchase must be recovered before saving again.");
             if (energyTestOutbox?.Load(playerId) != null || energyProjectionNeedsRestart.Contains(playerId))
@@ -278,6 +285,8 @@ public sealed class RemoteSnapshotSaveService
                 throw new InvalidOperationException("A test hero purchase must be recovered before purchasing again.");
             if (energyTestOutbox?.Load(playerId) != null || energyProjectionNeedsRestart.Contains(playerId))
                 throw new InvalidOperationException("A test energy purchase must be recovered before purchasing again.");
+            if (appleIapOutbox?.HasUnsettled(playerId) == true || appleProjectionNeedsRestart.Contains(playerId))
+                throw new InvalidOperationException("An Apple Sandbox purchase must be recovered before purchasing again.");
             if (!sessionStillMatches()) throw new InvalidOperationException("The purchase account has changed.");
             PendingGooglePlayIap entry = googlePlayOutbox.GetOrCreate(playerId, purchaseToken, productId);
             if (entry.granted) return null; // Already projected or recovered during startup; only finish the store order.
@@ -355,6 +364,77 @@ public sealed class RemoteSnapshotSaveService
         finally { gate.Release(); }
     }
 
+    /// <summary>Serialize a signed DEV Apple consumable with full snapshot writes.</summary>
+    public async Task<RemoteAppleIapClaimResponse> ClaimAppleSandboxAsync(
+        string playerId, string signedTransaction, string productId, IRemoteAppleIapDataStore purchaseStore,
+        Func<RemoteEconomySnapshotResponse> readBaseline,
+        Func<RemoteEconomySnapshotResponse, RemoteEconomySnapshotResponse> captureRuntime,
+        Action<RemoteEconomySnapshotResponse> adoptAcknowledgement, Action<int> applyVerifiedGemDelta,
+        Func<bool> sessionStillMatches, CancellationToken cancellationToken = default, bool devProgression = false)
+    {
+        if (appleIapOutbox == null || purchaseStore == null || readBaseline == null || captureRuntime == null
+            || adoptAcknowledgement == null || applyVerifiedGemDelta == null || sessionStillMatches == null)
+            throw new ArgumentNullException("Apple purchase recovery dependencies are required.");
+        await gate.WaitAsync(cancellationToken);
+        try
+        {
+            if (googlePlayOutbox?.HasUnsettled(playerId) == true
+                || heroTestOutbox?.Load(playerId) != null || energyTestOutbox?.Load(playerId) != null
+                || heroProjectionNeedsRestart.Contains(playerId) || energyProjectionNeedsRestart.Contains(playerId)
+                || appleProjectionNeedsRestart.Contains(playerId))
+                throw new InvalidOperationException("Another purchase must be recovered first.");
+            if (!sessionStillMatches()) throw new InvalidOperationException("The purchase account has changed.");
+            var entry = appleIapOutbox.GetOrCreate(playerId, signedTransaction, productId);
+            if (entry.granted) return null;
+            if (!entry.prepared)
+            {
+                var status = await purchaseStore.GetAppleIapStatusAsync(
+                    new RemoteAppleIapStatusRequest { signedTransaction = signedTransaction }, cancellationToken);
+                if (!sessionStillMatches()) throw new InvalidOperationException("The purchase account has changed.");
+                if (status == null || status.productId != productId || status.gems != entry.expectedGems || status.granted)
+                    throw new InvalidOperationException("Restart to restore the Apple purchase before saving.");
+                var saved = await SaveWithinGateAsync(playerId, RemotePlayerSnapshotSaveTrigger.ExplicitlyConfigured,
+                    readBaseline, captureRuntime, adoptAcknowledgement, cancellationToken, null, devProgression,
+                    sessionStillMatches);
+                if (!sessionStillMatches()) throw new InvalidOperationException("The purchase account has changed.");
+                appleIapOutbox.Prepare(entry, saved.snapshot);
+            }
+            RemoteEconomySnapshotResponse baseline = readBaseline();
+            RequireAppleBaseline(entry, baseline);
+            var response = await purchaseStore.ClaimAppleIapAsync(new RemoteAppleIapClaimRequest
+            { signedTransaction = signedTransaction, expectedSnapshotVersion = entry.expectedSnapshotVersion }, cancellationToken);
+            if (!sessionStillMatches()) throw new InvalidOperationException("The purchase account has changed.");
+            RequireAppleBaseline(entry, readBaseline());
+            var snapshot = response?.snapshot;
+            if (response == null || response.productId != entry.productId || response.gems != entry.expectedGems
+                || snapshot?.wallet == null || snapshot.profileState?.playerId != playerId)
+                throw new InvalidOperationException("The Apple purchase receipt is invalid.");
+            bool alreadyInBaseline = response.replayed && snapshot.snapshotVersion == entry.expectedSnapshotVersion
+                && snapshot.wallet.version == entry.baselineWalletVersion && snapshot.wallet.gold == entry.baselineGold
+                && snapshot.wallet.gem == entry.baselineGem;
+            if (!alreadyInBaseline && (snapshot.snapshotVersion != (long)entry.expectedSnapshotVersion + 1
+                || snapshot.wallet.version != (long)entry.baselineWalletVersion + 1
+                || snapshot.wallet.gold != entry.baselineGold
+                || snapshot.wallet.gem != (long)entry.baselineGem + entry.expectedGems))
+                throw new InvalidOperationException("The Apple purchase response conflicts with the saved state.");
+            appleProjectionNeedsRestart.Add(playerId);
+            adoptAcknowledgement(snapshot);
+            if (!alreadyInBaseline) applyVerifiedGemDelta(entry.expectedGems);
+            appleIapOutbox.MarkGranted(entry);
+            appleProjectionNeedsRestart.Remove(playerId);
+            return response;
+        }
+        finally { gate.Release(); }
+    }
+
+    static void RequireAppleBaseline(PendingAppleIap entry, RemoteEconomySnapshotResponse baseline)
+    {
+        if (baseline?.wallet == null || baseline.snapshotVersion != entry.expectedSnapshotVersion
+            || baseline.wallet.version != entry.baselineWalletVersion || baseline.wallet.gold != entry.baselineGold
+            || baseline.wallet.gem != entry.baselineGem)
+            throw new InvalidOperationException("The Apple purchase baseline changed; restart to recover safely.");
+    }
+
     public async Task<RemoteHeroTestPurchaseResponse> PurchaseTestHeroAsync(
         string playerId, string heroId, IRemoteHeroTestPurchaseDataStore purchaseStore,
         Func<RemoteEconomySnapshotResponse> readBaseline,
@@ -374,7 +454,8 @@ public sealed class RemoteSnapshotSaveService
             if (!sessionStillMatches()) throw new InvalidOperationException("The purchase account has changed.");
             if (googlePlayOutbox?.HasUnsettled(playerId) == true || heroTestOutbox.Load(playerId) != null
                 || heroProjectionNeedsRestart.Contains(playerId) || energyTestOutbox?.Load(playerId) != null
-                || energyProjectionNeedsRestart.Contains(playerId))
+                || energyProjectionNeedsRestart.Contains(playerId) || appleIapOutbox?.HasUnsettled(playerId) == true
+                || appleProjectionNeedsRestart.Contains(playerId))
                 throw new InvalidOperationException("An earlier purchase must be recovered first.");
             var saved = await SaveWithinGateAsync(playerId, RemotePlayerSnapshotSaveTrigger.ExplicitlyConfigured,
                 readBaseline, captureRuntime, adoptAcknowledgement, cancellationToken, null, false, sessionStillMatches);
@@ -477,7 +558,8 @@ public sealed class RemoteSnapshotSaveService
             if (!sessionStillMatches()) throw new InvalidOperationException("The purchase account has changed.");
             if (googlePlayOutbox?.HasUnsettled(playerId) == true || heroTestOutbox?.Load(playerId) != null
                 || heroProjectionNeedsRestart.Contains(playerId) || energyTestOutbox.Load(playerId) != null
-                || energyProjectionNeedsRestart.Contains(playerId))
+                || energyProjectionNeedsRestart.Contains(playerId) || appleIapOutbox?.HasUnsettled(playerId) == true
+                || appleProjectionNeedsRestart.Contains(playerId))
                 throw new InvalidOperationException("An earlier purchase must be recovered first.");
             var saved = await SaveWithinGateAsync(playerId, RemotePlayerSnapshotSaveTrigger.ExplicitlyConfigured,
                 readBaseline, captureRuntime, adoptAcknowledgement, cancellationToken, null, false, sessionStillMatches);

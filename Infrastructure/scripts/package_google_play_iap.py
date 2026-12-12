@@ -30,7 +30,9 @@ with TemporaryDirectory() as directory:
     shutil.copyfile(root / "boss-season-domain/python/project_s_google_live_session.py", python / "project_s_google_live_session.py")
     shutil.copyfile(root / "boss-season-domain/python/project_s_google_live_consume.py", python / "project_s_google_live_consume.py")
     shutil.copyfile(root / "boss-season-domain/python/project_s_google_live_consume_worker.py", python / "project_s_google_live_consume_worker.py")
+    shutil.copyfile(root / "boss-season-domain/python/project_s_google_dev_parity_consume_worker.py", python / "project_s_google_dev_parity_consume_worker.py")
     shutil.copyfile(root / "boss-season-domain/python/project_s_google_void_worker.py", python / "project_s_google_void_worker.py")
+    shutil.copyfile(root / "boss-season-domain/python/project_s_google_dev_mixed_voids.py", python / "project_s_google_dev_mixed_voids.py")
     shutil.copyfile(root / "boss-season-domain/python/project_s_google_live_void_worker.py", python / "project_s_google_live_void_worker.py")
     with ZipFile(destination, "w", compression=ZIP_DEFLATED) as archive:
         for item in sorted(python.rglob("*")):

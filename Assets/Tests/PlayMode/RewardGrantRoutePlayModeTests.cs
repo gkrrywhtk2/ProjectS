@@ -6,6 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.UI;
 
 public sealed class RewardGrantRoutePlayModeTests
 {
@@ -14,15 +15,28 @@ public sealed class RewardGrantRoutePlayModeTests
     [Test]
     public void OpenLootBox_ConsumesPaymentAndGrantsRewardThroughSharedService()
     {
+        if (UnityEngine.Object.FindFirstObjectByType<PlayerDataCoordinator>(FindObjectsInactive.Include) != null)
+            Assert.Ignore("Run the purchase test in an isolated scene without a PlayerDataCoordinator.");
         CurrencyManager wallet = CreateWallet(gem: 10, gold: 0);
         ResultRewardGrantService grantService = CreateGrantService(wallet);
         RewardItemData goldReward = CreateRewardItem("gold-test", RewardItemType.Gold);
         ShopBoxData box = CreateSingleRewardShopBox("box-test", 3, goldReward, 5);
         ShopBoxManager shopBoxManager = CreateComponent<ShopBoxManager>();
         shopBoxManager.currencyManager = wallet;
+        shopBoxManager.normalBoxData = box;
+        shopBoxManager.tapitnow = CreateComponent<Button>().gameObject;
+        shopBoxManager.tapitnow.SetActive(false);
+        ShopManager shopManager = shopBoxManager.gameObject.AddComponent<ShopManager>();
+        shopManager.confirmUI = CreateComponent<RectTransform>().gameObject;
+        shopManager.confirmUI.SetActive(false);
         SetPrivateField(shopBoxManager, "rewardGrantService", grantService);
 
         shopBoxManager.OpenBox(box);
+        Assert.That(wallet.Gem, Is.EqualTo(10));
+        shopManager.ConfirmDailyDealPurchase();
+        Assert.That(wallet.Gem, Is.EqualTo(10));
+        Assert.That(shopBoxManager.tapitnow.activeSelf, Is.True);
+        shopBoxManager.NormalBoxPlayAnim();
 
         Assert.That(wallet.Gem, Is.EqualTo(7));
         Assert.That(wallet.Gold, Is.EqualTo(5));

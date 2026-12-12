@@ -496,6 +496,47 @@ MonoBehaviour:
     m_Localized: "Werbefrei"
     m_Metadata:
       m_Items: []
+  - m_Id: 31000000000001005
+    m_Localized: "Dieses Konto wird auf einem anderen Ger\u00e4t verwendet."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000001006
+    m_Localized: "Die Sitzung ist beendet. Bitte erneut anmelden."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43850164215996416
+    m_Localized: Zustimmung
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43850164224385024
+    m_Localized: <color=#FFE458>[Pflicht]</color> Ich akzeptiere die Nutzungsbedingungen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43850164224385025
+    m_Localized: <color=#FFE458>[Pflicht]</color> Ich stimme der Erhebung und Nutzung
+      meiner Daten zu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43850164224385026
+    m_Localized: Allen zustimmen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43850164224385027
+    m_Localized: Ansehen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43850164224385028
+    m_Localized: Abbrechen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43850164224385029
+    m_Localized: "Best\xE4tigen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43850164224385030
+    m_Localized: "Bedingungen pr\xFCfen"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

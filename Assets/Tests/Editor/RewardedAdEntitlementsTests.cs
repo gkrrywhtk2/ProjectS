@@ -44,6 +44,27 @@ public sealed class RewardedAdEntitlementsTests
             Assert.That(RewardedAdEntitlements.CanSkipAd(placement), Is.False);
     }
 
+    [TestCase(RuntimePlatform.Android, true, false, true, false, false, false, false, false, false)]
+    [TestCase(RuntimePlatform.Android, false, true, false, true, false, true, true, false, true)]
+    [TestCase(RuntimePlatform.Android, false, true, false, true, false, true, true, true, false)]
+    [TestCase(RuntimePlatform.IPhonePlayer, false, true, false, true, false, false, false, false, false)]
+    [TestCase(RuntimePlatform.IPhonePlayer, true, false, true, false, false, false, false, false, true)]
+    [TestCase(RuntimePlatform.IPhonePlayer, true, false, true, false, true, false, false, false, false)]
+    [TestCase(RuntimePlatform.IPhonePlayer, true, false, true, false, true, true, false, false, false)]
+    [TestCase(RuntimePlatform.IPhonePlayer, true, false, true, false, true, true, true, false, true)]
+    [TestCase(RuntimePlatform.IPhonePlayer, true, false, true, false, true, true, true, true, false)]
+    [TestCase(RuntimePlatform.IPhonePlayer, false, true, false, true, true, false, false, false, false)]
+    [TestCase(RuntimePlatform.IPhonePlayer, false, true, false, true, true, true, false, false, false)]
+    [TestCase(RuntimePlatform.IPhonePlayer, false, true, false, true, true, true, true, false, true)]
+    [TestCase(RuntimePlatform.IPhonePlayer, false, true, false, true, true, true, true, true, false)]
+    public void PlatformUsesOnlyItsOwnEntitlement(RuntimePlatform platform, bool live, bool dev,
+        bool googleLive, bool googleDev, bool appleSandbox, bool provider, bool resolved, bool owned, bool expected)
+    {
+        var check = typeof(RewardedAdEntitlements).GetMethod("CanRequestForPlatform", Static);
+        Assert.That(check.Invoke(null, new object[] { platform, live, dev, googleLive, googleDev, appleSandbox,
+            provider, resolved, owned }), Is.EqualTo(expected));
+    }
+
     [Test]
     public void ProviderCanLimitItsBenefitToParticularPlacements()
     {

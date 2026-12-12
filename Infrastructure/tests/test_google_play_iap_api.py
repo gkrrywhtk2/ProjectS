@@ -65,6 +65,82 @@ class GooglePlayIapApiTests(unittest.TestCase):
         self.assertFalse(checked["revoked"])
         self.assertEqual(checked["snapshot"]["wallet"]["gem"], self.snapshot["wallet"]["gem"] + 120)
 
+    def test_dev_no_ads_capabilities_follow_test_checkout_without_enabling_live_purchase(self):
+        with patch.dict(os.environ, GOOGLE_PLAY_DEV_NO_ADS_CHECKOUT_ENABLED="true"):
+            status, opened = self.request("/bootstrap", "iap-test-guest")
+            self.assertEqual(status, 200)
+            self.assertTrue(opened["capabilities"]["googlePlayDevNoAds"])
+            self.assertTrue(opened["capabilities"]["googlePlayDevNoAdsCheckout"])
+            self.assertFalse(opened["capabilities"]["googlePlayLiveNoAdsCheckout"])
+        with patch.dict(os.environ, GOOGLE_PLAY_DEV_NO_ADS_CHECKOUT_ENABLED="false"):
+            status, closed = self.request("/bootstrap", "iap-test-guest")
+            self.assertEqual(status, 200)
+            self.assertTrue(closed["capabilities"]["googlePlayDevNoAds"])
+            self.assertFalse(closed["capabilities"]["googlePlayDevNoAdsCheckout"])
+
+    def test_dev_no_ads_claim_through_guarded_api_grants_and_replays(self):
+        purchase = json.loads(json.dumps(self.purchase))
+        purchase["productLineItem"][0]["productId"] = "projects.noads.permanent"
+        body = {"purchaseToken": "no-ads-test-token", "productType": "noAds",
+                "packageName": "com.ninedragonsgames.shootshoothero.dev"}
+        with patch.dict(os.environ, GOOGLE_PLAY_DEV_NO_ADS_CHECKOUT_ENABLED="true"), \
+                patch("project_s_google_no_ads._fetch_dev_google_purchase", return_value=purchase):
+            status, first = self.request("/google-play-iap/claim", "iap-test-guest", body)
+            self.assertEqual(status, 200, first)
+            self.assertTrue(first["owned"])
+            self.assertFalse(first["replayed"])
+            status, second = self.request("/google-play-iap/claim", "iap-test-guest", body)
+            self.assertEqual(status, 200, second)
+            self.assertTrue(second["owned"])
+            self.assertTrue(second["replayed"])
+
+    def test_dev_no_ads_claim_fails_closed_if_current_account_is_retired_or_withdrawn(self):
+        purchase = json.loads(json.dumps(self.purchase))
+        purchase["productLineItem"][0]["productId"] = "projects.noads.permanent"
+        body = {"purchaseToken": "no-ads-race-token", "productType": "noAds",
+                "packageName": "com.ninedragonsgames.shootshoothero.dev"}
+        raw = self.ns["RAW_DYNAMODB"]
+        original_transact = raw.transact_write_items
+        table = self.ns["TABLE"].raw
+        for kind in ("retired", "withdrawn"):
+            with self.subTest(kind=kind):
+                def race(**kwargs):
+                    if any(action.get("Put", {}).get("Item", {}).get("sk") == {"S": "google-no-ads"}
+                           for action in kwargs["TransactItems"]):
+                        item = ({"pk": "retired-player#" + self.player, "sk": "reset"} if kind == "retired"
+                                else {"pk": "account-withdrawal#" + self.player, "sk": "state",
+                                      "withdrawalStatus": "DELETING"})
+                        table.put_item(Item=item)
+                    return original_transact(**kwargs)
+                with patch.dict(os.environ, GOOGLE_PLAY_DEV_NO_ADS_CHECKOUT_ENABLED="true"), \
+                        patch("project_s_google_no_ads._fetch_dev_google_purchase", return_value=purchase), \
+                        patch.object(raw, "transact_write_items", side_effect=race):
+                    status, result = self.request("/google-play-iap/claim", "iap-test-guest", body)
+                self.assertEqual((status, result.get("error")), (409, "STATE_CONFLICT"))
+                self.assertNotIn("Item", table.get_item(Key={"pk": "player#" + self.player, "sk": "google-no-ads"}))
+                table.delete_item(Key=({"pk": "retired-player#" + self.player, "sk": "reset"} if kind == "retired"
+                                       else {"pk": "account-withdrawal#" + self.player, "sk": "state"}))
+
+    def test_dev_no_ads_restore_moves_ownership_with_old_account_guards(self):
+        purchase = json.loads(json.dumps(self.purchase))
+        purchase["productLineItem"][0]["productId"] = "projects.noads.permanent"
+        body = {"purchaseToken": "no-ads-restore-token", "productType": "noAds",
+                "packageName": "com.ninedragonsgames.shootshoothero.dev"}
+        with patch.dict(os.environ, GOOGLE_PLAY_DEV_NO_ADS_CHECKOUT_ENABLED="true",
+                        GOOGLE_PLAY_IAP_ALL_DEV_PLAYERS="true"), \
+                patch("project_s_google_no_ads._fetch_dev_google_purchase", return_value=purchase):
+            self.assertEqual(self.request("/google-play-iap/claim", "iap-test-guest", body)[0], 200)
+            status, other = self.request("/bootstrap", "restore-guest")
+            self.assertEqual(status, 200, other)
+            new_player = other["state"]["playerId"]
+            body["restore"] = True
+            status, restored = self.request("/google-play-iap/claim", "restore-guest", body)
+            self.assertEqual(status, 200, restored)
+            self.assertTrue(restored["transferred"])
+            for player, owned in ((self.player, False), (new_player, True)):
+                item = self.ns["TABLE"].raw.get_item(Key={"pk": "player#" + player, "sk": "google-no-ads"})["Item"]
+                self.assertEqual(item["owned"], owned)
+
     def test_server_owned_wallet_capability_is_scoped_to_isolated_test_account(self):
         with patch.dict(os.environ, GOOGLE_PLAY_SERVER_OWNED_GEM_TEST_ENABLED="false"):
             _, default = self.request("/bootstrap", "iap-test-guest")

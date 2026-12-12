@@ -13,7 +13,7 @@ if [[ ! "$task_expected_account_id" =~ ^[0-9]{12}$ ]]; then
     printf 'ERROR: PROJECT_S_EXPECTED_ACCOUNT_ID must be the expected 12-digit AWS account ID.\n' >&2
     exit 1
 fi
-for task_command in aws shasum zip; do
+for task_command in aws jq shasum zip; do
     command -v "$task_command" >/dev/null 2>&1 || {
         printf 'ERROR: %s is required.\n' "$task_command" >&2
         exit 1
@@ -42,6 +42,19 @@ if [[ "$task_stack_status" != "CREATE_COMPLETE" && "$task_stack_status" != "UPDA
     printf 'ERROR: dev admin portal stack is not ready (%s).\n' "$task_stack_status" >&2
     exit 1
 fi
+
+# The dev-named portal also controls live operations. Never replace existing
+# live capabilities with defaults during an ordinary admin deployment.
+source "$task_script_dir/deployment_capabilities.sh"
+task_capability_json="$("${task_aws[@]}" cloudformation describe-stacks \
+    --stack-name "$task_stack" --region "$task_region" \
+    --query 'Stacks[0].Parameters' --output json)"
+prepare_capability_parameters true "$task_capability_json" \
+    EnableLiveAdminReadOnly PROJECT_S_ENABLE_LIVE_ADMIN_READ_ONLY \
+    EnableLiveTableCopy PROJECT_S_ENABLE_LIVE_TABLE_COPY \
+    EnableLiveServiceToggle PROJECT_S_ENABLE_LIVE_SERVICE_TOGGLE \
+    EnableLiveMail PROJECT_S_ENABLE_LIVE_MAIL
+task_capability_parameters=("${CAPABILITY_PARAMETERS[@]+${CAPABILITY_PARAMETERS[@]}}")
 
 task_table_arn_prefix="arn:aws:dynamodb:${task_region}:${task_expected_account_id}:table"
 for task_table in PlayerState ServiceControl UserDirectory AdminAudit; do
@@ -101,9 +114,7 @@ task_api_key="project-s/dev/admin-api/${task_api_hash}.zip"
         UserDirectoryTableArn="$(stack_parameter UserDirectoryTableArn)" \
         AdminAuditTableName="$(stack_parameter AdminAuditTableName)" \
         AdminAuditTableArn="$(stack_parameter AdminAuditTableArn)" \
-        EnableLiveTableCopy="${PROJECT_S_ENABLE_LIVE_TABLE_COPY:-true}" \
-        EnableLiveServiceToggle="${PROJECT_S_ENABLE_LIVE_SERVICE_TOGGLE:-true}" \
-        EnableLiveMail="${PROJECT_S_ENABLE_LIVE_MAIL:-true}" \
+        ${task_capability_parameters[@]+"${task_capability_parameters[@]}"} \
     --capabilities CAPABILITY_NAMED_IAM \
     --region "$task_region" \
     --no-fail-on-empty-changeset

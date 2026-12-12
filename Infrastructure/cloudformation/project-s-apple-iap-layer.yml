@@ -1,6 +1,10 @@
 AWSTemplateFormatVersion: '2010-09-09'
-Description: Development-only Apple IAP signed transaction verification dependencies.
+Description: Environment-specific Apple IAP signed transaction verification dependencies.
 Parameters:
+  EnvironmentName:
+    Type: String
+    Default: dev
+    AllowedValues: [dev, live]
   CodeBucket:
     Type: String
   CodeKey:
@@ -8,8 +12,10 @@ Parameters:
 Resources:
   AppleIapLayer:
     Type: AWS::Lambda::LayerVersion
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
     Properties:
-      LayerName: project-s-dev-apple-iap-verification
+      LayerName: !Sub project-s-${EnvironmentName}-apple-iap-verification
       Description: Apple StoreKit 2 signed transaction verification for sandbox testing.
       CompatibleArchitectures: [arm64]
       CompatibleRuntimes: [python3.12]

@@ -3,6 +3,7 @@
 No live route, real credentials, Google Play call, or refund is performed.
 """
 import copy
+from decimal import Decimal
 import json
 import sys
 import unittest
@@ -72,6 +73,95 @@ class LiveGoogleIapTests(unittest.TestCase):
     def wallet(self, player=None):
         return self.table.get_item(Key={"pk": "player#" + (player or self.player), "sk": "gem-wallet"},
                                    ConsistentRead=True)["Item"]
+
+    def test_dev_package_reuses_live_ledger_only_for_verified_test_purchases(self):
+        with patch.dict(live.os.environ, {"EXPECTED_CLIENT_ENVIRONMENT": "dev",
+                                         "GOOGLE_PLAY_DEV_LIVE_PARITY_ENABLED": "true"}):
+            with live.live_package_scope(live.DEV_TEST_PACKAGE):
+                result, session = self.claim("dev-parity-test-token")
+                self.assertEqual(result["gem"], 120)
+                self.assertEqual(self.wallet()["gem"], 120)
+                self.assertTrue(any(live.DEV_TEST_PACKAGE in url for url in session.urls))
+                replay, _ = self.claim("dev-parity-test-token")
+                self.assertTrue(replay["replayed"])
+                self.assertEqual(self.wallet()["gem"], 120)
+                with self.assertRaisesRegex(live.LiveGooglePurchaseError, "TEST_PURCHASE_REQUIRED"):
+                    self.claim("dev-parity-real-token", self.purchase(test=False))
+                self.assertEqual(self.wallet()["gem"], 120)
+
+    def test_dev_package_cannot_be_selected_in_live_or_without_explicit_dev_gate(self):
+        for environment, enabled in (("live", "true"), ("dev", "false"), ("live", "false")):
+            with self.subTest(environment=environment, enabled=enabled):
+                with patch.dict(live.os.environ, {"EXPECTED_CLIENT_ENVIRONMENT": environment,
+                                                 "GOOGLE_PLAY_DEV_LIVE_PARITY_ENABLED": enabled}):
+                    with self.assertRaisesRegex(live.LiveGooglePurchaseError, "GOOGLE_LIVE_PACKAGE_INVALID"):
+                        with live.live_package_scope(live.DEV_TEST_PACKAGE):
+                            self.fail("DEV package scope must be denied")
+
+    def test_no_ads_void_passes_normalized_test_scope_and_keeps_other_players_out(self):
+        token = "scope-normalization-no-ads-token"
+        with live.live_package_scope(live.CURRENT_PACKAGE):
+            digest = live._digest(token)
+            self.table.put_item(Item={**live._purchase_key(digest, "receipt"),
+                                      "productType": "NON_CONSUMABLE_NO_ADS", "playerId": self.player})
+            voided = {"purchaseToken": token, "voidedTimeMillis": "1790000000000"}
+
+            def scoped_revoke(_table, _db, *, allowed_player_ids, **_kwargs):
+                return {"status": "in_scope" if self.player in allowed_player_ids else "out_of_scope"}
+
+            with patch("project_s_google_no_ads.revoke_live_no_ads_purchase", side_effect=scoped_revoke):
+                own = live.revoke_live_google_purchase(self.table, self.db, voided_purchase=voided,
+                    now=1790000001, allowed_player_ids=[self.player.upper()])
+                other = live.revoke_live_google_purchase(self.table, self.db, voided_purchase=voided,
+                    now=1790000001, allowed_player_ids=[str(uuid4())])
+            self.assertEqual(own["status"], "in_scope")
+            self.assertEqual(other["status"], "out_of_scope")
+
+    def test_no_ads_void_retries_and_scope_preserve_entitlement_consistently(self):
+        from project_s_google_no_ads import no_ads_entitlement_key
+        token = "no-ads-durable-void-token"
+        with live.live_package_scope(live.CURRENT_PACKAGE):
+            digest = live._digest(token)
+            receipt_key = live._purchase_key(digest, "receipt")
+            entitlement_key = no_ads_entitlement_key(self.player)
+            self.table.put_item(Item={**receipt_key, "productType": "NON_CONSUMABLE_NO_ADS",
+                                      "playerId": self.player, "tokenHash": digest, "status": "GRANTED"})
+            self.table.put_item(Item={**entitlement_key, "version": 1, "owned": True, "tokenHashes": {digest}})
+            voided = {"purchaseToken": token, "voidedTimeMillis": "1790000000000"}
+            other = live.revoke_live_google_purchase(self.table, self.db, voided_purchase=voided,
+                now=1790000001, allowed_player_ids=[str(uuid4())])
+            self.assertEqual(other["status"], "out_of_scope")
+            self.assertTrue(self.table.get_item(Key=entitlement_key)["Item"]["owned"])
+            first = live.revoke_live_google_purchase(self.table, self.db, voided_purchase=voided,
+                now=1790000001, allowed_player_ids=[self.player.upper()])
+            replay = live.revoke_live_google_purchase(self.table, self.db, voided_purchase=voided,
+                now=1790000002, allowed_player_ids=[self.player])
+            self.assertEqual(first["status"], "revoked")
+            self.assertEqual(replay["status"], "replayed")
+            self.assertFalse(self.table.get_item(Key=entitlement_key)["Item"]["owned"])
+            self.assertEqual(self.table.get_item(Key=receipt_key)["Item"]["status"], "REVOKED")
+
+    def test_no_ads_purchase_replay_remains_available_when_checkout_is_closed(self):
+        from project_s_google_no_ads import claim_live_no_ads_purchase, NO_ADS_PRODUCT_ID
+        token = "verified-no-ads-test-token"
+        session = Session(self.purchase(NO_ADS_PRODUCT_ID))
+        with live.live_package_scope(live.CURRENT_PACKAGE):
+            def claim(candidate, checkout):
+                return claim_live_no_ads_purchase(self.table, self.db, player_id=self.player,
+                    purchase_token=candidate, credentials_config=self.credentials, now=1790000000,
+                    session_factory=lambda _: session, checkout_enabled=checkout)
+            first = claim(token, True)
+            self.assertTrue(first["owned"])
+            self.assertFalse(first["replayed"])
+            self.assertTrue(claim(token, False)["replayed"])
+            with self.assertRaisesRegex(live.LiveGooglePurchaseError, "PRODUCT_NOT_ENABLED"):
+                claim("unrecorded-no-ads-test-token", False)
+
+    def test_no_ads_fractional_version_is_rejected(self):
+        from project_s_google_no_ads import _entitlement, no_ads_entitlement_key
+        self.table.put_item(Item={**no_ads_entitlement_key(self.player), "version": Decimal("1.5"), "owned": False})
+        with self.assertRaisesRegex(live.LiveGooglePurchaseError, "NO_ADS_ENTITLEMENT_INVALID"):
+            _entitlement(self.table, self.player)
 
     def test_two_packages_keep_grant_replay_and_refund_independent(self):
         token = "same-token-for-package-isolation-test"

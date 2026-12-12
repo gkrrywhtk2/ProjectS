@@ -120,12 +120,23 @@ def lambda_handler(event, context):
     if (os.environ.get("PROJECT_S_ENVIRONMENT") != "dev"
             or os.environ.get("GOOGLE_VOID_RECONCILIATION_ENABLED") != "true"):
         return {"status": "disabled"}
+    parity = os.environ.get("GOOGLE_PLAY_DEV_LIVE_PARITY_ENABLED") == "true"
+    if parity and (os.environ.get("EXPECTED_CLIENT_ENVIRONMENT") != "dev"
+                   or os.environ.get("TABLE_NAME") != "project-s-dev-player-state"):
+        raise RuntimeError("GOOGLE_DEV_PARITY_SCOPE_INVALID")
     try:
         import boto3
         secret = boto3.client("secretsmanager").get_secret_value(SecretId=os.environ["GOOGLE_PLAY_IAP_CONFIG_SECRET_ARN"])
         credentials = json.loads(secret["SecretString"])
         dynamodb = boto3.client("dynamodb")
         table = boto3.resource("dynamodb").Table(os.environ["TABLE_NAME"])
+        if parity:
+            # One scan and one existing lease cover both receipt formats.
+            # Running the legacy-only worker beside a parity worker would
+            # misclassify the new receipts as unmatched.
+            from project_s_google_dev_mixed_voids import reconcile_dev_mixed_voids
+            return run_reconciliation(table, dynamodb, credentials, now=int(time.time()),
+                                      reconcile=reconcile_dev_mixed_voids)
         return run_reconciliation(table, dynamodb, credentials, now=int(time.time()))
     except Exception:
         raise RuntimeError("GOOGLE_VOID_WORKER_FAILED") from None

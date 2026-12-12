@@ -1,9 +1,10 @@
-"""Development-only Sign in with Apple, backed by the existing game player ID."""
+"""Sign in with Apple, backed by the existing game player ID."""
 import base64
 import hashlib
 import hmac
 import json
 import os
+import re
 import secrets
 import time
 import urllib.error
@@ -16,6 +17,7 @@ from botocore.exceptions import ClientError
 from project_s_account_reset import encoded, retired_player_key
 from project_s_boss.domain import BossError
 from project_s_account_withdrawal import Withdrawal
+from project_s_single_session import SingleSession
 
 ISSUER = "https://appleid.apple.com"
 SESSION_HEADER = "x-projects-apple-session"
@@ -43,6 +45,33 @@ def valid_secret(value):
     return isinstance(value, str) and 32 <= len(value) <= 120 and value.isascii()
 
 
+def apple_client_secret(config, now):
+    """Sign a short-lived Apple client secret with a server-only P-256 key."""
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.asymmetric import ec, utils
+
+    team_id, key_id, client_id, pem = (config.get("teamId"), config.get("keyId"),
+                                        config.get("clientId"), config.get("privateKey"))
+    if (not isinstance(team_id, str) or not re.fullmatch(r"[A-Z0-9]{10}", team_id)
+            or not isinstance(key_id, str) or not re.fullmatch(r"[A-Z0-9]{10}", key_id)
+            or not isinstance(client_id, str) or not re.fullmatch(r"[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+", client_id)
+            or not isinstance(pem, str) or type(now) is not int or now <= 0):
+        raise ValueError("Invalid Apple signing configuration")
+    key = serialization.load_pem_private_key(pem.encode("utf-8"), password=None)
+    if not isinstance(key, ec.EllipticCurvePrivateKey) or not isinstance(key.curve, ec.SECP256R1):
+        raise ValueError("Invalid Apple signing key")
+
+    def part(value):
+        return base64.urlsafe_b64encode(json.dumps(value, separators=(",", ":")).encode()).rstrip(b"=")
+
+    signing_input = b".".join((part({"alg": "ES256", "kid": key_id, "typ": "JWT"}),
+        part({"iss": team_id, "iat": now, "exp": now + 600, "aud": ISSUER, "sub": client_id})))
+    der_signature = key.sign(signing_input, ec.ECDSA(hashes.SHA256()))
+    r, s = utils.decode_dss_signature(der_signature)
+    signature = r.to_bytes(32, "big") + s.to_bytes(32, "big")
+    return (signing_input + b"." + base64.urlsafe_b64encode(signature).rstrip(b"=")).decode("ascii")
+
+
 def verify_token(token, audience, keys, nonce=None, issuers=(ISSUER,), error_code="APPLE_PROOF_INVALID"):
     import rsa
 
@@ -57,7 +86,12 @@ def verify_token(token, audience, keys, nonce=None, issuers=(ISSUER,), error_cod
                                    int.from_bytes(decode(key["e"]), "big"))
         if rsa.verify((header + "." + claims).encode("ascii"), decode(signature), public_key) != "SHA-256":
             raise ValueError()
-        if (value["iss"] not in issuers or value["aud"] != audience or value["exp"] <= time.time()
+        audiences = (audience,) if isinstance(audience, str) else audience
+        if (not isinstance(audiences, (tuple, list)) or not audiences
+                or any(not isinstance(item, str) or not item for item in audiences)):
+            raise ValueError()
+        if (value["iss"] not in issuers or not isinstance(value["aud"], str)
+                or value["aud"] not in audiences or value["exp"] <= time.time()
                 or not isinstance(value["sub"], str) or not value["sub"]
                 or nonce is not None and not hmac.compare_digest(value.get("nonce", ""), nonce)):
             raise ValueError()
@@ -77,6 +111,7 @@ class ProviderAuth:
         self.table, self.db = table, db
         self.pool, self.region, self.provider, self.prefix = pool, region, provider, prefix
         self.withdrawal = Withdrawal(table, db)
+        self.presence = SingleSession(table)
         self.subject_field = prefix + "Subject"
         self.linked_field = prefix + "Linked"
 
@@ -99,7 +134,19 @@ class ProviderAuth:
         except ClientError as error:
             if error.response["Error"]["Code"] != "TransactionCanceledException":
                 raise
+            for action in actions:
+                item = action.get("Put", {}).get("Item", {})
+                if item.get("sk", {}).get("S") != "provider-session-presence":
+                    continue
+                player = item.get("pk", {}).get("S", "").removeprefix("player#")
+                family = item.get("family", {}).get("S")
+                if player and family and self.presence.invalidate_other(player, family):
+                    raise self.error("DUPLICATE_SESSION", 409) from None
             raise self.error("ACCOUNT_CHANGED", 409) from None
+
+    @staticmethod
+    def presence_enabled():
+        return os.environ.get("PROJECT_S_SINGLE_SESSION") == "true"
 
     def challenge(self, mode, identity=None):
         config = self.config()
@@ -137,7 +184,17 @@ class ProviderAuth:
                    "expiresAt": int(time.time()) + SESSION_SECONDS}
         if epoch:
             session["sessionEpoch"] = epoch
-        return {**reply, "refreshToken": token}, [self.put(session), self.session_index(session)]
+        actions = [self.put(session), self.session_index(session)]
+        if self.presence_enabled():
+            session["presenceRequired"] = True
+            actions[0] = self.put(session)
+            lease = self.presence.acquire_action(player, session["sessionFamily"])
+            if lease is None:
+                if self.presence.invalidate_other(player, session["sessionFamily"]):
+                    raise self.error("DUPLICATE_SESSION", 409)
+                raise self.error("ACCOUNT_CHANGED", 409)
+            actions.append(lease)
+        return {**reply, "refreshToken": token}, actions
 
     def session_index(self, session):
         return self.put({"pk": "player#" + session["playerId"],
@@ -216,7 +273,25 @@ class ProviderAuth:
         value = self.read(self.key("session", digest(token))) if valid_secret(token) else None
         if not value or value["expiresAt"] <= time.time() or value.get("rotatedTo") and not allow_rotated:
             raise self.error("SESSION_EXPIRED", 401)
+        # Sessions created before protection was enabled cannot participate in
+        # the lease. Retire them permanently on first use so disabling the
+        # feature later cannot silently make an already-rejected token valid.
+        if self.presence_enabled() and value.get("presenceRequired") is not True:
+            self.table.delete_item(Key=self.key("session", digest(token)))
+            raise self.error("SESSION_EXPIRED", 401)
+        if value.get("presenceRequired") is True or self.presence_enabled():
+            family = value.get("sessionFamily")
+            if (value.get("presenceRequired") is not True or not isinstance(family, str)
+                    or not self.presence.touch(value["playerId"], family)):
+                raise self.error("SESSION_EXPIRED", 401)
         return value
+
+    def presence_guard(self, session):
+        if session.get("presenceRequired") is not True and not self.presence_enabled():
+            return None
+        if session.get("presenceRequired") is not True or not session.get("sessionFamily"):
+            raise self.error("SESSION_EXPIRED", 401)
+        return self.presence.guard(session["playerId"], session["sessionFamily"])
 
     def refresh(self, payload):
         token, next_token = payload.get("refreshToken"), payload.get("nextToken")
@@ -241,6 +316,7 @@ class ProviderAuth:
             return reply
         replacement = {**entry, **self.key("session", next_hash),
                        "sessionFamily": entry.get("sessionFamily") or digest(token)}
+        presence = self.presence_guard(entry)
         self.commit([
             self.put(replacement), self.session_index(replacement),
             {"Update": {"TableName": self.table.name, "Key": encoded(self.key("session", digest(token))),
@@ -248,13 +324,30 @@ class ProviderAuth:
                         "ConditionExpression": "attribute_exists(pk) AND attribute_not_exists(rotatedTo)",
                         "ExpressionAttributeValues": encoded({":next": next_hash, ":retryUntil": min(entry["expiresAt"], int(time.time()) + 300)})}},
             self.check(retired_player_key(player), "attribute_not_exists(pk)"), withdrawal_guard,
+            *([{"ConditionCheck": {"TableName": self.table.name, "Key": encoded(presence[0]),
+                  "ConditionExpression": presence[1], "ExpressionAttributeValues": encoded(presence[2]),
+                  "ExpressionAttributeNames": presence[3]}}] if presence else []),
         ])
         return reply
 
     def logout(self, payload):
         token = payload.get("refreshToken")
         if valid_secret(token):
-            self.table.delete_item(Key=self.key("session", digest(token)))
+            session_key = self.key("session", digest(token))
+            entry = self.read(session_key)
+            if entry and entry.get("presenceRequired") is True:
+                try:
+                    self.db.transact_write_items(TransactItems=[
+                        {"Delete": {"TableName": self.table.name, "Key": encoded(session_key)}},
+                        self.presence.release_action(entry["playerId"], entry["sessionFamily"]),
+                    ])
+                except ClientError as error:
+                    if error.response.get("Error", {}).get("Code") != "TransactionCanceledException":
+                        raise
+                    # A newer family may already own the lease; never close it.
+                    self.table.delete_item(Key=session_key)
+            else:
+                self.table.delete_item(Key=session_key)
         return {"completed": True}
 
     def authorize(self, identity, token):
@@ -278,6 +371,15 @@ class AppleAuth(ProviderAuth):
         if not self.secret_arn:
             raise BossError("APPLE_UNAVAILABLE", 503)
         value = json.loads(boto3.client("secretsmanager").get_secret_value(SecretId=self.secret_arn)["SecretString"])
+        if not isinstance(value, dict):
+            raise BossError("APPLE_UNAVAILABLE", 503)
+        if "privateKey" in value:
+            try:
+                signed = apple_client_secret(value, int(time.time()))
+            except (ImportError, ValueError, TypeError, AttributeError, KeyError):
+                raise BossError("APPLE_UNAVAILABLE", 503) from None
+            value = {key: item for key, item in value.items() if key != "privateKey"}
+            value["clientSecret"] = signed
         if not value.get("clientId") or not value.get("clientSecret"):
             raise BossError("APPLE_UNAVAILABLE", 503)
         return value

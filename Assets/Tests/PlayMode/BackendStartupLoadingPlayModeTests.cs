@@ -1,4 +1,4 @@
-#if UNITY_INCLUDE_TESTS
+#if UNITY_EDITOR && UNITY_INCLUDE_TESTS
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -63,7 +63,11 @@ public sealed class BackendStartupLoadingPlayModeTests
             context.DrainFrame();
             foreach (Scene scene in scenes)
                 if (scene.IsValid() && scene.isLoaded) SceneManager.UnloadSceneAsync(scene);
-            if (localeChanged) LocalizationSettings.SelectedLocale = previousLocale;
+            if (localeChanged)
+            {
+                LocalizationSettings.SelectedLocale = previousLocale;
+                LocalizationSettings.InitializationOperation.WaitForCompletion();
+            }
             ResetBackendSession();
         }
         finally
@@ -91,13 +95,13 @@ public sealed class BackendStartupLoadingPlayModeTests
         CreateView("Startup audio main");
         Assert.That(audio.Context, Is.EqualTo(ProjectS.Audio.AudioContext.None));
 
-        view.ShowLoginSelection();
+        view.ShowTitleForInput();
         Assert.That(audio.Context, Is.EqualTo(ProjectS.Audio.AudioContext.Title));
         view.BeginAttempt(null, "Startup audio main");
         Assert.That(audio.Context, Is.EqualTo(ProjectS.Audio.AudioContext.None));
         Assert.That(audio.ActiveVoiceCount, Is.Zero);
 
-        view.ShowLoginSelection();
+        view.ShowTitleForInput();
         Assert.That(audio.Context, Is.EqualTo(ProjectS.Audio.AudioContext.Title));
         view.ShowFailure(new InvalidOperationException("Startup audio failure"));
         Assert.That(audio.Context, Is.EqualTo(ProjectS.Audio.AudioContext.None));
@@ -207,6 +211,7 @@ public sealed class BackendStartupLoadingPlayModeTests
             { context.DrainFrame(); yield return null; }
             Assert.That(GetPrivate<TMP_Text>(view, "statusText").text, Is.EqualTo(SystemUiCopy.Get("system.loading.server")));
             Assert.That(GetPrivate<TMP_Text>(view, "statusText").alignment, Is.EqualTo(TextAlignmentOptions.Center));
+            yield return CaptureTitle("progress-" + code);
         }
         view.ShowFailure(new InvalidOperationException("Isolated localization failure"));
         float frozen = view.DisplayedProgress;
@@ -224,7 +229,38 @@ public sealed class BackendStartupLoadingPlayModeTests
             Assert.That(GetPrivate<int>(view, "attempt"), Is.EqualTo(attempt));
             Assert.That(view.DisplayedProgress, Is.EqualTo(frozen));
             Assert.That(view.IsFailed, Is.True);
+            yield return CaptureTitle("failure-" + code);
         }
+
+        view.BeginAttempt(null, "Startup localization main");
+        SetPrivate(view, "minimumDisplaySeconds", 0f);
+        SetPrivate(view, "completionHoldSeconds", 0f);
+        StartWaiting();
+        ShowDisplayedProgress(100f);
+        PumpUntil(() => view.IsWaitingForStart);
+        var prompt = GetPrivate<TMP_Text>(view, "tapPrompt");
+        foreach (string code in new[] { "en", "ja", "ko" })
+        {
+            SelectLocale(code);
+            context.DrainFrame(); yield return null; context.DrainFrame(); yield return null;
+            var table = LocalizationSettings.StringDatabase.GetTable(BackendStartupLoadingView.TapToStartTable);
+            Assert.That(prompt.text, Is.EqualTo(table.GetEntry(BackendStartupLoadingView.TapToStartKey).LocalizedValue), code);
+            Assert.That(prompt.font, Is.SameAs(UiTypographyTheme.Current.GetFont(UiTextRole.Action, code)));
+            Assert.That(prompt.isTextOverflowing, Is.False, code);
+            yield return CaptureTitle("ready-" + code);
+        }
+    }
+
+    static System.Collections.IEnumerator CaptureTitle(string name)
+    {
+        yield return new WaitForEndOfFrame();
+        var frame = ScreenCapture.CaptureScreenshotAsTexture();
+        try
+        {
+            System.IO.Directory.CreateDirectory("Logs/TitleLoading");
+            System.IO.File.WriteAllBytes("Logs/TitleLoading/" + name + ".png", frame.EncodeToPNG());
+        }
+        finally { Object.DestroyImmediate(frame); }
     }
 
     [Test]
@@ -327,7 +363,7 @@ public sealed class BackendStartupLoadingPlayModeTests
         Assert.That(view.TryStartGame(), Is.True);
         Assert.That(view.IsTitleAudioReady, Is.False, "Leaving the title stops title audio before the next screen.");
         StartupInputGuard guard = StartupInputGuard.Current;
-        Assert.That(guard, Is.Not.Null);
+        Assert.That(guard, Is.SameAs(GetPrivate<StartupInputGuard>(view, "inputGuard")));
         Assert.That(guard.gameObject.activeInHierarchy, Is.True);
         Assert.That(GetPrivate<double>(guard, "releaseAfter"), Is.GreaterThanOrEqualTo(tapAt + 0.49d),
             "The accepted start tap must block Main input for at least the default half-second interval.");
@@ -525,6 +561,7 @@ public sealed class BackendStartupLoadingPlayModeTests
             var selection = Own(new GameObject("Login choice"));
             selection.SetActive(false);
             SetPrivate(gate, "settings", settings);
+            SetPrivate(gate, "startupAllowed", true);
             SetPrivate(gate, "loadingView", view);
             SetPrivate(gate, "loginSelection", selection);
             var begin = typeof(BackendStartupGate).GetMethod("BeginStartupAsync", BindingFlags.Instance | BindingFlags.NonPublic);
@@ -732,22 +769,15 @@ public sealed class BackendStartupLoadingPlayModeTests
         canvasRoot.SetActive(false);
         canvasGroup = canvasRoot.GetComponent<CanvasGroup>();
         canvasRoot.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
-        RectTransform title = CreateRect("Title_Loading", canvasRoot.transform);
-        RectTransform iconParent = CreateRect("Loading", title);
-        icon = CreateRect("Loading icon", iconParent);
-        RectTransform sliderRoot = CreateRect("Slider_Basic04_Orange", title);
-        slider = sliderRoot.gameObject.AddComponent<Slider>();
-        slider.minValue = 0f;
-        slider.maxValue = 100f;
-        slider.interactable = false;
-        percentage = CreateText("Percentage", sliderRoot);
-        TMP_Text version = CreateText("Text_Ver", title);
-        view = title.gameObject.AddComponent<BackendStartupLoadingView>();
-        SetPrivate(view, "loadingIcon", icon);
-        SetPrivate(view, "progressSlider", slider);
-        SetPrivate(view, "percentageText", percentage);
-        SetPrivate(view, "versionText", version);
-        SetPrivate(view, "messageFont", TMP_Settings.defaultFontAsset);
+        var scaler = canvasRoot.AddComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1170, 2532);
+        scaler.matchWidthOrHeight = 0.5f;
+        var prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Scenes/Title_Loading.prefab");
+        view = Object.Instantiate(prefab, canvasRoot.transform, false).GetComponent<BackendStartupLoadingView>();
+        icon = GetPrivate<RectTransform>(view, "loadingIcon");
+        slider = GetPrivate<Slider>(view, "progressSlider");
+        percentage = GetPrivate<TMP_Text>(view, "percentageText");
         canvasRoot.SetActive(true);
         view.BeginAttempt(null, sceneName);
         Assert.That(BackendStartupLoadingView.Current, Is.SameAs(view));
@@ -775,30 +805,11 @@ public sealed class BackendStartupLoadingPlayModeTests
             previousLocale = LocalizationSettings.SelectedLocale;
             localeChanged = true;
         }
-#if UNITY_EDITOR
         string name = language == "ko" ? "Korean (ko)" : language == "ja" ? "Japanese (ja)" : "English (en)";
         Locale locale = UnityEditor.AssetDatabase.LoadAssetAtPath<Locale>("Assets/_Locale/" + name + ".asset");
-#else
-        Locale locale = LocalizationSettings.AvailableLocales.GetLocale(language);
-#endif
         Assert.That(locale, Is.Not.Null, "The prompt regression requires the project's actual locale asset.");
         LocalizationSettings.SelectedLocale = locale;
         LocalizationSettings.InitializationOperation.WaitForCompletion();
-    }
-
-    static RectTransform CreateRect(string name, Transform parent)
-    {
-        var result = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
-        result.SetParent(parent, false);
-        return result;
-    }
-
-    static TMP_Text CreateText(string name, Transform parent)
-    {
-        RectTransform root = CreateRect(name, parent);
-        TMP_Text text = root.gameObject.AddComponent<TextMeshProUGUI>();
-        text.font = TMP_Settings.defaultFontAsset;
-        return text;
     }
 
     GameObject Own(GameObject target) { owned.Add(target); return target; }

@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -41,6 +42,10 @@ public sealed class GooglePlayTestPurchaseService : MonoBehaviour, IRewardedAdEn
     bool noAdsRestorePending;
     Orders latestLiveOrders;
     string liveSettledToken;
+    Coroutine settledInventoryRefresh;
+    int settledInventoryAttempts;
+    bool discardPreSettlementInventory;
+    const int SettledInventoryRefreshLimit = 4;
 #if PROJECTS_INTERNAL_GOOGLE_BILLING_TEST
     bool foreignPlayOrder;
     Action<StoreConnectionFailureDescription> disconnectedCallback;
@@ -63,7 +68,7 @@ public sealed class GooglePlayTestPurchaseService : MonoBehaviour, IRewardedAdEn
     public bool IsOwned => RequiresNoAdsEntitlement && noAdsEntitlementResolved && noAdsOwned;
     public bool CanSkipAd(string placementId) => IsOwned
         && RewardedAdClaimTransaction.IsValidPlacementId(placementId);
-    bool RequiresNoAdsEntitlement => (IsLiveAuthorized
+    bool RequiresNoAdsEntitlement => (IsLiveProductionAuthorized
         && BackendSession.HandshakeResult?.Bootstrap?.capabilities?.googlePlayLiveNoAds == true)
         || IsDevNoAdsAuthorized;
     bool IsDevGemAuthorized => Application.platform == RuntimePlatform.Android
@@ -76,7 +81,7 @@ public sealed class GooglePlayTestPurchaseService : MonoBehaviour, IRewardedAdEn
         && BackendSession.State == BackendSessionState.Ready
         && BackendSession.HandshakeResult?.Bootstrap?.capabilities?.googlePlayDevNoAds == true
         && !string.IsNullOrWhiteSpace(BackendSession.HandshakeResult?.Bootstrap?.state?.playerId);
-    bool IsLiveAuthorized => LivePackageBillingReady && Application.platform == RuntimePlatform.Android
+    bool IsLiveProductionAuthorized => LivePackageBillingReady && Application.platform == RuntimePlatform.Android
         && Application.identifier == LivePackage && ProjectSBackendSettings.LoadFromResources()?.Environment == "live"
         && BackendSession.State == BackendSessionState.Ready
         && BackendSession.HandshakeResult?.Bootstrap?.capabilities?.googlePlayLiveIap == true
@@ -86,6 +91,12 @@ public sealed class GooglePlayTestPurchaseService : MonoBehaviour, IRewardedAdEn
         && GoogleLoginSession.PlayerId == BackendSession.HandshakeResult?.Bootstrap?.state?.playerId
 #endif
         && BackendSession.LiveGemWallet != null;
+    bool IsDevParityAuthorized => Application.platform == RuntimePlatform.Android
+        && Application.identifier == DevelopmentPackage && ProjectSBackendSettings.LoadFromResources()?.Environment == "dev"
+        && BackendSession.State == BackendSessionState.Ready
+        && BackendSession.HandshakeResult?.Bootstrap?.capabilities?.googlePlayDevParityIap == true
+        && BackendSession.LiveGemWallet != null;
+    bool IsLiveAuthorized => IsLiveProductionAuthorized || IsDevParityAuthorized;
     public bool IsAuthorized => IsLiveAuthorized || IsDevGemAuthorized || IsDevNoAdsAuthorized;
     public bool CanBuy => CanBuyProduct(ProductId);
     public string ActiveProductId => activeProductId;
@@ -104,7 +115,8 @@ public sealed class GooglePlayTestPurchaseService : MonoBehaviour, IRewardedAdEn
         || (IsAuthorized && string.Equals(activeProductId, productId, StringComparison.Ordinal)
             && ((State == GooglePlayTestPurchaseState.Retry && pendingOrder != null)
                 || State == GooglePlayTestPurchaseState.Deferred))
-        || ((IsLiveAuthorized && liveJournalPending || RequiresNoAdsEntitlement && noAdsRestorePending)
+        || ((IsLiveAuthorized && (liveJournalPending || !string.IsNullOrEmpty(liveSettledToken))
+                || RequiresNoAdsEntitlement && noAdsRestorePending)
             && pendingOrder == null
             && string.Equals(activeProductId, productId, StringComparison.Ordinal)
             && State == GooglePlayTestPurchaseState.Retry)
@@ -112,8 +124,10 @@ public sealed class GooglePlayTestPurchaseService : MonoBehaviour, IRewardedAdEn
             && !noAdsEntitlementResolved);
     // The live server advertises the larger packs separately, so a new app never opens
     // a checkout that an older or switched-off server would reject after payment.
-    bool LiveAllProductsEnabled => IsLiveAuthorized
-        && BackendSession.HandshakeResult?.Bootstrap?.capabilities?.googlePlayLiveIapAllProducts == true;
+    bool LiveAllProductsEnabled => (IsLiveProductionAuthorized
+        && BackendSession.HandshakeResult?.Bootstrap?.capabilities?.googlePlayLiveIapAllProducts == true)
+        || (IsDevParityAuthorized
+            && BackendSession.HandshakeResult?.Bootstrap?.capabilities?.googlePlayDevParityIapAllProducts == true);
     bool IsCheckoutProductEnabled(string productId)
     {
         if (productId == GooglePlayNoAdsCatalog.ProductId)
@@ -126,7 +140,8 @@ public sealed class GooglePlayTestPurchaseService : MonoBehaviour, IRewardedAdEn
     {
         if (productId == GooglePlayNoAdsCatalog.ProductId) return IsNoAdsCheckoutAvailable;
         if (!IsLiveAuthorized) return IsDevGemAuthorized;
-        return BackendSession.HandshakeResult?.Bootstrap?.capabilities?.googlePlayLiveIapCheckout == true
+        return ((IsLiveProductionAuthorized && BackendSession.HandshakeResult?.Bootstrap?.capabilities?.googlePlayLiveIapCheckout == true)
+            || (IsDevParityAuthorized && BackendSession.HandshakeResult?.Bootstrap?.capabilities?.googlePlayDevParityIapCheckout == true))
             && !liveJournalPending;
     }
     public bool ReadyForTestGameCommands => !IsLiveAuthorized && CanStartTestGameCommands(IsAuthorized, purchasesFetched,
@@ -135,6 +150,7 @@ public sealed class GooglePlayTestPurchaseService : MonoBehaviour, IRewardedAdEn
         bool pending, GooglePlayTestPurchaseState state) => authorized && fetched && !checkout && !processing
         && !pending && state == GooglePlayTestPurchaseState.Ready;
     public bool BlocksAccountChanges => checkoutInProgress || processing || pendingOrder != null || liveJournalPending
+        || !string.IsNullOrEmpty(liveSettledToken)
         || State == GooglePlayTestPurchaseState.Processing || State == GooglePlayTestPurchaseState.Deferred;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -172,6 +188,7 @@ public sealed class GooglePlayTestPurchaseService : MonoBehaviour, IRewardedAdEn
         foreignPlayOrder = false;
 #endif
         generation++;
+        StopSettledInventoryRefresh();
         DetachStore();
         ownerPlayerId = IsAuthorized
             ? BackendSession.HandshakeResult?.Bootstrap?.state?.playerId : null;
@@ -308,7 +325,7 @@ public sealed class GooglePlayTestPurchaseService : MonoBehaviour, IRewardedAdEn
 
     public bool IsNoAdsEntitlementResolved => IsResolved;
     public bool IsNoAdsOwned => IsOwned;
-    public bool IsNoAdsCheckoutAvailable => RequiresNoAdsEntitlement && (IsLiveAuthorized
+    public bool IsNoAdsCheckoutAvailable => RequiresNoAdsEntitlement && (IsLiveProductionAuthorized
         ? BackendSession.HandshakeResult?.Bootstrap?.capabilities?.googlePlayLiveNoAdsCheckout == true
         : BackendSession.HandshakeResult?.Bootstrap?.capabilities?.googlePlayDevNoAdsCheckout == true);
 
@@ -324,6 +341,17 @@ public sealed class GooglePlayTestPurchaseService : MonoBehaviour, IRewardedAdEn
     public void BuyOrRetry(string productId)
     {
         if (!IsAuthorized || store == null) return;
+        if (IsLiveAuthorized && State == GooglePlayTestPurchaseState.Retry
+            && !string.IsNullOrEmpty(liveSettledToken) && string.Equals(activeProductId, productId, StringComparison.Ordinal)
+            && (pendingOrder == null || IsSettledPlayToken(liveSettledToken, pendingOrder.Info?.Google?.PurchaseToken)))
+        {
+            settledInventoryAttempts = 0;
+            purchasesFetched = false;
+            SetState(GooglePlayTestPurchaseState.Processing);
+            RequestPurchases();
+            ScheduleSettledInventoryRefresh();
+            return;
+        }
         if (productId == GooglePlayNoAdsCatalog.ProductId && (!noAdsEntitlementResolved || noAdsRestorePending))
         {
             RetryNoAdsRecovery();
@@ -366,7 +394,15 @@ public sealed class GooglePlayTestPurchaseService : MonoBehaviour, IRewardedAdEn
         activeProductId = productId;
         checkoutInProgress = true;
         SetState(GooglePlayTestPurchaseState.Processing);
-        try { store.PurchaseProduct(product); }
+        try
+        {
+            // DEV ad-removal has its own existing receipt identity. Shared
+            // gem settlement uses the live-style account hash, selected per
+            // product so old DEV ad-removal purchases remain recoverable.
+            if (IsDevParityAuthorized)
+                store.GooglePlayStoreExtendedService.SetObfuscatedAccountId(AccountIdForPlayer(ownerPlayerId, productId));
+            store.PurchaseProduct(product);
+        }
         catch (Exception exception)
         {
             Debug.LogWarning("[GooglePlayTest] Purchase could not start: " + exception.GetType().Name);
@@ -480,6 +516,14 @@ public sealed class GooglePlayTestPurchaseService : MonoBehaviour, IRewardedAdEn
         fetchingPurchases = false;
         if (IsLiveAuthorized)
         {
+            // A request started before the server finished consuming cannot
+            // prove that Play's inventory has observed that settlement.
+            if (DiscardPreSettlementInventory())
+            {
+                RequestPurchases();
+                ScheduleSettledInventoryRefresh();
+                return;
+            }
             HandleLivePurchasesFetched(orders);
 #if PROJECTS_INTERNAL_GOOGLE_BILLING_TEST
             Changed?.Invoke();
@@ -545,7 +589,14 @@ public sealed class GooglePlayTestPurchaseService : MonoBehaviour, IRewardedAdEn
     }
     void OnPurchasesFetchFailed(PurchasesFetchFailureDescription _)
     {
-        fetchingPurchases = false; purchasesFetched = false;
+        fetchingPurchases = false;
+        if (IsLiveAuthorized && DiscardPreSettlementInventory())
+        {
+            RequestPurchases();
+            ScheduleSettledInventoryRefresh();
+            return;
+        }
+        purchasesFetched = false;
         SetState(pendingOrder != null ? GooglePlayTestPurchaseState.Retry : GooglePlayTestPurchaseState.Unavailable);
     }
     void OnPurchaseDeferred(DeferredOrder order)
@@ -609,9 +660,12 @@ public sealed class GooglePlayTestPurchaseService : MonoBehaviour, IRewardedAdEn
         pendingOrder = order;
         activeProductId = productId;
         SetState(GooglePlayTestPurchaseState.Processing);
-        if (IsLiveAuthorized && order.Info.Google.PurchaseToken == liveSettledToken)
+        if (IsLiveAuthorized && IsSettledPlayToken(liveSettledToken, order.Info.Google.PurchaseToken))
         {
-            SetState(GooglePlayTestPurchaseState.Retry);
+            // The server already consumed this purchase. Play can briefly
+            // redeliver its older inventory; wait for a fresh inventory
+            // instead of asking the player to retry a completed purchase.
+            ScheduleSettledInventoryRefresh();
             return;
         }
         if (SceneManager.GetSceneByName("Main").isLoaded) _ = ProcessPendingAsync(order, generation, ownerPlayerId);
@@ -630,8 +684,8 @@ public sealed class GooglePlayTestPurchaseService : MonoBehaviour, IRewardedAdEn
         string productId = ProductIdForOrder(order);
         if (productId == GooglePlayNoAdsCatalog.ProductId && RequiresNoAdsEntitlement)
         {
-            bool restore = order.Info.Google.ObfuscatedAccountId != AccountIdForPlayer(playerId);
-            if (IsLiveAuthorized)
+            bool restore = order.Info.Google.ObfuscatedAccountId != AccountIdForPlayer(playerId, productId);
+            if (IsLiveProductionAuthorized)
                 await ProcessLiveNoAdsOrderAsync(order, expectedGeneration, playerId, restore);
             else
                 await ProcessDevNoAdsOrderAsync(order, expectedGeneration, playerId, restore);
@@ -737,7 +791,8 @@ public sealed class GooglePlayTestPurchaseService : MonoBehaviour, IRewardedAdEn
         else SetReadyOrUnavailable();
     }
 
-    string AccountIdForPlayer(string playerId) => IsLiveAuthorized
+    string AccountIdForPlayer(string playerId, string productId = null) => IsLiveAuthorized
+        && !(IsDevParityAuthorized && productId == GooglePlayNoAdsCatalog.ProductId)
         ? RemoteLiveGooglePlayIapOutbox.AccountIdForPlayer(playerId)
         : RemoteGooglePlayIapOutbox.AccountIdForPlayer(playerId);
 
@@ -755,6 +810,20 @@ public sealed class GooglePlayTestPurchaseService : MonoBehaviour, IRewardedAdEn
         if (orders.PendingOrders.Count == 1)
         {
             var fetched = orders.PendingOrders[0];
+            if (IsSettledPlayToken(liveSettledToken, fetched?.Info?.Google?.PurchaseToken))
+            {
+                if (!string.Equals(ProductIdForOrder(fetched), activeProductId, StringComparison.Ordinal))
+                {
+                    purchasesFetched = false;
+                    SetState(GooglePlayTestPurchaseState.Unavailable);
+                    return;
+                }
+                pendingOrder = fetched;
+                purchasesFetched = false;
+                SetState(GooglePlayTestPurchaseState.Processing);
+                ScheduleSettledInventoryRefresh();
+                return;
+            }
             if (pendingOrder == null) OnPurchasePending(fetched);
             else if (fetched?.Info?.Google == null || pendingOrder.Info?.Google == null
                      || fetched.Info.Google.PurchaseToken != pendingOrder.Info.Google.PurchaseToken)
@@ -777,7 +846,10 @@ public sealed class GooglePlayTestPurchaseService : MonoBehaviour, IRewardedAdEn
                 candidate => ProductIdForOrder(candidate) == GooglePlayNoAdsCatalog.ProductId);
             if (restoredNoAds != null)
             {
-                _ = ProcessLiveNoAdsOrderAsync(restoredNoAds, generation, ownerPlayerId, restore: true);
+                if (IsLiveProductionAuthorized)
+                    _ = ProcessLiveNoAdsOrderAsync(restoredNoAds, generation, ownerPlayerId, restore: true);
+                else
+                    _ = ProcessDevNoAdsOrderAsync(restoredNoAds, generation, ownerPlayerId, restore: true);
                 return;
             }
         }
@@ -797,6 +869,7 @@ public sealed class GooglePlayTestPurchaseService : MonoBehaviour, IRewardedAdEn
             pendingOrder = null;
             activeProductId = null;
             liveSettledToken = null;
+            StopSettledInventoryRefresh();
             SetReadyOrUnavailable();
         }
         catch (Exception exception)
@@ -810,8 +883,9 @@ public sealed class GooglePlayTestPurchaseService : MonoBehaviour, IRewardedAdEn
     async Task RefreshNoAdsEntitlementAsync(int expectedGeneration, string playerId)
     {
         if (!RequiresNoAdsEntitlement || noAdsEntitlementRequest || string.IsNullOrWhiteSpace(playerId)) return;
-        bool live = IsLiveAuthorized;
-        bool available = live
+        bool production = IsLiveProductionAuthorized;
+        bool liveOrderFlow = IsLiveAuthorized;
+        bool available = production
             ? BackendSession.HandshakeResult?.Bootstrap?.capabilities?.googlePlayLiveNoAds == true
             : BackendSession.HandshakeResult?.Bootstrap?.capabilities?.googlePlayDevNoAds == true;
         if (!available)
@@ -827,18 +901,18 @@ public sealed class GooglePlayTestPurchaseService : MonoBehaviour, IRewardedAdEn
         {
             RemoteLiveGoogleNoAdsEntitlementResponse entitlement;
             using (PlayLoading.BeginBackendRequest())
-                entitlement = live
+                entitlement = production
                     ? await RemoteEconomyCoordinator.GetOrCreate().GetLiveGoogleNoAdsEntitlementAsync()
                     : await RemoteEconomyCoordinator.GetOrCreate().GetDevGoogleNoAdsEntitlementAsync();
             if (this == null || expectedGeneration != generation || !RequiresNoAdsEntitlement
-                || live != IsLiveAuthorized
+                || production != IsLiveProductionAuthorized || liveOrderFlow != IsLiveAuthorized
                 || BackendSession.HandshakeResult?.Bootstrap?.state?.playerId != playerId) return;
             if (!(noAdsGrantDuringStatusCheck && noAdsOwned)) noAdsOwned = entitlement.owned;
             noAdsGrantDuringStatusCheck = false;
             noAdsEntitlementResolved = true;
             RaiseNoAdsOwnershipChanged();
-            Orders inventory = live ? latestLiveOrders : null;
-            if (live && inventory != null) HandleLivePurchasesFetched(inventory);
+            Orders inventory = liveOrderFlow ? latestLiveOrders : null;
+            if (liveOrderFlow && inventory != null) HandleLivePurchasesFetched(inventory);
             else SetReadyOrUnavailable();
         }
         catch (Exception exception)
@@ -911,7 +985,7 @@ public sealed class GooglePlayTestPurchaseService : MonoBehaviour, IRewardedAdEn
 
     async Task ProcessLiveNoAdsOrderAsync(Order order, int expectedGeneration, string playerId, bool restore)
     {
-        if (processing || store == null || !IsLiveAuthorized || order?.Info?.Google == null) return;
+        if (processing || store == null || !IsLiveProductionAuthorized || order?.Info?.Google == null) return;
         string token = order.Info.Google.PurchaseToken;
         if (string.IsNullOrWhiteSpace(token) || ProductIdForOrder(order) != GooglePlayNoAdsCatalog.ProductId) return;
         bool isPendingOrder = order is PendingOrder;
@@ -924,7 +998,7 @@ public sealed class GooglePlayTestPurchaseService : MonoBehaviour, IRewardedAdEn
             RemoteLiveGoogleNoAdsClaimResponse receipt;
             using (PlayLoading.BeginBackendRequest())
                 receipt = await RemoteEconomyCoordinator.GetOrCreate().ClaimLiveGoogleNoAdsAsync(token, restore);
-            if (this == null || expectedGeneration != generation || !IsLiveAuthorized
+            if (this == null || expectedGeneration != generation || !IsLiveProductionAuthorized
                 || BackendSession.HandshakeResult?.Bootstrap?.state?.playerId != playerId) return;
             if (receipt == null || !receipt.granted || !receipt.owned
                 || receipt.productId != GooglePlayNoAdsCatalog.ProductId)
@@ -1017,6 +1091,9 @@ public sealed class GooglePlayTestPurchaseService : MonoBehaviour, IRewardedAdEn
                 // Google is consumed by the backend. A fresh inventory clears
                 // Unity IAP's pending cache without issuing a second consume.
                 liveSettledToken = token;
+                settledInventoryAttempts = 0;
+                discardPreSettlementInventory = fetchingPurchases;
+                latestLiveOrders = null;
                 pendingOrder = null;
                 purchasesFetched = false;
                 refresh = true;
@@ -1036,9 +1113,63 @@ public sealed class GooglePlayTestPurchaseService : MonoBehaviour, IRewardedAdEn
             if (expectedGeneration == generation)
             {
                 processing = false;
-                if (refresh && IsLiveAuthorized) RequestPurchases();
+                if (refresh && IsLiveAuthorized)
+                {
+                    RequestPurchases();
+                    ScheduleSettledInventoryRefresh();
+                }
             }
         }
+    }
+
+    internal static bool IsSettledPlayToken(string settled, string received) =>
+        !string.IsNullOrEmpty(settled) && string.Equals(settled, received, StringComparison.Ordinal);
+
+    bool DiscardPreSettlementInventory()
+    {
+        if (!discardPreSettlementInventory || string.IsNullOrEmpty(liveSettledToken)) return false;
+        discardPreSettlementInventory = false;
+        purchasesFetched = false;
+        latestLiveOrders = null;
+        return true;
+    }
+
+    void StopSettledInventoryRefresh()
+    {
+        if (settledInventoryRefresh != null) StopCoroutine(settledInventoryRefresh);
+        settledInventoryRefresh = null;
+        settledInventoryAttempts = 0;
+        discardPreSettlementInventory = false;
+    }
+
+    void ScheduleSettledInventoryRefresh()
+    {
+        if (settledInventoryRefresh != null || string.IsNullOrEmpty(liveSettledToken)) return;
+        if (settledInventoryAttempts >= SettledInventoryRefreshLimit)
+        {
+            SetState(GooglePlayTestPurchaseState.Retry);
+            return;
+        }
+        SetState(GooglePlayTestPurchaseState.Processing);
+        settledInventoryRefresh = StartCoroutine(RefreshSettledInventoryAfterDelay(generation, liveSettledToken));
+    }
+
+    IEnumerator RefreshSettledInventoryAfterDelay(int expectedGeneration, string token)
+    {
+        yield return new WaitForSecondsRealtime(1.5f);
+        if (this == null || expectedGeneration != generation || !IsLiveAuthorized
+            || !IsSettledPlayToken(liveSettledToken, token)) yield break;
+        settledInventoryRefresh = null;
+        settledInventoryAttempts++;
+        if (!fetchingPurchases)
+        {
+            purchasesFetched = false;
+            RequestPurchases();
+        }
+        // Also cover an inventory request already in flight when settlement
+        // finished. Never allow another checkout before Play confirms it.
+        if (this != null && expectedGeneration == generation && IsSettledPlayToken(liveSettledToken, token))
+            ScheduleSettledInventoryRefresh();
     }
 
     void OnApplicationPause(bool paused)

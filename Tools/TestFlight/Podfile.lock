@@ -1,0 +1,21 @@
+PODS:
+  - Google-Mobile-Ads-SDK (13.13.0):
+    - GoogleUserMessagingPlatform (>= 1.1)
+  - GoogleUserMessagingPlatform (3.1.0)
+
+DEPENDENCIES:
+  - Google-Mobile-Ads-SDK (~> 13.11)
+  - GoogleUserMessagingPlatform (= 3.1.0)
+
+SPEC REPOS:
+  trunk:
+    - Google-Mobile-Ads-SDK
+    - GoogleUserMessagingPlatform
+
+SPEC CHECKSUMS:
+  Google-Mobile-Ads-SDK: 868e0a62cf09e990ce7ac0a593072857a1ba83a3
+  GoogleUserMessagingPlatform: befe603da6501006420c206222acd449bba45a9c
+
+PODFILE CHECKSUM: cf41960fbb0c992687b98fe8b2780de147c8dbe4
+
+COCOAPODS: 1.17.0

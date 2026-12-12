@@ -96,6 +96,52 @@ public sealed class ShopLocalizationTests
     }
 
     [Test]
+    public void HeroGemPurchaseUsesLocalizedCopyThatFitsInEveryReleasedLanguage()
+    {
+        const string output = "Logs/HeroPurchaseLocalization";
+        Directory.CreateDirectory(output);
+        var popup = CanvasRoot.GetComponentInChildren<HeroDetail>(true).finalCheckUI;
+        var fields = new[] {
+            ("Top/Text_Title", "Hero", "hero.purchase.title", UiTextRole.Title),
+            ("Text_Info", "Hero", "hero.purchase.message", UiTextRole.Body),
+            ("Button_TermsOfService/Text (TMP)", "Shop", "shop.close", UiTextRole.Action),
+            ("Button_Confirm/Text (TMP)", "Shop", "shop.check", UiTextRole.Action)
+        };
+        foreach (var (path, table, key, role) in fields)
+        {
+            var text = popup.transform.Find("Popup04_TopBar/" + path).GetComponent<TMP_Text>();
+            AssertBinding(text);
+            var binding = text.GetComponent<LocalizeStringEvent>();
+            Assert.That(binding.StringReference.TableReference.TableCollectionName, Is.EqualTo(table));
+            Assert.That(binding.StringReference.TableEntryReference.Key, Is.EqualTo(key));
+            Assert.That(binding.OnUpdateString.GetPersistentMethodName(0), Is.EqualTo("SetText"));
+            Assert.That(text.GetComponent<UiTextStyle>().Role, Is.EqualTo(role));
+        }
+        foreach (var language in ProjectSLanguageCatalog.Load().Languages.Where(l => l.State == ProjectSLanguageState.Released))
+        foreach (int height in new[] { 2532, 2080 })
+        {
+            string code = language.Code;
+            var frame = ProjectSKoreanTypographyValidation.Render(popup, "FinalCheck-" + height, code,
+                "hero-purchase-compact", 1170, height, imageDirectory: output);
+            File.WriteAllText(Path.ChangeExtension(frame.image, ".json"), JsonUtility.ToJson(frame, true));
+            foreach (var (path, table, key, role) in fields)
+            {
+                var value = LocalizationEditorSettings.GetStringTableCollection(table).StringTables
+                    .Single(t => t.LocaleIdentifier.Code == code).GetEntry(key)?.Value;
+                string context = code + "/" + height + "/" + key;
+                Assert.That(value, Is.Not.Null.And.Not.Empty, context);
+                var actual = frame.texts.Single(t => t.path.EndsWith("/" + path, StringComparison.Ordinal));
+                Assert.That(actual.text, Is.EqualTo(value), context);
+                var font = UiTypographyTheme.Current.GetFont(role, code);
+                Assert.That(actual.font, Is.EqualTo(font.name), context);
+                Assert.That(font.HasCharacters(value, out uint[] _, false, false), Is.True, context);
+                Assert.That(actual.rendered && !actual.overflow && !actual.truncated
+                    && !actual.boundsOverflow && !actual.controlBoundsOverflow, Is.True, context);
+            }
+        }
+    }
+
+    [Test]
     public void ShopTablesHaveAllThreeTranslationsAndValidArgumentContracts()
     {
         var collection = LocalizationEditorSettings.GetStringTableCollection("Shop");

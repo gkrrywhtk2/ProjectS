@@ -10,15 +10,40 @@ The site follows the game's released language catalog: `de`, `en`, `es-419`, `fr
 - Privacy Policy: `/{locale}/privacy/`
 - Terms of Service: `/{locale}/terms/`
 - Korean links already embedded in the game: `/privacy/`, `/terms/`
-- Korean source copy: `content.py`
-- English, German, and Japanese copy: `translations.py`
-- Other translated copy: `translations_extra.py`
-- Generator and locale coverage checks: `build_site.py`
-- Generated output: `dist/` (Git ignored)
+- Current Korean articles and effective date: `revision_ko.py`
+- Ten translations, localized dates and navigation: `locales/{code}.json`
+- Company details and shared interface labels: `content.py` and `translations.py`
+- Formatting, common link destinations and validation: `edition.py`
+- Static site generator: `build_site.py`
 - AWS template: `../Infrastructure/cloudformation/project-s-legal-site.yml`
 - Deployment script: `../Infrastructure/scripts/deploy_legal_site.sh`
 
-The translated documents preserve the Korean policy's data flow and section structure. They are language versions of the Korean documents, not separate legal reviews or jurisdiction-specific adaptations. The privacy copy now reflects the Android live sign-in, Google Play purchase, rewarded-ad consent, and currently verified AWS log-retention paths. Play Console age-group values and AdMob UMP message configuration still require account-side confirmation before public advertising begins.
+## December 12, 2026 edition
+
+Each translation follows the Korean text, including its Korean legal references.
+Country-specific legal review is outside the scope of the translations.
+The old article data in `content.py`, `translations.py`, `translations_extra.py`
+and `privacy_live_overrides.py` belongs to the previous edition. The builder
+uses complete articles from the new edition and never patches paragraphs by position.
+
+From the repository root, run:
+
+```sh
+python3 -B LegalSite/build_site.py
+python3 -B LegalSite/preview_revision.py
+```
+
+The first command writes the website to `LegalSite/dist/` and current Markdown to
+`Docs/Legal/`. The second uses the same content to create dated Markdown under
+`Docs/Legal/Revisions/` and a local review site under `LegalSite/preview/`.
+Open `LegalSite/preview/2026-12-12/index.html` to review all languages offline.
+Neither command uploads files. See the [publication notes](../Docs/Legal/Revisions/2026-12-12/README.md).
+
+Use one paragraph per array entry and retain the same section and paragraph
+order as the Korean source. Keep `@mail`, `@address`, Markdown emphasis and link
+keys such as `play` in the corresponding paragraphs. Links to the
+Korean support and policy resources are shared. Both builds validate locale
+coverage, dates, paragraph counts, emphasis, links and numeric references.
 
 ## AWS deployment
 
@@ -34,4 +59,6 @@ PROJECT_S_LEGAL_PUBLICATION_APPROVED=YES \
 bash Infrastructure/scripts/deploy_legal_site.sh
 ```
 
-The game backend and the legal site are separate AWS services. The documents describe the current Android live-service source paths and verified live log-retention settings; they do not establish that AdMob consent messages or Play Console declarations are saved. Reconcile those account-side settings and account-deletion behavior with `Docs/Legal/DataFlowAudit-2026-11-15.md` before public advertising or release.
+The backend and legal site are deployed separately. Before publishing, confirm
+the actual platform configuration, notices to existing players, consent flows,
+and store disclosures against the current publication notes.

@@ -5,7 +5,8 @@ cffi==2.1.1
 charset-normalizer==3.5.2
 cryptography==50.0.2
 idna==3.20
-pyasn1==0.6.5
+# Match the domain and Apple verification layers to avoid conflicting files.
+pyasn1==0.6.3
 pyasn1-modules==0.4.2
 pycparser==3.12
 typing-extensions==4.16.0

@@ -24,5 +24,20 @@ public sealed class GoogleAndroidAuthConfigurationTests
     {
         Assert.That(new GoogleAndroidAuthConfiguration { enabled = true, serverClientId = clientId }.IsValid(), Is.EqualTo(expected));
     }
+
+    [TestCase("dev", "dev", "dev", true)]
+    [TestCase("dev", "closed-test", "production", true)]
+    [TestCase("live", "production-live", "production", true)]
+    [TestCase("live", "dev", "dev", false)]
+    [TestCase("live", "closed-test", "production", false)]
+    [TestCase("dev", "production-live", "production", false)]
+    [TestCase("dev", "dev", "production", false)]
+    [TestCase("dev", null, "dev", false)]
+    public void AndroidAuthBridgeRequiresAnApprovedEnvironmentFlavorAndIdentity(
+        string environment, string flavor, string identity, bool expected)
+    {
+        Assert.That(ProjectSBuildIdentityProcessor.IsGoogleAuthFlavorAllowed(environment, flavor, identity),
+            Is.EqualTo(expected));
+    }
 }
 #endif

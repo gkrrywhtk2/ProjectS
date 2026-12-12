@@ -41,8 +41,9 @@ internal static class AppleLoginSession
     internal static bool IsSupported(ProjectSBackendSettings settings)
     {
 #if UNITY_IOS && !UNITY_EDITOR
-        return settings != null && settings.IsConfigured && settings.Environment == "dev"
-            && settings.RequiresSuccessfulHandshakeForCurrentBuild;
+        return settings != null && settings.IsConfigured && settings.RequiresSuccessfulHandshakeForCurrentBuild
+            && ((settings.Environment == "dev" && Application.identifier == "com.ninedragonsgames.shootshoothero.dev")
+                || (settings.Environment == "live" && Application.identifier == "com.komopirates.shootshoothero"));
 #else
         return false;
 #endif
@@ -214,6 +215,7 @@ internal sealed class AppleLoginException : Exception
         return code switch
         {
             "APPLE_ALREADY_LINKED" => "system.apple.conflict",
+            "APPLE_DUPLICATE_SESSION" => "system.account.duplicate_session",
             "APPLE_SIGN_IN_REQUIRED" or "APPLE_SESSION_EXPIRED" => "system.apple.sign_in_required",
             _ => "system.apple.failed"
         };

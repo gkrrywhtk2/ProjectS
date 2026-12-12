@@ -19,10 +19,11 @@ MonoBehaviour:
   backgroundMusic: 22
   stageNumber: 3
   stageLevel: 1
+  recommendedCombatPower: 0
   unlockRequirements: []
   recordStageClearProgress: 0
   localOnlyResult: 1
-  stageSprite: {fileID: 603645287242772497, guid: bfca974adcccb4fd3bc8fc1e4d3374de, type: 3}
+  stageSprite: {fileID: 4130640169021434097, guid: 99093df2d74b14958899b1c1e7abd5c4, type: 3}
   stageImageTop: 200
   stageImageBottom: -200
   stageImageScale: {x: 1.4, y: 1.4, z: 1.4}

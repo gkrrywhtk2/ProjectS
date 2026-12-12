@@ -105,8 +105,11 @@ public static class ProjectSGooglePlayBatch
         if (keepTestTools)
             Debug.LogWarning("PROJECTS_KEEP_TEST_TOOLS=1: this bundle ships WITH the in-game test tools/cheats.");
         else if (!string.Equals(buildFlavor, "dev", StringComparison.Ordinal)) ForceReleaseBuildInScenes();
-        bool googleAuth = string.Equals(buildFlavor, "production-live", StringComparison.Ordinal)
-            && PrepareAndroidGoogleAuth();
+        // Every distributed flavor needs the same native login bridge. The
+        // isolated project receives the environment-specific Web audience.
+        bool googleAuth = PrepareAndroidGoogleAuth();
+        if (string.Equals(expectedEnvironment, "dev", StringComparison.Ordinal))
+            ConfigureDevelopmentTestAds();
         PlayerSettings.Android.useCustomKeystore = false;
         EditorUserBuildSettings.buildAppBundle = true;
 
@@ -117,7 +120,14 @@ public static class ProjectSGooglePlayBatch
                 .Select(scene => scene.path).ToArray(),
             locationPathName = outputPath,
             target = BuildTarget.Android,
-            options = BuildOptions.None
+            options = BuildOptions.None,
+            // PlayerSettings define changes made in batch mode may not take
+            // effect until an Editor reload. Supply player-side symbols
+            // explicitly so a release cannot silently lose its backend or
+            // native Google login after the isolated project is copied.
+            extraScriptingDefines = closedTestBackend
+                ? new[] { BackendScriptingDefine, ClosedTestScriptingDefine, "PROJECTS_ANDROID_GOOGLE_AUTH" }
+                : new[] { BackendScriptingDefine, "PROJECTS_ANDROID_GOOGLE_AUTH" }
         });
 
         BuildSummary summary = report.summary;
@@ -166,13 +176,13 @@ public static class ProjectSGooglePlayBatch
     }
 
     // Adds the Android Google sign-in bridge and OAuth web client ID to the
-    // isolated copy. Without PROJECTS_GOOGLE_WEB_CLIENT_ID the build has no
-    // Google login (guest only), exactly like before.
+    // isolated copy. Missing configuration fails the build rather than
+    // silently shipping a DEV app without Google login.
     static bool PrepareAndroidGoogleAuth()
     {
         string clientId = Environment.GetEnvironmentVariable("PROJECTS_GOOGLE_WEB_CLIENT_ID");
         if (string.IsNullOrWhiteSpace(clientId))
-            throw new BuildFailedException("Set PROJECTS_GOOGLE_WEB_CLIENT_ID for a production-live Google Play build.");
+            throw new BuildFailedException("Set the selected environment's Google Web OAuth client ID for the Play build.");
         var config = new GoogleAndroidAuthConfiguration { enabled = true, serverClientId = clientId.Trim() };
         if (!config.IsValid())
             throw new BuildFailedException("PROJECTS_GOOGLE_WEB_CLIENT_ID is not a valid Web OAuth client ID.");
@@ -194,6 +204,33 @@ public static class ProjectSGooglePlayBatch
             PlayerSettings.SetScriptingDefineSymbols(NamedBuildTarget.Android,
                 string.IsNullOrEmpty(existing) ? "PROJECTS_ANDROID_GOOGLE_AUTH" : existing + ";PROJECTS_ANDROID_GOOGLE_AUTH");
         return true;
+    }
+
+    static void ConfigureDevelopmentTestAds()
+    {
+        // These edits happen only in the isolated build project. They preserve
+        // the production App ID and rewarded unit in the source project.
+        const string sampleAndroidAppId = "ca-app-pub-3940256099942544~3347511713";
+        const string sampleAndroidRewardedUnit = "ca-app-pub-3940256099942544/5224354917";
+        SetSerializedString("Assets/GoogleMobileAds/Resources/GoogleMobileAdsSettings.asset",
+            "adMobAndroidAppId", sampleAndroidAppId);
+        SetSerializedString("Assets/Resources/RewardedAdSettings.asset",
+            "androidAdUnitId", sampleAndroidRewardedUnit);
+        AssetDatabase.SaveAssets();
+        Debug.Log("[ProjectSGooglePlay] development Android test ad IDs configured");
+    }
+
+    static void SetSerializedString(string path, string propertyName, string value)
+    {
+        UnityEngine.Object asset = AssetDatabase.LoadMainAssetAtPath(path);
+        if (asset == null) throw new BuildFailedException($"Missing required ad settings: {path}");
+        var serialized = new SerializedObject(asset);
+        SerializedProperty property = serialized.FindProperty(propertyName);
+        if (property == null || property.propertyType != SerializedPropertyType.String)
+            throw new BuildFailedException($"Missing ad setting {propertyName} in {path}");
+        property.stringValue = value;
+        serialized.ApplyModifiedPropertiesWithoutUndo();
+        EditorUtility.SetDirty(asset);
     }
 
     static void ConfigureClosedTestScriptingDefine(bool enabled)

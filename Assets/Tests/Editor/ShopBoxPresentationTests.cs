@@ -124,6 +124,65 @@ public sealed class ShopBoxPresentationTests
         Assert.That(manager.tapitnow.activeSelf, Is.True);
         Assert.That(manager.rewardPage.gameObject.activeSelf, Is.False);
         Assert.That(Get<bool>(manager, "presentationInProgress"), Is.True);
+        Assert.That(Get<bool>(manager, "videoFinishedWhileSaving"), Is.True);
+        Call(manager, "CompletePurchaseSave", Get<int>(manager, "presentationVersion"));
+        Assert.That(manager.rewardPage.gameObject.activeSelf, Is.True);
+    }
+
+    [TestCase(ShopBoxGrade.Normal)]
+    [TestCase(ShopBoxGrade.Epic)]
+    public void FirstVideoFrameCanAppearWhilePurchaseIsSaving(ShopBoxGrade grade)
+    {
+        ShopBoxManager manager = CreatePresentation();
+        RawImage video = grade == ShopBoxGrade.Epic ? manager.epicBoxAnim : manager.boxAnim;
+        GameObject cover = grade == ShopBoxGrade.Epic ? manager.epicTapitnow : manager.tapitnow;
+        Begin(manager, grade, video, cover);
+        Set(manager, "purchaseInProgress", true);
+        VideoPlayer player = Create<VideoPlayer>();
+        Set(manager, "currentBoxVideoPlayer", player);
+
+        Call(manager, "OnBoxVideoFrameReady", player, 0L);
+
+        Assert.That(video.gameObject.activeSelf, Is.True);
+        Assert.That(cover.activeSelf, Is.False);
+        Assert.That(manager.rewardPage.gameObject.activeSelf, Is.False);
+        Assert.That(Get<bool>(manager, "purchaseInProgress"), Is.True);
+    }
+
+    [Test]
+    public void VideoFinishedDuringSaveWaitsForSaveBeforeShowingRewards()
+    {
+        ShopBoxManager manager = CreatePresentation();
+        Begin(manager, ShopBoxGrade.Normal, manager.boxAnim, manager.tapitnow);
+        Set(manager, "purchaseInProgress", true);
+        int version = Get<int>(manager, "presentationVersion");
+
+        Call(manager, "OnBoxVideoFinished", (VideoPlayer)null);
+        Call(manager, "OnBoxVideoFinished", (VideoPlayer)null);
+        Assert.That(manager.rewardPage.gameObject.activeSelf, Is.False);
+        Assert.That(Get<bool>(manager, "videoFinishedWhileSaving"), Is.True);
+
+        Call(manager, "CompletePurchaseSave", version);
+        Assert.That(manager.rewardPage.gameObject.activeSelf, Is.True);
+        Assert.That(Get<bool>(manager, "presentationInProgress"), Is.False);
+    }
+
+    [Test]
+    public void VideoTimeoutDuringSaveDefersRewardsAndStaleCompletionCannotRevealThem()
+    {
+        ShopBoxManager manager = CreatePresentation();
+        Begin(manager, ShopBoxGrade.Epic, manager.epicBoxAnim, manager.epicTapitnow);
+        Set(manager, "purchaseInProgress", true);
+        Set(manager, "firstFrameDeadline", -1f);
+        int version = Get<int>(manager, "presentationVersion");
+        Call(manager, "LateUpdate");
+
+        Assert.That(manager.rewardPage.gameObject.activeSelf, Is.False);
+        Assert.That(Get<bool>(manager, "videoFinishedWhileSaving"), Is.True);
+        Call(manager, "ResetPresentation");
+        Call(manager, "CompletePurchaseSave", version);
+        Assert.That(manager.rewardPage.gameObject.activeSelf, Is.False);
+        Assert.That(Get<bool>(manager, "videoFinishedWhileSaving"), Is.False);
     }
 
     [Test]
@@ -137,7 +196,7 @@ public sealed class ShopBoxPresentationTests
         Assert.That(manager.rewardPage.gameObject.activeSelf, Is.False);
 
         Set(manager, "purchaseInProgress", false);
-        Call(manager, "StartPreparedVideo");
+        Call(manager, "CompletePurchaseSave", Get<int>(manager, "presentationVersion"));
         Assert.That(manager.rewardPage.gameObject.activeSelf, Is.True);
         Assert.That(manager.epicTapitnow.activeSelf, Is.False);
     }

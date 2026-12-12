@@ -12,9 +12,11 @@ KEYS_URL = "https://www.googleapis.com/oauth2/v3/certs"
 
 
 class GoogleAuth(ProviderAuth):
-    def __init__(self, table, db, pool, audience, region, allow_signup=False, allow_link=False):
+    def __init__(self, table, db, pool, audience, region, allow_signup=False, allow_link=False,
+                 additional_audience=""):
         super().__init__(table, db, pool, region, "login.projects.google", "google")
         self.audience = audience
+        self.additional_audience = additional_audience
         self.allow_signup, self.allow_link = allow_signup, allow_link
         self.keys = []
         self.keys_expire = 0
@@ -97,7 +99,11 @@ class GoogleAuth(ProviderAuth):
         now = int(time.time())
         if not entry or entry["expiresAt"] <= now or entry["mode"] != mode or entry["identity"] != (identity or ""):
             raise self.error("CHALLENGE_EXPIRED", 409)
-        subject = verify_token(token, self.audience, self.public_keys(), entry["nonce"], ISSUERS, "GOOGLE_PROOF_INVALID")
+        # During an OAuth project migration the Android release must keep
+        # accepting its existing audience while iOS uses the production project's
+        # web client. Both still identify a player by Google's signed `sub`.
+        audiences = (self.audience, self.additional_audience) if self.additional_audience else self.audience
+        subject = verify_token(token, audiences, self.public_keys(), entry["nonce"], ISSUERS, "GOOGLE_PROOF_INVALID")
         self.commit([{"Delete": {
             "TableName": self.table.name, "Key": encoded(key),
             "ConditionExpression": "expiresAt > :now AND nonce = :nonce",

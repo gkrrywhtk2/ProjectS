@@ -2687,6 +2687,67 @@
         },
         {
             "table": "ButtomUI",
+            "key": "system.account.duplicate_session",
+            "values": [
+                {
+                    "locale": "de",
+                    "text": "Dieses Konto wird auf einem anderen Gerät verwendet.",
+                    "smart": false
+                },
+                {
+                    "locale": "en",
+                    "text": "This account is active on another device.",
+                    "smart": false
+                },
+                {
+                    "locale": "es-419",
+                    "text": "Esta cuenta está activa en otro dispositivo.",
+                    "smart": false
+                },
+                {
+                    "locale": "fr",
+                    "text": "Ce compte est utilisé sur un autre appareil.",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "このアカウントは別のデバイスで使用中です。",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "다른 기기에서 접속 중인 계정입니다.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Esta conta está em uso em outro dispositivo.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Esta conta está a ser usada noutro dispositivo.",
+                    "smart": false
+                },
+                {
+                    "locale": "ru",
+                    "text": "Этот аккаунт используется на другом устройстве.",
+                    "smart": false
+                },
+                {
+                    "locale": "th",
+                    "text": "บัญชีนี้กำลังใช้งานบนอุปกรณ์อื่น",
+                    "smart": false
+                },
+                {
+                    "locale": "vi",
+                    "text": "Tài khoản này đang được dùng trên thiết bị khác.",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
             "key": "system.account.linked_apple",
             "values": [
                 {
@@ -2925,6 +2986,67 @@
                 {
                     "locale": "vi",
                     "text": "Không thể đăng xuất. Vui lòng thử lại.",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.account.session_ended",
+            "values": [
+                {
+                    "locale": "de",
+                    "text": "Die Sitzung ist beendet. Bitte erneut anmelden.",
+                    "smart": false
+                },
+                {
+                    "locale": "en",
+                    "text": "Your session ended. Please sign in again.",
+                    "smart": false
+                },
+                {
+                    "locale": "es-419",
+                    "text": "La sesión terminó. Inicia sesión de nuevo.",
+                    "smart": false
+                },
+                {
+                    "locale": "fr",
+                    "text": "Session terminée. Reconnectez-vous.",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "接続が終了しました。再度ログインしてください。",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "접속이 종료되었습니다. 다시 로그인해 주세요.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Sessão encerrada. Entre novamente.",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Sessão terminada. Inicie sessão novamente.",
+                    "smart": false
+                },
+                {
+                    "locale": "ru",
+                    "text": "Сеанс завершён. Войдите снова.",
+                    "smart": false
+                },
+                {
+                    "locale": "th",
+                    "text": "เซสชันสิ้นสุดแล้ว โปรดเข้าสู่ระบบอีกครั้ง",
+                    "smart": false
+                },
+                {
+                    "locale": "vi",
+                    "text": "Phiên đã kết thúc. Vui lòng đăng nhập lại.",
                     "smart": false
                 }
             ]
@@ -3291,6 +3413,494 @@
                 {
                     "locale": "vi",
                     "text": "Mở Trang Cập Nhật",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.agreement.all",
+            "values": [
+                {
+                    "locale": "de",
+                    "text": "Allen zustimmen",
+                    "smart": false
+                },
+                {
+                    "locale": "en",
+                    "text": "Agree to all",
+                    "smart": false
+                },
+                {
+                    "locale": "es-419",
+                    "text": "Aceptar todo",
+                    "smart": false
+                },
+                {
+                    "locale": "fr",
+                    "text": "Tout accepter",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "すべてに同意する",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "전체 동의",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Aceitar tudo",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Aceitar tudo",
+                    "smart": false
+                },
+                {
+                    "locale": "ru",
+                    "text": "Принять всё",
+                    "smart": false
+                },
+                {
+                    "locale": "th",
+                    "text": "ยอมรับทั้งหมด",
+                    "smart": false
+                },
+                {
+                    "locale": "vi",
+                    "text": "Đồng ý tất cả",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.agreement.cancel",
+            "values": [
+                {
+                    "locale": "de",
+                    "text": "Abbrechen",
+                    "smart": false
+                },
+                {
+                    "locale": "en",
+                    "text": "Cancel",
+                    "smart": false
+                },
+                {
+                    "locale": "es-419",
+                    "text": "Cancelar",
+                    "smart": false
+                },
+                {
+                    "locale": "fr",
+                    "text": "Annuler",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "キャンセル",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "취소",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Cancelar",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Cancelar",
+                    "smart": false
+                },
+                {
+                    "locale": "ru",
+                    "text": "Отмена",
+                    "smart": false
+                },
+                {
+                    "locale": "th",
+                    "text": "ยกเลิก",
+                    "smart": false
+                },
+                {
+                    "locale": "vi",
+                    "text": "Hủy",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.agreement.confirm",
+            "values": [
+                {
+                    "locale": "de",
+                    "text": "Bestätigen",
+                    "smart": false
+                },
+                {
+                    "locale": "en",
+                    "text": "Confirm",
+                    "smart": false
+                },
+                {
+                    "locale": "es-419",
+                    "text": "Confirmar",
+                    "smart": false
+                },
+                {
+                    "locale": "fr",
+                    "text": "Confirmer",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "確認",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "확인",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Confirmar",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Confirmar",
+                    "smart": false
+                },
+                {
+                    "locale": "ru",
+                    "text": "Подтвердить",
+                    "smart": false
+                },
+                {
+                    "locale": "th",
+                    "text": "ยืนยัน",
+                    "smart": false
+                },
+                {
+                    "locale": "vi",
+                    "text": "Xác nhận",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.agreement.privacy",
+            "values": [
+                {
+                    "locale": "de",
+                    "text": "<color=#FFE458>[Pflicht]</color> Ich stimme der Erhebung und Nutzung meiner Daten zu",
+                    "smart": false
+                },
+                {
+                    "locale": "en",
+                    "text": "<color=#FFE458>[Required]</color> I agree to the collection and use of\nmy personal data",
+                    "smart": false
+                },
+                {
+                    "locale": "es-419",
+                    "text": "<color=#FFE458>[Obligatorio]</color> Acepto la recopilación y el uso de\nmis datos personales",
+                    "smart": false
+                },
+                {
+                    "locale": "fr",
+                    "text": "<color=#FFE458>[Requis]</color> J’accepte la collecte et l’utilisation de mes\ndonnées personnelles",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "<color=#FFE458>[必須]</color> 個人情報の収集と利用に同意する",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "<color=#FFE458>[필수]</color> 개인정보 수집 및 이용 동의",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "<color=#FFE458>[Obrigatório]</color> Autorizo a coleta e o uso dos meus dados pessoais",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "<color=#FFE458>[Obrigatório]</color> Autorizo a recolha e a utilização dos meus\ndados pessoais",
+                    "smart": false
+                },
+                {
+                    "locale": "ru",
+                    "text": "<color=#FFE458>[Обязательно]</color> Я даю согласие на сбор и использование моих персональных данных",
+                    "smart": false
+                },
+                {
+                    "locale": "th",
+                    "text": "<color=#FFE458>[จำเป็น]</color> ยินยอมให้เก็บรวบรวม\nและใช้ข้อมูลส่วนบุคคล",
+                    "smart": false
+                },
+                {
+                    "locale": "vi",
+                    "text": "<color=#FFE458>[Bắt buộc]</color> Tôi đồng ý cho thu thập và sử dụng\ndữ liệu cá nhân của mình",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.agreement.reopen",
+            "values": [
+                {
+                    "locale": "de",
+                    "text": "Bedingungen prüfen",
+                    "smart": false
+                },
+                {
+                    "locale": "en",
+                    "text": "Review terms",
+                    "smart": false
+                },
+                {
+                    "locale": "es-419",
+                    "text": "Revisar términos",
+                    "smart": false
+                },
+                {
+                    "locale": "fr",
+                    "text": "Lire les conditions",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "規約を確認",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "약관 확인",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Ver termos",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Ver termos",
+                    "smart": false
+                },
+                {
+                    "locale": "ru",
+                    "text": "Открыть условия",
+                    "smart": false
+                },
+                {
+                    "locale": "th",
+                    "text": "ดูข้อตกลง",
+                    "smart": false
+                },
+                {
+                    "locale": "vi",
+                    "text": "Xem điều khoản",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.agreement.terms",
+            "values": [
+                {
+                    "locale": "de",
+                    "text": "<color=#FFE458>[Pflicht]</color> Ich akzeptiere die Nutzungsbedingungen",
+                    "smart": false
+                },
+                {
+                    "locale": "en",
+                    "text": "<color=#FFE458>[Required]</color> I agree to the\nTerms of Service",
+                    "smart": false
+                },
+                {
+                    "locale": "es-419",
+                    "text": "<color=#FFE458>[Obligatorio]</color> Acepto los\nTérminos de servicio",
+                    "smart": false
+                },
+                {
+                    "locale": "fr",
+                    "text": "<color=#FFE458>[Requis]</color> J’accepte les conditions d’utilisation",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "<color=#FFE458>[必須]</color> ゲーム利用規約に同意する",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "<color=#FFE458>[필수]</color> 게임 이용약관 동의",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "<color=#FFE458>[Obrigatório]</color> Aceito os\nTermos de Serviço",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "<color=#FFE458>[Obrigatório]</color> Aceito os\nTermos de Serviço",
+                    "smart": false
+                },
+                {
+                    "locale": "ru",
+                    "text": "<color=#FFE458>[Обязательно]</color> Я принимаю условия использования игры",
+                    "smart": false
+                },
+                {
+                    "locale": "th",
+                    "text": "<color=#FFE458>[จำเป็น]</color> ยอมรับข้อกำหนดการใช้บริการเกม",
+                    "smart": false
+                },
+                {
+                    "locale": "vi",
+                    "text": "<color=#FFE458>[Bắt buộc]</color> Tôi đồng ý với điều khoản sử dụng trò chơi",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.agreement.title",
+            "values": [
+                {
+                    "locale": "de",
+                    "text": "Zustimmung",
+                    "smart": false
+                },
+                {
+                    "locale": "en",
+                    "text": "Terms and Privacy",
+                    "smart": false
+                },
+                {
+                    "locale": "es-419",
+                    "text": "Términos y privacidad",
+                    "smart": false
+                },
+                {
+                    "locale": "fr",
+                    "text": "Conditions et confidentialité",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "利用規約への同意",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "약관 동의",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Termos e privacidade",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Termos e privacidade",
+                    "smart": false
+                },
+                {
+                    "locale": "ru",
+                    "text": "Согласие",
+                    "smart": false
+                },
+                {
+                    "locale": "th",
+                    "text": "ข้อตกลงและความเป็นส่วนตัว",
+                    "smart": false
+                },
+                {
+                    "locale": "vi",
+                    "text": "Điều khoản và quyền riêng tư",
+                    "smart": false
+                }
+            ]
+        },
+        {
+            "table": "ButtomUI",
+            "key": "system.agreement.view",
+            "values": [
+                {
+                    "locale": "de",
+                    "text": "Ansehen",
+                    "smart": false
+                },
+                {
+                    "locale": "en",
+                    "text": "View",
+                    "smart": false
+                },
+                {
+                    "locale": "es-419",
+                    "text": "Ver",
+                    "smart": false
+                },
+                {
+                    "locale": "fr",
+                    "text": "Voir",
+                    "smart": false
+                },
+                {
+                    "locale": "ja",
+                    "text": "詳細",
+                    "smart": false
+                },
+                {
+                    "locale": "ko",
+                    "text": "내용 보기",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-BR",
+                    "text": "Ver",
+                    "smart": false
+                },
+                {
+                    "locale": "pt-PT",
+                    "text": "Ver",
+                    "smart": false
+                },
+                {
+                    "locale": "ru",
+                    "text": "Читать",
+                    "smart": false
+                },
+                {
+                    "locale": "th",
+                    "text": "ดูข้อมูล",
+                    "smart": false
+                },
+                {
+                    "locale": "vi",
+                    "text": "Xem",
                     "smart": false
                 }
             ]

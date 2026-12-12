@@ -67,6 +67,7 @@ public static class StageMusicRouting
         {
             Release(service); session = service.SessionVersion;
         }
+        if (service.IsLobbyMusicPaused) return;
         var context = service.Context;
         if (context == AudioContext.None || context == AudioContext.Result)
         {

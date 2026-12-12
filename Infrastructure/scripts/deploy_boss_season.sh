@@ -19,10 +19,38 @@ if [[ "$("${task_aws[@]}" sts get-caller-identity --query Account --output text)
     printf 'AWS account mismatch.\n' >&2
     exit 1
 fi
-python3 "$task_script_dir/package_boss_season.py"
-task_zip="$task_infra_dir/boss-season-${task_phase}/dist/${task_phase}.zip"
+if [[ "$task_phase" == domain ]]; then
+    task_zip="${PROJECT_S_CANDIDATE_DOMAIN_ZIP:-}"
+    task_expected_hash="${PROJECT_S_EXPECTED_DOMAIN_SHA256:-}"
+else
+    task_zip="${PROJECT_S_CANDIDATE_WORKER_ZIP:-}"
+    task_expected_hash="${PROJECT_S_EXPECTED_WORKER_SHA256:-}"
+fi
+if [[ -n "$task_zip" || -n "$task_expected_hash" ]]; then
+    if [[ ! -f "$task_zip" || ! "$task_expected_hash" =~ ^[0-9a-f]{64}$ ]]; then
+        printf 'A candidate archive and its SHA-256 are both required.\n' >&2
+        exit 1
+    fi
+else
+    python3 "$task_script_dir/package_boss_season.py"
+    task_zip="$task_infra_dir/boss-season-${task_phase}/dist/${task_phase}.zip"
+fi
 task_hash="$(shasum -a 256 "$task_zip" | awk '{print $1}')"
+if [[ -n "$task_expected_hash" && "$task_hash" != "$task_expected_hash" ]]; then
+    printf 'Candidate %s archive hash mismatch.\n' "$task_phase" >&2
+    exit 1
+fi
 task_key="project-s/$task_environment/boss-season/$task_phase/$task_hash.zip"
+task_template="$task_infra_dir/cloudformation/project-s-boss-season-$task_phase.yml"
+if [[ "$task_phase" == worker && -n "${PROJECT_S_CANDIDATE_WORKER_TEMPLATE:-}" ]]; then
+    task_template="$PROJECT_S_CANDIDATE_WORKER_TEMPLATE"
+    task_template_hash="${PROJECT_S_EXPECTED_WORKER_TEMPLATE_SHA256:-}"
+    if [[ ! -f "$task_template" || ! "$task_template_hash" =~ ^[0-9a-f]{64}$ \
+        || "$(shasum -a 256 "$task_template" | awk '{print $1}')" != "$task_template_hash" ]]; then
+        printf 'Candidate worker infrastructure template hash mismatch.\n' >&2
+        exit 1
+    fi
+fi
 "${task_aws[@]}" s3 cp "$task_zip" "s3://$task_bucket/$task_key" --only-show-errors
 task_parameters=(EnvironmentName="$task_environment" CodeBucket="$task_bucket" CodeKey="$task_key")
 if [[ "$task_phase" == worker ]]; then
@@ -37,6 +65,6 @@ if [[ "$task_phase" == worker ]]; then
 fi
 "${task_aws[@]}" cloudformation deploy \
     --stack-name "project-s-$task_environment-boss-season-$task_phase" \
-    --template-file "$task_infra_dir/cloudformation/project-s-boss-season-$task_phase.yml" \
+    --template-file "$task_template" \
     --parameter-overrides "${task_parameters[@]}" \
     --capabilities CAPABILITY_IAM --no-fail-on-empty-changeset

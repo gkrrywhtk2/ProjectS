@@ -55,17 +55,22 @@ public class ShopBoxManager : MonoBehaviour
     private readonly List<ItemFrameData> spawnedRewardFrames = new();
     private bool purchaseInProgress;
     private bool presentationInProgress;
+    private bool videoFinishedWhileSaving;
+    private Action pendingCoverPurchase;
+    private GameObject pendingPurchaseCover;
     private bool revealingRewards;
     private bool videoFailed;
     private int presentationVersion;
     private float firstFrameDeadline;
     private CanvasGroup currentVideoGroup;
     UiAudioTicket rewardAudioTicket;
+    IDisposable coverMusicDuck;
+    IDisposable boxMusicPause;
     bool rewardAudioPlayed;
     float appliedVideoAudioGain = -1f;
     bool appliedVideoAudioMuted;
 
-    public bool CanPresentRewardedBox => isActiveAndEnabled && !purchaseInProgress && !presentationInProgress
+    public bool CanPresentRewardedBox => isActiveAndEnabled && !purchaseInProgress && !presentationInProgress && pendingCoverPurchase == null
         && rewardPage != null && !rewardPage.gameObject.activeSelf && itemFramePrefab != null && GetItemFrameRoot() != null;
     bool AdClaimInProgress => IsAdPending(normalBoxAdButton) || IsAdPending(epicBoxAdButton);
     static bool IsAdPending(RewardedAdButton ad) => ad != null && (ad.IsBusy || ad.HasPendingSave || ad.HasPendingReward);
@@ -116,7 +121,7 @@ public class ShopBoxManager : MonoBehaviour
 
         SyncVideoAudioSettings();
         UpdateVideoCrop(currentBoxAnim);
-        if (waitingForFirstFrame && !purchaseInProgress && Time.unscaledTime >= firstFrameDeadline)
+        if (waitingForFirstFrame && Time.unscaledTime >= firstFrameDeadline)
         {
             Debug.LogWarning("[ShopBoxManager] Box video timed out. Showing the granted rewards.", this);
             FinishBoxAnimation(currentBoxVideoPlayer);
@@ -125,39 +130,39 @@ public class ShopBoxManager : MonoBehaviour
 
     public void NormalBoxPlayAnim()
     {
-        OpenBox(normalBoxData, boxAnim, boxVideoPlayer, tapitnow);
+        ConfirmCoverPurchase(tapitnow);
     }
 
     public void EpicBoxPlayAnim()
     {
-        OpenBox(epicBoxData, epicBoxAnim, epicBoxVideoPlayer, epicTapitnow);
+        ConfirmCoverPurchase(epicTapitnow);
     }
 
     public void OpenNormalBox()
     {
-        NormalBoxPlayAnim();
+        RequestBoxPurchase(normalBoxData, boxAnim, boxVideoPlayer, tapitnow);
     }
 
     public void OpenEpicBox()
     {
-        EpicBoxPlayAnim();
+        RequestBoxPurchase(epicBoxData, epicBoxAnim, epicBoxVideoPlayer, epicTapitnow);
     }
 
     public void OpenBox(ShopBoxData boxData)
     {
         if (boxData != null && boxData.Grade == ShopBoxGrade.Epic)
         {
-            OpenBox(boxData, epicBoxAnim, epicBoxVideoPlayer, epicTapitnow);
+            RequestBoxPurchase(boxData, epicBoxAnim, epicBoxVideoPlayer, epicTapitnow);
         }
         else
         {
-            OpenBox(boxData, boxAnim, boxVideoPlayer, tapitnow);
+            RequestBoxPurchase(boxData, boxAnim, boxVideoPlayer, tapitnow);
         }
     }
 
     public void SkipBoxAnim()
     {
-        if (!presentationInProgress || purchaseInProgress || revealingRewards)
+        if (!presentationInProgress || revealingRewards)
         {
             return;
         }
@@ -218,11 +223,89 @@ public class ShopBoxManager : MonoBehaviour
         return true;
     }
 
-    private async void OpenBox(
+    private void RequestBoxPurchase(
         ShopBoxData boxData,
         RawImage targetBoxAnim,
         VideoPlayer targetVideoPlayer,
         GameObject targetTapitnow)
+    {
+        if (purchaseInProgress || presentationInProgress || pendingCoverPurchase != null || AdClaimInProgress || !isActiveAndEnabled)
+            return;
+        if (boxData == null)
+        {
+            Debug.LogWarning("[ShopBoxManager] ShopBoxData reference is missing.", this);
+            return;
+        }
+        if (targetTapitnow == null || !targetTapitnow.TryGetComponent(out Button _))
+        {
+            Debug.LogWarning("[ShopBoxManager] Purchase cover button is missing.", this);
+            return;
+        }
+        if (!TryBuildPaymentPlan(boxData, true, out ShopBoxPaymentPlan paymentPlan))
+            return;
+
+        ShopManager shopManager = GetComponent<ShopManager>();
+        if (shopManager == null)
+        {
+            Debug.LogWarning("[ShopBoxManager] Purchase confirmation is missing.", this);
+            return;
+        }
+
+        var purchaseSession = BackendSession.HandshakeResult;
+        string purchasePlayerId = purchaseSession?.Bootstrap?.state?.playerId;
+        var purchaseSessionState = BackendSession.State;
+        bool IsCurrentSession() => this != null && isActiveAndEnabled
+            && ReferenceEquals(purchaseSession, BackendSession.HandshakeResult)
+            && string.Equals(purchasePlayerId, BackendSession.HandshakeResult?.Bootstrap?.state?.playerId, StringComparison.Ordinal)
+            && purchaseSessionState == BackendSession.State
+            && (purchaseSession == null || BackendSession.State == BackendSessionState.Ready);
+
+        shopManager.OpenBoxPurchaseConfirmation(() =>
+        {
+            if (!IsCurrentSession() || purchaseInProgress || presentationInProgress || pendingCoverPurchase != null || AdClaimInProgress)
+                return;
+            if (!TryBuildPaymentPlan(boxData, true, out ShopBoxPaymentPlan currentPlan) || !SamePaymentPlan(paymentPlan, currentPlan))
+            {
+                RefreshShopBoxButtons();
+                return;
+            }
+
+            pendingPurchaseCover = targetTapitnow;
+            pendingCoverPurchase = () =>
+            {
+                if (IsCurrentSession())
+                    OpenBox(boxData, targetBoxAnim, targetVideoPlayer, targetTapitnow, paymentPlan);
+            };
+            ShowTapCover(targetTapitnow, interactable: true);
+            PrepareVideo(targetVideoPlayer, targetBoxAnim);
+            RefreshAdButtons();
+        });
+    }
+
+    private void ConfirmCoverPurchase(GameObject cover)
+    {
+        if (!isActiveAndEnabled || purchaseInProgress || presentationInProgress || pendingCoverPurchase == null
+            || cover == null || cover != pendingPurchaseCover)
+            return;
+
+        Action purchase = pendingCoverPurchase;
+        pendingCoverPurchase = null;
+        pendingPurchaseCover = null;
+        HideTapCovers();
+        purchase();
+        RefreshAdButtons();
+    }
+
+    private static bool SamePaymentPlan(ShopBoxPaymentPlan first, ShopBoxPaymentPlan second)
+        => first.Grade == second.Grade && first.PaymentType == second.PaymentType
+            && first.OpenCount == second.OpenCount && first.GemCost == second.GemCost;
+
+    private async void OpenBox(
+        ShopBoxData boxData,
+        RawImage targetBoxAnim,
+        VideoPlayer targetVideoPlayer,
+        GameObject targetTapitnow,
+        ShopBoxPaymentPlan paymentPlan)
     {
         if (purchaseInProgress || presentationInProgress || AdClaimInProgress || !isActiveAndEnabled)
         {
@@ -235,8 +318,10 @@ public class ShopBoxManager : MonoBehaviour
             return;
         }
 
-        if (!TryBuildPaymentPlan(boxData, false, out ShopBoxPaymentPlan paymentPlan))
+        if (!TryBuildPaymentPlan(boxData, true, out ShopBoxPaymentPlan currentPlan)
+            || !SamePaymentPlan(paymentPlan, currentPlan))
         {
+            RefreshShopBoxButtons();
             return;
         }
 
@@ -276,9 +361,20 @@ public class ShopBoxManager : MonoBehaviour
         RefreshShopBoxButtons();
 
         purchaseInProgress = true;
-        // Keep the box cover visible while saving and preparing the video in parallel.
+        // Play the already-prepared video while the committed purchase is saved.
+        // Reward presentation remains locked until that save attempt completes.
         PlayBoxAnimation(boxData.Grade, targetBoxAnim, targetVideoPlayer, targetTapitnow);
         int version = presentationVersion;
+        try
+        {
+            StartPreparedVideo();
+        }
+        catch (Exception exception)
+        {
+            // A video failure must never prevent the committed purchase from being saved.
+            videoFailed = true;
+            Debug.LogWarning($"[ShopBoxManager] Box video could not start: {exception.Message}", this);
+        }
         try
         {
             using (PlayLoading.SuppressBackendRequestOverlay())
@@ -295,12 +391,18 @@ public class ShopBoxManager : MonoBehaviour
         {
             if (this != null)
             {
-                purchaseInProgress = false;
-                if (isActiveAndEnabled && version == presentationVersion)
-                {
-                    StartPreparedVideo();
-                }
+                CompletePurchaseSave(version);
             }
+        }
+    }
+
+    private void CompletePurchaseSave(int version)
+    {
+        purchaseInProgress = false;
+        if (isActiveAndEnabled && version == presentationVersion
+            && (videoFinishedWhileSaving || videoFailed))
+        {
+            FinishBoxAnimation(currentBoxVideoPlayer);
         }
     }
 
@@ -358,6 +460,7 @@ public class ShopBoxManager : MonoBehaviour
         presentationVersion++;
         rewardAudioTicket = UiAudioFeedback.Begin(); rewardAudioPlayed = false;
         presentationInProgress = true;
+        videoFinishedWhileSaving = false;
         revealingRewards = false;
         videoFailed = false;
         if (rewardPage != null)
@@ -371,9 +474,7 @@ public class ShopBoxManager : MonoBehaviour
 
         HideBoxAnim(boxAnim);
         HideBoxAnim(epicBoxAnim);
-        SetTapitnowActive(tapitnow, targetTapitnow == tapitnow);
-        SetTapitnowActive(epicTapitnow, targetTapitnow == epicTapitnow);
-        SetTapInteractable(false);
+        ShowTapCover(targetTapitnow, interactable: false);
         ConfigureVideoImage(targetBoxAnim);
         currentVideoGroup = targetBoxAnim != null ? targetBoxAnim.GetComponent<CanvasGroup>() : null;
         if (currentVideoGroup != null)
@@ -395,28 +496,12 @@ public class ShopBoxManager : MonoBehaviour
 
     public void NormalBoxShowTapItnow()
     {
-        //구매 버튼을 눌러 구매 가능하다면
-        if (purchaseInProgress || presentationInProgress || AdClaimInProgress || !CanShowTapItnow(normalBoxData))
-        {
-            return;
-        }
-
-        SetTapitnowActive(tapitnow, true);
-        SetTapitnowActive(epicTapitnow, false);
-        PrepareVideo(boxVideoPlayer, boxAnim);
+        RequestBoxPurchase(normalBoxData, boxAnim, boxVideoPlayer, tapitnow);
     }
 
     public void EpicBoxShowTapItnow()
     {
-        //구매 버튼을 눌러 구매 가능하다면
-        if (purchaseInProgress || presentationInProgress || AdClaimInProgress || !CanShowTapItnow(epicBoxData))
-        {
-            return;
-        }
-
-        SetTapitnowActive(tapitnow, false);
-        SetTapitnowActive(epicTapitnow, true);
-        PrepareVideo(epicBoxVideoPlayer, epicBoxAnim);
+        RequestBoxPurchase(epicBoxData, epicBoxAnim, epicBoxVideoPlayer, epicTapitnow);
     }
 
     private static void PrepareVideo(VideoPlayer player, RawImage target)
@@ -453,19 +538,28 @@ public class ShopBoxManager : MonoBehaviour
 
     private void OnBoxVideoPrepared(VideoPlayer source)
     {
-        if (!waitingForFirstFrame || purchaseInProgress || source != currentBoxVideoPlayer)
+        if (!waitingForFirstFrame || source != currentBoxVideoPlayer)
         {
             return;
         }
 
         source.sendFrameReadyEvents = true;
         SyncVideoAudioSettings(true);
-        source.Play();
+        if (rewardAudioTicket.IsCurrent)
+            boxMusicPause ??= rewardAudioTicket.Service.AcquireLobbyMusicPause();
+        try
+        {
+            source.Play();
+        }
+        catch (Exception exception)
+        {
+            OnBoxVideoError(source, exception.Message);
+        }
     }
 
     private void OnBoxVideoFrameReady(VideoPlayer source, long frameIdx)
     {
-        if (!waitingForFirstFrame || purchaseInProgress || source != currentBoxVideoPlayer)
+        if (!waitingForFirstFrame || source != currentBoxVideoPlayer)
         {
             return;
         }
@@ -501,14 +595,25 @@ public class ShopBoxManager : MonoBehaviour
         }
 
         waitingForFirstFrame = false;
-        revealingRewards = true;
-
         if (source != null)
         {
             source.sendFrameReadyEvents = false;
-            // Preserve the final texture while it fades into the reward page.
+            // Keep the final frame for the save and reward transition, but end the soundtrack now.
             source.Pause();
         }
+        // A skip or failure before the first frame can leave the cover visible during the save.
+        ReleaseCoverMusicDuck();
+        ReleaseBoxMusicPause();
+        if (purchaseInProgress)
+        {
+            // The video may finish (or fail) before the server save returns.
+            // Keep the final frame/cover up until the purchase save is complete.
+            videoFinishedWhileSaving = true;
+            return;
+        }
+
+        videoFinishedWhileSaving = false;
+        revealingRewards = true;
 
         if (rewardPage != null)
         {
@@ -552,10 +657,7 @@ public class ShopBoxManager : MonoBehaviour
 
         videoFailed = true;
         Debug.LogWarning($"[ShopBoxManager] Box video failed: {message}", this);
-        if (!purchaseInProgress)
-        {
-            FinishBoxAnimation(source);
-        }
+        FinishBoxAnimation(source);
     }
 
     private static void HideBoxAnim(RawImage target)
@@ -632,6 +734,7 @@ public class ShopBoxManager : MonoBehaviour
         }
 
         UpdateVideoCrop(target);
+        ShopBoxSkipSafeArea.Ensure(target);
     }
 
     private static void UpdateVideoCrop(RawImage target)
@@ -719,17 +822,6 @@ public class ShopBoxManager : MonoBehaviour
     private ItemReward_Popup GetRewardPopup()
     {
         return popup != null ? popup : itemRewardPopup;
-    }
-
-    private bool CanShowTapItnow(ShopBoxData boxData)
-    {
-        if (boxData == null)
-        {
-            Debug.LogWarning("[ShopBoxManager] ShopBoxData reference is missing.", this);
-            return false;
-        }
-
-        return TryBuildPaymentPlan(boxData, true, out _);
     }
 
     private bool TryBuildPaymentPlan(
@@ -882,11 +974,27 @@ public class ShopBoxManager : MonoBehaviour
         ItemFrameData.ClearDisplayedFrames(GetItemFrameRoot(), spawnedRewardFrames);
     }
 
+    private void ShowTapCover(GameObject cover, bool interactable)
+    {
+        SetTapitnowActive(tapitnow, cover == tapitnow);
+        SetTapitnowActive(epicTapitnow, cover == epicTapitnow);
+        SetTapInteractable(interactable);
+        if (cover != null && cover.activeInHierarchy)
+            coverMusicDuck ??= ProjectS.Audio.GameAudioService.Instance?.AcquireLobbyMusicDuck();
+    }
+
     private void HideTapCovers()
     {
         SetTapitnowActive(tapitnow, false);
         SetTapitnowActive(epicTapitnow, false);
         SetTapInteractable(true);
+        ReleaseCoverMusicDuck();
+    }
+
+    private void ReleaseCoverMusicDuck()
+    {
+        coverMusicDuck?.Dispose();
+        coverMusicDuck = null;
     }
 
     private void SetTapInteractable(bool interactable)
@@ -911,12 +1019,21 @@ public class ShopBoxManager : MonoBehaviour
         }
     }
 
+    private void ReleaseBoxMusicPause()
+    {
+        boxMusicPause?.Dispose();
+        boxMusicPause = null;
+    }
+
     private void ResetPresentation()
     {
+        pendingCoverPurchase = null;
+        pendingPurchaseCover = null;
         rewardAudioTicket = default; rewardAudioPlayed = false;
         presentationVersion++;
         waitingForFirstFrame = false;
         presentationInProgress = false;
+        videoFinishedWhileSaving = false;
         revealingRewards = false;
         if (rewardTransitionCoroutine != null)
         {
@@ -930,6 +1047,7 @@ public class ShopBoxManager : MonoBehaviour
         HideTapCovers();
         StopVideo(boxVideoPlayer);
         StopVideo(epicBoxVideoPlayer);
+        ReleaseBoxMusicPause();
         if (currentVideoGroup != null)
         {
             currentVideoGroup.alpha = 1f;

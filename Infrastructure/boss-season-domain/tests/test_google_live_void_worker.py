@@ -63,9 +63,13 @@ class LiveGoogleVoidWorkerTests(unittest.TestCase):
     def test_unready_live_lambda_fails_loudly_without_any_external_calls(self):
         environment = {"PROJECT_S_ENVIRONMENT": "live", "TABLE_NAME": "project-s-live-player-state",
                        "GOOGLE_VOID_RECONCILIATION_ENABLED": "true"}
-        with patch.dict(os.environ, environment, clear=True):
+        with patch.dict(os.environ, environment, clear=True), \
+             patch("project_s_google_live_void_worker.LIVE_WORKER_READY", False), \
+             patch("boto3.client") as client, patch("boto3.resource") as resource:
             with self.assertRaisesRegex(RuntimeError, "^GOOGLE_LIVE_VOID_WORKER_NOT_READY$"):
                 lambda_handler({}, None)
+            client.assert_not_called()
+            resource.assert_not_called()
         with patch.dict(os.environ, {}, clear=True):
             self.assertEqual(lambda_handler({}, None), {"status": "disabled"})
         with patch.dict(os.environ, {**environment, "GOOGLE_VOID_INTERNAL_TEST": "true",

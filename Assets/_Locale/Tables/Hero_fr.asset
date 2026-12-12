@@ -66,6 +66,14 @@ MonoBehaviour:
     m_Localized: Rune
     m_Metadata:
       m_Items: []
+  - m_Id: 77000000000009
+    m_Localized: "Confirmer l\u2019achat"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 77000000000010
+    m_Localized: "Acheter ce h\xE9ros avec des gemmes ?"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

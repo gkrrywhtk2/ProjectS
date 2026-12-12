@@ -130,6 +130,8 @@ AudioStateBridge는 씬 경계에서 GameStateManager·UserProfileManager를 연
 
 공통 UI·보상·성장은 연결했으며 기존 레벨업 합성 차임과 별도 AudioSource는 제거했다. Normal·Epic 상자는 사용자 후속 선택에 따라 원래 개봉 영상의 오디오를 사용한다. 두 영상은 기존 VideoPlayer의 Direct 출력으로 재생하며 공통 SFX 음량·음소거·앱/광고 중단·세션 유효성을 반영한다. 이 경로는 별도 AudioSource를 생성하지 않으며 공통 효과음 16개 풀과 구분한다. 두 상자에는 RewardCrateOpen을 추가로 재생하지 않고, 이후 보상 카드의 묶음 수령음은 유지한다. [복구 기록](Reports/ShopBoxOriginalAudioRestore-2026-11-09.md).
 
+상점의 일반·고급 상자 구매 확인창에서는 로비 BGM 음량을 유지한다. `Reward_NormalBox` 또는 `Reward_Chest_Special`이 표시되면 0.3초에 걸쳐 로비 BGM만 현재 음량의 70%로 낮춘다. 개봉 영상 재생 직전에 BGM을 일시정지한다. 영상이 끝나거나 스킵되면 저장 완료를 기다리지 않고 같은 곡을 이어서 재생하며 0.3초에 걸쳐 사용자 설정 음량으로 복귀한다. 개봉 취소·영상 오류·시간 초과·상점 비활성화 때도 음량 감소와 일시정지를 해제한다. 음악과 효과음 설정 및 앱·광고 중단 상태는 그대로 적용한다.
+
 공통 타격/파괴음 선정·연결, 실제 게임 믹스와 iOS 청음·기기 성능 측정은 후속 범위다. BackendStartup의 타이틀 BGM은 전용 Title 문맥에서 허용한다. 인증 중 UI·전투 효과음은 차단하며 로그인 입력음 재생을 완료했다고 표시하지 않는다.
 
 ## 스테이지 BGM

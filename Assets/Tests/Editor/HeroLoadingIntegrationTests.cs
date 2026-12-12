@@ -4,6 +4,7 @@ using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.UI;
 
 public sealed class HeroLoadingIntegrationTests
 {
@@ -94,6 +95,75 @@ public sealed class HeroLoadingIntegrationTests
             Assert.That(transition.GetComponent<Canvas>().overrideSorting, Is.True);
             Assert.That(transition.GetComponent<Canvas>().sortingOrder, Is.GreaterThan(32765));
             Assert.That(transition.View.gameObject.activeSelf, Is.False, "Awake opens the cover before the first frame.");
+        }
+        finally { EditorSceneManager.ClosePreviewScene(scene); }
+    }
+
+    [Test]
+    public void StartupSceneBindsTitleControlsBeforeAwake()
+    {
+        var scene = EditorSceneManager.OpenPreviewScene(ProjectSHeroLoadingIntegration.StartupPath);
+        try
+        {
+            var gate = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<BackendStartupGate>(true)).Single();
+            var title = (BackendStartupLoadingView)Reference(gate, "loadingView");
+            Assert.That(title.GetComponentInParent<Canvas>().rootCanvas.GetComponent<CanvasGroup>(), Is.Not.Null);
+            var safe = (RectTransform)Reference(title, "safeArea");
+            Assert.That(safe.parent, Is.SameAs(title.transform));
+            foreach (string field in new[] { "loadingIcon", "progressSlider", "percentageText", "versionText", "statusText", "tapPrompt" })
+                Assert.That(((Component)Reference(title, field)).transform.IsChildOf(safe), Is.True, field);
+            foreach (string field in new[] { "statusText", "errorTitle", "errorBody", "actionText" })
+                Assert.That(((Component)Reference(title, field)).GetComponent<SystemUiLocalizedLabel>(), Is.Not.Null, field);
+            var prompt = (TMPro.TMP_Text)Reference(title, "tapPrompt");
+            Assert.That(prompt.GetComponent<UiTextStyle>().Role, Is.EqualTo(UiTextRole.Action));
+            Assert.That(prompt.gameObject.activeSelf, Is.False);
+
+            var popup = (GameObject)Reference(title, "errorPanel");
+            Assert.That(popup.transform.parent, Is.SameAs(safe));
+            Assert.That(popup.activeSelf, Is.False);
+            var action = (Button)Reference(title, "actionButton");
+            Assert.That(action.transform.IsChildOf(popup.transform), Is.True);
+            Assert.That(action.onClick.GetPersistentEventCount(), Is.Zero, "The shared popup's quit actions must be removed.");
+            Assert.That(action.transform.parent.Find("Cancel").gameObject.activeSelf, Is.False);
+            var tap = (Button)Reference(title, "tapButton");
+            var settings = (Button)Reference(title, "settingsButton");
+            Assert.That(tap.gameObject.activeSelf, Is.False);
+            Assert.That(settings.transform.parent, Is.SameAs(tap.transform));
+            Assert.That(settings.transform.Find("Icon").GetComponent<Image>().sprite, Is.Not.Null);
+            foreach (var button in new[] { tap, settings, action })
+                Assert.That(button.GetComponent<UiSoundEmitter>(), Is.Not.Null);
+            var guard = (StartupInputGuard)Reference(title, "inputGuard");
+            Assert.That(guard.gameObject.activeSelf, Is.False);
+            Assert.That(Reference(guard, "inputSurface"), Is.SameAs(guard.GetComponentInChildren<Image>(true)));
+        }
+        finally { EditorSceneManager.ClosePreviewScene(scene); }
+    }
+
+    [Test]
+    public void StartupSceneBindsAnInactiveLocalizedTermsDialog()
+    {
+        var scene = EditorSceneManager.OpenPreviewScene(ProjectSHeroLoadingIntegration.StartupPath);
+        try
+        {
+            var gate = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<BackendStartupGate>()).Single();
+            var popup = (TermsAgreementPopup)Reference(gate, "termsAgreement");
+            var title = (BackendStartupLoadingView)Reference(gate, "loadingView");
+            Assert.That(popup.transform.parent, Is.SameAs(title.transform.parent));
+            Assert.That(popup.gameObject.activeSelf, Is.False);
+            Assert.That(popup.GetComponentsInChildren<Toggle>(true), Has.Length.EqualTo(3));
+            foreach (var label in popup.GetComponentsInChildren<TMPro.TMP_Text>(true))
+            {
+                Assert.That(label.GetComponent<UiTextStyle>().Role, Is.Not.EqualTo(UiTextRole.Unassigned));
+                Assert.That(label.GetComponent<SystemUiLocalizedLabel>().Key, Does.StartWith("system.agreement."));
+                Assert.That(label.fontSharedMaterial, Is.Not.Null);
+            }
+            foreach (var language in ProjectSLanguageCatalog.Load().Languages.Where(l => l.State == ProjectSLanguageState.Released))
+            foreach (string route in new[] { "terms", "privacy" })
+            {
+                const string site = "https://d2wx9yigc6yy84.cloudfront.net/";
+                Assert.That(LegalDocumentLinks.LocalizedUrl(site + "ko/" + route + "/", route, language.Code),
+                    Is.EqualTo(site + language.Code + "/" + route + "/"));
+            }
         }
         finally { EditorSceneManager.ClosePreviewScene(scene); }
     }

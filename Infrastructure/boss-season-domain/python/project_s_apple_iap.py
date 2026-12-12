@@ -15,10 +15,33 @@ from pathlib import Path
 
 _TRANSACTION_ID = re.compile(r"[0-9]{1,40}\Z")
 _MAX_SIGNED_TRANSACTION_LENGTH = 32_768
+DEV_NO_ADS_PRODUCT = "projects.noads.permanent"
+LIVE_BUNDLE = "com.komopirates.shootshoothero"
+LIVE_NO_ADS_PRODUCT = "projects.ios.noads.permanent"
+LIVE_APPLE_IAP_PRODUCTS = {
+    "projects.ios.gems.handful": 120,
+    "projects.ios.gems.pouch": 330,
+    "projects.ios.gems.basket": 720,
+    "projects.ios.gems.chest": 1560,
+    "projects.ios.gems.vault": 4200,
+}
 
 
 class ApplePurchaseRejected(ValueError):
     """A verified transaction is unsuitable for the requested grant."""
+
+
+class AppleVerificationUnavailable(RuntimeError):
+    """Apple's authoritative transaction endpoint could not be consulted."""
+
+
+def _apple_root(certificate_path):
+    root = Path(certificate_path).read_bytes()
+    # Apple PKI Root CA - G3, SHA-256 published by Apple. Do not accept a root
+    # supplied by the client or a silently substituted deployment artifact.
+    if hashlib.sha256(root).hexdigest() != "63343abfb89a6a03ebb57e9b3f5fa7be7c4f5c756f3017b3a8c488c3653e9179":
+        raise RuntimeError("APPLE_IAP_ROOT_CERTIFICATE_INVALID")
+    return root
 
 
 def make_dev_sandbox_verifier(certificate_path):
@@ -26,13 +49,25 @@ def make_dev_sandbox_verifier(certificate_path):
     from appstoreserverlibrary.models.Environment import Environment
     from appstoreserverlibrary.signed_data_verifier import SignedDataVerifier
 
-    root = Path(certificate_path).read_bytes()
-    # Apple PKI Root CA - G3, SHA-256 published by Apple. Do not accept a root
-    # supplied by the client or a silently substituted deployment artifact.
-    if hashlib.sha256(root).hexdigest() != "63343abfb89a6a03ebb57e9b3f5fa7be7c4f5c756f3017b3a8c488c3653e9179":
-        raise RuntimeError("APPLE_IAP_ROOT_CERTIFICATE_INVALID")
-    return SignedDataVerifier([root], True, Environment.SANDBOX,
+    return SignedDataVerifier([_apple_root(certificate_path)], True, Environment.SANDBOX,
                               "com.ninedragonsgames.shootshoothero.dev")
+
+
+def make_live_sandbox_verifier(certificate_path):
+    """Accept Apple Sandbox proofs only for the official iOS app."""
+    from appstoreserverlibrary.models.Environment import Environment
+    from appstoreserverlibrary.signed_data_verifier import SignedDataVerifier
+
+    return SignedDataVerifier([_apple_root(certificate_path)], True, Environment.SANDBOX, LIVE_BUNDLE)
+
+
+def make_production_verifier(certificate_path):
+    """Production proofs are limited to the real app and its App Store ID."""
+    from appstoreserverlibrary.models.Environment import Environment
+    from appstoreserverlibrary.signed_data_verifier import SignedDataVerifier
+
+    return SignedDataVerifier([_apple_root(certificate_path)], True, Environment.PRODUCTION,
+                              "com.komopirates.shootshoothero", 6842834484)
 
 
 @dataclass(frozen=True)
@@ -45,15 +80,18 @@ class AppleConsumableGrant:
     gems: int
 
 
-def validate_signed_consumable(signed_transaction, verifier, *, expected_bundle_id,
-                               expected_environment, expected_account_token, catalog):
-    """Verify the signed Apple transaction and derive its server-owned grant.
+@dataclass(frozen=True)
+class AppleNoAdsGrant:
+    environment: str
+    bundle_id: str
+    transaction_id: str
+    product_id: str
+    account_token: str
 
-    verifier must be Apple's SignedDataVerifier configured with Apple root
-    certificates, the expected bundle and environment. Never pass a decoder
-    that skips signature verification. catalog and expected_account_token must
-    be server-owned; neither may come from the purchase request body.
-    """
+
+def _validate_signed_transaction(signed_transaction, verifier, *, expected_bundle_id,
+                                 expected_environment, expected_account_token, expected_type):
+    """Validate common signed fields before looking at any server-owned product."""
     if not isinstance(signed_transaction, str) or not 1 <= len(signed_transaction) <= _MAX_SIGNED_TRANSACTION_LENGTH:
         raise ApplePurchaseRejected("INVALID_SIGNED_TRANSACTION")
     if expected_environment not in ("Sandbox", "Production"):
@@ -82,7 +120,7 @@ def validate_signed_consumable(signed_transaction, verifier, *, expected_bundle_
         raise ApplePurchaseRejected("ACCOUNT_MISMATCH")
     if getattr(transaction, "bundleId", None) != expected_bundle_id or environment != expected_environment:
         raise ApplePurchaseRejected("APP_OR_ENVIRONMENT_MISMATCH")
-    if product_type != "Consumable" or not isinstance(product_id, str) or product_id not in catalog:
+    if product_type != expected_type or not isinstance(product_id, str):
         raise ApplePurchaseRejected("PRODUCT_NOT_SUPPORTED")
     if not isinstance(transaction_id, str) or not _TRANSACTION_ID.fullmatch(transaction_id):
         raise ApplePurchaseRejected("TRANSACTION_ID_INVALID")
@@ -91,11 +129,66 @@ def validate_signed_consumable(signed_transaction, verifier, *, expected_bundle_
     quantity = getattr(transaction, "quantity", None)
     if type(quantity) is not int or quantity != 1:
         raise ApplePurchaseRejected("QUANTITY_NOT_SUPPORTED")
+    return transaction_id, product_id, account_token
+
+
+def validate_signed_consumable(signed_transaction, verifier, *, expected_bundle_id,
+                               expected_environment, expected_account_token, catalog):
+    """Verify Apple's signature and derive the grant from a server-owned catalog."""
+    transaction_id, product_id, account_token = _validate_signed_transaction(
+        signed_transaction, verifier, expected_bundle_id=expected_bundle_id,
+        expected_environment=expected_environment, expected_account_token=expected_account_token,
+        expected_type="Consumable")
+    if product_id not in catalog:
+        raise ApplePurchaseRejected("PRODUCT_NOT_SUPPORTED")
     gems = catalog[product_id]
     if type(gems) is not int or not 1 <= gems <= 1_000_000:
         raise ApplePurchaseRejected("CATALOG_INVALID")
-    return AppleConsumableGrant(environment, expected_bundle_id, transaction_id,
+    return AppleConsumableGrant(expected_environment, expected_bundle_id, transaction_id,
                                 product_id, account_token, gems)
+
+
+def validate_signed_no_ads(signed_transaction, verifier, *, expected_bundle_id,
+                           expected_environment, expected_account_token,
+                           expected_product_id=DEV_NO_ADS_PRODUCT):
+    """Verify the configured app's non-consumable, bound to the current game account."""
+    transaction_id, product_id, account_token = _validate_signed_transaction(
+        signed_transaction, verifier, expected_bundle_id=expected_bundle_id,
+        expected_environment=expected_environment, expected_account_token=expected_account_token,
+        expected_type="Non-Consumable")
+    if product_id != expected_product_id:
+        raise ApplePurchaseRejected("PRODUCT_NOT_SUPPORTED")
+    return AppleNoAdsGrant(expected_environment, expected_bundle_id, transaction_id,
+                           product_id, account_token)
+
+
+def verify_current_live_transaction(signed_transaction, verifier, api_client, *, player_id, catalog, no_ads=False):
+    """Check both the client's proof and Apple's current server transaction.
+
+    This primitive does not enable production billing: notification handling,
+    refunds, recovery, production credentials, and session fencing must be
+    wired and verified before the LIVE route is exposed.
+    """
+    if type(no_ads) is not bool:
+        raise ApplePurchaseRejected("PRODUCT_NOT_SUPPORTED")
+    args = dict(expected_bundle_id="com.komopirates.shootshoothero",
+                expected_environment="Production", expected_account_token=player_id)
+    def verify(proof):
+        if no_ads:
+            return validate_signed_no_ads(proof, verifier, expected_product_id=LIVE_NO_ADS_PRODUCT, **args)
+        return validate_signed_consumable(proof, verifier, catalog=catalog, **args)
+    presented = verify(signed_transaction)
+    try:
+        response = api_client.get_transaction_info(presented.transaction_id)
+        authoritative = getattr(response, "signedTransactionInfo", None)
+    except Exception as error:
+        raise AppleVerificationUnavailable("APPLE_TRANSACTION_LOOKUP_UNAVAILABLE") from error
+    if not isinstance(authoritative, str) or not authoritative:
+        raise AppleVerificationUnavailable("APPLE_TRANSACTION_LOOKUP_UNAVAILABLE")
+    current = verify(authoritative)
+    if current != presented:
+        raise ApplePurchaseRejected("TRANSACTION_CHANGED")
+    return current
 
 
 def commit_consumable_grant(table, dynamodb, *, player_id, grant, expected_snapshot_version, now):
@@ -135,7 +228,10 @@ def commit_consumable_grant(table, dynamodb, *, player_id, grant, expected_snaps
         current = read(snapshot_key)
         if not current:
             raise ApplePurchaseRejected("PLAYER_STATE_INCOMPLETE")
-        return {"replayed": True, "snapshot": current["snapshot"]}
+        if receipt.get("gems") != grant.gems:
+            raise ApplePurchaseRejected("TRANSACTION_ALREADY_BOUND")
+        return {"replayed": True, "productId": grant.product_id, "gems": grant.gems,
+                "snapshot": current["snapshot"]}
 
     previous = read(key)
     if previous:
@@ -185,4 +281,205 @@ def commit_consumable_grant(table, dynamodb, *, player_id, grant, expected_snaps
         if receipt:
             return replay(receipt)
         raise ApplePurchaseRejected("STATE_CONFLICT") from error
-    return {"replayed": False, "snapshot": snapshot}
+    return {"replayed": False, "productId": grant.product_id, "gems": grant.gems, "snapshot": snapshot}
+
+
+def consumable_grant_status(table, *, player_id, grant):
+    """Read the global receipt only after validating the signed transaction."""
+    try:
+        player_id = str(UUID(str(player_id)))
+    except (ValueError, TypeError, AttributeError):
+        raise ApplePurchaseRejected("INVALID_PLAYER") from None
+    if not isinstance(grant, AppleConsumableGrant) or grant.account_token != player_id:
+        raise ApplePurchaseRejected("ACCOUNT_MISMATCH")
+    key = {"pk": f"apple-iap#{grant.environment}#{grant.bundle_id}#{grant.transaction_id}", "sk": "receipt"}
+    receipt = table.get_item(Key=key, ConsistentRead=True).get("Item")
+    if receipt is None:
+        return {"granted": False, "productId": grant.product_id, "gems": grant.gems}
+    if (receipt.get("playerId") != player_id or receipt.get("productId") != grant.product_id
+            or receipt.get("gems") != grant.gems):
+        raise ApplePurchaseRejected("TRANSACTION_ALREADY_BOUND")
+    snapshot = table.get_item(Key={"pk": "player#" + player_id, "sk": "player-snapshot"},
+                              ConsistentRead=True).get("Item")
+    if not snapshot or not isinstance(snapshot.get("snapshot"), dict):
+        raise ApplePurchaseRejected("PLAYER_STATE_INCOMPLETE")
+    return {"granted": True, "productId": grant.product_id, "gems": grant.gems,
+            "snapshot": snapshot["snapshot"]}
+
+
+def commit_ledger_consumable_grant(table, dynamodb, *, player_id, grant, now, live_sandbox=False):
+    """Add a verified purchase to the shared purchased-gem ledger exactly once.
+
+    The caller must supply a verified grant and a DynamoDB wrapper which fences
+    the authenticated session, account retirement, and withdrawal. This is
+    separate from the older snapshot-based Sandbox contract. A receipt in the
+    older contract is never credited a second time through this one.
+    """
+    from boto3.dynamodb.types import TypeSerializer
+    from botocore.exceptions import ClientError
+    from project_s_google_live_iap import _wallet_values, MAX_GEM_BALANCE
+
+    try:
+        player_id = str(UUID(str(player_id)))
+    except (ValueError, TypeError, AttributeError):
+        raise ApplePurchaseRejected("INVALID_PLAYER") from None
+    expected_bundle = LIVE_BUNDLE if live_sandbox is True else "com.ninedragonsgames.shootshoothero.dev"
+    if type(live_sandbox) is not bool:
+        raise ApplePurchaseRejected("CONFIGURATION_INVALID")
+    if (not isinstance(grant, AppleConsumableGrant) or grant.account_token != player_id
+            or grant.environment != "Sandbox" or grant.bundle_id != expected_bundle
+            or not _TRANSACTION_ID.fullmatch(grant.transaction_id)
+            or type(grant.gems) is not int or not 1 <= grant.gems <= 1_000_000):
+        raise ApplePurchaseRejected("ACCOUNT_MISMATCH")
+    if live_sandbox and LIVE_APPLE_IAP_PRODUCTS.get(grant.product_id) != grant.gems:
+        raise ApplePurchaseRejected("PRODUCT_NOT_SUPPORTED")
+    logical_product_id = grant.product_id.replace("projects.ios.", "projects.", 1) if live_sandbox else grant.product_id
+    if type(now) is not int or now <= 0:
+        raise ApplePurchaseRejected("TIME_INVALID")
+    encode = lambda value: {key: TypeSerializer().serialize(item) for key, item in value.items()}
+    receipt_key = {"pk": f"apple-iap#{grant.environment}#{grant.bundle_id}#{grant.transaction_id}", "sk": "receipt"}
+    revocation_key = {**receipt_key, "sk": "revocation"}
+    wallet_key = {"pk": "player#" + player_id, "sk": "gem-wallet"}
+
+    def read(key):
+        return table.get_item(Key=key, ConsistentRead=True).get("Item")
+
+    def result(receipt, replayed):
+        if (receipt.get("mode") != "PURCHASE_LEDGER_V1" or receipt.get("playerId") != player_id
+                or receipt.get("productId") != grant.product_id or receipt.get("gems") != grant.gems):
+            raise ApplePurchaseRejected("TRANSACTION_ALREADY_BOUND")
+        balance, version = _wallet_values(read(wallet_key))
+        return {"replayed": replayed, "productId": logical_product_id, "gems": grant.gems,
+                "gem": balance, "gemVersion": version}
+
+    previous = read(receipt_key)
+    if previous:
+        return result(previous, True)
+    if read(revocation_key):
+        raise ApplePurchaseRejected("TRANSACTION_REVOKED")
+    balance, version = _wallet_values(read(wallet_key))
+    if balance > MAX_GEM_BALANCE - grant.gems or version >= 2_147_483_647:
+        raise ApplePurchaseRejected("WALLET_LIMIT")
+    receipt = {**receipt_key, "mode": "PURCHASE_LEDGER_V1", "playerId": player_id,
+               "productId": grant.product_id, "transactionId": grant.transaction_id,
+               "gems": grant.gems, "grantedAt": now}
+    actions = [
+        {"ConditionCheck": {"TableName": table.name, "Key": encode(revocation_key),
+                            "ConditionExpression": "attribute_not_exists(pk)"}},
+        {"Put": {"TableName": table.name, "Item": encode(receipt),
+                 "ConditionExpression": "attribute_not_exists(pk)"}},
+        {"Update": {"TableName": table.name, "Key": encode(wallet_key),
+                    "UpdateExpression": "SET gem = :next, #v = :nextVersion, updatedAt = :now",
+                    "ConditionExpression": "attribute_exists(pk) AND #v = :version AND gem = :balance",
+                    "ExpressionAttributeNames": {"#v": "version"},
+                    "ExpressionAttributeValues": encode({":next": balance + grant.gems, ":nextVersion": version + 1,
+                                                         ":now": now, ":version": version, ":balance": balance})}},
+    ]
+    try:
+        dynamodb.transact_write_items(TransactItems=actions)
+    except ClientError as error:
+        if error.response.get("Error", {}).get("Code") != "TransactionCanceledException":
+            raise
+        previous = read(receipt_key)
+        if previous:
+            return result(previous, True)
+        if read(revocation_key):
+            raise ApplePurchaseRejected("TRANSACTION_REVOKED") from error
+        raise ApplePurchaseRejected("STATE_CONFLICT") from error
+    return {"replayed": False, "productId": logical_product_id, "gems": grant.gems,
+            "gem": balance + grant.gems, "gemVersion": version + 1}
+
+
+def no_ads_status(table, *, player_id, live_sandbox=False):
+    """Return the current DEV Apple entitlement for the authenticated player."""
+    try:
+        player_id = str(UUID(str(player_id)))
+    except (ValueError, TypeError, AttributeError):
+        raise ApplePurchaseRejected("INVALID_PLAYER") from None
+    if type(live_sandbox) is not bool:
+        raise ApplePurchaseRejected("CONFIGURATION_INVALID")
+    product = LIVE_NO_ADS_PRODUCT if live_sandbox else DEV_NO_ADS_PRODUCT
+    key_suffix = "apple-testflight-no-ads" if live_sandbox else "apple-no-ads"
+    item = table.get_item(Key={"pk": "player#" + player_id, "sk": key_suffix},
+                          ConsistentRead=True).get("Item")
+    if item is None:
+        return {"owned": False, "productId": None}
+    if (item.get("owned") is not True or item.get("productId") != product
+            or not isinstance(item.get("transactionId"), str)):
+        raise ApplePurchaseRejected("NO_ADS_ENTITLEMENT_INVALID")
+    return {"owned": True, "productId": DEV_NO_ADS_PRODUCT}
+
+
+def commit_no_ads_grant(table, dynamodb, *, player_id, grant, now, live_sandbox=False):
+    """Atomically bind one verified DEV transaction and its player entitlement."""
+    from boto3.dynamodb.types import TypeSerializer
+    from botocore.exceptions import ClientError
+
+    try:
+        player_id = str(UUID(str(player_id)))
+    except (ValueError, TypeError, AttributeError):
+        raise ApplePurchaseRejected("INVALID_PLAYER") from None
+    if type(live_sandbox) is not bool:
+        raise ApplePurchaseRejected("CONFIGURATION_INVALID")
+    product = LIVE_NO_ADS_PRODUCT if live_sandbox else DEV_NO_ADS_PRODUCT
+    key_suffix = "apple-testflight-no-ads" if live_sandbox else "apple-no-ads"
+    if (not isinstance(grant, AppleNoAdsGrant) or grant.account_token != player_id
+            or grant.environment != "Sandbox" or grant.product_id != product
+            or (live_sandbox and grant.bundle_id != LIVE_BUNDLE)):
+        raise ApplePurchaseRejected("ACCOUNT_MISMATCH")
+    if type(now) is not int or now <= 0:
+        raise ApplePurchaseRejected("TIME_INVALID")
+    receipt_key = {"pk": f"apple-iap#{grant.environment}#{grant.bundle_id}#{grant.transaction_id}", "sk": "receipt"}
+    entitlement_key = {"pk": "player#" + player_id, "sk": key_suffix}
+    serializer = TypeSerializer()
+    def encoded(value):
+        return {key: serializer.serialize(item) for key, item in value.items()}
+    def read(key):
+        return table.get_item(Key=key, ConsistentRead=True).get("Item")
+    def replay(receipt):
+        if (receipt.get("playerId") != player_id or receipt.get("productId") != product
+                or receipt.get("productType") != "NON_CONSUMABLE_NO_ADS"):
+            raise ApplePurchaseRejected("TRANSACTION_ALREADY_BOUND")
+        if live_sandbox:
+            refund = read({"pk": receipt_key["pk"], "sk": "refund-state"})
+            if refund is not None:
+                if refund.get("playerId") != player_id or refund.get("entitlementState") not in {"ACTIVE", "REVOKED"}:
+                    raise ApplePurchaseRejected("NO_ADS_ENTITLEMENT_INVALID")
+                if refund["entitlementState"] == "REVOKED":
+                    raise ApplePurchaseRejected("TRANSACTION_REVOKED")
+        if not no_ads_status(table, player_id=player_id, live_sandbox=live_sandbox)["owned"]:
+            raise ApplePurchaseRejected("NO_ADS_ENTITLEMENT_INVALID")
+        return {"owned": True, "productId": DEV_NO_ADS_PRODUCT, "replayed": True}
+
+    receipt = read(receipt_key)
+    if receipt:
+        return replay(receipt)
+    previous = read(entitlement_key)
+    if previous:
+        # A second verified transaction for this player may be recorded, but
+        # it must not silently replace an invalid or different entitlement.
+        no_ads_status(table, player_id=player_id, live_sandbox=live_sandbox)
+    entitlement = {**entitlement_key, "playerId": player_id, "owned": True,
+                   "productId": product, "transactionId": grant.transaction_id, "updatedAt": now}
+    if previous:
+        condition = "transactionId = :previous AND owned = :owned"
+        values = encoded({":previous": previous["transactionId"], ":owned": True})
+    else:
+        condition, values = "attribute_not_exists(pk)", None
+    put_entitlement = {"TableName": table.name, "Item": encoded(entitlement), "ConditionExpression": condition}
+    if values:
+        put_entitlement["ExpressionAttributeValues"] = values
+    receipt = {**receipt_key, "playerId": player_id, "productId": product,
+               "productType": "NON_CONSUMABLE_NO_ADS", "transactionId": grant.transaction_id, "grantedAt": now}
+    actions = [{"Put": {"TableName": table.name, "Item": encoded(receipt),
+                        "ConditionExpression": "attribute_not_exists(pk)"}}, {"Put": put_entitlement}]
+    try:
+        dynamodb.transact_write_items(TransactItems=actions)
+    except ClientError as error:
+        if error.response.get("Error", {}).get("Code") != "TransactionCanceledException":
+            raise
+        receipt = read(receipt_key)
+        if receipt:
+            return replay(receipt)
+        raise ApplePurchaseRejected("STATE_CONFLICT") from error
+    return {"owned": True, "productId": DEV_NO_ADS_PRODUCT, "replayed": False}

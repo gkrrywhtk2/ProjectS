@@ -1,0 +1,125 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  Disabled-by-default DEV test-purchase consumption retry. It uses the existing
+  DEV role trusted by Google workload identity federation, the DEV table and
+  DEV key. No LIVE package or LIVE resources are processed.
+Parameters:
+  GooglePlayIapTestLayerArn:
+    Type: String
+    AllowedPattern: '^arn:[^:]+:lambda:[^:]+:[0-9]{12}:layer:.+:[0-9]+$'
+  GooglePlayIapConfigSecretArn:
+    Type: String
+    AllowedPattern: '^arn:[^:]+:secretsmanager:[^:]+:[0-9]{12}:secret:.+$'
+  GuestCrudFunctionRoleArn:
+    Type: String
+    AllowedPattern: '^arn:[^:]+:iam::[0-9]{12}:role/project-s-dev-guest-crud-function$'
+  ConsumeKmsKeyArn:
+    Type: String
+    AllowedPattern: '^arn:[^:]+:kms:[^:]+:[0-9]{12}:key/[A-Za-z0-9-]+$'
+  AlertTopicArn:
+    Type: String
+    Default: ''
+    AllowedPattern: '^$|^arn:[^:]+:sns:[^:]+:[0-9]{12}:[A-Za-z0-9_-]+$'
+  EnableConsumeRetry:
+    Type: String
+    Default: 'false'
+    AllowedValues: ['true', 'false']
+Rules:
+  AlertsRequiredForEnabledWorker:
+    RuleCondition: !Equals [!Ref EnableConsumeRetry, 'true']
+    Assertions:
+      - Assert: !Not [!Equals [!Ref AlertTopicArn, '']]
+        AssertDescription: DEV consumption retry requires an alert topic.
+Conditions:
+  RetryEnabled: !Equals [!Ref EnableConsumeRetry, 'true']
+Resources:
+  ConsumeWorkerLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/project-s-dev-google-play-parity-consume-worker
+      RetentionInDays: 30
+  ConsumeWorker:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: project-s-dev-google-play-parity-consume-worker
+      Runtime: python3.12
+      Architectures: [arm64]
+      MemorySize: 256
+      Timeout: 300
+      Role: !Ref GuestCrudFunctionRoleArn
+      Layers: [!Ref GooglePlayIapTestLayerArn]
+      Handler: index.lambda_handler
+      Environment:
+        Variables:
+          PROJECT_S_ENVIRONMENT: dev
+          EXPECTED_CLIENT_ENVIRONMENT: dev
+          TABLE_NAME: project-s-dev-player-state
+          GOOGLE_PLAY_IAP_CONFIG_SECRET_ARN: !Ref GooglePlayIapConfigSecretArn
+          GOOGLE_DEV_PARITY_CONSUME_KMS_KEY_ARN: !Ref ConsumeKmsKeyArn
+          GOOGLE_PLAY_DEV_LIVE_PARITY_ENABLED: !Ref EnableConsumeRetry
+          GOOGLE_DEV_PARITY_CONSUME_RETRY_ENABLED: !Ref EnableConsumeRetry
+      Code:
+        ZipFile: |
+          from project_s_google_dev_parity_consume_worker import lambda_handler
+      Tags:
+        - Key: Project
+          Value: ProjectS
+        - Key: Environment
+          Value: dev
+  ConsumeSchedule:
+    Type: AWS::Events::Rule
+    Properties:
+      ScheduleExpression: rate(15 minutes)
+      State: !If [RetryEnabled, ENABLED, DISABLED]
+      Targets:
+        - Arn: !GetAtt ConsumeWorker.Arn
+          Id: ConsumeWorker
+          RetryPolicy:
+            MaximumEventAgeInSeconds: 900
+            MaximumRetryAttempts: 3
+  ConsumeSchedulePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref ConsumeWorker
+      Principal: events.amazonaws.com
+      SourceArn: !GetAtt ConsumeSchedule.Arn
+  ConsumeWorkerErrorAlarm:
+    Condition: RetryEnabled
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: DEV Google Play consume retry failed or the bounded batch is saturated.
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref ConsumeWorker
+      Statistic: Sum
+      Period: 900
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref AlertTopicArn]
+  ConsumeWorkerMissingAlarm:
+    Condition: RetryEnabled
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: DEV Google Play consume retry has not run within an hour.
+      Namespace: AWS/Lambda
+      MetricName: Invocations
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref ConsumeWorker
+      Statistic: Sum
+      Period: 3600
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: LessThanThreshold
+      TreatMissingData: breaching
+      AlarmActions: [!Ref AlertTopicArn]
+Outputs:
+  ConsumeWorkerArn:
+    Value: !GetAtt ConsumeWorker.Arn
+  ConsumeScheduleArn:
+    Value: !GetAtt ConsumeSchedule.Arn

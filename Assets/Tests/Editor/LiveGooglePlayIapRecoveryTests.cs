@@ -32,6 +32,22 @@ public sealed class LiveGooglePlayIapRecoveryTests
     }
 
     [Test]
+    public async Task DevelopmentJournalIsSeparatedAndUsesDevelopmentPackage()
+    {
+        journal.GetOrCreate(Player, "live-token");
+        var devJournal = new RemoteLiveGooglePlayIapOutbox(directory, "dev");
+        Assert.That(devJournal.LoadAll(Player), Is.Empty);
+        var store = new FakeStore { Pending = true };
+        var wallet = new RemoteLiveGemWalletProjection(Player, 0, 1);
+        var recovery = new RemoteLiveGooglePlayIapRecovery(devJournal);
+        await recovery.ClaimAsync(Player, "dev-token", store, wallet, () => true, _ => { });
+        Assert.That(store.LastPackage, Is.EqualTo("com.ninedragonsgames.shootshoothero.dev"));
+        Assert.That(devJournal.LoadAll(Player)[0].environment, Is.EqualTo("dev"));
+        Assert.That(journal.LoadAll(Player)[0].purchaseToken, Is.EqualTo("live-token"));
+        Assert.Throws<ArgumentException>(() => new RemoteLiveGooglePlayIapOutbox(directory, "other"));
+    }
+
+    [Test]
     public void MonotonicWalletNeverRollsBackAndRejectsConflictingRevision()
     {
         var wallet = new RemoteLiveGemWalletProjection(Player, 120, 2);

@@ -3,11 +3,13 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using NUnit.Framework;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Localization.Settings;
 using UnityEngine.EventSystems;
@@ -309,23 +311,165 @@ public static class HeroLoadingIntegrationFrameValidation
         File.WriteAllText(Output + "/timing.txt", "PASS: minimum 2 real seconds at timeScale 0, delayed completion, stale/cancelled/destroyed sessions; 0 lobby aggregation while covered and in Playing/Paused/Clear/GameOver, 1 on return.\n");
     }
 
+    static Transform[] TitleControls(BackendStartupLoadingView title) =>
+        title.GetComponentsInChildren<Transform>(true).Where(t => !t.TryGetComponent<TMPro.TMP_SubMeshUI>(out _)).ToArray();
+
     static BackendStartupLoadingView Title(Fixture f, out HeroLoadingTransition overlay)
     {
-        var root = f.Own(new GameObject("Title integration fixture", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler)));
-        root.SetActive(false);
-        root.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
-        var scaler = root.GetComponent<CanvasScaler>();
-        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; scaler.referenceResolution = new Vector2(1170, 2532);
-        var title = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Scenes/Title_Loading.prefab"), root.transform)
-            .GetComponent<BackendStartupLoadingView>();
-        overlay = f.Overlay(root.transform);
-        overlay.GetComponent<Canvas>().overrideSorting = true; overlay.GetComponent<Canvas>().sortingOrder = 32766;
-        var rect = (RectTransform)overlay.transform;
-        rect.anchorMin = Vector2.zero; rect.anchorMax = Vector2.one; rect.pivot = Vector2.one * .5f;
-        rect.offsetMin = rect.offsetMax = Vector2.zero; rect.localScale = Vector3.one;
-        Set(title, "heroLoading", overlay);
+        // Copy the actual startup Canvas, leaving the network gate in the preview scene.
+        var scene = EditorSceneManager.OpenPreviewScene("Assets/Scenes/BackendStartup.unity");
+        GameObject root;
+        try
+        {
+            var gate = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<BackendStartupGate>()).Single();
+            var source = Get<BackendStartupLoadingView>(gate, "loadingView").GetComponentInParent<Canvas>().rootCanvas;
+            source.gameObject.SetActive(false);
+            Get<GameObject>(gate, "loginSelection").SetActive(false);
+            root = f.Own(Object.Instantiate(source.gameObject));
+        }
+        finally { EditorSceneManager.ClosePreviewScene(scene); }
+        var title = root.GetComponentInChildren<BackendStartupLoadingView>(true);
+        overlay = Get<HeroLoadingTransition>(title, "heroLoading");
+        var authored = TitleControls(title);
         root.SetActive(true);
+        title.Init();
+        CollectionAssert.AreEqual(authored, TitleControls(title), "Init must reuse the authored hierarchy.");
         return title;
+    }
+
+    public static IEnumerator TermsAgreement()
+    {
+        using var f = new Fixture();
+        f.Backdrop.gameObject.AddComponent<AudioListener>();
+        yield return LocalizationSettings.InitializationOperation;
+        var previous = LocalizationSettings.SelectedLocale;
+        var notice = typeof(GuestLoginSession).GetField("pendingSessionNotice", BindingFlags.Static | BindingFlags.NonPublic);
+        object savedNotice = notice.GetValue(null);
+        const string key = "ProjectS.TermsAgreement";
+        string saved = PlayerPrefs.HasKey(key) ? PlayerPrefs.GetString(key) : null;
+        try
+        {
+            PlayerPrefs.SetString(key, "0:1");
+            Assert.That(TermsAgreementStore.IsCurrent, Is.False);
+            PlayerPrefs.SetString(key, "1:0");
+            Assert.That(TermsAgreementStore.IsCurrent, Is.False);
+            PlayerPrefs.DeleteKey(key);
+            var title = Title(f, out var cover);
+            var root = title.transform.parent;
+            var popup = root.GetComponentInChildren<TermsAgreementPopup>(true);
+            var controls = popup.GetComponentsInChildren<Transform>(true);
+            var login = root.Find("Title_Login").gameObject;
+            var terms = Get<Toggle>(popup, "terms");
+            var privacy = Get<Toggle>(popup, "privacy");
+            var all = Get<Toggle>(popup, "agreeAll");
+            var confirm = Get<Button>(popup, "confirm");
+            var reopen = Get<Button>(popup, "reopen");
+            BackendStartupGate StartOffline()
+            {
+                // Resume to the signed-out notice, never to an actual provider or server.
+                notice.SetValue(null, "system.account.session_ended");
+                var gate = f.Component<BackendStartupGate>();
+                Set(gate, "loadingView", title);
+                Set(gate, "termsAgreement", popup);
+                Set(gate, "loginSelection", login);
+                gate.gameObject.SetActive(true);
+                return gate;
+            }
+            var first = StartOffline();
+            yield return Until(() => !cover.IsVisible && popup.isActiveAndEnabled);
+            popup.Init();
+            var events = f.Own(new GameObject("Agreement input", typeof(EventSystem))).GetComponent<EventSystem>();
+            var raycaster = root.GetComponent<GraphicRaycaster>();
+            GameObject Hit(Vector2 point)
+            {
+                var hits = new List<RaycastResult>();
+                raycaster.Raycast(new PointerEventData(events) { position = point }, hits);
+                Assert.That(hits, Is.Not.Empty);
+                return hits[0].gameObject;
+            }
+            yield return new WaitForEndOfFrame();
+            Assert.That(Hit(new Vector2(8, 8)), Is.SameAs(popup.transform.Find("Dialog/Dim").gameObject));
+            foreach (string field in new[] { "viewTerms", "viewPrivacy", "confirm", "cancel", "terms", "privacy", "agreeAll" })
+            {
+                var control = Get<Selectable>(popup, field);
+                var hit = Hit(RectTransformUtility.WorldToScreenPoint(null, control.transform.position));
+                Assert.That(hit.GetComponentInParent<Selectable>(), Is.SameAs(control), field);
+            }
+            Assert.That(terms.isOn || privacy.isOn || all.isOn || confirm.interactable, Is.False);
+            Assert.That(login.activeSelf || title.IsWaitingForStart || title.TryStartGame(), Is.False);
+            first.RetryHandshake();
+            Assert.That(Get<bool>(first, "startupAllowed"), Is.False);
+            ExecuteEvents.Execute(terms.gameObject, new PointerEventData(events), ExecuteEvents.pointerClickHandler);
+            Assert.That(terms.isOn, Is.True);
+            confirm.onClick.Invoke();
+            Assert.That(confirm.interactable || all.isOn || TermsAgreementStore.IsCurrent, Is.False);
+            privacy.isOn = true;
+            Assert.That(confirm.interactable && all.isOn, Is.True);
+            all.isOn = false;
+            Assert.That(terms.isOn || privacy.isOn || confirm.interactable, Is.False);
+            all.isOn = true;
+            Assert.That(terms.isOn && privacy.isOn && confirm.interactable, Is.True);
+            privacy.isOn = false;
+            Assert.That(all.isOn || confirm.interactable, Is.False);
+            var issues = new List<string>();
+            var locales = ProjectSLanguageCatalog.Load().Languages.Where(l => l.State == ProjectSLanguageState.Released)
+                .Select(l => l.Code).Concat(new[] { "ko" });
+            foreach (string code in locales)
+            {
+                var warmup = LocalizationWarmup.PrepareAsync(code);
+                yield return Until(() => warmup.IsCompleted);
+                warmup.GetAwaiter().GetResult();
+                yield return null;
+                yield return Capture("terms-" + code);
+                foreach (var label in popup.GetComponentsInChildren<SystemUiLocalizedLabel>())
+                {
+                    var text = label.GetComponent<TMPro.TMP_Text>();
+                    string expected = ProjectSLocalization.GetForLocale(SystemUiCopy.Table, label.Key, code);
+                    if (text.text != expected || expected == label.Key || text.isTextOverflowing
+                        || text.preferredHeight > text.rectTransform.rect.height + 1
+                        || text.textBounds.size.x > text.rectTransform.rect.width + 1)
+                        issues.Add(code + " " + label.Key + " " + text.text + " " + text.textBounds.size
+                            + " preferredHeight=" + text.preferredHeight + " rect=" + text.rectTransform.rect.size);
+                }
+                Get<Button>(popup, "cancel").onClick.Invoke();
+                Assert.That(reopen.gameObject.activeInHierarchy && !login.activeSelf && !TermsAgreementStore.IsCurrent, Is.True);
+                yield return new WaitForEndOfFrame();
+                var review = reopen.GetComponentInChildren<TMPro.TMP_Text>();
+                if (review.isTextOverflowing || review.textBounds.size.x > review.rectTransform.rect.width + 1)
+                    issues.Add(code + " " + review.text + " " + review.textBounds.size);
+                reopen.onClick.Invoke();
+                Assert.That(all.isOn || terms.isOn || privacy.isOn || confirm.interactable, Is.False);
+            }
+            Object.DestroyImmediate(first.gameObject);
+            yield return Until(() => !popup.gameObject.activeSelf);
+            Assert.That(TermsAgreementStore.IsCurrent, Is.False);
+            var second = StartOffline();
+            yield return Until(() => popup.gameObject.activeSelf);
+            all.isOn = true;
+            yield return Capture("terms-confirm");
+            confirm.onClick.Invoke();
+            confirm.onClick.Invoke();
+            yield return Until(() => login.activeSelf && TermsAgreementStore.IsCurrent);
+            Assert.That(popup.gameObject.activeSelf, Is.False);
+            Assert.That(popup.GetComponentsInChildren<Transform>(true)
+                .Where(t => !t.TryGetComponent<TMPro.TMP_SubMeshUI>(out _)), Is.EqualTo(controls));
+            Object.DestroyImmediate(second.gameObject);
+            login.SetActive(false);
+            popup.gameObject.SetActive(true); // Simulate an editor preview left visible.
+            StartOffline();
+            yield return Until(() => login.activeSelf);
+            Assert.That(popup.gameObject.activeSelf, Is.False);
+            Assert.That(issues, Is.Empty, string.Join("\n", issues));
+        }
+        finally
+        {
+            notice.SetValue(null, savedNotice);
+            LocalizationSettings.SelectedLocale = previous;
+            if (saved == null) PlayerPrefs.DeleteKey(key);
+            else PlayerPrefs.SetString(key, saved);
+            PlayerPrefs.Save();
+        }
+        yield return LocalizationSettings.InitializationOperation;
     }
 
     public static IEnumerator Startup()
@@ -345,7 +489,7 @@ public static class HeroLoadingIntegrationFrameValidation
         Assert.That(overlay.View.GetComponent<CanvasRenderer>().GetInheritedAlpha(), Is.EqualTo(1f).Within(.01f),
             "The loading cover must render independently of the concealed parent title.");
         yield return Capture("startup-title-concealed", true);
-        title.ShowLoginSelection();
+        title.ShowTitleForInput();
         yield return Capture("startup-before-title");
         yield return Until(() => !overlay.IsVisible);
         Assert.That(Time.realtimeSinceStartupAsDouble - started, Is.GreaterThanOrEqualTo(2));
@@ -359,6 +503,7 @@ public static class HeroLoadingIntegrationFrameValidation
         Assert.That(waiting.IsCompleted, Is.False);
         Assert.That(overlay.IsVisible, Is.False);
         yield return Capture("title-ready");
+        var guard = Get<StartupInputGuard>(title, "inputGuard");
         var selected = f.Component<HeroManager>(); Set(selected, "applyOnAwake", false);
         Set(selected, "heroDataSO", new[] { overlay.View.RememberedHero() });
         selected.gameObject.SetActive(true);
@@ -376,16 +521,23 @@ public static class HeroLoadingIntegrationFrameValidation
         yield return Capture("title-reveal-middle");
         yield return Until(() => waiting.IsCompleted);
         waiting.GetAwaiter().GetResult();
+        Assert.That(StartupInputGuard.Current, Is.SameAs(guard));
         Assert.That(Time.realtimeSinceStartupAsDouble - started, Is.GreaterThanOrEqualTo(2));
         Assert.That(BackendStartupLoadingView.Current, Is.Null);
 
         title = Title(f, out overlay);
+        var controls = TitleControls(title);
         title.BeginAttempt(null, "Failure main");
         title.ShowFailure(new InvalidOperationException("Isolated network failure"));
+        title.Init();
+        Assert.That(Get<GameObject>(title, "errorPanel").activeSelf, Is.True);
         Assert.That(title.IsFailed && title.IsVisible, Is.True);
         Assert.That(overlay.IsVisible, Is.False, "Failure actions must not be hidden behind the running hero.");
         Assert.That(title.TryStartGame(), Is.False);
+        yield return Capture("title-failure");
         title.BeginAttempt(null, "Retry main");
+        Assert.That(Get<GameObject>(title, "errorPanel").activeSelf, Is.False);
+        CollectionAssert.AreEqual(controls, TitleControls(title), "Retry must reuse the same title controls.");
         Assert.That(overlay.IsVisible, Is.True);
         waiting = title.WaitForStartAsync();
         title.Close();

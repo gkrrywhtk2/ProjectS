@@ -1,64 +1,144 @@
-# Política de Privacidade
+# Shoot Shoot Hero — Política de Privacidade
 
-**Última atualização: 27 de novembro de 2026**
+**Vigência: 12 de dezembro de 2026**
 
-A Komopirates respeita sua privacidade e cumpre as leis de proteção de dados aplicáveis. Esta Política explica os dados pessoais tratados pelo nosso jogo para celular e recursos on-line atuais, bem como por este site de documentos legais, suas finalidades, prazos de retenção e seus direitos.
+A Komopirates trata dados pessoais para identificar contas de Shoot Shoot Hero e salvar o progresso. A seção 1 explica o consentimento inicial. As demais detalham vinculação, pagamentos, anúncios e suporte.
 
-## 1. Controlador e contato
+## 1. Consentimento para coleta e uso no primeiro acesso
 
-Controlador de dados: Komopirates (코모파이러츠)
+As **finalidades** da coleta e do uso são criar conta de convidado, verificar a sessão, salvar e restaurar progresso, moedas e itens e oferecer perfis e classificações.
 
-Endereço: 93 Hopyeong-ro, Namyangju-si, Gyeonggi-do, República da Coreia
+Os **dados coletados** incluem identificadores de convidado, jogador (UID) e sessão de autenticação e conexão, nome exibido, ícone, idioma, região, progresso e recompensas. Incluem tutorial, fases, heróis, runas, habilidades, moedas, itens, prêmios resgatados e classificações.
 
-Dúvidas sobre privacidade e solicitações de direitos: komopirates@gmail.com
+**Conservamos e usamos os dados enquanto existir a conta.** Após o pedido de encerramento, aguardamos 7 dias antes de iniciar a exclusão. Com a revogação, interrompemos o tratamento baseado no consentimento e destruímos sem demora os dados sem outra base de conservação. Consulte a seção 9 sobre registros legais e exceções.
 
-## 2. Dados pessoais tratados e finalidades
+**Você pode recusar o consentimento.** Sem ele não podemos autenticar a conta nem salvar no servidor, portanto **não será possível iniciar o jogo.** Vinculação, compras e suporte são escolhas separadas. Veja a seção 5 sobre anúncios.
 
-Tratamos um identificador de conta de convidado e um ID de jogador no servidor para identificar sua conta e autenticar o uso do jogo. O nome de exibição e o ícone de perfil escolhidos por você, idioma e região e dados de jogo — como progresso do tutorial e das fases, heróis, runas, habilidades, moedas e itens disponíveis, histórico de resgate de recompensas e classificações — são usados para salvar e restaurar o estado do jogo e oferecer recursos de perfil e classificação.
+Na Coreia, menores de 14 anos devem consultar a seção 13 sobre o consentimento do representante antes de concordar.
 
-Usamos a plataforma do aplicativo (iOS ou Android), versão e build do aplicativo, modelo do dispositivo, código de país ou região enviado pelo aplicativo, horário de acesso e informações de rede necessárias às solicitações do serviço para fornecer o serviço, verificar compatibilidade, diagnosticar erros, manter a segurança e prevenir abusos. O servidor pode usar o endereço IP de uma solicitação para calcular um código de país; o próprio recurso de consulta de país não armazena o endereço IP.
+A base é o consentimento do art. 15, parágrafo 1, inciso 1 da Lei de Proteção de Informações Pessoais da Coreia. Distinguimos abaixo obrigações contratuais e legais e tratamentos sujeitos a consentimento separado.
 
-Se você escolher o login do Google, o aplicativo enviará um token de ID do Google ao servidor do jogo para autenticar a conta. O token pode conter um identificador da conta Google e informações como e-mail, se fornecidas pelo Google. Após validar assinatura, público-alvo e solicitação, o servidor usa somente um hash do identificador estável do Google para vincular a conta; o token original e os dados de e-mail ou nome não são mantidos como dados da conta.
+## 2. Dados de conexão e informações visíveis
 
-Para verificar e recuperar compras do Google Play, tratamos o token de compra, o nome do pacote do aplicativo, ID do produto, ID do pedido, data e estado da compra e quantidade de gemas concedida. O token fica temporariamente em um registro de recuperação no dispositivo até a liquidação. O servidor verifica a compra pela Google Play Developer API e armazena um hash do token e os estados da transação, concessão, consumo e reembolso. O token original pendente de consumo é criptografado no servidor e removido da fila após o consumo. O Google Play processa dados de cartão ou conta bancária; o servidor do jogo não os recebe.
+Para compatibilidade, conexão, manutenção da sessão, controle de acessos simultâneos e erros de transmissão, tratamos plataforma (iOS/Android), versão e compilação, modelo, horário de conexão, código de país ou região, IP e outros dados de rede e resultados de solicitações conforme necessário ao serviço (art. 15.1.4).
 
-No Android, o aplicativo atualiza as informações de consentimento pelo Google User Messaging Platform (UMP) a cada inicialização e exibe as mensagens de privacidade necessárias antes de solicitar anúncios. Onde o Google exigir, Configurações oferece uma opção para reabrir as opções de privacidade. O UMP pode armazenar a escolha no dispositivo e enviar ao Google os sinais de consentimento necessários. O Google Mobile Ads SDK pode tratar endereço IP e localização aproximada, interações com o aplicativo e anúncios, diagnósticos, ID de publicidade e identificadores do dispositivo. Não solicitamos anúncios até que o fluxo de consentimento permita.
+O servidor pode estimar o país pelo IP. A função de consulta não armazena o próprio endereço. Registros operacionais e dados de rede dos anúncios são descritos abaixo.
 
-Se você entrar em contato conosco, usaremos o endereço de e-mail e a mensagem fornecidos para responder e atender à solicitação. Não envie informações sensíveis nem dados pessoais de outra pessoa, salvo se necessário.
+Outros jogadores podem ver nome, ícone, posição e pontuação em perfis e classificações. Evite contatos, nome real, endereço ou dados identificáveis no nome.
 
-## 3. Operadores e tratamento internacional
+O dispositivo guarda idioma, estado da sessão e versões aceitas dos termos e do consentimento para futuros acessos. Desinstalar ou trocar de dispositivo não exclui por si só a conta no servidor nem revoga o consentimento.
 
-As contas e os dados de jogo são tratados em servidores operados com a Amazon Web Services (AWS), incluindo Cognito, API Gateway, Lambda e DynamoDB. A principal região de armazenamento do jogo é Seul, República da Coreia (ap-northeast-2). A AWS trata dados como provedora de infraestrutura, na medida necessária para operar o serviço.
+## 3. Vinculação e acesso com Google ou Apple
 
-O Google trata as informações necessárias para autenticar o token de login e verificar dados de compras do Google Play. Dados de publicidade e escolhas de consentimento podem ser enviados ao Google pelos serviços Google Mobile Ads e UMP. O Google pode tratá-los nos Estados Unidos e em outros países, de acordo com suas políticas e práticas de retenção. Mais informações: https://policies.google.com/privacy.
+Mediante solicitação tratamos o necessário para autenticar a conta externa e continuar a partida (art. 15.1.4). Sem vínculo, trocar de dispositivo ou recuperar a conta por esse método pode ser difícil.
 
-Os dados de publicidade enviados pelo Google Mobile Ads SDK são transferidos para os serviços de publicidade do Google. As solicitações de anúncios são transmitidas pela internet com criptografia. O Google poderá tratar informações relacionadas nos Estados Unidos e em outros países onde opera serviços. As informações transferidas são as informações de publicidade descritas na seção 2, para exibição e medição de anúncios, análises e prevenção de abusos. O tratamento ocorre quando um anúncio é solicitado; a retenção e a exclusão seguem as políticas e configurações do Google. Mais informações: https://policies.google.com/privacy.
+No acesso com Google, o aplicativo envia ao servidor um token de identidade com identificador único e possivelmente e-mail. Após verificação usamos o hash do identificador para o vínculo. Não mantemos token original, e-mail ou nome como dados da conta do jogo.
 
-Este site de documentos legais não usa conta separada, formulário de contato, publicidade, ferramentas de análise ou cookies. Para entregar uma página, o AWS CloudFront poderá tratar endereço IP, horário e caminho da solicitação e informações do navegador. O armazenamento padrão de logs de acesso não está habilitado neste site.
+Com Apple enviamos e validamos o token de identidade e o código de autorização e vinculamos o hash do identificador. Podemos guardar um token de atualização criptografado para revogar a autorização no encerramento.
 
-## 4. Retenção e exclusão
+Mantemos os dados de vínculo pelo tempo necessário à sua manutenção ou remoção. Dados de acesso podem ficar em armazenamento seguro, como Keychain no iOS. Sessões desnecessárias expiram ou são invalidadas. Ao encerrar a conta excluímos vínculos e revogamos autorizações quando necessário.
 
-Mantemos as informações da conta, do perfil e do progresso do jogo enquanto a conta estiver ativa. Após uma solicitação de exclusão da conta, aplica-se um período de carência de sete dias. Se você entrar novamente na mesma conta durante esse período, a solicitação será cancelada. Depois de sete dias, iniciaremos o processo de exclusão da conta, dos dados de progresso do jogo e dos registros de classificação.
+## 4. Compras, entrega, restauração e reembolsos
 
-Uma quantidade mínima de informações de identificação poderá ser armazenada separadamente para proteger o serviço e impedir que uma conta excluída seja vinculada novamente. Usaremos essas informações somente quando necessário para evitar recuperação ou novo cadastro da conta ou prevenir abusos, e as excluiremos quando essa finalidade terminar. As informações que precisarmos manter por lei serão armazenadas separadamente pelo período legal exigido.
+Associamos o UID às transações para verificar pagamentos, entregar e restaurar produtos e evitar duplicidade e erros de reembolso (art. 15.1.4). O servidor não recebe números de cartão ou conta bancária.
 
-Os registros operacionais seguem as configurações de retenção da AWS para cada serviço. Atualmente, os registros da API de autenticação de convidados em produção são mantidos por 14 dias; os da API da temporada de chefes, por 90 dias; e os do processamento de compras do Google Play, por 30 dias. Alguns grupos temporários de registros de diagnóstico não têm expiração automática e precisam de revisão e limpeza manuais. As consultas por e-mail são mantidas pelo período necessário para atendê-las e tratar disputas relacionadas, salvo se a lei exigir um prazo maior.
+No Google Play verificamos token de compra, nome do pacote, IDs do produto e pedido, valor de vinculação, hora e estado da compra. Tokens pendentes podem ficar temporariamente no dispositivo. O servidor registra o hash após a verificação, criptografa originais à espera do processamento de consumo de compras de gemas e os remove da fila ao concluir.
 
-Quando o período de retenção terminar ou as informações deixarem de ser necessárias para a finalidade, nós as destruiremos sem demora de modo que não possam ser recuperadas. Informações mantidas por obrigação legal serão armazenadas e gerenciadas separadamente dos demais dados pessoais.
+Na App Store podemos tratar dados assinados pela Apple, IDs da transação e transação original, aplicativo e produto, hora, estado e token de vinculação à conta. Verificamos transações também em restaurações, reembolsos e reversões.
 
-## 5. Seus direitos e os de representantes legais
+Registramos por transação gemas entregues, atribuição, restauração e retirada do benefício sem anúncios e reembolsos. Usamos esses dados conforme necessário para verificar compras e manter direitos. Registros legais seguem a seção 9.
 
-Você pode solicitar acesso, correção ou exclusão de seus dados pessoais ou a limitação do tratamento. Pode solicitar a exclusão da conta no jogo ou enviar o pedido para komopirates@gmail.com. Poderemos solicitar o mínimo de informações necessário para confirmar sua identidade e responderemos conforme os procedimentos e prazos da lei aplicável.
+## 5. Anúncios premiados e privacidade
 
-O jogo é destinado a usuários com 13 anos ou mais. O aplicativo atual não coleta datas de nascimento nem verifica a idade, e não oferece um processo no aplicativo para verificar o consentimento do representante legal. Na Coreia do Sul, o tratamento de dados pessoais de menores de 14 anos pode exigir esse consentimento, inclusive para usuários de 13 anos. A configuração do público na loja ou uma classificação para todas as idades não substitui esse consentimento.
+No Android e iOS usamos a User Messaging Platform (UMP) do Google para verificar requisitos regionais e permissão para solicitar anúncios. Ao iniciar ou preparar anúncios, podemos atualizar o consentimento, guardar escolhas no dispositivo e enviar sinais ao Google.
 
-## 6. Medidas de segurança
+Quando permitido solicitar anúncios, o SDK do Google Mobile Ads pode tratar IP e localização aproximada inferida, identificadores de dispositivo e publicidade, aberturas, interações, impressões, visualizações, desempenho e diagnósticos para veiculação, medição, análise e prevenção de fraudes. Os dados variam com o sistema, as configurações e escolhas.
 
-A Komopirates limita as permissões de acesso ao necessário, criptografa as comunicações com os servidores e aplica criptografia e controles de acesso aos armazenamentos de dados em nuvem. Os responsáveis administram o acesso aos dados pessoais e às configurações do serviço e fazem as verificações necessárias para prevenir incidentes de segurança.
+Quando necessário, mostramos opções antes de solicitar anúncios. Se o Google exigir que possam ser revistas, elas ficam disponíveis nas configurações do jogo. Também é possível gerenciar identificadores de publicidade nas configurações de privacidade do dispositivo.
 
-## 7. Alterações nesta Política
+É possível jogar sem ver anúncios. As escolhas podem alterar a oferta ou impedir a visualização e o recebimento da recompensa. Registramos tipo, horário, quantidade de resgates e resultado no progresso para entregar prêmios e evitar duplicidade.
 
-Se as leis, o serviço ou nossas práticas de tratamento de dados mudarem, publicaremos a Política revisada neste site. Também usaremos meios razoáveis, como avisos dentro do jogo, para comunicar alterações importantes aos usuários.
+## 6. Suporte e disputas
+
+O rascunho do e-mail de suporte pode incluir automaticamente o UID. Ao enviar, recebemos endereço, UID, conteúdo e anexos. Abrir a tela de redação não envia o e-mail.
+
+Usamos apenas o necessário para responder, verificar contas, tratar pagamentos, recuperação e disputas. Consultas contratuais baseiam-se no art. 15.1.4 e a conservação legal no art. 15.1.2. Informações insuficientes podem impedir o atendimento.
+
+Destruímos sem demora as mensagens comuns após resposta e acompanhamento. Registros de disputas ou exigidos por lei permanecem só para os respectivos fins e prazos. Não envie senhas, números de pagamento, cópias integrais de documentos de identidade nem dados alheios.
+
+## 7. Prestadores e serviços externos
+
+Confiamos à Amazon Web Services (AWS) autenticação, solicitações, armazenamento, registros e entrega deste site. Usamos Cognito, API Gateway, Lambda, DynamoDB e outros serviços. A região principal para contas e progresso é Seul, Coreia. Definimos escopo e salvaguardas e supervisionamos o tratamento.
+
+Só fornecemos dados a terceiros quando permitido, por exemplo por lei ou consentimento separado. Acesso externo, compras e anúncios podem envolver trocas dos dados das seções 3 a 5. As políticas dos fornecedores também regem o tratamento que realizam por conta própria.
+
+Este site não utiliza cadastro, formulários, anúncios, ferramentas de análise ou cookies. O AWS CloudFront pode tratar IP, hora e caminho da solicitação e navegador para entregar páginas. O registro padrão de acessos está desativado.
+
+## 8. Tratamento internacional
+
+Mesmo com armazenamento principal na Coreia, acesso externo, verificação de compras, anúncios e e-mail podem envolver tratamento em outros países, inclusive nos Estados Unidos. Solicitações e notificações podem transmitir informações por conexões de internet criptografadas.
+
+Google e Google Play podem tratar identificadores das seções 3 e 4 ao autenticar, verificar, restaurar e reembolsar. UMP e Google Mobile Ads podem tratar os dados da seção 5 ao atualizar o consentimento, solicitar e exibir anúncios. O Gmail pode tratar os da seção 6 para entregar e armazenar mensagens. Consulte [política e contato do Google](https://policies.google.com/privacy?hl=ko).
+
+Apple e App Store podem tratar dados das seções 3 e 4 ao autenticar, desvincular, verificar, restaurar ou reembolsar. Consulte [política e contato da Apple](https://www.apple.com/kr/legal/privacy/) sobre tratamento e conservação próprios.
+
+Seguimos o art. 28-8 da lei coreana para transferências internacionais. Antes de obter consentimento separado quando necessário, informamos dados, país, momento, método, destinatário e contato, finalidade, período de conservação e uso, formas e efeitos da recusa.
+
+Você pode optar por não vincular, não comprar ou recusar consentimento separado. Os respectivos recursos de conta, compra ou anúncios podem ficar indisponíveis. Para interromper o tratamento ou revogar o consentimento escreva a [komopirates@gmail.com](mailto:komopirates@gmail.com).
+
+## 9. Conservação e registros legais
+
+Mantemos conta, perfil, progresso, recompensas e classificações enquanto a conta existir e excluímos conforme a seção 10. Registros legais são separados e usados apenas para os fins previstos.
+
+Segundo o art. 6 da lei coreana de defesa do consumidor no comércio eletrônico e o art. 6 do decreto regulamentar, guardamos quando obrigatório contratos e desistências e registros de pagamentos e entregas por 5 anos cada grupo, reclamações e disputas por 3 anos e registros de divulgação e publicidade por 6 meses (art. 15.1.2 da lei de proteção de dados).
+
+Os registros de produção são excluídos automaticamente após 14 dias para a API de autenticação de convidados, 90 dias para a API da temporada de chefes e 30 dias para processos de compra no Google Play. Revisamos separadamente diagnósticos temporários sem expiração automática e os apagamos quando desnecessários.
+
+Para evitar reconexões ou vínculos involuntários após o encerramento, podemos guardar identificadores mínimos e horário de encerramento em separado. Usamos esses dados apenas para evitar reconexões e abusos e os destruímos quando deixam de ser necessários.
+
+## 10. Solicitar a exclusão da conta de Shoot Shoot Hero
+
+Nas configurações, abra Conta, escolha excluir a conta e siga as instruções. É possível pedir por e-mail mesmo após desinstalar ou perder o acesso.
+
+**Para pedir por e-mail**, escreva a [komopirates@gmail.com](mailto:komopirates@gmail.com) com o assunto “Pedido de exclusão de conta de Shoot Shoot Hero” e indique seu UID se souber. Caso contrário, indique o método de acesso vinculado ou outros detalhes para orientarmos a verificação. Não envie senhas ou códigos de verificação.
+
+Após verificar e registrar o pedido há 7 dias de carência. **Entrar novamente na mesma conta nesse período cancela o pedido.** Desinstalar ou sair da conta externa não solicita exclusão.
+
+Depois iniciamos a exclusão da conta, vínculos, perfil, progresso e classificações. Dados e moedas excluídos não são recuperáveis. Registros da seção 9 e os administrados diretamente por lojas ou provedores externos têm tratamento separado.
+
+Para atrasos ou confirmação, escreva ao endereço acima. Informaremos a situação e os resultados verificáveis. As contas Google e Apple permanecem. Peça reembolsos separadamente segundo a seção 9 dos Termos.
+
+## 11. Destruição e segurança
+
+Ao fim dos prazos ou atingidos os fins, identificamos dados desnecessários, separamos os de conservação obrigatória e destruímos o restante sem demora. Apagamos arquivos eletrônicos de forma irreversível e trituramos ou incineramos o papel.
+
+Limitamos o acesso conforme a necessidade profissional. Usamos criptografia e controle de acesso nas comunicações com o servidor e no armazenamento em nuvem e verificamos permissões e configurações.
+
+## 12. Direitos de jogadores e representantes
+
+Você, seu representante legal ou procurador autorizado podem solicitar acesso, correção, exclusão, suspensão ou revogação do consentimento a [komopirates@gmail.com](mailto:komopirates@gmail.com), indicando pedido e dados. Pedimos apenas o mínimo para verificar identidade ou poderes.
+
+Revogação de consentimento e encerramento podem ser solicitados separadamente. Revogar o consentimento para autenticação e armazenamento essenciais pode impedir a continuação do jogo. Altere as opções de anúncios conforme a seção 5.
+
+Respondemos nos prazos legais. Se a conservação obrigatória ou outro motivo impedir o atendimento integral, explicaremos alcance, razões e como contestar. É possível solicitar nova análise pelo mesmo canal.
+
+## 13. Dados de menores
+
+O jogo destina-se a pessoas a partir de 13 anos. Atualmente o aplicativo não coleta datas de nascimento nem verifica idade ou consentimento do representante legal.
+
+Na Coreia, jogadores de 13 anos são menores de 14. Se o tratamento exigir consentimento, devemos obter e verificar o do representante legal. A classificação da loja ou a confirmação do menor não o substitui.
+
+Se a verificação for necessária, aguarde sua conclusão antes de se cadastrar. Se suspeitar de tratamento sem consentimento adequado, avise [komopirates@gmail.com](mailto:komopirates@gmail.com). Investigaremos e adotaremos medidas como suspensão ou exclusão.
+
+## 14. Contato e recursos
+
+A responsável pelo tratamento é a Komopirates, 93 Hopyeong-ro, Namyangju-si, Gyeonggi-do, Republic of Korea. Envie dúvidas e pedidos de exercício de direitos a [komopirates@gmail.com](mailto:komopirates@gmail.com).
+
+Na Coreia, procure o [Centro de Denúncias de Violações de Privacidade](https://privacy.kisa.or.kr/) (118 sem prefixo) para consulta ou denúncia ou o [Comitê de Mediação de Conflitos sobre Informações Pessoais](https://www.kopico.go.kr/) (1833-6972) para mediação.
+
+## 15. Alterações da política
+
+Publicamos aqui mudanças e data de vigência quando mudam leis, serviço ou tratamento. Anunciamos previamente mudanças relevantes para seus direitos, inclusive no jogo, e obtemos consentimento adicional necessário antes do novo tratamento.
 
 ---
 

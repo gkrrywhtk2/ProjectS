@@ -7,7 +7,9 @@ import boto3
 from moto import mock_aws
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "python"))
-from project_s_apple_iap import AppleConsumableGrant, ApplePurchaseRejected, commit_consumable_grant
+from project_s_apple_iap import (AppleConsumableGrant, AppleNoAdsGrant, ApplePurchaseRejected,
+                                 commit_consumable_grant, consumable_grant_status,
+                                 commit_no_ads_grant, no_ads_status, commit_ledger_consumable_grant)
 from project_s_account_reset import PLAYER, GuardedDynamo, retired_player_key
 
 
@@ -40,6 +42,49 @@ class ApplePurchaseCommitTests(unittest.TestCase):
         self.assertEqual((snapshot["snapshot"]["wallet"]["gem"], snapshot["snapshotVersion"]), (220, 8))
         self.assertTrue(self.commit()["replayed"])
         self.assertEqual(self.table.get_item(Key=self.wallet_key)["Item"]["gem"], 220)
+
+    def test_signed_consumable_status_observes_receipt_and_current_snapshot(self):
+        self.assertFalse(consumable_grant_status(self.table, player_id=self.player, grant=self.grant)["granted"])
+        self.commit()
+        status = consumable_grant_status(self.table, player_id=self.player, grant=self.grant)
+        self.assertEqual((status["granted"], status["productId"], status["gems"],
+                          status["snapshot"]["wallet"]["gem"]), (True, "projects.gems.handful", 120, 220))
+
+    def test_no_ads_grant_is_idempotent_and_account_scoped(self):
+        grant = AppleNoAdsGrant("Sandbox", "com.example.dev", "555", "projects.noads.permanent", self.player)
+        self.assertFalse(no_ads_status(self.table, player_id=self.player)["owned"])
+        first = commit_no_ads_grant(self.table, self.client, player_id=self.player, grant=grant, now=100)
+        again = commit_no_ads_grant(self.table, self.client, player_id=self.player, grant=grant, now=101)
+        self.assertFalse(first["replayed"])
+        self.assertTrue(again["replayed"])
+        self.assertTrue(no_ads_status(self.table, player_id=self.player)["owned"])
+        other = str(uuid4())
+        other_grant = AppleNoAdsGrant("Sandbox", "com.example.dev", "555", "projects.noads.permanent", other)
+        with self.assertRaisesRegex(ApplePurchaseRejected, "TRANSACTION_ALREADY_BOUND"):
+            commit_no_ads_grant(self.table, self.client, player_id=other, grant=other_grant, now=101)
+        self.assertFalse(no_ads_status(self.table, player_id=other)["owned"])
+
+    def test_no_ads_lost_response_and_retired_account_are_safe(self):
+        grant = AppleNoAdsGrant("Sandbox", "com.example.dev", "556", "projects.noads.permanent", self.player)
+        client = self.client
+        class LostResponse:
+            def transact_write_items(self, **kwargs):
+                client.transact_write_items(**kwargs)
+                raise TimeoutError("response lost")
+        with self.assertRaises(TimeoutError):
+            commit_no_ads_grant(self.table, LostResponse(), player_id=self.player, grant=grant, now=100)
+        self.assertTrue(commit_no_ads_grant(self.table, self.client, player_id=self.player, grant=grant, now=101)["replayed"])
+        retired = str(uuid4())
+        self.table.put_item(Item=retired_player_key(retired))
+        PLAYER.set(retired)
+        try:
+            retired_grant = AppleNoAdsGrant("Sandbox", "com.example.dev", "557", "projects.noads.permanent", retired)
+            with self.assertRaisesRegex(ApplePurchaseRejected, "STATE_CONFLICT"):
+                commit_no_ads_grant(self.table, GuardedDynamo(self.client, self.table.name),
+                                    player_id=retired, grant=retired_grant, now=100)
+        finally:
+            PLAYER.set(None)
+        self.assertFalse(no_ads_status(self.table, player_id=retired)["owned"])
 
     def test_new_purchase_offsets_existing_negative_balance(self):
         self.wallet["gem"] = -80
@@ -97,6 +142,91 @@ class ApplePurchaseCommitTests(unittest.TestCase):
         finally:
             PLAYER.set(None)
         self.assertEqual(self.table.get_item(Key=self.wallet_key)["Item"]["gem"], 100)
+
+    def test_apple_and_google_share_the_purchase_ledger_without_touching_snapshot(self):
+        bundle = "com.ninedragonsgames.shootshoothero.dev"
+        grant = AppleConsumableGrant("Sandbox", bundle, "999", "projects.gems.handful", self.player, 120)
+        key = {"pk": "player#" + self.player, "sk": "gem-wallet"}
+        self.table.put_item(Item={**key, "gem": 330, "version": 2})
+        first = commit_ledger_consumable_grant(self.table, self.client, player_id=self.player, grant=grant, now=100)
+        again = commit_ledger_consumable_grant(self.table, self.client, player_id=self.player, grant=grant, now=101)
+        self.assertEqual((first["gem"], first["gemVersion"], first["replayed"]), (450, 3, False))
+        self.assertEqual((again["gem"], again["gemVersion"], again["replayed"]), (450, 3, True))
+        self.assertEqual(self.table.get_item(Key=self.wallet_key)["Item"]["gem"], 100)
+        self.assertEqual(self.table.get_item(Key=self.snapshot_key)["Item"]["snapshotVersion"], 7)
+        other = str(uuid4())
+        with self.assertRaisesRegex(ApplePurchaseRejected, "TRANSACTION_ALREADY_BOUND"):
+            commit_ledger_consumable_grant(self.table, self.client, player_id=other,
+                grant=AppleConsumableGrant("Sandbox", bundle, "999", grant.product_id, other, 120), now=102)
+
+    def test_official_testflight_receipts_require_explicit_scope_and_are_idempotent(self):
+        bundle = "com.komopirates.shootshoothero"
+        product = "projects.ios.gems.pouch"
+        grant = AppleConsumableGrant("Sandbox", bundle, "8001", product, self.player, 330)
+        key = {"pk": "player#" + self.player, "sk": "gem-wallet"}
+        self.table.put_item(Item={**key, "gem": 0, "version": 1})
+        with self.assertRaises(ApplePurchaseRejected):
+            commit_ledger_consumable_grant(self.table, self.client, player_id=self.player, grant=grant, now=100)
+        first = commit_ledger_consumable_grant(self.table, self.client, player_id=self.player, grant=grant, now=100, live_sandbox=True)
+        again = commit_ledger_consumable_grant(self.table, self.client, player_id=self.player, grant=grant, now=101, live_sandbox=True)
+        self.assertEqual((first["productId"], first["gem"], first["replayed"]), ("projects.gems.pouch", 330, False))
+        self.assertEqual((again["gem"], again["replayed"]), (330, True))
+        wrong = AppleConsumableGrant("Sandbox", bundle, "8002", product, self.player, 999)
+        with self.assertRaisesRegex(ApplePurchaseRejected, "PRODUCT_NOT_SUPPORTED"):
+            commit_ledger_consumable_grant(self.table, self.client, player_id=self.player, grant=wrong, now=102, live_sandbox=True)
+
+    def test_official_testflight_no_ads_is_not_the_development_entitlement(self):
+        grant = AppleNoAdsGrant("Sandbox", "com.komopirates.shootshoothero", "8003",
+                                "projects.ios.noads.permanent", self.player)
+        with self.assertRaises(ApplePurchaseRejected):
+            commit_no_ads_grant(self.table, self.client, player_id=self.player, grant=grant, now=100)
+        first = commit_no_ads_grant(self.table, self.client, player_id=self.player, grant=grant, now=100, live_sandbox=True)
+        again = commit_no_ads_grant(self.table, self.client, player_id=self.player, grant=grant, now=101, live_sandbox=True)
+        self.assertEqual((first["owned"], first["productId"], again["replayed"]),
+                         (True, "projects.noads.permanent", True))
+        self.assertTrue(no_ads_status(self.table, player_id=self.player, live_sandbox=True)["owned"])
+        self.assertFalse(no_ads_status(self.table, player_id=self.player)["owned"])
+
+    def test_ledger_does_not_regrant_a_snapshot_receipt_or_a_revoked_transaction(self):
+        bundle = "com.ninedragonsgames.shootshoothero.dev"
+        grant = AppleConsumableGrant("Sandbox", bundle, "1001", "projects.gems.handful", self.player, 120)
+        key = {"pk": "player#" + self.player, "sk": "gem-wallet"}
+        self.table.put_item(Item={**key, "gem": 0, "version": 1})
+        receipt = {"pk": f"apple-iap#Sandbox#{bundle}#1001", "sk": "receipt", "playerId": self.player,
+                   "productId": grant.product_id, "gems": 120}
+        self.table.put_item(Item=receipt)
+        with self.assertRaisesRegex(ApplePurchaseRejected, "TRANSACTION_ALREADY_BOUND"):
+            commit_ledger_consumable_grant(self.table, self.client, player_id=self.player, grant=grant, now=100)
+        self.table.delete_item(Key={"pk": receipt["pk"], "sk": "receipt"})
+        self.table.put_item(Item={"pk": receipt["pk"], "sk": "revocation"})
+        with self.assertRaisesRegex(ApplePurchaseRejected, "TRANSACTION_REVOKED"):
+            commit_ledger_consumable_grant(self.table, self.client, player_id=self.player, grant=grant, now=100)
+        self.assertEqual(self.table.get_item(Key=key)["Item"]["gem"], 0)
+
+    def test_ledger_lost_response_replay_and_retirement_fence(self):
+        bundle = "com.ninedragonsgames.shootshoothero.dev"
+        grant = AppleConsumableGrant("Sandbox", bundle, "1002", "projects.gems.handful", self.player, 120)
+        key = {"pk": "player#" + self.player, "sk": "gem-wallet"}
+        self.table.put_item(Item={**key, "gem": 0, "version": 1})
+        client = self.client
+        class LostResponse:
+            def transact_write_items(self, **kwargs):
+                client.transact_write_items(**kwargs)
+                raise TimeoutError("response lost")
+        with self.assertRaises(TimeoutError):
+            commit_ledger_consumable_grant(self.table, LostResponse(), player_id=self.player, grant=grant, now=100)
+        replay = commit_ledger_consumable_grant(self.table, self.client, player_id=self.player, grant=grant, now=101)
+        self.assertEqual((replay["replayed"], replay["gem"]), (True, 120))
+        self.table.put_item(Item=retired_player_key(self.player))
+        PLAYER.set(self.player)
+        try:
+            other = AppleConsumableGrant("Sandbox", bundle, "1003", grant.product_id, self.player, 120)
+            with self.assertRaisesRegex(ApplePurchaseRejected, "STATE_CONFLICT"):
+                commit_ledger_consumable_grant(self.table, GuardedDynamo(self.client, self.table.name),
+                                               player_id=self.player, grant=other, now=102)
+        finally:
+            PLAYER.set(None)
+        self.assertEqual(self.table.get_item(Key=key)["Item"]["gem"], 120)
 
 
 if __name__ == "__main__":

@@ -1,8 +1,11 @@
 """Exercise Google proof, account linking, and session routing through the game Lambda."""
 import base64
 import json
+import os
 import time
 import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
 
 import rsa
 from moto import mock_aws
@@ -78,6 +81,109 @@ class GoogleAuthApiTests(unittest.TestCase):
         self.assertTrue(state["state"]["profile"]["tutorialComplete"])
         self.assertTrue(state["capabilities"]["googleLinked"])
         self.assertEqual(state["economySnapshot"]["wallet"]["gold"], 612)
+
+    def test_all_player_testflight_policy_accepts_google_and_apple_linked_accounts(self):
+        google_player = self.make_guest("google-guest")
+        proof = self.google_proof("/auth/google/link", "google-owner", "google-guest")
+        status, google = self.request("/auth/google/link", "google-guest",
+                                      {"action": "link", "snapshotVersion": 7, **proof})
+        self.assertEqual(status, 200, google)
+        apple_player = self.make_guest("apple-guest")
+        status, apple = self.request("/auth/apple/link", "apple-guest",
+                                     {"action": "link", "subject": "apple-owner", "snapshotVersion": 7})
+        self.assertEqual(status, 200, apple)
+        table = self.ns["TABLE"].raw
+        for player in (google_player, apple_player):
+            table.put_item(Item={"pk": "player#" + player, "sk": "gem-wallet", "gem": 0, "version": 1})
+        table.put_item(Item={"pk": "apple-testflight-policy#all", "sk": "approval", "scope": "ALL",
+                             "status": "ACTIVE", "expiresAt": int(time.time()) + 3600})
+        self.ns["EXPECTED_CLIENT_ENVIRONMENT"] = "live"
+        self.ns["client_metadata_from_event"] = lambda event: dict(
+            platform=(event.get("headers") or {}).get("Platform", "iOS"), version="1.0.9", build=1,
+            environment="live", deviceModel="test", region="ap-northeast-2", environmentMatches=True)
+        transaction = SimpleNamespace(environment="Sandbox", bundleId="com.komopirates.shootshoothero",
+            appAccountToken=google_player, productId="projects.ios.gems.handful", type="Consumable",
+            transactionId="30001", quantity=1, revocationDate=None)
+        class Verifier:
+            def verify_and_decode_signed_transaction(self, signed): return transaction
+        with patch.dict(os.environ, APPLE_IAP_LIVE_SANDBOX_ENABLED="true"), \
+             patch("project_s_apple_iap.make_live_sandbox_verifier", return_value=Verifier()):
+            for player, account, header in ((google_player, google, "google"), (apple_player, apple, "apple")):
+                session = {"google_session": account["refreshToken"]} if header == "google" else {"session": account["refreshToken"]}
+                status, bootstrap = self.request("/bootstrap", account["identityId"], **session)
+                self.assertEqual(status, 200, bootstrap)
+                self.assertEqual(bootstrap["state"]["playerId"], player)
+                self.assertTrue(bootstrap["capabilities"]["appleIapLiveSandbox"])
+                transaction.appAccountToken = player
+                transaction.transactionId = "30001" if header == "google" else "30002"
+                status, result = self.request("/apple-iap/claim", account["identityId"],
+                                              {"signedTransaction": "signed", "ledgerMode": True}, **session)
+                self.assertEqual((status, result.get("gem")), (200, 120))
+
+    def test_apple_production_purchases_are_bound_to_google_and_apple_sessions(self):
+        google_player = self.make_guest("production-google-guest")
+        proof = self.google_proof("/auth/google/link", "production-google-owner", "production-google-guest")
+        status, google = self.request("/auth/google/link", "production-google-guest",
+                                      {"action": "link", "snapshotVersion": 7, **proof})
+        self.assertEqual(status, 200, google)
+        apple_player = self.make_guest("production-apple-guest")
+        status, apple = self.request("/auth/apple/link", "production-apple-guest",
+                                     {"action": "link", "subject": "production-apple-owner", "snapshotVersion": 7})
+        self.assertEqual(status, 200, apple)
+        table = self.ns["TABLE"].raw
+        for player in (google_player, apple_player):
+            table.put_item(Item={"pk": "player#" + player, "sk": "gem-wallet", "gem": 0, "version": 1})
+        self.ns["EXPECTED_CLIENT_ENVIRONMENT"] = "live"
+        self.ns["client_metadata_from_event"] = lambda event: dict(
+            platform="iOS", version="1.0.9", build=1, environment="live", deviceModel="test",
+            region="ap-northeast-2", environmentMatches=True)
+        transaction = SimpleNamespace(environment="Production", bundleId="com.komopirates.shootshoothero",
+            appAccountToken=google_player, productId="projects.ios.gems.handful", type="Consumable",
+            transactionId="40001", quantity=1, revocationDate=None)
+        class Verifier:
+            def verify_and_decode_signed_transaction(self, signed): return transaction
+        class Api:
+            def get_transaction_info(self, transaction_id): return SimpleNamespace(signedTransactionInfo="server")
+        import boto3
+        secret = boto3.client("secretsmanager", region_name="ap-northeast-2").create_secret(
+            Name="linked-production-iap", SecretString="mock")['ARN']
+        with patch.dict(os.environ, APPLE_IAP_LIVE_RECOVERY_ENABLED="true", APPLE_IAP_LIVE_SECRET_ARN=secret), \
+             patch("project_s_apple_iap.make_production_verifier", return_value=Verifier()), \
+             patch("project_s_apple_server_api.make_app_store_client", return_value=Api()):
+            for player, account, provider in ((google_player, google, "google"), (apple_player, apple, "apple")):
+                session = {"google_session": account["refreshToken"]} if provider == "google" else {"session": account["refreshToken"]}
+                status, bootstrap = self.request("/bootstrap", account["identityId"], **session)
+                self.assertEqual(status, 200, bootstrap)
+                self.assertTrue(bootstrap["capabilities"]["appleIapLive"])
+                transaction.appAccountToken = player
+                transaction.transactionId = "40001" if provider == "google" else "40002"
+                status, result = self.request("/apple-iap/claim", account["identityId"],
+                                              {"signedTransaction": "signed", "ledgerMode": True}, **session)
+                self.assertEqual((status, result.get("gem")), (200, 120), result)
+
+    def test_second_trusted_audience_reuses_android_player_and_rejects_others(self):
+        self.google.additional_audience = "production-ios-web-client"
+        uid = self.make_guest("guest")
+        route = "/auth/google/link"
+        proof = self.google_proof(route, "same-google-account", "guest")
+        status, android = self.request(route, "guest", {"action": "link", "snapshotVersion": 7, **proof},
+                                       platform="Android")
+        self.assertEqual(status, 200, android)
+        self.assertEqual(android["playerId"], uid)
+
+        ios_proof = self.google_proof("/auth/google", "same-google-account", aud="production-ios-web-client")
+        status, ios = self.request("/auth/google", body={"action": "sign-in", **ios_proof}, platform="iOS")
+        self.assertEqual(status, 200, ios)
+        self.assertEqual(ios["playerId"], uid)
+        status, state = self.request("/bootstrap", ios["identityId"], platform="iOS",
+                                     google_session=ios["refreshToken"])
+        self.assertEqual(status, 200, state)
+        self.assertEqual(state["state"]["playerId"], uid)
+        self.assertEqual(state["economySnapshot"]["wallet"]["gold"], 612)
+
+        untrusted = self.google_proof("/auth/google", "same-google-account", aud="another-project")
+        self.assertEqual(self.request("/auth/google", body={"action": "sign-in", **untrusted}),
+                         (401, {"error": "GOOGLE_PROOF_INVALID"}))
 
     def test_apple_account_rejects_google_challenge_and_link(self):
         uid = self.make_guest("guest")

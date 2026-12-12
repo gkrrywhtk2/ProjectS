@@ -90,11 +90,13 @@ task_hosted_domain="$(stack_output AdminHostedUiDomain)"
 task_live_table_copy="$(stack_parameter EnableLiveTableCopy)"
 task_live_service_toggle="$(stack_parameter EnableLiveServiceToggle)"
 task_live_mail="$(stack_parameter EnableLiveMail)"
-if [[ "$task_live_table_copy" != true ]]; then task_live_table_copy=false; fi
-if [[ "$task_live_service_toggle" != true ]]; then task_live_service_toggle=false; fi
-if [[ "$task_live_mail" != true ]]; then task_live_mail=false; fi
+for task_live_flag in "$task_live_table_copy" "$task_live_service_toggle" "$task_live_mail"; do
+    if [[ "$task_live_flag" != true && "$task_live_flag" != false ]]; then
+        printf 'ERROR: cannot determine the existing live portal capability settings.\n' >&2
+        exit 1
+    fi
+done
 task_live_read_only="$(stack_parameter EnableLiveAdminReadOnly)"
-if [[ "$task_live_read_only" == "None" ]]; then task_live_read_only=false; fi
 if [[ "$task_live_read_only" != true && "$task_live_read_only" != false ]]; then
     printf 'ERROR: unexpected live read-only portal configuration.\n' >&2
     exit 1

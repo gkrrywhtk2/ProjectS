@@ -488,6 +488,47 @@ MonoBehaviour:
     m_Localized: "Sem an\u00fancios"
     m_Metadata:
       m_Items: []
+  - m_Id: 31000000000001005
+    m_Localized: "Esta conta est\u00e1 em uso em outro dispositivo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000001006
+    m_Localized: "Sess\u00e3o encerrada. Entre novamente."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43850164215996416
+    m_Localized: Termos e privacidade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43850164224385024
+    m_Localized: "<color=#FFE458>[Obrigat\xF3rio]</color> Aceito os\nTermos de Servi\xE7o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43850164224385025
+    m_Localized: "<color=#FFE458>[Obrigat\xF3rio]</color> Autorizo a coleta e o uso
+      dos meus dados pessoais"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43850164224385026
+    m_Localized: Aceitar tudo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43850164224385027
+    m_Localized: Ver
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43850164224385028
+    m_Localized: Cancelar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43850164224385029
+    m_Localized: Confirmar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43850164224385030
+    m_Localized: Ver termos
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

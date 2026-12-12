@@ -20,7 +20,8 @@ from uuid import UUID
 from boto3.dynamodb.types import TypeDeserializer, TypeSerializer
 from botocore.exceptions import ClientError
 
-from project_s_google_iap import _GoogleVoidPagePacer, _google_session, _token_hash
+from project_s_google_iap import (_GoogleVoidPagePacer, _google_session, _token_hash,
+                                 _void_before_grant_key)
 from project_s_google_live_limits import MAX_INTERNAL_TEST_PLAYERS
 
 
@@ -29,6 +30,7 @@ from project_s_google_live_limits import MAX_INTERNAL_TEST_PLAYERS
 # never change a running worker's package while it has outstanding purchases.
 LEGACY_PACKAGE = "com.ninedragonsgames.shootshoothero"
 CURRENT_PACKAGE = "com.komopirates.shootshoothero"
+DEV_TEST_PACKAGE = "com.ninedragonsgames.shootshoothero.dev"
 LIVE_PACKAGE = os.environ.get("PROJECT_S_GOOGLE_LIVE_PACKAGE", LEGACY_PACKAGE)
 if LIVE_PACKAGE not in {LEGACY_PACKAGE, CURRENT_PACKAGE}:
     raise RuntimeError("GOOGLE_LIVE_PACKAGE_INVALID")
@@ -41,7 +43,10 @@ def selected_live_package():
 
 @contextmanager
 def live_package_scope(package):
-    if not isinstance(package, str) or package not in {LEGACY_PACKAGE, CURRENT_PACKAGE}:
+    dev_test_scope = (package == DEV_TEST_PACKAGE
+                      and os.environ.get("EXPECTED_CLIENT_ENVIRONMENT") == "dev"
+                      and os.environ.get("GOOGLE_PLAY_DEV_LIVE_PARITY_ENABLED") == "true")
+    if not isinstance(package, str) or (package not in {LEGACY_PACKAGE, CURRENT_PACKAGE} and not dev_test_scope):
         raise LiveGooglePurchaseError("GOOGLE_LIVE_PACKAGE_INVALID")
     token = _active_package.set(package)
     try:
@@ -203,6 +208,8 @@ def _receipt_values(receipt, digest):
             or receipt.get("status") not in {"GRANTED", "REVOKED"}
             or type(receipt.get("testPurchase")) is not bool):
         raise LiveGooglePurchaseError("RECEIPT_INVALID")
+    if selected_live_package() == DEV_TEST_PACKAGE and receipt["testPurchase"] is not True:
+        raise LiveGooglePurchaseError("TEST_PURCHASE_REQUIRED")
     player = _player_id(receipt.get("playerId"))
     # A refund must reverse the originally recorded grant, not today's price
     # table. The catalog can change after a purchase was made.
@@ -295,6 +302,8 @@ def _validate_google_purchase(purchase, player_id, *, catalog=None):
     test_context = purchase.get("testPurchaseContext")
     if test_context is not None and (not isinstance(test_context, dict) or test_context.get("fopType") != "TEST"):
         raise LiveGooglePurchaseError("TEST_PURCHASE_INVALID")
+    if selected_live_package() == DEV_TEST_PACKAGE and test_context is None:
+        raise LiveGooglePurchaseError("TEST_PURCHASE_REQUIRED")
     items = purchase.get("productLineItem")
     if not isinstance(items, list) or len(items) != 1 or not isinstance(items[0], dict):
         raise LiveGooglePurchaseError("PRODUCT_NOT_SUPPORTED")
@@ -331,6 +340,16 @@ def claim_live_google_purchase(table, dynamodb, *, player_id, purchase_token, cr
     if type(guard_test_void) is not bool:
         raise LiveGooglePurchaseError("TEST_VOID_SCOPE_INVALID")
     now = _integer(now, 1, 2**63 - 1, "TIME_INVALID")
+    # The DEV package has existing receipts and void fences in its original
+    # namespace. A historical void or receipt must never be re-granted through
+    # the new settlement path; the transaction below also fences a race.
+    dev_legacy_void = _void_before_grant_key(digest) if selected_live_package() == DEV_TEST_PACKAGE else None
+    dev_legacy_receipt = ({"pk": f"google-iap#dev#{DEV_TEST_PACKAGE}#{digest}", "sk": "receipt"}
+                          if dev_legacy_void else None)
+    if dev_legacy_void and _read(table, dev_legacy_void):
+        raise LiveGooglePurchaseError("PURCHASE_VOIDED")
+    if dev_legacy_receipt and _read(table, dev_legacy_receipt):
+        raise LiveGooglePurchaseError("TRANSACTION_ALREADY_BOUND")
     existing = _read(table, _purchase_key(digest, "receipt"))
     if existing:
         return _replay(table, dynamodb, player_id, digest, guard_test_void=guard_test_void)
@@ -380,11 +399,19 @@ def claim_live_google_purchase(table, dynamodb, *, player_id, purchase_token, cr
     if guard_test_void:
         actions.append({"ConditionCheck": {"TableName": table.name, "Key": _encoded(_test_void_key(digest)),
                                            "ConditionExpression": "attribute_not_exists(pk)"}})
+    if dev_legacy_void:
+        for key in (dev_legacy_void, dev_legacy_receipt):
+            actions.append({"ConditionCheck": {"TableName": table.name, "Key": _encoded(key),
+                                               "ConditionExpression": "attribute_not_exists(pk)"}})
     try:
         dynamodb.transact_write_items(TransactItems=actions)
     except ClientError as error:
         if error.response.get("Error", {}).get("Code") != "TransactionCanceledException":
             raise
+        if dev_legacy_void and _read(table, dev_legacy_void):
+            raise LiveGooglePurchaseError("PURCHASE_VOIDED") from error
+        if dev_legacy_receipt and _read(table, dev_legacy_receipt):
+            raise LiveGooglePurchaseError("TRANSACTION_ALREADY_BOUND") from error
         if _read(table, _purchase_key(digest, "receipt")):
             return _replay(table, dynamodb, player_id, digest, guard_test_void=guard_test_void)
         if _read(table, _purchase_key(digest, "void")):
@@ -429,7 +456,7 @@ def revoke_live_google_purchase(table, dynamodb, *, voided_purchase, now, allowe
     if receipt and receipt.get("productType") == "NON_CONSUMABLE_NO_ADS":
         from project_s_google_no_ads import revoke_live_no_ads_purchase
         return revoke_live_no_ads_purchase(table, dynamodb, voided_purchase=voided_purchase, now=now,
-                                           allowed_player_ids=allowed_player_ids)
+                                           allowed_player_ids=scope)
     if not receipt:
         tombstone = {**void_key, "tokenHash": digest, "voidedTimeMillis": timestamp, "observedAt": now}
         if scope is not None:

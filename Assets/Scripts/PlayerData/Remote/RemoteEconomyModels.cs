@@ -137,8 +137,44 @@ public sealed class RemoteAppleIapClaimRequest
 public sealed class RemoteAppleIapClaimResponse
 {
     public bool replayed;
+    public string productId;
+    public int gems;
     public RemoteEconomySnapshotResponse snapshot;
 }
+
+[Serializable]
+public sealed class RemoteAppleIapStatusRequest { public string signedTransaction; public bool statusOnly = true; }
+
+[Serializable]
+public sealed class RemoteAppleLedgerClaimRequest { public string signedTransaction; public bool ledgerMode = true; }
+
+[Serializable]
+public sealed class RemoteAppleLedgerClaimResponse
+{
+    public bool replayed;
+    public string productId;
+    public int gems;
+    public int gem;
+    public int gemVersion;
+}
+
+[Serializable]
+public sealed class RemoteAppleIapStatusResponse
+{
+    public bool granted;
+    public string productId;
+    public int gems;
+    public RemoteEconomySnapshotResponse snapshot;
+}
+
+[Serializable]
+public sealed class RemoteAppleNoAdsStatusRequest { public bool entitlementOnly = true; }
+
+[Serializable]
+public sealed class RemoteAppleNoAdsClaimRequest { public string signedTransaction; public string productType = "noAds"; }
+
+[Serializable]
+public sealed class RemoteAppleNoAdsResponse { public bool owned; public bool replayed; public string productId; }
 
 [Serializable]
 public sealed class RemoteGooglePlayIapClaimRequest

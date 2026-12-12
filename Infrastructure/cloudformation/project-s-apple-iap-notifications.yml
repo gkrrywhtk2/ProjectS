@@ -1,0 +1,412 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Signed App Store notification ingress and bounded LIVE reconciliation; schedules default off.
+Parameters:
+  DomainLayerArn:
+    Type: String
+    AllowedPattern: '^arn:[^:]+:lambda:[^:]+:[0-9]{12}:layer:.+:[0-9]+$'
+  AppleIapLayerArn:
+    Type: String
+    AllowedPattern: '^arn:[^:]+:lambda:[^:]+:[0-9]{12}:layer:.+:[0-9]+$'
+  GoogleLiveIapLayerArn:
+    Type: String
+    AllowedPattern: '^arn:[^:]+:lambda:[^:]+:[0-9]{12}:layer:.+:[0-9]+$'
+  PlayerTableArn:
+    Type: String
+    AllowedPattern: '^arn:[^:]+:dynamodb:[^:]+:[0-9]{12}:table/project-s-live-player-state$'
+  AppleIapSecretArn:
+    Type: String
+    AllowedPattern: '^arn:[^:]+:secretsmanager:[^:]+:[0-9]{12}:secret:.+$'
+  AlertTopicArn:
+    Type: String
+    Default: ''
+    AllowedPattern: '^$|^arn:[^:]+:sns:[^:]+:[0-9]{12}:[A-Za-z0-9_-]+$'
+  HistoryStartMillis:
+    Type: String
+    AllowedPattern: '^[1-9][0-9]{12}$'
+    Description: Earliest notification time to reconcile; later runs use a durable watermark.
+  EnableSandboxDrain:
+    Type: String
+    Default: 'false'
+    AllowedValues: ['true', 'false']
+  EnableProductionDrain:
+    Type: String
+    Default: 'false'
+    AllowedValues: ['true', 'false']
+  EnableSandboxHistory:
+    Type: String
+    Default: 'false'
+    AllowedValues: ['true', 'false']
+  EnableProductionHistory:
+    Type: String
+    Default: 'false'
+    AllowedValues: ['true', 'false']
+Rules:
+  SandboxHistoryRequiresDrain:
+    RuleCondition: !Equals [!Ref EnableSandboxHistory, 'true']
+    Assertions:
+      - Assert: !Equals [!Ref EnableSandboxDrain, 'true']
+        AssertDescription: History requires a running Sandbox inbox worker.
+  ProductionHistoryRequiresDrain:
+    RuleCondition: !Equals [!Ref EnableProductionHistory, 'true']
+    Assertions:
+      - Assert: !Equals [!Ref EnableProductionDrain, 'true']
+        AssertDescription: History requires a running Production inbox worker.
+  EnabledWorkersRequireAlertTopic:
+    RuleCondition: !Or [!Equals [!Ref EnableSandboxDrain, 'true'], !Equals [!Ref EnableProductionDrain, 'true']]
+    Assertions:
+      - Assert: !Not [!Equals [!Ref AlertTopicArn, '']]
+        AssertDescription: Enabled reconciliation requires an alert destination.
+Conditions:
+  SandboxDrainEnabled: !Equals [!Ref EnableSandboxDrain, 'true']
+  ProductionDrainEnabled: !Equals [!Ref EnableProductionDrain, 'true']
+  SandboxHistoryEnabled: !Equals [!Ref EnableSandboxHistory, 'true']
+  ProductionHistoryEnabled: !Equals [!Ref EnableProductionHistory, 'true']
+  HasAlertTopic: !Not [!Equals [!Ref AlertTopicArn, '']]
+Resources:
+  ReceiverRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: lambda.amazonaws.com}
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - !Sub arn:${AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: apple-notification-inbox
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:ConditionCheckItem, dynamodb:TransactWriteItems]
+                Resource: !Ref PlayerTableArn
+  WorkerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: lambda.amazonaws.com}
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - !Sub arn:${AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: apple-notification-reconciliation
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:UpdateItem, dynamodb:DeleteItem, dynamodb:Query, dynamodb:ConditionCheckItem, dynamodb:TransactWriteItems]
+                Resource: !Ref PlayerTableArn
+              - Effect: Allow
+                Action: secretsmanager:GetSecretValue
+                Resource: !Ref AppleIapSecretArn
+  SandboxReceiver:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: project-s-live-apple-notification-sandbox-receiver
+      Runtime: python3.12
+      Architectures: [arm64]
+      MemorySize: 256
+      Timeout: 28
+      Role: !GetAtt ReceiverRole.Arn
+      Layers: [!Ref DomainLayerArn, !Ref AppleIapLayerArn, !Ref GoogleLiveIapLayerArn]
+      Handler: index.lambda_handler
+      Environment:
+        Variables: {APPLE_NOTIFICATION_ENVIRONMENT: Sandbox, APPLE_NOTIFICATION_TABLE_NAME: project-s-live-player-state}
+      Code:
+        ZipFile: |
+          from project_s_apple_notification_receiver import lambda_handler
+  ProductionReceiver:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: project-s-live-apple-notification-production-receiver
+      Runtime: python3.12
+      Architectures: [arm64]
+      MemorySize: 256
+      Timeout: 28
+      Role: !GetAtt ReceiverRole.Arn
+      Layers: [!Ref DomainLayerArn, !Ref AppleIapLayerArn, !Ref GoogleLiveIapLayerArn]
+      Handler: index.lambda_handler
+      Environment:
+        Variables: {APPLE_NOTIFICATION_ENVIRONMENT: Production, APPLE_NOTIFICATION_TABLE_NAME: project-s-live-player-state}
+      Code:
+        ZipFile: |
+          from project_s_apple_notification_receiver import lambda_handler
+  SandboxDrain:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: project-s-live-apple-notification-sandbox-drain
+      Runtime: python3.12
+      Architectures: [arm64]
+      MemorySize: 256
+      Timeout: 300
+      Role: !GetAtt WorkerRole.Arn
+      Layers: [!Ref DomainLayerArn, !Ref AppleIapLayerArn, !Ref GoogleLiveIapLayerArn]
+      Handler: index.lambda_handler
+      Environment:
+        Variables: {APPLE_NOTIFICATION_ENVIRONMENT: Sandbox, APPLE_NOTIFICATION_TABLE_NAME: project-s-live-player-state}
+      Code:
+        ZipFile: |
+          from project_s_apple_notification_runner import drain_handler as lambda_handler
+  ProductionDrain:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: project-s-live-apple-notification-production-drain
+      Runtime: python3.12
+      Architectures: [arm64]
+      MemorySize: 256
+      Timeout: 300
+      Role: !GetAtt WorkerRole.Arn
+      Layers: [!Ref DomainLayerArn, !Ref AppleIapLayerArn, !Ref GoogleLiveIapLayerArn]
+      Handler: index.lambda_handler
+      Environment:
+        Variables: {APPLE_NOTIFICATION_ENVIRONMENT: Production, APPLE_NOTIFICATION_TABLE_NAME: project-s-live-player-state}
+      Code:
+        ZipFile: |
+          from project_s_apple_notification_runner import drain_handler as lambda_handler
+  SandboxHistory:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: project-s-live-apple-notification-sandbox-history
+      Runtime: python3.12
+      Architectures: [arm64]
+      MemorySize: 256
+      Timeout: 300
+      Role: !GetAtt WorkerRole.Arn
+      Layers: [!Ref DomainLayerArn, !Ref AppleIapLayerArn, !Ref GoogleLiveIapLayerArn]
+      Handler: index.lambda_handler
+      Environment:
+        Variables:
+          APPLE_NOTIFICATION_ENVIRONMENT: Sandbox
+          APPLE_NOTIFICATION_TABLE_NAME: project-s-live-player-state
+          APPLE_NOTIFICATION_HISTORY_START_MILLIS: !Ref HistoryStartMillis
+          APPLE_IAP_API_SECRET_ARN: !Ref AppleIapSecretArn
+      Code:
+        ZipFile: |
+          from project_s_apple_notification_runner import history_handler as lambda_handler
+  ProductionHistory:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: project-s-live-apple-notification-production-history
+      Runtime: python3.12
+      Architectures: [arm64]
+      MemorySize: 256
+      Timeout: 300
+      Role: !GetAtt WorkerRole.Arn
+      Layers: [!Ref DomainLayerArn, !Ref AppleIapLayerArn, !Ref GoogleLiveIapLayerArn]
+      Handler: index.lambda_handler
+      Environment:
+        Variables:
+          APPLE_NOTIFICATION_ENVIRONMENT: Production
+          APPLE_NOTIFICATION_TABLE_NAME: project-s-live-player-state
+          APPLE_NOTIFICATION_HISTORY_START_MILLIS: !Ref HistoryStartMillis
+          APPLE_IAP_API_SECRET_ARN: !Ref AppleIapSecretArn
+      Code:
+        ZipFile: |
+          from project_s_apple_notification_runner import history_handler as lambda_handler
+  NotificationApi:
+    Type: AWS::ApiGateway::RestApi
+    Properties:
+      Name: project-s-live-apple-iap-notifications
+      EndpointConfiguration: {Types: [REGIONAL]}
+  SandboxResource:
+    Type: AWS::ApiGateway::Resource
+    Properties: {RestApiId: !Ref NotificationApi, ParentId: !GetAtt NotificationApi.RootResourceId, PathPart: sandbox}
+  ProductionResource:
+    Type: AWS::ApiGateway::Resource
+    Properties: {RestApiId: !Ref NotificationApi, ParentId: !GetAtt NotificationApi.RootResourceId, PathPart: production}
+  SandboxMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref NotificationApi
+      ResourceId: !Ref SandboxResource
+      HttpMethod: POST
+      AuthorizationType: NONE
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${SandboxReceiver.Arn}/invocations
+  ProductionMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref NotificationApi
+      ResourceId: !Ref ProductionResource
+      HttpMethod: POST
+      AuthorizationType: NONE
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${ProductionReceiver.Arn}/invocations
+  SandboxApiPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref SandboxReceiver
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${NotificationApi}/*/POST/sandbox
+  ProductionApiPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref ProductionReceiver
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${NotificationApi}/*/POST/production
+  NotificationDeployment:
+    Type: AWS::ApiGateway::Deployment
+    DependsOn: [SandboxMethod, ProductionMethod]
+    Properties:
+      RestApiId: !Ref NotificationApi
+      StageName: v1
+      StageDescription:
+        MethodSettings:
+          - {ResourcePath: '/*', HttpMethod: '*', ThrottlingBurstLimit: 30, ThrottlingRateLimit: 15}
+  SandboxDrainSchedule:
+    Type: AWS::Events::Rule
+    Properties:
+      ScheduleExpression: cron(1/5 * * * ? *)
+      State: !If [SandboxDrainEnabled, ENABLED, DISABLED]
+      Targets: [{Arn: !GetAtt SandboxDrain.Arn, Id: SandboxDrain}]
+  ProductionDrainSchedule:
+    Type: AWS::Events::Rule
+    Properties:
+      ScheduleExpression: cron(2/5 * * * ? *)
+      State: !If [ProductionDrainEnabled, ENABLED, DISABLED]
+      Targets: [{Arn: !GetAtt ProductionDrain.Arn, Id: ProductionDrain}]
+  SandboxHistorySchedule:
+    Type: AWS::Events::Rule
+    Properties:
+      ScheduleExpression: cron(4/15 * * * ? *)
+      State: !If [SandboxHistoryEnabled, ENABLED, DISABLED]
+      Targets: [{Arn: !GetAtt SandboxHistory.Arn, Id: SandboxHistory}]
+  ProductionHistorySchedule:
+    Type: AWS::Events::Rule
+    Properties:
+      ScheduleExpression: cron(9/15 * * * ? *)
+      State: !If [ProductionHistoryEnabled, ENABLED, DISABLED]
+      Targets: [{Arn: !GetAtt ProductionHistory.Arn, Id: ProductionHistory}]
+  SandboxDrainPermission:
+    Type: AWS::Lambda::Permission
+    Properties: {Action: lambda:InvokeFunction, FunctionName: !Ref SandboxDrain, Principal: events.amazonaws.com, SourceArn: !GetAtt SandboxDrainSchedule.Arn}
+  ProductionDrainPermission:
+    Type: AWS::Lambda::Permission
+    Properties: {Action: lambda:InvokeFunction, FunctionName: !Ref ProductionDrain, Principal: events.amazonaws.com, SourceArn: !GetAtt ProductionDrainSchedule.Arn}
+  SandboxHistoryPermission:
+    Type: AWS::Lambda::Permission
+    Properties: {Action: lambda:InvokeFunction, FunctionName: !Ref SandboxHistory, Principal: events.amazonaws.com, SourceArn: !GetAtt SandboxHistorySchedule.Arn}
+  ProductionHistoryPermission:
+    Type: AWS::Lambda::Permission
+    Properties: {Action: lambda:InvokeFunction, FunctionName: !Ref ProductionHistory, Principal: events.amazonaws.com, SourceArn: !GetAtt ProductionHistorySchedule.Arn}
+  SandboxDrainErrors:
+    Type: AWS::CloudWatch::Alarm
+    Condition: SandboxDrainEnabled
+    Properties:
+      AlarmDescription: Unprocessed Apple Sandbox notifications need investigation.
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions: [{Name: FunctionName, Value: !Ref SandboxDrain}]
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref AlertTopicArn]
+  ProductionDrainErrors:
+    Type: AWS::CloudWatch::Alarm
+    Condition: ProductionDrainEnabled
+    Properties:
+      AlarmDescription: Unprocessed Apple Production notifications need investigation.
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions: [{Name: FunctionName, Value: !Ref ProductionDrain}]
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref AlertTopicArn]
+  SandboxHistoryErrors:
+    Type: AWS::CloudWatch::Alarm
+    Condition: SandboxHistoryEnabled
+    Properties:
+      AlarmDescription: Apple Sandbox notification history recovery failed.
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions: [{Name: FunctionName, Value: !Ref SandboxHistory}]
+      Statistic: Sum
+      Period: 900
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref AlertTopicArn]
+  ProductionHistoryErrors:
+    Type: AWS::CloudWatch::Alarm
+    Condition: ProductionHistoryEnabled
+    Properties:
+      AlarmDescription: Apple Production notification history recovery failed.
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions: [{Name: FunctionName, Value: !Ref ProductionHistory}]
+      Statistic: Sum
+      Period: 900
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref AlertTopicArn]
+  SandboxDrainMissing:
+    Type: AWS::CloudWatch::Alarm
+    Condition: SandboxDrainEnabled
+    Properties:
+      AlarmDescription: Apple Sandbox inbox reconciliation has not run for two hours.
+      Namespace: AWS/Lambda
+      MetricName: Invocations
+      Dimensions: [{Name: FunctionName, Value: !Ref SandboxDrain}]
+      Statistic: Sum
+      Period: 3600
+      EvaluationPeriods: 2
+      Threshold: 1
+      ComparisonOperator: LessThanThreshold
+      TreatMissingData: breaching
+      AlarmActions: [!Ref AlertTopicArn]
+  ProductionDrainMissing:
+    Type: AWS::CloudWatch::Alarm
+    Condition: ProductionDrainEnabled
+    Properties:
+      AlarmDescription: Apple Production inbox reconciliation has not run for two hours.
+      Namespace: AWS/Lambda
+      MetricName: Invocations
+      Dimensions: [{Name: FunctionName, Value: !Ref ProductionDrain}]
+      Statistic: Sum
+      Period: 3600
+      EvaluationPeriods: 2
+      Threshold: 1
+      ComparisonOperator: LessThanThreshold
+      TreatMissingData: breaching
+      AlarmActions: [!Ref AlertTopicArn]
+  ApiServerErrors:
+    Type: AWS::CloudWatch::Alarm
+    Condition: HasAlertTopic
+    Properties:
+      AlarmDescription: Apple notification endpoint returned server errors.
+      Namespace: AWS/ApiGateway
+      MetricName: 5XXError
+      Dimensions: [{Name: ApiName, Value: project-s-live-apple-iap-notifications}, {Name: Stage, Value: v1}]
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref AlertTopicArn]
+Outputs:
+  SandboxUrl:
+    Value: !Sub https://${NotificationApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/v1/sandbox
+  ProductionUrl:
+    Value: !Sub https://${NotificationApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/v1/production

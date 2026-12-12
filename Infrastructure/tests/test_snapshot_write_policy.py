@@ -39,6 +39,7 @@ class SnapshotWritePolicyTests(unittest.TestCase):
         self.globals["CommandError"] = SnapshotWriteError
         self.globals["AUTHORITATIVE_PREVIEW_STORAGE_MODE"] = "SERVER_AUTHORITATIVE_PREVIEW_V1"
         self.globals["google_play_test_server_owned_gem"] = lambda _player: False
+        self.globals["dev_google_parity_marker"] = lambda _player: None
         self.globals["get_state"] = lambda _player: {"storageMode": "SERVER_ONLY_V1"}
 
     def test_live_rejects_client_snapshot_before_any_read_or_write(self):
@@ -57,6 +58,17 @@ class SnapshotWritePolicyTests(unittest.TestCase):
 
         with self.assertRaises(SnapshotWriteError):
             self.save("player-a", {}, {})
+
+    def test_dev_parity_marker_requires_the_ledger_save_contract(self):
+        self.globals["EXPECTED_CLIENT_ENVIRONMENT"] = "dev"
+        self.globals["dev_google_parity_marker"] = lambda _player: {"mode": "PURCHASE_LEDGER_V1"}
+        with self.assertRaises(SnapshotWriteError) as caught:
+            self.save("player-a", {}, {}, _live_gem_mode=False)
+        self.assertEqual(caught.exception.code, "CLIENT_SNAPSHOT_WRITE_DISABLED")
+        self.globals["dev_google_parity_marker"] = lambda _player: None
+        with self.assertRaises(SnapshotWriteError) as caught:
+            self.save("player-a", {}, {}, _live_gem_mode=True)
+        self.assertEqual(caught.exception.code, "CLIENT_SNAPSHOT_WRITE_DISABLED")
 
     def test_dev_reaches_existing_snapshot_contract(self):
         self.globals["EXPECTED_CLIENT_ENVIRONMENT"] = "dev"

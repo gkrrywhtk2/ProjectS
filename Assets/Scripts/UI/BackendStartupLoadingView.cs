@@ -14,17 +14,21 @@ using UnityEngine.UI;
 [DisallowMultipleComponent]
 public sealed class BackendStartupLoadingView : MonoBehaviour
 {
+    [SerializeField] RectTransform safeArea;
     [SerializeField] RectTransform loadingIcon;
     [SerializeField] Slider progressSlider;
     [SerializeField] TMP_Text percentageText;
     [SerializeField] TMP_Text versionText;
-    [SerializeField] TMP_FontAsset messageFont;
-    [SerializeField] TMP_FontAsset startPromptFont;
-    [SerializeField] TMP_FontAsset japanesePromptFont;
-    [SerializeField] Sprite settingsIcon;
-    [SerializeField, Min(56f)] float settingsTouchSize = 144f;
-    [SerializeField, Min(32f)] float settingsIconSize = 88f;
-    [SerializeField, Min(0f)] float settingsInset = 24f;
+    [SerializeField] TMP_Text statusText;
+    [SerializeField] GameObject errorPanel;
+    [SerializeField] TMP_Text errorTitle;
+    [SerializeField] TMP_Text errorBody;
+    [SerializeField] TMP_Text actionText;
+    [SerializeField] Button actionButton;
+    [SerializeField] TMP_Text tapPrompt;
+    [SerializeField] Button tapButton;
+    [SerializeField] Button settingsButton;
+    [SerializeField] StartupInputGuard inputGuard;
     [SerializeField, Range(1f, 1.15f)] float promptPulseScale = 1.06f;
     [SerializeField, Min(0.1f)] float promptPulseSeconds = 1.6f;
     [SerializeField, Min(0f)] float rotationDegreesPerSecond = 240f;
@@ -49,18 +53,9 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
 
     Canvas rootCanvas;
     CanvasGroup canvasGroup;
-    RectTransform safeArea;
-    TMP_Text statusText;
-    TMP_Text errorTitle;
-    TMP_Text errorBody;
-    TMP_Text actionText;
-    TMP_Text tapPrompt;
-    Button tapButton;
-    RectTransform settingsButtonRect;
     TaskCompletionSource<bool> startCompletion;
     int readyFrame;
     float promptPulseElapsed;
-    GameObject errorPanel;
     BackendStartupGate gate;
     string gameplaySceneName;
     string gameplayLanguageCode;
@@ -89,17 +84,29 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
         AudioPresentationChanged?.Invoke();
     }
 
-    void Awake()
+    void Awake() => Init();
+
+    public void Init()
     {
-        if (Current != null && Current != this) Current.Close();
-        Current = this;
-        AudioPresentationChanged?.Invoke();
+        if (closed || Current == this) return;
         rootCanvas = GetComponentInParent<Canvas>().rootCanvas;
         canvasGroup = rootCanvas.GetComponent<CanvasGroup>();
-        if (canvasGroup == null) canvasGroup = rootCanvas.gameObject.AddComponent<CanvasGroup>();
+        if (canvasGroup == null || safeArea == null || statusText == null || errorPanel == null
+            || errorTitle == null || errorBody == null || actionText == null || actionButton == null
+            || tapPrompt == null || tapButton == null || settingsButton == null || inputGuard == null)
+            throw new InvalidOperationException("Bind the Title_Loading controls and its root CanvasGroup before startup.");
+
+        if (Current != null) Current.Close();
+        Current = this;
+        AudioPresentationChanged?.Invoke();
         rootCanvas.sortingOrder = 32765;
         if (Application.isPlaying) DontDestroyOnLoad(rootCanvas.gameObject);
-        BuildAdditionalUI();
+        actionButton.onClick.AddListener(HandleAction);
+        tapButton.onClick.AddListener(() => TryStartGame());
+        settingsButton.onClick.AddListener(OpenTitleSettings);
+        errorPanel.SetActive(false);
+        HideTapPrompt();
+        ApplySafeArea();
         RefreshTitleFromSession();
         RefreshVersion();
         RenderProgress();
@@ -163,17 +170,18 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
         RenderProgress();
     }
 
-    public void ShowLoginSelection()
+    /// <summary>Reveal the title for a startup dialog without exposing the Main entry button.</summary>
+    public void ShowTitleForInput()
     {
         int revision = ++audioPresentationRevision;
         SetTitleAudioReady(false);
         HideTapPrompt();
         SetLoadingVisible(false);
         errorPanel.SetActive(false);
-        _ = RevealLoginSelectionAsync(revision);
+        _ = RevealTitleForInputAsync(revision);
     }
 
-    async Task RevealLoginSelectionAsync(int revision)
+    async Task RevealTitleForInputAsync(int revision)
     {
         try
         {
@@ -250,7 +258,7 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
         }
         // Install the transparent blocker before removing the title so another
         // touch in this frame cannot reach the hero button underneath it.
-        StartupInputGuard.BlockFor(postStartInputBlockSeconds);
+        inputGuard.BlockFor(postStartInputBlockSeconds);
         completion.TrySetResult(true);
         // All initialization finished before the prompt appeared. Release the
         // overlay immediately; there is no second loading state after this tap.
@@ -271,7 +279,7 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
             await PlayLoading.WaitUntilHiddenAsync(lifetimeCancellation.Token);
             await cover.CompleteAsync(lifetimeCancellation.Token);
             if (!CanContinue(observedAttempt) || !BackendSession.CanEnterGameplay) return;
-            StartupInputGuard.BlockFor(postStartInputBlockSeconds);
+            inputGuard.BlockFor(postStartInputBlockSeconds);
             completion.TrySetResult(true);
             Close();
             MainEntryRouter.Current?.RevealPreparedEntry();
@@ -347,8 +355,8 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
         {
             // The entry fallback remains usable if an older table bundle is installed.
         }
-        UiTextStyle.SetRole(tapPrompt, UiTextRole.Action).Apply(code);
         tapPrompt.text = text;
+        tapPrompt.GetComponent<UiTextStyle>().Apply(code);
     }
 
     public void SetGameplayLanguage(string languageCode) => gameplayLanguageCode =
@@ -593,96 +601,6 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
         LocalizationSettings.SelectedLocaleChanged -= HandleLocaleChanged;
     }
 
-    void BuildAdditionalUI()
-    {
-        safeArea = new GameObject("SafeArea", typeof(RectTransform)).GetComponent<RectTransform>();
-        safeArea.SetParent(transform, false);
-        if (loadingIcon != null) loadingIcon.parent.SetParent(safeArea, false);
-        if (progressSlider != null) progressSlider.transform.SetParent(safeArea, false);
-        if (versionText != null)
-        {
-            versionText.transform.SetParent(safeArea, false);
-            versionText.rectTransform.sizeDelta = new Vector2(950f, 90f);
-            versionText.rectTransform.anchoredPosition = new Vector2(0f, 65f);
-        }
-        statusText = CreateText("Text_Status", safeArea, 34f);
-        UiTextStyle.SetKoreanRole(statusText, UiTextRole.Label);
-        Place(statusText.rectTransform, new Vector2(0.5f, 0f), new Vector2(1000f, 76f), new Vector2(0f, 295f));
-        errorPanel = ServerNoticePopup.Create(safeArea, "StartupError", HandleAction,
-            out errorTitle, out errorBody, out actionText);
-        errorPanel.SetActive(false);
-        tapPrompt = CreateText("Text_TapToStart", safeArea, 42f, UiTextRole.Action);
-        tapPrompt.gameObject.AddComponent<LocalizedFontIgnore>();
-        Place(tapPrompt.rectTransform, new Vector2(0.5f, 0f), new Vector2(1050f, 110f), new Vector2(0f, 210f));
-        var tapSurface = new GameObject("TapAnywhereToStart", typeof(RectTransform), typeof(Image), typeof(Button));
-        tapSurface.transform.SetParent(transform, false);
-        var tapRect = (RectTransform)tapSurface.transform;
-        tapRect.anchorMin = Vector2.zero;
-        tapRect.anchorMax = Vector2.one;
-        tapRect.offsetMin = tapRect.offsetMax = Vector2.zero;
-        Image tapImage = tapSurface.GetComponent<Image>();
-        tapImage.color = Color.clear;
-        tapImage.canvasRenderer.cullTransparentMesh = false;
-        tapButton = tapSurface.GetComponent<Button>();
-        UiSoundEmitter.Bind(tapButton);
-        tapButton.targetGraphic = tapImage;
-        tapButton.transition = Selectable.Transition.None;
-        tapButton.navigation = new Navigation { mode = Navigation.Mode.None };
-        tapButton.onClick.AddListener(() => TryStartGame());
-        HideTapPrompt();
-        ApplySafeArea();
-        BuildTitleSettingsButton(tapRect);
-    }
-
-    void BuildTitleSettingsButton(RectTransform tapSurface)
-    {
-        var buttonObject = new GameObject("TitleSettingsButton", typeof(RectTransform), typeof(Image), typeof(Button));
-        buttonObject.transform.SetParent(tapSurface, false);
-        settingsButtonRect = (RectTransform)buttonObject.transform;
-        settingsButtonRect.anchorMin = settingsButtonRect.anchorMax = safeArea.anchorMax;
-        settingsButtonRect.pivot = Vector2.one;
-        settingsButtonRect.sizeDelta = Vector2.one * settingsTouchSize;
-        settingsButtonRect.anchoredPosition = new Vector2(-settingsInset, -settingsInset);
-
-        Image hitTarget = buttonObject.GetComponent<Image>();
-        hitTarget.color = Color.clear;
-        hitTarget.canvasRenderer.cullTransparentMesh = false;
-        hitTarget.raycastTarget = true;
-
-        var shadowObject = new GameObject("IconShadow", typeof(RectTransform), typeof(Image));
-        shadowObject.transform.SetParent(buttonObject.transform, false);
-        RectTransform shadowRect = (RectTransform)shadowObject.transform;
-        shadowRect.anchorMin = shadowRect.anchorMax = Vector2.one * 0.5f;
-        shadowRect.pivot = Vector2.one * 0.5f;
-        shadowRect.sizeDelta = Vector2.one * (settingsIconSize + 5f);
-        shadowRect.anchoredPosition = new Vector2(1f, -2f);
-        Image shadow = shadowObject.GetComponent<Image>();
-        shadow.sprite = settingsIcon;
-        shadow.preserveAspect = true;
-        shadow.raycastTarget = false;
-        shadow.color = new Color(0.03f, 0.08f, 0.20f, 0.85f);
-
-        var iconObject = new GameObject("Icon", typeof(RectTransform), typeof(Image));
-        iconObject.transform.SetParent(buttonObject.transform, false);
-        RectTransform iconRect = (RectTransform)iconObject.transform;
-        iconRect.anchorMin = iconRect.anchorMax = Vector2.one * 0.5f;
-        iconRect.pivot = Vector2.one * 0.5f;
-        iconRect.sizeDelta = Vector2.one * settingsIconSize;
-        Image icon = iconObject.GetComponent<Image>();
-        icon.sprite = settingsIcon;
-        icon.preserveAspect = true;
-        icon.raycastTarget = false;
-        // The supplied gear artwork is pale, so tint it for contrast against the title sky.
-        icon.color = new Color(0.38f, 0.52f, 0.70f, 1f);
-
-        Button button = buttonObject.GetComponent<Button>();
-        button.targetGraphic = hitTarget;
-        button.transition = Selectable.Transition.None;
-        button.navigation = new Navigation { mode = Navigation.Mode.None };
-        button.onClick.AddListener(OpenTitleSettings);
-        UiSoundEmitter.Bind(button);
-    }
-
     async void OpenTitleSettings()
     {
         if (!IsWaitingForStart) return;
@@ -699,30 +617,6 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
         catch (OperationCanceledException) { }
     }
 
-    TMP_Text CreateText(string name, Transform parent, float size, UiTextRole role = UiTextRole.Body)
-    {
-        var text = new GameObject(name, typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
-        text.transform.SetParent(parent, false);
-        if (messageFont != null) text.font = messageFont;
-        text.fontSize = size;
-        text.alignment = TextAlignmentOptions.Center;
-        text.color = Color.white;
-        text.raycastTarget = false;
-        text.enableAutoSizing = true;
-        text.fontSizeMin = size * 0.7f;
-        text.fontSizeMax = size;
-        UiTextStyle.SetRole(text, role).SetAlignment(TextAlignmentOptions.Center);
-        return text;
-    }
-
-    static void Place(RectTransform target, Vector2 anchor, Vector2 size, Vector2 position)
-    {
-        target.anchorMin = target.anchorMax = anchor;
-        target.pivot = Vector2.one * 0.5f;
-        target.sizeDelta = size;
-        target.anchoredPosition = position;
-    }
-
     void ApplySafeArea()
     {
         if (Screen.width <= 0 || Screen.height <= 0) return;
@@ -734,7 +628,7 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
         safeArea.anchorMin = new Vector2(safe.xMin / Screen.width, safe.yMin / Screen.height);
         safeArea.anchorMax = new Vector2(safe.xMax / Screen.width, safe.yMax / Screen.height);
         safeArea.offsetMin = safeArea.offsetMax = Vector2.zero;
-        if (settingsButtonRect != null)
-            settingsButtonRect.anchorMin = settingsButtonRect.anchorMax = safeArea.anchorMax;
+        var settingsRect = (RectTransform)settingsButton.transform;
+        settingsRect.anchorMin = settingsRect.anchorMax = safeArea.anchorMax;
     }
 }

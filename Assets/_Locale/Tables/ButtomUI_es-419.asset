@@ -496,6 +496,48 @@ MonoBehaviour:
     m_Localized: "Sin anuncios"
     m_Metadata:
       m_Items: []
+  - m_Id: 31000000000001005
+    m_Localized: "Esta cuenta est\u00e1 activa en otro dispositivo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000001006
+    m_Localized: "La sesi\u00f3n termin\u00f3. Inicia sesi\u00f3n de nuevo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43850164215996416
+    m_Localized: "T\xE9rminos y privacidad"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43850164224385024
+    m_Localized: "<color=#FFE458>[Obligatorio]</color> Acepto los\nT\xE9rminos de
+      servicio"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43850164224385025
+    m_Localized: "<color=#FFE458>[Obligatorio]</color> Acepto la recopilaci\xF3n
+      y el uso de\nmis datos personales"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43850164224385026
+    m_Localized: Aceptar todo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43850164224385027
+    m_Localized: Ver
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43850164224385028
+    m_Localized: Cancelar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43850164224385029
+    m_Localized: Confirmar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43850164224385030
+    m_Localized: "Revisar t\xE9rminos"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

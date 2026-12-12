@@ -76,3 +76,22 @@ a:hover { color: var(--blue); }
   .language-switcher { width: 100%; justify-content: space-between; }
   .language-switcher select { flex: 0 1 auto; width: min(70%, 280px); max-width: 280px; }
 }
+
+/* Article navigation and references for the December 2026 edition. */
+.document-card, .doc-links, .nav-link { overflow-wrap: anywhere; }
+html[lang=ko] .document-card { word-break: keep-all; }
+.shortcuts { display:flex; flex-wrap:wrap; gap:8px; margin:22px 0; }
+.shortcuts a { padding:10px 13px; color:#085891; border-radius:8px; font-weight:650; font-size:14px; background:#eaf4fc; }
+.document-card details { border-block:1px solid var(--line); padding:14px 0; font-size:14px; }
+.document-card summary { cursor:pointer; font-weight:700; }
+.document-card ol { list-style:none; padding:0; margin:10px 0 0; }
+.document-card li a { display:block; padding:6px 0; }
+.legal-section { scroll-margin-top:18px; }
+.legal-section strong { color:var(--ink); }
+.legal-section:target h2, .legal-section a, .back-to-top { color:var(--blue); }
+.legal-section a, .back-to-top { text-decoration:underline; text-underline-offset:3px; }
+@media print {
+  .document-nav, .shortcuts, details, .back-to-top, .site-footer { display:none; }
+  .document-card { padding:0; border:none; }
+  .legal-section h2 { break-after:avoid; }
+}

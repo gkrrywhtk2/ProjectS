@@ -16,6 +16,7 @@ public sealed class ShopCurrencyCatalogView : MonoBehaviour
     float nextRefresh;
     ShopStorePriceFeed subscribedPrices;
     GooglePlayTestPurchaseService purchaseService;
+    AppleSandboxPurchaseService applePurchaseService;
     sealed class TestPurchaseBinding
     {
         public Button Button;
@@ -39,6 +40,12 @@ public sealed class ShopCurrencyCatalogView : MonoBehaviour
             purchaseService.DetachPriceFeed(storePrices);
         }
         purchaseService = null;
+        if (applePurchaseService != null)
+        {
+            applePurchaseService.Changed -= Refresh;
+            applePurchaseService.DetachPriceFeed(storePrices);
+        }
+        applePurchaseService = null;
         foreach (var binding in testPurchaseButtons.Values)
             if (binding.Button != null)
             {
@@ -61,6 +68,8 @@ public sealed class ShopCurrencyCatalogView : MonoBehaviour
     {
 #if UNITY_ANDROID && !UNITY_EDITOR
         if (Application.isPlaying) BindTestPurchase();
+#elif UNITY_IOS && !UNITY_EDITOR
+        if (Application.isPlaying) BindAppleSandboxPurchase();
 #endif
         if (isActiveAndEnabled && subscribedPrices != storePrices)
         {
@@ -92,6 +101,16 @@ public sealed class ShopCurrencyCatalogView : MonoBehaviour
                     freeBinding.Button.interactable = !claimed;
             }
             if (!testPurchaseButtons.TryGetValue(card, out var binding) || binding.Button == null) continue;
+#if UNITY_IOS && !UNITY_EDITOR
+            binding.Button.interactable = applePurchaseService != null && applePurchaseService.CanInteractWithProduct(binding.ProductId);
+            if (applePurchaseService == null) continue;
+            var state = applePurchaseService.State;
+            if (card.priceText != null && binding.ProductId == applePurchaseService.ActiveProductId
+                && (state == AppleSandboxPurchaseState.Processing || state == AppleSandboxPurchaseState.Retry || state == AppleSandboxPurchaseState.Deferred))
+                card.priceText.text = state == AppleSandboxPurchaseState.Processing
+                    ? ShopLocalization.Get("energy_purchase.processing", "Processing")
+                    : ShopLocalization.Get("energy_purchase.retry", "Retry");
+#else
             binding.Button.interactable = purchaseService != null && purchaseService.CanInteractWithProduct(binding.ProductId);
             if (purchaseService == null) continue;
             var state = purchaseService.State;
@@ -100,6 +119,7 @@ public sealed class ShopCurrencyCatalogView : MonoBehaviour
                 card.priceText.text = state == GooglePlayTestPurchaseState.Processing
                     ? ShopLocalization.Get("energy_purchase.processing", "Processing")
                     : ShopLocalization.Get("energy_purchase.retry", "Retry");
+#endif
         }
     }
 
@@ -150,6 +170,31 @@ public sealed class ShopCurrencyCatalogView : MonoBehaviour
             var button = card.GetComponent<Button>() ?? card.gameObject.AddComponent<Button>();
             button.transition = Selectable.Transition.None;
             UnityAction handler = () => purchaseService?.BuyOrRetry(productId);
+            button.onClick.AddListener(handler);
+            testPurchaseButtons.Add(card, new TestPurchaseBinding { Button = button, Handler = handler, ProductId = productId });
+        }
+    }
+
+    void BindAppleSandboxPurchase()
+    {
+        var service = AppleSandboxPurchaseService.Existing;
+        if (applePurchaseService != service)
+        {
+            if (applePurchaseService != null) { applePurchaseService.Changed -= Refresh; applePurchaseService.DetachPriceFeed(storePrices); }
+            applePurchaseService = service;
+            if (applePurchaseService != null) { applePurchaseService.Changed += Refresh; applePurchaseService.AttachPriceFeed(storePrices); }
+        }
+        if (applePurchaseService == null || !applePurchaseService.IsAuthorized) return;
+        foreach (var card in cards ?? Array.Empty<ShopCurrencyProductView>())
+        {
+            if (card?.product == null || testPurchaseButtons.ContainsKey(card)
+                || card.product.payment != ShopCurrencyPayment.Store) continue;
+            string productId = card.product.StoreId(ShopMobileStore.Apple);
+            if (!GooglePlayTestGemCatalog.TryGetGems(productId, GooglePlayTestGemCatalog.CurrentVersion, out int gems)
+                || card.product.TotalAmount != gems) continue;
+            var button = card.GetComponent<Button>() ?? card.gameObject.AddComponent<Button>();
+            button.transition = Selectable.Transition.None;
+            UnityAction handler = () => applePurchaseService?.BuyOrRetry(productId);
             button.onClick.AddListener(handler);
             testPurchaseButtons.Add(card, new TestPurchaseBinding { Button = button, Handler = handler, ProductId = productId });
         }

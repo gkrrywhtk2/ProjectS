@@ -81,6 +81,12 @@ public sealed class ProjectSTypographyFramePlayModeTests
         try { yield return (IEnumerator)Call(fixture, "KnownProgressAndFailureFollowLocaleWithoutRestartingTheAttempt"); }
         finally { Call(fixture, "TearDown"); Call(localization, "TearDown"); }
     }
+    [UnityTest] public IEnumerator HeroGemPurchaseFollowsLocaleWhileOpenAndOnReopen()
+    {
+        var fixture = Fixture("KoreanTypographyLifecyclePlayModeTests");
+        try { yield return (IEnumerator)Call(fixture, "HeroPurchaseLocaleRoundTrip"); }
+        finally { Call(fixture, "TearDown"); }
+    }
     [UnityTest] public IEnumerator ActualSettingsHelpLocaleCallbacks()
     {
         var fixture = Fixture("KoreanTypographyLifecyclePlayModeTests");

@@ -147,3 +147,51 @@ class AppleTokenVerificationTests(unittest.TestCase):
         tampered = header + "." + b64(json.dumps({**baseline, "sub": "other"}).encode()) + "." + signed.split(".")[2]
         with self.assertRaises(BossError):
             verify_token(tampered, "dev.bundle", keys, "once")
+
+    def test_production_client_secret_uses_short_lived_es256_signature(self):
+        from cryptography.hazmat.primitives import hashes, serialization
+        from cryptography.hazmat.primitives.asymmetric import ec, utils
+        from project_s_apple_auth import ISSUER, apple_client_secret, decode
+
+        key = ec.generate_private_key(ec.SECP256R1())
+        pem = key.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8,
+                                serialization.NoEncryption()).decode()
+        config = {"teamId": "ABCDEFGHIJ", "keyId": "0123456789", "clientId": "com.example.game", "privateKey": pem}
+        header, claims, signature = apple_client_secret(config, 1_800_000_000).split(".")
+        self.assertEqual(json.loads(decode(header)), {"alg": "ES256", "kid": "0123456789", "typ": "JWT"})
+        self.assertEqual(json.loads(decode(claims)), {"iss": "ABCDEFGHIJ", "iat": 1_800_000_000,
+            "exp": 1_800_000_600, "aud": ISSUER, "sub": "com.example.game"})
+        raw = decode(signature)
+        self.assertEqual(len(raw), 64)
+        der = utils.encode_dss_signature(int.from_bytes(raw[:32], "big"), int.from_bytes(raw[32:], "big"))
+        key.public_key().verify(der, (header + "." + claims).encode(), ec.ECDSA(hashes.SHA256()))
+        with self.assertRaises(ValueError):
+            apple_client_secret({**config, "keyId": "bad-key"}, 1_800_000_000)
+        wrong_key = ec.generate_private_key(ec.SECP384R1()).private_bytes(
+            serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()).decode()
+        with self.assertRaises(ValueError):
+            apple_client_secret({**config, "privateKey": wrong_key}, 1_800_000_000)
+
+    def test_secrets_manager_config_accepts_new_key_and_preserves_old_dev_secret(self):
+        from unittest.mock import patch
+        from cryptography.hazmat.primitives import serialization
+        from cryptography.hazmat.primitives.asymmetric import ec
+        from project_s_apple_auth import AppleAuth, decode
+        key = ec.generate_private_key(ec.SECP256R1())
+        pem = key.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8,
+                                serialization.NoEncryption()).decode()
+        new = {"teamId": "ABCDEFGHIJ", "keyId": "0123456789", "clientId": "com.example.game",
+               "privateKey": pem, "allowLink": True}
+        client = Mock()
+        client.get_secret_value.return_value = {"SecretString": json.dumps(new)}
+        table = Mock()
+        table.name = "players"
+        auth = AppleAuth(table, Mock(), "pool", "secret", "us-east-1")
+        with patch("project_s_apple_auth.boto3.client", return_value=client):
+            config = auth.config()
+            self.assertNotIn("privateKey", config)
+            self.assertEqual(json.loads(decode(config["clientSecret"].split(".")[1]))["sub"], "com.example.game")
+            self.assertTrue(config["allowLink"])
+            old = {"clientId": "com.example.dev", "clientSecret": "existing-secret", "allowLink": True}
+            client.get_secret_value.return_value = {"SecretString": json.dumps(old)}
+            self.assertEqual(auth.config(), old)

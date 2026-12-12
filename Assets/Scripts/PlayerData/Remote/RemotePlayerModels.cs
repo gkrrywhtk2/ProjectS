@@ -17,6 +17,10 @@ public sealed class RemotePlayerBootstrapResponse
 public sealed class RemotePlayerCapabilities
 {
     public bool appleIapSandbox;
+    public bool appleIapLiveSandbox;
+    public bool appleIapLive;
+    public bool appleIapLiveCheckout;
+    public bool singleSession;
     public bool googlePlayIapTest;
     public bool googlePlayIapTestAllProducts;
     // Restricted to development accounts configured for test purchases.
@@ -31,6 +35,10 @@ public sealed class RemotePlayerCapabilities
     public bool googlePlayLiveGoogleAccount;
     public bool googlePlayLiveNoAds;
     public bool googlePlayLiveNoAdsCheckout;
+    // Development-only use of the same purchase/refund ledger contract.
+    public bool googlePlayDevParityIap;
+    public bool googlePlayDevParityIapCheckout;
+    public bool googlePlayDevParityIapAllProducts;
     public bool googlePlayDevNoAds;
     public bool googlePlayDevNoAdsCheckout;
     public bool accountReset;

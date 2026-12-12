@@ -185,6 +185,99 @@ public sealed class AudioRuntimePlayModeTests
         Assert.That(service.IsAlive(effect), Is.False); Assert.That(service.VoiceInfo(music.Slot).Paused, Is.True);
         second.Dispose(); Assert.That(service.IsSuspended, Is.False); Assert.That(service.VoiceInfo(music.Slot).Paused, Is.False);
     }
+    [Test] public void LobbyDuckFadesOnlyMusicAndReleasesToTheLatestUserVolume()
+    {
+        service.SetContext(AudioContext.Lobby);
+        service.Settings.SetMusicVolume(.6f);
+        Assert.That(service.TryPlay(SoundId.LobbyMusic, out var music), Is.True);
+        Assert.That(service.TryPlay(SoundId.UiConfirm, out var click), Is.True);
+        float Music() => service.VoiceInfo(music.Slot).Volume;
+        float original = Music(), sfx = service.VoiceInfo(click.Slot).Volume;
+        Time.timeScale = 0;
+        using (service.AcquireLobbyMusicDuck())
+        {
+            service.Tick(.15f);
+            Assert.That(Music(), Is.EqualTo(original * .85f).Within(.0001f));
+            service.Tick(.15f);
+            Assert.That(Music(), Is.EqualTo(original * .7f).Within(.0001f));
+            Assert.That(service.VoiceInfo(click.Slot).Volume, Is.EqualTo(sfx));
+            Assert.That(service.Settings.MusicGain, Is.EqualTo(.6f));
+            service.Settings.SetMusicVolume(.3f);
+            Assert.That(Music(), Is.EqualTo(original * .35f).Within(.0001f));
+        }
+        service.Tick(.15f);
+        Assert.That(Music(), Is.EqualTo(original * .425f).Within(.0001f));
+        service.Tick(.15f);
+        Assert.That(Music(), Is.EqualTo(original * .5f).Within(.0001f));
+        Assert.That(service.Statistics(SoundId.LobbyMusic).Plays, Is.EqualTo(1));
+    }
+    [Test] public void LobbyDucksDoNotStackOrLeakAcrossSessionsAndContexts()
+    {
+        service.SetContext(AudioContext.Lobby);
+        var stale = service.AcquireLobbyMusicDuck();
+        service.Tick(1f);
+        service.ResetSession();
+        Assert.That(service.TryPlay(SoundId.LobbyMusic, out var music), Is.True);
+        float full = service.RuntimeGain(SoundId.LobbyMusic);
+        Assert.That(service.VoiceInfo(music.Slot).Volume, Is.EqualTo(full));
+        var first = service.AcquireLobbyMusicDuck();
+        var second = service.AcquireLobbyMusicDuck();
+        service.Tick(1f);
+        Assert.That(service.VoiceInfo(music.Slot).Volume, Is.EqualTo(full * .7f).Within(.0001f));
+        stale.Dispose();
+        first.Dispose();
+        first.Dispose();
+        service.Tick(1f);
+        Assert.That(service.VoiceInfo(music.Slot).Volume, Is.EqualTo(full * .7f).Within(.0001f));
+        service.SetContext(AudioContext.Playing);
+        service.Tick(1f);
+        Assert.That(service.VoiceInfo(music.Slot).Volume, Is.EqualTo(full));
+        second.Dispose();
+        service.SetContext(AudioContext.Lobby);
+        service.Tick(1f);
+        Assert.That(service.VoiceInfo(music.Slot).Volume, Is.EqualTo(full));
+    }
+    [Test] public void LobbyMusicPauseSurvivesInterruptionsAndDoesNotOverrideMusicSettings()
+    {
+        service.SetContext(AudioContext.Lobby);
+        service.TryPlay(SoundId.LobbyMusic, out var music);
+        var pause = service.AcquireLobbyMusicPause();
+        service.SetExternalSuspended(true);
+        service.SetExternalSuspended(false);
+        Assert.That(service.VoiceInfo(music.Slot).Paused, Is.True);
+        Assert.That(service.TryPlay(SoundId.CombatMusic), Is.False);
+        service.SetExternalSuspended(true);
+        pause.Dispose();
+        Assert.That(service.VoiceInfo(music.Slot).Paused, Is.True);
+        service.SetExternalSuspended(false);
+        Assert.That(service.VoiceInfo(music.Slot).Paused, Is.False);
+
+        using (service.AcquireLobbyMusicPause())
+            service.Settings.SetMusicEnabled(false);
+        Assert.That(service.ActiveVoiceCount, Is.Zero);
+        using (service.AcquireLobbyMusicPause())
+        {
+            service.Settings.SetMusicEnabled(true);
+            Assert.That(service.ActiveVoiceCount, Is.Zero);
+        }
+        Assert.That(service.ActiveVoiceCount, Is.EqualTo(1));
+        Assert.That(service.VoiceInfo(0).Id, Is.EqualTo(SoundId.LobbyMusic));
+    }
+    [Test] public void LobbyMusicPauseCannotLeakAcrossSessionsOrReleaseAnotherPresentation()
+    {
+        service.SetContext(AudioContext.Lobby);
+        var stale = service.AcquireLobbyMusicPause();
+        service.ResetSession();
+        Assert.That(service.TryPlay(SoundId.LobbyMusic, out var music), Is.True);
+        var first = service.AcquireLobbyMusicPause();
+        var second = service.AcquireLobbyMusicPause();
+        stale.Dispose();
+        first.Dispose();
+        first.Dispose();
+        Assert.That(service.VoiceInfo(music.Slot).Paused, Is.True);
+        second.Dispose();
+        Assert.That(service.VoiceInfo(music.Slot).Paused, Is.False);
+    }
     [Test] public void RapidMusicChangesUseOnlyTwoSlotsAndSameTrackKeepsHandle()
     {
         service.TryPlay(SoundId.LobbyMusic); service.TryPlay(SoundId.CombatMusic); service.TryPlay(SoundId.BossMusic, out var before);

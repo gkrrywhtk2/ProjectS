@@ -53,11 +53,25 @@ if [[ "$(shasum -a 256 "$task_work/country.zip" | awk '{print $1}')" != "$task_c
     printf 'Live country artifact digest does not match its stack key.\n' >&2
     exit 1
 fi
-"$task_python" "$task_script_dir/package_google_play_iap.py" --requirements "$task_infra/google-iap/requirements-live.txt" --output "$task_work/google-live.zip"
-"$task_python" "$task_script_dir/verify_live_iap_layers.py" "$task_work/domain.zip" "$task_work/google-live.zip" --domain-source "$task_infra/boss-season-domain/python" --other-layer "$task_work/country.zip"
-task_hash="$(shasum -a 256 "$task_work/google-live.zip" | awk '{print $1}')"
+task_google_zip="${PROJECT_S_CANDIDATE_GOOGLE_IAP_ZIP:-}"
+task_expected_google_hash="${PROJECT_S_EXPECTED_GOOGLE_IAP_SHA256:-}"
+if [[ -n "$task_google_zip" || -n "$task_expected_google_hash" ]]; then
+    if [[ ! -f "$task_google_zip" || ! "$task_expected_google_hash" =~ ^[0-9a-f]{64}$ ]]; then
+        printf 'A Google IAP candidate archive and its SHA-256 are both required.\n' >&2
+        exit 1
+    fi
+else
+    task_google_zip="$task_work/google-live.zip"
+    "$task_python" "$task_script_dir/package_google_play_iap.py" --requirements "$task_infra/google-iap/requirements-live.txt" --output "$task_google_zip"
+fi
+task_hash="$(shasum -a 256 "$task_google_zip" | awk '{print $1}')"
+if [[ -n "$task_expected_google_hash" && "$task_hash" != "$task_expected_google_hash" ]]; then
+    printf 'Google IAP candidate archive hash mismatch.\n' >&2
+    exit 1
+fi
+"$task_python" "$task_script_dir/verify_live_iap_layers.py" "$task_work/domain.zip" "$task_google_zip" --domain-source "$task_infra/boss-season-domain/python" --other-layer "$task_work/country.zip"
 task_key="project-s/live/google-play-iap/$task_hash.zip"
-"${task_aws[@]}" s3 cp "$task_work/google-live.zip" "s3://$task_bucket/$task_key" --only-show-errors
+"${task_aws[@]}" s3 cp "$task_google_zip" "s3://$task_bucket/$task_key" --only-show-errors
 "${task_aws[@]}" cloudformation deploy --stack-name project-s-live-google-play-iap-layer \
     --template-file "$task_infra/cloudformation/project-s-google-play-live-iap-layer.yml" \
     --parameter-overrides CodeBucket="$task_bucket" CodeKey="$task_key" --no-fail-on-empty-changeset

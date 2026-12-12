@@ -1,0 +1,97 @@
+import sys
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+from uuid import uuid4
+
+import boto3
+from moto import mock_aws
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "python"))
+from project_s_apple_iap import LIVE_BUNDLE
+from project_s_apple_notification_history import AppleNotificationHistoryError, recover_window
+
+
+@mock_aws
+class AppleNotificationHistoryTests(unittest.TestCase):
+    def setUp(self):
+        db = boto3.resource("dynamodb", region_name="us-east-1")
+        self.table = db.create_table(TableName="history", BillingMode="PAY_PER_REQUEST",
+            KeySchema=[{"AttributeName": "pk", "KeyType": "HASH"}, {"AttributeName": "sk", "KeyType": "RANGE"}],
+            AttributeDefinitions=[{"AttributeName": "pk", "AttributeType": "S"},
+                                  {"AttributeName": "sk", "AttributeType": "S"}])
+        self.client = boto3.client("dynamodb", region_name="us-east-1")
+        self.now = 1_797_000_000
+        self.ids = {"one": str(uuid4()), "two": str(uuid4())}
+        owner = self
+        class Verifier:
+            def verify_and_decode_notification(self, proof):
+                if proof not in owner.ids: raise ValueError("invalid signed notification")
+                data = SimpleNamespace(bundleId=LIVE_BUNDLE, environment="Production", appAppleId=6842834484,
+                                       signedTransactionInfo=None)
+                return SimpleNamespace(data=data, version="2.0", notificationUUID=owner.ids[proof],
+                                       notificationType="TEST", signedDate=owner.now * 1000 - 10)
+        self.verifier = Verifier()
+
+    def recover(self, api, **kwargs):
+        options = {"verifier": self.verifier, "api_client": api, "environment": "Production",
+                   "start_ms": self.now * 1000 - 100_000, "end_ms": self.now * 1000 - 1, "now": self.now}
+        options.update(kwargs)
+        return recover_window(self.table, self.client, **options)
+
+    def test_pagination_recovers_all_notifications_and_retries_are_idempotent(self):
+        class Apple:
+            def get_notification_history(self, token, request):
+                assert request.startDate < request.endDate
+                if token is None:
+                    return SimpleNamespace(hasMore=True, paginationToken="next",
+                                           notificationHistory=[SimpleNamespace(signedPayload="one")])
+                assert token == "next"
+                return SimpleNamespace(hasMore=False, paginationToken=None,
+                                       notificationHistory=[SimpleNamespace(signedPayload="two")])
+        first = self.recover(Apple())
+        again = self.recover(Apple())
+        self.assertEqual((first["pages"], first["inserted"], first["replayed"]), (2, 2, 0))
+        self.assertEqual((again["inserted"], again["replayed"], self.table.scan()["Count"]), (0, 2, 4))
+
+    def test_failed_later_page_never_claims_window_complete(self):
+        class OfflineAfterPage:
+            def get_notification_history(self, token, request):
+                if token is None:
+                    return SimpleNamespace(hasMore=True, paginationToken="next",
+                                           notificationHistory=[SimpleNamespace(signedPayload="one")])
+                raise TimeoutError("secret transaction details")
+        with self.assertRaisesRegex(AppleNotificationHistoryError, "HISTORY_LOOKUP_UNAVAILABLE") as error:
+            self.recover(OfflineAfterPage())
+        self.assertNotIn("secret", str(error.exception))
+        self.assertEqual(self.table.scan()["Count"], 2)
+
+    def test_bad_pagination_and_page_limit_do_not_claim_window_complete(self):
+        class Loops:
+            def get_notification_history(self, token, request):
+                return SimpleNamespace(hasMore=True, paginationToken="same", notificationHistory=[])
+        with self.assertRaisesRegex(AppleNotificationHistoryError, "HISTORY_PAGINATION_INVALID"):
+            self.recover(Loops())
+        with self.assertRaisesRegex(AppleNotificationHistoryError, "HISTORY_PAGE_LIMIT"):
+            self.recover(Loops(), page_limit=1)
+
+    def test_retention_is_enforced_for_each_environment(self):
+        class Unused:
+            def get_notification_history(self, token, request):
+                raise AssertionError("must reject before network")
+        with self.assertRaisesRegex(AppleNotificationHistoryError, "HISTORY_RETENTION_EXCEEDED"):
+            self.recover(Unused(), start_ms=self.now * 1000 - 181 * 86_400_000)
+        with self.assertRaisesRegex(AppleNotificationHistoryError, "HISTORY_RETENTION_EXCEEDED"):
+            self.recover(Unused(), environment="Sandbox", start_ms=self.now * 1000 - 31 * 86_400_000)
+
+    def test_invalid_signature_does_not_insert_bad_history(self):
+        class Apple:
+            def get_notification_history(self, token, request):
+                return SimpleNamespace(hasMore=False, notificationHistory=[SimpleNamespace(signedPayload="forged")])
+        with self.assertRaisesRegex(ValueError, "invalid signed notification"):
+            self.recover(Apple())
+        self.assertEqual(self.table.scan()["Count"], 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

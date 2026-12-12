@@ -20,11 +20,24 @@ Parameters:
     Default: 'false'
     AllowedValues: ['true', 'false']
     Description: Leave false until conflict handling, permissions and monitoring have been verified.
+  EnableDevParityReconciliation:
+    Type: String
+    Default: 'false'
+    AllowedValues: ['true', 'false']
+    Description: Process both legacy DEV receipts and DEV receipts using the shared live-style gem ledger.
   AlertTopicArn:
     Type: String
     Default: ''
     AllowedPattern: '^$|^arn:[^:]+:sns:[^:]+:[0-9]{12}:[A-Za-z0-9_-]+$'
     Description: Optional existing SNS topic ARN for failure and missed-run alerts; configure subscriptions before enabling.
+Rules:
+  DevParityRequiresAlertsAndReconciliation:
+    RuleCondition: !Equals [!Ref EnableDevParityReconciliation, 'true']
+    Assertions:
+      - Assert: !Equals [!Ref EnableVoidReconciliation, 'true']
+        AssertDescription: DEV parity void reconciliation requires the worker schedule.
+      - Assert: !Not [!Equals [!Ref AlertTopicArn, '']]
+        AssertDescription: DEV parity reconciliation requires an alert topic.
 Conditions:
   ReconciliationEnabled: !Equals [!Ref EnableVoidReconciliation, 'true']
   HasAlertTopic: !Not [!Equals [!Ref AlertTopicArn, '']]
@@ -43,9 +56,11 @@ Resources:
       Environment:
         Variables:
           PROJECT_S_ENVIRONMENT: dev
+          EXPECTED_CLIENT_ENVIRONMENT: dev
           TABLE_NAME: project-s-dev-player-state
           GOOGLE_PLAY_IAP_CONFIG_SECRET_ARN: !Ref GooglePlayIapConfigSecretArn
           GOOGLE_VOID_RECONCILIATION_ENABLED: !Ref EnableVoidReconciliation
+          GOOGLE_PLAY_DEV_LIVE_PARITY_ENABLED: !Ref EnableDevParityReconciliation
       Code:
         ZipFile: |
           from project_s_google_void_worker import lambda_handler

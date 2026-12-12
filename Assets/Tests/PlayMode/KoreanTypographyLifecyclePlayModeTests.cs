@@ -82,6 +82,65 @@ public sealed class KoreanTypographyLifecyclePlayModeTests
     }
     static void Select(string code) => LocalizationSettings.SelectedLocale = LocalizationSettings.AvailableLocales.GetLocale(code);
 
+#if UNITY_EDITOR
+    public System.Collections.IEnumerator HeroPurchaseLocaleRoundTrip()
+    {
+        var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenPreviewScene("Assets/Scenes/Main.unity");
+        try
+        {
+            var source = scene.GetRootGameObjects().Single(g => g.name == "UIRoot")
+                .transform.Find("Canvas/Hero_Detail").GetComponent<HeroDetail>();
+            root.SetActive(false);
+            var detail = Object.Instantiate(source, root.transform, false);
+            var popup = detail.finalCheckUI;
+            // Keep the real popup, purchase button callbacks and localization lifecycle. No account or wallet.
+            foreach (var behaviour in detail.GetComponentsInChildren<MonoBehaviour>(true))
+                if (behaviour != detail && !(behaviour is UnityEngine.EventSystems.UIBehaviour)
+                    && !(behaviour is UiTextStyle) && !(behaviour is UnityEngine.Localization.Components.LocalizeStringEvent))
+                    behaviour.enabled = false;
+            root.SetActive(true);
+            int purchases = 0;
+            detail.Open(new HeroDetailViewData { heroId = "hero_hook", hasEnoughPurchaseGem = true,
+                purchasePrice = 500, level = 1, progressText = "0/100" }, null, null, _ => purchases++);
+            detail.OpenPurchaseFinalCheck();
+            var labels = popup.GetComponentsInChildren<UnityEngine.Localization.Components.LocalizeStringEvent>(true);
+            Assert.That(labels.Length, Is.EqualTo(4));
+            var languages = ProjectSLanguageCatalog.Load().Languages.Where(l => l.State == ProjectSLanguageState.Released);
+            foreach (string code in languages.Select(l => l.Code).Concat(new[] { "ko" }))
+            {
+                Select(code);
+                yield return null;
+                CheckPopup();
+                popup.transform.Find("Popup04_TopBar/Button_TermsOfService").GetComponent<Button>().onClick.Invoke();
+                Assert.That(popup.activeSelf, Is.False);
+                Assert.That(purchases, Is.Zero);
+                detail.OpenPurchaseFinalCheck();
+                yield return null;
+                CheckPopup();
+
+                void CheckPopup()
+                {
+                    Assert.That(popup.activeInHierarchy, Is.True);
+                    foreach (var binding in labels)
+                    {
+                        var text = binding.GetComponent<TMP_Text>();
+                        var reference = binding.StringReference;
+                        var entry = LocalizationSettings.StringDatabase.GetTable(reference.TableReference)
+                            .GetEntry(reference.TableEntryReference.Key);
+                        Assert.That(text.enabled, Is.True, code);
+                        Assert.That(text.text, Is.EqualTo(entry.Value), code);
+                        Assert.That(text.font, Is.SameAs(UiTypographyTheme.Current.GetFont(text.GetComponent<UiTextStyle>().Role, code)), code);
+                    }
+                }
+            }
+            popup.transform.Find("Popup04_TopBar/Button_Confirm").GetComponent<Button>().onClick.Invoke();
+            Assert.That(popup.activeSelf, Is.False);
+            Assert.That(purchases, Is.EqualTo(1));
+        }
+        finally { UnityEditor.SceneManagement.EditorSceneManager.ClosePreviewScene(scene); }
+    }
+#endif
+
     void AddAuthoredLoadingView()
     {
 #if UNITY_EDITOR
@@ -107,6 +166,40 @@ public sealed class KoreanTypographyLifecyclePlayModeTests
         Assert.That(text.text, Is.EqualTo("Server-supplied message"));
         SystemUiLocalizedLabel.Bind(text, "system.action.reconnect");
         Assert.That(text.text, Is.EqualTo("再接続"));
+    }
+
+    [Test] public void AccountSessionNoticeTracksLocaleReactivationAndCloning()
+    {
+        var text = new GameObject("Account session notice", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TMP_Text>();
+        text.transform.SetParent(root.transform, false);
+        text.rectTransform.sizeDelta = new Vector2(820, 85);
+        UiTextStyle.SetRole(text, UiTextRole.Caption).SetAlignment(TextAlignmentOptions.Center);
+        var gateObject = new GameObject("Inactive startup gate");
+        gateObject.SetActive(false);
+        gateObject.transform.SetParent(root.transform, false);
+        var gate = gateObject.AddComponent<BackendStartupGate>();
+        var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+        typeof(BackendStartupGate).GetField("loginStatus", flags).SetValue(gate, text);
+        var setStatus = typeof(BackendStartupGate).GetMethod("SetLoginStatus", flags);
+        foreach (string key in new[] { "system.account.duplicate_session", "system.account.session_ended" })
+        {
+            setStatus.Invoke(gate, new object[] { key });
+            foreach (string code in new[] { "ko", "en", "ja", "ko" })
+            {
+                Select(code);
+                Assert.That(text.text, Is.EqualTo(ProjectSLocalization.GetForLocale(SystemUiCopy.Table, key, code)));
+                Assert.That(text.font, Is.SameAs(UiTypographyTheme.Current.GetFont(UiTextRole.Caption, code)));
+                text.gameObject.SetActive(false); text.gameObject.SetActive(true);
+                Assert.That(text.text, Is.EqualTo(ProjectSLocalization.GetForLocale(SystemUiCopy.Table, key, code)));
+                var clone = Object.Instantiate(text.gameObject, root.transform).GetComponent<TMP_Text>();
+                Assert.That(clone.text, Is.EqualTo(text.text));
+                Assert.That(clone.font, Is.SameAs(text.font));
+                Object.DestroyImmediate(clone.gameObject);
+            }
+        }
+        setStatus.Invoke(gate, new object[] { null });
+        Assert.That(text.gameObject.activeSelf, Is.False);
+        Assert.That(text.text, Is.Empty);
     }
 
     [Test] public void OpenShieldMonsterInfoFollowsLocaleChangesAndReopening()

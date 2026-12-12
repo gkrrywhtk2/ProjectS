@@ -11,7 +11,7 @@ public static class RewardedAdConsentCoordinator
     static Task<bool> consentFlow;
     static Task<bool> adsInitialization;
     static bool privacyOptionsRequired;
-#if UNITY_ANDROID && !UNITY_EDITOR
+#if (UNITY_ANDROID || UNITY_IOS) && !UNITY_EDITOR
     static bool showingPrivacyOptions;
 #endif
 
@@ -22,7 +22,7 @@ public static class RewardedAdConsentCoordinator
     {
         get
         {
-#if UNITY_ANDROID && !UNITY_EDITOR
+#if (UNITY_ANDROID || UNITY_IOS) && !UNITY_EDITOR
             return consentFlow != null && consentFlow.Status == TaskStatus.RanToCompletion
                 && ConsentInformation.CanRequestAds();
 #else
@@ -37,16 +37,16 @@ public static class RewardedAdConsentCoordinator
         consentFlow = null;
         adsInitialization = null;
         privacyOptionsRequired = false;
-#if UNITY_ANDROID && !UNITY_EDITOR
+#if (UNITY_ANDROID || UNITY_IOS) && !UNITY_EDITOR
         showingPrivacyOptions = false;
 #endif
         PrivacyOptionsRequirementChanged = null;
     }
 
-    /// <summary>Call once at each Android app launch, without blocking game startup.</summary>
+    /// <summary>Call once at each mobile app launch, without blocking game startup.</summary>
     public static void GatherConsentAtLaunch()
     {
-#if UNITY_ANDROID && !UNITY_EDITOR
+#if (UNITY_ANDROID || UNITY_IOS) && !UNITY_EDITOR
         _ = EnsureConsentFlowAsync();
 #endif
     }
@@ -54,7 +54,7 @@ public static class RewardedAdConsentCoordinator
     /// <summary>Waits for the UMP decision before initializing Mobile Ads or loading an ad.</summary>
     public static async Task<bool> EnsureReadyForAdsAsync()
     {
-#if UNITY_ANDROID && !UNITY_EDITOR
+#if (UNITY_ANDROID || UNITY_IOS) && !UNITY_EDITOR
         await EnsureConsentFlowAsync();
         if (!CanRequestAds) return false;
         adsInitialization ??= InitializeAdsAsync();
@@ -69,6 +69,11 @@ public static class RewardedAdConsentCoordinator
     {
         if (consentFlow != null) return consentFlow;
 
+        // UMP callbacks are queued to this dispatcher before MobileAds is
+        // initialized. The SDK normally creates it from MobileAds.Instance,
+        // but that initialization itself waits for the consent flow below.
+        // Creating the Unity dispatcher does not initialize ads or request one.
+        MobileAdsEventExecutor.Initialize();
         var completion = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         consentFlow = completion.Task;
         var request = new ConsentRequestParameters
@@ -119,7 +124,7 @@ public static class RewardedAdConsentCoordinator
     static void RefreshPrivacyOptionsRequirement()
     {
         bool required = false;
-#if UNITY_ANDROID && !UNITY_EDITOR
+#if (UNITY_ANDROID || UNITY_IOS) && !UNITY_EDITOR
         required = ConsentInformation.PrivacyOptionsRequirementStatus
             == PrivacyOptionsRequirementStatus.Required;
 #endif
@@ -130,7 +135,7 @@ public static class RewardedAdConsentCoordinator
 
     public static void ShowPrivacyOptionsForm()
     {
-#if UNITY_ANDROID && !UNITY_EDITOR
+#if (UNITY_ANDROID || UNITY_IOS) && !UNITY_EDITOR
         if (!privacyOptionsRequired || showingPrivacyOptions) return;
         showingPrivacyOptions = true;
         RewardedAdPipeline.InvalidateForPrivacyChange();

@@ -13,6 +13,7 @@ public sealed class HeroLoadingIntegrationFrameTests
     [UnityTest] public IEnumerator FadesBlockInputAndKeepNewerSessions() => Run("Fades");
     [UnityTest] public IEnumerator MinimumTimeCancellationAndLobbyDeferral() => Run("Timing");
     [UnityTest] public IEnumerator StartupLoginTitleAndStartTap() => Run("Startup");
+    [UnityTest] public IEnumerator TermsBeforeLoginAndLocalizedReentry() => Run("TermsAgreement");
     [UnityTest] public IEnumerator NormalDailyBossAndResultExit() => Run("Stages");
 
     static IEnumerator Run(string method)

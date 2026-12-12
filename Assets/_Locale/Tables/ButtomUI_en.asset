@@ -502,6 +502,52 @@ MonoBehaviour:
     m_Localized: "Ad-Free"
     m_Metadata:
       m_Items: []
+  - m_Id: 31000000000001005
+    m_Localized: "This account is active on another device."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31000000000001006
+    m_Localized: "Your session ended. Please sign in again."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43850164215996416
+    m_Localized: Terms and Privacy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43850164224385024
+    m_Localized: '<color=#FFE458>[Required]</color> I agree to the
+
+      Terms of
+      Service'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43850164224385025
+    m_Localized: '<color=#FFE458>[Required]</color> I agree to the collection and
+      use of
+
+      my personal data'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43850164224385026
+    m_Localized: Agree to all
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43850164224385027
+    m_Localized: View
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43850164224385028
+    m_Localized: Cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43850164224385029
+    m_Localized: Confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43850164224385030
+    m_Localized: Review terms
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

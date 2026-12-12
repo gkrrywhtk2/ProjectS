@@ -58,7 +58,7 @@ public sealed class ProjectSBuildIdentityProcessor : IPreprocessBuildWithReport
                 || AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Resources/ProjectSInternalBillingTest.json") != null);
             bool googleAuthPresent = System.IO.File.Exists("Assets/Resources/ProjectSAndroidGoogleAuth.json")
                 || System.IO.Directory.Exists("Assets/Plugins/Android/ProjectSAndroidGoogleAuth.androidlib");
-            if (googleAuthPresent && !IsProductionLiveGoogleAuthBuild(deploymentEnvironment))
+            if (googleAuthPresent && !IsApprovedGoogleAuthBuild(deploymentEnvironment))
                 throw new BuildFailedException("Remove Google billing trial resources before a normal build.");
         }
         if (!string.Equals(deploymentEnvironment, "dev", StringComparison.Ordinal)
@@ -70,6 +70,10 @@ public sealed class ProjectSBuildIdentityProcessor : IPreprocessBuildWithReport
         string applicationIdentity = ResolveApplicationIdentity(
             Environment.GetEnvironmentVariable(ApplicationIdentityEnvironmentVariable),
             deploymentEnvironment);
+        if (report.summary.platform == BuildTarget.Android && deploymentEnvironment == "dev"
+            && !IsApprovedGoogleAuthBuild(deploymentEnvironment))
+            throw new BuildFailedException(
+                "DEV Android builds require the configured Google sign-in bridge. Use Tools/GooglePlay/build.sh with the dev or closed-test flavor.");
         if (string.Equals(deploymentEnvironment, "live", StringComparison.Ordinal)
             && (report.summary.options & BuildOptions.Development) != 0)
         {
@@ -88,6 +92,17 @@ public sealed class ProjectSBuildIdentityProcessor : IPreprocessBuildWithReport
         PlayerSettings.iOS.buildNumber = buildNumber.ToString(CultureInfo.InvariantCulture);
         PlayerSettings.Android.bundleVersionCode = buildNumber;
         ConfigureMobileApplicationIdentity(report.summary.platform, applicationIdentity);
+        if (report.summary.platform == BuildTarget.Android || report.summary.platform == BuildTarget.iOS)
+        {
+            var namedTarget = report.summary.platform == BuildTarget.Android ? NamedBuildTarget.Android : NamedBuildTarget.iOS;
+            string profile = Environment.GetEnvironmentVariable("PROJECTS_BUILD_PROFILE");
+            if (!string.IsNullOrEmpty(profile) && (!settings.EnableForInternalTesters
+                || !settings.BlockGameplayEntryUntilHandshakeForInternalTesters))
+                throw new BuildFailedException("A saved mobile profile requires the backend entry gate.");
+            ProjectSMobileBuildProfilePolicy.ValidateSelected(profile,
+                report.summary.platform, deploymentEnvironment, applicationIdentity, appVersion,
+                PlayerSettings.GetApplicationIdentifier(namedTarget), report.summary.options);
+        }
         settings.SetGeneratedBuildIdentity(deploymentEnvironment, buildNumber);
         EditorUtility.SetDirty(settings);
         AssetDatabase.SaveAssets();
@@ -211,14 +226,18 @@ public sealed class ProjectSBuildIdentityProcessor : IPreprocessBuildWithReport
         return checked((int)Math.Floor(elapsedSeconds));
     }
 
-    // The public production-live flavor ships the Android Google sign-in
-    // bridge on purpose. Any other build must not contain it, and the bundled
-    // OAuth audience must be exactly the one the build was started with.
-    static bool IsProductionLiveGoogleAuthBuild(string deploymentEnvironment)
+    // Only the environment/identity pairs deliberately staged by the Play
+    // build may include the bridge, with the audience supplied to that build.
+    internal static bool IsGoogleAuthFlavorAllowed(string environment, string flavor, string identity)
+        => (environment == "live" && flavor == "production-live" && identity == "production")
+            || (environment == "dev" && flavor == "dev" && identity == "dev")
+            || (environment == "dev" && flavor == "closed-test" && identity == "production");
+
+    static bool IsApprovedGoogleAuthBuild(string deploymentEnvironment)
     {
-        if (!string.Equals(deploymentEnvironment, "live", StringComparison.Ordinal)
-            || Environment.GetEnvironmentVariable("PROJECTS_GOOGLEPLAY_BUILD_FLAVOR") != "production-live"
-            || Environment.GetEnvironmentVariable(ApplicationIdentityEnvironmentVariable) != "production")
+        if (!IsGoogleAuthFlavorAllowed(deploymentEnvironment,
+                Environment.GetEnvironmentVariable("PROJECTS_GOOGLEPLAY_BUILD_FLAVOR"),
+                Environment.GetEnvironmentVariable(ApplicationIdentityEnvironmentVariable)))
             return false;
         const string resource = "Assets/Resources/ProjectSAndroidGoogleAuth.json";
         const string plugin = "Assets/Plugins/Android/ProjectSAndroidGoogleAuth.androidlib";
@@ -227,7 +246,9 @@ public sealed class ProjectSBuildIdentityProcessor : IPreprocessBuildWithReport
         {
             var config = JsonUtility.FromJson<GoogleAndroidAuthConfiguration>(System.IO.File.ReadAllText(resource));
             return config?.IsValid() == true
-                && config.serverClientId == Environment.GetEnvironmentVariable("PROJECTS_GOOGLE_WEB_CLIENT_ID");
+                && config.serverClientId == Environment.GetEnvironmentVariable("PROJECTS_GOOGLE_WEB_CLIENT_ID")
+                && Array.Exists(PlayerSettings.GetScriptingDefineSymbols(NamedBuildTarget.Android).Split(';'),
+                    symbol => symbol.Trim() == "PROJECTS_ANDROID_GOOGLE_AUTH");
         }
         catch (Exception) { return false; }
     }
