@@ -305,6 +305,22 @@ MonoBehaviour:
     m_Localized: "Restaurando\u2026"
     m_Metadata:
       m_Items: []
+  - m_Id: 18972640621355018
+    m_Localized: "Esta compra est\u00e1 vinculada a outra conta do jogo. Entre nessa conta para restaur\u00e1-la."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18972640621355019
+    m_Localized: "N\u00e3o foi poss\u00edvel verificar a compra. Tente novamente."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18972640621355020
+    m_Localized: "A compra aguarda aprova\u00e7\u00e3o. Confira novamente ap\u00f3s a aprova\u00e7\u00e3o."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18972640621355021
+    m_Localized: "Nenhuma compra de remo\u00e7\u00e3o de an\u00fancios para restaurar."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

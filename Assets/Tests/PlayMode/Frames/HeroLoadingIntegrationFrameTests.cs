@@ -13,6 +13,12 @@ public sealed class HeroLoadingIntegrationFrameTests
     [UnityTest] public IEnumerator FadesBlockInputAndKeepNewerSessions() => Run("Fades");
     [UnityTest] public IEnumerator MinimumTimeCancellationAndLobbyDeferral() => Run("Timing");
     [UnityTest] public IEnumerator StartupLoginTitleAndStartTap() => Run("Startup");
+    [UnityTest] public IEnumerator FirstLaunchTapBeforeLoadingRevealsWithoutReturningToTitle() => Run("FirstLaunchDirect");
+    [UnityTest] public IEnumerator ShopBoxCoversBlockUnderlyingShopInput()
+    {
+        var fixture = Type.GetType("ShopBoxRewardedAdPlayModeTests, Assembly-CSharp", true);
+        yield return (IEnumerator)fixture.GetMethod("BoxCoversBlockShopRaycastsUntilTapped", BindingFlags.Public | BindingFlags.Static).Invoke(null, null);
+    }
     [UnityTest] public IEnumerator TermsBeforeLoginAndLocalizedReentry() => Run("TermsAgreement");
     [UnityTest] public IEnumerator NormalDailyBossAndResultExit() => Run("Stages");
 

@@ -339,7 +339,8 @@ public sealed class PlayerProgressionClient : MonoBehaviour
             profile.exp = progress.exp;
             profile.progressionVersion = progress.version;
             profile.unlockedContentIds = progress.unlockedContentIds;
-            await RemoteEconomyCoordinator.GetOrCreate().ApplyProgressionSnapshotAsync(response.snapshot);
+            await RemoteEconomyCoordinator.GetOrCreate().ApplyProgressionSnapshotAsync(
+                response.snapshot, preservePendingBoxUpgrade: true);
             appliedVersion = progress.version;
             // Cosmetic conditions use the committed account level. Notify only
             // after every aggregate has been projected, avoiding intermediate saves.

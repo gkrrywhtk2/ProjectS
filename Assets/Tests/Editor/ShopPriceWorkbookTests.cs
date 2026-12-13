@@ -35,7 +35,7 @@ public sealed class ShopPriceWorkbookTests
     [Test] public void AuthoredWorkbookCoversEveryShopProductAndPreservesCurrentBalance()
     {
         using var plan = ShopPriceWorkbookSync.Prepare(baseline, targets);
-        Assert.That(plan.ProductCount, Is.EqualTo(28)); Assert.That(plan.RegionCount, Is.EqualTo(15));
+        Assert.That(plan.ProductCount, Is.EqualTo(36)); Assert.That(plan.RegionCount, Is.EqualTo(15));
         Assert.That(plan.Apply(false), Is.Zero, "Initial workbook must preserve current SO balance.");
     }
     [Test] public void AllProductTypesAndDollarDecimalsApplyToTheirOwnAssets()

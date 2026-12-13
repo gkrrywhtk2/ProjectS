@@ -10,6 +10,7 @@ public class Dailydeals : MonoBehaviour, IPointerClickHandler
     public Image innerBg;
     public Image itemIcon;
     [SerializeField] private Mask skillIconMask;
+    [SerializeField] private Vector2 authoredItemIconSize = new(256f, 256f);
     public TMP_Text itemName;
     public TMP_Text itemCount;
     public TMP_Text itemPrice;
@@ -59,6 +60,12 @@ public class Dailydeals : MonoBehaviour, IPointerClickHandler
         if (itemIcon != null)
         {
             itemIcon.sprite = definition.DisplayIcon;
+            bool isHeroFragment = definition.RewardItem != null
+                && definition.RewardItem.ItemType == RewardItemType.HeroExp;
+            if (isHeroFragment && itemIcon.sprite != null)
+                itemIcon.SetNativeSize();
+            else
+                itemIcon.rectTransform.sizeDelta = authoredItemIconSize;
             // Scale the mask with its icon so every skill piece keeps the same corner radius.
             Transform iconRoot = skillIconMask != null ? skillIconMask.transform : itemIcon.transform;
             Vector3 currentScale = iconRoot.localScale;

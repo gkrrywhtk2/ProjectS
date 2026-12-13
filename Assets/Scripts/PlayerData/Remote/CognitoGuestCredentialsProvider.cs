@@ -309,6 +309,9 @@ public static class CognitoGuestIdentityStorage
 {
     public static string Load(string key)
     {
+#if UNITY_EDITOR
+        if (EditorFirstLaunchTest.Active) return EditorFirstLaunchTest.GetString(key).Trim();
+#endif
         return PlayerPrefs.GetString(key, string.Empty)?.Trim();
     }
 
@@ -316,12 +319,18 @@ public static class CognitoGuestIdentityStorage
     {
         if (string.IsNullOrWhiteSpace(identityId))
             throw new ArgumentException("A Cognito identity ID is required.", nameof(identityId));
+#if UNITY_EDITOR
+        if (EditorFirstLaunchTest.Active) { EditorFirstLaunchTest.SetString(key, identityId.Trim()); return; }
+#endif
         PlayerPrefs.SetString(key, identityId.Trim());
         PlayerPrefs.Save();
     }
 
     public static void Delete(string key)
     {
+#if UNITY_EDITOR
+        if (EditorFirstLaunchTest.Active) { EditorFirstLaunchTest.DeleteKey(key); return; }
+#endif
         PlayerPrefs.DeleteKey(key);
         PlayerPrefs.Save();
     }

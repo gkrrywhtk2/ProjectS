@@ -20,9 +20,10 @@ public sealed class AppleSandboxPurchaseService : MonoBehaviour, IRewardedAdEnti
     PendingOrder pendingOrder;
     string ownerPlayerId, activeProductId;
     int generation;
-    int inventoryRevision, requestedInventoryRevision, noAdsRevision, restoreRevision;
+    int inventoryRevision, requestedInventoryRevision, restoreRevision;
     bool connecting, fetchingPurchases, purchasesFetched, checkout, processing;
-    bool noAdsResolved, noAdsOwned, checkingNoAds, restoringNoAds, requestingRestore;
+    AppleNoAdsRequest noAdsRequest;
+    AppleNoAdsRecovery noAds;
     Action<StoreConnectionFailureDescription> disconnected;
     Action<List<Product>> productsFetched;
     Action<ProductFetchFailed> productsFailed;
@@ -37,34 +38,42 @@ public sealed class AppleSandboxPurchaseService : MonoBehaviour, IRewardedAdEnti
     public AppleSandboxPurchaseState State { get; private set; } = AppleSandboxPurchaseState.Unavailable;
     public string ActiveProductId => activeProductId;
     public event Action Changed;
-    public bool IsResolved => noAdsResolved;
-    public bool IsOwned => noAdsResolved && noAdsOwned;
+    public bool IsResolved => noAds?.Resolved == true;
+    public bool IsOwned => noAds?.Owned == true;
+    public AppleNoAdsIssue NoAdsIssue => noAds?.Issue ?? AppleNoAdsIssue.None;
+    public bool IsCheckingNoAds => noAdsRequest == AppleNoAdsRequest.Checkout || noAds?.Checking == true;
+    public bool NeedsNoAdsRecovery => noAds?.NeedsRecovery == true;
     public bool IsNoAdsEntitlementResolved => IsResolved;
     public bool IsNoAdsOwned => IsOwned;
-    public bool IsRestoringPurchases => requestingRestore || restoringNoAds;
+    public bool IsRestoringPurchases => noAdsRequest == AppleNoAdsRequest.Restore || noAds?.Restoring == true;
     static bool RefundQaBusy =>
 #if UNITY_IOS && !UNITY_EDITOR && PROJECTS_IOS_REFUND_QA
         ProjectSRefundQA.IsBusy;
 #else
         false;
 #endif
-    public bool CanRestorePurchases => IsAuthorized && store != null && !fetchingPurchases
-        && !checkout && !processing && !restoringNoAds && !requestingRestore && pendingOrder == null
+    bool HasCurrentPlayer => IsAuthorized && ownerPlayerId == BackendSession.HandshakeResult.Bootstrap.state.playerId;
+    public bool CanRestorePurchases => HasCurrentPlayer && store != null && !fetchingPurchases
+        && !checkout && !processing && !IsCheckingNoAds && !IsRestoringPurchases && pendingOrder == null
         && State != AppleSandboxPurchaseState.Processing && State != AppleSandboxPurchaseState.Deferred
         && !GuestLoginSession.IsChangingAccount && !PlayerAccountReset.IsBlocking && !RefundQaBusy;
-    public bool IsNoAdsCheckoutAvailable => IsAuthorized && CheckoutEnabled && noAdsResolved && !noAdsOwned && !RefundQaBusy;
+    public bool IsNoAdsCheckoutAvailable => HasCurrentPlayer && CheckoutEnabled && CanOfferNoAds && purchasesFetched && !RefundQaBusy;
+    bool CanOfferNoAds => IsResolved && !IsOwned && !NeedsNoAdsRecovery && !IsCheckingNoAds && !IsRestoringPurchases;
+    bool CanRetryNoAds => NeedsNoAdsRecovery && NoAdsIssue != AppleNoAdsIssue.OtherAccount
+        && NoAdsIssue != AppleNoAdsIssue.Deferred && CanRestorePurchases;
     public bool CanSkipAd(string placementId) => IsOwned && RewardedAdClaimTransaction.IsValidPlacementId(placementId);
     public bool IsAuthorized => Application.platform == RuntimePlatform.IPhonePlayer
         && IsSupportedIdentity(Application.identifier, ProjectSBackendSettings.LoadFromResources()?.Environment)
         && BackendSession.State == BackendSessionState.Ready
         && (BackendSession.HandshakeResult?.Bootstrap?.capabilities?.appleIapSandbox == true
             || BackendSession.HandshakeResult?.Bootstrap?.capabilities?.appleIapLive == true)
-        && Guid.TryParse(BackendSession.HandshakeResult?.Bootstrap?.state?.playerId, out _);
-    public bool BlocksAccountChanges => checkout || processing || restoringNoAds || requestingRestore || pendingOrder != null || RefundQaBusy
+        && Guid.TryParse(BackendSession.HandshakeResult?.Bootstrap?.state?.playerId, out Guid id) && id != Guid.Empty;
+    public bool BlocksAccountChanges => checkout || processing || IsRestoringPurchases || noAdsRequest == AppleNoAdsRequest.Checkout
+        || pendingOrder != null || RefundQaBusy
         || State == AppleSandboxPurchaseState.Processing || State == AppleSandboxPurchaseState.Deferred;
-    public bool CanInteractWithProduct(string productId) => IsAuthorized && !RefundQaBusy
+    public bool CanInteractWithProduct(string productId) => HasCurrentPlayer && !RefundQaBusy
         && ((State == AppleSandboxPurchaseState.Retry && pendingOrder != null && productId == activeProductId)
-            || (productId == GooglePlayNoAdsCatalog.ProductId && !noAdsResolved && !checkingNoAds && !restoringNoAds)
+            || (productId == GooglePlayNoAdsCatalog.ProductId && CanRetryNoAds)
             || CanBuyProduct(productId));
 
     internal static bool CheckoutAllowed(bool sandbox, bool liveRecovery, bool liveCheckout) =>
@@ -75,11 +84,14 @@ public sealed class AppleSandboxPurchaseService : MonoBehaviour, IRewardedAdEnti
             BackendSession.HandshakeResult?.Bootstrap?.capabilities?.appleIapLive == true,
             BackendSession.HandshakeResult?.Bootstrap?.capabilities?.appleIapLiveCheckout == true);
 
-    bool CanBuyProduct(string id) => IsAuthorized && CheckoutEnabled && store != null && purchasesFetched
-        && noAdsResolved && !checkout && !processing && pendingOrder == null && State == AppleSandboxPurchaseState.Ready
-        && (id != GooglePlayNoAdsCatalog.ProductId || !noAdsOwned)
+    bool CanBuyProduct(string id) => HasCurrentPlayer && CheckoutEnabled && store != null && InventoryReadyFor(id)
+        && !GuestLoginSession.IsChangingAccount && !PlayerAccountReset.IsBlocking && !RefundQaBusy;
+
+    bool InventoryReadyFor(string id) => purchasesFetched && !fetchingPurchases && noAdsRequest == AppleNoAdsRequest.Inventory
+        && !checkout && !processing && pendingOrder == null && State == AppleSandboxPurchaseState.Ready
+        && (id != GooglePlayNoAdsCatalog.ProductId || CanOfferNoAds)
         && products.TryGetValue(id, out Product product) && product != null && product.availableToPurchase
-        && prices.ContainsKey(id) && !GuestLoginSession.IsChangingAccount && !PlayerAccountReset.IsBlocking && !RefundQaBusy;
+        && prices.ContainsKey(id);
 
 #if UNITY_IOS && !UNITY_EDITOR && PROJECTS_IOS_REFUND_QA
     internal void NotifyRefundQaBusyChanged() => Changed?.Invoke();
@@ -133,13 +145,21 @@ public sealed class AppleSandboxPurchaseService : MonoBehaviour, IRewardedAdEnti
         products.Clear(); prices.Clear(); priceFeed?.Clear();
         pendingOrder = null; activeProductId = null;
         fetchingPurchases = purchasesFetched = checkout = processing = false;
-        inventoryRevision = requestedInventoryRevision = noAdsRevision = 0;
-        noAdsResolved = noAdsOwned = checkingNoAds = restoringNoAds = requestingRestore = false;
+        inventoryRevision = requestedInventoryRevision = 0;
+        noAdsRequest = AppleNoAdsRequest.Inventory;
+        restoreRevision++;
+        noAds = null;
         SetState(AppleSandboxPurchaseState.Unavailable);
         RewardedAdEntitlements.SetProvider(IsAuthorized ? this : null);
         if (IsAuthorized)
         {
-            _ = RefreshOwnershipAsync(generation, ownerPlayerId);
+            int session = generation;
+            string player = ownerPlayerId;
+            noAds = new AppleNoAdsRecovery(Guid.Parse(player),
+                () => RemoteEconomyCoordinator.GetOrCreate().GetAppleSandboxNoAdsAsync(),
+                proof => RemoteEconomyCoordinator.GetOrCreate().ClaimAppleSandboxNoAdsAsync(proof),
+                order => store.ConfirmPurchase(order), () => Current(session, player), () => Changed?.Invoke());
+            _ = noAds.CheckAsync();
             _ = InitializeAsync(generation, ownerPlayerId);
         }
     }
@@ -255,7 +275,10 @@ public sealed class AppleSandboxPurchaseService : MonoBehaviour, IRewardedAdEnti
     void OnDisconnected(StoreConnectionFailureDescription _)
     {
         products.Clear(); prices.Clear(); priceFeed?.Clear();
-        purchasesFetched = fetchingPurchases = requestingRestore = false;
+        purchasesFetched = fetchingPurchases = false;
+        noAdsRequest = AppleNoAdsRequest.Inventory;
+        checkout = false;
+        noAds?.OnDisconnected();
         restoreRevision++; // Ignore a late restore callback from this connection.
         SetState(AppleSandboxPurchaseState.Unavailable);
     }
@@ -268,8 +291,7 @@ public sealed class AppleSandboxPurchaseService : MonoBehaviour, IRewardedAdEnti
         try { store.FetchPurchases(); }
         catch (Exception error)
         {
-            fetchingPurchases = purchasesFetched = false;
-            SetState(pendingOrder != null ? AppleSandboxPurchaseState.Retry : AppleSandboxPurchaseState.Unavailable);
+            InventoryFailed();
             Debug.LogWarning("[AppleSandbox] Inventory unavailable: " + error.GetType().Name);
         }
     }
@@ -280,60 +302,146 @@ public sealed class AppleSandboxPurchaseService : MonoBehaviour, IRewardedAdEnti
         if (requestedInventoryRevision != inventoryRevision)
         { purchasesFetched = false; RequestPurchases(); return; }
         if (processing || checkout) return; // An earlier fetch cannot prove completion of a newer order.
-        if (orders == null || orders.PendingOrders.Count + orders.DeferredOrders.Count > 1)
+        if (orders == null) { InventoryFailed(); return; }
+        var request = noAdsRequest;
+        noAdsRequest = AppleNoAdsRequest.Inventory;
+        if (request != AppleNoAdsRequest.Checkout)
+            _ = noAds.ReconcileAsync(orders, request);
+
+        // A non-consumable is independently recoverable. Keep the one-at-a-time
+        // wallet/journal invariant for consumables and fail closed on unknown products.
+        var pendingGems = orders.PendingOrders.Where(o => ProductId(o) != GooglePlayNoAdsCatalog.ProductId
+            && !IsOtherPlayersGem(o)).ToArray();
+        var deferredGems = orders.DeferredOrders.Where(o => ProductId(o) != GooglePlayNoAdsCatalog.ProductId
+            && !IsOtherPlayersGem(o)).ToArray();
+        if (pendingGems.Length + deferredGems.Length > 1)
         { purchasesFetched = false; SetState(AppleSandboxPurchaseState.Unavailable); return; }
         purchasesFetched = true;
-        if (orders.PendingOrders.Count == 1) { OnPending(orders.PendingOrders[0]); return; }
-        if (orders.DeferredOrders.Count == 1)
-        { activeProductId = ProductId(orders.DeferredOrders[0]); SetState(AppleSandboxPurchaseState.Deferred); return; }
+        if (pendingGems.Length == 1 || deferredGems.Length == 1)
+        {
+            if (request == AppleNoAdsRequest.Checkout)
+                _ = noAds.ReconcileAsync(orders, AppleNoAdsRequest.Inventory);
+            if (pendingGems.Length == 1) OnPending(pendingGems[0]);
+            else OnDeferred(deferredGems[0]);
+            return;
+        }
         try
         {
             var journal = new RemoteAppleIapOutbox();
             foreach (var entry in journal.LoadAll(ownerPlayerId))
             {
                 if (!entry.granted || !products.ContainsKey(entry.productId))
-                { SetState(AppleSandboxPurchaseState.Unavailable); return; }
+                { purchasesFetched = false; SetState(AppleSandboxPurchaseState.Unavailable); return; }
                 journal.RemoveConfirmed(ownerPlayerId, entry.signedTransaction);
             }
         }
         catch (Exception error)
         {
+            purchasesFetched = false;
             Debug.LogWarning("[AppleSandbox] Journal recovery failed: " + error.GetType().Name);
             SetState(AppleSandboxPurchaseState.Unavailable); return;
         }
-        // StoreKit may already have finished a non-consumable transaction
-        // while its server response was lost. Reconcile the confirmed proof
-        // for the same game account before offering a second checkout.
-        var restoredNoAds = orders.ConfirmedOrders?.FirstOrDefault(order =>
-            ProductId(order) == GooglePlayNoAdsCatalog.ProductId
-            && Guid.TryParse(ownerPlayerId, out Guid owner)
-            && order?.Info?.Apple?.AppAccountToken == owner
-            && !string.IsNullOrWhiteSpace(order.Info.Apple.jwsRepresentation)
-            && order.Info.Apple.jwsRepresentation.Length <= 32768);
-        // Reconcile Apple's own transaction even when Google already supplies
-        // no-ads. The two purchases remain independent if either is refunded.
-        if (restoredNoAds != null)
-        {
-            _ = RestoreConfirmedNoAdsAsync(restoredNoAds, generation, ownerPlayerId);
-            return;
-        }
         activeProductId = null;
-        SetReady();
+        if (request == AppleNoAdsRequest.Checkout)
+        {
+            noAdsRequest = request;
+            _ = CompleteNoAdsCheckoutAsync(orders, generation, ownerPlayerId, restoreRevision);
+        }
+        else SetReady();
+    }
+
+    async Task CompleteNoAdsCheckoutAsync(Orders orders, int session, string player, int revision)
+    {
+        bool eligible = await noAds.ReconcileAsync(orders, AppleNoAdsRequest.Checkout);
+        if (revision != restoreRevision || !Current(session, player)) return;
+        noAdsRequest = AppleNoAdsRequest.Inventory;
+        if (eligible && CanBuyProduct(GooglePlayNoAdsCatalog.ProductId))
+            StartCheckout(GooglePlayNoAdsCatalog.ProductId);
+        else Changed?.Invoke();
+    }
+
+    // An inventory/server response must never open a payment sheet after the popup closed.
+    public void CancelNoAdsCheckoutCheck()
+    {
+        if (noAdsRequest != AppleNoAdsRequest.Checkout) return;
+        restoreRevision++;
+        noAdsRequest = AppleNoAdsRequest.Inventory;
+        Changed?.Invoke();
     }
 
     void OnPurchasesFailed(PurchasesFetchFailureDescription _)
     {
         if (requestedInventoryRevision != inventoryRevision)
         { fetchingPurchases = purchasesFetched = false; RequestPurchases(); return; }
-        fetchingPurchases = purchasesFetched = false;
+        InventoryFailed();
+    }
+
+    void InventoryFailed()
+    {
+        fetchingPurchases = false;
+        if (noAdsRequest != AppleNoAdsRequest.Inventory || (purchasesFetched && State == AppleSandboxPurchaseState.Ready))
+        {
+            // A cancelled preflight may still have a fetch in flight. Keep any
+            // previously verified inventory unless a gem transaction invalidated it.
+            noAdsRequest = AppleNoAdsRequest.Inventory;
+            noAds.ReportLookupFailure();
+            return;
+        }
+        purchasesFetched = false;
+        noAds?.ReportLookupFailure();
         SetState(pendingOrder != null ? AppleSandboxPurchaseState.Retry : AppleSandboxPurchaseState.Unavailable);
     }
-    void OnDeferred(DeferredOrder order)
-    { checkout = false; activeProductId = ProductId(order) ?? activeProductId; SetState(AppleSandboxPurchaseState.Deferred); }
-    void OnFailed(FailedOrder _)
-    { checkout = false; if (pendingOrder != null) SetState(AppleSandboxPurchaseState.Retry); else { activeProductId = null; SetReady(); } }
 
-    static string ProductId(Order order)
+    void EndNoAdsCheckout()
+    {
+        if (activeProductId != GooglePlayNoAdsCatalog.ProductId) return;
+        checkout = false;
+        activeProductId = null;
+        SetReady();
+    }
+
+    void OnDeferred(DeferredOrder order)
+    {
+        if (IsOtherPlayersGem(order)) return;
+        string id = ProductId(order) ?? activeProductId;
+        if (id == GooglePlayNoAdsCatalog.ProductId)
+        {
+            noAds.Report(AppleNoAdsIssue.Deferred);
+            EndNoAdsCheckout();
+            return;
+        }
+        checkout = false;
+        activeProductId = id;
+        SetState(AppleSandboxPurchaseState.Deferred);
+    }
+
+    void OnFailed(FailedOrder order)
+    {
+        if (IsOtherPlayersGem(order)) return;
+        var reason = order?.FailureReason ?? PurchaseFailureReason.Unknown;
+        string id = ProductId(order) ?? activeProductId;
+        if (reason != PurchaseFailureReason.UserCancelled)
+            Debug.LogWarning($"[AppleIAP] Checkout failed: {id} ({reason})");
+        if (id == GooglePlayNoAdsCatalog.ProductId)
+        {
+            EndNoAdsCheckout();
+            if (reason == PurchaseFailureReason.DuplicateTransaction || reason == PurchaseFailureReason.ExistingPurchasePending)
+            {
+                if (BelongsToOtherPlayer(order)) noAds.Report(AppleNoAdsIssue.OtherAccount);
+                else RetryNoAdsRecovery();
+            }
+            else if (reason != PurchaseFailureReason.UserCancelled)
+                noAds.Report(AppleNoAdsIssue.VerificationFailed);
+            else if (NoAdsIssue == AppleNoAdsIssue.Deferred)
+                noAds.Report(AppleNoAdsIssue.None);
+            return;
+        }
+        checkout = false;
+        if (pendingOrder != null) SetState(AppleSandboxPurchaseState.Retry);
+        else { activeProductId = null; SetReady(); }
+    }
+
+    internal static string ProductId(Order order)
     {
         var items = order?.CartOrdered?.Items()?.ToArray();
         string id = items?.Length == 1 ? items[0]?.Product?.definition?.id : null;
@@ -341,9 +449,33 @@ public sealed class AppleSandboxPurchaseService : MonoBehaviour, IRewardedAdEnti
             || GooglePlayTestGemCatalog.TryGetGems(id, GooglePlayTestGemCatalog.CurrentVersion, out _) ? id : null;
     }
 
+    bool BelongsToOtherPlayer(Order order)
+    {
+        var token = order?.Info?.Apple?.AppAccountToken;
+        return token.HasValue && token.Value != Guid.Empty && Guid.TryParse(ownerPlayerId, out Guid owner)
+            && token.Value != owner;
+    }
+
+    // Leave another player's unfinished consumable untouched for their next sign-in, including guests.
+    bool IsOtherPlayersGem(Order order) => BelongsToOtherPlayer(order)
+        && GooglePlayTestGemCatalog.TryGetGems(ProductId(order), GooglePlayTestGemCatalog.CurrentVersion, out _);
+
     void OnPending(PendingOrder order)
     {
         string id = ProductId(order);
+        if (id == GooglePlayNoAdsCatalog.ProductId)
+        {
+            _ = noAds.RecoverAsync(order);
+            EndNoAdsCheckout();
+            return;
+        }
+        if (IsOtherPlayersGem(order)) return;
+        if (id == null && activeProductId == GooglePlayNoAdsCatalog.ProductId)
+        {
+            noAds.Report(AppleNoAdsIssue.VerificationFailed);
+            EndNoAdsCheckout();
+            return;
+        }
         var info = order?.Info?.Apple;
         if (id == null || info == null || !Guid.TryParse(ownerPlayerId, out Guid owner)
             || info.AppAccountToken != owner || string.IsNullOrWhiteSpace(info.jwsRepresentation)
@@ -363,14 +495,7 @@ public sealed class AppleSandboxPurchaseService : MonoBehaviour, IRewardedAdEnti
         try
         {
             string jws = order.Info.Apple.jwsRepresentation;
-            if (productId == GooglePlayNoAdsCatalog.ProductId)
-            {
-                var result = await RemoteEconomyCoordinator.GetOrCreate().ClaimAppleSandboxNoAdsAsync(jws);
-                if (!Current(expectedGeneration, playerId)) return;
-                noAdsRevision++;
-                noAdsOwned = result.owned; noAdsResolved = true; Changed?.Invoke();
-            }
-            else if (BackendSession.UsesGooglePlayLiveServerOwnedGem)
+            if (BackendSession.UsesGooglePlayLiveServerOwnedGem)
                 // StoreKit keeps this transaction pending until the server
                 // confirms it; a lost response is safely retried by receipt.
                 await RemoteEconomyCoordinator.GetOrCreate().ClaimAppleSandboxLedgerAsync(jws, productId);
@@ -393,6 +518,12 @@ public sealed class AppleSandboxPurchaseService : MonoBehaviour, IRewardedAdEnti
 
     void OnConfirmed(Order order)
     {
+        if (IsOtherPlayersGem(order)) return;
+        if (ProductId(order) == GooglePlayNoAdsCatalog.ProductId)
+        {
+            noAds.OnConfirmed(order);
+            return;
+        }
         if (pendingOrder == null || ProductId(order) != activeProductId || order is not ConfirmedOrder)
         { SetState(AppleSandboxPurchaseState.Retry); return; }
         string expectedId = pendingOrder.Info?.TransactionID;
@@ -407,30 +538,49 @@ public sealed class AppleSandboxPurchaseService : MonoBehaviour, IRewardedAdEnti
 
     public void BuyOrRetry(string productId)
     {
-        if (!IsAuthorized || RefundQaBusy) return;
-        if (productId == GooglePlayNoAdsCatalog.ProductId && !noAdsResolved) { RetryNoAdsRecovery(); return; }
+        if (!HasCurrentPlayer || RefundQaBusy) return;
+        if (productId == GooglePlayNoAdsCatalog.ProductId && CanRetryNoAds) { RetryNoAdsRecovery(); return; }
         if (State == AppleSandboxPurchaseState.Retry && pendingOrder != null && productId == activeProductId)
         { OnPending(pendingOrder); return; }
         if (!CanBuyProduct(productId)) return;
+        if (productId == GooglePlayNoAdsCatalog.ProductId)
+        {
+            restoreRevision++;
+            noAdsRequest = AppleNoAdsRequest.Checkout;
+            noAds.Report(AppleNoAdsIssue.None);
+            RequestPurchases();
+            return;
+        }
+        StartCheckout(productId);
+    }
+
+    void StartCheckout(string productId)
+    {
         activeProductId = productId; checkout = true; SetState(AppleSandboxPurchaseState.Processing);
-        try { store.PurchaseProduct(products[productId]); }
+        try
+        {
+            store.AppleStoreExtendedService.SetAppAccountToken(Guid.Parse(ownerPlayerId));
+            store.PurchaseProduct(products[productId]);
+        }
         catch (Exception error)
         {
             Debug.LogWarning("[AppleSandbox] Checkout could not start: " + error.GetType().Name);
+            if (productId == GooglePlayNoAdsCatalog.ProductId) noAds.Report(AppleNoAdsIssue.VerificationFailed);
             checkout = false; activeProductId = null; SetReady();
         }
     }
 
     public void RetryNoAdsRecovery()
     {
-        if (!IsAuthorized || checkingNoAds || restoringNoAds) return;
-        if (pendingOrder != null && activeProductId == GooglePlayNoAdsCatalog.ProductId) { OnPending(pendingOrder); return; }
-        _ = RefreshOwnershipAsync(generation, ownerPlayerId);
-        if (store != null && !purchasesFetched) RequestPurchases();
+        if (!CanRestorePurchases) return;
+        restoreRevision++;
+        noAdsRequest = AppleNoAdsRequest.Restore;
+        Changed?.Invoke();
+        RequestPurchases(); // Re-read current signed orders without opening a second checkout.
     }
 
-    // StoreKit may ask for App Store credentials, so this is called only by the
-    // player's explicit Restore Purchases button, never automatically on launch.
+    // StoreKit may ask for credentials. Only the explicit Restore Purchases
+    // action requests a sync. Launch and duplicate callbacks use FetchPurchases.
     public void RestorePurchases()
     {
         if (!CanRestorePurchases) return;
@@ -438,107 +588,31 @@ public sealed class AppleSandboxPurchaseService : MonoBehaviour, IRewardedAdEnti
         int expectedRestore = ++restoreRevision;
         string playerId = ownerPlayerId;
         StoreController connection = store;
-        requestingRestore = fetchingPurchases = true;
+        noAdsRequest = AppleNoAdsRequest.Restore;
+        fetchingPurchases = true;
         requestedInventoryRevision = inventoryRevision;
-        activeProductId = GooglePlayNoAdsCatalog.ProductId;
-        SetState(AppleSandboxPurchaseState.Processing);
+        Changed?.Invoke();
         try
         {
             connection.RestoreTransactions((success, _) =>
             {
                 if (!Current(expectedGeneration, playerId) || !ReferenceEquals(store, connection)
-                    || expectedRestore != restoreRevision) return;
-                requestingRestore = false;
-                if (!success)
-                {
-                    fetchingPurchases = false;
-                    SetState(AppleSandboxPurchaseState.Retry);
-                }
-                else Changed?.Invoke(); // Unity IAP fetches purchases before this callback.
+                    || expectedRestore != restoreRevision || noAdsRequest != AppleNoAdsRequest.Restore) return;
+                // On success Unity IAP starts FetchPurchases. Only its result
+                // and server validation can establish ownership.
+                if (!success) InventoryFailed();
             });
         }
         catch (Exception error)
         {
-            if (Current(expectedGeneration, playerId) && expectedRestore == restoreRevision)
+            if (Current(expectedGeneration, playerId) && expectedRestore == restoreRevision && noAdsRequest == AppleNoAdsRequest.Restore)
             {
-                requestingRestore = fetchingPurchases = false;
-                SetState(AppleSandboxPurchaseState.Retry);
-                Debug.LogWarning("[AppleSandbox] Restore could not start: " + error.GetType().Name);
+                InventoryFailed();
+                Debug.LogWarning("[AppleIAP] Restore could not start: " + error.GetType().Name);
             }
         }
     }
 
-    async Task RestoreConfirmedNoAdsAsync(ConfirmedOrder order, int expectedGeneration, string playerId)
-    {
-        if (restoringNoAds || !Current(expectedGeneration, playerId)) return;
-        restoringNoAds = true;
-        noAdsRevision++; // An older ownership query cannot overwrite this recovery.
-        noAdsResolved = false;
-        SetState(AppleSandboxPurchaseState.Processing);
-        try
-        {
-            var result = await RemoteEconomyCoordinator.GetOrCreate().ClaimAppleSandboxNoAdsAsync(
-                order.Info.Apple.jwsRepresentation);
-            if (!Current(expectedGeneration, playerId)) return;
-            noAdsOwned = result.owned; noAdsResolved = true; Changed?.Invoke();
-        }
-        catch (RemotePlayerApiException error) when (error.ErrorCode == "TRANSACTION_REVOKED")
-        {
-            if (Current(expectedGeneration, playerId))
-            {
-                try
-                {
-                    // Another store may still provide the entitlement.
-                    var current = await RemoteEconomyCoordinator.GetOrCreate().GetAppleSandboxNoAdsAsync();
-                    if (Current(expectedGeneration, playerId))
-                    { noAdsOwned = current.owned; noAdsResolved = true; Changed?.Invoke(); }
-                }
-                catch (Exception)
-                {
-                    if (Current(expectedGeneration, playerId)) { noAdsResolved = false; Changed?.Invoke(); }
-                }
-            }
-        }
-        catch (Exception error)
-        {
-            if (Current(expectedGeneration, playerId))
-            {
-                noAdsResolved = false; Changed?.Invoke();
-                Debug.LogWarning("[AppleSandbox] Confirmed purchase recovery failed: " + error.GetType().Name);
-            }
-        }
-        finally
-        {
-            if (Current(expectedGeneration, playerId))
-            { restoringNoAds = false; if (!checkout && !processing && pendingOrder == null) SetReady(); }
-        }
-    }
-
-    async Task RefreshOwnershipAsync(int expectedGeneration, string playerId)
-    {
-        if (checkingNoAds || !Current(expectedGeneration, playerId)) return;
-        checkingNoAds = true;
-        int requestedRevision = noAdsRevision;
-        try
-        {
-            var result = await RemoteEconomyCoordinator.GetOrCreate().GetAppleSandboxNoAdsAsync();
-            if (!Current(expectedGeneration, playerId) || requestedRevision != noAdsRevision) return;
-            noAdsOwned = result.owned; noAdsResolved = true; Changed?.Invoke();
-            if (!checkout && !processing && pendingOrder == null) SetReady();
-        }
-        catch (Exception error)
-        {
-            if (Current(expectedGeneration, playerId) && requestedRevision == noAdsRevision)
-            {
-                noAdsResolved = false; Changed?.Invoke();
-                Debug.LogWarning("[AppleSandbox] Entitlement check failed: " + error.GetType().Name);
-            }
-        }
-        finally
-        {
-            if (Current(expectedGeneration, playerId)) { checkingNoAds = false; Changed?.Invoke(); }
-        }
-    }
     void SetReady() => SetState(purchasesFetched && prices.Count > 0 ? AppleSandboxPurchaseState.Ready : AppleSandboxPurchaseState.Unavailable);
     void SetState(AppleSandboxPurchaseState value) { State = value; Changed?.Invoke(); }
 }

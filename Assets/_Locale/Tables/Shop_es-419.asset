@@ -305,6 +305,22 @@ MonoBehaviour:
     m_Localized: "Restaurando\u2026"
     m_Metadata:
       m_Items: []
+  - m_Id: 18972640621355018
+    m_Localized: "Esta compra est\u00e1 vinculada a otra cuenta del juego. Inicia sesi\u00f3n en esa cuenta para restaurarla."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18972640621355019
+    m_Localized: "No se pudo verificar la compra. Int\u00e9ntalo de nuevo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18972640621355020
+    m_Localized: "La compra est\u00e1 pendiente de aprobaci\u00f3n. Vuelve a comprobarla cuando se apruebe."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18972640621355021
+    m_Localized: "No hay compras para restaurar la eliminaci\u00f3n de anuncios."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

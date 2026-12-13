@@ -17,6 +17,7 @@ public sealed class ProjectSBuildIdentityProcessor : IPreprocessBuildWithReport
     public const string ApplicationIdentityEnvironmentVariable = "PROJECTS_APPLICATION_IDENTITY";
     const string DevelopmentApplicationSuffix = ".dev";
     const string DevelopmentProductSuffix = " Dev";
+    const string AndroidProductName = "ShootShootHero";
     const string DevelopmentAndroidPackage = "com.ninedragonsgames.shootshoothero.dev";
 
     static readonly DateTime BuildNumberEpochUtc =
@@ -132,7 +133,10 @@ public sealed class ProjectSBuildIdentityProcessor : IPreprocessBuildWithReport
         string applicationIdentifier = ResolveMobileApplicationIdentifier(target, applicationIdentity, configuredIdentifier);
         PlayerSettings.SetApplicationIdentifier(namedBuildTarget, applicationIdentifier);
 
-        string baseProductName = StripDevelopmentSuffix(PlayerSettings.productName, DevelopmentProductSuffix);
+        // Unity writes the Android launcher label from this value before Gradle runs.
+        string baseProductName = target == BuildTarget.Android
+            ? AndroidProductName
+            : StripDevelopmentSuffix(PlayerSettings.productName, DevelopmentProductSuffix);
         PlayerSettings.productName = string.Equals(applicationIdentity, "dev", StringComparison.Ordinal)
             ? baseProductName + DevelopmentProductSuffix
             : baseProductName;

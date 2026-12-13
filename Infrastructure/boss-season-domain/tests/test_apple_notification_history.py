@@ -1,11 +1,18 @@
+import io
+import json
 import sys
+import traceback
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import Mock, patch
 from uuid import uuid4
 
 import boto3
+from appstoreserverlibrary.api_client import APIException
 from moto import mock_aws
+from requests import exceptions as request_errors
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "python"))
 from project_s_apple_iap import LIVE_BUNDLE
@@ -58,13 +65,47 @@ class AppleNotificationHistoryTests(unittest.TestCase):
         class OfflineAfterPage:
             def get_notification_history(self, token, request):
                 if token is None:
-                    return SimpleNamespace(hasMore=True, paginationToken="next",
+                    return SimpleNamespace(hasMore=True, paginationToken="private-token",
                                            notificationHistory=[SimpleNamespace(signedPayload="one")])
                 raise TimeoutError("secret transaction details")
-        with self.assertRaisesRegex(AppleNotificationHistoryError, "HISTORY_LOOKUP_UNAVAILABLE") as error:
+        output = io.StringIO()
+        with redirect_stdout(output), self.assertRaisesRegex(AppleNotificationHistoryError, "HISTORY_LOOKUP_UNAVAILABLE") as error:
             self.recover(OfflineAfterPage())
-        self.assertNotIn("secret", str(error.exception))
+        logged = json.loads(output.getvalue())
+        self.assertEqual((logged["page"], logged["reason"]), (2, "TIMEOUT"))
+        self.assertNotIn("private-token", output.getvalue())
+        self.assertNotIn("secret", output.getvalue() + "".join(traceback.format_exception(error.exception)))
         self.assertEqual(self.table.scan()["Count"], 2)
+
+    def test_failed_lookup_logs_only_safe_fields_and_still_raises(self):
+        cases = [
+            (request_errors.ConnectTimeout("secret"), "CONNECT_TIMEOUT", {}),
+            (request_errors.ReadTimeout("secret"), "READ_TIMEOUT", {}),
+            (request_errors.SSLError("secret"), "TLS", {}),
+            (request_errors.ConnectionError("secret"), "CONNECTION", {}),
+            (json.JSONDecodeError("secret", "secret", 0), "INVALID_JSON", {}),
+            (APIException(500, 5000001, "secret"), "APPLE_HTTP", {"httpStatus": 500, "appleErrorCode": 5000001}),
+            (APIException(401, 99999999, "secret"), "APPLE_HTTP", {"httpStatus": 401}),
+            (APIException(429), "APPLE_HTTP", {"httpStatus": 429}),
+            (RuntimeError("secret"), "OTHER", {}),
+        ]
+        for failure, reason, details in cases:
+            with self.subTest(reason=reason, details=details):
+                api = Mock()
+                api.get_notification_history.side_effect = failure
+                output = io.StringIO()
+                with redirect_stdout(output), patch("project_s_apple_notification_history.time.monotonic_ns",
+                                                   side_effect=[1_000_000, 8_001_000_000]):
+                    with self.assertRaisesRegex(AppleNotificationHistoryError, "^HISTORY_LOOKUP_UNAVAILABLE$") as error:
+                        self.recover(api, environment="Sandbox")
+                self.assertTrue(error.exception.__suppress_context__)
+                self.assertEqual(json.loads(output.getvalue()), {
+                    "appleNotificationHistoryLookupFailed": "Sandbox", "page": 1, "elapsedMs": 8000,
+                    "startMillis": self.now * 1000 - 100_000, "endMillis": self.now * 1000 - 1,
+                    "reason": reason, **details,
+                })
+                api.get_notification_history.assert_called_once()
+        self.assertEqual(self.table.scan()["Count"], 0)
 
     def test_bad_pagination_and_page_limit_do_not_claim_window_complete(self):
         class Loops:

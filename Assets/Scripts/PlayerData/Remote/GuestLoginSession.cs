@@ -30,21 +30,35 @@ public static class GuestLoginSession
         CognitoGuestIdentityStorage.Save(GuestTokenKey(poolId), token);
 
     /// <summary>True only before any login choice was ever stored on this install (explicit logout stores 0).</summary>
-    public static bool IsFirstLaunch(string poolId) =>
-        !string.IsNullOrWhiteSpace(poolId) && !PlayerPrefs.HasKey(PreferenceKey(poolId));
+    public static bool IsFirstLaunch(string poolId)
+    {
+        if (string.IsNullOrWhiteSpace(poolId)) return false;
+#if UNITY_EDITOR
+        if (EditorFirstLaunchTest.Active) return !EditorFirstLaunchTest.HasKey(PreferenceKey(poolId));
+#endif
+        return !PlayerPrefs.HasKey(PreferenceKey(poolId));
+    }
 
     public static bool ShouldResume(string poolId)
     {
         if (string.IsNullOrWhiteSpace(poolId)) return false;
         // Existing installs already opted into the previous guest flow.
         // Explicit logout takes priority over that migration fallback.
-        return PlayerPrefs.GetInt(PreferenceKey(poolId), 1) == 1
+        int preference = PlayerPrefs.GetInt(PreferenceKey(poolId), 1);
+#if UNITY_EDITOR
+        if (EditorFirstLaunchTest.Active)
+            preference = EditorFirstLaunchTest.GetString(PreferenceKey(poolId), "1") == "1" ? 1 : 0;
+#endif
+        return preference == 1
             && !string.IsNullOrEmpty(CognitoGuestIdentityStorage.Load(
                 CognitoGuestCredentialProvider.CreateIdentityStorageKey(poolId)));
     }
 
     internal static void Remember(string poolId, bool signedIn)
     {
+#if UNITY_EDITOR
+        if (EditorFirstLaunchTest.Active) { EditorFirstLaunchTest.SetString(PreferenceKey(poolId), signedIn ? "1" : "0"); return; }
+#endif
         PlayerPrefs.SetInt(PreferenceKey(poolId), signedIn ? 1 : 0);
         PlayerPrefs.Save();
     }
@@ -62,6 +76,9 @@ public static class GuestLoginSession
         false;
 #else
         !signingOut && BackendSession.State == BackendSessionState.Ready
+#if UNITY_EDITOR
+        && !EditorFirstLaunchTest.Active
+#endif
         && !BlocksRequests && !PlayerAccountReset.IsBlocking && !CombatSessionContext.SuppressLobbyPresentation
         && !PlayerProgressionClient.HasActiveRun && !StageEntryLoading.IsVisible;
 #endif

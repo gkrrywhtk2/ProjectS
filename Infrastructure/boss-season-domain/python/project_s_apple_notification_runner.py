@@ -13,6 +13,10 @@ from project_s_apple_notification_drain import drain_shard
 from project_s_apple_notification_history import AppleNotificationHistoryError, recover_window
 
 
+_MAX_WINDOW_MS = 3_600_000
+_SANDBOX_LOOKBACK_MS = 30 * 60_000
+
+
 class AppleNotificationRunnerError(RuntimeError):
     """A scheduled run did not finish safely and must be alerted on."""
 
@@ -111,16 +115,30 @@ def recover_next_window(table, dynamodb, *, verifier, api_client, environment, n
         raise AppleNotificationRunnerError("HISTORY_RETENTION_EXCEEDED")
     if start > now * 1000:
         raise AppleNotificationRunnerError("HISTORY_WATERMARK_IN_FUTURE")
-    end = min(start + 3_600_000, now * 1000 - 300_000)
+    end = min(start + _MAX_WINDOW_MS, now * 1000 - 300_000)
     if end <= start:
         return {"advanced": False, "startMillis": start}
+    # Sandbox can return additional events for a previously successful range.
+    # Recheck two schedule intervals in the same request when there is room.
+    # Keep the logical start for the conditional write and never skip new work.
+    lookup_start = start
+    if environment == "Sandbox" and initial_start_ms < start and start - _SANDBOX_LOOKBACK_MS > earliest:
+        lookup_start = max(initial_start_ms, start - _SANDBOX_LOOKBACK_MS, end - _MAX_WINDOW_MS)
+    overlap_reduced = False
     while True:
         try:
             result = recover(table, dynamodb, verifier=verifier, api_client=api_client,
-                             environment=environment, start_ms=start, end_ms=end, now=now)
+                             environment=environment, start_ms=lookup_start, end_ms=end, now=now)
             break
         except AppleNotificationHistoryError as error:
-            if str(error) != "HISTORY_PAGE_LIMIT" or end - start <= 60_000:
+            if str(error) != "HISTORY_PAGE_LIMIT":
+                raise
+            if lookup_start < start:
+                # A busy older range must not permanently block forward progress.
+                lookup_start = start
+                overlap_reduced = True
+                continue
+            if end - start <= 60_000:
                 raise
             end = start + max(60_000, (end - start) // 2)
     updated = {**key, "nextStartMillis": end, "version": version + 1, "updatedAt": now}
@@ -137,7 +155,10 @@ def recover_next_window(table, dynamodb, *, verifier, api_client, environment, n
         if error.response.get("Error", {}).get("Code") == "ConditionalCheckFailedException":
             raise AppleNotificationRunnerError("HISTORY_WATERMARK_CONFLICT") from error
         raise
-    return {"advanced": True, "startMillis": start, "endMillis": end, "seen": result["seen"]}
+    counts = {field: result[field] for field in ("pages", "seen", "inserted", "replayed")
+              if type(result.get(field)) is int}
+    return {"advanced": True, "startMillis": start, "endMillis": end,
+            "lookupStartMillis": lookup_start, "overlapReduced": overlap_reduced, **counts}
 
 
 def history_handler(event, context):

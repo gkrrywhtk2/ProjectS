@@ -1021,6 +1021,7 @@ public static class ProjectSKoreanTypographyValidation
         public List<string> languageIndependentHealth = new();
         public List<string> languageIndependentBossRewardRank = new();
         public List<string> languageIndependentSkillFrameValue = new();
+        public List<string> languageIndependentHeroPurchasePrice = new();
         public List<string> errors = new();
     }
 
@@ -1055,6 +1056,13 @@ public static class ProjectSKoreanTypographyValidation
     {
         var owner = text.GetComponentInParent<SkillFrame>(true);
         return owner != null && (owner.lv_Text == text || owner.slider_Text == text)
+            && text.GetComponent<LocalizedFontIgnore>() != null
+            && text.GetComponent<UiTextStyle>() == null;
+    }
+    public static bool IsLanguageIndependentHeroPurchasePrice(TMP_Text text)
+    {
+        var owner = text.GetComponentInParent<HeroDetail>(true);
+        return owner != null && owner.priceText_purchaseButton == text
             && text.GetComponent<LocalizedFontIgnore>() != null
             && text.GetComponent<UiTextStyle>() == null;
     }
@@ -1155,6 +1163,8 @@ public static class ProjectSKoreanTypographyValidation
                         { report.languageIndependentBossRewardRank.Add(PathOf(text.transform)); continue; }
                         if (IsLanguageIndependentSkillFrameValue(text))
                         { report.languageIndependentSkillFrameValue.Add(PathOf(text.transform)); continue; }
+                        if (IsLanguageIndependentHeroPurchasePrice(text))
+                        { report.languageIndependentHeroPurchasePrice.Add(PathOf(text.transform)); continue; }
                         if (IsLanguageIndependentResourceBar(text))
                         { report.languageIndependentResourceBar.Add(PathOf(text.transform)); continue; }
                         if (IsLanguageIndependentHealth(text, clonedHealthTexts))
@@ -1202,6 +1212,8 @@ public static class ProjectSKoreanTypographyValidation
                     { report.languageIndependentBossRewardRank.Add(PathOf(text.transform)); continue; }
                     if (IsLanguageIndependentSkillFrameValue(text))
                     { report.languageIndependentSkillFrameValue.Add(PathOf(text.transform)); continue; }
+                    if (IsLanguageIndependentHeroPurchasePrice(text))
+                    { report.languageIndependentHeroPurchasePrice.Add(PathOf(text.transform)); continue; }
                     if (IsLanguageIndependentResourceBar(text))
                     { report.languageIndependentResourceBar.Add(PathOf(text.transform)); continue; }
                     if (IsLanguageIndependentHealth(text, clonedHealthTexts))

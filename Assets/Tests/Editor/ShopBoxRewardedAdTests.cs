@@ -161,12 +161,41 @@ public sealed class ShopBoxRewardedAdTests
         manager.itemFrameRoot = cards.transform;
         var catalog = AssetDatabase.LoadAssetAtPath<MailRewardCatalog>("Assets/Resources/MailRewardCatalog.asset");
         manager.itemFramePrefab = catalog.RewardItemFramePrefab;
+        manager.tapitnow = new GameObject("NormalCover", typeof(RectTransform), typeof(Button));
+        manager.tapitnow.transform.SetParent(host.transform); manager.tapitnow.SetActive(false);
+        manager.epicTapitnow = new GameObject("EpicCover", typeof(RectTransform), typeof(Button));
+        manager.epicTapitnow.transform.SetParent(host.transform); manager.epicTapitnow.SetActive(false);
+        var cover = grade == "Normal" ? manager.tapitnow : manager.epicTapitnow;
         var rewards = new[] { new RewardItemStack(catalog.Find("gold"), 100) };
         int gold = currency.Gold;
         Assert.That(manager.ShowRewardedBoxRewards(Box(grade), rewards), Is.True);
+        Assert.That(cover.activeSelf, Is.True);
+        Assert.That(cover.GetComponent<Button>().interactable, Is.True);
+        Assert.That(page.activeSelf, Is.False, "Saved ad rewards must wait for a cover tap.");
+        for (int i = 0; i < 30; i++) typeof(ShopBoxManager).GetMethod("LateUpdate", Private).Invoke(manager, null);
+        Assert.That(cover.activeSelf, Is.True);
+        Assert.That(manager.ShowRewardedBoxRewards(Box(grade), rewards), Is.False);
+        host.SetActive(false);
+        typeof(ShopBoxManager).GetMethod("OnDisable", Private).Invoke(manager, null);
+        host.SetActive(true);
+        typeof(ShopBoxManager).GetMethod("OnEnable", Private).Invoke(manager, null);
+        Assert.That(cover.activeSelf, Is.True, "A temporarily hidden shop restores the pending cover.");
+        host.SetActive(false);
+        typeof(ShopBoxManager).GetMethod("OnDisable", Private).Invoke(manager, null);
+        typeof(BackendSession).GetField("state", Static).SetValue(null, BackendSessionState.NotStarted);
+        host.SetActive(true);
+        typeof(ShopBoxManager).GetMethod("OnEnable", Private).Invoke(manager, null);
+        Assert.That(cover.activeSelf, Is.False, "A previous account's pending cover must not appear after an account change.");
+        typeof(BackendSession).GetField("state", Static).SetValue(null, BackendSessionState.Bypassed);
+        Assert.That(manager.ShowRewardedBoxRewards(Box(grade), rewards), Is.True);
+        if (grade == "Normal") manager.EpicBoxPlayAnim(); else manager.NormalBoxPlayAnim();
+        Assert.That(cover.activeSelf, Is.True, "The other cover cannot start the presentation.");
+        if (grade == "Normal") manager.NormalBoxPlayAnim(); else manager.EpicBoxPlayAnim();
         Assert.That(page.activeSelf, Is.True);
         Assert.That(manager.rewardPage.background.color, Is.EqualTo(grade == "Normal" ? Color.blue : Color.magenta));
         Assert.That(cards.transform.childCount, Is.EqualTo(1));
+        if (grade == "Normal") manager.NormalBoxPlayAnim(); else manager.EpicBoxPlayAnim();
+        Assert.That(cards.transform.childCount, Is.EqualTo(1), "Repeated taps cannot duplicate rewards.");
         Assert.That(manager.ShowRewardedBoxRewards(Box(grade), rewards), Is.False);
         Assert.That(currency.Gold, Is.EqualTo(gold));
         Assert.That(currency.Gem, Is.EqualTo(1000));
@@ -179,9 +208,13 @@ public sealed class ShopBoxRewardedAdTests
     {
         FieldInfo prepared = typeof(RewardedAdPipeline).GetField("preparedPlacement", Static);
         FieldInfo request = typeof(RewardedAdPipeline).GetField("loadRequest", Static);
+        FieldInfo state = typeof(BackendSession).GetField("state", Static);
+        object oldState = state.GetValue(null);
         object oldPrepared = prepared.GetValue(null), oldRequest = request.GetValue(null);
         try
         {
+            // Editor builds with a production/development app ID require a ready session to request ads.
+            state.SetValue(null, BackendSessionState.Ready);
             prepared.SetValue(null, new RewardedAdPlacement("shop_box_normal", "shared-unit"));
             request.SetValue(null, new object());
             Assert.That(RewardedAdPipeline.GetAvailability(new RewardedAdPlacement("shop_box_epic", "shared-unit")),
@@ -189,7 +222,7 @@ public sealed class ShopBoxRewardedAdTests
             Assert.That(RewardedAdPipeline.GetAvailability(new RewardedAdPlacement("other", "different-unit")),
                 Is.EqualTo(RewardedAdAvailability.Idle));
         }
-        finally { prepared.SetValue(null, oldPrepared); request.SetValue(null, oldRequest); }
+        finally { prepared.SetValue(null, oldPrepared); request.SetValue(null, oldRequest); state.SetValue(null, oldState); }
     }
 
     RewardedAdButton CreateAd(string placement)

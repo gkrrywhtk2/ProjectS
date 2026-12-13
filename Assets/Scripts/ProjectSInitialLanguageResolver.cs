@@ -26,6 +26,10 @@ public static class ProjectSInitialLanguageResolver
     public static string ResolveForNewProfile()
     {
         ProjectSLanguageCatalog catalog = ProjectSLanguageCatalog.Load();
+#if UNITY_EDITOR
+        if (EditorFirstLaunchTest.Active)
+            return Resolve(catalog, Application.systemLanguage, CurrentCultureName());
+#endif
         string explicitChoice = catalog?.GetReleasedCode(PlayerPrefs.GetString(ExplicitLocalePreferenceKey, ""));
         if (explicitChoice != null) return explicitChoice;
         return Resolve(catalog, Application.systemLanguage, CurrentCultureName());

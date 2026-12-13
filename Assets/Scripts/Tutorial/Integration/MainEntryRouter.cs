@@ -16,6 +16,7 @@ public sealed class MainEntryRouter : MonoBehaviour
     ITutorialSession session;
     bool prepared, revealed, holdEntry;
     public bool EntryHeld => holdEntry;
+    public bool HasPreparedFirstRun => prepared && session != null;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void ResetStatics() { Current = null; }

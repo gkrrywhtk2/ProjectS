@@ -305,6 +305,22 @@ MonoBehaviour:
     m_Localized: "Restauration\u2026"
     m_Metadata:
       m_Items: []
+  - m_Id: 18972640621355018
+    m_Localized: "Cet achat est li\u00e9 \u00e0 un autre compte de jeu. Connectez-vous \u00e0 ce compte pour le restaurer."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18972640621355019
+    m_Localized: "Impossible de v\u00e9rifier votre achat. Veuillez r\u00e9essayer."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18972640621355020
+    m_Localized: "Achat en attente d\u2019approbation. V\u00e9rifiez \u00e0 nouveau apr\u00e8s approbation."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18972640621355021
+    m_Localized: "Aucun achat de suppression des publicit\u00e9s \u00e0 restaurer."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

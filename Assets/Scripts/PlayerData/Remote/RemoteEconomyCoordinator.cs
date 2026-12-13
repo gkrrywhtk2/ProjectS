@@ -270,15 +270,54 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
         ? SaveAllAtTriggerAsync(RemotePlayerSnapshotSaveTrigger.ExplicitlyConfigured, token) : Task.CompletedTask;
 
     public async Task ApplyProgressionSnapshotAsync(RemoteEconomySnapshotResponse snapshot,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default, bool preservePendingBoxUpgrade = false)
     {
         if (snapshot == null) throw new ArgumentNullException(nameof(snapshot));
         CacheReferences();
         EnsureRequiredManagers();
+        // Battle progression responses contain the last saved economy. An
+        // upgrade made since then must survive both start and settlement.
+        BoxProgressData pendingBox = null;
+        int? pendingGold = null;
+        var baseline = CurrentSnapshot ?? BackendSession.EconomySnapshot;
+        if (preservePendingBoxUpgrade && IsDeferredSnapshotSaveEnabled
+            && baseline?.box != null && boxProgressManager != null)
+        {
+            var runtimeBox = boxProgressManager.GetRuntimeDataCopy();
+            if (runtimeBox.level != baseline.box.level)
+            {
+                if (snapshot.box == null || snapshot.wallet == null || baseline.wallet == null
+                    || snapshot.box.level != baseline.box.level)
+                    throw new InvalidOperationException("Cannot safely merge the pending box upgrade with the server snapshot.");
+
+                long gold = (long)snapshot.wallet.gold + currencyManager.Gold - baseline.wallet.gold;
+                if (gold < 0 || gold > int.MaxValue)
+                    throw new InvalidOperationException("Cannot safely merge the pending box upgrade cost with the server wallet.");
+
+                // Stage clears can unlock skins on the server while the local
+                // level is pending. Retain both sets of unlocks.
+                foreach (var skin in snapshot.box.skins ?? Array.Empty<RemoteBoxSkinProgress>())
+                {
+                    if (skin == null || !skin.isUnlocked || string.IsNullOrWhiteSpace(skin.skinId)) continue;
+                    var existing = runtimeBox.skins.Find(item => item != null && item.skinId == skin.skinId);
+                    if (existing != null) existing.isUnlocked = true;
+                    else runtimeBox.skins.Add(new BoxSkinProgressData { skinId = skin.skinId, isUnlocked = true });
+                }
+                if (runtimeBox.selectedSkinId == baseline.box.selectedSkinId)
+                    runtimeBox.selectedSkinId = snapshot.box.selectedSkinId;
+                pendingBox = runtimeBox;
+                pendingGold = (int)gold;
+            }
+        }
         settings ??= ProjectSBackendSettings.LoadFromResources();
         syncService ??= new RemoteEconomySyncService(settings);
         syncService.AdoptServerBootstrapSnapshot(snapshot);
-        await ApplySnapshotAndPersistAsync(snapshot, cancellationToken);
+        await ApplySnapshotAndPersistAsync(snapshot, cancellationToken, pendingBox != null);
+        if (pendingBox != null)
+        {
+            boxProgressManager.SetRuntimeData(pendingBox, true);
+            currencyManager.SetGold(pendingGold.Value);
+        }
         initialized = true;
     }
 
@@ -2138,9 +2177,13 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
         return result;
     }
 
+    Task ApplySnapshotAndPersistAsync(RemoteEconomySnapshotResponse snapshot, CancellationToken cancellationToken)
+        => ApplySnapshotAndPersistAsync(snapshot, cancellationToken, false);
+
     async Task ApplySnapshotAndPersistAsync(
         RemoteEconomySnapshotResponse snapshot,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        bool preserveBoxRuntime)
     {
         if (snapshot == null)
         {
@@ -2243,7 +2286,7 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
                 }
             }
 
-            if ((BackendSession.UsesServerOnlyStorage || IsBoxProgressEnabledForCurrentBuild)
+            if (!preserveBoxRuntime && (BackendSession.UsesServerOnlyStorage || IsBoxProgressEnabledForCurrentBuild)
                 && snapshot.box != null)
             {
                 boxProgressManager.ApplyAuthoritativeBoxSnapshot(snapshot.box);

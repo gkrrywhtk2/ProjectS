@@ -37,6 +37,8 @@ public sealed class BackendStartupGate : MonoBehaviour
     bool startupAllowed;
     bool isConnecting;
     bool guestChosen;
+    bool firstLaunchStartConfirmed;
+    bool awaitingFirstLaunchStart;
     bool providerConnecting;
     string signupTicket, signupUser, googleSignupTicket;
     bool isLoadingGameplayScene;
@@ -50,9 +52,26 @@ public sealed class BackendStartupGate : MonoBehaviour
         settings = ProjectSBackendSettings.LoadFromResources();
         cancellationTokenSource = new CancellationTokenSource();
         if (loadingView == null) loadingView = FindFirstObjectByType<BackendStartupLoadingView>();
+        if (IsFreshAutomaticGuest()) loadingView?.HideSettingsForFirstLaunch();
         // A designer can leave the dialog visible while editing the startup scene.
         if (termsAgreement != null) termsAgreement.gameObject.SetActive(false);
         EnsureBootCamera();
+    }
+
+    bool IsFreshAutomaticGuest()
+    {
+#if PROJECTS_INTERNAL_BILLING_TEST || PROJECTS_INTERNAL_GOOGLE_BILLING_TEST
+        return false;
+#else
+        if (settings == null || !settings.RequiresSuccessfulHandshakeForCurrentBuild) return false;
+        bool automaticGuestEnvironment = settings.Environment == "live";
+#if UNITY_EDITOR
+        automaticGuestEnvironment |= EditorFirstLaunchTest.Active && settings.Environment == "dev";
+#endif
+        return automaticGuestEnvironment && GuestLoginSession.IsFirstLaunch(settings.IdentityPoolId)
+            && !AppleLoginSession.CanResume(settings) && !GoogleLoginSession.CanResume(settings)
+            && !GuestLoginSession.ShouldResume(settings.IdentityPoolId);
+#endif
     }
 
     async void Start()
@@ -109,7 +128,7 @@ public sealed class BackendStartupGate : MonoBehaviour
 
     async Task BeginStartupAsync()
     {
-        if (!startupAllowed || GuestNoticeIsOpen || providerConnecting || isConnecting || isLoadingGameplayScene) return;
+        if (!startupAllowed || GuestNoticeIsOpen || providerConnecting || isConnecting || isLoadingGameplayScene || awaitingFirstLaunchStart) return;
         bool serverLogin = settings != null && settings.RequiresSuccessfulHandshakeForCurrentBuild;
 #if PROJECTS_INTERNAL_BILLING_TEST || PROJECTS_INTERNAL_GOOGLE_BILLING_TEST
         // A billing-only build must never enter via a local/offline session.
@@ -122,10 +141,34 @@ public sealed class BackendStartupGate : MonoBehaviour
 #if !PROJECTS_INTERNAL_BILLING_TEST && !PROJECTS_INTERNAL_GOOGLE_BILLING_TEST
         // Live launch: a brand-new install starts as a guest without the login screen.
         // Account linking (Google/Apple) lives in Settings; explicit logout still shows the selection.
-        if (serverLogin && !guestChosen && settings.Environment == "live"
+        bool automaticGuestEnvironment = settings != null && settings.Environment == "live";
+#if UNITY_EDITOR
+        automaticGuestEnvironment |= EditorFirstLaunchTest.Active && settings != null && settings.Environment == "dev";
+#endif
+        if (serverLogin && !guestChosen && automaticGuestEnvironment
             && GuestLoginSession.IsFirstLaunch(settings.IdentityPoolId)
             && !AppleLoginSession.CanResume(settings) && !GoogleLoginSession.CanResume(settings))
+        {
+            // The first start tap belongs before loading. The ready tutorial is
+            // revealed directly, without requiring a second tap on the title.
+            // A legacy guest identity may exist even without the newer preference.
+            // Preserve its returning-player flow instead of treating it as new.
+            if (!GuestLoginSession.ShouldResume(settings.IdentityPoolId))
+            {
+                awaitingFirstLaunchStart = true;
+                try
+                {
+                    if (loadingView == null) throw new InvalidOperationException("The startup loading view is required.");
+                    await loadingView.WaitForFirstLaunchTapAsync(cancellationTokenSource.Token);
+                    cancellationTokenSource.Token.ThrowIfCancellationRequested();
+                    firstLaunchStartConfirmed = true;
+                }
+                catch (OperationCanceledException) { return; }
+                catch (Exception error) { if (this != null) SetFailure(error); return; }
+                finally { awaitingFirstLaunchStart = false; }
+            }
             guestChosen = true;
+        }
 #endif
 #if PROJECTS_INTERNAL_GOOGLE_BILLING_TEST
         if (serverLogin && !GoogleLoginSession.CanResume(settings))
@@ -143,7 +186,7 @@ public sealed class BackendStartupGate : MonoBehaviour
             return;
         }
         if (loginSelection != null) loginSelection.SetActive(false);
-        loadingView?.BeginAttempt(this, gameplaySceneName);
+        loadingView?.BeginAttempt(this, gameplaySceneName, firstLaunchStartConfirmed);
         loadingView?.SetProgressKey(5f, "system.loading.server");
         if (settings == null)
         {
@@ -202,6 +245,7 @@ public sealed class BackendStartupGate : MonoBehaviour
 
     void ShowLoginSelection(string statusKey = null)
     {
+        firstLaunchStartConfirmed = false;
         if (loginSelection == null) return;
         loadingView?.ShowTitleForInput();
         loginSelection.SetActive(true);
@@ -376,6 +420,15 @@ public sealed class BackendStartupGate : MonoBehaviour
 
             RemoteGuestBootstrapResult result = await HandshakeAsync(cancellationTokenSource.Token);
             cancellationTokenSource.Token.ThrowIfCancellationRequested();
+#if UNITY_EDITOR
+            if (EditorFirstLaunchTest.Active
+                && (settings.Environment != "dev"
+                    || result.Bootstrap?.state?.storageMode != RemotePlayerState.ServerOnlyStorageMode
+                    || result.Bootstrap.state.tutorialEligibleVersion <= 0
+                    || result.Bootstrap.state.profile == null
+                    || result.Bootstrap.state.profile.tutorialComplete))
+                throw new InvalidOperationException("The DEV test account is not a new tutorial-eligible server player.");
+#endif
 #if PROJECTS_INTERNAL_BILLING_TEST
             if (!string.Equals(settings.Environment, "live", StringComparison.Ordinal)
                 || result.Bootstrap.capabilities?.googlePlayLiveIap != true)

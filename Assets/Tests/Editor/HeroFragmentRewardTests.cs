@@ -42,6 +42,61 @@ public sealed class HeroFragmentRewardTests
         }
         Assert.That(AssetDatabase.AssetPathToGUID(RewardRoot + "/DailyLogin/RewardItem_FunkyExp.asset"), Is.EqualTo("0fd9feefd9664eb4bbed208e12aeafaf"));
     }
+    [Test] public void DailyDealsIncludeAllEightFragmentsWithExistingOfferPolicy()
+    {
+        var catalog = AssetDatabase.LoadAssetAtPath<DailydealsDefinition>("Assets/Scripts/Shop/DailydealsDefinition.asset");
+        var heroes = HeroRewards.ToArray();
+        var offers = catalog.RandomItems.Where(i => i.IsValid && i.RewardItem.ItemType == RewardItemType.HeroExp).ToArray();
+        Assert.That(offers.Length, Is.EqualTo(8));
+        Assert.That(offers.Select(i => i.RewardItem), Is.EquivalentTo(heroes));
+        Assert.That(offers.Select(i => i.ItemId).Distinct().Count(), Is.EqualTo(8));
+        foreach (var offer in offers)
+        {
+            Assert.That(offer.RewardCount, Is.EqualTo(10));
+            Assert.That(offer.PaymentType, Is.EqualTo(DailyDealPaymentType.Gem));
+            Assert.That(offer.Price, Is.EqualTo(40));
+            Assert.That(offer.Weight, Is.EqualTo(1));
+            Assert.That(offer.DisplayIcon, Is.Not.Null);
+            Assert.That(offer.CreateRewardStack().Item, Is.SameAs(offer.RewardItem));
+            Assert.That(offer.CreateRewardStack().Count, Is.EqualTo(10));
+        }
+        Assert.That(catalog.AreRandomItemIdsValid(new[] { "daily_random_shuriken_piece", "daily_random_disco_ball_piece", "daily_random_fireball_piece" }), Is.True,
+            "Adding candidates must preserve existing same-day offers.");
+        var seen = new HashSet<string>();
+        for (int seed = 0; seed < 300; seed++)
+        {
+            var selected = catalog.SelectRandomItems(seed);
+            Assert.That(selected.Count, Is.EqualTo(3));
+            Assert.That(selected.Select(i => i.ItemId).Distinct().Count(), Is.EqualTo(3));
+            foreach (var offer in selected) seen.Add(offer.ItemId);
+        }
+        Assert.That(offers.All(i => seen.Contains(i.ItemId)), Is.True, "Every hero must be reachable by the actual selection method.");
+    }
+    [Test] public void EditorDailyDealsToolsSelectOnlyHeroOffersAndPreserveOtherPurchases()
+    {
+        var definition = AssetDatabase.LoadAssetAtPath<DailydealsDefinition>("Assets/Scripts/Shop/DailydealsDefinition.asset");
+        var state = new DailyDealsStateData { dayKey = "2026-12-13", randomSeed = 7,
+            randomItemIds = new[] { "daily_random_shuriken_piece", "daily_random_disco_ball_piece", "daily_random_fireball_piece" },
+            purchasedItemIds = new[] { "daily_dungeon_key_1", "daily_random_hero_hook_exp", "daily_random_hero_soni_exp" } };
+        var purchases = state.purchasedItemIds.ToArray();
+        foreach (var offer in definition.RandomItems.Where(i => i.IsValid && i.RewardItem.ItemType == RewardItemType.HeroExp))
+        {
+            Assert.That(ProjectSDailyDealsTestWindow.TrySelectHeroOffers(definition, state, offer.ItemId), Is.True);
+            Assert.That(state.randomItemIds[0], Is.EqualTo(offer.ItemId));
+            Assert.That(definition.AreRandomItemIdsValid(state.randomItemIds), Is.True);
+            Assert.That(state.randomItemIds.Distinct().Count(), Is.EqualTo(3));
+            Assert.That(state.purchasedItemIds, Is.EqualTo(purchases));
+        }
+        Assert.That(state.dayKey, Is.EqualTo("2026-12-13"));
+        Assert.That(state.randomSeed, Is.EqualTo(7));
+        var selected = state.randomItemIds.ToArray();
+        Assert.That(ProjectSDailyDealsTestWindow.TryClearSelectedPurchase(definition, state, "daily_random_hero_hook_exp"), Is.True);
+        Assert.That(state.purchasedItemIds, Is.EqualTo(new[] { "daily_dungeon_key_1", "daily_random_hero_soni_exp" }));
+        Assert.That(state.randomItemIds, Is.EqualTo(selected));
+        Assert.That(ProjectSDailyDealsTestWindow.TryClearSelectedPurchase(definition, state, "daily_dungeon_key_1"), Is.False);
+        Assert.That(ProjectSDailyDealsTestWindow.TrySelectHeroOffers(definition, state, "missing"), Is.False);
+        Assert.That(state.randomItemIds, Is.EqualTo(selected));
+    }
     [TestCase("ko")][TestCase("en")][TestCase("ja")]
     public void ActualRewardTranslationsResolveForEachLocale(string code)
     {
@@ -65,9 +120,15 @@ public sealed class HeroFragmentRewardTests
         }
         finally { LocalizationSettings.SelectedLocale = previous; }
     }
-    [TestCase("hero_cozic")][TestCase("hero_dunk")][TestCase("hero_enerzen")][TestCase("hero_firero")]
-    [TestCase("hero_hook")][TestCase("hero_opti")][TestCase("hero_shuri")][TestCase("hero_soni")]
-    public void SharedGrantAccumulatesOnlyTheTargetWithoutUnlockingAndSurvivesReload(string heroId)
+    [TestCase("hero_cozic", 10)][TestCase("hero_cozic", 50)][TestCase("hero_cozic", 100)]
+    [TestCase("hero_dunk", 10)][TestCase("hero_dunk", 50)][TestCase("hero_dunk", 100)]
+    [TestCase("hero_enerzen", 10)][TestCase("hero_enerzen", 50)][TestCase("hero_enerzen", 100)]
+    [TestCase("hero_firero", 10)][TestCase("hero_firero", 50)][TestCase("hero_firero", 100)]
+    [TestCase("hero_hook", 10)][TestCase("hero_hook", 50)][TestCase("hero_hook", 100)]
+    [TestCase("hero_opti", 10)][TestCase("hero_opti", 50)][TestCase("hero_opti", 100)]
+    [TestCase("hero_shuri", 10)][TestCase("hero_shuri", 50)][TestCase("hero_shuri", 100)]
+    [TestCase("hero_soni", 10)][TestCase("hero_soni", 50)][TestCase("hero_soni", 100)]
+    public void SharedGrantAccumulatesOnlyTheTargetWithoutUnlockingAndSurvivesReload(string heroId, int count)
     {
         var reward = HeroRewards.Single(r => r.HeroData.HeroId == heroId);
         var heroes = HeroRewards.Select(r => r.HeroData).ToArray();
@@ -79,15 +140,15 @@ public sealed class HeroFragmentRewardTests
         var grant = Component<ResultRewardGrantService>();
         Set(grant, "heroManager", manager); Set(grant, "heroProgressManager", progress);
         Set(grant, "skillProgressManager", Component<SkillProgressManager>());
-        Assert.That(grant.CanGrant(new[] { new RewardItemStack(reward, 50) }), Is.True);
+        Assert.That(grant.CanGrant(new[] { new RewardItemStack(reward, count) }), Is.True);
         // Exercise the shared dispatch without requesting a save of any open editor scene's managers.
         typeof(ResultRewardGrantService).GetMethod("Grant", Fields, null, new[] { typeof(RewardItemStack) }, null)
-            .Invoke(grant, new object[] { new RewardItemStack(reward, 50) });
+            .Invoke(grant, new object[] { new RewardItemStack(reward, count) });
         progress.Save(heroes);
         var reloaded = new HeroProgressService(store).Load(heroes);
         foreach (var hero in reloaded.heroes)
         {
-            Assert.That(hero.exp, Is.EqualTo(hero.heroId == heroId ? 60 : 10));
+            Assert.That(hero.exp, Is.EqualTo(hero.heroId == heroId ? 10 + count : 10));
             Assert.That(hero.isOwned, Is.EqualTo(hero.heroId == "hero_shuri"));
             Assert.That(hero.level, Is.EqualTo(1));
         }

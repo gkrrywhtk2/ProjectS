@@ -305,6 +305,22 @@ MonoBehaviour:
     m_Localized: "Wiederherstellung\u2026"
     m_Metadata:
       m_Items: []
+  - m_Id: 18972640621355018
+    m_Localized: "Dieser Kauf ist mit einem anderen Spielkonto verkn\u00fcpft. Melde dich mit diesem Konto an, um ihn wiederherzustellen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18972640621355019
+    m_Localized: "Der Kauf konnte nicht best\u00e4tigt werden. Versuche es erneut."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18972640621355020
+    m_Localized: "Der Kauf wartet auf Freigabe. Pr\u00fcfe ihn nach der Freigabe erneut."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18972640621355021
+    m_Localized: "Kein Kauf zum Entfernen von Werbung gefunden."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

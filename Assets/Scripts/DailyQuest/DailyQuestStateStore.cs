@@ -35,6 +35,9 @@ public sealed class PlayerPrefsDailyQuestStateStore : IDailyQuestStateStore
         this.key = string.IsNullOrWhiteSpace(key)
             ? "project_s.daily_quests.state"
             : key;
+#if UNITY_EDITOR
+        this.key = EditorFirstLaunchTest.IsolatePreference(this.key);
+#endif
     }
 
     public DailyQuestStateData Load()
@@ -104,6 +107,9 @@ public sealed class PlayerPrefsDailyQuestClaimCountOutbox
     public PlayerPrefsDailyQuestClaimCountOutbox(string key = DefaultKey)
     {
         this.key = string.IsNullOrWhiteSpace(key) ? DefaultKey : key;
+#if UNITY_EDITOR
+        this.key = EditorFirstLaunchTest.IsolatePreference(this.key);
+#endif
     }
 
     public string Enqueue(bool saveImmediately = true)

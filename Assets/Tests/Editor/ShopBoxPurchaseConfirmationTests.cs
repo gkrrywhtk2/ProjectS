@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
+using System.Threading;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -20,6 +21,7 @@ public sealed class ShopBoxPurchaseConfirmationTests
     ShopBoxManager boxes;
     CurrencyManager currency;
     object previousState, previousHandshake;
+    object previousCacheDirectory;
     string directory;
     UnityEngine.Random.State random;
 
@@ -32,6 +34,9 @@ public sealed class ShopBoxPurchaseConfirmationTests
         typeof(BackendSession).GetField("handshakeResult", StaticFields).SetValue(null, null);
         random = UnityEngine.Random.state;
         directory = Path.Combine(Path.GetTempPath(), "shop-box-confirm-" + Guid.NewGuid().ToString("N"));
+        var cacheDirectory = typeof(PlayerDataCacheDirectory).GetField("ValidationDirectory", StaticFields);
+        previousCacheDirectory = cacheDirectory.GetValue(null);
+        cacheDirectory.SetValue(null, directory);
         root = new GameObject("BoxPurchaseConfirmationTests");
         currency = root.AddComponent<CurrencyManager>();
         currency.SetDataStore(new LocalCurrencyDataStore(directory));
@@ -40,6 +45,19 @@ public sealed class ShopBoxPurchaseConfirmationTests
         currency.SetGem(1000);
         currency.SetNormalKey(0);
         currency.SetEpicKey(0);
+        var heroes = root.AddComponent<HeroManager>();
+        Set(heroes, "applyOnAwake", false);
+        Set(heroes, "heroDataSO", new[] { AssetDatabase.LoadAssetAtPath<HeroData>("Assets/Scripts/Hero/SO/HeroData_Shuri.asset") });
+        root.AddComponent<HeroProgressManager>().SetDataStore(new LocalHeroProgressDataStore(directory));
+        root.AddComponent<SkillProgressManager>().SetDataStore(new LocalSkillProgressDataStore(directory));
+        root.AddComponent<StageProgressManager>().SetDataStore(new LocalStageProgressDataStore(directory));
+        root.AddComponent<BoxProgressManager>().SetDataStore(new LocalBoxProgressDataStore(directory));
+        root.AddComponent<UserProfileManager>().SetDataStore(new LocalUserProfileDataStore(directory));
+        root.AddComponent<BoxSkinUnlockService>();
+        var coordinator = root.AddComponent<PlayerDataCoordinator>();
+        Set(coordinator, "currencyManager", currency);
+        Set(coordinator, "heroManager", heroes);
+        Set(coordinator, "maxOperationAttempts", 1);
         popup = new GameObject("Confirmation");
         popup.transform.SetParent(root.transform);
         popup.SetActive(false);
@@ -64,6 +82,7 @@ public sealed class ShopBoxPurchaseConfirmationTests
         created.Clear();
         typeof(BackendSession).GetField("state", StaticFields).SetValue(null, previousState);
         typeof(BackendSession).GetField("handshakeResult", StaticFields).SetValue(null, previousHandshake);
+        typeof(PlayerDataCacheDirectory).GetField("ValidationDirectory", StaticFields).SetValue(null, previousCacheDirectory);
         UnityEngine.Random.state = random;
         if (directory != null && Directory.Exists(directory)) Directory.Delete(directory, true);
     }
@@ -88,18 +107,16 @@ public sealed class ShopBoxPurchaseConfirmationTests
     [TestCase(false, true)]
     [TestCase(true, false)]
     [TestCase(true, true)]
-    public void ConfirmWaitsForCoverTapThenChargesOnceAndGrantsExpectedRewards(bool epic, bool keys)
+    public async Task ConfirmSavesRewardsBeforeCoverAndTapDoesNotChargeAgain(bool epic, bool keys)
     {
-        // The real grant service requests a save through any coordinator in the open scene.
-        // Run this fixture in an empty/isolated test scene, never against a user's active account.
-        if (UnityEngine.Object.FindFirstObjectByType<PlayerDataCoordinator>(FindObjectsInactive.Include) != null)
-            Assert.Ignore("Run the charge test in an isolated scene without a PlayerDataCoordinator.");
         SetKeys(epic, keys ? 2 : 0);
         Open(epic);
         shop.ConfirmDailyDealPurchase();
         Assert.That(popup.activeSelf, Is.False);
         Assert.That((epic ? boxes.epicTapitnow : boxes.tapitnow).activeSelf, Is.True);
-        AssertBalances(1000, keys ? 2 : 0, epic, 0);
+        AssertBalances(keys ? 1000 : 1000 - (epic ? 300 : 80), 0, epic, keys ? 2 : 1);
+        await currency.LoadAsync();
+        AssertBalances(keys ? 1000 : 1000 - (epic ? 300 : 80), 0, epic, keys ? 2 : 1);
         Tap(epic);
         Tap(epic);
         AssertBalances(keys ? 1000 : 1000 - (epic ? 300 : 80), 0, epic, keys ? 2 : 1);
@@ -107,7 +124,7 @@ public sealed class ShopBoxPurchaseConfirmationTests
 
     [TestCase(false)]
     [TestCase(true)]
-    public void ConfirmedCoverStaysVisibleWithoutTouchAndDoesNotCharge(bool epic)
+    public void ConfirmedCoverStaysVisibleWithoutTouchAfterPurchase(bool epic)
     {
         Open(epic);
         shop.ConfirmDailyDealPurchase();
@@ -118,7 +135,7 @@ public sealed class ShopBoxPurchaseConfirmationTests
         for (int i = 0; i < 30; i++)
             typeof(ShopBoxManager).GetMethod("LateUpdate", InstanceFields).Invoke(boxes, null);
         Assert.That(cover.activeSelf, Is.True);
-        AssertBalances(1000, 0, epic, 0);
+        AssertBalances(1000 - (epic ? 300 : 80), 0, epic, 1);
     }
 
     [TestCase(false)]
@@ -150,32 +167,26 @@ public sealed class ShopBoxPurchaseConfirmationTests
 
     [TestCase(false)]
     [TestCase(true)]
-    public void PaymentMethodChangeWhileWaitingForTapNeverSpendsAnotherCurrency(bool epic)
+    public void PaymentMethodChangeWhileWaitingForTapDoesNotChargeAgain(bool epic)
     {
         SetKeys(epic, 2);
         Open(epic);
         shop.ConfirmDailyDealPurchase();
-        SetKeys(epic, 0);
-        Tap(epic);
-        AssertBalances(1000, 0, epic, 0);
-
-        Open(epic);
-        shop.ConfirmDailyDealPurchase();
         SetKeys(epic, 2);
         Tap(epic);
-        AssertBalances(1000, 2, epic, 0);
+        AssertBalances(1000, 2, epic, 2);
     }
 
     [TestCase(false)]
     [TestCase(true)]
-    public void KeyCountChangeWhileWaitingForTapDoesNotConsumeKeys(bool epic)
+    public void KeyCountChangeWhileWaitingForTapDoesNotConsumeMoreKeys(bool epic)
     {
         SetKeys(epic, 2);
         Open(epic);
         shop.ConfirmDailyDealPurchase();
         SetKeys(epic, 1);
         Tap(epic);
-        AssertBalances(1000, 1, epic, 0);
+        AssertBalances(1000, 1, epic, 2);
     }
 
     [TestCase(false)]
@@ -190,26 +201,59 @@ public sealed class ShopBoxPurchaseConfirmationTests
 
     [TestCase(false)]
     [TestCase(true)]
-    public void SessionChangeWhileWaitingForTapDoesNotCharge(bool epic)
+    public void SessionChangeWhileWaitingForTapDoesNotChargeAgain(bool epic)
     {
         Open(epic);
         shop.ConfirmDailyDealPurchase();
         typeof(BackendSession).GetField("state", StaticFields).SetValue(null, BackendSessionState.NotStarted);
         Tap(epic);
-        AssertBalances(1000, 0, epic, 0);
+        AssertBalances(1000 - (epic ? 300 : 80), 0, epic, 1);
     }
 
     [TestCase(false)]
     [TestCase(true)]
-    public void DisablingShopCancelsPendingCoverPurchase(bool epic)
+    public void DisablingShopRestoresPaidCoverWithoutChargingAgain(bool epic)
     {
         Open(epic);
         shop.ConfirmDailyDealPurchase();
         Assert.That((epic ? boxes.epicTapitnow : boxes.tapitnow).activeSelf, Is.True);
         typeof(ShopBoxManager).GetMethod("OnDisable", InstanceFields).Invoke(boxes, null);
-        Tap(epic);
         Assert.That((epic ? boxes.epicTapitnow : boxes.tapitnow).activeSelf, Is.False);
-        AssertBalances(1000, 0, epic, 0);
+        typeof(ShopBoxManager).GetMethod("OnEnable", InstanceFields).Invoke(boxes, null);
+        Assert.That((epic ? boxes.epicTapitnow : boxes.tapitnow).activeSelf, Is.True);
+        Tap(epic);
+        AssertBalances(1000 - (epic ? 300 : 80), 0, epic, 1);
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task FailedSaveRetriesOriginalPurchaseBeforeShowingCover(bool epic)
+    {
+        Set(currency, "dataStore", new FailFirstSave(new LocalCurrencyDataStore(directory)));
+        Open(epic);
+        shop.ConfirmDailyDealPurchase();
+        var cover = epic ? boxes.epicTapitnow : boxes.tapitnow;
+        Assert.That(cover.activeSelf, Is.False, "Do not show the box before the save succeeds.");
+        AssertBalances(1000 - (epic ? 300 : 80), 0, epic, 1);
+        Open(epic); // Retry the original save, without another roll or payment.
+        Assert.That(cover.activeSelf, Is.True);
+        await currency.LoadAsync();
+        AssertBalances(1000 - (epic ? 300 : 80), 0, epic, 1);
+        Tap(epic);
+        AssertBalances(1000 - (epic ? 300 : 80), 0, epic, 1);
+    }
+
+    sealed class FailFirstSave : ICurrencyDataStore
+    {
+        readonly ICurrencyDataStore inner;
+        bool failed;
+        public FailFirstSave(ICurrencyDataStore inner) { this.inner = inner; }
+        public Task<CurrencyData> LoadAsync(CancellationToken token = default) => inner.LoadAsync(token);
+        public Task SaveAsync(CurrencyData data, CancellationToken token = default)
+        {
+            if (!failed) { failed = true; return Task.FromException(new IOException("Isolated save failure")); }
+            return inner.SaveAsync(data, token);
+        }
     }
 
     [Test]

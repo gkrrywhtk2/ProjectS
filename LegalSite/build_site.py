@@ -281,6 +281,7 @@ def main() -> None:
     script_name = asset_name("site.js")
     shutil.copyfile(ROOT / "src" / "site.css", OUT / "assets" / css_name)
     shutil.copyfile(ROOT / "src" / "site.js", OUT / "assets" / script_name)
+    shutil.copyfile(ROOT / "src" / "app-ads.txt", OUT / "app-ads.txt")
 
     for locale in LOCALE_CODES:
         home = render_home(locale, css_name, script_name)

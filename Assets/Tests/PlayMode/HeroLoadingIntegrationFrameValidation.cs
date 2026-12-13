@@ -501,6 +501,8 @@ public static class HeroLoadingIntegrationFrameValidation
         var waiting = title.WaitForStartAsync();
         yield return Until(() => title.IsWaitingForStart);
         Assert.That(waiting.IsCompleted, Is.False);
+        Assert.That(Get<Button>(title, "settingsButton").gameObject.activeSelf, Is.True,
+            "Returning players retain their title settings button.");
         Assert.That(overlay.IsVisible, Is.False);
         yield return Capture("title-ready");
         var guard = Get<StartupInputGuard>(title, "inputGuard");
@@ -545,6 +547,61 @@ public static class HeroLoadingIntegrationFrameValidation
         Assert.That(waiting.IsCanceled, Is.True);
         Assert.That(HeroLoadingTransition.IsAnyVisible, Is.False);
         File.WriteAllText(Output + "/startup.txt", "PASS: remembered hero before first title frame; first-login minimum; delayed preparation; start prompt then separate minimum 2 seconds; repeated tap; failure/retry/close. No online handshake was sent.\n");
+    }
+
+    public static IEnumerator FirstLaunchDirect()
+    {
+        using var f = new Fixture();
+        yield return LocalizationSettings.InitializationOperation;
+        var title = Title(f, out var overlay);
+        var settingsButton = Get<Button>(title, "settingsButton");
+        EditorFirstLaunchTest.Begin();
+        try
+        {
+            var gate = f.Component<BackendStartupGate>();
+            Set(gate, "loadingView", title);
+            gate.gameObject.SetActive(true);
+            Assert.That(settingsButton.gameObject.activeSelf, Is.False,
+                "The fresh guest must hide settings before the terms screen appears.");
+            gate.gameObject.SetActive(false);
+        }
+        finally { EditorFirstLaunchTest.End(); }
+        title.ShowTitleForInput();
+        var state = typeof(BackendSession).GetField("state", BindingFlags.Static | BindingFlags.NonPublic);
+        state.SetValue(null, BackendSessionState.NotStarted);
+        // Consent may finish while the initial title reveal is still in flight.
+        var firstTap = title.WaitForFirstLaunchTapAsync();
+        Assert.That(settingsButton.gameObject.activeSelf, Is.False, "First-launch settings are unavailable before Main exists.");
+        yield return Until(() => title.IsWaitingForStart);
+        Assert.That(overlay.IsVisible, Is.False);
+        Assert.That(firstTap.IsCompleted, Is.False);
+        Set(title, "readyFrame", Time.frameCount);
+        Assert.That(title.TryStartGame(), Is.False, "The frame that reveals the prompt cannot start the game.");
+        yield return null;
+        Assert.That(title.TryStartGame(), Is.True, "A fresh tap is accepted before the guest handshake.");
+        Assert.That(title.TryStartGame(), Is.False, "A repeated tap is ignored.");
+        yield return Until(() => firstTap.IsCompleted);
+        firstTap.GetAwaiter().GetResult();
+        Assert.That(title.IsVisible, Is.True, "The first tap does not expose an unprepared Main scene.");
+        title.BeginAttempt(null, "First launch Main", true);
+        Assert.That(settingsButton.gameObject.activeSelf, Is.False, "Loading and retry attempts must keep first-launch settings hidden.");
+        title.ShowFailure(new InvalidOperationException("Isolated first-launch retry"));
+        Assert.That(settingsButton.gameObject.activeSelf, Is.False);
+        title.BeginAttempt(null, "First launch retry", true);
+        Assert.That(settingsButton.gameObject.activeSelf, Is.False);
+        state.SetValue(null, BackendSessionState.Bypassed);
+        yield return Seconds(2.1f);
+        Assert.That(overlay.IsVisible, Is.True, "The loading cover remains until initialization completes.");
+        var group = Get<CanvasGroup>(title, "canvasGroup");
+        var show = (Task)typeof(BackendStartupLoadingView).GetMethod("RevealFirstLaunchAsync", Hidden)
+            .Invoke(title, new object[] { Get<int>(title, "attempt"), CancellationToken.None });
+        yield return Until(() => group.alpha == 0f);
+        Assert.That(title.IsWaitingForStart, Is.False, "No second title prompt is shown.");
+        Assert.That(overlay.IsVisible, Is.True);
+        yield return Until(() => show.IsCompleted);
+        show.GetAwaiter().GetResult();
+        Assert.That(BackendStartupLoadingView.Current, Is.Null);
+        Assert.That(StartupInputGuard.Current, Is.Not.Null, "The arrival must protect tutorial input.");
     }
 
     public static IEnumerator Stages()

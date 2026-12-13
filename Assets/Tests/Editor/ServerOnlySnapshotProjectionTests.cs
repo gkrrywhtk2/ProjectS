@@ -290,6 +290,86 @@ public sealed class ServerOnlySnapshotProjectionTests
         AssertStoreWasNeverUsed(boxStore);
     }
 
+    [Test]
+    public async Task PendingBoxUpgrade_SurvivesBattleSnapshotsAndIsCapturedForSaveAll()
+    {
+        var initial = BackendSession.EconomySnapshot;
+        initial.box.level = 1;
+        initial.wallet.gold = 10000;
+        var health = CreateComponent<Box_Health>();
+        var wallet = CreateComponent<CurrencyManager>();
+        var profile = CreateComponent<UserProfileManager>();
+        var heroes = CreateComponent<HeroProgressManager>();
+        var heroManager = CreateComponent<HeroManager>();
+        SetPrivateField(heroManager, "heroDataSO", new[] { CreateHero(NewPlayerBaselineV1.DefaultSelectedHeroId) });
+        var runes = CreateComponent<RuneManager>();
+        runes.runeDatas = Array.Empty<RuneData>();
+        var skills = CreateComponent<SkillProgressManager>();
+        var skillManager = CreateComponent<SkillManager>();
+        var stages = CreateComponent<StageProgressManager>();
+        var box = CreateComponent<BoxProgressManager>();
+        SetPrivateField(box, "boxHealth", health);
+        var settings = CreateScriptableObject<ProjectSBackendSettings>();
+        SetPrivateField(settings, "developmentRegion", "ap-northeast-2");
+        SetPrivateField(settings, "developmentIdentityPoolId", "ap-northeast-2:00000000-0000-0000-0000-000000000000");
+        SetPrivateField(settings, "developmentApiEndpoint", "https://example.invalid/dev");
+        var coordinator = CreateComponent<RemoteEconomyCoordinator>();
+        SetPrivateField(coordinator, "settings", settings);
+        await coordinator.InitializeFromServerBootstrapAsync(initial, wallet, heroManager, heroes,
+            runes, profile, skillManager, skills, stages, box);
+
+        int firstCost = box.NextUpgradeCost;
+        Assert.That(box.TryUpgradeWithGold(wallet), Is.True);
+        int secondCost = box.NextUpgradeCost;
+        Assert.That(box.TryUpgradeWithGold(wallet), Is.True);
+        int remaining = 10000 - firstCost - secondCost;
+        Assert.That(health.MaxHealth, Is.EqualTo(3200));
+        Assert.That(health.CurrentHealth, Is.EqualTo(3200));
+
+        var start = JsonUtility.FromJson<RemoteEconomySnapshotResponse>(JsonUtility.ToJson(initial));
+        start.resources.energy -= 5;
+        await coordinator.ApplyProgressionSnapshotAsync(start, preservePendingBoxUpgrade: true);
+        health.ResetHealth();
+        Assert.That(box.Level, Is.EqualTo(3));
+        Assert.That(health.CurrentHealth, Is.EqualTo(3200));
+        Assert.That(wallet.Gold, Is.EqualTo(remaining));
+        Assert.That(wallet.NowEnerge, Is.EqualTo(initial.resources.energy - 5));
+
+        var conflicting = JsonUtility.FromJson<RemoteEconomySnapshotResponse>(JsonUtility.ToJson(start));
+        conflicting.box.level = 2;
+        Assert.ThrowsAsync<InvalidOperationException>(async () =>
+            await coordinator.ApplyProgressionSnapshotAsync(conflicting, preservePendingBoxUpgrade: true));
+        Assert.That(box.Level, Is.EqualTo(3));
+        Assert.That(wallet.Gold, Is.EqualTo(remaining));
+
+        var settlement = JsonUtility.FromJson<RemoteEconomySnapshotResponse>(JsonUtility.ToJson(start));
+        settlement.wallet.gold += 500;
+        settlement.box.skins = new[] { settlement.box.skins[0],
+            new RemoteBoxSkinProgress { skinId = "server-unlocked-skin", isUnlocked = true } };
+        await coordinator.ApplyProgressionSnapshotAsync(settlement, preservePendingBoxUpgrade: true);
+        Assert.That(wallet.Gold, Is.EqualTo(remaining + 500));
+        Assert.That(box.IsSkinUnlocked("server-unlocked-skin"), Is.True);
+        Assert.That(health.CurrentHealth, Is.EqualTo(3200));
+
+        var capture = typeof(RemoteEconomyCoordinator).GetMethod("CreateRuntimeSnapshot",
+            BindingFlags.Instance | BindingFlags.NonPublic);
+        var saved = (RemoteEconomySnapshotResponse)capture.Invoke(coordinator, new object[] { settlement });
+        Assert.That(saved.box.level, Is.EqualTo(3));
+        Assert.That(saved.wallet.gold, Is.EqualTo(remaining + 500));
+        Assert.That(RemoteEconomyProjection.CreateAuthoritativeBoxProgress(saved.box).level, Is.EqualTo(3));
+
+        // SAVE ALL acknowledges this snapshot as the new baseline. A later
+        // progression response must not subtract the same upgrade cost again.
+        var sync = (RemoteEconomySyncService)typeof(RemoteEconomyCoordinator)
+            .GetField("syncService", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(coordinator);
+        sync.AdoptServerBootstrapSnapshot(saved);
+        var afterSave = JsonUtility.FromJson<RemoteEconomySnapshotResponse>(JsonUtility.ToJson(saved));
+        afterSave.wallet.gold += 300;
+        await coordinator.ApplyProgressionSnapshotAsync(afterSave, preservePendingBoxUpgrade: true);
+        Assert.That(box.Level, Is.EqualTo(3));
+        Assert.That(wallet.Gold, Is.EqualTo(remaining + 800));
+    }
+
     T CreateComponent<T>() where T : Component
     {
         GameObject gameObject = new(typeof(T).Name);

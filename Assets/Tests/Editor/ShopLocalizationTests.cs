@@ -352,7 +352,79 @@ public sealed class ShopLocalizationTests
         CaptureBoundShopCards(code, definition);
     }
 
-    void CaptureBoundShopCards(string code, DailydealsDefinition definition)
+    [Test]
+    public void HeroIconsUseNativeAspectAndAuthoredScaleAcrossRebindingAndCloning()
+    {
+        Select("ko");
+        const string output = "Logs/DailyHeroIconSizing";
+        Directory.CreateDirectory(output);
+        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Scripts/Shop/DailyDeals.prefab");
+        var card = Object.Instantiate(prefab, scratch.transform).GetComponent<Dailydeals>();
+        var definition = AssetDatabase.LoadAssetAtPath<DailydealsDefinition>("Assets/Scripts/Shop/DailydealsDefinition.asset");
+        var offers = definition.RandomItems.Where(i => i.IsValid && i.RewardItem.ItemType == RewardItemType.HeroExp).ToArray();
+        var skill = definition.RandomItems.First(i => i.IsValid && i.RewardItem.ItemType == RewardItemType.SkillPiece);
+        var currency = definition.GuaranteedItems.First(i => i.IsValid);
+        Vector2 authoredSize = prefab.GetComponent<Dailydeals>().itemIcon.rectTransform.sizeDelta;
+        Assert.That(offers.Length, Is.EqualTo(8));
+        void Bind(Dailydeals target, DailyDealItemDefinition offer) =>
+            target.Bind(offer, null, false, definition.ColorPalette, definition.GetPriceIcon(offer.PaymentType));
+        void CheckHero(Dailydeals target, DailyDealItemDefinition offer)
+        {
+            Bind(target, offer);
+            Vector2 native = offer.DisplayIcon.rect.size / target.itemIcon.pixelsPerUnit;
+            Assert.That(target.itemIcon.rectTransform.sizeDelta.x, Is.EqualTo(native.x).Within(.01f), offer.ItemId);
+            Assert.That(target.itemIcon.rectTransform.sizeDelta.y, Is.EqualTo(native.y).Within(.01f), offer.ItemId);
+            Vector3 scale = target.itemIcon.transform.parent.localScale;
+            Assert.That(scale.x, Is.EqualTo(offer.ItemIconScale.x).Within(.0001f), offer.ItemId);
+            Assert.That(scale.y, Is.EqualTo(offer.ItemIconScale.y).Within(.0001f), offer.ItemId);
+            Assert.That(scale.x, Is.EqualTo(scale.y).Within(.0001f), offer.ItemId);
+            float longest = Mathf.Max(native.x * scale.x, native.y * scale.y);
+            Assert.That(longest, Is.InRange(150f, 158f), offer.ItemId);
+        }
+        foreach (var offer in offers)
+        {
+            CheckHero(card, offer);
+            card.gameObject.SetActive(false); card.gameObject.SetActive(true);
+            CheckHero(card, offer);
+            var clone = Object.Instantiate(card.gameObject, scratch.transform).GetComponent<Dailydeals>();
+            CheckHero(clone, offer);
+            Bind(clone, skill);
+            Assert.That(clone.itemIcon.rectTransform.sizeDelta, Is.EqualTo(authoredSize), "skill after " + offer.ItemId);
+            Assert.That(clone.itemIcon.transform.parent.GetComponent<UnityEngine.UI.Mask>().enabled, Is.True);
+            Bind(clone, currency);
+            Assert.That(clone.itemIcon.rectTransform.sizeDelta, Is.EqualTo(authoredSize), "currency after " + offer.ItemId);
+            Object.DestroyImmediate(clone.gameObject);
+            ProjectSKoreanTypographyValidation.Render(prefab, offer.ItemId, "ko", "hero-icon-sizing", 420, 520,
+                bind: copy => Bind(copy.GetComponent<Dailydeals>(), offer), imageDirectory: output);
+        }
+    }
+
+    [TestCase("ko")]
+    [TestCase("en")]
+    [TestCase("ja")]
+    public void DailyHeroFragmentCardsShowTheirIconQuantityAndPrice(string code)
+    {
+        Select(code);
+        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Scripts/Shop/DailyDeals.prefab");
+        var card = Object.Instantiate(prefab, scratch.transform).GetComponent<Dailydeals>();
+        var definition = AssetDatabase.LoadAssetAtPath<DailydealsDefinition>("Assets/Scripts/Shop/DailydealsDefinition.asset");
+        var offers = definition.RandomItems.Where(i => i.IsValid && i.RewardItem.ItemType == RewardItemType.HeroExp).ToArray();
+        Assert.That(offers.Length, Is.EqualTo(8));
+        foreach (var offer in offers)
+        {
+            card.Bind(offer, null, false, definition.ColorPalette, definition.GetPriceIcon(offer.PaymentType));
+            card.itemName.GetComponent<UiTextStyle>().Apply(code);
+            Assert.That(card.itemName.text, Is.EqualTo(offer.DisplayName));
+            Assert.That(card.itemIcon.sprite, Is.SameAs(offer.DisplayIcon));
+            Assert.That(card.itemIcon.gameObject.activeSelf, Is.True);
+            Assert.That(card.itemCount.text, Is.EqualTo("x10"));
+            Assert.That(card.itemPrice.text, Is.EqualTo("40"));
+            CheckFits(card.itemName);
+        }
+        CaptureBoundShopCards(code, definition, true);
+    }
+
+    void CaptureBoundShopCards(string code, DailydealsDefinition definition, bool heroesOnly = false)
     {
         const string output = "Logs/ShopTextFit";
         Directory.CreateDirectory(output);
@@ -365,14 +437,15 @@ public sealed class ShopLocalizationTests
             return Enumerable.Range(0, array.arraySize).Select(i => AnimationUtility.CalculateTransformPath(
                 ((Transform)array.GetArrayElementAtIndex(i).objectReferenceValue), shop)).ToArray();
         }).ToArray();
-        var selected = definition.GuaranteedItems.Concat(definition.RandomItems.Where(x => x.IsValid)
+        var selected = definition.GuaranteedItems.Concat(definition.RandomItems.Where(x => x.IsValid
+            && (!heroesOnly || x.RewardItem.ItemType == RewardItemType.HeroExp))
             .OrderByDescending(x => x.DisplayName.Length).Take(3)).ToArray();
         var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Scripts/Shop/DailyDeals.prefab");
         foreach (int height in new[] { 2532, 2080 })
         foreach (bool currencies in new[] { false, true })
         {
             Directory.CreateDirectory(output + "/" + height);
-            string screen = currencies ? "Shop-currencies" : "Shop";
+            string screen = heroesOnly ? (currencies ? "HeroFragments-currencies" : "HeroFragments") : (currencies ? "Shop-currencies" : "Shop");
             var frame = ProjectSKoreanTypographyValidation.Render(shop.gameObject, screen, code, "shop-text-fit-compact",
                 1170, height, imageDirectory: output + "/" + height, bind: copy =>
                 {

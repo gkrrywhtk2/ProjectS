@@ -90,6 +90,44 @@ public sealed class KoreanTypographyTests
             Assert.That(clone.GetComponent<UiTextStyle>().AuthoredFont, Is.SameAs(font));
         }
     }
+    [Test] public void HeroPurchasePriceKeepsAuthoredStyleAndUpdatesAcrossLocales()
+    {
+        var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenPreviewScene("Assets/Scenes/Main.unity");
+        try
+        {
+            var sourceOwner = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<HeroDetail>(true)).Single();
+            var source = sourceOwner.priceText_purchaseButton;
+            Assert.That(ProjectSKoreanTypographyValidation.IsLanguageIndependentHeroPurchasePrice(source), Is.True);
+            Assert.That(source.GetComponent<UnityEngine.Localization.Components.LocalizeStringEvent>(), Is.Null);
+            var font = source.font;
+            var material = source.fontSharedMaterial;
+            var manager = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<LocalizedFontManager>(true)).First();
+            var ownerObject = new GameObject("Price owner");
+            ownerObject.SetActive(false);
+            ownerObject.transform.SetParent(root.transform, false);
+            var owner = ownerObject.AddComponent<HeroDetail>();
+            var text = Object.Instantiate(source.gameObject, ownerObject.transform, false).GetComponent<TMP_Text>();
+            owner.priceText_purchaseButton = text;
+            var applyText = typeof(HeroDetail).GetMethod("ApplyText", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            foreach (string code in new[] { "ko", "en", "ja", "pt-PT", "pt-BR", "ko" })
+            {
+                Select(code);
+                text.gameObject.SetActive(false); text.gameObject.SetActive(true);
+                manager.ApplyFonts(ownerObject.transform);
+                foreach (int price in new[] { 0, 1000, 3000 })
+                {
+                    applyText.Invoke(owner, new object[] { new HeroDetailViewData { purchasePrice = price, hasEnoughPurchaseGem = true } });
+                    Assert.That(text.text, Is.EqualTo(price.ToString()), code);
+                    Assert.That(text.font, Is.SameAs(font), code);
+                    Assert.That(text.fontSharedMaterial, Is.SameAs(material), code);
+                    Assert.That(text.fontSize, Is.EqualTo(source.fontSize), code);
+                    Assert.That(text.enableAutoSizing, Is.EqualTo(source.enableAutoSizing), code);
+                    Assert.That(text.rectTransform.sizeDelta, Is.EqualTo(source.rectTransform.sizeDelta), code);
+                }
+            }
+        }
+        finally { UnityEditor.SceneManagement.EditorSceneManager.ClosePreviewScene(scene); }
+    }
     [Test] public void CombatHealthKeepsAuthoredFontWhileValuesAndLocalesChange()
     {
         const string output = "Logs/HealthTextOriginalFont";

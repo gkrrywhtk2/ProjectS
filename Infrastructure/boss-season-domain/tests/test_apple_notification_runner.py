@@ -1,12 +1,15 @@
 import sys
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
+from uuid import uuid4
 
 import boto3
 from moto import mock_aws
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "python"))
+from project_s_apple_iap import LIVE_BUNDLE
 from project_s_apple_notification_history import AppleNotificationHistoryError
 from project_s_apple_notification_runner import (AppleNotificationRunnerError, drain_all, recover_next_window,
                                                   _acquire_lease, _release_lease)
@@ -62,6 +65,84 @@ class AppleNotificationRunnerTests(unittest.TestCase):
         result = self.run_history(recover)
         self.assertEqual(spans, [3_600_000, 1_800_000, 900_000])
         self.assertEqual(result["endMillis"] - result["startMillis"], 900_000)
+
+    def test_late_sandbox_event_is_recovered_without_requeuing_a_processed_event(self):
+        initial = self.now * 1000 - 1_200_000
+        signed = initial + 600_000
+        ids = {"first": str(uuid4()), "late": str(uuid4())}
+
+        class Apple:
+            visible = ["first"]
+
+            def get_notification_history(self, token, request):
+                proofs = self.visible if request.startDate <= signed < request.endDate else []
+                return SimpleNamespace(hasMore=False, notificationHistory=[
+                    SimpleNamespace(signedPayload=proof) for proof in proofs])
+
+            def verify_and_decode_notification(self, proof):
+                data = SimpleNamespace(bundleId=LIVE_BUNDLE, environment="Sandbox", signedTransactionInfo=None)
+                return SimpleNamespace(data=data, notificationUUID=ids[proof], notificationType="TEST",
+                                       signedDate=signed, version="2.0")
+
+        apple = Apple()
+        def run(offset):
+            return recover_next_window(self.table, self.db, verifier=apple, api_client=apple,
+                                       environment="Sandbox", now=self.now + offset, initial_start_ms=initial)
+
+        first = run(0)
+        self.assertEqual(first["inserted"], 1)
+        self.assertEqual(drain_all(self.table, self.db, environment="Sandbox", now=self.now)["visited"], 1)
+        apple.visible.append("late")
+        second = run(900)
+        self.assertEqual((second["lookupStartMillis"], second["startMillis"]), (initial, first["endMillis"]))
+        self.assertEqual((second["inserted"], second["replayed"]), (1, 1))
+        third = run(1800)
+        self.assertEqual(third["lookupStartMillis"], third["startMillis"] - 1_800_000)
+        self.assertEqual((third["inserted"], third["replayed"]), (0, 2))
+        self.assertEqual(drain_all(self.table, self.db, environment="Sandbox", now=self.now + 1800),
+                         {"visited": 1, "failed": 0, "shards": 16})
+        self.assertEqual(self.table.get_item(Key=self.key)["Item"]["nextStartMillis"], third["endMillis"])
+
+    def test_overlap_overflow_retries_new_range_then_narrows_without_skipping_forward(self):
+        start = self.now * 1000 - 1_200_000
+        self.table.put_item(Item={**self.key, "nextStartMillis": start, "version": 1})
+        calls = []
+        def recover(*args, **kw):
+            calls.append((kw["start_ms"], kw["end_ms"]))
+            if len(calls) < 3:
+                raise AppleNotificationHistoryError("HISTORY_PAGE_LIMIT")
+            return {"seen": 1}
+        result = self.run_history(recover)
+        self.assertEqual(calls, [(start - 1_800_000, start + 900_000), (start, start + 900_000),
+                                 (start, start + 450_000)])
+        self.assertTrue(result["overlapReduced"])
+        self.assertEqual(self.table.get_item(Key=self.key)["Item"]["nextStartMillis"], start + 450_000)
+
+    def test_overlap_failure_keeps_watermark_and_production_uses_original_range(self):
+        start = self.now * 1000 - 1_200_000
+        def fail(*args, **kw):
+            self.assertEqual(kw["start_ms"], start - 1_800_000 if kw["environment"] == "Sandbox" else start)
+            raise AppleNotificationHistoryError("HISTORY_LOOKUP_UNAVAILABLE")
+        for env in ("Sandbox", "Production"):
+            key = {"pk": f"apple-notification-history#{env}", "sk": "watermark"}
+            item = {**key, "nextStartMillis": start, "version": 4}
+            self.table.put_item(Item=item)
+            with self.assertRaisesRegex(AppleNotificationHistoryError, "HISTORY_LOOKUP_UNAVAILABLE"):
+                recover_next_window(self.table, self.db, verifier=None, api_client=None, environment=env,
+                                    now=self.now, initial_start_ms=self.start, recover=fail)
+            self.assertEqual(self.table.get_item(Key=key)["Item"], item)
+
+    def test_catch_up_limits_total_query_to_one_hour_and_exposes_only_counts(self):
+        start = self.now * 1000 - 3_300_000
+        self.table.put_item(Item={**self.key, "nextStartMillis": start, "version": 1})
+        def recover(*args, **kw):
+            self.assertEqual(kw["start_ms"], start - 600_000)
+            self.assertEqual(kw["end_ms"] - kw["start_ms"], 3_600_000)
+            return {"pages": 1, "seen": 0, "inserted": 0, "replayed": 0, "signedPayload": "private"}
+        summary = self.run_history(recover)
+        self.assertNotIn("signedPayload", summary)
+        self.assertEqual(summary["startMillis"], start)
+        self.assertEqual(summary["endMillis"], self.now * 1000 - 300_000)
 
     def test_retention_gap_and_future_watermark_do_not_get_silently_skipped(self):
         for value, code in ((self.now * 1000 - 31 * 86_400_000, "HISTORY_RETENTION_EXCEEDED"),

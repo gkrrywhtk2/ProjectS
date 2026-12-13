@@ -1,16 +1,43 @@
 """Recover a bounded window of Apple notification history into the inbox.
 
-This helper is not scheduled or deployed. Its caller must persist a watermark
-only after an entire window succeeds and must alarm on failure or stale gaps.
+The scheduled runner persists a watermark only after a whole window succeeds.
 """
 
+import json
+import time
+
+from appstoreserverlibrary.api_client import APIException
 from appstoreserverlibrary.models.NotificationHistoryRequest import NotificationHistoryRequest
+from requests import exceptions as request_errors
 
 from project_s_apple_notification_inbox import enqueue_verified_notification, verify_notification
 
 
 class AppleNotificationHistoryError(ValueError):
     """History cannot safely be considered complete for this window."""
+
+
+def _lookup_failure(error):
+    # SDK exception text, request URLs and response bodies can contain private
+    # data. Only expose fixed categories, a valid HTTP status and known codes.
+    if isinstance(error, APIException):
+        fields = {"reason": "APPLE_HTTP"}
+        if type(error.http_status_code) is int and 100 <= error.http_status_code <= 599:
+            fields["httpStatus"] = error.http_status_code
+        if error.api_error is not None:
+            fields["appleErrorCode"] = error.api_error.value
+        return fields
+    for kind, reason in (
+        (request_errors.ConnectTimeout, "CONNECT_TIMEOUT"),
+        (request_errors.ReadTimeout, "READ_TIMEOUT"),
+        ((request_errors.Timeout, TimeoutError), "TIMEOUT"),
+        (request_errors.SSLError, "TLS"),
+        (request_errors.ConnectionError, "CONNECTION"),
+        (json.JSONDecodeError, "INVALID_JSON"),
+    ):
+        if isinstance(error, kind):
+            return {"reason": reason}
+    return {"reason": "OTHER"}
 
 
 def recover_window(table, dynamodb, *, verifier, api_client, environment, start_ms, end_ms, now, page_limit=10):
@@ -35,9 +62,16 @@ def recover_window(table, dynamodb, *, verifier, api_client, environment, start_
     while True:
         if totals["pages"] >= page_limit:
             raise AppleNotificationHistoryError("HISTORY_PAGE_LIMIT")
+        started = time.monotonic_ns()
         try:
             response = api_client.get_notification_history(token, request)
-        except Exception:
+        except Exception as error:
+            print(json.dumps({
+                "appleNotificationHistoryLookupFailed": environment,
+                "startMillis": start_ms, "endMillis": end_ms, "page": totals["pages"] + 1,
+                "elapsedMs": (time.monotonic_ns() - started) // 1_000_000,
+                **_lookup_failure(error),
+            }, separators=(",", ":")))
             raise AppleNotificationHistoryError("HISTORY_LOOKUP_UNAVAILABLE") from None
         entries = getattr(response, "notificationHistory", None)
         has_more = getattr(response, "hasMore", None)

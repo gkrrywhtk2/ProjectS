@@ -150,6 +150,70 @@ MonoBehaviour:
     price: 40
     weight: 1
     enabled: 1
+  - itemId: daily_random_hero_cozic_exp
+    rewardItem: {fileID: 11400000, guid: a93d2e07ec9d4b24b112eb49fb9e54cd, type: 2}
+    rewardCount: 10
+    itemIconScale: {x: 0.3284, y: 0.3284}
+    paymentType: 1
+    price: 40
+    weight: 1
+    enabled: 1
+  - itemId: daily_random_hero_dunk_exp
+    rewardItem: {fileID: 11400000, guid: d503d840c01040bb89311a5c4ef96374, type: 2}
+    rewardCount: 10
+    itemIconScale: {x: 0.3684, y: 0.3684}
+    paymentType: 1
+    price: 40
+    weight: 1
+    enabled: 1
+  - itemId: daily_random_hero_enerzen_exp
+    rewardItem: {fileID: 11400000, guid: 0fd9feefd9664eb4bbed208e12aeafaf, type: 2}
+    rewardCount: 10
+    itemIconScale: {x: 0.3632, y: 0.3632}
+    paymentType: 1
+    price: 40
+    weight: 1
+    enabled: 1
+  - itemId: daily_random_hero_firero_exp
+    rewardItem: {fileID: 11400000, guid: 303dca1c72ac4d65bc935cc1553ad331, type: 2}
+    rewardCount: 10
+    itemIconScale: {x: 0.2516, y: 0.2516}
+    paymentType: 1
+    price: 40
+    weight: 1
+    enabled: 1
+  - itemId: daily_random_hero_hook_exp
+    rewardItem: {fileID: 11400000, guid: 85341e4ee83a4c70aaa7005ca9c85bd5, type: 2}
+    rewardCount: 10
+    itemIconScale: {x: 0.3175, y: 0.3175}
+    paymentType: 1
+    price: 40
+    weight: 1
+    enabled: 1
+  - itemId: daily_random_hero_opti_exp
+    rewardItem: {fileID: 11400000, guid: 6b7bcf72fb4f469d98024611d06132fb, type: 2}
+    rewardCount: 10
+    itemIconScale: {x: 0.2973, y: 0.2973}
+    paymentType: 1
+    price: 40
+    weight: 1
+    enabled: 1
+  - itemId: daily_random_hero_shuri_exp
+    rewardItem: {fileID: 11400000, guid: 76e338caddb440a7ac39cc2a3701e117, type: 2}
+    rewardCount: 10
+    itemIconScale: {x: 0.2939, y: 0.2939}
+    paymentType: 1
+    price: 40
+    weight: 1
+    enabled: 1
+  - itemId: daily_random_hero_soni_exp
+    rewardItem: {fileID: 11400000, guid: 4f75baa482504b83856ccd174f2e1d35, type: 2}
+    rewardCount: 10
+    itemIconScale: {x: 0.399, y: 0.399}
+    paymentType: 1
+    price: 40
+    weight: 1
+    enabled: 1
   colorPalette: {fileID: 11400000, guid: b0c4f3c1de0e486ba3f5428a7ce9c9d6, type: 2}
   gemPriceIcon: {fileID: 21300000, guid: cf2410e7bf3cc4958a916d3cce42b7d9, type: 3}
   goldPriceIcon: {fileID: 21300000, guid: 3d1b8f6b3095b4d5e9a6369e2f53feed, type: 3}

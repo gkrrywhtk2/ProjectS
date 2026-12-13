@@ -45,6 +45,9 @@ internal static class GoogleLoginSession
 
     internal static bool IsSupported(ProjectSBackendSettings settings)
     {
+#if UNITY_EDITOR
+        if (EditorFirstLaunchTest.Active) return false;
+#endif
         if (settings == null || !settings.IsConfigured || !settings.RequiresSuccessfulHandshakeForCurrentBuild
             || !GoogleIdentityPlatform.IsConfigured) return false;
         if (settings.Environment == "dev") return true;

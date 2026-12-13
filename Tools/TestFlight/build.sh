@@ -101,9 +101,11 @@ verify_release_ads() {
         || die "Unity did not confirm the production iOS ad settings."
 }
 
-verify_release_archive_ads() {
+verify_release_archive() {
     [[ "$profile_id" == ios-live ]] || return 0
     local app_path=$1 expected_app expected_unit
+    [[ $(plutil -extract UIDeviceFamily json -o - "$app_path/Info.plist") == '[1]' ]] \
+        || die "The App Store candidate must target iPhone only (UIDeviceFamily = [1])."
     expected_app=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["appId"])' "$run/ios-live-ads.json")
     expected_unit=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["rewardedAdUnitId"])' "$run/ios-live-ads.json")
     [[ $(plutil -extract GADApplicationIdentifier raw "$app_path/Info.plist") == "$expected_app" ]] \
@@ -230,7 +232,7 @@ PY
             || die "The archived iOS ad App ID does not match its profile."
         verify_refund_qa_plist "$app_plist"
         codesign --verify --deep --strict "$app_path"
-        verify_release_archive_ads "$app_path"
+        verify_release_archive "$app_path"
     fi
     if [[ -f "$xcode/Podfile.lock" ]]; then cp -p "$xcode/Podfile.lock" "$run/"; fi
     local spm_lock
@@ -268,7 +270,7 @@ upload_run() {
     app="$archive/Products/$(plutil -extract ApplicationProperties.ApplicationPath raw "$props")"
     codesign --verify --deep --strict "$app"
     [[ -z "$profile_id" ]] || verify_refund_qa_plist "$app/Info.plist"
-    verify_release_archive_ads "$app"
+    verify_release_archive "$app"
     attempt=$(mktemp -d "$run/upload.XXXXXX")
     python3 Tools/TestFlight/export_options.py "$distribution" "$team" "$attempt/ExportOptions.plist"
     printf 'Upload log: %s\n' "$attempt/xcode.log"

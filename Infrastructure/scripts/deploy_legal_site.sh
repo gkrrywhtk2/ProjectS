@@ -73,8 +73,13 @@ fi
 "${task_aws[@]}" s3 sync "$task_dist/" "s3://$task_bucket/" \
     --delete --region "$task_region" \
     --exclude 'assets/*' \
+    --exclude 'app-ads.txt' \
     --cache-control 'public,max-age=300,s-maxage=300' \
     --content-type 'text/html; charset=utf-8'
+"${task_aws[@]}" s3 cp "$task_dist/app-ads.txt" "s3://$task_bucket/app-ads.txt" \
+    --region "$task_region" \
+    --cache-control 'public,max-age=300,s-maxage=300' \
+    --content-type 'text/plain; charset=utf-8'
 "${task_aws[@]}" s3 sync "$task_dist/assets/" "s3://$task_bucket/assets/" \
     --delete --region "$task_region" \
     --cache-control 'public,max-age=31536000,immutable'

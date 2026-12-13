@@ -42,7 +42,7 @@ public static class ProjectSHeroLoadingValidation
             testNames = integration
                 ? playMode ? new[] { "HeroLoadingIntegrationFrameTests", "HeroLoadingFramePlayModeTests" }
                     : new[] { "HeroLoadingIntegrationTests", "StageEntryAuthoredViewTests", "HeroLoadingPrefabTests",
-                        "BossCombatPreparationTests", "BackendStartupGateTests", "RewardNotificationCombatPerformanceTests" }
+                        "BossCombatPreparationTests", "BackendStartupGateTests", "EditorFirstLaunchTestTests", "RewardNotificationCombatPerformanceTests" }
                 : playMode ? new[] { "HeroLoadingFramePlayModeTests" } : new[] { "HeroLoadingPrefabTests" }
         }));
 #else

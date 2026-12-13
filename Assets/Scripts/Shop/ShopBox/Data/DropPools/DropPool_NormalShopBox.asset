@@ -101,6 +101,46 @@ MonoBehaviour:
     minCount: 1
     maxCount: 1
     weight: 1
+  - item: {fileID: 11400000, guid: a93d2e07ec9d4b24b112eb49fb9e54cd, type: 2}
+    tier: 1
+    minCount: 10
+    maxCount: 10
+    weight: 1
+  - item: {fileID: 11400000, guid: d503d840c01040bb89311a5c4ef96374, type: 2}
+    tier: 1
+    minCount: 10
+    maxCount: 10
+    weight: 1
+  - item: {fileID: 11400000, guid: 0fd9feefd9664eb4bbed208e12aeafaf, type: 2}
+    tier: 1
+    minCount: 10
+    maxCount: 10
+    weight: 1
+  - item: {fileID: 11400000, guid: 303dca1c72ac4d65bc935cc1553ad331, type: 2}
+    tier: 1
+    minCount: 10
+    maxCount: 10
+    weight: 1
+  - item: {fileID: 11400000, guid: 85341e4ee83a4c70aaa7005ca9c85bd5, type: 2}
+    tier: 1
+    minCount: 10
+    maxCount: 10
+    weight: 1
+  - item: {fileID: 11400000, guid: 6b7bcf72fb4f469d98024611d06132fb, type: 2}
+    tier: 1
+    minCount: 10
+    maxCount: 10
+    weight: 1
+  - item: {fileID: 11400000, guid: 76e338caddb440a7ac39cc2a3701e117, type: 2}
+    tier: 1
+    minCount: 10
+    maxCount: 10
+    weight: 1
+  - item: {fileID: 11400000, guid: 4f75baa482504b83856ccd174f2e1d35, type: 2}
+    tier: 1
+    minCount: 10
+    maxCount: 10
+    weight: 1
   - item: {fileID: 11400000, guid: d268708b0e9b454da98be67a4607a83e, type: 2}
     tier: 2
     minCount: 5000
@@ -180,4 +220,44 @@ MonoBehaviour:
     tier: 2
     minCount: 1
     maxCount: 1
+    weight: 1
+  - item: {fileID: 11400000, guid: a93d2e07ec9d4b24b112eb49fb9e54cd, type: 2}
+    tier: 2
+    minCount: 50
+    maxCount: 50
+    weight: 1
+  - item: {fileID: 11400000, guid: d503d840c01040bb89311a5c4ef96374, type: 2}
+    tier: 2
+    minCount: 50
+    maxCount: 50
+    weight: 1
+  - item: {fileID: 11400000, guid: 0fd9feefd9664eb4bbed208e12aeafaf, type: 2}
+    tier: 2
+    minCount: 50
+    maxCount: 50
+    weight: 1
+  - item: {fileID: 11400000, guid: 303dca1c72ac4d65bc935cc1553ad331, type: 2}
+    tier: 2
+    minCount: 50
+    maxCount: 50
+    weight: 1
+  - item: {fileID: 11400000, guid: 85341e4ee83a4c70aaa7005ca9c85bd5, type: 2}
+    tier: 2
+    minCount: 50
+    maxCount: 50
+    weight: 1
+  - item: {fileID: 11400000, guid: 6b7bcf72fb4f469d98024611d06132fb, type: 2}
+    tier: 2
+    minCount: 50
+    maxCount: 50
+    weight: 1
+  - item: {fileID: 11400000, guid: 76e338caddb440a7ac39cc2a3701e117, type: 2}
+    tier: 2
+    minCount: 50
+    maxCount: 50
+    weight: 1
+  - item: {fileID: 11400000, guid: 4f75baa482504b83856ccd174f2e1d35, type: 2}
+    tier: 2
+    minCount: 50
+    maxCount: 50
     weight: 1

@@ -1,5 +1,7 @@
 # ProjectS 다국어 타이포그래피 실무 정책
 
+2026-12-13 사용자 지시: 영웅 상세의 `PurChaseButton` 가격 텍스트(`HeroDetail.priceText_purchaseButton`)만 씬 원본 폰트·공유 머티리얼·크기·배치를 모든 언어에서 유지한다. 이 씬 인스턴스는 `UiTextStyle` 대신 `LocalizedFontIgnore`를 사용하며 실제 가격과 부족 색상 갱신은 유지한다. 다른 가격과 Numeric에는 확대하지 않는다.
+
 2026-11-09 사용자 지시: 스킬 목록 카드의 `SkillFrame.lv_Text`(`LV.1`)와 `SkillFrame.slider_Text`(`0/100`, 최대 레벨의 `MAX` 포함)는 프리팹 원본 폰트·공유 머티리얼·자동 크기·배치를 모든 언어에서 유지한다. 해당 두 텍스트만 `UiTextStyle` 대신 `LocalizedFontIgnore`로 명시하며 실제 값 갱신은 유지한다. 해금 안내·상세 UI·다른 Numeric에는 확대하지 않는다.
 
 2026-11-01 후속 사용자 지시: Main의 `Group_ResourceBar` 내부 재화 수량·에너지 회복 시간은 씬 원본 폰트·공유 머티리얼·크기·배치를 언어와 관계없이 유지한다. 해당 5개 그룹의 텍스트 14개에만 `UiTextStyle` 대신 `LocalizedFontIgnore`를 사용하며 실제 값 갱신은 유지한다. 다른 가격·타이머·Numeric에는 확대하지 않는다.

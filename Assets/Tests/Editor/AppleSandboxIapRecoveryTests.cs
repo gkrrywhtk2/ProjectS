@@ -98,7 +98,7 @@ public sealed class AppleSandboxIapRecoveryTests
         {
             var service = owner.AddComponent<AppleSandboxPurchaseService>();
             var flags = BindingFlags.NonPublic | BindingFlags.Instance;
-            typeof(AppleSandboxPurchaseService).GetField("requestingRestore", flags).SetValue(service, true);
+            typeof(AppleSandboxPurchaseService).GetField("noAdsRequest", flags).SetValue(service, AppleNoAdsRequest.Restore);
             Assert.That(service.IsRestoringPurchases, Is.True);
             Assert.That(service.BlocksAccountChanges, Is.True);
             typeof(AppleSandboxPurchaseService).GetMethod("OnDisconnected", flags).Invoke(service, new object[] { null });
@@ -110,7 +110,7 @@ public sealed class AppleSandboxIapRecoveryTests
     }
 
     [Test]
-    public void AdFreePopupKeepsOriginalPurchasePositionWithoutRestoreButton()
+    public void NonApplePopupKeepsOriginalPurchasePositionWithoutRestoreButton()
     {
         var previous = LocalizationSettings.SelectedLocale;
         var sourceScene = EditorSceneManager.OpenPreviewScene("Assets/Scenes/Main.unity");

@@ -26,6 +26,9 @@ public sealed class PlayerPrefsDailyDealsStateStore : IDailyDealsStateStore
         this.key = string.IsNullOrWhiteSpace(key)
             ? "project_s.shop.daily_deals.state"
             : key;
+#if UNITY_EDITOR
+        this.key = EditorFirstLaunchTest.IsolatePreference(this.key);
+#endif
     }
 
     public DailyDealsStateData Load()

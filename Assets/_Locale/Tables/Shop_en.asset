@@ -305,6 +305,22 @@ MonoBehaviour:
     m_Localized: "Restoring\u2026"
     m_Metadata:
       m_Items: []
+  - m_Id: 18972640621355018
+    m_Localized: "This purchase belongs to another game account. Sign in to that account to restore it."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18972640621355019
+    m_Localized: "We couldn't verify your purchase. Please try again."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18972640621355020
+    m_Localized: "This purchase is awaiting approval. Check again after approval."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18972640621355021
+    m_Localized: "No ad removal purchase was found to restore."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

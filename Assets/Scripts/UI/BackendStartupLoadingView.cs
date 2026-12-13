@@ -54,6 +54,10 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
     Canvas rootCanvas;
     CanvasGroup canvasGroup;
     TaskCompletionSource<bool> startCompletion;
+    TaskCompletionSource<bool> firstLaunchCompletion;
+    Task titleRevealTask;
+    bool firstLaunchStartConfirmed;
+    bool firstLaunchSettingsHidden;
     int readyFrame;
     float promptPulseElapsed;
     BackendStartupGate gate;
@@ -142,12 +146,15 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
         finally { if (startupCover == cover) startupCover = null; }
     }
 
-    public void BeginAttempt(BackendStartupGate startupGate, string sceneName)
+    public void BeginAttempt(BackendStartupGate startupGate, string sceneName, bool firstLaunchStarted = false)
     {
         audioPresentationRevision++;
         SetTitleAudioReady(false);
         startCompletion?.TrySetCanceled();
         startCompletion = null;
+        firstLaunchCompletion?.TrySetCanceled();
+        firstLaunchCompletion = null;
+        firstLaunchStartConfirmed = firstLaunchStarted;
         startingGame = false;
         BeginHeroCover();
         HideTapPrompt();
@@ -178,7 +185,7 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
         HideTapPrompt();
         SetLoadingVisible(false);
         errorPanel.SetActive(false);
-        _ = RevealTitleForInputAsync(revision);
+        titleRevealTask = RevealTitleForInputAsync(revision);
     }
 
     async Task RevealTitleForInputAsync(int revision)
@@ -190,6 +197,52 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
                 SetTitleAudioReady(true);
         }
         catch (OperationCanceledException) { }
+    }
+
+    public void HideSettingsForFirstLaunch()
+    {
+        firstLaunchSettingsHidden = true;
+        if (settingsButton != null) settingsButton.gameObject.SetActive(false);
+    }
+
+    /// <summary>Accept one start tap after consent, before the first guest connection.</summary>
+    public async Task WaitForFirstLaunchTapAsync(CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        if (closed || IsFailed || firstLaunchCompletion != null || startCompletion != null)
+            throw new InvalidOperationException("The first launch title is not available.");
+        HideSettingsForFirstLaunch();
+        int revision = ++audioPresentationRevision;
+        var completion = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        firstLaunchCompletion = completion;
+        using var registration = cancellationToken.Register(() => completion.TrySetCanceled());
+        try
+        {
+            SetLoadingVisible(false);
+            errorPanel.SetActive(false);
+            // The agreement can be accepted while the initial cover is fading.
+            // Share that reveal instead of completing the same cover twice.
+            if (titleRevealTask != null) await titleRevealTask;
+            else await FinishHeroCoverAsync(cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
+            if (closed || IsFailed || firstLaunchCompletion != completion || revision != audioPresentationRevision)
+                throw new OperationCanceledException();
+            RefreshTapPrompt();
+            tapPrompt.gameObject.SetActive(true);
+            IsWaitingForStart = true;
+            SetTitleAudioReady(true);
+            readyFrame = Time.frameCount;
+            tapButton.gameObject.SetActive(true);
+            await completion.Task;
+        }
+        finally
+        {
+            if (firstLaunchCompletion == completion)
+            {
+                firstLaunchCompletion = null;
+                HideTapPrompt();
+            }
+        }
     }
 
     /// <summary>Present the start tap after Main and its lobby have finished preparing.</summary>
@@ -244,8 +297,16 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
 
     public bool TryStartGame()
     {
-        if (!IsWaitingForStart || startingGame || IsFailed || closed || Time.frameCount <= readyFrame
-            || !BackendSession.CanEnterGameplay || startCompletion == null || startCompletion.Task.IsCompleted) return false;
+        if (!IsWaitingForStart || startingGame || IsFailed || closed || Time.frameCount <= readyFrame) return false;
+        if (firstLaunchCompletion != null)
+        {
+            if (firstLaunchCompletion.Task.IsCompleted) return false;
+            audioPresentationRevision++;
+            HideTapPrompt();
+            firstLaunchCompletion.TrySetResult(true);
+            return true;
+        }
+        if (!BackendSession.CanEnterGameplay || startCompletion == null || startCompletion.Task.IsCompleted) return false;
         audioPresentationRevision++;
         SetTitleAudioReady(false);
         TaskCompletionSource<bool> completion = startCompletion;
@@ -396,6 +457,7 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
         // Includes a failure during the post-tap cover; expose the existing retry/update actions.
         if (heroLoading != null) heroLoading.Cancel();
         startCompletion?.TrySetCanceled();
+        firstLaunchCompletion?.TrySetCanceled();
         HideTapPrompt();
         SetLoadingVisible(true);
         prepared = false;
@@ -526,7 +588,10 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
                 await MainEntryRouter.Current.PrepareEntryAsync(lifetimeCancellation.Token);
             if (!CanContinue(observedAttempt)) return;
             Canvas.ForceUpdateCanvases();
-            await WaitForStartAsync(lifetimeCancellation.Token);
+            if (firstLaunchStartConfirmed && MainEntryRouter.Current != null && MainEntryRouter.Current.HasPreparedFirstRun)
+                await RevealFirstLaunchAsync(observedAttempt, lifetimeCancellation.Token);
+            else
+                await WaitForStartAsync(lifetimeCancellation.Token);
         }
         catch (OperationCanceledException) when (closed || this == null) { }
         catch (Exception exception)
@@ -535,6 +600,29 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
             ShowFailure(exception);
             Debug.LogWarning("[BackendStartup] Main initialization failed: " + exception.Message, this);
         }
+    }
+
+    async Task RevealFirstLaunchAsync(int observedAttempt, CancellationToken token)
+    {
+        if (!CanContinue(observedAttempt) || !BackendSession.CanEnterGameplay)
+            throw new InvalidOperationException("The first launch session no longer permits game entry.");
+        prepared = true;
+        SetProgressKey(100f, "system.loading.ready");
+        var cover = startupCover;
+        if (cover != null)
+        {
+            await cover.WaitForCoverAsync();
+            if (!CanContinue(observedAttempt)) return;
+            titleConcealed = true;
+            canvasGroup.alpha = 0f;
+            await PlayLoading.WaitUntilHiddenAsync(token);
+            await cover.CompleteAsync(token);
+            if (startupCover == cover) startupCover = null;
+        }
+        if (!CanContinue(observedAttempt) || !BackendSession.CanEnterGameplay) return;
+        inputGuard.BlockFor(postStartInputBlockSeconds);
+        Close();
+        MainEntryRouter.Current?.RevealPreparedEntry();
     }
 
     bool CanContinue(int observedAttempt) => this != null && !closed && !IsFailed && observedAttempt == attempt;
@@ -577,6 +665,7 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
         startupCover = null;
         if (heroLoading != null) heroLoading.Cancel();
         startCompletion?.TrySetCanceled();
+        firstLaunchCompletion?.TrySetCanceled();
         HideTapPrompt();
         if (Current == this) Current = null;
         AudioPresentationChanged?.Invoke();
@@ -595,6 +684,7 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
         lifetimeCancellation.Cancel();
         lifetimeCancellation.Dispose();
         startCompletion?.TrySetCanceled();
+        firstLaunchCompletion?.TrySetCanceled();
         if (Current == this) { Current = null; AudioPresentationChanged?.Invoke(); }
         SceneManager.sceneLoaded -= HandleSceneLoaded;
         BackendSession.StateChanged -= HandleSessionStateChanged;
@@ -603,7 +693,7 @@ public sealed class BackendStartupLoadingView : MonoBehaviour
 
     async void OpenTitleSettings()
     {
-        if (!IsWaitingForStart) return;
+        if (firstLaunchSettingsHidden || !IsWaitingForStart) return;
         GameManager manager = FindFirstObjectByType<GameManager>(FindObjectsInactive.Include);
         if (manager == null)
         {

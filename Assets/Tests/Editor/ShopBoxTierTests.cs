@@ -28,21 +28,21 @@ public sealed class ShopBoxTierTests
 
     [TestCase("Normal", 1, 2)]
     [TestCase("Epic", 2, 3)]
-    public void AuthoredPoolsContainExactlySixteenDistinctRewardsPerTier(string name, int min, int max)
+    public void AuthoredPoolsContainTwentyFourDistinctRewardsPerTier(string name, int min, int max)
     {
         var pool = AssetDatabase.LoadAssetAtPath<ShopBoxDropPool>(
             $"Assets/Scripts/Shop/ShopBox/Data/DropPools/DropPool_{name}ShopBox.asset");
         Assert.That(pool.UseTiers, Is.True);
         Assert.That((int)pool.MinTier, Is.EqualTo(min));
         Assert.That((int)pool.MaxTier, Is.EqualTo(max));
-        Assert.That(pool.Entries.Count, Is.EqualTo(32));
+        Assert.That(pool.Entries.Count, Is.EqualTo(48));
         Assert.That(pool.DrawCount, Is.EqualTo(1));
         Assert.That(pool.Entries.All(e => e != null && e.IsValid), Is.True);
         foreach (int tier in new[] { min, max })
         {
             var entries = pool.Entries.Where(e => (int)e.Tier == tier).ToArray();
-            Assert.That(entries.Length, Is.EqualTo(16));
-            Assert.That(entries.Select(e => e.Item.ItemId).Distinct().Count(), Is.EqualTo(16));
+            Assert.That(entries.Length, Is.EqualTo(24));
+            Assert.That(entries.Select(e => e.Item.ItemId).Distinct().Count(), Is.EqualTo(24));
             Assert.That(entries.All(e => e.MinCount == e.MaxCount), Is.True);
             Assert.That(entries.Single(e => e.Item.ItemType == RewardItemType.Gold).MinCount,
                 Is.EqualTo(new[] { 0, 1000, 5000, 10000 }[tier]));
@@ -55,6 +55,13 @@ public sealed class ShopBoxTierTests
             var released = AssetDatabase.FindAssets("t:SkillDefinitionSO").Select(g =>
                 AssetDatabase.LoadAssetAtPath<SkillDefinitionSO>(AssetDatabase.GUIDToAssetPath(g))).Where(s => s.IsReleased);
             Assert.That(skills.Select(e => e.Item.SkillDefinition), Is.EquivalentTo(released));
+            var fragments = entries.Where(e => e.Item.ItemType == RewardItemType.HeroExp).ToArray();
+            string[] heroIds = { "hero_cozic", "hero_dunk", "hero_enerzen", "hero_firero",
+                "hero_hook", "hero_opti", "hero_shuri", "hero_soni" };
+            Assert.That(fragments.Length, Is.EqualTo(8));
+            Assert.That(fragments.All(e => e.Item.HeroData != null && e.MinCount == new[] { 0, 10, 50, 100 }[tier]), Is.True);
+            Assert.That(fragments.Select(e => e.Item.HeroData.HeroId), Is.EquivalentTo(heroIds));
+            Assert.That(fragments.All(e => pool.GetSelectionWeight(e) == pool.GetSelectionWeight(skills[0])), Is.True);
             var runes = entries.Where(e => e.Item.ItemType == RewardItemType.Rune).ToArray();
             Assert.That(runes.Length, Is.EqualTo(4));
             Assert.That(runes.All(e => e.MinCount == 1 && e.Item.RuneData != null
@@ -67,9 +74,9 @@ public sealed class ShopBoxTierTests
         }
         var odds = new List<ShopBoxDropProbability>();
         ShopBoxDropProbability.Collect(pool, odds);
-        Assert.That(odds.Count, Is.EqualTo(32), "Different quantities of the same item must stay separate.");
-        Assert.That(odds.Take(16).All(o => o.Probability == .05 && o.PercentageText == "5%"), Is.True);
-        Assert.That(odds.Skip(16).All(o => o.Probability == .0125 && o.PercentageText == "1.25%"), Is.True);
+        Assert.That(odds.Count, Is.EqualTo(48), "Different quantities of the same item must stay separate.");
+        Assert.That(odds.Take(24).All(o => o.Probability == 1d / 30 && o.PercentageText == "3.333%"), Is.True);
+        Assert.That(odds.Skip(24).All(o => o.Probability == 1d / 120 && o.PercentageText == "0.833%"), Is.True);
         Assert.That(pool.RollRewards(10, false).Count, Is.EqualTo(10));
     }
 
@@ -174,13 +181,13 @@ public sealed class ShopBoxTierTests
         {
             var pool = AssetDatabase.LoadAssetAtPath<ShopBoxDropPool>(
                 $"Assets/Scripts/Shop/ShopBox/Data/DropPools/DropPool_{box.grade}ShopBox.asset");
-            Assert.That(box.dropEntries.Count, Is.EqualTo(32));
+            Assert.That(box.dropEntries.Count, Is.EqualTo(48));
             int total = box.dropEntries.Sum(e => e.weight);
             Assert.That(total, Is.EqualTo(pool.TotalWeight));
             for (int i = 0; i < box.dropEntries.Count; i++)
             {
                 Assert.That(box.dropEntries[i].weight, Is.EqualTo(pool.GetSelectionWeight(pool.Entries[i])));
-                Assert.That((double)box.dropEntries[i].weight / total, Is.EqualTo(i < 16 ? .05 : .0125));
+                Assert.That((double)box.dropEntries[i].weight / total, Is.EqualTo(i < 24 ? 1d / 30 : 1d / 120));
             }
             Assert.That(box.dropEntries.All(e => document.rewardItems.Any(r => r.itemId == e.itemId)), Is.True);
         }
@@ -237,11 +244,11 @@ public sealed class ShopBoxTierTests
                     Canvas.ForceUpdateCanvases();
                     var rows = view.scrollRect.content.GetComponentsInChildren<ShopBoxDropInfoRow>(true)
                         .Where(r => r != view.rowTemplate && r.gameObject.activeSelf).ToArray();
-                    Assert.That(rows.Length, Is.EqualTo(32));
-                    Assert.That(rows.Take(16).All(r => r.probability.text == "5%"), Is.True);
-                    Assert.That(rows.Skip(16).All(r => r.probability.text == "1.25%"), Is.True);
+                    Assert.That(rows.Length, Is.EqualTo(48));
+                    Assert.That(rows.Take(24).All(r => r.probability.text == "3.333%"), Is.True);
+                    Assert.That(rows.Skip(24).All(r => r.probability.text == "0.833%"), Is.True);
                     Assert.That(rows[0].quantity.text, Is.EqualTo(grade == ShopBoxGrade.Normal ? "x1,000" : "x5,000"));
-                    Assert.That(rows[16].quantity.text, Is.EqualTo(grade == ShopBoxGrade.Normal ? "x5,000" : "x10,000"));
+                    Assert.That(rows[24].quantity.text, Is.EqualTo(grade == ShopBoxGrade.Normal ? "x5,000" : "x10,000"));
                     Assert.That(rows.All(r => !r.itemName.text.Contains("Tier") && !r.itemName.text.Contains("티어")), Is.True);
                     foreach (var row in rows)
                         foreach (TMP_Text text in new[] { row.itemName, row.quantity, row.probability })

@@ -29,7 +29,7 @@ bash Tools/BuildProfiles/build.sh ios-live <정식_앱의_최고_빌드번호>
 bash Tools/TestFlight/build.sh upload <출력된_버전-빌드번호> release
 ```
 
-이 후보는 `testFlightInternalTestingOnly=false`로 업로드한다. 테스트 완료 후 동일한 App Store Connect 빌드 번호를 심사 후보로 선택한다. 운영 광고 단위를 테스트할 때는 AdMob 테스트 기기 또는 앱 테스트 모드를 먼저 적용하고 실제 테스트 표시를 확인한다. 현재 iOS `1.0.9`의 앱 테스트 모드는 출시 전에 꺼야 한다. iOS LIVE 결제 스위치는 별도 운영 절차로 관리하며, 빌드 업로드나 TestFlight 테스트가 실결제 활성화를 의미하지 않는다.
+이 후보는 `testFlightInternalTestingOnly=false`로 업로드한다. 테스트 완료 후 동일한 App Store Connect 빌드 번호를 심사 후보로 선택한다. 정식 앱은 iPhone 전용이며 심사 후보 아카이브의 `UIDeviceFamily`는 `[1]`이다. 운영 광고 단위를 테스트할 때는 AdMob 테스트 기기 또는 앱 테스트 모드를 먼저 적용하고 실제 테스트 표시를 확인한다. 출시 버전에 앱 테스트 모드가 꺼져 있는지 확인한다. iOS LIVE 결제 스위치는 별도 운영 절차로 관리하며, 빌드 업로드나 TestFlight 테스트가 실결제 활성화를 의미하지 않는다.
 
 사용자가 개발 앱 TestFlight를 명시적으로 요청한 경우에만 개발 앱의 최고 번호를 확인해 다음 명령을 사용한다.
 

@@ -1,6 +1,6 @@
 # Komopirates legal-document site
 
-The static site contains only Komopirates' Privacy Policy and Terms of Service. It has no admin area, account sign-in, contact form, analytics, advertising, or cookies. The language selector is placed in the footer and takes the reader to the same page type in the selected language.
+The static site contains Komopirates' Privacy Policy, Terms of Service, and a public AdMob seller declaration. It has no admin area, account sign-in, contact form, analytics, advertising, or cookies. The language selector is placed in the footer and takes the reader to the same page type in the selected language.
 
 ## Languages and routes
 
@@ -10,6 +10,7 @@ The site follows the game's released language catalog: `de`, `en`, `es-419`, `fr
 - Privacy Policy: `/{locale}/privacy/`
 - Terms of Service: `/{locale}/terms/`
 - Korean links already embedded in the game: `/privacy/`, `/terms/`
+- AdMob seller declaration: `src/app-ads.txt` is copied to `/app-ads.txt` at the domain root, shared by every language. The deployment script excludes this file from HTML synchronization and uploads it separately as `text/plain`.
 - Current Korean articles and effective date: `revision_ko.py`
 - Ten translations, localized dates and navigation: `locales/{code}.json`
 - Company details and shared interface labels: `content.py` and `translations.py`

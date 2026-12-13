@@ -158,6 +158,10 @@ public static class PlayerAccountReset
 
     public static Task ResetCurrentAccountAsync()
     {
+#if UNITY_EDITOR
+        if (EditorFirstLaunchTest.Active)
+            throw new InvalidOperationException("Account reset is disabled during the isolated first-launch test.");
+#endif
         if (resetTask != null) return resetTask;
         resetTask = ResetCoreAsync(false, CancellationToken.None);
         return AwaitResetAsync();
@@ -171,6 +175,9 @@ public static class PlayerAccountReset
 
     public static async Task RecoverBeforeBootstrapAsync(CancellationToken cancellationToken)
     {
+#if UNITY_EDITOR
+        if (EditorFirstLaunchTest.Active) return;
+#endif
         var settings = ProjectSBackendSettings.LoadFromResources();
         if (settings == null || JournalStore(settings).Load() == null) return;
         await ResetCoreAsync(true, cancellationToken);

@@ -2,6 +2,7 @@
 """Verify a signed Android App Bundle against the selected saved profile."""
 
 import argparse
+import re
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
@@ -11,6 +12,29 @@ import profiles
 
 ANDROID = "{http://schemas.android.com/apk/res/android}"
 TEST_APP_ID = "ca-app-pub-3940256099942544~3347511713"
+APP_LABEL = "@string/app_name"
+
+
+def verify_launcher_label(manifest, resources, profile):
+    """Check what the launcher resolves, including localized app_name values."""
+    app = ET.fromstring(manifest).find("application")
+    if app is None or app.get(ANDROID + "label") != APP_LABEL:
+        raise profiles.ProfileError("Expected the Android application label to use @string/app_name.")
+    launchers = []
+    for component in (*app.findall("activity"), *app.findall("activity-alias")):
+        for intent in component.findall("intent-filter"):
+            if any(c.get(ANDROID + "name") == "android.intent.category.LAUNCHER"
+                   for c in intent.findall("category")):
+                launchers.extend([component, intent])
+    if not launchers or any(node.get(ANDROID + "label", APP_LABEL) != APP_LABEL for node in launchers):
+        raise profiles.ProfileError("Missing Android launcher or unexpected launcher label override.")
+
+    expected = "ShootShootHero Dev" if profile["applicationIdentity"] == "dev" else "ShootShootHero"
+    values = [s.strip() for s in resources.splitlines() if s.strip().startswith("(")]
+    if (f'(default) - [STR] "{expected}"' not in values
+            or any(not re.fullmatch(r'\([^)]+\) - \[STR\] "' + re.escape(expected) + '"', v)
+                   for v in values)):
+        raise profiles.ProfileError(f"Android launcher name must be {expected} in every locale.")
 
 
 def verify_manifest(text, profile, version_code, production_ad_app_id):
@@ -57,7 +81,13 @@ def main():
             raise profiles.ProfileError("bundletool could not read the Android manifest.")
         production_ad_app_id = profiles.asset_value(profiles.AD_SETTINGS, "adMobAndroidAppId")
         verify_manifest(dump.stdout, profile, args.version_code, production_ad_app_id)
-        print(f"{args.profile}: bundle structure, package, version, target API, permissions and ad App ID passed.")
+        labels = subprocess.run(base + ["dump", "resources", "--bundle", str(args.bundle),
+                                        "--resource=string/app_name", "--values"],
+                                capture_output=True, text=True)
+        if labels.returncode != 0:
+            raise profiles.ProfileError("bundletool could not read the Android launcher name.")
+        verify_launcher_label(dump.stdout, labels.stdout, profile)
+        print(f"{args.profile}: bundle structure, package, launcher name, version, target API, permissions and ad App ID passed.")
         return 0
     except profiles.ProfileError as error:
         print(f"Android bundle verification failed: {error}", file=sys.stderr)

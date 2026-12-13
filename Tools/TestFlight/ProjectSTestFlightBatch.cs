@@ -40,6 +40,8 @@ public static class ProjectSTestFlightBatch
                 || bundle != "com.komopirates.shootshoothero")
                 throw new BuildFailedException("An official LIVE iOS profile and bundle ID are required.");
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.iOS, bundle);
+            // Keep the official app's TestFlight and App Store device families identical.
+            PlayerSettings.iOS.targetDevice = iOSTargetDevice.iPhoneOnly;
             ForceReleaseBuildInScenes();
         }
         else if (!string.IsNullOrEmpty(selectedProfile))
