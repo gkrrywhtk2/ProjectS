@@ -13,6 +13,8 @@ public class MonsterSpawner : MonoBehaviour
     private readonly Queue<(Monster_Health health, int returnId)> available = new(InitialPoolCapacity);
     private Transform indexedRoot;
     private bool checkForMissedReturns;
+    private GameObject nameSource;
+    private string pooledMonsterName;
 
     [Header("Spawn Settings")]
     [SerializeField] private Camera spawnCamera;
@@ -82,7 +84,13 @@ public class MonsterSpawner : MonoBehaviour
         GameObject spawnedMonster = GetOrCreateMonsterInstance(parent);
         if (spawnedMonster.TryGetComponent(out MonsterColliderOverride colliderOverride))
             colliderOverride.RestoreDefaults();
-        spawnedMonster.name = monsterPrefab.name;
+        // A season boss can rename the instance. Read the native prefab name only on a source change.
+        if (nameSource != monsterPrefab)
+        {
+            nameSource = monsterPrefab;
+            pooledMonsterName = monsterPrefab.name;
+        }
+        spawnedMonster.name = pooledMonsterName;
         Transform spawnedTransform = spawnedMonster.transform;
         spawnedTransform.SetParent(parent, false);
         spawnedTransform.SetPositionAndRotation(position, rotation);

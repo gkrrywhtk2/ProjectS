@@ -232,5 +232,111 @@ public sealed class MonsterSpawnOptimizationPlayModeTests
             yield return null;
         Assert.That(Read<bool>(health, "CanTakeDamage"), Is.True);
     }
+
+    [Test]
+    public void ReusingRenamedBossRestoresPrefabNameEvenWithSameModel()
+    {
+        var monster = Spawn(normal);
+        var health = monster.GetComponent(GameType("Monster_Health"));
+        Call(health, "SetFixedBoss", true);
+        monster.name = "Season Boss";
+        monster.SetActive(false);
+
+        Assert.That(Spawn(normal), Is.SameAs(monster));
+        Assert.That(Read<bool>(health, "IsFixedBoss"), Is.False);
+        Assert.That(monster.name, Is.EqualTo(AssetDatabase.LoadAssetAtPath<GameObject>(
+            "Assets/Prefabs/Monster/Monster.prefab").name));
+    }
+
+    [Test]
+    public void ReusedSorterTracksReplacementRendererWithUnchangedChildCount()
+    {
+        var monster = Spawn(normal);
+        var body = monster.GetComponent<SpriteRenderer>();
+        monster.SetActive(false);
+        var detail = new GameObject("Armor");
+        detail.transform.SetParent(monster.transform, false);
+        var original = detail.AddComponent<SpriteRenderer>();
+        original.sortingOrder = body.sortingOrder + 3;
+        Assert.That(Spawn(normal), Is.SameAs(monster));
+
+        var other = Spawn(normal);
+        other.transform.position = Vector3.up * 3f;
+        monster.SetActive(false);
+        Object.DestroyImmediate(original);
+        var replacement = detail.AddComponent<SpriteRenderer>();
+        replacement.sortingOrder = body.sortingOrder + 3;
+        Assert.That(Spawn(normal), Is.SameAs(monster));
+        GameType("MonsterSortingOrderManager").GetMethod("ApplyNow").Invoke(null, null);
+        Assert.That(body.sortingOrder, Is.GreaterThan(other.GetComponent<SpriteRenderer>().sortingOrder));
+        Assert.That(replacement.sortingOrder, Is.EqualTo(body.sortingOrder + 3));
+    }
+
+    [Test]
+    public void ReturningBurningMonsterClearsParticlesAndStatusBeforeReuse()
+    {
+        var monster = Spawn(normal);
+        var controller = monster.GetComponent(GameType("MonsterStatusEffectController"));
+        var burn = Enum.Parse(GameType("MonsterStatusEffectType"), "Burn");
+        GameObject fire = null;
+        using (var settings = new SerializedObject(controller))
+        {
+            var entries = settings.FindProperty("visualBindings");
+            for (int i = 0; i < entries.arraySize; i++)
+            {
+                var binding = entries.GetArrayElementAtIndex(i);
+                if (binding.FindPropertyRelative("type").intValue == (int)burn)
+                    fire = (GameObject)binding.FindPropertyRelative("effectObject").objectReferenceValue;
+            }
+        }
+
+        Assert.That(fire, Is.Not.Null);
+        var detail = new GameObject("Dynamic particles");
+        detail.transform.SetParent(fire.transform, false);
+        var particles = detail.AddComponent<ParticleSystem>();
+        Call(controller, "ApplyBurn", 5, 2f, 0.5f);
+        Assert.That(Call(controller, "HasStatus", burn), Is.True);
+        Assert.That(fire.activeInHierarchy, Is.True);
+        particles.Emit(3);
+        Assert.That(particles.particleCount, Is.Positive);
+
+        monster.SetActive(false);
+        Assert.That(Spawn(normal), Is.SameAs(monster));
+        Assert.That(Call(controller, "HasStatus", burn), Is.False);
+        Assert.That(fire.activeSelf, Is.False);
+        Assert.That(particles.particleCount, Is.Zero);
+    }
+
+    [UnityTest]
+    public IEnumerator ReusedMonsterCrossesStationaryCameraTopEdge()
+    {
+        Time.timeScale = 1f;
+        var monster = Spawn(normal);
+        monster.SetActive(false);
+        var camera = new GameObject("Stationary viewport").AddComponent<Camera>();
+        camera.transform.SetParent(host.transform, false);
+        camera.enabled = false;
+        camera.orthographic = true;
+        camera.orthographicSize = 5f;
+        camera.transform.position = new Vector3(0f, -12f, -10f);
+        var health = monster.GetComponent(GameType("Monster_Health"));
+        var gate = (Behaviour)monster.GetComponent(GameType("MonsterDamageVisibilityGate"));
+        using (var settings = new SerializedObject(gate))
+        {
+            settings.FindProperty("targetCamera").objectReferenceValue = camera;
+            settings.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        Assert.That(Spawn(normal), Is.SameAs(monster));
+        Assert.That(Read<bool>(health, "CanTakeDamage"), Is.False);
+        Assert.That(gate.enabled, Is.True);
+        monster.transform.position = Vector3.down * 10f;
+        Physics2D.SyncTransforms();
+        float deadline = Time.realtimeSinceStartup + 2f;
+        while (gate.enabled && Time.realtimeSinceStartup < deadline)
+            yield return null;
+        Assert.That(Read<bool>(health, "CanTakeDamage"), Is.True);
+        Assert.That(gate.enabled, Is.False);
+    }
 }
 #endif

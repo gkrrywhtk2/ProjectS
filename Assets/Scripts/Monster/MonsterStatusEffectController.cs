@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Pool;
 
 public enum MonsterStatusEffectType
 {
@@ -389,7 +390,7 @@ public class MonsterStatusEffectController : MonoBehaviour
             return;
         }
 
-        HashSet<MonsterStatusEffectType> clearedTypes = new();
+        using var lease = HashSetPool<MonsterStatusEffectType>.Get(out var clearedTypes);
         for (int i = 0; i < activeEffects.Count; i++)
         {
             clearedTypes.Add(activeEffects[i].Type);
@@ -602,45 +603,28 @@ public class MonsterStatusEffectController : MonoBehaviour
         }
 
         if (active)
-        {
             effectObject.SetActive(true);
-            PlayParticles(effectObject);
-            return;
-        }
 
-        StopParticles(effectObject);
-        effectObject.SetActive(false);
-    }
-
-    private static void PlayParticles(GameObject effectObject)
-    {
-        ParticleSystem[] particleSystems = effectObject.GetComponentsInChildren<ParticleSystem>(true);
-        for (int i = 0; i < particleSystems.Length; i++)
+        using var lease = ListPool<ParticleSystem>.Get(out var particleSystems);
+        effectObject.GetComponentsInChildren(true, particleSystems);
+        foreach (ParticleSystem particleSystem in particleSystems)
         {
-            ParticleSystem particleSystem = particleSystems[i];
             if (particleSystem == null)
-            {
                 continue;
-            }
 
-            particleSystem.Clear(true);
-            particleSystem.Play(true);
-        }
-    }
-
-    private static void StopParticles(GameObject effectObject)
-    {
-        ParticleSystem[] particleSystems = effectObject.GetComponentsInChildren<ParticleSystem>(true);
-        for (int i = 0; i < particleSystems.Length; i++)
-        {
-            ParticleSystem particleSystem = particleSystems[i];
-            if (particleSystem == null)
+            if (active)
             {
-                continue;
+                particleSystem.Clear(true);
+                particleSystem.Play(true);
             }
-
-            particleSystem.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            else
+            {
+                particleSystem.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            }
         }
+
+        if (!active)
+            effectObject.SetActive(false);
     }
 
     private static float GetStatusValue(MonsterStatusEffectRequest request, float fallbackValue)

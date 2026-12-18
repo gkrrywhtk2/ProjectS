@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Pool;
 using UnityEngine.Serialization;
 
 public class MonsterSortingOrder : MonoBehaviour
@@ -56,10 +58,11 @@ public class MonsterSortingOrder : MonoBehaviour
 
     private void CacheSpriteRenderers()
     {
-        SpriteRenderer[] cachedRenderers = GetComponentsInChildren<SpriteRenderer>(true);
-        if (cachedRenderers == null || cachedRenderers.Length == 0)
+        using var lease = ListPool<SpriteRenderer>.Get(out var cachedRenderers);
+        GetComponentsInChildren(true, cachedRenderers);
+        if (cachedRenderers.Count == 0)
         {
-            spriteRenderers = cachedRenderers;
+            spriteRenderers = System.Array.Empty<SpriteRenderer>();
             relativeSortingOrders = null;
             return;
         }
@@ -69,7 +72,7 @@ public class MonsterSortingOrder : MonoBehaviour
             return;
         }
 
-        spriteRenderers = cachedRenderers;
+        spriteRenderers = cachedRenderers.ToArray();
         if (originalRelativeSortingOrders == null || originalRelativeSortingOrders.Length != spriteRenderers.Length)
         {
             originalRelativeSortingOrders = new int[spriteRenderers.Length];
@@ -183,9 +186,9 @@ public class MonsterSortingOrder : MonoBehaviour
         return cachedSortingCamera;
     }
 
-    private bool IsSameRendererSet(SpriteRenderer[] cachedRenderers)
+    private bool IsSameRendererSet(List<SpriteRenderer> cachedRenderers)
     {
-        if (spriteRenderers == null || cachedRenderers == null || spriteRenderers.Length != cachedRenderers.Length)
+        if (spriteRenderers == null || spriteRenderers.Length != cachedRenderers.Count)
         {
             return false;
         }
