@@ -8,6 +8,8 @@ public static class BattleWaveProgress
     static readonly Dictionary<Monster_Health, int> living = new();
     static readonly Dictionary<int, int> counts = new();
     static readonly HashSet<int> spawnedWaves = new();
+    // Keep event ordering and wave bookkeeping unchanged when reusing a living instance.
+    static readonly Action<Monster_Health> deathHandler = OnDied;
     static StageSpawnProfile profile;
     static int currentWave;
     static int inheritedWave;
@@ -18,7 +20,7 @@ public static class BattleWaveProgress
     public static void Reset(StageSpawnProfile nextProfile)
     {
         foreach (Monster_Health monster in living.Keys)
-            if (monster != null) monster.Died -= OnDied;
+            if (monster != null) monster.Died -= deathHandler;
         living.Clear();
         counts.Clear();
         spawnedWaves.Clear();
@@ -48,12 +50,12 @@ public static class BattleWaveProgress
         Monster_Health monster = instance.GetComponentInChildren<Monster_Health>();
         if (monster == null || monster.IsDead) return;
         if (living.TryGetValue(monster, out int previous)) Decrement(previous);
-        monster.Died -= OnDied;
+        monster.Died -= deathHandler;
         int wave = inheritedWave > 0 ? inheritedWave : Math.Max(1, currentWave);
         living[monster] = wave;
         counts.TryGetValue(wave, out int count);
         counts[wave] = count + 1;
-        monster.Died += OnDied;
+        monster.Died += deathHandler;
     }
 
     public static int GetCompletedWaves(float combatSeconds)
@@ -76,7 +78,7 @@ public static class BattleWaveProgress
 
     static void OnDied(Monster_Health monster)
     {
-        monster.Died -= OnDied;
+        monster.Died -= deathHandler;
         if (!living.TryGetValue(monster, out int wave)) return;
         living.Remove(monster);
         Decrement(wave);

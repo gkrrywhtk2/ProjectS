@@ -1,0 +1,20 @@
+{
+  "edit": {
+    "PlayerBattleRecoveryTests.DisposingSplitScopeRestoresCurrentWaveForUnrelatedSpawns": [
+      "Passed",
+      ""
+    ],
+    "PlayerBattleRecoveryTests.ElapsedOrStartedWavesAreNotCompletedUntilSpawningClosesAndAllMonstersDie": [
+      "Passed",
+      ""
+    ],
+    "PlayerBattleRecoveryTests.EmptyClosedWavesCountAtTheirTimeBoundaryAndResetDropsOldEvents": [
+      "Passed",
+      ""
+    ],
+    "PlayerBattleRecoveryTests.SplitDescendantsKeepTheirParentsWaveAfterTheSpawnerAdvances": [
+      "Passed",
+      ""
+    ]
+  }
+}
