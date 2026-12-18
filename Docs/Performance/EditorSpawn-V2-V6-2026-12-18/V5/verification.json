@@ -1,0 +1,63 @@
+{
+  "sourceFilesSha256": {
+    "Assets/Editor/ShootShootBenchmark/EditorBenchmark.cs": "3549f38c7ab7b347bb2069d4ba864079ed13e527c75b64b7da0b6fb2efabffa3",
+    "Assets/Editor/ShootShootBenchmark/MonsterFixture.cs": "fc0bc89185940f4fc869aa9c4b07557f245bc9821372286024dc236d991a931e",
+    "Assets/Editor/ShootShootBenchmark/PerfReport.cs": "7f6c96c576151d485a7acaf167432303dadf8cda05b531c136d022b826809074",
+    "Assets/Editor/ShootShootBenchmark/SkillFixture.cs": "df250e9cb4c2288bc7857ffa68bb77c7712cc81ad12dd4da9497ee945467c410",
+    "Assets/Scripts/Monster/MonsterSpawner.cs": "94b437d87c01d1e0ae9cb603d9cc853e710ef5640301e025c7bb70189151e17e",
+    "Assets/Scripts/Monster/MonsterManager.cs": "eb450faeb16317d42c972e7d183dbd8d626ce01f532d2190cabce215491a7e0d",
+    "Assets/Scripts/Monster/MonsterRuntime.cs": "f8225ee8d173107e1abc250809ff3866ad7d17e32b4ee1463c5e492ae1fec3c5",
+    "Assets/Scripts/Monster/MonsterMovement.cs": "275da9af159801c1fb1eecca36bd451a813659338fd42531dde6950447eb4c34",
+    "Assets/Scripts/Monster/MonsterAttack.cs": "fa2e7d3a7ab35fda54dd933df4a46b48541114bcc6b7ea23e1d6fda2ed81037a",
+    "Assets/Scripts/Monster/Monster_Health.cs": "76581db1b511d01b840d835c406d2045dcef4432de71b5b594d774722232b44b",
+    "Assets/Scripts/Monster/MonsterStatusEffectController.cs": "d23c106b30fa6268b76cd466df1da53fa66e7b07bdef921a73ae00941e34c2e6",
+    "Assets/Scripts/Skill/SkillDatas/Ball Lightning/PlazmaBall.cs": "3204aa9dd632d84af8f1ad14cdf8f3f2e09e79621bcd3d585c4ba09bd075ef2b",
+    "Assets/Scripts/Stage/StageProfile/Stage2/StageSpawnProfile_Stage2_Lv6.asset": "726b883dcf03332444f40fdad7667860358bb174f7cdde59b6cc4d9f0940dbef",
+    "Assets/Scripts/Stage/StageProfile/StageRuntimeBalanceSettings.asset": "1780f21f239da09d9eee3d4da004b98dab9d62219db5a02de339a8ba04b1362b",
+    "Assets/Prefabs/Monster/Monster.prefab": "8032d1dc9c021eb37ed9ca37e0804e96c15cc2859702f9a0e8d3956c1762fa58",
+    "Assets/Settings/Scenes/URP2DSceneTemplate.unity": "f6fb3e91aaa90417e2920b7f903066833b3b9aea72ddcb5e46b91afa729c2e90",
+    "ProjectSettings/TimeManager.asset": "3396f52fdc16d445024e01d7a2d99db6f0a37569d1d73c0302e9ffb857d90287",
+    "ProjectSettings/Physics2DSettings.asset": "50e61d70bc38c632cb0e6efe364a9c5bcfd9a8dbcf4e7b5ecfb06a2030c4518f",
+    "Assets/Tests/PlayMode/Frames/MonsterSpawnerPoolPlayModeTests.cs": "b3c8926f6a447223aeab7b99d093a7f3e90692c73d7e72d1ab46dd406d99382b",
+    "Assets/Scripts/Monster/MonsterSortingOrder.cs": "68b4d976dc28524d78389994d1659923f62d3e141871f05b3ca90b7701a9b2d2",
+    "Assets/Scripts/Monster/MonsterDamageVisibilityGate.cs": "45989c86efdc1e461f2fa32d32fbfea030a51faf3aaac1d9e2c06a42e8630b6c",
+    "Assets/Scripts/Monster/MonsterVisual.cs": "8a72bad73f9cbea2ac8700c7fa6ce39b94c5b9230d984fb755b0dace017dcff6",
+    "Assets/Scripts/Monster/MonsterStatusEffectProfile.cs": "f6e68439303e5ff0994c09e94d4879d53d3aaeb919480939bff3850f033bc506",
+    "Assets/Scripts/PlayerProgression/BattleWaveProgress.cs": "a0463c7046823cab8fb2cf2d9a949e322dda1fcdc4d3862d767d48a7d3f2f41d",
+    "Assets/Tests/PlayMode/Frames/MonsterSpawnOptimizationPlayModeTests.cs": "cc907d5f619a6863f32941f442ffdb98bed3c66e297375297dbcd4fcc3a58d90",
+    "Assets/Tests/PlayMode/Frames/MonsterSpawnOptimizationPlayModeTests.cs.meta": "d434d7f5195ae35f23dd3d64913f1e2c60fdfd73cc4a83c8b676370968d7a04b"
+  },
+  "parentRevision": "a16616619a73fe5601e30ed829bfa4f53af5b070",
+  "version": "V5",
+  "resultFolder": "20261218-124912-362-suite",
+  "measuredFrames": 112000,
+  "renderCallbacks": 112000,
+  "completedRuns": 35,
+  "summaryStatisticsVerifiedFromRaw": true,
+  "mediansVerified": true,
+  "realDevice": false,
+  "comparedFrameFields": [
+    "index",
+    "active",
+    "spawned",
+    "hits",
+    "areas",
+    "casts",
+    "renders"
+  ],
+  "identicalWorkloadFrames": 112000,
+  "environmentFieldsChanged": [
+    "utc",
+    "source"
+  ],
+  "artifactsSha256": {
+    "comparison.csv": "fdd49ff661d7c692ca8547ce9712de4cee8902f91a7093bc6dc06139521fe718",
+    "complete.txt": "86594ce7cb13842a6a20830f026e895e5d1bcd399e9d4778ff416ed400585a07",
+    "environment.json": "77498fcc987f33e9d0f695fd9856e159727394fe6d2d2257d2be3f14786c3838",
+    "frames.zip": "e1692ca9965201630879083caa2175aa72a43492ee428695776cb16ba344cd91",
+    "medians.csv": "ea34fda4227291ad5a610d11d9a82d0b808c8bb891f0c0800d72eb23c6144a1c",
+    "run.log.txt": "4fe3fb48eb4143251b600038a336ef7b705f298e2bdaa799eddc62373bab35f2",
+    "summary.csv": "add8639b9921835db2fa2c9ec07b366922e05b8656e4404b999587d983579dbe",
+    "tests.json": "932448bf017d634dfea593bbe4ba6ed482f3a55fdd5fe82c8bbf4d2917ec5bee"
+  }
+}

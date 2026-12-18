@@ -88,8 +88,8 @@ public class MonsterSpawner : MonoBehaviour
         spawnedTransform.SetPositionAndRotation(position, rotation);
         ApplyMonsterLayer(spawnedMonster);
         ApplyMonsterData(spawnedMonster, runtimeStats);
-        spawnedMonster.SetActive(true);
         ArmDamageVisibilityGate(spawnedMonster);
+        spawnedMonster.SetActive(true);
         if (runtimeStats.Training == null) BattleWaveProgress.RecordSpawn(spawnedMonster);
         return spawnedMonster;
     }
@@ -382,13 +382,7 @@ public class MonsterSpawner : MonoBehaviour
 
         MonsterDamageVisibilityGate visibilityGate = monsterObject.GetComponentInChildren<MonsterDamageVisibilityGate>(true);
         if (visibilityGate != null)
-        {
-            // A rental under an inactive pool root must wait for OnEnable to start the coroutine.
-            if (visibilityGate.gameObject.activeInHierarchy)
-                visibilityGate.Arm();
-            else
-                visibilityGate.enabled = true;
-        }
+            visibilityGate.Arm();
     }
 
     private Vector3 GetRandomScreenWidthSpawnPosition()

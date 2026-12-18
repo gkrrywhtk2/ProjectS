@@ -1,0 +1,60 @@
+{
+  "play": {
+    "MonsterSpawnerPoolPlayModeTests.ExternalActivationAndReturnInvalidateEarlierQueueSlot": [
+      "Passed",
+      ""
+    ],
+    "MonsterSpawnerPoolPlayModeTests.FirstSpawnAdoptsPreplacedInactiveMonsterAndIgnoresNonMonster": [
+      "Passed",
+      ""
+    ],
+    "MonsterSpawnerPoolPlayModeTests.LethalDamageReturnsMonsterAndRespawnRestoresHealth": [
+      "Passed",
+      ""
+    ],
+    "MonsterSpawnerPoolPlayModeTests.ParentDisableDoesNotReturnActiveChildren": [
+      "Passed",
+      ""
+    ],
+    "MonsterSpawnerPoolPlayModeTests.RecoversMonsterRentedAndReturnedUnderInactiveParent": [
+      "Passed",
+      ""
+    ],
+    "MonsterSpawnerPoolPlayModeTests.RecoversReturnWhileParentIsDisabled": [
+      "Passed",
+      ""
+    ],
+    "MonsterSpawnerPoolPlayModeTests.ReusesInReturnOrderAndDoesNotDuplicateBulkReturns": [
+      "Passed",
+      ""
+    ],
+    "MonsterSpawnerPoolPlayModeTests.SkipsDestroyedMovedAndExternallyActivatedEntries": [
+      "Passed",
+      ""
+    ],
+    "MonsterSpawnOptimizationPlayModeTests.InactiveParentRearmsGateAndPendingEntryWaitsForResume": [
+      "Passed",
+      ""
+    ],
+    "MonsterSpawnOptimizationPlayModeTests.ReusedMonsterWaitsForViewportEntryThenBecomesDamageable": [
+      "Passed",
+      ""
+    ],
+    "MonsterSpawnOptimizationPlayModeTests.ReuseFindsInactiveChildrenAddedAfterFirstSpawn(True)": [
+      "Passed",
+      ""
+    ],
+    "MonsterSpawnOptimizationPlayModeTests.ReuseFindsInactiveChildrenAddedAfterFirstSpawn(False)": [
+      "Passed",
+      ""
+    ],
+    "MonsterSpawnOptimizationPlayModeTests.StatusRulesAreIndependentPerMonsterAndReplacedOnReuse": [
+      "Passed",
+      ""
+    ],
+    "MonsterSpawnOptimizationPlayModeTests.SwitchingTypesResetsStatsAndReappliesTraitsOnlyWhenPresent": [
+      "Passed",
+      ""
+    ]
+  }
+}

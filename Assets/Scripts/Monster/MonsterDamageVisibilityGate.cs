@@ -1,4 +1,3 @@
-using System.Collections;
 using UnityEngine;
 
 public class MonsterDamageVisibilityGate : MonoBehaviour
@@ -9,53 +8,46 @@ public class MonsterDamageVisibilityGate : MonoBehaviour
     [SerializeField, Min(0.01f)] private float checkInterval = 0.1f;
     [SerializeField] private float viewportTopThreshold = 1f;
 
-    private Coroutine waitUntilVisibleCoroutine;
-
-    private void Awake()
-    {
-        CacheReferences();
-    }
+    private double nextCheckTime;
 
     private void OnEnable()
     {
-        Arm();
-    }
-
-    private void OnDisable()
-    {
-        StopWaiting();
+        BeginCheck();
     }
 
     public void Arm()
     {
-        enabled = true;
-        CacheReferences();
-        monsterHealth?.SetDamageable(false);
-
-        StopWaiting();
-        waitUntilVisibleCoroutine = StartCoroutine(WaitUntilVisibleRoutine());
+        // Enabling an active component invokes OnEnable immediately. An inactive
+        // instance will run it once the pool root and the instance are both active.
+        if (!enabled)
+            enabled = true;
+        else if (gameObject.activeInHierarchy)
+            BeginCheck();
     }
 
-    private IEnumerator WaitUntilVisibleRoutine()
+    private void BeginCheck()
     {
-        WaitForSeconds wait = new(Mathf.Max(0.01f, checkInterval));
-        while (!IsVisibleEnough())
+        CacheReferences();
+        monsterHealth?.SetDamageable(false);
+        CheckVisibility();
+    }
+
+    private void Update()
+    {
+        if (Time.timeAsDouble >= nextCheckTime)
+            CheckVisibility();
+    }
+
+    private void CheckVisibility()
+    {
+        if (!IsVisibleEnough())
         {
-            yield return wait;
+            nextCheckTime = Time.timeAsDouble + Mathf.Max(0.01f, checkInterval);
+            return;
         }
 
         monsterHealth?.SetDamageable(true);
-        waitUntilVisibleCoroutine = null;
         enabled = false;
-    }
-
-    private void StopWaiting()
-    {
-        if (waitUntilVisibleCoroutine != null)
-        {
-            StopCoroutine(waitUntilVisibleCoroutine);
-            waitUntilVisibleCoroutine = null;
-        }
     }
 
     private bool IsVisibleEnough()

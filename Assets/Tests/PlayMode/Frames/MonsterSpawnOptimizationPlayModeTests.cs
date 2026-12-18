@@ -192,5 +192,45 @@ public sealed class MonsterSpawnOptimizationPlayModeTests
             monster.SetActive(false);
         }
     }
+
+    [UnityTest]
+    public IEnumerator InactiveParentRearmsGateAndPendingEntryWaitsForResume()
+    {
+        var monster = Spawn(normal);
+        var health = monster.GetComponent(GameType("Monster_Health"));
+        var gate = (Behaviour)monster.GetComponent(GameType("MonsterDamageVisibilityGate"));
+        monster.SetActive(false);
+        gate.enabled = false; // A visible monster disarms the gate after entry.
+        Call(health, "SetDamageable", true);
+
+        var camera = new GameObject("Viewport").AddComponent<Camera>();
+        camera.transform.SetParent(host.transform, false);
+        camera.enabled = false;
+        camera.orthographic = true;
+        camera.orthographicSize = 5f;
+        camera.transform.position = new Vector3(0f, -100f, -10f);
+        using (var settings = new SerializedObject(gate))
+        {
+            settings.FindProperty("targetCamera").objectReferenceValue = camera;
+            settings.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        host.SetActive(false);
+        Assert.That(Spawn(normal), Is.SameAs(monster));
+        Assert.That(monster.activeInHierarchy, Is.False);
+        Time.timeScale = 0f;
+        host.SetActive(true);
+        Assert.That(Read<bool>(health, "CanTakeDamage"), Is.False);
+        camera.transform.position = new Vector3(0f, 0f, -10f);
+        for (int frame = 0; frame < 3; frame++)
+            yield return null;
+        Assert.That(Read<bool>(health, "CanTakeDamage"), Is.False);
+
+        Time.timeScale = 1f;
+        float deadline = Time.realtimeSinceStartup + 2f;
+        while (!Read<bool>(health, "CanTakeDamage") && Time.realtimeSinceStartup < deadline)
+            yield return null;
+        Assert.That(Read<bool>(health, "CanTakeDamage"), Is.True);
+    }
 }
 #endif
