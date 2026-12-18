@@ -1,0 +1,360 @@
+{
+  "V1_PlayMode": {
+    "MonsterSpawnerPoolPlayModeTests.ExternalActivationAndReturnInvalidateEarlierQueueSlot": [
+      "Passed",
+      ""
+    ],
+    "MonsterSpawnerPoolPlayModeTests.FirstSpawnAdoptsPreplacedInactiveMonsterAndIgnoresNonMonster": [
+      "Passed",
+      ""
+    ],
+    "MonsterSpawnerPoolPlayModeTests.LethalDamageReturnsMonsterAndRespawnRestoresHealth": [
+      "Passed",
+      ""
+    ],
+    "MonsterSpawnerPoolPlayModeTests.ParentDisableDoesNotReturnActiveChildren": [
+      "Passed",
+      ""
+    ],
+    "MonsterSpawnerPoolPlayModeTests.RecoversMonsterRentedAndReturnedUnderInactiveParent": [
+      "Passed",
+      ""
+    ],
+    "MonsterSpawnerPoolPlayModeTests.RecoversReturnWhileParentIsDisabled": [
+      "Passed",
+      ""
+    ],
+    "MonsterSpawnerPoolPlayModeTests.ReusesInReturnOrderAndDoesNotDuplicateBulkReturns": [
+      "Passed",
+      ""
+    ],
+    "MonsterSpawnerPoolPlayModeTests.SkipsDestroyedMovedAndExternallyActivatedEntries": [
+      "Passed",
+      ""
+    ]
+  },
+  "V1_EditMode": {
+    "BossColliderOverrideTests.ActualSeasonBossSpawnAppliesOnlyEnabledOverrideAndPreservesArtworkScale(True)": [
+      "Passed",
+      ""
+    ],
+    "BossColliderOverrideTests.ActualSeasonBossSpawnAppliesOnlyEnabledOverrideAndPreservesArtworkScale(False)": [
+      "Passed",
+      ""
+    ],
+    "BossColliderOverrideTests.ChildCapsuleOffsetChangesActualHitRegionAndRepeatedOverridesRestoreOriginalShape": [
+      "Passed",
+      ""
+    ],
+    "BossColliderOverrideTests.ContentDefaultsKeepOverrideOptionalAndSanitizeInvalidInspectorValues": [
+      "Passed",
+      ""
+    ],
+    "BossColliderOverrideTests.MissingCapsuleLeavesOtherMonsterCollidersUntouched": [
+      "Passed",
+      ""
+    ],
+    "BossColliderOverrideTests.RootCapsuleTakesPriorityWithoutChangingOtherColliders": [
+      "Passed",
+      ""
+    ],
+    "BossColliderOverrideTests.SamePooledBossBecomesNormalMonsterWithOriginalCollider(False,False)": [
+      "Passed",
+      ""
+    ],
+    "BossColliderOverrideTests.SamePooledBossBecomesNormalMonsterWithOriginalCollider(False,True)": [
+      "Passed",
+      ""
+    ],
+    "BossColliderOverrideTests.SamePooledBossBecomesNormalMonsterWithOriginalCollider(True,False)": [
+      "Passed",
+      ""
+    ],
+    "BossColliderOverrideTests.SamePooledBossBecomesNormalMonsterWithOriginalCollider(True,True)": [
+      "Passed",
+      ""
+    ],
+    "BossMonsterSpawnTests.BossTimerCleanupSkipsDestroyedHudAndRemainsIdempotent(\"OnDisable\")": [
+      "Passed",
+      ""
+    ],
+    "BossMonsterSpawnTests.BossTimerCleanupSkipsDestroyedHudAndRemainsIdempotent(\"OnDestroy\")": [
+      "Passed",
+      ""
+    ],
+    "BossMonsterSpawnTests.BossTimerCleanupStillHidesLiveHud(\"OnDisable\")": [
+      "Passed",
+      ""
+    ],
+    "BossMonsterSpawnTests.BossTimerCleanupStillHidesLiveHud(\"OnDestroy\")": [
+      "Passed",
+      ""
+    ],
+    "BossMonsterSpawnTests.EmptyBossScheduleStillClearsAtDurationAfterPauseAndResume": [
+      "Passed",
+      ""
+    ],
+    "BossMonsterSpawnTests.EmptyTimedScheduleIsUsableOnlyForTheMatchingRunningBossRun": [
+      "Passed",
+      ""
+    ],
+    "BossMonsterSpawnTests.FixedBossSpawnsOnceAndManualNormalMonsterSpawnsAreBlocked": [
+      "Passed",
+      ""
+    ],
+    "BossMonsterSpawnTests.StaleTimedEntriesAreBlockedWhileOtherLocalStagesKeepTheirSchedule": [
+      "Passed",
+      ""
+    ],
+    "CombatSortingBehaviorTests.CrossingMonstersReordersOnceAndEffectsReadTheNewOrder": [
+      "Passed",
+      ""
+    ],
+    "CombatSortingBehaviorTests.EffectUpdatesCannotRefreshTheGlobalMonsterSort": [
+      "Passed",
+      ""
+    ],
+    "CombatSortingBehaviorTests.MissingAndDestroyedTargetsAreSafe": [
+      "Passed",
+      ""
+    ],
+    "CombatSortingBehaviorTests.ReusedEffectKeepsOffsetsAndCanFollowAnotherTarget": [
+      "Passed",
+      ""
+    ],
+    "CombatSortingBehaviorTests.StableTiesBaseGroupsAndStepsRemainIntact": [
+      "Passed",
+      ""
+    ],
+    "CombatSortingBehaviorTests.SteadySortingAndFollowingDoNotAllocateManagedMemory": [
+      "Passed",
+      ""
+    ],
+    "ImmediateStageClearTests.AServerRunForAnotherStageCannotBeCleared": [
+      "Passed",
+      ""
+    ],
+    "ImmediateStageClearTests.ConfirmedPlayerExpUsesTheExistingRewardFrame(150)": [
+      "Passed",
+      ""
+    ],
+    "ImmediateStageClearTests.ConfirmedPlayerExpUsesTheExistingRewardFrame(0)": [
+      "Passed",
+      ""
+    ],
+    "ImmediateStageClearTests.FailedAcknowledgementKeepsVictoryAndRetriesWithoutAProgressionPopup": [
+      "Passed",
+      ""
+    ],
+    "ImmediateStageClearTests.FailedSettlementClosesCommonLoadingAndCanRetryTheSameReceipt": [
+      "Passed",
+      ""
+    ],
+    "ImmediateStageClearTests.MinimumLoadingTimeUsesRealTimeAndDoesNotWaitForAcknowledgement": [
+      "Passed",
+      ""
+    ],
+    "ImmediateStageClearTests.MissingCurrentProfileLeavesThePauseMenuAvailable": [
+      "Passed",
+      ""
+    ],
+    "ImmediateStageClearTests.PauseButtonDoesNothingOutsidePause(Ready)": [
+      "Passed",
+      ""
+    ],
+    "ImmediateStageClearTests.PauseButtonDoesNothingOutsidePause(Playing)": [
+      "Failed",
+      "Expected: Playing\n  But was:  Clear"
+    ],
+    "ImmediateStageClearTests.PauseButtonDoesNothingOutsidePause(GameOver)": [
+      "Passed",
+      ""
+    ],
+    "ImmediateStageClearTests.PauseButtonDoesNothingOutsidePause(Clear)": [
+      "Passed",
+      ""
+    ],
+    "ImmediateStageClearTests.PauseButtonSettlesTheCurrentStageWithFullWavesAndCurrentHealthOnce(2,20)": [
+      "Passed",
+      ""
+    ],
+    "ImmediateStageClearTests.PauseButtonSettlesTheCurrentStageWithFullWavesAndCurrentHealthOnce(101,10)": [
+      "Passed",
+      ""
+    ],
+    "ImmediateStageClearTests.PauseButtonSettlesTheCurrentStageWithFullWavesAndCurrentHealthOnce(102,10)": [
+      "Passed",
+      ""
+    ],
+    "ImmediateStageClearTests.SettlementUsesCommonLoadingAndPresentsVictoryOnlyAfterItCloses": [
+      "Passed",
+      ""
+    ],
+    "ImmediateStageClearTests.VictoryWaitsForOtherCommonLoadingRequestsToFinish": [
+      "Passed",
+      ""
+    ]
+  },
+  "V0_EditMode": {
+    "BossColliderOverrideTests.ActualSeasonBossSpawnAppliesOnlyEnabledOverrideAndPreservesArtworkScale(True)": [
+      "Passed",
+      ""
+    ],
+    "BossColliderOverrideTests.ActualSeasonBossSpawnAppliesOnlyEnabledOverrideAndPreservesArtworkScale(False)": [
+      "Passed",
+      ""
+    ],
+    "BossColliderOverrideTests.ChildCapsuleOffsetChangesActualHitRegionAndRepeatedOverridesRestoreOriginalShape": [
+      "Passed",
+      ""
+    ],
+    "BossColliderOverrideTests.ContentDefaultsKeepOverrideOptionalAndSanitizeInvalidInspectorValues": [
+      "Passed",
+      ""
+    ],
+    "BossColliderOverrideTests.MissingCapsuleLeavesOtherMonsterCollidersUntouched": [
+      "Passed",
+      ""
+    ],
+    "BossColliderOverrideTests.RootCapsuleTakesPriorityWithoutChangingOtherColliders": [
+      "Passed",
+      ""
+    ],
+    "BossColliderOverrideTests.SamePooledBossBecomesNormalMonsterWithOriginalCollider(False,False)": [
+      "Passed",
+      ""
+    ],
+    "BossColliderOverrideTests.SamePooledBossBecomesNormalMonsterWithOriginalCollider(False,True)": [
+      "Passed",
+      ""
+    ],
+    "BossColliderOverrideTests.SamePooledBossBecomesNormalMonsterWithOriginalCollider(True,False)": [
+      "Passed",
+      ""
+    ],
+    "BossColliderOverrideTests.SamePooledBossBecomesNormalMonsterWithOriginalCollider(True,True)": [
+      "Passed",
+      ""
+    ],
+    "BossMonsterSpawnTests.BossTimerCleanupSkipsDestroyedHudAndRemainsIdempotent(\"OnDisable\")": [
+      "Passed",
+      ""
+    ],
+    "BossMonsterSpawnTests.BossTimerCleanupSkipsDestroyedHudAndRemainsIdempotent(\"OnDestroy\")": [
+      "Passed",
+      ""
+    ],
+    "BossMonsterSpawnTests.BossTimerCleanupStillHidesLiveHud(\"OnDisable\")": [
+      "Passed",
+      ""
+    ],
+    "BossMonsterSpawnTests.BossTimerCleanupStillHidesLiveHud(\"OnDestroy\")": [
+      "Passed",
+      ""
+    ],
+    "BossMonsterSpawnTests.EmptyBossScheduleStillClearsAtDurationAfterPauseAndResume": [
+      "Passed",
+      ""
+    ],
+    "BossMonsterSpawnTests.EmptyTimedScheduleIsUsableOnlyForTheMatchingRunningBossRun": [
+      "Passed",
+      ""
+    ],
+    "BossMonsterSpawnTests.FixedBossSpawnsOnceAndManualNormalMonsterSpawnsAreBlocked": [
+      "Passed",
+      ""
+    ],
+    "BossMonsterSpawnTests.StaleTimedEntriesAreBlockedWhileOtherLocalStagesKeepTheirSchedule": [
+      "Passed",
+      ""
+    ],
+    "CombatSortingBehaviorTests.CrossingMonstersReordersOnceAndEffectsReadTheNewOrder": [
+      "Passed",
+      ""
+    ],
+    "CombatSortingBehaviorTests.EffectUpdatesCannotRefreshTheGlobalMonsterSort": [
+      "Passed",
+      ""
+    ],
+    "CombatSortingBehaviorTests.MissingAndDestroyedTargetsAreSafe": [
+      "Passed",
+      ""
+    ],
+    "CombatSortingBehaviorTests.ReusedEffectKeepsOffsetsAndCanFollowAnotherTarget": [
+      "Passed",
+      ""
+    ],
+    "CombatSortingBehaviorTests.StableTiesBaseGroupsAndStepsRemainIntact": [
+      "Passed",
+      ""
+    ],
+    "CombatSortingBehaviorTests.SteadySortingAndFollowingDoNotAllocateManagedMemory": [
+      "Passed",
+      ""
+    ],
+    "ImmediateStageClearTests.AServerRunForAnotherStageCannotBeCleared": [
+      "Passed",
+      ""
+    ],
+    "ImmediateStageClearTests.ConfirmedPlayerExpUsesTheExistingRewardFrame(150)": [
+      "Passed",
+      ""
+    ],
+    "ImmediateStageClearTests.ConfirmedPlayerExpUsesTheExistingRewardFrame(0)": [
+      "Passed",
+      ""
+    ],
+    "ImmediateStageClearTests.FailedAcknowledgementKeepsVictoryAndRetriesWithoutAProgressionPopup": [
+      "Passed",
+      ""
+    ],
+    "ImmediateStageClearTests.FailedSettlementClosesCommonLoadingAndCanRetryTheSameReceipt": [
+      "Passed",
+      ""
+    ],
+    "ImmediateStageClearTests.MinimumLoadingTimeUsesRealTimeAndDoesNotWaitForAcknowledgement": [
+      "Passed",
+      ""
+    ],
+    "ImmediateStageClearTests.MissingCurrentProfileLeavesThePauseMenuAvailable": [
+      "Passed",
+      ""
+    ],
+    "ImmediateStageClearTests.PauseButtonDoesNothingOutsidePause(Ready)": [
+      "Passed",
+      ""
+    ],
+    "ImmediateStageClearTests.PauseButtonDoesNothingOutsidePause(Playing)": [
+      "Failed",
+      "Expected: Playing\n  But was:  Clear"
+    ],
+    "ImmediateStageClearTests.PauseButtonDoesNothingOutsidePause(GameOver)": [
+      "Passed",
+      ""
+    ],
+    "ImmediateStageClearTests.PauseButtonDoesNothingOutsidePause(Clear)": [
+      "Passed",
+      ""
+    ],
+    "ImmediateStageClearTests.PauseButtonSettlesTheCurrentStageWithFullWavesAndCurrentHealthOnce(2,20)": [
+      "Passed",
+      ""
+    ],
+    "ImmediateStageClearTests.PauseButtonSettlesTheCurrentStageWithFullWavesAndCurrentHealthOnce(101,10)": [
+      "Passed",
+      ""
+    ],
+    "ImmediateStageClearTests.PauseButtonSettlesTheCurrentStageWithFullWavesAndCurrentHealthOnce(102,10)": [
+      "Passed",
+      ""
+    ],
+    "ImmediateStageClearTests.SettlementUsesCommonLoadingAndPresentsVictoryOnlyAfterItCloses": [
+      "Passed",
+      ""
+    ],
+    "ImmediateStageClearTests.VictoryWaitsForOtherCommonLoadingRequestsToFinish": [
+      "Passed",
+      ""
+    ]
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "sourceFilesSha256": {
+    "Assets/Editor/ShootShootBenchmark/EditorBenchmark.cs": "3549f38c7ab7b347bb2069d4ba864079ed13e527c75b64b7da0b6fb2efabffa3",
+    "Assets/Editor/ShootShootBenchmark/MonsterFixture.cs": "fc0bc89185940f4fc869aa9c4b07557f245bc9821372286024dc236d991a931e",
+    "Assets/Editor/ShootShootBenchmark/PerfReport.cs": "7f6c96c576151d485a7acaf167432303dadf8cda05b531c136d022b826809074",
+    "Assets/Editor/ShootShootBenchmark/SkillFixture.cs": "df250e9cb4c2288bc7857ffa68bb77c7712cc81ad12dd4da9497ee945467c410",
+    "Assets/Scripts/Monster/MonsterSpawner.cs": "0ee8498d0d1e77ef5229bd25a2efb25d3b7f05b81ad501b4113ef9e04591dd96",
+    "Assets/Scripts/Monster/MonsterManager.cs": "eb450faeb16317d42c972e7d183dbd8d626ce01f532d2190cabce215491a7e0d",
+    "Assets/Scripts/Monster/MonsterRuntime.cs": "373b5f819688b7b3041d051923ebbd5b758ee46132d18407d3741a426110489e",
+    "Assets/Scripts/Monster/MonsterMovement.cs": "275da9af159801c1fb1eecca36bd451a813659338fd42531dde6950447eb4c34",
+    "Assets/Scripts/Monster/MonsterAttack.cs": "fa2e7d3a7ab35fda54dd933df4a46b48541114bcc6b7ea23e1d6fda2ed81037a",
+    "Assets/Scripts/Monster/Monster_Health.cs": "76581db1b511d01b840d835c406d2045dcef4432de71b5b594d774722232b44b",
+    "Assets/Scripts/Monster/MonsterStatusEffectController.cs": "d23c106b30fa6268b76cd466df1da53fa66e7b07bdef921a73ae00941e34c2e6",
+    "Assets/Scripts/Skill/SkillDatas/Ball Lightning/PlazmaBall.cs": "3204aa9dd632d84af8f1ad14cdf8f3f2e09e79621bcd3d585c4ba09bd075ef2b",
+    "Assets/Scripts/Stage/StageProfile/Stage2/StageSpawnProfile_Stage2_Lv6.asset": "726b883dcf03332444f40fdad7667860358bb174f7cdde59b6cc4d9f0940dbef",
+    "Assets/Scripts/Stage/StageProfile/StageRuntimeBalanceSettings.asset": "1780f21f239da09d9eee3d4da004b98dab9d62219db5a02de339a8ba04b1362b",
+    "Assets/Prefabs/Monster/Monster.prefab": "8032d1dc9c021eb37ed9ca37e0804e96c15cc2859702f9a0e8d3956c1762fa58",
+    "Assets/Settings/Scenes/URP2DSceneTemplate.unity": "f6fb3e91aaa90417e2920b7f903066833b3b9aea72ddcb5e46b91afa729c2e90",
+    "ProjectSettings/TimeManager.asset": "3396f52fdc16d445024e01d7a2d99db6f0a37569d1d73c0302e9ffb857d90287",
+    "ProjectSettings/Physics2DSettings.asset": "50e61d70bc38c632cb0e6efe364a9c5bcfd9a8dbcf4e7b5ecfb06a2030c4518f",
+    "Assets/Tests/PlayMode/Frames/MonsterSpawnerPoolPlayModeTests.cs": "b3c8926f6a447223aeab7b99d093a7f3e90692c73d7e72d1ab46dd406d99382b"
+  },
+  "parentRevision": "399861faa046a984e05adbc15dbdd8978a1a6032",
+  "v0GameRevision": "117192659e8f9869cc8a82d393411272e1cb62df",
+  "artifactsSha256": {
+    "summary.csv": "888b809d445e9feca2a322173147389bdb7de74d66a9b6a022a6da44aafceef4",
+    "medians.csv": "c6b86ea5eb1889b2503b329fdb80b89e03d3811e0d8725f8416981e425f4d6c5",
+    "frames.zip": "4cd8510778ef6719332ab1568171c9bd09ef26e1a5755ae4b8d72136614ff00d",
+    "environment.json": "760cf1142f95f5f1af36e464c0b023550d65b8e0a3113d451f7afc5a0b3d557d",
+    "complete.txt": "8f06cce6af469e733af3d42f5ee7c67f37d85088a65caa628207ee269a0f6315",
+    "run.log.txt": "d10d70ac9b0b8d8a62200b8fb07c2362b02163d0788e3906b86ff7a31825a91c",
+    "comparison.csv": "358afb2139c34983732463a724aa197b674e4c9f30418121014bd37edbfe0771",
+    "spawn-order.csv": "ed100bee55893e2f2160525a138a5398e76d01ff140e3bfd4ef6049b2c2f26ec",
+    "tests.json": "8f0cfe30d4f63545a35a09f939b27eb946f5bb9431178e1d31fbc8fde94fa554"
+  },
+  "measuredFrames": 112000,
+  "renderCallbacks": 112000,
+  "completedRuns": 35,
+  "summaryStatisticsVerifiedFromRaw": true,
+  "mediansVerified": true,
+  "realDevice": false,
+  "comparedFrameFields": [
+    "index",
+    "active",
+    "spawned",
+    "hits",
+    "areas",
+    "casts",
+    "renders"
+  ],
+  "identicalWorkloadFrames": 112000,
+  "environmentFieldsChanged": [
+    "utc",
+    "source"
+  ],
+  "sourceInputsChanged": [
+    "Assets/Scripts/Monster/MonsterSpawner.cs",
+    "Assets/Scripts/Monster/Monster_Health.cs"
+  ],
+  "waveSpawnFramesMeanLoopMsByRun": {
+    "V0": [
+      1.3187200000000001,
+      1.3364,
+      1.30203,
+      1.27509,
+      1.41352
+    ],
+    "V1": [
+      1.24266,
+      1.31114,
+      1.19812,
+      1.2166299999999999,
+      1.24426
+    ]
+  }
+}

@@ -48,6 +48,10 @@ public class Monster_Health : MonoBehaviour, IDamageable
     private bool isFixedBoss;
     private int splitDepth;
 
+    internal MonsterSpawner PoolOwner { get; set; }
+    internal GameObject PoolInstance { get; set; }
+    internal int PoolReturnId { get; set; }
+
     public MonsterData MonsterData => monsterData;
     public float MaxHealth => Mathf.Max(0f, maxHealth);
     public float CurrentHealth => nowHealth;
@@ -109,6 +113,8 @@ public class Monster_Health : MonoBehaviour, IDamageable
     {
         StopBurn();
         StopPoison();
+        if (PoolOwner != null)
+            PoolOwner.OnMonsterDisabled(this);
     }
 
     public void ResetHealth()

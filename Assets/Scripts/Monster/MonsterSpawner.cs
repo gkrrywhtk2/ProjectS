@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class MonsterSpawner : MonoBehaviour
@@ -5,6 +6,12 @@ public class MonsterSpawner : MonoBehaviour
     [Header("Shared Monster")]
     [SerializeField] private GameObject monsterPrefab;
     [SerializeField] private Transform monsterRoot;
+
+    // The largest authored wave has 115 monsters. Reserve slots, not GameObjects.
+    private const int InitialPoolCapacity = 128;
+    private readonly Queue<(Monster_Health health, int returnId)> available = new(InitialPoolCapacity);
+    private Transform indexedRoot;
+    private bool checkForMissedReturns;
 
     [Header("Spawn Settings")]
     [SerializeField] private Camera spawnCamera;
@@ -186,18 +193,80 @@ public class MonsterSpawner : MonoBehaviour
 
     private GameObject GetOrCreateMonsterInstance(Transform parent)
     {
-        for (int index = 0; index < parent.childCount; index++)
+        bool parentActive = parent.gameObject.activeInHierarchy;
+        if (!parentActive)
+            checkForMissedReturns = true;
+
+        if (indexedRoot == parent && TryRent(parent, out GameObject pooled))
+            return pooled;
+
+        // Edit mode and inactive parents can suppress OnDisable. Only rescan after
+        // missed callbacks or on first use of a root, never on ordinary exhaustion.
+        if (indexedRoot != parent || checkForMissedReturns || !Application.isPlaying)
         {
-            Transform child = parent.GetChild(index);
-            if (child != null
-                && !child.gameObject.activeSelf
-                && child.GetComponentInChildren<Monster_Health>(true) != null)
+            available.Clear();
+            indexedRoot = parent;
+            checkForMissedReturns = !parentActive;
+            for (int index = 0; index < parent.childCount; index++)
             {
-                return child.gameObject;
+                GameObject instance = parent.GetChild(index).gameObject;
+                Monster_Health health = BindToPool(instance);
+                if (health != null && !instance.activeSelf)
+                    available.Enqueue((health, ++health.PoolReturnId));
             }
+            if (TryRent(parent, out pooled))
+                return pooled;
         }
 
-        return Instantiate(monsterPrefab, parent);
+        GameObject created = Instantiate(monsterPrefab, parent);
+        BindToPool(created);
+        return created;
+    }
+
+    private bool TryRent(Transform parent, out GameObject instance)
+    {
+        while (available.Count > 0)
+        {
+            var (health, returnId) = available.Dequeue();
+            if (health == null || health.PoolOwner != this || health.PoolReturnId != returnId)
+                continue;
+
+            instance = health.PoolInstance;
+            if (instance != null && !instance.activeSelf && instance.transform.parent == parent)
+                return true;
+        }
+
+        instance = null;
+        return false;
+    }
+
+    private Monster_Health BindToPool(GameObject instance)
+    {
+        Monster_Health health = instance.GetComponentInChildren<Monster_Health>(true);
+        if (health != null)
+        {
+            health.PoolOwner = this;
+            health.PoolInstance = instance;
+        }
+        return health;
+    }
+
+    internal void OnMonsterDisabled(Monster_Health health)
+    {
+        GameObject instance = health.PoolInstance;
+        if (instance == null || indexedRoot == null || instance.transform.parent != indexedRoot)
+            return;
+
+        if (instance.activeSelf)
+        {
+            // A parent was disabled. Children may now change state without callbacks.
+            if (!instance.activeInHierarchy)
+                checkForMissedReturns = true;
+            return;
+        }
+
+        // A direct SetActive(true/false) cycle must invalidate the older FIFO slot.
+        available.Enqueue((health, ++health.PoolReturnId));
     }
 
     private void ApplyMonsterData(GameObject monsterObject, MonsterSpawnRuntimeStats runtimeStats)
@@ -326,7 +395,11 @@ public class MonsterSpawner : MonoBehaviour
         MonsterDamageVisibilityGate visibilityGate = monsterObject.GetComponentInChildren<MonsterDamageVisibilityGate>(true);
         if (visibilityGate != null)
         {
-            visibilityGate.Arm();
+            // A rental under an inactive pool root must wait for OnEnable to start the coroutine.
+            if (visibilityGate.gameObject.activeInHierarchy)
+                visibilityGate.Arm();
+            else
+                visibilityGate.enabled = true;
         }
     }
 
