@@ -332,7 +332,8 @@ public class MonsterSpawner : MonoBehaviour
         MonsterAttack monsterAttack)
     {
         MonsterData monsterData = runtimeStats.MonsterData;
-        if (monsterObject == null || monsterData?.Traits == null || runtimeStats.Training != null)
+        var traits = monsterData?.Traits;
+        if (monsterObject == null || traits == null || traits.Count == 0 || runtimeStats.Training != null)
         {
             return;
         }
@@ -344,8 +345,9 @@ public class MonsterSpawner : MonoBehaviour
             monsterMovement,
             monsterAttack,
             runtimeStats);
-        foreach (MonsterTraitSO trait in monsterData.Traits)
+        for (int i = 0; i < traits.Count; i++)
         {
+            MonsterTraitSO trait = traits[i];
             if (trait == null)
             {
                 continue;

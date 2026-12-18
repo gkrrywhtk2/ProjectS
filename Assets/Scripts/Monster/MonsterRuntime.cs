@@ -123,7 +123,8 @@ public class MonsterRuntime : MonoBehaviour
     private void ApplySpawnTraits(MonsterSpawnRuntimeStats runtimeStats)
     {
         MonsterData monsterData = runtimeStats.MonsterData;
-        if (monsterData?.Traits == null || runtimeStats.Training != null)
+        var traits = monsterData?.Traits;
+        if (traits == null || traits.Count == 0 || runtimeStats.Training != null)
         {
             return;
         }
@@ -135,8 +136,9 @@ public class MonsterRuntime : MonoBehaviour
             monsterMovement,
             monsterAttack,
             runtimeStats);
-        foreach (MonsterTraitSO trait in monsterData.Traits)
+        for (int i = 0; i < traits.Count; i++)
         {
+            MonsterTraitSO trait = traits[i];
             if (trait == null)
             {
                 continue;

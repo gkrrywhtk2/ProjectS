@@ -90,7 +90,8 @@ public class MonsterStatusEffectProfile : MonoBehaviour
             return;
         }
 
-        targetRules.Clear();
+        // Reuse this instance's rule objects. Never let changes leak into the shared MonsterData.
+        int written = 0;
         if (sourceRules != null)
         {
             for (int i = 0; i < sourceRules.Count; i++)
@@ -101,10 +102,18 @@ public class MonsterStatusEffectProfile : MonoBehaviour
                     continue;
                 }
 
-                targetRules.Add(new MonsterStatusEffectRule(rule));
+                if (written == targetRules.Count)
+                    targetRules.Add(new MonsterStatusEffectRule(rule));
+                else if (targetRules[written] == null)
+                    targetRules[written] = new MonsterStatusEffectRule(rule);
+                else
+                    targetRules[written].CopyFrom(rule);
+                written++;
             }
         }
 
+        if (written < targetRules.Count)
+            targetRules.RemoveRange(written, targetRules.Count - written);
         EnsureDefaultRules(targetRules);
     }
 
@@ -163,6 +172,11 @@ public sealed class MonsterStatusEffectRule
     }
 
     public MonsterStatusEffectRule(MonsterStatusEffectRule source)
+    {
+        CopyFrom(source);
+    }
+
+    internal void CopyFrom(MonsterStatusEffectRule source)
     {
         if (source == null)
         {
