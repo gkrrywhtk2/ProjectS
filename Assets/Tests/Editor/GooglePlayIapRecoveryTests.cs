@@ -1,10 +1,13 @@
 #if UNITY_INCLUDE_TESTS
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.Purchasing;
 
 public sealed class GooglePlayIapRecoveryTests
 {
@@ -12,6 +15,146 @@ public sealed class GooglePlayIapRecoveryTests
     string directory;
     RemoteSnapshotSaveOutbox snapshotOutbox;
     RemoteGooglePlayIapOutbox purchaseOutbox;
+
+    sealed class ReceiptBoundaryReached : Exception { }
+    sealed class ReceiptBoundaryCredentials : IAwsCredentialProvider
+    {
+        public int Calls;
+        public Task<AwsTemporaryCredentials> GetCredentialsAsync(CancellationToken cancellationToken = default)
+        {
+            Calls++;
+            return Task.FromException<AwsTemporaryCredentials>(new ReceiptBoundaryReached());
+        }
+    }
+
+    sealed class GoogleInfo : IOrderInfo, IGoogleOrderInfo
+    {
+        public IAppleOrderInfo Apple => null;
+        public IGoogleOrderInfo Google => this;
+        public IPaymentProvidersOrderInfo PaymentProviders => null;
+        public List<IPurchasedProductInfo> PurchasedProductInfo { get; set; } = new();
+        public string Receipt => "";
+        public string TransactionID => "test-token";
+        public string ObfuscatedAccountId { get; set; }
+        public string ObfuscatedProfileId { get; set; }
+        public string OrderId => null;
+        public string PurchaseToken => TransactionID;
+    }
+
+    static ConfirmedOrder NoAdsOrder(string owner, string productId = GooglePlayNoAdsCatalog.ProductId)
+    {
+        var definition = new ProductDefinition(productId, productId == GooglePlayNoAdsCatalog.UidProductId
+            ? ProductType.Consumable : ProductType.NonConsumable);
+        var constructor = typeof(Product).GetConstructor(BindingFlags.Instance | BindingFlags.NonPublic, null,
+            new[] { typeof(ProductDefinition), typeof(ProductMetadata), typeof(bool) }, null);
+        var product = (Product)constructor.Invoke(new object[] {
+            definition, new ProductMetadata("$4.99", "Test", "Test", "USD", 4.99m), true });
+        return new ConfirmedOrder(new Cart(product), new GoogleInfo { ObfuscatedAccountId = owner });
+    }
+
+    [Test]
+    public void GoogleRestoreSelectsOnlyTheCurrentGameAccount()
+    {
+        string owner = RemoteGooglePlayIapOutbox.AccountIdForPlayer(Player);
+        string friend = RemoteGooglePlayIapOutbox.AccountIdForPlayer("12345678-1234-4234-8234-123456789abd");
+        var check = typeof(GooglePlayTestPurchaseService).GetMethod("IsNoAdsOrderForAccount",
+            BindingFlags.Static | BindingFlags.NonPublic);
+        bool Matches(ConfirmedOrder order) => (bool)check.Invoke(null, new object[] { order, owner });
+        Assert.That(Matches(NoAdsOrder(owner)), Is.True);
+        Assert.That(Matches(NoAdsOrder(owner, GooglePlayNoAdsCatalog.UidProductId)), Is.True);
+        Assert.That(Matches(NoAdsOrder(friend)), Is.False);
+        Assert.That(Matches(NoAdsOrder(null)), Is.False);
+    }
+
+    [Test]
+    public void PaidDevNoAdsOrderCanReachReceiptVerificationAfterCheckoutIsDisabled()
+    {
+        const BindingFlags staticFields = BindingFlags.Static | BindingFlags.NonPublic;
+        var handshakeField = typeof(BackendSession).GetField("handshakeResult", staticFields);
+        object previousHandshake = handshakeField.GetValue(null);
+        var settings = ScriptableObject.CreateInstance<ProjectSBackendSettings>();
+        var credentials = new ReceiptBoundaryCredentials();
+        try
+        {
+            typeof(ProjectSBackendSettings).GetField("developmentIdentityPoolId", BindingFlags.Instance | BindingFlags.NonPublic)
+                .SetValue(settings, "ap-northeast-2:00000000-0000-0000-0000-000000000000");
+            typeof(ProjectSBackendSettings).GetField("developmentApiEndpoint", BindingFlags.Instance | BindingFlags.NonPublic)
+                .SetValue(settings, "https://example.invalid/dev");
+            var capabilities = new RemotePlayerCapabilities { googlePlayDevNoAds = true, googlePlayDevNoAdsCheckout = false };
+            handshakeField.SetValue(null, new RemoteGuestBootstrapResult(
+                new RemotePlayerBootstrapResponse { capabilities = capabilities }, new RemoteEconomySnapshotResponse(),
+                new RemoteBootstrapServerStateValidation(RemoteBootstrapServerStateStatus.ServerStateReady, false, true)));
+            using var store = new RemotePlayerDataStore(settings, credentials);
+            var claim = new RemoteLiveGoogleNoAdsClaimRequest {
+                purchaseToken = "already-paid-token", packageName = "com.ninedragonsgames.shootshoothero.dev", restore = false };
+            Assert.ThrowsAsync<ReceiptBoundaryReached>(async () => await store.ClaimDevGoogleNoAdsAsync(claim));
+            Assert.That(credentials.Calls, Is.EqualTo(1), "The authenticated server must decide whether this receipt is valid.");
+        }
+        finally
+        {
+            handshakeField.SetValue(null, previousHandshake);
+            UnityEngine.Object.DestroyImmediate(settings);
+        }
+    }
+
+    static Task<bool> CheckUidNoAdsCheckout(
+        Func<Task<RemoteLiveGoogleNoAdsEntitlementResponse>> lookup, Func<bool> current,
+        Func<bool> grantedDuringLookup, Action<bool> update)
+    {
+        var method = typeof(GooglePlayTestPurchaseService).GetMethod("CheckUidNoAdsCheckoutAsync",
+            BindingFlags.Static | BindingFlags.NonPublic);
+        return (Task<bool>)method.Invoke(null, new object[] { lookup, current, grantedDuringLookup, update });
+    }
+
+    [Test]
+    public async Task UidCheckoutRechecksOwnershipBeforeOfferingAnotherPayment()
+    {
+        bool projectedOwnership = false;
+        var owned = new RemoteLiveGoogleNoAdsEntitlementResponse {
+            owned = true, productId = GooglePlayNoAdsCatalog.ProductId };
+        bool mayPurchase = await CheckUidNoAdsCheckout(() => Task.FromResult(owned),
+            () => true, () => false, value => projectedOwnership = value);
+        Assert.That(mayPurchase, Is.False, "A purchase on the same UID's other device must prevent another charge.");
+        Assert.That(projectedOwnership, Is.True);
+
+        var unowned = new RemoteLiveGoogleNoAdsEntitlementResponse { owned = false };
+        mayPurchase = await CheckUidNoAdsCheckout(() => Task.FromResult(unowned),
+            () => true, () => false, value => projectedOwnership = value);
+        Assert.That(mayPurchase, Is.True);
+        Assert.That(projectedOwnership, Is.False);
+    }
+
+    [Test]
+    public async Task UidCheckoutDoesNotOverwriteAConcurrentGrantOrCrossAnAccountChange()
+    {
+        bool projected = false, current = true, grantArrived = false;
+        var response = new TaskCompletionSource<RemoteLiveGoogleNoAdsEntitlementResponse>();
+        var pending = CheckUidNoAdsCheckout(() => response.Task, () => current,
+            () => grantArrived, value => projected = value);
+        grantArrived = true;
+        response.SetResult(new RemoteLiveGoogleNoAdsEntitlementResponse { owned = false });
+        Assert.That(await pending, Is.False);
+        Assert.That(projected, Is.True, "An older lookup must not erase a purchase that just settled.");
+
+        projected = false;
+        response = new TaskCompletionSource<RemoteLiveGoogleNoAdsEntitlementResponse>();
+        pending = CheckUidNoAdsCheckout(() => response.Task, () => current, () => false, value => projected = true);
+        current = false;
+        response.SetResult(new RemoteLiveGoogleNoAdsEntitlementResponse { owned = false });
+        Assert.That(await pending, Is.False);
+        Assert.That(projected, Is.False, "A response for the previous UID must not open a new checkout.");
+    }
+
+    [Test]
+    public void UidCheckoutDoesNotUseAnOldNegativeStatusWhenLookupFails()
+    {
+        bool projected = false;
+        var pending = CheckUidNoAdsCheckout(
+            () => Task.FromException<RemoteLiveGoogleNoAdsEntitlementResponse>(new IOException("offline")),
+            () => true, () => false, _ => projected = true);
+        Assert.ThrowsAsync<IOException>(async () => await pending);
+        Assert.That(projected, Is.False);
+    }
 
     [SetUp]
     public void Setup()

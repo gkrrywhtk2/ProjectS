@@ -12,7 +12,7 @@ from uuid import UUID
 from boto3.dynamodb.types import TypeSerializer
 from botocore.exceptions import ClientError
 
-from project_s_apple_iap import LIVE_BUNDLE, LIVE_NO_ADS_PRODUCT
+from project_s_apple_iap import LIVE_BUNDLE, LIVE_NO_ADS_PRODUCT, LIVE_UID_NO_ADS_PRODUCT
 from project_s_apple_notification_inbox import VerifiedAppleNotification
 from project_s_google_live_iap import _lifecycle_guards
 
@@ -52,7 +52,7 @@ def apply_no_ads_refund(table, dynamodb, *, event, now):
     notification pending until this function and queue acknowledgement succeed.
     """
     if not isinstance(event, VerifiedAppleNotification) or event.environment != "Production" \
-            or event.product_id != LIVE_NO_ADS_PRODUCT or event.notification_type not in {"REFUND", "REFUND_REVERSED"}:
+            or event.product_id not in {LIVE_NO_ADS_PRODUCT, LIVE_UID_NO_ADS_PRODUCT} or event.notification_type not in {"REFUND", "REFUND_REVERSED"}:
         raise AppleNoAdsRefundRejected("EVENT_INVALID")
     transaction_id = event.transaction_id
     if (not isinstance(transaction_id, str) or not transaction_id.isascii()
@@ -69,7 +69,7 @@ def apply_no_ads_refund(table, dynamodb, *, event, now):
     if not isinstance(receipt, dict):
         raise AppleNoAdsRefundRejected("RECEIPT_MISSING")
     player_id = _uuid(receipt.get("playerId"))
-    if (receipt.get("productId") != LIVE_NO_ADS_PRODUCT or receipt.get("transactionId") != transaction_id
+    if (receipt.get("productId") != event.product_id or receipt.get("transactionId") != transaction_id
             or receipt.get("mode") != "NO_ADS_ENTITLEMENT_V1"
             or (event.player_token is not None and event.player_token != player_id)):
         raise AppleNoAdsRefundRejected("RECEIPT_MISMATCH")
@@ -134,7 +134,7 @@ def apply_no_ads_refund(table, dynamodb, *, event, now):
             "ConditionExpression": "attribute_exists(pk) AND playerId = :player AND productId = :product "
                                    "AND transactionId = :transaction AND #m = :mode",
             "ExpressionAttributeNames": {"#m": "mode"},
-            "ExpressionAttributeValues": _encode({":player": player_id, ":product": LIVE_NO_ADS_PRODUCT,
+            "ExpressionAttributeValues": _encode({":player": player_id, ":product": event.product_id,
                 ":transaction": transaction_id, ":mode": "NO_ADS_ENTITLEMENT_V1"})}},
         {"Put": put_state}]
     if new_state != old_state:

@@ -116,9 +116,11 @@ if [[ "$task_environment" == live ]]; then
         GooglePlayLiveIapCheckoutEnabled PROJECT_S_LIVE_IAP_CHECKOUT \
         GooglePlayLiveIapAllProductsEnabled PROJECT_S_LIVE_IAP_ALL_PRODUCTS \
         GooglePlayLiveNoAdsCheckoutEnabled PROJECT_S_LIVE_NO_ADS_CHECKOUT \
+        GoogleUidNoAdsCheckoutEnabled PROJECT_S_LIVE_GOOGLE_UID_NO_ADS_CHECKOUT \
         AppleIapLiveSandboxEnabled PROJECT_S_LIVE_APPLE_SANDBOX_ENABLED \
         AppleIapLiveRecoveryEnabled PROJECT_S_LIVE_APPLE_IAP_RECOVERY \
         AppleIapLiveCheckoutEnabled PROJECT_S_LIVE_APPLE_IAP_CHECKOUT \
+        AppleUidNoAdsCheckoutEnabled PROJECT_S_LIVE_APPLE_UID_NO_ADS_CHECKOUT \
         LiveSingleSessionEnabled PROJECT_S_LIVE_SINGLE_SESSION \
         GooglePlayServerOwnedGemTestEnabled PROJECT_S_LIVE_SERVER_OWNED_GEM_TEST \
         GooglePlayDevParityRecoveryEnabled PROJECT_S_LIVE_DEV_PARITY_RECOVERY \
@@ -135,6 +137,8 @@ else
     prepare_capability_parameters "$task_stack_exists" "$task_capability_json" \
         DevSingleSessionEnabled PROJECT_S_DEV_SINGLE_SESSION \
         GooglePlayDevNoAdsCheckoutEnabled PROJECT_S_DEV_NO_ADS_CHECKOUT \
+        GoogleUidNoAdsCheckoutEnabled PROJECT_S_DEV_GOOGLE_UID_NO_ADS_CHECKOUT \
+        AppleUidNoAdsCheckoutEnabled PROJECT_S_DEV_APPLE_UID_NO_ADS_CHECKOUT \
         GooglePlayServerOwnedGemTestEnabled PROJECT_S_DEV_SERVER_OWNED_GEM_TEST \
         GooglePlayDevParityRecoveryEnabled PROJECT_S_DEV_PARITY_RECOVERY \
         GooglePlayDevParityCheckoutEnabled PROJECT_S_DEV_PARITY_CHECKOUT \

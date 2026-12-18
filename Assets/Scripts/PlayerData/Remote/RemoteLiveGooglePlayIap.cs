@@ -10,6 +10,10 @@ using UnityEngine;
 public static class GooglePlayNoAdsCatalog
 {
     public const string ProductId = "projects.noads.permanent";
+    public const string UidProductId = "projects.noads.uid";
+    public static bool IsNoAdsProduct(string id) => id == ProductId || id == UidProductId;
+    public static string CheckoutProductId(string id, bool uidCheckoutEnabled) =>
+        id == ProductId && uidCheckoutEnabled ? UidProductId : id;
 }
 
 /// <summary>A server response to an authenticated live purchase claim.</summary>

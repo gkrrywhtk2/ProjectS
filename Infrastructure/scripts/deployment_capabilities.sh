@@ -24,6 +24,8 @@ prepare_capability_parameters() {
                     || "$task_parameter" == AppleIapLiveSandboxEnabled \
                     || "$task_parameter" == AppleIapLiveRecoveryEnabled \
                     || "$task_parameter" == AppleIapLiveCheckoutEnabled \
+                    || "$task_parameter" == AppleUidNoAdsCheckoutEnabled \
+                    || "$task_parameter" == GoogleUidNoAdsCheckoutEnabled \
                     || "$task_parameter" == DevSingleSessionEnabled \
                     || "$task_parameter" == LiveSingleSessionEnabled \
                     || "$task_parameter" == GooglePlayDevParityCheckoutEnabled \

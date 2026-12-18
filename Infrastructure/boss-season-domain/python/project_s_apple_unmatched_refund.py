@@ -11,7 +11,7 @@ from uuid import UUID
 from boto3.dynamodb.types import TypeSerializer
 from botocore.exceptions import ClientError
 
-from project_s_apple_iap import ApplePurchaseRejected, LIVE_BUNDLE, LIVE_NO_ADS_PRODUCT, LIVE_APPLE_IAP_PRODUCTS
+from project_s_apple_iap import ApplePurchaseRejected, LIVE_BUNDLE, LIVE_NO_ADS_PRODUCT, LIVE_UID_NO_ADS_PRODUCT, LIVE_APPLE_IAP_PRODUCTS
 from project_s_apple_notification_inbox import VerifiedAppleNotification
 
 
@@ -52,7 +52,7 @@ def _validate_state(item, *, product_id, player_id=None):
 def record_unmatched_refund(table, dynamodb, *, event, now):
     if (not isinstance(event, VerifiedAppleNotification) or event.environment != "Production"
             or event.notification_type not in {"REFUND", "REFUND_REVERSED"}
-            or event.product_id not in {*LIVE_APPLE_IAP_PRODUCTS, LIVE_NO_ADS_PRODUCT}
+            or event.product_id not in {*LIVE_APPLE_IAP_PRODUCTS, LIVE_NO_ADS_PRODUCT, LIVE_UID_NO_ADS_PRODUCT}
             or not isinstance(event.transaction_id, str) or not event.transaction_id.isascii()
             or not event.transaction_id.isdigit() or not 1 <= len(event.transaction_id) <= 40):
         raise ApplePurchaseRejected("UNMATCHED_REFUND_INVALID")
@@ -70,7 +70,7 @@ def record_unmatched_refund(table, dynamodb, *, event, now):
             raise ApplePurchaseRejected("UNMATCHED_REFUND_INVALID")
         _number(event.revocation_at)
         full = event.revocation_type == "REFUND_FULL" and event.revocation_percentage in (None, 100_000)
-        partial = (event.product_id != LIVE_NO_ADS_PRODUCT and event.revocation_type == "REFUND_PRORATED"
+        partial = (event.product_id not in {LIVE_NO_ADS_PRODUCT, LIVE_UID_NO_ADS_PRODUCT} and event.revocation_type == "REFUND_PRORATED"
                    and type(event.revocation_percentage) is int and 1 <= event.revocation_percentage < 100_000)
         if not (full or partial):
             raise ApplePurchaseRejected("UNMATCHED_REFUND_INVALID")

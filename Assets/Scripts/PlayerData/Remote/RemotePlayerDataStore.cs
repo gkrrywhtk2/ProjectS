@@ -21,6 +21,12 @@ public interface IRemotePlayerDataStore
         CancellationToken cancellationToken = default);
 }
 
+/// <summary>Explicit guest sign-in can recover a guest during the deletion grace period.</summary>
+public interface IRemoteGuestSignInDataStore
+{
+    Task<string> SignInGuestAsync(CancellationToken cancellationToken = default);
+}
+
 /// <summary>
 /// Separate remote boundary for the server-owned economy aggregates.  Keeping
 /// it apart from the profile interface prevents older profile tests and local
@@ -107,6 +113,7 @@ public sealed class RemotePlayerApiException : Exception
 /// sessions continue to use their existing domain stores.
 /// </summary>
 public sealed partial class RemotePlayerDataStore : IRemotePlayerDataStore,
+    IRemoteGuestSignInDataStore,
     IRemoteEconomyDataStore,
     IRemoteAccountResetDataStore,
     IRemotePlayerSnapshotDataStore,
@@ -323,9 +330,10 @@ public sealed partial class RemotePlayerDataStore : IRemotePlayerDataStore,
         if (!string.Equals(settings.Environment, "live", StringComparison.Ordinal)
             || BackendSession.HandshakeResult?.Bootstrap?.capabilities?.googlePlayLiveNoAds != true)
             throw new InvalidOperationException("Live ad-removal recovery is unavailable for this session.");
-        if (!request.restore
-            && BackendSession.HandshakeResult?.Bootstrap?.capabilities?.googlePlayLiveNoAdsCheckout != true)
-            throw new InvalidOperationException("Live ad-removal checkout is unavailable for this session.");
+        // This is a receipt claim, not a request to start a checkout. A player
+        // may return after Play accepted payment and the checkout switch was
+        // turned off. The server verifies the token and applies its own rules
+        // for existing receipts and in-flight UID purchases.
         return SendAsync<RemoteLiveGoogleNoAdsClaimResponse>(
             "POST", "google-play-iap/claim", request, cancellationToken);
     }
@@ -340,9 +348,8 @@ public sealed partial class RemotePlayerDataStore : IRemotePlayerDataStore,
         if (!string.Equals(settings.Environment, "dev", StringComparison.Ordinal)
             || BackendSession.HandshakeResult?.Bootstrap?.capabilities?.googlePlayDevNoAds != true)
             throw new InvalidOperationException("Development ad-removal recovery is unavailable for this session.");
-        if (!request.restore
-            && BackendSession.HandshakeResult?.Bootstrap?.capabilities?.googlePlayDevNoAdsCheckout != true)
-            throw new InvalidOperationException("Development ad-removal checkout is unavailable for this session.");
+        // Do not strand a completed test purchase when new checkout is off.
+        // Product and account authorization remain enforced by the server.
         return SendAsync<RemoteLiveGoogleNoAdsClaimResponse>(
             "POST", "google-play-iap/claim", request, cancellationToken);
     }
@@ -360,6 +367,13 @@ public sealed partial class RemotePlayerDataStore : IRemotePlayerDataStore,
 
     internal Task<AccountWithdrawalReply> SendWithdrawalAsync(AccountWithdrawalRequest request, CancellationToken token)
         => SendAsync<AccountWithdrawalReply>("POST", WithdrawalRoute, request, token, showLoading: false);
+
+    public async Task<string> SignInGuestAsync(CancellationToken cancellationToken = default)
+    {
+        AccountWithdrawalReply reply = await SendWithdrawalAsync(
+            new AccountWithdrawalRequest { action = "guest-sign-in" }, cancellationToken);
+        return reply?.guestSession;
+    }
 
     public Task<AccountResetResponse> ResetAccountAsync(AccountResetRequest request, CancellationToken cancellationToken = default)
     {

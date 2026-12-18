@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Reflection;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -10,6 +11,82 @@ using UnityEngine;
 
 public sealed class RemotePlayerBootstrapTests
 {
+    [TestCase("dev")]
+    [TestCase("live")]
+    public async Task ExplicitGuestSignIn_SavesSessionBeforeBootstrapAndKeepsPlayer(string environment)
+    {
+        string pool = "guest-withdrawal-" + Guid.NewGuid();
+        string identityKey = CognitoGuestCredentialProvider.CreateIdentityStorageKey(pool);
+        var guestTokenKey = typeof(GuestLoginSession).GetMethod("GuestTokenKey", BindingFlags.Static | BindingFlags.NonPublic);
+        var guestToken = typeof(GuestLoginSession).GetMethod("GuestToken", BindingFlags.Static | BindingFlags.NonPublic);
+        CognitoGuestIdentityStorage.Save(identityKey, "existing-guest");
+        string tokenKey = (string)guestTokenKey.Invoke(null, new object[] { pool });
+        try
+        {
+            var bootstrap = CreateBootstrap("Player#A000", false, 1, RemotePlayerState.ServerOnlyStorageMode,
+                RemoteUserProfileProjection.LegacyMigrationVersion);
+            var store = new BootstrapStore(bootstrap, CreateCompleteEconomySnapshot(bootstrap.state))
+            {
+                NextGuestSession = "new-guest-session",
+                BeforeBootstrap = () => Assert.That(guestToken.Invoke(null, new object[] { pool }), Is.EqualTo("new-guest-session"))
+            };
+            using var service = new RemoteGuestBootstrapService(store, store);
+            var open = typeof(RemoteGuestBootstrapService).GetMethod("OpenGuestSessionForEnvironmentAsync", BindingFlags.Instance | BindingFlags.NonPublic);
+            await (Task)open.Invoke(service, new object[] { environment, pool, CancellationToken.None });
+            RemoteGuestBootstrapResult result = await service.HandshakeAsync();
+            Assert.That(store.GuestSignInCount, Is.EqualTo(1));
+            Assert.That(result.Bootstrap.state.playerId, Is.EqualTo(bootstrap.state.playerId));
+            Assert.That(CognitoGuestIdentityStorage.Load(identityKey), Is.EqualTo("existing-guest"));
+        }
+        finally
+        {
+            CognitoGuestIdentityStorage.Delete(tokenKey);
+            CognitoGuestIdentityStorage.Delete(identityKey);
+        }
+    }
+
+    [TestCase(403, "ACCOUNT_WITHDRAWAL_PENDING")]
+    [TestCase(403, "ACCOUNT_RETIRED")]
+    [TestCase(401, "ACCOUNT_SESSION_EXPIRED")]
+    public async Task ExplicitGuestSignIn_PropagatesWithdrawalErrorWithoutChangingIdentity(int status, string code)
+    {
+        string pool = "guest-withdrawal-error-" + Guid.NewGuid();
+        string identityKey = CognitoGuestCredentialProvider.CreateIdentityStorageKey(pool);
+        CognitoGuestIdentityStorage.Save(identityKey, "existing-guest");
+        try
+        {
+            var store = new BootstrapStore(null, null) { GuestSignInFailure = new RemotePlayerApiException(status, code, "") };
+            using var service = new RemoteGuestBootstrapService(store, store);
+            var open = typeof(RemoteGuestBootstrapService).GetMethod("OpenGuestSessionForEnvironmentAsync", BindingFlags.Instance | BindingFlags.NonPublic);
+            var error = Assert.ThrowsAsync<RemotePlayerApiException>(async () =>
+                await (Task)open.Invoke(service, new object[] { "live", pool, CancellationToken.None }));
+            Assert.That(error.ErrorCode, Is.EqualTo(code));
+            Assert.That(CognitoGuestIdentityStorage.Load(identityKey), Is.EqualTo("existing-guest"));
+            Assert.That(store.BootstrapLoadCount, Is.Zero);
+        }
+        finally { CognitoGuestIdentityStorage.Delete(identityKey); }
+    }
+
+    [Test]
+    public async Task ExplicitGuestSignIn_DoesNotRunInUnknownEnvironment()
+    {
+        var store = new BootstrapStore(null, null);
+        using var service = new RemoteGuestBootstrapService(store, store);
+        var open = typeof(RemoteGuestBootstrapService).GetMethod("OpenGuestSessionForEnvironmentAsync", BindingFlags.Instance | BindingFlags.NonPublic);
+        await (Task)open.Invoke(service, new object[] { "unknown", "unused", CancellationToken.None });
+        Assert.That(store.GuestSignInCount, Is.Zero);
+    }
+
+    [Test]
+    public async Task ExplicitGuestSignIn_AllowsRollingDeployWithoutWithdrawalRoute()
+    {
+        var store = new BootstrapStore(null, null) { GuestSignInFailure = new RemotePlayerApiException(404, "route_not_found", "") };
+        using var service = new RemoteGuestBootstrapService(store, store);
+        var open = typeof(RemoteGuestBootstrapService).GetMethod("OpenGuestSessionForEnvironmentAsync", BindingFlags.Instance | BindingFlags.NonPublic);
+        await (Task)open.Invoke(service, new object[] { "live", "unused", CancellationToken.None });
+        Assert.That(store.GuestSignInCount, Is.EqualTo(1));
+    }
+
     [TestCase("Player")]
     [TestCase("Player#A000")]
     [TestCase("Player#A999")]
@@ -1192,7 +1269,7 @@ public sealed class RemotePlayerBootstrapTests
         finally { if (Directory.Exists(directory)) Directory.Delete(directory, true); }
     }
 
-    sealed class BootstrapStore : IRemotePlayerDataStore, IRemoteEconomyDataStore, IRemotePlayerSnapshotDataStore,
+    sealed class BootstrapStore : IRemotePlayerDataStore, IRemoteGuestSignInDataStore, IRemoteEconomyDataStore, IRemotePlayerSnapshotDataStore,
         IRemotePlayerProgressionDataStore, IRemoteGooglePlayIapDataStore, IRemoteAppleIapDataStore,
         IRemoteHeroTestPurchaseDataStore, IRemoteEnergyTestPurchaseDataStore
     {
@@ -1200,6 +1277,15 @@ public sealed class RemotePlayerBootstrapTests
         readonly RemoteEconomySnapshotResponse economySnapshot;
 
         public int BootstrapLoadCount { get; private set; }
+        public int GuestSignInCount { get; private set; }
+        public string NextGuestSession { get; set; }
+        public Exception GuestSignInFailure { get; set; }
+        public Action BeforeBootstrap { get; set; }
+        public Task<string> SignInGuestAsync(CancellationToken cancellationToken = default)
+        {
+            GuestSignInCount++;
+            return GuestSignInFailure == null ? Task.FromResult(NextGuestSession) : Task.FromException<string>(GuestSignInFailure);
+        }
         public int EconomyLoadCount { get; private set; }
         public string LastSnapshotSaveRequestId { get; private set; }
         public RemotePlayerSnapshotSaveResponse NextSnapshotSaveResponse { get; set; }
@@ -1281,6 +1367,7 @@ public sealed class RemotePlayerBootstrapTests
             CancellationToken cancellationToken = default)
         {
             BootstrapLoadCount++;
+            BeforeBootstrap?.Invoke();
             return Task.FromResult(bootstrap);
         }
 

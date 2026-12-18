@@ -99,6 +99,11 @@ Parameters:
     Default: "false"
     AllowedValues: ["true", "false"]
     Description: Advertise new Apple production checkout separately from purchase recovery.
+  AppleUidNoAdsCheckoutEnabled:
+    Type: String
+    Default: "false"
+    AllowedValues: ["true", "false"]
+    Description: Enable the separate UID no-ads checkout only after its store configuration and review are complete.
   AppleIapLiveSecretArn:
     Type: String
     Default: ""
@@ -152,6 +157,11 @@ Parameters:
     Default: "false"
     AllowedValues: ["true", "false"]
     Description: Permit new checkout of the permanent ad-free product independently from gem-pack checkout.
+  GoogleUidNoAdsCheckoutEnabled:
+    Type: String
+    Default: "false"
+    AllowedValues: ["true", "false"]
+    Description: Enable the separate UID no-ads checkout only after its store configuration is complete.
   GooglePlayIapConfigSecretArn:
     Type: String
     Default: ""
@@ -902,6 +912,7 @@ Resources:
           APPLE_IAP_LIVE_SANDBOX_ENABLED: !If [EnableAppleIapLiveSandbox, "true", "false"]
           APPLE_IAP_LIVE_RECOVERY_ENABLED: !If [EnableAppleIapLiveRecovery, "true", "false"]
           APPLE_IAP_LIVE_CHECKOUT_ENABLED: !If [EnableAppleIapLiveRecovery, !Ref AppleIapLiveCheckoutEnabled, "false"]
+          APPLE_UID_NO_ADS_CHECKOUT_ENABLED: !Ref AppleUidNoAdsCheckoutEnabled
           APPLE_IAP_LIVE_SECRET_ARN: !If [EnableAppleIapLiveRecovery, !Ref AppleIapLiveSecretArn, ""]
           GOOGLE_PLAY_IAP_TEST_ENABLED: !If [EnableGooglePlayIapTest, "true", "false"]
           GOOGLE_PLAY_IAP_ALL_DEV_PLAYERS: !If [EnableGooglePlayIapTest, !Ref GooglePlayIapAllDevPlayers, "false"]
@@ -922,6 +933,7 @@ Resources:
           GOOGLE_PLAY_LIVE_IAP_CHECKOUT_ENABLED: !If [EnableGooglePlayLiveIapDependencies, !Ref GooglePlayLiveIapCheckoutEnabled, "false"]
           GOOGLE_PLAY_LIVE_IAP_ALL_PRODUCTS_ENABLED: !If [EnableGooglePlayLiveIapDependencies, !Ref GooglePlayLiveIapAllProductsEnabled, "false"]
           GOOGLE_PLAY_LIVE_NO_ADS_CHECKOUT_ENABLED: !If [EnableGooglePlayLiveIapDependencies, !Ref GooglePlayLiveNoAdsCheckoutEnabled, "false"]
+          GOOGLE_UID_NO_ADS_CHECKOUT_ENABLED: !Ref GoogleUidNoAdsCheckoutEnabled
           GOOGLE_PLAY_LIVE_IAP_PLAYER_ID: !If [EnableGooglePlayLiveIapDependencies, !Ref GooglePlayLiveIapPlayerId, ""]
           GOOGLE_PLAY_LIVE_IAP_ALL_PLAYERS: !If [EnableGooglePlayLiveIapDependencies, !Ref GooglePlayLiveIapAllPlayers, "false"]
           GOOGLE_PLAY_LIVE_IAP_SECRET_ARN: !If [EnableGooglePlayLiveIapDependencies, !Ref GooglePlayLiveIapSecretArn, ""]
@@ -9767,6 +9779,7 @@ Resources:
                               "appleIapLive": apple_live_production,
                               "appleIapLiveCheckout": bool(apple_live_production
                                   and os.environ.get("APPLE_IAP_LIVE_CHECKOUT_ENABLED") == "true"),
+                              "appleUidNoAdsCheckout": os.environ.get("APPLE_UID_NO_ADS_CHECKOUT_ENABLED") == "true",
                               "singleSession": bool(provider_session and provider_session.get("presenceRequired") is True),
                               "googlePlayIapTest": server_owned_gem and google_play_test_player_enabled(player_id),
                               "googlePlayIapTestAllProducts": (server_owned_gem and google_play_test_player_enabled(player_id)
@@ -9794,6 +9807,7 @@ Resources:
                               "googlePlayLiveNoAds": bool(public_live_iap),
                               "googlePlayLiveNoAdsCheckout": bool(public_live_iap and
                                   os.environ.get("GOOGLE_PLAY_LIVE_NO_ADS_CHECKOUT_ENABLED") == "true"),
+                              "googleUidNoAdsCheckout": os.environ.get("GOOGLE_UID_NO_ADS_CHECKOUT_ENABLED") == "true",
                               "accountWithdrawal": not is_preview and withdrawal_enabled,
                               "accountReset": not is_preview and not (apple_account or google_account),
                               "googleLink": bool(not is_preview and active_google_auth.pool and active_google_auth.allow_link and not (apple_account or google_account)),
@@ -9943,6 +9957,7 @@ Resources:
                           return finish(400, {"error": "APPLE_IAP_REQUEST_INVALID"})
                       from project_s_apple_iap import (make_dev_sandbox_verifier, make_live_sandbox_verifier, validate_signed_consumable,
                           commit_consumable_grant, consumable_grant_status, validate_signed_no_ads,
+                          validate_signed_uid_no_ads, DEV_UID_NO_ADS_PRODUCT, LIVE_UID_NO_ADS_PRODUCT,
                           commit_no_ads_grant, no_ads_status, commit_ledger_consumable_grant, ApplePurchaseRejected,
                           LIVE_APPLE_IAP_PRODUCTS, LIVE_NO_ADS_PRODUCT, LIVE_BUNDLE)
                       parity = live_sandbox or live_production or bool(dev_google_parity_marker(player_id))
@@ -10036,8 +10051,14 @@ Resources:
                           args = dict(expected_bundle_id=LIVE_BUNDLE if live_sandbox else "com.ninedragonsgames.shootshoothero.dev",
                                       expected_environment="Sandbox", expected_account_token=player_id)
                           if no_ads:
-                              grant = validate_signed_no_ads(payload["signedTransaction"], verifier,
-                                  expected_product_id=LIVE_NO_ADS_PRODUCT if live_sandbox else "projects.noads.permanent", **args)
+                              try:
+                                  grant = validate_signed_no_ads(payload["signedTransaction"], verifier,
+                                      expected_product_id=LIVE_NO_ADS_PRODUCT if live_sandbox else "projects.noads.permanent", **args)
+                              except ApplePurchaseRejected as error:
+                                  if str(error) != "PRODUCT_NOT_SUPPORTED":
+                                      raise
+                                  grant = validate_signed_uid_no_ads(payload["signedTransaction"], verifier,
+                                      expected_product_id=LIVE_UID_NO_ADS_PRODUCT if live_sandbox else DEV_UID_NO_ADS_PRODUCT, **args)
                           else:
                               grant = validate_signed_consumable(payload["signedTransaction"], verifier,
                                   catalog=LIVE_APPLE_IAP_PRODUCTS if live_sandbox else DEV_APPLE_IAP_PRODUCTS, **args)

@@ -35,6 +35,7 @@ public static class RewardedAdEntitlements
                 BackendSession.HandshakeResult?.Bootstrap?.capabilities?.googlePlayLiveNoAds == true,
                 BackendSession.HandshakeResult?.Bootstrap?.capabilities?.googlePlayDevNoAds == true,
                 BackendSession.HandshakeResult?.Bootstrap?.capabilities?.appleIapSandbox == true,
+                BackendSession.HandshakeResult?.Bootstrap?.capabilities?.appleIapLive == true,
                 IsCurrentProvider, provider?.IsResolved == true, provider?.IsOwned == true);
         }
     }
@@ -46,7 +47,8 @@ public static class RewardedAdEntitlements
                 && (!IsCurrentProvider || !provider.IsResolved)));
 
     internal static bool CanRequestForPlatform(RuntimePlatform platform, bool livePackage, bool devPackage,
-        bool googleLiveNoAds, bool googleDevNoAds, bool appleSandbox, bool currentProvider, bool resolved, bool owned)
+        bool googleLiveNoAds, bool googleDevNoAds, bool appleSandbox, bool appleLive,
+        bool currentProvider, bool resolved, bool owned)
     {
         // Android and iOS can have the same application identifier. Google
         // Play's capability only requires a provider on Android; an iOS
@@ -54,8 +56,8 @@ public static class RewardedAdEntitlements
         bool googleEntitlement = platform == RuntimePlatform.Android
             && (livePackage ? googleLiveNoAds : devPackage && googleDevNoAds);
         if (googleEntitlement) return currentProvider && resolved && !owned;
-        if (platform == RuntimePlatform.IPhonePlayer && (devPackage || appleSandbox))
-            return appleSandbox && currentProvider && resolved && !owned;
+        if (platform == RuntimePlatform.IPhonePlayer && (devPackage || appleSandbox || appleLive))
+            return (appleSandbox || appleLive) && currentProvider && resolved && !owned;
         if (platform == RuntimePlatform.IPhonePlayer && currentProvider) return resolved && !owned;
         return true;
     }

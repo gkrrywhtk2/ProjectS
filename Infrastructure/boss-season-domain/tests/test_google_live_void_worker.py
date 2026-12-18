@@ -89,6 +89,24 @@ class LiveGoogleVoidWorkerTests(unittest.TestCase):
         self.assertNotIn("live-worker-token", json.dumps(self.status(), default=str))
         self.assertNotIn("Item", self.table.get_item(Key=DEV_STATUS_KEY))
 
+    def test_uid_no_ads_void_revokes_only_its_purchasing_player(self):
+        from project_s_google_no_ads import claim_live_no_ads_purchase, no_ads_entitlement_key
+
+        other_player = str(uuid4())
+        with live_package_scope(CURRENT_PACKAGE):
+            for player, token in ((self.player, "uid-no-ads-a"), (other_player, "uid-no-ads-b")):
+                purchase = {"purchaseStateContext": {"purchaseState": "PURCHASED"},
+                    "obfuscatedExternalAccountId": account_id_for_live_player(player),
+                    "productLineItem": [{"productId": "projects.noads.uid", "productOfferDetails": {
+                        "quantity": 1, "consumptionState": "CONSUMPTION_STATE_YET_TO_BE_CONSUMED"}}]}
+                claim_live_no_ads_purchase(self.table, self.db, player_id=player, purchase_token=token,
+                    credentials_config=self.credentials, now=10, session_factory=lambda _, p=purchase: Session(p))
+            entry = {"purchaseToken": "uid-no-ads-b", "voidedTimeMillis": "1000"}
+            self.assertEqual(self.run_worker(1000, [entry])["status"], "complete")
+            self.assertEqual(self.run_worker(1001, [entry])["status"], "complete")
+            self.assertTrue(self.table.get_item(Key=no_ads_entitlement_key(self.player))["Item"]["owned"])
+            self.assertFalse(self.table.get_item(Key=no_ads_entitlement_key(other_player))["Item"]["owned"])
+
     def test_unknown_void_does_not_advance_success_or_store_token(self):
         with self.assertRaisesRegex(RuntimeError, "^GOOGLE_VOID_RECONCILIATION_FAILED$"):
             self.run_worker(1000, [{"purchaseToken": "unknown-private-token", "voidedTimeMillis": "1000"}])

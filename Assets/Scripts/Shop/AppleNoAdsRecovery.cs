@@ -16,6 +16,7 @@ public sealed class AppleNoAdsRecovery
     readonly Action<PendingOrder> confirm;
     readonly Func<bool> current;
     readonly Action changed;
+    readonly bool independentPurchases;
     int revision;
     string confirmingId;
 
@@ -29,7 +30,7 @@ public sealed class AppleNoAdsRecovery
 
     public AppleNoAdsRecovery(Guid player, Func<Task<RemoteAppleNoAdsResponse>> lookup,
         Func<string, Task<RemoteAppleNoAdsResponse>> claim, Action<PendingOrder> confirm,
-        Func<bool> current, Action changed)
+        Func<bool> current, Action changed, bool independentPurchases = false)
     {
         this.player = player;
         this.lookup = lookup;
@@ -37,6 +38,7 @@ public sealed class AppleNoAdsRecovery
         this.confirm = confirm;
         this.current = current;
         this.changed = changed;
+        this.independentPurchases = independentPurchases;
     }
 
     public void Report(AppleNoAdsIssue issue)
@@ -83,6 +85,20 @@ public sealed class AppleNoAdsRecovery
     }
 
     static bool IsNoAds(Order order) => AppleSandboxPurchaseService.ProductId(order) == GooglePlayNoAdsCatalog.ProductId;
+    bool IsOtherPlayer(Order order)
+    {
+        var token = order?.Info?.Apple?.AppAccountToken;
+        return token.HasValue && token.Value != Guid.Empty && token.Value != player;
+    }
+    bool IgnoreIndependentOrder(Order order)
+    {
+        if (!independentPurchases) return false;
+        if (IsOtherPlayer(order)) return true;
+        var token = order?.Info?.Apple?.AppAccountToken;
+        return order is ConfirmedOrder
+            && AppleSandboxPurchaseService.RawProductId(order) == GooglePlayNoAdsCatalog.ProductId
+            && (!token.HasValue || token.Value == Guid.Empty);
+    }
 
     AppleNoAdsIssue Validate(Order order)
     {
@@ -94,16 +110,19 @@ public sealed class AppleNoAdsRecovery
     }
 
     // A foreign purchase must not hide a valid order or consume the gem recovery slot.
-    // Only a price tap with no StoreKit entitlement AND a fresh negative server
-    // lookup for this player may proceed to PurchaseProduct. Guests have a player ID too.
+    // With separate UID checkout, foreign orders are left untouched. A price
+    // tap still requires a fresh negative server lookup for this player.
     public async Task<bool> ReconcileAsync(Orders inventory, AppleNoAdsRequest request)
     {
         if (Restoring || !current()) return false;
         var orders = inventory.PendingOrders.Cast<Order>().Concat(inventory.ConfirmedOrders)
-            .Where(IsNoAds).ToArray();
+            .Where(IsNoAds)
+            .Where(o => !IgnoreIndependentOrder(o)).ToArray();
         if (orders.Length != 0)
             await RecoverAsync(orders.FirstOrDefault(o => Validate(o) == AppleNoAdsIssue.None) ?? orders[0]);
-        else if (inventory.DeferredOrders.Any(IsNoAds)) Report(AppleNoAdsIssue.Deferred);
+        else if (inventory.DeferredOrders.Any(o => IsNoAds(o)
+                     && !IgnoreIndependentOrder(o)))
+            Report(AppleNoAdsIssue.Deferred);
         else if (request == AppleNoAdsRequest.Checkout) return await CheckAsync();
         else if (request == AppleNoAdsRequest.Restore) await CheckAsync(reportEmpty: true);
         return false;
@@ -112,6 +131,7 @@ public sealed class AppleNoAdsRecovery
     public async Task RecoverAsync(Order order)
     {
         if (Restoring || !current()) return;
+        if (IgnoreIndependentOrder(order)) return;
         var issue = Validate(order);
         if (issue != AppleNoAdsIssue.None)
         {

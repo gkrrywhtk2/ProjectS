@@ -3,7 +3,7 @@
 from boto3.dynamodb.types import TypeSerializer
 from botocore.exceptions import ClientError
 
-from project_s_apple_iap import LIVE_BUNDLE, LIVE_NO_ADS_PRODUCT
+from project_s_apple_iap import LIVE_BUNDLE, LIVE_NO_ADS_PRODUCT, LIVE_UID_NO_ADS_PRODUCT
 from project_s_apple_no_ads_refund import AppleNoAdsRefundRejected, _number, _uuid
 from project_s_apple_notification_inbox import VerifiedAppleNotification
 from project_s_google_live_iap import _lifecycle_guards
@@ -22,7 +22,7 @@ def apply_sandbox_no_ads_refund(table, dynamodb, *, event, now):
     transaction. Receipts which cannot be matched remain queued for review.
     """
     if not isinstance(event, VerifiedAppleNotification) or event.environment != "Sandbox" \
-            or event.product_id != LIVE_NO_ADS_PRODUCT or event.notification_type not in {"REFUND", "REFUND_REVERSED"}:
+            or event.product_id not in {LIVE_NO_ADS_PRODUCT, LIVE_UID_NO_ADS_PRODUCT} or event.notification_type not in {"REFUND", "REFUND_REVERSED"}:
         raise AppleNoAdsRefundRejected("EVENT_INVALID")
     tx = event.transaction_id
     if not isinstance(tx, str) or not tx.isascii() or not tx.isdigit() or not 1 <= len(tx) <= 40:
@@ -37,14 +37,14 @@ def apply_sandbox_no_ads_refund(table, dynamodb, *, event, now):
     if not isinstance(receipt, dict):
         raise AppleNoAdsRefundRejected("RECEIPT_MISSING")
     player = _uuid(receipt.get("playerId"))
-    if (receipt.get("productId") != LIVE_NO_ADS_PRODUCT or receipt.get("transactionId") != tx
+    if (receipt.get("productId") != event.product_id or receipt.get("transactionId") != tx
             or receipt.get("productType") != "NON_CONSUMABLE_NO_ADS"
             or (event.player_token is not None and event.player_token != player)):
         raise AppleNoAdsRefundRejected("RECEIPT_MISMATCH")
     entitlement_key = {"pk": "player#" + player, "sk": "apple-testflight-no-ads"}
     entitlement = read(entitlement_key)
     if entitlement is not None and (entitlement.get("playerId") != player
-            or entitlement.get("productId") != LIVE_NO_ADS_PRODUCT or entitlement.get("owned") is not True
+            or entitlement.get("productId") not in {LIVE_NO_ADS_PRODUCT, LIVE_UID_NO_ADS_PRODUCT} or entitlement.get("owned") is not True
             or not isinstance(entitlement.get("transactionId"), str)):
         raise AppleNoAdsRefundRejected("ENTITLEMENT_INVALID")
     if previous is None:
@@ -84,7 +84,7 @@ def apply_sandbox_no_ads_refund(table, dynamodb, *, event, now):
     receipt_check = {"TableName": table.name, "Key": _encode(receipt_key),
                      "ConditionExpression": "playerId = :player AND transactionId = :tx AND productId = :product AND productType = :type",
                      "ExpressionAttributeValues": _encode({":player": player, ":tx": tx,
-                         ":product": LIVE_NO_ADS_PRODUCT, ":type": "NON_CONSUMABLE_NO_ADS"})}
+                         ":product": event.product_id, ":type": "NON_CONSUMABLE_NO_ADS"})}
     actions = [*_lifecycle_guards(table.name, player), {"ConditionCheck": receipt_check}, {"Put": put_state}]
     if new_state == "REVOKED" and entitlement is not None and entitlement["transactionId"] == tx:
         actions.append({"Delete": {"TableName": table.name, "Key": _encode(entitlement_key),
@@ -92,7 +92,7 @@ def apply_sandbox_no_ads_refund(table, dynamodb, *, event, now):
             "ExpressionAttributeValues": _encode({":player": player, ":tx": tx, ":owned": True})}})
     elif new_state == "ACTIVE" and entitlement is None:
         actions.append({"Put": {"TableName": table.name, "Item": _encode({**entitlement_key, "playerId": player,
-            "owned": True, "productId": LIVE_NO_ADS_PRODUCT, "transactionId": tx, "updatedAt": now}),
+            "owned": True, "productId": event.product_id, "transactionId": tx, "updatedAt": now}),
             "ConditionExpression": "attribute_not_exists(pk)"}})
     else:
         check = {"TableName": table.name, "Key": _encode(entitlement_key)}

@@ -68,6 +68,51 @@ class DevMixedVoidTests(unittest.TestCase):
             return claim_dev_no_ads_purchase(self.table, self.db, player_id=self.player, purchase_token=token,
                 credentials_config={"type": "external_account"}, now=1000)
 
+    def test_no_ads_restore_never_moves_dev_purchase_to_another_player(self):
+        original = self.player
+        friend = str(uuid4())
+        self.claim_no_ads("original-no-ads-token")
+        purchase = {"testPurchaseContext": {"fopType": "TEST"},
+                    "purchaseStateContext": {"purchaseState": "PURCHASED"},
+                    "obfuscatedExternalAccountId": account_id_for_player(original),
+                    "productLineItem": [{"productId": "projects.noads.permanent", "productOfferDetails": {
+                        "quantity": 1, "consumptionState": "CONSUMPTION_STATE_YET_TO_BE_CONSUMED"}}]}
+        with patch("project_s_google_no_ads._fetch_dev_google_purchase", return_value=purchase):
+            with self.assertRaisesRegex(ValueError, "ACCOUNT_MISMATCH"):
+                claim_dev_no_ads_purchase(self.table, self.db, player_id=friend,
+                    purchase_token="original-no-ads-token", credentials_config={}, now=1001, restore=True)
+            with self.assertRaisesRegex(ValueError, "ACCOUNT_MISMATCH"):
+                claim_dev_no_ads_purchase(self.table, self.db, player_id=friend,
+                    purchase_token="unrecorded-no-ads-token", credentials_config={}, now=1001, restore=True)
+        self.assertTrue(dev_no_ads_entitlement(self.table, player_id=original)["owned"])
+        self.assertFalse(dev_no_ads_entitlement(self.table, player_id=friend)["owned"])
+
+    def test_repeatable_dev_no_ads_grants_independent_players(self):
+        original, friend = self.player, str(uuid4())
+        def purchase(player):
+            return {"testPurchaseContext": {"fopType": "TEST"},
+                "purchaseStateContext": {"purchaseState": "PURCHASED"},
+                "obfuscatedExternalAccountId": account_id_for_player(player),
+                "productLineItem": [{"productId": "projects.noads.uid", "productOfferDetails": {
+                    "quantity": 1, "consumptionState": "CONSUMPTION_STATE_YET_TO_BE_CONSUMED"}}]}
+        def claim(player, token, enabled):
+            with patch("project_s_google_no_ads._fetch_dev_google_purchase", return_value=purchase(player)):
+                return claim_dev_no_ads_purchase(self.table, self.db, player_id=player, purchase_token=token,
+                    credentials_config={}, now=1001, checkout_enabled=enabled)
+        self.assertTrue(claim(original, "uid-first", False)["owned"])
+        self.assertTrue(claim(original, "uid-first", False)["replayed"])
+        consumed = purchase(original)
+        consumed["productLineItem"][0]["productOfferDetails"]["consumptionState"] = "CONSUMPTION_STATE_CONSUMED"
+        with patch("project_s_google_no_ads._fetch_dev_google_purchase", return_value=consumed):
+            self.assertTrue(claim_dev_no_ads_purchase(self.table, self.db, player_id=original,
+                purchase_token="uid-first", credentials_config={}, now=1002)["replayed"])
+            with self.assertRaisesRegex(ValueError, "NON_CONSUMABLE_STATE_INVALID"):
+                claim_dev_no_ads_purchase(self.table, self.db, player_id=original,
+                    purchase_token="not-recorded", credentials_config={}, now=1002)
+        self.assertFalse(dev_no_ads_entitlement(self.table, player_id=friend)["owned"])
+        self.assertTrue(claim(friend, "uid-second", True)["owned"])
+        self.assertTrue(dev_no_ads_entitlement(self.table, player_id=original)["owned"])
+
     def run_voids(self, tokens, dynamodb=None):
         entries = [{"purchaseToken": value, "voidedTimeMillis": "1000000"} for value in tokens]
         return reconcile_dev_mixed_voids(self.table, dynamodb or self.db, {"type": "external_account"},

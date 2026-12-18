@@ -7,7 +7,7 @@ from uuid import uuid4
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "python"))
 from project_s_apple_iap import (ApplePurchaseRejected, validate_signed_consumable,
-                                 validate_signed_no_ads, make_dev_sandbox_verifier,
+                                 validate_signed_no_ads, validate_signed_uid_no_ads, make_dev_sandbox_verifier,
                                  make_production_verifier, verify_current_live_transaction, AppleVerificationUnavailable)
 
 
@@ -99,6 +99,22 @@ class ApplePurchaseValidationTests(unittest.TestCase):
                 with self.assertRaises(ApplePurchaseRejected):
                     validate_signed_no_ads("signed-jws", Verifier(), **args)
                 setattr(transaction, field, previous)
+
+    def test_repeatable_uid_no_ads_requires_the_expected_product_and_account(self):
+        self.transaction.productId = "projects.noads.uid"
+        transaction = self.transaction
+        class Verifier:
+            def verify_and_decode_signed_transaction(self, signed): return transaction
+        args = {key: value for key, value in self.args.items() if key != "catalog"}
+        grant = validate_signed_uid_no_ads("signed-jws", Verifier(), **args)
+        self.assertEqual((grant.product_id, grant.account_token), ("projects.noads.uid", self.token))
+        transaction.appAccountToken = str(uuid4())
+        with self.assertRaisesRegex(ApplePurchaseRejected, "ACCOUNT_MISMATCH"):
+            validate_signed_uid_no_ads("signed-jws", Verifier(), **args)
+        transaction.appAccountToken = self.token
+        transaction.type = "Non-Consumable"
+        with self.assertRaisesRegex(ApplePurchaseRejected, "PRODUCT_NOT_SUPPORTED"):
+            validate_signed_uid_no_ads("signed-jws", Verifier(), **args)
 
     def test_production_uses_app_store_lookup_and_rejects_an_old_unrevoked_proof(self):
         initial = deepcopy(self.transaction)

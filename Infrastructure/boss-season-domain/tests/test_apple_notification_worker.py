@@ -8,7 +8,7 @@ import boto3
 from moto import mock_aws
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "python"))
-from project_s_apple_iap import LIVE_BUNDLE, LIVE_NO_ADS_PRODUCT
+from project_s_apple_iap import LIVE_BUNDLE, LIVE_NO_ADS_PRODUCT, LIVE_UID_NO_ADS_PRODUCT
 from project_s_apple_notification_inbox import VerifiedAppleNotification, enqueue_verified_notification
 from project_s_apple_notification_worker import AppleNotificationProcessingError, process_inbox_item
 from project_s_apple_refund_plan import AppleRefundPlanRejected
@@ -176,6 +176,23 @@ class AppleNotificationWorkerTests(unittest.TestCase):
         self.assertTrue(self.table.get_item(Key=key)["Item"]["owned"])
         self.assertTrue(commit_no_ads_grant(self.table, self.client, player_id=self.player, grant=grant,
                                            now=3000, live_sandbox=True)["replayed"])
+
+    def test_testflight_uid_no_ads_refund_and_reversal_use_its_actual_product(self):
+        from project_s_apple_iap import AppleNoAdsGrant, commit_no_ads_grant
+        event = replace(self.event, environment="Sandbox", notification_id=str(uuid4()), transaction_id="702",
+                        product_id=LIVE_UID_NO_ADS_PRODUCT, revocation_type="REFUND_FULL", revocation_percentage=100_000)
+        grant = AppleNoAdsGrant("Sandbox", LIVE_BUNDLE, "702", LIVE_UID_NO_ADS_PRODUCT, self.player)
+        commit_no_ads_grant(self.table, self.client, player_id=self.player, grant=grant, now=100,
+                            live_sandbox=True)
+        self.enqueue(event)
+        self.assertEqual(self.process(event)["outcome"], "APPLIED")
+        key = {"pk": "player#" + self.player, "sk": "apple-testflight-no-ads"}
+        self.assertNotIn("Item", self.table.get_item(Key=key))
+        reverse = replace(event, notification_id=str(uuid4()), notification_type="REFUND_REVERSED", signed_at=2000,
+                          revocation_at=None, revocation_percentage=None, revocation_type=None)
+        self.enqueue(reverse)
+        self.assertEqual(self.process(reverse)["outcome"], "APPLIED")
+        self.assertEqual(self.table.get_item(Key=key)["Item"]["productId"], LIVE_UID_NO_ADS_PRODUCT)
 
     def test_apple_test_notification_is_acknowledged_without_purchase(self):
         event = replace(self.event, notification_id=str(uuid4()), notification_type="TEST", transaction_id=None,

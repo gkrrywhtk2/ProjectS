@@ -105,14 +105,19 @@ public sealed class RemoteGuestBootstrapService : IDisposable
             : remoteEconomyDataStore as IDisposable;
     }
 
-    internal async Task OpenGuestSessionAsync(ProjectSBackendSettings settings, CancellationToken token)
+    internal Task OpenGuestSessionAsync(ProjectSBackendSettings settings, CancellationToken token)
+        => OpenGuestSessionForEnvironmentAsync(settings.Environment, settings.IdentityPoolId, token);
+
+    // Environment and pool are captured together from the active backend settings.
+    internal async Task OpenGuestSessionForEnvironmentAsync(string environment, string poolId, CancellationToken token)
     {
-        if (remotePlayerDataStore is not RemotePlayerDataStore store || settings.Environment != "dev") return;
+        if (remotePlayerDataStore is not IRemoteGuestSignInDataStore store
+            || (environment != "dev" && environment != "live")) return;
         try
         {
-            var reply = await store.SendWithdrawalAsync(new AccountWithdrawalRequest { action = "guest-sign-in" }, token);
-            if (!string.IsNullOrEmpty(reply?.guestSession))
-                GuestLoginSession.SaveGuestToken(settings.IdentityPoolId, reply.guestSession);
+            string guestSession = await store.SignInGuestAsync(token);
+            if (!string.IsNullOrEmpty(guestSession))
+                GuestLoginSession.SaveGuestToken(poolId, guestSession);
         }
         catch (RemotePlayerApiException error) when (error.ErrorCode == "route_not_found"
             || (error.StatusCode == 403 && error.ResponseBody?.Contains("Missing Authentication Token") == true))

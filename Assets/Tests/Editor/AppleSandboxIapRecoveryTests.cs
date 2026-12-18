@@ -45,6 +45,16 @@ public sealed class AppleSandboxIapRecoveryTests
         }
         Assert.That(AppleSandboxPurchaseService.StoreProductId(GooglePlayNoAdsCatalog.ProductId, live, "live"),
             Is.EqualTo("projects.ios.noads.permanent"));
+        Assert.That(AppleSandboxPurchaseService.StoreProductId(GooglePlayNoAdsCatalog.UidProductId, live, "live"),
+            Is.EqualTo("projects.ios.noads.uid"));
+        Assert.That(AppleSandboxPurchaseService.StoreProductId(GooglePlayNoAdsCatalog.UidProductId, dev, "dev"),
+            Is.EqualTo("projects.noads.uid"));
+        Assert.That(GooglePlayNoAdsCatalog.CheckoutProductId(GooglePlayNoAdsCatalog.ProductId, false),
+            Is.EqualTo(GooglePlayNoAdsCatalog.ProductId));
+        Assert.That(GooglePlayNoAdsCatalog.CheckoutProductId(GooglePlayNoAdsCatalog.ProductId, true),
+            Is.EqualTo(GooglePlayNoAdsCatalog.UidProductId));
+        Assert.That(GooglePlayNoAdsCatalog.CheckoutProductId("projects.gems.handful", true),
+            Is.EqualTo("projects.gems.handful"));
         Assert.That(AppleSandboxPurchaseService.StoreProductId(Product, live, "dev"), Is.Null);
         Assert.That(AppleSandboxPurchaseService.StoreProductId(Product, dev, "live"), Is.Null);
         Assert.That(AppleSandboxPurchaseService.StoreProductId("projects.unknown", live, "live"), Is.Null);

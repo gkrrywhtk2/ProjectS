@@ -7,7 +7,7 @@ from uuid import uuid4
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "python"))
 import project_s_google_live_iap as live
-from project_s_google_no_ads import NO_ADS_PRODUCT_ID, fetch_and_validate_no_ads_purchase, validate_no_ads_purchase
+from project_s_google_no_ads import NO_ADS_PRODUCT_ID, UID_NO_ADS_PRODUCT_ID, fetch_and_validate_no_ads_purchase, validate_no_ads_purchase
 
 
 class NoAdsValidationTests(unittest.TestCase):
@@ -30,6 +30,12 @@ class NoAdsValidationTests(unittest.TestCase):
         self.assertEqual(result.player_id, self.player)
         self.assertEqual(result.product_id, NO_ADS_PRODUCT_ID)
         self.assertTrue(result.test_purchase)
+
+    def test_accepts_repeatable_uid_product_with_the_same_owner_checks(self):
+        self.purchase["productLineItem"][0]["productId"] = UID_NO_ADS_PRODUCT_ID
+        self.assertEqual(self.verify().product_id, UID_NO_ADS_PRODUCT_ID)
+        with self.assertRaisesRegex(live.LiveGooglePurchaseError, "ACCOUNT_MISMATCH"):
+            self.verify(player=str(uuid4()))
 
     def test_rejects_other_package(self):
         with live.live_package_scope(live.LEGACY_PACKAGE):

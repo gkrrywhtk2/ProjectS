@@ -65,6 +65,23 @@ class AppleIapApiTests(unittest.TestCase):
         self.assertEqual((status, denied["error"]), (400, "ACCOUNT_MISMATCH"))
         self.assertFalse(self.request("/apple-iap/claim", "other-guest", {"entitlementOnly": True})[1]["owned"])
 
+    def test_uid_no_ads_two_guests_require_separate_verified_transactions(self):
+        _, other = self.request("/bootstrap", "other-guest")
+        other_player = other["state"]["playerId"]
+        self.transaction.productId = "projects.noads.uid"
+        request = {"signedTransaction": "signed", "productType": "noAds"}
+        self.assertFalse(self.request("/bootstrap", "ios-test-guest")[1]["capabilities"]["appleUidNoAdsCheckout"])
+        with patch.dict(os.environ, APPLE_UID_NO_ADS_CHECKOUT_ENABLED="true"):
+            self.assertTrue(self.request("/bootstrap", "ios-test-guest")[1]["capabilities"]["appleUidNoAdsCheckout"])
+            status, first = self.request("/apple-iap/claim", "ios-test-guest", request)
+            self.assertEqual((status, first["owned"]), (200, True))
+            self.assertFalse(self.request("/apple-iap/claim", "other-guest", {"entitlementOnly": True})[1]["owned"])
+            self.transaction.appAccountToken = other_player
+            self.transaction.transactionId = "123457"
+            status, second = self.request("/apple-iap/claim", "other-guest", request)
+            self.assertEqual((status, second["owned"]), (200, True))
+            self.assertTrue(self.request("/apple-iap/claim", "ios-test-guest", {"entitlementOnly": True})[1]["owned"])
+
     def test_unauthenticated_wrong_or_live_requests_fail_closed(self):
         request = {"signedTransaction": "signed", "productType": "noAds"}
         self.assertNotEqual(self.request("/apple-iap/claim", None, request)[0], 200)

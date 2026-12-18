@@ -37,6 +37,9 @@ public sealed class BackendStartupGate : MonoBehaviour
     bool startupAllowed;
     bool isConnecting;
     bool guestChosen;
+    // Automatic first launch may also choose a guest. Only an explicit choice
+    // may cancel a pending account deletion on the server.
+    bool guestChosenExplicitly;
     bool firstLaunchStartConfirmed;
     bool awaitingFirstLaunchStart;
     bool providerConnecting;
@@ -239,6 +242,7 @@ public sealed class BackendStartupGate : MonoBehaviour
         signupTicket = signupUser = null;
         googleSignupTicket = null;
         guestChosen = true;
+        guestChosenExplicitly = true;
         _ = BeginStartupAsync();
 #endif
     }
@@ -246,6 +250,7 @@ public sealed class BackendStartupGate : MonoBehaviour
     void ShowLoginSelection(string statusKey = null)
     {
         firstLaunchStartConfirmed = false;
+        guestChosenExplicitly = false;
         if (loginSelection == null) return;
         loadingView?.ShowTitleForInput();
         loginSelection.SetActive(true);
@@ -552,7 +557,7 @@ public sealed class BackendStartupGate : MonoBehaviour
         bootstrapService ??= new RemoteGuestBootstrapService(settings);
         try
         {
-            if (guestChosen && !AppleLoginSession.IsActive && !GoogleLoginSession.IsActive)
+            if (ShouldOpenGuestSession(guestChosen, guestChosenExplicitly, AppleLoginSession.IsActive, GoogleLoginSession.IsActive))
                 await bootstrapService.OpenGuestSessionAsync(settings, token);
             return await bootstrapService.HandshakeAsync(token);
         }
@@ -569,6 +574,9 @@ public sealed class BackendStartupGate : MonoBehaviour
             return await bootstrapService.HandshakeAsync(token);
         }
     }
+
+    static bool ShouldOpenGuestSession(bool chosen, bool explicitlyChosen, bool appleActive, bool googleActive)
+        => chosen && explicitlyChosen && !appleActive && !googleActive;
 
     async Task PreloadBossRankingAsync()
     {

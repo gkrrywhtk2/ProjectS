@@ -16,8 +16,10 @@ from pathlib import Path
 _TRANSACTION_ID = re.compile(r"[0-9]{1,40}\Z")
 _MAX_SIGNED_TRANSACTION_LENGTH = 32_768
 DEV_NO_ADS_PRODUCT = "projects.noads.permanent"
+DEV_UID_NO_ADS_PRODUCT = "projects.noads.uid"
 LIVE_BUNDLE = "com.komopirates.shootshoothero"
 LIVE_NO_ADS_PRODUCT = "projects.ios.noads.permanent"
+LIVE_UID_NO_ADS_PRODUCT = "projects.ios.noads.uid"
 LIVE_APPLE_IAP_PRODUCTS = {
     "projects.ios.gems.handful": 120,
     "projects.ios.gems.pouch": 330,
@@ -162,6 +164,20 @@ def validate_signed_no_ads(signed_transaction, verifier, *, expected_bundle_id,
                            product_id, account_token)
 
 
+def validate_signed_uid_no_ads(signed_transaction, verifier, *, expected_bundle_id,
+                               expected_environment, expected_account_token,
+                               expected_product_id=DEV_UID_NO_ADS_PRODUCT):
+    """Verify the separate repeatable purchase used for a UID-bound entitlement."""
+    transaction_id, product_id, account_token = _validate_signed_transaction(
+        signed_transaction, verifier, expected_bundle_id=expected_bundle_id,
+        expected_environment=expected_environment, expected_account_token=expected_account_token,
+        expected_type="Consumable")
+    if product_id != expected_product_id:
+        raise ApplePurchaseRejected("PRODUCT_NOT_SUPPORTED")
+    return AppleNoAdsGrant(expected_environment, expected_bundle_id, transaction_id,
+                           product_id, account_token)
+
+
 def verify_current_live_transaction(signed_transaction, verifier, api_client, *, player_id, catalog, no_ads=False):
     """Check both the client's proof and Apple's current server transaction.
 
@@ -175,7 +191,13 @@ def verify_current_live_transaction(signed_transaction, verifier, api_client, *,
                 expected_environment="Production", expected_account_token=player_id)
     def verify(proof):
         if no_ads:
-            return validate_signed_no_ads(proof, verifier, expected_product_id=LIVE_NO_ADS_PRODUCT, **args)
+            try:
+                return validate_signed_no_ads(proof, verifier, expected_product_id=LIVE_NO_ADS_PRODUCT, **args)
+            except ApplePurchaseRejected as error:
+                if str(error) != "PRODUCT_NOT_SUPPORTED":
+                    raise
+                return validate_signed_uid_no_ads(proof, verifier,
+                    expected_product_id=LIVE_UID_NO_ADS_PRODUCT, **args)
         return validate_signed_consumable(proof, verifier, catalog=catalog, **args)
     presented = verify(signed_transaction)
     try:
@@ -398,13 +420,14 @@ def no_ads_status(table, *, player_id, live_sandbox=False):
         raise ApplePurchaseRejected("INVALID_PLAYER") from None
     if type(live_sandbox) is not bool:
         raise ApplePurchaseRejected("CONFIGURATION_INVALID")
-    product = LIVE_NO_ADS_PRODUCT if live_sandbox else DEV_NO_ADS_PRODUCT
+    products = ({LIVE_NO_ADS_PRODUCT, LIVE_UID_NO_ADS_PRODUCT} if live_sandbox
+                else {DEV_NO_ADS_PRODUCT, DEV_UID_NO_ADS_PRODUCT})
     key_suffix = "apple-testflight-no-ads" if live_sandbox else "apple-no-ads"
     item = table.get_item(Key={"pk": "player#" + player_id, "sk": key_suffix},
                           ConsistentRead=True).get("Item")
     if item is None:
         return {"owned": False, "productId": None}
-    if (item.get("owned") is not True or item.get("productId") != product
+    if (item.get("owned") is not True or item.get("productId") not in products
             or not isinstance(item.get("transactionId"), str)):
         raise ApplePurchaseRejected("NO_ADS_ENTITLEMENT_INVALID")
     return {"owned": True, "productId": DEV_NO_ADS_PRODUCT}
@@ -421,10 +444,12 @@ def commit_no_ads_grant(table, dynamodb, *, player_id, grant, now, live_sandbox=
         raise ApplePurchaseRejected("INVALID_PLAYER") from None
     if type(live_sandbox) is not bool:
         raise ApplePurchaseRejected("CONFIGURATION_INVALID")
-    product = LIVE_NO_ADS_PRODUCT if live_sandbox else DEV_NO_ADS_PRODUCT
+    products = ({LIVE_NO_ADS_PRODUCT, LIVE_UID_NO_ADS_PRODUCT} if live_sandbox
+                else {DEV_NO_ADS_PRODUCT, DEV_UID_NO_ADS_PRODUCT})
+    product = grant.product_id if isinstance(grant, AppleNoAdsGrant) else None
     key_suffix = "apple-testflight-no-ads" if live_sandbox else "apple-no-ads"
     if (not isinstance(grant, AppleNoAdsGrant) or grant.account_token != player_id
-            or grant.environment != "Sandbox" or grant.product_id != product
+            or grant.environment != "Sandbox" or product not in products
             or (live_sandbox and grant.bundle_id != LIVE_BUNDLE)):
         raise ApplePurchaseRejected("ACCOUNT_MISMATCH")
     if type(now) is not int or now <= 0:

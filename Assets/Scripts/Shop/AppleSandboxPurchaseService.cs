@@ -84,14 +84,17 @@ public sealed class AppleSandboxPurchaseService : MonoBehaviour, IRewardedAdEnti
             BackendSession.HandshakeResult?.Bootstrap?.capabilities?.appleIapLive == true,
             BackendSession.HandshakeResult?.Bootstrap?.capabilities?.appleIapLiveCheckout == true);
 
+    bool UidNoAdsCheckout => BackendSession.HandshakeResult?.Bootstrap?.capabilities?.appleUidNoAdsCheckout == true;
+    string CheckoutStoreProductId(string id) => GooglePlayNoAdsCatalog.CheckoutProductId(id, UidNoAdsCheckout);
+
     bool CanBuyProduct(string id) => HasCurrentPlayer && CheckoutEnabled && store != null && InventoryReadyFor(id)
         && !GuestLoginSession.IsChangingAccount && !PlayerAccountReset.IsBlocking && !RefundQaBusy;
 
     bool InventoryReadyFor(string id) => purchasesFetched && !fetchingPurchases && noAdsRequest == AppleNoAdsRequest.Inventory
         && !checkout && !processing && pendingOrder == null && State == AppleSandboxPurchaseState.Ready
         && (id != GooglePlayNoAdsCatalog.ProductId || CanOfferNoAds)
-        && products.TryGetValue(id, out Product product) && product != null && product.availableToPurchase
-        && prices.ContainsKey(id);
+        && products.TryGetValue(CheckoutStoreProductId(id), out Product product) && product != null && product.availableToPurchase
+        && prices.ContainsKey(CheckoutStoreProductId(id));
 
 #if UNITY_IOS && !UNITY_EDITOR && PROJECTS_IOS_REFUND_QA
     internal void NotifyRefundQaBusyChanged() => Changed?.Invoke();
@@ -117,7 +120,7 @@ public sealed class AppleSandboxPurchaseService : MonoBehaviour, IRewardedAdEnti
     public static string StoreProductId(string logicalId, string bundle, string environment)
     {
         if (!IsSupportedIdentity(bundle, environment)) return null;
-        if (logicalId != GooglePlayNoAdsCatalog.ProductId
+        if (!GooglePlayNoAdsCatalog.IsNoAdsProduct(logicalId)
             && !GooglePlayTestGemCatalog.TryGetGems(logicalId, GooglePlayTestGemCatalog.CurrentVersion, out _)) return null;
         return bundle == DevelopmentBundle ? logicalId : logicalId.Replace("projects.", "projects.ios.");
     }
@@ -158,7 +161,8 @@ public sealed class AppleSandboxPurchaseService : MonoBehaviour, IRewardedAdEnti
             noAds = new AppleNoAdsRecovery(Guid.Parse(player),
                 () => RemoteEconomyCoordinator.GetOrCreate().GetAppleSandboxNoAdsAsync(),
                 proof => RemoteEconomyCoordinator.GetOrCreate().ClaimAppleSandboxNoAdsAsync(proof),
-                order => store.ConfirmPurchase(order), () => Current(session, player), () => Changed?.Invoke());
+                order => store.ConfirmPurchase(order), () => Current(session, player), () => Changed?.Invoke(),
+                UidNoAdsCheckout);
             _ = noAds.CheckAsync();
             _ = InitializeAsync(generation, ownerPlayerId);
         }
@@ -207,6 +211,9 @@ public sealed class AppleSandboxPurchaseService : MonoBehaviour, IRewardedAdEnti
                 definitions.Add(new ProductDefinition(id, StoreProductId(id, bundle, environment), ProductType.Consumable));
             definitions.Add(new ProductDefinition(GooglePlayNoAdsCatalog.ProductId,
                 StoreProductId(GooglePlayNoAdsCatalog.ProductId, bundle, environment), ProductType.NonConsumable));
+            // Fetch for recovery even if new checkout is disabled.
+            definitions.Add(new ProductDefinition(GooglePlayNoAdsCatalog.UidProductId,
+                StoreProductId(GooglePlayNoAdsCatalog.UidProductId, bundle, environment), ProductType.Consumable));
             connection.FetchProducts(definitions);
         }
         catch (Exception error)
@@ -244,16 +251,23 @@ public sealed class AppleSandboxPurchaseService : MonoBehaviour, IRewardedAdEnti
     public bool TryGetLocalizedPrice(string id, out string localizedPrice)
     {
         localizedPrice = null;
-        return prices.TryGetValue(id, out var price) && (localizedPrice = price.LocalizedPrice) != null;
+        return prices.TryGetValue(CheckoutStoreProductId(id), out var price) && (localizedPrice = price.LocalizedPrice) != null;
     }
-    void PublishPrices() { if (priceFeed != null) priceFeed.ReplacePrices(prices.Values); }
+    void PublishPrices()
+    {
+        if (priceFeed == null) return;
+        var published = prices.Values.Where(p => !GooglePlayNoAdsCatalog.IsNoAdsProduct(p.ProductId)).ToList();
+        if (prices.TryGetValue(CheckoutStoreProductId(GooglePlayNoAdsCatalog.ProductId), out var noAdsPrice))
+            published.Add(new ShopStorePrice(GooglePlayNoAdsCatalog.ProductId, noAdsPrice.LocalizedPrice, noAdsPrice.CurrencyCode));
+        priceFeed.ReplacePrices(published);
+    }
 
     void OnProductsFetched(List<Product> fetched)
     {
         foreach (var product in fetched ?? new List<Product>())
         {
             string id = product?.definition?.id;
-            if ((id != GooglePlayNoAdsCatalog.ProductId
+            if ((!GooglePlayNoAdsCatalog.IsNoAdsProduct(id)
                     && !GooglePlayTestGemCatalog.TryGetGems(id, GooglePlayTestGemCatalog.CurrentVersion, out _))
                 || !product.availableToPurchase || product.metadata == null || products.ContainsKey(id)) continue;
             var price = new ShopStorePrice(id, product.metadata.localizedPriceString, product.metadata.isoCurrencyCode);
@@ -402,6 +416,8 @@ public sealed class AppleSandboxPurchaseService : MonoBehaviour, IRewardedAdEnti
 
     void OnDeferred(DeferredOrder order)
     {
+        if (UidNoAdsCheckout && BelongsToOtherPlayer(order)
+            && ProductId(order) == GooglePlayNoAdsCatalog.ProductId) return;
         if (IsOtherPlayersGem(order)) return;
         string id = ProductId(order) ?? activeProductId;
         if (id == GooglePlayNoAdsCatalog.ProductId)
@@ -427,7 +443,7 @@ public sealed class AppleSandboxPurchaseService : MonoBehaviour, IRewardedAdEnti
             EndNoAdsCheckout();
             if (reason == PurchaseFailureReason.DuplicateTransaction || reason == PurchaseFailureReason.ExistingPurchasePending)
             {
-                if (BelongsToOtherPlayer(order)) noAds.Report(AppleNoAdsIssue.OtherAccount);
+                if (BelongsToOtherPlayer(order) && !UidNoAdsCheckout) noAds.Report(AppleNoAdsIssue.OtherAccount);
                 else RetryNoAdsRecovery();
             }
             else if (reason != PurchaseFailureReason.UserCancelled)
@@ -441,12 +457,17 @@ public sealed class AppleSandboxPurchaseService : MonoBehaviour, IRewardedAdEnti
         else { activeProductId = null; SetReady(); }
     }
 
-    internal static string ProductId(Order order)
+    internal static string RawProductId(Order order)
     {
         var items = order?.CartOrdered?.Items()?.ToArray();
-        string id = items?.Length == 1 ? items[0]?.Product?.definition?.id : null;
-        return id == GooglePlayNoAdsCatalog.ProductId
-            || GooglePlayTestGemCatalog.TryGetGems(id, GooglePlayTestGemCatalog.CurrentVersion, out _) ? id : null;
+        return items?.Length == 1 ? items[0]?.Product?.definition?.id : null;
+    }
+
+    internal static string ProductId(Order order)
+    {
+        string id = RawProductId(order);
+        if (GooglePlayNoAdsCatalog.IsNoAdsProduct(id)) return GooglePlayNoAdsCatalog.ProductId;
+        return GooglePlayTestGemCatalog.TryGetGems(id, GooglePlayTestGemCatalog.CurrentVersion, out _) ? id : null;
     }
 
     bool BelongsToOtherPlayer(Order order)
@@ -463,6 +484,7 @@ public sealed class AppleSandboxPurchaseService : MonoBehaviour, IRewardedAdEnti
     void OnPending(PendingOrder order)
     {
         string id = ProductId(order);
+        if (UidNoAdsCheckout && id == GooglePlayNoAdsCatalog.ProductId && BelongsToOtherPlayer(order)) return;
         if (id == GooglePlayNoAdsCatalog.ProductId)
         {
             _ = noAds.RecoverAsync(order);
@@ -560,7 +582,7 @@ public sealed class AppleSandboxPurchaseService : MonoBehaviour, IRewardedAdEnti
         try
         {
             store.AppleStoreExtendedService.SetAppAccountToken(Guid.Parse(ownerPlayerId));
-            store.PurchaseProduct(products[productId]);
+            store.PurchaseProduct(products[CheckoutStoreProductId(productId)]);
         }
         catch (Exception error)
         {

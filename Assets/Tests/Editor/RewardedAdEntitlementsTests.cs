@@ -62,7 +62,18 @@ public sealed class RewardedAdEntitlementsTests
     {
         var check = typeof(RewardedAdEntitlements).GetMethod("CanRequestForPlatform", Static);
         Assert.That(check.Invoke(null, new object[] { platform, live, dev, googleLive, googleDev, appleSandbox,
-            provider, resolved, owned }), Is.EqualTo(expected));
+            false, provider, resolved, owned }), Is.EqualTo(expected));
+    }
+
+    [TestCase(false, false, false, false)]
+    [TestCase(true, false, false, false)]
+    [TestCase(true, true, true, false)]
+    [TestCase(true, true, false, true)]
+    public void IosProductionWaitsForCurrentAccountOwnership(bool provider, bool resolved, bool owned, bool expected)
+    {
+        var check = typeof(RewardedAdEntitlements).GetMethod("CanRequestForPlatform", Static);
+        Assert.That(check.Invoke(null, new object[] { RuntimePlatform.IPhonePlayer, true, false,
+            false, false, false, true, provider, resolved, owned }), Is.EqualTo(expected));
     }
 
     [Test]

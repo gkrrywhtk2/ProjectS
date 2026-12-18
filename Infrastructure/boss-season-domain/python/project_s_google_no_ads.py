@@ -3,7 +3,6 @@
 This module does not grant access, acknowledge a purchase, or expose an API.
 The caller must authenticate the player and fetch the purchase from Play.
 """
-from copy import deepcopy
 from dataclasses import dataclass
 from decimal import Decimal
 from typing import Optional
@@ -21,7 +20,6 @@ from project_s_google_live_iap import (
     _lifecycle_guards,
     _player_id,
     _validate_google_purchase,
-    account_id_for_live_player,
     selected_live_package,
 )
 from project_s_google_iap import (
@@ -36,6 +34,8 @@ from project_s_google_iap import (
 
 
 NO_ADS_PRODUCT_ID = "projects.noads.permanent"
+UID_NO_ADS_PRODUCT_ID = "projects.noads.uid"
+NO_ADS_PRODUCT_IDS = frozenset({NO_ADS_PRODUCT_ID, UID_NO_ADS_PRODUCT_ID})
 
 
 @dataclass(frozen=True)
@@ -46,29 +46,18 @@ class VerifiedNoAdsPurchase:
     order_id: Optional[str]
 
 
-def validate_no_ads_purchase(purchase, player_id, *, allow_restore_transfer=False,
-                             expected_original_account_id=None):
+def validate_no_ads_purchase(purchase, player_id, *, allow_consumed_uid_replay=False):
     """Validate a Play API response for the current app and original player.
 
     Existing gem verification checks completed state, account attribution,
-    quantity, product shape and test purchase context. No ad-free purchase may
-    be consumed. Account transfers need a separate verified recovery flow.
+    quantity, product shape and test purchase context. A consumed UID product
+    may be replayed only after an existing matching receipt has been found.
     """
     if selected_live_package() != CURRENT_PACKAGE:
         raise LiveGooglePurchaseError("GOOGLE_LIVE_PACKAGE_INVALID")
     player_id = _player_id(player_id)
-    if allow_restore_transfer:
-        supplied_account = purchase.get("obfuscatedExternalAccountId") if isinstance(purchase, dict) else None
-        if (not isinstance(supplied_account, str) or len(supplied_account) != 64 or any(
-                char not in "0123456789abcdef" for char in supplied_account)
-                or supplied_account != expected_original_account_id):
-            raise LiveGooglePurchaseError("ACCOUNT_MISMATCH")
-        candidate = deepcopy(purchase)
-        candidate["obfuscatedExternalAccountId"] = account_id_for_live_player(player_id)
-        verified = _validate_google_purchase(candidate, player_id, catalog={NO_ADS_PRODUCT_ID: 0})
-    else:
-        verified = _validate_google_purchase(purchase, player_id, catalog={NO_ADS_PRODUCT_ID: 0})
-    if verified.consumed:
+    verified = _validate_google_purchase(purchase, player_id, catalog={product: 0 for product in NO_ADS_PRODUCT_IDS})
+    if verified.consumed and not (allow_consumed_uid_replay and verified.product_id == UID_NO_ADS_PRODUCT_ID):
         raise LiveGooglePurchaseError("NON_CONSUMABLE_ALREADY_CONSUMED")
     return VerifiedNoAdsPurchase(player_id, verified.product_id, verified.test_purchase, verified.order_id)
 
@@ -145,7 +134,7 @@ def live_no_ads_entitlement(table, dynamodb, *, player_id):
 
 def claim_live_no_ads_purchase(table, dynamodb, *, player_id, purchase_token, credentials_config, now,
                                session_factory=None, restore=False, checkout_enabled=True):
-    """Verify, grant or explicitly transfer the permanent entitlement atomically."""
+    """Verify and grant a permanent entitlement to its purchasing player."""
     if type(restore) is not bool:
         raise LiveGooglePurchaseError("RESTORE_REQUEST_INVALID")
     if type(checkout_enabled) is not bool:
@@ -163,45 +152,28 @@ def claim_live_no_ads_purchase(table, dynamodb, *, player_id, purchase_token, cr
         raise LiveGooglePurchaseError("PURCHASE_VOIDED")
     receipt = _read(table, receipt_key)
     if receipt is not None and (receipt.get("productType") != "NON_CONSUMABLE_NO_ADS"
-                                or receipt.get("productId") != NO_ADS_PRODUCT_ID
+                                or receipt.get("productId") not in NO_ADS_PRODUCT_IDS
                                 or receipt.get("tokenHash") != digest):
         raise LiveGooglePurchaseError("TRANSACTION_ALREADY_BOUND")
     if receipt and receipt.get("status") == "REVOKED":
         raise LiveGooglePurchaseError("PURCHASE_VOIDED")
     if receipt and receipt.get("status") != "GRANTED":
         raise LiveGooglePurchaseError("RECEIPT_INVALID")
-    restore_transfer = bool(restore and receipt and receipt.get("playerId") != player_id)
-    expected_original_account_id = None
-    if restore_transfer:
-        original_player = receipt.get("originalPlayerId")
-        expected_original_account_id = receipt.get("obfuscatedAccountId")
-        if (not isinstance(original_player, str)
-                or expected_original_account_id != account_id_for_live_player(original_player)):
-            raise LiveGooglePurchaseError("ACCOUNT_MISMATCH")
-    verified = validate_no_ads_purchase(
-        purchase, player_id,
-        allow_restore_transfer=restore_transfer,
-        expected_original_account_id=expected_original_account_id,
-    )
-    # A disabled checkout still permits replay or transfer of a previously
-    # recorded receipt. It cannot be used to create a new server entitlement.
-    if receipt is None and not checkout_enabled:
-        raise LiveGooglePurchaseError("PRODUCT_NOT_ENABLED")
-    if receipt and receipt.get("playerId") != player_id and not restore:
+    if receipt and receipt.get("playerId") != player_id:
         raise LiveGooglePurchaseError("TRANSACTION_ALREADY_BOUND")
-
+    verified = validate_no_ads_purchase(purchase, player_id,
+        allow_consumed_uid_replay=bool(receipt and receipt.get("productId") == UID_NO_ADS_PRODUCT_ID))
+    if receipt and receipt.get("productId") != verified.product_id:
+        raise LiveGooglePurchaseError("TRANSACTION_ALREADY_BOUND")
+    # UID checkout can be disabled after Play accepted payment but before the
+    # first server claim. Always settle a verified UID purchase for its owner.
+    if receipt is None and not checkout_enabled and verified.product_id != UID_NO_ADS_PRODUCT_ID:
+        raise LiveGooglePurchaseError("PRODUCT_NOT_ENABLED")
     old_player = receipt.get("playerId") if receipt else None
-    old_ent = _entitlement(table, old_player) if old_player else None
     new_ent = _entitlement(table, player_id)
     if receipt and old_player == player_id and digest in new_ent["tokens"]:
         return {"granted": True, "replayed": True, "transferred": False,
                 "productId": NO_ADS_PRODUCT_ID, "owned": True}
-    if old_player and old_player != player_id:
-        if digest not in old_ent["tokens"]:
-            raise LiveGooglePurchaseError("NO_ADS_ENTITLEMENT_INVALID")
-        old_tokens = old_ent["tokens"] - {digest}
-    else:
-        old_tokens = None
     new_tokens = new_ent["tokens"] | {digest}
     actions = list(_lifecycle_guards(table.name, player_id))
     if receipt:
@@ -210,22 +182,19 @@ def claim_live_no_ads_purchase(table, dynamodb, *, player_id, purchase_token, cr
             "ConditionExpression": "#s = :granted AND productType = :type AND productId = :product AND tokenHash = :token AND playerId = :old",
             "ExpressionAttributeNames": {"#s": "status"}, "ExpressionAttributeValues": _encoded({
                 ":player": player_id, ":now": now, ":granted": "GRANTED", ":type": "NON_CONSUMABLE_NO_ADS",
-                ":product": NO_ADS_PRODUCT_ID, ":token": digest, ":old": old_player})}})
+                ":product": verified.product_id, ":token": digest, ":old": old_player})}})
     else:
         actions.extend([
             {"ConditionCheck": {"TableName": table.name, "Key": _encoded(void_key),
                                 "ConditionExpression": "attribute_not_exists(pk)"}},
             {"Put": {"TableName": table.name, "Item": _encoded({**receipt_key, "tokenHash": digest,
-                "packageName": CURRENT_PACKAGE, "productId": NO_ADS_PRODUCT_ID,
+                "packageName": CURRENT_PACKAGE, "productId": verified.product_id,
                 "productType": "NON_CONSUMABLE_NO_ADS", "playerId": player_id,
                 "originalPlayerId": player_id, "status": "GRANTED", "testPurchase": verified.test_purchase,
                 "orderId": verified.order_id, "grantedAt": now, "lastVerifiedAt": now,
                 "obfuscatedAccountId": purchase.get("obfuscatedExternalAccountId")}),
                 "ConditionExpression": "attribute_not_exists(pk)"}},
         ])
-    if old_player and old_player != player_id:
-        actions.append(_put_entitlement(table, old_player, old_ent, old_tokens, now))
-        actions.extend(_lifecycle_guards(table.name, old_player))
     actions.append(_put_entitlement(table, player_id, new_ent, new_tokens, now))
     try:
         dynamodb.transact_write_items(TransactItems=actions)
@@ -234,12 +203,12 @@ def claim_live_no_ads_purchase(table, dynamodb, *, player_id, purchase_token, cr
             raise
         latest = _read(table, receipt_key)
         if latest and latest.get("status") == "GRANTED" and latest.get("playerId") == player_id:
-            return {"granted": True, "replayed": True, "transferred": bool(old_player and old_player != player_id),
+            return {"granted": True, "replayed": True, "transferred": False,
                     "productId": NO_ADS_PRODUCT_ID, "owned": True}
         if _read(table, void_key):
             raise LiveGooglePurchaseError("PURCHASE_VOIDED") from error
         raise LiveGooglePurchaseError("STATE_CONFLICT") from error
-    return {"granted": True, "replayed": bool(receipt), "transferred": bool(old_player and old_player != player_id),
+    return {"granted": True, "replayed": bool(receipt), "transferred": False,
             "productId": NO_ADS_PRODUCT_ID, "owned": True}
 
 
@@ -305,7 +274,7 @@ def _dev_receipt_key(digest):
     return {"pk": f"google-iap#dev#{DEV_PACKAGE}#{digest}", "sk": "receipt"}
 
 
-def _dev_validate_purchase(purchase, player_id, *, restore=False):
+def _dev_validate_purchase(purchase, player_id, *, allow_consumed_uid_replay=False):
     if not isinstance(purchase, dict):
         raise GooglePurchaseRejected("PURCHASE_INVALID")
     test_context = purchase.get("testPurchaseContext")
@@ -318,29 +287,29 @@ def _dev_validate_purchase(purchase, player_id, *, restore=False):
     if purchase_state != "PURCHASED":
         raise GooglePurchaseRejected("PURCHASE_NOT_COMPLETED")
     supplied_account = purchase.get("obfuscatedExternalAccountId")
-    if restore:
-        if (not isinstance(supplied_account, str) or len(supplied_account) != 64
-                or any(character not in "0123456789abcdef" for character in supplied_account)):
-            raise GooglePurchaseRejected("ACCOUNT_MISMATCH")
-    elif supplied_account != account_id_for_dev_player(player_id):
+    if supplied_account != account_id_for_dev_player(player_id):
         raise GooglePurchaseRejected("ACCOUNT_MISMATCH")
     items = purchase.get("productLineItem")
     if not isinstance(items, list) or len(items) != 1 or not isinstance(items[0], dict):
         raise GooglePurchaseRejected("PRODUCT_NOT_SUPPORTED")
     item = items[0]
-    if item.get("productId") != NO_ADS_PRODUCT_ID:
+    if item.get("productId") not in NO_ADS_PRODUCT_IDS:
         raise GooglePurchaseRejected("PRODUCT_NOT_SUPPORTED")
     details = item.get("productOfferDetails")
     if not isinstance(details, dict) or type(details.get("quantity")) is not int or details["quantity"] != 1:
         raise GooglePurchaseRejected("QUANTITY_NOT_SUPPORTED")
-    if details.get("consumptionState") != "CONSUMPTION_STATE_YET_TO_BE_CONSUMED":
+    consumption = details.get("consumptionState")
+    if (consumption != "CONSUMPTION_STATE_YET_TO_BE_CONSUMED"
+            and not (allow_consumed_uid_replay and item["productId"] == UID_NO_ADS_PRODUCT_ID
+                     and consumption == "CONSUMPTION_STATE_CONSUMED")):
         raise GooglePurchaseRejected("NON_CONSUMABLE_STATE_INVALID")
     if "refundableQuantity" in details and details["refundableQuantity"] != 1:
         raise GooglePurchaseRejected("PURCHASE_REFUNDED")
     order_id = purchase.get("orderId")
     if order_id is not None and (not isinstance(order_id, str) or len(order_id) > 256):
         raise GooglePurchaseRejected("ORDER_ID_INVALID")
-    return {"testPurchase": True, "orderId": order_id, "obfuscatedAccountId": supplied_account}
+    return {"testPurchase": True, "orderId": order_id, "obfuscatedAccountId": supplied_account,
+            "productId": item["productId"]}
 
 
 def dev_no_ads_entitlement(table, *, player_id):
@@ -373,38 +342,32 @@ def claim_dev_no_ads_purchase(table, dynamodb, *, player_id, purchase_token, cre
     if type(now) is not int or now <= 0:
         raise GooglePurchaseRejected("TIME_INVALID")
     purchase = _fetch_dev_google_purchase(purchase_token, credentials_config, session_factory=session_factory)
-    verified = _dev_validate_purchase(purchase, player, restore=restore)
     receipt_key = _dev_receipt_key(digest)
     void_key = _dev_void_before_grant_key(digest)
     if _read(table, void_key):
         raise GooglePurchaseRejected("PURCHASE_VOIDED")
     receipt = _read(table, receipt_key)
-    if receipt is None and not checkout_enabled:
+    verified = _dev_validate_purchase(purchase, player,
+        allow_consumed_uid_replay=bool(receipt and receipt.get("productId") == UID_NO_ADS_PRODUCT_ID))
+    if receipt is None and not checkout_enabled and verified["productId"] != UID_NO_ADS_PRODUCT_ID:
         raise GooglePurchaseRejected("PRODUCT_NOT_ENABLED")
     if receipt and (receipt.get("productType") != "NON_CONSUMABLE_NO_ADS"
                     or receipt.get("packageName") != DEV_PACKAGE
-                    or receipt.get("productId") != NO_ADS_PRODUCT_ID
+                    or receipt.get("productId") != verified["productId"]
                     or receipt.get("tokenHash") != digest):
         raise GooglePurchaseRejected("TRANSACTION_ALREADY_BOUND")
     if receipt and receipt.get("status") == "REVOKED":
         raise GooglePurchaseRejected("PURCHASE_VOIDED")
     if receipt and receipt.get("status") != "GRANTED":
         raise GooglePurchaseRejected("RECEIPT_INVALID")
-    if receipt and receipt.get("playerId") != player and not restore:
+    if receipt and receipt.get("playerId") != player:
         raise GooglePurchaseRejected("TRANSACTION_ALREADY_BOUND")
 
     old_player = receipt.get("playerId") if receipt else None
-    old_ent = _entitlement(table, old_player) if old_player else None
     new_ent = _entitlement(table, player)
     if receipt and old_player == player and digest in new_ent["tokens"]:
         return {"granted": True, "replayed": True, "transferred": False,
                 "productId": NO_ADS_PRODUCT_ID, "owned": True}
-    if old_player and old_player != player:
-        if digest not in old_ent["tokens"]:
-            raise GooglePurchaseRejected("NO_ADS_ENTITLEMENT_INVALID")
-        old_tokens = old_ent["tokens"] - {digest}
-    else:
-        old_tokens = None
     new_tokens = new_ent["tokens"] | {digest}
     actions = []
     if receipt:
@@ -413,22 +376,19 @@ def claim_dev_no_ads_purchase(table, dynamodb, *, player_id, purchase_token, cre
             "ConditionExpression": "#s = :granted AND productType = :type AND productId = :product AND tokenHash = :token AND playerId = :old",
             "ExpressionAttributeNames": {"#s": "status"}, "ExpressionAttributeValues": _encoded({
                 ":player": player, ":now": now, ":granted": "GRANTED", ":type": "NON_CONSUMABLE_NO_ADS",
-                ":product": NO_ADS_PRODUCT_ID, ":token": digest, ":old": old_player})}})
+                ":product": verified["productId"], ":token": digest, ":old": old_player})}})
     else:
         actions.extend([
             {"ConditionCheck": {"TableName": table.name, "Key": _encoded(void_key),
                                 "ConditionExpression": "attribute_not_exists(pk)"}},
             {"Put": {"TableName": table.name, "Item": _encoded({**receipt_key, "tokenHash": digest,
-                "packageName": DEV_PACKAGE, "productId": NO_ADS_PRODUCT_ID,
+                "packageName": DEV_PACKAGE, "productId": verified["productId"],
                 "productType": "NON_CONSUMABLE_NO_ADS", "playerId": player,
                 "originalPlayerId": player, "status": "GRANTED", "testPurchase": verified["testPurchase"],
                 "orderId": verified["orderId"], "grantedAt": now, "lastVerifiedAt": now,
                 "obfuscatedAccountId": verified["obfuscatedAccountId"]}),
                 "ConditionExpression": "attribute_not_exists(pk)"}},
         ])
-    if old_player and old_player != player:
-        actions.append(_put_entitlement(table, old_player, old_ent, old_tokens, now))
-        actions.extend(_lifecycle_guards(table.name, old_player))
     actions.append(_put_entitlement(table, player, new_ent, new_tokens, now))
     actions.extend(_lifecycle_guards(table.name, player))
     try:
@@ -438,12 +398,12 @@ def claim_dev_no_ads_purchase(table, dynamodb, *, player_id, purchase_token, cre
             raise
         latest = _read(table, receipt_key)
         if latest and latest.get("status") == "GRANTED" and latest.get("playerId") == player:
-            return {"granted": True, "replayed": True, "transferred": bool(old_player and old_player != player),
+            return {"granted": True, "replayed": True, "transferred": False,
                     "productId": NO_ADS_PRODUCT_ID, "owned": True}
         if _read(table, void_key):
             raise GooglePurchaseRejected("PURCHASE_VOIDED") from error
         raise GooglePurchaseRejected("STATE_CONFLICT") from error
-    return {"granted": True, "replayed": bool(receipt), "transferred": bool(old_player and old_player != player),
+    return {"granted": True, "replayed": bool(receipt), "transferred": False,
             "productId": NO_ADS_PRODUCT_ID, "owned": True}
 
 
@@ -473,7 +433,7 @@ def revoke_dev_no_ads_purchase(table, dynamodb, *, voided_purchase, now):
             if error.response.get("Error", {}).get("Code") != "TransactionCanceledException": raise
         return {"status": "unmatched"}
     if (receipt.get("productType") != "NON_CONSUMABLE_NO_ADS" or receipt.get("packageName") != DEV_PACKAGE
-            or receipt.get("productId") != NO_ADS_PRODUCT_ID or receipt.get("tokenHash") != digest):
+            or receipt.get("productId") not in NO_ADS_PRODUCT_IDS or receipt.get("tokenHash") != digest):
         raise GooglePurchaseRejected("PRODUCT_TYPE_MISMATCH")
     try:
         player = _player_id(receipt.get("playerId"))

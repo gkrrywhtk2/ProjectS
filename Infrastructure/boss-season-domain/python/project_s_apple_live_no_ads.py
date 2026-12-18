@@ -11,7 +11,7 @@ from uuid import UUID
 from boto3.dynamodb.types import TypeSerializer
 from botocore.exceptions import ClientError
 
-from project_s_apple_iap import (ApplePurchaseRejected, LIVE_BUNDLE, LIVE_NO_ADS_PRODUCT,
+from project_s_apple_iap import (ApplePurchaseRejected, LIVE_BUNDLE,
                                  LIVE_APPLE_IAP_PRODUCTS, verify_current_live_transaction)
 from project_s_apple_no_ads_refund import AppleNoAdsRefundRejected, _number
 from project_s_apple_unmatched_refund import initial_claim_refund_guards
@@ -71,7 +71,7 @@ def claim_live_no_ads(table, dynamodb, *, player_id, signed_transaction, verifie
     read = lambda key: table.get_item(Key=key, ConsistentRead=True).get("Item")
 
     def replay(receipt):
-        if (receipt.get("playerId") != player_id or receipt.get("productId") != LIVE_NO_ADS_PRODUCT
+        if (receipt.get("playerId") != player_id or receipt.get("productId") != grant.product_id
                 or receipt.get("transactionId") != grant.transaction_id or receipt.get("mode") != "NO_ADS_ENTITLEMENT_V1"):
             raise ApplePurchaseRejected("TRANSACTION_ALREADY_BOUND")
         return {**live_apple_no_ads_status(table, player_id=player_id), "replayed": True}
@@ -80,7 +80,7 @@ def claim_live_no_ads(table, dynamodb, *, player_id, signed_transaction, verifie
     if previous:
         return replay(previous)
     refund_guards = initial_claim_refund_guards(table, transaction_pk=transaction_pk,
-        product_id=LIVE_NO_ADS_PRODUCT, player_id=player_id, no_ads=True, now=now)
+        product_id=grant.product_id, player_id=player_id, no_ads=True, now=now)
     entitlement = read(entitlement_key)
     active, version = _validate_entitlement(entitlement, player_id)
     if grant.transaction_id in active:
@@ -91,7 +91,7 @@ def claim_live_no_ads(table, dynamodb, *, player_id, signed_transaction, verifie
     updated.update(playerId=player_id, mode="NO_ADS_ENTITLEMENT_V1", version=version + 1,
                    activeTransactionIds={*active, grant.transaction_id}, updatedAt=now)
     receipt = {**receipt_key, "mode": "NO_ADS_ENTITLEMENT_V1", "playerId": player_id,
-               "transactionId": grant.transaction_id, "productId": LIVE_NO_ADS_PRODUCT, "grantedAt": now}
+               "transactionId": grant.transaction_id, "productId": grant.product_id, "grantedAt": now}
     entitlement_put = {"TableName": table.name, "Item": _encode(updated)}
     if entitlement is None:
         entitlement_put["ConditionExpression"] = "attribute_not_exists(pk)"

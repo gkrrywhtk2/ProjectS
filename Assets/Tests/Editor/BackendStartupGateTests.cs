@@ -1,11 +1,25 @@
 #if UNITY_INCLUDE_TESTS
 using System;
+using System.Reflection;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.Build;
 
 public sealed class BackendStartupGateTests
 {
+    [TestCase(false, false, false, false, false)]
+    [TestCase(true, false, false, false, false)] // Automatic/legacy guest resume must not cancel deletion.
+    [TestCase(true, true, false, false, true)]
+    [TestCase(true, true, true, false, false)]
+    [TestCase(true, true, false, true, false)]
+    public void GuestWithdrawalCancellation_RequiresExplicitGuestChoiceWithoutProvider(
+        bool chosen, bool explicitChoice, bool apple, bool google, bool expected)
+    {
+        var method = typeof(BackendStartupGate).GetMethod("ShouldOpenGuestSession", BindingFlags.NonPublic | BindingFlags.Static);
+        Assert.That(method, Is.Not.Null);
+        Assert.That(method.Invoke(null, new object[] { chosen, explicitChoice, apple, google }), Is.EqualTo(expected));
+    }
+
     [Test]
     public void GeneratedBuildIdentity_PreservesReleaseVersionAndGeneratesIncreasingBuilds()
     {

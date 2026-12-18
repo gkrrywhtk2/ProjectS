@@ -157,6 +157,62 @@ class LiveGoogleIapTests(unittest.TestCase):
             with self.assertRaisesRegex(live.LiveGooglePurchaseError, "PRODUCT_NOT_ENABLED"):
                 claim("unrecorded-no-ads-test-token", False)
 
+    def test_no_ads_restore_never_transfers_another_players_purchase(self):
+        from project_s_google_no_ads import claim_live_no_ads_purchase, NO_ADS_PRODUCT_ID, _entitlement
+        original = self.player
+        friend = str(uuid4())
+        session = Session(self.purchase(NO_ADS_PRODUCT_ID, player=original))
+        def claim(player, token, restore):
+            return claim_live_no_ads_purchase(self.table, self.db, player_id=player,
+                purchase_token=token, credentials_config=self.credentials, now=1790000000,
+                session_factory=lambda _: session, restore=restore)
+        with live.live_package_scope(live.CURRENT_PACKAGE):
+            self.assertTrue(claim(original, "original-no-ads-token", False)["owned"])
+            self.assertTrue(claim(original, "original-no-ads-token", True)["replayed"])
+            with self.assertRaisesRegex(live.LiveGooglePurchaseError, "TRANSACTION_ALREADY_BOUND"):
+                claim(friend, "original-no-ads-token", True)
+            with self.assertRaisesRegex(live.LiveGooglePurchaseError, "ACCOUNT_MISMATCH"):
+                claim(friend, "unrecorded-no-ads-token", True)
+            self.assertTrue(_entitlement(self.table, original)["tokens"])
+            self.assertFalse(_entitlement(self.table, friend)["tokens"])
+
+    def test_repeatable_no_ads_purchases_are_scoped_to_each_player(self):
+        from project_s_google_no_ads import claim_live_no_ads_purchase, UID_NO_ADS_PRODUCT_ID, _entitlement
+        original, friend = self.player, str(uuid4())
+        def claim(player, token):
+            session = Session(self.purchase(UID_NO_ADS_PRODUCT_ID, player=player))
+            return claim_live_no_ads_purchase(self.table, self.db, player_id=player,
+                purchase_token=token, credentials_config=self.credentials, now=1790000000,
+                session_factory=lambda _: session)
+        with live.live_package_scope(live.CURRENT_PACKAGE):
+            session = Session(self.purchase(UID_NO_ADS_PRODUCT_ID, player=original))
+            self.assertTrue(claim_live_no_ads_purchase(self.table, self.db, player_id=original,
+                purchase_token="uid-no-ads-first", credentials_config=self.credentials, now=1790000000,
+                session_factory=lambda _: session, checkout_enabled=False)["owned"])
+            self.assertTrue(claim_live_no_ads_purchase(self.table, self.db, player_id=original,
+                purchase_token="uid-no-ads-first", credentials_config=self.credentials, now=1790000000,
+                session_factory=lambda _: session)["replayed"])
+            session.body["productLineItem"][0]["productOfferDetails"]["consumptionState"] = "CONSUMPTION_STATE_CONSUMED"
+            self.assertTrue(claim_live_no_ads_purchase(self.table, self.db, player_id=original,
+                purchase_token="uid-no-ads-first", credentials_config=self.credentials, now=1790000000,
+                session_factory=lambda _: session)["replayed"])
+            with self.assertRaisesRegex(live.LiveGooglePurchaseError, "NON_CONSUMABLE_ALREADY_CONSUMED"):
+                claim_live_no_ads_purchase(self.table, self.db, player_id=original,
+                    purchase_token="unrecorded-consumed", credentials_config=self.credentials, now=1790000000,
+                    session_factory=lambda _: session)
+            self.assertFalse(_entitlement(self.table, friend)["tokens"])
+            self.assertTrue(claim(friend, "uid-no-ads-second")["owned"])
+            self.assertTrue(_entitlement(self.table, original)["tokens"])
+            self.assertTrue(_entitlement(self.table, friend)["tokens"])
+            with self.assertRaisesRegex(live.LiveGooglePurchaseError, "TRANSACTION_ALREADY_BOUND"):
+                claim(friend, "uid-no-ads-first")
+            from project_s_google_no_ads import revoke_live_no_ads_purchase
+            revoke_live_no_ads_purchase(self.table, self.db,
+                voided_purchase={"purchaseToken": "uid-no-ads-second", "voidedTimeMillis": "1790000001000"},
+                now=1790000002)
+            self.assertTrue(_entitlement(self.table, original)["tokens"])
+            self.assertFalse(_entitlement(self.table, friend)["tokens"])
+
     def test_no_ads_fractional_version_is_rejected(self):
         from project_s_google_no_ads import _entitlement, no_ads_entitlement_key
         self.table.put_item(Item={**no_ads_entitlement_key(self.player), "version": Decimal("1.5"), "owned": False})

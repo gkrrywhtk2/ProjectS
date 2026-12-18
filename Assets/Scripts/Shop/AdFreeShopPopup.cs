@@ -15,11 +15,11 @@ public sealed class AdFreeShopPopup : MonoBehaviour
 
     GooglePlayTestPurchaseService purchaseService;
     AppleSandboxPurchaseService applePurchaseService;
-    Button restoreButton;
-    TMP_Text restoreLabel, accountHint, noticeTitle, noticeBody, noticeAction;
+    TMP_Text accountHint, noticeTitle, noticeBody, noticeAction;
     GameObject notice;
     AppleNoAdsIssue displayedIssue;
     bool requestedRecovery;
+    bool appleLabelsConfigured;
     float priceButtonWidth, priceAreaWidth;
 
     void Awake()
@@ -53,7 +53,6 @@ public sealed class AdFreeShopPopup : MonoBehaviour
             applePurchaseService.CancelNoAdsCheckoutCheck();
         }
         applePurchaseService = null;
-        if (restoreButton != null) restoreButton.onClick.RemoveListener(RestorePurchases);
         if (notice != null) notice.SetActive(false);
         displayedIssue = AppleNoAdsIssue.None;
         requestedRecovery = false;
@@ -174,11 +173,10 @@ public sealed class AdFreeShopPopup : MonoBehaviour
         if (applePurchaseService != null) applePurchaseService.Changed -= Refresh;
         applePurchaseService = service;
         if (service != null) service.Changed += Refresh;
-        EnsureRestoreButton();
-        if (restoreButton != null)
+        if (!appleLabelsConfigured && purchaseButton != null)
         {
-            restoreButton.onClick.RemoveListener(RestorePurchases);
-            restoreButton.onClick.AddListener(RestorePurchases);
+            ConfigureAppleLabels();
+            appleLabelsConfigured = true;
         }
     }
 
@@ -220,13 +218,6 @@ public sealed class AdFreeShopPopup : MonoBehaviour
             accountHint.text = IssueText(issue);
         }
         if (accountHint != null) accountHint.gameObject.SetActive(showHint);
-        if (restoreButton != null)
-        {
-            restoreButton.interactable = service != null && service.CanRestorePurchases;
-            restoreLabel.text = restoring ? ShopLocalization.Get("adfree.restoring", "Restoring…")
-                : ShopLocalization.Get("adfree.restore", "Restore Purchases");
-        }
-
         bool showPrice = false;
         string label;
         if (owned) label = ShopLocalization.Get("adfree.owned", "Purchased");
@@ -278,42 +269,6 @@ public sealed class AdFreeShopPopup : MonoBehaviour
         label.fontSize = points;
         UiTextStyle.SetRole(label, role)?.SetAlignment(TextAlignmentOptions.Center);
         return label;
-    }
-
-    void EnsureRestoreButton()
-    {
-        if (restoreButton != null || purchaseButton == null) return;
-        ConfigureAppleLabels();
-        var panel = purchaseButton.transform.parent;
-        var existing = panel.Find("Button_RestorePurchases");
-        if (existing == null)
-        {
-            var root = new GameObject("Button_RestorePurchases", typeof(RectTransform), typeof(Image), typeof(Button));
-            root.layer = purchaseButton.gameObject.layer;
-            var rect = (RectTransform)root.transform;
-            rect.SetParent(panel, false);
-            rect.anchorMin = rect.anchorMax = new Vector2(.5f, 0);
-            rect.anchoredPosition = new Vector2(0, -84);
-            rect.sizeDelta = new Vector2(626, 116);
-            var background = root.GetComponent<Image>();
-            background.sprite = purchaseButton.image.sprite;
-            background.type = Image.Type.Sliced;
-            restoreButton = root.GetComponent<Button>();
-            restoreButton.targetGraphic = background;
-
-            restoreLabel = CreateLabel("Text", rect, new Vector2(0, 4), new Vector2(582, 100), UiTextRole.Action, 40);
-        }
-        else
-        {
-            restoreButton = existing.GetComponent<Button>();
-            restoreLabel = existing.GetComponentInChildren<TMP_Text>(true);
-        }
-    }
-
-    void RestorePurchases()
-    {
-        requestedRecovery = true;
-        applePurchaseService?.RestorePurchases();
     }
 
     void RefreshNotice(AppleNoAdsIssue issue)

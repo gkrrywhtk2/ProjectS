@@ -53,8 +53,8 @@ public sealed class AppleNoAdsRecoveryTests
 
     static PendingOrder Pending(Guid? account, string product = Ads) =>
         new(new Cart(ProductFor(product)), new Info { AppAccountToken = account });
-    static ConfirmedOrder Purchased(Guid? account) =>
-        new(new Cart(ProductFor(Ads)), new Info { AppAccountToken = account });
+    static ConfirmedOrder Purchased(Guid? account, string product = Ads) =>
+        new(new Cart(ProductFor(product)), new Info { AppAccountToken = account });
     static Orders Inventory(params Order[] orders) => new(orders.OfType<ConfirmedOrder>().ToList(),
         orders.OfType<PendingOrder>().ToList(), orders.OfType<DeferredOrder>().ToList());
     static RemoteAppleNoAdsResponse Owned(bool owned) =>
@@ -89,6 +89,28 @@ public sealed class AppleNoAdsRecoveryTests
         Assert.That(lookups, Is.EqualTo(3));
         Assert.That(recovery.Owned, Is.True);
         Assert.That(claims, Is.Zero);
+    }
+
+    [Test]
+    public async Task IndependentUidCheckoutIgnoresForeignLegacyPurchaseAndGrantsNewUidPurchase()
+    {
+        recovery = new AppleNoAdsRecovery(player, () => { lookups++; return query(); },
+            signed => { claims++; return grant(); }, p => confirmed = p, () => current, () => { },
+            independentPurchases: true);
+        var previousPlayersPurchase = Purchased(Guid.NewGuid());
+        await recovery.ReconcileAsync(Inventory(previousPlayersPurchase), AppleNoAdsRequest.Inventory);
+        Assert.That(await recovery.ReconcileAsync(Inventory(previousPlayersPurchase), AppleNoAdsRequest.Checkout), Is.True);
+        Assert.That(recovery.Issue, Is.EqualTo(AppleNoAdsIssue.None));
+        Assert.That(claims, Is.Zero);
+        Assert.That(confirmed, Is.Null);
+        Assert.That(await recovery.ReconcileAsync(Inventory(Purchased(null)), AppleNoAdsRequest.Checkout), Is.True);
+        Assert.That(claims, Is.Zero);
+
+        var newPurchase = Pending(player, GooglePlayNoAdsCatalog.UidProductId);
+        await recovery.RecoverAsync(newPurchase);
+        Assert.That(recovery.Owned, Is.True);
+        Assert.That(claims, Is.EqualTo(1));
+        Assert.That(confirmed, Is.SameAs(newPurchase));
     }
 
     [Test]
@@ -379,10 +401,7 @@ public sealed class AppleNoAdsRecoveryTests
                             Set(popup, "requestedRecovery", true);
                             Invoke(popup, "RefreshApple");
                             var ticket = copy.transform.Find("Popup_Ticket");
-                            Assert.That(ticket.Cast<Transform>().Count(t => t.name == "Button_RestorePurchases"), Is.EqualTo(1));
-                            var label = ticket.Find("Button_RestorePurchases/Text").GetComponent<TMP_Text>();
-                            Assert.That(label.GetComponent<UiTextStyle>().Role, Is.EqualTo(UiTextRole.Action));
-                            Assert.That(label.text, Is.EqualTo(Translation("adfree.restore")));
+                            Assert.That(ticket.Find("Button_RestorePurchases"), Is.Null);
                             if (hint)
                             {
                                 Assert.That(ticket.Find("Button_Price").gameObject.activeSelf, Is.False);

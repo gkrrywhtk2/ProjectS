@@ -121,7 +121,7 @@ class GooglePlayIapApiTests(unittest.TestCase):
                 table.delete_item(Key=({"pk": "retired-player#" + self.player, "sk": "reset"} if kind == "retired"
                                        else {"pk": "account-withdrawal#" + self.player, "sk": "state"}))
 
-    def test_dev_no_ads_restore_moves_ownership_with_old_account_guards(self):
+    def test_dev_no_ads_restore_does_not_move_ownership_to_another_uid(self):
         purchase = json.loads(json.dumps(self.purchase))
         purchase["productLineItem"][0]["productId"] = "projects.noads.permanent"
         body = {"purchaseToken": "no-ads-restore-token", "productType": "noAds",
@@ -135,11 +135,50 @@ class GooglePlayIapApiTests(unittest.TestCase):
             new_player = other["state"]["playerId"]
             body["restore"] = True
             status, restored = self.request("/google-play-iap/claim", "restore-guest", body)
-            self.assertEqual(status, 200, restored)
-            self.assertTrue(restored["transferred"])
-            for player, owned in ((self.player, False), (new_player, True)):
-                item = self.ns["TABLE"].raw.get_item(Key={"pk": "player#" + player, "sk": "google-no-ads"})["Item"]
-                self.assertEqual(item["owned"], owned)
+            self.assertEqual((status, restored.get("error")), (400, "ACCOUNT_MISMATCH"))
+            table = self.ns["TABLE"].raw
+            self.assertTrue(table.get_item(Key={"pk": "player#" + self.player, "sk": "google-no-ads"})["Item"]["owned"])
+            self.assertNotIn("Item", table.get_item(Key={"pk": "player#" + new_player, "sk": "google-no-ads"}))
+
+    def test_dev_uid_no_ads_two_guests_have_independent_entitlements(self):
+        from project_s_google_iap import account_id_for_player
+        _, other = self.request("/bootstrap", "other-uid-guest")
+        friend = other["state"]["playerId"]
+        purchase = json.loads(json.dumps(self.purchase))
+        purchase["productLineItem"][0]["productId"] = "projects.noads.uid"
+        body = {"purchaseToken": "uid-first", "productType": "noAds",
+                "packageName": "com.ninedragonsgames.shootshoothero.dev"}
+        flags = dict(GOOGLE_PLAY_DEV_NO_ADS_CHECKOUT_ENABLED="true",
+                     GOOGLE_PLAY_IAP_ALL_DEV_PLAYERS="true", GOOGLE_UID_NO_ADS_CHECKOUT_ENABLED="true")
+        with patch.dict(os.environ, **flags), \
+                patch("project_s_google_no_ads._fetch_dev_google_purchase", return_value=purchase):
+            self.assertTrue(self.request("/bootstrap", "iap-test-guest")[1]["capabilities"]["googleUidNoAdsCheckout"])
+            self.assertTrue(self.request("/google-play-iap/claim", "iap-test-guest", body)[1]["owned"])
+            self.assertNotIn("Item", self.ns["TABLE"].raw.get_item(Key={"pk": "player#" + friend, "sk": "google-no-ads"}))
+            purchase["obfuscatedExternalAccountId"] = account_id_for_player(friend)
+            body["purchaseToken"] = "uid-second"
+            self.assertTrue(self.request("/google-play-iap/claim", "other-uid-guest", body)[1]["owned"])
+            for player in (self.player, friend):
+                self.assertTrue(self.ns["TABLE"].raw.get_item(
+                    Key={"pk": "player#" + player, "sk": "google-no-ads"})["Item"]["owned"])
+
+    def test_uid_order_accepted_before_checkout_was_disabled_can_be_settled(self):
+        purchase = json.loads(json.dumps(self.purchase))
+        purchase["productLineItem"][0]["productId"] = "projects.noads.uid"
+        body = {"purchaseToken": "uid-paid-before-disable", "productType": "noAds",
+                "packageName": "com.ninedragonsgames.shootshoothero.dev", "restore": False}
+        with patch.dict(os.environ, GOOGLE_PLAY_DEV_NO_ADS_CHECKOUT_ENABLED="false",
+                        GOOGLE_UID_NO_ADS_CHECKOUT_ENABLED="false"), \
+                patch("project_s_google_no_ads._fetch_dev_google_purchase", return_value=purchase):
+            capabilities = self.request("/bootstrap", "iap-test-guest")[1]["capabilities"]
+            self.assertFalse(capabilities["googlePlayDevNoAdsCheckout"])
+            status, first = self.request("/google-play-iap/claim", "iap-test-guest", body)
+            self.assertEqual(status, 200, first)
+            self.assertTrue(first["owned"])
+            self.assertFalse(first["replayed"])
+            status, replay = self.request("/google-play-iap/claim", "iap-test-guest", body)
+            self.assertEqual(status, 200, replay)
+            self.assertTrue(replay["replayed"])
 
     def test_server_owned_wallet_capability_is_scoped_to_isolated_test_account(self):
         with patch.dict(os.environ, GOOGLE_PLAY_SERVER_OWNED_GEM_TEST_ENABLED="false"):

@@ -10,7 +10,7 @@ from decimal import Decimal
 from boto3.dynamodb.types import TypeSerializer
 from botocore.exceptions import ClientError
 
-from project_s_apple_iap import LIVE_BUNDLE, LIVE_NO_ADS_PRODUCT
+from project_s_apple_iap import LIVE_BUNDLE, LIVE_NO_ADS_PRODUCT, LIVE_UID_NO_ADS_PRODUCT
 from project_s_apple_notification_inbox import VerifiedAppleNotification, _fingerprint, _record
 from project_s_apple_refund_ledger import apply_consumable_refund
 from project_s_apple_no_ads_refund import apply_no_ads_refund
@@ -115,7 +115,7 @@ def process_inbox_item(table, dynamodb, *, event_key, expected_environment, now)
         if expected_environment == "Production" and receipt is None:
             from project_s_apple_unmatched_refund import record_unmatched_refund
             outcome = record_unmatched_refund(table, dynamodb, event=event, now=now)["outcome"]
-        elif event.product_id == LIVE_NO_ADS_PRODUCT:
+        elif event.product_id in {LIVE_NO_ADS_PRODUCT, LIVE_UID_NO_ADS_PRODUCT}:
             if expected_environment == "Sandbox":
                 from project_s_apple_sandbox_no_ads_refund import apply_sandbox_no_ads_refund
                 outcome = apply_sandbox_no_ads_refund(table, dynamodb, event=event, now=now)["outcome"]

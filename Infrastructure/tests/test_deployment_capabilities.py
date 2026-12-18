@@ -16,9 +16,11 @@ LIVE = {
     "GooglePlayLiveIapCheckoutEnabled": ("PROJECT_S_LIVE_IAP_CHECKOUT", "true"),
     "GooglePlayLiveIapAllProductsEnabled": ("PROJECT_S_LIVE_IAP_ALL_PRODUCTS", "true"),
     "GooglePlayLiveNoAdsCheckoutEnabled": ("PROJECT_S_LIVE_NO_ADS_CHECKOUT", "true"),
+    "GoogleUidNoAdsCheckoutEnabled": ("PROJECT_S_LIVE_GOOGLE_UID_NO_ADS_CHECKOUT", "false"),
     "AppleIapLiveSandboxEnabled": ("PROJECT_S_LIVE_APPLE_SANDBOX_ENABLED", "false"),
     "AppleIapLiveRecoveryEnabled": ("PROJECT_S_LIVE_APPLE_IAP_RECOVERY", "false"),
     "AppleIapLiveCheckoutEnabled": ("PROJECT_S_LIVE_APPLE_IAP_CHECKOUT", "false"),
+    "AppleUidNoAdsCheckoutEnabled": ("PROJECT_S_LIVE_APPLE_UID_NO_ADS_CHECKOUT", "false"),
     "LiveSingleSessionEnabled": ("PROJECT_S_LIVE_SINGLE_SESSION", "false"),
     "GooglePlayServerOwnedGemTestEnabled": ("PROJECT_S_LIVE_SERVER_OWNED_GEM_TEST", "false"),
     "GooglePlayDevParityRecoveryEnabled": ("PROJECT_S_LIVE_DEV_PARITY_RECOVERY", "false"),
@@ -33,6 +35,8 @@ LIVE = {
 DEV = {
     "DevSingleSessionEnabled": ("PROJECT_S_DEV_SINGLE_SESSION", "false"),
     "GooglePlayDevNoAdsCheckoutEnabled": ("PROJECT_S_DEV_NO_ADS_CHECKOUT", "true"),
+    "GoogleUidNoAdsCheckoutEnabled": ("PROJECT_S_DEV_GOOGLE_UID_NO_ADS_CHECKOUT", "false"),
+    "AppleUidNoAdsCheckoutEnabled": ("PROJECT_S_DEV_APPLE_UID_NO_ADS_CHECKOUT", "false"),
     "GooglePlayServerOwnedGemTestEnabled": ("PROJECT_S_DEV_SERVER_OWNED_GEM_TEST", "false"),
     "GooglePlayDevParityRecoveryEnabled": ("PROJECT_S_DEV_PARITY_RECOVERY", "false"),
     "GooglePlayDevParityCheckoutEnabled": ("PROJECT_S_DEV_PARITY_CHECKOUT", "false"),
@@ -67,6 +71,24 @@ def call_guard(mapping, overrides=None, existing=True, parameters=None, validate
 
 
 class CapabilityGuardTests(unittest.TestCase):
+    def test_uid_checkout_flags_are_off_on_upgrade_and_need_explicit_intent(self):
+        for mapping in (LIVE, DEV):
+            old = [{"ParameterKey": name, "ParameterValue": value}
+                   for name, (_, value) in mapping.items()
+                   if name not in ("AppleUidNoAdsCheckoutEnabled", "GoogleUidNoAdsCheckoutEnabled")]
+            with self.subTest(environment=mapping):
+                result = call_guard(mapping, parameters=old)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertNotIn("UidNoAdsCheckoutEnabled", result.stdout)
+                for parameter in ("AppleUidNoAdsCheckoutEnabled", "GoogleUidNoAdsCheckoutEnabled"):
+                    variable, _ = mapping[parameter]
+                    self.assertNotEqual(call_guard(mapping, {variable: "true"}, parameters=old).returncode, 0)
+                    intent = {"PROJECT_S_ALLOW_CAPABILITY_CHANGES": "true",
+                              "PROJECT_S_CAPABILITY_CHANGE_REASON": "scoped UID purchase test"}
+                    changed = call_guard(mapping, {**intent, variable: "true"}, parameters=old)
+                    self.assertEqual(changed.returncode, 0, changed.stderr)
+                    self.assertIn(parameter + "=true", changed.stdout)
+
     def test_live_session_protection_is_preserved_and_requires_explicit_intent(self):
         old = [{"ParameterKey": name, "ParameterValue": value} for name, (_, value) in LIVE.items()
                if name != "LiveSingleSessionEnabled"]

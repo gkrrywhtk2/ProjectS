@@ -64,6 +64,19 @@ class ApplePurchaseCommitTests(unittest.TestCase):
             commit_no_ads_grant(self.table, self.client, player_id=other, grant=other_grant, now=101)
         self.assertFalse(no_ads_status(self.table, player_id=other)["owned"])
 
+    def test_uid_no_ads_replays_and_keeps_both_players_independent(self):
+        other = str(uuid4())
+        first = AppleNoAdsGrant("Sandbox", "com.example.dev", "555", "projects.noads.uid", self.player)
+        second = AppleNoAdsGrant("Sandbox", "com.example.dev", "556", "projects.noads.uid", other)
+        self.assertTrue(commit_no_ads_grant(self.table, self.client, player_id=self.player,
+            grant=first, now=100)["owned"])
+        self.assertTrue(commit_no_ads_grant(self.table, self.client, player_id=self.player,
+            grant=first, now=101)["replayed"])
+        self.assertFalse(no_ads_status(self.table, player_id=other)["owned"])
+        self.assertTrue(commit_no_ads_grant(self.table, self.client, player_id=other,
+            grant=second, now=102)["owned"])
+        self.assertTrue(no_ads_status(self.table, player_id=self.player)["owned"])
+
     def test_no_ads_lost_response_and_retired_account_are_safe(self):
         grant = AppleNoAdsGrant("Sandbox", "com.example.dev", "556", "projects.noads.permanent", self.player)
         client = self.client
