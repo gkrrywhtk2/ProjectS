@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Pool;
 
 public class MonsterRuntime : MonoBehaviour
 {
@@ -18,13 +19,18 @@ public class MonsterRuntime : MonoBehaviour
 
     public void Initialize(MonsterSpawnRuntimeStats runtimeStats)
     {
+        InitializeFromRoot(runtimeStats, gameObject);
+    }
+
+    internal void InitializeFromRoot(MonsterSpawnRuntimeStats runtimeStats, GameObject spawnRoot)
+    {
         if (!runtimeStats.IsValid)
         {
             return;
         }
 
         CacheReferences();
-        ResetTraitRuntimes();
+        ResetTraitRuntimes(spawnRoot);
 
         MonsterData monsterData = runtimeStats.MonsterData;
         MonsterData = monsterData;
@@ -140,9 +146,11 @@ public class MonsterRuntime : MonoBehaviour
         }
     }
 
-    private void ResetTraitRuntimes()
+    internal static void ResetTraitRuntimes(GameObject spawnRoot)
     {
-        MonoBehaviour[] behaviours = GetComponentsInChildren<MonoBehaviour>(true);
+        // Traits can be added at runtime or live outside a nested MonsterRuntime.
+        using var lease = ListPool<MonoBehaviour>.Get(out var behaviours);
+        spawnRoot.GetComponentsInChildren(true, behaviours);
         foreach (MonoBehaviour behaviour in behaviours)
         {
             if (behaviour is IMonsterTraitRuntime traitRuntime)

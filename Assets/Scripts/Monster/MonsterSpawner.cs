@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Pool;
 
 public class MonsterSpawner : MonoBehaviour
 {
@@ -79,7 +80,8 @@ public class MonsterSpawner : MonoBehaviour
 
         Transform parent = monsterRoot != null ? monsterRoot : transform;
         GameObject spawnedMonster = GetOrCreateMonsterInstance(parent);
-        spawnedMonster.GetComponent<MonsterColliderOverride>()?.RestoreDefaults();
+        if (spawnedMonster.TryGetComponent(out MonsterColliderOverride colliderOverride))
+            colliderOverride.RestoreDefaults();
         spawnedMonster.name = monsterPrefab.name;
         Transform spawnedTransform = spawnedMonster.transform;
         spawnedTransform.SetParent(parent, false);
@@ -277,14 +279,14 @@ public class MonsterSpawner : MonoBehaviour
         }
 
         MonsterData monsterData = runtimeStats.MonsterData;
-        ResetTraitRuntimes(monsterObject);
         MonsterRuntime monsterRuntime = monsterObject.GetComponentInChildren<MonsterRuntime>(true);
         if (monsterRuntime != null)
         {
-            monsterRuntime.Initialize(runtimeStats);
+            monsterRuntime.InitializeFromRoot(runtimeStats, monsterObject);
             return;
         }
 
+        MonsterRuntime.ResetTraitRuntimes(monsterObject);
         monsterObject.transform.localScale = monsterData.MonsterScale;
 
         Monster_Health monsterHealth = monsterObject.GetComponentInChildren<Monster_Health>(true);
@@ -353,23 +355,6 @@ public class MonsterSpawner : MonoBehaviour
         }
     }
 
-    private static void ResetTraitRuntimes(GameObject monsterObject)
-    {
-        if (monsterObject == null)
-        {
-            return;
-        }
-
-        MonoBehaviour[] behaviours = monsterObject.GetComponentsInChildren<MonoBehaviour>(true);
-        foreach (MonoBehaviour behaviour in behaviours)
-        {
-            if (behaviour is IMonsterTraitRuntime traitRuntime)
-            {
-                traitRuntime.ResetTraitRuntime();
-            }
-        }
-    }
-
     private static void ApplyMonsterLayer(GameObject monsterObject)
     {
         int monsterLayer = LayerMask.NameToLayer("Monster");
@@ -378,7 +363,8 @@ public class MonsterSpawner : MonoBehaviour
             return;
         }
 
-        Transform[] childTransforms = monsterObject.GetComponentsInChildren<Transform>(true);
+        using var lease = ListPool<Transform>.Get(out var childTransforms);
+        monsterObject.GetComponentsInChildren(true, childTransforms);
         foreach (Transform childTransform in childTransforms)
         {
             childTransform.gameObject.layer = monsterLayer;
