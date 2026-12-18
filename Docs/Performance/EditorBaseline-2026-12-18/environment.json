@@ -1,0 +1,41 @@
+{
+    "utc": "2026-12-18T12:16:22.2819440Z",
+    "editor": "6000.3.13f1",
+    "platform": "Android",
+    "os": "Mac OS X 26.6.2",
+    "processor": "Apple M5",
+    "gpu": "Apple M5",
+    "api": "Metal",
+    "source": "117192659e8f9869cc8a82d393411272e1cb62df",
+    "startScene": "Assets/Settings/Scenes/URP2DSceneTemplate.unity",
+    "memoryMiB": 32768,
+    "seed": 12345,
+    "repeats": 5,
+    "measuredFrames": 3600,
+    "warmupFrames": 600,
+    "waveFrames": 800,
+    "waveWarmupFrames": 800,
+    "allocationProbeBytes": 16416,
+    "fixedDeltaTime": 0.019999992102384568,
+    "timeScale": 1.5,
+    "captureDeltaTime": 0.01666666753590107,
+    "batch": true,
+    "scenarios": [
+        "Idle",
+        "Normal",
+        "Heavy",
+        "Stress",
+        "Spawn",
+        "Skill",
+        "Wave2_6"
+    ],
+    "targetPopulations": [
+        0,
+        30,
+        100,
+        200,
+        100,
+        30,
+        115
+    ]
+}

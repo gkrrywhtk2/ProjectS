@@ -1,0 +1,35 @@
+{
+  "sourceFilesSha256": {
+    "Assets/Editor/ShootShootBenchmark/EditorBenchmark.cs": "3549f38c7ab7b347bb2069d4ba864079ed13e527c75b64b7da0b6fb2efabffa3",
+    "Assets/Editor/ShootShootBenchmark/MonsterFixture.cs": "fc0bc89185940f4fc869aa9c4b07557f245bc9821372286024dc236d991a931e",
+    "Assets/Editor/ShootShootBenchmark/PerfReport.cs": "7f6c96c576151d485a7acaf167432303dadf8cda05b531c136d022b826809074",
+    "Assets/Editor/ShootShootBenchmark/SkillFixture.cs": "df250e9cb4c2288bc7857ffa68bb77c7712cc81ad12dd4da9497ee945467c410",
+    "Assets/Scripts/Monster/MonsterSpawner.cs": "83c2b7ab9564785d5f8b09030f928aa77dd41cc7bdea37747f8981336553e7bd",
+    "Assets/Scripts/Monster/MonsterManager.cs": "eb450faeb16317d42c972e7d183dbd8d626ce01f532d2190cabce215491a7e0d",
+    "Assets/Scripts/Monster/MonsterRuntime.cs": "373b5f819688b7b3041d051923ebbd5b758ee46132d18407d3741a426110489e",
+    "Assets/Scripts/Monster/MonsterMovement.cs": "275da9af159801c1fb1eecca36bd451a813659338fd42531dde6950447eb4c34",
+    "Assets/Scripts/Monster/MonsterAttack.cs": "fa2e7d3a7ab35fda54dd933df4a46b48541114bcc6b7ea23e1d6fda2ed81037a",
+    "Assets/Scripts/Monster/Monster_Health.cs": "1ad2e45208fc7c67e2cf08aabcc58b3156a02502314d0ea7be4e3b554cd65299",
+    "Assets/Scripts/Monster/MonsterStatusEffectController.cs": "d23c106b30fa6268b76cd466df1da53fa66e7b07bdef921a73ae00941e34c2e6",
+    "Assets/Scripts/Skill/SkillDatas/Ball Lightning/PlazmaBall.cs": "3204aa9dd632d84af8f1ad14cdf8f3f2e09e79621bcd3d585c4ba09bd075ef2b",
+    "Assets/Scripts/Stage/StageProfile/Stage2/StageSpawnProfile_Stage2_Lv6.asset": "726b883dcf03332444f40fdad7667860358bb174f7cdde59b6cc4d9f0940dbef",
+    "Assets/Scripts/Stage/StageProfile/StageRuntimeBalanceSettings.asset": "1780f21f239da09d9eee3d4da004b98dab9d62219db5a02de339a8ba04b1362b",
+    "Assets/Prefabs/Monster/Monster.prefab": "8032d1dc9c021eb37ed9ca37e0804e96c15cc2859702f9a0e8d3956c1762fa58",
+    "Assets/Settings/Scenes/URP2DSceneTemplate.unity": "f6fb3e91aaa90417e2920b7f903066833b3b9aea72ddcb5e46b91afa729c2e90",
+    "ProjectSettings/TimeManager.asset": "3396f52fdc16d445024e01d7a2d99db6f0a37569d1d73c0302e9ffb857d90287",
+    "ProjectSettings/Physics2DSettings.asset": "50e61d70bc38c632cb0e6efe364a9c5bcfd9a8dbcf4e7b5ecfb06a2030c4518f"
+  },
+  "artifactsSha256": {
+    "summary.csv": "ebb15c49500b4142ac55edd0c1c62c628c6c22bc33ed62046c4d87f21bbdc0b9",
+    "medians.csv": "1731e6a17454f43e8e3a4e3f74dca1d869586cd62de0ed6f0de2c9c639460d15",
+    "frames.zip": "ac7e66841fd8df98d3d67bcb251a5ea8655224f687778cd3496d888fb96eba1c",
+    "environment.json": "0621fe1c6bad112870cc1605bec1fc3873ef8250e4f37c74a58d04926492c48c",
+    "run.log.txt": "42007b54c01899d4e1a1afb0ebb83f822a4f2f85772d6fea082757e905099c5f"
+  },
+  "measuredFrames": 112000,
+  "renderCallbacks": 112000,
+  "completedRuns": 35,
+  "summaryStatisticsVerifiedFromRaw": true,
+  "mediansVerified": true,
+  "realDevice": false
+}
