@@ -1,6 +1,7 @@
 #if UNITY_INCLUDE_TESTS
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
@@ -290,12 +291,10 @@ public sealed class ServerOnlySnapshotProjectionTests
         AssertStoreWasNeverUsed(boxStore);
     }
 
-    [Test]
-    public async Task PendingBoxUpgrade_SurvivesBattleSnapshotsAndIsCapturedForSaveAll()
+    async Task<(RemoteEconomyCoordinator coordinator, CurrencyManager wallet, SkillProgressManager skills,
+        StageProgressManager stages, BoxProgressManager box, Box_Health health)> BootstrapManagersAsync()
     {
         var initial = BackendSession.EconomySnapshot;
-        initial.box.level = 1;
-        initial.wallet.gold = 10000;
         var health = CreateComponent<Box_Health>();
         var wallet = CreateComponent<CurrencyManager>();
         var profile = CreateComponent<UserProfileManager>();
@@ -317,6 +316,16 @@ public sealed class ServerOnlySnapshotProjectionTests
         SetPrivateField(coordinator, "settings", settings);
         await coordinator.InitializeFromServerBootstrapAsync(initial, wallet, heroManager, heroes,
             runes, profile, skillManager, skills, stages, box);
+        return (coordinator, wallet, skills, stages, box, health);
+    }
+
+    [Test]
+    public async Task PendingBoxUpgrade_SurvivesBattleSnapshotsAndIsCapturedForSaveAll()
+    {
+        var initial = BackendSession.EconomySnapshot;
+        initial.box.level = 1;
+        initial.wallet.gold = 10000;
+        var (coordinator, wallet, _, _, box, health) = await BootstrapManagersAsync();
 
         int firstCost = box.NextUpgradeCost;
         Assert.That(box.TryUpgradeWithGold(wallet), Is.True);
@@ -368,6 +377,244 @@ public sealed class ServerOnlySnapshotProjectionTests
         await coordinator.ApplyProgressionSnapshotAsync(afterSave, preservePendingBoxUpgrade: true);
         Assert.That(box.Level, Is.EqualTo(3));
         Assert.That(wallet.Gold, Is.EqualTo(remaining + 800));
+    }
+
+    public enum RewardSavePoint
+    {
+        BattleStart, Timer, InFlight, MenuClosed, RetryAfterFailure, RetryWithNewClaim, IncompleteAcknowledgement
+    }
+
+    [TestCase(3, RewardSavePoint.BattleStart)]
+    [TestCase(3, RewardSavePoint.Timer)]
+    [TestCase(3, RewardSavePoint.InFlight)]
+    [TestCase(3, RewardSavePoint.RetryAfterFailure)]
+    [TestCase(3, RewardSavePoint.RetryWithNewClaim)]
+    [TestCase(3, RewardSavePoint.IncompleteAcknowledgement)]
+    [TestCase(2, RewardSavePoint.MenuClosed)]
+    [TestCase(1, RewardSavePoint.BattleStart)]
+    public async Task StageRewardBoxes_SaveTogetherAndSurviveNextBattle(int count, RewardSavePoint savePoint)
+    {
+        var initial = BackendSession.EconomySnapshot;
+        initial.stages.stages[0].stageNumber = 1;
+        initial.stages.stages[0].rewardBoxes = new[]
+        {
+            new RemoteStageRewardBox { boxIndex = 1, unlocked = true },
+            new RemoteStageRewardBox { boxIndex = 2, unlocked = true },
+            new RemoteStageRewardBox { boxIndex = 3, unlocked = true }
+        };
+        initial.skills.skills[0].skillId = 0; // 1-1's third chest includes shuriken pieces.
+        var table = AssetDatabase.LoadAssetAtPath<StageRewardBoxTable>(
+            "Assets/Scripts/Stage/StageLevelBoxRewardTable/StageRewardBoxTable.asset");
+        var next = CreateScriptableObject<StageSpawnProfile>();
+        SetPrivateField(next, "stageLevel", 2);
+        var previousCoordinator = RemoteEconomyCoordinator.Existing;
+        var previousClient = PlayerProgressionClient.Existing;
+        string directory = Path.Combine(Path.GetTempPath(), "stage-rewards-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var (coordinator, wallet, skills, stages, _, _) = await BootstrapManagersAsync();
+            var grant = CreateComponent<ResultRewardGrantService>();
+            SetPrivateField(grant, "currencyManager", wallet);
+            SetPrivateField(grant, "skillProgressManager", skills);
+            var server = new RewardServer(initial, savePoint);
+            var outbox = new RemoteSnapshotSaveOutbox(Path.Combine(directory, "saves"));
+            SetPrivateField(coordinator, "snapshotSaveOutbox", outbox);
+            SetPrivateField(coordinator, "snapshotSaveService", new RemoteSnapshotSaveService(server, outbox));
+            var client = CreateComponent<PlayerProgressionClient>();
+            client.ConfigureForTesting(server, "dev", initial.profileState.playerId, Path.Combine(directory, "battle"),
+                projection: response => coordinator.ApplyProgressionSnapshotAsync(response.snapshot, preservePendingBoxUpgrade: true));
+            SetInstance(coordinator);
+            SetInstance(client);
+
+            bool Claim(int index) => stages.TryGrantAndClaimRewardBox(1, 1, index,
+                () => grant.TryGrant(table.GetRewards(1, 1, index)), out _);
+            int expectedGold = initial.wallet.gold + count * 1000;
+            int expectedExp = initial.skills.skills[0].exp + (count == 3 ? 50 : 0);
+            void AssertRewards(int extraGold = 0)
+            {
+                var stage = stages.PeekProgress(1, 1);
+                for (int i = 1; i <= 3; i++)
+                    Assert.That(StageProgressManager.FindRewardBox(stage, i).claimed, Is.EqualTo(i <= count), $"Chest {i}");
+                Assert.That(wallet.Gold, Is.EqualTo(expectedGold + extraGold));
+                Assert.That(skills.GetProgress(null, 0).exp, Is.EqualTo(expectedExp));
+            }
+
+            if (savePoint == RewardSavePoint.MenuClosed)
+            {
+                var mail = outbox.Enqueue(initial.profileState.playerId, new RemotePlayerSnapshotSaveRequest
+                {
+                    requestId = "mail-before-stage", trigger = "ExplicitlyConfigured", snapshot = initial,
+                    expectedSnapshotVersion = initial.snapshotVersion, mailIds = new[] { "pending-mail" }
+                });
+                Assert.That(Claim(1), Is.False, "A pending server grant must be projected before new claims.");
+                outbox.Remove(initial.profileState.playerId, mail.RequestId);
+            }
+            for (int i = 1; i <= count; i++)
+            {
+                Assert.That(Claim(i), Is.True);
+                if (i < 3 || savePoint == RewardSavePoint.Timer) await ExpireSaveTimerAsync(coordinator);
+                if (i < 3) Assert.That(server.SaveIds, Is.Empty, "Other unlocked chests are still available.");
+                if (i == 2 && savePoint == RewardSavePoint.RetryWithNewClaim)
+                    Assert.That(await coordinator.FlushLoadoutSaveAsync(), Is.False);
+            }
+            Assert.That(Claim(1), Is.False, "A claimed chest cannot pay out twice.");
+            AssertRewards();
+            if (savePoint == RewardSavePoint.MenuClosed)
+            {
+                var menu = CreateComponent<SelectLEVEL>();
+                typeof(SelectLEVEL).GetMethod("OnDisable", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(menu, null);
+                await ExpireSaveTimerAsync(coordinator);
+            }
+            if (savePoint == RewardSavePoint.Timer || savePoint == RewardSavePoint.MenuClosed)
+                Assert.That(server.SaveIds, Has.Count.EqualTo(1));
+
+            bool failed = savePoint == RewardSavePoint.RetryAfterFailure;
+            bool incomplete = savePoint == RewardSavePoint.IncompleteAcknowledgement;
+            if (failed || incomplete)
+            {
+                try
+                {
+                    await client.StartAsync(next);
+                    Assert.Fail("A failed chest save must block battle entry.");
+                }
+                catch (InvalidOperationException) { }
+                Assert.That(server.SaveIds, Has.Count.EqualTo(1));
+                Assert.That(server.Starts, Is.Zero);
+                Assert.That(coordinator.HasUnacknowledgedSnapshot, Is.EqualTo(failed));
+                AssertRewards();
+            }
+
+            Task<bool> saving = null;
+            if (savePoint == RewardSavePoint.InFlight)
+            {
+                saving = coordinator.FlushLoadoutSaveAsync();
+                await Task.WhenAny(server.Saving.Task, saving);
+                Assert.That(server.Saving.Task.IsCompleted, Is.True);
+            }
+            var entry = client.StartAsync(next);
+            if (saving != null)
+            {
+                Assert.That(entry.IsCompleted, Is.False);
+                Assert.That(server.Starts, Is.Zero);
+                server.Resume.TrySetResult(true);
+                Assert.That(await saving, Is.True);
+            }
+            var run = await entry;
+            Assert.That(run.stageNumber, Is.EqualTo(1));
+            Assert.That(run.stageLevel, Is.EqualTo(2));
+            Assert.That(server.Starts, Is.EqualTo(1));
+            Assert.That(server.Saved.wallet.gold, Is.EqualTo(expectedGold));
+            Assert.That(server.Saved.skills.skills[0].exp, Is.EqualTo(expectedExp));
+            foreach (var box in server.Saved.stages.stages[0].rewardBoxes)
+                Assert.That(box.claimed, Is.EqualTo(box.boxIndex <= count));
+            Assert.That(wallet.NowEnerge, Is.EqualTo(5), "The next battle's snapshot must actually be applied.");
+            AssertRewards();
+            await client.BeginAsync();
+            var receipt = await client.SettleAsync(next, ResultFinishReason.Clear, 400, 20, 1000, 0);
+            if (count < 3) Assert.That(Claim(3), Is.False, "Wait for the previous battle receipt.");
+            await client.AcknowledgeAsync(receipt);
+            AssertRewards(RewardServer.ClearGold);
+            Assert.That(Claim(1), Is.False);
+            Assert.That(coordinator.HasUnacknowledgedSnapshot, Is.False);
+            if (count < 3) Assert.That(Claim(3), Is.True, "Claiming resumes once the receipt is acknowledged.");
+            if (failed || savePoint == RewardSavePoint.RetryWithNewClaim)
+            {
+                Assert.That(server.SaveIds, Has.Count.EqualTo(failed ? 2 : 3));
+                Assert.That(server.SaveIds[1], Is.EqualTo(server.SaveIds[0]), "Replay the pending request first.");
+                Assert.That(server.Saved.snapshotVersion, Is.EqualTo(failed ? 1 : 2));
+            }
+            else
+                Assert.That(server.SaveIds, Has.Count.EqualTo(incomplete ? 2 : 1));
+        }
+        finally
+        {
+            SetInstance(previousClient);
+            SetInstance(previousCoordinator);
+            if (Directory.Exists(directory)) Directory.Delete(directory, true);
+        }
+    }
+
+    static void SetInstance<T>(T value) => typeof(T).GetField("instance", BindingFlags.Static | BindingFlags.NonPublic)
+        .SetValue(null, value);
+
+    static async Task ExpireSaveTimerAsync(RemoteEconomyCoordinator coordinator)
+    {
+        const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        SetPrivateField(coordinator, "loadoutSaveAt", 0d);
+        typeof(RemoteEconomyCoordinator).GetMethod("Update", flags).Invoke(coordinator, null);
+        if (typeof(RemoteEconomyCoordinator).GetField("loadoutSaveTask", flags).GetValue(coordinator) is Task<bool> saving)
+            Assert.That(await saving, Is.True);
+    }
+
+    sealed class RewardServer : IRemotePlayerSnapshotDataStore, IRemotePlayerProgressionDataStore
+    {
+        public const int ClearGold = 500;
+        public readonly TaskCompletionSource<bool> Saving = new();
+        public readonly TaskCompletionSource<bool> Resume = new();
+        public readonly List<string> SaveIds = new();
+        public int Starts;
+        public RemoteEconomySnapshotResponse Saved { get; private set; }
+        readonly RewardSavePoint savePoint;
+
+        public RewardServer(RemoteEconomySnapshotResponse initial, RewardSavePoint savePoint)
+        {
+            Saved = Copy(initial);
+            this.savePoint = savePoint;
+        }
+
+        static RemoteEconomySnapshotResponse Copy(RemoteEconomySnapshotResponse source) =>
+            JsonUtility.FromJson<RemoteEconomySnapshotResponse>(JsonUtility.ToJson(source));
+
+        public async Task<RemotePlayerSnapshotSaveResponse> SaveAllAsync(RemotePlayerSnapshotSaveRequest request,
+            CancellationToken cancellationToken = default)
+        {
+            SaveIds.Add(request.requestId);
+            if (savePoint == RewardSavePoint.InFlight)
+            {
+                Saving.TrySetResult(true);
+                await Resume.Task;
+            }
+            if (SaveIds.Count == 1 && (savePoint == RewardSavePoint.RetryAfterFailure
+                || savePoint == RewardSavePoint.RetryWithNewClaim))
+                throw new RemotePlayerApiException(503, "UNAVAILABLE", "{}");
+            Assert.That(request.expectedSnapshotVersion, Is.EqualTo(Saved.snapshotVersion));
+            Saved = Copy(request.snapshot);
+            if (SaveIds.Count == 1 && savePoint == RewardSavePoint.IncompleteAcknowledgement)
+                Saved.stages.stages[0].rewardBoxes[2].claimed = false;
+            Saved.snapshotVersion++;
+            return new RemotePlayerSnapshotSaveResponse
+            {
+                requestId = request.requestId, snapshotVersion = Saved.snapshotVersion, snapshot = Copy(Saved)
+            };
+        }
+
+        public Task<RemotePlayerProgressionResponse> LoadPlayerProgressionAsync(CancellationToken cancellationToken = default)
+            => throw new InvalidOperationException("The test client is already initialized.");
+
+        public Task<RemotePlayerProgressionResponse> ExecuteBattleRunAsync(RemoteBattleRunRequest request,
+            CancellationToken cancellationToken = default)
+        {
+            if (request.action == "begin" || request.action == "acknowledge")
+                return Task.FromResult(new RemotePlayerProgressionResponse());
+            if (request.action == "settle")
+            {
+                Saved.wallet.gold += ClearGold;
+                return Task.FromResult(new RemotePlayerProgressionResponse
+                {
+                    snapshot = Copy(Saved),
+                    receipt = new PlayerProgressionReceipt { runId = request.runId, receiptId = request.requestId }
+                });
+            }
+            Assert.That(request.action, Is.EqualTo("start"));
+            Starts++;
+            Saved.resources.energy -= 5;
+            return Task.FromResult(new RemotePlayerProgressionResponse
+            {
+                snapshot = Copy(Saved),
+                run = new RemoteBattleRun { runId = request.requestId, status = "PREPARING",
+                    contentId = request.contentId, stageNumber = request.stageNumber, stageLevel = request.stageLevel }
+            });
+        }
     }
 
     T CreateComponent<T>() where T : Component

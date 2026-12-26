@@ -310,8 +310,9 @@ public sealed class BossContentController : MonoBehaviour
             bool started = await setup.PrepareAndStartBossRunAsync(session, async token =>
             {
                 if (rankingClient == null || ownerIdentity != rankingClient.ConnectedIdentity) return false;
-                if (RemoteEconomyCoordinator.IsDeferredSnapshotSaveEnabled)
-                    await RemoteEconomyCoordinator.GetOrCreate().FlushLoadoutSaveAsync();
+                if (RemoteEconomyCoordinator.IsDeferredSnapshotSaveEnabled
+                    && !await RemoteEconomyCoordinator.GetOrCreate().FlushLoadoutSaveAsync())
+                    return false;
                 token.ThrowIfCancellationRequested();
                 return rankingClient != null && ownerIdentity == rankingClient.ConnectedIdentity
                     && await rankingClient.PrepareRunAsync(token);

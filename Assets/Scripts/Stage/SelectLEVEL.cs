@@ -106,6 +106,8 @@ public class SelectLEVEL : MonoBehaviour
     private void OnDisable()
     {
         LocalizationSettings.SelectedLocaleChanged -= HandleLocaleChanged;
+        if (showRewardBoxes && RemoteEconomyCoordinator.Existing != null)
+            RemoteEconomyCoordinator.Existing.EndStageRewardBatch();
     }
 
     private void HandleLocaleChanged(Locale locale)

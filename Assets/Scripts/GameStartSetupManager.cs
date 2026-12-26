@@ -105,8 +105,9 @@ public class GameStartSetupManager : MonoBehaviour
             preparation.Token.ThrowIfCancellationRequested();
             using (PlayLoading.BeginBackendRequest())
             {
-                if (RemoteEconomyCoordinator.IsDeferredSnapshotSaveEnabled)
-                    await RemoteEconomyCoordinator.GetOrCreate().FlushLoadoutSaveAsync();
+                if (RemoteEconomyCoordinator.IsDeferredSnapshotSaveEnabled
+                    && !await RemoteEconomyCoordinator.GetOrCreate().FlushLoadoutSaveAsync())
+                    return;
                 preparation.Token.ThrowIfCancellationRequested();
                 if (this == null || stateManager.CurrentState != expectedState
                     || (stageWasVisible && (stage == null || !stage.gameObject.activeInHierarchy)))

@@ -42,6 +42,9 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
     int loadoutTransitionDepth;
     double loadoutSaveAt;
     Task<bool> loadoutSaveTask;
+    readonly HashSet<(int stage, int level, int box)> pendingStageRewards = new();
+    RemoteGuestBootstrapResult stageRewardSession;
+    bool batchingStageRewards;
     object runeFusionSession;
     string[] runeFusionIngredients;
     OwnedRuneData pendingRuneFusionResult;
@@ -149,6 +152,8 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
     public RemoteEconomySnapshotResponse CurrentSnapshot => syncService?.CurrentSnapshot;
     public bool TestGemCommandBlocksCheckout => testGemCommandActive || testGemCommandRecoveryPending;
     public static RemoteEconomyCoordinator Existing => instance;
+    internal bool HasPendingStageRewards => pendingStageRewards.Count > 0
+        && ReferenceEquals(stageRewardSession, BackendSession.HandshakeResult);
     public bool HasPendingDevProgression => userProfileManager != null && userProfileManager.HasPendingDevProgression;
     public bool HasUnacknowledgedSnapshot => HasPendingSnapshotSave();
     public bool HasPendingRuneFusion => runeFusionIngredients != null
@@ -273,6 +278,8 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
         CancellationToken cancellationToken = default, bool preservePendingBoxUpgrade = false)
     {
         if (snapshot == null) throw new ArgumentNullException(nameof(snapshot));
+        if (HasPendingStageRewards && !ConfirmsStageRewards(snapshot))
+            throw new InvalidOperationException("Battle progress is missing pending stage rewards.");
         CacheReferences();
         EnsureRequiredManagers();
         // Battle progression responses contain the last saved economy. An
@@ -531,6 +538,67 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
         finally { mailClaimGate.Release(); }
     }
 
+    internal bool CanClaimStageRewards()
+    {
+        if (IsApplyingSnapshot || loadoutConflict || loadoutTransitionDepth != 0
+            || pendingMailRequestId != null || mailClaimGate.CurrentCount == 0
+            || pendingDailyLoginRequestId != null || HasPendingDevProgression) return false;
+
+        // Replaying a server grant projects a whole wallet and inventory before
+        // capture. Ordinary pending uploads can safely be followed by new claims.
+        if (!HasPendingStageRewards && snapshotSaveOutbox != null)
+            foreach (var pending in snapshotSaveOutbox.LoadAll(GetSnapshotPlayerId()))
+                if (pending.Request.devProgression || pending.Request.mailIds?.Length > 0) return false;
+        return true;
+    }
+
+    // Reward dialogs can stay open longer than the loadout debounce. Keep the
+    // batch open until the last available chest, menu exit or an explicit flush.
+    internal void RequestStageRewardSave(StageLevelProgressData stage, int boxIndex)
+    {
+        if (!ReferenceEquals(stageRewardSession, BackendSession.HandshakeResult))
+        {
+            pendingStageRewards.Clear();
+            stageRewardSession = BackendSession.HandshakeResult;
+        }
+        pendingStageRewards.Add((stage.stageNumber, stage.stageLevel, boxIndex));
+        batchingStageRewards = stage.rewardBoxes.Exists(box => box != null && box.unlocked && !box.claimed);
+        loadoutDirty = true;
+        loadoutSaveAt = Time.realtimeSinceStartupAsDouble;
+    }
+
+    internal void EndStageRewardBatch()
+    {
+        if (!batchingStageRewards) return;
+        batchingStageRewards = false;
+        loadoutSaveAt = Time.realtimeSinceStartupAsDouble;
+    }
+
+    bool ConfirmsStageRewards(RemoteEconomySnapshotResponse snapshot)
+    {
+        if (snapshot?.stages?.stages == null) return false;
+        foreach (var claim in pendingStageRewards)
+        {
+            var stage = Array.Find(snapshot.stages.stages, s => s != null
+                && s.stageNumber == claim.stage && s.stageLevel == claim.level);
+            if (stage?.rewardBoxes == null || !Array.Exists(stage.rewardBoxes,
+                box => box != null && box.boxIndex == claim.box && box.claimed)) return false;
+        }
+        return true;
+    }
+
+    bool StageRewardReplayCoversChanges(RemoteEconomySnapshotResponse sent, RemoteEconomySnapshotResponse confirmed)
+    {
+        if (!HasPendingStageRewards || !ConfirmsStageRewards(confirmed) || sent?.resources == null) return false;
+        // Compare against the frozen upload, using its original revisions.
+        // Time passing while offline isn't another gameplay edit. A changed
+        // energy balance, inventory or additional claim still needs a save.
+        var current = CreateRuntimeSnapshot(sent);
+        current.resources.serverNow = sent.resources.serverNow;
+        current.resources.nextEnergyRecoveryAt = sent.resources.nextEnergyRecoveryAt;
+        return JsonUtility.ToJson(current) == JsonUtility.ToJson(sent);
+    }
+
     // Only explicit gameplay edits schedule this debounce; authoritative bootstrap
     // projections do not call TryRequestSave. All uploads still use the one snapshot gate.
     public void RequestLoadoutSave()
@@ -543,7 +611,7 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
     void Update()
     {
         if (PlayerAccountReset.IsBlocking) return;
-        if (loadoutDirty && loadoutSaveTask == null && !loadoutConflict && loadoutTransitionDepth == 0
+        if (loadoutDirty && !batchingStageRewards && loadoutSaveTask == null && !loadoutConflict && loadoutTransitionDepth == 0
             && IsDeferredSnapshotSaveEnabled && Time.realtimeSinceStartupAsDouble >= loadoutSaveAt
             && IsLoadoutMenuReady())
             _ = FlushLoadoutSaveAsync();
@@ -576,6 +644,7 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
 
     public Task<bool> FlushLoadoutSaveAsync()
     {
+        EndStageRewardBatch();
         if (!IsDeferredSnapshotSaveEnabled || loadoutConflict) return Task.FromResult(!loadoutDirty);
         if (loadoutSaveTask != null) return loadoutSaveTask;
         if (!loadoutDirty || !IsLoadoutMenuReady()) return Task.FromResult(!loadoutDirty);
@@ -594,15 +663,19 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
                 // The menu transition stops new automatic saves while a run starts.
                 for (int attempt = 0; attempt < 2 && loadoutDirty; attempt++)
                 {
-                    CacheReferences();
-                    EnsureRequiredManagers();
-                    var baseline = CurrentSnapshot ?? BackendSession.EconomySnapshot;
-                    var current = CreateRuntimeSnapshot(baseline);
+                    if (batchingStageRewards) break;
                     loadoutDirty = false;
-                    if (!HasPendingSnapshotSave()
-                        && SelectedLoadoutSignature(current) == SelectedLoadoutSignature(baseline))
-                        break;
+                    if (!HasPendingStageRewards && !HasPendingSnapshotSave())
+                    {
+                        CacheReferences();
+                        EnsureRequiredManagers();
+                        var baseline = CurrentSnapshot ?? BackendSession.EconomySnapshot;
+                        if (SelectedLoadoutSignature(CreateRuntimeSnapshot(baseline)) == SelectedLoadoutSignature(baseline))
+                            break;
+                    }
                     await SaveAllAtTriggerAsync(RemotePlayerSnapshotSaveTrigger.ExplicitlyConfigured);
+                    if (HasPendingStageRewards && !loadoutDirty)
+                        throw new InvalidOperationException("The server did not confirm all claimed stage rewards.");
                 }
             }
             return !loadoutDirty;
@@ -612,7 +685,8 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
             loadoutDirty = true;
             loadoutSaveAt = double.PositiveInfinity; // Retry at the next edit, explicit flush, or foreground sync.
             loadoutConflict = exception is RemotePlayerApiException api && api.ErrorCode == "STATE_REVISION_CONFLICT";
-            Debug.LogWarning("[PublicProfile] Loadout save pending: " + exception.Message, this);
+            if (HasPendingStageRewards) BackendServiceControlOverlay.ShowRequestFailure(exception, true);
+            Debug.LogWarning("[RemoteSnapshot] Lobby save pending: " + exception.Message, this);
             return false;
         }
         finally { loadoutSaveTask = null; }
@@ -702,12 +776,17 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
             response = await snapshotSaveService.SaveAsync(
                 playerId, trigger, () => CurrentSnapshot ?? BackendSession.EconomySnapshot,
                 CreateRuntimeSnapshot, snapshot => syncService.AdoptServerBootstrapSnapshot(snapshot), cancellationToken, mailIds, devProgression,
-                () => IsSameSnapshotSession(requestedSession, playerId), beforeCapture);
+                () => IsSameSnapshotSession(requestedSession, playerId), beforeCapture,
+                HasPendingStageRewards ? StageRewardReplayCoversChanges : null);
         }
         catch (RemoteSnapshotProgressionConflictException exception)
         {
             if (!IsSameSnapshotSession(requestedSession, playerId))
                 throw new InvalidOperationException("The snapshot account changed before conflict recovery.", exception);
+            // The server definitively rejected this revision. Never re-upload the
+            // old account state on top of an administrative progression change.
+            pendingStageRewards.Clear();
+            batchingStageRewards = false;
             await ApplyProgressionSnapshotAsync(exception.Snapshot, cancellationToken);
             throw;
         }
@@ -716,6 +795,11 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
             if (devProgression && userProfileManager != null) userProfileManager.EndDevProgressionSave();
         }
 
+        if (HasPendingStageRewards && ConfirmsStageRewards(response.snapshot))
+        {
+            pendingStageRewards.Clear();
+            batchingStageRewards = false;
+        }
         loadoutConflict = false;
         PlayerPublicProfileClient.NotifySaved();
         initialized = true;
@@ -1545,6 +1629,8 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
         if (pauseStatus)
         {
             wasInBackground = true;
+            if (HasPendingStageRewards && loadoutTransitionDepth == 0)
+                _ = FlushLoadoutSaveAsync();
             return;
         }
 
@@ -1635,6 +1721,8 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
         syncService ??= new RemoteEconomySyncService(settings);
         RemoteEconomySyncResult result = syncService.AdoptServerBootstrapSnapshot(serverSnapshot);
         await ApplySnapshotAndPersistAsync(serverSnapshot, cancellationToken);
+        pendingStageRewards.Clear();
+        batchingStageRewards = false;
         loadoutConflict = false;
         loadoutDirty = false;
         initialized = true;

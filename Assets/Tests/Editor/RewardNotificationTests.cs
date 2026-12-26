@@ -346,8 +346,14 @@ public sealed class RewardNotificationTests
             StageManager manager = scene.GetRootGameObjects().SelectMany(x => x.GetComponentsInChildren<StageManager>(true)).Single();
             Assert.That(manager.StageOverview, Is.EqualTo(canvas.Find("Stages").GetComponent<StageScript>()));
             Assert.That(manager.LevelSelection, Is.EqualTo(canvas.Find("Stages/SELECT LEVEL").GetComponent<SelectLEVEL>()));
-            Assert.That(manager.LevelSelection.RewardBoxTable.Rewards.Count, Is.EqualTo(27));
-            Assert.That(manager.LevelSelection.RewardBoxTable.GetRewards(2, 1, 1), Is.Empty);
+            var table = manager.LevelSelection.RewardBoxTable;
+            var levels = manager.ProfileGroups.SelectMany(group => group.LevelProfiles).ToArray();
+            Assert.That(levels, Is.Not.Empty);
+            Assert.That(table.Rewards.Count, Is.EqualTo(levels.Length * StageProgressManager.RewardBoxCount));
+            foreach (var level in levels)
+                for (int box = 1; box <= StageProgressManager.RewardBoxCount; box++)
+                    Assert.That(table.GetRewards(level.StageNumber, level.StageLevel, box), Is.Not.Empty,
+                        $"Missing stage reward {level.StageNumber}-{level.StageLevel} box {box}");
             Assert.That(manager.StageOverview.RewardEntryButton, Is.Not.Null);
         }
         finally { if (opened) EditorSceneManager.CloseScene(scene, true); }

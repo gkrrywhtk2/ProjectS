@@ -45,6 +45,11 @@ public sealed class PlayerProgressionClient : MonoBehaviour
     public static bool HasActiveRun => instance != null && instance.activeRun != null;
     public static PlayerProgressionClient Existing => instance;
     public static bool IsSynchronizing => instance != null && instance.initialization != null;
+    // Initialization and battle responses replace the wallet, skills and stages together.
+    internal static bool CanClaimStageRewards => instance != null && instance.initialized
+        && !IsSynchronizing && !HasActiveRun && !instance.recoveringReceipts
+        && instance.pendingReceipts.Count == 0 && instance.commands.CurrentCount > 0
+        && instance.scope == instance.CurrentScope();
     public RemoteBattleRun ActiveRun => activeRun;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -176,8 +181,13 @@ public sealed class PlayerProgressionClient : MonoBehaviour
     public async Task<RemoteBattleRun> StartAsync(StageSpawnProfile profile, BossRunSession boss = null)
     {
         await EnsureInitializedAsync();
-        if (RemoteEconomyCoordinator.Existing != null)
-            await RemoteEconomyCoordinator.Existing.FlushPendingDevProgressionAsync();
+        var economy = RemoteEconomyCoordinator.Existing;
+        if (economy != null)
+        {
+            if (economy.HasPendingStageRewards && !await economy.FlushLoadoutSaveAsync())
+                throw new InvalidOperationException("Save stage rewards before starting a battle.");
+            await economy.FlushPendingDevProgressionAsync();
+        }
         if (profile == null) throw new ArgumentNullException(nameof(profile));
         if (recoveringReceipts || PlayerProgressionPresentation.IsPlaying)
             throw new InvalidOperationException("Finish progression synchronization before starting a battle.");

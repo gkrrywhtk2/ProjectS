@@ -118,7 +118,8 @@ public sealed class RemoteSnapshotSaveService
         string[] mailIds = null,
         bool devProgression = false,
         Func<bool> sessionStillMatches = null,
-        Action beforeCapture = null)
+        Action beforeCapture = null,
+        Func<RemoteEconomySnapshotResponse, RemoteEconomySnapshotResponse, bool> replayCoversChanges = null)
     {
         if (readBaseline == null) throw new ArgumentNullException(nameof(readBaseline));
         if (captureRuntime == null) throw new ArgumentNullException(nameof(captureRuntime));
@@ -136,7 +137,8 @@ public sealed class RemoteSnapshotSaveService
             if (energyTestOutbox?.Load(playerId) != null || energyProjectionNeedsRestart.Contains(playerId))
                 throw new InvalidOperationException("A test energy purchase must be recovered before saving again.");
             return await SaveWithinGateAsync(playerId, trigger, readBaseline, captureRuntime,
-                adoptAcknowledgement, cancellationToken, mailIds, devProgression, sessionStillMatches, beforeCapture);
+                adoptAcknowledgement, cancellationToken, mailIds, devProgression, sessionStillMatches, beforeCapture,
+                replayCoversChanges);
         }
         finally { gate.Release(); }
     }
@@ -148,7 +150,8 @@ public sealed class RemoteSnapshotSaveService
         Action<RemoteEconomySnapshotResponse> adoptAcknowledgement,
         CancellationToken cancellationToken, string[] mailIds, bool devProgression,
         Func<bool> sessionStillMatches = null,
-        Action beforeCapture = null)
+        Action beforeCapture = null,
+        Func<RemoteEconomySnapshotResponse, RemoteEconomySnapshotResponse, bool> replayCoversChanges = null)
     {
             void RequireOriginalSession()
             {
@@ -187,6 +190,20 @@ public sealed class RemoteSnapshotSaveService
                 RequireExclusiveRevision(replay, entry.Request);
                 BeginRefundProjection(playerId, replay, entry.Request, latest);
                 adoptAcknowledgement(replay.snapshot);
+                // A retried lobby save can satisfy this flush without advancing
+                // the revision again. Grants and other side effects still require
+                // their normal projection and capture sequence.
+                if (replayCoversChanges != null && pending.Count == 1
+                    && trigger == RemotePlayerSnapshotSaveTrigger.ExplicitlyConfigured
+                    && entry.Request.trigger == nameof(RemotePlayerSnapshotSaveTrigger.ExplicitlyConfigured)
+                    && !IsServerGrant(entry.Request) && !devProgression && !(mailIds?.Length > 0)
+                    && beforeCapture == null && replay.refundGemAdjustment == 0
+                    && replayCoversChanges(entry.Request.snapshot, replay.snapshot))
+                {
+                    snapshotConfirmed?.Invoke(entry.Request.snapshot, replay.snapshot);
+                    outbox.Remove(playerId, entry.RequestId);
+                    return replay;
+                }
                 if (IsServerGrant(entry.Request))
                 {
                     // The receipt may contain rewards that have never reached the

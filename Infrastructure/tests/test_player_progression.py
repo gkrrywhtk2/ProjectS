@@ -568,6 +568,52 @@ class BattleSettlementTests(unittest.TestCase):
         self.assertEqual(response["snapshot"]["wallet"]["gold"], 100)
         self.assertEqual(len(response["pendingReceipts"]), 1)
 
+    def test_batched_stage_box_claims_survive_next_battle_start_and_settlement(self):
+        def boxes(snapshot):
+            stage = next(s for s in snapshot["stages"]["stages"] if (s["stageNumber"], s["stageLevel"]) == (1, 1))
+            return stage["rewardBoxes"]
+
+        def skill(snapshot):
+            return next(s for s in snapshot["skills"]["skills"] if s["skillId"] == 0)
+
+        receipt = self.finish(self.start(), health=1000)["receipt"]
+        self.request("acknowledge", receiptIds=[receipt["receiptId"]])
+        progression = self.ns["progression_response"]
+        pending = progression(self.player)["snapshot"]
+        self.assertCountEqual([b["boxIndex"] for b in boxes(pending)], [1, 2, 3])
+        self.assertTrue(all(b["unlocked"] and not b["claimed"] for b in boxes(pending)))
+
+        # SERVER_ONLY_V1 sends the three local claims and their payouts in one snapshot.
+        gold, pieces = pending["wallet"]["gold"], skill(pending)["exp"]
+        for box in boxes(pending):
+            box["claimed"] = True
+            for item, amount in self.ns["STAGE_REWARD_BOX_CATALOG"][f"1-1-{box['boxIndex']}"]:
+                if item == "gold":
+                    pending["wallet"]["gold"] += amount
+                elif item == "skill_0_piece":
+                    skill(pending)["exp"] += amount
+                else:
+                    self.fail(f"Unexpected stage 1-1 reward: {item}")
+        saved = self.ns["save_all_snapshot"](self.player, self.row("state"), {
+            "requestId": uuid.uuid4().hex, "expectedSnapshotVersion": 0,
+            "trigger": "ExplicitlyConfigured", "snapshot": pending})
+
+        started = progression(self.player, {"action": "start", "requestId": uuid.uuid4().hex,
+                              "contentId": "main_stage", "stageNumber": 1, "stageLevel": 2})
+        run = started["run"]
+        self.request("begin", runId=run["runId"])
+        settled = progression(self.player, {"action": "settle", "requestId": uuid.uuid4().hex,
+                              "runId": run["runId"], "finishReason": "Clear", "healthPermille": 1000,
+                              "elapsedSeconds": run["durationSeconds"], "completedWaves": run["totalWaves"]})
+        clear_gold = sum(r["count"] for r in settled["receipt"]["grantedRewards"] if r["itemId"] == "gold")
+        for phase, response, extra in (("save", saved, 0), ("start", started, 0), ("settle", settled, clear_gold)):
+            with self.subTest(phase=phase):
+                snapshot = response["snapshot"]
+                self.assertEqual(snapshot["snapshotVersion"], 1)
+                self.assertCountEqual([b["boxIndex"] for b in boxes(snapshot) if b["unlocked"] and b["claimed"]], [1, 2, 3])
+                self.assertEqual(snapshot["wallet"]["gold"], gold + 3000 + extra)
+                self.assertEqual(skill(snapshot)["exp"], pieces + 50)
+
     def test_future_request_metadata_does_not_block_battle_and_remains_non_authoritative(self):
         run = self.start(futureMetadata={"locale": "future", "cosmetic": "new"})
         self.request("begin", runId=run["runId"], futureMetadata={"display": 1})

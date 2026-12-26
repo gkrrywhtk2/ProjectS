@@ -14,16 +14,30 @@ public class StageProgressManager : MonoBehaviour
     public bool TryGrantAndClaimRewardBox(int stageNumber, int stageLevel, int boxIndex,
         System.Func<bool> grant, out StageRewardBoxProgressData result)
     {
-        result = FindRewardBox(GetProgress(stageNumber, stageLevel), boxIndex);
+        StageLevelProgressData stage = GetProgress(stageNumber, stageLevel);
+        result = FindRewardBox(stage, boxIndex);
         if (result == null || !result.unlocked || result.claimed || grant == null) return false;
+        if (!CanClaimRewardBox()) return false;
         result.claimed = true; // Guard synchronous callbacks against re-entry.
         bool granted = false;
         try { granted = grant(); }
         finally { if (!granted) result.claimed = false; }
         if (!granted) return false;
-        RewardNotificationService.Invalidate();
-        RequestSave();
+        RewardBoxClaimed(stage, boxIndex);
         return true;
+    }
+
+    static bool CanClaimRewardBox() => !RemoteEconomyCoordinator.IsDeferredSnapshotSaveEnabled
+        || (PlayerProgressionClient.CanClaimStageRewards
+            && RemoteEconomyCoordinator.GetOrCreate().CanClaimStageRewards());
+
+    void RewardBoxClaimed(StageLevelProgressData stage, int boxIndex)
+    {
+        if (RemoteEconomyCoordinator.IsDeferredSnapshotSaveEnabled)
+            RemoteEconomyCoordinator.GetOrCreate().RequestStageRewardSave(stage, boxIndex);
+        else
+            RequestSave();
+        RewardNotificationService.Invalidate();
     }
 
     IStageProgressDataStore dataStore;
@@ -283,9 +297,9 @@ public class StageProgressManager : MonoBehaviour
             return false;
         }
 
+        if (!CanClaimRewardBox()) return false;
         boxProgress.claimed = true;
-        RewardNotificationService.Invalidate();
-        RequestSave();
+        RewardBoxClaimed(stageProgress, boxIndex);
         Debug.Log($"[StageProgressManager] Reward box claimed. Stage {stageNumber}-{stageLevel} Box {boxIndex}", this);
         return true;
     }
