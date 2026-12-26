@@ -453,7 +453,7 @@ public sealed class RemoteSnapshotSaveService
     }
 
     public async Task<RemoteHeroTestPurchaseResponse> PurchaseTestHeroAsync(
-        string playerId, string heroId, IRemoteHeroTestPurchaseDataStore purchaseStore,
+        string playerId, string heroId, int expectedGemCost, IRemoteHeroTestPurchaseDataStore purchaseStore,
         Func<RemoteEconomySnapshotResponse> readBaseline,
         Func<RemoteEconomySnapshotResponse, RemoteEconomySnapshotResponse> captureRuntime,
         Action<RemoteEconomySnapshotResponse> adoptAcknowledgement,
@@ -463,8 +463,8 @@ public sealed class RemoteSnapshotSaveService
         if (heroTestOutbox == null || purchaseStore == null || readBaseline == null || captureRuntime == null
             || adoptAcknowledgement == null || projectVerifiedPurchase == null || sessionStillMatches == null)
             throw new ArgumentNullException("Test hero purchase dependencies are required.");
-        if (!GooglePlayTestHeroCatalog.TryGetCost(heroId, GooglePlayTestHeroCatalog.CurrentVersion, out int cost))
-            throw new InvalidOperationException("The test hero is not in the purchase catalog.");
+        if (string.IsNullOrWhiteSpace(heroId) || expectedGemCost <= 0)
+            throw new InvalidOperationException("A hero ID and positive hero price are required.");
         await gate.WaitAsync(cancellationToken);
         try
         {
@@ -486,10 +486,10 @@ public sealed class RemoteSnapshotSaveService
                 throw new InvalidOperationException("The test hero purchase baseline is incomplete.");
             RemoteHeroProgress hero = Array.Find(baseline.heroes.heroes, item => item?.heroId == heroId);
             if (hero == null || hero.isOwned) throw new InvalidOperationException("The test hero is not eligible for purchase.");
-            if (baseline.wallet.gem < cost) throw new InvalidOperationException("The test hero purchase has insufficient gems.");
+            if (baseline.wallet.gem < expectedGemCost) throw new InvalidOperationException("The test hero purchase has insufficient gems.");
             var request = new RemoteHeroTestPurchaseRequest
             {
-                requestId = Guid.NewGuid().ToString("N"), heroId = heroId,
+                requestId = Guid.NewGuid().ToString("N"), heroId = heroId, expectedGemCost = expectedGemCost,
                 contentVersion = baseline.heroes.contentVersion,
                 expectedSnapshotVersion = baseline.snapshotVersion,
                 expectedWalletVersion = baseline.wallet.version, expectedHeroVersion = baseline.heroes.version
@@ -532,8 +532,10 @@ public sealed class RemoteSnapshotSaveService
         var request = entry?.request;
         var snapshot = response?.snapshot;
         if (request == null || response == null || response.requestId != request.requestId
-            || response.command != "PurchaseHeroTest" || response.gemCost != RemoteHeroTestPurchaseOutbox.ExpectedCost(entry)
-            || !(response.heroId == request.heroId || (string.IsNullOrEmpty(response.heroId) && request.heroId == "hero_cozic"))
+            || response.command != "PurchaseHeroTest" || response.gemCost <= 0
+            || response.gemCost != RemoteHeroTestPurchaseOutbox.ExpectedCost(entry)
+            || !(response.heroId == request.heroId
+                || (entry.schemaVersion < 3 && string.IsNullOrEmpty(response.heroId) && request.heroId == "hero_cozic"))
             || response.committedSnapshotVersion != (long)request.expectedSnapshotVersion + 1
             || snapshot?.wallet == null || snapshot.heroes?.heroes == null
             || !string.Equals(snapshot.profileState?.playerId, playerId, StringComparison.Ordinal)

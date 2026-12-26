@@ -53,6 +53,7 @@ if [[ -z "$task_template_bucket" ]]; then
     printf 'ERROR: PROJECT_S_CLOUDFORMATION_BUCKET is required for the large game template.\n' >&2
     exit 1
 fi
+python3 "$task_script_dir/sync_hero_prices.py" --check
 python3 "$task_script_dir/sync_hero_reward_catalog.py" --check
 python3 "$task_script_dir/sync_mail_reward_catalog.py" --check
 python3 "$task_script_dir/generate_public_profile_catalog.py" --check

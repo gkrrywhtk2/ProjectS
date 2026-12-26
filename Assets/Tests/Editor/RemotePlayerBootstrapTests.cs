@@ -581,8 +581,12 @@ public sealed class RemotePlayerBootstrapTests
         finally { if (Directory.Exists(directory)) Directory.Delete(directory, true); }
     }
 
-    [TestCase(false)] [TestCase(true)]
-    public void Handshake_ReplaysPendingTestHeroBeforeGameplay(bool serverAdvanced)
+    [TestCase(1, false, false)]
+    [TestCase(2, false, false)]
+    [TestCase(3, false, false)]
+    [TestCase(3, true, false)]
+    [TestCase(3, true, true)]
+    public void Handshake_ReplaysPendingTestHeroBeforeGameplay(int schema, bool supportsPriceCheck, bool serverAdvanced)
     {
         string directory = Path.Combine(Path.GetTempPath(), "project-s-hero-bootstrap-" + Guid.NewGuid().ToString("N"));
         try
@@ -590,27 +594,49 @@ public sealed class RemotePlayerBootstrapTests
             var bootstrap = CreateBootstrap("Player", false, 2, RemotePlayerState.ServerOnlyStorageMode,
                 RemoteUserProfileProjection.LegacyMigrationVersion);
             bootstrap.state.playerId = "12345678-1234-4234-8234-123456789abc";
-            bootstrap.capabilities = new RemotePlayerCapabilities { googlePlayTestServerOwnedGem = true, googlePlayTestHeroPurchase = true };
+            bootstrap.capabilities = new RemotePlayerCapabilities { googlePlayTestServerOwnedGem = true,
+                googlePlayTestHeroPurchase = true, googlePlayTestHeroPriceCheck = supportsPriceCheck };
+            // Legacy journals must use their historical charges even when the current asset price has changed.
+            string heroId = schema == 2 ? "hero_hook" : "hero_cozic";
+            int cost = schema == 1 ? 1000 : schema == 2 ? 1500 : 713;
             var before = CreateCompleteEconomySnapshot(bootstrap.state);
-            before.snapshotVersion = 3; before.wallet.gem = 1500; before.wallet.gold = 15;
+            before.snapshotVersion = 3; before.wallet.gem = cost + 500; before.wallet.gold = 15;
             var after = CreateCompleteEconomySnapshot(bootstrap.state);
             after.snapshotVersion = serverAdvanced ? 5 : 4;
             after.wallet.version = 2; after.wallet.gem = serverAdvanced ? 380 : 500; after.wallet.gold = 15;
             after.heroes.version = 2;
-            after.heroes.heroes = new[] { new RemoteHeroProgress { heroId = "hero_cozic", isOwned = true } };
+            after.heroes.heroes = new[] { new RemoteHeroProgress { heroId = heroId, isOwned = true } };
             var heroOutbox = new RemoteHeroTestPurchaseOutbox(Path.Combine(directory, "heroes"));
-            var request = new RemoteHeroTestPurchaseRequest { requestId = Guid.NewGuid().ToString("N"), heroId = "hero_cozic",
+            var request = new RemoteHeroTestPurchaseRequest { requestId = Guid.NewGuid().ToString("N"), heroId = heroId, expectedGemCost = cost,
                 contentVersion = "test-v1", expectedSnapshotVersion = 3, expectedWalletVersion = 1, expectedHeroVersion = 1 };
-            heroOutbox.Save(bootstrap.state.playerId, request, before.wallet);
+            var entry = heroOutbox.Save(bootstrap.state.playerId, request, before.wallet);
+            if (schema < 3)
+            {
+                entry.schemaVersion = schema;
+                entry.request.expectedGemCost = 0;
+                entry.catalogVersion = schema == 2 ? 1 : 0;
+                entry.expectedCost = schema == 2 ? cost : 0;
+                string file = Directory.GetFiles(directory, "pending.json", SearchOption.AllDirectories)[0];
+                File.WriteAllText(file, JsonUtility.ToJson(entry));
+            }
             var store = new BootstrapStore(bootstrap, after)
             {
                 NextHeroPurchaseResponse = new RemoteHeroTestPurchaseResponse { requestId = request.requestId,
-                    command = "PurchaseHeroTest", replayed = true, committedSnapshotVersion = 4, gemCost = 1000, snapshot = after }
+                    heroId = schema == 1 ? null : heroId, command = "PurchaseHeroTest", replayed = true,
+                    committedSnapshotVersion = 4, gemCost = cost, snapshot = after }
             };
             using var service = new RemoteGuestBootstrapService(store, store,
                 new RemoteSnapshotSaveOutbox(Path.Combine(directory, "snapshot")), null, heroOutbox);
+            if (schema == 3 && !supportsPriceCheck)
+            {
+                Assert.Throws<InvalidOperationException>(() => service.HandshakeAsync().GetAwaiter().GetResult());
+                Assert.That(store.LastHeroPurchaseRequest, Is.Null);
+                Assert.That(heroOutbox.Load(bootstrap.state.playerId).request.expectedGemCost, Is.EqualTo(cost));
+                return;
+            }
             var result = service.HandshakeAsync().GetAwaiter().GetResult();
             Assert.That(store.LastHeroPurchaseRequest.requestId, Is.EqualTo(request.requestId));
+            Assert.That(store.LastHeroPurchaseRequest.expectedGemCost, Is.EqualTo(schema == 3 ? cost : 0));
             Assert.That(result.EconomySnapshot.wallet.gem, Is.EqualTo(serverAdvanced ? 380 : 500));
             Assert.That(heroOutbox.Load(bootstrap.state.playerId), Is.Null);
         }
@@ -697,7 +723,7 @@ public sealed class RemotePlayerBootstrapTests
                 RemoteUserProfileProjection.LegacyMigrationVersion);
             bootstrap.state.playerId = "12345678-1234-4234-8234-123456789abc";
             bootstrap.capabilities = new RemotePlayerCapabilities { googlePlayTestServerOwnedGem = true,
-                googlePlayTestHeroPurchase = true, googlePlayTestEnergyPurchase = true };
+                googlePlayTestHeroPurchase = true, googlePlayTestHeroPriceCheck = true, googlePlayTestEnergyPurchase = true };
             var before = CreateCompleteEconomySnapshot(bootstrap.state);
             before.snapshotVersion = 3; before.wallet.gem = 1500;
             before.resources.energyPurchaseDayKey = "2026-11-16";
@@ -716,7 +742,7 @@ public sealed class RemotePlayerBootstrapTests
             if (hero)
             {
                 heroOutbox.Save(bootstrap.state.playerId, new RemoteHeroTestPurchaseRequest { requestId = Guid.NewGuid().ToString("N"),
-                    heroId = "hero_cozic", contentVersion = "test-v1", expectedSnapshotVersion = 3,
+                    heroId = "hero_cozic", expectedGemCost = 1000, contentVersion = "test-v1", expectedSnapshotVersion = 3,
                     expectedWalletVersion = before.wallet.version, expectedHeroVersion = before.heroes.version }, before.wallet);
                 store.NextHeroPurchaseFailure = new RemotePlayerApiException(409, final ? "TEST_HERO_FINAL_STATE_REVISION_CONFLICT" : "STATE_REVISION_CONFLICT", "");
             }
@@ -766,7 +792,7 @@ public sealed class RemotePlayerBootstrapTests
                 RemoteUserProfileProjection.LegacyMigrationVersion);
             bootstrap.state.playerId = "12345678-1234-4234-8234-123456789abc";
             bootstrap.capabilities = new RemotePlayerCapabilities { googlePlayTestServerOwnedGem = true,
-                googlePlayTestHeroPurchase = true, googlePlayTestEnergyPurchase = true };
+                googlePlayTestHeroPurchase = true, googlePlayTestHeroPriceCheck = true, googlePlayTestEnergyPurchase = true };
             var before = CreateCompleteEconomySnapshot(bootstrap.state);
             before.snapshotVersion = 3; before.wallet.gem = 1500; before.resources.energyPurchaseDayKey = "2026-11-16";
             var fresh = JsonUtility.FromJson<RemoteEconomySnapshotResponse>(JsonUtility.ToJson(before));
@@ -778,7 +804,7 @@ public sealed class RemotePlayerBootstrapTests
             if (hero)
             {
                 heroOutbox.Save(bootstrap.state.playerId, new RemoteHeroTestPurchaseRequest { requestId = Guid.NewGuid().ToString("N"),
-                    heroId = "hero_cozic", contentVersion = "test-v1", expectedSnapshotVersion = 3,
+                    heroId = "hero_cozic", expectedGemCost = 1000, contentVersion = "test-v1", expectedSnapshotVersion = 3,
                     expectedWalletVersion = before.wallet.version, expectedHeroVersion = before.heroes.version }, before.wallet);
                 store.NextHeroPurchaseFailure = new RemotePlayerApiException(409, "TEST_HERO_FINAL_STATE_REVISION_CONFLICT", "");
             }
@@ -809,7 +835,7 @@ public sealed class RemotePlayerBootstrapTests
                 RemoteUserProfileProjection.LegacyMigrationVersion);
             bootstrap.state.playerId = "12345678-1234-4234-8234-123456789abc";
             bootstrap.capabilities = new RemotePlayerCapabilities { googlePlayTestServerOwnedGem = true,
-                googlePlayTestEnergyPurchase = true, googlePlayTestHeroPurchase = true };
+                googlePlayTestEnergyPurchase = true, googlePlayTestHeroPurchase = true, googlePlayTestHeroPriceCheck = true };
             var snapshot = CreateCompleteEconomySnapshot(bootstrap.state);
             snapshot.snapshotVersion = 3; snapshot.wallet.gem = 1500;
             snapshot.resources.energyPurchaseDayKey = "2026-11-16";
@@ -818,7 +844,7 @@ public sealed class RemotePlayerBootstrapTests
                 expectedSnapshotVersion = 3, expectedWalletVersion = 1, expectedResourceVersion = 1 }, snapshot.wallet, snapshot.resources);
             var heroOutbox = new RemoteHeroTestPurchaseOutbox(Path.Combine(directory, "hero"));
             heroOutbox.Save(bootstrap.state.playerId, new RemoteHeroTestPurchaseRequest { requestId = Guid.NewGuid().ToString("N"),
-                heroId = "hero_cozic", contentVersion = "test-v1", expectedSnapshotVersion = 3,
+                heroId = "hero_cozic", expectedGemCost = 1000, contentVersion = "test-v1", expectedSnapshotVersion = 3,
                 expectedWalletVersion = 1, expectedHeroVersion = 1 }, snapshot.wallet);
             var store = new BootstrapStore(bootstrap, snapshot);
             using var service = new RemoteGuestBootstrapService(store, store,
@@ -841,11 +867,11 @@ public sealed class RemotePlayerBootstrapTests
             var bootstrap = CreateBootstrap("Player", false, 2, RemotePlayerState.ServerOnlyStorageMode,
                 RemoteUserProfileProjection.LegacyMigrationVersion);
             bootstrap.state.playerId = "12345678-1234-4234-8234-123456789abc";
-            bootstrap.capabilities = new RemotePlayerCapabilities { googlePlayTestServerOwnedGem = true, googlePlayTestHeroPurchase = true };
+            bootstrap.capabilities = new RemotePlayerCapabilities { googlePlayTestServerOwnedGem = true, googlePlayTestHeroPurchase = true, googlePlayTestHeroPriceCheck = true };
             var snapshot = CreateCompleteEconomySnapshot(bootstrap.state);
             snapshot.snapshotVersion = 3; snapshot.wallet.gem = 1500;
             var heroOutbox = new RemoteHeroTestPurchaseOutbox(Path.Combine(directory, "heroes"));
-            var request = new RemoteHeroTestPurchaseRequest { requestId = Guid.NewGuid().ToString("N"), heroId = "hero_cozic",
+            var request = new RemoteHeroTestPurchaseRequest { requestId = Guid.NewGuid().ToString("N"), heroId = "hero_cozic", expectedGemCost = 1000,
                 contentVersion = "test-v1", expectedSnapshotVersion = 3, expectedWalletVersion = 1, expectedHeroVersion = 1 };
             heroOutbox.Save(bootstrap.state.playerId, request, snapshot.wallet);
             var store = new BootstrapStore(bootstrap, snapshot)
@@ -868,11 +894,11 @@ public sealed class RemotePlayerBootstrapTests
             var bootstrap = CreateBootstrap("Player", false, 2, RemotePlayerState.ServerOnlyStorageMode,
                 RemoteUserProfileProjection.LegacyMigrationVersion);
             bootstrap.state.playerId = "12345678-1234-4234-8234-123456789abc";
-            bootstrap.capabilities = new RemotePlayerCapabilities { googlePlayTestServerOwnedGem = true, googlePlayTestHeroPurchase = true };
+            bootstrap.capabilities = new RemotePlayerCapabilities { googlePlayTestServerOwnedGem = true, googlePlayTestHeroPurchase = true, googlePlayTestHeroPriceCheck = true };
             var snapshot = CreateCompleteEconomySnapshot(bootstrap.state);
             snapshot.snapshotVersion = 3; snapshot.wallet.gem = 1500;
             var heroOutbox = new RemoteHeroTestPurchaseOutbox(Path.Combine(directory, "heroes"));
-            var request = new RemoteHeroTestPurchaseRequest { requestId = Guid.NewGuid().ToString("N"), heroId = "hero_cozic",
+            var request = new RemoteHeroTestPurchaseRequest { requestId = Guid.NewGuid().ToString("N"), heroId = "hero_cozic", expectedGemCost = 1000,
                 contentVersion = "test-v1", expectedSnapshotVersion = 3, expectedWalletVersion = 1, expectedHeroVersion = 1 };
             heroOutbox.Save(bootstrap.state.playerId, request, snapshot.wallet);
             var store = new BootstrapStore(bootstrap, snapshot)

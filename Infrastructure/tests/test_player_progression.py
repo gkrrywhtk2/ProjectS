@@ -1,5 +1,6 @@
 """Battle settlement integration tests against transactional DynamoDB (Moto)."""
 import copy
+import hashlib
 import json
 import os
 import re
@@ -16,6 +17,7 @@ from botocore.exceptions import ClientError
 from moto import mock_aws
 
 INFRA = Path(__file__).resolve().parents[1]
+PRE_PRICE_CHECK_HERO_VERSION = "sha256:87beb5e4688d413b0eda80449bafdde2e073b72d2528f041a923e0bf004534e9"
 sys.path.insert(0, str(INFRA / "boss-season-domain/python"))
 sys.path.insert(0, str(INFRA / "country-lookup/python"))
 from project_s_progression import (ProgressionError, ProgressionGame, grant,
@@ -28,6 +30,18 @@ def inline_source():
     source = (INFRA / "cloudformation/project-s-dev-guest-crud.yml").read_text()
     code = source.split("      Code:\n        ZipFile: |\n", 1)[1].split("\n  GuestCrudFunctionLogGroup:", 1)[0]
     return "\n".join(line[10:] if line.startswith("          ") else line for line in code.splitlines())
+
+
+def unity_hero_prices():
+    prices = {}
+    for path in (INFRA.parent / "Assets/Scripts/Hero/SO").glob("HeroData_*.asset"):
+        source = path.read_text()
+        hero_id = re.search(r"^  heroId: (\S+)\s*$", source, re.MULTILINE)
+        price = re.search(r"^  price: (\d+)\s*$", source, re.MULTILINE)
+        if not hero_id or not price or hero_id.group(1) in prices:
+            raise ValueError(f"Missing or duplicate hero ID or invalid price in {path}")
+        prices[hero_id.group(1)] = int(price.group(1))
+    return prices
 
 
 class ProgressionRulesTests(unittest.TestCase):
@@ -837,10 +851,11 @@ class BattleSettlementTests(unittest.TestCase):
             self.assertEqual((result["snapshot"]["wallet"]["gem"], result["snapshot"]["wallet"]["gold"]), (-120, 17))
             self.assertTrue(self.ns["save_all_snapshot"](self.player, self.row("state"), payload)["replayed"])
 
-    def prepare_server_owned_hero_purchase(self, gems=1600):
+    def prepare_server_owned_hero_purchase(self, gems=None, hero_id="hero_cozic"):
         self.game.ensure(self.player)
+        price = unity_hero_prices()[hero_id]
         wallet = self.row("wallet")
-        wallet["gem"] = gems
+        wallet["gem"] = price + 600 if gems is None else gems
         self.table.put_item(Item=wallet)
         initial = json.loads(json.dumps(self.ns["economy_snapshot"](self.player, self.row("state")), default=int))
         flags = {"GOOGLE_PLAY_IAP_TEST_ENABLED": "true", "GOOGLE_PLAY_IAP_TEST_PLAYER_ID": self.player,
@@ -851,7 +866,7 @@ class BattleSettlementTests(unittest.TestCase):
                 "trigger": "ExplicitlyConfigured", "snapshot": initial})
         snapshot = json.loads(json.dumps(saved["snapshot"], default=int))
         request = {"command": "PurchaseHeroTest", "requestId": uuid.uuid4().hex,
-                   "heroId": "hero_cozic", "contentVersion": self.ns["HERO_CONTENT_VERSION"],
+                   "heroId": hero_id, "expectedGemCost": price, "contentVersion": self.ns["HERO_CONTENT_VERSION"],
                    "expectedSnapshotVersion": snapshot["snapshotVersion"],
                    "expectedWalletVersion": snapshot["wallet"]["version"],
                    "expectedHeroVersion": snapshot["heroes"]["version"]}
@@ -862,12 +877,12 @@ class BattleSettlementTests(unittest.TestCase):
         with patch.dict(os.environ, flags):
             result = self.ns["purchase_test_hero"](self.player, request)
             self.assertFalse(result["replayed"])
-            self.assertEqual((result["gemCost"], result["snapshot"]["wallet"]["gem"]), (1000, 600))
+            self.assertEqual((result["gemCost"], result["snapshot"]["wallet"]["gem"]), (request["expectedGemCost"], 600))
             self.assertTrue(next(h for h in result["snapshot"]["heroes"]["heroes"] if h["heroId"] == "hero_cozic")["isOwned"])
             self.assertEqual(result["snapshot"]["snapshotVersion"], result["committedSnapshotVersion"])
             replay = self.ns["purchase_test_hero"](self.player, request)
             self.assertTrue(replay["replayed"])
-            self.assertEqual((replay["gemCost"], replay["snapshot"]["wallet"]["gem"]), (1000, 600))
+            self.assertEqual((replay["gemCost"], replay["snapshot"]["wallet"]["gem"]), (request["expectedGemCost"], 600))
             changed = {**request, "heroId": "hero_dunk"}
             with self.assertRaises(self.ns["CommandError"]) as error:
                 self.ns["purchase_test_hero"](self.player, changed)
@@ -930,14 +945,13 @@ class BattleSettlementTests(unittest.TestCase):
         self.assertFalse(next(h for h in self.row("hero-state")["heroes"] if h["heroId"] == "hero_cozic")["isOwned"])
 
     def test_all_seven_hero_purchases_are_priced_replayable_and_protected(self):
-        prices = {"hero_cozic": 1000, "hero_dunk": 1000, "hero_enerzen": 2000,
-                  "hero_firero": 3000, "hero_hook": 1500, "hero_opti": 1500, "hero_soni": 1000}
+        prices = {hero: price for hero, price in unity_hero_prices().items() if price > 0}
+        self.assertTrue(prices)
         for index, (hero_id, price) in enumerate(prices.items()):
             with self.subTest(hero_id=hero_id):
                 self.player = "hero-catalog-" + str(index)
                 self.seed(self.player)
-                flags, request = self.prepare_server_owned_hero_purchase(gems=5000)
-                request["heroId"] = hero_id
+                flags, request = self.prepare_server_owned_hero_purchase(hero_id=hero_id)
                 with patch.dict(os.environ, flags):
                     before = json.loads(json.dumps(self.row("player-snapshot")["snapshot"], default=int))
                     forged = copy.deepcopy(before)
@@ -950,8 +964,8 @@ class BattleSettlementTests(unittest.TestCase):
                     purchased = self.ns["purchase_test_hero"](self.player, request)
                     replayed = self.ns["purchase_test_hero"](self.player, request)
                     self.assertEqual((purchased["heroId"], purchased["gemCost"]), (hero_id, price))
-                    self.assertEqual(purchased["snapshot"]["wallet"]["gem"], 5000 - price)
-                    self.assertEqual(replayed["snapshot"]["wallet"]["gem"], 5000 - price)
+                    self.assertEqual(purchased["snapshot"]["wallet"]["gem"], 600)
+                    self.assertEqual(replayed["snapshot"]["wallet"]["gem"], 600)
                     self.assertTrue(replayed["replayed"])
                     self.assertTrue(next(h for h in replayed["snapshot"]["heroes"]["heroes"] if h["heroId"] == hero_id)["isOwned"])
                     revoked = json.loads(json.dumps(purchased["snapshot"], default=int))
@@ -961,36 +975,85 @@ class BattleSettlementTests(unittest.TestCase):
                             "requestId": uuid.uuid4().hex, "expectedSnapshotVersion": revoked["snapshotVersion"],
                             "trigger": "ExplicitlyConfigured", "snapshot": revoked})
                     self.assertEqual(error.exception.code, "SERVER_OWNED_HERO_CONFLICT")
-                    self.assertEqual(self.row("wallet")["gem"], 5000 - price)
+                    self.assertEqual(self.row("wallet")["gem"], 600)
 
     def test_other_hero_price_mismatch_cannot_charge(self):
-        flags, request = self.prepare_server_owned_hero_purchase(gems=5000)
-        request["heroId"] = "hero_firero"
-        with patch.dict(os.environ, flags), patch.dict(self.ns["HERO_CATALOG"]["hero_firero"], {"purchaseGemPrice": 1}), \
-                self.assertRaises(self.ns["CommandError"]) as error:
-            self.ns["purchase_test_hero"](self.player, request)
-        self.assertEqual(error.exception.code, "TEST_HERO_FINAL_PRICE_MISMATCH")
-        self.assertEqual(self.row("wallet")["gem"], 5000)
+        flags, request = self.prepare_server_owned_hero_purchase(hero_id="hero_firero")
+        wrong = {**request, "expectedGemCost": request["expectedGemCost"] + 1}
+        with patch.dict(os.environ, flags):
+            for _ in range(2):
+                with self.assertRaises(self.ns["CommandError"]) as error:
+                    self.ns["purchase_test_hero"](self.player, wrong)
+                self.assertEqual(error.exception.code, "TEST_HERO_FINAL_PRICE_MISMATCH")
+            with self.assertRaises(self.ns["CommandError"]) as error:
+                self.ns["purchase_test_hero"](self.player, request)
+            self.assertEqual(error.exception.code, "REQUEST_ID_REUSED")
+        self.assertEqual(self.row("wallet")["gem"], request["expectedGemCost"] + 600)
+        self.assertFalse(next(h for h in self.row("hero-state")["heroes"] if h["heroId"] == "hero_firero")["isOwned"])
 
     def test_hero_test_catalog_matches_unity_asset_prices(self):
-        actual = {}
-        for path in (INFRA.parent / "Assets/Scripts/Hero/SO").glob("HeroData_*.asset"):
-            source = path.read_text()
-            hero_id = re.search(r"^  heroId: (\S+)\s*$", source, re.MULTILINE)
-            price = re.search(r"^  price: (\d+)\s*$", source, re.MULTILINE)
-            if hero_id and price and int(price.group(1)) > 0:
-                self.assertNotIn(hero_id.group(1), actual)
-                actual[hero_id.group(1)] = int(price.group(1))
-        self.assertEqual(actual, self.ns["TEST_HERO_PURCHASE_PRICES"])
+        prices = unity_hero_prices()
+        self.assertEqual(prices, {key: hero["purchaseGemPrice"] for key, hero in self.ns["HERO_CATALOG"].items()})
+        self.assertEqual({key: price for key, price in prices.items() if price > 0}, self.ns["TEST_HERO_PURCHASE_PRICES"])
+
+    def test_hero_purchase_rejects_invalid_expected_gem_cost_before_recording(self):
+        flags, request = self.prepare_server_owned_hero_purchase()
+        with patch.dict(os.environ, flags):
+            for value in (-1, 2**31, True, False, None, str(request["expectedGemCost"]), 1.5):
+                with self.subTest(value=value):
+                    with self.assertRaises(self.ns["CommandError"]) as error:
+                        self.ns["purchase_test_hero"](self.player, {**request, "expectedGemCost": value})
+                    self.assertEqual(error.exception.code, "COMMAND_INVALID")
+        self.assertIsNone(self.ns["get_operation"](self.player, request["requestId"]))
+        self.assertEqual(self.row("wallet")["gem"], request["expectedGemCost"] + 600)
+
+    def test_legacy_hero_purchase_without_receipt_cannot_charge_at_new_price(self):
+        flags, request = self.prepare_server_owned_hero_purchase()
+        price = request.pop("expectedGemCost")
+        request["contentVersion"] = PRE_PRICE_CHECK_HERO_VERSION
+        with patch.dict(os.environ, flags):
+            for first, retry in (({}, {"expectedGemCost": 0}), ({"expectedGemCost": 0}, {})):
+                request["requestId"] = uuid.uuid4().hex
+                for fields in (first, retry):
+                    with self.assertRaises(self.ns["CommandError"]) as error:
+                        self.ns["purchase_test_hero"](self.player, {**request, **fields})
+                    self.assertEqual(error.exception.code, "TEST_HERO_FINAL_PRICE_MISMATCH")
+                operation = self.ns["get_operation"](self.player, request["requestId"])
+                self.assertEqual(operation["rejectionCode"], "TEST_HERO_FINAL_PRICE_MISMATCH")
+        self.assertEqual(self.row("wallet")["gem"], price + 600)
+        self.assertEqual(self.row("player-snapshot")["snapshotVersion"], 1)
+        self.assertFalse(next(h for h in self.row("hero-state")["heroes"] if h["heroId"] == request["heroId"])["isOwned"])
+
+    def test_committed_legacy_hero_purchase_replays_original_price_with_missing_or_zero_cost(self):
+        flags, request = self.prepare_server_owned_hero_purchase()
+        with patch.dict(os.environ, flags):
+            first = self.ns["purchase_test_hero"](self.player, request)
+            # Preserve the actual grant and receipt, but give the operation the pre-upgrade request hash.
+            price = request.pop("expectedGemCost")
+            request["contentVersion"] = PRE_PRICE_CHECK_HERO_VERSION
+            operation = self.ns["get_operation"](self.player, request["requestId"])
+            legacy_body = json.dumps(request, sort_keys=True, separators=(",", ":")).encode()
+            operation["requestHash"] = hashlib.sha256(legacy_body).hexdigest()
+            self.table.put_item(Item=operation)
+            hero = request["heroId"]
+            with patch.dict(self.ns["HERO_CATALOG"][hero], {"purchaseGemPrice": price + 1}), \
+                    patch.dict(self.ns["TEST_HERO_PURCHASE_PRICES"], {hero: price + 1}):
+                for payload in (request, {**request, "expectedGemCost": 0}):
+                    replay = self.ns["purchase_test_hero"](self.player, payload)
+                    self.assertTrue(replay["replayed"])
+                    self.assertEqual(replay["gemCost"], price)
+                    self.assertEqual(replay["committedSnapshotVersion"], first["committedSnapshotVersion"])
+        self.assertEqual(self.row("wallet")["gem"], 600)
+        self.assertEqual(self.row("player-snapshot")["snapshotVersion"], 2)
 
     def test_test_hero_catalog_price_mismatch_cannot_charge_or_grant(self):
         flags, request = self.prepare_server_owned_hero_purchase()
         catalog = self.ns["HERO_CATALOG"]["hero_cozic"]
-        with patch.dict(os.environ, flags), patch.dict(catalog, {"purchaseGemPrice": 1100}), \
+        with patch.dict(os.environ, flags), patch.dict(catalog, {"purchaseGemPrice": request["expectedGemCost"] + 1}), \
                 self.assertRaises(self.ns["CommandError"]) as error:
             self.ns["purchase_test_hero"](self.player, request)
         self.assertEqual(error.exception.code, "TEST_HERO_FINAL_PRICE_MISMATCH")
-        self.assertEqual(self.row("wallet")["gem"], 1600)
+        self.assertEqual(self.row("wallet")["gem"], request["expectedGemCost"] + 600)
         self.assertFalse(next(h for h in self.row("hero-state")["heroes"] if h["heroId"] == "hero_cozic")["isOwned"])
         self.assertEqual(self.row("player-snapshot")["snapshotVersion"], 1)
         self.assertEqual(self.ns["get_operation"](self.player, request["requestId"])["rejectionCode"],
@@ -1021,30 +1084,32 @@ class BattleSettlementTests(unittest.TestCase):
         flags, request = self.prepare_server_owned_hero_purchase()
         catalog, original_db = self.ns["HERO_CATALOG"]["hero_cozic"], self.ns["DYNAMODB"]
         ns, player = self.ns, self.player
+        price = request["expectedGemCost"]
 
         class SuccessWins:
             def transact_write_items(self, **kwargs):
-                with patch.dict(ns, {"DYNAMODB": original_db}), patch.dict(catalog, {"purchaseGemPrice": 1000}):
+                with patch.dict(ns, {"DYNAMODB": original_db}), patch.dict(catalog, {"purchaseGemPrice": price}):
                     inner = ns["purchase_test_hero"](player, request)
                     assert not inner["replayed"]
                 return original_db.transact_write_items(**kwargs)
 
-        with patch.dict(os.environ, flags), patch.dict(catalog, {"purchaseGemPrice": 1100}), \
+        with patch.dict(os.environ, flags), patch.dict(catalog, {"purchaseGemPrice": price + 1}), \
                 patch.dict(ns, {"DYNAMODB": SuccessWins()}):
             result = ns["purchase_test_hero"](player, request)
         self.assertTrue(result["replayed"])
-        self.assertEqual((result["gemCost"], result["snapshot"]["wallet"]["gem"]), (1000, 600))
+        self.assertEqual((result["gemCost"], result["snapshot"]["wallet"]["gem"]), (price, 600))
         self.assertTrue(next(h for h in self.row("hero-state")["heroes"] if h["heroId"] == "hero_cozic")["isOwned"])
 
     def test_test_hero_rejection_wins_concurrent_success(self):
         flags, request = self.prepare_server_owned_hero_purchase()
         catalog, original_db = self.ns["HERO_CATALOG"]["hero_cozic"], self.ns["DYNAMODB"]
         ns, player = self.ns, self.player
+        price = request["expectedGemCost"]
         rejected = []
 
         class RejectionWins:
             def transact_write_items(self, **kwargs):
-                with patch.dict(ns, {"DYNAMODB": original_db}), patch.dict(catalog, {"purchaseGemPrice": 1100}):
+                with patch.dict(ns, {"DYNAMODB": original_db}), patch.dict(catalog, {"purchaseGemPrice": price + 1}):
                     try:
                         ns["purchase_test_hero"](player, request)
                     except ns["CommandError"] as error:
@@ -1056,7 +1121,7 @@ class BattleSettlementTests(unittest.TestCase):
             ns["purchase_test_hero"](player, request)
         self.assertEqual(rejected, ["TEST_HERO_FINAL_PRICE_MISMATCH"])
         self.assertEqual(error.exception.code, "TEST_HERO_FINAL_PRICE_MISMATCH")
-        self.assertEqual(self.row("wallet")["gem"], 1600)
+        self.assertEqual(self.row("wallet")["gem"], price + 600)
         self.assertFalse(next(h for h in self.row("hero-state")["heroes"] if h["heroId"] == "hero_cozic")["isOwned"])
 
     def test_test_hero_rejection_not_final_if_other_state_changed_before_commit(self):
@@ -1372,7 +1437,7 @@ class BattleSettlementTests(unittest.TestCase):
             replay = self.ns["purchase_test_hero"](self.player, request)
         self.assertTrue(replay["replayed"])
         self.assertEqual((replay["committedSnapshotVersion"], replay["snapshot"]["snapshotVersion"]), (2, 3))
-        self.assertEqual((replay["gemCost"], replay["snapshot"]["wallet"]["gem"]), (1000, 480))
+        self.assertEqual((replay["gemCost"], replay["snapshot"]["wallet"]["gem"]), (request["expectedGemCost"], 480))
         self.assertTrue(next(h for h in replay["snapshot"]["heroes"]["heroes"] if h["heroId"] == "hero_cozic")["isOwned"])
         self.assertEqual(self.row("wallet")["gem"], 480)
         self.assertFalse(first["replayed"])
@@ -1380,8 +1445,9 @@ class BattleSettlementTests(unittest.TestCase):
     def test_test_hero_purchase_detects_refund_between_capture_and_commit(self):
         flags, request = self.prepare_server_owned_hero_purchase()
         wallet, item = self.row("wallet"), self.row("player-snapshot")
-        wallet.update(gem=1480, version=wallet["version"] + 1)
-        item["snapshot"]["wallet"].update(gem=1480, version=wallet["version"])
+        remaining = request["expectedGemCost"] + 480
+        wallet.update(gem=remaining, version=wallet["version"] + 1)
+        item["snapshot"]["wallet"].update(gem=remaining, version=wallet["version"])
         item["snapshotVersion"] = item["snapshot"]["snapshotVersion"] = 2
         self.table.put_item(Item=wallet)
         self.table.put_item(Item=item)
@@ -1390,7 +1456,7 @@ class BattleSettlementTests(unittest.TestCase):
                 with self.assertRaises(self.ns["CommandError"]) as error:
                     self.ns["purchase_test_hero"](self.player, request)
                 self.assertEqual(error.exception.code, "TEST_HERO_FINAL_STATE_REVISION_CONFLICT")
-        self.assertEqual(self.row("wallet")["gem"], 1480)
+        self.assertEqual(self.row("wallet")["gem"], remaining)
         self.assertFalse(next(h for h in self.row("hero-state")["heroes"] if h["heroId"] == "hero_cozic")["isOwned"])
         self.assertEqual(self.ns["get_operation"](self.player, request["requestId"])["rejectionCode"],
                          "TEST_HERO_FINAL_STATE_REVISION_CONFLICT")
@@ -1468,7 +1534,7 @@ class BattleSettlementTests(unittest.TestCase):
         flags, request = self.prepare_server_owned_hero_purchase()
         self.assert_test_final_stale_rejection_survives_lost_response(
             flags, request, "purchase_test_hero", "TEST_HERO_FINAL_STATE_REVISION_CONFLICT")
-        self.assertEqual(self.row("wallet")["gem"], 1600)
+        self.assertEqual(self.row("wallet")["gem"], request["expectedGemCost"] + 600)
 
     def test_test_energy_final_stale_rejection_survives_lost_response(self):
         flags, request, _ = self.prepare_server_owned_energy_purchase()
@@ -1494,7 +1560,7 @@ class BattleSettlementTests(unittest.TestCase):
             ns["purchase_test_hero"](self.player, request)
         self.assertEqual(error.exception.code, "STATE_REVISION_CONFLICT")
         self.assertIsNone(ns["get_operation"](self.player, request["requestId"]))
-        self.assertEqual(self.row("wallet")["gem"], 1600)
+        self.assertEqual(self.row("wallet")["gem"], request["expectedGemCost"] + 600)
 
     def test_test_hero_purchase_does_not_overwrite_concurrent_server_reward(self):
         flags, request = self.prepare_server_owned_hero_purchase()
@@ -1513,7 +1579,7 @@ class BattleSettlementTests(unittest.TestCase):
                 self.assertRaises(self.ns["CommandError"]) as error:
             self.ns["purchase_test_hero"](self.player, request)
         self.assertEqual(error.exception.code, "STATE_REVISION_CONFLICT")
-        self.assertEqual(self.row("wallet")["gem"], 1600)
+        self.assertEqual(self.row("wallet")["gem"], request["expectedGemCost"] + 600)
         self.assertFalse(next(h for h in self.row("hero-state")["heroes"] if h["heroId"] == "hero_cozic")["isOwned"])
     def test_refund_only_rebase_preserves_pending_changes_and_replays_once(self):
         self.game.ensure(self.player)

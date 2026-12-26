@@ -1,8 +1,8 @@
 {
     "schemaVersion": 1,
     "releaseId": "development",
-    "contentVersion": "sha256:26b33ab5a6055c580a589ae3bf407122f86418c687058feacdfe678df2ff9292",
-    "heroContentVersion": "sha256:87beb5e4688d413b0eda80449bafdde2e073b72d2528f041a923e0bf004534e9",
+    "contentVersion": "sha256:2dddbd7087a20b52b106e875db6e1d3fb25773bcc16dade6e2a7f81e9ab33101",
+    "heroContentVersion": "sha256:f9505a012f1e1ec55cb7cb05c0080263496ce1f26769373742d3cdc9161303be",
     "skillContentVersion": "sha256:67d9a7ab87c9dad41d56104f63b96b7b0c1f3c275a6dd333b3bb460754481cd1",
     "stageContentVersion": "sha256:51c933bf9c7550903d00699180748c1ae4f94d9fccfb415e7b96f1ba653b7bec",
     "boxContentVersion": "sha256:cc966a05fbd7d7690fa23fead233e4637c27dcba0c7ff5fc8f358aa9c5963466",
@@ -274,7 +274,7 @@
         {
             "heroId": "hero_cozic",
             "rank": "Normal",
-            "purchaseGemPrice": 1000,
+            "purchaseGemPrice": 500,
             "baseAttackPower": 110,
             "attackSpeed": 110.0,
             "criticalChance": 5.0,
@@ -283,7 +283,7 @@
         {
             "heroId": "hero_dunk",
             "rank": "Normal",
-            "purchaseGemPrice": 1000,
+            "purchaseGemPrice": 500,
             "baseAttackPower": 90,
             "attackSpeed": 120.0,
             "criticalChance": 10.0,
@@ -292,7 +292,7 @@
         {
             "heroId": "hero_enerzen",
             "rank": "Epic",
-            "purchaseGemPrice": 2000,
+            "purchaseGemPrice": 1000,
             "baseAttackPower": 130,
             "attackSpeed": 100.0,
             "criticalChance": 20.0,
@@ -301,7 +301,7 @@
         {
             "heroId": "hero_firero",
             "rank": "Legend",
-            "purchaseGemPrice": 3000,
+            "purchaseGemPrice": 1500,
             "baseAttackPower": 150,
             "attackSpeed": 110.0,
             "criticalChance": 10.0,
@@ -310,7 +310,7 @@
         {
             "heroId": "hero_hook",
             "rank": "Rare",
-            "purchaseGemPrice": 1500,
+            "purchaseGemPrice": 1000,
             "baseAttackPower": 130,
             "attackSpeed": 100.0,
             "criticalChance": 5.0,
@@ -319,7 +319,7 @@
         {
             "heroId": "hero_opti",
             "rank": "Rare",
-            "purchaseGemPrice": 1500,
+            "purchaseGemPrice": 1000,
             "baseAttackPower": 120,
             "attackSpeed": 120.0,
             "criticalChance": 10.0,
@@ -337,7 +337,7 @@
         {
             "heroId": "hero_soni",
             "rank": "Normal",
-            "purchaseGemPrice": 1000,
+            "purchaseGemPrice": 500,
             "baseAttackPower": 125,
             "attackSpeed": 90.0,
             "criticalChance": 5.0,

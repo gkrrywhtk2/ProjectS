@@ -69,6 +69,8 @@ public static class BackendContentExporter
         }
 
         File.WriteAllText(outputPath, JsonUtility.ToJson(document, true), new UTF8Encoding(false));
+        if (outputPath == Path.Combine(projectRoot, "Docs", "BackendContent", "content.v1.json"))
+            HeroPriceSync.Generate();
         AssetDatabase.Refresh();
         Debug.Log($"[BackendContentExporter] Exported {document.contentVersion} to {outputPath}");
     }
@@ -143,7 +145,7 @@ public static class BackendContentExporter
             {
                 heroId = hero.HeroId,
                 rank = hero.rank.ToString(),
-                purchaseGemPrice = Mathf.Max(0, hero.price),
+                purchaseGemPrice = hero.price,
                 baseAttackPower = hero.BaseAttackPower,
                 attackSpeed = hero.AttackSpeed,
                 criticalChance = hero.CriticalChance,
@@ -681,6 +683,12 @@ public static class BackendContentExporter
     {
         List<string> errors = new();
         ValidateUniqueIds(document.heroes, value => value.heroId, "heroId", errors);
+        foreach (var hero in document.heroes)
+        {
+            bool starter = hero.heroId == document.newPlayerBaseline?.defaultSelectedHeroId;
+            if (starter ? hero.purchaseGemPrice != 0 : hero.purchaseGemPrice <= 0)
+                errors.Add($"Invalid gem price for '{hero.heroId}'. Only the starter must cost zero.");
+        }
         ValidateUniqueIds(document.runes, value => value.runeId, "runeId", errors);
         ValidateUniqueIds(document.rewardItems, value => value.itemId, "reward itemId", errors);
         ValidateUniqueIds(document.shopBoxes, value => value.boxId, "shop boxId", errors);

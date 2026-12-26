@@ -8,6 +8,7 @@ import boto3
 from moto import mock_aws
 
 import test_account_reset_api as fixture
+from test_player_progression import unity_hero_prices
 from project_s_google_iap import account_id_for_player, commit_google_test_voided_purchase
 
 
@@ -193,9 +194,11 @@ class GooglePlayIapApiTests(unittest.TestCase):
             self.assertTrue(selected["capabilities"]["googlePlayTestServerOwnedGem"])
             _, other = self.request("/bootstrap", "other-guest")
             self.assertFalse(other["capabilities"]["googlePlayTestServerOwnedGem"])
+            self.assertFalse(other["capabilities"].get("googlePlayTestHeroPriceCheck"))
             with patch.dict(os.environ, GOOGLE_PLAY_IAP_TEST_ENABLED="false"):
                 _, disabled = self.request("/bootstrap", "iap-test-guest")
                 self.assertTrue(disabled["capabilities"]["googlePlayTestServerOwnedGem"])
+                self.assertFalse(disabled["capabilities"].get("googlePlayTestHeroPriceCheck"))
 
     def test_all_development_players_receive_persistent_authority_and_test_capabilities(self):
         with patch.dict(os.environ, GOOGLE_PLAY_IAP_ALL_DEV_PLAYERS="true",
@@ -206,7 +209,7 @@ class GooglePlayIapApiTests(unittest.TestCase):
                 self.assertEqual(status, 200, bootstrap)
                 ids.append(bootstrap["state"]["playerId"])
                 for capability in ("googlePlayTestServerOwnedGem", "googlePlayIapTest",
-                                   "googlePlayTestHeroPurchase", "googlePlayTestEnergyPurchase"):
+                                   "googlePlayTestHeroPurchase", "googlePlayTestHeroPriceCheck", "googlePlayTestEnergyPurchase"):
                     self.assertTrue(bootstrap["capabilities"][capability], capability)
                 self.assertFalse(bootstrap["capabilities"]["appleIapSandbox"])
                 marker = self.ns["TABLE"].get_item(Key={"pk": "player#" + ids[-1], "sk": "gem-authority"})
@@ -335,11 +338,13 @@ class GooglePlayIapApiTests(unittest.TestCase):
         self.ns["progression_game"]().ensure(self.player)
         key = {"pk": "player#" + self.player, "sk": "wallet"}
         wallet = table.get_item(Key=key)["Item"]
-        wallet["gem"] = 1600
+        price = unity_hero_prices()["hero_cozic"]
+        wallet["gem"] = price + 600
         table.put_item(Item=wallet)
         status, bootstrap = self.request("/bootstrap", "iap-test-guest")
         self.assertEqual(status, 200)
         self.assertTrue(bootstrap["capabilities"]["googlePlayTestHeroPurchase"])
+        self.assertTrue(bootstrap["capabilities"]["googlePlayTestHeroPriceCheck"])
         snapshot = bootstrap["economySnapshot"]
         status, saved = self.request("/save-all", "iap-test-guest", {
             "requestId": "hero-test-presave", "expectedSnapshotVersion": self.version,
@@ -347,13 +352,13 @@ class GooglePlayIapApiTests(unittest.TestCase):
         self.assertEqual(status, 200, saved)
         snapshot = saved["snapshot"]
         body = {"command": "PurchaseHeroTest", "requestId": "hero-test-1", "heroId": "hero_cozic",
-                "contentVersion": self.ns["HERO_CONTENT_VERSION"],
+                "contentVersion": self.ns["HERO_CONTENT_VERSION"], "expectedGemCost": price,
                 "expectedSnapshotVersion": snapshot["snapshotVersion"],
                 "expectedWalletVersion": snapshot["wallet"]["version"],
                 "expectedHeroVersion": snapshot["heroes"]["version"]}
         status, result = self.request("/commands", "iap-test-guest", body)
         self.assertEqual(status, 200, result)
-        self.assertEqual((result["gemCost"], result["snapshot"]["wallet"]["gem"]), (1000, 600))
+        self.assertEqual((result["gemCost"], result["snapshot"]["wallet"]["gem"]), (price, 600))
         self.assertTrue(next(h for h in result["snapshot"]["heroes"]["heroes"] if h["heroId"] == "hero_cozic")["isOwned"])
         status, replay = self.request("/commands", "iap-test-guest", body)
         self.assertEqual(status, 200, replay)

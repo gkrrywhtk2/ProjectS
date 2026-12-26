@@ -1147,8 +1147,8 @@ Resources:
           # Generated from Docs/BackendContent/content.v1.json. This dev
           # snapshot is deliberately server-side: clients submit only IDs,
           # never a price, level cap, duration, or reward value.
-          CONTENT_VERSION = "sha256:26b33ab5a6055c580a589ae3bf407122f86418c687058feacdfe678df2ff9292"
-          HERO_CONTENT_VERSION = "sha256:87beb5e4688d413b0eda80449bafdde2e073b72d2528f041a923e0bf004534e9"
+          CONTENT_VERSION = "sha256:2dddbd7087a20b52b106e875db6e1d3fb25773bcc16dade6e2a7f81e9ab33101"
+          HERO_CONTENT_VERSION = "sha256:f9505a012f1e1ec55cb7cb05c0080263496ce1f26769373742d3cdc9161303be"
           SKILL_CONTENT_VERSION = "sha256:67d9a7ab87c9dad41d56104f63b96b7b0c1f3c275a6dd333b3bb460754481cd1"
           STAGE_CONTENT_VERSION = "sha256:51c933bf9c7550903d00699180748c1ae4f94d9fccfb415e7b96f1ba653b7bec"
           # Adding hero reward metadata did not change stage progress/claim semantics.
@@ -1161,28 +1161,26 @@ Resources:
           # receives only an ID and optimistic versions; level cost and skin
           # unlock conditions remain server-owned.
           BOX_CONTENT_VERSION = "sha256:cc966a05fbd7d7690fa23fead233e4637c27dcba0c7ff5fc8f358aa9c5963466"
-          # Existing development hero records predate domain-specific content
-          # versions. They remain valid because the hero catalog is unchanged,
-          # and are rewritten to HERO_CONTENT_VERSION on their next mutation.
+          # Price-only revisions keep the same hero identities and progression.
+          # Existing records are upgraded on their next write.
           LEGACY_HERO_CONTENT_VERSIONS = {
-              "sha256:bdbad08b7ddf3d6714e1e71ed8921f07b196a1443776a91e3fc6ab550424af9c"
+              "sha256:87beb5e4688d413b0eda80449bafdde2e073b72d2528f041a923e0bf004534e9",
+              "sha256:bdbad08b7ddf3d6714e1e71ed8921f07b196a1443776a91e3fc6ab550424af9c",
           }
+          # Generated from HeroData.price by Infrastructure/scripts/sync_hero_prices.py.
           HERO_CATALOG = {
-              "hero_cozic": {"rank": "Normal", "purchaseGemPrice": 1000},
-              "hero_dunk": {"rank": "Normal", "purchaseGemPrice": 1000},
-              "hero_enerzen": {"rank": "Epic", "purchaseGemPrice": 2000},
-              "hero_firero": {"rank": "Legend", "purchaseGemPrice": 3000},
-              "hero_hook": {"rank": "Rare", "purchaseGemPrice": 1500},
-              "hero_opti": {"rank": "Rare", "purchaseGemPrice": 1500},
+              "hero_cozic": {"rank": "Normal", "purchaseGemPrice": 500},
+              "hero_dunk": {"rank": "Normal", "purchaseGemPrice": 500},
+              "hero_enerzen": {"rank": "Epic", "purchaseGemPrice": 1000},
+              "hero_firero": {"rank": "Legend", "purchaseGemPrice": 1500},
+              "hero_hook": {"rank": "Rare", "purchaseGemPrice": 1000},
+              "hero_opti": {"rank": "Rare", "purchaseGemPrice": 1000},
               "hero_shuri": {"rank": "Normal", "purchaseGemPrice": 0},
-              "hero_soni": {"rank": "Normal", "purchaseGemPrice": 1000},
+              "hero_soni": {"rank": "Normal", "purchaseGemPrice": 500},
           }
-          # Match the versioned Unity purchase contract. If the content catalog
-          # changes independently, fail the purchase rather than charge a
-          # different amount than the client displayed.
           TEST_HERO_PURCHASE_PRICES = {
-              "hero_cozic": 1000, "hero_dunk": 1000, "hero_enerzen": 2000,
-              "hero_firero": 3000, "hero_hook": 1500, "hero_opti": 1500, "hero_soni": 1000,
+              hero_id: hero["purchaseGemPrice"] for hero_id, hero in HERO_CATALOG.items()
+              if hero["purchaseGemPrice"] > 0
           }
           HERO_MAX_LEVEL = 10
           HERO_EXP_PER_LEVEL = 100
@@ -6889,8 +6887,16 @@ Resources:
                   raise CommandError("TEST_HERO_PURCHASE_UNAVAILABLE", 503)
               fields = {"command", "requestId", "heroId", "contentVersion", "expectedSnapshotVersion",
                         "expectedWalletVersion", "expectedHeroVersion"}
-              if not isinstance(payload, dict) or set(payload) != fields or payload.get("command") != "PurchaseHeroTest":
+              if (not isinstance(payload, dict) or set(payload) - {"expectedGemCost"} != fields
+                      or payload.get("command") != "PurchaseHeroTest"):
                   raise CommandError("COMMAND_INVALID", 400)
+              expected_cost = payload.get("expectedGemCost", 0)
+              if type(expected_cost) is not int or not 0 <= expected_cost <= 2147483647:
+                  raise CommandError("COMMAND_INVALID", 400)
+              # Unity serializes the new integer as zero on old pending orders.
+              # Preserve their original request hash so a committed receipt replays.
+              if expected_cost == 0:
+                  payload = {key: value for key, value in payload.items() if key != "expectedGemCost"}
               request_id = request_id_from(payload)
               request_hash = hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
               command = "PurchaseHeroTest"
@@ -6922,7 +6928,9 @@ Resources:
               existing = get_operation(player_id, request_id)
               if existing is not None:
                   return replay(existing)
-              require_content_version(payload)
+              if not is_compatible_hero_content_version(required_string(
+                      payload.get("contentVersion"), "CONTENT_VERSION_MISMATCH", 160)):
+                  raise CommandError("CONTENT_VERSION_MISMATCH", 409)
               hero_id = payload.get("heroId")
               if not isinstance(hero_id, str) or hero_id not in TEST_HERO_PURCHASE_PRICES:
                   raise CommandError("TEST_HERO_NOT_SUPPORTED", 400)
@@ -6961,7 +6969,9 @@ Resources:
               if heroes_by_id[hero_id]["isOwned"]:
                   return reject_once("TEST_HERO_FINAL_ALREADY_OWNED")
               price = int(HERO_CATALOG[hero_id]["purchaseGemPrice"])
-              if price != TEST_HERO_PURCHASE_PRICES[hero_id]:
+              # The client supplies the displayed amount only as a precondition.
+              # A legacy request without a quote must never initiate a new debit.
+              if price != expected_cost or price != TEST_HERO_PURCHASE_PRICES[hero_id]:
                   return reject_once("TEST_HERO_FINAL_PRICE_MISMATCH")
               if int(wallet.get("gem", 0)) < price:
                   return reject_once("TEST_HERO_FINAL_INSUFFICIENT_CURRENCY")
@@ -7087,7 +7097,7 @@ Resources:
                                   "ConditionExpression": (
                                       "attribute_exists(pk) AND #version = :expectedVersion "
                                       "AND #migrationVersion = :migrationVersion "
-                                      "AND #contentVersion IN (:currentContentVersion, :legacyContentVersion)"
+                                      "AND #contentVersion = :readContentVersion"
                                   ),
                                   "ExpressionAttributeNames": {
                                       "#version": "version", "#heroes": "heroes", "#updatedAt": "updatedAt",
@@ -7097,8 +7107,7 @@ Resources:
                                       ":updatedAt": now, ":expectedVersion": expected_hero_version,
                                       ":migrationVersion": LEGACY_HERO_PROGRESS_MIGRATION_VERSION,
                                       ":newContentVersion": HERO_CONTENT_VERSION,
-                                      ":currentContentVersion": HERO_CONTENT_VERSION,
-                                      ":legacyContentVersion": next(iter(LEGACY_HERO_CONTENT_VERSIONS))}),
+                                      ":readContentVersion": heroes["contentVersion"]}),
                               }
                           },
                           {
@@ -7223,7 +7232,7 @@ Resources:
                                   "ConditionExpression": (
                                       "attribute_exists(pk) AND #version = :expectedVersion "
                                       "AND #migrationVersion = :migrationVersion "
-                                      "AND #contentVersion IN (:currentContentVersion, :legacyContentVersion)"
+                                      "AND #contentVersion = :readContentVersion"
                                   ),
                                   "ExpressionAttributeNames": {
                                       "#version": "version", "#heroes": "heroes", "#updatedAt": "updatedAt",
@@ -7233,8 +7242,7 @@ Resources:
                                       ":updatedAt": now, ":expectedVersion": expected_hero_version,
                                       ":migrationVersion": LEGACY_HERO_PROGRESS_MIGRATION_VERSION,
                                       ":newContentVersion": HERO_CONTENT_VERSION,
-                                      ":currentContentVersion": HERO_CONTENT_VERSION,
-                                      ":legacyContentVersion": next(iter(LEGACY_HERO_CONTENT_VERSIONS))}),
+                                      ":readContentVersion": heroes["contentVersion"]}),
                               }
                           },
                           {
@@ -7319,7 +7327,7 @@ Resources:
                                   "ConditionExpression": (
                                       "attribute_exists(pk) AND #version = :expectedVersion "
                                       "AND #migrationVersion = :migrationVersion "
-                                      "AND #contentVersion IN (:currentContentVersion, :legacyContentVersion)"
+                                      "AND #contentVersion = :readContentVersion"
                                   ),
                                   "ExpressionAttributeNames": {
                                       "#version": "version", "#selectedHeroId": "selectedHeroId",
@@ -7331,8 +7339,7 @@ Resources:
                                       ":updatedAt": now, ":expectedVersion": expected_hero_version,
                                       ":migrationVersion": LEGACY_HERO_PROGRESS_MIGRATION_VERSION,
                                       ":newContentVersion": HERO_CONTENT_VERSION,
-                                      ":currentContentVersion": HERO_CONTENT_VERSION,
-                                      ":legacyContentVersion": next(iter(LEGACY_HERO_CONTENT_VERSIONS))}),
+                                      ":readContentVersion": heroes["contentVersion"]}),
                               }
                           },
                           {
@@ -9786,6 +9793,7 @@ Resources:
                                   and os.environ.get("GOOGLE_PLAY_IAP_ALL_PRODUCTS_TEST_ENABLED") == "true"),
                               "googlePlayTestServerOwnedGem": server_owned_gem,
                               "googlePlayTestHeroPurchase": server_owned_gem and google_play_test_player_enabled(player_id),
+                              "googlePlayTestHeroPriceCheck": server_owned_gem and google_play_test_player_enabled(player_id),
                               "googlePlayTestHeroPurchaseAllHeroes": (server_owned_gem and google_play_test_player_enabled(player_id)
                                   and os.environ.get("GOOGLE_PLAY_ALL_HERO_PURCHASES_TEST_ENABLED") == "true"),
                               "googlePlayTestEnergyPurchase": server_owned_gem and google_play_test_player_enabled(player_id),

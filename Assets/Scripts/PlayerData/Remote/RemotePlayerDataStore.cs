@@ -188,7 +188,7 @@ public sealed partial class RemotePlayerDataStore : IRemotePlayerDataStore,
         if (!string.Equals(settings.Environment, "dev", StringComparison.Ordinal))
             throw new InvalidOperationException("The test hero purchase is restricted to development.");
         if (request == null || request.command != "PurchaseHeroTest"
-            || !GooglePlayTestHeroCatalog.TryGetCost(request.heroId, GooglePlayTestHeroCatalog.CurrentVersion, out _)
+            || string.IsNullOrWhiteSpace(request.heroId) || request.expectedGemCost < 0
             || string.IsNullOrWhiteSpace(request.requestId) || string.IsNullOrWhiteSpace(request.contentVersion)
             || request.expectedSnapshotVersion < 0 || request.expectedWalletVersion < 0 || request.expectedHeroVersion < 0)
             throw new ArgumentException("A complete test hero purchase request is required.", nameof(request));

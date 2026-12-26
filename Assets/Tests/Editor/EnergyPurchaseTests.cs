@@ -320,7 +320,7 @@ public sealed class EnergyPurchaseTests
         var coordinator = root.AddComponent<RemoteEconomyCoordinator>();
         const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
         var heroOutbox = new RemoteHeroTestPurchaseOutbox(Path.Combine(directory, "hero"));
-        var request = new RemoteHeroTestPurchaseRequest { requestId = Guid.NewGuid().ToString("N"), heroId = "hero_cozic",
+        var request = new RemoteHeroTestPurchaseRequest { requestId = Guid.NewGuid().ToString("N"), heroId = "hero_cozic", expectedGemCost = 1000,
             contentVersion = "test-v1", expectedSnapshotVersion = 3, expectedWalletVersion = 2, expectedHeroVersion = 2 };
         heroOutbox.Save(player, request, new RemoteWalletState { gem = 1500, gold = 0 });
         typeof(RemoteEconomyCoordinator).GetField("heroTestPurchaseOutbox", Private).SetValue(coordinator, heroOutbox);

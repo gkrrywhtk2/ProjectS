@@ -211,6 +211,7 @@ public sealed class RemoteHeroTestPurchaseRequest
     public string command = "PurchaseHeroTest";
     public string requestId;
     public string heroId;
+    public int expectedGemCost; // Zero only for requests recovered from before price checks.
     public string contentVersion;
     public int expectedSnapshotVersion;
     public int expectedWalletVersion;

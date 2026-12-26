@@ -805,11 +805,10 @@ public class CurrencyManager : MonoBehaviour
         GemChanged?.Invoke(Gem);
     }
 
-    internal void ApplyVerifiedTestHeroPurchase(string heroId, int serverGem)
+    internal void ApplyVerifiedTestHeroPurchase(int expectedGemCost, int serverGem)
     {
-        if (!BackendSession.UsesGooglePlayTestServerOwnedGem
-            || !GooglePlayTestHeroCatalog.TryGetCost(heroId, GooglePlayTestHeroCatalog.CurrentVersion, out int cost)
-            || (long)Gem - cost != serverGem || serverGem < 0)
+        if (!BackendSession.UsesGooglePlayTestServerOwnedGem || expectedGemCost <= 0
+            || (long)Gem - expectedGemCost != serverGem || serverGem < 0)
             throw new InvalidOperationException("The verified test hero purchase balance is invalid.");
         gem = serverGem;
         lastNotifiedGem = gem;

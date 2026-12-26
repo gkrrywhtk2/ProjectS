@@ -162,6 +162,8 @@ public sealed class RemoteGuestBootstrapService : IDisposable
         var pendingApplePurchases = appleIapOutbox?.LoadAll(playerId);
         var pendingHero = heroTestPurchaseOutbox?.Load(playerId);
         var pendingEnergy = energyTestPurchaseOutbox?.Load(playerId);
+        if (pendingHero?.request.expectedGemCost > 0 && remoteBootstrap.capabilities?.googlePlayTestHeroPriceCheck != true)
+            throw new InvalidOperationException("Recovering this hero purchase requires server price checks.");
         if (pendingApplePurchases?.Count > 1
             || (appleIapOutbox?.HasUnsettled(playerId) == true
                 && (googlePlayIapOutbox?.HasUnsettled(playerId) == true || pendingHero != null || pendingEnergy != null)))

@@ -1119,11 +1119,10 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
 
     public async Task<RemoteEconomyCommandResult> PurchaseTestHeroAsync(string heroId, CancellationToken cancellationToken = default)
     {
+        var capabilities = BackendSession.HandshakeResult?.Bootstrap?.capabilities;
         if (!IsDeferredSnapshotSaveEnabled || !BackendSession.UsesGooglePlayTestServerOwnedGem
-            || BackendSession.HandshakeResult?.Bootstrap?.capabilities?.googlePlayTestHeroPurchase != true
-            || !GooglePlayTestHeroCatalog.TryGetCost(heroId, GooglePlayTestHeroCatalog.CurrentVersion, out _)
-            || (heroId != "hero_cozic"
-                && BackendSession.HandshakeResult?.Bootstrap?.capabilities?.googlePlayTestHeroPurchaseAllHeroes != true))
+            || capabilities?.googlePlayTestHeroPurchase != true || !capabilities.googlePlayTestHeroPriceCheck
+            || string.IsNullOrWhiteSpace(heroId) || (heroId != "hero_cozic" && !capabilities.googlePlayTestHeroPurchaseAllHeroes))
             return RemoteEconomyCommandResult.Failure("TEST_HERO_PURCHASE_UNAVAILABLE", null);
         if (!TryBeginTestGemCommand()) return RemoteEconomyCommandResult.Failure("TEST_HERO_PURCHASE_UNAVAILABLE", null);
         string owner = BackendSession.HandshakeResult?.Bootstrap?.state?.playerId;
@@ -1140,12 +1139,11 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
             throw new InvalidOperationException("The test hero purchase account changed while initializing.");
         CacheReferences();
         EnsureRequiredManagers();
-        if (!GooglePlayTestHeroCatalog.TryGetCost(heroId, GooglePlayTestHeroCatalog.CurrentVersion, out int cost))
-            return RemoteEconomyCommandResult.Failure("TEST_HERO_PURCHASE_UNAVAILABLE", null);
         var heroData = Array.Find(heroManager.HeroDataSO ?? Array.Empty<HeroData>(),
             item => item != null && item.HeroId == heroId);
-        if (heroData == null || heroData.price != cost)
+        if (heroData == null || heroData.price <= 0)
             return RemoteEconomyCommandResult.Failure("TEST_HERO_PURCHASE_UNAVAILABLE", null);
+        int cost = heroData.price;
         if (currencyManager.Gem < cost)
             return RemoteEconomyCommandResult.Failure("INSUFFICIENT_CURRENCY", null);
         settings ??= ProjectSBackendSettings.LoadFromResources();
@@ -1163,7 +1161,7 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
         syncService ??= new RemoteEconomySyncService(settings);
         try
         {
-            var response = await snapshotSaveService.PurchaseTestHeroAsync(playerId, heroId, snapshotStore,
+            var response = await snapshotSaveService.PurchaseTestHeroAsync(playerId, heroId, cost, snapshotStore,
                 () => CurrentSnapshot ?? BackendSession.EconomySnapshot, CreateRuntimeSnapshot,
                 snapshot => syncService.AdoptServerBootstrapSnapshot(snapshot), snapshot =>
                 {
@@ -1177,7 +1175,7 @@ public sealed class RemoteEconomyCoordinator : MonoBehaviour
                         throw new InvalidOperationException("The test hero purchase runtime changed.");
                     if (!heroProgressManager.TrySetOwned(heroes, heroId, true))
                         throw new InvalidOperationException("The test hero purchase could not be projected.");
-                    currencyManager.ApplyVerifiedTestHeroPurchase(heroId, snapshot.wallet.gem);
+                    currencyManager.ApplyVerifiedTestHeroPurchase(cost, snapshot.wallet.gem);
                 }, () => BackendSession.State == BackendSessionState.Ready
                     && ReferenceEquals(BackendSession.HandshakeResult, purchaseSession)
                     && BackendSession.HandshakeResult?.Bootstrap?.state?.playerId == playerId, cancellationToken);

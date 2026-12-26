@@ -11,6 +11,14 @@
 3. `stageProfilePathPrefixes`에는 실제 출시용 StageSpawnProfile 경로만 남긴다. 기본값은 일반 스테이지(1~5)와 DailyDungeon이며, 루트의 레거시 `StageSpawnProfile0`/`StageSpawnProfile_Basic20`은 제외한다.
 4. `ProjectS > Backend > Export Content v1`을 실행하고, 생성된 JSON과 contentVersion을 backend 배포 입력으로 커밋한다.
 
+## 영웅 구매 가격 변경
+
+1. Unity에서 `Assets/Scripts/Hero/SO`의 해당 `HeroData` 에셋에 있는 `price`를 젬 단위로 수정하고 저장한다. 기본 지급 영웅은 0, 나머지는 양의 정수를 사용한다.
+2. 에셋을 저장하거나 다시 가져오면 Unity가 Python 3으로 `Infrastructure/scripts/sync_hero_prices.py`를 실행한다. 가격만 바꾸면 기존 콘텐츠 JSON의 영웅 가격과 관련 버전, 서버 템플릿의 영웅 가격표와 관련 버전만 갱신된다. 수동으로 다시 생성하려면 `ProjectS > Backend > Sync Hero Prices`를 사용한다. 영웅 추가·삭제는 전체 콘텐츠 내보내기와 호환성 검토가 필요하다.
+3. `python3 Infrastructure/scripts/sync_hero_prices.py --check`로 저장된 에셋과 생성 결과를 비교한다. 배포 스크립트도 이 검사를 수행한다. 에셋과 변경된 `Docs/BackendContent/content.v1.json`, `Infrastructure/cloudformation/project-s-dev-guest-crud.yml`을 함께 검토하고 커밋한다. 서버 배포는 별도 작업이다.
+
+DEV의 서버 관리 젬 구매는 서버가 가격 확인을 지원하는 경우에만 새 주문을 보낸다. 요청의 `expectedGemCost`와 서버 가격이 다르면 차감하지 않는다. 기존에 완료된 구매는 당시 영수증의 금액을 유지한다. 기존 구매 기록 판독용 가격은 현재 가격을 바꿀 때 수정하지 않는다. 일반 LIVE 경로는 기존처럼 앱에 포함된 영웅 가격으로 차감한다.
+
 ## 포함되는 서버 권위 콘텐츠
 
 - 영웅 ID, 등급, 구매 gem 가격, 핵심 전투 스탯

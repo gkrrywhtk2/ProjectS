@@ -28,6 +28,7 @@ public sealed class RemotePlayerCapabilities
     public bool googlePlayTestServerOwnedGem;
     public bool googlePlayTestHeroPurchase;
     public bool googlePlayTestHeroPurchaseAllHeroes;
+    public bool googlePlayTestHeroPriceCheck;
     public bool googlePlayTestEnergyPurchase;
     public bool googlePlayLiveIap;
     public bool googlePlayLiveIapCheckout;
