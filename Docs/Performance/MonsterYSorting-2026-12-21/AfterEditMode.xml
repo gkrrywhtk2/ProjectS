@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="18" result="Passed" total="18" passed="18" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-21 09:27:06Z" end-time="2026-12-21 09:27:09Z" duration="2.5872726">
+  <test-suite type="TestSuite" id="1000" name="Project_S Dev" fullname="Project_S Dev" runstate="Runnable" testcasecount="1407" result="Passed" start-time="2026-12-21 09:27:06Z" end-time="2026-12-21 09:27:09Z" duration="2.587273" total="18" passed="18" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="2667" name="Assembly-CSharp-Editor.dll" fullname="/Users/kimseungki/Unity/ProjectS/Library/ScriptAssemblies/Assembly-CSharp-Editor.dll" runstate="Runnable" testcasecount="1389" result="Passed" start-time="2026-12-21 09:27:06Z" end-time="2026-12-21 09:27:09Z" duration="2.388566" total="18" passed="18" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="44789" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestFixture" id="1298" name="CombatSortingBehaviorTests" fullname="CombatSortingBehaviorTests" classname="CombatSortingBehaviorTests" runstate="Runnable" testcasecount="17" result="Passed" start-time="2026-12-21 09:27:07Z" end-time="2026-12-21 09:27:07Z" duration="0.235633" total="17" passed="17" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1307" name="CameraChangesReorderTargetsByScreenHeight" fullname="CombatSortingBehaviorTests.CameraChangesReorderTargetsByScreenHeight" methodname="CameraChangesReorderTargetsByScreenHeight" classname="CombatSortingBehaviorTests" runstate="Runnable" seed="601109023" result="Passed" start-time="2026-12-21 09:27:07Z" end-time="2026-12-21 09:27:07Z" duration="0.019004" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1306" name="ChangingSpriteBoundsCanReverseDepthWithoutMovingThePivot" fullname="CombatSortingBehaviorTests.ChangingSpriteBoundsCanReverseDepthWithoutMovingThePivot" methodname="ChangingSpriteBoundsCanReverseDepthWithoutMovingThePivot" classname="CombatSortingBehaviorTests" runstate="Runnable" seed="38142720" result="Passed" start-time="2026-12-21 09:27:07Z" end-time="2026-12-21 09:27:07Z" duration="0.001361" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1305" name="CloseCrossingAndReturnToEqualHeightRespectRegistrationOrder" fullname="CombatSortingBehaviorTests.CloseCrossingAndReturnToEqualHeightRespectRegistrationOrder" methodname="CloseCrossingAndReturnToEqualHeightRespectRegistrationOrder" classname="CombatSortingBehaviorTests" runstate="Runnable" seed="716252119" result="Passed" start-time="2026-12-21 09:27:07Z" end-time="2026-12-21 09:27:07Z" duration="0.000346" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1299" name="CrossingMonstersReordersOnceAndEffectsReadTheNewOrder" fullname="CombatSortingBehaviorTests.CrossingMonstersReordersOnceAndEffectsReadTheNewOrder" methodname="CrossingMonstersReordersOnceAndEffectsReadTheNewOrder" classname="CombatSortingBehaviorTests" runstate="Runnable" seed="726345244" result="Passed" start-time="2026-12-21 09:27:07Z" end-time="2026-12-21 09:27:07Z" duration="0.003493" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1308" name="DifferentCamerasCompareTheirOwnProjectedHeights" fullname="CombatSortingBehaviorTests.DifferentCamerasCompareTheirOwnProjectedHeights" methodname="DifferentCamerasCompareTheirOwnProjectedHeights" classname="CombatSortingBehaviorTests" runstate="Runnable" seed="264213127" result="Passed" start-time="2026-12-21 09:27:07Z" end-time="2026-12-21 09:27:07Z" duration="0.000299" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1300" name="EffectUpdatesCannotRefreshTheGlobalMonsterSort" fullname="CombatSortingBehaviorTests.EffectUpdatesCannotRefreshTheGlobalMonsterSort" methodname="EffectUpdatesCannotRefreshTheGlobalMonsterSort" classname="CombatSortingBehaviorTests" runstate="Runnable" seed="233921507" result="Passed" start-time="2026-12-21 09:27:07Z" end-time="2026-12-21 09:27:07Z" duration="0.000509" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1304" name="ExplicitRefreshRepairsRendererOrdersAfterSteadyFrames" fullname="CombatSortingBehaviorTests.ExplicitRefreshRepairsRendererOrdersAfterSteadyFrames" methodname="ExplicitRefreshRepairsRendererOrdersAfterSteadyFrames" classname="CombatSortingBehaviorTests" runstate="Runnable" seed="566536849" result="Passed" start-time="2026-12-21 09:27:07Z" end-time="2026-12-21 09:27:07Z" duration="0.000249" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1310" name="LongCrossingRetainsEveryTargetOnFullSortFallback" fullname="CombatSortingBehaviorTests.LongCrossingRetainsEveryTargetOnFullSortFallback" methodname="LongCrossingRetainsEveryTargetOnFullSortFallback" classname="CombatSortingBehaviorTests" runstate="Runnable" seed="1046161109" result="Passed" start-time="2026-12-21 09:27:07Z" end-time="2026-12-21 09:27:07Z" duration="0.000871" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1302" name="MembershipChangesRefreshOrdersEvenWhenSurvivorsDoNotCross" fullname="CombatSortingBehaviorTests.MembershipChangesRefreshOrdersEvenWhenSurvivorsDoNotCross" methodname="MembershipChangesRefreshOrdersEvenWhenSurvivorsDoNotCross" classname="CombatSortingBehaviorTests" runstate="Runnable" seed="2089001079" result="Passed" start-time="2026-12-21 09:27:07Z" end-time="2026-12-21 09:27:07Z" duration="0.000372" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1314" name="MissingAndDestroyedTargetsAreSafe" fullname="CombatSortingBehaviorTests.MissingAndDestroyedTargetsAreSafe" methodname="MissingAndDestroyedTargetsAreSafe" classname="CombatSortingBehaviorTests" runstate="Runnable" seed="1856657835" result="Passed" start-time="2026-12-21 09:27:07Z" end-time="2026-12-21 09:27:07Z" duration="0.000547" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1312" name="NearEqualFeetMatchNativeViewportRounding" fullname="CombatSortingBehaviorTests.NearEqualFeetMatchNativeViewportRounding" methodname="NearEqualFeetMatchNativeViewportRounding" classname="CombatSortingBehaviorTests" runstate="Runnable" seed="1574789384" result="Passed" start-time="2026-12-21 09:27:07Z" end-time="2026-12-21 09:27:07Z" duration="0.000855" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1311" name="RejoinedTargetFitsBetweenMovingNeighboursInSameFrame" fullname="CombatSortingBehaviorTests.RejoinedTargetFitsBetweenMovingNeighboursInSameFrame" methodname="RejoinedTargetFitsBetweenMovingNeighboursInSameFrame" classname="CombatSortingBehaviorTests" runstate="Runnable" seed="1373524956" result="Passed" start-time="2026-12-21 09:27:07Z" end-time="2026-12-21 09:27:07Z" duration="0.000444" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1313" name="ReusedEffectKeepsOffsetsAndCanFollowAnotherTarget" fullname="CombatSortingBehaviorTests.ReusedEffectKeepsOffsetsAndCanFollowAnotherTarget" methodname="ReusedEffectKeepsOffsetsAndCanFollowAnotherTarget" classname="CombatSortingBehaviorTests" runstate="Runnable" seed="1671095887" result="Passed" start-time="2026-12-21 09:27:07Z" end-time="2026-12-21 09:27:07Z" duration="0.000392" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1303" name="ReusingLastTargetRestoresItsOrderEvenWhenCountAndRankAreUnchanged" fullname="CombatSortingBehaviorTests.ReusingLastTargetRestoresItsOrderEvenWhenCountAndRankAreUnchanged" methodname="ReusingLastTargetRestoresItsOrderEvenWhenCountAndRankAreUnchanged" classname="CombatSortingBehaviorTests" runstate="Runnable" seed="198094402" result="Passed" start-time="2026-12-21 09:27:07Z" end-time="2026-12-21 09:27:07Z" duration="0.000228" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1309" name="SpacingChangesWhileRanksAreStableUpdateLaterOrders" fullname="CombatSortingBehaviorTests.SpacingChangesWhileRanksAreStableUpdateLaterOrders" methodname="SpacingChangesWhileRanksAreStableUpdateLaterOrders" classname="CombatSortingBehaviorTests" runstate="Runnable" seed="1700304380" result="Passed" start-time="2026-12-21 09:27:07Z" end-time="2026-12-21 09:27:07Z" duration="0.000352" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1301" name="StableTiesBaseGroupsAndStepsRemainIntact" fullname="CombatSortingBehaviorTests.StableTiesBaseGroupsAndStepsRemainIntact" methodname="StableTiesBaseGroupsAndStepsRemainIntact" classname="CombatSortingBehaviorTests" runstate="Runnable" seed="1032755141" result="Passed" start-time="2026-12-21 09:27:07Z" end-time="2026-12-21 09:27:07Z" duration="0.000339" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1315" name="SteadySortingAndFollowingDoNotAllocateManagedMemory" fullname="CombatSortingBehaviorTests.SteadySortingAndFollowingDoNotAllocateManagedMemory" methodname="SteadySortingAndFollowingDoNotAllocateManagedMemory" classname="CombatSortingBehaviorTests" runstate="Runnable" seed="1021219504" result="Passed" start-time="2026-12-21 09:27:07Z" end-time="2026-12-21 09:27:07Z" duration="0.001557" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1764" name="MonsterDepthBenchmarkTests" fullname="MonsterDepthBenchmarkTests" classname="MonsterDepthBenchmarkTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-21 09:27:07Z" end-time="2026-12-21 09:27:09Z" duration="1.967445" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1765" name="CompareDepthWorkloads" fullname="MonsterDepthBenchmarkTests.CompareDepthWorkloads" methodname="CompareDepthWorkloads" classname="MonsterDepthBenchmarkTests" runstate="Runnable" seed="918432322" result="Passed" start-time="2026-12-21 09:27:07Z" end-time="2026-12-21 09:27:09Z" duration="1.804844" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Saving results to: Logs/LocalizationRegressionFix/SortMixedAfter3.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

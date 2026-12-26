@@ -14,6 +14,7 @@ STYLE='39444200e7924c51ae2539b98af8a4ab'
 IGNORE='8e5e30a89aef49719794c8e87da65140'
 DAMAGE_OWNERS={'1c2e4388f92594558ba82fb9b12f6901','3fd5bf52d64804d7abac8e4e3cf01bbe'}
 RUNTIME_LEVEL_OWNER='8f3a84cfea0714ceea7db9147cd0b660'
+WAVE_SLIDER_OWNER='1db52edc8588d481a8f122ae8b8819ff'
 REWARD_COUNT_OWNER='8d304129592f349d59ad50427c968828'
 HEALTH_OWNER='d36c1f99bfb574669983135ff60d5140'
 BOSS_REWARD_RANK_OWNER='45f4eae90cfdd47a2bac4c5c51bbc9d7'
@@ -40,6 +41,7 @@ while queue:
  canvases={re.search(r'^  m_GameObject: \{fileID: (-?\d+)\}',b,re.M)[1] for i,(c,b) in blocks.items() if c=='223' and re.search(r'^  m_GameObject:',b,re.M)}
  names={i:field(b,'m_Name') for i,(c,b) in blocks.items() if c=='1'}
  trans={};go_trans={};style_go={};ignored_go=set();damage_go=set();runtime_level_texts=set();reward_count_texts=set();health_texts=set();boss_reward_rank_texts=set();skill_frame_values=set()
+ wave_count_texts=set()
  for i,(c,b) in blocks.items():
   gm=re.search(r'^  m_GameObject: \{fileID: (-?\d+)\}',b,re.M)
   go=gm[1] if gm else ''
@@ -51,6 +53,8 @@ while queue:
   if any(f'guid: {g}' in b for g in DAMAGE_OWNERS):damage_go.add(go)
   if f'guid: {RUNTIME_LEVEL_OWNER}' in b:
    runtime_level_texts.update(re.findall(r'^  lv: \{fileID: (-?\d+)\}',b,re.M))
+  if f'guid: {WAVE_SLIDER_OWNER}' in b:
+   wave_count_texts.update(re.findall(r'^  count: \{fileID: (-?\d+)\}',b,re.M))
   if f'guid: {REWARD_COUNT_OWNER}' in b:
    reward_count_texts.update(re.findall(r'^  count: \{fileID: (-?\d+)\}',b,re.M))
   if f'guid: {BOSS_REWARD_RANK_OWNER}' in b:
@@ -86,6 +90,7 @@ while queue:
   entry=dict(asset=path,id=i,go=go,path=pathof(go),role=role,style_id=st[0] if st else None,
    damageOwner=go in damage_go,languageIndependentDamage=go in damage_go and go in ignored_go and st is None,
    languageIndependentRuntimeLevel=i in runtime_level_texts and go in ignored_go and st is None,
+   languageIndependentWaveCount=i in wave_count_texts and go in ignored_go and st is None,
    languageIndependentRewardCount=i in reward_count_texts and go in ignored_go and st is None,
    languageIndependentResourceBar="/Group_ResourceBar/" in pathof(go) and go in ignored_go and st is None,
    languageIndependentBossRewardRank=i in boss_reward_rank_texts and go in ignored_go and st is None,
@@ -121,4 +126,4 @@ if __name__=='__main__':
    entry['role']=current['role'];entry['settings']=settings
   manifest_path.write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n')
  print('Scanned',len(seen),'dependencies;',len(assets),'assets;',len(texts),'TMP definitions; roles:',dict(collections.Counter(x['role'] for x in texts)))
- if legacy or any((x['role']=='Unassigned' and not (x['languageIndependentDamage'] or x['languageIndependentRuntimeLevel'] or x['languageIndependentRewardCount'] or x['languageIndependentResourceBar'] or x['languageIndependentHealth'] or x['languageIndependentBossRewardRank'] or x['languageIndependentSkillFrameValue'])) or (x['damageOwner'] and not x['languageIndependentDamage']) for x in texts):raise SystemExit('Uncovered text definitions or a localized damage owner; inspect source-audit-after.json')
+ if legacy or any((x['role']=='Unassigned' and not (x['languageIndependentDamage'] or x['languageIndependentRuntimeLevel'] or x['languageIndependentWaveCount'] or x['languageIndependentRewardCount'] or x['languageIndependentResourceBar'] or x['languageIndependentHealth'] or x['languageIndependentBossRewardRank'] or x['languageIndependentSkillFrameValue'])) or (x['damageOwner'] and not x['languageIndependentDamage']) for x in texts):raise SystemExit('Uncovered text definitions or a localized damage owner; inspect source-audit-after.json')

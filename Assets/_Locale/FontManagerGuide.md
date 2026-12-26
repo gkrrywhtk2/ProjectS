@@ -1,5 +1,9 @@
 # ProjectS UI Typography
 
+2026-12-26 사용자 지시로 전투 HUD의 웨이브 수치 `WaveSliderUI.count`(Main의 `WaveCount0/20`)에만
+`UiTextStyle` 대신 `LocalizedFontIgnore`를 사용한다. 모든 언어에서 씬 원본 `Cairo_Line_Black SDF`와
+공유 머티리얼·자동 크기·배치를 유지하고 일반 전투와 튜토리얼의 진행도는 `WaveSliderUI.Refresh`에서 갱신한다.
+
 2026-11-09 사용자 지시: 스킬 목록 카드의 레벨(`SkillFrame.lv_Text`, 예: `LV.1`)과 슬라이더 수량(`SkillFrame.slider_Text`, 예: `0/100`, 최대 레벨의 `MAX` 포함)은 모든 언어에서 프리팹 원본 폰트·공유 머티리얼·자동 크기·배치를 유지한다. 두 참조에만 `UiTextStyle` 대신 `LocalizedFontIgnore`를 사용한다. `SkillFrame.Refresh`의 실제 레벨·수량 갱신은 유지하며 해금 안내·상세 UI·다른 Numeric에는 확대하지 않는다. 감사 도구는 두 실제 소유 참조로 예외를 식별한다.
 
 2026-11-09 사용자 지시: 보스 보상표의 순위(`BossRankRewardRow.rankLabel`)는 `1`, `2`, `3`, `4-10`, `11-100`, `101-500`, `501-1000`의 숫자로 표시하며 원본 폰트·공유 머티리얼·자동 크기·배치를 유지한다. 해당 참조에만 `LocalizedFontIgnore`를 연결하고 `UiTextStyle`과 번역 연결을 사용하지 않는다. 보상 수량과 제목은 기존 언어별 스타일을 적용한다.

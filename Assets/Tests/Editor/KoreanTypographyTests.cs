@@ -128,6 +128,61 @@ public sealed class KoreanTypographyTests
         }
         finally { UnityEditor.SceneManagement.EditorSceneManager.ClosePreviewScene(scene); }
     }
+    [Test] public void WaveCountKeepsAuthoredFontWhileProgressAndLocalesChange()
+    {
+        var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenPreviewScene("Assets/Scenes/Main.unity");
+        try
+        {
+            var roots = scene.GetRootGameObjects();
+            var source = roots.SelectMany(g => g.GetComponentsInChildren<WaveSliderUI>(true)).Single();
+            var original = source.count;
+            Assert.That(ProjectSKoreanTypographyValidation.IsLanguageIndependentWaveCount(original), Is.True);
+            Assert.That(original.font.name, Is.EqualTo("Cairo_Line_Black SDF"));
+            var manager = roots.SelectMany(g => g.GetComponentsInChildren<LocalizedFontManager>(true)).First();
+            var slider = Object.Instantiate(source, root.transform, false);
+            var text = slider.count;
+            Assert.That(ProjectSKoreanTypographyValidation.IsLanguageIndependentWaveCount(text), Is.True);
+            var codes = ProjectSLanguageCatalog.Load().Languages.Where(l => l.State == ProjectSLanguageState.Released)
+                .Select(l => l.Code).Append("en");
+            foreach (var code in codes)
+            {
+                Select(code);
+                Assert.That(LocalizationSettings.SelectedLocale.Identifier.Code, Is.EqualTo(code));
+                slider.gameObject.SetActive(false);
+                slider.gameObject.SetActive(true);
+                manager.ApplyFonts(slider.transform);
+                foreach (var (wave, target) in new[] { (0, 20), (19, 20), (20, 20), (0, 5), (5, 5) })
+                {
+                    slider.Refresh(wave, target, (float)wave / target);
+                    Assert.That(text.text, Is.EqualTo($"{wave}/{target}"), code);
+                    Assert.That(text.font, Is.SameAs(original.font), code);
+                    Assert.That(text.fontSharedMaterial, Is.SameAs(original.fontSharedMaterial), code);
+                    Assert.That(text.enableAutoSizing, Is.EqualTo(original.enableAutoSizing), code);
+                    Assert.That(text.fontSizeMin, Is.EqualTo(original.fontSizeMin), code);
+                    Assert.That(text.fontSizeMax, Is.EqualTo(original.fontSizeMax), code);
+                    Assert.That(text.rectTransform.sizeDelta, Is.EqualTo(original.rectTransform.sizeDelta), code);
+                    Assert.That(text.rectTransform.anchoredPosition, Is.EqualTo(original.rectTransform.anchoredPosition), code);
+                }
+            }
+
+            const string output = "Logs/WaveCountOriginalFont";
+            System.IO.Directory.CreateDirectory(output);
+            foreach (var code in new[] { "ko", "en", "ja" })
+            {
+                var frame = ProjectSKoreanTypographyValidation.Render(source.gameObject, "wave", code, "wave-authored",
+                    1170, 2532, imageDirectory: output, bind: copy => copy.GetComponent<WaveSliderUI>().Refresh(20, 20, 1f));
+                System.IO.File.WriteAllText(output + "/wave-" + code + ".json", JsonUtility.ToJson(frame, true));
+                var value = frame.texts.Single(t => t.text == "20/20");
+                Assert.That(value.font, Is.EqualTo(original.font.name), code);
+                Assert.That(value.rendered && !value.truncated && !value.boundsOverflow, Is.True, code);
+                // Keep viewport diagnostics separate from the authored typeface contract.
+                float left = 1170f / 2 + value.centerX - value.glyphWidth / 2;
+                if (value.overflow || left < 0)
+                    Debug.LogWarning($"Wave count ({code}): left edge {left:F1}, TMP overflow {value.overflow}. See {frame.image}");
+            }
+        }
+        finally { UnityEditor.SceneManagement.EditorSceneManager.ClosePreviewScene(scene); }
+    }
     [Test] public void CombatHealthKeepsAuthoredFontWhileValuesAndLocalesChange()
     {
         const string output = "Logs/HealthTextOriginalFont";

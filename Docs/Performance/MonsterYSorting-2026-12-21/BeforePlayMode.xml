@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="2" result="Passed" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-21 09:24:04Z" end-time="2026-12-21 09:24:07Z" duration="2.5229971">
+  <test-suite type="TestSuite" id="1288" name="Project_S Dev" fullname="Project_S Dev" runstate="Runnable" testcasecount="235" result="Passed" start-time="2026-12-21 09:24:04Z" end-time="2026-12-21 09:24:07Z" duration="2.522997" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <test-suite type="Assembly" id="1284" name="ProjectS.Typography.FrameTests.dll" fullname="/Users/kimseungki/Unity/ProjectS/Library/ScriptAssemblies/ProjectS.Typography.FrameTests.dll" runstate="Runnable" testcasecount="46" result="Passed" start-time="2026-12-21 09:24:04Z" end-time="2026-12-21 09:24:07Z" duration="2.514816" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="44789" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestFixture" id="1229" name="CombatSortingFramePlayModeTests" fullname="CombatSortingFramePlayModeTests" classname="CombatSortingFramePlayModeTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-21 09:24:04Z" end-time="2026-12-21 09:24:07Z" duration="2.499776" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1231" name="MixedHundredMonstersMatchLegacyScreenOrderEveryFrame" fullname="CombatSortingFramePlayModeTests.MixedHundredMonstersMatchLegacyScreenOrderEveryFrame" methodname="MixedHundredMonstersMatchLegacyScreenOrderEveryFrame" classname="CombatSortingFramePlayModeTests" runstate="Runnable" seed="427745188" result="Passed" start-time="2026-12-21 09:24:04Z" end-time="2026-12-21 09:24:07Z" duration="2.348885" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[CombatSorting mixed IDs=0,2,3,7 count=25x4 frames=120 orders=12000 rankChanges=50 passes= shared= fullSorts= orderPasses=
+]]></output>
+        </test-case>
+        <test-case id="1230" name="SortingFollowsTargetsInTheSameFrameAndSurvivesPooling" fullname="CombatSortingFramePlayModeTests.SortingFollowsTargetsInTheSameFrameAndSurvivesPooling" methodname="SortingFollowsTargetsInTheSameFrameAndSurvivesPooling" classname="CombatSortingFramePlayModeTests" runstate="Runnable" seed="1253903363" result="Passed" start-time="2026-12-21 09:24:07Z" end-time="2026-12-21 09:24:07Z" duration="0.132058" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Saving results to: Logs/LocalizationRegressionFix/SortMixedBeforePlay1.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

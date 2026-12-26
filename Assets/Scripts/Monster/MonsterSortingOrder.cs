@@ -16,7 +16,11 @@ public class MonsterSortingOrder : MonoBehaviour
     private int[] relativeSortingOrders;
     private int[] originalRelativeSortingOrders;
     private int lastAppliedSortingOrder = int.MinValue;
-    private Camera cachedSortingCamera;
+    private int sampledBaseOrder;
+    private int sampledStep;
+    private Vector3 sampledPosition;
+    private Camera pendingProjection;
+    private float viewportDepth;
 
     private void Awake()
     {
@@ -107,10 +111,46 @@ public class MonsterSortingOrder : MonoBehaviour
 
     internal int BaseSortingOrder => baseSortingOrder;
     internal int OrderStep => Mathf.Max(1, orderStep);
+    internal Camera SortingCamera => sortingCamera;
     internal int StableSortIndex { get; set; } = -1;
     internal float SortDepth { get; private set; }
 
-    internal void SampleSortDepth() => SortDepth = GetSortDepth();
+    // A base or spacing edit can change assigned orders even when ranks stay fixed.
+    internal bool SampleSortDepth(Camera defaultCamera, Vector2? clipY)
+    {
+        sampledPosition = GetSortPosition(clipY.HasValue);
+        if (clipY.HasValue)
+        {
+            Vector2 projection = clipY.Value;
+            float y = projection.x * sampledPosition.y + projection.y;
+            SortDepth = 1f - (y * .5f + .5f);
+            pendingProjection = defaultCamera;
+        }
+        else
+        {
+            Camera camera = sortingCamera != null ? sortingCamera : defaultCamera;
+            pendingProjection = null;
+            viewportDepth = camera != null ? 1f - camera.WorldToViewportPoint(sampledPosition).y : -sampledPosition.y;
+            SortDepth = viewportDepth;
+        }
+
+        if (sampledBaseOrder == baseSortingOrder && sampledStep == orderStep) return false;
+        sampledBaseOrder = baseSortingOrder;
+        sampledStep = orderStep;
+        return true;
+    }
+
+    // Preserve the engine's rounding for nearly coincident feet. Resolve once
+    // for this sample and never mutate the broad comparison key during a sort.
+    internal float GetViewportDepth()
+    {
+        if (!ReferenceEquals(pendingProjection, null))
+        {
+            viewportDepth = 1f - pendingProjection.WorldToViewportPoint(sampledPosition).y;
+            pendingProjection = null;
+        }
+        return viewportDepth;
+    }
 
     internal void ApplySortingOrder(int sortingOrder, bool force)
     {
@@ -135,55 +175,21 @@ public class MonsterSortingOrder : MonoBehaviour
         lastAppliedSortingOrder = sortingOrder;
     }
 
-    private Vector3 GetSortPosition()
+    private Vector3 GetSortPosition(bool yOnly)
     {
         if (sortPivot != null)
         {
             return sortPivot.position;
         }
 
-        SpriteRenderer renderer = CacheAndGetSortRenderer();
-        if (renderer == null)
+        CacheSortRenderer();
+        if (sortRenderer == null)
         {
             return transform.position;
         }
 
-        Bounds bounds = renderer.bounds;
-        return new Vector3(bounds.center.x, bounds.min.y, transform.position.z);
-    }
-
-    private SpriteRenderer CacheAndGetSortRenderer()
-    {
-        CacheSortRenderer();
-        return sortRenderer;
-    }
-
-    private float GetSortDepth()
-    {
-        Vector3 sortPosition = GetSortPosition();
-        Camera camera = CacheSortingCamera();
-        if (camera == null)
-        {
-            return -sortPosition.y;
-        }
-
-        Vector3 viewportPosition = camera.WorldToViewportPoint(sortPosition);
-        return 1f - viewportPosition.y;
-    }
-
-    private Camera CacheSortingCamera()
-    {
-        if (sortingCamera != null)
-        {
-            return sortingCamera;
-        }
-
-        if (cachedSortingCamera == null)
-        {
-            cachedSortingCamera = Camera.main;
-        }
-
-        return cachedSortingCamera;
+        Bounds bounds = sortRenderer.bounds;
+        return new Vector3(bounds.center.x, bounds.min.y, yOnly ? 0f : transform.position.z);
     }
 
     private bool IsSameRendererSet(List<SpriteRenderer> cachedRenderers)

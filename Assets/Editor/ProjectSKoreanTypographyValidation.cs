@@ -1016,6 +1016,7 @@ public static class ProjectSKoreanTypographyValidation
         public int instances, styles, missingRoles, wrongFonts;
         public List<string> languageIndependentDamage = new();
         public List<string> languageIndependentRuntimeLevel = new();
+        public List<string> languageIndependentWaveCount = new();
         public List<string> languageIndependentRewardCount = new();
         public List<string> languageIndependentResourceBar = new();
         public List<string> languageIndependentHealth = new();
@@ -1035,6 +1036,13 @@ public static class ProjectSKoreanTypographyValidation
     {
         var owner = text.GetComponentInParent<InGameTopSlider>(true);
         return owner != null && owner.lv == text
+            && text.GetComponent<LocalizedFontIgnore>() != null
+            && text.GetComponent<UiTextStyle>() == null;
+    }
+    public static bool IsLanguageIndependentWaveCount(TMP_Text text)
+    {
+        var owner = text.GetComponentInParent<WaveSliderUI>(true);
+        return owner != null && owner.count == text
             && text.GetComponent<LocalizedFontIgnore>() != null
             && text.GetComponent<UiTextStyle>() == null;
     }
@@ -1157,6 +1165,8 @@ public static class ProjectSKoreanTypographyValidation
                         { report.languageIndependentDamage.Add(PathOf(text.transform)); continue; }
                         if (IsLanguageIndependentRuntimeLevel(text))
                         { report.languageIndependentRuntimeLevel.Add(PathOf(text.transform)); continue; }
+                        if (IsLanguageIndependentWaveCount(text))
+                        { report.languageIndependentWaveCount.Add(PathOf(text.transform)); continue; }
                         if (IsLanguageIndependentRewardCount(text))
                         { report.languageIndependentRewardCount.Add(PathOf(text.transform)); continue; }
                         if (IsLanguageIndependentBossRewardRank(text))
@@ -1206,6 +1216,8 @@ public static class ProjectSKoreanTypographyValidation
                     { report.languageIndependentDamage.Add(PathOf(text.transform)); continue; }
                     if (IsLanguageIndependentRuntimeLevel(text))
                     { report.languageIndependentRuntimeLevel.Add(PathOf(text.transform)); continue; }
+                    if (IsLanguageIndependentWaveCount(text))
+                    { report.languageIndependentWaveCount.Add(PathOf(text.transform)); continue; }
                     if (IsLanguageIndependentRewardCount(text))
                     { report.languageIndependentRewardCount.Add(PathOf(text.transform)); continue; }
                     if (IsLanguageIndependentBossRewardRank(text))

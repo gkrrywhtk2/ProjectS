@@ -1,0 +1,338 @@
+{
+  "baselineCommit": "3ab2c909822ef78eb1f8db470811095eb6cf1c65",
+  "measurement": {
+    "scope": "Unity Editor Edit Mode. Stopwatch covers only MonsterSortingOrderManager.LateUpdate invoked by the fixture. Movement, registering and unregistering, order verification, scene rendering and JSON output are outside the timer.",
+    "units": "Microseconds per manager call",
+    "statistic": "Median of the seven per-round arithmetic means. Each round P95 uses nearest rank ceil(0.95 * 360). The reported P95 is the median of those seven round P95s, not a pooled percentile.",
+    "reductionPercentFormula": "100 * (before - after) / before, using the unrounded medians",
+    "mobileDeviceMeasured": false,
+    "fullCombatFrameTimeMeasured": false,
+    "fullGameFpsMeasured": false,
+    "playModeTimingMeasured": false,
+    "identicalRecordedSettings": {
+      "unity": "6000.3.13f1",
+      "cpu": "Apple M5",
+      "frames": 360,
+      "warmup": 60,
+      "repeats": 7,
+      "monsterIds": [
+        0,
+        2,
+        3,
+        7
+      ],
+      "speeds": [
+        0.11999999731779099,
+        0.15000000596046448,
+        0.18000000715255737,
+        0.15000000596046448
+      ]
+    },
+    "roundSeeds": [
+      2101,
+      2102,
+      2103,
+      2104,
+      2105,
+      2106,
+      2107
+    ],
+    "movementStepSeconds": 0.016666666666666666
+  },
+  "validation": {
+    "sameRecordedInputsAndRoundKeys": true,
+    "pairedWorkloads": 6,
+    "pairedRounds": 42,
+    "matchingOrderChecksums": 42,
+    "matchingRankChangeFrameCounts": 42,
+    "checks": "Each paired row has the same motion, monster count and round. The checksum covers reference rank sequences including warmup. Each benchmark execution separately checked the actual SpriteRenderer order against the native camera reference every frame.",
+    "measuredCallsPerVersion": 15120,
+    "warmupCallsPerVersion": 2520,
+    "measuredBodyOrderChecksPerVersion": 1587600,
+    "bodyOrderChecksIncludingWarmupPerVersion": 1852200
+  },
+  "editModeCounters": {
+    "notes": "The baseline has no counters. Raw -1 denotes unavailable. Each nonempty baseline call unconditionally sorts and visits the order loop once, so the before counts are derived from source. After counts are measured across timed frames only. Order passes are visits to the assignment loop, not property writes. Shared projections count passes that use shared camera coefficients.",
+    "beforeCountsDerivedFromSource": {
+      "fullSorts": 15120,
+      "orderPasses": 15120
+    },
+    "afterCountsMeasured": {
+      "fullSorts": 2520,
+      "orderPasses": 9415,
+      "sharedProjections": 15120
+    }
+  },
+  "workloads": [
+    {
+      "motion": "Descent",
+      "monsters": 30,
+      "measuredCallsPerVersion": 2520,
+      "rankChangeFramesPerVersion": 49,
+      "before": {
+        "medianRoundMeanUs": 8.728333333333333,
+        "minRoundMeanUs": 8.514166666666668,
+        "maxRoundMeanUs": 8.935555555555556,
+        "medianRoundP95Us": 10.5
+      },
+      "after": {
+        "medianRoundMeanUs": 4.132777777777778,
+        "minRoundMeanUs": 3.9722222222222223,
+        "maxRoundMeanUs": 4.364444444444445,
+        "medianRoundP95Us": 5.4
+      },
+      "meanReductionPercent": 52.65100884730443,
+      "p95ReductionPercent": 48.57142857142857,
+      "beforeCountsDerivedFromSource": {
+        "fullSorts": 2520,
+        "orderPasses": 2520
+      },
+      "afterCountsMeasured": {
+        "fullSorts": 0,
+        "orderPasses": 49,
+        "sharedProjections": 2520
+      }
+    },
+    {
+      "motion": "Descent",
+      "monsters": 100,
+      "measuredCallsPerVersion": 2520,
+      "rankChangeFramesPerVersion": 596,
+      "before": {
+        "medianRoundMeanUs": 29.87333333333334,
+        "minRoundMeanUs": 29.48916666666667,
+        "maxRoundMeanUs": 30.073333333333338,
+        "medianRoundP95Us": 33.5
+      },
+      "after": {
+        "medianRoundMeanUs": 13.285277777777777,
+        "minRoundMeanUs": 13.231388888888889,
+        "maxRoundMeanUs": 13.587222222222223,
+        "medianRoundP95Us": 15.700000000000001
+      },
+      "meanReductionPercent": 55.527969947184424,
+      "p95ReductionPercent": 53.13432835820895,
+      "beforeCountsDerivedFromSource": {
+        "fullSorts": 2520,
+        "orderPasses": 2520
+      },
+      "afterCountsMeasured": {
+        "fullSorts": 0,
+        "orderPasses": 596,
+        "sharedProjections": 2520
+      }
+    },
+    {
+      "motion": "Descent",
+      "monsters": 200,
+      "measuredCallsPerVersion": 2520,
+      "rankChangeFramesPerVersion": 1677,
+      "before": {
+        "medianRoundMeanUs": 61.275555555555556,
+        "minRoundMeanUs": 60.880277777777785,
+        "maxRoundMeanUs": 61.941388888888895,
+        "medianRoundP95Us": 68.2
+      },
+      "after": {
+        "medianRoundMeanUs": 27.566944444444445,
+        "minRoundMeanUs": 27.41138888888889,
+        "maxRoundMeanUs": 28.21,
+        "medianRoundP95Us": 31.900000000000002
+      },
+      "meanReductionPercent": 55.011514470153045,
+      "p95ReductionPercent": 53.2258064516129,
+      "beforeCountsDerivedFromSource": {
+        "fullSorts": 2520,
+        "orderPasses": 2520
+      },
+      "afterCountsMeasured": {
+        "fullSorts": 0,
+        "orderPasses": 1677,
+        "sharedProjections": 2520
+      }
+    },
+    {
+      "motion": "Dense",
+      "monsters": 100,
+      "measuredCallsPerVersion": 2520,
+      "rankChangeFramesPerVersion": 2053,
+      "before": {
+        "medianRoundMeanUs": 30.351944444444445,
+        "minRoundMeanUs": 30.162222222222226,
+        "maxRoundMeanUs": 32.22166666666667,
+        "medianRoundP95Us": 34.1
+      },
+      "after": {
+        "medianRoundMeanUs": 13.825555555555557,
+        "minRoundMeanUs": 13.714166666666667,
+        "maxRoundMeanUs": 14.72388888888889,
+        "medianRoundP95Us": 16.5
+      },
+      "meanReductionPercent": 54.44919326054527,
+      "p95ReductionPercent": 51.612903225806456,
+      "beforeCountsDerivedFromSource": {
+        "fullSorts": 2520,
+        "orderPasses": 2520
+      },
+      "afterCountsMeasured": {
+        "fullSorts": 0,
+        "orderPasses": 2053,
+        "sharedProjections": 2520
+      }
+    },
+    {
+      "motion": "RecycleTop",
+      "monsters": 100,
+      "measuredCallsPerVersion": 2520,
+      "rankChangeFramesPerVersion": 2520,
+      "before": {
+        "medianRoundMeanUs": 36.80138888888889,
+        "minRoundMeanUs": 35.003055555555555,
+        "maxRoundMeanUs": 40.245000000000005,
+        "medianRoundP95Us": 40.900000000000006
+      },
+      "after": {
+        "medianRoundMeanUs": 17.74861111111111,
+        "minRoundMeanUs": 17.73166666666667,
+        "maxRoundMeanUs": 18.430555555555557,
+        "medianRoundP95Us": 20.700000000000003
+      },
+      "meanReductionPercent": 51.771898705513834,
+      "p95ReductionPercent": 49.38875305623472,
+      "beforeCountsDerivedFromSource": {
+        "fullSorts": 2520,
+        "orderPasses": 2520
+      },
+      "afterCountsMeasured": {
+        "fullSorts": 0,
+        "orderPasses": 2520,
+        "sharedProjections": 2520
+      }
+    },
+    {
+      "motion": "Shuffle",
+      "monsters": 100,
+      "measuredCallsPerVersion": 2520,
+      "rankChangeFramesPerVersion": 2520,
+      "before": {
+        "medianRoundMeanUs": 40.848333333333336,
+        "minRoundMeanUs": 39.628055555555555,
+        "maxRoundMeanUs": 42.50916666666667,
+        "medianRoundP95Us": 45.400000000000006
+      },
+      "after": {
+        "medianRoundMeanUs": 30.251944444444447,
+        "minRoundMeanUs": 29.869166666666672,
+        "maxRoundMeanUs": 30.446944444444448,
+        "medianRoundP95Us": 33.7
+      },
+      "meanReductionPercent": 25.940810858596162,
+      "p95ReductionPercent": 25.77092511013216,
+      "beforeCountsDerivedFromSource": {
+        "fullSorts": 2520,
+        "orderPasses": 2520
+      },
+      "afterCountsMeasured": {
+        "fullSorts": 2520,
+        "orderPasses": 2520,
+        "sharedProjections": 2520
+      }
+    }
+  ],
+  "tests": {
+    "before": {
+      "EditMode": {
+        "total": 16,
+        "passed": 16,
+        "failed": 0,
+        "skipped": 0,
+        "inconclusive": 0
+      },
+      "PlayMode": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "inconclusive": 0
+      }
+    },
+    "after": {
+      "EditMode": {
+        "total": 18,
+        "passed": 18,
+        "failed": 0,
+        "skipped": 0,
+        "inconclusive": 0
+      },
+      "PlayMode": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "inconclusive": 0
+      }
+    }
+  },
+  "additionalEditModeTests": [
+    "CombatSortingBehaviorTests.NearEqualFeetMatchNativeViewportRounding",
+    "CombatSortingBehaviorTests.RejoinedTargetFitsBetweenMovingNeighboursInSameFrame"
+  ],
+  "playModeValidation": {
+    "notes": "An isolated Unity Editor PlayerLoop checks 100 animated prefabs over 120 frames after setup. The four types each have 25 instances. orders counts per-body checks, rankChanges counts individual body order changes, not frames. Empty baseline counter fields in XML are null. shared counts manager passes using a common projection.",
+    "mixedMonsters": {
+      "before": {
+        "frames": 120,
+        "orders": 12000,
+        "rankChanges": 50,
+        "passes": null,
+        "shared": null,
+        "fullSorts": null,
+        "orderPasses": null
+      },
+      "after": {
+        "frames": 120,
+        "orders": 12000,
+        "rankChanges": 50,
+        "passes": 120,
+        "shared": 120,
+        "fullSorts": 0,
+        "orderPasses": 2
+      }
+    }
+  },
+  "sha256": {
+    "runtime": {
+      "Assets/Scripts/Monster/MonsterSortingOrderManager.cs": {
+        "before": "1d1f95ad9fdffac06d8a5ba2ea814643f93c80b959c9b1dea5310a0486e8b35b",
+        "after": "65267966e20edf35e741119250e009de773a0157d27f831fba8c53adfb10bae3"
+      },
+      "Assets/Scripts/Monster/MonsterSortingOrder.cs": {
+        "before": "e08e3a99929c710974b596f16b71730454ee8773a87d5fc08f469c362928affa",
+        "after": "45f33bb0ab2f45c025113e9c55f46146b6bf154902a810df3c983cde5948b5a5"
+      }
+    },
+    "benchmarkWorkingTree": {
+      "Assets/Tests/Editor/MonsterDepthBenchmarkTests.cs": "389c8dc052c2422669c2e4caf516e2a687d64b955c03bdcb29217ed6b328e177"
+    },
+    "supportingFilesWorkingTree": {
+      "Assets/Tests/PlayMode/CombatSortingPlayModeValidation.cs": "e161f853e73a44cc54d1c2e649517c159fc64602a802e40c17f4fc554712346b",
+      "Assets/Tests/PlayMode/Frames/CombatSortingFramePlayModeTests.cs": "7312b5b9b0b2675e3fd3ef58a4493c449c6381b0621695ac4b74445f165c8791",
+      "Assets/Tests/Editor/CombatSortingBehaviorTests.cs": "b95cea0c1fc41db3cf07ec9f03c09f9fcaf5a4dce47b3e17b7a688ef106a05a4",
+      "Assets/Prefabs/Monster/Monster.prefab": "8032d1dc9c021eb37ed9ca37e0804e96c15cc2859702f9a0e8d3956c1762fa58",
+      "Assets/Scripts/Monster/MonsterMovement.cs": "275da9af159801c1fb1eecca36bd451a813659338fd42531dde6950447eb4c34",
+      "Assets/Scripts/Monster/MonsterStatValueTable.cs": "aba002e2eb82f12d3c77349c6bcb4c0b4e719daaaa2bc012038ffa17de6f6203",
+      "Assets/Scripts/Monster/SO/MonsterData_0.asset": "1e9c01db8cdb6e9258de9ee3d5fac48be1560791afb6ad57bb861965292cb3e9",
+      "Assets/Scripts/Monster/SO/MonsterData_2.asset": "517be133c57e1c30c883a34bf9fe5efba75d155485ea96307a7c31fed8837d9c",
+      "Assets/Scripts/Monster/SO/MonsterData_3.asset": "ff6b119b451f4998eb6d6ec1d85c0ea0f8b71a6db57859348acb46e8fe072a6b",
+      "Assets/Scripts/Monster/SO/MonsterData_7.asset": "a64d5fa7dac0219aad27ef16deb7ef6327517e4eccb303fefc82ffcf24f48942"
+    },
+    "measurementsAndTests": {
+      "before.json": "3d1a0539201229ce1d894ad0edfa579a78488b1747d9e17e5bdf7393845caf47",
+      "after.json": "a4644ef802cc83fb15745dde96c040ed4a3b57957ae05f1edf30b01c3291be9d",
+      "BeforeEditMode.xml": "36a8b963281769c9cea67cd1a0953cfd016ba59f4dd9343cc17c860a4c24aa2e",
+      "BeforePlayMode.xml": "c39827ae2c78f31a97cc2d3d4a307fc851122fb65e4f6920fd788a027d2b8378",
+      "AfterEditMode.xml": "3ca76a7df84c9eb116a58e0a8346ddc2890d997fb2bcb3c17776b12ca1dcc545",
+      "AfterPlayMode.xml": "2ad92540a4482e4cc658b1657ae3decc849d8bc34703da1fc46b069e59fb4bfc"
+    }
+  }
+}

@@ -28,5 +28,18 @@ public sealed class CombatSortingFramePlayModeTests
         catch (TargetInvocationException error) { ExceptionDispatchInfo.Capture(error.InnerException).Throw(); throw; }
         yield return run;
     }
+
+    [UnityTest]
+    public IEnumerator MixedHundredMonstersMatchLegacyScreenOrderEveryFrame()
+    {
+        camera.tag = "MainCamera";
+        camera.transform.position = new Vector3(0f, 0f, -10f);
+        var view = camera.GetComponent<Camera>();
+        view.orthographic = true;
+        view.orthographicSize = 6f;
+        var type = Type.GetType("CombatSortingPlayModeValidation, Assembly-CSharp", true);
+        var method = type.GetMethod("RunMixedMonsters", BindingFlags.Public | BindingFlags.Static);
+        yield return (IEnumerator)method.Invoke(null, new object[] { view });
+    }
 }
 #endif
